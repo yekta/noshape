@@ -14,6 +14,49 @@ fn in_theme(test: &str) -> bool {
     noshape_ui_test_support::run_in_each_theme(module_path!(), test, crate::theme::set_dark).is_none()
 }
 
+/// How many corners the top rim of a 20 mm wide round at the origin has in the faces of each part of `d` that has one.
+fn rims(d: &noshape_model::display::StudioDisplay, top: f32) -> Vec<usize> {
+    let corners = |m: &noshape_model::display::MeshBuffers| {
+        let on_rim = m.indices.iter().map(|&i| m.positions[i as usize]).filter(|p| (p[2] - top).abs() < 1e-6 && (p[0].hypot(p[1]) - 0.01).abs() < 1e-6);
+        on_rim.map(|p| (p[1].atan2(p[0]).to_degrees().rem_euclid(360.) * 10.).round() as i32 % 3600).collect::<std::collections::HashSet<_>>().len()
+    };
+    d.bodies.iter().map(|b| corners(&b.mesh)).filter(|&n| n > 0).collect()
+}
+
+/// A round part stays round while a dialog is open: the part as it was before the feature and the body a Remove takes
+/// away are drawn with 72 corners a circle, as live draws a part, once their quick preview with 12 has shown.
+#[gpui::test]
+fn a_round_part_stays_round_under_an_open_dialog(cx: &mut TestAppContext) {
+    // Classic too, in this run.
+    in_theme("a_round_part_stays_round_under_an_open_dialog");
+    let extrude = |name: &str, of: &str, depth: &str, op: &str| serde_json::json!({ "type": "extrude", "name": name, "params": { "entities": [of], "endBound": "BLIND", "depth": depth, "operationType": op } });
+    for (op, depth, tool_top) in [("ADD", "30 mm", None), ("REMOVE", "5 mm", Some(0.005))] {
+        // The second round is as wide as the first: an Add makes it taller, a Remove cuts its foot off.
+        let start = serde_json::json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[0, 0], [10, 0]] }] },
+            extrude("Extrude 1", "Sketch 1 region 0", "20 mm", "NEW"),
+            { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[0, 0], [10, 0]] }] },
+            extrude("Extrude 2", "Sketch 2 region 0", depth, op)
+        ] });
+        let (window, view) = part_studio_from(cx, &format!("new-look-round-{op}"), Some(start));
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+        let second = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.last().unwrap().id);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(second, w, cx))).unwrap();
+        wait_until(cx, window, |cx| {
+            let v = view.read(cx);
+            !v.ui_busy() && v.ui.preview_before.is_some() && v.ui.preview_tool.is_some()
+        });
+        cx.update(|cx| {
+            let ui = &view.read(cx).ui;
+            assert_eq!(rims(ui.preview_before.as_ref().unwrap(), 0.02), [72], "{op}: the part before the feature");
+            if let Some(top) = tool_top {
+                assert_eq!(rims(&ui.preview_tool.as_ref().unwrap().0, top), [72], "{op}: the body it takes away");
+            }
+        });
+    }
+}
+
 /// The strongest contrast with white within 4 px of `at` on the page Print makes of the view.
 fn on_page(cx: &mut TestAppContext, m: &Matrix, at: DVec2) -> f32 {
     let (source, geometry, size) = cx.update(|cx| {
