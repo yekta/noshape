@@ -81,17 +81,17 @@ const OBSOLETION: Workflow = Workflow {
 /// only incoming = terminal_bad when one of them is a danger transition,
 /// else terminal_good). The lightbox strokes the node in its colour and
 /// fills only the current state with it.
-fn node_color(wf: &Workflow, name: &str) -> &'static str {
+fn node_color(wf: &Workflow, name: &str) -> (Says, &'static str) {
     let ein: Vec<&Transition> = wf.transitions.iter().filter(|t| t.to == name).collect();
     let eout = wf.transitions.iter().any(|t| t.from == name);
     if ein.is_empty() {
-        "#def1fb"
+        (Says::Begun, "#def1fb")
     } else if eout {
-        "#90cef1"
+        (Says::Waiting, "#90cef1")
     } else if ein.iter().any(|t| t.hint == Hint::Danger) {
-        "#dc777d"
+        (Says::Bad, "#dc777d")
     } else {
-        "#aee28c"
+        (Says::Good, "#aee28c")
     }
 }
 
@@ -216,16 +216,22 @@ impl Lightbox {
         for (st, &(x, y)) in wf.states.iter().zip(&self.at) {
             let here = st.name == self.here;
             let (nw, nh) = node_size(here);
-            let color = node_color(wf, st.name);
+            let (says, color) = node_color(wf, st.name);
+            let new = noshape_ui::floating().then(|| state_inks(says));
+            let (fill, line, wide, name) = match (&new, here) {
+                (Some(c), true) => (c.fill.as_str(), c.strong.as_str(), 2, c.name.as_str()),
+                (Some(c), false) => (page.as_str(), c.strong.as_str(), 2, ink.as_str()),
+                (None, true) => (color, color, 4, "#000000"),
+                (None, false) => (page.as_str(), color, 4, ink.as_str()),
+            };
             let _ = write!(
                 s,
-                r##"<rect x="{}" y="{}" width="{nw}" height="{nh}" rx="4" ry="4" fill="{}" stroke="{color}" stroke-width="4"/>"##,
+                r##"<rect x="{}" y="{}" width="{nw}" height="{nh}" rx="4" ry="4" fill="{fill}" stroke="{line}" stroke-width="{wide}"/>"##,
                 x - nw / 2.,
                 y - nh / 2.,
-                if here { color } else { page.as_str() }
             );
             // Label: centred, baseline at y + bbox.height / 4.
-            let _ = write!(s, r##"<text x="{x}" y="{}" text-anchor="middle" font-size="12" font-weight="{}" fill="{}">{}</text>"##, y + 14. / 4., if here { 700 } else { 500 }, if here { "#000000" } else { ink.as_str() }, st.label);
+            let _ = write!(s, r##"<text x="{x}" y="{}" text-anchor="middle" font-size="12" font-weight="{}" fill="{}">{}</text>"##, y + 14. / 4., if here { 700 } else { 500 }, name, st.label);
         }
         // Edge labels: on the centre-to-centre path, 125 px from the source,
         // 3 px off it; turned to read left to right when the edge points left.
@@ -291,8 +297,7 @@ static FONTS: std::sync::LazyLock<Arc<resvg::usvg::fontdb::Database>> = std::syn
     Arc::new(db)
 });
 
-/// The colours of a workflow's drawing: its page, the ink on it, the links, their names and the page's frame. A
-/// state's name stands on the state's own light colour, so it stays dark.
+/// The colours of a workflow's drawing: its page, the ink on it, the links, their names and the page's frame.
 pub(crate) struct Inks {
     pub page: String,
     pub ink: String,
@@ -308,7 +313,43 @@ pub(crate) fn inks(ink: &str) -> Inks {
     }
     let t = noshape_ui::t();
     let hex = |c| format!("#{:08x}", u32::from(Rgba::from(noshape_ui::paint(c))));
-    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.icon.quiet), quiet: hex(t.text.secondary), frame: hex(t.surface.panel) }
+    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.text.secondary), quiet: hex(t.text.secondary), frame: hex(t.surface.panel) }
+}
+
+/// What a state of a workflow says, for its colour in the new look.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Says {
+    Begun,
+    Waiting,
+    Good,
+    Bad,
+    Gone,
+    /// The approval's diamond.
+    Asks,
+}
+
+/// A state's colours in the new look, the theme's tones: its fill, the line round it, that line in its strong tone, and
+/// a name on the fill.
+pub(crate) struct StateInks {
+    pub fill: String,
+    pub line: String,
+    pub strong: String,
+    pub name: String,
+}
+
+pub(crate) fn state_inks(says: Says) -> StateInks {
+    let t = noshape_ui::t();
+    let hex = |c| format!("#{:08x}", u32::from(Rgba::from(noshape_ui::paint(c))));
+    let tone = match says {
+        Says::Begun | Says::Gone => {
+            return StateInks { fill: hex(t.surface.control), line: hex(t.icon.secondary), strong: hex(t.border.control), name: hex(t.text.primary) };
+        }
+        Says::Waiting => &t.accent,
+        Says::Good => &t.success,
+        Says::Bad => &t.danger,
+        Says::Asks => &t.warning,
+    };
+    StateInks { fill: hex(tone.soft), line: hex(tone.outline), strong: hex(tone.fill), name: hex(tone.text) }
 }
 
 /// SVG → GPUI image (BGRA): `svg` (opaque: a background rect fills it) as
