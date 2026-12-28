@@ -37,6 +37,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   - psui-vt3: sp0 red, sp ok, "SPLIT-DONE" -> land **psui-splitname** (SPLIT-TOOL-SURFACE-NAME: Split's Part tab takes a clicked surface whole; Face tab not measured, unchanged). Note: "Clicking a surface as Split's tool takes the whole surface."
   - psui-vt4: ih0 red, ih1, ih2, ih3 ok, "INTER-DONE" -> land **psui-interhist** (SPLIT-PART-RELATED-ROWS: a part made by Intersect keeps what had changed its tools; model-core). Note: "Selecting a part made by Intersect also marks the features that had changed the parts it was made from."
 - **psui-cfg2b didn't compile** on ymini2 (07:49, a field left over from the rebase). Fixed: **psui-cfg2b = 3903891909, psui-cfg2c = 1d26ba6bc4** (parked). c1's waiting part 2 now has cfg2c's source and runs part 1 (its script counts one down), part 3 runs part 2; c1's END says rc 1 whatever comes, because of the first part: read the parts. n1 (nested) follows by itself.
+- **FIX FIRST: cfg2b/2c compile now, six tests red** (07:58, ymini2; `/root/psui-scratch/c1-related.out`; the log's "does not compile" is the script's wrong label, so its no-fix parts didn't run and need another run):
+  - three tests give drawing_insert_view a `scale` that isn't a number ("must be a number"): a_changed_configuration_keeps_the_model_in_place..., a_second_configuration_change_keeps..., ops e2e change_configuration_takes_an_assembly...: look at what the op takes on main before changing test or op.
+  - replace_takes_the_configuration_set_in_the_chooser (drawing_ui_tests.rs:3527): gets "Large", wanted the default; ops e2e drawing_replicate_copy_paste_replace_and_navigation (e2e.rs:10601): [] where ["Large"] is wanted. Cause not looked at.
+  - the_reference_changed_last_is_on_top... (cfg2c, :3344 "a view of each"): the test's setup. psui-vt2 will show the same for ord, so its ord1/ord2 reds prove nothing.
 - FACE-BLEND-SIDE-OWNER is no fault of a name: the click (20, 0, 5) is exactly on the border of the 5 mm fillet.
 - My scratch folder went from 5.9 to 2.1 GB. Six branches wait for their first compile: write no new one before some of them are through.
 
