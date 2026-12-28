@@ -397,16 +397,17 @@ impl TangentLinks {
 /// tangentially into an edge left out on one of its faces (Onshape G7: one
 /// top arc of a filleted corner, alone or with its straight neighbour). A
 /// curved edge whose neighbour lies between other faces runs on (live 2227:
-/// cf-surface-pattern's ellipse between its top and its nose), and with `any_convexity` a spline whose neighbour bends
-/// into the part from its end.
-fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool) -> bool {
+/// cf-surface-pattern's ellipse between its top and its nose), and with `rolls_on` a spline whose neighbour bends
+/// into the part from its end (`rolls_on`: not a spline shorter than the round's radius `r` twice, whose round never came out).
+fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], rolls_on: Option<f64>) -> bool {
     let Some(mut links) = TangentLinks::new(shape) else { return false };
-    links.any_convexity = any_convexity;
+    links.any_convexity = rolls_on.is_some();
+    let long = |e: usize| rolls_on.is_some_and(|r| links.edges[e].length().is_ok_and(|l| l >= 2.0 * r));
     edges.iter().any(|&e| {
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
         let left = links.neighbours(e).into_iter().filter(|&o| !edges.contains(&o) && links.share_a_face(e, o)).collect::<Vec<_>>();
         // (One such neighbour: the end tested is that one's.)
-        !straight && !left.is_empty() && !(any_convexity && left.len() == 1 && links.free_ends(e, edges).iter().any(|(at, end)| super::blend_section::spline_leaves_side(&links.edges, at, &links.faces, &links.edge_faces, e, *end)))
+        !straight && !left.is_empty() && !(left.len() == 1 && long(e) && links.free_ends(e, edges).iter().any(|(at, end)| super::blend_section::spline_leaves_side(&links.edges, at, &links.faces, &links.edge_faces, e, *end)))
     })
 }
 
@@ -1357,7 +1358,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             short.sort_unstable();
             // (Running on over folds: the arc's ends meet the rounds' edges tangent and folded back.)
             if tangent_chain(&body.shape, &short, false).len() > short.len()
-                && !curved_edge_left_open(&body.shape, &short, false)
+                && !curved_edge_left_open(&body.shape, &short, None)
                 && super::blend_section::stopped_concave_arc_round(ev, bi, &short, radius).unwrap_or(false)
             {
                 continue;
@@ -1396,7 +1397,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Some(AtConcaveArc::RunsIn) => return err("Failed to fillet selections."),
             None => {}
         }
-        if stops && curved_edge_left_open(&body.shape, &chain, true) {
+        if stops && curved_edge_left_open(&body.shape, &chain, Some(biggest)) {
             return err("Adjoining edge not filleted.");
         }
         if round_too_large_on_face(&body.shape, &chain, biggest) {
