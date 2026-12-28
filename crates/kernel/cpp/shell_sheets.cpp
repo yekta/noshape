@@ -3751,7 +3751,12 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   std::vector<Off> asked[2]; // (the first quarter, the rest)
   for (size_t k = 0; k < kept.size(); ++k)
     for (const Point& x : on_walls[k])
-      faces.add(x.p), faces.ways.push_back(x.n.XYZ()), asked[x.first ? 0 : 1].push_back({k, x.p.Translated(x.n * t), x.p.Translated(x.n * 1.25 * t)});
+      faces.add(x.p), asked[x.first ? 0 : 1].push_back({k, x.p.Translated(x.n * t), x.p.Translated(x.n * 1.25 * t)});
+  // (A wall counts on its own side only in the space around a part: past the far side of a hose thinner than its wall lies no hollow.)
+  if (around)
+    for (const std::vector<Point>& ps : on_walls)
+      for (const Point& x : ps)
+        faces.ways.push_back(x.n.XYZ());
   // Whether a point sees out of the part along an axis.
   const auto sees_out = [&](const gp_Pnt& from) {
     const gp_XYZ lo = hull.CornerMin().XYZ(), hi = hull.CornerMax().XYZ();
