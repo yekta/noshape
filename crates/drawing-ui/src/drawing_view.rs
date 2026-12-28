@@ -361,6 +361,8 @@ pub struct DrawingEditor {
     /// Sources that couldn't be resolved (a deleted display state): retried
     /// only on Update.
     failed_sources: HashSet<SourceKey>,
+    /// Change configuration…: the views that keep their model's place once its new geometry is in.
+    pub(crate) held: noshape_model::drawing::HeldViews,
     /// The current sheet is an imported DWG / DXF's model space: its
     /// background (Preferences › Drawings: Dark view black, Light view white).
     model_bg: Option<u32>,
@@ -816,6 +818,7 @@ impl DrawingEditor {
             assemblies,
             regenerating: HashSet::new(),
             failed_sources: HashSet::new(),
+            held: Default::default(),
             model_bg: None,
             sketch_dim_pick: None,
             sketch_dim_edit: None,
@@ -1103,7 +1106,12 @@ impl DrawingEditor {
     }
 
     /// Commit a new drawing state as one undoable change.
-    pub fn commit(&mut self, description: &str, mut new: Drawing, cx: &mut Context<Self>) {
+    pub fn commit(&mut self, description: &str, new: Drawing, cx: &mut Context<Self>) {
+        self.commit_as(description, new, false, cx);
+    }
+
+    /// [`Self::commit`]; `open`: the undo step stays open for what the new geometry adds (DocModel::edit_tab_deferred).
+    pub(crate) fn commit_as(&mut self, description: &str, mut new: Drawing, open: bool, cx: &mut Context<Self>) {
         // The sheet on screen goes with the change (undo returns to it).
         new.active_sheet = self.sheet;
         // A sheet that has had a view keeps showing its scale (qa5 D14).
@@ -1135,11 +1143,12 @@ impl DrawingEditor {
         self.preview = None;
         let tab = self.tab;
         self.doc.update(cx, |d, cx| {
-            d.edit_tab(tab, description, cx, |c| {
+            let set = |c: &mut TabContent| {
                 if let TabContent::Drawing(dr) = c {
                     *dr = new;
                 }
-            });
+            };
+            if open { d.edit_tab_deferred(tab, description, cx, set) } else { d.edit_tab(tab, description, cx, set) }
         });
         self.refresh(cx);
     }
@@ -1318,6 +1327,7 @@ impl DrawingEditor {
                             let lost = this.drawing.sheets.iter().any(|s| s.views.iter().any(|v| views::view_source(s, v.id).is_some_and(|(k, part)| k == key && views::view_bodies(&src.context, part.as_ref()).is_empty())));
                             this.sources.insert(key, src);
                             this.first_view_scale(cx);
+                            this.settle_held(cx);
                             if lost {
                                 this.show_message(views::PART_NOT_RESOLVED, crate::os_ui::BubbleKind::Info, None, cx);
                             }

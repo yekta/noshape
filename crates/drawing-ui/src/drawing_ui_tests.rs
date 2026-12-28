@@ -3124,6 +3124,54 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     assert!(bounds(cx, "ref-card").is_none(), "gone with the pointer");
 }
 
+/// Live2 hm1228-drw-varviews: a configuration that hides one of two blocks leaves the other where it is on the sheet, so
+/// the views' centres go to it, each linked view's; one Undo takes back the choice and the places, Redo brings both.
+#[gpui::test]
+fn a_changed_configuration_keeps_the_model_in_place_in_one_undo_step(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+        let b = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+        call(ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
+        call(ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Variant" }));
+        call(ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Lite" }));
+        call(ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "input": "Variant" }));
+        call(ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": "Lite", "value": true }));
+        let front = call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "orientation": "front", "scale": "1:4", "position": [150, 90] }))["view"].clone();
+        call(ctx, "drawing_projected_view", json!({ "drawing": dw, "parent": front, "position": [150, 150] }));
+        call(ctx, "drawing_projected_view", json!({ "drawing": dw, "parent": front, "position": [230, 90] }));
+    }));
+    let (window, editor) = drawing(cx, "config-held");
+    real_sheet(cx, window, &editor);
+    let assembly = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Assembly 1").unwrap().id);
+    let views = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let s = e.current_sheet();
+            let shown = s.views.iter().filter_map(|v| Some((v, noshape_model::drawing::views::view_source(s, v.id)?.0))).filter(|(_, k)| k.tab == assembly);
+            shown.map(|(v, k)| (k.config, v.position.map(|p| (p * 1000.0).round() / 1000.0), e.placement(v.id).map(|p| (p.min[0] * 100.0).round()))).collect::<Vec<_>>()
+        })
+    };
+    let start = views(cx);
+    assert_eq!(start.iter().map(|v| v.1).collect::<Vec<_>>(), [[150.0, 90.0], [150.0, 150.0], [230.0, 90.0]]);
+    let step = |cx: &mut TestAppContext, back: bool| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| if back { d.undo(cx) } else { d.redo(cx) })));
+        cx.run_until_parked();
+        real_sheet(cx, window, &editor);
+    };
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(assembly, None, None, w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "change-config-dd-0", "Lite");
+    press(cx, window, "change-config-ok");
+    real_sheet(cx, window, &editor);
+    let lite = views(cx);
+    assert_eq!(lite.iter().map(|v| v.1).collect::<Vec<_>>(), [[125.0, 90.0], [125.0, 150.0], [230.0, 90.0]]);
+    assert_eq!(lite.iter().map(|v| v.2).collect::<Vec<_>>(), start.iter().map(|v| v.2).collect::<Vec<_>>(), "the block's left edge stays");
+    step(cx, true);
+    assert_eq!(views(cx), start, "one Undo");
+    step(cx, false);
+    assert_eq!(views(cx), lite, "Redo");
+}
+
 /// Live2 hm1228-drw-cfgasm2: the reference row of a configured assembly has Change configuration..., its panel the
 /// document, its workspace, the assembly and its inputs; ✓ shows the choice in the reference's views. A part of another
 /// document's version has it too, with that document's inputs.
