@@ -1,4 +1,50 @@
-# look: handoff (2026-12-28, 04:02 UTC)
+# look: handoff (2026-12-28, 04:32 UTC)
+## 00000. 28 Dec 04:32 UTC (wins over everything below; mk6, mk7 and mk8 are gone, replaced by sp6 on spark)
+**Orders since 04:15 (lead):** spark is back since 04:03 (all old tickets dead). Tests of look-asm and look-onto run there
+(NOSHAPE_RB_HOST=spark NOSHAPE_RB_ONLY=1, goes of at most 20 minutes, behind design, core and bool). Coarse-mesh tests stay on ymini2; the
+outline timing too (quiet machine, old and new in turns). While waiting: go through the 3D view for what docs/DESIGN.md asks and what still
+uses a typed-in colour or Classic's values, list it, fix it. **One line to the lead when mk6's pictures are ready to look at** (they are
+`win/sp6/` now). At most 40 lines cut at 160 characters per command; end the turn at 180k with "compact me".
+
+**The commit to build: `agent/look-onto` = `agent/look-strengths` = `68c5660af4`** (look-last + look-asm rebased on design's `60faf405b1`,
+plus two commits of tonight). Worktree look-sketch is detached there; only `.y/` untracked. NOT compiled yet: only the theme tests (24 passed),
+the style guard (2 passed) and rustfmt's syntax check ran. Commits are made in the clone `/root/look-scratch/next` (branch look-strengths) and
+fetched into the repo. agent/look-last and agent/look-asm (`b559f715ee`) are the same work on the old base: contained, keep until landed.
+
+**Running (units; all wait in queues, spark's order is the lead's: my tickets sit in `~/.build-q-aside`, 403756 is the live one, 153931 is dead):**
+- look-sp6 (`sp6.sh`), three steps, each syncs look-sketch when it starts: app -> `sp6-app.finished`; tests and clippy -> `sp6.finished`;
+  counter-runs (every one must FAIL, else the test proves nothing or GPU tests skip on spark) -> `sp6-cr.finished`.
+  The app step synced `3d01ca5cc4` (without the last commit), the later steps take what look-sketch has when they start.
+- look-sp6pics (`sp6pics.sh`): 22 pictures -> `win/sp6/`, `sp6pics.finished`. look-sp6b (`sp6b.sh`): mk-dashes (finished sketch under a light
+  and a dark part) and mk-hidden (hidden edges visible) -> `win/sp6b/`, `sp6b.finished`. Both scenes are new and may not play as meant.
+- look-cof (coarse-mesh tests, ymini2) -> `cof.finished`; then look-bandtime2 -> `bandtime.finished`. mk7's GPU timing of the cut outline
+  and the ink marks (`zz_cut.rs`, limit 1 ms) is NOT in any script now: give it its own short ymini2 ticket after bandtime.
+
+**Next step:** `sp6-app.finished` red: fix in the clone, commit, fetch, `git merge --ff-only` in look-sketch, start look-sp6, look-sp6pics and
+look-sp6b again. Green: check the pictures at 200 %, light and dark, then the one line to the lead (finished sketch on light and dark parts, hole
+callout in dark, dimensions, cut outline, scale in dark); tell design when dark is good. Then sp6 and sp6-cr; look-coarse; look-marks; landing.
+
+**What I went through (3D view, new look) and what became of it:**
+Fixed in `b559f715ee`: a mate's texts kept the ink of the old place when a part moved in place (result held weakly, test and counter-run).
+Fixed in `3d01ca5cc4`:
+- hidden sketch lines and points (behind a part) ignored the two inks: renderer pipelines line-hidden-ink, point-hidden-ink; builder `behind`
+- the edited sketch's hidden under-defined lines were `#4040ff` in every theme: `view3d.sketch.under-hidden` (own and other ink)
+- "Hidden edges visible" was `#d9d9d9` on a `#d8dadd` part: `view3d.edge.hidden-share` 0.6, by the part's colour (`view_look::hidden_edge`)
+- phantom tangent edges were `#232323` on every part: the part's own edge colour unless the user chose one (`view_look::phantom_edge`)
+- wire bodies were `edge.shaded`, near black on dark: like a finished sketch, in both inks (`view_look::wire`)
+- a very dark part had edges at 1.1:1 in light: light edges as in dark (`dark-part-base`, `dark-part-share`). Changes an approved look: show it.
+- 15 typed-in strengths are tokens in `[view3d.faded]`, the region tints in `[view3d.region] front, back, back-shade`; `palette::pick` is gone.
+  Classic's values are the same numbers. In the new look the assembly's triad fades like the others (0.275, Classic 0.235).
+Fixed in `68c5660af4`: parts round one edited in its assembly skipped the look's colours and had black edges; the midpoint mark's 11/8/5 px follow
+`sketch-mark.lit`.
+Looked at, right as it is: every Classic constant in sketch tools, triads and handles goes through `mark`, `handle` or `lit`; planes, section caps,
+compare, connectors, analysis marks read tokens; no grid is drawn in a sketch, so nothing to do there.
+Left, small: the flat pattern's bend centre line takes `edge.shaded` whatever the part's colour (flat_view.rs `flat_parts`); state mix strengths on
+faces (0.7, 0.55) are constants in shaders.wgsl, alike in all themes; `DIMS_SHOWN_AMBIENT` 0.035 (builder.rs); the 0.69 of the context slider
+(in_context.rs) is live's mapping. Not done: pictures of the combined states on the parts in context, of a wire body and of phantom edges.
+New tests: offscreen `hidden_lines_and_points_take_the_ink_of_the_part_in_front`; silhouettes `hidden_and_phantom_edges_and_wires_read_on_a_part`;
+new_look_tests `a_finished_sketchs_dashes_read_through_a_light_and_a_dark_part`; more in `a_mates_texts_take_the_ink…`. They have no counter-run yet
+except the last one.
 ## 0000. 23:00 UTC (wins over everything below)
 **23:20:** kmac green (44 mesh tests, brep clippy; only bool's gate is left for 9addee6312). Glyph ticket dropped (lead): psui's b7a04217fd did
 it; worktree look-glyphs and its branch are removed, the ticket is ticked. mk2's pictures (`win/mk2/`), both themes at 200 %: mk-thin (sharp tip, thin sheet), ds-extrude,
