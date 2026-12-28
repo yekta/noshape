@@ -330,7 +330,15 @@ fn the_linux_helper_swaps_the_binary_and_starts_it() {
     let home = scratch("helper");
     let bin = home.join("bin/noshape");
     std::fs::create_dir_all(bin.parent().unwrap()).unwrap();
-    std::fs::write(&bin, "old").unwrap();
+    // A real program, so a second copy of it can run (a coding agent's `noshape mcp`); a program of the same name from
+    // another folder is none of the update's business.
+    let shell = std::fs::canonicalize("/bin/sh").unwrap();
+    let elsewhere = home.join("other/noshape");
+    std::fs::create_dir_all(elsewhere.parent().unwrap()).unwrap();
+    std::fs::copy(&shell, &bin).unwrap();
+    std::fs::copy(&shell, &elsewhere).unwrap();
+    let running = |program: &Path| std::process::Command::new(program).args(["-c", "read line"]).stdin(std::process::Stdio::piped()).spawn().unwrap();
+    let (mut mcp, mut other) = (running(&bin), running(&elsewhere));
     let kind = Kind::LinuxTar { bin: bin.clone() };
     let staged = prepare(&release, &kind, &home.join("cache"), &identity(), &|_, _| {}).unwrap();
     let list = home.join("reopen.json");
@@ -341,10 +349,17 @@ fn the_linux_helper_swaps_the_binary_and_starts_it() {
     std::thread::sleep(std::time::Duration::from_millis(200));
     noshape_update::apply(&staged, &list, pid).unwrap();
     let t = std::time::Instant::now();
-    while std::fs::read_to_string(&bin).unwrap_or_default() == "old" && t.elapsed() < std::time::Duration::from_secs(10) {
+    let log = || std::fs::read_to_string(staged.payload.parent().unwrap().join("update-helper.log")).unwrap_or_default();
+    while !log().contains("helper: closing") && t.elapsed() < std::time::Duration::from_secs(10) {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     assert!(std::fs::read_to_string(&bin).unwrap().contains("noshape 0.0.2 (test)"), "the binary wasn't swapped");
+    assert!(log().contains("helper: swapped"), "no log beside the download: {}", log());
+    assert!(log().contains(&format!("({})", mcp.id())), "the other copy wasn't closed: {}", log());
+    assert!(!mcp.wait().unwrap().success());
+    assert!(other.try_wait().unwrap().is_none(), "a program outside the install was closed: {}", log());
+    other.kill().unwrap();
+    other.wait().unwrap();
     gone.wait().unwrap();
     let _ = std::fs::remove_dir_all(home);
 }

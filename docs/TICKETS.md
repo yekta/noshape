@@ -8033,7 +8033,7 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   end apparently coincident with the Right plane seen edge-on, which makes Vertical redundant); ours makes one
   COINCIDENT and a VERTICAL. What the second coincident joins is asked (live REQUESTS 20:22 (2)); the only differing
   state of the run's 288 Part Studio scenarios that is ours to fix.
-- [ ] P2 UPDATE-HELPER-LINUX-PARITY (lead; the same-app rule) the update helper behaves differently on Linux than the Windows one
+- [x] (psui 12-28: both held on Linux, and on macOS too: each helper now writes update-helper.log beside the download (the .deb's own output in update-install.log) and closes the other copies still running from the replaced program once the new one is in place, so an MCP client that connects again gets the new version; the version being left brings the helper, so it works from the first update out of the version that has this) P2 UPDATE-HELPER-LINUX-PARITY (lead; the same-app rule) the update helper behaves differently on Linux than the Windows one
   after 8b5fcd9c: (1) **no update-helper.log on Linux** — update-helper.sh logs only when NOSHAPE_UPDATE_LOG is set (the test
   harness's), so a real update leaves nothing beside the download (Windows: always logs there); (2) **other noshape copies are not
   closed** — a `noshape mcp` started from the install keeps running the replaced binary (/proc/<pid>/exe "(deleted)"), so an MCP
