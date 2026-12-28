@@ -991,7 +991,8 @@ fn propagation_off_next_to_corner_fillets() {
 fn a_round_beside_a_boss_stops_at_its_wall_as_live() {
     // The plate, the side's far end picked, the base's volume, then propagation on and off: faces, edges, mm3.
     type Side = (usize, usize, f64);
-    let plates: [(&str, [f64; 4], &[f64], f64, Side, Side); 3] = [
+    type Plate = (&'static str, [f64; 4], &'static [f64], f64, Side, Side);
+    let plates: [Plate; 3] = [
         ("end", [0.0, 80.0, -17.0, 17.0], &[-17.0, 17.0], 45358.4055, (8, 16, 45212.1377), (8, 16, 45212.1377)),
         ("middle", [-60.0, 80.0, -17.0, 17.0], &[-17.0, 17.0], 61218.8042, (11, 23, 60964.7976), (10, 21, 61072.5004)),
         ("one side", [-60.0, 80.0, -17.0, 40.0], &[-17.0], 93418.8042, (10, 21, 93164.79), (9, 19, 93272.4941)),
