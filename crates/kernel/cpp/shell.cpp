@@ -4885,13 +4885,24 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     if (sign > 0 ? n_out == 0 || n_in > 0 : n_in == 0 || n_out > 0)
       return no("the offset goes the wrong way");
   }
-  BRepOffset_MakeSimpleOffset& mk = groups.front().offset;
+  // (Kept faces that touch nowhere, a pipe's outside and its bore, move together: each cap's rims lie on both.)
+  std::vector<SmoothGroup> whole;
+  if (groups.size() > 1 && sharp.IsEmpty())
+  {
+    whole.emplace_back();
+    whole.back().open = open;
+    whole.back().offset.Initialize(open, (old_shell.Orientation() == TopAbs_REVERSED ? -sign : sign) * t);
+    whole.back().offset.Perform();
+    if (whole.back().offset.GetError() != BRepOffsetSimple_OK)
+      return no("the simple offset failed");
+  }
+  BRepOffset_MakeSimpleOffset& mk = (whole.empty() ? groups : whole).front().offset;
   Bnd_Box bb;
   BRepBndLib::Add(so, bb, false);
   const double size = std::sqrt(bb.SquareExtent());
   // (An opening's edge moved off its plane: the kept face beside it doesn't stand upright on it.)
   for (const TopoDS_Shape& f : removed)
-    for (TopExp_Explorer e(f, TopAbs_EDGE); e.More() && !past_openings; e.Next())
+    for (TopExp_Explorer e(f, TopAbs_EDGE); e.More() && !past_openings && sharp.IsEmpty(); e.Next())
       if (const TopoDS_Shape img = mk.Generated(e.Current().Oriented(TopAbs_FORWARD)); !img.IsNull() && img.ShapeType() == TopAbs_EDGE)
         past_openings = !on_plane(TopoDS::Edge(img), BRepAdaptor_Surface(TopoDS::Face(f)).Plane(), size);
   if (past_openings || !sharp.IsEmpty() || sign > 0)
