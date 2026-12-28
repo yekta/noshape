@@ -3,7 +3,23 @@
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 13:25 UTC 28 Dec (wins over what is below)
+## Newest state, 13:27
+
+- agent/design-even tip `7105813a0c` (31 commits; the last 6, from `ea8f3f9ca1`, never compiled or run). New: size tests also open the
+  sketch's Text / Insert image / Insert DXF (`every_box_of_the_sketchs_dialogs…`), the flat view's Select other, Hide/show context
+  instances, assembly's Select other, Mirror strategy, Edit standard content, the mate bar, an instance's configuration, and the
+  drawing's Broken-out section (before and after its profile). The mate bar's items are all 32 px (28 and 32 stood side by side).
+- Not opened by a size test yet: the drawing's and the assembly's Section edit, Variable Studio's IDs.
+- spark at 13:27: look-sketch's part-studio tests run (13:09 on, working normally); then a slot ticket; then my clippy, the first
+  waiting build (cargo pid 446121). Its `timeout` (446119) is paused (SIGSTOP) so that it doesn't end while waiting;
+  `spark:tmp/design/evcont.sh` lets it go on when cargo has ended (it may then print EXIT 124 though clippy finished: read
+  `evt-clippy.log` itself, and start `evt.sh` again with the crates if it stopped there). The newest files were copied to spark's
+  source by hand, so this clippy covers the tip.
+- New picture scene `own6-default-tolerances` in spark's `sv200` (needs an app built from this tip): add it to a list with the
+  retakes of shortcuts and parts-multi-properties.
+- The four pieces (`687a467cd7`) still wait in the landing queue; main has nothing of them at 13:27.
+
+## State at 13:25 UTC 28 Dec (wins over what is below)
 - The four pieces are queued to land as 687a467cd7 (rebased by hand onto psui's landed commits); not on main at 13:19.
 - agent/design-even, tip 07af7256b6, 27 commits. Once the pieces are on main: `git rebase --onto origin/main bde4f3a674`.
   Its last two commits (Select default tolerances as a card, seven more dialogs in the size tests) are neither compiled nor run.
