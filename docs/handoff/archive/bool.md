@@ -8351,3 +8351,7 @@ A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2d67d7eb62 (the bo
 B0. REBASED 13:07: parked/bool-housing2 = 764d034acf = the long splines and the housing (5 commits) on the stack 2d67d7eb62; it replaces bool-longspline 8ff7df4a1f
    and bool-housing ee6ab80fed named below. Driver vb/ws.h2. Neither its Rust tests nor its gate have run. bool-planar is still on the old commits.B1. LEFTOVER PICKS: redo, ps and all are through (c2/gate/rep/*.log, not judged yet); "slow" lost its connection 13:27: NOT RUN, again after core's gate
    (vibe2 `~/bin/slot bash tmp/bool/g1225/tick.sh slow`). "ALL END" in run2.out doesn't mean slow ran.
+## Taken out of the handoff 12-28 14:23 UTC (finished or replaced)
+B2. QUIET TIME: SHELL-SPROCKET-OUTWARD (c2/tooth: public sprocket, face 4 tip, 73 gullet, 32 flat; W_METHOD=5 forces the offset sheets; five.out "FIVE END").
+   Outward the sheets run only where the opening joins a neighbour smoothly, so the slabs get it (over 96 s of CPU). Draft: parked/bool-sprocket.
+   boolean.cpp:15476 warns with Apple clang (captured structured bindings, on main since 37a0b703700): mend with the next kernel change.

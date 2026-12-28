@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 13:56 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 14:23 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 13:56 UTC)
+## RESUME HERE (12-28 14:23 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A. LEAD'S PLAN (13:26): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first. ymini2 is back
    (13:36; core's picks go first there), ymini off limits until 17:40: core's gate runs wholly on vibe2; for the stack the kernel suite on vibe2 is enough, a Mac run is a bonus.
@@ -17,7 +17,7 @@ A. LEAD'S PLAN (13:26): core's fillet change AND the Shell stack both go into 0.
    c2/mc/tickets). Step script: c2/mc/mc-step.sh = vibe2 trim/mc.sh. A trial in small ran
    through on vibe2 13:41 (c2/mc/dry, all seven kinds of part, rc 0). Send the lead pair1's ticket pid once it is queued.
    ITS TICKETS MUST BE QUEUED BEFORE 17:12 (the nightly tests queue then). Tell the lead at 15:00 if the baseline hasn't started building.
-   Baseline 4th in vibe2's build queue 13:54 (a paused build there goes on by itself: don't restart it): unit bool-mcb -> c2/mc/base.out "BASE OK" (c2/mc/base2.sh, up to five tries); it must be there before the sha comes.
+   Baseline 3rd in vibe2's build queue 14:21 (qa-bisect building, then lead-samefile, skasm-next) (a paused build there goes on by itself: don't restart it): unit bool-mcb -> c2/mc/base.out "BASE OK" (c2/mc/base2.sh, up to five tries); it must be there before the sha comes.
    core's changed place + dock's "USB Pencere R" (253 ms in v0.4.120) and "Kapak Alt R" (156 ms) by name in the times. Tell core keepvert goes with bool-sewn's gate.
 A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). The three red tests are mended:
    hose cups (all four faces as live: 30, 22, 41, 33), bent pipe (main fails too; now two walls, half the pipe's volume). Outward corners: 2044cab286, 1099d73245 (table),
@@ -45,9 +45,13 @@ B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 o
    (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133 (-30.4021 -3.3864 21.33) out 1 mm Ok -> Error between two OLD programs: run
    again with 0.4.118, 0.4.120, cli-main, cli-seal: unit bool-pool -> c2/gate/rep/pool.out "POOL END". A real lost Ok: to the lead with the case.
    "slow" (g1225/tick.sh slow) and hv/run2.sh: ended by vibe2's guard 13:30 while waiting, NOT RUN; queue again after core's gate.
-B2. QUIET TIME: SHELL-SPROCKET-OUTWARD (c2/tooth: public sprocket, face 4 tip, 73 gullet, 32 flat; W_METHOD=5 forces the offset sheets; five.out "FIVE END").
-   Outward the sheets run only where the opening joins a neighbour smoothly, so the slabs get it (over 96 s of CPU). Draft: parked/bool-sprocket.
-   boolean.cpp:15476 warns with Apple clang (captured structured bindings, on main since 37a0b703700): mend with the next kernel change.
+B2. QUIET TIME: OFFSET SHEETS SOONER, parked/bool-sheetfast 59fb53e2ce (draft, on parked/bool-housing2; sources c2/ss3, driver vb/ws.s5). Same bodies so far, sooner:
+   meet_at_corners measured every pair of joined edges (a box test first now), points told by outlines (BRepTopAdaptor_FClass2d), balls and rings
+   know themselves how far a point is (Spread::straight/feet), a ring's or ball's volume by nine points a turn (common.cpp inner_round). Public sprocket (c2/tooth, W_METHOD=5
+   forces the sheets), CPU s: tip 2 mm 103 -> 59 (7,104.1513 mm3), tip 1 mm refused 49 -> 29, gullet 1 mm over 84 -> 54 (3,190.4822). Tip at 1 mm: find why it is refused.
+   Running: all 728 made-up rows (unit bool-rows5 -> c2/ss3/rows/s5/rows "ROWS END"; `python3 c2/ss3/cmp.py s5`: 66 rows 14:23, 0 off the table); a shorter run-on
+   (unit bool-run4 -> c2/tooth/run4.out "RUN4 END"): the general fuse of the 104 sheets is what is left (~22 s), each runs on 4 walls all round, a 4 mm2 flank gets 227 mm2.
+   Only if the bodies stay the same: per face as far as its own edges' angles need. Then the private corpus (211), Rust tests, and land with housing2 after the stack.
 B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
    sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
    main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).
