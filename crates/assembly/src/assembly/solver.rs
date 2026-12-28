@@ -1851,6 +1851,8 @@ fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
             continue;
         }
         let seam = pose.transform_point(seam);
+        // (The axis points to the seam's end, whichever way the kernel stores it.)
+        let axis = if (seam - centre).dot(axis) < 0.0 { -axis } else { axis };
         let along = (seam - centre).dot(axis);
         let lying = (axis - normal * axis.dot(normal)).length();
         let laid = if lying > TANGENT_LIES { axis - normal * axis.dot(normal) } else { HALF_TURN_W.cross(normal) };

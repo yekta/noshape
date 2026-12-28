@@ -487,3 +487,28 @@ fn a_tangent_mate_lays_a_pin_on_the_face_unless_flipped() {
         let _ = std::fs::remove_file(&path);
     }
 }
+
+/// Live asm41-tangent s5, s9 (and hm1228-asm-tangent-raised s32): a pin extruded beside a block, its side Tangent to the
+/// block's top: the pin falls to (-3.38, 16.97, 26.72), its Z to (0.195, -0.981, 0), flipped to (112.04, 39.96, 13.28).
+#[test]
+fn a_tangent_lays_an_extruded_pin_where_live_does() {
+    let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    for (flip, to, z_to) in [(false, [-3.3797, 16.9733, 26.7171], [0.1953, -0.9807, 0.0]), (true, [112.044, 39.956, 13.283], [0.1953, -0.9807, 0.0])] {
+        let path = std::env::temp_dir().join(format!("noshape-tangent-live-{flip}-{}.noshape", std::process::id()));
+        let mut ctx = Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["pin-block-apart"]).unwrap();
+        let faces = call(&mut ctx, "assembly_entities", json!({ "instance": "Part 2 <1>", "kind": "faces", "surface": "cylinder" }));
+        let side = faces["faces"][0]["id"].as_str().unwrap().to_string();
+        let top = face(&mut ctx, "Part 1 <1>", [0.0, 0.0, 1.0]);
+        call(&mut ctx, "assembly_mate", json!({ "type": "tangent", "flip_primary": flip,
+            "a": { "instance": "Part 2 <1>", "entity": side }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+        let list = call(&mut ctx, "assembly_list", json!({}));
+        let pin = list["instances"].as_array().unwrap().iter().find(|i| i["name"] == "Part 2 <1>").unwrap().clone();
+        let n = |k: &str, i: usize| pin[k][i].as_f64().unwrap();
+        let (x, y, z, w) = (n("rotation", 0), n("rotation", 1), n("rotation", 2), n("rotation", 3));
+        let axis = [2.0 * (x * z + w * y), 2.0 * (y * z - w * x), 1.0 - 2.0 * (x * x + y * y)];
+        let at = [0, 1, 2].map(|i| n("translation", i));
+        let _ = std::fs::remove_file(&path);
+        assert!(near(at, to, 2e-3) && near(axis, z_to, 2e-4), "flipped {flip}: at {at:?}, Z {axis:?}, live {to:?}, {z_to:?}");
+    }
+}
