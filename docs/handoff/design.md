@@ -1,9 +1,28 @@
-# design: current state (2026-12-28 15:43 UTC)
+# design: current state (2026-12-28 15:53 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 15:43 (read this first)
+## Newest state, 28 Dec 15:53 (read this first)
+- **design-even tip 1af9bff902**, synced to spark while ticket 1602329 was parked (its run takes it). Syntax and guard green, still NOT compiled.
+  New: Add items to release: a part starts further in than its Part Studio, whose row answers the pointer; Tabs panel: a folder's arrow stands inside its
+  row's fill, compact rows start behind it. New look only by the code.
+- **The old "still to check in the code" list is done**: Instance properties' line, the weld symbol's fields and Drawing properties' title are right in design-even
+  already; Configuration's "field beside a 28 px one" was a tooltip; the Tabs panel's rows have their room. Dark pictures of lk/a1 looked at too: they
+  show main's app, so nothing more is to be had from them. The next look needs the new app.
+- **Found, for NO-TINY-ICON-BUTTONS**: Configurations' two "…" (filter row `cfg-panel-more`, an input's header `cfg-more-…`) stand 6 px out of line with
+  each other; put both at the row's end with `row_end`. The header's "Configure features" is 28 in a row whose line is 2 px under it.
+- **Off-scale margins**: `spaced(own)` in margins and paddings is 1915 places, about 900 off the scale (not 130). Don't change them one by one: measure in the new
+  app's shapes where edges in one card differ by 1 to 3 px, and fix those.
+- **LONG-HELP-OUR-OWN-WORDS, prepared, no text written yet**: the ticket's list is /root/keep/lead/long-texts-1228.tsv (41 rows; errors and one-line tooltips
+  stay). It misses these, same rule: config_panel.rs 1264 (no variables), 1432 (no configurations), 3220 (no custom tables), 3973 (filter help);
+  assembly_standard.rs 504 and 749-760 (auto-size and insert tips); drawing_panels.rs 150, 151, 457 (empty inspection and MBD tables); release_prefs.rs 300
+  (approvers); prefs_general.rs 403-413 (the Labs terms: ask the lead, they may count as legal text); material_library_view.rs 162-165 and 259;
+  theming.rs 354. Several texts stand twice, the second time in what the UI script reads: change both. Translations go into own-<code>.tsv, eight languages.
+  Rules as in lead-toolsearch's DESIGN.md "Words": one to three short plain sentences, facts checked against the feature.
+- main at 15:47: neither the pieces (687a467cd7) nor lead-toolsearch. vibe2 was at load 50, ymini2's and spark's tickets of mine parked: no compile possible.
+
+## State at 15:43
 - **New user rule (12-28, from the lead)**: no small icon button without room around it anywhere in the New look. Show/hide eye, ×, pin, arrow and so on:
   a square target as high as its row or field, at the very end, with a hover shape 2 px inside it whose corners follow the row's. The lead does the × and
   the row eyes now (`noshape_ui::field_x`, `noshape_ui::row_end` in crates/ui/src/form.rs, worktree lead-toolsearch): don't build another. **I take the
