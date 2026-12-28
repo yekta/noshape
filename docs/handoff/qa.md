@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 09:23)
+# QA handoff (agent qa; current state only, updated 2026-12-28 10:39)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 09:56; wins over everything below)
+## START HERE, NEWEST (12-28 10:39; wins over everything below)
 **0.4.121 (lead 09:47): the verdict must be in before 16:57.** Each piece is checked as soon as it is in a green build, so only the rest is left at the end.
 - Unit **qa-auto121** (bin/auto121.sh, until 15:40; stop: `touch compat/pieces/stop`; log compat/pieces/auto.log): a piece found in /root/green by its commit's
   subject -> that app to vibe2 (bin/greenapp.sh), its recordings against v0.4.120 (run121.sh), and for Shell, skasm and core also that commit's CLI,
@@ -17,11 +17,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   code is the same, and plays only what a later commit can still change (bin/left121.py -> compat/left121.txt). None of these scripts has run to its end yet.
 - Unit qa-warmcli builds main's CLI on vibe2, so that later builds are short.
 - qa-p1base and qa-next were stopped 09:53 (run121.sh plays each miss on v0.4.120 anyway): the never-played takes go on after the verdict (bin/after-hat15.sh).
-**hat15:** qa-fm4 first plays two takes with pictures (vibe2 ~/tmp/qa/shots), then bin/chamf.py saves the exact faces, edges and STEP of features 71 to 75 (vibe2
-~/tmp/qa/chamf, private): work the seat lip's 45 degree cut out by hand (v0.4.43 takes off 5,542.680 mm3, v0.4.120 5,537.038), then the meshes; tell the lead.
-**New look trial:** 22 of 36: 14 match, 2 the same in both looks, 6 differ. Tooltips under a resting pointer (3) and a menu lying under it (export-iges) are no
-fault. Open until the pictures: asm-standard-content-edit-instance s4 (a click in the empty view doesn't place the bolt in New; Classic and live do) and
-ver-repair-close-zoom s4 (the one-row menu opens with its row lit). newlook/whole/showdiff.py `<take>` shows a difference step by step.
+**hat15 done (10:39):** v0.4.120 is right, v0.4.43's volumes were short (legs 1.11, lip 0.39 mm3 by base area x depth; the chamfer nearer to an exact 5 mm cut: 5,527.50 /
+5,537.04 / v0.4.43 5,542.68). Ticket CHAMFER-SPLINE-WALL-WIDE (core, P3). Left: the Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh after the verdict (vibe2 ~/tmp/qa/finemesh.py;
+fm5.sh isn't needed any more).
+**New look trial done (10:39):** 28 of 36 played (cap), 17 match, 2 the same in both looks, 9 differ, no P1: tooltips and a menu under a resting pointer, a view that is a little smaller
+(fc478: both corners snap to the axis; drag16-asm-parallel), the player's fixed pixel for `empty` (PLAYER-EMPTY-PIXEL-NEW-LOOK, psui, P2: 736 takes, so BEFORE the whole run) and
+NEW-LOOK-REPAIR-MENU-LIT (design, P3). Whole run: 2,326 takes at about 63 s = about 40 h of one app at worst (newlook/whole/cover.list; bin/wholego.sh), after the verdict.
+**vibe2 (lead 10:28):** order: 0.4.121's recordings (REPLACERELATEDSINCE, SHELL, NEXT3), then the rest. The long nightly run waits until 17:10. relstatus-0.4.120 ended (docs121.sh plays
+v0.4.120 itself). qa-left was stopped 10:29: after the verdict again with `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left). Deleted there: cw119, old takes, apps, CLIs, releases 0.4.112-116.
 
 ## Before that (12-28 09:23)
 **0.4.121's verdict starts with one command** (needs only the commit; builds the CLI and the app in worktree qa-bisect, which must stay):
