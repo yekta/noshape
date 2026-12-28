@@ -2889,6 +2889,18 @@ fn a_rows_appearance_takes_the_selected_face_too(cx: &mut TestAppContext) {
     let extrude = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id))).unwrap();
     let targets = l.view.update(cx, |v, cx| v.studio(cx).unwrap().appearances.iter().map(|a| a.target.clone()).collect::<Vec<_>>());
     assert_eq!(targets, vec![noshape_model::partstudio::AppearanceTarget::Faces(vec![face, Reference::Feature(extrude)])]);
+    // The Appearances panel has it under each part, with the whole count (live hm1228-appsel: "7 selections" twice).
+    l.view.update(cx, |v, cx| {
+        v.right_panel = Some(super::config_panel::RightPanel::Appearance);
+        cx.notify();
+    });
+    draw(cx, l.window);
+    let (rows, made) = cx.update(|cx| {
+        let v = l.view.read(cx);
+        (v.ui.appearance_rows.clone(), v.feature_geometry(extrude).iter().filter(|r| matches!(r, Reference::Face(_))).count())
+    });
+    let count = format!("{} selections", made + 1);
+    assert_eq!(rows, ["Part 1", "Face appearance 1", &count, "Part 2", "Face appearance 1", &count, "Part 3"]);
 }
 
 /// Live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo: a Boolean's row menu offers
