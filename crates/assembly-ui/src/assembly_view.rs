@@ -4235,23 +4235,19 @@ impl AssemblyView {
                 // A part of a flexible subassembly is dragged on its own (Onshape).
                 let nested = (2..=t.path.len()).rev().map(|n| t.path[..n].to_vec()).find(|p| self.result.prepared.is_flexible_child(p));
                 let (origin, dir) = self.viewport.read(cx).ray(*position);
-                // Grab point: where the pointer meets the part (live 3d.json part_drag: a Revolute pin turns by its
-                // lever arm from the axis), else the closest point on the ray to the instance's bounds centre.
-                let hit = self.ray_hit(*position, |path| path[0] == top && nested.as_ref().is_none_or(|k| path.starts_with(k)), cx);
                 let center = match &nested {
                     Some(k) => self.result.occurrences.iter().filter(|o| o.path.starts_with(k)).filter_map(|o| o.world_bounds()).fold(None, |acc: Option<(DVec3, DVec3)>, (a, b)| Some(acc.map(|(x, y)| (x.min(a), y.max(b))).unwrap_or((a, b)))),
                     None => self.result.instance_bounds(top),
                 }
                 .map(|(a, b)| (a + b) * 0.5)
                 .unwrap_or(DVec3::ZERO);
-                // A part left only turning about a Revolute is held at the pointer's ray where it crosses the screen-parallel
-                // plane through the part's centre, and turns to bring that point nearest the pointer on screen (live
-                // hinge-drag-anchor-1130: 18 drags within 1.4°; rev-drag-1127's pin within 0.3°).
-                let revolute_only = nested.is_none()
-                    && self.result.solved.instance_dof.get(&top) == Some(&1)
-                    && self.assembly(cx).is_some_and(|a| a.mates.iter().any(|m| m.mate_type == MateType::Revolute && (m.a.instance == top || m.b.instance == top)));
+                // Held where the pointer's ray crosses the screen-parallel plane through the part's centre, whatever was
+                // pressed, and brought nearest the pointer on screen (live hinge-drag-anchor-1130: 18 drags on a Revolute
+                // within 1.4°; hm1227-asm-limturn, -slot6-pinfixfirst and -pinfixsecond on a Pin slot within 0.3°).
                 let at_centre = origin + dir * (center - origin).dot(dir);
-                let grab = if revolute_only { at_centre } else { hit.unwrap_or(at_centre) };
+                // A flexible subassembly's part: where the pointer meets it.
+                let hit = nested.as_ref().and_then(|k| self.ray_hit(*position, |path| path.starts_with(k), cx));
+                let grab = hit.unwrap_or(at_centre);
                 let pose = match &nested {
                     Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),
                     None => self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default(),

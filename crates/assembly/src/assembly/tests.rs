@@ -455,9 +455,8 @@ fn a_slider_drag_follows_the_pointer_on_screen_in_an_iso_view() {
 
 /// Live asm drag probes 4 (request 1870): a block on a Ball to a fixed one
 /// turns as an arcball about the ball's centre: dragged in the top view past
-/// its reach, the grabbed corner points at the pointer in plan and tilts by
-/// asin((d / 2) / R), R² = p0² + (d / 2)² (d: its height over the centre,
-/// p0: its plan offset), whatever the distance.
+/// its reach, the grabbed point points at the pointer in plan and tilts by asin(d / R), whatever the distance (d: the
+/// height of the part's centre over the ball's, where the point is held; R: the point's distance from the ball's centre).
 #[test]
 fn a_ball_drag_turns_as_an_arcball() {
     let f = doc_with(vec![block_studio()]);
@@ -476,12 +475,12 @@ fn a_ball_drag_turns_as_an_arcball() {
     assert!(res.mates[0].ok, "{:?}", res.mates[0].message);
     let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
     let pose0 = eval::placement_to_frame(&start[&InstanceId(2)]);
-    // The ball's centre: the fixed block's top face centroid; the grabbed point: B's far top corner.
-    let grab_local = DVec3::new(0.04, 0.02, 0.01);
+    // The ball's centre: the fixed block's top face centroid; the grabbed point: B's far top corner, held at B's centre.
+    let grab_local = DVec3::new(0.04, 0.02, 0.005);
     let g0 = pose0.transform_point(grab_local);
     let centre = DVec3::new(0.02, 0.01, 0.01);
     let (r0, d) = (g0 - centre, (g0 - centre).z);
-    let radius = (r0.x * r0.x + r0.y * r0.y + d * d / 4.0).sqrt();
+    let radius = r0.length();
     for far in [0.05, 0.2] {
         let to = g0 + DVec3::new(far, far * 0.5, 0.0);
         let opts = SolveOptions { drags: vec![(InstanceId(2), grab_local, to)], drag_view: Some(DVec3::Z), start: Some(start.clone()), skip_dof: true, ..Default::default() };
@@ -492,8 +491,18 @@ fn a_ball_drag_turns_as_an_arcball() {
         let plan = (to - centre).truncate().normalize();
         assert!((g.truncate().normalize() - plan).length() < 1e-9, "points at the pointer in plan: {g:?}");
         let tilt = (pose.rotation * DVec3::Z).angle_between(DVec3::Z);
-        assert!((tilt - ((d / 2.0) / radius).asin()).abs() < 1e-9, "{far}: tilt {}°", tilt.to_degrees());
+        assert!((tilt - (d / radius).asin()).abs() < 1e-9, "{far}: tilt {}°", tilt.to_degrees());
     }
+    // Seen askew (live hm1227-asm-balledit2 s18): pressed (5, -5, 10) mm off the ball, 200 px right and 60 up.
+    let (view, up) = (DVec3::new(-0.433013, 0.75, -0.5), DVec3::new(-0.25, 0.433013, 0.866025));
+    let pressed = centre + DVec3::new(0.005, -0.005, 0.01);
+    let held = pressed + view * (centre + DVec3::Z * 0.005 - pressed).dot(view);
+    let to = held + (view.cross(up) * 200.0 + up * 60.0) * 0.064755e-3;
+    let opts = SolveOptions { drags: vec![(InstanceId(2), pose0.inverse().transform_point(held), to)], drag_view: Some(view), start: Some(start.clone()), skip_dof: true, ..Default::default() };
+    let (s, _) = res.prepared.solve_drag(&opts, &[held], true);
+    let turn = eval::placement_to_frame(&s.placement(InstanceId(2)).unwrap()).rotation * pose0.rotation.inverse();
+    let live = DQuat::from_axis_angle(DVec3::new(-0.7403, 0.6720, 0.0189).normalize(), 44.782f64.to_radians());
+    assert!(turn.angle_between(live) < 0.4f64.to_radians(), "{:.2}° off live's turn", turn.angle_between(live).to_degrees());
 }
 
 #[test]
