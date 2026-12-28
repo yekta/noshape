@@ -1,57 +1,59 @@
-# look: handoff (2026-12-28, 13:56 UTC)
+# look: handoff (2026-12-28, 14:30 UTC)
 
-**13:56 UTC Dec 28, FIRST (wins over everything below):**
-- **`agent/look-round` `48e8c2ff` failed in the land queue: the fault is in the test's model, not in the app.** Std flips a new Remove (ops/feature.rs:826) and the test gave no direction, so
-  its tool lay below the part and cut nothing. Fix `032398e29e` (one line: `"oppositeDirection": false`), in clone next as `510ce2ce2b`. Unit look-round1 runs the test on vibe2 with it (fixed file copied
-  into `~/agents/look-mesh/src` while its ticket waited) -> `round.finished`. Green: `landv.sh look-mesh`, sha to the lead (by 14:30 -> 0.4.121, else 0.4.122). Not green: no landing.
-  vibe2 `~/agents/look-keep/round`: delete once landed.
-- 13:30: vibe2 killed the first build (SIGKILL in `acadrust`, 2 GB free, load 78), no verdict. Units look-round2 (vibe2, same tree, -j 3 -> `round2.finished`, the one that counts for landing) and look-roundsp
-  (spark, clone next `510ce2ce2b` -> `roundsp.finished`). `r2-psui.finished` (3d974aca09, without the fix): 1522 passed, only the round test failed, the callout, draft arrow and dash tests green.
-- **13:56, the landing runs by itself:** unit look-landround waits for a green round test (`round2.finished` on vibe2, building since 13:46, or `roundsp.finished` on spark) and lands `032398e29e` + `48e8c2ff` with
-  `--no-precheck` (lead's yes) -> `landround.finished`. Queued by 14:45 -> 0.4.121, else 0.4.122. Then: stop unit look-roundsp and its ticket on spark if it still waits; delete vibe2 `~/agents/look-keep/round`.
-- **Coding till 17:10 (lead, 13:49): four controls that do nothing**, from psui. Branch **`look-dead`**, worktree `/root/look-scratch/look-dead` (belongs to clone `next`), from cand/0.4.121 `c5fc685e80`; rebase on
-  main once design's screens are there; for 0.4.122 or later; change the owner in the tickets when landing. Live first; not recorded -> request in REQUESTS.md; crates/ui; a test each, an op where missing.
-  1. INSERT-RESULTS-AS-LIST-DEAD: psui coded it with a test (`psui-hslist` `e758cae3bc`), live2 11:0x agrees (relay `live2-c153-0750.md` ~8290). Don't write it twice; tell the lead psui has it.
-  3. APPEARANCE-CUSTOM-COLOR-DEAD: psui coded it (`psui-custcol` `0ab2029a48`, `psui-notecust` `12da3c623a` for the drawing), live2's takes agree. Same.
-  2. ASM-INSERT-CONFIG-NUMBER-FIXED: live2 13:44 has first readings and asks not to code from them; wait for the repeat of hm1228-asm-insert-cfgvar. Ours: `render_insert_config`, assembly_behaviors.rs 5097.
-  4. DEFAULT-TOLERANCES-SEARCH-DEAD: live's search there isn't recorded; request at the end of REQUESTS.md (look 13:54). The Form picker's search is (behaviours.md 39651; select_item.rs).
-     Not depending on it, written, NOT compiled: op `part_default_tolerances` (parts.rs, `inspection_rows` in export.rs, example, e2e `default_tolerances_are_selected_and_removed`). To do: compile and
-     test on spark, `UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::` for AGENT_API.md.
-- **Mesh stack = `eb33e47cd3`** (agent/look-mesh2, look-mesh-rest, look-mesh-gate, clone mrest): `54c66d33bc` + a clippy fix in kernel's mesh_repair.rs test. kmac3 on `54c66d33bc` (13:51, `kmac3-54c66.txt`): kernel 50 and brep 124
-  tests green, no slow body, display 12 / 6 / 1 % faster in total at quality 6 / 3 / 1, export +1 %; only clippy failed. Unit look-kmac3b runs it all again after cuttime3 -> `kmac3.finished`; gate3 (17:10) needs it green
-  (cuttime3 or kmac3b hanging = the gate doesn't start).
-- The cut outline's timing gave 0.000 ms (no GPU times on the Mac): `.y/zz_cut.rs` in look-sketch measures wall time now, unit look-cuttime3 after band4 -> `cuttime3.finished` (within 1 ms).
-- Watcher anyrun.sh runs since 13:52.
+**14:30 UTC Dec 28, FIRST (wins over everything below):**
+- **Disk (lead, 14:29; the local disk is at 83 %): do this first after the compaction.** Clear under `/root/look-scratch` what isn't needed any more: `mrest`
+  (2.3 GB), `breploc` (2.2 GB), `theme-target` (0.7 GB), and worktrees whose work has landed. Look inside before deleting, every path written out in full.
+  **mrest has one uncommitted change** (the `narrow` closure in `swap_sides`, waiting for time1s): save it with `git -C /root/look-scratch/mrest diff >
+  /root/look-scratch/swap_sides.diff` first, and check that no unit still builds from it (look-gate3l, look-late, look-kmac3b, time1s.sh). Its commit
+  `eb33e47cd3` is also `agent/look-mesh2`. Copies of private cases: list in "How to run". `breploc` holds a test program that
+  older notes below run by hand: not needed once the gate has passed.
+- **Orders (lead, 13:49 to 14:08):** for 0.4.122: my tickets ASM-INSERT-CONFIG-NUMBER-FIXED and DEFAULT-TOLERANCES-SEARCH-DEAD, then points 2, 6, 8, 9 of
+  design's step5 list. No builds on this machine; spark is the build host; vibe2 only after 17:10. Mesh tickets wait for bool's gate tonight.
+- **Round fix `30613082`** (worktree look-mesh) queued 14:04, not on main at 14:25. Landed -> delete vibe2 `~/agents/look-keep/round`, sha to the lead. Then
+  after 17:10 and with the seam test green: `git -C /root/projects/noshape-wt/look-mesh checkout -B look-seam agent/look-seam`, `landv.sh look-mesh`.
+- **`/root/look-scratch/look-dead`** (branch look-dead, HEAD `884254e897`, on `c5fc685e80` = cand/0.4.121, not on main yet). Never compiled; style guard green:
+  `572c039005` op part_default_tolerances, `8d8d61fd1e` picker's search, `e9320bb8bb` psui's results as list, then the release workflow's colours and lines,
+  the documents page (magnifier in its field, card under the side buttons), one folder icon, Preferences' texts, Compare's row inset (points 2, 6, 8, 9: coded).
+  Unit look-step5 (spark) -> `step5.finished` (check, ops tests with UPDATE_DOCS=1, UI tests, clippy): fix, rerun `step5.sh`, copy `docs/AGENT_API.md` back
+  from spark `~/agents/look-dead/src/docs/`. look-step5pics -> `win/step5`: check at 200 %, light and dark, whole windows to the lead.
+  To land: rebase on main once 0.4.121's commits are there; owners in docs/TICKETS.md about 428-433 to look, tick what is done.
+- **`/root/look-scratch/look-ins`** (branch look-ins, `44a06a5915` on `884254e897`): Insert's number and text inputs. Syntax-checked only, NOT compiled; style
+  guard green (14:28). New `assembly_insert_typed.rs`: number = QuantityInput with the
+  input's limits (red, no hover text), text = left-aligned field; a changed value left by Tab, click or Enter hides the part rows until Generate, which writes
+  the values and shows them in the workspace unit; Generate grey while typing and with a wrong value; Reset / Set to last viewed renew the fields. Test
+  `inserts_number_and_text_inputs_apply_with_generate`; ops: an assembly source's value outside its limits is refused (`source_config_in`), checked in
+  `insert_configuration_menu_and_variable_table_copy`. It follows live2's FIRST take (relay `live2-c153-0750.md` 8544); live2 asked not to code from it until the
+  repeat: **lands only when the repeat agrees.** Open there: a row / Generate / view click straight after typing (point 5), and whether the parts come back when the
+  old value is typed again (mine: no, any change waits for Generate).
+- INSERT-RESULTS-AS-LIST: lands when ctxfilter's repeat agrees. DEFAULT-TOLERANCES: my request (look 13:54, REQUESTS.md) unanswered; the tabs Current document and
+  Other documents depend on it. `relaywatch.sh 8552` watches the relay. APPEARANCE-CUSTOM-COLOR-DEAD is psui's.
+- **Clone next = `bce476ab37`** (branch look-strengths), syntax-checked only. `r2-scene.finished` (`510ce2ce2b`): theme 49 ok, scene lib 744 ok, 4 failures:
+  1. sketch line lit over a part: fixed in `1dc78bc6f1`; 4. hidden and phantom edges in dark: `dark-part-base` `#646464` (`bce476ab37`); both unproven.
+  2. `an_outline_covers_the_picked_faces_boundary_beside_it` (67 against 66) and 3. `a_picked_cylinders_sides_are_of_its_rims_ink` (0.0638 off): the messages now
+     print the pixels; decide only from them. `cr.sh` group 1 runs the three render tests first.
+  Unit look-run3 -> `r2-app`, `r2-cr1`, `r2-cr2`, `r2-cr3` (every line "fails:"), `r2-clippy`. Then r2-scene whole again, then move agent/look-onto + look-strengths.
+- **spark's queue is the lead's:** tickets in `~/.build-q-aside` come back by themselves; don't touch them.
+- **`band4.finished` (14:26): pixels of prev and new equal; with a picked outline the best frame is 0.3 to 1.1 ms slower than main's** (1.38 -> 1.71, 2.76 ->
+  3.86, 3.23 -> 3.88, 2.91 -> 3.45 ms), but the Mac's load was 11 to 23 and the unchanged frames vary by as much, so no verdict. Unit look-band5 (after
+  kmac3b): the same with 12 rounds -> `band5.finished`, compare the smallest times per case. New not slower than old -> delete zz_band.rs and `.y/` in look-faults
+  and land look-marks; slower -> make the outline cheaper first.
+- **time1s again on spark** (`time1s.sh`, unit look-time1s): tests 124 ok, clippy 0; the comparison of triangles and areas was cut off. "same triangles and areas" ->
+  commit swap_sides on the mesh stack (before the gate starts, then kmac3 again; else after it); "MESHES DIFFER" -> drop it.
+- Mesh stack `eb33e47cd3`: look-cuttime3 (within 1 ms), look-kmac3b, then from 17:10 look-gate3l and look-late (-> `gate-stack.finished`, `three.finished`).
+- Pictures coming by themselves: look-sp7pics, look-sp8pics, look-pics2 (sp14, audpics, `cost.finished`): each at 200 %, light and dark, whole windows to the lead.
+- Watcher: `bash /root/look-scratch/anyrun.sh` in the background, started again after each report.
 - **Trial rebase, 13:15: branch `look-on-design` in clone next** = my 57 commits on design's `c08840134e` (two conflicts, both from recorded resolutions; style guard and theme files green, not compiled).
   With main of 13:15 only `config_panel.rs` clashes beyond design's own four files: keep my `.map(noshape_ui::note_box)` and main's `.child(title)`, `.child(HINT)`. Do it again when design's branch is on main.
-- The mesh tickets have nothing left to code: offsets of a surface of revolution and Bezier edges are in the stack too (mesh_rust.cpp 62, 528). Next is the gate and `three.finished`.
-- ymini2 went away at 13:08 in the middle of cuttime; unit look-macback starts cuttime, kmac3 and band4 again when it answers.
-- `sildiag.finished` (13:02): the picked cylinder's missing side has 0 candidate edges: the seam is the cause, `3d974aca09` is the right fix; r2-scene proves it.
-- Goggles' large parts through the local test program `noshape_brep-f8b97efd78b1c15e`: b6p1's 147 faces and s48's 41 all meshed here, none empty. b0: 56 faces only not taken because my converter leaves out
-  ellipses. **That program reads tori, spheres and offsets as cones** (built before the reader knew them): no verdict on such faces from it (s48's many triangles were that, no fault).
-  Time on the B-spline faces is spread out, no single hot spot. So nothing of the goggles' display and export is left to code before the gate and `three.finished`.
-- Watcher `b7f1b1ugh` (anyrun.sh) runs since 13:03. Lead 13:0x: "write code: the mesh faults in the goggles model's display/export and your next open tickets".
 
 **12:48 UTC Dec 28, newest first (wins over what is below):**
 - Lead 12:22: **no build of mine on vibe2 before 17:10**; three-build outside the run slot. Units from 17:10: `look-gate3l` (gate3.sh), then `look-late` (three.sh). 12:42: building on
   spark is fine; vibe2 `~/agents/look-mesh/target` deleted.
-- **spark: one chain, `run2.sh` (unit look-run2)**, on the clone's newest commit at each step; replaces sp13, sp7, sp9cr, clip2, sp14, sp15, sp16. It first lets the diagnosis at the
-  queue's head print (-> `sildiag.finished`), then `r2-psui` (all of part-studio-ui: the callout's and dashes' tests), `r2-scene` (theme, render, scene), `r2-app`, `r2-cr1`, `r2-cr2`, `r2-cr3`
-  (`cr.sh <group>`: fixes out together, one ticket each; every test listed must say "fails:", none "NOT FAILING", no "NOTHING TAKEN OUT"), `r2-clippy` -> `<name>.finished`.
-  `pics2.sh` (after r2-app and sp8pics): `win/sp14`, `win/aud`, `cost.finished`. All green -> `git branch -f` look-onto and look-strengths to it.
 - Clone next `510ce2ce2b`, on `3d974aca09`: `704058aaf0` finished sketch's dark ink `#4c4c52` (dashes 2.5:1 on a part's shaded side, 3.1:1 computed), callout test's circle; `3d974aca09` **the picked
   cylinder's missing side**: `silhouette_edges` paired triangles by vertex number, so the seam (two copies of its vertices) never was a side; now by position. Not run yet.
 - **`agent/look-seam` `60bee792d2`**: the same fix on main (Classic has the fault too), clone worktree `/root/look-scratch/seam`. When r2-scene has `a_cylinder_has_a_side_at_its_seam_too`
   green and look-round is on main: `git -C look-mesh checkout -B look-seam agent/look-seam`, landv.sh look-mesh (its clippy runs on vibe2: after 17:10).
-- Clone mrest, uncommitted: `swap_sides` tests the angles first, without a root where both are sharp. `look-time1s` checks it on spark -> `time1s.finished` (tests 0, clippy 0, "same
-  triangles and areas"). Good and no `cuttime.finished` yet -> commit, move look-mesh2, look-mesh-rest and look-mesh-gate to it: at quality 1 the stack is by my estimate 11 % over in total, bar 10 %.
-- The Mac's order is the lead's (`mac-order.sh`): my outline timing third, then kmac3 gets a ticket of its own.
 
 ## Orders in force (lead)
-- **FIRST: land `agent/look-round` (`140d70d0b5`, worktree look-mesh) as soon as its test run is back, at 13:15 UTC at the latest; main closes for 0.4.121 about 15:00.** The run is
-  on spark since ~12:03 (look-sp13, `build:423535`): read `sp12.finished`, the part-studio-ui line: exit 0, or at least `a_round_part_stays_round_under_an_open_dialog` ok ->
-  `bash /root/look-scratch/landv.sh look-mesh`, look for QUEUED in `land-look-mesh.log`, sha to the lead. (The render line is green, the scene line has the two known failures: not this
-  branch's.) If the round test fails: fix first. Not back by 13:15: land anyway, the land queue runs the same test. It merged cleanly with main at 11:50. The run with the fix out is in sp14.
 - **Builds (lead, 11:49): none on this machine.** Always vibe2, spark or ymini2 with `tools/tiers/rb.sh` and `NOSHAPE_RB_ONLY=1`. So no `pball5.sh`, no `pz.sh` here any more: the clone mrest
   goes to vibe2 with its `.y/time.sh` (`time1.sh`, a unit). Running a binary that is there (`breploc/target/release/deps/noshape_brep-f8b97efd78b1c15e` = `8b588f1cab`) is fine.
 - Waiting for runs: one background `bash /root/look-scratch/anyrun.sh` reports whichever `*.finished` comes next (since `anyrun.seen`); start it again after each report and
