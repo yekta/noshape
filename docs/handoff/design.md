@@ -63,3 +63,6 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
 - Still open in `every_box_of_the_document_pickers…`: Upload in Select image 31 high (at 588,569), a box 62 x 30 with rounding 6 inside
   "Rotation angle" (382,174; quantity_field.rs), Add custom features' text 10 in (914,210, box 288 x 32) and 11 in (Other documents, 953,159).
 - workspace.rs:1963 (a tab's name while renamed) has its text 3 px in: 12 as everywhere, not done.
+- 08:47: red24 green (tests and clippy of the finished four pieces). Pieces 1-3 alone failed on `band_to_edge` in main.rs: piecefix.py puts the
+  new name in; tips now design-p1 `0ef022824d`, design-switch `d5b0211ad4`, design-even `fd9db960b6`. red25 starts with "clippy app of piece 3/2/1".
+  Landing the four waits only for that and the comparison (parts 4-6, then part 1 again).
