@@ -20042,14 +20042,21 @@ fn a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked(cx: &mut Test
 
 /// Live empty-query-1211 (ev1211-*-undo-redo): an empty field the feature's error asks for reads "error", active or not:
 /// a new sketch's Sketch plane, Boolean's Tools then (Subtract, Tools picked) its Targets, Shell's Faces to remove,
-/// Split's parts then (parts picked) its Entity to split with.
+/// Split's parts then (parts picked) its Entity to split with. Tag (hm1228-ps-tag-emptyred): Frame's sketch, both of a
+/// Form's parts until either is picked.
 #[gpui::test]
 fn an_empty_field_the_error_asks_for_reads_as_an_error(cx: &mut TestAppContext) {
     use noshape_model::ParamValue;
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
     // (Feature type, values set, live's query fields: label, active, state.)
     type Case = (&'static str, Vec<(&'static str, ParamValue)>, &'static [(&'static str, bool, &'static str)]);
-    let cases: [Case; 5] = [
+    let purpose = |p: &str| ("tagPurpose", ParamValue::Enum(p.into()));
+    const FORM: [&str; 4] = ["Part to add", "Part to remove", "Sketch for flat view", "Form origin mate connector"];
+    let cases: [Case; 9] = [
+        ("tag", vec![purpose("FRAME")], &[("Sketch profile", true, "error")]),
+        ("tag", vec![purpose("FORM")], &[(FORM[0], true, "error"), (FORM[1], false, "error"), (FORM[2], false, "ok"), (FORM[3], false, "ok")]),
+        ("tag", vec![purpose("FORM"), ("positivePart", ParamValue::Query(vec![]))], &[(FORM[0], true, "ok"), (FORM[1], false, "ok"), (FORM[2], false, "ok"), (FORM[3], false, "ok")]),
+        ("tag", vec![purpose("FORM"), ("negativePart", ParamValue::Query(vec![]))], &[(FORM[0], true, "ok"), (FORM[1], false, "ok"), (FORM[2], false, "ok"), (FORM[3], false, "ok")]),
         ("sketch", vec![], &[("Sketch plane", true, "error")]),
         ("booleanBodies", vec![], &[("Tools", true, "error")]),
         ("booleanBodies", vec![("operationType", ParamValue::Enum("SUBTRACTION".into())), ("tools", ParamValue::Query(vec![]))], &[("Tools", true, "ok"), ("Targets", false, "error")]),
