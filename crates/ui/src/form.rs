@@ -228,6 +228,11 @@ pub fn side_room(own: f32) -> f32 {
     if floating() { t().form.pad } else { own }
 }
 
+/// The room beside a line of text in a dialog whose fields have [`side_room`] there; Classic's `own`.
+pub fn text_side(own: f32) -> f32 {
+    if floating() { t().form.pad + t().form.text_inset } else { own }
+}
+
 /// The width of a dialog, `width` px where it has `own` px beside its settings: what [`side_room`] adds makes it wider.
 pub fn roomy_width(width: f32, own: f32) -> f32 {
     width + 2. * (side_room(own) - own)
@@ -1169,7 +1174,8 @@ pub fn row_end(cell: Stateful<Div>, own: impl Into<Pixels>, room: impl Into<Pixe
 }
 
 fn end_cell(cell: Stateful<Div>, group: &'static str, wide: f32) -> Stateful<Div> {
-    cell.group(group).flex().flex_none().items_center().justify_center().w(px(wide)).cursor_pointer()
+    // Its least width instead of `flex_none`: taffy takes a stiff item with a negative margin for 0 wide in a box that fits it.
+    cell.group(group).flex().flex_shrink_1().items_center().justify_center().w(px(wide)).min_w(px(wide)).cursor_pointer()
 }
 
 /// What the pointer lights in an [`end_cell`]: 2 px inside a shape `side` high with corners of `radius`.

@@ -124,23 +124,26 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         true => vec![v_flex().gap(px(noshape_ui::t().space.xs)).child(section("Component controls")).child(parts).into_any_element()],
         false => vec![section("Component controls").into_any_element(), parts.into_any_element()],
     };
+    let internal = d.show_internal.map(|on| {
+        crate::os_ui::checkbox(SharedString::from(format!("{}-show-internal", d.key)), "Show internal geometry", on)
+            .h(px(row_h))
+            .tooltip(crate::ui::tooltip("Show/hide internal geometry"))
+            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| toggle_internal(this, window, cx)))
+            .into_any_element()
+    });
+    let transparent = crate::os_ui::checkbox(SharedString::from(format!("{}-select-transparent", d.key)), "Select transparent geometry", d.select_transparent)
+        .h(px(row_h))
+        .tooltip(crate::ui::tooltip("Enable selection of parts, faces, and edges from transparent bodies"))
+        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| toggle(this, window, cx)))
+        .into_any_element();
+    let mut boxes = internal.into_iter().chain([transparent]);
+    let transparency: Vec<AnyElement> = match floating {
+        true => [v_flex().gap(px(noshape_ui::t().space.xs)).child(section("Transparency controls")).children(boxes.next()).into_any_element()].into_iter().chain(boxes).collect(),
+        false => [section("Transparency controls").into_any_element()].into_iter().chain(boxes).collect(),
+    };
     let body = v_flex()
         .map(noshape_ui::pane_form)
-        .child(section("Transparency controls"))
-        .when_some(d.show_internal, |el, on| {
-            el.child(
-                crate::os_ui::checkbox(SharedString::from(format!("{}-show-internal", d.key)), "Show internal geometry", on)
-                    .h(px(row_h))
-                    .tooltip(crate::ui::tooltip("Show/hide internal geometry"))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| toggle_internal(this, window, cx))),
-            )
-        })
-        .child(
-            crate::os_ui::checkbox(SharedString::from(format!("{}-select-transparent", d.key)), "Select transparent geometry", d.select_transparent)
-                .h(px(row_h))
-                .tooltip(crate::ui::tooltip("Enable selection of parts, faces, and edges from transparent bodies"))
-                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| toggle(this, window, cx))),
-        )
+        .children(transparency)
         .child(div().when(!floating, |d| d.mt(px(slider_mt))).child(slider(Slider { key: d.key, name: "transparency", t: d.transparency, tip, track }, d.drag, d.set_transparency, cx)))
         .children(components)
         .child(

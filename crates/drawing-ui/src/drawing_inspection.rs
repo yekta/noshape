@@ -420,14 +420,14 @@ impl DrawingEditor {
             }
             m
         });
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let mut body = v_flex().p(noshape_ui::spaced(3.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;
         if let Some(st) = reorder.as_ref() {
             // Live (live2 drw-inspection-reorder): the instruction, then Number: (empty until typed).
             const HINT: &str = "Enter new inspection item identifier and then select the item to renumber";
-            body = body.child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(HINT)).child(row("Number:", Input::new(st).small().map(noshape_ui::kit_field).into_any_element()));
+            body = body.child(div().px(noshape_ui::inset(6.)).mx(noshape_ui::text_inset()).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(HINT)).child(row("Number:", Input::new(st).small().map(noshape_ui::kit_field).into_any_element()));
             text.extend([HINT.into(), "Number:".into()]);
             let v = st.read(cx).value().to_string();
             if !v.is_empty() {
@@ -446,7 +446,7 @@ impl DrawingEditor {
                         .h(noshape_ui::md(26.))
                         .px(noshape_ui::inset(5.))
                         .gap(noshape_ui::card_gap(3.))
-                        .child(div().text_size(noshape_ui::text_step(12.)).child("Number:"))
+                        .child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Number:"))
                         .child(match noshape_ui::floating() {
                             true => noshape_ui::input_box(div().w(px(w + 48.)).h(noshape_ui::md(26.)).flex().items_center()).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.)).xsmall().px(noshape_ui::typed_side(0.))),
                             false => div().w(px(w)).bg(noshape_ui::role::drawing_number_field()).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(12.)).xsmall()),

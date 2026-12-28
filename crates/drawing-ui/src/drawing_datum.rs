@@ -510,7 +510,7 @@ impl DrawingEditor {
             // tooltip, the field has none.
             let empty = d.label_text.is_empty();
             body = body.child(
-                h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Label")).child(
+                h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(
                     div()
                         .id("dt-label")
                         .debug_selector(|| "dt-label".into())
@@ -691,7 +691,7 @@ impl DrawingEditor {
                     };
                     // An emptied Label is red; the header's tooltip says why (live2 drw-datum-target-panel-tips s24-25).
                     let empty = r.label.read(cx).value().trim().is_empty();
-                    let label_row = h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { noshape_ui::role::drawing_invalid_line() } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))));
+                    let label_row = h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { noshape_ui::role::drawing_invalid_line() } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))));
                     // A Custom area's row is its Label only: no origin, no
                     // positions (live 1699 (e)).
                     if matches!(r.ann.kind, AnnotationKind::DatumTarget { area: DatumTargetArea::Custom, .. }) {

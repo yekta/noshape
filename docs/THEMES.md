@@ -198,6 +198,7 @@ sm = 3
 md = 4
 lg = 6
 xl = 8
+mark = 2
 
 # One thin shadow under what floats; the line around it does the rest.
 [shadow]
@@ -921,6 +922,7 @@ The feature dialogs.
 | `form.pad` | Room at the sides of the settings, between them, and under the last. | `space.sm` |  |
 | `form.gap` | Room between its parts. | `8` |  |
 | `form.bottom` | Room below. | `4` |  |
+| `form.text-inset` | How much further in than a button or a field bare text stands: titles, names, notes, a switch's label. | `space.sm` |  |
 | `form.bleed` | How far a row reaches into `pad`. | `0` |  |
 | `form.selection-gap` | Room above a selection field, and under the last one before another setting. | `0` |  |
 | `form.aside` | Kept free at the right of a setting that has no button there. | `0` |  |
@@ -932,7 +934,7 @@ The feature dialogs.
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `form.header.height` | Height. | `size.xl.height` |  |
-| `form.header.left` | Room at the left. | `form.pad` |  |
+| `form.header.left` | Room at the left. | `form.pad + form.text-inset` |  |
 | `form.header.right` | Room at the right. | `form.pad` |  |
 | `form.header.gap` | Room between its parts. | `6` |  |
 | `form.header.fill` | Background. | `white / 0%` |  |
@@ -1191,7 +1193,7 @@ A dialog in the middle of the window.
 | `modal.form-line` | The outline of one that draws its own title row (a release candidate). | `border.subtle` |  |
 | `modal.rule` | Under its header and over its buttons. | `white / 0%` |  |
 | `modal.header` | The title row's height. | `size.xl.height` |  |
-| `modal.left` | Room at the left. | `16` |  |
+| `modal.left` | Room at the left. | `modal.pad + form.text-inset` |  |
 | `modal.right` | Room at the right. | `8` |  |
 | `modal.title` | The title's text size. | `font.size.title` |  |
 | `modal.weight` | Font weight. | `font.weight.bold` |  |
@@ -1255,7 +1257,7 @@ The Measure panel and Mass and section properties.
 | `measure.width` | The Measure panel, and its place from the graphics area's bottom right corner. | `252` |  |
 | `measure.right` | Room at the right. | `12` |  |
 | `measure.bottom` | Room below. | `12` |  |
-| `measure.side` | Room at the sides of every row; with 0 each kind of row has its own. | `12` |  |
+| `measure.side` | Room at the sides of every row; with 0 each kind of row has its own. | `form.pad` |  |
 | `measure.row` | A row's height, and a value's, a pick's or a list's in it; with 0 each kind of row has its own. | `size.md.height` |  |
 | `measure.cell` | The height of a value, a pick or a list in a row; 0: each kind has its own. | `size.sm.height` |  |
 | `measure.name` | The text size of a value's name. | `12` |  |

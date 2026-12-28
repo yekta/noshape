@@ -2095,6 +2095,7 @@ impl SelectItemPanel {
                 v_flex()
                     .flex_1()
                     .min_w_0()
+                    .when(!other && self.focused.is_none(), |d| d.pl(noshape_ui::beside_search()))
                     .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(name)))
                     .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
             )
@@ -2652,9 +2653,9 @@ impl Render for SelectItemPanel {
                             .border_1()
                             .border_color(noshape_ui::role::accent_outline())
                             .bg(noshape_ui::role::accent_soft())
-                            .map(noshape_ui::page_notice)
                             .text_size(noshape_ui::text_step(14.))
                             .line_height(noshape_ui::text_line(21.6))
+                            .map(noshape_ui::note_box)
                             .text_color(noshape_ui::role::text_action())
                             .child(format!("{changes} change{} since the last version.", if changes == 1 { "" } else { "s" }))
                             .child(
@@ -2808,7 +2809,7 @@ impl Render for SelectItemPanel {
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
                         .border_color(noshape_ui::seam(line))
-                        .child(div().id("sel-learn-fs").map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
+                        .child(div().id("sel-learn-fs").ml(noshape_ui::text_inset()).map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
                         .child(div().id("sel-learn-help").map(|d| crate::ui_script::mark(d, || "button:?".into())).cursor_pointer().child(crate::ui::glyph("help-dot", 12., noshape_ui::role::icon_help_faint())).on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx))),
                 )
             })

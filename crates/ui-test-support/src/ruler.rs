@@ -121,7 +121,7 @@ impl Ruler {
             // A tooltip lies over the settings and belongs to none.
             let tooltip = |q: &&Quad| {
                 let place = q.bounds.map(|v| px(v.0 / scale));
-                areas.iter().any(|(n, tip)| n == "placed-tooltip" && (tip.origin.x - place.origin.x).abs() < px(0.6) && (tip.origin.y - place.origin.y).abs() < px(0.6) && (tip.size.width - place.size.width).abs() < px(0.6))
+                areas.iter().any(|(n, tip)| n == "kit-tip" && tip.contains(&place.center()) && tip.size.width >= place.size.width || n == "placed-tooltip" && (tip.origin.x - place.origin.x).abs() < px(0.6) && (tip.origin.y - place.origin.y).abs() < px(0.6) && (tip.size.width - place.size.width).abs() < px(0.6))
             };
             // The card it stands on: a page's boxes behind a dialog, or under its end, are no fields of its.
             // A dialog's (60 px and more) may end right under the name, where the rest is scrolled away.
@@ -261,7 +261,8 @@ impl Ruler {
                 PaintedItem::Text { text, bounds, seen } => (*bounds, *seen, TEXT_ROOM, None, format!("{text:?}")),
             };
             let middle = bounds.center();
-            if !seen.contains(&middle) {
+            let tooltip = |(n, b): &(String, Bounds<Pixels>)| matches!(n.as_str(), "placed-tooltip" | "kit-tip") && b.contains(&middle);
+            if !seen.contains(&middle) || areas.iter().any(tooltip) {
                 continue;
             }
             // The card on top there: what was painted before it lies behind.
@@ -298,7 +299,7 @@ impl Ruler {
         self.measure_lines(&quads, scale, &names, what);
         self.measure_source_lines(&quads, scale, &names, what);
         let bar = names.iter().find(|(n, _)| n == "toolbar-card").and_then(|(_, card)| {
-            let drawn = quads.iter().find(|q| !q.background.is_transparent() && (q.bounds.map(|v| px(v.0 / scale)).origin.y - card.origin.y).abs() < px(0.1) && (q.bounds.size.width.0 / scale - f32::from(card.size.width)).abs() < 0.1)?;
+            let drawn = quads.iter().find(|q| !q.background.is_transparent() && (q.bounds.map(|v| px(v.0 / scale)).origin.y - card.origin.y).abs() < px(0.1) && (q.bounds.size.width.0 / scale - f32::from(card.size.width)).abs() < 0.1 && (q.bounds.size.height.0 / scale - f32::from(card.size.height)).abs() < 0.1)?;
             Some((*card, drawn.corner_radii.top_left.0 / scale))
         });
         // Drawn anew, so that no cached view leaves its texts out.
@@ -306,7 +307,7 @@ impl Ruler {
         cx.run_until_parked();
         let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         self.measure_edges(&items, scale, &names, what);
-        for q in quads {
+        for q in &quads {
             let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
             let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
             let ring = q.background.is_transparent() && q.border_widths.top.0 / scale > 1.5;
@@ -323,9 +324,10 @@ impl Ruler {
             if self.steps.iter().any(|&(h, r)| (is(h, height) || is(h - self.gap, height)) && (round || is(r, radius)) || segment(h, r) || around(h, r)) {
                 continue;
             }
-            // A table's first row has the table's top line over it.
+            // A table's first row has the table's top line over it; the line under it is its own or its cells'.
             let over = q.border_widths.top.0 / scale;
-            if radius == 0. && over > 0. && q.border_widths.bottom.0 > 0. && self.steps.iter().any(|&(h, _)| is(h, height - over)) {
+            let ruled = |c: &Quad| c.border_widths.bottom.0 > 0. && (c.bounds.bottom().0 - q.bounds.bottom().0).abs() < 0.1 && c.bounds.left().0 >= q.bounds.left().0 - 0.1 && c.bounds.right().0 <= q.bounds.right().0 + 0.1;
+            if radius == 0. && over > 0. && (ruled(q) || quads.iter().any(ruled)) && self.steps.iter().any(|&(h, _)| is(h, height - over)) {
                 continue;
             }
             let place = q.bounds.map(|v| px(v.0 / scale));

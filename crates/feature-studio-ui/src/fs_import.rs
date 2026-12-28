@@ -294,7 +294,7 @@ impl Render for ImportPanel {
         let header = h_flex()
             .h(noshape_ui::item_height(29.))
             .flex_none()
-            .pl(px(noshape_ui::side_room(5.)))
+            .pl(px(noshape_ui::text_side(5.)))
             .pr(px(noshape_ui::side_room(6.)))
             .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::surface_well()))
             .child(div().flex_1().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Import"))

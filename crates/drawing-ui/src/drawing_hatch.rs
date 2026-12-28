@@ -371,7 +371,7 @@ impl DrawingEditor {
         let editing = d.edit.is_some();
         let picked = d.sections.as_ref().is_some_and(|l| !l.is_empty());
         let none = pattern == NO_PATTERN;
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::inset(5.)).child(div().flex_none().w(noshape_ui::text_width(56.)).text_size(noshape_ui::text_step(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::inset(5.)).child(div().flex_none().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).text_size(noshape_ui::text_step(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
         // Profile tools (live: circle ▾, rectangle ▾, spline, polygon).
         let cur = match &self.tool {
             Tool::Sketch { tool, .. } => Some(*tool),
@@ -532,7 +532,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::drawing_rule()))
                 .dropdown_caret(true)
-                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).child(pat))
+                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).when(noshape_ui::floating(), |d| d.min_w_0().truncate()).child(pat))
                 // In line with Scale and Angle under it.
                 .when(noshape_ui::floating(), |b| b.w_full().h(noshape_ui::md(28.)).px(px(noshape_ui::t().space.sm)))
                 .map(noshape_ui::input_box)
@@ -619,7 +619,7 @@ impl DrawingEditor {
             .h(px(noshape_ui::setting_row(34.)))
             .pl(noshape_ui::inset(5.))
             .gap(noshape_ui::spaced(8.))
-            .child(div().flex_none().w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
+            .child(div().flex_none().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
             .child(swatch)
             .child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
                 let v = *v;

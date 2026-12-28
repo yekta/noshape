@@ -880,8 +880,8 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(noshape_ui::role::accent_outline())
                 .bg(noshape_ui::role::accent_soft())
-                .map(noshape_ui::page_notice)
                 .text_size(noshape_ui::text_step(14.))
+                .map(noshape_ui::note_box)
                 .text_color(ink)
                 .child(format!("{} change{} since the last version.", d.changes, if d.changes == 1 { "" } else { "s" }))
                 .child(div().id("dr-ch-other-mkversion").underline().cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.create_version_in_other(window, cx))))
@@ -1044,7 +1044,7 @@ impl DrawingEditor {
             h_flex()
                 .h(px(noshape_ui::line_row(28.)))
                 .px(px(noshape_ui::side_room(6.)))
-                .child(div().w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).child(label))
                 .child(
                     h_flex()
                         .flex_1()
@@ -1546,7 +1546,7 @@ impl DrawingEditor {
                 .py(noshape_ui::spaced(4.))
                 .joined()
                 .gap(noshape_ui::spaced(4.))
-                .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(noshape_ui::text_line(12.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(place)))
+                .child(v_flex().flex_1().min_w_0().pl(noshape_ui::beside_search()).child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(noshape_ui::text_line(12.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(place)))
                 // The drawing holds the keyboard under the modal: Esc gives it back to the drawing, not the search box (live
                 // ver-insert-create-version-esc).
                 .child(chooser_square("dr-ch-version", "version", "Create version…", false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {

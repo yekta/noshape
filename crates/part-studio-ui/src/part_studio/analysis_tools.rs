@@ -1475,7 +1475,7 @@ impl PartStudioView {
                             .h(noshape_ui::pane_row(26.))
                             .gap_2()
                             .text_size(noshape_ui::pane_text(12.))
-                            .child(div().flex_none().text_color(pal.text_muted).child("Stripe count"))
+                            .child(div().flex_none().ml(noshape_ui::text_inset()).text_color(pal.text_muted).child("Stripe count"))
                             .child(div().flex_1().child(st.clone())),
                     );
                 }
@@ -1494,7 +1494,7 @@ impl PartStudioView {
                     }
                 };
                 let picking = self.ui.env_picker.is_some();
-                body = body.child(div().text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Environment")).child(
+                body = body.child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Environment")).child(
                     h_flex()
                         .id("at-env")
                         .h(noshape_ui::pane_row(28.))
@@ -1515,7 +1515,7 @@ impl PartStudioView {
                             .h(noshape_ui::pane_row(26.))
                             .gap_2()
                             .text_size(noshape_ui::pane_text(12.))
-                            .child(div().flex_none().text_color(pal.text_muted).child("Rotation angle"))
+                            .child(div().flex_none().ml(noshape_ui::text_inset()).text_color(pal.text_muted).child("Rotation angle"))
                             .child(div().flex_1().child(st.clone()))
                             .child(
                                 div()
