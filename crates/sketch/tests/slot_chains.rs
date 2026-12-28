@@ -521,6 +521,27 @@ fn a_saved_folded_cap_is_put_right_on_opening() {
     assert!((tip(&reopened(&open), end_cap) - v(-30.0, -0.4) * MM).length() < 1e-7);
 }
 
+/// A saved slot takes new widths as one made now: the path stays, both caps lie outside, the sides half the width off.
+#[test]
+fn a_saved_slot_over_arcs_takes_new_widths_as_one_made_now() {
+    let (sk, caps) = saved_folded();
+    let path: Vec<EntityId> = sk.entities().filter(|e| matches!(e.geometry, Geometry::Arc { .. })).map(|e| e.id).take(2).collect();
+    let mut open = reopened(&sk);
+    let width = open.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+    for w in [20.0, 0.8, 6.0, 2.0, 9.0] {
+        open.set_dimension_value(width, w * MM).unwrap();
+        assert!(open.solve_with(&open.dimension_edit_options(width)).is_solved(), "{w}");
+        for id in &path {
+            let ends = |s: &Sketch| s.endpoints(*id).map(|(a, b)| [s.point(a).unwrap(), s.point(b).unwrap()]).unwrap();
+            assert!(ends(&open).iter().zip(ends(&sk)).all(|(a, b)| a.distance(b) < 1e-7), "{w}: the path moved");
+        }
+        assert!((tip(&open, caps[1]) - v(-30.0, -w / 2.0) * MM).length() < 1e-7, "{w}: {}", tip(&open, caps[1]) / MM);
+        let free = open.point(open.entity(caps[0]).unwrap().center().unwrap()).unwrap();
+        assert!((tip(&open, caps[0]).distance(free) - w / 2.0 * MM).abs() < 1e-7);
+    }
+    assert_eq!(reopened(&open).constraints().count(), open.constraints().count(), "renewed once");
+}
+
 /// The same cap askew, as that app left it once a new width had moved the path (0.8 to 6 mm: 24° off): outside as well.
 #[test]
 fn a_saved_folded_cap_left_askew_is_put_right_too() {

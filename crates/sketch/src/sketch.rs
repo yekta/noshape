@@ -88,7 +88,7 @@ struct SavedSketch {
 impl From<SavedSketch> for Sketch {
     fn from(s: SavedSketch) -> Self {
         let mut sketch = Self { entities: s.entities, constraints: s.constraints, next_entity: s.next_entity, next_constraint: s.next_constraint, cache: Cache::default() };
-        sketch.unfold_slot_caps();
+        sketch.renew_saved_slots();
         sketch
     }
 }
@@ -814,11 +814,86 @@ impl Sketch {
         ((self.point(*end)? - self.point(*start)?).length() < crate::entities::HELD_LENGTH).then_some((*start, dir))
     }
 
-    /// Turns the folded cap of a slot saved before 2026-12-29 outwards: over a chain with an arc in it the Slot tool built
-    /// its end cap as the inner half circle. Only a cap as that tool left it: centred on an end of the chain itself, both
-    /// its ends on the two offsets of the chain's last curve, EQUAL to the other cap twice (the second one from the cap
-    /// that has the width).
-    fn unfold_slot_caps(&mut self) {
+    /// Makes a slot over a chain with an arc in it, saved before 2026-12-29, what the Slot tool makes now. That tool built
+    /// its end cap as the inner half circle, the caps EQUAL to each other twice (the second one from the cap that has
+    /// the width) and the sides offsets that only shared their distance, so a new width moved the path.
+    fn renew_saved_slots(&mut self) {
+        for (a, b) in self.unfold_slot_caps() {
+            if let Some((old, new)) = self.saved_slot_links(a, b) {
+                for id in old {
+                    let _ = self.remove_constraint(id);
+                }
+                for c in new {
+                    let _ = self.add_constraint(c);
+                }
+            }
+        }
+    }
+
+    /// The constraints of the saved slot between the caps `a` and `b`, and the ones the Slot tool gives it now. None where
+    /// the slot isn't its width all along.
+    fn saved_slot_links(&self, a: EntityId, b: EntityId) -> Option<(Vec<ConstraintId>, Vec<ConstraintKind>)> {
+        const TOL: f64 = 1e-7;
+        let sized = |cap: EntityId| self.constraints.values().any(|c| c.driving && matches!(c.kind, ConstraintKind::Diameter { curve, .. } | ConstraintKind::Radius { curve, .. } if curve == cap));
+        let (reference, other) = if sized(b) { (b, a) } else { (a, b) };
+        let arc = |id: EntityId| match self.entity(id)?.geometry {
+            Geometry::Arc { center, start, end } => Some((center, [start, end])),
+            _ => None,
+        };
+        let ((master_ref, ref_ends), (master, other_ends)) = (arc(reference)?, arc(other)?);
+        let round = |id: EntityId| match self.curve(id)? {
+            Curve2::Arc { center, radius, .. } => Some((center, radius)),
+            _ => None,
+        };
+        let half = round(reference)?.1;
+        let mut old: Vec<ConstraintId> = self.constraints.values().filter(|c| matches!(c.kind, ConstraintKind::Equal { a: x, b: y } if (x, y) == (a, b) || (x, y) == (b, a))).map(|c| c.id).collect();
+        let mut new = vec![ConstraintKind::Offset { reference, curve: other, master_ref, master, side: 1.0, by_param: false }];
+        let mut tangents = Vec::new();
+        let mut arcs = false;
+        for end in ref_ends {
+            let ends_there = |copy: EntityId, p: EntityId| self.endpoints(copy).is_some_and(|(s, e)| s == p || e == p);
+            // One side of the slot: the pairs with the same first pair.
+            let first = self.constraints.values().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { copy, master_source, master_copy, .. } if ends_there(copy, end) || ends_there(master_copy, end) => Some((master_source, master_copy)),
+                _ => None,
+            })?;
+            let mut side = vec![first];
+            for c in self.constraints.values() {
+                if let ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } = c.kind && (master_source, master_copy) == first {
+                    old.push(c.id);
+                    if !side.contains(&(source, copy)) {
+                        side.push((source, copy));
+                    }
+                }
+            }
+            tangents.push(ConstraintKind::Tangent { a: reference, b: side.iter().find(|(_, copy)| ends_there(*copy, end))?.1 });
+            tangents.push(ConstraintKind::Tangent { a: other, b: side.iter().find(|(_, copy)| other_ends.iter().any(|p| ends_there(*copy, *p)))?.1 });
+            for (source, copy) in side {
+                let way = match (self.curve(source)?, self.curve(copy)?) {
+                    (Curve2::Arc { center, radius, .. }, Curve2::Arc { center: c, radius: r, .. }) => {
+                        arcs = true;
+                        ((center - c).length() < TOL).then_some(r - radius)?
+                    }
+                    (Curve2::Line { a, b }, Curve2::Line { a: s, b: e }) => {
+                        let left = (b - a).try_normalize()?.perp();
+                        let (s, e) = ((s - a).dot(left), (e - a).dot(left));
+                        ((s - e).abs() < TOL).then_some(s)?
+                    }
+                    _ => return None,
+                };
+                if (way.abs() - half).abs() > TOL {
+                    return None;
+                }
+                new.push(ConstraintKind::Offset { reference, curve: copy, master_ref, master: source, side: way.signum(), by_param: false });
+            }
+        }
+        new.splice(0..0, tangents);
+        arcs.then_some((old, new))
+    }
+
+    /// Turns the folded cap of a saved slot outwards. Only a cap as that tool left it: centred on an end of the chain itself,
+    /// both its ends on the two offsets of the chain's last curve, EQUAL to the other cap twice. Returns the slots' caps.
+    fn unfold_slot_caps(&mut self) -> Vec<(EntityId, EntityId)> {
         let mut equals: std::collections::BTreeMap<(EntityId, EntityId), usize> = Default::default();
         for c in self.constraints.values() {
             if let ConstraintKind::Equal { a, b } = c.kind {
@@ -826,8 +901,10 @@ impl Sketch {
             }
         }
         let pairs: Vec<(EntityId, EntityId)> = equals.into_iter().filter(|(_, times)| *times > 1).map(|(pair, _)| pair).collect();
+        let mut slots = Vec::new();
         for (a, b) in pairs {
             let (Some(fa), Some(fb)) = (self.slot_cap_folds_in(a), self.slot_cap_folds_in(b)) else { continue };
+            slots.push((a, b));
             for cap in [(a, fa), (b, fb)].into_iter().filter(|x| x.1).map(|x| x.0) {
                 let Some(mut e) = self.entities.shift_remove(&cap) else { continue };
                 if let Geometry::Arc { start, end, .. } = &mut e.geometry {
@@ -838,6 +915,7 @@ impl Sketch {
                 self.entities.insert(cap, e);
             }
         }
+        slots
     }
 
     /// Whether the slot cap `cap` bulges into its chain; none for any other curve.
