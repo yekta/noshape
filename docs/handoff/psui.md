@@ -30,7 +30,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 09:55 UTC)
+## Newest (12-28 10:33 UTC)
+- **On main:** psui-nested (c75e85e4). **In the land queue:** psui-tk2 (24c1e822) and psui-rel (7a0c0b55, running with tk2 in it).
+- **First chain (vt.log) read:** drawing-ui red only in an_edit_in_a_version (fixed by drwro); assembly-ui 360 green; asm0, evl0, ro0 red as
+  wanted. evl, core, ps, drw0, ps0 never ran: they waited 20 min for vibe2's one build slot (8 waiting). So vt2-vt7, x1 and n3 are
+  stopped and everything goes as ONE stack on ymini2.
+- **psui-mix** (30 commits on 7a0c0b55, parked): cfg2b+cfg2c, drwro, exfit, tall, tk3, splitname, interhist, mixapp, cfgedit (without the
+  view menu's Change configuration…, 7797533200, which waits for cfgasm4 t2), explode (without its callout commit), instprops.
+- **psui-mass = 8d986ed19a** (on psui-mix, parked): cfgmass + "N/A" as an assembly's Material; live confirmed by two takes (massnone, masssub).
+  Its files are already in the copy on ymini2, so the run tests psui-mass.
+- **Run:** unit psui-mix, mix.sh / mixrun.sh, lines in mix.log: part 1 docs + drawing-ui + ops, 2 assembly-ui + part-studio-ui, 3 app-core,
+  assembly, scene, render, model-data, drawing, model-core, model (this has the re-runs of evl, core, ps), 4 all fixes broken at once
+  (mixno/a, then mixno/b; every named test must be FAILED), 5 clippy of the workspace. "END rc".
+  Then: AGENT_API from ymini2 ~/noshape-host/agents/psui-next4/out/AGENT_API-mix.md into docs/, commit, land psui-mass (contains all).
+- **psui-verdrw** (on psui-mass, parked): a drawing opened in a version is view only (rest of DRW-VERSION-EDITS-SHOWN; new
+  crates/drawing-ui/src/drawing_version.rs, test a_drawing_in_a_version_is_read_not_edited). Not compiled: clippy runs on vibe2 (unit
+  psui-clip, clip.sh, clip.log, "CLIP-DONE"); then its test, red without it, all of drawing-ui. Sheet properties' fields stay as they
+  are until live2's hm1228-drw-sheetctl. Note: "A drawing opened in a version can be read but not edited, as in Onshape."
+- **Ball drag:** live2 confirmed the rule (two takes); ours does the same. Cylindrical: whether the path counts is open again (one take).
+- psui-asm7's replays, ma3 (hslist's red) and play2n wait on spark. After the stack lands: rebase asm7 on it.
+
+## Before that (12-28 10:06 UTC)
+- **psui-cfg2c = 35f421d18f (parked) is ready to rebase and land with cfg2b, on psui-rel.** c4: drawing-ui 282, ops 631, model-data 274, drawing 138 all green, the three old reds too; the new tests are red without their fixes. Clippy's two: e2e.rs's clone (fixed in psui-rel), a nested if in drawing_extra.rs (fixed here after the run, not compiled). Commit_as needs drwro's read-only check on rebase; AGENT_API out/AGENT_API-cfg2b.md on ymini2.
+- **psui-tk2 and psui-rel both passed their prechecks and went to vibe2's queue** (END rc 0 twice), the 09:55 handoff landed. Next: see that both are in ~/land/jobs or on main, then tick their tickets and tell the lead.
+
+## Before that (09:55 UTC)
 - **Landing chain (unit psui-land2, landch.log; precheck text in landst.log):** psui-tk2 = fa2618ce07 passed its precheck and went to the queue (END rc 0; the queue itself not looked at yet), then **psui-rel** (rebased on tk2, parked; r1 all green, its rc 1 was the clippy error fixed since; old tip psui-rel-old), all from psui-handoff. tk2's 09:41 try failed only because that worktree lacked tests/parity-models and tests/ui-parity/starts.json; its sparse list is now non-cone with both. Check "tk2 END rc 0", "LANDED handoff", "rel END rc 0", and the jobs on vibe2. Then tick the tickets.
 - **ASM-TURN-DRAG-ENDS-ELSEWHERE, the Pin slot's cause (from the takes):** the slot sits on the other part than live's (limits2 s34: live slides 10 mm along the fixed part's x, ours along the turned part's). psui-asm6 changes that. **psui-asm7 = b5775e9cbf** is asm6's four commits rebased on psui-rel without conflicts (local branch in psui-next3, parked).
 - **Its run on spark:** ~/tmp/psui/as (as.sh, lst of 40 takes, no/), started by rn4's old ticket (rn4/rn4.sh now runs as.sh; the 119 takes of rn4b are dropped). Lines come to as.log by unit psui-asw (up to 2 more tickets if unfinished). Wanted: axes0, sign0 red; asmlib, data, asmui, opsasm ok; "AS-DONE". Compare the drags: copy as/w*/ into /root/psui-scratch/pin, then `python3 -I pin/cmp.py slot limturn axes cyl` (live and ours, turn and shift for each drag) and pin/an.py TAKE:STEP. cyl80 is already within 0.1 degrees (6.34 / 6.27).
