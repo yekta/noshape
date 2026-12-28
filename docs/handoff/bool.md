@@ -17,19 +17,23 @@ A. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its 
    TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 667 of 1,232 at 11:01. No body that was right breaks the 20 % rule (block-with-void_05_o2 read
    1.24, in turns 1.16). Slower with another body, the old one wrong (name them to the lead and in the ticket): cone-side 5-0-2, 5-1-2, 6-0-1, 6-1-1, 6-1-2
    (both mirror images), block-with-void_10 to _15 outward, blocks-with-voids_00_o1. cone-ring-p-0-0-2 in that table is from before 66397e57b9 (an error again).
-   Left: app.py, app2.py; land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block 0, 2, 5 outward.
+   bool-mact: the same Rust tests on ymini2 (c2/stk/mg/go.sh, worktree bool-soon now at 3c625439e4) -> c2/stk/mg/all.out "MACT END".
+   app.py and app2.py done with the stack's program: 18,716.33, 4,342.30, 2.001 mm right; app2's 2 mm is stopped by the 30 s limit on this one loaded core (an
+   error in v0.4.120 too; the driver builds it in 19 s). c2/ss2/slowrow.py writes the ticket's list of slower, formerly wrong Shells from rule4.tsv.
+   Left: land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block 0, 2, 5 outward.
 B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
    sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
    main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).
-   RUNNING: bool-lsp (spark: build, spline, shell, all) -> c2/spl/sp/sp.out "LSP END", "PARTS"; bool-long9 -> c2/spl/long9.tsv, long9.out "LONG9 END" (all 1,232
-   made-up Shells with ws.st9; join with rule4.tsv's last column: any other body is a finding); bool-priv9 -> c2/spl/priv9.out "PRIV9 END" (the 211 private,
-   "DIFFERS" = not as ws.st6). LEFT: its own gate.
-   DRAFT: c2/spl/further.patch (distances without OCCT's search): 10 to 17 % off the two slowest cases, nothing on the others; not committed.
-   c2-housing-draft's lug (SHELL-INWARD-HALF-HOLLOW) builds with ws.st9: 1,151.0463 mm3, 24 to 29 s; its bottom is still an error (a wall from a smooth edge).
+   RUNNING: bool-lsp (spark: build, spline, shell, all) -> c2/spl/sp/sp.out "LSP END", "PARTS".
+   ON TOP: parked/bool-housing ee6ab80fed (bool-coreg stands on it): a wall beside a smooth edge made from bend to bend where one fit fails, so c2-housing-draft's
+   bottom builds (SHELL-INWARD-HALF-HOLLOW: 1,125.1279 mm3, right by points, 45 s on one core; bool-hv/bool-hv2 -> c2/half/hv.out, hv2.out "HV2 DONE": on 8, 4, 2 cores of
+   vibe2, and its other three faces); and the distances without OCCT's search (10 to 17 % off hard Shells). Driver ws.st11.
+   RUNNING: bool-long11, after GO4 END -> spl/priv11.out "PRIV11 END" (211 private, "DIFFERS" = not as ws.st6), spl/long11.out "LONG11 END" (1,232 made-up; then
+   python3 spl/long11j.py: other bodies than the stack's are findings; cone-ring-m/p-0-0-2 there are old rows), then cure.out (C). LEFT: one gate for both branches.
 C. NEW, OCCT PATCH 0057: parked/bool-planar 136a7c534c (on B). OCCT asked whether the endless offset of an extruded curve is a plane at points 2e100 away; with a
    direction off an axis by rounding (a quarter turn's 6e-17; exact ones are fine) a curved wall counted as flat and was joined with the next: Shell error.
    Checked with the patched file linked in (c2/plan, ws.st9p): the five errors build with the unturned volumes. NEEDS A LIBRARY: the lead is asked (11:05) whether it goes
-   with 0055's or 0056's (I proposed 0056's); no answer yet. bool-cure runs after LONG9 and PRIV9 END -> /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
+   with 0055's or 0056's (I proposed 0056's); no answer yet. bool-long11 runs it last -> /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
 D. GOGGLES OVERLAPS: parked/bool-sewn 2c315a5024 (bool-newton stands on it). Both lost pairs are found: de7b0b7f 1,196.1302 mm3 (43 s), ca6165a9 296.06 (80 s).
    RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" and "PARTS" (in line on spark); bool-p308 -> c2/ovl/p308.out "P308 END", 29 of 310, FROZEN until GO4
    END (bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s: again alone. An overlap found where the check said none: by points, to the lead.
@@ -212,7 +216,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 
 ## WORKTREES (exactly three)
-- bool-coreg = on bool-longspline 8ff7df4a1f (parked/bool-longspline), clean.
+- bool-coreg = on bool-housing ee6ab80fed (parked/bool-housing), clean.
 - bool-soon = detached ce0fc15f0b: clean until STK END; then bool-outmac moves it. The header links in c2/ball/inc, c2/g/inc, c2/g/inc2 point at it.
 - bool-newton = branch bool-sewn 2c315a5024 (bool-shellstack, bool-jack, bool-sewn, bool-keepvert beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
 
