@@ -408,6 +408,21 @@ fn a_drafted_extrude_of_a_spline_has_steiners_volume() {
     }
 }
 
+/// Where a face's offset folds: a spline through an ellipse of 20 by 10 mm bends at 5 mm at its ends and at 40 mm on its
+/// flat sides, so inwards by less than 5 mm nothing folds, by 6 mm the ends do and by 60 mm all of it; outwards nothing.
+#[test]
+fn an_offset_folds_where_a_face_bends_tighter_than_it() {
+    setup();
+    let points: Vec<DVec2> = (0..8).map(|k| f64::from(k) * std::f64::consts::TAU / 8.0).map(|t| DVec2::new(20.0 * t.cos(), 10.0 * t.sin()) * MM).collect();
+    let wire = make_wire_2d(&Plane::from_normal(DVec3::ZERO, DVec3::Z), &[Segment2d::Interpolated { points, periodic: true }]).unwrap();
+    let post = extrude_between(&make_face_from_wire(&wire, true).unwrap(), DVec3::ZERO, DVec3::Z * 10.0 * MM, 0.0).unwrap().shape;
+    let side = post.faces().into_iter().find(|f| !f.is_planar()).unwrap();
+    let folds = |d: f64| offset_folds(&side, d * MM).unwrap();
+    assert_eq!([3.0, 60.0, -3.0].map(folds), [0.0; 3]);
+    assert!((0.01..0.3).contains(&folds(-6.0)), "{}", folds(-6.0));
+    assert_eq!(folds(-60.0), 1.0);
+}
+
 /// A face pattern's checked glued cut (Glue::InsideChecked) by compound tools (an instance's pieces) reaching out of the
 /// part: the glued cut fails its check and runs again unglued, as the plain cut by the pieces does
 /// (FACE-PATTERN-30-CUT-SLOW: the compounds and that rerun both missed the cut from the faces' classification, 117 s and
