@@ -78,6 +78,9 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
                 break;
             }
         }
+        if insert_at < result.features.len() {
+            result.keep_made_order();
+        }
         result.features.insert(insert_at.min(result.features.len()), tf.clone());
         report.added.push(tf.id);
     }
