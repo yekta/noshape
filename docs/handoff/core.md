@@ -10,8 +10,8 @@
   (sketch.rs `adopt_offset_copies`), without marking the file changed. Tests: crates/sketch/tests/offset_curves.rs; the crate is green.
 - **Measured** with the generator (/root/core-scratch/off: cases.py, run.py, ab.py; 706 offsets and their edits, plus the sizes): known differences are the
   tickets SKETCH-OFFSET-MIXED-CORNER (next, with live's takes ofssameside, ofsmixed60), SKETCH-OFFSET-CONIC-FIT, SKETCH-OFFSET-BEAN-TIP.
-- **To land:** when the last set (core-scratch/off/skg.log) agrees and the slot commits are on main: `git rebase --onto origin/main ff8ab3fe2b core-skoff`, land.sh.
-- **After it:** the corner ticket; live's outer corners are always sharp, ours round beside a spline; on a closed spline an edit to a negative distance keeps the
+- **To land (lead: go):** when skasm's ff8ab3fe2b and bb92f17ada are on main: `git rebase --onto origin/main bb92f17ada core-skoff`, read the stat, land.sh.
+- **After it (P0, 0.4.123):** SKETCH-OFFSET-MIXED-CORNER, first the 23 edits that move the original; then SKETCH-OFFSET-CONIC-FIT; live's outer corners are always sharp, ours round beside a spline; on a closed spline an edit to a negative distance keeps the
   side in live; a dragged curve's copy ends (live's facts in core-scratch/p47/STATE.md, lines "live ofs…"); the user's paper clip's offsets; the Offset curve feature.
 - Behind it: the knife handle (48220dfa09: USB Pencere R 0.09 -> 74 s, to fix first), the slower picks (f28801d4a9), one open of the clip with main's CLI and
   the sweep ticket's tick.
