@@ -1,6 +1,6 @@
-# look: handoff (2026-12-28, 15:40 UTC)
+# look: handoff (2026-12-28, 16:10 UTC)
 
-**15:40 UTC Dec 28, FIRST (wins over everything below):**
+**16:10 UTC Dec 28, FIRST (wins over everything below):**
 - **NOW (lead, 14:50 and 15:22): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1), ready for bool's gate tomorrow (`gate3.sh`, started by hand). "Builds and long
   profiles belong on spark, vibe2 or ymini2 (this machine stays free)": nothing compiled or profiled here any more, so not `mq.sh`, `cg.sh`, `cg3.sh`, `pball5.sh`. The bodies are private: vibe2 only.**
 - **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), scripts' source `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`; waits in
@@ -13,14 +13,20 @@
   The early stop (old part 3) is dropped. Not done for either: runs with the fix taken out.
 - **The hoses' wrong areas are real, large faces (tubes 0.2 m long), and the cause is found:** at quality 6 and 3 triangles that stand up or lie turned over make up for the area others miss, so `off_area` says
   "right" and the rounds stop; then `folded`/`without` takes nodes out and the area goes 16 to 31 % wrong. The finest mesh is right (face 10 of hose 7: 3050 mm², 3058 at quality 0.24).
-- **In the working tree, unproven, = local branch `look-mesh-turn` `c302f1d21e`:** (1) the area rounds go on while `folded` still finds turned triangles: swapped on the surface first, then cut (`turned` in
-  `mesh_grid_why`; alone in `.y/mod.turn1`, building on vibe2 as `turn1` at 15:39); (2) `swap_sides` starts from blunt corners only (17 % of knifehandle 0's instructions at quality 1); not built.
-  **`turn1` measured at 15:41: not good enough as it is.** Better: hose 7 face 10 at quality 6 2559 -> 2848 (exact 3050), face 2 3364 -> 3128 (3154). Worse: hose 7 face 8 at quality 3 1446 -> 3048 (exact 2102),
-  face 6 at quality 6 952 -> 831 (931); surf-intro 2 at quality 1 263 -> 607 ms, b6p1 361 -> 557 (one noisy run). 7 of 12 bodies differ; 125 tests pass. **Next:** don't go on with it; try (a) `off_area` judging what
-  triangles cover too much and miss apart, not their sum, only where some are turned, (b) the mesh from before the node removal kept when its area gets worse, or turned triangles that touch no outline cut, not
-  their nodes removed; `vq.sh fa step <new>` on hose 6 and 7, knifehandle 0, hunting-knife 2, surf-intro 2. (2) on its own first: put it on `7ff4c8d9a8`, build, `mr`, `fa` (its order of swaps differs: DIFF may be fine).
-  Then a test of a bent tube with made-up sizes, runs with each fix out, clippy, commit, push to `agent/look-mesh2` and `agent/look-mesh-rest`, look-mesh-gate there (after look-kmac3b), kmac3 again.
-  Left of speed at quality 1 (millions): knifehandle 0 1381, hose 7 1033, surf-intro 2 757, hunting-knife 2 354: passes run whole and thrown away are about half; `too_bent`, `cut_sides`, `Sides::of` next.
+- **The fix, on mrest's local branch `look-mesh-fold` (checked out there; WIP commit, not pushed; `look-mesh-rest` stays at `7ff4c8d9a8` for look-late's 17:10 run).** It replaces `turn1` (dropped), in `mesh_grid_why`:
+  `swap_sides` from blunt corners only; `unfold` takes out nodes that turn triangles over (forced at the end) or stand them up past 60 degrees (`STANDS` 0.5; `nearer`: kept only if the area comes nearer to
+  `area_by_corners`), before the first area look and after each cut; `FOLD_AGAIN` 3 looks at the area; a change of sign counts as progress, and too small an area is cut on; a face still too large after cutting everywhere
+  asks for finer outline steps (`finer`, `Asks` with `before`) and gives up its rounds. Seen in the prints (surf-intro 2, hose 6 at quality 1): at the first look the error sits in a few dozen turned or standing triangles, mostly on the outline.
+- **Builds measured with `fa` (faces past their allowed area over the 12 bodies and 4 qualities, against the first build's own mesh at 0.05; `blunt` = `7ff4c8d9a8` + blunt corners had 15):** `neg` 3 (hose 6 face 8 at
+  quality 3 -3.3 % of 2.28; b6p1 face 11 2.5 % at 3 and 0.5 % at 1, both as before), but knifehandle 0 and surf-intro 2 at quality 1 3837 and 2824 million instructions against step's 1382 and 757. `each` (+ after each cut) 6 misses (hose 6 faces 2, 8, 10 and hose 7 face 8 at quality 3 too); `ask` (asks at the first
+  stop) surf-intro 2 at 578, but hose 7 at 3083 (each 1039, step 1033) and knifehandle 0 at 4775. `ask2` (asks only after cutting everywhere: the branch's code): areas as `each`,
+  surf-intro 2 back to 752, hose 7 1039 (at quality 3 1909), hunting-knife 2 630, **knifehandle 0 still 4346**. Quality 6 is about even (b0 1586 against 1523, hose 7 about 500 against 416).
+- **Next:** (1) `neg`'s areas with `ask2`'s speed: `neg` + ask2's asking, without the clean-up after each cut (on vibe2 `bash fa2.sh neg <new>`, 10 s; `cg.sh <new> 1|3|6`). (2) The new test `a_bent_tube_keeps_its_area_at_every_quality`
+  (end of mesh/tests.rs, `TUBES` made-up sizes) is in build `ask3`, never run yet: `cd zzb; ../mq/ask3 bent_tube`; keep the sizes that fail on step. (3) Bring knifehandle 0 at quality 1 down (faces 7 and 8: four to five
+  rounds of cuts for errors just past 0.5 %), then hunting-knife 2 (each 630, step 354). (4) All brep tests (125 plus one; **none run on any of these builds**), clippy (also for `7ff4c8d9a8`), counter-runs with each part out,
+  `mr`, one clean commit onto look-mesh-rest, push to `agent/look-mesh2` and `agent/look-mesh-rest`, look-mesh-gate there (after look-kmac3b), kmac3 again.
+  Kit's new scripts: `bf.sh <old> <new>` (build + fa2), `bfc.sh` (+ instructions), `pf.py <a> <b> <file part> <q>` (per face), `zd.sh <file part> <q>` (dbg2's rounds, prints by `tmp-dbg3.py`). vibe2 was at load 60 to 90: ms
+  there are noise, count instructions; a build can wait 10 minutes for its turn.
 - **look-ins is CONFIRMED** (live2's repeat, 15:10, agrees with points 1 to 7): land it after look-dead once step6 is green. Seen once only: a click in the 3D view with a part on the pointer
   places it in the old configuration and leaves the typed field open. relaywatch.sh isn't running (still open: ctxfilter's repeat, DEFAULT-TOLERANCES): start it with 8601.
 - **Ticket to write (lead: "note it in the ticket"):** new look, a sketch shown over 400 dark parts of 9000 triangles costs 3 to 4 ms a frame (`ink_marks` are drawn a second time); it may stay.
@@ -129,13 +135,9 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 
 ## C. The mesher
 - **Coarse faces landed 06:44**: `3ea84b5e02`, `e975ab98df` (COARSE_SHA for the tickets). `agent/look-coarse` can go.
-- **NEWEST (12:09).** Stack = `agent/look-mesh2` = `agent/look-mesh-rest` = **`54c66d33bc`** (look-mesh-gate detached there; `8b588f1cab` + a sharper test: "rows for columns" now fails as it
-  must; 124 tests, clippy 0). kmac3 measures it. In clone mrest, not committed: `swap_sides` asks the angles before the neighbours (one line, same result). `look-time1b` checks it on
-  vibe2 -> `time1.finished`: tests exit 0, clippy exit 0, "same triangles and areas", then per part old|old|new|new ms. All good -> commit; put it on the stack only if kmac3 hasn't
-  started (no `cuttime.finished`), else after the gate. "MESHES DIFFER" -> `git checkout` it.
+- **NEWEST (12:09).** Stack = `agent/look-mesh2` = `agent/look-mesh-rest` = **`54c66d33bc`** (look-mesh-gate detached there; `8b588f1cab` + a sharper test: "rows for columns" now fails as it must; 124 tests, clippy 0).
   The converter is now `brepconv2.py` (closed, revolved, extruded, offset, sphere, torus; edges' directions with their face's: without that the hose's rims ran backwards and its end rings
   got 6631 triangles; not the mesher's fault, the kernel gives them right). One core at fine, busy machine: hose 290 ms, knife handle 730 ms (half of it one face's refining).
-  Hose tube 5450 triangles at medium, 1876 at fine: it is within its area only so (true 2941 mm², allowed 2.28 %). Left as it is.
 - **11:45: the slow B-spline faces.** Clone mrest, on top of `4825c1fe19` **`8b588f1cab`** (124 mesher tests pass; clippy 0; counter-run "a side left in" never ends, as it must; "rows for columns" fails, as it must, since `54c66d33bc`): 40 to 45 % less CPU on c2-surf-intro-examples 2,
   triangles and areas the same to the last digit. The search samples of a face made once as a grid (`Samples`, 50 -> 5 ms a round), first derivatives alone (`basis_slopes`, to the bit),
   numbered sides instead of hash maps (`Sides`, `Directed`), the area check's two lists at once (`Off`), triangles' middles kept over a swap, blocks before cells near the outline.
@@ -152,8 +154,6 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 - **Outline timing (bandtime, 10:44): look-marks was NOT as fast as main** (2880x1800: 9.7 against 8.0 ms). `da0a858077` in look-faults, cherry-picked into clone next: tiles that know what lies
   near them, a third of the reads, same pixels. look-band4 (after kmac3) measures main, before and after, and compares the pixels' sums -> `band4.finished`; land look-marks only when new <= old.
 - **Mesh stack `agent/look-mesh2` `0d802a1454`**, worktree look-mesh-gate detached there (untracked `.y/`: kmac2.sh, mt.py, zz_meshtime.rs: delete after, never
-  commit; check nothing else out there meanwhile). look-kmac2 (ymini2, after bandtime): kernel mesh tests, brep --lib, clippy, times -> `kmac2.finished`.
-  look-gate2 starts `tools/bool/gate.sh agent/look-mesh2 --host vibe2` only when all of that is green and SLOW is 0 -> `gate-stack.finished`.
 - **The code of MESH-BLACK-BIG-FACE and STL-OPEN-BIG-FACE is in the stack** (`0f66fd2b2f`, `0d802a1454`): 0 open sides on the reported bodies at all four qualities.
 - **After the stack, on their own: `agent/look-mesh-rest`** (clone `/root/look-scratch/mrest`; not in the gate that is queued, don't add it there):
   `e27f87ff9f` a thin fillet with a spline for an edge or an end gets its nodes across from the other side's, as between circles (`Rim`, `alike`, `rims_alike` in
