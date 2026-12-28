@@ -1,6 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-28 15:37 (read first; it wins over everything below)
+## NEWEST, 12-28 15:47 (read this first; the 15:37 section below holds the rest)
+
+**Landing candidate: agent/skasm-dev c50eaa1f4d** (sparse worktree skasm-dev; land it from skasm-next, a full checkout: `git checkout -B agent/skasm-land1 agent/skasm-dev`).
+- dev3 (vibe2, on 51568dd81e): build, solver 82 + 304, scene 746, clippy green; 153 takes: 124 match, against main's run (141 shared) none worse, 4 better
+  (chafree now matches in both takes). Its UI subset still ran (dev3.txt, "UI rc", DEV3END).
+- dev2 (vibe2, whole editor suite on the commit before): one red so far, `a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text`: the TEST's fault
+  (the test sketch opens in the slanted view, so the box's line slopes away from its tile). Fixed in c50eaa1f4d (Top view; the rim is 7 px from the line, the
+  limit now 7.5). Not run yet: dev4 runs it.
+- **dev4** (unit skasm-dev4, dev4.txt, DEV4END; starts when dev3 ends): builds agent/skasm-arctile as it is then, UI tests `glyph tile row constraint`, the takes with
+  Show constraints on (showcons.lst + arcprofile) with the new player and dev3's, clippy. **dev5** (dev5.txt, DEV5END; after dev4's build): `text sketch` tests of ops
+  and model, instead of spark's skasm-two (when dev5 has reported: stop skasm-two and its spark ticket by its exact pid).
+- dev2, dev3, dev4, dev5 green → land, sha to the lead by 20:00 UTC, tickets with edits2, one line to qa. main moved much in part-studio-ui; merges clean.
+
+**SKETCH-ARC-PROFILE-DRAG s170 is found** (ticket SKETCH-TILE-ROW-COVERS-CURVE, landed bdfc95bc3d): with Show constraints on ours centres every outside row of tiles 20 px
+off, so a row of two (Tangent, Symmetric) lies over a rim that faces sideways and takes the press. Live's rule: the row's middle is 10 + 10·n·|nx| + 10·|ny| px
+off (n tiles DRAWN); exact for points with 1 to 5, slot caps, circles, slanted lines, lone slanted arcs.
+- **agent/skasm-arctile 4b977b41ef** (on c50eaa1f4d): arcs. Test `an_arcs_row_of_tiles_leaves_its_rim_to_a_press`. If dev4 is green and no take worse, land it WITH the
+  candidate and say to the lead that s170 is right too. By hand still: the test must fail without the fix.
+- **agent/skasm-linetile a757a7c758** (on arctile): the same for upright lines; no recording has two drawn tiles on one, so it waits for live2 (asked in REQUESTS.md 15:46).
+- Not settled: an arc with exactly two Tangents (also a sketch fillet's arc) is taken for a slot's cap, its row inside.
+
+**What is left of ARC-PROFILE-DRAG: s175** (the bottom line pulled 6, -6): in live the lower fillet goes along with the line (centre +5.45, -6.04) and the free arc's
+centre hardly moves (+1.07, -1.83; r 28.1 → 30.2; its top end stays). Ours keeps the lower fillet's x and swings the free arc's centre by (-9.4, -3.0). The sums of squared
+moves are near equal (ours 219, live 222), so it is about weights: `drag_weights` in crates/sketch/src/solver.rs, where `follows(e)` only makes the fillet light.
+Live's other pulls of the same profile, to check a rule against (free arc's centre / lower fillet's centre): s180 (0, -8 at x -40): (1.84, -3.35) / (2.53, -7.99);
+s195: (1.39, -2.52) / (1.92, -6.06); s185, the free arc's own rim by (-7, 1): centre stays, r 35.0; s170, the rim: (-13.56, -3.87) / (-2.47, -7.06); s200: (-9.0, -3.36) / (-0.91, -6.24),
+r stays 28.098. Next: a small Python model of the least-squares step, one rule for all of them, before any code.
+
+The other runs are as at 15:37 (spark far behind: br3, br4, br6, tick, arc6, neg, cs5, two; whole4 on ymini2, its waiter ended at 2 h, the unit goes on).
+New to clean up later: /root/tmp/skasm/{dev4tree,tilescan.py,tilescan2.py,cmpt.py,showcons.lst}; vibe2 agents/skasm-next/{player.dev4,t4-dev,t4-old,D4*,D5*,T4*}, src/showcons.tmp.lst.
+
+## 12-28 15:37 (read first; it wins over everything below)
 
 **Landing (shas to the lead by 20:00 UTC: arc profile drag, centre-on-circle, edited dimension deleted, chamfer drag first): agent/skasm-dev 51568dd81e** (worktree skasm-dev, sparse: never land from it). It is land1 with these changes: without 60e914e3e2 (hm1223-feel-hook s240 no better with it: its own rule), with 88e70d10d7's TEXT-LETTER-HOVER-WHOLE, the two test changes, and **51568dd81e** (solver.rs: the arc of a dragged fillet corner goes along when both lines end loose; ours moved the far ends 0.7 mm, a real fault, not the test's).
 - **skasm-dev3** (vibe2, dev3.txt, DEV3END, waiter bqu5b7ov0) tests that tip. Done, green: build, solver 82 + 304, scene 746 of 746 (the filleted corner too). To come: the 153 takes against T3-new.txt, clippy, part of the UI tests (D3-ui.log).
