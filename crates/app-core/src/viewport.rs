@@ -1518,6 +1518,16 @@ impl Viewport {
         !self.hover_query && self.paused_hover.is_none()
     }
 
+    /// Whether plane pick `id` is drawn as a line (seen edge-on) that a pick at `local` reaches, and how far off it is (px).
+    pub fn traced_plane_reach(&self, id: u32, local: DVec2) -> Option<f64> {
+        let project = |p: DVec3| self.camera.project(p, self.size(), self.scene_radius());
+        let scale = f64::from(self.scale);
+        let square = (local + 0.5 / scale, f64::from(pick_radius_px(self.scale)) / scale);
+        let (off, thickness, from_square) = (self.pick_edge_distance)(id, local, square, &project)?;
+        // (Its line is 2 px wide.)
+        (thickness <= 2.0 && from_square <= 1.0).then_some(off)
+    }
+
     /// World-space ray through a viewport-local position.
     pub fn ray(&self, local: DVec2) -> (DVec3, DVec3) {
         self.camera.ray(local, self.size())
