@@ -6985,4 +6985,15 @@ fn a_drawing_in_a_version_is_read_not_edited(cx: &mut TestAppContext) {
     };
     assert_eq!(double_click(cx, view), (true, false), "View properties");
     assert_eq!(double_click(cx, note), (false, true), "Sheet properties");
+
+    // Its fields read as disabled: typed text doesn't reach the scale, and Escape closes the panel.
+    let _ = window.update(cx, |_, w, cx| editor.update(cx, |e, cx| e.open_sheet_props(0, w, cx)));
+    draw(cx, window);
+    let scale = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).sheet_props.as_ref().map(|p| p.scale.read(cx).value().to_string()));
+    let shown = scale(cx);
+    assert!(shown.is_some(), "Sheet properties is open");
+    VisualTestContext::from_window(window, cx).simulate_input("7");
+    assert_eq!(scale(cx), shown, "the scale can't be typed in a version");
+    VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    assert_eq!(scale(cx), None, "Escape closes it");
 }
