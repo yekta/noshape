@@ -44,7 +44,7 @@ impl AssemblyView {
         self.assembly(cx).map(|a| a.configuration.clone()).unwrap_or_default()
     }
 
-    fn set_active_config(&mut self, input: &str, value: String, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn set_active_config(&mut self, input: &str, value: String, window: &mut Window, cx: &mut Context<Self>) {
         self.ui.config_values.0.insert(input.to_string(), value);
         self.schedule_eval(window, cx);
         cx.notify();
