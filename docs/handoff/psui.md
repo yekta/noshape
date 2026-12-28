@@ -30,7 +30,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 13:18 UTC)
+## Newest (12-28 13:27 UTC)
+- 13:27: psui-lk2 (864cf124de) also has the player's empty pixel (PLAYER-EMPTY-PIXEL-NEW-LOOK), style check ok, its tests are in al.sh on spark
+  (pieces lkm, lkp, nolk). Custom colours match live2's custupd / custcolor2. ASM-INSERT-CONFIG-NUMBER-FIXED waits for live2 (relay 13:23).
 - **Queued:** psui-dblclk 1eb4f2974d (from psui-handoff, 13:08) and **psui-asm8 50de5c8b12** (the five Pin slot commits on main, from psui-next3, 13:15; bad52a06 had failed at 13:04 on a rebase conflict). Precheck and style_guard passed. On main, psui-asm8: `ticks.py docs/TICKETS.md pin <sha>`, assembly-behaviour.md:436 (the removed test's name), and tell the lead about older files' axes.
 - dblclk's own drawing-ui run on vibe2 waits for the slot (wrapper 2922807, dbl.log; the lead was told at 13:17). The queue runs the same tests.
 - **Ticks tk2rel, stack and DRW-CONFIG-TWICE-JUMP are on main (baef68f93a).** To do: one report to the lead with the release notes (tk2, rel, stack, nested, double-click); qa about the player fix once 7438964a is on main, then `ticks.py … player`.
