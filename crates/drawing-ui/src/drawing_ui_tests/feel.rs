@@ -4318,6 +4318,33 @@ fn the_note_tool_marks_a_leader_anchor_on_an_edge_or_the_frame_with_an_hourglass
     assert_eq!(hourglass(cx), None, "no hourglass once the leader is anchored");
 }
 
+/// Live drw-hover-1122 tD-border and its reach table: the Dimension tool lights the sheet frame's whole line from 7 px,
+/// and a click there takes it; with something picked the line doesn't light (live dim-frame-line-1123).
+#[gpui::test]
+fn the_dimension_tool_lights_the_sheets_frame_line_from_7_px_as_its_first_pick(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{DimTool, Pick};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-dim-frame-line");
+    real_sheet(cx, window, &editor);
+    let ([x, y0, _, y1], zoom) = cx.update(|cx| (editor.read(cx).current_sheet().size.frame_rect(), editor.read(cx).zoom));
+    let y = (y0 + y1) / 2.0 + 10.0;
+    let lit = |cx: &mut TestAppContext, px: f64| {
+        lit_at(cx, window, &editor, [x + px / zoom, y]);
+        cx.update(|cx| editor.read(cx).overlay.tinted.iter().filter(|t| t.1 == crate::drawing_view::sheet_marks().hover.rgb8()).map(|t| t.0.clone()).collect::<Vec<_>>())
+    };
+    assert!(lit(cx, 3.0).is_empty(), "no tool: the line is no pick");
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Dimension { kind: DimTool::Linear, picks: vec![] }, cx)));
+    draw(cx, window);
+    assert!(lit(cx, 8.0).is_empty(), "8 px inside the frame: nothing");
+    let lines = lit(cx, 6.0);
+    let [side] = lines.as_slice() else { panic!("one line lit 6 px in: {lines:?}") };
+    let (low, high) = (side[0][1].min(side[1][1]), side[0][1].max(side[1][1]));
+    assert!(side.iter().all(|p| (p[0] - x).abs() < 1e-6) && (low - y0).abs() < 1e-6 && (high - y1).abs() < 1e-6, "the whole left side: {side:?}");
+    click_at(cx, window, &editor, [x + 6.0 / zoom, y], Modifiers::default());
+    assert!(cx.update(|cx| matches!(&editor.read(cx).tool, Tool::Dimension { picks, .. } if matches!(picks.as_slice(), [Pick::Line { .. }]))), "the click takes it");
+    assert!(lit(cx, 5.0).is_empty(), "picked: no second light");
+}
+
 /// Help D22: the Dimension tool snaps to an edge's midpoint only after Shift+Q (its status says so); a new tool starts
 /// without them.
 #[gpui::test]

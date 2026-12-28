@@ -181,11 +181,18 @@ impl DrawingEditor {
         }
     }
 
-    /// The sheet's border frame line under the sheet point `c` (sheet mm), its ends.
+    /// The sheet's border frame line within the Dimension tool's 7 px of the sheet point `c` (sheet mm), its ends (live
+    /// drw-hover-1122); a view's edge or point there comes first.
     fn frame_line_at(&self, c: [f64; 2]) -> Option<([f64; 2], [f64; 2])> {
+        if self.pk().smart_takes(c) {
+            return None;
+        }
         let b = self.built.as_ref()?;
-        let tol = self.tol_mm(4.0);
-        b.geometry.layers.iter().filter(|s| s.layer == SheetLayer::BorderFrame).flat_map(|s| s.lines.clone()).filter_map(|i| b.geometry.lines.get(i)).flat_map(|l| l.points.windows(2).map(|w| (w[0], w[1]))).find(|(a, b)| views::dist_to_segment(c, *a, *b) <= tol)
+        let reach = self.tol_mm(7.0);
+        let frame = b.geometry.layers.iter().filter(|s| s.layer == SheetLayer::BorderFrame).flat_map(|s| s.lines.clone());
+        let sides = frame.filter_map(|i| b.geometry.lines.get(i)).flat_map(|l| l.points.windows(2).map(|w| (w[0], w[1])));
+        let near = sides.map(|(a, b)| (views::dist_to_segment(c, a, b), (a, b))).filter(|(d, _)| *d < reach);
+        near.min_by(|p, q| p.0.total_cmp(&q.0)).map(|(_, side)| side)
     }
 
     /// The frame line's dimension drawn by the last click is made, unselected, where that click was; the tool has no
@@ -951,6 +958,13 @@ impl DrawingEditor {
             && let Some(pl) = self.placement(a.view)
         {
             overlay.tinted.push((vec![pl.to_sheet(a.p), pl.to_sheet(b.p)], sheet_marks().hover.rgb8(), 3.0));
+        }
+        // The sheet frame's line lights whole for the first pick (live drw-hover-1122 tD-border); once something is picked
+        // it stays as it is (live dim-frame-line-1123).
+        if matches!(&self.tool, Tool::Dimension { kind: DimTool::Linear, picks } if picks.is_empty())
+            && let Some((a, b)) = self.frame_line_at(c)
+        {
+            overlay.tinted.push((vec![a, b], sheet_marks().hover.rgb8(), LIT_LINE_PX));
         }
         if matches!(self.tool, Tool::Dimension { .. }) {
             let marks: Vec<[f64; 2]> = self.woken_plus.iter().copied().chain(self.dimension_pick_marks()).collect();
