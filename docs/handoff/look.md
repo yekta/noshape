@@ -1,4 +1,4 @@
-# look: handoff (2026-12-28, 08:36 UTC)
+# look: handoff (2026-12-28, 09:42 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
@@ -12,7 +12,7 @@ Older notes: this file's history in git (`5d632fb8d0` and before).
 - Commands print at most 40 lines of 160 characters. At 180k tokens end the turn with "compact me".
 - Tell design when dark is good (they hold back dark pictures with a picked part or face): after the picked line is right in sp14's pictures.
 
-## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for their check, `c373c2740d`, `f7cc1b006a`, `b7d751eb5f`, `59a8256661` (clone `/root/look-scratch/next`, section E)
+## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for their check, `c373c2740d`, `f7cc1b006a`, `b7d751eb5f`, `59a8256661`, `7b0ed846fd` (clone `/root/look-scratch/next`, section E)
 **Two scene tests red on spark (`sp12.log`, 07:45, their first run ever; `b4a980c3d1`):**
 1. `silhouettes::hidden_and_phantom_edges…`: hidden edges 1.75:1 on a very dark part, 1.8 wanted. Fixed: `hidden-share` 0.65 (`59a8256661`), not run yet.
 2. `silhouettes::a_picked_cylinders_sides…`, light, part 0.6: no lit line at the side at x = -0.01 (straight Front view), only the dark outline at rest (sRGB 108 = 3/4
@@ -33,6 +33,9 @@ Newest commits:
   New look only: Classic has the same fault, to be allowed by the lead. Test `a_round_part_stays_round_under_an_open_dialog`. NOT compiled yet at 07:35.
 - `e09e0d3992` Draft analysis' arrow has a dimension's ink (2.8:1 before in dark). `2a7d5e0cff` a picked sketch line over a part takes the other ink.
 Tests green: model-data font, assembly-ui, drawing-ui, render offscreen, scene --lib, render's three mended, scene asm_scene. Clippy: one complaint, fixed.
+
+**spark's queue follows the lead's list** (`~/lead/order1227.txt`, `order.sh`): tickets that wait stand in `~/.slot-aside-first` and `~/.build-q-aside`, so an empty queue isn't a
+fault. At 09:09 look-sp6b's pictures were third on it, look-sp13's part-studio-ui tests (`build:423535`) fifth.
 
 **Units on spark, one after the other in look-sketch's tree (never start a second rb.sh from it):**
 1. look-sp13: open tests -> `sp12.finished`; counter-runs -> `sp6-cr.finished` (every one must FAIL; no SKIP, no "nothing taken out", no compile error).
@@ -55,6 +58,15 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 - **Mesh stack `agent/look-mesh2` `0d802a1454`**, worktree look-mesh-gate detached there (untracked `.y/`: kmac2.sh, mt.py, zz_meshtime.rs: delete after, never
   commit; check nothing else out there meanwhile). look-kmac2 (ymini2, after bandtime): kernel mesh tests, brep --lib, clippy, times -> `kmac2.finished`.
   look-gate2 starts `tools/bool/gate.sh agent/look-mesh2 --host vibe2` only when all of that is green and SLOW is 0 -> `gate-stack.finished`.
+- **The code of MESH-BLACK-BIG-FACE and STL-OPEN-BIG-FACE is in the stack** (`0f66fd2b2f`, `0d802a1454`): 0 open sides on the reported bodies at all four qualities.
+- **After the stack, on their own: `agent/look-mesh-rest`** (clone `/root/look-scratch/mrest`; not in the gate that is queued, don't add it there):
+  `e27f87ff9f` a thin fillet with a spline for an edge or an end gets its nodes across from the other side's, as between circles (`Rim`, `alike`, `rims_alike` in
+  mesh/mod.rs): made-up rounds were up to 7.5 % off at fine, now 0.05 % at most, and the test's run went from 8.7 s to 0.6 s. The commit above it: a round thicker than its
+  ring is wide (MESH-SPINDLE-RING), where it stays beside its axis. All 58 mesher tests pass locally; the fillet's tests fail with the spline rims or BENT_ROUNDS taken out; with
+  the ends taken out only my measurement before they were written showed it (up to 7.8 % off). Not run: `nurbs::` and the other brep tests, clippy, kernel tests, the real bodies.
+  To do: those, areas and times of the 873 bodies (vibe2, a second binary beside o3-fin), its own gate, then land. The two tickets' text (`tickland.py`: FACE-AREA-REST's
+  sentence on spline edges, SPINDLE-RING) changes with it.
+  Local run: `/root/look-scratch/pb.sh <test filter>` (small copy `brepm3`, 2 minutes to build).
 - After a PASS: `cr13b.sh` (873 bodies, private, vibe2 only; first check that cr13run.sh uses a binary built from the stack) -> `ordloc/ar-cr12o.out`, then
   `tickgen.py`, `tickland.py`, `tickets-mesh.diff`: MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH, MESH-EDGE-PAST-END; MESH-OPEN-242A83FE closed;
   new MESH-FACE-AREA-REST, MESH-SPINDLE-RING. Land, sha to the lead and psui. Release note: "large trimmed faces and narrow fillet ends no longer show
@@ -107,6 +119,10 @@ connection and deviation analysis, exploded view, assembly section, shown mates,
 | Caps, lit lines and points, ghosts, comparison, zebra, shading: the shaders' own numbers | Good: from the theme in New, or Classic only |
 
 The second half of the table is the second pass (the shaders, 08:20). look-sp14 now also runs all of render's tests, and three of them with the fixes taken out (must fail).
+
+Third pass (09:12, what lies over the view: view cube, labels, value boxes, box select): every colour is the theme's, the style guard passes; no new "old way" found.
+Fixed: `7b0ed846fd`, a dark part takes the better of the two edge inks (2.2:1 at least; just above the old limit 1.5:1 in light, 1.3:1 in dark). None of the
+default part colours changes, Classic neither. Test `edges_read_on_a_part_of_every_brightness` (scene --lib, not run yet: look-sp14). Say it to the lead with the pictures.
 
 New tokens: `view3d.mark-width`, `view3d.mark-dot`, `view3d.analysis.joint`, seven widths in `view3d.handle`. Classic has its old numbers there, so it draws the same.
 
