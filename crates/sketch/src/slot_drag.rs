@@ -1,0 +1,143 @@
+//! A drag of a path with arcs that has a slot round it: the path goes where it would without the slot, the slot goes along
+//! (live2 hm1228-sk-slotuser3: a slotted arc's end pulled right across its circle comes to the pointer).
+
+use crate::constraints::ConstraintKind;
+use crate::entities::{EntityKind, Geometry};
+use crate::geom::Curve2;
+use crate::ids::{ConstraintId, EntityId};
+use crate::sketch::Sketch;
+use crate::solver::{run, DragHandle, SolveOptions, SolveReport};
+use glam::DVec2;
+use std::collections::HashSet;
+
+/// Two places closer than this (m) are one joint.
+const JOINT: f64 = 1e-7;
+
+/// A slot round a chain of lines and arcs: its caps and corner arcs, and its sides, each with the path's piece it follows.
+struct ChainSlot {
+    round: Vec<EntityId>,
+    sides: Vec<(EntityId, EntityId)>,
+}
+
+impl ChainSlot {
+    fn curves(&self) -> impl Iterator<Item = EntityId> + '_ {
+        self.round.iter().copied().chain(self.sides.iter().map(|s| s.0))
+    }
+}
+
+/// A piece's ends, each with the direction it runs in there.
+fn ends(sk: &Sketch, piece: EntityId) -> Option<[(DVec2, DVec2); 2]> {
+    let (a, b) = sk.endpoints(piece)?;
+    let (a, b) = (sk.point(a)?, sk.point(b)?);
+    match sk.curve(piece)? {
+        Curve2::Line { .. } => {
+            let run = (b - a).try_normalize()?;
+            Some([(a, run), (b, run)])
+        }
+        Curve2::Arc { center, .. } => Some([(a, (a - center).try_normalize()?.perp()), (b, (b - center).try_normalize()?.perp())]),
+        _ => None,
+    }
+}
+
+impl Sketch {
+    /// The slots round chains with an arc.
+    fn chain_slots(&self) -> Vec<ChainSlot> {
+        let mut slots: Vec<(EntityId, ChainSlot)> = Vec::new();
+        for c in self.constraints().filter(|c| c.driving) {
+            let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
+            let i = slots.iter().position(|s| s.0 == reference).unwrap_or_else(|| {
+                slots.push((reference, ChainSlot { round: vec![reference], sides: Vec::new() }));
+                slots.len() - 1
+            });
+            match self.kind(master) {
+                Some(EntityKind::Point) => slots[i].1.round.push(curve),
+                _ => slots[i].1.sides.push((curve, master)),
+            }
+        }
+        let kind = |id: EntityId| self.kind(id);
+        slots.into_iter().map(|s| s.1).filter(|s| {
+            s.sides.len() > 2
+                && s.round.iter().all(|r| kind(*r) == Some(EntityKind::Arc))
+                && s.sides.iter().all(|(side, m)| [side, m].iter().all(|e| matches!(kind(**e), Some(EntityKind::Line | EntityKind::Arc))))
+                && s.sides.iter().any(|(_, m)| kind(*m) == Some(EntityKind::Arc))
+        }).collect()
+    }
+
+    /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.
+    pub(crate) fn drag_slotted_path(&mut self, handles: &[(DragHandle, DVec2)]) -> Option<SolveReport> {
+        let [(handle, to)] = *handles else { return None };
+        let slots = self.chain_slots();
+        if slots.is_empty() {
+            return None;
+        }
+        let all: HashSet<EntityId> = slots.iter().flat_map(ChainSlot::curves).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
+        let path: HashSet<EntityId> = slots.iter().flat_map(|s| &s.sides).flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+        let own: HashSet<EntityId> = all.difference(&path).copied().collect();
+        let handle = match handle {
+            DragHandle::Entity { id, .. } => path.contains(&id).then_some(handle)?,
+            DragHandle::Point(p) if path.contains(&p) => handle,
+            // A cap's centre lies on the path's end.
+            DragHandle::Point(p) => {
+                let at = self.point(p)?;
+                slots.iter().flat_map(|s| &s.round).find(|r| self.entity(**r).and_then(|e| e.center()) == Some(p))?;
+                DragHandle::Point(path.iter().copied().find(|q| self.point(*q).is_some_and(|q| q.distance(at) < JOINT))?)
+            }
+        };
+        let mut bare = self.clone();
+        let slots_own: Vec<ConstraintId> = self.constraints().filter(|c| c.kind.entities().iter().any(|e| own.contains(e))).map(|c| c.id).collect();
+        for id in slots_own {
+            bare.remove_constraint(id).ok()?;
+        }
+        if !bare.drag(&[(handle, to)]).drag_solved {
+            return None;
+        }
+        let mut trial = self.clone();
+        let moved: Vec<(EntityId, Geometry)> = bare.entities().filter(|e| !own.contains(&e.id)).map(|e| (e.id, e.geometry.clone())).collect();
+        for (id, g) in moved {
+            trial.entity_mut_silent(id)?.geometry = g;
+        }
+        for slot in &slots {
+            self.carry_slot(slot, &mut trial)?;
+        }
+        let mut report = run(&mut trial, &SolveOptions { analyze: false, ..SolveOptions::default() }, &[]);
+        let kept = |id: &EntityId| self.kind(*id) != Some(EntityKind::Point) || trial.point(*id).zip(bare.point(*id)).is_some_and(|(a, b)| a.distance(b) < JOINT);
+        if !report.is_solved() || !path.iter().all(kept) {
+            return None;
+        }
+        report.drag_solved = true;
+        *self = trial;
+        Some(report)
+    }
+
+    /// Puts the slot's curves in `to`, where its path has moved, as they lie to the path here.
+    fn carry_slot(&self, slot: &ChainSlot, to: &mut Sketch) -> Option<()> {
+        // Every joint of the outline: where it was, where it goes.
+        let mut joints: Vec<(DVec2, DVec2)> = Vec::new();
+        let nearest = |all: &[(DVec2, DVec2)], q: DVec2| all.iter().copied().min_by(|a, b| a.0.distance(q).total_cmp(&b.0.distance(q)));
+        for (side, piece) in &slot.sides {
+            let (was, now) = (ends(self, *piece)?, ends(to, *piece)?);
+            let (a, b) = self.endpoints(*side)?;
+            for q in [a, b] {
+                let at = self.point(q)?;
+                let i = usize::from(was[1].0.distance(at) < was[0].0.distance(at));
+                let ((from, u), (onto, w)) = (was[i], now[i]);
+                let place = onto + w.rotate(DVec2::new(u.dot(at - from), u.perp_dot(at - from)));
+                joints.push((at, place));
+                to.set_point(q, place).ok()?;
+            }
+            if let Some((c, m)) = self.entity(*side)?.center().zip(self.entity(*piece)?.center()) {
+                to.set_point(c, to.point(m)? + self.point(c)? - self.point(m)?).ok()?;
+            }
+        }
+        let path: Vec<(DVec2, DVec2)> = slot.sides.iter().filter_map(|(_, m)| Some((ends(self, *m)?, ends(to, *m)?))).flat_map(|(was, now)| [(was[0].0, now[0].0), (was[1].0, now[1].0)]).collect();
+        for r in &slot.round {
+            let (a, b) = self.endpoints(*r)?;
+            for q in [a, b] {
+                to.set_point(q, nearest(&joints, self.point(q)?)?.1).ok()?;
+            }
+            let c = self.entity(*r)?.center()?;
+            to.set_point(c, nearest(&path, self.point(c)?)?.1).ok()?;
+        }
+        Some(())
+    }
+}

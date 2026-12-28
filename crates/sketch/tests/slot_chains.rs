@@ -249,10 +249,11 @@ fn a_corner_with_an_arc_is_rounded_outside_and_trimmed_inside() {
 }
 
 /// Two arcs that meet at a bend (live2 hm1228: 9.83° and 35°), the second turning on or back: round the vertex outside,
-/// trimmed inside.
+/// trimmed inside. (By a hair too, two arcs drawn by hand: live leaves only pieces of the outline there, hm1228-sk-slotends4.)
 #[test]
 fn a_bend_between_two_arcs_is_rounded_outside_and_trimmed_inside() {
-    for (bend, turn, clockwise) in [(9.83, 1.0, false), (9.83, -1.0, true), (-9.83, 1.0, true), (35.0, 1.0, true), (35.0, -1.0, false), (-35.0, -1.0, true)] {
+    for (bend, turn, clockwise) in [(9.83, 1.0, false), (9.83, -1.0, true), (-9.83, 1.0, true), (35.0, 1.0, true), (35.0, -1.0, false), (-35.0, -1.0, true),
+        (0.106, 1.0, false), (-0.106, 1.0, true), (0.395, -1.0, true), (-0.395, -1.0, false)] {
         let (joint, sweep) = (v(30.0, 0.0), 100.0_f64);
         let on = DVec2::from_angle((-90.0_f64 + bend).to_radians());
         let c = joint + on.perp() * 20.0 * turn;
@@ -271,12 +272,13 @@ fn a_bend_between_two_arcs_is_rounded_outside_and_trimmed_inside() {
         };
         let corner = |w: f64| {
             let (h, n) = (w / 2.0 / MM, 600);
-            let cell = 2.6 * h / n as f64;
+            // (The part covered twice is as flat as the bend is small.)
+            let size = v(2.6 * h, 2.6 * h * f64::abs(2.0 * bend).to_radians().min(1.0));
             let both = (0..n * n).filter(|i| {
-                let p = joint + v((i % n) as f64 + 0.5, (i / n) as f64 + 0.5) * cell - DVec2::splat(1.3 * h);
+                let p = joint + (v((i % n) as f64 + 0.5, (i / n) as f64 + 0.5) / n as f64 - DVec2::splat(0.5)) * size;
                 covers(DVec2::ZERO, joint, p, h) && covers(c, a, p, h)
             });
-            (h * h * f64::abs(bend).to_radians() / 2.0 - both.count() as f64 * cell * cell) * MM * MM
+            (h * h * f64::abs(bend).to_radians() / 2.0 - both.count() as f64 / (n * n) as f64 * size.x * size.y) * MM * MM
         };
         slot_and_resize(&mut sk, &ids, &[6.0, 1.0, 10.0], corner, &format!("a bend of {bend}°, turning {turn}"));
     }
@@ -292,6 +294,23 @@ fn an_s_of_two_arcs_stays_where_it_is() {
         let (mut sk, ids) = draw(&[first, second], k & 4 != 0);
         slot_and_resize(&mut sk, &ids, &[20.0, 1.2, 0.3, 4.0, 0.8], |_| 0.0, &format!("an S, case {k}"));
     }
+}
+
+/// Live2 hm1228-sk-slotends5: an S of two half circles that both end at the joint, with no TANGENT: whole, its sides
+/// joined crosswise there by two COINCIDENT and nothing else.
+#[test]
+fn an_s_whose_arcs_both_end_at_the_joint_is_whole() {
+    let (joint, r) = (v(-49.8411, 42.2686), 19.964);
+    let half = |centre: DVec2, start: DVec2| Piece::Arc { centre, a: start, b: joint, clockwise: false };
+    let pieces = [half(joint - v(r, 0.0), joint - v(2.0 * r, 0.0)), half(joint + v(r, 0.0), joint + v(2.0 * r, 0.0))];
+    let (mut sk, ids) = draw(&pieces, false);
+    slot_and_resize(&mut sk, &ids, &[20.0, 6.0, 0.8], |_| 0.0, "both arcs end at the joint");
+    let (mut sk, ids) = draw(&pieces, false);
+    let (curves, _) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+    assert_eq!(curves.len(), 6);
+    let at_joint = |p: &EntityId| sk.kind(*p) == Some(EntityKind::Point) && sk.point(*p).is_some_and(|p| (p.distance(joint * MM) - 10.0 * MM).abs() < 1e-8 && (p.y - joint.y * MM).abs() < 1e-8);
+    let held: Vec<_> = sk.constraints().filter(|c| c.kind.entities().iter().any(at_joint)).map(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).collect();
+    assert_eq!(held, [true, true]);
 }
 
 /// A closed path makes no caps: two loops round it.
@@ -369,32 +388,46 @@ fn a_slotted_arc_dragged_longer_keeps_its_caps_outside() {
     assert_eq!(sk.constraints().count(), count);
 }
 
-/// Live2 hm1228-sk-slotuser3's drag: both radii dimensioned, the second arc's end pulled straight across the inside of
-/// its circle in 30 moves, let go at (-31.458, 14.755): it comes to (-31.3412, 14.9812), centre and radius as they were.
-/// (Released within a pixel, 0.26 mm, of that end.) The same end jumped to in one move.
+/// Live2 hm1228-sk-slotdrag and -slotuser3: both radii dimensioned, the second arc's end pulled straight across the inside
+/// of its circle in 30 moves and let go on the way: it comes to the circle's point towards the pointer, the rest stays.
+/// The path alone and slotted, and the same end jumped to in one move.
 #[test]
 fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
     let c = v(-2.5, 0.0);
-    for (moves, width) in [(30, 0.8), (1, 0.8), (30, 4.0), (1, 4.0)] {
+    let releases = [
+        (v(-5.502, -20.319), v(-6.8475, -32.2079)),
+        (v(-14.154, -8.627), v(-28.7804, -19.1204)),
+        (v(-22.806, 3.064), v(-34.6032, 5.0628)),
+        (v(-31.458, 14.755), v(-31.3412, 14.9812)),
+    ];
+    for (k, (to, live)) in releases.into_iter().cycle().take(24).enumerate() {
+        let (moves, width) = ([30, 1][k / 4 % 2], [0.0, 0.8, 4.0][k / 8]);
         let [upper, _] = two_arcs(false, true);
-        let lower = Piece::Arc { centre: c, a: v(3.1337, -32.008), b: v(30.0, 0.0), clockwise: true };
+        let lower = Piece::Arc { centre: c, a: at(c, 32.5, -80.018), b: v(30.0, 0.0), clockwise: true };
         let (mut sk, ids) = draw(&[upper, lower], true);
         sk.add_constraint(ConstraintKind::Fix { entity: ids[0] }).unwrap();
         sk.add_constraint(ConstraintKind::Radius { curve: ids[1], value: 32.5 * MM }).unwrap();
-        let (curves, caps) = sk.slot_chains(&ids, width * MM).unwrap();
-        sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: width * MM }).unwrap();
+        let mut curves = Vec::new();
+        if width > 0.0 {
+            let (made, caps) = sk.slot_chains(&ids, width * MM).unwrap();
+            curves = made;
+            sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: width * MM }).unwrap();
+        }
         assert!(sk.solve().is_solved());
         let free = sk.endpoints(ids[1]).unwrap().0;
-        let (from, to) = (sk.point(free).unwrap(), v(-31.458, 14.755) * MM);
-        for k in 1..=moves {
-            sk.drag(&[(DragHandle::Point(free), from.lerp(to, f64::from(k) / f64::from(moves)))]);
+        let from = sk.point(free).unwrap();
+        for i in 1..=moves {
+            sk.drag(&[(DragHandle::Point(free), from.lerp(to * MM, f64::from(i) / f64::from(moves)))]);
         }
-        let what = format!("{width} mm in {moves} moves");
+        let what = format!("{width} mm in {moves} moves to {to}");
         let end = sk.point(free).unwrap() / MM;
-        assert!((end.distance(c) - 32.5).abs() < 1e-6 && end.distance(v(-31.3412, 14.9812)) < 0.26 && sk.solve().is_solved(), "{what}: the end at {end}");
+        // (Live's pointer is on whole pixels.)
+        assert!(end.distance(c + (to - c).normalize() * 32.5) < 1e-4 && end.distance(live) < 0.45 && sk.solve().is_solved(), "{what}: the end at {end}");
         let centre = sk.point(sk.entity(ids[1]).unwrap().center().unwrap()).unwrap();
         assert!(centre.distance(c * MM) < 1e-8, "{what}: the centre at {}", centre / MM);
-        check(&sk, &ids, &curves, width * MM, 0.0, &what);
+        if width > 0.0 {
+            check(&sk, &ids, &curves, width * MM, 0.0, &what);
+        }
     }
 }
 

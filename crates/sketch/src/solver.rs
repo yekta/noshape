@@ -2592,6 +2592,9 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        if let Some(report) = self.drag_slotted_path(handles) {
+            return report;
+        }
         let handles = &self.chamfers_by_corner(handles);
         if let Some(held) = self.slide_on_joined_line(handles).or_else(|| self.rim_along_lines(handles)) {
             let mut slid = self.clone();
