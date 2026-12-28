@@ -1,6 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 10:28, newest: THE TANGENT WAS WRONG IN THE APP, corrected, not tested yet; don't land the mates before it is.** Spark's asm1 ticket (br2.txt, 10:03 to 10:23): the
+**12-28 10:40, newest: spark's sk2 ticket reported (sk2.txt; states in /root/tmp/skasm/sk2new, traces in /root/tmp/skasm/trc). The mates come first still:** skasm-tan10
+(vibe2) and skasm-asm1b (spark) had not started at 10:40; what to do with them is in the next section, unchanged. agent/skasm-mates merges with main cleanly.
+End turns with "compact me" at 180k.
+sk2: scene's whole lib 740 green, clippy green, no take worse than st1-run. The solver: 1 test red (`a_mirrored_profiles_pulls_are_lives`). UIFULL was at 681 tests, all ok, when last seen;
+its ticket is cut at 10:47:52 (20 min cap), so the rest of the UI crate's tests (about 850) still has to run: UIFULL.log on spark says which ran.
+Matching now: sk1216-inf-mid-origin, both slottiles2, arccentre5, offset-reach-fine and -n, par3g. Not ours to fix: sh419 s29 (the recording's pointer jumps), editlate s61 (the app matches it),
+arccentre7 s229 (live's arc collapses to a point), planeedge2 s88 (the player has no graphics; the UI test with the GPU is green), offset-reach-start s20 (probably the player's half pixel: the
+formula computed on live's pixels gives all of that take's clicks), dimown-radius s59 (the player's preview).
+- **SKETCH-ARC-PROFILE-DRAG, 10eb0ca896 is wrong: don't land it as it is** (it is on agent/skasm-sk too: take it out of there, 136b2311d8 lies on it). It makes the rim pull 0.7 mm off, right without it
+  (20 steps), and the bottom pull 8 to 11 mm off instead of 160. In the player at s170 nothing moves at all, with it or without: perhaps the press takes a tile, not traced. Switchable variants (NV bits)
+  ran on spark (/root/tmp/skasm/trc/arc.log, sources /root/tmp/skasm/arcv.py): bit 32, a dragged curve's mirrored copy counts as dragged too, puts the rim right with 20 steps;
+  bit 1, the axis not held, brings the bottom to within 5.4 mm at the arc's top end, its centre right. No variant passes whole. The second experiment waits in **skasm-arc2** on vibe2
+  (arcv2.py; bit 128: the far end of an arc a dragged line touches stays, bit 256: copies only for a rim pull; ARC.log, lines NV, OFF, suite, PROBES). Tell the numbers with 20 steps.
+- **SKETCH-CHAMFER-LINE-DRAG, cause found:** with Show constraints on, our press takes a constraint's tile, not the chamfer's line, so the tile is dragged (trc/p0.log line 717). The corner has five
+  Coincidents in both apps; ours draws them in three rows (18: 2, 1: 2, 20: 1), and the lone tile of row 20 stands 7 to 27 px up-left of the corner, over the press 10 px left and 8 up of it.
+  Live takes the line there, so its rows are divided otherwise; which way isn't known (live2's pictures of the take are gone). Ask live2 for the tiles' places round a chamfer's corner, Show constraints on.
+  hm1226-chadrag, tiles off, drags right.
+- **feel-hook s240** (SKETCH-DIM-CURVE-OWN-POINT) still differs in the player though the scene test is green: at s237 two entities are picked in both, then ours makes no dimension. Suspect, not checked:
+  `sketch_reach_pick` (part-studio-ui sketch.rs) hands a held point over to `free_point_over_fixed`, which can swap the line's end for the arc's own at the same place.
+  s325's Offset: one copied line runs the other way round and ours has one Coincident more; not looked into.
+- **agent/skasm-after2** (fff4cc08be): agent/skasm-after's six commits not on main yet, on main of 10:29; merges cleanly with mates, sk and fs. Use it instead of skasm-after when whole4 is green.
+- Filed: ASM-TANGENT-PICK-ROW (psui), landed 7e171d9740.
+- Waiters (restart while the unit is active): tan10, asm1b, spl, arc2, joint, offr, whole4. joint and offr test commits that sk2's scene and clippy runs already cover in part.
+
+**12-28 10:28: THE TANGENT WAS WRONG IN THE APP, corrected, not tested yet; don't land the mates before it is.** Spark's asm1 ticket (br2.txt, 10:03 to 10:23): the
 spline takes match (ASM-FASTENED-SPLINE-SIDE is right: 9 of 11 whole; hm1227-asm-mc-spline-far s56 is the known focus kind), 200 assembly and 34 flip tests green, but
 asm41-tangent, -raised and -tilted put the pin mirrored (z 3.28, live 26.72). Cause: OCCT keeps an extruded cylinder's axis against the extrusion (v from -h to 0), so
 `cylinder_seam` took the near end; the solver tests had built the pin by hand with its axis up. Now the end away from the surface's origin is taken, and
