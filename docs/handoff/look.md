@@ -1,20 +1,20 @@
-# look: handoff (2026-12-28, 18:40 UTC)
+# look: handoff (2026-12-28, 20:15 UTC)
 
-**18:40 UTC Dec 28: this part wins over everything below.**
-- **Icons:** the first landing (`372c9b60ab`) failed at 18:07 on a conflict in DECISIONS.md. Rebased on `9577664986` and queued again 18:24 as **`26fc77a5ad`** (with the inspection icon of `30d757ac8d`), worktree look-sketch. The
-  pictures `win/fw` still show the state before the inspection icon, which isn't in them.
-- **look-dead / look-ins ready to land:** worktree `/root/look-scratch/dead-land`, `look-dead-land` `8138bee017`, `look-ins-land` `50e13e08f9`, both merge clean with main and the icons (18:20).
-- **Mesh:** look-mesh-gate at **`cb0c0e0940`** = `c132aa0f1e` + the surface asked on several threads from 512 places on (`PLACES`; not a bit of a mesh may differ). Why: `c132aa0f1e` on ymini was green (`kmac5-c132.txt`) except
-  hose-routing at medium, 14 -> 115 ms, just over the bar of 0.1 s. Unit look-kmac6 -> `kmac6.finished` measures it. Under the bar: branches agent/look-mesh2, agent/look-mesh-rest to it, push, gate4.sh's commit to it
-  (stop and start look-gate4). Still over: take the commit out unless it helps, tell the lead the number. kn4c's result holds for both (same meshes).
-  Tickets as a docs commit on top when the gate has passed (tickland.py: the double open MESH-FILLET-PINCH line goes, MESH-EDGE-PAST-END done).
-- **Outline (look-marks, worktree look-faults): done, landing.** band7 (12 frames a wait, ymini2): main -> new 1440 px 0.86 -> 0.79 and 0.61 -> 0.67 ms, 2880 px 2.22 -> 2.20 and 1.77 -> 2.07 ms: no slowdown. Rebased as
-  `7ba17069f1` (old tip: branch look-marks-before, delete once landed); unit look-land-marks -> `land-look-faults.log` (precheck started 18:34).
-- **three.sh gave nothing** (its 5000 s ran out behind vibe2's build queue; only `three/o3-main` was built). Unit look-fin takes its place after the gate, without a limit on the wait: agent/look-mesh2 against
-  o3-main, areas, open sides, times -> `ordloc/{ar-final,lt-main,lt-final}.out`, `fin.finished`; the tickets' numbers come from there.
-- The code of MESH-BLACK-BIG-FACE and STL-OPEN-BIG-FACE is in that stack, so nothing is left to write before bool's gate. LOOK-PICK-NOT-RECORDED is design's (coded). Clone next clashes with main in many files until
-  design-typed is on main (against design-typed itself only in classic.txt and classic-dark.toml): rebase then, and run r2-scene and the rest once, on that state, in a folder of its own (new pid to the lead).
-- Waiting on live2's recordings: THICKNESS-PICKED-PART, DEFAULT-TOLERANCES (both in REQUESTS.md). Clone next `efcbfe4008` waits for 2994707.
+**20:15 UTC Dec 28: this part wins over everything below.**
+- **Icons:** failed three times on DECISIONS.md (18:07, 19:00, 20:08: batches stacked on a main older than its union rule still clash). Its line landed alone; the icons go without it: **`44a7816820`**, worktree look-sketch
+  (`land-look-sketch.log`), on main by 02:30 UTC. The test 2956997 (`flatt.log`) and the app 2994707 (`flatapp.log`) wait on spark; then `flatw.finished` -> `win/fw` (without the new inspection icon), check at 200 %,
+  `icons-flat/window-light.png`, `window-dark.png`, paths to the lead.
+- **Dead controls:** worktree `/root/look-scratch/dead-land`, rebased 20:05: `look-dead-land` `e5673a127b`, `look-ins-land` `0fa770a604`, `look-list-land` `355a21f356` (the tip: results as list too). The check of the tip runs on ymini
+  (`kdead.sh a`, then `kdead.sh b`, script `.y/k1.sh`, never commit it) -> `kdead-a.finished` (compile, ops, docs), `kdead-b.finished` (UI tests, clippy). It takes the place of step5/step6 on spark: look-step6 stopped, stop look-step5 when both
+  are green (look-step5pics needs `step5.finished` with "check exit 0"). `docs/AGENT_API.md` comes from ymini `~/noshape-host/agents/dead-land/src/docs/`. Land look-ins-land; the list only once live2's hm1228-ctxfilter t2 agrees
+  (`/root/live2-scratch/.../rt/read/`), then tick INSERT-RESULTS-AS-LIST-DEAD. Style guard of that folder: `guard-land.sh` (guard-dead.sh always reads look-dead).
+- **Mesh:** `cb0c0e0940` (look-mesh-gate, agent/look-mesh2, agent/look-mesh-rest). kmac6 and kn4c are green: display 6/3/1 -15.1, -11.8, -9.1 %, export +1.0, +0.1 %, no face out, none slower than the bar. bool's gate: unit look-gate5 ->
+  `gate-stack.finished`, waits in vibe2's build queue (4107122). Then unit look-fin -> `fin.finished`, `ordloc/{ar-final,lt-main,lt-final}.out`. PASS -> `python3 tickland.py ordloc/ar-final.out <out>` as a docs commit on top, land once,
+  only if on main by 02:30 UTC, else after the 05:00 cut; sha to the lead and psui. MESH-BLACK-BIG-FACE and STL-OPEN-BIG-FACE are fixed in it.
+- **Landed:** outline `b9d77f6585`, seam `67a67d63`. Worktrees look-faults and look-mesh are gone, with their copies on spark and vibe2. Left: look-sketch, look-mesh-gate, look-mesh-gate-gate (remove with vibe2 `~/agents/look-mesh-gate-gate`
+  once the gate ended); vibe2 `~/agents/look-mesh` until look-fin is through, `~/agents/mrest` until the mesh is on main.
+- **Clone next** `efcbfe4008`: rebase once design-typed is on main, then r2-scene, r2-app, cr1 to cr3, r2-clippy in a folder of its own (new pid to the lead).
+- Waiting on live2's recordings: THICKNESS-PICKED-PART, DEFAULT-TOLERANCES, ctxfilter t2.
 
 **17:43 UTC Dec 28: older than the part above.**
 **Order (lead, 17:35, 17:37):** 1. icons on main by 02:30 UTC (05:00 cut), not held for the window pictures; the one-tone test must pass for real, a failure comes before anything else. 2. `window-light.png`, `window-dark.png`
