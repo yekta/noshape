@@ -57,6 +57,8 @@ pub struct HatchDlg {
     /// regions of views' cuts (a point inside each, view coordinates);
     /// None: the Hatch region dialog.
     pub sections: Option<Vec<(ViewId, [f64; 2])>>,
+    /// Edit hatch region...: the region as the panel opened with it.
+    opened: Vec<HatchRegion>,
     _subs: [Subscription; 2],
 }
 
@@ -120,9 +122,15 @@ impl DrawingEditor {
         let subs = [sub(&scale, cx), sub(&angle, cx)];
         let sketch_start = self.sketch().sketch.entities().map(|e| e.id.0).max().unwrap_or(0);
         self.hatch_dlg = Some(match existing {
-            Some(h) => HatchDlg { edit, standard: h.standard, pattern: h.pattern, scale, angle, drawing_color: h.color.is_none(), color: h.color, profiles: vec![((h.boundary, h.holes), h.view)], sketch_start, sections: None, _subs: subs },
-            None => HatchDlg { edit: None, standard: 0, pattern: hatch_pat::default_pattern(0), scale, angle, drawing_color: true, color: None, profiles: Vec::new(), sketch_start, sections: None, _subs: subs },
+            Some(h) => HatchDlg { edit, standard: h.standard, pattern: h.pattern, scale, angle, drawing_color: h.color.is_none(), color: h.color, profiles: vec![((h.boundary, h.holes), h.view)], sketch_start, sections: None, opened: Vec::new(), _subs: subs },
+            None => HatchDlg { edit: None, standard: 0, pattern: hatch_pat::default_pattern(0), scale, angle, drawing_color: true, color: None, profiles: Vec::new(), sketch_start, sections: None, opened: Vec::new(), _subs: subs },
         });
+        if let Some(id) = edit
+            && let Some(opened) = self.hatch_dlg.as_ref().map(|d| d.regions(id, cx))
+            && let Some(d) = &mut self.hatch_dlg
+        {
+            d.opened = opened;
+        }
         self.tool = Tool::Select;
         self.status = None;
         self.hatch_preview(cx);
@@ -315,6 +323,25 @@ impl DrawingEditor {
         cx.notify();
     }
 
+    /// Another tool was clicked: the picked regions are made and an edited one keeps its change, as by the tick (live
+    /// hm1227-drw-panelswap-keep, hm1228-drw-paneledit3); with nothing picked or changed the panel just closes.
+    pub(crate) fn leave_hatch(&mut self, cx: &mut Context<Self>) {
+        let first = self.hatch_first_id();
+        let keep = self.hatch_dlg.as_ref().is_some_and(|d| {
+            let regions = d.regions(first, cx);
+            d.sections.is_none() && !regions.is_empty() && regions != d.opened
+        });
+        if keep {
+            self.accept_hatch(cx);
+        }
+        self.cancel_hatch(cx);
+    }
+
+    /// The panel's own profile tools leave it open; the toolbar's close it (live hm1228-drw-panelsketch, -panelrect).
+    pub(crate) fn hatch_profile_tool(&mut self, tool: SkTool, cx: &mut Context<Self>) {
+        self.start_tool(Tool::Sketch { tool, pts: vec![], from: None }, true, cx);
+    }
+
     pub fn cancel_hatch(&mut self, cx: &mut Context<Self>) -> bool {
         if self.hatch_dlg.take().is_none() {
             return false;
@@ -354,19 +381,19 @@ impl DrawingEditor {
             _ => None,
         };
         let menu = |items: &[(SkTool, &'static str, &'static str)]| -> Vec<MenuEntry> {
-            items.iter().map(|&(t, label, icon)| MenuEntry::item(label, move |e, _, cx| e.set_tool(Tool::Sketch { tool: t, pts: vec![], from: None }, cx)).with_icon(icon)).collect()
+            items.iter().map(|&(t, label, icon)| MenuEntry::item(label, move |e, _, cx| e.hatch_profile_tool(t, cx)).with_icon(icon)).collect()
         };
         let group = |id: &'static str, main: (SkTool, &'static str, &'static str), items: Vec<MenuEntry>, on: bool, cx: &mut Context<Self>| {
             let ed = ed.clone();
             crate::ui::tool_group(
                 id,
-                crate::ui_script::mark(crate::ui::split_tool_button(SharedString::from(format!("{id}-main")), main.2, on, cx), move || format!("button:{}", main.1)).tooltip(main.1).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_tool(Tool::Sketch { tool: main.0, pts: vec![], from: None }, cx))),
+                crate::ui_script::mark(crate::ui::split_tool_button(SharedString::from(format!("{id}-main")), main.2, on, cx), move || format!("button:{}", main.1)).tooltip(main.1).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hatch_profile_tool(main.0, cx))),
                 crate::ui::tool_caret(SharedString::from(format!("{id}-more")), cx).tooltip(main.1).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)),
             )
             .into_any_element()
         };
         let tool = |id: &'static str, t: SkTool, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
-            crate::ui_script::mark(crate::ui::tool_button(id, icon, cur == Some(t), cx), move || format!("button:{tip}")).tooltip(tip).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_tool(Tool::Sketch { tool: t, pts: vec![], from: None }, cx))).into_any_element()
+            crate::ui_script::mark(crate::ui::tool_button(id, icon, cur == Some(t), cx), move || format!("button:{tip}")).tooltip(tip).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hatch_profile_tool(t, cx))).into_any_element()
         };
         let tools = h_flex()
             .pl(noshape_ui::spaced(4.))
