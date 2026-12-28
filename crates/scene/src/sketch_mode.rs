@@ -25850,6 +25850,35 @@ mod tests {
         assert!((top - 0.02006).abs() < 1e-5 && (right - 0.036).abs() < 2e-4, "top {top}, right {right}");
     }
 
+    /// Live2 hm1225-rare-edit s115 (two takes): the chamfer of two free lines pressed on its line and dragged puts the
+    /// corner under the pointer; the lines' far ends stay.
+    #[test]
+    fn a_free_corners_chamfer_dragged_by_its_line_takes_the_corner() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        let (a, b, c) = (v(-0.1497986, 0.0202393), v(-0.1098707, 0.0202393), v(-0.1098707, 0.0601673));
+        for p in [a, b, c] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.cancel();
+        ed.cancel();
+        for id in d.sketch.constraints().filter(|c| !matches!(c.kind, ConstraintKind::Coincident { .. })).map(|c| c.id).collect::<Vec<_>>() {
+            let _ = d.sketch.remove_constraint(id);
+        }
+        ed.set_tool(Tool::Chamfer);
+        click(&mut ed, &mut d, b);
+        assert!(ed.commit_corner(&mut d).changed);
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        let points = |d: &SketchData| d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).collect::<Vec<_>>();
+        let has = |d: &SketchData, p: DVec2| points(d).iter().any(|q| q.distance(p) < 1e-5);
+        assert!(has(&d, v(-0.1148707, 0.0202393)), "the chamfer: {:?}", points(&d));
+        let to = v(-0.1167548, 0.0180364);
+        drag(&mut ed, &mut d, v(-0.1125, 0.0225), to);
+        assert!(has(&d, to) && has(&d, a) && has(&d, c), "the corner under the pointer, the far ends as they were: {:?}, {:?}", points(&d), d.sketch.constraints().map(|c| &c.kind).collect::<Vec<_>>());
+    }
+
     /// Live cd463-fillet-arc-end-probe s53: a filleted corner dragged out by itself: its arc comes along, so the corner takes
     /// no MIDPOINT on it when it is let go beside the arc's middle.
     #[test]
