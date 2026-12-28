@@ -14,6 +14,7 @@ use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use noshape_model::configuration::{ConfigInputKind, ConfigValues, Configuration};
 use noshape_model::document::TabId;
+use noshape_scene::drawing_tools::view_edit::Reference;
 
 /// The Change configuration panel's state.
 pub struct ChangeConfigDlg {
@@ -44,13 +45,13 @@ impl DrawingEditor {
     }
 
     /// The reference's configuration: its first base view's.
-    fn reference_config(&self, tab: TabId, part: &Option<noshape_model::BodyId>) -> ConfigValues {
+    fn reference_config(&self, of: &Reference) -> ConfigValues {
         self.drawing
             .sheets
             .iter()
             .flat_map(|s| s.views.iter())
             .find_map(|v| match &v.kind {
-                noshape_model::drawing::ViewKind::Base { source, part: p, config, .. } if *source == tab && p == part => Some(config.clone()),
+                noshape_model::drawing::ViewKind::Base { config, .. } if of.shown_by(v) => Some(config.clone()),
                 _ => None,
             })
             .unwrap_or_default()
@@ -123,7 +124,7 @@ impl DrawingEditor {
     }
 
     pub fn open_change_config(&mut self, tab: TabId, part: Option<noshape_model::BodyId>, version: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
-        let values = self.reference_config(tab, &part);
+        let values = self.reference_config(&Reference { tab, part: part.clone(), version: version.clone() });
         let mut fields = Vec::new();
         for input in &self.reference_inputs(tab, version.as_deref(), cx).inputs {
             let shown = match &input.kind {
@@ -138,7 +139,7 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    fn close_change_config(&mut self, accept: bool, cx: &mut Context<Self>) {
+    pub(crate) fn close_change_config(&mut self, accept: bool, cx: &mut Context<Self>) {
         let Some(d) = self.change_config.take() else { return };
         if accept {
             let mut values = d.values;
@@ -161,9 +162,13 @@ impl DrawingEditor {
                 }
                 None => {
                     let defaults = self.reference_inputs(tab, version.as_deref(), cx).defaults();
-                    let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources);
+                    // A change still waiting for its geometry is an undo step of its own.
+                    if !self.held.is_empty() {
+                        self.doc.update(cx, |d, cx| d.flush_pending(cx));
+                    }
+                    let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources).since(std::mem::take(&mut self.held));
                     let mut dr = self.drawing.clone();
-                    noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, tab, &part, &values, &defaults);
+                    noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, &Reference { tab, part, version }, &values, &defaults);
                     held.settle(&mut dr, &self.sources);
                     self.commit_as("Change configuration", dr, !held.is_empty(), cx);
                     self.held = held;

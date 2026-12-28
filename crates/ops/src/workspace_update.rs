@@ -253,13 +253,12 @@ pub fn repoint_drawing(d: &mut noshape_model::drawing::Drawing, path: &std::path
     n
 }
 
-/// Pin reference / Unpin reference on the views of `source` (and `part`) showing another document's version.
+/// Pin reference / Unpin reference on the views of `of`, a version.
 /// Returns how many changed.
-pub fn pin_drawing_reference(d: &mut noshape_model::drawing::Drawing, source: TabId, part: Option<&noshape_model::BodyId>, pin: bool) -> usize {
-    use noshape_model::drawing::ViewKind;
+pub fn pin_drawing_reference(d: &mut noshape_model::drawing::Drawing, of: &noshape_scene::drawing_tools::view_edit::Reference, pin: bool) -> usize {
     let mut n = 0;
     for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
-        let ours = matches!(&v.kind, ViewKind::Base { source: s, part: p, .. } if *s == source && p.as_ref() == part);
+        let ours = of.shown_by(v);
         if let Some(p) = v.pinned.as_mut().filter(|p| ours && p.locked != pin) {
             p.locked = pin;
             n += 1;
