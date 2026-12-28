@@ -666,16 +666,28 @@ impl DrawingEditor {
         (self.insert.replace, self.insert.replace_part) = (None, None);
     }
 
+    /// Replace… of a reference (its `part`) or of a BOM table's assembly: the chooser, its studios at their defaults.
+    pub(crate) fn open_replace_chooser(&mut self, source: TabId, part: Option<Option<BodyId>>, assembly: bool, cx: &mut Context<Self>) {
+        self.chooser.studio_config.clear();
+        self.insert.replace = Some(source);
+        self.insert.replace_part = part;
+        self.insert.chooser = Some(assembly as u8);
+        self.ensure_sources(false, cx);
+        cx.notify();
+    }
+
     /// A source of this document (at the Version graph's version, if chosen).
     /// A row of the tree: of this document, or of the opened other one.
     fn pick_tree(&mut self, id: TabId, part: Option<BodyId>, cx: &mut Context<Self>) {
+        // (Replace… takes the studio as set in its rows, live hm1228-drw-replace-cfg3; Insert view only browses them.)
+        let config = self.chooser.studio_config.remove(&id).filter(|_| self.insert.replace.is_some()).unwrap_or_default();
         match self.chooser.other_doc.clone().filter(|_| self.chooser.other) {
             Some(d) => {
                 if let Some((key, label)) = d.key(id) {
-                    self.choose_external(key, id, part, ConfigValues::default(), label, cx);
+                    self.choose_external(key, id, part, config, label, cx);
                 }
             }
-            None => self.pick_current(id, part, cx),
+            None => self.pick_current(id, part, config, cx),
         }
     }
 
@@ -707,9 +719,9 @@ impl DrawingEditor {
         crate::drawing_hooks::create_version(model, window, cx);
     }
 
-    fn pick_current(&mut self, id: TabId, part: Option<BodyId>, cx: &mut Context<Self>) {
+    fn pick_current(&mut self, id: TabId, part: Option<BodyId>, config: ConfigValues, cx: &mut Context<Self>) {
         let version = self.chooser.version.clone();
-        self.choose(id, part, version, ConfigValues::default(), cx);
+        self.choose(id, part, version, config, cx);
     }
 
     /// Scan the local document library (background) once per chooser.
