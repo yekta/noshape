@@ -1883,6 +1883,15 @@ pub fn rolling_ball_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, 
     sections(ev, bi, edges, &spec, true, made, false)
 }
 
+/// [`rolling_ball_blend`] where the ball rolls round and off the part, nowhere else.
+pub fn rolled_off_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<()> {
+    ROLLED_OFF_ONLY.set(true);
+    // (Its own tools: those made ahead don't roll on past the ends.)
+    let done = rolling_ball_blend(ev, bi, edges, r, None);
+    ROLLED_OFF_ONLY.set(false);
+    done
+}
+
 /// [`rolling_ball_blend`], and again with concave edges' balls where one stopped it.
 pub fn rolling_ball_blend_any(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, made: Option<BallTools>) -> FResult<()> {
     CONCAVE_MISSED.set(false);
@@ -3336,6 +3345,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         && left_ends.iter().any(|l| l.contains(&Some(true)))
         && cut_edges.iter().zip(&left_ends).all(|(&ei, l)| chain.iter().find(|c| c.index == ei).is_some_and(|c| ends_free(c).iter().zip(l).all(|(free, l)| !free || l.is_some())))
         && cuts.iter().all(|t| t.shape.is_valid());
+    if ROLLED_OFF_ONLY.get() && !rolled_off {
+        return Err(fail("the ball doesn't roll off the part"));
+    }
     let _bound = rolled_off.then(|| ToolsBound::new(ROLLED_OFF_WORK));
     if ball && (!circular || (adds.is_empty() && !cuts.is_empty())) && !all_closed && !rolled_off {
         let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
@@ -3559,6 +3571,19 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let sharp = || left_sharp(&named.shape, &s, &add_edges.iter().filter_map(|&e| shape.sub_shape(ShapeType::Edge, e).ok()).collect::<Vec<_>>());
             if !open && op == k::BooleanOp::Fuse && sharp() && unchanged(&s) {
                 return Err(fail("the rounds' fuse left the part as it was"));
+            }
+            // (Its cut too, or it takes a bit off beside the edge: a rail's edge between a hole's chamfer and a groove,
+            // FILLET-OPEN-BODIES-0113. Nearly smooth edges aside.)
+            let turned = |e: usize| -> Option<Shape> {
+                let edge = shape.sub_shape(ShapeType::Edge, e).ok()?;
+                let i = edge.edge_info().ok()?;
+                let p = edge.point_at(0.5 * (i.first_param + i.last_param)).ok()?;
+                let &[f, g] = ef.get(e)?.as_slice() else { return None };
+                let [n, m] = [f, g].map(|f| faces[f as usize].normal_at_point(p).map(|n| n.normalize_or_zero()));
+                (n.ok()?.dot(m.ok()?) < 0.995).then_some(edge)
+            };
+            if !open && op == k::BooleanOp::Cut && spec.partial.is_none() && left_sharp(&named.shape, &s, &cut_edges.iter().filter_map(|&e| turned(e)).collect::<Vec<_>>()) {
+                return Err(fail("the rounds' cut left an edge sharp"));
             }
             // (A concave round's loft a hair off a free-form wall leaves skins of a few um apart from the part: dropped
             // (c2-impeller-loft's #38 loft side, 0.01 mm3 along 30 mm).)
@@ -4864,6 +4889,8 @@ thread_local! {
     static CONCAVE_BALLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Set where a concave edge's ball was asked for without [`with_concave_balls`].
     static CONCAVE_MISSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Set where only a round that rolls round and off the part is wanted ([`rolled_off_blend`]).
+    static ROLLED_OFF_ONLY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Concave balls' sections with their sides on free-form faces, not a little into them ([`with_sides_on_faces`]).
     static SIDES_ON_FACES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static LOOP_TOOLS: std::cell::RefCell<Option<LoopTools>> = const { std::cell::RefCell::new(None) };
@@ -5647,7 +5674,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         }
     }
     // A cone narrower than the round and in the air past its face (a hole's chamfer): the ball rolls on the cone carried on
-    // (live RAIL-EDGE-FILLET-ALONE), as on a cylinder, not on the face's own edge.
+    // (live RAIL-EDGE-FILLET-ALONE), as on a cylinder, not on the face's own edge. A small one leaves the face only past
+    // the edge's ends: always where it's asked to roll off the part (live RAIL-EDGE-FILLET-SMALL).
     for (c, e) in chain.iter().zip(&mut edges).filter(|(_, e)| e.convex) {
         for j in 0..2 {
             let info = c.shape.edge_info()?;
@@ -5656,7 +5684,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let Some(cone) = Support::whole_cone(&faces[e.faces[j]], p, e.inward) else { continue };
             let sup = if j == 0 { [cone.clone(), e.sup[1].fresh()] } else { [e.sup[0].fresh(), cone.clone()] };
             let Ok((_, touch)) = rolling_ball(p, d, &sup, e.radii(rr), p + e.inward * r) else { continue };
-            if shape.classify_point(touch[j], r * 1e-3)? == k::PointClass::Outside {
+            if ROLLED_OFF_ONLY.get() || shape.classify_point(touch[j], r * 1e-3)? == k::PointClass::Outside {
                 e.sup[j] = cone;
             }
         }
@@ -6804,8 +6832,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // the blade's tip edges runs on over the tip and side faces, as live's).
         let mut lead = 0;
         let mut left: Left = [None; 2];
-        let on_the_edge = (secs.clone(), starts.clone());
-        for (end, out) in outs.into_iter().enumerate() {
+        // (Both ends in short steps where the ball rolls round and off the part at one: the loft through long ones at the
+        // other folded, RAIL-EDGE's 2 mm.)
+        let mut run_on: [(Vec<Shape>, Vec<DVec3>); 2] = Default::default();
+        let mut walks = std::collections::VecDeque::from([(0, false), (1, false)]);
+        while let Some((end, short)) = walks.pop_front() {
+            let out = outs[end];
             if closed || !rolls_on(end) {
                 continue;
             }
@@ -6845,10 +6877,14 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             // A ball that rolls round and off the part (live RAIL-EDGE-FILLET-ALONE: one round over the edge, the hole it
             // breaks into and the edge past it): walked again from the edge's end in steps turning little, as the loft over
             // the long ones strays; not round to the edge's own other end.
-            let (first, mut fine, mut long) = ((last, dir), false, None);
+            let (first, mut fine, mut long) = ((last, dir), short, None);
+            let before = left[end].take();
             let (back, mut away) = (if end == 0 { centres[centres.len() - 1] } else { centres[0] }, false);
             let mut step = 0;
-            while step < if fine { 160 } else { 24 } {
+            // (Beside a cone a small ball has far to go, and rests on the part where its section's corners are off it: live
+            // RAIL-EDGE-FILLET-SMALL, 0.1 mm along the edge of a hole of 3.5.)
+            let cone = extends && e.sup.iter().any(|s| matches!(s, Support::Cone { .. }));
+            while step < if fine || cone { 160 } else { 24 } {
                 step += 1;
                 // (A ball that no longer fits on a free-form face carried on: shorter steps toward where it vanishes, down
                 // to a sixteenth of the radius, then the run-on stops there: a ball nearer that point lands its section
@@ -6859,17 +6895,17 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                         break next.and_then(|(p, t)| {
                             let (centre, touch) = rolling_ball(p, t, &sup, e.radii(rr), last + (p - *at))?;
                             (*at, *way) = (p, t);
-                            Ok((centre, ball_section(centre, touch, &sup, e.radii(rr), kind)?))
+                            Ok((centre, touch, ball_section(centre, touch, &sup, e.radii(rr), kind)?))
                         });
                     }
                     let q = last + dir * stride;
-                    let ball = rolling_ball(q, dir, &sup, e.radii(rr), q).and_then(|(centre, touch)| Ok((centre, ball_section(centre, touch, &sup, e.radii(rr), kind)?)));
+                    let ball = rolling_ball(q, dir, &sup, e.radii(rr), q).and_then(|(centre, touch)| Ok((centre, touch, ball_section(centre, touch, &sup, e.radii(rr), kind)?)));
                     if ball.is_ok() || extends || stride <= r / 16.0 {
                         break ball;
                     }
                     stride /= 2.0;
                 };
-                let (centre, (face, start)) = match ball {
+                let (centre, touch, (face, start)) = match ball {
                     Ok(b) => b,
                     Err(e) if !extends => {
                         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
@@ -6890,10 +6926,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 }
                 dir = way;
                 last = centre;
-                let done = off(&face)?;
+                let done = off(&face)? && !(cone && touch.iter().any(|t| shape.classify_point(*t, r * 1e-4).is_ok_and(|k| k != k::PointClass::Outside)));
                 more.push(face);
                 more_starts.push(start);
-                let round = extends && dir.dot(first.1) < 0.5;
+                let round = extends && dir.dot(first.1) < if cone { 0.8 } else { 0.5 };
                 if done && round && !fine {
                     fine = true;
                     long = Some((std::mem::take(&mut more), std::mem::take(&mut more_starts)));
@@ -6905,7 +6941,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     break;
                 }
                 away |= (last - back).length() > r;
-                if fine && away && (last - back).length() < 0.5 * r {
+                if (fine || cone) && away && (last - back).length() < 0.5 * r {
                     break;
                 }
             }
@@ -6917,27 +6953,41 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             {
                 (more, more_starts) = long;
             }
+            // (Short steps that never took it off the part: as the long ones left it.)
+            if short && left[end].is_none() {
+                left[end] = before;
+                if before.is_none() {
+                    walks.push_back((end, false));
+                }
+                continue;
+            }
             // (Along a cone that never takes the ball off the part, the round ends at the edge's end: run on, it only cost
             // time to the same error, 1.8 s at cli-draft-segv's drafted edge.)
             if left[end].is_none() && e.sup.iter().any(|s| matches!(s, Support::Cone { .. })) {
                 continue;
             }
-            if end == 0 {
-                more.reverse();
-                more_starts.reverse();
-                lead += more.len();
-                secs.splice(0..0, more);
-                starts.splice(0..0, more_starts);
-            } else {
-                secs.extend(more);
-                starts.extend(more_starts);
+            run_on[end] = (more, more_starts);
+            if left[end] == Some(true) {
+                match walks.front_mut() {
+                    Some(other) => other.1 = true,
+                    None if end == 1 && left[0] == Some(false) => walks.push_back((0, true)),
+                    None => {}
+                }
             }
         }
         // (On a cone carried on, only where the ball rolls round and off the part: elsewhere it only cost time to the same
         // error, c2-config-parts-screws' head.)
         if !left.contains(&Some(true)) && e.sup.iter().any(|s| matches!(s, Support::Cone { .. })) {
-            ((secs, starts), lead, left) = (on_the_edge, 0, [None; 2]);
+            (run_on, left) = (Default::default(), [None; 2]);
         }
+        let [(mut before, mut before_starts), (after, after_starts)] = run_on;
+        before.reverse();
+        before_starts.reverse();
+        lead += before.len();
+        secs.splice(0..0, before);
+        starts.splice(0..0, before_starts);
+        secs.extend(after);
+        starts.extend(after_starts);
         // Past a mitred end: the ball rolled on over the supports carried past their edges, from the end's station to a
         // quarter radius past the three-face ball, in deep sections (its loft only met in the common with the other
         // edge's).
