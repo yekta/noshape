@@ -2698,7 +2698,8 @@ fn a_typed_limit_turns_the_edited_mates_preview_into_range(cx: &mut TestAppConte
 }
 
 /// Live hm1225-asm-ball-limits s8 and asm41-ball s9, s35: a new Ball's Opposite direction turns the part over about the
-/// mate point's X axis and again back; Limits ticked in an edited Ball brings the turned part back in line.
+/// mate point's X axis and again back; Limits ticked in an edited Ball brings the turned part back in line, and so does
+/// Opposite direction there (hm1227-asm-balledit2 t1 and t2 s30, s34).
 #[gpui::test]
 fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "ball-flip");
@@ -2763,6 +2764,17 @@ fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     })
     .unwrap();
     assert!(frames(cx).0.angle_between(turned) < 1e-6, "Edit alone moves nothing");
+    flip(cx);
+    assert!(frames(cx).0.angle_between(first) < 1e-6, "Opposite direction brings the turned part in line, the other way up");
+    flip(cx);
+    assert!(frames(cx).0.angle_between(over) < 1e-6, "and again: in line, not turned as before");
+    cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |_, cx| cx.emit(crate::assembly_mate_dialog::MateDialogEvent::Cancel));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let id = v.assembly(cx).unwrap().mates.last().unwrap().id;
+        v.edit_mate(id, w, cx);
+    }))
+    .unwrap();
+    assert!(frames(cx).0.angle_between(turned) < 1e-6, "Cancel put the turn back");
     cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.tick_limits(cx));
     assert!(frames(cx).0.angle_between(over) < 1e-6, "back in line, still turned over");
 }
