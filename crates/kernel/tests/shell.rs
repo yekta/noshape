@@ -990,6 +990,24 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
 }
 
+/// Three walls meet up to 1.73 times their thickness from a corner: no sign of a wall too thick, whose body then came from
+/// the slabs, cut off at the opening's smooth edge (396 mm³ short). The volume is worked out by hand.
+#[test]
+fn an_outward_walls_corners_are_no_wall_too_thick() {
+    let mut s = bx([0.0; 3], [0.04; 3]);
+    for x in [0.05, 0.1] {
+        s = fuse(&s, &bx([x - 0.01, 0.0185, 0.0185], [x, 0.0215, 0.0215])).unwrap().shape;
+        s = fuse(&s, &bx([x, 0.0, 0.0], [x + 0.04, 0.04, 0.04])).unwrap().shape;
+    }
+    let upright = edges_where(&s, |i| [i.start, i.end].iter().all(|p| p.x.abs() < 1e-9 && p.y.abs() < 1e-9));
+    let s = fillet(&s, &upright, 0.01).unwrap().shape;
+    let r = shell_solid(&s, &faces_where(&s, |c| c.x.abs() < 1e-9), 0.002, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let v = vol(&r) * 1e9;
+    assert!((v - 60_642.690).abs() < 1e-2, "{v}");
+    assert_eq!(r.count(ShapeType::Face), 54);
+}
+
 /// Outwards the walls of a hole narrower than two of them fill it, but not the hollow its chamfered mouth leaves in front
 /// of it: a point there is further off every face than the wall is thick.
 #[test]

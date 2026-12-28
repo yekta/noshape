@@ -348,7 +348,7 @@ struct Kept
   double                    own[4], box[4];
   bool                      closed[2] = {false, false};
   bool                      folds     = false;
-  bool                      curls     = false; // (its offset runs back over itself in part)
+  bool                      curls     = false; // (its offset folds over itself)
   bool                      dead      = false; // (its offset nowhere a cavity's side)
   bool                      gone      = false; // (a blend as tight as the wall: its offset a line or a point, where its neighbours' meet)
   // (A closed way opened at a fold, `from` on: the face's own parameters below it stand a `period` on.)
@@ -4042,9 +4042,11 @@ bool has_room(const TopoDS_Shape& cell, const std::vector<Kept>& kept, double t)
 
 // Whether some of the part outside the cavity lies further than the wall from every kept face (but by an inward edge,
 // where walls meet in a mitre, and by the opening's edges): a sheet of the cavity's was lost, or a cell read wrong.
-bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, double t)
+bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, bool outside, double t)
 {
-  std::vector<Bnd_Box> boxes(kept.size()); // (no face further off than 1.5 t tells)
+  // (Outward, three walls at a corner meet up to 1.73 t from it.)
+  const double         far = (outside ? 1.8 : 1.5) * t;
+  std::vector<Bnd_Box> boxes(kept.size()); // (no face further off tells)
   for (size_t k = 0; k < kept.size(); ++k)
     BRepBndLib::Add(kept[k].face, boxes[k]);
   std::vector<std::pair<double, size_t>> by(kept.size());
@@ -4060,7 +4062,19 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
   double  x0, y0, z0, x1, y1, z1;
   BRepBndLib::Add(solid, b, false);
   b.Get(x0, y0, z0, x1, y1, z1);
-  const double step = std::cbrt(volume_of(solid) / 2000);
+  double       hollow = 0;
+  const double from   = x0, to = x1; // (each line all through the solid, so that what goes in also comes out)
+  if (outside) // (the points in the wall round the part, not in all the space about it)
+  {
+    b.SetVoid();
+    for (const Bnd_Box& f : boxes)
+      b.Add(f);
+    b.Enlarge(1.1 * t);
+    b.Get(x0, y0, z0, x1, y1, z1);
+    for (const TopoDS_Shape& c : cavity)
+      hollow += volume_of(c);
+  }
+  const double step = std::cbrt(std::max(volume_of(solid) - hollow, 1e-3 * t * t * t) / (outside ? 300 : 2000));
   int          wall = 0, off = 0;
   for (double z = z0 + step / 2; z < z1; z += step)
     for (double y = y0 + step / 2; y < y1; y += step)
@@ -4070,7 +4084,7 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         ends[s].clear();
         if (s > 0 && ends[0].empty())
           continue;
-        through[s]->Perform(gp_Lin(gp_Pnt(x0, y, z), gp::DX()), -step, x1 - x0 + step);
+        through[s]->Perform(gp_Lin(gp_Pnt(from, y, z), gp::DX()), -step, to - from + step);
         for (int k = 1; through[s]->IsDone() && k <= through[s]->NbPnt(); ++k)
           ends[s].push_back(through[s]->WParameter(k));
         std::sort(ends[s].begin(), ends[s].end());
@@ -4078,7 +4092,7 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
       }
       if (std::any_of(ends.begin(), ends.end(), [](const std::vector<double>& e) { return e.size() % 2 != 0; }))
         continue; // (along a face or through an edge)
-      for (double x = step / 2; x < x1 - x0; x += step)
+      for (double x = x0 - from + step / 2; x < x1 - from; x += step)
       {
         const auto within = [&](const std::vector<double>& e) { return (std::upper_bound(e.begin(), e.end(), x) - e.begin()) % 2 != 0; };
         if (!within(ends[0]) || std::any_of(ends.begin() + 1, ends.end(), within))
@@ -4086,27 +4100,28 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         ++wall;
         if (work_steps(20))
           return true;
-        const gp_Pnt       q(x0 + x, y, z);
+        const gp_Pnt       q(from + x, y, z);
         const TopoDS_Shape v     = BRepBuilderAPI_MakeVertex(q).Vertex();
         double             least = 1e300;
-        bool               edge  = false;
+        double             most  = 1.02 * t;
         const Bnd_Box      here(q, q);
         for (size_t k = 0; k < kept.size(); ++k)
           by[k] = {here.Distance(boxes[k]), k};
         std::sort(by.begin(), by.end());
         for (const auto& [away, k] : by)
-          if (away <= std::min(least, 1.5 * t) && least > 1.02 * t)
+          if (away <= std::min(least, far) && least > 1.02 * t)
             least = std::min(least, spread[k]->from(q));
         for (const auto& [away, k] : by)
         {
-          if (away > std::min(least, 1.5 * t) || least <= 1.02 * t)
+          if (away > std::min(least, far) || least <= 1.02 * t)
             break;
           BRepExtrema_DistShapeShape dd(v, kept[k].face);
           if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q, kept[k].beside))
             continue;
-          least = dd.Value(), edge = inward.Contains(dd.SupportOnShape2(1)) || open_parts.Contains(dd.SupportOnShape2(1));
+          const TopoDS_Shape at = dd.SupportOnShape2(1);
+          least = dd.Value(), most = !inward.Contains(at) && !open_parts.Contains(at) ? 1.02 * t : outside && at.ShapeType() == TopAbs_VERTEX ? 1.77 * t : 1.5 * t;
         }
-        off += least > (edge ? 1.5 : 1.02) * t;
+        off += least > most;
       }
     }
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
@@ -6334,7 +6349,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   Spreads spread;
   for (const Kept& K : faces_kept)
     spread.push_back(std::make_unique<Spread>(K.face));
-  if ((any_folds || outside) && too_thick(cavity, solid, faces_kept, spread, inward, open_parts, t))
+  if ((any_folds || outside) && too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t))
     return why = "a wall thicker than asked", false;
   // (Where faces fold, slivers they leave sealed off from the opening stay solid, as in live: its hose at 2.5 mm. A hollow
   // with room is one of its own.)
