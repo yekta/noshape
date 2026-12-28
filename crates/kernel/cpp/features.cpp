@@ -9901,6 +9901,13 @@ static bool too_loose(double tolerance, double size)
   return tolerance > std::max(1e-2 * size, 10 * Precision::Confusion());
 }
 
+// Whether corners this loose are lost: OCCT makes one of two up to a round's strip apart (a lofted shell's rim, R 1.2 mm: the
+// strip cut across at four corners 1 mm wide), and every later Boolean takes what lies that near for one point.
+static bool corners_lost(double tolerance, double size)
+{
+  return tolerance > 0.25 * size;
+}
+
 // Its faces, and how many of them are exact (planes, cylinders, cones, spheres, tori).
 static std::pair<int, int> face_kinds(const TopoDS_Shape& s)
 {
@@ -10065,6 +10072,12 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       }
       if (split)
       {
+        if (working_scale() != 1.0 && corners_lost(new_vertex_tolerance(input, r), size))
+        {
+          const auto b = tight_blend_at(working_scale(), input, size, what, make, hopeless);
+          if (b && as_clean(r, b->first))
+            return make_result({input}, b->first, b->second.get());
+        }
         note_blend_raw_returned();
         return as_is.finish(r, h);
       }
@@ -10105,7 +10118,8 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     std::fprintf(stderr, "loose %s kept: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
   // (The same volume: the loose one stays, a document's references hold.)
   const double kept = precise_volume(loose->first);
-  if (b && std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept))
+  if (b && (corners_lost(new_vertex_tolerance(input, loose->first), size) ||
+            std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept)))
     return result(*b);
   return result(*loose);
 }

@@ -6450,6 +6450,40 @@ fn a_foots_round_rolls_over_a_plates_edge_without_overflow() {
     assert_eq!((areas.len(), areas.iter().filter(|a| (**a - 400.0).abs() < 1e-3).count(), shape.shown_topology().unwrap().edge_count()), (10, 4, 20));
 }
 
+/// The rim of a lofted post's flat end rounded is one face: OCCT's in metres is cut
+/// across at two places a strip wide, each made one corner known to the round's size only (bool 12-28).
+#[test]
+fn a_lofted_posts_rim_rounds_as_one_face() {
+    use noshape_kernel as k;
+    let ring = |&(z, a, b, turn): &(f64, f64, f64, f64)| -> Vec<DVec3> { (0..12).map(|i| 2.0 * PI * i as f64 / 12.0 + turn).map(|t| DVec3::new(a * t.cos(), b * t.sin(), z) * 1e-3).collect() };
+    let rings: Vec<Vec<DVec3>> = [(0.0, 30.0, 20.0, 0.0), (20.0, 26.0, 17.0, 0.1), (40.0, 18.0, 14.0, 0.2)].iter().map(ring).collect();
+    let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+    let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+    let post = k::loft_tool(&wires, false, &starts, true).unwrap().shape;
+    let above = k::make_box_corners(DVec3::new(-80.0, -80.0, 25.0) * 1e-3, DVec3::new(80.0, 80.0, 80.0) * 1e-3).unwrap();
+    let part = k::cut(&post, &above).unwrap().shape;
+    assert!(part.is_valid() && part.faces().len() == 3, "{}", part.faces().len());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    for radius in ["0.6 mm", "1.2 mm", "2.5 mm"] {
+        let brep = brep.clone();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let rim = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.z > mm(24.9));
+        let pick = Reference::Edge((*b.edges[b.shape.edges().iter().position(rim).unwrap()]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set("radius", expr(radius));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        assert_eq!(shape.faces().len(), 4, "{radius}");
+        assert!(shape.max_edge_tolerance() < 1e-5, "{radius}: {} mm", shape.max_edge_tolerance() * 1e3);
+    }
+}
+
 /// A round or a chamfer deeper than a 1 mm wall opens the hollow behind it (volumes by integral), where OCCT's left the
 /// hollow's corner standing out through the new face. One the wall holds leaves the hollow closed.
 #[test]
