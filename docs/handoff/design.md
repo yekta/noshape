@@ -1,9 +1,28 @@
-# design: current state (2026-12-28 16:10 UTC)
+# design: current state (2026-12-28 16:25 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 16:10 (read this first)
+## Newest state, 28 Dec 16:25 (read this first)
+- **`agent/design-icons` (worktree design-even) is at d056ef0756.** Syntax and guard green, still NOT compiled: no host free for me (spark's and ymini2's tickets of
+  mine are parked by the lead, vibe2 at load 64). main at 16:16 holds neither the pieces nor lead-toolsearch.
+- **NO-TINY-ICON-BUTTONS: the code is complete.** New since 16:10 (c197f320b6, d056ef0756):
+  - fold arrows are buttons: `title_fold` (a table's title), `entry_fold` (a field's entry), `row_fold` (a tree's row: 20 x 20 lit, as high as the row to click),
+    `name_fold` (a field's name line) in crates/ui/src/form.rs. Used by the three configuration tables, feature dialog entries, groups and tolerances, the
+    assembly tree, sketches' folds, Insert, Select item, patterns, Explode, mate values, visibility, version properties, Folders on the start page;
+  - guard rule "tiny-button" in style_guard.rs: a bare sign that alone takes a click, without a shared helper or a branch for the new look; at zero;
+  - box tests in crates/ui/src/step_tests.rs: `a_button_at_a_lines_end_fills_it`, `a_rows_arrow_is_as_high_as_the_row`;
+  - two of my helpers had names taken already: `field_button(cell, own, sign)` is now `field_tool`; pane.rs's `table_top` is `table_begins` (the BOM got the
+    older one without a warning, so its first line over the table was missing).
+  Left: compile, clippy, box tests, Classic comparison, pictures at 200 % (look at the configurations' titles: the name starts about 6 px further in).
+- **Rebase once lead-toolsearch is on main**: `git rebase --onto origin/main 9a9d8d8a29 f4e3dfef5e` on a new branch, then
+  `git cherry-pick 4dfeb29df6 c197f320b6 d056ef0756` (leaves the TEMP commit 253f21dd04 out). New token there: `radius.mark` through
+  `noshape_ui::mark_corner` for drawn marks of 20 px and less beside a name; don't redo it.
+- **ymini2**: my parked ticket 1798465397.8211 builds the tree in agents/design-even: the copy of d056ef0756 to it started at 16:19 in the background (with the new tests in
+  mac-size.tmp.sh); see that it ended before the ticket is let go. spark's copy is still design-even 1af9bff902.
+- **LONG-HELP**: which new text replaces which old one is in /root/design-scratch/lk/pairs.txt; every old text is still at its place in the code.
+
+## State at 16:10
 - **Worktree design-even now stands on the new branch `agent/design-icons`, tip 4dfeb29df6.** Syntax and guard green, NOT compiled, not synced.
   It is: design-even's 41 commits rebased onto lead-toolsearch's HEAD 9a9d8d8a29 (which holds my four pieces), then 253f21dd04 "TEMP" (the lead's
   uncommitted field_x / row_end as of 16:00), then the icon buttons. `agent/design-even` itself is unchanged at 1af9bff902; spark's copy is that one,
@@ -17,10 +36,6 @@ Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older section
   Done: chips of all pickers and feature dialogs, measured picks, hidden parts, drawing picks, mate swap, the lock, "fx", newer-version mark, measure's (x),
   custom table's …, configurations' three (also Variable Studio's two), the calendar, import's pencil, release template's ×, Show code's ×.
   In the ticket's list `row_icon` in in_context.rs and assembly_props.rs only matched `context_arrow_icon`, which takes no click.
-- **Left of it**: (1) a guard rule in crates/app/tests/style_guard.rs: `glyph("ui-clear"` or `glyph("close"` in a screen crate needs one of the shared helpers
-  or `floating()` within a few lines; (2) a box test for `pick_x` and `head_button` like the lead's `the_eye_of_a_row_fills_the_rows_end` (selector
-  `end-button-lit`); (3) fold arrows in front of rows (feature_dialog `dqe-`, config_panel `cfg-fold-`) are 14 to 20 px without a hover shape: the user's rule
-  names arrows, so they need it too; (4) pictures of each at 200 %; (5) compile, clippy, box tests, Classic comparison.
 - **LONG-HELP-OUR-OWN-WORDS, texts written, not in the code**: /root/design-scratch/lk/words.tsv, 53 rows, English and the eight languages (option names as in
   the app's tables). Each English row replaces the text at the place in the list below and in /root/keep/lead/long-texts-1228.tsv; facts checked in the
   code. To do: put them in (texts that stand twice: both), append the rows to own-<code>.tsv, take the old rows out of the main tables, and keep the
