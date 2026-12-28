@@ -2123,7 +2123,7 @@ impl StartView {
                 .child(
                     div()
                         .id("nav-label-add")
-                        .child(os::label_add_icon(20., pal.text, cx))
+                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::room(8.), os::label_add_icon(20., pal.text, cx)))
                         .tooltip(crate::ui::tooltip("Create label"))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             cx.stop_propagation();
@@ -2393,7 +2393,7 @@ impl StartView {
                                             .items_center()
                                             .justify_center()
                                             .cursor_pointer()
-                                            .child(os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { pal.accent } else { pal.text }))
+                                            .map(|d| noshape_ui::field_end(d, 0., os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { pal.accent } else { pal.text })))
                                             .on_click(toggle_filter),
                                     ),
                             )
@@ -2921,7 +2921,7 @@ impl StartView {
                                                 .items_center()
                                                 .justify_center()
                                                 .cursor_pointer()
-                                                .child(os::glyph(os::GLYPH_CARET, 9., pal.text))
+                                                .map(|d| noshape_ui::start_search_more(d, os::glyph(os::GLYPH_CARET, 9., pal.text)))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                     this.adv_open = !this.adv_open;
                                                     cx.notify();
@@ -3320,6 +3320,7 @@ impl StartView {
                                     .size(noshape_ui::length::glyph_xl())
                                     .cursor_pointer()
                                     .tooltip(crate::ui::tooltip("Send to trash"))
+                                    .map(noshape_ui::quiet_icon)
                                     .child(os::page_icon(os::GLYPH_TRASH, 20., pal.text, cx))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         cx.stop_propagation();
@@ -3859,7 +3860,7 @@ impl StartView {
                 .flex_none()
                 .mr(noshape_ui::room(8.))
                 .cursor_pointer()
-                .child(crate::assets::icon("column-menu", 16., cx))
+                .map(|d| noshape_ui::row_end(d, noshape_ui::room(8.), px(0.), crate::assets::icon("column-menu", 16., cx)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                     cx.stop_propagation();
@@ -5250,12 +5251,13 @@ impl Location {
                     .joined()
                     .gap(noshape_ui::room(12.))
                     .map(|d| noshape_ui::line_below(d, os::modal_rule()))
-                    .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().child(os::page_icon(os::GLYPH_HOME, 20., pal.text, cx)).on_click(go(self.root.clone())))
+                    .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(os::page_icon(os::GLYPH_HOME, 20., pal.text, cx)).on_click(go(self.root.clone())))
                     .child(
                         div()
                             .id("loc-back")
                             .map(|d| crate::ui_script::mark(d, || "button:Back".into()))
-                            .when(!at_root || picked.is_some(), |d| d.cursor_pointer().on_click(go(parent)))
+                            .when(!at_root || picked.is_some(), |d| d.cursor_pointer().map(noshape_ui::quiet_icon).on_click(go(parent)))
+                            .when(noshape_ui::floating(), |d| noshape_ui::icon_square(d, 0., 0.))
                             .child(os::page_icon(os::GLYPH_BACK, 18., pal.text, cx)),
                     )
                     .child(
@@ -5378,7 +5380,7 @@ impl LabelPick {
                     .text_color(pal.text)
                     .child(os::page_icon(os::GLYPH_LABEL, 14., pal.text, cx))
                     .child(l.clone())
-                    .child(div().id(("new-doc-label-x", k)).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 10., pal.text_muted)).on_click(move |_, window, _| {
+                    .child(div().id(("new-doc-label-x", k)).cursor_pointer().map(|d| if noshape_ui::floating() { os::chip_x(d, noshape_ui::room(6.)) } else { d.child(os::glyph(os::GLYPH_CLOSE, 10., pal.text_muted)) }).on_click(move |_, window, _| {
                         c.borrow_mut().retain(|x| *x != l2);
                         window.refresh();
                     })),

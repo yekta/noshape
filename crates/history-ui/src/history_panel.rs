@@ -2183,7 +2183,7 @@ impl Render for HistoryPanel {
                                                                 .items_center()
                                                                 .justify_center()
                                                                 .cursor_pointer()
-                                                                .child(os::glyph(os::GLYPH_CARET, 10., pal.text))
+                                                                .map(|d| noshape_ui::field_end(d, 0., os::glyph(os::GLYPH_CARET, 10., pal.text)))
                                                                 .on_click(toggle_filter),
                                                         )
                                                         .when(self.filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(29., -1.).child(self.filter.clone())).with_priority(2))),

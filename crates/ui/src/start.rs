@@ -92,6 +92,15 @@ pub fn start_search(field: Div, focused: bool) -> Div {
     if crate::floating() { field.rounded(px(f.radius)) } else { field.rounded_l(px(f.radius)) }
 }
 
+/// The arrow at the end of the page's search that opens more to search by, to hold the sign, bare in Classic.
+pub fn start_search_more(cell: Stateful<Div>, sign: impl IntoElement) -> Stateful<Div> {
+    if !crate::floating() {
+        return cell.child(sign);
+    }
+    let f = &s().search;
+    crate::end_button(cell, f.height - 2. * t().size.border, t().radius.control, px(0.), sign)
+}
+
 pub fn start_search_go(button: Stateful<Div>) -> Stateful<Div> {
     let f = &s().search;
     let hover = paint(f.hover);
@@ -161,7 +170,7 @@ pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) ->
 
 /// What a folder's tile offers at its right end under the pointer.
 pub fn start_tile_tools(tools: Div) -> Div {
-    if crate::floating() { tools.px(px(t().space.xs)).rounded(px(t().size.sm.radius)).bg(paint(t().surface.panel)) } else { tools }
+    if crate::floating() { tools.px(px(t().space.xxs)).rounded(px(t().radius.control)).bg(paint(t().surface.panel)) } else { tools }
 }
 
 /// The group a document's tile is, for [`start_picture`].

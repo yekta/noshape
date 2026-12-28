@@ -2239,6 +2239,8 @@ impl Workspace {
                 .items_center()
                 .justify_center()
                 .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
+                .when(enabled, |d| d.map(noshape_ui::quiet_icon))
+                .when(noshape_ui::floating(), |d| noshape_ui::icon_square(d, 0., 0.))
                 .child(crate::ui::glyph(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., noshape_ui::role::text_label()))
                 .tip(if left { "Scroll left (RMB: to first)" } else { "Scroll right (RMB: to last)" }, TipSide::Above)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, cx| this.scroll_tabs(left, false, cx)))

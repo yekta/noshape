@@ -1227,7 +1227,7 @@ pub fn head_button(cell: Stateful<Div>, own: f32, room: impl Into<Pixels>, sign:
 
 /// The button at the end of a field one types in that opens what helps to fill it, to hold the sign: a [`field_x`] that
 /// stays. `own` is the room at its right in Classic, where it is bare.
-pub fn field_tool(cell: Stateful<Div>, own: f32, sign: impl IntoElement) -> Stateful<Div> {
+pub fn field_end(cell: Stateful<Div>, own: f32, sign: impl IntoElement) -> Stateful<Div> {
     if floating() { field_x(cell, t().size.border, 0., sign) } else { cell.pr(px(own)).child(sign) }
 }
 
@@ -1310,6 +1310,11 @@ pub fn cell_icon(cell: Stateful<Div>, room: impl Into<Pixels>, sign: impl IntoEl
 pub fn line_icon(cell: Stateful<Div>, sign: impl IntoElement) -> Stateful<Div> {
     let step = &t().size.sm;
     if floating() { beside_name(end_button(cell, step.height, step.radius, px(0.), sign), step.height) } else { cell.child(sign) }
+}
+
+/// An icon that is a button in a row or a chip, beside the words it is about, to hold the sign, bare in Classic.
+pub fn chip_icon(cell: Stateful<Div>, sign: impl IntoElement) -> Stateful<Div> {
+    if floating() { pick_x(cell, px(0.), sign) } else { cell.child(sign) }
 }
 
 /// The cross that takes a line out of a list: a typed "×" in Classic, else an [`end_button`]. `room` is what the line

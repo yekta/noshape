@@ -937,7 +937,7 @@ impl DrawingEditor {
                                 .id(SharedString::from(format!("{mark}-update")))
                                 .cursor_pointer()
                                 .tooltip(crate::ui::tooltip("Newer versions of linked documents available"))
-                                .child(crate::assets::icon("inserted-version-update", 14., cx))
+                                .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("inserted-version-update", 14., cx)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     this.open_ref_manager(cx);

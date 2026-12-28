@@ -699,18 +699,18 @@ impl DrawingEditor {
                 // #333 14 px text 7 px in. The field keeps a 2 px #1b5ea9 line
                 // while it is open.
                 let open = self.drawing_props.wt_list == Some(i);
+                let line = px(if noshape_ui::floating() { noshape_ui::t().size.border } else { 0. });
                 let caret = {
                     let ed = ed.clone();
                     div()
                         .id(SharedString::from(format!("dp-wt-dd-{i}")))
                         .w(noshape_ui::length::slot_sm())
                         .h(noshape_ui::md(23.))
-                        .pr(noshape_ui::spaced(6.))
                         .flex()
                         .items_center()
                         .justify_end()
                         .cursor_pointer()
-                        .child(crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_list_caret()))
+                        .map(|d| noshape_ui::field_end(d, 6., crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_list_caret())))
                         .on_click(move |_, _, cx| {
                             ed.update(cx, |this, cx| {
                                 this.drawing_props.wt_list = if open { None } else { Some(i) };
@@ -764,7 +764,7 @@ impl DrawingEditor {
                 });
                 h_flex()
                     .gap(noshape_ui::between(6.))
-                    .child(div().w(px(w.unwrap_or(141.))).relative().child(input).child(caret.absolute().right_0().top_0()).children(list))
+                    .child(div().w(px(w.unwrap_or(141.))).relative().child(input).child(caret.absolute().right(line).top(line)).children(list))
                     .children(unit)
                     .into_any_element()
             }

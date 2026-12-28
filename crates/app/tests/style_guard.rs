@@ -132,23 +132,72 @@ fn dead_space(lines: &[&str], at: usize) -> bool {
     clicks > 1
 }
 
-/// The signs that stand in small buttons at the end or the start of a row or field.
-const BUTTON_SIGNS: [&str; 8] = ["\"ui-clear\"", "\"close\"", "\"expander-", "\"ui-chevron-right\"", "\"ui-caret-right\"", "\"chevron-right\"", "GLYPH_COLLAPSED", "GLYPH_CLOSE"];
-
-/// Whether `lines[at]` draws such a sign bare in an element that takes a click for itself: one without a shared button
-/// around the sign, words beside it or a branch of its own for the new look.
-fn tiny_button(lines: &[&str], at: usize) -> bool {
-    let line = lines[at].trim_start();
-    if !line.starts_with(".child(") || !BUTTON_SIGNS.iter().any(|sign| line.contains(sign)) || !(line.contains("glyph(") || line.contains("icon(")) {
-        return false;
+/// The calls of a builder, `chain` starting right after its first `div()`: each one's name and what stands in its brackets.
+fn calls(chain: &str) -> Vec<(&str, &str)> {
+    let mut found = Vec::new();
+    let mut rest = chain;
+    while let Some(call) = rest.trim_start().strip_prefix('.') {
+        let name = &call[..call.bytes().take_while(|c| is_word(*c)).count()];
+        let Some(open) = call[name.len()..].strip_prefix('(') else { break };
+        let (mut deep, mut quoted, mut escaped) = (1, false, false);
+        let end = open.bytes().position(|c| {
+            match c {
+                _ if escaped => escaped = false,
+                b'\\' if quoted => escaped = true,
+                b'"' => quoted = !quoted,
+                b'(' if !quoted => deep += 1,
+                b')' if !quoted => deep -= 1,
+                _ => {}
+            }
+            deep == 0
+        });
+        let Some(end) = end else { break };
+        found.push((name, open[..end].trim()));
+        rest = &open[end + 1..];
     }
-    let depth = indent(lines[at]);
-    let beside = |l: &&&str| l.trim().is_empty() || indent(l) >= depth;
-    let mut own: Vec<&str> = lines[..at].iter().rev().take_while(beside).copied().collect();
-    own.extend(lines[at + 1..].iter().take_while(beside));
-    let calls: Vec<&str> = own.into_iter().filter(|l| indent(l) == depth).map(str::trim_start).collect();
-    let alone = !calls.iter().any(|call| call.starts_with(".child") || call.starts_with(".when_some("));
-    alone && calls.iter().any(|call| call.starts_with(".on_click(")) && !calls.iter().any(|call| call.contains("noshape_ui::floating()") || call.contains(".map(noshape_ui::"))
+    found
+}
+
+/// Whether `argument` is an icon and nothing else.
+fn is_sign(argument: &str) -> bool {
+    let sign = |call: &str| call.ends_with("glyph") || call.ends_with("icon") || call.ends_with("_arrow") || call.ends_with("Icon::new");
+    let drawn = argument.split('(').next().is_some_and(sign);
+    drawn || argument.starts_with("if ") && !argument.contains("div()") && argument.match_indices('(').any(|(at, _)| sign(&argument[..at]))
+}
+
+/// Whether `argument` of a `map` or `when` hands the element to a shared part, or asks for the new look.
+fn shared_part(argument: &str) -> bool {
+    let shared = |part: &str| part.starts_with("noshape_ui::") || part.starts_with("crate::ui::") || part.starts_with("os::") || part.starts_with("crate::os_ui::");
+    let Some((_, closure)) = argument.split_once('|') else { return shared(argument.rsplit(", ").next().unwrap_or(argument)) };
+    let Some((element, body)) = closure.split_once("| ") else { return false };
+    let handed = |at: usize| {
+        let named = body[..at].rfind(|c: char| !c.is_alphanumeric() && c != '_' && c != ':').map_or(0, |before| before + 1);
+        shared(&body[named..at]) && !body[at + 1 + element.len()..].starts_with(|c: char| c.is_alphanumeric() || c == '_' || c == '.')
+    };
+    argument.contains("noshape_ui::floating()") || body.match_indices(&format!("({element}")).any(|(at, _)| handed(at))
+}
+
+/// Whether an element that begins in `lines[at]` takes a click for itself and holds a bare sign: one without words beside
+/// it, a shared button around it, a branch for the new look, or a size and an answer to the pointer of its own.
+fn tiny_button(lines: &[&str], at: usize) -> bool {
+    let line = lines[at];
+    ["div()", "h_flex()", "v_flex()"].iter().flat_map(|start| line.match_indices(start)).any(|(from, start)| {
+        if line[..from].ends_with(|c: char| c == '_' || c == '.' || c.is_alphanumeric()) || line[..from].contains("//") {
+            return false;
+        }
+        let mut chain = line[from + start.len()..].to_string();
+        for next in lines[at + 1..].iter().take(120).filter(|l| !l.trim_start().starts_with("//")) {
+            chain.push('\n');
+            chain.push_str(next);
+        }
+        let calls = calls(&chain);
+        let has = |names: &[&str]| calls.iter().any(|(name, _)| names.contains(name));
+        let held: Vec<&str> = calls.iter().filter(|(name, _)| matches!(*name, "child" | "children" | "when_some")).map(|(_, held)| *held).collect();
+        let answers = has(&["hover", "on_hover", "group_hover"]) || calls.iter().any(|(name, then)| *name == "when" && then.contains(".hover("));
+        let own = has(&["size", "h", "h_full", "size_full"]) && answers;
+        let shared = calls.iter().any(|(name, argument)| matches!(*name, "map" | "when") && shared_part(argument));
+        has(&["on_click"]) && matches!(held[..], [sign] if is_sign(sign)) && !own && !shared
+    })
 }
 
 /// Whether `line` starts an animation, whatever it moves: a new one has to be allowed by hand.
@@ -369,7 +418,13 @@ fn it_sees_what_is_typed_in() {
     }
     let cross = "div()\n    .id(\"x\")\n    .child(crate::ui::glyph(\"ui-clear\", 8., ink))\n    .on_click(f)\n";
     for (source, tiny) in [(cross.to_string(), 1), (cross.replace(".id(\"x\")", ".map(noshape_ui::close_box)"), 0), (cross.replace("    .on_click(f)\n", ""), 0),
-        (cross.replace(".on_click(f)", ".child(name)\n    .on_click(f)"), 0), (cross.replace(".child(crate::ui::glyph(\"ui-clear\", 8., ink))", ".map(|d| noshape_ui::pick_x(d, room, sign))"), 0)] {
+        (cross.replace(".on_click(f)", ".child(name)\n    .on_click(f)"), 0), (cross.replace(".child(crate::ui::glyph(\"ui-clear\", 8., ink))", ".map(|d| noshape_ui::pick_x(d, room, sign))"), 0),
+        // On one line, any icon, whatever stands around it.
+        ("row.child(div().id(\"help\").cursor_pointer().child(crate::assets::icon(\"help\", 14., cx)).on_click(f)).child(name)".into(), 1),
+        (cross.replace("crate::ui::glyph(\"ui-clear\", 8., ink)", "if open { os::glyph(DOWN, 8., ink) } else { os::glyph(UP, 8., ink) }"), 1),
+        (cross.replace(".id(\"x\")", ".map(|d| crate::ui_script::mark(d, || \"button:Close (x)\".into()))"), 1), (cross.replace(".id(\"x\")", ".hover(|d| d.bg(lit))"), 1),
+        (cross.replace(".id(\"x\")", ".size(small)\n    .hover(|d| d.bg(lit))"), 0), (cross.replace(".id(\"x\")", ".when(new, noshape_ui::modal_close)"), 0),
+        (cross.replace(".id(\"x\")", ".map(|d| if noshape_ui::floating() { d.p(room) } else { d })"), 0), (cross.replace(".id(\"x\")", ".map(|d| noshape_ui::quiet_icon(d))"), 0)] {
         let mut counts = Counts::new();
         count(&source, &mut counts);
         assert_eq!(counts.get("tiny-button").copied().unwrap_or(0), tiny, "{source}");

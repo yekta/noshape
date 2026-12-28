@@ -682,7 +682,7 @@ impl PartStudioView {
             .gap(noshape_ui::between(6.))
             .map(|d| noshape_ui::document_row_under_line(d, 6., noshape_ui::role::surface_well()))
             .when(other, |h| {
-                h.child(div().id("cta-home").size(noshape_ui::md(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                h.child(div().id("cta-home").size(noshape_ui::md(30.)).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
                         a.doc = None;
                         a.category = None;

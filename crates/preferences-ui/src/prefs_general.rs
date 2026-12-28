@@ -423,7 +423,7 @@ impl Render for LabsPrefsView {
                 .id(id)
                 .ml(noshape_ui::room(4.))
                 .cursor_pointer()
-                .child(crate::assets::icon("open-external", 16., cx))
+                .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("open-external", 16., cx)))
                 .tooltip(crate::ui::tooltip(tr(label)))
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();

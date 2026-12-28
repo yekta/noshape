@@ -2162,7 +2162,7 @@ impl PartStudioView {
         let measure_x = |removable: bool| {
             let cell = div().id("x");
             if noshape_ui::floating() {
-                return if removable { crate::os_ui::chip_x(cell, px(5.)) } else { cell };
+                return if removable { crate::os_ui::chip_x(cell, noshape_ui::spaced(5.)) } else { cell };
             }
             let sign = crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)));
             cell.group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(sign)
