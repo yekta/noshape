@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 15:20 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 15:47 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 15:20 UTC)
+## RESUME HERE (12-28 15:47 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change, gated ON core + stack (on core alone if the stack fails). Both for 0.4.122
    (05:00 cut), both on main by ~02:30; if there is time for one only, the green one lands and the other waits for the next release. All on vibe2; nothing big there
@@ -19,10 +19,10 @@ A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change
    bool-basewalk first (the baseline's half of the walk; output c2/mc/basewalk.out).
    By name in the times: core's changed place, dock's "USB Pencere R" (253 ms in v0.4.120), "Kapak Alt R" (156 ms). Tell core keepvert goes with bool-sewn's gate.
 A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
-   suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). ITS GATE STARTS BY ITSELF when that is green: unit bool-stg ->
+   suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). PROGRAM BUILT 15:26, ITS FOUR TICKETS QUEUED 15:26 behind qa's (cli-stack = bd2a5817fb): unit bool-stg ->
    c2/ss2/gate/go3.out: walk, pin, pout, times, a ticket each, "STG3 END"; its program is built ahead by unit bool-pre (ss2/gate/pre.out "PRE OK"; gate copy bd2a5817fb,
    tag bool-stack-gate). Baseline = cli-seal's stored results (main's kernel has changed since only in mesh*.cpp). The trial in small runs before it in the slot:
-   unit bool-dry2 -> c2/mc/dry/dry2.out "DRYRUN END": READ IT FIRST. ymini2: unit bool-mact -> c2/stk/mg/all.out "MACT END", a bonus.
+   unit bool-dry2 -> c2/mc/dry/dry2.out "DRYRUN END": READ IT when it has run (the lead set its ticket and the pool's behind qa's, ~/.slot-aside-after). ymini2: unit bool-mact -> c2/stk/mg/all.out "MACT END", a bonus.
    If a test is red: mend it first, name it to the lead. Then clippy, rebase, land.
    After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
    neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
@@ -39,17 +39,18 @@ B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 o
    (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133 (-30.4021 -3.3864 21.33) out 1 mm Ok -> Error between two OLD programs: run
    again with 0.4.118, 0.4.120, cli-main, cli-seal: unit bool-pool -> c2/gate/rep/pool.out "POOL END". A real lost Ok: to the lead with the case.
    "slow" (g1225/tick.sh slow) and hv/run2.sh: ended by vibe2's guard 13:30 while waiting, NOT RUN; queue again after core's gate.
-B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS (15:20): draft parked/bool-sheetsfirst f6bbabcecb on bool-sheetfast, NOT COMPILED; sources c2/ss4/cpp. Inward, just before
-   the slabs: SheetTry::Early, one go with all the sheets, 400k steps; all cells the wall's and no far point = refused at once; too_thick's lines without the bounds'
-   tolerance (OCCT made a face classifier anew per line, a fifth of the jack's time). Measured with the sheets alone (W_METHOD=5, ws.s6), CPU s: 13655d43 and 26e07a19
-   no answer in 100 s -> Ok 3.1 and 3.5, right by points; 21497e46 24 -> 2.5, 17488d26 5.6 -> 2.6, 2756e521 14.5 -> 4.4, same volumes (one or two faces fewer in
-   21497e46 and 2756e521); refusals 1c3f954f 13 -> 0.8, 3a8674c8 9 -> 0.7; jack 2 mm Ok 11,597.3885 (the right body) but 18 s and 473k steps, over the bound; jack 1 mm
-   (face 15) fails at the cut (4 hollows, solid not valid); 06c4d99b's fuse takes 45 s (the bound must end it); 2286404a "a removed face left closed", 08f5dc59 refused.
-   Made-up inward rows, sheets alone (c2/ss4/f/rows, python3 ss4/cmpf.py): 364 rows, 178 same, 92 none in both, 83 refused (go on to the slabs), 11 ANOTHER BODY:
-   ten neck-to-a-folding-block 2 mm (the table says error; _01_i2 right by points) and plate-with-rounded-hole_08_i2, 14,020.4777 against the table's 13,893.00:
-   NOT judged; settle it before this goes in. RUNNING: unit bool-bld7 -> ss4/bld.out "BLD END" (vb/ws.s7, waits for bool-pre and memory), then bool-after7: ss4/run7.sh ->
-   /root/tmp/bool/shc7/rows "PRIV7 END" and ss4/r/rows "MADE7 END", then spl/long7.py (all 1,232 made-up Shells) "LONG7 END" -> python3 spl/long7j.py. NEXT: no row
-   over 20 % slower (where the early try fails it costs up to ~8 s: lower the bound if so), then its own commit and one gate with B0.
+B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS (15:48): parked/bool-sheetsfirst 09b5b84208 on bool-sheetfast, COMPILED (vb/ws.s8); sources c2/ss4/cpp (= the
+   branch; clean copy ss4/shell_sheets.clean.cpp). Inward, just before the slabs: one go with all the sheets, 400k steps. Also in it: drop_loose (a wall piece that
+   hangs on no kept face goes: plate-with-rounded-hole face 8, 2 mm, had a loose ring of 127.48 mm3; now the table's 13,893.00), loops_in_turn (a cylinder's window whose
+   curves the fuse left a turn off made the cavity invalid; tool ovl/inv <brep> names invalid sub-shapes), and "nothing left to hollow" said at any of the sheets' turns.
+   CPU s: jack 1 mm (face 15) none -> Ok 11,191.5662, 14.7 s, no point missing; jack 2 mm 11,597.3885, 10.2 s; 054060d1's refusal 15 -> 0.43; 13655d43, 26e07a19 none -> ~3.
+   The ten neck-to-a-folding-block 2 mm bodies (faces 0, 1, 2, 4, 5, 6, 12-15; table "error") are right by points: put them in expected.tsv (volumes ss4/r8/nf.txt).
+   RUNNING: unit bool-after8 (60 s CPU a row): /root/tmp/bool/shc8/rows "PRIV8 END", ss4/r8/rows "MADE8 END", then all 1,232 made-up Shells spl/long8.tsv, long8.out
+   "LONG8 END" -> python3 spl/long8j.py. OPEN: (1) 06c4d99b (0.1 mm wall) gave Ok 1,228.3549 after 60 s but no cells when traced: unit bool-d6 -> /root/tmp/bool/shc8/
+   {d,q}{1,2}.log, d6.end "D6 END"; same input must give the same answer; (2) a plain tube with four windows, rims rounded 1.5 mm (synthetic, ovl/mkwin.cpp, ss4/j/win45.brep,
+   win.txt) "shell failed" in every version: open_at takes a rim's half face for closed (it owns v 0..0.0158 of a closed B-spline's 0..0.0317): mend, and use it as the
+   test of loops_in_turn if it comes to that; (3) 2286404a, 08f5dc59 refused by the sheets (state file). THEN: no row over 20 % slower (else lower the bound), Rust tests,
+   one gate with B0.
 
 B2. OFFSET SHEETS SOONER, parked/bool-sheetfast 698f0efedb (sources c2/ss3, driver vb/ws.s6): corners measured only where boxes meet; points told by outlines
    (BRepTopAdaptor_FClass2d); balls and rings know how far a point is (Spread::straight/feet); a ring's volume by nine points a turn (common.cpp inner_round); too_thick
