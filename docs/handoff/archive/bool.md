@@ -8123,3 +8123,33 @@ D. GOGGLES ca6165a9 IS FOUND, in a probe (c2/ovl/chunk2.cpp, not in the product 
    invalid half: cut elsewhere). Then common_in_boxes in boolean.cpp after "occt_sewn" fails: the pieces stay a compound, their volumes added.
 E. Disk (the lead): bool-loose is gone (parked/bool-lost); old drivers and dumps deleted, 82 -> 79 %. bool-newton and bool-soon hold different commits.
 F. Stopped, replaced by B: units bool-five, bool-jc5, bool-w13b, bool-go3; bool-whyt ended.
+
+## Taken out of the handoff 12-28 09:42 UTC (finished or replaced)
+NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
+A. BOOL-SEAL'S GATE IS GREEN; QUEUED TO LAND 09:06 as c00ce779 (worktree bool-coreg, 7 commits). Outward picks: 788 compared, none lost, no other body
+   (the last 23 ran on this machine: /root/tmp/bool/pout). Three failing picks looked slower (extension-spring, two of valve-config): in turns, twice,
+   they aren't (28.5 / 28.4 s, 48 / 45, 61 / 45). When it lands, tell the lead: no document's volume changed; one Shell with 2 edges fewer, a PASS;
+   4 new Oks inwards, right by points. Its two leftover tickets on vibe2 (pout, times) end at once by done-pout and done-times.
+B. THE SHELL STACK, parked/bool-stack2 ff3f1322ac (driver c2/vb/ws.st2): the 211 private Shells are done: 208 the same, 3 new Oks against main, all right
+   by points (13655d43 18,620.09: its 117 missing points all lie behind the opened face's plane y = 39; 26e07a19; 2756e521 0 of 81,378). bool-seal
+   builds 2756e521 and 13655d43 too, the latter in 98 s (c2/ss2/app3.sh; its W_APP=1 did not stop at 30 s: find out why before using it as the app's limit).
+   GATE (c2/ss2/gate): bool-stbuild builds vibe2's cli-stack in agents/bool-stk (own target, delete after) -> build.out "BUILD END 0"; bool-stgate then
+   walk, pout, pin, times, one ticket at a time -> gate.out "STG ALL END", <part>.log; cli-seal against cli-stack, cli-seal's results used again (vibe2
+   trim/stg.sh). pin and pout end with "judge rc": read it, the part's own rc is 0 either way. Any new Ok by points; slower ones named.
+   RUNNING: bool-st2 (made-up ones, "ST2 END", then python3 c2/ss2/cmpf2.py; of 213 so far 0 differ but 120 had no row in the table: check the names);
+   bool-go4 -> rule4.tsv "GO4 END" (OVER so far cone-side-m-5 cases with another body); bool-stk7 on spark: its folder is named stk-663d0711a2 but its
+   source is ff3f1322ac since 08:36 (I replaced it to keep the ticket's place) -> c2/stk/mac.out "STK END".
+   Left: app.py, app2.py; rebase after bool-seal, land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; the
+   neck-to-a-folding-block faces 0, 2, 5; the slower ones by name.
+C. GOGGLES OVERLAPS: BOTH LOST PAIRS ARE FOUND, parked/bool-sewn 2c315a5024 (bool-newton stands on it; rebased on main, with bool-keepvert on top: one
+   test run and one gate for both). de7b0b7f: one solid of 1,196.1302 mm3 on tight copies, 43 s (common_agrees tries 5, 1 and 0.3 um beside a face).
+   ca6165a9: 296.06 mm3 (295.65 by lines) by the new common_boxes.cpp, 80 s: halves until each box's common is right by points and lines, then the box
+   whose OCCT and mesh volumes differ most until the doubts are under 2 % of the whole; at most 64 boxes, else named as before. Only common_sure
+   (Interference) uses it, never a Boolean: its solids end at the boxes' planes.
+   RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" (first compile and Rust tests, on spark; a try that only waited 20 minutes says 124; bool-newton
+   must stay on 2c315a5024); bool-p308 -> c2/ovl/p308.out "P308 END" (all 308 empty pairs; "NO ANSWER" = over 900 s of clock on this shared core, as
+   ca6165a9: ask that one again by itself with a longer limit). An overlap found where the check said none: by points, to the lead.
+   THEN: outs/g2/go.sh 2c315a5024 (the whole Boolean gate; by hand, refuses while bool-sealgate, bool-corn, bool-g55f or bool-isectv run).
+   NOT RUN: any Rust test, any corpus. bool-ovl2 and bool-outmac are stopped, replaced by these.
+D. Waiting for vibe2, untouched: bool-corn, bool-g55f, bool-isectv, bool-g56v, bool-rounds; bool-sealmac (ymini2, read later).
+E. Clean up when through: /root/tmp/bool/pout (two programs, 1.6 GB), vibe2 agents/bool-stk, c2/stk/new, /root/tmp/bool/ch.

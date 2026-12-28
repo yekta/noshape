@@ -2,38 +2,40 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 09:08 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 09:42 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 09:08 UTC)
+## RESUME HERE (12-28 09:42 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-A. BOOL-SEAL'S GATE IS GREEN; QUEUED TO LAND 09:06 as c00ce779 (worktree bool-coreg, 7 commits). Outward picks: 788 compared, none lost, no other body
-   (the last 23 ran on this machine: /root/tmp/bool/pout). Three failing picks looked slower (extension-spring, two of valve-config): in turns, twice,
-   they aren't (28.5 / 28.4 s, 48 / 45, 61 / 45). When it lands, tell the lead: no document's volume changed; one Shell with 2 edges fewer, a PASS;
-   4 new Oks inwards, right by points. Its two leftover tickets on vibe2 (pout, times) end at once by done-pout and done-times.
-B. THE SHELL STACK, parked/bool-stack2 ff3f1322ac (driver c2/vb/ws.st2): the 211 private Shells are done: 208 the same, 3 new Oks against main, all right
-   by points (13655d43 18,620.09: its 117 missing points all lie behind the opened face's plane y = 39; 26e07a19; 2756e521 0 of 81,378). bool-seal
-   builds 2756e521 and 13655d43 too, the latter in 98 s (c2/ss2/app3.sh; its W_APP=1 did not stop at 30 s: find out why before using it as the app's limit).
-   GATE (c2/ss2/gate): bool-stbuild builds vibe2's cli-stack in agents/bool-stk (own target, delete after) -> build.out "BUILD END 0"; bool-stgate then
-   walk, pout, pin, times, one ticket at a time -> gate.out "STG ALL END", <part>.log; cli-seal against cli-stack, cli-seal's results used again (vibe2
-   trim/stg.sh). pin and pout end with "judge rc": read it, the part's own rc is 0 either way. Any new Ok by points; slower ones named.
-   RUNNING: bool-st2 (made-up ones, "ST2 END", then python3 c2/ss2/cmpf2.py; of 213 so far 0 differ but 120 had no row in the table: check the names);
-   bool-go4 -> rule4.tsv "GO4 END" (OVER so far cone-side-m-5 cases with another body); bool-stk7 on spark: its folder is named stk-663d0711a2 but its
-   source is ff3f1322ac since 08:36 (I replaced it to keep the ticket's place) -> c2/stk/mac.out "STK END".
-   Left: app.py, app2.py; rebase after bool-seal, land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; the
-   neck-to-a-folding-block faces 0, 2, 5; the slower ones by name.
-C. GOGGLES OVERLAPS: BOTH LOST PAIRS ARE FOUND, parked/bool-sewn 2c315a5024 (bool-newton stands on it; rebased on main, with bool-keepvert on top: one
-   test run and one gate for both). de7b0b7f: one solid of 1,196.1302 mm3 on tight copies, 43 s (common_agrees tries 5, 1 and 0.3 um beside a face).
-   ca6165a9: 296.06 mm3 (295.65 by lines) by the new common_boxes.cpp, 80 s: halves until each box's common is right by points and lines, then the box
-   whose OCCT and mesh volumes differ most until the doubts are under 2 % of the whole; at most 64 boxes, else named as before. Only common_sure
-   (Interference) uses it, never a Boolean: its solids end at the boxes' planes.
-   RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" (first compile and Rust tests, on spark; a try that only waited 20 minutes says 124; bool-newton
-   must stay on 2c315a5024); bool-p308 -> c2/ovl/p308.out "P308 END" (all 308 empty pairs; "NO ANSWER" = over 900 s of clock on this shared core, as
-   ca6165a9: ask that one again by itself with a longer limit). An overlap found where the check said none: by points, to the lead.
-   THEN: outs/g2/go.sh 2c315a5024 (the whole Boolean gate; by hand, refuses while bool-sealgate, bool-corn, bool-g55f or bool-isectv run).
-   NOT RUN: any Rust test, any corpus. bool-ovl2 and bool-outmac are stopped, replaced by these.
-D. Waiting for vibe2, untouched: bool-corn, bool-g55f, bool-isectv, bool-g56v, bool-rounds; bool-sealmac (ymini2, read later).
-E. Clean up when through: /root/tmp/bool/pout (two programs, 1.6 GB), vibe2 agents/bool-stk, c2/stk/new, /root/tmp/bool/ch.
+A. BOOL-SEAL: gate green, c00ce779 (branch bool-seal2) is in the land queue. When it lands, tell the lead: no document's volume changed; one Shell with
+   2 edges fewer, a PASS; 4 new Oks inwards, right by points. Its two old tickets are ended (lead's order); GATE END is noted in seal/gate/gate.out.
+B. THE SHELL STACK is now parked/bool-stack2 66397e57b9 (worktree bool-coreg stands on bool-stack2; its Shell code as a driver: c2/vb/ws.st6).
+   Mended today: a made-up ring (cone-ring-m) opened at its outside, 2 mm inwards, was a WRONG Ok, an error in v0.4.120: SHELL-INWARD-WALL-STOPS-SHORT in the
+   tickets, its 28 Shells in the hollows table. By hand its walls fill it; live is asked (REQUESTS 12-28 09:32, SHELL-RING-OPENED-INSIDE, four cases).
+   All 81 inward bodies the offset sheets make, run again: only the two rings (it and its mirror image) changed (c2/ss2/late6.py).
+   LISTS THROUGH with ws.st2 (before the mend): 211 private (208 the same, 3 new Oks, right by points) and 504 made-up (only the ring against the table;
+   196 have no row there: the mirror images and the ring, whose pairs agree).
+   The driver's W_APP question is settled: the 30 s are each thread's own clock, so 98 s of all threads together on one core is inside it.
+   RUNNING: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END" (times, ws.gg against ws.st6; the first 213 rows against ws.st2). OVER so far: cone-side-m
+   5-0-2, 5-1-2, 6-0-1 (another body, the old one wrong) and cone-ring-p-0-0-2 (an error again since the mend).
+   The two cone-side 7-0-2 are noted as "no answer in 900 s" by hand: st2 had none, the old one's stack stood in the same slabs.
+   GATE on vibe2 (c2/ss2/gate): bool-stbuild first waits for "released" in vibe2 ~/lead/build-job-first.log (the lead's hold for skasm, 10:17 at the
+   latest; keep that wait), then builds cli-stack -> build.out "BUILD END 0"; then bool-stgate (walk, pin -> gate.out "STG A END") and bool-stgate2
+   (pout, times -> gate2.out "STG B END"). Read "judge rc" in pin.log and pout.log. New Oks by points; slower ones named.
+   bool-isectv and bool-corn start their builds only after it (gate/after.sh, after2.sh). bool-stk7 on spark: source 66397e57b9 since 09:34 -> c2/stk/mac.out.
+   Left: app.py, app2.py; rebase on main once bool-seal is on it (not begun; bool-stack3 and bool-stack4 are old names, take a new one); land.
+   To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block faces 0, 2, 5; the slower ones by name.
+C. GOGGLES OVERLAPS: BOTH LOST PAIRS ARE FOUND, parked/bool-sewn 2c315a5024 (bool-newton stands on it and must stay; bool-keepvert on top: one test run
+   and one gate for both). de7b0b7f: 1,196.1302 mm3 on tight copies, 43 s. ca6165a9: 296.06 mm3 by common_boxes.cpp, 80 s (at most 64 boxes, only for
+   Interference, never a Boolean).
+   RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" (compile and Rust tests on spark, third try since 09:21; 124 = only waited); bool-p308 -> c2/ovl/p308.out
+   "P308 END", 29 of 310 lines, FROZEN until GO4 END (unit bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s of clock: ask it again alone.
+   An overlap found where the check said none: by points, to the lead. THEN outs/g2/go.sh 2c315a5024 by hand (refuses while bool-corn, bool-g55f or
+   bool-isectv run). NOT RUN: any Rust test, any corpus.
+D. LEFTOVER PICKS: bool-rep2 (ps, all, slow; tickets on vibe2) -> c2/gate/rep/run2.out "ALL END". Then the 0055 gate (bool-g55f waits for GATE, ALL, ISECT
+   and CORN END), then 0056's memory picks (bool-g56v; NOT RUN, don't count them as green). bool-rounds; bool-sealmac (ymini2, read later).
+E. Clean up when through: /root/tmp/bool/pout (two programs, 1.6 GB), vibe2 agents/bool-stk, c2/stk/new, c2/ss2/{src6,src7}, vb/ws.st7, /root/tmp/bool/ch.
+F. Short runs of my own ahead of the long ones on core 15: bash c2/q15.sh <seconds> "<command>" (from c2).
 
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    V0.4.120 IS TAGGED AND VIBE2'S SLOT IS MINE (the lead, 05:56): sealed hollows' gate first, then the Shell stack, then 0055's gate. Look at free memory
@@ -206,7 +208,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 
 ## WORKTREES (exactly three)
-- bool-coreg = branch bool-seal2 88b475e0a2: untouched while bool-sealmac and bool-seal's gate run.
+- bool-coreg = on bool-stack2 66397e57b9 (bool-seal2 c00ce779 is queued to land; if that fails, mend it there).
 - bool-soon = detached ce0fc15f0b: clean until STK END; then bool-outmac moves it. The header links in c2/ball/inc, c2/g/inc, c2/g/inc2 point at it.
 - bool-newton = branch bool-sewn 2c315a5024 (bool-shellstack, bool-jack, bool-sewn, bool-keepvert beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
 
