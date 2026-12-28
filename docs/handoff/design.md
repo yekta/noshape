@@ -2,6 +2,16 @@
 
 ## 28 Dec 07:40 UTC, newest first (wins over what stands below)
 - design-next's tip is `7b8630dd60` (pieces b92bbb9180, ef88e24689, ce96f3ed9d, 7b8630dd60); switch and even restacked on it. `restack.sh 8` now also runs `piecefix.py` (each piece compiles its own tests).
+- 07:55 UTC 28 Dec: red22 is green (part-studio-ui in full too) and was ended early. red23 waits on ymini2 behind psui's and core's. A short run of the
+  assembly's sizes, app-core, assembly-ui waits on vibe2 (unit design-v2, v2.log, V2-DONE).
+- Classic comparison: part 2 clean, part 3 clean to 109 of 132 scenes. New expected differences: a branch's name readable in dark, Tab leaves a Description.
+- Landing the four pieces: `bash /root/design-scratch/landprep.sh` (ticks both Classic tickets, message, rebase), then the design-land0 unit.
+- Step 5 goes on on agent/design-even: tip `b16becf032` = one row for a configuration's inputs in six dialogs (os_ui `config_row`, `config_typed`,
+  ui `config_column`), numbers at the field's start in mate limits and the relation's ratio. chk.sh green, NOT compiled. Next there: `git grep text_right`
+  (graphics_prefs 273, sketch.rs 7585/8327/8622 beside `value_side`, menus.rs 2362/2437), variable_config.rs 1076 (its box still sets the number right),
+  the kit Checkbox in config_var_dialog.rs:341. Then compile and size tests for the new rows (Insert with a configured Part Studio has no test that opens it).
+- Decision needed (lead): the drawing's dialogs show tick boxes (DrCheckbox, 54 places) where every other dialog has a switch. Same switch there too?
+- /root/design-scratch/mrg/design-next has no tests/ui-parity now (skip-worktree, to save disk); mrgsync.sh puts it back before a sync.
 - red22 (old tip): green but the assembly's menu dialogs' size test. Fixed since, New only, not compiled yet: number fields under a name rounded 8, Animate's playback, Mass properties' fields (measure.rs), Description 64 high (`two_fields`), Insert's foot line (`form_foot`), Isolate's Component controls 4 px over its select.
 - `design-red23` on ymini2 waits for RED22-DONE: sizes, clippy, every app crate, TIP6-DONE, each piece's clippy, RED23-DONE (red23.log; waiter w23.sh).
 - Classic comparison: part 2 clean, part 3 clean so far (`ssh spark python3 -I - <k> < earlyk.py` lists a part's differences); 4, 5, 6 and 1 to come.
@@ -24,7 +34,6 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
   came up because the size test now hovers every item at each side of a document switch.
 - Fixed since, New only: Rotation angle, Upload/Select, six search fields of the pickers, Insert's search field (assembly), the
   room over Import's kinds (`kind_tabs`), the line in Instance properties, the new view's name.
-- red22 (unit design-red22, red22.log): the fixes' tests, clippy, app-core and Part Studio in full (TIP5-DONE), then clippy of pieces 3, 2,
   1 alone (PIECES-DONE).
 
 ## Classic comparison (spark, nothing may differ)
