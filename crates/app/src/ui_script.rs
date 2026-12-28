@@ -1462,7 +1462,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 sleep(cx, wait).await;
                             }
                             for k in (1..=plan.moves).filter(|_| path.is_none()) {
-                                let p = drag_move(a, b, k, plan.moves);
+                                let half = if as_live { live_held_half() } else { Default::default() };
+                                let p = drag_move(a - half, b - half, k, plan.moves) + half;
                                 let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: Some(plan.button), modifiers: mods }), cx));
                                 if k < plan.moves || plan.settle {
                                     sleep(cx, plan.interval_ms).await;
@@ -2257,8 +2258,13 @@ fn rel_target(from: Point<Pixels>, start: Option<Point<Pixels>>, d: Point<Pixels
 /// asm453-revolute-drag-after-ok and asm42-replicate-drag are exact to 0.001 degrees with it), and a
 /// triad's ring 0.23 degrees (hm1224-asm-triad5 s59, exact to 0.003; hm1224-asm-triaddrag s72 snaps to 20 only with it).
 fn live_held_px(p: Point<Pixels>) -> Point<Pixels> {
-    let half = Pixels::from(0.5);
-    point(p.x.floor() + half, p.y.floor() - half)
+    point(p.x.floor(), p.y.floor()) + live_held_half()
+}
+
+/// The moves in between as well: with them at whole pixels a Cylindrical part pulled straight up turned 1.7 degrees (live
+/// hm1226-cylholdup s13, asm433-cyl-drag-axial s12: none).
+fn live_held_half() -> Point<Pixels> {
+    point(Pixels::from(0.5), Pixels::from(-0.5))
 }
 
 /// A drag's `"to": {"rel_px": [dx, dy]}`: an offset in window pixels from where the drag starts.
@@ -2412,6 +2418,12 @@ mod tests {
         assert_eq!(super::live_held_px(point(px(861.9), px(411.0))), point(px(861.5), px(410.5)));
         // hm1224-asm-triad5 s59: a ring let go at 72.699 degrees, not at the 72.473 of the pointer as aimed.
         assert_eq!(super::live_held_px(point(px(1614.658), px(652.519))), point(px(1614.5), px(651.5)));
+        // hm1226-cylholdup s13: 20 px straight up stays at the press's x all the way.
+        let (a, b, half) = (super::live_held_px(point(px(948.76), px(212.92))), super::live_held_px(point(px(948.76), px(192.92))), super::live_held_half());
+        for k in 1..=15 {
+            assert_eq!(super::drag_move(a - half, b - half, k, 15).x + half.x, a.x);
+        }
+        assert_eq!(super::drag_move(a - half, b - half, 15, 15) + half, b);
     }
 
     /// vw388-previous-view's retake: a 150x60 px right drag in 10 px moves, held still 300 ms before release (live batch 449).
