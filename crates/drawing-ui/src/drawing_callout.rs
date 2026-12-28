@@ -539,7 +539,7 @@ impl DrawingEditor {
                     .child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::ui::user_text(name.clone())))
             } else {
                 row.child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::ui::user_text(name.clone()))).child(
-                    div().id(("stack-x", i)).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(pal.text_muted).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    div().id(("stack-x", i)).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(pal.text_muted).map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.stack_dlg
                             && i < d.picks.len()
                         {

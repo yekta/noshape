@@ -612,7 +612,7 @@ impl PartStudioView {
                                 .text_color(noshape_ui::role::text_secondary())
                                 .cursor_pointer()
                                 .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                                .map(noshape_ui::take_out)
+                                .map(|d| noshape_ui::take_out(d, px(0.)))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let keep: Vec<Reference> = this.selection.iter().filter(|x| this.insert_go_item(x).as_ref() != Some(&r)).cloned().collect();
                                     this.selection = keep;

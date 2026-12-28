@@ -545,7 +545,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .when_some(caption, |e, c| e.child(div().pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child(c)))
-                .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_out))))
+                .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_sign))))
         };
         let chevron = crate::ui::fold_arrow(!editing, crate::ui::glyph(if editing { "chevron-right" } else { "chevron-down" }, 14., ink));
         let view_row = h_flex()
@@ -557,7 +557,7 @@ impl DrawingEditor {
             .gap(noshape_ui::between(2.))
             .child(chevron)
             .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(name))
-            .child(div().id("hole-table-view-x").px(noshape_ui::spaced(4.)).text_color(faint).map(noshape_ui::take_out).when(!editing, |e| {
+            .child(div().id("hole-table-view-x").px(noshape_ui::spaced(4.)).text_color(faint).map(|d| noshape_ui::take_out(d, px(0.))).when(!editing, |e| {
                 e.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     cx.stop_propagation();
                     if let Tool::Table { view, origin, .. } = &mut this.tool {
@@ -667,7 +667,7 @@ impl DrawingEditor {
                         .gap(noshape_ui::between(2.))
                         .child(crate::ui::glyph("chevron-down", 14., ink))
                         .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(name))
-                        .child(div().id(SharedString::from(format!("hole-table-more-x-{i}"))).px(noshape_ui::spaced(4.)).text_color(faint).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(SharedString::from(format!("hole-table-more-x-{i}"))).px(noshape_ui::spaced(4.)).text_color(faint).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.hole_dlg {
                                 d.more.remove(i);
                             }

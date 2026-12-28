@@ -215,7 +215,7 @@ impl DrawingEditor {
                                     .map(noshape_ui::pane_pick)
                                     .mx(noshape_ui::inset(0.))
                                     .child("Edge")
-                                    .child(div().id("auxe-edge-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    .child(div().id("auxe-edge-x").cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         if let Some((_, d)) = &mut this.aux_edit {
                                             d.anchor = None;
                                         }
@@ -363,7 +363,7 @@ impl DrawingEditor {
                                     .mx(noshape_ui::inset(0.))
                                     .child("Edge")
                                     .child(
-                                        div().id("aux-edge-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                        div().id("aux-edge-x").cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                             this.tool = Tool::Auxiliary { parent: None };
                                             this.update_preview(cx);
                                             cx.notify();

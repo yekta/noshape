@@ -411,7 +411,7 @@ impl DrawingEditor {
                     .h(noshape_ui::xs(20.))
                     .text_size(noshape_ui::text_step(13.))
                     .child(div().flex_1().child(format!("Hatch {}", i + 1)))
-                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.set_hatch(
                             |d| {
                                 if i < d.profiles.len() {
@@ -448,7 +448,7 @@ impl DrawingEditor {
                         .h(noshape_ui::xs(20.))
                         .text_size(noshape_ui::text_step(13.))
                         .child(noshape_ui::long_name(div().flex_1()).child(name.clone()))
-                        .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.set_hatch(
                                 |d| {
                                     if let Some(l) = &mut d.sections

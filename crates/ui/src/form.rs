@@ -1327,6 +1327,16 @@ pub fn take_out(cell: Stateful<Div>, room: impl Into<Pixels>) -> Stateful<Div> {
     pick_x(cell.px(px(0.)), room, glyph(Glyph::Close, t.size.xs.icon, paint(t.text.faint)))
 }
 
+/// The cross of [`take_out`] after a pick that is changed by picking again: a sign, not a button.
+pub fn take_sign(cell: Div) -> Div {
+    if !floating() {
+        return cell.child("×");
+    }
+    let t = t();
+    let cell = cell.flex_none().w(px(t.size.xs.height)).h_full().px(px(0.)).flex().items_center().justify_center();
+    cell.child(glyph(Glyph::Close, t.size.xs.icon, paint(t.text.faint)))
+}
+
 /// A box like [`picks_box`] around what was found, a list of lines.
 pub fn found_box(lines: Vec<AnyElement>) -> Div {
     let t = t();

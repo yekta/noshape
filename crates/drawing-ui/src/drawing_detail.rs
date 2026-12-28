@@ -604,7 +604,7 @@ impl DrawingEditor {
                                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))
                                     // × drops the profile: the field asks for a closed profile to pick, no shape pressed
                                     // (live2 drw-detail-id-profile-tips s16: "Select closed profile", no tool).
-                                    .child(div().id("dd-profile-clear").debug_selector(|| "dd-profile-clear".into()).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    .child(div().id("dd-profile-clear").debug_selector(|| "dd-profile-clear".into()).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         if let Some(d) = &mut this.detail_dlg {
                                             d.profile = None;
                                             d.pts.clear();

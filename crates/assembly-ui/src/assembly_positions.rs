@@ -757,7 +757,7 @@ impl AssemblyView {
                             .text_size(noshape_ui::text_step(16.67))
                             .text_color(noshape_ui::role::text_secondary())
                             .tooltip(crate::ui::tooltip(format!("Delete {name}")))
-                            .map(noshape_ui::take_out)
+                            .map(|d| noshape_ui::take_out(d, px(0.)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if let Some(d) = &mut this.ui.np_driver {
