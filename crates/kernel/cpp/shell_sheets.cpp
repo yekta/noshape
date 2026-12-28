@@ -3837,6 +3837,40 @@ std::vector<std::pair<gp_Pnt2d, bool>> net_in(const TopoDS_Face& f, int nu, int 
   return out;
 }
 
+// Leaves out of the wall each solid with no piece of a kept face: every point of a wall reaches its face through the wall.
+static void drop_loose(TopoDS_Shape& wall, const std::vector<Kept>& kept, const occ::handle<BRepTools_History>& history)
+{
+  ShapeIMap held;
+  for (const Kept& K : kept)
+  {
+    held.Add(K.face);
+    for (const TopoDS_Shape& f : history->Modified(K.face))
+      held.Add(f);
+  }
+  std::vector<TopoDS_Shape> stay;
+  int                       solids = 0;
+  for (TopExp_Explorer s(wall, TopAbs_SOLID); s.More(); s.Next(), ++solids)
+    for (TopExp_Explorer f(s.Current(), TopAbs_FACE); f.More(); f.Next())
+      if (held.Contains(f.Current()))
+      {
+        stay.push_back(s.Current());
+        break;
+      }
+  if (stay.empty() || (int)stay.size() == solids)
+    return;
+  if (stay.size() == 1)
+  {
+    wall = stay[0];
+    return;
+  }
+  TopoDS_Compound all;
+  BRep_Builder    b;
+  b.MakeCompound(all);
+  for (const TopoDS_Shape& s : stay)
+    b.Add(all, s);
+  wall = all;
+}
+
 // Whether the solid is the space around a part, for an outward Shell: a removed face of a box far from every kept one.
 bool space_around_walls(const std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed, double t)
 {
@@ -6889,6 +6923,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   const occ::handle<BRepTools_History> level = join_level_sides(solid, history, result, outer);
   if (!level.IsNull())
     history->Merge(level);
+  if (!removed.empty() && !outside)
+    drop_loose(result, faces_kept, history);
   // (Each inner face from the kept face whose sheet it is.)
   {
     ShapeIMap walls, taken;
