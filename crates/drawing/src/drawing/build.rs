@@ -1147,12 +1147,20 @@ fn part_mass(drawing: &Drawing, sheet: &Sheet, sources: &Sources) -> Option<f64>
         if let Some(m) = src.own.as_ref().and_then(|o| o.mass_override) {
             return Some(m);
         }
-        let masses: Vec<f64> = src
-            .parts
-            .iter()
-            .filter_map(|p| p.mass_override.or_else(|| crate::regen::measure::mass_properties(&src.context, std::slice::from_ref(p.body.as_ref()?), &|_| p.density).and_then(|m| m.mass)))
-            .collect();
-        return (!masses.is_empty()).then(|| masses.iter().sum());
+        // As its BOM: none while a part has none, and a subassembly's override for all its parts.
+        let mut weighed = Vec::new();
+        let mut total = 0.0;
+        for p in &src.parts {
+            total += match &p.within {
+                Some((sub, _)) if weighed.contains(&sub) => continue,
+                Some((sub, m)) => {
+                    weighed.push(sub);
+                    *m
+                }
+                None => p.mass_override.or_else(|| crate::regen::measure::mass_properties(&src.context, std::slice::from_ref(p.body.as_ref()?), &|_| p.density)?.mass)?,
+            };
+        }
+        return (!src.parts.is_empty()).then_some(total);
     }
     let info = src.part(body.as_ref())?;
     if let Some(m) = info.mass_override {
