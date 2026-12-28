@@ -691,7 +691,7 @@ pub struct AsmUi {
     /// The graphics menu being built was opened on the triad (its handle's items first): no Find in instance list;
     /// View normal to the selected face under it (live asm-face-menu-clear-selection).
     pub menu_on_triad: bool,
-    /// …on one of its rings (live asm-triad-rotate-90: Find in instance list, no View normal to).
+    /// …on one of its rings (live asm-triad-rotate-90: Find in instance list).
     pub menu_on_ring: bool,
     pub ds_name: Option<Entity<InputState>>,
     /// Enter saved a state and the name box let go of the keyboard (until the panel reopens or the box is clicked).
@@ -1655,10 +1655,10 @@ impl AssemblyView {
             m.push(item("Zoom to fit", |t, _, cx| t.viewport.update(cx, |vp, cx| vp.zoom_to_fit(true, cx))));
             let tg = targets.clone();
             m.push(item("Zoom to selection", move |t, _, cx| t.zoom_to_instances(tg.clone(), cx)));
-            // A face under the pointer, on a ring too (live asm-triad-rotate-90-undo); on an axis, else the selected face
-            // under the triad.
+            // A face under the pointer; on the triad, else the selected face under it (a ring just off the face too, live
+            // asm-triad-rotate-90, -rotate-180).
             // A planar face only (live asm-rmb-spline-face).
-            let normal = if curved { None } else { self.hovered_face_normal(cx).or_else(|| (on_triad && !on_ring).then(|| self.selected_face_normal(cx)).flatten()) };
+            let normal = if curved { None } else { self.hovered_face_normal(cx).or_else(|| on_triad.then(|| self.selected_face_normal(cx)).flatten()) };
             if let Some((forward, up)) = normal {
                 m.push(item("View normal to", move |t, _, cx| t.viewport.update(cx, |vp, cx| vp.animate_to_direction(forward, up, cx))));
             }
