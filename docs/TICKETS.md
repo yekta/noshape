@@ -245,6 +245,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   many features under 2.3 s. By type (one run at load 60, 142 s): 53 fillets 78 s, 122 extrudes 28 s, 12 Booleans 15 s, 6 splits 7 s, 15 mirrors 6 s, 6 Encloses 6 s; by tab: Front shell 78 s,
   Lower shell 33 s, the other six 31 s. So the fillets are core's part, the extrudes' cuts and the Booleans bool's. Work on a copy; time it alone, as the loads here differ.
 
+## qa 12-28: 0.4.121 against v0.4.120, saved documents
+
+- [ ] P3 **FILLET2-SEGV-PART2-EDGES (bool)** (side: ours; known difference of 0.4.121, accepted by the lead 12-28) tickets/cli-fillet2-segv, Part 2: 30 faces, 71 edges, 44 vertices, 17146.740532 mm3; v0.4.120 has 73 edges, 46 vertices, 17146.740578 mm3. Every feature's status is the same.
+  Cause: the sealed hollows' commits (8211f56214, 2a2fecd0e3, d5c02ad472, 7db309697f, 59888c0719). bool's own programs show it: core's db897576 has 73 / 46, the same with those commits 71 / 44. 59888c0719 alone isn't it: the candidate without it still has 71 / 44. To find: which two edges went, and which of the two bodies is live's.
+
 ## qa 12-28: recordings that miss the same step in v0.4.120 and the build before it (none is new; Classic, release code 8a590b2d45)
 
 Values are live's / ours. t1 and t2 agree unless one is named. "First" = a click does something else, or the result is wrong.
