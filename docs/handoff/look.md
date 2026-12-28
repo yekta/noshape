@@ -1,41 +1,22 @@
-# look: handoff (2026-12-28, 20:15 UTC)
+# look: handoff (2026-12-28, 22:10 UTC)
 
-**20:15 UTC Dec 28: this part wins over everything below.**
-- **Icons:** failed three times on DECISIONS.md (18:07, 19:00, 20:08: batches stacked on a main older than its union rule still clash). Its line landed alone; the icons go without it: **`44a7816820`**, worktree look-sketch
-  (`land-look-sketch.log`), on main by 02:30 UTC. The test 2956997 (`flatt.log`) and the app 2994707 (`flatapp.log`) wait on spark; then `flatw.finished` -> `win/fw` (without the new inspection icon), check at 200 %,
-  `icons-flat/window-light.png`, `window-dark.png`, paths to the lead.
-- **Dead controls:** worktree `/root/look-scratch/dead-land`, rebased 20:05: `look-dead-land` `e5673a127b`, `look-ins-land` `0fa770a604`, `look-list-land` `355a21f356` (the tip: results as list too). The check of the tip runs on ymini
-  (`kdead.sh a`, then `kdead.sh b`, script `.y/k1.sh`, never commit it) -> `kdead-a.finished` (compile, ops, docs), `kdead-b.finished` (UI tests, clippy). It takes the place of step5/step6 on spark: look-step6 stopped, stop look-step5 when both
-  are green (look-step5pics needs `step5.finished` with "check exit 0"). `docs/AGENT_API.md` comes from ymini `~/noshape-host/agents/dead-land/src/docs/`. Land look-ins-land; the list only once live2's hm1228-ctxfilter t2 agrees
-  (`/root/live2-scratch/.../rt/read/`), then tick INSERT-RESULTS-AS-LIST-DEAD. Style guard of that folder: `guard-land.sh` (guard-dead.sh always reads look-dead).
-- **Mesh:** `cb0c0e0940` (look-mesh-gate, agent/look-mesh2, agent/look-mesh-rest). kmac6 and kn4c are green: display 6/3/1 -15.1, -11.8, -9.1 %, export +1.0, +0.1 %, no face out, none slower than the bar. bool's gate: unit look-gate5 ->
-  `gate-stack.finished`, waits in vibe2's build queue (4107122). Then unit look-fin -> `fin.finished`, `ordloc/{ar-final,lt-main,lt-final}.out`. PASS -> `python3 tickland.py ordloc/ar-final.out <out>` as a docs commit on top, land once,
-  only if on main by 02:30 UTC, else after the 05:00 cut; sha to the lead and psui. MESH-BLACK-BIG-FACE and STL-OPEN-BIG-FACE are fixed in it.
-- **Landed:** outline `b9d77f6585`, seam `67a67d63`. Worktrees look-faults and look-mesh are gone, with their copies on spark and vibe2. Left: look-sketch, look-mesh-gate, look-mesh-gate-gate (remove with vibe2 `~/agents/look-mesh-gate-gate`
-  once the gate ended); vibe2 `~/agents/look-mesh` until look-fin is through, `~/agents/mrest` until the mesh is on main.
-- **Clone next** `efcbfe4008`: rebase once design-typed is on main, then r2-scene, r2-app, cr1 to cr3, r2-clippy in a folder of its own (new pid to the lead).
-- Waiting on live2's recordings: THICKNESS-PICKED-PART, DEFAULT-TOLERANCES, ctxfilter t2.
-
-**17:43 UTC Dec 28: older than the part above.**
-**Order (lead, 17:35, 17:37):** 1. icons on main by 02:30 UTC (05:00 cut), not held for the window pictures; the one-tone test must pass for real, a failure comes before anything else. 2. `window-light.png`, `window-dark.png`
-(whole window with the sketch toolbar) into `/root/lead-scratch/design/icons-flat/`, checked at 200 %, paths to the lead. 3. look-dead, 4. look-ins, 5. MESH-BLACK-BIG-FACE. spark's order: 2956997 icon test, 2994707 app, psui's, 2982559 look-dead.
-A build that needs a place: send the lead the pid the `cargo` wrapper prints. Nothing goes to the user before a separate check of rounding, widths, parallels, spacing.
-- **Icons (FLAT-2D-ICONS; brief `/root/lead-scratch/relay/look-flat-icons-1228.md`; sheets approved 17:35).** Worktree look-sketch, branch `agent/look-flat` `372c9b60ab` (test `flat_icons_hold_roles_only` against `tools/icongen/solid.txt`,
-  DESIGN.md, DECISIONS.md in it). Unit look-land-flat -> `land-look-sketch.log`. Further fixes: clone `/root/look-scratch/flat2d` (branch look-flat2d, pushed as `parked/look-flat2d`): `tools/icongen/flat_art.py`, `python3 tools/icongen/flat.py`,
-  checks `f2d/chk.py`, `f2d/ba.py`. Units: look-flatb (test, `flatt.log`), look-flatapp (`flatapp.log` -> `flatb.finished`), look-flatw (pictures -> `win/fw`, `flatw.finished`; s-tb-sketch is the window picture).
-  **While look-sketch holds this branch never run cr.sh or run3.sh there** (their clean-up copies old sources back).
-- **look-dead.** To land for 0.4.122: worktree `/root/look-scratch/dead-land`, branch `look-dead-land` `8138bee017` = the op part_default_tolerances, design's points 2, 6, 8, 9, the three tickets' owner. `look-ins-land` `90bec0d3c3` =
-  the same with Insert's number and text inputs (closes ASM-INSERT-CONFIG-NUMBER-FIXED; strike the ticket when it lands). Left out: the tolerances' search (`6506499319`) and results as list (`3d65c558f0`), until live2 has recorded both.
-  The check runs on look-dead's own tree (all six commits, `068a64448f`): look-step5 -> `step5.finished`, step5pics -> `win/step5`, look-step6 (look-ins) -> `step6.finished`. Then copy `docs/AGENT_API.md` from spark
-  `~/agents/look-dead/src/docs/`, check the branch out in a noshape-wt worktree (look-sketch once the icons are on main) and `landv.sh`. Clashes with `agent/design-even`: whoever lands second merges.
-- **Mesh, settled:** clone mrest, `look-mesh-settled` `48dc31dc4f` = one commit on look-mesh-rest `7ff4c8d9a8`: nodes that turn or stand triangles up go before the area is judged and after a cut (`FOLD_AGAIN` 4), no clean-up after each cut,
-  the outline is asked about again once the triangles grew fourfold (`OFF_MANY`). Measured as `cw4` of kn3: 1 wrong face of the 12 bodies (b6p1 face 11 +0.5 %, as before); knifehandle 1385 million instructions at quality 1 (1382 before the fix),
-  hunting-knife 272 (354), hose 1098. The bent-tube test is dropped (it never failed the old way); new `a_node_that_stands_a_triangle_up_is_taken_out_only_when_asked`.
-  Unit look-kn4 builds exactly this (`kn4.log`, `mq/kn4`). Then: `fz.py`, `cg.sh` at 1, 3, 6, all brep tests, clippy (never run on `7ff4c8d9a8` either), mr; the runs with each part out come from kn3. Green -> `branch -f look-mesh-rest`,
-  push `agent/look-mesh2`, `agent/look-mesh-rest`, look-mesh-gate there, kmac3 again, bool's gate by hand (`gate3.sh`). **look-late's three.sh measures `48dc31dc4f`** (rest.tar swapped at 17:43, though three.log names `7ff4c8d9a8`).
-- **Seam** (Classic too): queued 17:41 as `67a67d63` (worktree look-mesh). Round fix is on main (`595e9101d6`, `fa4cd4b227`).
-- **Clone next** (look-strengths) `e0baf56436`: `bce476ab37` + two render tests' limits corrected; the cut's cheaper outline is dropped (branch `look-cut-outline`). Once the icons are on main: into look-sketch, r2-scene, r2-app,
-  cr1 to cr3, r2-clippy (run3.sh) all again, since none of them has passed on this state.
+**22:10 UTC Dec 28: this part wins over everything below.** Order (lead, 20:50): window pictures, then MESH-THIN-TORUS-COARSE; dead controls and the look stack as they get ready. Mesh for 0.4.123 (gate not to be shortened).
+- **Icons are on main** (`0a06f0ca`, 21:58). Follow-up of four arcs: worktree look-sketch, branch `agent/look-flat2` `18c5ef7cc3`, landing (`land-look-sketch.log`).
+- **Window pictures:** unit look-greenpics waits until `/root/green/SHA` holds the icons, copies that app to vibe2 `~/tmp/look/green-app` (one fixed copy; delete after) and takes `s-tb-sketch` light and dark through the slot ->
+  `win/gp`, `greenpics.finished`. Check at 200 %, save as `/root/lead-scratch/design/icons-flat/window-light.png`, `window-dark.png`, the icon critic (5e628222) looks first, paths to the lead. The same script serves any scene of `v3/sc`
+  once the thing is on main: no wait for spark. Then stop look-flatapp and look-flatw (spark), later look-sp7pics, look-sp8pics, look-pics2 if their scenes come from a green app too.
+- **Dead controls:** worktree `/root/projects/noshape-wt/look-dead`, branch `look-dead` `5cd59a2f99` (on main of 21:40; Insert's 25 UI tests green). Missing: `docs/AGENT_API.md` with `part_default_tolerances`: unit look-deaddocs (ymini) ->
+  `deaddocs.finished`, file on ymini `~/noshape-host/look-corpus/AGENT_API.md`; commit it, rebase, `landv.sh look-dead`. Clone `/root/look-scratch/dead-land` has the older branches. Results as list (`look-dead-list`): only once live2's
+  hm1228-ctxfilter t2 agrees, then tick INSERT-RESULTS-AS-LIST-DEAD. Left out: `6506499319` (tolerances' search) until DEFAULT-TOLERANCES is recorded.
+- **Look stack:** clone `/root/look-scratch/next`, branch look-merge `0e9a51798d` (one commit) on `trybase` `01db95b338` (= design-inset + main + icons). Checks kmerge-a, then look-chain4 (b, c) -> `kmerge-*.finished`. When agent/design-inset
+  is on main (planned by 02:30 UTC): `git rebase --onto origin/main trybase look-merge`, land. Message `msg.txt`, ticket text `ticket-sketch-ink.md`.
+- **Mesh:** worktree look-mesh-gate, branch `agent/look-thin`: `cb0c0e0940`, `bd9b4c87ca` (thin torus), `f297ea6615` (`d1` back, model-core needs it) and, not committed at 22:05, `strays` with the minimum facet width and `weld` taking -0 as 0
+  (a pin off the origin counted as open, so its Coarse export came from our mesher: 28 segments, live 30). Unit look-swap (ymini2) checks it: pin test, thin torus, exports, 651 public bodies -> `swap.finished`.
+  Then: commit, `git branch -f agent/look-mesh2`, sha into `gate6.go` -> unit look-gate6 (after the superseded look-gate5) -> `gate2.finished` -> look-fin -> `fin.finished`, `ordloc/{ar-final,lt-main,lt-final}.out`.
+  PASS: `python3 tickland.py ordloc/ar-final.out <out>` as a docs commit on top, land once, sha to the lead and psui. Rest of the thin torus: the dock. `dock/base.sh <binary> <tag>` (6 s, here at nice 19 or on vibe2; private copy in `dock/priv`, delete when done) exports
+  it at the ticket's feature and measures the six faces: main is 0.226 / 0.115 / 0.115 / 0.116 mm off at Coarse / Medium / Fine / 0.006 mm, volume 23938.98 at Medium, 24013.63 at Fine (own 23986.91). Needs a Linux build of the branch. Then remove look-mesh-gate-gate (here and vibe2), vibe2 `~/agents/{look-mesh,mrest}`, the private copies (list below).
+- Watcher: `w3.sh <names already read>` in the background. Waiting on live2's recordings: THICKNESS-PICKED-PART, DEFAULT-TOLERANCES, ctxfilter t2.
+- Host clean-up at the end: spark `~/agents/{look-dead,look-sketch}`, `~/tmp/look`; vibe2 `~/agents/{look-keep,look-sketch}`, `~/tmp/look`; here `t1`, `nurbs-old.rs`.
 
 **16:45 UTC, the mesh (wins over everything below):**
 - **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), sources `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`: syncs first, then waits
