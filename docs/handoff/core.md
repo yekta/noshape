@@ -3,12 +3,17 @@
 (12-28 04:47; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
 
 
-## Newest (05:26 12-28; counts over the rest)
+## Newest (05:59 12-28; counts over the rest)
 
+- **Running or queued:** core-sh (spark, worktree core-r3: core-shallow's CLI, its own test, then what the kernel's operations write into; core-scratch/p47/sh.log "SH GREEN|RED <part>", "SH ENDED"), core-nt (spark: core-next's suites, p47/nt.log, then compile checks, p47/nxc.log), core-al4 (ymini2: core-all's tests, build, parity; p47/al.log). No result yet beyond core-next's green test build.
+- **After "SH GREEN cli":** on spark `~/agents/core-keep/sh/p/all.sh ~/agents/core-keep/sh/cli` (a block with one corner turned 0.05 to 7 degrees; exact volumes for R1, all edges: 1 deg 7906.5675, 2 deg 7871.8578, 5 deg 7767.3573 mm3). The private antenna needs an x86 CLI: vibe2, only when the lead allows it.
+- **parked/core-sections2 a3cd222032** (on core-shallow 799dffdd13): plane sections, section caps, a face's necks and guided loft splits no longer write into the part they cut (MOVE-FACE-SESSION). g++-13 clean, not compiled as Rust, not tested. It touches boolean.cpp, so it needs bool's gate. Replaces parked/core-sections.
+- MOVE-FACE-SESSION, Split part: likely cause by reading, rust_boolean.cpp:2985 (bool's file); given to bool in /root/lead-scratch/relay/core-to-bool-1228.md. Not reproduced.
+- v0.4.120 is tagged; spark's pause is over (lead, 05:59).
 - **FILLET-LOST-SINCE-113 (12-28):** the antenna is a real loss: a pick turned by less than 5.7 degrees among others is refused since 0aab51da9f. Fix parked/core-shallow 799dffdd13 (on parked/core-copies3), not compiled or tested; its compile check follows core-next's tests on spark. Live asked (shallow-pick-1228). Next: its test, the antenna and the block with that build, then parity and picks. Compiles on this machine one file at a time.
 - Order (lead): open P1s first. FILLET-VARIABLE-CLOSED-LOOP, FILLET-FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS and INFENTO-EXTRUDE-51 are fixed in parked/core-next 61aec4ded2 (compiles green on spark; its tests: unit core-nt, p47/nt.log). PATTERN-RIB / -GROOVE are fixed in parked/core-all a2c2f6bc22 (tests, build, parity: unit core-al4 on ymini2, p47/al.log).
 - Ticks go in with each landing: `core-scratch/p47/ticks.py docs/TICKETS.md all|next`, after the rebase.
-- FILLET-LOST-SINCE-113 is traced (its ticket); left: crash957's face (live asked, 12-29) and the private antenna (unit core-ant2, core-scratch/ant/a8a.txt).
+- FILLET-LOST-SINCE-113 is traced (its ticket); left: crash957's face (live asked, 12-29) and proving the antenna's fix.
 - parked/core-offbody 98d50cb0eb and parked/core-mfold e81ca325da (on core-next): compile checks follow core-nt by themselves (p47/nxc.log).
 - parked/core-copies3 6772097e43 (on core-mfold): MOVE-FACE-SESSION's operations on their own copies, a pocket's floor past its rim. g++-13 clean; not compiled as Rust, not tested.
 
