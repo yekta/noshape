@@ -29,6 +29,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   side; a part of an ellipse 60 long from (20, 10) to (-20, 12) at 8, 14 and 25 on either side; one round an end, (15, -13) to (15, 13), at 0.5 to 25 (8 of
   them); one from (20, 10) to (-30, 0) on to a line at 0.5 to 25 (9); the conic (0, 0) (60, 0) with its top at (30, 50) at 0.5 on either side. Also an
   ellipse 182 mm across at 15 inside or out: 0.018 mm of the copy missing.
+- [ ] P1 **SKETCH-OFFSET-ENDLESS-MEMORY (core)** (side: ours; not new: v0.4.120 does it, core's new Offset not tried yet; if that does it too, P0; qa 12-28 23:33) Offset by 5 mm of a closed
+  spline with four lobes never answers and takes all memory, on either side: 3 GB after 7 s, one process at 18.5 GB before the system stopped it. For a user the computer freezes.
+  Spline (mm): (0, 0) (18, 9) (36, 0) (27, 18) (36, 36) (18, 27) (0, 36) (9, 18) (0, 0). It is `sketch_offset` alone. Done when it builds or is refused at once.
 - [ ] P2 **SKETCH-OFFSET-BEAN-TIP (core)** (known difference in 0.4.122; v0.4.120 bent the curve instead) a closed spline through (0, 0), (30, -10), (50, 15), (25, 18),
   (10, 35), (-10, 20), offset by 25 mm: the copy lacks 0.02 mm at a tip where it is cut, and 0.025 mm at 37.5 mm (made, and two edits).
 - A Bezier that crosses itself, (0, 0) (60, 20) (0, 20) (40, 0): its copy crosses the curve, so it is nearer than its distance there (11 new offsets, 16 edits). Accepted
