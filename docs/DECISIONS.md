@@ -871,3 +871,4 @@ holds the change that made it so.
   (docs/DESIGN.md "Words"). Labels, short tooltips and errors stay word for word. The comparer checks a tool's title and shortcut, not
   its description.
 - 2026-12-28 16:14 (user, lead) **Small drawn marks beside a name (20 px and less) have corner 3** (`radius.mark`, through `noshape_ui::mark_corner`): a custom feature's initials ("YK") in the menu, the toolbar, the feature list and tables, a menu's colour swatch. Never a button's corner (8) on them. On main with lead-toolsearch; 2 in Classic.
+- 2026-12-28 16:19 (user, lead) **A toolbar is 44 high, its buttons have corner 6** (New look; was 48 and 8): 6 px of room on all sides (`tool.room`), the bar's own corner 6 + 6 = 12. Every toolbar, "Search tools…" and a version's bar included; the rail at the left keeps 8. On main with lead-toolsearch; Classic unchanged.
