@@ -601,6 +601,148 @@ fn a_slow_sketch_solves_a_dimension_off_the_ui_thread(cx: &mut TestAppContext) {
     assert!((length(cx, bottom) - 12.0).abs() < 1e-6, "the rest as it was");
 }
 
+/// A sketch on Top counting as slow, a line from (20, 10) to (40, 10) mm with its 20 mm length: the length, the line, its
+/// end, and the pixel of a sketch point.
+type SlowLine = (AnyWindowHandle, Entity<PartStudioView>, noshape_sketch::ConstraintId, noshape_sketch::EntityId, noshape_sketch::EntityId, Box<dyn Fn(DVec2) -> DVec2>);
+
+fn slow_line(cx: &mut TestAppContext, name: &str) -> SlowLine {
+    let (window, view) = part_studio_with(cx, name, |path| crate::session::Session::create(path, crate::user_units::new_document()).unwrap());
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Plane(DatumPlane::Top)];
+        v.start_feature("sketch", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let (length, line, end) = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let (a, b) = (data.sketch.add_point(DVec2::new(0.02, 0.01)), data.sketch.add_point(DVec2::new(0.04, 0.01)));
+            let line = data.sketch.add_line_between(a, b).unwrap();
+            let kind = noshape_sketch::ConstraintKind::Length { curve: line, value: 0.0 };
+            (crate::sketch_mode::add_dimension(data, kind, Some(DVec2::new(0.03, -0.01)), None).unwrap(), line, b)
+        })))
+        .unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.regen_sync(w, cx);
+        v.viewport.update(cx, |vp, cx| vp.zoom_to_fit(true, cx));
+        v.ui.slow_sketch = true;
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    slow_event(cx, window, &view, ViewportEvent::Hover(None));
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let m = glam::DMat2::from_cols(dx, dy);
+    (window, view, length, line, end, Box::new(move |q| (m.inverse() * (q - o)).round()))
+}
+
+fn slow_event(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, ev: ViewportEvent) {
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ev, w, cx);
+    }))
+    .unwrap();
+}
+
+fn on_view<R>(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, f: impl FnOnce(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>) -> R) -> R {
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| f(v, w, cx))).unwrap()
+}
+
+/// What is done while a slow sketch solves a typed dimension happens once it's solved, in its order: a click selects,
+/// Delete deletes what it selected, a tool comes on.
+#[gpui::test]
+fn input_during_a_slow_solve_is_taken_after_it(cx: &mut TestAppContext) {
+    let (window, view, length, line, _, px) = slow_line(cx, "slow-input");
+    let none = Modifiers::default();
+    let click = |cx: &mut TestAppContext| {
+        let at = px(DVec2::new(0.025, 0.01));
+        slow_event(cx, window, &view, ViewportEvent::ToolDown { position: at, modifiers: none, click_count: 1 });
+        slow_event(cx, window, &view, ViewportEvent::ToolUp { position: at, modifiers: none });
+    };
+    on_view(cx, window, &view, |v, w, cx| v.commit_dimension(length, "30 mm", w, cx));
+    assert!(on_view(cx, window, &view, |v, _, _| v.ui.sketch_solve.is_some() && v.dim_input.is_none()), "solving, its box closed");
+    click(cx);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let selected = on_view(cx, window, &view, |v, _, _| v.sketch.as_ref().unwrap().selection.clone());
+    assert_eq!(selected, vec![line], "the click during the solve selects the line");
+
+    click(cx);
+    on_view(cx, window, &view, |v, w, cx| v.commit_dimension(length, "25 mm", w, cx));
+    click(cx);
+    on_view(cx, window, &view, |v, w, cx| v.sketch_delete(w, cx));
+    on_view(cx, window, &view, |v, w, cx| v.activate_tool(Tool::Line, w, cx));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (gone, tool) = on_view(cx, window, &view, |v, _, cx| (v.sketch_data(cx).unwrap().sketch.curve(line).is_none(), v.sketch.as_ref().unwrap().tool));
+    assert_eq!((gone, tool), (true, Tool::Line), "the line deleted, then the Line tool on");
+}
+
+/// ✓ during a slow solve keeps the typed value, and the solve never lands in the sketch opened next.
+#[gpui::test]
+fn a_slow_solve_never_lands_in_the_next_sketch(cx: &mut TestAppContext) {
+    let (window, view, length, line, ..) = slow_line(cx, "slow-accept");
+    let first = on_view(cx, window, &view, |v, w, cx| {
+        let first = v.sketch.as_ref().unwrap().feature;
+        v.commit_dimension(length, "30 mm", w, cx);
+        v.accept_open_dialog(w, cx);
+        v.selection = vec![Reference::Plane(DatumPlane::Front)];
+        v.start_feature("sketch", w, cx);
+        first
+    });
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let curves = on_view(cx, window, &view, |v, _, cx| v.sketch_data(cx).unwrap().sketch.curve(line).is_some());
+    assert!(!curves, "the new sketch is empty");
+    let shown = on_view(cx, window, &view, |v, _, _| v.context.as_ref().unwrap().sketches.iter().find(|s| s.feature == first).unwrap().sketch.curve(line).unwrap().length());
+    assert!((shown - 0.03).abs() < 1e-6, "the first sketch has its typed 30 mm: {shown}");
+}
+
+/// Undo during a slow solve takes the typed value back; the solve doesn't bring it again, Redo does.
+#[gpui::test]
+fn undo_during_a_slow_solve_takes_the_value_back(cx: &mut TestAppContext) {
+    let (window, view, length, line, ..) = slow_line(cx, "slow-undo");
+    on_view(cx, window, &view, |v, w, cx| v.commit_dimension(length, "30 mm", w, cx));
+    on_view(cx, window, &view, |v, w, cx| v.draft_undo(false, w, cx));
+    let mm = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let shown = on_view(cx, window, &view, |v, _, cx| {
+            let feature = v.sketch.as_ref().unwrap().feature;
+            assert!(v.sketch_data(cx).is_some());
+            v.context.as_ref().unwrap().sketches.iter().find(|s| s.feature == feature).unwrap().sketch.curve(line).unwrap().length()
+        });
+        (shown * 1e3).round()
+    };
+    assert_eq!(mm(cx), 20.0, "undone");
+    on_view(cx, window, &view, |v, w, cx| v.draft_undo(true, w, cx));
+    assert_eq!(mm(cx), 30.0, "redone");
+}
+
+/// ✓ right after a slow sketch's drag is let go keeps the drag to its end.
+#[gpui::test]
+fn accepting_right_after_a_slow_drag_keeps_its_end(cx: &mut TestAppContext) {
+    let (window, view, length, _, end, px) = slow_line(cx, "slow-drag-accept");
+    on_view(cx, window, &view, |v, w, cx| {
+        v.with_sketch(cx, |_, data| data.sketch.remove_constraint(length));
+        v.regen_sync(w, cx);
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let none = Modifiers::default();
+    let from = px(DVec2::new(0.04, 0.01));
+    let to = from + DVec2::new(30.0, -20.0);
+    slow_event(cx, window, &view, ViewportEvent::PointerMove { position: from, modifiers: none });
+    slow_event(cx, window, &view, ViewportEvent::ToolDown { position: from, modifiers: none, click_count: 1 });
+    slow_event(cx, window, &view, ViewportEvent::ToolDrag { position: from + DVec2::new(10.0, -5.0) });
+    slow_event(cx, window, &view, ViewportEvent::ToolDrag { position: to });
+    slow_event(cx, window, &view, ViewportEvent::ToolUp { position: to, modifiers: none });
+    let first = on_view(cx, window, &view, |v, w, cx| {
+        assert!(v.ui.drag_release.is_some(), "the release waits for the step");
+        let first = v.sketch.as_ref().unwrap().feature;
+        v.accept_open_dialog(w, cx);
+        first
+    });
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let at = on_view(cx, window, &view, |v, _, _| v.context.as_ref().unwrap().sketches.iter().find(|s| s.feature == first).unwrap().sketch.point(end).unwrap());
+    assert!((px(at) - to).length() <= 1.0, "the end where it was let go: {} for {to}", px(at));
+}
+
 /// A slow sketch's drag (fuzz fz211: steps up to ~0.2 s) keeps the UI thread free: each step solves off it, the last
 /// solved shape shown meanwhile; the pointer's moves during a solve make one next step, its release waits for it, and
 /// the point ends under the pointer as on a quick sketch.

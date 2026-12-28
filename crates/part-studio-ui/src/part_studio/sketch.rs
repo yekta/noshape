@@ -705,6 +705,12 @@ impl PartStudioView {
     }
 
     pub(super) fn leave_sketch(&mut self, cx: &mut Context<Self>) {
+        // A solve still running never lands in the next sketch.
+        if self.ui.sketch_solve.take().is_some() {
+            self.end_pending(self.regen_seq, cx);
+        }
+        (self.ui.sketch_drag, self.ui.drag_next, self.ui.drag_release) = (None, None, None);
+        self.ui.sketch_waiting.clear();
         if let Some(ed) = self.sketch.take() {
             self.ui.last_sketch_frame = Some(ed.frame);
             // What lit in sketch mode goes with it (qa STALE-SKETCH-HOVER: a cancelled sketch's point stayed drawn at its
@@ -2630,6 +2636,11 @@ impl PartStudioView {
 
     /// Handle viewport input in sketch mode. Returns true when consumed.
     pub(super) fn sketch_viewport_event(&mut self, vp: &Entity<Viewport>, ev: &ViewportEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // Sketch input waits for a solve off the UI thread (the view still turns, hover still shows).
+        if self.sketch_solving() && !matches!(ev, ViewportEvent::CameraChanged | ViewportEvent::Hover(_)) {
+            self.view_event_waits(vp, ev, cx);
+            return true;
+        }
         let wpp = {
             let v = vp.read(cx);
             v.camera.world_per_pixel(v.size().y)
@@ -2666,10 +2677,6 @@ impl PartStudioView {
                 }
                 _ => {}
             }
-        }
-        // Sketch input waits for a dimension solve off the UI thread (the view still turns, hover still shows).
-        if self.ui.sketch_solve.is_some() && !matches!(ev, ViewportEvent::CameraChanged | ViewportEvent::Hover(_)) {
-            return true;
         }
         // (A slow sketch's drag step solving off the UI thread takes the pointer's moves and release when it's done.)
         if self.ui.sketch_drag.is_some() && !matches!(ev, ViewportEvent::CameraChanged | ViewportEvent::Hover(_) | ViewportEvent::ToolDrag { .. } | ViewportEvent::ToolUp { .. }) {
@@ -3944,6 +3951,9 @@ impl PartStudioView {
     }
 
     pub(super) fn sketch_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.waits_for_solve(|v, window, cx| v.sketch_delete(window, cx)) {
+            return;
+        }
         let gone = self.studio(cx).map(|s| noshape_ops::studio::missing_reference(&self.doc.read(cx).session.doc, s));
         let gone = move |r: &Reference| gone.as_ref().is_some_and(|g| g(r));
         let lit = self.sketch.as_ref().and_then(|ed| ed.hover);
@@ -3958,6 +3968,9 @@ impl PartStudioView {
 
     /// Toolbar activation: constraint tools apply to the selection first.
     pub(super) fn activate_tool(&mut self, tool: Tool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.waits_for_solve(move |v, window, cx| v.activate_tool(tool, window, cx)) {
+            return;
+        }
         // (With no plane yet the tool takes the keyboard from the Sketch plane field, live2 hm1224-edgecoin s213.)
         if self.sketch_without_plane(cx) {
             window.focus(&self.focus, cx);
@@ -4301,6 +4314,11 @@ impl PartStudioView {
     }
 
     fn commit_dimension(&mut self, cid: noshape_sketch::ConstraintId, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if self.sketch_solving() {
+            let text = text.to_string();
+            self.waits_for_solve(move |v, window, cx| v.commit_dimension(cid, &text, window, cx));
+            return;
+        }
         self.ui.dim_restore = None;
         let units = self.doc.read(cx).session.doc.settings.units;
         // Enter on the untouched box keeps the exact value (the box shows it
@@ -4377,12 +4395,23 @@ impl PartStudioView {
         // working overlay shows past its 0.9 s (pending.rs).
         if self.sketch_solves_slowly(cx) {
             // Stored with the workspace unit ("1" → "1 mm", `apply_dimension`).
-            let job = self.with_sketch(cx, |ed, data| ed.prepare_dimension(data, cid, text, &units, &vars).map(|job| (job, data.sketch.clone())));
-            let (job, mut sketch) = match job {
+            let job = self.with_sketch(cx, |ed, data| {
+                let job = ed.prepare_dimension(data, cid, text, &units, &vars)?;
+                let picked = (ed.selection.clone(), ed.selected_constraints.clone());
+                dimension_taken(ed, data, created);
+                Ok((job, data.sketch.clone(), picked))
+            });
+            let (job, mut sketch, picked) = match job {
                 Some(Ok(j)) => j,
                 Some(Err(e)) => return self.dimension_applied(Some(Err(e)), window, cx),
                 None => return,
             };
+            // The value is taken: its box closes, and the keys that follow are the sketch's.
+            self.dim_input = None;
+            self.sync_dim_edit(window, cx);
+            if self.dim_input.is_none() {
+                window.focus(&self.focus, cx);
+            }
             self.regen_seq += 1;
             let seq = self.regen_seq;
             self.begin_pending(seq, window, cx);
@@ -4397,16 +4426,14 @@ impl PartStudioView {
                     let res = this.with_sketch(cx, |ed, data| {
                         data.sketch = sketch;
                         let r = ed.finish_dimension(data, job, report);
-                        if r.is_ok() {
-                            dimension_taken(ed, data, created);
+                        if r.is_err() {
+                            (ed.selection, ed.selected_constraints) = picked;
                         }
                         r
                     });
                     this.dimension_applied(res, window, cx);
-                    // The sketch closed meanwhile: nothing regenerates for this edit.
-                    if this.pending.as_ref().is_some_and(|p| p.seq == seq) {
-                        this.end_pending(seq, cx);
-                    }
+                    this.end_pending(seq, cx);
+                    this.take_waiting_input(window, cx);
                 });
             }));
             cx.notify();
@@ -4432,6 +4459,80 @@ impl PartStudioView {
         return self.ui.slow_sketch && self.sketch.is_some();
         #[cfg(not(test))]
         self.sketch.as_ref().is_some_and(|ed| self.display.feature_state(ed.feature).is_some_and(|s| s.time_ms >= 50.0))
+    }
+
+    /// A solve off the UI thread owns the sketch: a typed dimension's, a drop's, or a released drag's last step.
+    fn sketch_solving(&self) -> bool {
+        self.ui.sketch_solve.is_some() || self.ui.drag_release.is_some()
+    }
+
+    /// Input while the sketch solves is taken once the solve is in, in its order. False: it can be taken now.
+    pub(super) fn waits_for_solve(&mut self, input: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static) -> bool {
+        let waits = self.sketch_solving();
+        if waits {
+            self.ui.sketch_waiting.push_back(Box::new(input));
+        }
+        waits
+    }
+
+    /// A press or release on the view waits with its place on the sketch, so a view turned meanwhile keeps it there.
+    /// (Moves aren't kept: the press brings its own.)
+    fn view_event_waits(&mut self, vp: &Entity<Viewport>, ev: &ViewportEvent, cx: &App) {
+        let position = match ev {
+            ViewportEvent::ToolDown { position, .. } | ViewportEvent::ToolDrag { position } | ViewportEvent::ToolUp { position, .. } => Some(*position),
+            ViewportEvent::LabelDown { .. } | ViewportEvent::ContextMenu { .. } => None,
+            _ => return,
+        };
+        let place = position.and_then(|p| {
+            let (v, ed) = (vp.read(cx), self.sketch.as_ref()?);
+            let (o, d) = v.ray(pointer_pixel_point(p));
+            let world = ed.frame.to_world(ed.plane_point(o, d)?);
+            Some((world, v.project(world)?))
+        });
+        let (vp, mut ev) = (vp.clone(), ev.clone());
+        self.waits_for_solve(move |v, window, cx| {
+            let turned = place.and_then(|(world, was)| Some(vp.read(cx).project(world)? - was)).unwrap_or_default();
+            if let ViewportEvent::ToolDown { position, .. } | ViewportEvent::ToolDrag { position } | ViewportEvent::ToolUp { position, .. } = &mut ev {
+                *position += turned;
+            }
+            v.ui.sketch_replays = true;
+            if let ViewportEvent::ToolDown { position, modifiers, .. } = &ev {
+                v.sketch_viewport_event(&vp, &ViewportEvent::PointerMove { position: *position, modifiers: *modifiers }, window, cx);
+            }
+            v.sketch_viewport_event(&vp, &ev, window, cx);
+            v.ui.sketch_replays = false;
+        });
+    }
+
+    fn take_waiting_input(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        while !self.sketch_solving()
+            && let Some(input) = self.ui.sketch_waiting.pop_front()
+        {
+            input(self, window, cx);
+        }
+    }
+
+    /// ✓, Undo and Redo don't wait for the solve: the sketch holds the typed value already (its regeneration solves
+    /// it), a released drag ends where it was let go, and the input that waited comes first.
+    pub(super) fn end_sketch_solve(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        loop {
+            if self.ui.sketch_solve.take().is_some() {
+                self.end_pending(self.regen_seq, cx);
+            } else if let Some((position, modifiers)) = self.ui.drag_release.take() {
+                (self.ui.sketch_drag, self.ui.drag_next) = (None, None);
+                let vp = self.viewport.clone();
+                let (o, d) = vp.read(cx).ray(pointer_pixel_point(position));
+                let at = self.sketch.as_ref().and_then(|ed| ed.plane_point(o, d));
+                if let Some(out) = at.and_then(|p| self.with_sketch(cx, |ed, data| ed.tool_drag(data, p))) {
+                    self.apply_outcome(out, window, cx);
+                }
+                self.sketch_viewport_event(&vp, &ViewportEvent::ToolUp { position, modifiers }, window, cx);
+            } else if let Some(input) = self.ui.sketch_waiting.pop_front() {
+                input(self, window, cx);
+            } else {
+                return;
+            }
+        }
     }
 
     /// A slow sketch's geometry drag step (fuzz fz211: up to ~0.2 s) solves off the UI thread: the last solved shape
@@ -4470,6 +4571,7 @@ impl PartStudioView {
                     let vp = this.viewport.clone();
                     this.sketch_viewport_event(&vp, &ViewportEvent::ToolUp { position, modifiers }, window, cx);
                 }
+                this.take_waiting_input(window, cx);
             });
         }));
         true
@@ -4492,9 +4594,8 @@ impl PartStudioView {
                 if this.with_sketch(cx, |_, data| data.sketch = sketch).is_some() {
                     this.regen_sync(window, cx);
                 }
-                if this.pending.as_ref().is_some_and(|p| p.seq == seq) {
-                    this.end_pending(seq, cx);
-                }
+                this.end_pending(seq, cx);
+                this.take_waiting_input(window, cx);
                 cx.notify();
             });
         }));
@@ -4505,7 +4606,9 @@ impl PartStudioView {
     fn dimension_applied(&mut self, res: Option<Result<(), String>>, window: &mut Window, cx: &mut Context<Self>) {
         match res {
             Some(Ok(())) => {
-                self.dim_input = None;
+                // (The next value's box, open since a slow solve began, keeps what is typed in it.)
+                let next = self.sketch.as_ref().and_then(|ed| ed.dim_edit.as_ref()).map(|d| d.constraint);
+                self.dim_input = self.dim_input.take().filter(|(c, _, _)| next == Some(*c));
                 self.regen_sync(window, cx);
                 if self.sketch.as_ref().is_some_and(|s| s.dim_edit.is_some()) {
                     self.sync_dim_edit(window, cx);
@@ -4620,7 +4723,12 @@ impl PartStudioView {
         if m.control || m.platform || !self.focus.contains_focused(window, cx) || window.has_focused_input(cx) {
             return;
         }
-        if self.ui.sketch_solve.is_some() || self.ui.sketch_drag.is_some() {
+        if self.sketch_solving() {
+            let ev = ev.clone();
+            self.waits_for_solve(move |v, window, cx| v.sketch_key_down(&ev, window, cx));
+            return;
+        }
+        if self.ui.sketch_drag.is_some() {
             return;
         }
         let Some(ed) = &mut self.sketch else { return };
@@ -4704,10 +4812,11 @@ impl PartStudioView {
         let Some(ed) = &self.sketch else { return };
         let held = self.ui.sketch_hover_held_at.is_some_and(|at| at.distance(position) <= 0.5);
         let overlay = ed.hover_constraint.is_some() || ed.pressed_label.is_some() || ed.pressed_glyph.is_some();
-        if vp.read(cx).hover_settled() || ed.tool.draws() || held || overlay {
+        let waited = self.ui.sketch_replays;
+        if ed.tool.draws() || !waited && (vp.read(cx).hover_settled() || held || overlay) {
             return;
         }
-        let known = vp.read(cx).pick_under_pointer().map(|id| self.sketch_hover_id(id, cx));
+        let known = vp.read(cx).pick_under_pointer().filter(|_| !waited).map(|id| self.sketch_hover_id(id, cx));
         let under = match known {
             Some(id) => id.and_then(|id| self.built.as_ref()?.picks.get(id).map(|t| t.reference.clone())),
             None => self.reference_at(position, cx),

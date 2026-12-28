@@ -3195,6 +3195,7 @@ impl PartStudioView {
 
     /// Ctrl+Z / Ctrl+Y while a feature dialog (or sketch) is open.
     fn draft_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.end_sketch_solve(window, cx);
         // Nothing of the draft's own to undo, but a Configure since the dialog opened: that comes off.
         if !redo && !self.draft_history_state().0 && self.doc_edited_in_dialog(cx) {
             self.doc.update(cx, |d, cx| d.undo(cx));
@@ -4283,6 +4284,7 @@ impl PartStudioView {
     }
 
     fn accept_edit(&mut self, repeat: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.end_sketch_solve(window, cx);
         // Live (ui (10-26 c), VAR-INVALID): a value of the wrong type keeps
         // the dialog open; nothing is created. Nor does one out of range (live errors-1123: Hole depth 0).
         if self.edit.as_ref().is_some_and(|e| { let d = e.dialog.read(cx); d.value_error(cx).is_some() || d.range_error().is_some() }) {
@@ -9888,6 +9890,9 @@ impl Render for PartStudioView {
                     return;
                 }
                 if this.sketch.is_some() {
+                    if this.waits_for_solve(|v, window, cx| v.canvas_escape(window, cx)) {
+                        return;
+                    }
                     this.canvas_escape(window, cx);
                     return;
                 }
