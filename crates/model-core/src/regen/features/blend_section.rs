@@ -1399,7 +1399,8 @@ fn stopped_at(tool: Shape, names: Vec<Name>, walls: &[(&Shape, DVec3)], mid: DVe
         kept = if wall.is_planar() {
             let n = wall.normal_at_point(*at)?.normalize();
             let away = if (mid - *at).dot(n) > 0.0 { -n } else { n };
-            k::cut(&kept, &half_space((*at, away), r)?)?.shape
+            // (Wide enough for a side carried back along the whole edge.)
+            k::cut(&kept, &half_space((*at, away), r.max(scale * 0.1))?)?.shape
         } else {
             keep_by_face(&kept, wall, Some(mid), true, 4.0 * r, r)?.ok_or_else(|| fail("nothing of the round before the wall it stops at"))?
         };
@@ -1476,6 +1477,31 @@ fn next_edge(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], ed
 /// where the part turns away from it.
 pub fn slight_corner(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, (p, out): (DVec3, DVec3)) -> bool {
     next_edge(edges, at, faces, ef, edge, p).is_some_and(|(_, d, _, n)| (SLIGHT..=0.9998).contains(&d.dot(out)) && d.dot(n) < 0.0)
+}
+
+/// The face the next side lies on where the line `edge`, leading `out` at its end `p`, meets it at a slight corner (1.15 to
+/// 5.7 degrees) turned out of the part, and how far back along `edge` that side's plane, carried on into the part, cuts a
+/// round of `r` off (live corner-1227). Infinitely far where the side can't be carried back: no line, no plane.
+pub fn side_carried_back(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, (p, out): (DVec3, DVec3), r: f64) -> Option<(usize, f64)> {
+    let (next, d, _, n) = next_edge(edges, at, faces, ef, edge, p)?;
+    if !(SLIGHT..=0.9998).contains(&d.dot(out)) || d.dot(n) <= 0.0 {
+        return None;
+    }
+    let apart = |a: usize, b: usize| ef[a].iter().copied().filter(|f| !ef[b].contains(f)).map(|f| f as usize).collect::<Vec<_>>();
+    let (wall, own) = (apart(next, edge), apart(edge, next));
+    let common: Vec<usize> = ef[edge].iter().filter(|f| ef[next].contains(f)).map(|f| *f as usize).collect();
+    let cannot = Some((wall.first().copied().unwrap_or(0), f64::INFINITY));
+    let ([wall], [own], [common]) = (&wall[..], &own[..], &common[..]) else { return cannot };
+    if !faces[*wall].is_planar() || !matches!(edges[edge].edge_curve(), Ok(k::Curve::Line { .. })) {
+        return cannot;
+    }
+    let normal = |f: usize| faces[f].normal_at_point(p).ok().and_then(|n| n.try_normalize());
+    let (Some(side), Some(own), Some(top)) = (normal(*wall), normal(*own), normal(*common)) else { return cannot };
+    let across = top.cross(out).normalize_or_zero();
+    let across = if across.dot(own) > 0.0 { -across } else { across };
+    let turn = top.dot(own).clamp(-0.999, 0.999);
+    let reach = r * ((1.0 - turn) / (1.0 + turn)).sqrt().max(1.0) * (across.dot(side) / out.dot(side));
+    if reach.is_finite() && reach > 0.0 { Some((*wall, reach)) } else { cannot }
 }
 
 /// Whether the spline `edge`, leading `out` at its end `p`, goes smoothly into an edge beside a face of its own that
@@ -2138,6 +2164,17 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         }
         let at = edges_ending_at(&edges, p);
         slight_corner(&edges, &at, &faces, &ef, edge, (p, out)) || spline_leaves_side(&edges, &at, &faces, &ef, edge, (p, out))
+    };
+    // A chain's free end at a slight corner turned out of the part: the next side, carried back, cuts the round off (live
+    // corner-1227).
+    let carried_back = |p: DVec3, out: DVec3, c: &ChainEdge| -> Option<usize> {
+        if !spec.run_on || spec.reference.is_some() {
+            return None;
+        }
+        let edges = shape.edges();
+        let (wall, reach) = side_carried_back(&edges, &edges_ending_at(&edges, p), &faces, &ef, c.index, (p, out), spec.r1.max(spec.r2))?;
+        let convex = || super::cusp_blend::convexity(shape, &faces, &ef[c.index], &edges[c.index], scale * 1e-6) == Some(true);
+        (reach.is_finite() && (chain.len() == 1 || reach <= c.length) && convex()).then_some(wall)
     };
     // Other curves (live NE: an elliptic boss's foot): sections along the
     // whole chain, lofted into one tool (live's blend face is one spline).
@@ -2810,7 +2847,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if gap {
                 return Ok((0.0, false));
             }
-            if slight(p, out, c.index) {
+            if slight(p, out, c.index) || carried_back(p, out, c).is_some() {
                 return Ok((r_ext, false));
             }
             let probe = p + out * (r_ext * 0.5) + (fr.u[0] + fr.u[1]) * (r_ext * 0.05);
@@ -2822,6 +2859,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 return Ok(Vec::new());
             }
             let (p, out) = if is_start { (c.start, -tangent_dir(c, true)?) } else { (c.end, tangent_dir(c, false)?) };
+            if let Some(w) = carried_back(p, out, c) {
+                return Ok(vec![(&faces[w], p)]);
+            }
             let square_to = |w: usize| faces[w].normal_at_point(p).is_ok_and(|n| n.normalize().dot(out).abs() > 0.1);
             Ok(walls_past(shape, &faces, &ef, c.index, p, out, scale).into_iter().filter(|w| square_to(*w)).map(|w| (&faces[w], p)).collect())
         };
