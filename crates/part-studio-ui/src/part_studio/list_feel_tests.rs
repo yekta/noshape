@@ -2891,7 +2891,7 @@ fn a_rows_appearance_takes_the_selected_face_too(cx: &mut TestAppContext) {
     assert_eq!(targets, vec![noshape_model::partstudio::AppearanceTarget::Faces(vec![face, Reference::Feature(extrude)])]);
     // The Appearances panel has it under each part, with the whole count (live hm1228-appsel: "7 selections" twice).
     l.view.update(cx, |v, cx| {
-        v.right_panel = Some(super::config_panel::RightPanel::Appearance);
+        v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Appearance);
         cx.notify();
     });
     draw(cx, l.window);
