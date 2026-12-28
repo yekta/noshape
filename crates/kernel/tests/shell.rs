@@ -1098,8 +1098,11 @@ fn a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound() {
     let rm = vec![faces[11].clone(), faces[12].clone()];
     let areas: Vec<f64> = rm.iter().map(|f| surface_properties(f).unwrap().mass * 1e6).collect();
     assert!((areas[0] - 34.0637).abs() < 1e-3 && (areas[1] - 222.2683).abs() < 1e-3, "{areas:?}");
+    // The sheets build it first, its cavity's floor one face with the step's own (live reads the sliver as two: 49).
     let r = with_blend_budget(600.0, || shell_solid(&s, &rm, 1e-3, ShellSide::Inside, ShellMethod::Auto)).unwrap().shape;
-    assert_eq!(last_shell_path(), "slabs");
+    assert_eq!((last_shell_path().as_str(), r.faces().len()), ("sheets", 48));
+    assert!((vol(&r) * 1e9 - 18598.7154).abs() < 0.01, "{} mm³", vol(&r) * 1e9);
+    let r = with_blend_budget(600.0, || shell_solid(&s, &rm, 1e-3, ShellSide::Inside, ShellMethod::Slabs)).unwrap().shape;
     let steps = last_slab_work();
     assert!(steps <= 1_656_000, "{steps} steps");
     // The lip behind the removed faces (SHELL-LIP-BEHIND-REMOVED-FACES) keeps it 17 mm³ above live's.
