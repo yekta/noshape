@@ -6,7 +6,8 @@ each one's output as it ends, then the doc tests; exits 1 when anything failed. 
 as NOSHAPE_TEST_SHARDS processes (default 4, or twice the binaries at once where those are more), each a share of its tests: the UI crates' GPU tests take a lock that is
 one per process (Vulkan crashed with devices made on several threads of one process), so one process drew one test at
 a time (part-studio-ui: 28 min of it). A run stopped from outside (SIGTERM or SIGKILL: the host's memory guard) runs
-once more after the others, alone; stopped again, it failed.
+once more after the others, alone; stopped again, it failed. On Linux the next one starts only with 4 GB of memory
+available, unless none of ours runs (12-28: two landing checks at once took all of vibe2's 31 GB).
 NOSHAPE_TEST_PART=k/n runs only the k-th of n shares (CI's parallel test jobs).
 Usage: par-test.py [cargo test args, e.g. --workspace --locked] [-- args for every test binary]"""
 import json, os, signal, subprocess, sys, threading, time
@@ -84,13 +85,38 @@ def run(exe, cwd, name, rerun, filters, retry):
             how = f'exit {r.returncode}' if r.returncode > 0 else f'signal: {-r.returncode}, ' + next((g.name for g in signal.Signals if g == -r.returncode), '?')
             failed.append(f'{name}: process didn\'t exit successfully ({how}); error: test failed, to rerun pass `{rerun}`')
 
+def available_gb():
+    try:
+        with open('/proc/meminfo') as f:
+            return next(int(l.split()[1]) for l in f if l.startswith('MemAvailable:')) / 1048576
+    except (OSError, StopIteration):
+        return float('inf')
+
+running, starting = 0, threading.Lock()
+
+def wait_for_memory():
+    waited = time.time()
+    while running and available_gb() < 4:
+        time.sleep(2)
+    if time.time() - waited > 60:
+        print(f'par-test: waited {time.time() - waited:.0f} s for memory', flush=True)
+
 def worker():
+    global running
     while True:
-        with lock:
-            if not todo:
-                return
-            exe, cwd, name, rerun, filters, _ = todo.pop(0)
+        with starting:
+            wait_for_memory()
+            with lock:
+                if not todo:
+                    return
+                exe, cwd, name, rerun, filters, _ = todo.pop(0)
+                running += 1
+            # Short of memory, the one just started takes its share before the next one looks.
+            if available_gb() < 12:
+                time.sleep(3)
         run(exe, cwd, name, rerun, filters, retry=False)
+        with lock:
+            running -= 1
 
 threads = [threading.Thread(target=worker) for _ in range(min(jobs, len(runs)))]
 for th in threads:
