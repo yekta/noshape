@@ -3,7 +3,7 @@
 //! version together or each to a picked one. An Assembly's instances have their own (assembly_props.rs).
 
 use noshape_app_core::doc_model::DocModel;
-use noshape_app_core::reference_panel::{ReferenceAct, ReferencePanel, ReferenceRow};
+use noshape_app_core::reference_panel::{ReferenceAct, ReferenceMark, ReferencePanel, ReferenceRow};
 use noshape_ops::workspace_update::{self as wu, LinkedDocument};
 use gpui_kit::*;
 use std::collections::{HashMap, HashSet};
@@ -69,11 +69,13 @@ impl ReferenceManager {
         (0..self.docs.len()).filter(|i| all || self.docs[*i].doc.newer.is_some()).collect()
     }
 
-    fn panel(&self) -> ReferencePanel {
+    fn panel(&self, cx: &App) -> ReferencePanel {
+        let own = &self.doc.read(cx).session.path;
         let row = |i: usize| {
             let (d, all) = (&self.docs[i], self.tab != Some(1));
             let to = if all { d.doc.default_pick() } else { self.pick(i) };
-            ReferenceRow { name: d.doc.name.clone(), current: d.doc.current.clone(), to: d.doc.version_names()[to].clone(), checked: self.checked.contains(&i), thumbnail: d.thumbnail.clone() }
+            let mark = Some(ReferenceMark { own: d.doc.path.as_ref() == Some(own), newer: d.doc.newer.is_some(), inside: false });
+            ReferenceRow { name: d.doc.name.clone(), current: d.doc.current.clone(), to: d.doc.version_names()[to].clone(), checked: self.checked.contains(&i), mark, thumbnail: d.thumbnail.clone() }
         };
         ReferencePanel {
             updating: false,
@@ -123,15 +125,21 @@ impl ReferenceManager {
         self.reload(cx);
     }
 
+    /// The tooltips of the rows' icons.
     #[cfg(test)]
-    pub fn state(&self) -> serde_json::Value {
-        self.panel().state()
+    pub fn tips(&self, cx: &App) -> Vec<&'static str> {
+        self.panel(cx).rows.iter().filter_map(|r| r.mark.map(|m| m.tip())).collect()
+    }
+
+    #[cfg(test)]
+    pub fn state(&self, cx: &App) -> serde_json::Value {
+        self.panel(cx).state()
     }
 }
 
 impl Render for ReferenceManager {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let panel = self.panel();
+        let panel = self.panel(cx);
         noshape_app_core::ui_script::note_dialog_pinned(|| panel.state());
         let view = cx.entity();
         div().occlude().child(panel.render(Rc::new(move |act, _, cx| view.update(cx, |this, cx| this.act(act, cx))), cx))

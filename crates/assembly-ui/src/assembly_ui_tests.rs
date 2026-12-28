@@ -1162,12 +1162,15 @@ fn update_all_makes_a_new_version_of_an_assembly_out_of_date_inside(cx: &mut Tes
         })
     });
     draw(cx, window);
-    let panel = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.ref_manager.as_ref().unwrap().panel());
+    let panel = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.ref_manager.as_ref().unwrap().panel(&top));
     let rows = |cx: &mut TestAppContext| panel(cx).rows.into_iter().map(|r| (r.name, r.current, r.to)).collect::<Vec<_>>();
     let tab = |cx: &mut TestAppContext, tab: u8| cx.update(|cx| view.update(cx, |v, _| v.ui.ref_manager.as_mut().unwrap().tab = tab));
     let row = |n: &str, from: &str, to: &str| (n.to_string(), from.to_string(), to.to_string());
     assert_eq!(rows(cx), [row("middle", "V1", "new version"), row("inner", "V1", "V2")]);
     assert!(panel(cx).enabled() && panel(cx).newer == 2);
+    // Each row's icon by its tooltip: B is behind inside, C has a newer version (live hm1227-asm-updnest2).
+    let marks = |cx: &mut TestAppContext| panel(cx).rows.iter().map(|r| r.mark.map(|m| m.tip())).collect::<Vec<_>>();
+    assert_eq!(marks(cx), [Some("Instances in assembly have newer versions"), Some("Versioned reference from other document with newer version")]);
     // Selective update has A's own reference only, "V1 ⇨ V1": ticked, there is nothing to update (live hm1228-asm-updsel).
     tab(cx, 1);
     cx.update(|cx| view.update(cx, |v, _| _ = v.ui.ref_manager.as_mut().unwrap().checked.insert(0)));
