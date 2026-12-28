@@ -74,6 +74,8 @@ pub struct PartInfo {
     pub meta: crate::partstudio::ItemMeta,
     /// Mass properties › Override (kg).
     pub mass_override: Option<f64>,
+    /// The subassembly with a Mass override the part is in, and that mass (kg).
+    pub within: Option<(crate::assembly::eval::InstancePath, f64)>,
     pub tessellation: Option<crate::partstudio::TessQuality>,
 }
 
@@ -372,6 +374,7 @@ fn part_info(props: Option<&crate::partstudio::PartProperties>, b: &Body) -> Par
         revision: get(|p| &p.revision),
         meta: props.map(|p| p.meta.clone()).unwrap_or_default(),
         mass_override: props.and_then(|p| p.mass_override),
+        within: None,
         tessellation: props.and_then(|p| p.tessellation),
     }
 }
@@ -492,7 +495,7 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
                     _ => None,
                 })
                 .collect();
-            let mut s = assembly_source(doc, &result, hash, tab.name.clone(), hidden.as_deref(), &collapsed);
+            let mut s = assembly_source(doc, asm, &result, hash, tab.name.clone(), hidden.as_deref(), &collapsed);
             s.bom_structured = structured_bom(doc, key.tab, asm, &result);
             // The assembly BOM's own columns, each row matched to its line
             // by name and quantity (live request 1627: Follow assembly).
@@ -539,7 +542,7 @@ pub struct Collapsed {
     pub paths: Vec<crate::assembly::eval::InstancePath>,
 }
 
-pub fn assembly_source(doc: &Document, result: &AssemblyResult, hash: u64, name: String, hidden: Option<&[crate::assembly::InstanceId]>, collapsed: &[Collapsed]) -> SourceModel {
+pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: &AssemblyResult, hash: u64, name: String, hidden: Option<&[crate::assembly::InstanceId]>, collapsed: &[Collapsed]) -> SourceModel {
     let mut ctx = Context::default();
     let mut parts = Vec::new();
     let mut occ_body: Vec<(usize, BodyId)> = Vec::new();
@@ -566,6 +569,7 @@ pub fn assembly_source(doc: &Document, result: &AssemblyResult, hash: u64, name:
             None => PartInfo { name: o.body_name.clone(), ..Default::default() },
         };
         info.body = Some(id.clone());
+        info.within = crate::assembly::analysis::subassembly_mass(doc, asm, result, &o.path).map(|(n, m)| (o.path[..n].to_vec(), m));
         parts.push(info);
         let place = o.context.bodies.iter().filter(|x| x.kind == BodyKind::Solid).position(|x| x.id == b.id).unwrap_or(usize::MAX);
         part_order.insert(id.clone(), (o.studio.0, place));

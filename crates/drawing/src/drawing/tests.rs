@@ -4010,6 +4010,41 @@ fn mass_field(doc: &crate::Document, view: DrawingView) -> String {
     texts(&render_sheet(&d, 0, &regenerate_sources(doc, &d), &ViewCache::new(), false).unwrap()).into_iter().find(|t| t.starts_with("W[")).unwrap()
 }
 
+/// An assembly's Mass field is its BOM's: none while one of its parts has none, a subassembly's Mass override for all
+/// its parts.
+#[test]
+fn an_assemblys_mass_field_is_its_boms() {
+    use crate::assembly::{Assembly, InstanceId, InstanceSource};
+    use crate::configuration::ConfigValues;
+    let (mut doc, _) = demo();
+    let asm = assembly_tab(&doc);
+    let Some(TabContent::Assembly(inner)) = doc.tab(asm).map(|t| t.content.clone()) else { panic!("no assembly") };
+    let parts: Vec<_> = inner.instances.iter().map(|i| match &i.source {
+        InstanceSource::Part { studio, body, .. } => (*studio, body.clone()),
+        other => panic!("{other:?}"),
+    }).collect();
+    let (plate, pin) = (parts[0].clone(), parts[2].clone());
+    let of = |tab: TabId| base_view(1, tab, ViewOrientation::Front, [120.0, 150.0]);
+
+    edit_studio(&mut doc, plate.0, |ps| ps.part_properties.entry(plate.1.clone()).or_default().mass_override = Some(1.0));
+    assert_eq!(mass_field(&doc, of(asm)), "W[----]", "the pin has no mass");
+    edit_studio(&mut doc, pin.0, |ps| ps.part_properties.entry(pin.1.clone()).or_default().mass_override = Some(0.5));
+    assert_eq!(mass_field(&doc, of(asm)), "W[2.500 kg]");
+
+    let mut sub = inner.instances[0].clone();
+    (sub.id, sub.name, sub.source) = (InstanceId(101), "Sub <1>".into(), InstanceSource::Assembly { assembly: asm, config: ConfigValues::default() });
+    let mut second = sub.clone();
+    (second.id, second.name) = (InstanceId(102), "Sub <2>".into());
+    let mut loose = inner.instances[2].clone();
+    loose.id = InstanceId(103);
+    let top = doc.add_tab("Top", TabContent::Assembly(Box::new(Assembly { instances: vec![sub, second, loose], ..Default::default() })));
+    assert_eq!(mass_field(&doc, of(top)), "W[5.500 kg]");
+    if let Some(TabContent::Assembly(a)) = doc.tab_mut(asm).map(|t| &mut t.content) {
+        a.properties.mass_override = Some(4.0);
+    }
+    assert_eq!(mass_field(&doc, of(top)), "W[8.500 kg]", "two subassemblies of 4 kg and the pin");
+}
+
 /// The Mass field of a part is its mass in the view's configuration.
 #[test]
 fn the_mass_field_weighs_the_views_configuration() {
