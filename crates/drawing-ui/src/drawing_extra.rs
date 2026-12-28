@@ -18,6 +18,7 @@ use noshape_model::drawing::build::PickTarget;
 use noshape_model::drawing::format;
 use noshape_model::drawing::views;
 use noshape_model::drawing::*;
+use noshape_scene::drawing_tools::view_edit::Reference;
 
 fn sub(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
     [a[0] - b[0], a[1] - b[1]]
@@ -404,9 +405,9 @@ impl DrawingEditor {
     }
 
     /// Pin reference / Unpin reference: another document's version kept (no update notice, Update all leaves it).
-    pub fn lock_reference(&mut self, tab: TabId, part: Option<noshape_model::BodyId>, lock: bool, cx: &mut Context<Self>) {
+    pub fn lock_reference(&mut self, of: &Reference, lock: bool, cx: &mut Context<Self>) {
         self.edit(if lock { "Pin reference" } else { "Unpin reference" }, cx, |d| {
-            noshape_ops::workspace_update::pin_drawing_reference(d, tab, part.as_ref(), lock);
+            noshape_ops::workspace_update::pin_drawing_reference(d, of, lock);
         });
     }
 
@@ -427,8 +428,9 @@ impl DrawingEditor {
     /// Unpin reference and Update linked document....
     pub(crate) fn reference_menu(&self, tab: TabId, part: Option<noshape_model::BodyId>, pin: Option<&noshape_model::drawing::PinnedVersion>, cx: &App) -> Vec<MenuEntry> {
         let other = pin.filter(|p| p.id.starts_with("ext:"));
-        let replaced = part.clone();
         let shown = part.clone();
+        let of = Reference { tab, part, version: pin.map(|p| p.id.clone()) };
+        let replaced = of.clone();
         let assembly = matches!(self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content), Some(noshape_model::document::TabContent::Assembly(_)));
         // (Another document's version: that document opens, at its window.)
         let other_path = other.and_then(|p| crate::derived::ExternalRef::parse(&p.id)).map(|r| r.path);
@@ -444,22 +446,20 @@ impl DrawingEditor {
                 (None, None) => crate::actions::request_activate_tab(tab, w, cx),
             }),
             MenuEntry::Separator,
-            MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(tab, Some(replaced.clone()), assembly, cx)),
+            MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(replaced.clone(), false, assembly, cx)),
         ];
         // Live S6: on a configured source's reference row (not on view rows).
-        let version = pin.map(|p| p.id.clone());
-        if self.reference_configurable(tab, version.as_deref(), cx) {
-            let part = part.clone();
+        if self.reference_configurable(tab, of.version.as_deref(), cx) {
+            let Reference { part, version, .. } = of.clone();
             out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_change_config(tab, part.clone(), version.clone(), w, cx)));
         }
         // A version, another document's (live 2303) or this one's (live2 drw-ref-unpin-view-reference: after a
         // Selective update to V1): Pin reference (Unpin reference once pinned), Update linked document... (the
         // Reference manager).
         if let Some(p) = pin {
-            let part = part.clone();
             out.push(match p.locked {
-                true => MenuEntry::item("Unpin reference", move |t, _, cx| t.lock_reference(tab, part.clone(), false, cx)),
-                false => MenuEntry::item("Pin reference", move |t, _, cx| t.lock_reference(tab, part.clone(), true, cx)),
+                true => MenuEntry::item("Unpin reference", move |t, _, cx| t.lock_reference(&of, false, cx)),
+                false => MenuEntry::item("Pin reference", move |t, _, cx| t.lock_reference(&of, true, cx)),
             });
             out.push(MenuEntry::item("Update linked document...", |t, _, cx| t.open_ref_manager(cx)));
         }
@@ -485,6 +485,7 @@ impl DrawingEditor {
     fn sheet_table_row(&self, sheet: &Sheet, t: &Table, indent: f32, cx: &mut Context<Self>) -> AnyElement {
         let id = t.id;
         let (label, source) = self.sheet_table_label(sheet, t, cx);
+        let listed = t.view().and_then(|v| Reference::of(sheet, v));
         let current = std::ptr::eq(sheet, self.current_sheet());
         let sheet_i = self.drawing.sheets.iter().position(|s| std::ptr::eq(s, sheet)).unwrap_or(self.sheet);
         let icon = if matches!(t.kind, TableKind::CutList { .. }) { "cut-list" } else { "drawing-bom" };
@@ -519,8 +520,10 @@ impl DrawingEditor {
                     this.redraw(cx);
                     // Live 2240: Properties..., Replace..., Switch to BOM, Delete.
                     let mut entries = vec![MenuEntry::item("Properties...", move |t, _, cx| t.open_table_props(id, cx))];
+                    if let Some(of) = listed.clone() {
+                        entries.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(of.clone(), true, true, cx)));
+                    }
                     if let Some(tab) = source {
-                        entries.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(tab, None, true, cx)));
                         if is_bom {
                             entries.push(MenuEntry::item("Switch to BOM", move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)));
                         }
@@ -611,13 +614,13 @@ impl DrawingEditor {
                     if this.sheet != sheet_i {
                         this.switch_sheet(sheet_i, cx);
                     }
-                    let src = this.reference_source(this.current_sheet(), id);
-                    let assembly = src.as_ref().is_some_and(|(tab, _)| matches!(this.doc.read(cx).session.doc.tab(*tab).map(|t| &t.content), Some(TabContent::Assembly(_))));
+                    let src = Reference::of(this.current_sheet(), id);
+                    let assembly = src.as_ref().is_some_and(|of| matches!(this.doc.read(cx).session.doc.tab(of.tab).map(|t| &t.content), Some(TabContent::Assembly(_))));
                     let entries = vec![
                         MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props(id, w, cx)),
                         MenuEntry::item("Replace...", move |t, _, cx| {
-                            if let Some((tab, part)) = src.clone() {
-                                t.open_replace_chooser(tab, Some(part), assembly, cx);
+                            if let Some(of) = src.clone() {
+                                t.open_replace_chooser(of, false, assembly, cx);
                             }
                         }),
                         MenuEntry::item("Delete", move |t, _, cx| {
