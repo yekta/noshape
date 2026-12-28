@@ -733,11 +733,12 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         None
     };
     let (extend, path_opposite) = (ev.bool("extendToFullPath"), ev.bool("pathOppositeDirection"));
+    let path_of = |profile: &Shape, frame: Option<&crate::display::PlaneFrame>| match frame {
+        Some(f) if !extend => half_path(&path, f.origin, f.normal, path_opposite, profile.bounding_box(false).map_or(f.origin, |b| b.center())),
+        _ => path.clone(),
+    };
     let sweep = |profile: &Shape, frame: Option<&crate::display::PlaneFrame>, opts: &k::SweepOptions| {
-        let path = match frame {
-            Some(f) if !extend => half_path(&path, f.origin, f.normal, path_opposite, profile.bounding_box(false).map_or(f.origin, |b| b.center())),
-            _ => path.clone(),
-        };
+        let path = path_of(profile, frame);
         match &lock_faces {
             Some(f) => k::sweep_locked_to_faces(std::slice::from_ref(profile), &path, f, opts),
             None => k::sweep(profile, &path, opts),
@@ -863,11 +864,14 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         // the polygon's centre: asm-bjr-config's Sweep 1; live sw93-chain: the front face turned down the back edge,
         // reaching just to the bend).
         let pieces = || ((!path_open || (!keep && lock_dir.is_none())) && lock_faces.is_none() && opts.scale_end == 1.0 && opts.twist == 0.0).then(|| k::sweep_mitred_lines(&p.shape, &path).ok()).flatten().filter(solid_ok);
+        // A smooth path bending tighter than the profile reaches, or coming back beside itself: all the profile passes
+        // through (Onshape refuses it).
+        let through = || (!keep && lock_dir.is_none() && lock_faces.is_none() && opts.scale_end == 1.0 && opts.twist == 0.0).then(|| k::sweep_through_itself(&p.shape, &path_of(&p.shape, Some(&p.frame))).ok()).flatten().filter(solid_ok);
         let (res, valid) = match sweep(&p.shape, Some(&p.frame), &mitred) {
             Ok(r) if solid_ok(&r) => (r, true),
             _ => match sweep(&p.shape, Some(&p.frame), &opts) {
                 Ok(r) if solid_ok(&r) => (r, true),
-                second => match pieces() {
+                second => match pieces().or_else(through) {
                     Some(r) => (r, true),
                     None => {
                         let r = second.map_err(|_| fe(SWEEP_FAILED))?;
@@ -881,10 +885,10 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
             return err(SWEEP_FAILED);
         }
         // OCCT sweeps a profile round a bend tighter than the profile into a
-        // self-intersecting solid; Onshape refuses it. (OCCT's mitred pieces overlapping where the profile reaches a
-        // polygon path's centre: built piece by piece.)
+        // self-intersecting solid. (OCCT's mitred pieces overlapping where the profile reaches a polygon path's centre
+        // too.) Both are built piece by piece.
         let res = if !valid || may_self_intersect(&p.shape, &path, &res.shape, opts.scale_end) && res.shape.self_intersects() {
-            match pieces() {
+            match valid.then(|| pieces().or_else(through)).flatten() {
                 Some(r) => r,
                 None => {
                     // Live sweep tight-bend: the tube folding through itself drawn dark red.
