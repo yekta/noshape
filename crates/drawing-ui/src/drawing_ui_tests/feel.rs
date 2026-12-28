@@ -6977,8 +6977,8 @@ fn a_drawing_in_a_version_is_read_not_edited(cx: &mut TestAppContext) {
         cx.executor().advance_clock(std::time::Duration::from_millis(600));
         let mut v = VisualTestContext::from_window(window, cx);
         for click_count in [1, 2] {
-            v.simulate_event(MouseDownEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count, first_mouse: false });
-            v.simulate_event(MouseUpEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count });
+            v.simulate_event(gpui_kit::MouseDownEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count, first_mouse: false });
+            v.simulate_event(gpui_kit::MouseUpEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count });
         }
         draw(cx, window);
         cx.update(|cx| editor.update(cx, |e, cx| (e.drop_view_props(cx), e.sheet_props.take().is_some())))
