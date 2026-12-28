@@ -352,6 +352,15 @@ Side: not looked at yet unless the row says so. The step and both values are the
 - [x] (skasm 12-27: landed as 8748555067) P2 **SKETCH-TILTED-VALUE-MISSED (skasm)** (side: ours; ss-sketch-mid-constraint-dim-edits s134, in the app too, 12-26 20:47) In a view that isn't square on to the sketch, a double-click 3 px beside a short value ("36") does nothing; live opens it: its plate lies in the sketch's plane, about 10 px round the text (live2 dim-label-box-iso-1211). In b13 (6a7dec07bb), its tests queued on ymini2.
 - [ ] P3 **THREE-LINES-PARALLEL (skasm)** Which of three lines a new one is Parallel to (par3): the takes show no single rule. Listed, not fitted.
 
+## design 12-28: buttons that do nothing when clicked
+
+- [ ] P2 **INSERT-RESULTS-AS-LIST-DEAD (psui)** (side: ours, both looks; design 12-28, read from the source) The assembly contents' filter row in a Part Studio has a list button at its
+  end, tooltip "Show search results as list" (part-studio-ui part_studio/in_context.rs, `hs-list-btn`). It has no click handler, so a click does nothing. How live lists the results
+  isn't in live/behaviours.md: a capture first.
+- [ ] P3 **APPEARANCE-CUSTOM-COLOR-DEAD (psui)** (side: ours, both looks; design 12-28, read from the source) The "+" beside "Custom colors" in a Part Studio's Appearance dialog
+  (part_studio/appearance.rs, `appearance_add`) has no click handler. In a drawing the same button saves the current colour (drawing-ui drawing_color.rs, `cd-add`). What live
+  does here isn't recorded either.
+
 ## design 12-25: symbols without a font
 
 - [x] fixed with b7a04217fd (psui, 12-27) P3 **UI-GLYPHS-IN-NO-FONT (look, lead 12-27)** (side: ours, both looks; qa 12-27, read from the sources and the bundled font files, not seen on
