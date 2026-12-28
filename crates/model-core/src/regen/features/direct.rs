@@ -526,6 +526,32 @@ fn without_swallowed(shape: &Shape, faces: &[usize], dist: f64, by: &Tweaks) -> 
     Some((healed, steps))
 }
 
+/// The planes `faces` of body `bi`, all facing one way, moved `dist` along their normal as Move face does. An error, the
+/// bodies as they were, where that leaves anything but the part less or more what they sweep (a cap moved out through the
+/// part's far side: OCCT's offset turned it inside out).
+pub(super) fn move_caps(ev: &mut EvalCtx, bi: usize, faces: &[usize], dist: f64) -> FResult<()> {
+    let failed = || fe("Could not offset selected faces as requested.");
+    let before = ev.ctx.bodies.clone();
+    let body = ev.ctx.bodies[bi].clone();
+    let caps = faces.iter().map(|&i| body.shape.sub_shape(ShapeType::Face, i)).collect::<Result<Vec<_>, _>>()?;
+    let by = Tweaks::new(false, true);
+    by.sweep(&caps, dist, None);
+    if let Some((healed, steps)) = without_swallowed(&body.shape, faces, dist, &by) {
+        let names = ev.name_result(&[&body.shape_names()], &healed.history, &healed.shape, &BTreeMap::new(), None);
+        ev.replace_body(bi, healed.shape, names);
+        name_tweaks(ev, bi, steps, "Could not offset selected faces as requested.")?;
+    } else {
+        let res = k::offset_faces(&body.shape, &caps, dist).map_err(|_| failed())?;
+        let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Offset(n.clone())));
+        ev.replace_body(bi, res.shape, names);
+    }
+    if left_by(ev, &before, &by) != Left::Good {
+        ev.ctx.bodies = before;
+        return Err(failed());
+    }
+    Ok(())
+}
+
 /// The faces beside the planes `faces` that lie whole between where a plane is and where it goes, `dist` along its normal.
 /// None where there are none or a moved face isn't a plane.
 fn swallowed(shape: &Shape, faces: &[usize], dist: f64) -> Option<BTreeSet<usize>> {

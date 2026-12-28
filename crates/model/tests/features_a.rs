@@ -4486,6 +4486,48 @@ fn feature_pattern_of_a_flush_wall_as_live() {
     assert!((v - 19700.0).abs() < 1e-6 && (minx - 0.0015).abs() < 1e-9, "{v} {minx}");
 }
 
+/// Live ue470-width-30: a cut of a block's whole top face, a chamfer beside it, then the cut and the sketch on that face
+/// patterned upright: Ok with Reapply features (the sketch runs, the cut's face is gone). Without it the top moves as in
+/// Move face (live hm1226-mfoff-cham), and not out through the bottom.
+#[test]
+fn feature_pattern_of_a_cut_of_the_whole_top() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.06, 0.04, "15 mm");
+    let top = face_with_normal(&t.ok().context.bodies[0], DVec3::Z);
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_point(DVec2::new(0.03, 0.02));
+    let sketch = t.sketch(top.clone(), sk);
+    let cut = t.add("extrude", &[("entities", q(vec![top])), ("depth", e("5 mm")), ("operationType", en("REMOVE")), ("oppositeDirection", b(true)), ("defaultScope", b(true))]);
+    let r = t.ok();
+    assert!((total_volume(&r.context) * 1e9 - 24000.0).abs() < 1e-6);
+    let rim = edge_near(&r.context.bodies[0], DVec3::new(0.03, 0.0, 0.01));
+    t.add("chamfer", &[("entities", q(vec![rim])), ("width", e("1 mm"))]);
+    let r = t.ok();
+    let upright = edge_near(&r.context.bodies[0], DVec3::new(0.0, 0.04, 0.005));
+    let p = t.add("linearPattern", &[("patternType", en("FEATURE")), ("directionOne", q(vec![upright])), ("distance", e("3 mm")), ("instanceCount", e("2"))]);
+    let mut run = |features: &[FeatureId], distance: &str, flip: bool, reapply: bool| {
+        t.set(p, "instanceFunction", q(features.iter().map(|&f| Reference::Feature(f)).collect()));
+        t.set(p, "distance", e(distance));
+        t.set(p, "oppositeDirection", b(flip));
+        t.set(p, "fullFeaturePattern", b(reapply));
+        let r = t.regen();
+        (r.display.features.last().unwrap().status, total_volume(&r.context) * 1e9)
+    };
+    for flip in [false, true] {
+        let (st, v) = run(&[sketch, cut], "3 mm", flip, true);
+        assert!(!matches!(st, FeatureStatus::Error) && (v - 23970.0).abs() < 1e-6, "{st:?} {v}");
+        assert_eq!(run(&[cut], "3 mm", flip, true).0, FeatureStatus::Error);
+    }
+    // 3 mm up and down, 25 mm up and through the bottom, whichever way the edge runs.
+    let mut near = [run(&[cut], "3 mm", false, false), run(&[cut], "3 mm", true, false)];
+    near.sort_by(|a, b| a.1.total_cmp(&b.1));
+    assert!(near.iter().zip([16800.0, 30720.0]).all(|((st, v), want)| *st == FeatureStatus::Ok && (v - want).abs() < 1e-3), "{near:?}");
+    let mut past = [run(&[cut], "25 mm", false, false), run(&[cut], "25 mm", true, false)];
+    past.sort_by(|a, b| a.1.total_cmp(&b.1));
+    assert!(past[0].0 == FeatureStatus::Error && (past[0].1 - 23970.0).abs() < 1e-6, "{past:?}");
+    assert!(past[1].0 == FeatureStatus::Ok && (past[1].1 - 63720.0).abs() < 1e-3, "{past:?}");
+}
+
 /// replaceFace.fs: several "Faces to replace with" make one template (the
 /// two sloped faces under a roof), so the replaced top follows both.
 #[test]
