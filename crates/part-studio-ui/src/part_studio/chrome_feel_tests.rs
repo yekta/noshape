@@ -483,6 +483,28 @@ fn a_sweep_over_the_list_or_the_toolbar_leaves_only_the_resting_ones_tooltip(cx:
     noshape_ui_test_support::tips::sweep(cx, window, &tools, off, &noshape_ui_test_support::tips::by_place(window, "rich-tooltip", &tools));
 }
 
+/// Live hm1226-explode-reset s78, s83: a graphics area taller than wide keeps the length of its shorter side.
+#[gpui::test]
+fn a_view_made_taller_than_wide_keeps_the_length_of_its_shorter_side(cx: &mut TestAppContext) {
+    let plane = serde_json::json!({ "type": "cPlane", "name": "Plane 1", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "10 mm" } });
+    let (window, view) = part_studio_from(cx, "tall-view", Some(serde_json::json!({ "units": "mm", "features": [plane] })));
+    let shown = |cx: &mut TestAppContext, w: f32, h: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(w), px(h)));
+        draw(cx, window);
+        let camera = cx.read(|cx| view.read(cx).viewport.read(cx).ui_camera_state());
+        (camera["width_mm"].as_f64().unwrap(), camera["height_mm"].as_f64().unwrap())
+    };
+    let same = |a: f64, b: f64| (a - b).abs() < 1e-3;
+    shown(cx, 1700., 900.);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let wide = shown(cx, 1700., 900.);
+    assert!(wide.0 > wide.1, "{wide:?}");
+    let tall = shown(cx, 900., 1500.);
+    assert!(tall.1 > tall.0 && same(tall.0, wide.1), "{tall:?} after {wide:?}");
+    let back = shown(cx, 1500., 900.);
+    assert!(back.0 > back.1 && same(back.1, wide.1), "{back:?} after {wide:?}");
+}
+
 /// A sketch tool clicked and left with Escape shows no tooltip again until the pointer has been off its button (live
 /// hm1225-corner-cha s177-s184, both takes).
 #[gpui::test]
