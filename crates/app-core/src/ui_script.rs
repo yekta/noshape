@@ -515,9 +515,9 @@ pub fn fixed_empty() -> Point<Pixels> {
 
 /// `gap`: what the look leaves free between the graphics and the bar.
 fn empty_above(tab_bar: Option<Bounds<Pixels>>, gap: Pixels) -> Point<Pixels> {
-    let live = point(px(1560.), px(960.));
+    let (live, above) = (point(1560., 960.).map(px), 8.);
     match tab_bar.map(|b| b.top() - gap) {
-        Some(end) if live.y >= end => point(live.x, (end - px(8.)).floor()),
+        Some(end) if live.y >= end => point(live.x, (end - px(above)).floor()),
         _ => live,
     }
 }
