@@ -3729,11 +3729,17 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   std::vector<TopoDS_Face> walls, away;
   for (const Kept& K : kept)
     walls.push_back(K.face);
-  for (const TopoDS_Shape& f : removed)
-    away.push_back(TopoDS::Face(f));
   Bnd_Box hull;
   for (const TopoDS_Face& f : walls)
     BRepBndLib::Add(f, hull, false);
+  // (None further off than two walls: it is asked about from the walls' offsets, a wall away. A box round the part.)
+  for (const TopoDS_Shape& f : removed)
+  {
+    Bnd_Box b;
+    BRepBndLib::Add(f, b, false);
+    if (b.IsVoid() || hull.IsVoid() || b.Distance(hull) < 2.1 * t)
+      away.push_back(TopoDS::Face(f));
+  }
   const bool around = space_around_walls(kept, removed, t);
   const auto on_walls = net(walls);
   lap("net");
@@ -3746,6 +3752,34 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   for (size_t k = 0; k < kept.size(); ++k)
     for (const Point& x : on_walls[k])
       faces.add(x.p), faces.ways.push_back(x.n.XYZ()), asked[x.first ? 0 : 1].push_back({k, x.p.Translated(x.n * t), x.p.Translated(x.n * 1.25 * t)});
+  // Whether a point sees out of the part along an axis.
+  const auto sees_out = [&](const gp_Pnt& from) {
+    const gp_XYZ lo = hull.CornerMin().XYZ(), hi = hull.CornerMax().XYZ();
+    for (int way = 0; way < 6; ++way)
+    {
+      gp_XYZ       p = from.XYZ();
+      const int    c = way / 2 + 1;
+      const double d = way % 2 ? t : -t;
+      while (p.Coord(c) > lo.Coord(c) - t && p.Coord(c) < hi.Coord(c) + t && !faces.any(gp_Pnt(p)))
+        p.SetCoord(c, p.Coord(c) + d);
+      if (p.Coord(c) <= lo.Coord(c) - t || p.Coord(c) >= hi.Coord(c) + t)
+        return true;
+    }
+    return false;
+  };
+  // (In the space around a part mostly every face's offset does, by one of 40 points: none is dead, nothing more to ask.)
+  if (around && std::all_of(on_walls.begin(), on_walls.end(), [&](const std::vector<Point>& ps) {
+        for (size_t m = 0, n = std::min<size_t>(40, ps.size()); m < n; ++m)
+          if (const Point& x = ps[ps.size() * m / n]; !faces.any(x.p.Translated(x.n * t)) && sees_out(x.p.Translated(x.n * t)))
+            return true;
+        return false;
+      }))
+  {
+    for (Kept& K : kept)
+      K.dead = false;
+    lap("every face sees out");
+    return;
+  }
   for (const auto& ps : net(away))
     for (const Point& x : ps)
       open.add(x.p);
@@ -3847,20 +3881,6 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     // point that sees out along an axis is open too, 40 of each face's asked.)
     if ((around || none) && dead > 0)
     {
-      const gp_XYZ lo = hull.CornerMin().XYZ(), hi = hull.CornerMax().XYZ();
-      const auto   sees_out = [&](const gp_Pnt& from) {
-        for (int way = 0; way < 6; ++way)
-        {
-          gp_XYZ       p = from.XYZ();
-          const int    c = way / 2 + 1;
-          const double d = way % 2 ? t : -t;
-          while (p.Coord(c) > lo.Coord(c) - t && p.Coord(c) < hi.Coord(c) + t && !faces.any(gp_Pnt(p)))
-            p.SetCoord(c, p.Coord(c) + d);
-          if (p.Coord(c) <= lo.Coord(c) - t || p.Coord(c) >= hi.Coord(c) + t)
-            return true;
-        }
-        return false;
-      };
       std::vector<std::vector<int>> of(kept.size());
       for (size_t i = 0; i < clear.size(); ++i)
         if (clear[i].face < kept.size())
