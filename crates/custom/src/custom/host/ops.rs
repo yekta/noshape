@@ -176,9 +176,13 @@ fn op_extrude(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             let t = target(refs, &end_bound)?;
             if end_offset == 0.0 { Ok(t) } else { Ok(t.translated(d * end_offset)?) }
         };
-        let profiles = ev.profiles(&refs)?;
+        let profiles = ev.profiles_or_curved(&refs)?;
         let mut tools = Vec::new();
         for p in &profiles {
+            let curved = p.from_face && matches!(p.shape.face_plane(), Ok(None));
+            if curved && !sweeps_clear(&p.shape, d)? {
+                return err("Extrude failed: the face folds over itself along the direction");
+            }
             let res = match (start, end) {
                 (Some(s), Some(e)) => k::extrude_between(&p.shape, -d * s, d * e, 0.0),
                 (Some(s), None) => k::extrude_up_to(&p.shape, d, &end_target(&end_entity)?, -s),
@@ -189,6 +193,9 @@ fn op_extrude(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 (None, None) => return err("Both extrude ends can't be up to entities"),
             }
             .map_err(|e| fe(format!("Extrude failed: {e}")))?;
+            if curved && !res.shape.is_valid() {
+                return err("Extrude failed: the body isn't valid");
+            }
             let names = sweep_names(ev, p, &res, true, true);
             tools.push(NamedShape::new(res.shape.clone(), names));
         }
@@ -245,6 +252,20 @@ fn op_extrude(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         add_bodies(ev, tools, kind)
     })?;
     Ok(Value::Undefined)
+}
+
+/// Whether `face` lies on one side of the direction `d` all over, so that moved along it it doesn't cross itself.
+fn sweeps_clear(face: &Shape, d: DVec3) -> FResult<bool> {
+    const STEPS: usize = 16;
+    let [u0, u1, v0, v1] = face.uv_bounds()?;
+    let at = |i: usize, a: f64, b: f64| a + (b - a) * i as f64 / STEPS as f64;
+    let uvs: Vec<glam::DVec2> = (0..=STEPS)
+        .flat_map(|i| (0..=STEPS).map(move |j| glam::DVec2::new(at(i, u0, u1), at(j, v0, v1))))
+        .filter(|q| face.contains_uv(q.x, q.y, 1e-9).unwrap_or(false))
+        .collect();
+    let along: Vec<f64> = face.frames_at_uvs(&uvs)?.iter().map(|f| f[2].normalize_or_zero().dot(d)).collect();
+    let (up, down) = (along.iter().any(|x| *x > 1e-6), along.iter().any(|x| *x < -1e-6));
+    Ok(up != down)
 }
 
 /// An edge's up-to ends (live 2026): a surface, offset already, or a part, where each point of the sheet stops at the
