@@ -1589,15 +1589,15 @@ impl Sketch {
     /// hm1219-sktools2-slot s193, two lines: +10 COINCIDENT +6 TANGENT +6 OFFSET; hm1228-sk-slots, two tangent arcs: +8,
     /// +4, +5): each curve on its own points, its joints COINCIDENT, the inner sides meeting where they cross, an arc
     /// round each outer corner, the sides, the corner arcs and the other cap OFFSET from the chain by the end cap's
-    /// radius. The end cap, which takes the width, is the one on the first picked piece that ends free (none: that
-    /// starts free). Returns the curves and the end cap.
+    /// radius. The end cap, which takes the width, is the one on the first picked piece with a free end, be it the
+    /// piece's end (two arcs from their joint) or its start (hm1228-sk-slotuser2, a line and the arc from its end).
+    /// Returns the curves and the end cap.
     fn line_arc_chain_slot(&mut self, mut items: Vec<(EntityId, bool)>, picked: &[EntityId], h: f64) -> Result<(Vec<EntityId>, EntityId)> {
         let n = items.len();
         let place = |id: EntityId| picked.iter().position(|p| *p == id);
         // A clockwise arc runs from its stored end to its start.
         let along = |sk: &Self, (id, fwd): (EntityId, bool)| fwd != sk.entity(id).is_some_and(|e| e.clockwise);
-        let (first, last) = (items[0], items[n - 1]);
-        if (along(self, first), place(first.0)) < (!along(self, last), place(last.0)) {
+        if place(items[0].0) < place(items[n - 1].0) {
             items = items.into_iter().rev().map(|(id, fwd)| (id, !fwd)).collect();
         }
         let mut order: Vec<usize> = (0..n).collect();

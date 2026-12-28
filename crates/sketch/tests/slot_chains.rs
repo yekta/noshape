@@ -104,6 +104,13 @@ fn slot_and_resize(sk: &mut Sketch, ids: &[EntityId], widths: &[f64], corner: im
     let (curves, caps) = sk.slot_chains(ids, widths[0] * MM).unwrap_or_else(|e| panic!("{what}: {e}"));
     assert_eq!(caps.len(), 1, "{what}: only the end cap takes the width");
     check(sk, ids, &curves, widths[0] * MM, corner(widths[0] * MM), &format!("{what}, as made"));
+    // On the first picked piece with a free end (live2 hm1228-sk-slots, -slotuser2: that piece's end or its start).
+    let dimensioned = sk.point(sk.entity(caps[0]).unwrap().center().unwrap()).unwrap();
+    let open = path(sk, ids).1;
+    let own = |id: &EntityId| path(sk, &[*id]).1.into_iter().map(|e| e.0).find(|e| open.iter().any(|o| o.0.distance(*e) < 1e-7));
+    if ids.len() > 1 {
+        assert!(dimensioned.distance(ids.iter().find_map(own).unwrap()) < 1e-7, "{what}: the Ø's cap on {}", dimensioned / MM);
+    }
     let d = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: widths[0] * MM }).unwrap();
     for w in widths.iter().chain(widths) {
         sk.set_dimension_value(d, w * MM).unwrap();
@@ -329,6 +336,37 @@ fn a_dragged_path_keeps_its_caps_outside() {
         assert!(report.is_solved() && at.distance(to) < 1e-5, "dragged to {x}, {y}: {:?}, at {}", report.status, at / MM);
         check(&sk, &ids, &curves, 0.8 * MM, 0.0, &format!("dragged to {x}, {y}"));
     }
+}
+
+/// Live2 hm1228-sk-slotuser3: slotted at 20 mm while the second arc is short, made narrow, the arc's end then dragged on
+/// to 207°: both caps stay on the path's ends and outwards at every width, with the constraints the slot was made with.
+#[test]
+fn a_slotted_arc_dragged_longer_keeps_its_caps_outside() {
+    let c = v(-2.5, 0.0);
+    let [upper, _] = two_arcs(true, true);
+    let lower = Piece::Arc { centre: c, a: at(c, 32.5, 260.0), b: v(30.0, 0.0), clockwise: true };
+    let (mut sk, ids) = draw(&[upper, lower], true);
+    sk.add_constraint(ConstraintKind::Fix { entity: ids[0] }).unwrap();
+    let (curves, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+    let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+    assert!(sk.solve().is_solved());
+    check(&sk, &ids, &curves, 20.0 * MM, 0.0, "as made");
+    let count = sk.constraints().count();
+    let set = |sk: &mut Sketch, w: f64, what: &str| {
+        sk.set_dimension_value(width, w * MM).unwrap();
+        assert!(sk.solve().is_solved(), "{what} at {w}");
+        check(sk, &ids, &curves, w * MM, 0.0, &format!("{what} at {w}"));
+    };
+    set(&mut sk, 0.8, "short");
+    let free = sk.endpoints(ids[1]).unwrap().0;
+    for deg in (153..=255).rev().step_by(3) {
+        sk.drag(&[(DragHandle::Point(free), at(c, 32.5, f64::from(deg)) * MM)]);
+    }
+    assert!(sk.point(free).unwrap().distance(at(c, 32.5, 153.0) * MM) < 1e-5, "the end came to {}", sk.point(free).unwrap() / MM);
+    for w in [0.8, 4.0, 0.8, 1.2, 3.0] {
+        set(&mut sk, w, "207°");
+    }
+    assert_eq!(sk.constraints().count(), count);
 }
 
 #[test]
