@@ -1784,7 +1784,6 @@ struct Revolved {
 }
 
 impl Revolved {
-    #[allow(clippy::too_many_arguments)]
     fn new(origin: DVec3, axis: DVec3, xdir: DVec3, direct: bool, radius: f64, angle: f64, minor: f64) -> Revolved {
         let y = axis.cross(xdir);
         Revolved { origin, axis, xdir, ydir: if direct { y } else { -y }, radius, angle: angle.sin_cos(), minor, hand: if direct { 1.0 } else { -1.0 } }
@@ -3022,7 +3021,6 @@ impl GridSurface for Revolved {
 /// and without a search (a million-pole displacement map's 100 000 rim nodes took seconds to project, some into a dip
 /// of its bumps), and whether the ones checked are on it (near enough to search from else: an imported face's curves).
 /// None unless every use has one and every node lands in the surface's range.
-#[allow(clippy::too_many_arguments)]
 fn uv_from_curves(face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>], nodes: &[Option<EdgeNodes>], (pc, curves): FaceCurves, s: &impl GridSurface, points: &[DVec3]) -> Option<(Vec<DVec2>, bool)> {
     let mut uv = vec![DVec2::NAN; points.len()];
     for (l, uses) in face.loops.iter().enumerate() {
