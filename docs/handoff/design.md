@@ -1,5 +1,14 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+
+## 28 Dec 02:43 UTC, newest: branch `agent/design-typed` tip `c55f27333d`
+- Four commits not compiled yet (syntax and guard passed): `3de498496a` one fold arrow, `b1af29ed79` PDF bar + drag label, `0260486c2e` one search field (`os_ui::search_field`, `search_field_cleared`, `filter_field`), one filter row in the three Configurations panels and Hide/show (`noshape_ui::filter_line`, `filter_toggle`), one `ui::sort_mark`; `c55f27333d` notifications' signs as icons.
+- Pictures' tree `/root/design-scratch/mrg/design-next` at `15fceca085` (look fc8dd491b1 + all of these). Its app build waits on spark in `~/.build-q-aside` (lead lets it go about 03:50): unit `design-nxapp6`, log `nxapp.log` (APP-OK / APP-RED). It replaces `ringnx`, which all waiting picture tickets and the Classic comparison (`design-cr` copies it to ringnx-cr) use. To change the tree while it waits: `bash /root/design-scratch/mrgsync.sh`. If APP-RED: fix, merge, start nxappm.sh again at once.
+- Also there: red10's second part (app's tab_manager + stands_on_the_scale, before my build in the queue).
+- Changed since next-14 and their scenes. Small ticket (nxqs.list): tab-manager, weld-stagger, units, vs-configurations, vs-insert. Third ticket (nxq3.list) starts with nx26-01: config-input-more-menu, n-reflect, fs-tables-panel, q-insert-view, own4-regen, n-matlib; BOM nx24-11; Assembly configurations nx24-02; q-chooser nx23-2; notices, explode bar nx23-1. (nx3rd.sh fetches by the LOCAL nq7/nxq3.list: add the nx26-01 line there too, done.) No scene yet: PDF viewer, a sorted bill of materials, Reflection's Select image, a notification with steps, Hide/show context instances.
+- Left for others: history/start version history search, release_workflow's ✕ (note to look). Dead button seen: "Show search results as list" in Hide/show context instances (in_context.rs ~779) has no click handler, in Classic too.
+- Next: PDF/BOM scenes; DESIGN.md step 4's remaining screens; the red tooltip test (red11 on ymini2, not started).
+
 ## 02:36 UTC, newest of all
 - Tip `b1af29ed79` (agent/design-typed), syntax + guard passed, NOT compiled: `3de498496a` every group and section folds with the one arrow and grey (`crate::ui::fold_arrow`; `fold_ink` where it also shows an error or off; `os_ui::glyph` maps GLYPH_EXPANDED/COLLAPSED too); `b1af29ed79` PDF viewer's bar has icons (`written_sign`) and radius.control, Explode's dragged rollback bar uses `drag_pill`. The app built 01:39 lacks both: the pictures' tree needs a merge and a build for them.
 - Variable Studio's breaking "Configuration" label is fixed since `f089edc988` (`setting_name`: one line, cut short); proof comes with the small ticket (own3-vs-configurations).
