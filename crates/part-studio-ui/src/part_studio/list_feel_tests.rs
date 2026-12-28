@@ -2616,6 +2616,33 @@ fn a_plane_features_row_menu_has_the_planes_items(cx: &mut TestAppContext) {
     assert_eq!(picked, Some(("cPlane".to_string(), vec![plane])), "Offset plane… starts Plane with Plane 1 picked");
 }
 
+/// A Mate connector's row menu (live hm1227-rowmenu-ps t1 and t2 s88): New sketch… on the connector, Section view… after
+/// Hide, no Zoom to selection. (Add comment is cloud.)
+#[gpui::test]
+fn a_mate_connectors_row_menu_has_new_sketch_and_no_zoom(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 40]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "mateConnector", "name": "Mate connector 1", "params": { "originQuery": ["vertex through [40, 40, 10]"] } }
+    ] });
+    let (window, view) = part_studio_from(cx, "list-connector-row-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.connectors.len() == 1);
+    draw(cx, window);
+    let l = List { window, view };
+    l.right_click(cx, "feature:Mate connector 1");
+    let want = ["Rename", "Edit…", "Add selection to folder…", "New sketch…", "Hide", "Section view…", "Suppress", "Dynamic suppression", "Show dependencies…", "Delete"];
+    assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Mate connector 1's menu");
+    let at = l.bounds(cx, "menu:New sketch…").expect("New sketch…").center();
+    l.press(cx, at, MouseButton::Left, NONE, 1);
+    wait_until(cx, window, |cx| !l.view.read(cx).ui_busy());
+    let connector = cx.update(|cx| l.view.read(cx).display.connectors[0].reference.clone());
+    let sketch = cx.update(|cx| {
+        let v = l.view.read(cx);
+        v.edit.as_ref().map(|e| { let f = &e.dialog.read(cx).feature; (f.type_id.clone(), f.params.query("sketchPlane").to_vec()) })
+    });
+    assert_eq!(sketch, Some(("sketch".to_string(), vec![connector])), "New sketch… lies on the connector");
+}
+
 /// Live cl218-delete s15: a Cut list's row menu has no Zoom to selection and no appearance item (Rename, Edit…, Add
 /// selection to folder…, Suppress, Dynamic suppression, Show dependencies…, Delete; Add comment: cloud).
 #[gpui::test]
