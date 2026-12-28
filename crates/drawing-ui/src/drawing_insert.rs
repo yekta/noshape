@@ -59,7 +59,7 @@ pub struct InsertViewState {
     /// Other documents: the chosen document version (the source's reference
     /// key as the pinned id; [`DrawingEditor::version_doc`] loads it).
     pub pinned: Option<PinnedVersion>,
-    /// View released items: the configuration the item was released in.
+    /// The configuration a released item was released in, or an assembly's as set in its chooser row.
     pub config: ConfigValues,
 }
 
@@ -160,8 +160,8 @@ impl DrawingEditor {
         self.insert.chooser = None;
         self.insert.panel = false;
         self.insert.pinned = None;
-        self.insert.config = ConfigValues::default();
-        let new = noshape_scene::drawing_tools::view_edit::NewSource { tab: source, part: part.clone(), pinned: pinned.clone(), config: config.clone() };
+        self.insert.config = config.clone();
+        let new = noshape_scene::drawing_tools::view_edit::NewSource { tab: source, part: part.clone(), pinned: pinned.clone(), config };
         if let (Some(old), Some(old_part)) = (self.insert.replace, self.insert.replace_part.take()) {
             // Sheets panel reference › Replace: on every sheet (help H:sheets).
             self.insert.replace = None;
@@ -203,7 +203,6 @@ impl DrawingEditor {
         self.first_view_scale(cx);
         if pinned.is_some() {
             self.insert.pinned = pinned;
-            self.insert.config = config;
             self.ensure_sources(false, cx);
             self.update_preview(cx);
         }
@@ -222,7 +221,8 @@ impl DrawingEditor {
             self.insert_auto_scale = false;
             return;
         }
-        let Some(e) = views::front_extent(&self.sources, *source, part.as_ref()) else { return };
+        let key = SourceKey { config: self.insert.config.clone(), ..SourceKey::studio(*source) };
+        let Some(e) = views::front_extent(&self.sources, &key, part.as_ref()) else { return };
         // (A picked part by its width, live 2133; a Part Studio's fitting the frame, live 1812.)
         let scale = if part.is_some() { noshape_model::drawing::create::first_part_view_scale } else { noshape_model::drawing::create::first_view_scale };
         self.insert.scale = Some(scale(sheet.size, e));

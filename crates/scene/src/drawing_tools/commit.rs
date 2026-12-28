@@ -660,11 +660,18 @@ pub fn default_break_gap_mm(units_mm: bool) -> f64 {
     if units_mm { 6.0 } else { 0.25 * 25.4 }
 }
 
+/// A new BOM table stays at the configuration its view shows now (live hm1228-drw-varviews).
+pub fn keep_bom_config(table: &mut Table, sheet: &Sheet) {
+    if let TableKind::Bom { view, source: None, config, .. } = &mut table.kind {
+        *config = views::view_source(sheet, *view).map(|(k, _)| k.config);
+    }
+}
+
 /// A BOM, cut list or hole table of `view` placed at `position`, and the
 /// edit's description.
 pub fn view_table(id: u64, kind: TableTool, view: ViewId, origin: Option<PickedPoint>, position: [f64; 2]) -> (Table, &'static str) {
     let tk = match kind {
-        TableTool::Bom => TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None },
+        TableTool::Bom => TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None, config: None },
         TableTool::CutList => TableKind::CutList { view, bottom_to_top: false, config: None, source: None },
         _ => TableKind::Hole { view, origin: origin.as_ref().map(|o| o.p).unwrap_or([0.0; 2]), origin_ref: origin.and_then(|o| o.r), precision: None, flip_x: false, flip_y: false, show_location: true, collapse_tags: false, bottom_to_top: false, exclude: Vec::new(), x_dir: None, more: Vec::new() },
     };

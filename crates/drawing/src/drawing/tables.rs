@@ -1401,7 +1401,7 @@ mod tests {
     /// padding; an inch drawing's columns at least 1.0 in; the pen 0.25 mm until Line thickness is set.
     #[test]
     fn bom_table_sizes_as_lives() {
-        let bom = TableKind::Bom { view: super::super::ViewId(0), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None };
+        let bom = TableKind::Bom { view: super::super::ViewId(0), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None, config: None };
         let t = Table::new(1, bom, [400.0, 280.0]);
         let header = ["Item", "Quantity", "Part number", "Description"].map(String::from).to_vec();
         let rows = vec![["1", "1", "", "Long description text here"].map(String::from).to_vec(), ["2", "1", "", ""].map(String::from).to_vec()];
@@ -1437,7 +1437,7 @@ mod tests {
     /// ("Descrip/tion") and the header row grows; text that fits stays on one line.
     #[test]
     fn a_narrowed_bom_column_wraps_its_text() {
-        let bom = TableKind::Bom { view: super::super::ViewId(0), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None };
+        let bom = TableKind::Bom { view: super::super::ViewId(0), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None, config: None };
         let mut t = Table::new(1, bom, [400.0, 280.0]);
         let header = ["Item", "Quantity", "Part number", "Description"].map(String::from).to_vec();
         let rows = vec![["1", "1", "", ""].map(String::from).to_vec()];

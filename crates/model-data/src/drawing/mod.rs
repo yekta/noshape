@@ -1621,6 +1621,10 @@ pub enum TableKind {
         /// another one; help bom_table, drawing.md TB14); None: `view`'s.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         source: Option<BomSource>,
+        /// The configuration of `view`'s assembly the table was made at: the view's Change configuration… leaves the
+        /// table alone (live hm1228-drw-varviews). None: its view's.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        config: Option<ConfigValues>,
     },
     /// Holes (face-on circular bores) of `view`, located from `origin`
     /// (view coordinates, associative through `origin_ref`).
