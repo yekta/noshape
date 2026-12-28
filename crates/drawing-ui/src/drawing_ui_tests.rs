@@ -434,6 +434,28 @@ fn real_sheet(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity<
     }
 }
 
+/// Waits until every view's source is in, the views a changed configuration moves are at their places, and the sheet
+/// shows it.
+fn geometry_in(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity<DrawingEditor>) {
+    let mut quiet = 0;
+    for _ in 0..1500 {
+        let done = cx.update(|cx| {
+            let e = editor.read(cx);
+            let s = e.current_sheet();
+            let has = |v: &noshape_model::drawing::DrawingView| noshape_model::drawing::views::view_source(s, v.id).is_none_or(|(k, _)| e.sources.contains_key(&k));
+            e.real_sheet_in() && e.regenerating.is_empty() && e.held.is_empty() && s.views.iter().all(|v| has(v) && e.placement(v.id).is_some())
+        });
+        quiet = if done { quiet + 1 } else { 0 };
+        if quiet == 5 {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    panic!("the sheet's geometry isn't in");
+}
+
 /// Live2 feel/drawing.json D3: a view's vertex snaps within 7 px on screen, not from 9, at any zoom (ours 8).
 #[gpui::test]
 fn a_views_vertex_snaps_within_8_px_on_screen(cx: &mut TestAppContext) {
@@ -597,16 +619,21 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
             }
         }));
         let part = format!("dr-ch-c-{new}-0");
-        for _ in 0..1500 {
-            draw(cx, window);
-            if gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(part.clone().into_boxed_str())).is_some() {
-                break;
+        // (The parts of a configuration are listed once it is regenerated.)
+        let listed = |cx: &mut TestAppContext| {
+            for _ in 0..1500 {
+                draw(cx, window);
+                if gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(part.clone().into_boxed_str())).is_some() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+                cx.executor().advance_clock(std::time::Duration::from_millis(50));
             }
-            std::thread::sleep(std::time::Duration::from_millis(10));
-            cx.executor().advance_clock(std::time::Duration::from_millis(50));
-        }
+        };
+        listed(cx);
         if pick_large {
             pick(cx, window, &format!("dr-ch-cfg-{new}-{size}"), "Large");
+            listed(cx);
         }
         press(cx, window, &part);
         cx.run_until_parked();
@@ -3172,7 +3199,7 @@ fn a_second_configuration_change_keeps_the_first_ones_place(cx: &mut TestAppCont
         call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "orientation": "front", "scale": 0.25, "position": [150, 90] }));
     }));
     let (window, editor) = drawing(cx, "config-twice");
-    real_sheet(cx, window, &editor);
+    geometry_in(cx, window, &editor);
     let assembly = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Assembly 1").unwrap().id);
     let view = |cx: &mut TestAppContext| {
         cx.update(|cx| {
@@ -3197,13 +3224,13 @@ fn a_second_configuration_change_keeps_the_first_ones_place(cx: &mut TestAppCont
         }
     }))
     .unwrap();
-    real_sheet(cx, window, &editor);
+    geometry_in(cx, window, &editor);
     let right = view(cx);
     assert_eq!((right.0.0.get(&options[1].0), right.1), (Some(&options[1].1), [175.0, 90.0]), "the right block where it was");
     let undo = |cx: &mut TestAppContext| {
         cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
         cx.run_until_parked();
-        real_sheet(cx, window, &editor);
+        geometry_in(cx, window, &editor);
         view(cx)
     };
     assert_eq!(undo(cx).0.0.get(&options[0].0), Some(&options[0].1), "the first choice again");
@@ -3227,7 +3254,7 @@ fn a_changed_configuration_keeps_the_model_in_place_in_one_undo_step(cx: &mut Te
         call(ctx, "drawing_projected_view", json!({ "drawing": dw, "parent": front, "position": [230, 90] }));
     }));
     let (window, editor) = drawing(cx, "config-held");
-    real_sheet(cx, window, &editor);
+    geometry_in(cx, window, &editor);
     let assembly = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Assembly 1").unwrap().id);
     let views = |cx: &mut TestAppContext| {
         cx.update(|cx| {
@@ -3242,13 +3269,13 @@ fn a_changed_configuration_keeps_the_model_in_place_in_one_undo_step(cx: &mut Te
     let step = |cx: &mut TestAppContext, back: bool| {
         cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| if back { d.undo(cx) } else { d.redo(cx) })));
         cx.run_until_parked();
-        real_sheet(cx, window, &editor);
+        geometry_in(cx, window, &editor);
     };
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(assembly, None, None, w, cx))).unwrap();
     draw(cx, window);
     pick(cx, window, "change-config-dd-0", "Lite");
     press(cx, window, "change-config-ok");
-    real_sheet(cx, window, &editor);
+    geometry_in(cx, window, &editor);
     let lite = views(cx);
     assert_eq!(lite.iter().map(|v| v.1).collect::<Vec<_>>(), [[125.0, 90.0], [125.0, 150.0], [230.0, 90.0]]);
     assert_eq!(lite.iter().map(|v| v.2).collect::<Vec<_>>(), start.iter().map(|v| v.2).collect::<Vec<_>>(), "the block's left edge stays");
@@ -3583,7 +3610,9 @@ fn insert_view_takes_an_assembly_at_the_configuration_set_in_its_row(cx: &mut Te
         assert!(matches!(&v.kind, noshape_model::drawing::ViewKind::Base { config: c, .. } if *c == config), "{:?}", v.kind);
         let fits = noshape_model::drawing::views::front_extent(&e.sources, &key(&config), None).expect("its size at Lite");
         assert!(fits[0] < 100.0, "one block: {fits:?}");
-        assert_eq!(v.scale, Some(noshape_model::drawing::create::first_view_scale(e.current_sheet().size, fits)), "scaled by that");
+        // (The sheet takes its first view's scale.)
+        let scale = noshape_model::drawing::views::view_scale(e.current_sheet(), v.id);
+        assert_eq!(scale, noshape_model::drawing::create::first_view_scale(e.current_sheet().size, fits), "scaled by that");
     });
 }
 
