@@ -1004,7 +1004,11 @@ fn reached(part: &Shape, tools: Vec<NamedShape>, chain: &[ChainEdge], scale: f64
         if kept.is_empty() || closed_off.is_empty() {
             continue;
         }
-        let Ok(less) = closed_off.iter().try_fold(t.shape.clone(), |s, p| k::cut(&s, p).map(|r| r.shape)) else { continue };
+        // (The pieces outside the part, not the tool less its closed-off ones: its walls through the tube's stayed open.)
+        let less = match &kept[..] {
+            [one] => one.clone(),
+            _ => Shape::compound(&kept),
+        };
         let faces = t.shape.faces();
         let names = less
             .faces()
@@ -3428,19 +3432,25 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // fails here: unifying it crashed the kernel.
         if named.shape.open_edges()? > 0 {
             let shapes: Vec<Shape> = again.iter().map(|t| t.shape.clone()).collect();
-            let res = match again.is_empty() {
-                true => None,
-                false => Some(tools_boolean(|| Ok(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, &k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), takes_open: true, ..Default::default() })?))?),
-            };
-            match res {
-                Some(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.open_edges()? == 0 && within_tools(&uncut.shape, &res.shape, k::BooleanOp::Cut, &again) => {
-                    let mut args: Vec<&crate::naming::ShapeNames> = vec![&uncut.names];
-                    args.extend(again.iter().map(|t| &t.names));
-                    let n = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
-                    named = NamedShape::new(res.shape, n);
+            // (At the working scale last: a spline's round run straight on through the next side stays open in metres.)
+            let mended = [
+                k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), takes_open: true, ..Default::default() },
+                k::BooleanOptions { scaled: true, takes_open: true, ..Default::default() },
+            ];
+            let whole = |s: &Shape| s.count(ShapeType::Solid) == 1 && s.open_edges().is_ok_and(|n| n == 0) && within_tools(&uncut.shape, s, k::BooleanOp::Cut, &again);
+            let cut = |opts: &k::BooleanOptions| tools_boolean(|| Ok(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, opts)?));
+            let mut res = None;
+            for opts in mended.iter().filter(|_| !again.is_empty()) {
+                res = cut(opts).ok().filter(|r| whole(&r.shape));
+                if res.is_some() {
+                    break;
                 }
-                _ => return Err(fail("the rounds' Booleans left the part open")),
             }
+            let Some(res) = res else { return Err(fail("the rounds' Booleans left the part open")) };
+            let mut args: Vec<&crate::naming::ShapeNames> = vec![&uncut.names];
+            args.extend(again.iter().map(|t| &t.names));
+            let n = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
+            named = NamedShape::new(res.shape, n);
         }
     }
     // (Marked after the Booleans, which drop marks.)
@@ -4578,8 +4588,9 @@ fn leaning_wall_reach(section: &Shape, q: DVec3, out: DVec3, supports: &[u32], f
 /// The planar faces a concave edge's supports end at whose plane `tool` crosses near them: a point on each, and the way
 /// off the round. A face the support drops off at (a convex edge) always counts, one that rises from it (a thin wall's
 /// inner side) only where the tool comes out of the part behind it. A round that rolls on over a rib's top ends at the
-/// rib's far side; one that is still over the top there is an error (live/core/ledge-rib-1227).
-fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], e: &BallEdge, faces: &[Shape], tool: &Shape, scale: f64) -> FResult<Vec<(DVec3, DVec3)>> {
+/// rib's far side; one that is still over the top there is an error (live/core/ledge-rib-1227). Never a wall behind whose
+/// plane the edge itself lies: the next side round a corner (c2-impeller-loft's Fillet Ansaugflansch zum Gehaeuse).
+fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], (c, e): (&ChainEdge, &BallEdge), faces: &[Shape], tool: &Shape, scale: f64) -> FResult<Vec<(DVec3, DVec3)>> {
     let tb = tool.bounding_box(false)?;
     let tol = scale * 1e-7;
     let corners: Vec<DVec3> = (0..8).map(|i| DVec3::new([tb.min.x, tb.max.x][i & 1], [tb.min.y, tb.max.y][(i >> 1) & 1], [tb.min.z, tb.max.z][i >> 2])).collect();
@@ -4615,7 +4626,7 @@ fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], e: &BallEdge, faces: &[Shape], to
         let Some((u, _)) = into_face(&faces[s], m, edges[j].tangent_at(mid)?.normalize(), scale * 1e-5)? else { continue };
         if u.dot(n) < -0.05 && crosses(n) {
             walls.push((m, n));
-        } else if u.dot(n) > 0.05 && crosses(-n) && comes_out_past(shape, tool, (m, -n), tol) {
+        } else if u.dot(n) > 0.05 && crosses(-n) && [c.start, c.end].iter().all(|q| n.dot(m - *q) <= tol) && comes_out_past(shape, tool, (m, -n), tol) {
             let foot = matches!(edges[j].edge_curve(), Ok(k::Curve::Line { .. })).then_some(edges[j].tangent_at(mid)?.normalize());
             let over = |q: DVec3| foot.filter(|_| e.straight).and_then(|t| passes_over(shape, tool, (q, -n), (m, t), tol));
             if over(m) != Some(true) {
@@ -6819,7 +6830,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         tools[*first] = k::fuse(&tools[*first], &corner)?.shape;
     }
     // (A concave round wider than a ledge its face is: trimmed by the wall the ledge drops off at, as live's.)
-    let mut tools = tools.into_iter().zip(edges.iter()).map(|(t, e)| if e.convex { Ok(t) } else { trim_by_walls(t.clone(), ledge_walls(shape, ef, e, faces, &t, scale)?.iter(), r) }).collect::<FResult<Vec<_>>>()?;
+    let mut tools = tools.into_iter().zip(chain.iter().zip(&edges)).map(|(t, e)| if e.1.convex { Ok(t) } else { trim_by_walls(t.clone(), ledge_walls(shape, ef, e, faces, &t, scale)?.iter(), r) }).collect::<FResult<Vec<_>>>()?;
     for (t, wedge) in wedges {
         tools[t] = k::fuse(&tools[t], &wedge)?.shape;
     }
@@ -11933,5 +11944,23 @@ mod tests {
         let cut = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&joined), &[bar], &k::BooleanOptions::default()).unwrap().shape;
         let [gone, made] = changed(&cut);
         assert!(gone > 0 && made > 4, "{gone} gone, {made} made");
+    }
+
+    /// Two rounds at a post's foot that meet round its corner: neither is cut off at the other's wall, behind whose plane
+    /// its own edge lies (c2-impeller-loft's Fillet Ansaugflansch zum Gehaeuse lost 70 mm³).
+    #[test]
+    fn a_foots_round_is_not_cut_at_the_next_side_round_the_corner() {
+        let at = |x: f64, y: f64, z: f64| k::Plane::new(DVec3::new(x, y, z), DVec3::Z, DVec3::X);
+        let (plate, post) = (k::make_box(&at(0.0, 0.0, 0.0), 100.0, 100.0, 10.0).unwrap(), k::make_box(&at(40.0, 40.0, 10.0), 20.0, 20.0, 20.0).unwrap());
+        let body = k::fuse(&plate, &post).unwrap().shape;
+        let foot = |mid: DVec3| body.edges().iter().position(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) / 2.0 - mid).length() < 1e-6)).unwrap();
+        let picked = [foot(DVec3::new(50.0, 40.0, 10.0)), foot(DVec3::new(40.0, 50.0, 10.0))];
+        let (ef, faces) = (body.edge_faces().unwrap(), body.faces());
+        let chain = chain_ordered(&body, &picked, true).unwrap();
+        let (tools, ..) = with_concave_balls(|| ball_tools(&body, &chain, &ef, &faces, ([3.0; 2], Section::Circular, false, false), 180.0, None)).unwrap();
+        let along = 9.0 * (1.0 - std::f64::consts::FRAC_PI_4) * 20.0;
+        for t in &tools {
+            assert!(t.volume().unwrap() > along * (1.0 - 1e-6), "{} of {along} mm³", t.volume().unwrap());
+        }
     }
 }
