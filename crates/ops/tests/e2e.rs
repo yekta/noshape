@@ -13034,6 +13034,15 @@ fn update_references_goes_through_a_linked_assembly() {
     assert_eq!(versions(&mut ctx, &b).iter().filter(|v| *v == "V2").count(), 1, "one new version of B");
     let u = update(&mut ctx);
     assert_eq!((&u["updated"], &u["versions_made"]), (&json!(0), &Value::Null), "all up to date: {u}");
+
+    // B uses A's V1, which holds B at V2: A moves to B's V3, and no version is made of A by its own update.
+    call(&mut ctx, "history_create_version", json!({ "doc": a, "name": "V1" }));
+    call(&mut ctx, "assembly_insert", json!({ "doc": b, "source": "Assembly 1", "document": a, "version": "V1" }));
+    call(&mut ctx, "history_create_version", json!({ "doc": b, "name": "V3" }));
+    let (of_a, of_b) = (versions(&mut ctx, &a), versions(&mut ctx, &b));
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(1), &Value::Null), "B's V3 as it is: {u}");
+    assert_eq!((versions(&mut ctx, &a), versions(&mut ctx, &b)), (of_a, of_b), "no new version of either");
 }
 
 /// ASM-STD-AUTOSIZE-HOLE (live 2204): Auto-size into a tapped Hole sizes by its thread: M6 coarse (Ø5 tap drill)
