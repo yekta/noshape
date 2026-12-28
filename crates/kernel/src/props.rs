@@ -129,6 +129,13 @@ pub fn distance(a: &Shape, b: &Shape) -> Result<Distance> {
     Ok(Distance { distance: d.distance, point_a: v3(d.p1), point_b: v3(d.p2), solutions: d.count.max(0) as u32 })
 }
 
+/// Whether a face lies on the faces of `on` within `tol`, facing the same way: its outline's points on their edges, and
+/// inside it the same B-spline, or the middle of each of its knot spans on them. `false` where that can't be shown (more
+/// than 32 spans a direction).
+pub fn face_lies_on(f: &Shape, on: &Shape, tol: f64) -> Result<bool> {
+    ck(ffi::face_lies_on(f.raw(), on.raw(), tol))
+}
+
 /// Distances from points to a shape, each as [`distance`]'s from a vertex there, its faces' and edges' extrema built
 /// once for all of them.
 pub fn point_distances(points: &[DVec3], s: &Shape) -> Result<Vec<f64>> {
