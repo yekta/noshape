@@ -2605,6 +2605,69 @@ fn parity_impeller_loft_regenerates_in_time() {
     assert!(ms < 40_000.0, "{ms:.0} ms (slowest: {:?})", r.slowest);
 }
 
+/// Every sketch of live's models on its own on the Top plane, its model references left out: live solved it, so its
+/// constraints and dimensions move nothing. Prints each sketch that loses them (NOSHAPE_PARITY_ONLY: part of a file's
+/// path; NOSHAPE_PARITY_THREADS, 4).
+#[test]
+#[ignore = "T2: live's models from /root/parity/models (other people's work, never in the repo)"]
+fn stored_sketches_alone_keep_their_constraints() {
+    let root = PathBuf::from(std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into()));
+    let only = std::env::var("NOSHAPE_PARITY_ONLY").ok();
+    let files_in = |d: &Path| -> Vec<PathBuf> { std::fs::read_dir(d).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).collect()).unwrap_or_default() };
+    let mut files: Vec<PathBuf> = files_in(&root)
+        .iter()
+        .flat_map(|d| files_in(&d.join("studios")).into_iter().chain([d.join("features.json")]))
+        .filter(|f| f.is_file() && f.extension().is_some_and(|x| x == "json") && f.file_name().is_some_and(|n| n.to_string_lossy().matches('.').count() == 1))
+        .filter(|f| only.as_ref().is_none_or(|o| f.to_string_lossy().contains(o.as_str())))
+        .collect();
+    files.sort();
+    let top = block_model().0["features"][0]["parameters"][0].clone();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let threads = std::env::var("NOSHAPE_PARITY_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(4);
+    // (Sketches, the ones that lost their constraints.)
+    let count = std::sync::Mutex::new((0, 0));
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                while let Some(file) = files.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let Some(mut doc) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { continue };
+                    let Some(features) = doc["features"].as_array().cloned() else { continue };
+                    let variables: Vec<Value> = features.iter().filter(|f| f["featureType"] == "assignVariable").cloned().collect();
+                    let name = file.strip_prefix(&root).unwrap_or(file).display().to_string();
+                    for (i, sketch) in features.iter().enumerate().filter(|(_, f)| f["featureType"] == "newSketch") {
+                        let mut sketch = sketch.clone();
+                        if let Some(plane) = sketch["parameters"].as_array_mut().and_then(|p| p.iter_mut().find(|p| p["parameterId"] == "sketchPlane")) {
+                            *plane = top.clone();
+                        }
+                        let k = variables.len();
+                        doc["features"] = json!(variables.iter().cloned().chain([sketch.clone()]).collect::<Vec<_>>());
+                        let refs = json!({ "index": k, "id": "JDC", "kind": "PLANE", "point": [0.0, 0.0, 0.0], "normal": [0.0, 0.0, 1.0] }).to_string();
+                        let path = scratch(&format!("lone-{}-{i}.noshape", name.replace('/', "-")));
+                        let mut ctx = Ctx::new();
+                        let lost = match Translator::open(&mut ctx, &path, &doc, parse_refs(&refs)) {
+                            Ok(mut t) => (0..=k).map(|j| t.step(j)).last().and_then(|s| s.problems.into_iter().find(|p| p.contains("taken back ("))),
+                            Err(e) => Some(format!("not opened: {e}")),
+                        };
+                        drop(ctx);
+                        for end in ["", "-wal", "-shm"] {
+                            let _ = std::fs::remove_file(format!("{}{end}", path.display()));
+                        }
+                        let mut n = count.lock().unwrap();
+                        n.0 += 1;
+                        if let Some(p) = lost {
+                            n.1 += 1;
+                            println!("LOST {name} #{i} {}: {}", sketch["name"].as_str().unwrap_or(""), p.chars().take(240).collect::<String>());
+                        }
+                    }
+                }
+            });
+        }
+    });
+    let (sketches, lost) = count.into_inner().unwrap();
+    println!("{sketches} sketches of {} files, {lost} lost their constraints", files.len());
+    assert!(sketches > 0, "no sketches under {}", root.display());
+}
+
 #[test]
 #[ignore = "T2: live's models from /root/parity/models (other people's work, never in the repo)"]
 fn parity_models() {
