@@ -7839,7 +7839,7 @@ impl SketchEditor {
                                     }
                                 }
                             } else {
-                                let _ = data.sketch.set_point(b, corner);
+                                bring_free_end(&mut data.sketch, b, corner);
                             }
                         }
                         let _ = data.sketch.add_constraint(kind);
@@ -15849,6 +15849,23 @@ impl SketchEditor {
     }
 }
 
+/// Move free point `p` to `to`; a line it ends that nothing else holds comes along whole (live2 hm1226-text-end3).
+fn bring_free_end(sketch: &mut Sketch, p: EntityId, to: DVec2) {
+    let Some(at) = sketch.point(p) else { return };
+    let _ = sketch.set_point(p, to);
+    let users = sketch.users_of_point(p);
+    let [line] = users[..] else { return };
+    if sketch.entity(line).is_none_or(|e| e.kind() != EntityKind::Line) || !sketch.constraints_on(line).is_empty() {
+        return;
+    }
+    let Some((a, b)) = sketch.endpoints(line) else { return };
+    let far = if a == p { b } else { a };
+    let free = sketch.constraints_on(far).is_empty() && sketch.users_of_point(far) == [line] && sketch.entity(far).is_some_and(|e| !e.external);
+    if free && let Some(q) = sketch.point(far) {
+        let _ = sketch.set_point(far, q + to - at);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     //! Headless tests of the sketch editor's Onshape interaction rules:
@@ -17158,6 +17175,30 @@ mod tests {
             assert!(at.distance(end) < 1e-3, "{text}: the point {at:?} is at the text's end {end:?}");
             let (fixed, live) = if slides { (at, b * 1e3) } else { (start, a * 1e3) };
             assert!(fixed.distance(live) < 0.01, "{text}, a line's end {line}: {fixed:?} stays at {live:?}; the box {own:?}");
+        }
+    }
+
+    /// Live2 hm1226-text-end3 s349 and s384 (two takes): a text whose second click is on a free line's end. The whole line
+    /// moves by what the text's end does, to the left for "H", to the right for "HHHH".
+    #[test]
+    fn a_free_line_comes_whole_to_a_texts_end() {
+        let (a, b, far) = (v(-0.0437755, 0.0139985), v(-0.0239568, 0.0240945), v(-0.0099131, 0.0301525));
+        for (text, held) in [("H", false), ("HHHH", false), ("H", true)] {
+            let (mut ed, mut d) = editor(Tool::Text);
+            let (p, q) = (d.sketch.add_point(b), d.sketch.add_point(far));
+            d.sketch.add_line_between(p, q).unwrap();
+            if held {
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: q }).unwrap();
+            }
+            ed.place(&mut d, Click { pos: a, inference: None }, false);
+            let on = Inference { kind: InferenceKind::Endpoint, position: b, entity: Some(p), reference: None, constraints: vec![AutoConstraint::CoincidentPoint(p)], distance: 0.0, priority: 0 };
+            ed.place(&mut d, Click { pos: b, inference: Some(on) }, false);
+            ed.text_string = text.into();
+            assert!(ed.accept_text(&mut d).changed);
+            let (end, other) = (d.sketch.point(p).unwrap(), d.sketch.point(q).unwrap());
+            assert!(end.distance(b) > 5e-3, "{text}: the end moved, {end:?}");
+            let live = if held { far } else { far + end - b };
+            assert!(other.distance(live) < 1e-6, "{text}, held {held}: the other end {other:?}, live {live:?}");
         }
     }
 
