@@ -5774,17 +5774,17 @@ impl SketchEditor {
         let path = Curve2::Line { a: b, b: q + d * ahead };
         let near_end = self.world_per_px * 0.5;
         let on_screen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
-        let hit = sk
+        let hits: Vec<(DVec2, EntityId)> = sk
             .entities()
             .filter(|x| x.id != line && x.kind() != EntityKind::Point && x.handle_of.is_none())
             .filter_map(|x| sk.curve(x.id).map(|c| (x.id, c)))
             .flat_map(|(id, c)| noshape_sketch::intersect::intersect(&path, &c, self.world_per_px * 0.01).into_iter().map(move |h| (h.point, id)))
             .filter(|(at, _)| at.distance(b) > near_end && ((*at - a).dot(d) <= t || on_screen(*at - p) <= reach))
-            .min_by(|x, y| x.0.distance(b).total_cmp(&y.0.distance(b)));
-        Some(match hit {
-            Some((at, id)) => (at, Some(id)),
-            None => (q, None),
-        })
+            .collect();
+        let far = |x: &&(DVec2, EntityId), y: &&(DVec2, EntityId)| x.0.distance(b).total_cmp(&y.0.distance(b));
+        // The first curve in the way, a circle at its far side when clicked beyond that (live2 hm1225-rare-edit s285).
+        let last = hits.iter().min_by(far).and_then(|(_, first)| hits.iter().filter(|h| h.1 == *first).max_by(far));
+        Some(last.map_or((q, None), |&(at, id)| (at, Some(id))))
     }
 
     fn corner_click(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
@@ -22788,6 +22788,19 @@ mod tests {
         assert_eq!(ed.selection, vec![l]);
         assert!(ed.cancel());
         assert!(ed.selection.is_empty() && ed.extend_end.is_none(), "Esc drops the pending pick");
+    }
+
+    /// Live2 hm1225-rare-edit s285 (two takes): clicked well beyond a circle, the end goes to the circle's far side.
+    #[test]
+    fn extend_clicked_beyond_a_circle_reaches_its_far_side() {
+        let (mut ed, mut data) = editor(Tool::Extend);
+        let l = data.sketch.add_line(v(0.0002754, -0.0359351), v(0.0201017, -0.0359351));
+        let c = data.sketch.add_circle(v(0.0402033, -0.0397903), 0.0148697);
+        click(&mut ed, &mut data, v(0.017, -0.0359351));
+        click(&mut ed, &mut data, v(0.073, -0.044));
+        let end = data.sketch.curve(l).unwrap().end_point();
+        assert!((end - v(0.0545646, -0.0359351)).length() < 1e-6, "{end}");
+        assert_eq!(ed.selection, vec![c]);
     }
 
     /// Live hm1219-sktools-extend3 (t1 = t2): a pick adds the line to what the last extend left selected (the curve it
