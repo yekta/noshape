@@ -39,8 +39,9 @@ pub enum MeshSurface {
     /// normal ∂u × ∂v, with its parameters.
     Offset { index: u32, by: f64 },
     /// OCCT's surface of revolution: [`MeshNurbs::curves`]`[curve]` (in a plane through the axis) turned by u
-    /// round the line through `origin` along unit `axis`; v is the curve's parameter.
-    Revolution { curve: u32, origin: DVec3, axis: DVec3 },
+    /// round the line through `origin` along unit `axis`; v is the curve's parameter. Or what lies `by` along its unit
+    /// normal ∂u × ∂v from it (a revolved Shell's inner wall).
+    Revolution { curve: u32, origin: DVec3, axis: DVec3, by: f64 },
     /// Any other surface: the face is declined (BRepMesh meshes it), its loops tell which edges it is on.
     Other,
 }
@@ -1541,8 +1542,8 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], d
         MeshSurface::Torus { .. } => None,
         MeshSurface::Sphere { origin, axis, xdir, direct, radius } if radius > 0.0 => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, 0.0, 0.0, radius), nodes, defl, outline),
         MeshSurface::Sphere { .. } => None,
-        MeshSurface::Revolution { curve, origin, axis } => {
-            let s = Revolution::new(nurbs.curves.get(curve as usize)?, origin, axis)?;
+        MeshSurface::Revolution { curve, origin, axis, by } => {
+            let s = Revolution::new(nurbs.curves.get(curve as usize)?, origin, axis, by)?;
             mesh_grid(edges, face, &s, nodes, defl, pcurves.map(|p| (p, nurbs.curves)), outline)
         }
         MeshSurface::Other => None,
@@ -1565,24 +1566,66 @@ fn beside_the_axis(edges: &[MeshEdge], face: &MeshFace, origin: DVec3, axis: DVe
     })
 }
 
-/// A curve in a plane through an axis turned round it (OCCT's surface of revolution): `origin + R(u) (C(v) - origin)`.
+/// A curve in a plane through an axis turned round it (OCCT's surface of revolution): `origin + R(u) (C(v) - origin)`,
+/// or the line `by` beside that curve in its plane.
 struct Revolution<'a> {
     c: &'a NurbsCurve,
     origin: DVec3,
     axis: DVec3,
     /// The curve's plane's direction away from the axis (u 0's).
     e0: DVec3,
+    by: f64,
     vknots: Vec<f64>,
 }
 
 impl<'a> Revolution<'a> {
-    fn new(c: &'a NurbsCurve, origin: DVec3, axis: DVec3) -> Option<Revolution<'a>> {
+    fn new(c: &'a NurbsCurve, origin: DVec3, axis: DVec3, by: f64) -> Option<Revolution<'a>> {
         let axis = axis.try_normalize()?;
         let off = |p: DVec3| (p - origin) - axis * (p - origin).dot(axis);
         let e0 = c.poles.iter().map(|&p| off(p)).max_by(|a, b| a.length().total_cmp(&b.length()))?.try_normalize()?;
         let mut vknots = c.knots.clone();
         vknots.dedup();
-        Some(Revolution { c, origin, axis, e0, vknots })
+        Some(Revolution { c, origin, axis, e0, by, vknots })
+    }
+    /// The turned line's point and derivatives at `v` (the second one exact across the line only).
+    fn line(&self, v: f64) -> [DVec3; 3] {
+        let [c, c1, c2] = self.c.derivs(v);
+        let speed = c1.length();
+        if self.by == 0.0 || speed < 1e-300 {
+            return [c, c1, c2];
+        }
+        let across = self.axis.cross(self.e0).cross(c1) / speed;
+        let shrunk = 1.0 - self.by * c2.dot(across) / (speed * speed);
+        [c + self.by * across, c1 * shrunk, c2 * shrunk]
+    }
+    /// The parameter of a point `p` of the curve's plane on the line, and how far off it lies.
+    fn on_line(&self, p: DVec3) -> (f64, f64) {
+        let (v, far) = self.c.param_of(p);
+        if self.by == 0.0 {
+            return (v, far);
+        }
+        // (The curve's nearest point is the foot of the line's too, unless another stretch of the curve comes nearer.)
+        let off = |v: f64| (self.line(v)[0] - p).length();
+        let near = (v, off(v));
+        if near.1 <= 1e-9 * (1.0 + p.abs().max_element()) {
+            return near;
+        }
+        let ((v0, v1), n) = (self.c.range(), 16 * self.vknots.len());
+        let sample = |k: usize| v0 + (v1 - v0) * k as f64 / n as f64;
+        let mut v = (0..=n).map(sample).min_by(|&a, &b| off(a).total_cmp(&off(b))).unwrap_or(v);
+        for _ in 0..20 {
+            let [c, c1, c2] = self.c.derivs(v);
+            let step = (p - c).dot(c1) / (c1.length_squared() - (p - c).dot(c2));
+            if !step.is_finite() {
+                break;
+            }
+            v = (v + step).clamp(v0, v1);
+            if step.abs() <= 1e-14 * (v1 - v0) {
+                break;
+            }
+        }
+        let other = (v, off(v));
+        if other.1 < near.1 { other } else { near }
     }
     /// `x` (a vector from the axis' origin) turned by `u` round the axis.
     fn turn(&self, x: DVec3, (s, c): (f64, f64)) -> DVec3 {
@@ -1608,14 +1651,15 @@ impl GridSurface for Revolution<'_> {
     }
     fn derivs(&self, u: f64, v: f64) -> [DVec3; 6] {
         let t = u.sin_cos();
-        let [c, c1, c2] = self.c.derivs(v);
+        let [c, c1, c2] = self.line(v);
         let p = self.origin + self.turn(c - self.origin, t);
         let su = self.axis.cross(p - self.origin);
         let sv = self.turn(c1, t);
         [p, su, sv, self.axis.cross(su), self.axis.cross(sv), self.turn(c2, t)]
     }
     fn at(&self, u: f64, v: f64) -> DVec3 {
-        self.origin + self.turn(self.c.at(v) - self.origin, u.sin_cos())
+        let c = if self.by == 0.0 { self.c.at(v) } else { self.line(v)[0] };
+        self.origin + self.turn(c - self.origin, u.sin_cos())
     }
     fn param_of(&self, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
         let wrap = |d: f64| d - (d / TAU).round() * TAU;
@@ -1627,7 +1671,7 @@ impl GridSurface for Revolution<'_> {
             u = s.x + wrap(u - s.x);
         }
         let back = self.origin + self.turn(x, (-u).sin_cos());
-        let (v, _) = self.c.param_of(back);
+        let (v, _) = self.on_line(back);
         (DVec2::new(u, v), (GridSurface::at(self, u, v) - p).length())
     }
 }
