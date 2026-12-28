@@ -13,7 +13,7 @@ Updated 2026-12-28 06:58 UTC. Read docs/DECISIONS.md first; history (all states 
   asm-spline-fastened-{flip-on,block-to}-spline-face-ok, asm-import-step-fastened-top-to-spline-face-ok,
   asm-spline-{revolute-pin-to,slider-block-on}-spline-face-ok, hm1227-asm-mc-spline-*, hm1227-ps-mc-*.
   MATE-FLIP-STARTS-CHECKED and ASM-FASTENED-SPLINE-FACE-BOX should go with it.
-- **ASM-TANGENT-OTHER-PLACE: understood, not coded.** asm41-tangent, pin Ø10 x 30 upright at (60, 0), its centre at z 15; block top z 20.
+- **ASM-TANGENT-OTHER-PLACE: side and turn coded** (agent/skasm-cs 782fe8cfca, not compiled: `Mate::starts_inside`, `tangent_starts_inside`, `lay_square_tangents`; only for a part free against a fixed one with no other mate); the slide along the new axis waits for live2. asm41-tangent, pin Ø10 x 30 upright at (60, 0), its centre at z 15; block top z 20.
   (1) Side: live keeps the side of the plane the pin's centre starts on (axis at z 15, in the block; the flip gives 25). Beside
   the block's +X wall it starts outside and stays outside (asm-tangent-mate-pin-side, x 25). Ours always takes the outside
   (`tangent_residuals`, sgn by flip_primary alone). Plan: for a new Tangent of a plane with a cylinder (or sphere) set
@@ -67,6 +67,7 @@ the translator: negative angles to a model edge (6b317bbce1), two points' Concen
 - **skasm-both** (both.txt, both-host.sh; on spark since 05:53, waiter b07sofd4l): agent/skasm-cs with agent/skasm-fs (merged tree 200942fe8f). So far (05:58): the scene's 38 named tests green but `a_plane_picked_edge_on_reads_no_measure` (Max dist came back by an early return: fixed in 14f98d48bb, not run), CSKERNEL 27 and MODELONE 2 green. Still running then: TEXTEND done,
   (scene: the chamfer drag of rare-edit s115, text end, level points, a plane measured with an arc), CSKERNEL, MODELONE, UNDO, ARC (the mirrored arc's trace, arcprobe-spark.log), FS1ALL. NOT in it, needed before landing: clippy on the
   touched crates, the model crate's full and slow sheet metal / FeatureScript tests (gap/fs1-host.sh), the UI crate's full tests.
+- **skasm-br2's ticket now runs the two mate fixes first** (07:30): agents/skasm-perp/asm1-host.sh on spark (tests, the app, 18 takes in asm1/names, clippy; steps ASMFIRST, ASMALL, FLIP, ASMAPP, ASMUI, ASMCLIPPY; out asm1out), its output in br2.txt. The 80 sketch takes below are then queued again with keep/skasm/br2/br2-real.sh.
 - **skasm-br2** (br2.txt; the lead set it aside at 05:3x): 80 sketch takes that no app run covers, each cut just past its first difference, in v0.4.120's app. It says which of the headless differences are real.
 - Not started again: lone (stored sketches alone), br (hm1218-bracket, vperp2, dimown-radius in the app).
 - **gap2 is done and judges nothing**: the stored inf.noshape's Chamfer 3 has no `asVersion`, and the fix (b2a2dde369) only acts below V2211. 25 faces, 87,303.827 mm3 there, as before. whole4 builds Infento
