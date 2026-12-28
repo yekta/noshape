@@ -507,6 +507,21 @@ pub fn bounds_of(name: &str) -> Option<Bounds<Pixels>> {
     bounds().lock().ok()?.get(name).map(|(_, b)| *b)
 }
 
+/// Where live's recorder clicks "empty": window pixel (1560, 960) (live-pw uip/run.mjs), on the graphics' lower edge.
+/// Moved up into the graphics where the look's tab bar is taller and lies there.
+pub fn fixed_empty() -> Point<Pixels> {
+    empty_above(bounds_of("tab-bar"), px(noshape_ui::t().shell.gap))
+}
+
+/// `gap`: what the look leaves free between the graphics and the bar.
+fn empty_above(tab_bar: Option<Bounds<Pixels>>, gap: Pixels) -> Point<Pixels> {
+    let (live, above) = (point(1560., 960.).map(px), 8.);
+    match tab_bar.map(|b| b.top() - gap) {
+        Some(end) if live.y >= end => point(live.x, (end - px(above)).floor()),
+        _ => live,
+    }
+}
+
 /// The window `name` was last painted in, with its bounds there.
 pub fn window_bounds_of(name: &str) -> Option<(WindowId, Bounds<Pixels>)> {
     bounds().lock().ok()?.get(name).copied()
@@ -524,4 +539,21 @@ pub fn field_focus(label: &str, st: &gpui_kit::component::input::InputState) -> 
     let chars = |b: usize| text.get(..b.min(text.len())).map_or(0, |t| t.chars().count());
     let (a, b) = (chars(sel.start), chars(sel.end));
     serde_json::json!({ "kind": "field", "label": label, "text": text, "selection": [a, b], "all": a == 0 && b == text.chars().count() && b > 0 })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::empty_above;
+    use gpui_kit::{Bounds, point, px, size};
+
+    /// qa 12-28: in the new look the taller tab bar lay on live's pixel, and the 3D view got no click.
+    #[test]
+    fn an_empty_click_stays_in_the_graphics_above_a_taller_tab_bar() {
+        let live = point(px(1560.), px(960.));
+        let bar = |top: f32| Some(Bounds::new(point(px(0.), px(top)), size(px(1600.), px(1000. - top))));
+        assert_eq!(empty_above(None, px(6.)), live);
+        assert_eq!(empty_above(bar(969.), px(0.)), live, "Classic's bar is under it");
+        assert_eq!(empty_above(bar(952.), px(0.)), point(live.x, px(944.)), "on the bar");
+        assert_eq!(empty_above(bar(964.), px(6.)), point(live.x, px(950.)), "in the gap over the bar");
+    }
 }

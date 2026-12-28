@@ -754,9 +754,8 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
     };
     // Live's recorder clicking "empty" at its fixed pixel in the graphics too: there, where a readout over it keeps
     // the selection (mea44-faces-edges s43: the two-pick readout reaches x 1560).
-    let fixed_empty = point(px(1560.), px(960.));
-    if empty && live_at() == Some(fixed_empty) {
-        return Ok(whole(fixed_empty));
+    if empty && live_at() == Some(point(px(1560.), px(960.))) {
+        return Ok(whole(noshape_app_core::ui_script::fixed_empty()));
     }
     if let Some(ps) = studio.as_ref() {
         return ps.read(cx).ui_target_point(t, cx).map(whole);
@@ -764,7 +763,7 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
     // Elsewhere than a Part Studio's or an Assembly's graphics (a drawing, a Variable or Feature Studio), live's recorder
     // takes "empty" as window pixel (1560, 960) (live-pw uip/run.mjs; qa UIS-EMPTY-NON-PS).
     if empty && (drawing.is_some() || assembly.is_none()) {
-        return Ok(whole(fixed_empty));
+        return Ok(whole(noshape_app_core::ui_script::fixed_empty()));
     }
     if let Some(d) = drawing.as_ref() {
         return d.read(cx).ui_target_point(t, cx).map(whole);
