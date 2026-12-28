@@ -3013,6 +3013,8 @@ fn the_surface_finish_symbol_follows_the_pointer_before_and_after_a_click(cx: &m
     };
     let mid = [(a[0] + b[0]) / 2.0, a[1]];
     assert_eq!(shown(cx, mid), Some((mid, true)), "on the hovered edge, standing on it");
+    let read = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].as_array().map_or(0, |a| a.iter().filter(|x| x["kind"] == "EDGE").count()));
+    assert_eq!(read, 1, "the state names the lit edge's view (live2 hm1227-drw-symdrag3 s4)");
     click_sheet(cx, window, &editor, mid);
     let placed = cx.update(|cx| editor.read(cx).drawing_sheet().annotations.iter().filter(|x| matches!(x.kind, AnnotationKind::SurfaceFinish { .. })).count());
     assert_eq!(placed, 1, "placed at once");
