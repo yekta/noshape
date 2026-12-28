@@ -10629,8 +10629,9 @@ bool no_interaction(uint8_t op, const std::vector<TopoDS_Shape>& a, const std::v
 }
 
 // Whether two solids share material beside a crossing of their faces: where two faces cross at an angle, the insides of
-// both solids meet. Told by points inside both, so a crossing they only touch along, or a sliver, doesn't count.
-bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Shape& t)
+// both solids meet. Told by points inside both, so a crossing they only touch along, or a sliver, doesn't count. Where
+// `found` has solids, only material outside them counts.
+bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& found)
 {
   constexpr size_t most_curves = 64;
   constexpr int    most_points = 7;
@@ -10641,6 +10642,26 @@ bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Sha
     double                  from, to, length, tolerance;
     TopoDS_Face             face[2];
   };
+  const bool                                   some = TopExp_Explorer(found, TopAbs_SOLID).More();
+  ShapeIMap                                    kept;
+  std::unique_ptr<BRepClass3d_SolidClassifier> in_found;
+  const occ::handle<IntTools_Context>          ctx = new IntTools_Context;
+  if (some)
+    TopExp::MapShapes(found, TopAbs_EDGE, kept);
+  // (Material beside a crossing whose edges bound the common isn't lost.)
+  auto bounds = [&](const BOPDS_Curve& c) {
+    if (!some || c.PaveBlocks().IsEmpty())
+      return false;
+    for (const occ::handle<BOPDS_PaveBlock>& pb : c.PaveBlocks())
+    {
+      int e = -1, same = -1;
+      if (!ds.RealPaveBlock(pb)->HasEdge(e))
+        return false;
+      if (!kept.Contains(ds.Shape(ds.HasShapeSD(e, same) ? same : e)))
+        return false;
+    }
+    return true;
+  };
   std::vector<Crossing> crossings;
   for (BOPDS_InterfFF& ff : ds.InterfFF())
   {
@@ -10649,7 +10670,7 @@ bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Sha
     for (const BOPDS_Curve& c : ff.Curves())
     {
       const IntTools_Curve& ic = c.Curve();
-      if (ic.Curve().IsNull())
+      if (ic.Curve().IsNull() || bounds(c))
         continue;
       Crossing x{ic.Curve(), ic.Curve()->FirstParameter(), ic.Curve()->LastParameter(), 0, ic.Tolerance(), {TopoDS::Face(ds.Shape(f0)), TopoDS::Face(ds.Shape(f1))}};
       gp_Pnt   ends[2];
@@ -10685,7 +10706,7 @@ bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Sha
         const gp_Pnt2d        uv = on.ValueOfUV(p, Precision::Confusion());
         gp_Pnt                q;
         BRepGProp_Face(x.face[k]).Normal(uv.X(), uv.Y(), q, out[k]);
-        known = out[k].Magnitude() > 1e-12;
+        known = out[k].Magnitude() > 1e-12 && (!some || ctx->IsPointInOnFace(x.face[k], uv));
         if (known)
           out[k].Normalize();
       }
@@ -10701,6 +10722,13 @@ bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Sha
           in[k] = std::make_unique<BRepClass3d_SolidClassifier>(k == 0 ? a : t);
         in[k]->Perform(q, Precision::Confusion());
         is = in[k]->State() == TopAbs_IN;
+      }
+      if (is && some)
+      {
+        if (!in_found)
+          in_found = std::make_unique<BRepClass3d_SolidClassifier>(found);
+        in_found->Perform(q, Precision::Confusion());
+        is = in_found->State() == TopAbs_OUT;
       }
       if (is)
         return true;
@@ -10797,10 +10825,19 @@ TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shap
         v += (f /= base) * (i % base);
       return 1.1 * v - 0.05;
     };
+    // (And over all the solids could share, for a piece left out.)
+    double lo[2][3], hi[2][3];
+    for (int k = 0; k < 2; ++k)
+      box[k].Get(lo[k][0], lo[k][1], lo[k][2], hi[k][0], hi[k][1], hi[k][2]);
     int inside = 0;
-    for (int i = 1; i <= most_points; ++i)
+    for (int i = 1; i <= 2 * most_points; ++i)
     {
       fail_if_cancelled();
+      if (i == most_points + 1)
+      {
+        x0 = std::max(lo[0][0], lo[1][0]), y0 = std::max(lo[0][1], lo[1][1]), z0 = std::max(lo[0][2], lo[1][2]);
+        x1 = std::min(hi[0][0], hi[1][0]), y1 = std::min(hi[0][1], hi[1][1]), z1 = std::min(hi[0][2], hi[1][2]);
+      }
       const gp_Pnt p(x0 + (x1 - x0) * fraction(i, 2), y0 + (y1 - y0) * fraction(i, 3), z0 + (z1 - z0) * fraction(i, 5));
       in_r.Perform(p, 1e-5);
       const TopAbs_State sa = where(0, p), st = where(1, p);
@@ -12776,10 +12813,11 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   // knurl's subtract held 8 GB through its 30 s unify.
   const bool merged_within = !by_tree && op == 2 && b->HasWarning(STANDARD_TYPE(BOPAlgo_AlertAcquiredSelfIntersection));
   // An empty common of two solids whose faces cross where they share material: OCCT lost the shared body, without a
-  // word (it hands out whole pieces, and one open edge among them leaves none).
-  const bool lost_common = !by_tree && op == 2 && args.items.size() == 1 && tools.items.size() == 1 && !TopExp_Explorer(res, TopAbs_SOLID).More()
-                           && all_solids({args.items[0], tools.items[0]}) && b->DSFiller() != nullptr
-                           && share_beside_crossing(*b->DSFiller()->PDS(), args.items[0], tools.items[0]);
+  // word (it hands out whole pieces, and one open edge among them leaves none). Or it lost one of several.
+  const bool lost        = !by_tree && op == 2 && args.items.size() == 1 && tools.items.size() == 1 && all_solids({args.items[0], tools.items[0]})
+                           && b->DSFiller() != nullptr && share_beside_crossing(*b->DSFiller()->PDS(), args.items[0], tools.items[0], res);
+  const bool lost_part   = lost && TopExp_Explorer(res, TopAbs_SOLID).More();
+  const bool lost_common = lost && !lost_part;
   b.reset();
   trim_if_grown(trim_after.start);
   fail_if_cancelled();
@@ -12851,9 +12889,11 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   // come out so too (a box's corner 1 mm wide lost the 40 mm³ it shares with another), so the caller can't take it
   // as "apart" (noshape_kernel::common_sure).
   // First on copies with tight tolerances, where nothing merges.
-  if ((merged_within || lost_common) && t_bool_path == std::string("occt") && all_solids(inputs) && no_interaction(op, args.items, tools.items, res))
+  if (t_bool_path == std::string("occt") && all_solids(inputs)
+      && (lost_part || ((merged_within || lost_common) && no_interaction(op, args.items, tools.items, res))))
   {
-    t_bool_path = lost_common ? "occt_lost" : "occt_doubtful";
+    t_bool_path        = lost_part ? "occt_part" : lost_common ? "occt_lost" : "occt_doubtful";
+    const double least = lost_part ? volume_of(res) * (1 + 1e-6) : 0;
     std::vector<TopoDS_Shape> a2, t2;
     std::transform(args.items.begin(), args.items.end(), std::back_inserter(a2), tight_copy);
     std::transform(tools.items.begin(), tools.items.end(), std::back_inserter(t2), tight_copy);
@@ -12864,18 +12904,19 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
     build_cancellable(*b2);
     fail_if_cancelled();
     if (!b2->HasErrors() && b2->IsDone() && BRepCheck_Analyzer(b2->Shape()).IsValid() && !no_interaction(op, a2, t2, b2->Shape())
-        && volume_possible(op, a2, t2, b2->Shape()))
+        && volume_possible(op, a2, t2, b2->Shape()) && volume_of(b2->Shape()) > least
+        && !(lost && share_beside_crossing(*b2->DSFiller()->PDS(), a2[0], t2[0], b2->Shape())))
     {
       t_bool_path = "occt_tight";
       inputs      = concat(a2, t2);
       hist        = cancellable_history(inputs, *b2);
       res         = b2->Shape();
     }
-    else if (lost_common && !b2->HasErrors() && b2->IsDone())
+    else if (lost && !b2->HasErrors() && b2->IsDone())
     {
       HHist              sewn_hist;
       const TopoDS_Shape sewn = common_of_pieces(*b2, a2[0], t2[0], sewn_hist);
-      if (!sewn.IsNull())
+      if (!sewn.IsNull() && volume_of(sewn) > least)
       {
         t_bool_path = "occt_sewn";
         inputs      = concat(a2, t2);

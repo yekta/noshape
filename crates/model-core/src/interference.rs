@@ -146,13 +146,16 @@ mod tests {
     }
 
     /// Box a (40 x 40 x 20 mm) with its two corners at x = 40 mm, z = 20 mm known to 1, 2 or 4 mm only shares 40 mm³ with
-    /// box b: OCCT merges those corners and finds nothing, from 2 mm on without a warning. A tighter copy finds it.
+    /// box b: OCCT merges those corners and finds nothing, from 2 mm on without a warning. A tighter copy finds it. Nor may
+    /// those 40 mm³ be missing where a bridge joins b to a leg that shares 1,000 mm³ with a's other end.
     #[test]
     fn a_pair_hidden_by_wide_corners_is_found() {
         let mm = |v: [f64; 3]| DVec3::from(v) * 1e-3;
         let b = |lo: [f64; 3], hi: [f64; 3]| noshape_kernel::make_box_corners(mm(lo), mm(hi)).unwrap();
         let (a, other) = (b([0.0; 3], [40.0, 40.0, 20.0]), b([39.0, -10.0, 19.0], [50.0, 50.0, 30.0]));
         let beside = b([40.0, -10.0, 19.0], [50.0, 50.0, 30.0]);
+        let legs = [other.clone(), b([-10.0, -10.0, 25.0], [50.0, 50.0, 30.0]), b([-10.0, -10.0, 15.0], [5.0, 50.0, 30.0])];
+        let bridge = noshape_kernel::fuse_all(&legs, &Default::default()).unwrap().shape;
         let text = String::from_utf8(a.to_brep_bytes().unwrap()).unwrap();
         for tolerance in ["0.001", "0.002", "0.004"] {
             let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
@@ -169,6 +172,9 @@ mod tests {
             let checked = interferences(&[a.clone(), other.clone()]);
             let found: Vec<f64> = checked.overlaps.iter().map(|i| i.volume * 1e9).collect();
             assert!(found.len() == 1 && (found[0] - 40.0).abs() < 1e-3, "{tolerance}: {found:?} {:?}", checked.not_computed);
+            let checked = interferences(&[a.clone(), bridge.clone()]);
+            let found: f64 = checked.overlaps.iter().map(|i| i.volume * 1e9).sum();
+            assert!((found - 1040.0).abs() < 1e-3, "{tolerance}: {found} {:?}", checked.not_computed);
             // Side by side they only touch.
             assert!(interferences(&[a, beside.clone()]).overlaps.is_empty(), "{tolerance}");
         }

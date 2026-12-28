@@ -793,12 +793,13 @@ pub fn common(a: &Shape, b: &Shape) -> Result<OpResult> {
 }
 
 /// `a ∩ b`, an error instead of an empty result the kernel isn't sure of (a tolerance of one of them wide enough to
-/// hide an overlap).
+/// hide an overlap), or of one that lacks a piece.
 pub fn common_sure(a: &Shape, b: &Shape) -> Result<OpResult> {
     let r = common(a, b)?;
     match last_boolean_path().as_str() {
         "occt_doubtful" => Err(crate::KernelError::OperationFailed("the parts' edges or corners are too inexact to tell whether they overlap".into())),
         "occt_lost" => Err(crate::KernelError::OperationFailed("the parts overlap, but the material they share couldn't be computed".into())),
+        "occt_part" => Err(crate::KernelError::OperationFailed("the parts overlap, but not all the material they share could be computed".into())),
         _ => Ok(r),
     }
 }
