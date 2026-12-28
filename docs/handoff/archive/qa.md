@@ -3509,3 +3509,15 @@ NEW-LOOK-REPAIR-MENU-LIT (design, P3). Whole run: 2,326 takes at about 63 s = ab
 **vibe2 (lead 10:28):** order: 0.4.121's recordings (REPLACERELATEDSINCE, SHELL, NEXT3), then the rest. The long nightly run waits until 17:10. relstatus-0.4.120 ended (docs121.sh plays
 v0.4.120 itself). qa-left was stopped 10:29: after the verdict again with `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left). Deleted there: cw119, old takes, apps, CLIs, releases 0.4.112-116.
 
+## Taken out of the handoff 2026-12-28 12:28
+1. **First: hm1227-asm-insert-rows-again3 and -again4 (t1, t2) on both builds** (lead 06:0x): do parts picked row by row in Insert land where live puts them? `ssh vibe2 python3 ~/agents/qa-parity/poscmp.py` compares the places with live's own (js steps); -again3 with a longer limit by units qa-a3-t1/-t2 -> out/a3var-main8a590b2d, compat/a3var-t*.log.
+   As live, or as v0.4.118: nothing changes. **Wrong part, place or number where v0.4.118 is right: tell the lead at once, before 08:30** (it stops the release). The highlight itself (ASM-INSERT-ROWS-SELECTED: insert-esc1, 2, 3 s7) is ruled a known difference.
+4. hat15 against 0.4.43: done 07:25.
+7. **Timers:** 15:45 check, 16:50 verdict (compat/cut-defer is removed). compat/cut-pin still holds 8a590b2d: the lead names the next candidate.
+10. "VIBE120-DONE" and the like mean that a set of tickets ended, never a verdict; bool started on it at 05:17.
+5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
+   no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
+   Pictures that change from replay to replay, never new: ver-version-properties-tree 02 06 08 10 12, ver-toggle-merges 02 04 06, ver-merge-drawing-info 02 06 08,
+   appearance-part-mixer-tab 07 08, fs-ed-ctrl-click-definition 08, ver-repair-close-zoom 02 06 08 10 12, ver-compare-moved-feature 04 08,
+   exp377-sketch-dxf 05 08, ver-vrow-publish-fs-dialog 02 06 08.
+6. Nothing left to file: a toolbar button unlit under its right-click menu is as live (live/part-studio/331z-toolbar-rmb-zoom3x.png); the 18 px menu is the wrapped row.

@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 12:09)
+# QA handoff (agent qa; current state only, updated 2026-12-28 12:28)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,24 +7,32 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 12:09; wins over everything below)
-**1. The final comparison of 0.4.121 is prepared for about 15:00; the verdict is due by 16:45** (alert 16:15; tell the lead only if that can't be made).
-- When the lead names the commit: `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>` and **message the lead that the final build started** (goes first in line). It does, from the commit alone:
-  - ymini2: bin/twin121.sh: CLI built there (worktree qa-mac, warm: 6 min) and all 253 public documents against v0.4.120 in turns (3 to 5 min) -> compat/twin-s121-<sha8>.txt. Tried on 66397e57 at 11:58, works.
-  - vibe2: CLI (worktree qa-bisect, keep its build folder until then) and app (green's when the code is the same); one ticket with every private document (~/keep/qa/privall121.sh, 5 lanes, planned < 30 min, not run yet -> compat/priv121-<sha8>.txt;
-    v0.4.120's bodies are kept in ~/keep/qa/privcache, filled since 11:57, check the integra one is in); one with the 63 ticket and saved documents (PARTS=a docs121.sh); then what bin/left121.py says hasn't played on the same code, each piece's own first.
-  - What hasn't played by 16:45 = "not measured". Private documents only on vibe2. An Ok -> Error: bool and the lead at once, with the case. SLOWER in the private lanes counts only after a run alone.
-**2. Judge now: twin-s121-66397e57.txt** (main + the whole Shell stack): 0 Ok -> Error, 2 Shells now build (cli-draft-hang2 Shell 1, cli-draft-segv Shell 7), but **cli-delete-gpf's Part 1 changes from 159,347.067 to 157,783.15 mm3, faces 32 -> 30**, all Ok:
-  which feature, and which is live's? Ask bool. cli-chamfer-hang-pre 0.34 -> 0.61 s and cli-fillet-segv 0.62 -> 1.03 s: time again in turns (featmac.sh).
-- **SHELL judged** (main9d0507ae, 12:08): 83 of 89 match, 1 same or better, none worse; 5 not played yet (hm1220-userflow1 t1/t2, hm1218-lastval-set t1/t2, ev1214-session-enclosure), its second ticket is queued by itself. nextalert.sh was started again 12:10.
-- **Order on vibe2 (lead 11:5x):** SHELL, bool's pout, pin, times (up to 38 min each, needed by 15:00), then mine: REPLACERELATEDSINCE's last 10, qa-updall (hand check of Update all), STARTS; bool's corn walk and tick run last. NEXT3 and play118
-  (needs apps/fa3c322697, now stripped) are in the lead's ~/.slot-aside-after. The documents on 66397e57 on vibe2 were withdrawn (qa-docstack stopped).
-- **qa-auto121b** (until 15:40; stop: `touch compat/pieces/stop`): a piece found in /root/green by its commit's subject plays its own recordings only: TK2, REL, PICK (new: 45 of edge picking, psui changes the edge's square), SKASM, SHELL2 (SHELL-LONG), SKETCH, CORE2, DESIGN-DRAWINGS.
-  In the landing queue 11:50: psui's stack, skasm's two mates, design's four, live2's. qa-auto121 is only the parent of SHELL and NEXT3: don't stop it. takes-0.4.121.list has the wide groups (AROUND) last.
-- **qa-starts121**: when live2's first batch (39eb6f5751) is on main, updsel, updnest2, tworefs, tworefsb play on mainc75e85e4 (group STARTS, 4 lanes). In tworefs/tworefsb don't count steps 90 and 105 (need live2's second batch). From picture `two-rows` on live
-  lists two "Part 1" rows, ours one: the same on v0.4.120 = ticket, only in the new build = the lead at once. Second batch (chain24, rigid-sub, mass-none, mass-sub) needs an app built from it. Alert 13:00: not landed = tell the lead.
+## START HERE, NEWEST (12-28 12:28; wins over everything below)
+**0.4.121 = main + what is in the landing queue now (psui's three pieces, skasm's Fastened and Tangent mates, look's round edges, design's four pieces, live2's recordings). NOT in it: bool's Shell stack and core's fillet change (both 0.4.122).**
+**1. The final comparison is prepared. The lead gives the final sha probably before 15:00: start at once, the verdict can come earlier (due by 16:45 at the latest; alert 16:15).**
+- `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>` and **message the lead that the final build started**. From the commit alone it does:
+  - ymini2: twin121.sh: CLI built there (6 min), 253 public documents against v0.4.120 -> compat/twin-s121-<sha8>.txt.
+  - vibe2: CLI (qa-bisect, keep its build folder until then) and app (green's when the code is the same); one ticket with every private document (~/keep/qa/privall121.sh, rehearsed 12:14 on 5 small ones: works; v0.4.120's bodies are complete in ~/keep/qa/privcache) -> compat/priv121-<sha8>.txt;
+    one with the 63 ticket and saved documents (PARTS=a docs121.sh); then what bin/left121.py says hasn't played on the same code, each piece's own first.
+  - Not played by the verdict = "not measured". Private documents only on vibe2. An Ok -> Error: bool and the lead at once, with the case. SLOWER in the private lanes counts only after a run alone (bin/opencpu.py: a whole document in turns, ymini2).
+- vibe2's run slot is mine until core's gate comes (about 15:30); core's gate steps go before my less urgent runs. bool's pin and times left the queue. Disk 79 %.
+- compat/cut-defer is set (the timed 15:45 / 16:50 cuts stay quiet): **remove it after the verdict, before 03:45.**
+**2. Running:** qa-twinmain = main 09129003 against v0.4.120 on ymini2 (alert when done; judge it: it holds seven Shell commits of bool's that are on main). The run with core's change was stopped (12:27).
+  On vibe2 in this order: NEXT3 (mainc75e85e4), play118 (qa-zoom118), REPLACERELATEDSINCE's last 10, qa-updall, SHELL's last 5 (hm1220-userflow1 t1/t2, hm1218-lastval-set t1/t2, ev1214-session-enclosure).
+- **qa-auto121b** (until 15:40; stop: `touch compat/pieces/stop`): a piece found in /root/green by its commit's subject plays its own recordings: TK2, REL, PICK, SKASM, SKETCH, DESIGN-DRAWINGS (its SHELL2 and CORE2 won't fire). qa-auto121 is the parent of SHELL and NEXT3: don't stop it.
+  **look's round edges have no own group: look for its commits once it lands.** list121.py no longer has SHELL-LONG, CORE2, CORE2-AROUND (1,020 takes, 4.4 h on four: start the AROUND groups as soon as a piece is on main).
+- **qa-starts121**: when live2's first batch (39eb6f5751) is on main, updsel, updnest2, tworefs, tworefsb play on mainc75e85e4 (group STARTS). In tworefs/tworefsb don't count steps 90 and 105. Picture `two-rows`: live lists two "Part 1" rows, ours one: the same on v0.4.120 = ticket,
+  only in the new build = the lead at once. Alert 13:00: not landed = tell the lead. bin/missingstarts.py `<ref>`: with that batch chain24, rigid-sub, mass-none-drawing, mass-sub-drawing (8 takes) are still missing (live2's second batch, needs an app built from it).
 - Update all expected (compat/updall.txt): B "V1 -> new version", C "V1 -> V2"; Selective only B "V1 -> V1", dead button; after: B has V2 with both on C's V2, A holds it, "Versions of 2 instances updated."; v0.4.120 as counter-check. Doesn't hold the release.
-- REPLACERELATEDSINCE so far: 34 of 50 measured, none worse. Private bodies light on 66397e57: 21, 0 differ. run.py's NOSHAPE_NO_UPDATES (bc9057dd) was still queued 11:49: check. vibe2's disk 76 % (lead's line 82 %); run121 copies of the takes are 2 GB each: `hardlink -c` over their src folders.
+**3. The lead's order while runs go: (a) triage the finished recordings, (b) the six open notes from TAKE-STARTS-MISSING (I read them as REPLACERELATEDSINCE's six "never played": tworefs, tworefsb, chaingear t1/t2; nothing to do but the starts above), (c) the script for the New-against-Classic run (after 17:00, once psui's player fix PLAYER-EMPTY-PIXEL-NEW-LOOK is on main: bin/wholego.sh, tickets of 40 min at most).**
+- Judged: Shell stack 66397e57 on 253 public documents: 0 Ok -> Error; cli-delete-gpf's Shell 5 is right in the new one (ticket SHELL-CONE-PICK-OPENED, 0.4.122); cli-chamfer-hang-pre and cli-fillet-segv even in turns. SHELL (main9d0507ae): 83 of 89 match, 1 same, none worse. REPLACERELATEDSINCE: 34 of 50, none worse.
+- Triage of the 16 "same or better", TO WRITE INTO TICKETS (files /tmp/qa-drag; bin/dragcmp.py `<live> <ours> <v0.4.120>` prints turn and place by part):
+  - ASM-TAKES-1223: hm1226-asm42-seed58 t1/t2 s40 still differ, both builds alike: Part 2 <1> at (-43.0, -12.1), live (-50.2, 28.3) mm. Same class, no ticket names them yet: asm42-screw-typed s33 and asm42-screw-edit-reverse s30 (held drag 200/-60 px): z 27.782, live 30.506; screw-typed s40: ours (46.3, 85.6, 42.9), v0.4.120 (82.7, 52.6, 34.0), live (-7.9, 85.0, 41.6).
+  - ASM-DRAG-ANGLE: gear-typed s61 0.31 deg / 0.6 mm (v0.4.120 1.2 deg / 2.1 mm), rack-typed s61 0.24 mm (1.0): better; gear-drag-driven s59 0.12 deg / 0.6 mm, the same as v0.4.120. asm42-rack-drag-slider-reverse gets 7 states farther, then s67 `.features.rows[2].related` live false, ours true: a new row to look at.
+  - Have tickets: gear-reverse-edit (ASM-GEAR-REVERSED-DRAG), gear-ratio1 (ASM-DRAG-UNDO-ON), symdrag2/3 (DRW-SYMBOL-DRAG, 16 -> 20 and 49 -> 52 states).
+  - No ticket: ev1212-pocket-then-shell-undo-redo s17-20: a new Extrude opens on Thin in live, on Solid in ours (remembered from an earlier take? then the recording's fault). hm1227-rowmenu-ps s87: a Mate connector's row menu has "New sketch..." in live, "Zoom to selection" only in ours;
+    s154: Sketch 1 right-clicked after Top: ours has "Section view..." too, live doesn't. ("Add comment", "Create task..." are left out on purpose.)
+- run.py's NOSHAPE_NO_UPDATES (bc9057dd) was still queued 12:12: check. run121 copies of the takes are 2 GB each: `hardlink -c` over their src folders.
 **After the verdict:** the Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left); the whole New look run
 (bin/wholego.sh main8a590b2d, about 40 h of one app at worst), only once psui's PLAYER-EMPTY-PIXEL-NEW-LOOK is on main. hat15 and the New look trial are done (no regression, no P1; details in the archive).
 
@@ -41,32 +49,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 ## RESUME HERE (2026-12-28 06:10 UTC)
 
 **v0.4.120 is tagged at 898cbef825efd11605fb75b164379ee652d0b30a** (8a590b2d plus the release notes, nothing else); release.yml run 52235374450, publishes by itself around 08:30. GO sent 05:53. Verdict: /root/qa-scratch/compat/verdict-0.4.120-final.md; results and rulings: compat/verdict-0500-draft.md.
-1. **First: hm1227-asm-insert-rows-again3 and -again4 (t1, t2) on both builds** (lead 06:0x): do parts picked row by row in Insert land where live puts them? `ssh vibe2 python3 ~/agents/qa-parity/poscmp.py` compares the places with live's own (js steps); -again3 with a longer limit by units qa-a3-t1/-t2 -> out/a3var-main8a590b2d, compat/a3var-t*.log.
-   As live, or as v0.4.118: nothing changes. **Wrong part, place or number where v0.4.118 is right: tell the lead at once, before 08:30** (it stops the release). The highlight itself (ASM-INSERT-ROWS-SELECTED: insert-esc1, 2, 3 s7) is ruled a known difference.
 2. **Playing:** the 70 left-over recordings (group R) as unit qa-rest70 -> compat/v2-8a590b2d-on0500.txt; state: `python3 -I /root/qa-scratch/bin/v2groups.py`; bin/front.py on vibe2 puts names first in the running queue. A new worse one goes to the lead at once; report when all are done. bool goes first on vibe2's slot; nothing beside its timings.
    Then the 67 never played, then the 18 of pre0500b-again.ord on the held build (main4a5f765c). Judge against the held build on the same machine. Closer to live overall and live's end result: known difference with a ticket, no question.
 3. **Install and update check:** v0.4.120 done. Next release: relnext.sh `<version> <sha>` as a unit before it publishes; after it, `systemd-run --unit=qa-mac<n> -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/macinst.sh <new> <old> <older>` (ymini2), its folder there deleted when GO. Never mac-smoke.sh.
    Evidence also: the version with its commit in the Documents footer, an old document opened, a part and a drawing drawn (the films don't show the first two).
-4. hat15 against 0.4.43: done 07:25.
 5. **Misses:** all have rows now (TICKETS "qa 12-28: recordings that miss the same step in v0.4.120 and the build before it"; "first" = wrong result or a click that does something else). To do: replay ue470-split-front on vibe2 for the error's words (PATTERN-DIRECTION-FILLETED-EDGE).
    Play again when psui or live2 say theirs is on main: hm1227-asm-chgcfg-large (ee1dba6ee4), -slidersign-facing (if it still differs then, it's a real miss), hm1226-pocket-corner (new recordings; the old two don't count). Never count drag16-asm-revolute and ea167-drag-rim.
 6. **ymini IS CLOSED UNTIL 17:40 UTC (user): no ssh, runs, copies, messages.** All Mac work on ymini2, public documents only.
-7. **Timers:** 15:45 check, 16:50 verdict (compat/cut-defer is removed). compat/cut-pin still holds 8a590b2d: the lead names the next candidate.
 8. **For v0.4.121:** compat/next-0.4.121.list, rows-0.4.121.list; core's fix of LETTERING-CUT-SLOWER: picks saved by v0.4.118 (face:2a08fd8de9ac) and by v0.4.120 (face:8ac62bf86729, face:800402f86079) must both find the round (bin/oldpick.py, oldpick2.py). FILLET-FAILS-SLOWER-2.
 9. **Long recordings** (over about 250 states): bin/longrun.py + longgo.sh play them beside my own ticket, both builds at once, not cut at a ticket's end; LOADMAX sets the load limit. Only while the lead gives me the host.
-10. "VIBE120-DONE" and the like mean that a set of tickets ended, never a verdict; bool started on it at 05:17.
 
 **After the release:** list of hover and menu states only pictures show; clean-up done 12-28 06:09 (about 8 GB; cw119/mrsrc and keep/qa/newlook/src stay: hand-made takes, used per version), left: ~/keep/qa/{dlg119,ud119 except ring.py, ovr.py}; SPEED-ASM-OPEN; Move face hang (ymini 1798364550.45352); restart qa-v2-beside.
 Core keeps both round113 folders. skasm's SPLIT-PIECE-NAME-COLOUR (bde015f377): fs/split-names-1227/t1.json on the release (rename and colour the pieces, save, reopen, undo; old documents keep theirs), then tick or reopen its ticket.
 
 **Other notes**
 4. **Real pointer:** vibe2 `~/keep/qa/xt/xtpass.sh <app under ~/keep/qa/apps>` as a user unit (5 min; rows, draw, toolslow against v0.4.118 and the held build; tried 22:56). Draft verdict compat/verdict-0500-draft.md.
-5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
-   no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
-   Pictures that change from replay to replay, never new: ver-version-properties-tree 02 06 08 10 12, ver-toggle-merges 02 04 06, ver-merge-drawing-info 02 06 08,
-   appearance-part-mixer-tab 07 08, fs-ed-ctrl-click-definition 08, ver-repair-close-zoom 02 06 08 10 12, ver-compare-moved-feature 04 08,
-   exp377-sketch-dxf 05 08, ver-vrow-publish-fs-dialog 02 06 08.
-6. Nothing left to file: a toolbar button unlit under its right-click menu is as live (live/part-studio/331z-toolbar-rmb-zoom3x.png); the 18 px menu is the wrapped row.
 7. **Install and update check:** qa-rel0119 is stopped. For the next release, once its tag is pushed: `systemd-run -q --unit qa-relnext -E HOME=/root -E PATH=$PATH /bin/bash
    /root/qa-scratch/bin/relnext.sh <version> <full sha>` (films from 0.4.117, 0.4.118 and fresh, 3 OSes; CLI to vibe2; ends RELNEXT-DONE). Not mac-smoke.sh.
 
