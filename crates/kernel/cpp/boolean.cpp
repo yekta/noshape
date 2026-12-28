@@ -10719,6 +10719,183 @@ TopoDS_Shape tight_copy(const TopoDS_Shape& s)
   return c;
 }
 
+// The body two solids share, sewn from the pieces of their faces that lie inside the other: OCCT hands out whole bodies
+// only, so one open edge among the pieces loses them all. Null unless they close, the body is valid and points agree.
+TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shape& a, const TopoDS_Shape& t, HHist& hist)
+{
+  if (!b.Builder())
+    return {};
+  const auto&                         images  = b.Builder()->Images();
+  const auto&                         shared  = b.Builder()->ShapesSD();
+  const TopoDS_Shape                  side[2] = {a, t};
+  const occ::handle<IntTools_Context> ctx     = new IntTools_Context;
+  BRepClass3d_SolidClassifier         in[2]   = {BRepClass3d_SolidClassifier(a), BRepClass3d_SolidClassifier(t)};
+  Bnd_Box                             box[2];
+  BRepBndLib::Add(a, box[0]);
+  BRepBndLib::Add(t, box[1]);
+  auto where = [&](int k, const gp_Pnt& p) {
+    if (box[k].IsOut(p))
+      return TopAbs_OUT;
+    in[k].Perform(p, Precision::Confusion());
+    return in[k].State();
+  };
+  const double depth = std::max(1e-6, 1e-6 * std::sqrt(std::min(box[0].SquareExtent(), box[1].SquareExtent())));
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Face>> pieces;
+  for (int k = 0; k < 2; ++k)
+    for (TopExp_Explorer x(side[k], TopAbs_FACE); x.More(); x.Next())
+    {
+      fail_if_cancelled();
+      const TopoDS_Face& f = TopoDS::Face(x.Current());
+      Bnd_Box            fb;
+      BRepBndLib::Add(f, fb);
+      if (fb.IsOut(box[1 - k]))
+        continue;
+      ShapeList split;
+      if (const ShapeList* l = images.Seek(f))
+        split = *l;
+      else
+        split.Append(f);
+      for (const TopoDS_Shape& one : split)
+      {
+        const TopoDS_Shape* twin  = shared.Seek(one);
+        TopoDS_Face         piece = TopoDS::Face(twin ? *twin : one);
+        gp_Pnt              p;
+        gp_Pnt2d            uv;
+        if (BOPTools_AlgoTools3D::PointInFace(piece, p, uv, ctx) != 0)
+          return {};
+        if (BOPTools_AlgoTools::IsSplitToReverse(piece, f, ctx))
+          piece.Reverse();
+        TopAbs_State at = where(1 - k, p);
+        // (A face both solids have bounds the shared body once, where both lie on the same side of it.)
+        if (at == TopAbs_ON && k == 0)
+        {
+          gp_Pnt q;
+          gp_Vec out;
+          BRepGProp_Face(piece).Normal(uv.X(), uv.Y(), q, out);
+          if (out.Magnitude() < 1e-12)
+            return {};
+          at = where(1, p.Translated(out.Normalized() * -depth));
+        }
+        if (at == TopAbs_IN)
+          pieces.emplace_back(f, piece);
+      }
+    }
+  if (pieces.empty())
+    return {};
+  auto agrees = [&](const TopoDS_Shape& r) {
+    constexpr int               most_points = 512;
+    BRepClass3d_SolidClassifier in_r(r);
+    Bnd_Box                     br;
+    BRepBndLib::AddOptimal(r, br, false, false);
+    if (br.IsVoid())
+      return false;
+    double x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0;
+    br.Get(x0, y0, z0, x1, y1, z1);
+    auto fraction = [](int i, int base) {
+      double v = 0, f = 1;
+      for (; i > 0; i /= base)
+        v += (f /= base) * (i % base);
+      return 1.1 * v - 0.05;
+    };
+    int inside = 0;
+    for (int i = 1; i <= most_points; ++i)
+    {
+      fail_if_cancelled();
+      const gp_Pnt p(x0 + (x1 - x0) * fraction(i, 2), y0 + (y1 - y0) * fraction(i, 3), z0 + (z1 - z0) * fraction(i, 5));
+      in_r.Perform(p, 1e-5);
+      const TopAbs_State sa = where(0, p), st = where(1, p);
+      if (in_r.State() == TopAbs_ON || sa == TopAbs_ON || st == TopAbs_ON)
+        continue;
+      if ((in_r.State() == TopAbs_IN) != (sa == TopAbs_IN && st == TopAbs_IN))
+        return false;
+      inside += in_r.State() == TopAbs_IN;
+    }
+    return inside > 0;
+  };
+  for (const double tol : {1e-6, 1e-5})
+  {
+    BRepBuilderAPI_Sewing sew(tol);
+    for (const auto& x : pieces)
+      sew.Add(x.second);
+    sew.Perform();
+    fail_if_cancelled();
+    if (sew.NbFreeEdges() != 0 || sew.NbMultipleEdges() != 0 || sew.SewedShape().IsNull())
+      continue;
+    BRep_Builder              bb;
+    std::vector<TopoDS_Shape> solids;
+    size_t                    faces = 0, held = 0;
+    for (TopExp_Explorer f(sew.SewedShape(), TopAbs_FACE); f.More(); f.Next())
+      ++faces;
+    for (TopExp_Explorer x(sew.SewedShape(), TopAbs_SHELL); x.More(); x.Next())
+    {
+      TopoDS_Shell shell = TopoDS::Shell(x.Current());
+      for (TopoDS_Iterator f(shell); f.More(); f.Next())
+        ++held;
+      shell.Closed(true);
+      TopoDS_Solid solid;
+      bb.MakeSolid(solid);
+      bb.Add(solid, shell);
+      BRepLib::OrientClosedSolid(solid);
+      solids.push_back(solid);
+    }
+    if (solids.empty() || held != faces)
+      continue;
+    TopoDS_Compound r;
+    bb.MakeCompound(r);
+    for (const TopoDS_Shape& x : solids)
+      bb.Add(r, x);
+    if (!BRepCheck_Analyzer(r).IsValid() || !volume_possible(2, {a}, {t}, r) || volume_of(r) <= 0 || !agrees(r))
+      continue;
+    // Every input shape goes to what is left of it in the body, or is gone.
+    ShapeIMap left, all;
+    TopExp::MapShapes(r, left);
+    TopExp::MapShapes(a, all);
+    TopExp::MapShapes(t, all);
+    NCollection_DataMap<TopoDS_Shape, ShapeList, TopTools_ShapeMapHasher> of_face;
+    for (const auto& [f, piece] : pieces)
+    {
+      if (!of_face.IsBound(f))
+        of_face.Bind(f, ShapeList());
+      of_face.ChangeFind(f).Append(piece);
+    }
+    hist = new BRepTools_History();
+    for (int i = 1; i <= all.Extent(); ++i)
+    {
+      const TopoDS_Shape& o = all(i);
+      if (!BRepTools_History::IsSupportedType(o))
+        continue;
+      ShapeList now;
+      if (o.ShapeType() == TopAbs_SOLID)
+        for (const TopoDS_Shape& x : solids)
+          now.Append(x);
+      else
+      {
+        const ShapeList* l = o.ShapeType() == TopAbs_FACE ? of_face.Seek(o) : images.Seek(o);
+        ShapeList        from;
+        if (l)
+          from = *l;
+        else if (o.ShapeType() != TopAbs_FACE)
+          from.Append(o);
+        for (const TopoDS_Shape& x : from)
+        {
+          const TopoDS_Shape* twin = shared.Seek(x);
+          const TopoDS_Shape  s    = twin ? *twin : x;
+          const TopoDS_Shape  m    = o.ShapeType() == TopAbs_FACE ? sew.Modified(s) : sew.ModifiedSubShape(s);
+          if (left.Contains(m))
+            now.Append(m);
+        }
+      }
+      if (now.IsEmpty())
+        hist->Remove(o);
+      for (const TopoDS_Shape& m : now)
+        if (!m.IsSame(o))
+          hist->AddModified(o, m);
+    }
+    return r;
+  }
+  return {};
+}
+
 // Whether some solid of `t` reaches into one of `a`: a point just inside a
 // face of a tool (at its middle) inside an argument.
 bool tools_reach_in(const std::vector<TopoDS_Shape>& a, const std::vector<TopoDS_Shape>& t)
@@ -12693,6 +12870,18 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
       inputs      = concat(a2, t2);
       hist        = cancellable_history(inputs, *b2);
       res         = b2->Shape();
+    }
+    else if (lost_common && !b2->HasErrors() && b2->IsDone())
+    {
+      HHist              sewn_hist;
+      const TopoDS_Shape sewn = common_of_pieces(*b2, a2[0], t2[0], sewn_hist);
+      if (!sewn.IsNull())
+      {
+        t_bool_path = "occt_sewn";
+        inputs      = concat(a2, t2);
+        hist        = sewn_hist;
+        res         = sewn;
+      }
     }
   }
   // A cut by several tools leaving an edge on more than two faces where no input has one (cf-straight-spline: a slot's
