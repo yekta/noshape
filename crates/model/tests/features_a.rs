@@ -2621,6 +2621,19 @@ fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
             assert_eq!(r.context.bodies.len(), 1);
             assert!(r.context.bodies[0].shape.is_valid());
             assert!((all - 5.0 * first).abs() < 1e-4 * first.abs(), "{op}, bored {bored}, reapply {reapply}: {} mm3 for five of {}", all * 1e9, first * 1e9);
+            if !reapply {
+                continue;
+            }
+            // Each copy's faces are named as the first's, but for which copy it is.
+            let mut copies = std::collections::BTreeMap::<String, Vec<String>>::new();
+            for name in r.context.bodies[0].faces.iter().map(|n| format!("{n:?}")) {
+                let Some((_, rest)) = name.split_once("instance: ") else { continue };
+                let code = rest.split(',').next().unwrap();
+                copies.entry(code.to_string()).or_default().push(name.replace(&format!("instance: {code},"), "instance: _,"));
+            }
+            copies.values_mut().for_each(|n| n.sort());
+            assert_eq!(copies.len(), 4);
+            assert!(copies.values().all(|n| Some(n) == copies.values().next()), "{op}, bored {bored}: {copies:#?}");
         }
     }
 }
