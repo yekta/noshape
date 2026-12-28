@@ -13652,11 +13652,11 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [ ] P2 **FILLET-ROUND-WITH-A-STRETCH-MISSING (core)** (core 12-28 19:05) OCCT's checker lets a round by whose edge ends short of its corner (the vertex's tolerance spans the
   stretch, 85 mm at c2-surf-workshop-knifehandle's face at 1 mm). Such a fillet is an error now where the part's own volume isn't its mesh's (`stretch_missing`); a loose corner
   alone stays Ok. Of 4,805 picks at 3 mm these were Ok in v0.4.120 with a wrong body and are errors now (own volume, then the mesh's). To do: their right round.
-  - c2-loft-paths-guides, edge (29.8283, -349.1823, 11.53), alone and with propagation: changed by -92,865 mm³, its mesh by +102.
-  - draft-pool-hang-b184, face (31.8388, 33.444, 13.9754), with propagation: 75,188.530 mm³, mesh 70,152.781 with 224 open edges.
-  - draft-pool-hang-b184, face (20.0, 19.9476, 10.7671), both ways, on a Mac only: 74,278.288 mm³, the body's box reaching to x = -7,970 mm (a wild free-form face). On x86 it is right:
+  - c2-loft-paths-guides, edge (29.8283, -349.1823, 11.53), alone and with propagation: 6,297,056.244 mm³, mesh 6,386,872.832 (the round changed it by -92,865, its mesh by +100).
+  - draft-pool-hang-b184, face (31.8388, 33.444, 13.9754), with propagation: 75,212.257 mm³, mesh 77,063.781 with 170 open edges (x86: 75,188.530, mesh 70,152.781 with 224).
+  - draft-pool-hang-b184, face (20.0, 19.9476, 10.7671), both ways, on a Mac only: 74,278.288 mm³, mesh 76,732.878 with 15 open edges, the body's box reaching to x = -7,970 mm (a wild free-form face). On x86 it is right:
     75,310.433 mm³, mesh 75,325.365.
-  - c2-surf-workshop-knifehandle, edge (1.3128, 9.4369, 8.6352), both ways, on a Mac only: 206,214.531 mm³ from 205,534.171 (a convex edge's round adds 680), a face out to y = 37.95 on a
+  - c2-surf-workshop-knifehandle, edge (1.3128, 9.4369, 8.6352), both ways, on a Mac only: 206,214.531 mm³, mesh 206,068.226 with 11 open edges, from 205,534.171 (a convex edge's round adds 680), a face out to y = 37.95 on a
     handle 19.94 wide. On x86 it was an error in v0.4.120 too.
   - cli-suppress-stall, face (59.5, -1.0752, -9.7287), both ways: 7,949.900 mm³, mesh 7,949.835, but the round stands 0.087 mm out of the far side of a 0.5 mm wall. (Refused by the rule
     that nothing of a round is kept off its edge, not by this one.)
