@@ -13196,6 +13196,39 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
       mended      = true;
       break;
     }
+    // (Two solids' common once more on tight copies, else sewn from their faces' pieces.)
+    if (!mended && op == 2 && args.items.size() == 1 && tools.items.size() == 1)
+    {
+      const std::vector<TopoDS_Shape> a2{tight_copy(args.items[0])}, t2{tight_copy(tools.items[0])};
+      const std::vector<TopoDS_Shape> ins   = concat(a2, t2);
+      BoolOpts                        plain = first;
+      plain.glue                            = 0;
+      std::unique_ptr<BRepAlgoAPI_BooleanOperation> b2 = make();
+      b2->SetArguments(to_list(a2));
+      b2->SetTools(to_list(t2));
+      apply_opts(*b2, plain);
+      build_cancellable(*b2);
+      fail_if_cancelled();
+      if (!b2->HasErrors() && b2->IsDone())
+      {
+        HHist        h;
+        TopoDS_Shape r    = b2->Shape();
+        const bool   good = volume_of(r) > 0 && BRepCheck_Analyzer(r).IsValid() && !inside_out_faces(ins, r) && volume_possible(op, a2, t2, r)
+                          && !share_beside_crossing(*b2->DSFiller()->PDS(), a2[0], t2[0], r);
+        if (good)
+          h = cancellable_history(ins, *b2);
+        else
+          r = common_of_pieces(*b2, a2[0], t2[0], h);
+        if (!r.IsNull())
+        {
+          t_bool_path = good ? "occt_tight" : "occt_sewn";
+          inputs      = ins;
+          hist        = h;
+          res         = r;
+          mended      = true;
+        }
+      }
+    }
     if (!mended)
       fail_op("boolean failed: a face of the result came out inside out");
   }
