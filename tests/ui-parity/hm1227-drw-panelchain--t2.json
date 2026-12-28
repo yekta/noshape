@@ -1,0 +1,379 @@
+{
+ "name": "hm1227-drw-panelchain--t2",
+ "about": "Seventeen drawing tools with panels, clicked one after the other without closing any",
+ "area": "drawing",
+ "source": "live2: lead's request for design and psui, 12-27 23:18",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "key",
+   "key": "ctrl+s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "0 Hatch region",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Datum"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "1 Datum",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Geometric tolerance"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "2 Geometric tolerance",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Surface finish symbol"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "3 Surface finish symbol",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Weld symbol"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "4 Weld symbol",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "5 Section view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Detail view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "6 Detail view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "7 Insert view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Table"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "8 Table",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole table"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "9 Hole table",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "BOM table"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "10 BOM table",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Custom table"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "11 Custom table",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Crop view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "12 Crop view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Break view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "13 Break view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Format painter"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "14 Format painter",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "15 Callout",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "16 Hatch region",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

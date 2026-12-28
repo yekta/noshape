@@ -1,0 +1,3286 @@
+{
+ "scenario": "hm1227-drw-panelchain--t1",
+ "recorded": "2026-12-28T00:13:46.597Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "a76150d2c35c4cace776605c",
+  "start": "block-drawing",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (5)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s"
+   },
+   "ok": true,
+   "ti": 230624,
+   "pointer": {
+    "at": [
+     1000,
+     20
+    ],
+    "hover": [],
+    "element": "div.navbar-document-and-workspace-names.os-row"
+   },
+   "tdown": 230631,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 245726,
+   "te": 245726,
+   "shot": "hm1227-drw-panelchain--t1-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 246000,
+   "state": null,
+   "quick": true,
+   "t": 247205,
+   "te": 247205
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 247205,
+   "tmove": 247286,
+   "moves": 2,
+   "mt": [
+    247286,
+    247308,
+    247324,
+    247341,
+    247364,
+    247376,
+    247391,
+    247407,
+    247423,
+    247440,
+    247456,
+    247473,
+    247490,
+    247507,
+    247523,
+    247540,
+    247556,
+    247573,
+    247590,
+    247606,
+    247623,
+    247639,
+    247656,
+    247673,
+    247690,
+    247706,
+    247734,
+    247757,
+    247774,
+    247791,
+    247808,
+    247861,
+    247876,
+    247891,
+    247948,
+    247960,
+    247974,
+    248034,
+    248058,
+    248074,
+    248133,
+    248228,
+    248241,
+    248304,
+    248327,
+    248422,
+    248486,
+    248552,
+    248575,
+    248842
+   ],
+   "tdown": 248842,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 248884,
+   "te": 248884
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 248884,
+   "state": null,
+   "quick": true,
+   "t": 251095,
+   "te": 251095
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "0 Hatch region",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 251095,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49f9o",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "ANSI",
+       "ISO"
+      ],
+      "box": [
+       252,
+       36,
+       268,
+       382
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       319,
+       207,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       319,
+       241,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 251108,
+   "te": 251108
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Datum"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 251108,
+   "tmove": 251187,
+   "moves": 2,
+   "mt": [
+    251187,
+    251260,
+    251277,
+    251293,
+    251346,
+    251371,
+    251385,
+    251400,
+    251451,
+    251530,
+    251596,
+    251606,
+    251702,
+    251724,
+    251770,
+    251792,
+    251808,
+    251870,
+    251891,
+    251908,
+    251959,
+    251974,
+    252025,
+    252043,
+    252057,
+    252104,
+    252126,
+    252141,
+    252195,
+    252207,
+    252256,
+    252275,
+    252291,
+    252336,
+    252358,
+    252374,
+    252426,
+    252442,
+    252459,
+    252517,
+    252541,
+    252559,
+    252573,
+    252616,
+    252642,
+    252657,
+    252713,
+    252724,
+    252741,
+    252839,
+    252857,
+    252902,
+    252925,
+    252940,
+    252994,
+    253012,
+    253025,
+    253041,
+    253088,
+    253110,
+    253149,
+    253214,
+    253226,
+    253241,
+    253287,
+    253307,
+    253324,
+    253376,
+    253392,
+    253407,
+    253469,
+    253491,
+    253508,
+    253569,
+    253591,
+    253680,
+    253693,
+    253707,
+    253790,
+    253809,
+    253825,
+    253890,
+    253970,
+    253992,
+    254008,
+    254061,
+    254076,
+    254344
+   ],
+   "tdown": 254344,
+   "at": [
+    618,
+    59
+   ],
+   "atExact": [
+    618,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 254369,
+   "te": 254369
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 254369,
+   "state": null,
+   "quick": true,
+   "t": 256578,
+   "te": 256578
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "1 Datum",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 256578,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49fk1",
+      "title": [
+       "Datum",
+       "Datum",
+       "Datum target",
+       "Label"
+      ],
+      "box": [
+       252,
+       36,
+       265,
+       88
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Datum"
+    ],
+    "edit": [
+     [
+      [
+       296,
+       94,
+       206,
+       26
+      ],
+      "A",
+      true
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 256605,
+   "te": 256605
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Geometric tolerance"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 256606,
+   "tmove": 256731,
+   "moves": 2,
+   "mt": [
+    256732,
+    256745,
+    256758,
+    256782,
+    257042
+   ],
+   "tdown": 257042,
+   "at": [
+    650,
+    59
+   ],
+   "atExact": [
+    650,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 257080,
+   "te": 257080
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 257080,
+   "state": null,
+   "quick": true,
+   "t": 259286,
+   "te": 259286
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "2 Geometric tolerance",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 259287,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog xenon-gdt-dlg modal",
+      "id": "o1x49fq8",
+      "title": [
+       "Geometric tolerance",
+       "Prefix",
+       "Type",
+       "Tolerance"
+      ],
+      "box": [
+       252,
+       36,
+       726,
+       234
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Geometric tolerance"
+    ],
+    "edit": [
+     [
+      [
+       261,
+       73,
+       708,
+       28
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       270,
+       135,
+       55,
+       32
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       423,
+       136,
+       75,
+       30
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       498,
+       136,
+       55,
+       30
+      ],
+      "",
+      true
+     ],
+     [
+      [
+       553,
+       136,
+       75,
+       30
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       660,
+       135,
+       55,
+       32
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       739,
+       135,
+       55,
+       32
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       818,
+       135,
+       55,
+       32
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       905,
+       135,
+       55,
+       32
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       261,
+       227,
+       708,
+       28
+      ],
+      "",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 259306,
+   "te": 259306
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Surface finish symbol"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 259306,
+   "tmove": 259387,
+   "moves": 2,
+   "mt": [
+    259387,
+    259408,
+    259436,
+    259461,
+    259748
+   ],
+   "tdown": 259748,
+   "at": [
+    682,
+    59
+   ],
+   "atExact": [
+    682,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 259796,
+   "te": 259797
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 259797,
+   "state": null,
+   "quick": true,
+   "t": 262001,
+   "te": 262001
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "3 Surface finish symbol",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262001,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49g6b",
+      "title": [
+       "Surface finish",
+       "Type",
+       "All around",
+       "( )"
+      ],
+      "box": [
+       252,
+       36,
+       300,
+       228
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Surface finish symbol"
+    ],
+    "edit": [
+     [
+      [
+       258,
+       109,
+       80,
+       30
+      ],
+      "",
+      true
+     ],
+     [
+      [
+       258,
+       149,
+       80,
+       30
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       258,
+       189,
+       80,
+       30
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       421,
+       109,
+       120,
+       30
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       421,
+       153,
+       120,
+       30
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       421,
+       189,
+       120,
+       30
+      ],
+      "",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 262016,
+   "te": 262016
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Weld symbol"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262016,
+   "tmove": 262109,
+   "moves": 2,
+   "mt": [
+    262109,
+    262125,
+    262141,
+    262159,
+    262428
+   ],
+   "tdown": 262428,
+   "at": [
+    714,
+    59
+   ],
+   "atExact": [
+    714,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 262453,
+   "te": 262453
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262453,
+   "state": null,
+   "quick": true,
+   "t": 264659,
+   "te": 264659
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "4 Weld symbol",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 264660,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49gaq",
+      "title": [
+       "Weld symbol",
+       "Flip symbol",
+       "Joint spacer",
+       "Stagger"
+      ],
+      "box": [
+       252,
+       36,
+       537,
+       250
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Weld symbol"
+    ],
+    "edit": [
+     [
+      [
+       263,
+       166,
+       100,
+       60
+      ],
+      "",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 264679,
+   "te": 264679
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Section view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 264679,
+   "tmove": 264775,
+   "moves": 2,
+   "mt": [
+    264775,
+    264791,
+    264812,
+    264826,
+    264915,
+    264967,
+    264989,
+    265002,
+    265096,
+    265114,
+    265207,
+    265314,
+    265324,
+    265341,
+    265448,
+    265460,
+    265476,
+    265621,
+    265645,
+    265751,
+    265780,
+    265792,
+    265888,
+    265908,
+    266049,
+    266079,
+    266096,
+    266188,
+    266207,
+    266313,
+    266328,
+    266342,
+    266431,
+    266442,
+    266461,
+    266580,
+    266592,
+    266616,
+    266728,
+    266740,
+    266758,
+    266776,
+    266857,
+    266879,
+    267143
+   ],
+   "tdown": 267143,
+   "at": [
+    283,
+    59
+   ],
+   "atExact": [
+    283,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 267177,
+   "te": 267178
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 267178,
+   "state": null,
+   "quick": true,
+   "t": 269382,
+   "te": 269382
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "5 Section view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 269383,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49grb",
+      "title": [
+       "Section view",
+       "Vertical",
+       "Horizontal",
+       "Angular"
+      ],
+      "box": [
+       252,
+       36,
+       200,
+       173
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Section view",
+     "Edit cutting line"
+    ],
+    "edit": [
+     [
+      [
+       256,
+       94,
+       192,
+       26
+      ],
+      "A",
+      true
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 269397,
+   "te": 269397
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Detail view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 269397,
+   "tmove": 269502,
+   "moves": 2,
+   "mt": [
+    269502,
+    269527,
+    269546,
+    269563,
+    269714,
+    269750,
+    269771,
+    269854,
+    269951,
+    269977,
+    270244
+   ],
+   "tdown": 270244,
+   "at": [
+    379,
+    59
+   ],
+   "atExact": [
+    379,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 270280,
+   "te": 270280
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 270280,
+   "state": null,
+   "quick": true,
+   "t": 272487,
+   "te": 272487
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "6 Detail view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 272487,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49gua",
+      "title": [
+       "Detail view",
+       "Create circle",
+       "View scale",
+       "View label"
+      ],
+      "box": [
+       252,
+       36,
+       200,
+       226
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Detail view",
+     "Circle"
+    ],
+    "edit": [
+     [
+      [
+       344,
+       129,
+       85,
+       24
+      ],
+      "",
+      false
+     ],
+     [
+      [
+       339,
+       155,
+       110,
+       26
+      ],
+      "A",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 272505,
+   "te": 272505
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Insert view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 272505,
+   "tmove": 272603,
+   "moves": 2,
+   "mt": [
+    272603,
+    272623,
+    272643,
+    272658,
+    272730,
+    272781,
+    272814,
+    272897,
+    272907,
+    273023,
+    273040,
+    273121,
+    273141,
+    273157,
+    273208,
+    273223,
+    273241,
+    273296,
+    273306,
+    273369,
+    273641
+   ],
+   "tdown": 273641,
+   "at": [
+    187,
+    59
+   ],
+   "atExact": [
+    187,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 273674,
+   "te": 273674
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 273674,
+   "state": null,
+   "quick": true,
+   "t": 275880,
+   "te": 275880
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "7 Insert view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 275880,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49gzv",
+      "title": [
+       "Insert view",
+       "Insert",
+       "start block Copy 7 Part 1",
+       "View orientation"
+      ],
+      "box": [
+       252,
+       36,
+       247,
+       198
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Insert view"
+    ],
+    "edit": [
+     [
+      [
+       367,
+       124,
+       108,
+       24
+      ],
+      "1:1 (Sheet)",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 275897,
+   "te": 275897
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 275897,
+   "tmove": 275970,
+   "moves": 2,
+   "mt": [
+    275970,
+    275990,
+    276008,
+    276024,
+    276086,
+    276126,
+    276146,
+    276159,
+    276236,
+    276258,
+    276274,
+    276341,
+    276358,
+    276375,
+    276429,
+    276445,
+    276458,
+    276526,
+    276542,
+    276558,
+    276619,
+    276641,
+    276657,
+    276713,
+    276723,
+    276802,
+    276826,
+    276921,
+    276944,
+    276957,
+    276976,
+    277041,
+    277058,
+    277118,
+    277141,
+    277192,
+    277206,
+    277252,
+    277274,
+    277290,
+    277338,
+    277357,
+    277375,
+    277439,
+    277456,
+    277532,
+    277558,
+    277574,
+    277654,
+    277676,
+    277690,
+    277756,
+    277774,
+    277791,
+    277858,
+    277874,
+    277892,
+    277954,
+    278045,
+    278060,
+    278076,
+    278151,
+    278207,
+    278223,
+    278241,
+    278256,
+    278307,
+    278323,
+    278590
+   ],
+   "tdown": 278590,
+   "at": [
+    858,
+    59
+   ],
+   "atExact": [
+    858,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 278626,
+   "te": 278626
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 278626,
+   "state": null,
+   "quick": true,
+   "t": 280831,
+   "te": 280831
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "8 Table",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 280831,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49h77",
+      "title": [
+       "Table",
+       "Rows",
+       "Columns",
+       "Title row"
+      ],
+      "box": [
+       252,
+       36,
+       200,
+       200
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Table"
+    ],
+    "edit": [
+     [
+      [
+       327,
+       68,
+       121,
+       26
+      ],
+      "2",
+      true
+     ],
+     [
+      [
+       327,
+       96,
+       121,
+       26
+      ],
+      "2",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 280844,
+   "te": 280844
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hole table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 280844,
+   "tmove": 280896,
+   "moves": 2,
+   "mt": [
+    280896,
+    280905,
+    280923,
+    280940,
+    280998,
+    281023,
+    281044,
+    281095,
+    281158,
+    281174,
+    281439
+   ],
+   "tdown": 281439,
+   "at": [
+    954,
+    59
+   ],
+   "atExact": [
+    954,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 281493,
+   "te": 281493
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 281493,
+   "state": null,
+   "quick": true,
+   "t": 283698,
+   "te": 283698
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "9 Hole table",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 283698,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49h8o",
+      "title": [
+       "Hole table",
+       "Show location data",
+       "Location precision",
+       "0"
+      ],
+      "box": [
+       252,
+       36,
+       200,
+       230
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hole table"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 283714,
+   "te": 283714
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "BOM table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 283714,
+   "tmove": 283803,
+   "moves": 2,
+   "mt": [
+    283803,
+    283823,
+    283841,
+    283857,
+    283932,
+    283951,
+    283971,
+    284248
+   ],
+   "tdown": 284248,
+   "at": [
+    890,
+    59
+   ],
+   "atExact": [
+    890,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 284300,
+   "te": 284300
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 284301,
+   "state": null,
+   "quick": true,
+   "t": 286506,
+   "te": 286506
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "10 BOM table",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 286506,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hbp",
+      "title": [
+       "BOM table",
+       "Insert",
+       "Template",
+       "Follow assembly"
+      ],
+      "box": [
+       252,
+       36,
+       210,
+       204
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "BOM table"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 286522,
+   "te": 286522
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Custom table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 286522,
+   "tmove": 286587,
+   "moves": 2,
+   "mt": [
+    286588,
+    286606,
+    286624,
+    286640,
+    286713,
+    286736,
+    286755,
+    286887,
+    286966,
+    286990,
+    287257
+   ],
+   "tdown": 287257,
+   "at": [
+    986,
+    59
+   ],
+   "atExact": [
+    986,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 287290,
+   "te": 287290
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 287290,
+   "state": null,
+   "quick": true,
+   "t": 289495,
+   "te": 289495
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "11 Custom table",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 289495,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hf9",
+      "title": [
+       "Custom table",
+       "Add",
+       "start block Copy 7",
+       "Insert"
+      ],
+      "box": [
+       252,
+       36,
+       210,
+       176
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Custom table"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 289509,
+   "te": 289509
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Crop view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 289509,
+   "tmove": 289588,
+   "moves": 2,
+   "mt": [
+    289588,
+    289606,
+    289627,
+    289640,
+    289733,
+    289760,
+    289782,
+    289852,
+    289873,
+    289890,
+    289906,
+    289966,
+    289991,
+    290006,
+    290123,
+    290144,
+    290157,
+    290269,
+    290290,
+    290307,
+    290381,
+    290406,
+    290424,
+    290441,
+    290517,
+    290586,
+    290607,
+    290624,
+    290711,
+    290723,
+    290790,
+    290806,
+    290902,
+    290924,
+    290940,
+    291044,
+    291058,
+    291073,
+    291174,
+    291190,
+    291206,
+    291270,
+    291289,
+    291365,
+    291390,
+    291406,
+    291516,
+    291541,
+    291559,
+    291651,
+    291764,
+    291903,
+    291925,
+    291941,
+    292031,
+    292308
+   ],
+   "tdown": 292308,
+   "at": [
+    443,
+    59
+   ],
+   "atExact": [
+    443,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 292351,
+   "te": 292351
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 292351,
+   "state": null,
+   "quick": true,
+   "t": 294559,
+   "te": 294559
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "12 Crop view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 294559,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hgo",
+      "title": [
+       "Crop view",
+       "Create closed profile"
+      ],
+      "box": [
+       252,
+       36,
+       200,
+       93
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Crop view",
+     "Spline"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 294578,
+   "te": 294578
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Break view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 294578,
+   "tmove": 294684,
+   "moves": 2,
+   "mt": [
+    294684,
+    294707,
+    294725,
+    294745,
+    295017
+   ],
+   "tdown": 295017,
+   "at": [
+    411,
+    59
+   ],
+   "atExact": [
+    411,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 295077,
+   "te": 295077
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 295077,
+   "state": null,
+   "quick": true,
+   "t": 297284,
+   "te": 297284
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "13 Break view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 297284,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hi2",
+      "title": [
+       "Break view",
+       "Vertical",
+       "Horizontal",
+       "Zig zag"
+      ],
+      "box": [
+       252,
+       36,
+       228,
+       116
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Break view"
+    ],
+    "edit": [
+     [
+      [
+       334,
+       122,
+       114,
+       26
+      ],
+      "0.5",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 297301,
+   "te": 297301
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Format painter"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 297301,
+   "tmove": 297386,
+   "moves": 2,
+   "mt": [
+    297386,
+    297406,
+    297425,
+    297441,
+    297578,
+    297623,
+    297650,
+    297778,
+    297790,
+    297920,
+    297942,
+    297960,
+    298142,
+    298294,
+    298311,
+    298448,
+    298473,
+    298543,
+    298557,
+    298573,
+    298637,
+    298657,
+    298772,
+    298790,
+    298806,
+    298895,
+    298906,
+    298923,
+    298990,
+    299007,
+    299024,
+    299144,
+    299160,
+    299178,
+    299263,
+    299272,
+    299344,
+    299358,
+    299445,
+    299456,
+    299560,
+    299576,
+    299676,
+    299690,
+    299748,
+    299772,
+    299830,
+    299841,
+    299856,
+    299922,
+    299941,
+    299956,
+    300012,
+    300024,
+    300039,
+    300117,
+    300142,
+    300159,
+    300174,
+    300243,
+    300257,
+    300275,
+    300371,
+    300446,
+    300456,
+    300479,
+    300490,
+    300570,
+    300591,
+    300607,
+    300680,
+    300691,
+    300706,
+    300784,
+    300807,
+    300825,
+    300889,
+    300910,
+    300924,
+    301012,
+    301026,
+    301126,
+    301142,
+    301240,
+    301255,
+    301364,
+    301391,
+    301490,
+    301505,
+    301632,
+    301658,
+    301759,
+    301773,
+    301886,
+    301907,
+    301990,
+    302006,
+    302023,
+    302041,
+    302138,
+    302234,
+    302259,
+    302273,
+    302344,
+    302356,
+    302526,
+    302540,
+    302556,
+    302649,
+    302674,
+    302689,
+    302767,
+    302791,
+    302809,
+    302824,
+    302943,
+    302957,
+    303056,
+    303072,
+    303184,
+    303207,
+    303275,
+    303288,
+    303352,
+    303374,
+    303389,
+    303505,
+    303524,
+    303791
+   ],
+   "tdown": 303791,
+   "at": [
+    1686,
+    59
+   ],
+   "atExact": [
+    1686,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 303831,
+   "te": 303831
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 303831,
+   "state": null,
+   "quick": true,
+   "t": 306035,
+   "te": 306035
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "14 Format painter",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 306035,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hjg",
+      "title": [
+       "Format painter",
+       "Select an annotation or dimension to apply style, tolerance/precision, and content",
+       "Paste style",
+       "Paste tolerance and precision"
+      ],
+      "box": [
+       252,
+       36,
+       447,
+       132
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Format painter"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 306049,
+   "te": 306049
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Callout"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 306050,
+   "tmove": 306114,
+   "moves": 2,
+   "mt": [
+    306114,
+    306139,
+    306157,
+    306173,
+    306239,
+    306274,
+    306285,
+    306300,
+    306373,
+    306387,
+    306402,
+    306411,
+    306467,
+    306555,
+    306713,
+    306741,
+    306759,
+    306883,
+    306909,
+    307005,
+    307025,
+    307039,
+    307127,
+    307141,
+    307156,
+    307279,
+    307291,
+    307306,
+    307395,
+    307406,
+    307470,
+    307490,
+    307507,
+    307566,
+    307654,
+    307674,
+    307691,
+    307768,
+    307841,
+    307857,
+    307873,
+    307930,
+    307939,
+    308006,
+    308023,
+    308093,
+    308107,
+    308122,
+    308238,
+    308257,
+    308310,
+    308323,
+    308339,
+    308389,
+    308405,
+    308423,
+    308488,
+    308550,
+    308573,
+    308589,
+    308648,
+    308673,
+    308689,
+    308752,
+    308773,
+    308789,
+    308853,
+    308875,
+    308892,
+    309005,
+    309022,
+    309108,
+    309125,
+    309140,
+    309244,
+    309257,
+    309274,
+    309344,
+    309357,
+    309374,
+    309454,
+    309574,
+    309590,
+    309605,
+    309669,
+    309690,
+    309956
+   ],
+   "tdown": 309956,
+   "at": [
+    826,
+    59
+   ],
+   "atExact": [
+    826,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 309991,
+   "te": 309991
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 309992,
+   "state": null,
+   "quick": true,
+   "t": 312197,
+   "te": 312197
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "15 Callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 312197,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hmf",
+      "title": [
+       "Callout",
+       "None",
+       "Circle",
+       "Diamond"
+      ],
+      "box": [
+       252,
+       36,
+       364,
+       222
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Callout"
+    ],
+    "edit": [
+     [
+      [
+       256,
+       98,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       349,
+       128,
+       170,
+       66
+      ],
+      "\n",
+      true
+     ],
+     [
+      [
+       529,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       198,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       303,
+       227,
+       75,
+       26
+      ],
+      "0.1200",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 312212,
+   "te": 312212
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 312213,
+   "tmove": 312296,
+   "moves": 2,
+   "mt": [
+    312296,
+    312322,
+    312340,
+    312356,
+    312428,
+    312455,
+    312468,
+    312492,
+    312617,
+    312642,
+    312756,
+    312860,
+    312876,
+    312889,
+    312995,
+    313007,
+    313035,
+    313194,
+    313206,
+    313223,
+    313298,
+    313322,
+    313374,
+    313389,
+    313406,
+    313473,
+    313489,
+    313505,
+    313565,
+    313589,
+    313606,
+    313623,
+    313695,
+    313706,
+    313723,
+    313795,
+    313807,
+    313823,
+    313885,
+    313907,
+    313921,
+    313971,
+    313988,
+    314048,
+    314074,
+    314089,
+    314192,
+    314205,
+    314225,
+    314331,
+    314357,
+    314425,
+    314440,
+    314456,
+    314532,
+    314557,
+    314576,
+    314647,
+    314655,
+    314673,
+    314722,
+    314738,
+    314811,
+    314887,
+    314958,
+    314973,
+    315239
+   ],
+   "tdown": 315239,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 315275,
+   "te": 315275
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 315275,
+   "state": null,
+   "quick": true,
+   "t": 317482,
+   "te": 317482
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "16 Hatch region",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 317482,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "o1x49eyz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1x49hsr",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "ANSI",
+       "ISO"
+      ],
+      "box": [
+       252,
+       36,
+       268,
+       382
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       319,
+       207,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       319,
+       241,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 317498,
+   "te": 317498
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 317498,
+   "tdown": 317499,
+   "state": null,
+   "quick": true,
+   "t": 319018,
+   "te": 319018
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 319018,
+   "state": null,
+   "quick": true,
+   "t": 319724,
+   "te": 319724
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 319724,
+   "tdown": 319724,
+   "state": null,
+   "quick": true,
+   "t": 321236,
+   "te": 321236
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 321236,
+   "state": null,
+   "quick": true,
+   "t": 321942,
+   "te": 321942
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 321943,
+   "tdown": 321943,
+   "state": null,
+   "quick": true,
+   "t": 323456,
+   "te": 323456
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 323456,
+   "state": null,
+   "quick": true,
+   "t": 324461,
+   "te": 324461
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 324461,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-drw-panelchain--t1-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 340435,
+   "te": 340435
+  }
+ ],
+ "t0_epoch_ms": 1798416609692,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
