@@ -186,14 +186,37 @@ fn fit_surface_meets_its_tolerance_at_the_points() {
 }
 
 #[test]
+fn a_flat_fitted_surface_lies_along_its_points_longest_side() {
+    // Live batches 62 and 105, corners of a 40 x 30 x 10 mm block at 0.01 mm: the four top ones 1207.01 mm², three of
+    // them 1207.41 (their box turned along the long side), the front face's 405.01, three on a slope 1272.5008.
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let (a, b, c, d) = (mm(0.0, 0.0, 10.0), mm(40.0, 0.0, 10.0), mm(40.0, 30.0, 10.0), mm(0.0, 30.0, 10.0));
+    let low = [mm(0.0, 0.0, 0.0), mm(40.0, 0.0, 0.0), mm(40.0, 30.0, 0.0)];
+    let turned = [DVec3::new(-0.07, -19.27, 10.0), DVec3::new(54.47, 30.07, 10.0)];
+    let flat = [DVec3::new(-0.05, -0.05, 10.0), DVec3::new(40.05, 30.05, 10.0)];
+    let front = [DVec3::new(-0.05, 0.0, -0.05), DVec3::new(40.05, 0.0, 10.05)];
+    let slope = [DVec3::new(-0.0702, -18.5282, -0.0222), DVec3::new(55.4548, 30.0666, 16.1761)];
+    let cases: [(&[DVec3], f64, [DVec3; 2]); 4] =
+        [(&[a, b, c, d], 1207.01, flat), (&[a, b, c], 1207.41, turned), (&[low[0], a, b, low[1]], 405.01, front), (&[a, b, low[2]], 1272.5008, slope)];
+    for (points, live, [min, max]) in cases {
+        let fit = fit_surface(points, &[], &SurfaceFitOptions { tolerance: 1e-5, interpolate: true, smooth: false }).unwrap();
+        let got = area(&fit.face) * 1e6;
+        assert!((got - live).abs() < 0.01, "{points:?}: {got} mm², live {live}");
+        let on = fit.face.bounding_box(true).unwrap();
+        assert!((on.min * 1e3 - min).length() < 0.02 && (on.max * 1e3 - max).length() < 0.02, "{points:?}: {on:?}, live {min} {max}");
+    }
+}
+
+#[test]
 fn fit_surface_turns_onto_a_normal_in_its_plane() {
     // Live's cs-bspline-1203 / -vary-1203 takes: the top corners of a 40 x 30
     // block, the first (then the first two) with a normal along the front edge
     // (x), so the surface stands up there. Areas 1360.625 / 1327.968 mm², row
     // 1's box z -3.03..10.22; an 80 x 30 block 3436.731; the left edge's normal
     // (y) 1269.75, bulging up. Within 2.5% while the fit's constants are provisional.
+    let opts = SurfaceFitOptions { tolerance: 1e-2, ..SurfaceFitOptions::default() };
     let pts = [DVec3::new(0.0, 0.0, 10.0), DVec3::new(40.0, 0.0, 10.0), DVec3::new(40.0, 30.0, 10.0), DVec3::new(0.0, 30.0, 10.0)];
-    let fit = fit_surface(&pts, &[(0, DVec3::X)], &SurfaceFitOptions::default()).unwrap();
+    let fit = fit_surface(&pts, &[(0, DVec3::X)], &opts).unwrap();
     assert!(fit.max_deviation < 1e-6, "deviation {}", fit.max_deviation);
     let n = fit.face.normal_at_point(pts[0]).unwrap();
     assert!(n.dot(DVec3::X).abs() > 0.99, "normal at the corner {n}");
@@ -201,14 +224,14 @@ fn fit_surface_turns_onto_a_normal_in_its_plane() {
     assert!((b.min.z + 3.03).abs() < 0.4 && (b.max.z - 10.22).abs() < 0.3, "box {b:?}");
     let a = area(&fit.face);
     assert!((a - 1360.625).abs() < 13.6, "area {a}");
-    let both = fit_surface(&pts, &[(0, DVec3::X), (1, DVec3::X)], &SurfaceFitOptions::default()).unwrap();
+    let both = fit_surface(&pts, &[(0, DVec3::X), (1, DVec3::X)], &opts).unwrap();
     assert!(both.max_deviation < 1e-6, "deviation {}", both.max_deviation);
     let a = area(&both.face);
     assert!((a - 1327.968).abs() < 13.3, "area {a}");
     let wide = [DVec3::new(0.0, 0.0, 10.0), DVec3::new(80.0, 0.0, 10.0), DVec3::new(80.0, 30.0, 10.0), DVec3::new(0.0, 30.0, 10.0)];
-    let a = area(&fit_surface(&wide, &[(0, DVec3::X)], &SurfaceFitOptions::default()).unwrap().face);
+    let a = area(&fit_surface(&wide, &[(0, DVec3::X)], &opts).unwrap().face);
     assert!((a - 3436.731).abs() < 52.0, "wide area {a}");
-    let yedge = fit_surface(&pts, &[(0, DVec3::NEG_Y)], &SurfaceFitOptions::default()).unwrap();
+    let yedge = fit_surface(&pts, &[(0, DVec3::NEG_Y)], &opts).unwrap();
     let n = yedge.face.normal_at_point(pts[0]).unwrap();
     assert!(n.dot(DVec3::Y).abs() > 0.99, "normal at the corner {n}");
     let b = yedge.face.bounding_box(true).unwrap();

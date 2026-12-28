@@ -385,6 +385,12 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
         z = -z;
         x = -x;
     }
+    // Live lays the surface's box along the longest side of the points' outline (three of a block's corners: along
+    // their long side, 1207.41 mm²; cs-bspline-vary-1203 z5), 5 tolerances wider all round (0.05 mm at 0.01 mm).
+    if opts.interpolate {
+        x = longest_outline_side(points, &Plane::new(c, z, x)).unwrap_or(x);
+    }
+    let margin = if opts.interpolate { 5.0 * opts.tolerance } else { 0.0 };
     let frame = Plane::new(c, z, x);
     let local: Vec<(DVec2, f64)> = points.iter().map(|p| (frame.to_local(*p), frame.signed_distance(*p))).collect();
     let (mut lo, mut hi) = (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY));
@@ -396,6 +402,7 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
     if size.x < 1e-12 || size.y < 1e-12 {
         return Err(KernelError::invalid("the points do not span an area"));
     }
+    let (lo, hi, size) = (lo - DVec2::splat(margin), hi + DVec2::splat(margin), size + DVec2::splat(2.0 * margin));
     let base = match (opts.interpolate, opts.smooth) {
         (true, true) => 81.0,
         (true, false) => 49.0,
@@ -405,8 +412,7 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
     let aspect = size.x / size.y;
     let nx = ((base * aspect.sqrt()).round() as usize).clamp(5, 120);
     let ny = ((base / aspect.sqrt()).round() as usize).clamp(5, 120);
-    // One extra cell around the points keeps spline end effects outside
-    // them; the face is trimmed to the points' extent.
+    // One extra cell around the face keeps spline end effects outside it.
     let bounds = [lo.x, hi.x, lo.y, hi.y];
     let (dx, dy) = (size.x / (nx - 3) as f64, size.y / (ny - 3) as f64);
     let lo = lo - DVec2::new(dx, dy);
@@ -435,6 +441,34 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
     let face = grid_face(&frame, lo.x, dx, lo.y, dy, &heights, nx, ny, if opts.smooth { 5 } else { 8 }, opts.tolerance.max(1e-9), &bounds)?;
     let max_deviation = max_deviation(&face, points)?;
     Ok(SurfaceFit { face, max_deviation })
+}
+
+/// Direction of the longest side of the points' convex outline in the plane of `frame` (the first of equal ones).
+fn longest_outline_side(points: &[DVec3], frame: &Plane) -> Option<DVec3> {
+    let mut flat: Vec<DVec2> = points.iter().map(|p| frame.to_local(*p)).collect();
+    flat.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+    let half = |on: &mut dyn Iterator<Item = &DVec2>| {
+        let mut chain: Vec<DVec2> = Vec::new();
+        for p in on {
+            while let [.., a, b] = chain.as_slice()
+                && (*b - *a).perp_dot(*p - *b) <= 0.0
+            {
+                chain.pop();
+            }
+            chain.push(*p);
+        }
+        chain
+    };
+    let (lower, upper) = (half(&mut flat.iter()), half(&mut flat.iter().rev()));
+    let mut longest: Option<DVec2> = None;
+    for side in lower.windows(2).chain(upper.windows(2)).map(|w| w[1] - w[0]) {
+        if longest.is_none_or(|l| side.length() > l.length() * (1.0 + 1e-9)) {
+            longest = Some(side);
+        }
+    }
+    let side = longest?.try_normalize()?;
+    let side = if side.x < 0.0 { -side } else { side };
+    Some(frame.unit_x() * side.x + frame.unit_y() * side.y)
 }
 
 /// Eigen decomposition of a symmetric 3x3 matrix (cyclic Jacobi). Returns
@@ -565,8 +599,8 @@ fn provisional_energy_fit(normals: &[DVec3], size: DVec2) -> (f64, f64, f64) {
     (mu.powf(w), 1.005 + (turned - 1.005) * nx2, 1.005 + (turned - 1.005) * ny2)
 }
 
-/// Live's Constrained surface with a Normal in the points' plane: one bicubic 5 x 5 patch over the points' box
-/// (padded by 0.1% of its diagonal, 0.05 mm on live's 40 x 30), the minimiser of ∫|Suu|² + μ|Suv|² + μ²|Svv|²
+/// Live's Constrained surface with a Normal in the points' plane: one bicubic 5 x 5 patch over the surface's box,
+/// the minimiser of ∫|Suu|² + μ|Suv|² + μ²|Svv|²
 /// through the points, with Su and Sv fixed at each Normal's point (the frame turned onto the Normal).
 /// `None` when the system is singular.
 fn energy_patch(points: &[DVec3], normals: &[(usize, DVec3)], frame: &Plane, lo: DVec2, hi: DVec2) -> Option<Result<Shape>> {
@@ -574,8 +608,6 @@ fn energy_patch(points: &[DVec3], normals: &[(usize, DVec3)], frame: &Plane, lo:
     let (ex, ey, ez) = (frame.unit_x(), frame.unit_y(), frame.unit_normal());
     let in_plane_normals: Vec<DVec3> = normals.iter().map(|(_, n)| DVec3::new(n.dot(ex), n.dot(ey), n.dot(ez)).normalize_or_zero()).collect();
     let (mu, su, sv) = provisional_energy_fit(&in_plane_normals, hi - lo);
-    let pad = (hi - lo).length() * 1e-3;
-    let (lo, hi) = (lo - DVec2::splat(pad), hi + DVec2::splat(pad));
     let knots = |a: f64, b: f64| vec![a, a, a, a, (a + b) / 2.0, b, b, b, b];
     let (ku, kv) = (knots(lo.x, hi.x), knots(lo.y, hi.y));
     let row = |q: DVec2, du: usize, dv: usize| -> [f64; N * N] {
