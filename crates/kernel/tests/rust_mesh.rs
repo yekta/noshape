@@ -623,6 +623,14 @@ fn an_o_ring_revolved_from_a_disc_meshes_here_as_a_torus() {
     assert_hose_meshes_here(&ring);
 }
 
+/// The same with an oval disc: a surface of revolution closed both ways, meshed here too.
+#[test]
+fn an_oval_ring_revolved_from_an_ellipse_meshes_here() {
+    let profile = Segment2d::Ellipse { center: DVec2::new(10.0, 0.0) * MM, major_radius: 2.0 * MM, minor_radius: 1.5 * MM, rotation: 0.0 };
+    let oval = make_face_from_wire(&make_wire_2d(&Plane::new(DVec3::ZERO, DVec3::Y, DVec3::X), &[profile]).unwrap(), true).unwrap();
+    assert_hose_meshes_here(&revolve(&oval, DVec3::ZERO, DVec3::Z, TAU).unwrap().shape);
+}
+
 /// The display mesh cache lets go of faces no shape refers to any more (a closed document's, an edit's replaced
 /// ones): 200 boxes meshed one after another at two deflections (a view's and a thumbnail's: each face a key in two
 /// sets), each box dropped, leave at most a few hundred faces in each, not their 1200 (lead 11-16: each open of a
@@ -650,11 +658,25 @@ fn a_wall_beside_a_freeform_face_is_meshed_with_it() {
     let (nx, ny, step) = (13, 9, 0.004);
     let heights: Vec<f64> = (0..nx * ny).map(|k| 0.004 * ((k / ny) as f64 * 0.55).sin() + 0.003 * ((k % ny) as f64 * 0.7).cos()).collect();
     let sheet = bspline_surface_from_grid(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 0.0, step, 0.0, step, &heights, nx, ny, 5, 1e-5).unwrap();
-    let wall = thicken(&sheet, 0.002, 0.0).unwrap().shape;
+    assert_walls_mesh_here(&thicken(&sheet, 0.002, 0.0).unwrap().shape);
+}
+
+/// A thickened vase (a spline turned three quarters round an axis): its other wall runs beside a surface of revolution.
+#[test]
+fn a_wall_beside_a_revolved_face_is_meshed_with_it() {
+    let mm = |x: f64, z: f64| DVec3::new(x, 0.0, z) * MM;
+    let spline = make_interpolated_spline(&[mm(20.0, 0.0), mm(28.0, 12.0), mm(16.0, 28.0), mm(22.0, 40.0)], &[], false).unwrap();
+    let sheet = revolve(&make_wire(&[spline]).unwrap(), DVec3::ZERO, DVec3::Z, 0.75 * TAU).unwrap().shape;
+    assert_walls_mesh_here(&thicken(&sheet, 0.002, 0.0).unwrap().shape);
+}
+
+/// A wall of two faces beside each other, one OCCT's offset of the other, as it is, moved and mirrored: every face meshed
+/// here, on the right side of the other, closed and with its area.
+fn assert_walls_mesh_here(wall: &Shape) {
     assert!(wall.faces().iter().any(|f| matches!(f.face_surface().unwrap(), Surface::Offset { .. })), "no wall beside the face");
     let side = Plane::new(DVec3::new(0.01, 0.0, 0.0), DVec3::new(1.0, 1.0, 0.0).normalize(), DVec3::Z);
-    let places = [Transform::Translate(DVec3::new(0.0, 0.05, 0.02)), Transform::Mirror(side)].map(|t| transform(&wall, &t, false).unwrap().shape);
-    for (k, s) in [&wall, &places[0], &places[1]].into_iter().enumerate() {
+    let places = [Transform::Translate(DVec3::new(0.0, 0.05, 0.02)), Transform::Mirror(side)].map(|t| transform(wall, &t, false).unwrap().shape);
+    for (k, s) in [wall, &places[0], &places[1]].into_iter().enumerate() {
         let (faces, volume, whole) = (s.faces().len(), s.volume().unwrap(), surface_properties(s).unwrap().mass);
         for q in [6.0, 3.0, 1.0] {
             let m = tessellate(s, 1e-4 * q, TAU / 36.0 * q, true).unwrap();

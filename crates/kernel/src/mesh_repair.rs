@@ -53,7 +53,7 @@ fn edge(a: u32, b: u32) -> u64 {
 pub fn areas_differ(a: &Tessellation, scale: f64, b: &Tessellation) -> bool {
     let area = |t: &Tessellation, f: &FaceRange| -> f64 {
         let at = |i: u32| DVec3::from(t.positions[i as usize].map(f64::from));
-        t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].chunks_exact(3).map(|c| (at(c[1]) - at(c[0])).cross(at(c[2]) - at(c[0])).length() / 2.0).sum()
+        t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].as_chunks::<3>().0.iter().map(|&[a, b, c]| (at(b) - at(a)).cross(at(c) - at(a)).length() / 2.0).sum()
     };
     a.faces.len() != b.faces.len() || a.faces.iter().zip(&b.faces).any(|(f, g)| (area(a, f) / scale - area(b, g)).abs() > 0.02 * area(b, g))
 }

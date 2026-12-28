@@ -1709,6 +1709,40 @@ fn a_wall_beside_a_revolved_spline_is_meshed() {
     }
 }
 
+/// An oval turned round an axis beside it (an o-ring that isn't round): closed both ways, its two edges its own seams.
+/// Meshed here, with its area at every quality.
+#[test]
+fn a_ring_with_an_oval_section_is_meshed() {
+    use crate::nurbs::NurbsCurve;
+    let (big, w) = (0.05, 0.5f64.sqrt());
+    for (a, b) in [(0.0025, 0.0018), (0.002, 0.003), (0.012, 0.004)] {
+        let at = |k: usize| DVec3::new(big + a * [1.0, 1.0, 0.0, -1.0, -1.0, -1.0, 0.0, 1.0, 1.0][k], 0.0, b * [0.0, 1.0, 1.0, 1.0, 0.0, -1.0, -1.0, -1.0, 0.0][k]);
+        let knots = [0.0, 0.0, 0.0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1.0, 1.0, 1.0].map(|k| k * TAU).to_vec();
+        let oval = NurbsCurve { degree: 2, knots, poles: (0..9).map(at).collect(), weights: (0..9).map(|k| if k % 2 == 0 { 1.0 } else { w }).collect(), spans: Default::default() };
+        let v = vec![at(0)];
+        let e = vec![
+            MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: big + a }), v: [0, 0], t0: 0.0, t1: TAU },
+            MeshEdge { curve: Some(Curve::Nurbs { index: 0, t0: 0.0, t1: TAU }), v: [0, 0], t0: 0.0, t1: TAU },
+        ];
+        let steps = 20000;
+        let on = |i: usize| (TAU * i as f64 / steps as f64).sin_cos();
+        let whole: f64 = (0..steps).map(|i| (on(i), on(i + 1))).map(|((s, c), (t, d))| 0.5 * TAU * (2.0 * big + a * (c + d)) * (a * (d - c)).hypot(b * (t - s))).sum();
+        let curves = [oval];
+        // Its loop from either of its edges, either way round.
+        for uses in [[(0, false), (1, false), (0, true), (1, true)], [(1, false), (0, true), (1, true), (0, false)], [(0, true), (1, false), (0, false), (1, true)]] {
+            let uses = uses.map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+            let face = MeshFace { surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z, by: 0.0 }, loops: vec![uses.clone()] };
+            for q in [6.0, 3.0, 1.0, 0.24] {
+                let defl = Deflection { linear: 1e-4 * q, angular: TAU / 36.0 * q };
+                let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, ..Default::default() });
+                let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("{a} x {b} at {q}, {uses:?}: not meshed"));
+                let has: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+                assert!((has / whole - 1.0).abs() <= 1.05 * area_off(defl), "{a} x {b} at {q}: {:+.4} of {:.4}", has / whole - 1.0, area_off(defl));
+            }
+        }
+    }
+}
+
 /// A chamfer's corner whose inner end is a round of next to no radius (a 1 mm chamfer on a 1 mm round, 1e-10 off):
 /// its cone and the flat face beside it are meshed here, on the same nodes, each with its area.
 #[test]

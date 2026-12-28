@@ -1575,6 +1575,7 @@ struct Revolution<'a> {
     /// The curve's plane's direction away from the axis (u 0's).
     e0: DVec3,
     by: f64,
+    closed: bool,
     vknots: Vec<f64>,
 }
 
@@ -1585,7 +1586,9 @@ impl<'a> Revolution<'a> {
         let e0 = c.poles.iter().map(|&p| off(p)).max_by(|a, b| a.length().total_cmp(&b.length()))?.try_normalize()?;
         let mut vknots = c.knots.clone();
         vknots.dedup();
-        Some(Revolution { c, origin, axis, e0, by, vknots })
+        let (v0, v1) = c.range();
+        let closed = c.at(v0).distance(c.at(v1)) <= 1e-9 * c.poles.iter().map(|p| p.distance(origin)).fold(0.0, f64::max);
+        Some(Revolution { c, origin, axis, e0, by, closed, vknots })
     }
     /// The turned line's point and derivatives at `v` (the second one exact across the line only).
     fn line(&self, v: f64) -> [DVec3; 3] {
@@ -1598,21 +1601,9 @@ impl<'a> Revolution<'a> {
         let shrunk = 1.0 - self.by * c2.dot(across) / (speed * speed);
         [c + self.by * across, c1 * shrunk, c2 * shrunk]
     }
-    /// The parameter of a point `p` of the curve's plane on the line, and how far off it lies.
-    fn on_line(&self, p: DVec3) -> (f64, f64) {
-        let (v, far) = self.c.param_of(p);
-        if self.by == 0.0 {
-            return (v, far);
-        }
-        // (The curve's nearest point is the foot of the line's too, unless another stretch of the curve comes nearer.)
-        let off = |v: f64| (self.line(v)[0] - p).length();
-        let near = (v, off(v));
-        if near.1 <= 1e-9 * (1.0 + p.abs().max_element()) {
-            return near;
-        }
-        let ((v0, v1), n) = (self.c.range(), 16 * self.vknots.len());
-        let sample = |k: usize| v0 + (v1 - v0) * k as f64 / n as f64;
-        let mut v = (0..=n).map(sample).min_by(|&a, &b| off(a).total_cmp(&off(b))).unwrap_or(v);
+    /// The curve's nearest point to `p` from the one at `v` on, by Newton's steps.
+    fn foot(&self, p: DVec3, mut v: f64) -> f64 {
+        let (v0, v1) = self.c.range();
         for _ in 0..20 {
             let [c, c1, c2] = self.c.derivs(v);
             let step = (p - c).dot(c1) / (c1.length_squared() - (p - c).dot(c2));
@@ -1624,6 +1615,31 @@ impl<'a> Revolution<'a> {
                 break;
             }
         }
+        v
+    }
+    /// The parameter of a point `p` of the curve's plane on the line, and how far off it lies.
+    fn on_line(&self, p: DVec3) -> (f64, f64) {
+        let ((v0, v1), (mut v, mut far)) = (self.c.range(), self.c.param_of(p));
+        // (Just short of a closed curve's end its start is as near: from the end too.)
+        if self.closed && v == v0 {
+            let last = self.foot(p, v1);
+            let d = self.c.at(last).distance(p);
+            if d < far {
+                (v, far) = (last, d);
+            }
+        }
+        if self.by == 0.0 {
+            return (v, far);
+        }
+        // (The curve's nearest point is the foot of the line's too, unless another stretch of the curve comes nearer.)
+        let off = |v: f64| (self.line(v)[0] - p).length();
+        let near = (v, off(v));
+        if near.1 <= 1e-9 * (1.0 + p.abs().max_element()) {
+            return near;
+        }
+        let n = 16 * self.vknots.len();
+        let sample = |k: usize| v0 + (v1 - v0) * k as f64 / n as f64;
+        let v = self.foot(p, (0..=n).map(sample).min_by(|&a, &b| off(a).total_cmp(&off(b))).unwrap_or(v));
         let other = (v, off(v));
         if other.1 < near.1 { other } else { near }
     }
@@ -1672,6 +1688,13 @@ impl GridSurface for Revolution<'_> {
         }
         let back = self.origin + self.turn(x, (-u).sin_cos());
         let (v, _) = self.on_line(back);
+        // A closed curve's seam (an oval ring's) is at either end of it: the end nearer the last node.
+        let (v0, v1) = self.c.range();
+        let v = match seed {
+            Some(s) if self.closed && v - v0 <= 1e-7 * (v1 - v0) && s.y > 0.5 * (v0 + v1) => v1,
+            Some(s) if self.closed && v1 - v <= 1e-7 * (v1 - v0) && s.y < 0.5 * (v0 + v1) => v0,
+            _ => v,
+        };
         (DVec2::new(u, v), (GridSurface::at(self, u, v) - p).length())
     }
 }
@@ -2892,9 +2915,11 @@ struct Steps {
 }
 
 impl Steps {
-    /// A box that differs from this one by less than half a cell (a face again, its outline's steps finer).
+    /// A box that differs from this one by less than half a cell, or a small part of it (a face again, its outline's steps
+    /// finer): what lies past this one is as the cells at its side.
     fn serves(&self, lo: DVec2, hi: DVec2) -> bool {
-        let most = 0.5 * (self.hi - self.lo) / DVec2::new(self.nu as f64, self.nv as f64);
+        let part = |n: usize| (0.5 / n as f64).max(1.0 / 32.0);
+        let most = (self.hi - self.lo) * DVec2::new(part(self.nu), part(self.nv));
         (lo - self.lo).abs().cmple(most).all() && (hi - self.hi).abs().cmple(most).all()
     }
 }
@@ -3341,7 +3366,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     if !outline.steps.as_ref().is_some_and(|k| k.serves(lo, hi)) {
         outline.steps = Some(steps_over(s, lo, hi, defl)?);
     }
-    let Some(&Steps { lo, hi, su, sv, nu, nv, stretch, ref field }) = outline.steps.as_ref() else { return Err("no steps") };
+    let Some(&Steps { lo: from, hi: to, su, sv, nu, nv, stretch, ref field }) = outline.steps.as_ref() else { return Err("no steps") };
     let (w, h) = ((hi.x - lo.x) * su, (hi.y - lo.y) * sv);
     let flat = |q: DVec2| DVec2::new(q.x * su, q.y * sv / stretch);
     let raster = |a: f64, b: f64, lo: f64, hi: f64, n: usize| {
@@ -3352,8 +3377,8 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     };
     let asks = |c: &[f64; 4]| {
         let mut f = (f64::MAX, f64::MAX);
-        for j in raster(c[2], c[3], lo.y, hi.y, nv) {
-            for i in raster(c[0], c[1], lo.x, hi.x, nu) {
+        for j in raster(c[2], c[3], from.y, to.y, nv) {
+            for i in raster(c[0], c[1], from.x, to.x, nu) {
                 let g = field[j * nu + i];
                 f = (f.0.min(g.0), f.1.min(g.1));
             }
@@ -3478,6 +3503,17 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     let whole_face = whole.is_some();
     let refine = whole_face && !has_pole;
     let Some(mut triangles) = whole.or_else(lobes) else {
+        // (Where a node's parameters are another turn round from the last one's, finer steps don't help.)
+        let folded = rings.iter().any(|r| {
+            (0..r.len()).any(|k| {
+                let (a, b) = (r[k], r[(k + 1) % r.len()]);
+                let (between, long) = ((uv[a] + uv[b]) * 0.5, points[a].distance(points[b]));
+                s.at(between.x, between.y).distance((points[a] + points[b]) * 0.5) > long + 2.0 * off
+            })
+        });
+        if folded {
+            return Err("an outline folded over itself");
+        }
         outline.tangled = true;
         outline.crossed.extend(crossed_steps(&all, face, &edge_nodes));
         return Err("the triangulation failed");
