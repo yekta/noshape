@@ -418,6 +418,12 @@ impl Shape {
         ffi::faces_valid(self.raw(), faces).unwrap_or(false)
     }
 
+    /// How far an edge's curve ends from its vertex, at most (metres). A Boolean can merge far apart vertices into one
+    /// whose tolerance spans the stretch between them: [`Shape::is_valid`] and [`Shape::open_edges`] let that by.
+    pub fn largest_end_gap(&self) -> f64 {
+        ffi::largest_end_gap(self.raw()).unwrap_or(0.0)
+    }
+
     /// Whether faces of the shape intersect each other (BOPAlgo_ArgumentAnalyzer
     /// self-interference check; BRepCheck doesn't see this, e.g. a sweep whose
     /// bend is tighter than its profile). ~10 ms on small parts.
