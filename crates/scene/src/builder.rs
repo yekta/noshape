@@ -1710,10 +1710,18 @@ pub fn edge_lods(m: &noshape_model::display::MeshBuffers, up: &Uploader) -> Vec<
 /// (shared by two of its triangles) whose two facets aren't coplanar, with
 /// both facet normals; the renderer draws the ones where one facet faces
 /// the viewer and the other doesn't, like the part's edges (`PART_EDGE_WIDTH`).
+/// Where a face closes on itself (a cylinder's seam) each side has vertices of
+/// its own, so those are paired by position.
 pub fn silhouette_edges(m: &noshape_model::display::MeshBuffers) -> SilhouetteData {
     let mut out = SilhouetteData::default();
     let p = |i: u32| glam::Vec3::from_array(m.positions[i as usize]);
+    let candidate = |out: &mut SilhouetteData, fi: usize, (a, b): (u32, u32), n1: glam::Vec3, n2: glam::Vec3| {
+        if n1.dot(n2) < 1.0 - 1e-6 {
+            out.segments.push(SilhouetteSegment { a: m.positions[a as usize], b: m.positions[b as usize], n1: n1.into(), n2: n2.into(), pick_id: fi as u32 + 1, width: noshape_render::scene::PART_EDGE_WIDTH });
+        }
+    };
     for (fi, &(start, count)) in m.face_ranges.iter().enumerate() {
+        let before = out.segments.len();
         let tris = m.indices[start as usize..(start + count) as usize].as_chunks::<3>().0;
         // Each side by its (smaller, larger) vertex index: the first
         // triangle's normal, until the second one comes.
@@ -1729,11 +1737,28 @@ pub fn silhouette_edges(m: &noshape_model::display::MeshBuffers) -> SilhouetteDa
             for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
                 let key = (a.min(b), a.max(b));
                 match open.remove(&key) {
-                    Some(other) if other.dot(n) < 1.0 - 1e-6 => out.segments.push(SilhouetteSegment { a: m.positions[a as usize], b: m.positions[b as usize], n1: other.into(), n2: n.into(), pick_id: fi as u32 + 1, width: noshape_render::scene::PART_EDGE_WIDTH }),
-                    Some(_) => {}
+                    Some(other) => candidate(&mut out, fi, (a, b), other, n),
                     None => {
                         open.insert(key, n);
                     }
+                }
+            }
+        }
+        if out.segments.len() == before {
+            continue;
+        }
+        let q = |i: u32| m.positions[i as usize].map(|v| (f64::from(v) * 1e6).round() as i64);
+        let mut seam: HashMap<EdgeKey, glam::Vec3> = HashMap::new();
+        for (key, n) in open {
+            let (qa, qb) = (q(key.0), q(key.1));
+            if qa == qb {
+                continue;
+            }
+            let place = if qa <= qb { (qa, qb) } else { (qb, qa) };
+            match seam.remove(&place) {
+                Some(other) => candidate(&mut out, fi, key, other, n),
+                None => {
+                    seam.insert(place, n);
                 }
             }
         }

@@ -17,9 +17,8 @@ use noshape_render::renderer::{RenderParams, Renderer};
 use noshape_scene::builder::{self, DisplayMode, GpuCache, SceneOptions};
 use noshape_units::{ExprValue, UnitPrefs};
 
-#[test]
-fn cylinder_sides_show_silhouettes() {
-    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
+/// A cylinder, 20 mm across and 20 mm high.
+fn cylinder() -> noshape_model::display::StudioDisplay {
     let units = UnitPrefs::default();
     let mut ps = PartStudio::new();
     let mut sk = noshape_sketch::Sketch::new();
@@ -35,9 +34,29 @@ fn cylinder_sides_show_silhouettes() {
     ex.params.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sid, key }]));
     ex.params.set("depth", ParamValue::Expr(ExprValue::new("20 mm")));
     ps.features.push(ex);
-    let out = regen(&ps);
-    assert_eq!(out.display.bodies.len(), 1);
-    let candidates = builder::silhouette_edges(&out.display.bodies[0].mesh);
+    let display = regen(&ps).display;
+    assert_eq!(display.bodies.len(), 1);
+    display
+}
+
+/// A cylinder's face closes on itself at its seam, where each side has vertices of its own: in a straight Front view that
+/// was the side that had no line.
+#[test]
+fn a_cylinder_has_a_side_at_its_seam_too() {
+    let display = cylinder();
+    let mesh = &display.bodies[0].mesh;
+    let round = |p: [f32; 3]| [p[0], p[1]].map(|v| (f64::from(v) * 1e6).round() as i64);
+    let sides: std::collections::HashSet<_> = builder::silhouette_edges(mesh).segments.iter().filter(|s| round(s.a) == round(s.b)).map(|s| round(s.a)).collect();
+    let corners: std::collections::HashSet<_> = mesh.positions.iter().map(|&p| round(p)).filter(|p| (p[0] as f64).hypot(p[1] as f64) > 9_990.0).collect();
+    assert!(corners.len() >= 12, "{} corners", corners.len());
+    assert!(sides == corners, "no line at {:?}", corners.difference(&sides).collect::<Vec<_>>());
+}
+
+#[test]
+fn cylinder_sides_show_silhouettes() {
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
+    let display = cylinder();
+    let candidates = builder::silhouette_edges(&display.bodies[0].mesh);
     assert!(!candidates.segments.is_empty(), "the curved face has silhouette candidates");
 
     let style = noshape_scene::png::viewport_style(&noshape_scene::GraphicsPrefs::default());
@@ -46,7 +65,7 @@ fn cylinder_sides_show_silhouettes() {
     let mut frames = Vec::new();
     for mode in [DisplayMode::ShadedWithEdges, DisplayMode::Shaded] {
         let mut cache = GpuCache::default();
-        let built = builder::build(&out.display, &SceneOptions { display_mode: mode, show_planes: false, show_origin: false, show_sketches: false, ..Default::default() }, &mut cache, &up);
+        let built = builder::build(&display, &SceneOptions { display_mode: mode, show_planes: false, show_origin: false, show_sketches: false, ..Default::default() }, &mut cache, &up);
         // Onshape's backface silhouettes: one pass for the solid, with edges only.
         let back = built.scene.instances.iter().filter(|i| i.back_silhouette).count();
         assert_eq!(back, usize::from(mode == DisplayMode::ShadedWithEdges), "{mode:?}: backface silhouette instances");
