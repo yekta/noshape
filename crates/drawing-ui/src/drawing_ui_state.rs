@@ -567,14 +567,16 @@ impl DrawingEditor {
             Tool::DatumTarget { anchor: Some(PickedPoint { view, .. }) } if *view != noshape_model::drawing::SHEET_VIEW => selection.push(("EDGE+".into(), self.ui_view_name(*view))),
             // A datum's edge until it is placed (drw-datum).
             Tool::Datum { anchor: Some(_) } if let Some((v, _)) = self.datum_at => selection.push(("EDGE".into(), self.ui_view_name(v))),
-            // The edge the last symbol was placed on (drw-surface-finish).
+            // The edge the last symbol was placed on (drw-surface-finish), before the first one the edge a click would take (live2
+            // hm1227-drw-symdrag2 and -symdrag3 s4).
             Tool::SurfaceFinish => {
                 let last = match &self.panel { Some(Panel::SurfaceFinish { placed, .. }) => placed.last().copied(), _ => None };
                 let on = last.and_then(|id| self.current_sheet().annotations.iter().find(|a| a.id == id)).and_then(|a| match &a.kind {
                     AnnotationKind::SurfaceFinish { on: Some((v, ..)), .. } => Some(*v),
                     _ => None,
                 });
-                if let Some(v) = on {
+                let lit = if last.is_none() { self.hovered_edge().map(|(v, _)| v) } else { on };
+                if let Some(v) = lit.filter(|v| *v != noshape_model::drawing::SHEET_VIEW) {
                     selection.push(("EDGE".into(), self.ui_view_name(v)));
                 }
             }
