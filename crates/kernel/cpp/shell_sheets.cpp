@@ -144,7 +144,8 @@ occ::handle<Geom_Surface> offset_of(const occ::handle<Geom_Surface>& on, const d
 }
 
 // A sheet on a surface closed round on itself where another sheet's edge lies too, on a copy of its own: the fuse takes
-// that edge as it runs there, a whole turn off this sheet, and its pieces come out turned.
+// that edge as it runs there, a whole turn off this sheet, and its pieces come out turned. So too the two sheets a fold
+// parts: the edge they cross at has one curve on a surface, the one's or the other's.
 void own_surfaces(std::vector<Sheet>& sheets)
 {
   ShapeIMap edges;
@@ -154,11 +155,18 @@ void own_surfaces(std::vector<Sheet>& sheets)
   {
     TopLoc_Location                 at;
     const occ::handle<Geom_Surface> on = BRep_Tool::Surface(s.face, at);
-    if (on.IsNull() || (!on->IsUPeriodic() && !on->IsVPeriodic()))
+    if (on.IsNull())
       continue;
     ShapeIMap mine;
     TopExp::MapShapes(s.face, TopAbs_EDGE, mine);
-    bool   shared = false;
+    bool shared = std::any_of(sheets.begin(), sheets.end(), [&](const Sheet& x) {
+      TopExp_Explorer e(x.face, TopAbs_EDGE);
+      while (e.More() && !mine.Contains(e.Current()))
+        e.Next();
+      return &x != &s && BRep_Tool::Surface(x.face) == on && !e.More();
+    });
+    if (!shared && !on->IsUPeriodic() && !on->IsVPeriodic())
+      continue;
     double a, b;
     for (int i = 1; i <= edges.Extent() && !shared; ++i)
       shared = !mine.Contains(edges(i)) && !BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(i)), on, at, a, b).IsNull();
@@ -1423,16 +1431,53 @@ bool islands_of(const Kept& K, Folds& F, std::string& why)
   return true;
 }
 
+// Where the offset keeps least of a length between evenly spaced places `x` across it (`kept` there), one that may fold
+// between two of them.
+std::vector<double> least_kept(const std::vector<double>& x, const std::vector<double>& kept, const std::function<double(double)>& at)
+{
+  std::vector<double> out;
+  for (size_t i = 0; i < x.size(); ++i)
+  {
+    if (kept[i] >= 0.75 || (i > 0 && kept[i - 1] < kept[i]) || (i + 1 < x.size() && kept[i + 1] <= kept[i]))
+      continue;
+    double           lo = x[i > 0 ? i - 1 : i], hi = x[i + 1 < x.size() ? i + 1 : i];
+    constexpr double G = 0.6180339887498949;
+    double           m = hi - G * (hi - lo), n = lo + G * (hi - lo), fm = at(m), fn = at(n);
+    for (int k = 0; k < 16 && std::min(fm, fn) >= REGULAR; ++k)
+      if (fm < fn)
+        hi = n, n = m, fn = fm, m = hi - G * (hi - lo), fm = at(m);
+      else
+        lo = m, m = n, fm = fn, n = lo + G * (hi - lo), fn = at(n);
+    out.push_back(fm < fn ? m : n);
+  }
+  return out;
+}
+
 bool folds_of(const Kept& K, Folds& F, std::string& why)
 {
-  int           votes[2] = {0, 0};
-  constexpr int N        = 24;
+  int                 votes[2] = {0, 0};
+  constexpr int       N        = 24;
+  std::vector<double> to[2], kept((N + 1) * (N + 1)), line(N + 1);
+  for (int c = 0; c < 2; ++c)
+    for (int i = 0; i <= N; ++i)
+      to[c].push_back(K.own[2 * c] + (K.own[2 * c + 1] - K.own[2 * c]) * i / N);
   for (int i = 0; i <= N; ++i)
     for (int j = 0; j <= N; ++j)
     {
       int w;
-      if (kept_length(K, K.own[0] + (K.own[1] - K.own[0]) * i / N, K.own[2] + (K.own[3] - K.own[2]) * j / N, &w) < REGULAR)
+      if ((kept[i * (N + 1) + j] = kept_length(K, to[0][i], to[1][j], &w)) < REGULAR)
         ++votes[w];
+    }
+  // (A fold narrower than the grid.)
+  for (int c = 0; c < 2 && votes[0] + votes[1] == 0; ++c)
+    for (int i = 0; i <= N; ++i)
+    {
+      for (int j = 0; j <= N; ++j)
+        line[j] = c == 0 ? kept[j * (N + 1) + i] : kept[i * (N + 1) + j];
+      const auto at = [&](double x, int* w = nullptr) { return c == 0 ? kept_length(K, x, to[1][i], w) : kept_length(K, to[0][i], x, w); };
+      for (const double x : least_kept(to[c], line, [&](double y) { return at(y); }))
+        if (int w; at(x, &w) < REGULAR)
+          ++votes[w];
     }
   F.any = votes[0] + votes[1] > 0;
   if (!F.any)
@@ -1457,15 +1502,21 @@ bool folds_of(const Kept& K, Folds& F, std::string& why)
         (regular(w, 0.5 * (in + out)) ? in : out) = 0.5 * (in + out);
       return in;
     };
-    constexpr int M    = 48;
-    bool          was  = false;
-    double        prev = c0;
+    constexpr int       M    = 48;
+    bool                was  = false;
+    double              prev = c0;
+    std::vector<double> places, there;
+    const auto          at = [&](double x) { return c == 0 ? kept_length(K, x, w) : kept_length(K, w, x); };
     for (int j = 0; j <= M; ++j)
+      places.push_back(c0 + (c1 - c0) * j / M), there.push_back(at(places.back()));
+    const std::vector<double> least = least_kept(places, there, at);
+    places.insert(places.end(), least.begin(), least.end());
+    std::sort(places.begin(), places.end());
+    for (const double x : places)
     {
-      const double x  = c0 + (c1 - c0) * j / M;
-      const bool   is = regular(w, x);
+      const bool is = regular(w, x);
       if (is && !was)
-        spans.push_back({j == 0 ? c0 : edge(x, prev), c1, j != 0, false});
+        spans.push_back({x == c0 ? c0 : edge(x, prev), c1, x != c0, false});
       else if (!is && was)
         spans.back().hi = edge(prev, x), spans.back().f1 = true;
       was = is, prev = x;
@@ -2288,7 +2339,9 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       // (Of several strips each ends on its own.)
       const gp_Pnt2d x    = k.at(0.5 * (k.a + k.b));
       const size_t   row  = std::min((size_t)(std::lower_bound(F.along.begin(), F.along.end(), x.Coord(o + 1)) - F.along.begin()), F.along.empty() ? 0 : F.along.size() - 1);
-      if (F.strips.size() < 2 || (x.Coord(c + 1) > q.lo[std::min(row, q.lo.size() - 1)] && x.Coord(c + 1) < q.hi[std::min(row, q.hi.size() - 1)]))
+      const double   side = 1e-6 * (K.own[2 * c + 1] - K.own[2 * c]); // (a cut on the face's own side is its last strip's)
+      if (F.strips.size() < 2 || (x.Coord(c + 1) > q.lo[std::min(row, q.lo.size() - 1)] - (q.last[0] ? side : 0) &&
+                                  x.Coord(c + 1) < q.hi[std::min(row, q.hi.size() - 1)] + (q.last[1] ? side : 0)))
         all.push_back(k);
     }
     // (The straight sheet past the last fold line of `all`, from s0 to s1 on it, across the face one way or the other.)
