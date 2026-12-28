@@ -8454,6 +8454,64 @@ fn an_exploded_view_starts_from_where_the_parts_stood() {
     assert!((start(&mut ctx) - 100.0).abs() < 1e-6 && made < 99.0, "reset: its present place");
 }
 
+/// An explode step along a picked edge goes with the edge: at once when its part's feature turns it, from Reset starting
+/// position on when its part is turned in the assembly (live hm1227-explode-edgegeom, hm1227-explode-edgeturn3).
+#[test]
+fn an_explode_step_follows_its_picked_edge() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "asm-explode-edge.noshape");
+    let corner = call(&mut ctx, "query_entities", json!({ "tab": "Part Studio 1", "kind": "edges", "at": [[40, 20, 10]] }))["edges"][0]["id"].clone();
+    let chamfer = call(&mut ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "chamfer", "params": { "entities": [corner], "chamferType": "TWO_OFFSETS", "width1": "10 mm", "width2": "10 mm" } }));
+    let chamfer = chamfer["feature"].clone();
+    let a = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].as_str().unwrap().to_string();
+    let b = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].as_str().unwrap().to_string();
+    // The bottom edge of the chamfer: neither along X nor along Y.
+    let slanted = |ctx: &mut Ctx| {
+        let r = call(ctx, "assembly_entities", json!({ "instance": a, "kind": "edges" }));
+        let e = r["edges"].as_array().unwrap().iter().find(|e| e["curve"] == "line" && num(&e["midpoint"][2]).abs() < 1e-6 && (0..2).all(|i| num(&e["direction"][i]).abs() > 0.1)).cloned().unwrap_or_else(|| panic!("no slanted edge: {r}"));
+        (e["id"].clone(), std::array::from_fn::<f64, 3, _>(|i| num(&e["direction"][i])))
+    };
+    let shown = |ctx: &mut Ctx| {
+        let dv = call(ctx, "view_display", json!({ "tab": "Assembly 1", "exploded_view": "Explode 1" }));
+        call(ctx, "view_display", json!({ "tab": "Assembly 1", "exploded_view": null }));
+        assert_eq!(dv["exploded"].as_array().map(Vec::len), Some(1), "{dv}");
+        std::array::from_fn::<f64, 3, _>(|i| num(&dv["exploded"][0]["offset"][i]))
+    };
+    let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let (edge, made) = slanted(&mut ctx);
+    call(&mut ctx, "assembly_exploded_view", json!({ "action": "add" }));
+    call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "instances": [b], "direction": { "instance": a, "entity": edge }, "distance": "20 mm" }));
+    let first = shown(&mut ctx);
+    let sense = dot(first, made).signum();
+    let along = |at: [f64; 3], d: [f64; 3]| (0..3).all(|i| (at[i] - 20.0 * sense * d[i]).abs() < 1e-6);
+    assert!(along(first, made), "20 mm along the edge {made:?}: {first:?}");
+
+    let ok = call(&mut ctx, "feature_edit", json!({ "tab": "Part Studio 1", "feature": chamfer, "params": { "width2": "20 mm" } }));
+    let (_, edited) = slanted(&mut ctx);
+    assert!(dot(made, edited).abs() < 0.96, "the feature turns the edge: {edited:?} {ok}");
+    // (The edge's own sense may differ from one body to the next; the step keeps to the same end.)
+    let edited = edited.map(|x| x * dot(made, edited).signum());
+    let at = shown(&mut ctx);
+    assert!(along(at, edited), "along the edge as it is now {edited:?}: {at:?}");
+
+    call(&mut ctx, "assembly_transform", json!({ "instance": a, "translation": [0, 0, 0], "axis": [0, 0, 1], "angle": "90 deg" }));
+    let turned = [-edited[1], edited[0], 0.0];
+    let at = shown(&mut ctx);
+    assert!(along(at, edited), "its part turned: as from the view's start: {at:?}");
+    call(&mut ctx, "assembly_exploded_view", json!({ "action": "reset", "view": "Explode 1" }));
+    let at = shown(&mut ctx);
+    assert!(along(at, turned), "after Reset starting position along the turned edge {turned:?}: {at:?}");
+
+    // The other way, by its sign or by the flip.
+    for step in [json!({ "distance": "-20 mm" }), json!({ "distance": "20 mm", "flip": true })] {
+        let mut args = json!({ "view": "Explode 1", "step": 1, "instances": [b], "direction": { "instance": a, "entity": edge } });
+        args.as_object_mut().unwrap().extend(step.as_object().unwrap().clone());
+        call(&mut ctx, "assembly_explode_step", args);
+        let at = shown(&mut ctx);
+        assert!(along(at, turned.map(|x| -x)), "{step}: {at:?}");
+    }
+}
+
 /// render_image of an assembly: what the Assembly view shows, with a section.
 #[test]
 fn render_an_assembly() {

@@ -1225,10 +1225,22 @@ fn explode_matrices(result: &AssemblyResult, ev: &ExplodedView, progress: f64) -
         // position, carried by their instance's explode so far.
         let line_points: Vec<(InstanceId, DVec3)> = step.line_refs.iter().filter_map(|r| result.connector_world(r, &UnitPrefs::default()).map(|f| (r.instance, f.origin))).collect();
         let line_before: Vec<(InstanceId, DVec3)> = line_points.iter().map(|(id, p)| (*id, acc.get(id).copied().unwrap_or(DMat4::IDENTITY).transform_point3(*p))).collect();
-        let mut m = DMat4::from_translation(DVec3::from(step.translation) * t);
+        // A picked direction is read anew: it turns with its edge at once, with its part from Reset starting position on
+        // (live hm1227-explode-edgegeom, hm1227-explode-edgeturn3). One that is gone leaves the step as it was.
+        let picked = step.direction.as_ref().filter(|_| step.specify).and_then(|r| {
+            let f = result.connector_world(r, &UnitPrefs::default())?;
+            let carried = acc.get(&r.instance).copied().unwrap_or(DMat4::IDENTITY);
+            Some((carried.transform_vector3(f.z()) * if step.flip { -1.0 } else { 1.0 }, carried.transform_point3(f.origin)))
+        });
+        let translation = match picked {
+            Some((dir, _)) if step.rotation_axis.is_none() => dir * step.length(),
+            _ => DVec3::from(step.translation),
+        };
+        let mut m = DMat4::from_translation(translation * t);
         if let Some(axis) = step.rotation_axis {
-            let pivot = match step.pivot {
-                Some(p) => DVec3::from(p),
+            let axis = picked.map_or(DVec3::from(axis), |(dir, _)| dir);
+            let pivot = match picked.map(|(_, origin)| origin).or(step.pivot.map(DVec3::from)) {
+                Some(p) => p,
                 None => {
                     let mut bb: Option<(DVec3, DVec3)> = None;
                     for o in result.occurrences.iter().filter(|o| step.instances.contains(&o.top())) {
@@ -1243,7 +1255,7 @@ fn explode_matrices(result: &AssemblyResult, ev: &ExplodedView, progress: f64) -
                     bb.map(|(a, b)| (a + b) * 0.5).unwrap_or(DVec3::ZERO)
                 }
             };
-            m = m * DMat4::from_translation(pivot) * DMat4::from_axis_angle(DVec3::from(axis).normalize_or_zero(), step.rotation_angle * t) * DMat4::from_translation(-pivot);
+            m = m * DMat4::from_translation(pivot) * DMat4::from_axis_angle(axis.normalize_or_zero(), step.rotation_angle * t) * DMat4::from_translation(-pivot);
         }
         for id in &step.instances {
             let e = acc.entry(*id).or_insert(DMat4::IDENTITY);
