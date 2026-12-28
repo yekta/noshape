@@ -3720,8 +3720,9 @@ impl SketchEditor {
             .collect();
         // A Line's or Circle's first click makes nothing yet: the point comes with the curve (live
         // sk547-trim-hover-selected: a start aligned with a woken midpoint, then Escape, leaves no point;
-        // ev1212-sketch-edit-cancel-no-undo s7: a centre aligned with one leaves nothing to undo).
-        let first = matches!(self.tool, Tool::Line | Tool::Circle) && self.clicks.is_empty() && self.chain_end.is_none();
+        // ev1212-sketch-edit-cancel-no-undo s7: a centre aligned with one leaves nothing to undo; live2
+        // hm1226-tilemargin-offn s396: a rectangle's corner).
+        let first = matches!(self.tool, Tool::Line | Tool::Circle | Tool::CornerRect | Tool::CenterRect) && self.clicks.is_empty() && self.chain_end.is_none();
         if first && !self.tangent_mode {
             self.start_mid_links = links;
             return Some(inf);
@@ -6970,6 +6971,8 @@ impl SketchEditor {
                     return EditOutcome::none();
                 }
                 let mut first = self.clicks.remove(0);
+                let links = std::mem::take(&mut self.start_mid_links);
+                first.inference = first.inference.map(|i| Self::link_mids(sk, i, &links, None, &[]));
                 let ids = if self.tool == Tool::CornerRect { sk.corner_rectangle(first.pos, click.pos) } else { sk.center_rectangle(first.pos, click.pos) };
                 let corners = &ids.points[..4];
                 let nearest = |q: DVec2, sk: &Sketch| corners.iter().copied().min_by(|x, y| (sk.point(*x).unwrap_or_default() - q).length().total_cmp(&(sk.point(*y).unwrap_or_default() - q).length()));
@@ -26769,6 +26772,32 @@ mod tests {
         click(&mut ed, &mut d, v(40.0 * PX, 170.0 * PX));
         assert_eq!(mids(&d), 1, "the circle made: a point at the midpoint, MIDPOINT on the line");
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "the centre VERTICAL with it");
+    }
+
+    /// Live2 hm1226-tilemargin-offn s396 to s400 (two takes): a corner rectangle's first corner plumb with a woken midpoint makes
+    /// nothing; the rectangle makes the point there, MIDPOINT on its line. A center point rectangle alike.
+    #[test]
+    fn a_rectangles_corner_aligned_with_a_woken_midpoint_makes_its_point_with_the_rectangle() {
+        for (tool, end) in [(Tool::CornerRect, true), (Tool::CornerRect, false), (Tool::CenterRect, true)] {
+            let (mut ed, mut d) = editor(tool);
+            let l = d.sketch.add_line(v(-100.0 * PX, 50.0 * PX), v(100.0 * PX, 50.0 * PX));
+            let n = d.sketch.entities().count();
+            ed.pointer_move(&mut d, v(0.0, 52.0 * PX), false, false);
+            let at = v(0.0, 170.0 * PX);
+            ed.pointer_move(&mut d, at, false, false);
+            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::AlignVertical), "{tool:?}");
+            click(&mut ed, &mut d, at);
+            let mids = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Midpoint { curve, .. } if curve == l)).count();
+            assert_eq!((d.sketch.entities().count(), mids(&d)), (n, 0), "{tool:?}: the first click makes nothing");
+            if !end {
+                ed.cancel();
+                assert_eq!((d.sketch.entities().count(), mids(&d)), (n, 0), "Escape leaves no point");
+                continue;
+            }
+            click(&mut ed, &mut d, v(60.0 * PX, 210.0 * PX));
+            assert_eq!(mids(&d), 1, "{tool:?} made: a point at the midpoint, MIDPOINT on the line");
+            assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "{tool:?}: VERTICAL with it");
+        }
     }
 
     /// Live ev1212-sketch-copy-paste-new-sketch s23: a sketch copied whole (the feature menu's Copy sketch) pastes into
