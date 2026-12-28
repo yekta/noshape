@@ -103,6 +103,18 @@ def outline(*pts, r=2):
     return [("s", i[1], i[2]) for i in poly(*pts, r=r)]
 
 
+def line(*pts, r=2):
+    """An open line with round corners."""
+    d = f"M{p(pts[0])}"
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        u, v = ((a[0] - b[0], a[1] - b[1]), (c[0] - b[0], c[1] - b[1]))
+        lu, lv = math.hypot(*u), math.hypot(*v)
+        cut = r / math.tan(math.acos((u[0] * v[0] + u[1] * v[1]) / lu / lv) / 2)
+        s, e = (b[0] + u[0] / lu * cut, b[1] + u[1] / lu * cut), (b[0] + v[0] / lv * cut, b[1] + v[1] / lv * cut)
+        d += f"L{p(s)}A{n(r)} {n(r)} 0 0 {int(u[0] * v[1] - u[1] * v[0] < 0)} {p(e)}"
+    return S(d + f"L{p(pts[-1])}")
+
+
 def block(x0, y0, x1, y1, r=0.8):
     return poly((x0, y0), (x1, y0), (x1, y1), (x0, y1), r=r)
 
@@ -146,7 +158,7 @@ def runs(d):
 
     def straight(a, b):
         f = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-        return (f, lambda t0, t1: f"L{p(f(t1))}", math.dist(a, b))
+        return (f, lambda t0, t1: f"L{p(f(t1))}", math.dist(a, b), False)
 
     def round_(a, b, r, large, sweep):
         h = math.dist(a, b) / 2
@@ -160,7 +172,7 @@ def runs(d):
         if not sweep and a1 > a0:
             a1 -= 2 * math.pi
         f = lambda t: (c[0] + r * math.cos(a0 + (a1 - a0) * t), c[1] + r * math.sin(a0 + (a1 - a0) * t))
-        return (f, lambda t0, t1: f"A{n(r)} {n(r)} 0 {int(abs(a1 - a0) * (t1 - t0) > math.pi)} {sweep} {p(f(t1))}", abs(a1 - a0) * r)
+        return (f, lambda t0, t1: f"A{n(r)} {n(r)} 0 {int(abs(a1 - a0) * (t1 - t0) > math.pi)} {sweep} {p(f(t1))}", abs(a1 - a0) * r, r <= 3)
 
     def num():
         nonlocal i
@@ -208,7 +220,7 @@ def points(items):
     out = []
     for i in items:
         for run, _ in runs(absolute(i[1])):
-            for f, _, long in run:
+            for f, _, long, _ in run:
                 m = max(2, int(long / 0.05))
                 out += [(*f(k / m), 1.0 if i[0] == "s" else 0.0) for k in range(m + 1)]
     return out
@@ -220,6 +232,18 @@ def absolute(d):
         x, y, r = (float(v) for v in m.groups())
         return f"M{n(x)} {n(y)}A{n(r)} {n(r)} 0 1 0 {n(x + 2 * r)} {n(y)}A{n(r)} {n(r)} 0 1 0 {n(x)} {n(y)}Z"
     return re.sub(r"M(\S+) (\S+?)a(\S+) \S+ 0 1 0 \S+ 0a\S+ \S+ 0 1 0 \S+ 0Z", circle, d)
+
+
+def end(q):
+    return q[2](q[1])
+
+
+def straighten(part, k, tip, run, closed):
+    """A cut line stops on a straight: no stub of less than 2 after a corner, and no cut corner."""
+    if not closed and math.dist(tip(part[k]), run[0][0](0) if k == 0 else run[-1][0](1)) < 1e-6 and not part[k][5]:
+        return
+    while len(part) > 1 and (part[k][5] or part[k][4] * (part[k][1] - part[k][0]) < 2 and part[k + 1 if k == 0 else k - 1][5]):
+        part.pop(k)
 
 
 def clear(items, sign, gap=GAP, least=0.6):
@@ -239,7 +263,7 @@ def clear(items, sign, gap=GAP, least=0.6):
         d = ""
         for run, closed in runs(i[1]):
             kept = []
-            for f, written, long in run:
+            for f, written, long, corner in run:
                 m = max(8, int(long / 0.02))
                 ok, k = [free(f(j / m)) for j in range(m + 1)], 0
                 while k <= m:
@@ -250,22 +274,24 @@ def clear(items, sign, gap=GAP, least=0.6):
                     while e < m and ok[e + 1]:
                         e += 1
                     if e > k:
-                        kept.append((k / m, e / m, f, written, long))
+                        kept.append((k / m, e / m, f, written, long, corner))
                     k = e + 1
             parts = []
-            for t0, t1, f, written, long in kept:
-                if parts and t0 == 0 and math.dist(parts[-1]["end"], f(0)) < 1e-6:
-                    parts[-1]["d"] += written(t0, t1)
-                    parts[-1]["long"] += long * (t1 - t0)
+            for q in kept:
+                if parts and q[0] == 0 and math.dist(end(parts[-1][-1]), q[2](0)) < 1e-6:
+                    parts[-1].append(q)
                 else:
-                    parts.append({"from": f(t0), "d": written(t0, t1), "long": long * (t1 - t0)})
-                parts[-1]["end"] = f(t1)
-            whole = closed and len(parts) == 1 and math.dist(parts[0]["from"], parts[0]["end"]) < 1e-6
-            if closed and len(parts) > 1 and math.dist(parts[0]["from"], parts[-1]["end"]) < 1e-6:
-                first = parts.pop(0)
-                parts[-1]["d"] += first["d"]
-                parts[-1]["long"] += first["long"]
-            d += "".join(f"M{p(q['from'])}{q['d']}{'Z' if whole else ''}" for q in parts if q["long"] >= least)
+                    parts.append([q])
+            whole = closed and len(parts) == 1 and math.dist(parts[0][0][2](parts[0][0][0]), end(parts[0][-1])) < 1e-6
+            if closed and len(parts) > 1 and math.dist(parts[0][0][2](parts[0][0][0]), end(parts[-1][-1])) < 1e-6:
+                parts[-1] += parts.pop(0)
+            for part in parts:
+                if not whole:
+                    straighten(part, 0, lambda q: q[2](q[0]), run, closed)
+                    straighten(part, -1, end, run, closed)
+                if sum(long * (t1 - t0) for t0, t1, _, _, long, _ in part) >= least:
+                    t0, _, f = part[0][:3]
+                    d += f"M{p(f(t0))}{''.join(q[3](q[0], q[1]) for q in part)}{'Z' if whole else ''}"
         if d:
             out.append(("s", d, i[2]))
     return out + sign
