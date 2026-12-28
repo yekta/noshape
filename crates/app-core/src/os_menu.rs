@@ -1640,7 +1640,7 @@ pub fn is_open(cx: &App) -> bool {
 /// What lies behind an open right-click menu or camera menu, over everything else in the window (live hm1227-menubehind,
 /// -menubehind2: no row, part or button lights there or shows its tooltip, the pointer is an arrow, the wheel does
 /// nothing). A press there only closes the menu, with the middle button too; a right click, and a Ctrl+click, act on
-/// what is under the pointer as soon as the menu is gone.
+/// what is under the pointer as soon as the menu is gone (a Ctrl+click on a list's row only closes it).
 pub fn layer_behind(window: &Window, priority: usize) -> AnyElement {
     let size = window.viewport_size();
     let layer = div()
@@ -1870,11 +1870,12 @@ pub trait OsContextMenuExt: InteractiveElement + Sized {
             if e.button != MouseButton::Left || !e.modifiers.control || e.modifiers.platform {
                 return;
             }
-            // With a menu open the press only closes it (live ui-parity feature-row-mod-click-toggle).
-            if is_open(cx) {
+            cx.stop_propagation();
+            // With a menu open the press only closes it, on any row (live feature-row-mod-click-toggle,
+            // hm1220-flist-multictrl, -multisel).
+            if beside_a_menu(cx) {
                 return;
             }
-            cx.stop_propagation();
             let g = g.clone();
             let menu = OsMenu::build(window, cx, move |m, window, cx| g(m, window, cx));
             if !menu.read(cx).is_empty() {
