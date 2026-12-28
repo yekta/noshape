@@ -356,25 +356,41 @@ impl TangentLinks {
         out
     }
 
-    /// Whether `test` holds at an end of the convex edge `e` that none of `edges` goes on from.
-    fn free_end(&self, e: usize, edges: &[usize], test: EndTest) -> bool {
-        let Some(x) = self.edges.get(e) else { return false };
-        self.convexity(e) > 0
-            && x.vertices().iter().any(|v| {
-                let Some(at) = self.shape.index_of(v, ShapeType::Vertex).and_then(|vi| self.vertex_edges.get(vi)) else { return false };
-                let Ok(p) = v.vertex_point() else { return false };
-                let at: Vec<usize> = at.iter().map(|&o| o as usize).collect();
-                at.iter().all(|o| *o == e || !edges.contains(o)) && Self::leaving(x, p).first().is_some_and(|&d| test(&self.edges, &at, &self.faces, &self.edge_faces, e, (p, -d)))
-            })
+    /// The ends of the convex edge `e` that none of `edges` goes on from: the edges there, the point and the way out.
+    fn free_ends(&self, e: usize, edges: &[usize]) -> Vec<(Vec<usize>, (glam::DVec3, glam::DVec3))> {
+        let Some(x) = self.edges.get(e).filter(|_| self.convexity(e) > 0) else { return Vec::new() };
+        let end = |v: &k::Shape| {
+            let at = self.vertex_edges.get(self.shape.index_of(v, ShapeType::Vertex)?)?;
+            let p = v.vertex_point().ok()?;
+            let at: Vec<usize> = at.iter().map(|&o| o as usize).collect();
+            let free = at.iter().all(|o| *o == e || !edges.contains(o));
+            Some((at, (p, -*Self::leaving(x, p).first()?))).filter(|_| free)
+        };
+        x.vertices().iter().filter_map(end).collect()
     }
 
-    /// Whether a round of the convex `edges` ends at a slight corner ([`super::blend_section::slight_corner`]).
-    fn ends_at_slight_corner(&self, edges: &[usize]) -> bool {
-        edges.iter().any(|&e| self.free_end(e, edges, super::blend_section::slight_corner))
+    /// Whether a round of `r` along the convex `edges` ends at a slight corner: it runs straight on past one turned into the
+    /// part ([`super::blend_section::slight_corner`]), and at one turned out of it the next side, carried back, cuts it off
+    /// ([`super::blend_section::side_carried_back`]; not where that side reaches past the edge into the round's next piece).
+    fn ends_at_slight_corner(&self, edges: &[usize], r: f64) -> bool {
+        use super::blend_section::{side_carried_back, slight_corner};
+        let bounded = |e: usize| self.edges[e].edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. }));
+        let mut found = false;
+        for &e in edges {
+            for (at, end) in self.free_ends(e, edges) {
+                if let Some((_, reach)) = side_carried_back(&self.edges, &at, &self.faces, &self.edge_faces, e, end, r) {
+                    let whole = || edges.len() == 1 || self.edges[e].length().is_ok_and(|l| reach <= l);
+                    if !(reach.is_finite() && whole() && edges.iter().all(|&o| bounded(o))) {
+                        return false;
+                    }
+                    found = true;
+                }
+                found |= slight_corner(&self.edges, &at, &self.faces, &self.edge_faces, e, end);
+            }
+        }
+        found
     }
 }
-
-type EndTest = fn(&[k::Shape], &[usize], &[k::Shape], &[Vec<u32>], usize, (glam::DVec3, glam::DVec3)) -> bool;
 
 /// Without tangent propagation Parasolid runs a straight edge's blend out
 /// onto a tangent neighbour, but refuses a curved edge that continues
@@ -390,7 +406,7 @@ fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool)
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
         let left = links.neighbours(e).into_iter().filter(|&o| !edges.contains(&o) && links.share_a_face(e, o)).collect::<Vec<_>>();
         // (One such neighbour: the end tested is that one's.)
-        !straight && !left.is_empty() && !(any_convexity && left.len() == 1 && links.free_end(e, edges, super::blend_section::spline_leaves_side))
+        !straight && !left.is_empty() && !(any_convexity && left.len() == 1 && links.free_ends(e, edges).iter().any(|(at, end)| super::blend_section::spline_leaves_side(&links.edges, at, &links.faces, &links.edge_faces, e, *end)))
     })
 }
 
@@ -1420,7 +1436,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         }
         // (OCCT runs on round a slight corner too, where live runs the round straight on, with Tangent propagation as well.)
         if !width
-            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&chain))
+            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&chain, radius))
             && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok()
         {
             continue;
@@ -2368,7 +2384,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         use super::blend_section::{BlendSpec, ChamferRef, Section};
         // (At a slight corner as well, as a round.)
         if let k::ChamferSpec::Equal(d) = spec
-            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&edges))
+            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&edges, d))
         {
             let spec = BlendSpec { section: Section::Chamfer, r1: d, r2: d, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
             if super::blend_section::section_blend(ev, bi, &edges, &spec).is_ok() {
