@@ -1,4 +1,4 @@
-# look: handoff (2026-12-28, 08:23 UTC)
+# look: handoff (2026-12-28, 08:36 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
@@ -12,7 +12,14 @@ Older notes: this file's history in git (`5d632fb8d0` and before).
 - Commands print at most 40 lines of 160 characters. At 180k tokens end the turn with "compact me".
 - Tell design when dark is good (they hold back dark pictures with a picked part or face): after the picked line is right in sp14's pictures.
 
-## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for their check, `c373c2740d`, `f7cc1b006a`, `b7d751eb5f` (clone `/root/look-scratch/next`, section E)
+## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for their check, `c373c2740d`, `f7cc1b006a`, `b7d751eb5f`, `59a8256661` (clone `/root/look-scratch/next`, section E)
+**Two scene tests red on spark (`sp12.log`, 07:45, their first run ever; `b4a980c3d1`):**
+1. `silhouettes::hidden_and_phantom_edges…`: hidden edges 1.75:1 on a very dark part, 1.8 wanted. Fixed: `hidden-share` 0.65 (`59a8256661`), not run yet.
+2. `silhouettes::a_picked_cylinders_sides…`, light, part 0.6: no lit line at the side at x = -0.01 (straight Front view), only the dark outline at rest (sRGB 108 = 3/4
+   edge + 1/4 ground). Cause open; nothing found by reading. `sp6-cr.finished` (stage "one") prints the pixels with the cull off, at 1x, at rest and without the band, and the
+   side's triangles (`sildiag.py`; unit look-sildiag puts the test's own text back in look-sketch, `sildiag.back`). `chk14.finished` runs both tests again (reported only).
+   As long as it is open, stage "one" of sp6-cr proves nothing for this test.
+To offer with the pictures: parts just over the split (`edge` in view_look.rs, luminance 0.05) have edges at 1.4 to 1.9:1; split at about 0.11, all would be above 2.1:1.
 Worktree look-sketch is detached there (`.y/` untracked, never commit). Commits are made in the clone `/root/look-scratch/next` (branch look-strengths), then
 `git fetch /root/look-scratch/next look-strengths`, `merge --ff-only FETCH_HEAD`, `branch -f` for both names, `touch -c` the changed files.
 It sits on design's `5ce2722bd7` and lands after design's `agent/design-typed` is on main: `git rebase --onto <main> 5ce2722bd7 look-onto`. Two known conflicts:
