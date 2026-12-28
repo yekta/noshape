@@ -1,8 +1,26 @@
-# design: current state (2026-12-27 23:18 UTC)
+# design: current state (2026-12-28 05:56 UTC)
 
 
 
-## 04:38 UTC 28 Dec (newest)
+## 05:56 UTC 28 Dec (newest)
+
+- Branch `agent/design-p1` tip `74201b2050`, four pieces, base `eb18df7234`; refit done, tree clean. All four land together after red17 and the Classic comparison.
+- red17 (ymini2, red17.log) runs on the tip BEFORE this refit: clippy whole branch 0, theme 0, ui 0; then every UI crate's tests, then clippy pieces 3, 2, 1.
+  Expected red there, fixed since: Variable Studio (Select CSV file's foot line), assembly ("Export opens"). After it: rerun app-core, variable, assembly,
+  part-studio (new_look_tests) and clippy on the new tip. Leave `proof.tmp.patch` out (proof only).
+- Proof 1, Import variable: the test was wrong. The dialog ends at y 726, the names lie at 730 (scrolled out, 4 px below its end) and were paired with the
+  page's box at 202,760, which begins left of the dialog (316). The new check leaves out names cut off by the clip.
+- Proof 2, "Named position's mates": it opens (np-add, banner-done, asm-left-dialogs; 41 new areas) but hides the toolbar, so fewer areas in all (112 to 80).
+  The check now asks for a clickable area that wasn't there before; the part is selected and drawn first.
+- Found by it: Export and Export all open nothing in the assembly's test (a stub hook), so the old check passed them unmeasured. Taken out there; Part Studio's
+  Export test now measures the assembly's Export too.
+- Dialog fault found by the new size test: the file picker's foot line ended 8 px inside the switch. Its Import… row now has no line in New, as the other pickers.
+- `agent/design-switch` (worktree design-switch, `049c6ac803`, on `acd5d6e27b`): Move to document and the Release dialog's Add items with the shared switch, a size
+  test each. Not compiled. Rebase onto main after the landing, land alone.
+- Step 5 list, first pass: `/root/lead-scratch/design/step5-list.md`.
+- Waiting on spark: design-gal2 (gallery pictures), design-apps3 (ring3B, ring3P1, ring3A), design-back; then `cr.sh`. ring3B must be built from the new tip.
+
+## 04:38 UTC 28 Dec 
 
 - Tip `cbe6e855a9`: the ruler leaves out what lies behind a dialog (red13's one red test, Variable Studio's `stands_on_the_scale`, measured the page's
   rows behind Import variable); drawn icons for the last typed signs (mass axes, Customize's sled, Import's "?", Appearance's "+"). In the pictures' tree too.
