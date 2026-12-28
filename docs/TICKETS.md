@@ -439,6 +439,13 @@ Side: not looked at yet unless the row says so. The step and both values are the
 - [x] (skasm 12-27: landed as 8748555067) P2 **SKETCH-TILTED-VALUE-MISSED (skasm)** (side: ours; ss-sketch-mid-constraint-dim-edits s134, in the app too, 12-26 20:47) In a view that isn't square on to the sketch, a double-click 3 px beside a short value ("36") does nothing; live opens it: its plate lies in the sketch's plane, about 10 px round the text (live2 dim-label-box-iso-1211). In b13 (6a7dec07bb), its tests queued on ymini2.
 - [ ] P3 **THREE-LINES-PARALLEL (skasm)** Which of three lines a new one is Parallel to (par3): the takes show no single rule. Listed, not fitted.
 
+## lead 12-28: a sweep a user reported
+
+- [ ] P1 **SWEEP-ROUND-A-WALL-END (core)** (a user's file, 12-28 16:25): a 0.6 mm round rib swept along the top outline of a 0.8 mm wall
+  and joined to it fails with "Could not create valid swept body, check input.": the wall's round ends (R0.4) are tighter than the rib, and
+  the ribs of its two sides overlap. Coded 12-28 (`sweep_through_itself`: each line's and arc's piece, fused; DECISIONS 12-28), to be
+  gated; live2 is recording what live does with a stadium's outline.
+
 ## lead 12-28: texts copied from Onshape
 
 - [ ] P1 **NO-TINY-ICON-BUTTONS (design)** (side: ours; user 12-28: "don't put tiny no padding icon buttons like this on my interface

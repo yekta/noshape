@@ -872,3 +872,6 @@ holds the change that made it so.
   its description.
 - 2026-12-28 16:14 (user, lead) **Small drawn marks beside a name (20 px and less) have corner 3** (`radius.mark`, through `noshape_ui::mark_corner`): a custom feature's initials ("YK") in the menu, the toolbar, the feature list and tables, a menu's colour swatch. Never a button's corner (8) on them. On main with lead-toolsearch; 2 in Classic.
 - 2026-12-28 16:19 (user, lead) **A toolbar is 44 high, its buttons have corner 6** (New look; was 48 and 8): 6 px of room on all sides (`tool.room`), the bar's own corner 6 + 6 = 12. Every toolbar, "Search tools…" and a version's bar included; the rail at the left keeps 8. On main with lead-toolsearch; Classic unchanged.
+- 2026-12-28 16:53 (lead) **A sweep round a bend tighter than its profile is built, though Onshape refuses it**: along a smooth path of
+  lines and arcs, with no twist, scale or profile control, the body is all the profile passes through (one body, also where the path
+  comes back beside itself). Any other sweep that folds through itself still gives Onshape's error and its red body.
