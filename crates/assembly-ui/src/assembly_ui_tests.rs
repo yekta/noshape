@@ -5193,13 +5193,14 @@ fn a_tangents_first_pick_keeps_the_field_focused_and_lists_its_entities(cx: &mut
         cx.run_until_parked();
         cx.update(|cx| {
             let st = view.read(cx).ui_state(cx);
-            (st["focus"]["kind"].as_str().map(str::to_string), st["selection"]["items"].clone())
+            let filled: Vec<String> = st["features"]["rows"].as_array().unwrap().iter().filter(|r| r["selected"] == true).map(|r| r["name"].as_str().unwrap().to_string()).collect();
+            (st["focus"]["kind"].as_str().map(str::to_string), st["selection"]["items"].clone(), filled)
         })
     };
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Tangent, w, cx))).unwrap();
     cx.run_until_parked();
-    assert_eq!(pick(cx, "Part 2 <1>"), (Some("field".into()), serde_json::json!([])), "(focus, selection) after the first pick");
-    assert_eq!(pick(cx, "Part 1 <1>"), (Some("none".into()), serde_json::json!([{ "kind": "FACE", "owner": "Part 1" }])), "(focus, selection) after the second");
+    assert_eq!(pick(cx, "Part 2 <1>"), (Some("field".into()), serde_json::json!([]), vec!["Tangent 1".to_string()]), "(focus, selection, filled rows) after the first pick");
+    assert_eq!(pick(cx, "Part 1 <1>"), (Some("none".into()), serde_json::json!([{ "kind": "FACE", "owner": "Part 1" }]), vec!["Part 1 <1>".to_string(), "Tangent 1".to_string()]), "(focus, selection, filled rows) after the second");
 }
 
 /// Live tangent-one-entity-1123: after one pick a Tangent's ✓ is enabled; ✓ makes "Tangent 1" in error, "Tangent mate

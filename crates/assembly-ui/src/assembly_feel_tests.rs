@@ -1067,6 +1067,61 @@ fn no_tooltip_stands_over_a_right_click_menu(cx: &mut TestAppContext) {
     assert!(!over, "no flyout over the menu");
 }
 
+/// Live hm1227-rowmenu-asm s120 and -rowmenu-asmtwo s19: Part 2's menu covers Fastened 1's row, and a right click there
+/// only closes it; the next opens the mate's. Beside the menu it opens the other row's at once (s55).
+#[gpui::test]
+fn a_right_click_on_an_open_menu_only_closes_it(cx: &mut TestAppContext) {
+    let (window, _view) = mated_blocks(cx, "right-click-on-menu");
+    draw(cx, window);
+    let row = |cx: &mut TestAppContext, name: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).unwrap_or_else(|| panic!("no {name}"));
+    let press = |cx: &mut TestAppContext, at: Point<gpui_kit::Pixels>| {
+        let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+        w.simulate_mouse_move(at, None, Modifiers::default());
+        w.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+        w.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+        draw(cx, window);
+        cx.update(|cx| if crate::os_menu::is_open(cx) { crate::os_menu::open_labels(cx) } else { Vec::new() })
+    };
+    let (one, two, mate) = (row(cx, "inst-row Part 1 <1>"), row(cx, "inst-row Part 2 <1>"), row(cx, "mate-row Fastened 1"));
+    let x = two.left() + px(60.);
+    let part = press(cx, gpui_kit::point(x, two.center().y));
+    assert!(part.iter().any(|l| l == "Zoom to selection"), "Part 2's menu: {part:?}");
+    let on_menu = gpui_kit::point(x + px(19.), mate.center().y);
+    assert_eq!(press(cx, on_menu), Vec::<String>::new(), "a right click on the menu closes it");
+    let mates = press(cx, on_menu);
+    assert!(!mates.is_empty() && mates != part, "the next one opens the mate's: {mates:?}");
+    let first = press(cx, gpui_kit::point(x, one.center().y));
+    assert!(first.iter().any(|l| l == "Zoom to selection"), "beside the mate's menu, Part 1's opens at once: {first:?}");
+    let below = press(cx, gpui_kit::point(x, two.center().y));
+    assert!(below.iter().any(|l| l == "Zoom to selection"), "the row right below, at the menu's edge, too: {below:?}");
+}
+
+/// Live hm1227-rowmenu-asm s27: the pointer resting on the Origin row shows "Origin", as an instance's row its name.
+#[gpui::test]
+fn the_origin_row_has_a_tooltip(cx: &mut TestAppContext) {
+    let (window, _view) = mated_blocks(cx, "origin-row-tip");
+    draw(cx, window);
+    let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+    let at = w.debug_bounds("asm-origin-row").expect("the Origin row").center();
+    w.simulate_mouse_move(at, None, Modifiers::default());
+    for _ in 0..40 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mate-flyout").is_some(), "its tooltip");
+}
+
+/// Live hm1226-asm-bomrows4 t1 s1: an empty assembly opens 3252.98 mm high about the origin.
+#[gpui::test]
+fn an_empty_assembly_opens_as_wide_as_live(cx: &mut TestAppContext) {
+    let path = document(cx, "empty-view", |_| ());
+    let (window, view) = open_from_top_on(cx, &path, false, |v| v.result.occurrences.is_empty());
+    draw(cx, window);
+    let camera = cx.update(|cx| view.read(cx).viewport.read(cx).camera);
+    let height = 2e3 * camera.distance * (camera.fov_y * 0.5).tan();
+    assert!((height - 3252.98).abs() < 0.01 && camera.target.length() < 1e-9, "{height} mm high about {:?}", camera.target);
+}
+
 /// qa FEEL-GEAR-DIALOG-MATES-LOOK (live wf25 step 28): a relation dialog's mates show as a shown mate's: their parts lit
 /// and their connector triads; nothing once the field is emptied.
 #[gpui::test]
