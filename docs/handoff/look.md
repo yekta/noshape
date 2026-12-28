@@ -1,50 +1,34 @@
-# look: handoff (2026-12-28, 17:08 UTC)
+# look: handoff (2026-12-28, 17:43 UTC)
 
-**17:08 UTC Dec 28, FIRST: FLAT-2D-ICONS (user, 16:50; lead's brief `/root/lead-scratch/relay/look-flat-icons-1228.md`). The mesh waits behind it. Aim: main by 02:30 UTC (05:00 cut).**
-- User: "Sketch and other icons doing 2d stuff doesn't need to be 2 tone. They can be single tone, they don't need to be 3d as well since they are literally 2d. For example for sketch just pen is enough".
-- **All drawn.** Clone `/root/look-scratch/flat2d` (sparse, branch `look-flat2d`, origin = look-faults; local WIP commit `a958a9ca5a`, not pushed). `python3 tools/icongen/flat.py` writes 291 drawn (`flat_art.py`) and 163 that only lose
-  the pale tone (`RETONED`); `tools/icongen/solid.txt` = the 142 that stay two-tone, exactly the files that hold `secondary` now. main.py skips the flat ones. Classic untouched.
-- **Sheets in `/root/lead-scratch/design/icons-flat/`:** `before-after-<light|dark>-1..8.png` (8x and 18 px), written by `python3 /root/look-scratch/f2d/ba.py` (its `old/` = before). **The lead's reviewer checks them; findings come in `review.md` there.
-  They are of the state before the fixes below.** The lead: right direction. Nothing goes to the user before that check.
-- **My own findings at 8x, to fix with the reviewer's (none is done yet):** page shape: round both ends of the cut corner (r 2). Tables with a sign: cut frame leaves stubs: one fixed shape instead (closed header, closed left column, `M4 6..`,
-  divider at 9.5), sign's ink in x 12..22, y 11.5..22. variable-table: the three dots look odd, use variable-studio's drawing. tab-search: a loose dash. src-shared: head runs into the shoulders. cell-merge/unmerge: arrows too heavy, chevrons.
-  dim-foreshorten: arrowhead touches the slant, draw the zigzag as before. section-view: drop the bar on the left. offset and offset-curve: one drawing. **flip-direction and its -opposite, flip-circular and its -opposite came out the same:** one
-  arrow each, in its own direction. insp-text-align: A and arrow touch. merge-both: a blob at the joint. perf-graphics: too dense, drop the inner V. Sharp corners beside round ones: import, import-file, export, dwg-insert (page-import's tray),
-  zoom-fit, orthographic, zones-*, image, file-image (box 4..20, r 2). page-code-import: the other braces. query-variable: a lens with an x reads as "clear search": parentheses round a small lens.
-- **Checks:** `/root/look-scratch/icons-venv/bin/python f2d/chk.py <folder> [names]` (widths, frame, gaps under 1.4, narrow slits; what it still names is letters, arrowheads and older icons), `f2d/pair.py`, `f2d/grid.py`,
-  `tools/icongen/toolbars.py <folder>` (closest neighbours: the drawing tables with their small signs, 0.17 to 0.35).
-- **Borderline, for the report:** solid = shows a body or face: hole-* diagrams, menu-section-view, view cubes, planes, mates, helix, projected curve, isocline, isoparametric, intersection curve, wrap, sheet metal's `tab`, *-empty pictures. Flat = curve
-  features of lines alone, material, mass-properties, list-fixed/-grounded, mate-limits, pcb-*. State colours stay (fs-error, cm-errors, auto-variable-reference, labs-blue, stack-*: accent beside primary). File types: STEP became STP (three letters at
-  the common width). Already one tone but redrawn as lines: page-label, appearance, drawing-styles; `fix`, `save` stay filled.
-- Constraint marks on the sketch take the toolbar's own files (`sketch.rs` `tile_icon`), so they change too: allowed by the brief.
-- **Left after the fixes:** sheets again; disabled, selected, menus and feature list, light and dark (`sheet.py`); whole window with the sketch toolbar (app built on vibe2 or spark; a debug app may read the icons from disk: not checked); the list 2D / solid
-  into icons-flat; a test in `assets.rs` beside `flat_icons_hold_roles_only`: only `solid.txt` may hold `secondary` (its doc comment says "both tones"); DESIGN.md "Icons" (lines ~157 to 215: solid = two-tone 3D, 2D = flat one tone; "Sketch tools" line;
-  "Two tones") and a ruling in DECISIONS.md. Then a `look-<topic>` worktree from look-faults and `landv.sh`.
-
+**17:43 UTC Dec 28: this part wins over everything below.**
+**Order (lead, 17:35, 17:37):** 1. icons on main by 02:30 UTC (05:00 cut), not held for the window pictures; the one-tone test must pass for real, a failure comes before anything else. 2. `window-light.png`, `window-dark.png`
+(whole window with the sketch toolbar) into `/root/lead-scratch/design/icons-flat/`, checked at 200 %, paths to the lead. 3. look-dead, 4. look-ins, 5. MESH-BLACK-BIG-FACE. spark's order: 2956997 icon test, 2994707 app, psui's, 2982559 look-dead.
+A build that needs a place: send the lead the pid the `cargo` wrapper prints. Nothing goes to the user before a separate check of rounding, widths, parallels, spacing.
+- **Icons (FLAT-2D-ICONS; brief `/root/lead-scratch/relay/look-flat-icons-1228.md`; sheets approved 17:35).** Worktree look-sketch, branch `agent/look-flat` `372c9b60ab` (test `flat_icons_hold_roles_only` against `tools/icongen/solid.txt`,
+  DESIGN.md, DECISIONS.md in it). Unit look-land-flat -> `land-look-sketch.log`. Further fixes: clone `/root/look-scratch/flat2d` (branch look-flat2d, pushed as `parked/look-flat2d`): `tools/icongen/flat_art.py`, `python3 tools/icongen/flat.py`,
+  checks `f2d/chk.py`, `f2d/ba.py`. Units: look-flatb (test, `flatt.log`), look-flatapp (`flatapp.log` -> `flatb.finished`), look-flatw (pictures -> `win/fw`, `flatw.finished`; s-tb-sketch is the window picture).
+  **While look-sketch holds this branch never run cr.sh or run3.sh there** (their clean-up copies old sources back).
+- **look-dead.** To land for 0.4.122: worktree `/root/look-scratch/dead-land`, branch `look-dead-land` `8138bee017` = the op part_default_tolerances, design's points 2, 6, 8, 9, the three tickets' owner. `look-ins-land` `90bec0d3c3` =
+  the same with Insert's number and text inputs (closes ASM-INSERT-CONFIG-NUMBER-FIXED; strike the ticket when it lands). Left out: the tolerances' search (`6506499319`) and results as list (`3d65c558f0`), until live2 has recorded both.
+  The check runs on look-dead's own tree (all six commits, `068a64448f`): look-step5 -> `step5.finished`, step5pics -> `win/step5`, look-step6 (look-ins) -> `step6.finished`. Then copy `docs/AGENT_API.md` from spark
+  `~/agents/look-dead/src/docs/`, check the branch out in a noshape-wt worktree (look-sketch once the icons are on main) and `landv.sh`. Clashes with `agent/design-even`: whoever lands second merges.
+- **Mesh, settled:** clone mrest, `look-mesh-settled` `48dc31dc4f` = one commit on look-mesh-rest `7ff4c8d9a8`: nodes that turn or stand triangles up go before the area is judged and after a cut (`FOLD_AGAIN` 4), no clean-up after each cut,
+  the outline is asked about again once the triangles grew fourfold (`OFF_MANY`). Measured as `cw4` of kn3: 1 wrong face of the 12 bodies (b6p1 face 11 +0.5 %, as before); knifehandle 1385 million instructions at quality 1 (1382 before the fix),
+  hunting-knife 272 (354), hose 1098. The bent-tube test is dropped (it never failed the old way); new `a_node_that_stands_a_triangle_up_is_taken_out_only_when_asked`.
+  Unit look-kn4 builds exactly this (`kn4.log`, `mq/kn4`). Then: `fz.py`, `cg.sh` at 1, 3, 6, all brep tests, clippy (never run on `7ff4c8d9a8` either), mr; the runs with each part out come from kn3. Green -> `branch -f look-mesh-rest`,
+  push `agent/look-mesh2`, `agent/look-mesh-rest`, look-mesh-gate there, kmac3 again, bool's gate by hand (`gate3.sh`). **look-late's three.sh measures `48dc31dc4f`** (rest.tar swapped at 17:43, though three.log names `7ff4c8d9a8`).
+- **Seam** (Classic too): queued 17:41 as `67a67d63` (worktree look-mesh). Round fix is on main (`595e9101d6`, `fa4cd4b227`).
+- **Clone next** (look-strengths) `e0baf56436`: `bce476ab37` + two render tests' limits corrected; the cut's cheaper outline is dropped (branch `look-cut-outline`). Once the icons are on main: into look-sketch, r2-scene, r2-app,
+  cr1 to cr3, r2-clippy (run3.sh) all again, since none of them has passed on this state.
 
 **16:45 UTC, the mesh (wins over everything below):**
-- **NOW (lead, 14:50 and 15:22): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1), ready for bool's gate tomorrow (`gate3.sh`, started by hand). "Builds and long
-  profiles belong on spark, vibe2 or ymini2 (this machine stays free)". The bodies are private: vibe2 only.**
 - **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), sources `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`: syncs first, then waits
   in vibe2's build queue: always in the background, never under a `timeout`; the build itself 30 s), `vq.sh mr <a> <b>`, `bf.sh`, `bfc.sh`.** On vibe2: `fz.py <binary> <variants>` (wrong faces over the 12 bodies
   and 4 qualities per variant, 20 s; reference `blunt` at 0.05 in `fz-ref.json`), `zv.sh <binary> <file part> <q> <variants>` (instructions), `after.sh <binary> <variants>` (waits for the build, then both),
   `tubes.sh <binary> <old> <new>` (search for made-up tubes that fail the old way), `cg.sh`, `top.sh`, `pf.py`. All brep tests: `cd zzb; ../mq/<name> --test-threads=4` (6 s). Clippy in `zzb/`, same target (23 s).
-- **Branches in mrest:** `look-mesh-rest` `7ff4c8d9a8` (not pushed; look-late's three.sh takes it at 17:10; **clippy not run**), `look-mesh-fold` `60fb19f576` (checked out, WIP, not pushed). **mrest's working tree
-  holds scratch switches, never commit them:** `git checkout crates/brep/src/mesh/`, then `/root/look-scratch/knob.py` puts them in. `/root/look-scratch/clean.py` (over `60fb19f576`) writes the settled parts cleanly
-  (syntax checked, not compiled): no clean-up after each cut, and the choice of triangles to cut (`OFF_COVERS` 6, twice as many each round, only where a face is too small).
 - **Switches (environment `ZV`, letters):** c no clean-up after each cut; g cut only the worst triangles that cover the excess, 1/3/6 how many times it (1.5, 3, 6), x grows fourfold a round, not twofold; p only where too
   small; u asks for a finer outline before the second area look; w asks once the triangles have grown fourfold; 4, 5 area looks instead of 3; t prints. Parts taken out: n no unfolding, s only turned ones, i old stop rule,
   a no asking at the end, o one look, z no "nearer" unfolding; `zoia` = the old order. `ZT="r,long,swing,twist;…"` gives the tube test's sizes.
-- **Measured (kn2):** wrong faces `-` (the branch) 6, **`c` 2, `cgp6` 2, `cgp6x` 2** (b6p1 face 11 at quality 1 +0.5 %, as before; hose 6 face 8 at 3 -3.3 % of 2.28, before the fix -8.6), `cgp` and `cgpx` 5 (start 3 is too few), g and
-  h without growth 8 to 15. Million instructions at quality 1, before the fix | `-` | `c` | `cgp6` | `cgp6x`: knifehandle 0 1382 | 4348 | 3841 | 3605 | 3174; hunting-knife 2 354 | 629 | 272 | 269 | 270.
-  **All 126 brep tests pass with `cgp6`.** Only `cgp6` was tested; no clippy.
-- **The bent-tube test proves nothing yet:** it passes with n, s, i, a and o each out too. `tubes.sh kn3 zoia cgp6` looks for sizes that fail the old way: put those in `TUBES`, else drop the test for another shape.
-- **Build kn3 is measured (`/root/look-scratch/kn3-after.txt`, task output copied to `kn3-looks.txt`).** Wrong faces: `cw` 2 (the same two), cu and cgp6u 3; with 4 or 5 looks c5, cgp64, cgp65, cgp6w5, cgp6uw5 1 (b6p1 face 11), cgp6u5 2.
-  Knifehandle 0 at quality 1: **`cw` 1346** (before the fix 1382), all others 2112 to 3605; the rest equal within a few %. **So `cw`: simplest and fastest; the choice of triangles (`OFF_COVERS`) falls away. `cw4`, `cw5` not measured yet.**
-  Tubes: no size found that fails the old way (`zoia` 0 wrong): the bent-tube test needs another shape or goes. The brep tests haven't run on `cw`.
-- **Next:** (1) measure cw4 and cw5 (`fz.py kn3 …`), choose: areas at most `c`'s 2, knifehandle 0 near 1382, hunting-knife 2, surf-intro 2 and hose 7 no worse. (2) `git checkout` the tree, `clean.py`, add the choice by hand, tube sizes.
-  (3) build, `fz.py`, `cg.sh` at 1, 3, 6, all brep tests, clippy, `mr`; the runs with each part out come from the knob build. (4) One clean commit onto look-mesh-rest, push to `agent/look-mesh2` and
-  `agent/look-mesh-rest`, look-mesh-gate there (kmac3b is done, so free), kmac3 again.
 - **`kmac3.finished` (16:11, `eb33e47cd3`) is clean:** 50 kernel and 124 brep tests, clippy 0, 651 bodies: display 6/3/1 -11.8, -5.5, -1.0 %, export 6/3 +1.3, +0.6 %, none over 20 % and 0.1 s, no face out. (The dearest there:
   hose 14 -> 108 ms at 3, knifehandle 30 -> 100 ms at 1.)
 - **`band5.finished` (16:37), picked outline, medians of 36, main -> new:** 2880 px reach 0.006 7.35 -> 5.85 ms, 0.03 5.85 -> 5.67; 1440 px 0.006 3.88 -> 3.73, **0.03 (a small part) 2.14 -> 3.72**; prev's and new's
@@ -55,8 +39,6 @@
   places it in the old configuration and leaves the typed field open.
 - **Orders (lead, 13:49 to 14:08):** for 0.4.122: my tickets ASM-INSERT-CONFIG-NUMBER-FIXED and DEFAULT-TOLERANCES-SEARCH-DEAD, then points 2, 6, 8, 9 of
   design's step5 list. No builds on this machine; spark is the build host. Mesh tickets wait for bool's gate tonight.
-- **Round fix `30613082`** (worktree look-mesh) queued 14:04, not on main at 14:25. Landed -> delete vibe2 `~/agents/look-keep/round`, sha to the lead. Then
-  after 17:10 and with the seam test green: `git -C /root/projects/noshape-wt/look-mesh checkout -B look-seam agent/look-seam`, `landv.sh look-mesh`.
 - **`/root/look-scratch/look-dead`** (branch look-dead, HEAD `884254e897`, on `c5fc685e80` = cand/0.4.121; `30613082` not on main at 14:55). The app crates' libs compile (14:34); their tests
   not yet. `572c039005` op part_default_tolerances, `8d8d61fd1e` picker's search, `e9320bb8bb` psui's results as list, then points 2, 6, 8, 9 (points 1 and 11 were done before).
   Units look-step5 -> `step5.finished`, look-step5pics -> `win/step5` (check at 200 %, light and dark, whole windows to the lead), look-step6 -> `step6.finished` (look-ins in the same
@@ -67,11 +49,6 @@
   test `inserts_number_and_text_inputs_apply_with_generate`; ops `source_config_in`. Open: do the parts come back when the old value is typed again (mine: no).
 - INSERT-RESULTS-AS-LIST: lands when ctxfilter's repeat agrees. DEFAULT-TOLERANCES: my request (look 13:54, REQUESTS.md) unanswered; the tabs Current document and
   Other documents depend on it.  APPEARANCE-CUSTOM-COLOR-DEAD is psui's.
-- **Clone next = `6f0fd36a6e`** (branch look-strengths; `bce476ab37` + the cut's outline), syntax-checked only. `r2-scene.finished` (`510ce2ce2b`): theme 49 ok, scene lib 744 ok, 4 failures:
-  1. sketch line lit over a part: fixed in `1dc78bc6f1`; 4. hidden and phantom edges in dark: `dark-part-base` `#646464` (`bce476ab37`); both unproven.
-  2. `an_outline_covers_the_picked_faces_boundary_beside_it` (67 against 66) and 3. `a_picked_cylinders_sides_are_of_its_rims_ink` (0.0638 off): the messages now
-     print the pixels; decide only from them. `cr.sh` group 1 runs the three render tests first.
-  Unit look-run3 -> `r2-app`, `r2-cr1`, `r2-cr2`, `r2-cr3` (every line "fails:"), `r2-clippy`. Then r2-scene whole again, then move agent/look-onto + look-strengths.
 - `cuttime3.finished`: a section's one-pass outline is as fast as the old three passes or faster, but 400 bars at 1440x900 5.7 against 4.2 ms. `6f0fd36a6e` in clone next reads every other pixel;
   look-cuttime4 (after band5) -> `cuttime4.finished`: old and new by turns, and their pixels. look-late (17:10) runs `three.sh` with mrest's newest commit.
 - Pictures coming by themselves: look-sp7pics, look-sp8pics, look-pics2 (sp14, audpics, `cost.finished`): each at 200 %, light and dark, whole windows to the lead.
