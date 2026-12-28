@@ -70,11 +70,15 @@ pub struct BooleanOptions {
     /// The caller judges a cut itself ([`right_cut`]): it comes back as it is, neither tried again nor an error.
     #[serde(default)]
     pub unjudged: bool,
+    /// A fuse that comes back without a solid isn't tried again with OCCT's glue (a round's try with a work limit, which
+    /// ends there: the second one takes as long).
+    #[serde(default)]
+    pub fused_once: bool,
 }
 
 impl Default for BooleanOptions {
     fn default() -> Self {
-        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false, takes_open: false, unjudged: false }
+        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false, takes_open: false, unjudged: false, fused_once: false }
     }
 }
 
@@ -325,7 +329,7 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
     // boss, live 11850.416 mm³): again with OCCT's glue, kept only when the
     // inputs merely touched, i.e. the volumes add up.
     let solids = |l: &[Shape]| l.iter().all(|x| x.count(crate::ShapeType::Solid) > 0);
-    if op == BooleanOp::Fuse && opts.glue == Glue::Off && res.shape.count(crate::ShapeType::Solid) == 0 && solids(objects) && solids(tools) {
+    if op == BooleanOp::Fuse && opts.glue == Glue::Off && !opts.fused_once && res.shape.count(crate::ShapeType::Solid) == 0 && solids(objects) && solids(tools) {
         let glued = BooleanOptions { glue: Glue::Shift, ..*opts };
         // The volumes only for a glued solid, the plain estimates first to rule out a clear miss (two exact ones of a
         // 59-face part took 1 s of c2-impeller-loft's Move face 1, whose glued fuse had no solid either).
