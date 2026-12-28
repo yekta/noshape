@@ -916,10 +916,10 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         None => Mate::new(id, name.clone(), mate_type, ca.clone(), cb.clone()),
     };
     // (The model's flag is true when the Z axes agree: not flipped; a Tangent's is its flip alone, unflipped by
-    // default: the part on the side of the face it starts on, live asm41-tangent.)
+    // default: see `Mate::starts_inside`.)
     let tangent = m.mate_type == MateType::Tangent;
     if tangent && old.as_ref().is_none_or(|o| o.mate_type != MateType::Tangent) {
-        m.starts_inside = before.tangent_starts_inside(&ca, &cb, &units);
+        m.starts_inside = before.tangent_lies_inside(&asm, id, &ca, &cb, &units);
     }
     m.flip_primary = match (a.get("flip_primary").and_then(Value::as_bool), &old) {
         (Some(f), _) => f == tangent,

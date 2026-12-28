@@ -1161,11 +1161,11 @@ impl AssemblyResult {
         Some(f.mul(&implicit_move(c, units)))
     }
 
-    /// Whether a new Tangent of `a` and `b` starts with its cylinder's or sphere's centre behind its plane: live keeps
-    /// the part on that side until it is flipped (asm41-tangent: a pin beside a block, its centre below the block's top,
-    /// is laid in the block).
-    pub fn tangent_starts_inside(&self, a: &MateConnectorRef, b: &MateConnectorRef, units: &UnitPrefs) -> bool {
-        let world = |c: &MateConnectorRef| {
+    /// Whether live lays a new Tangent's part behind the flat face: always for a pin that doesn't lie along the face yet,
+    /// held by nothing else, on a fixed part's face (hm1228-asm-tangent-*: whatever its height, place or tilt).
+    pub fn tangent_lies_inside(&self, asm: &Assembly, mate: MateId, a: &MateConnectorRef, b: &MateConnectorRef, units: &UnitPrefs) -> bool {
+        // (The part's own place, not where the mate's preview has it.)
+        let geom = |c: &MateConnectorRef| {
             let mut path = vec![c.instance];
             path.extend(c.path.iter().copied());
             let o = self.occurrences.iter().find(|o| o.path == path)?;
@@ -1173,14 +1173,18 @@ impl AssemblyResult {
                 Reference::Implicit { on, .. } => on.as_ref(),
                 r => r,
             };
-            Some(tangent_geometry(&o.context, Some(&o.body), on, units)?.transformed(&matrix_frame(&o.transform)))
+            let own = asm.instance(c.instance)?.placement.to_dmat4() * self.solved.placement(c.instance)?.to_dmat4().inverse() * o.transform;
+            Some((tangent_geometry(&o.context, Some(&o.body), on, units)?.transformed(&matrix_frame(&own)), cylinder_seam(&o.context, &o.body, on, units)))
         };
-        let (Some(ga), Some(gb)) = (world(a), world(b)) else { return false };
-        match (ga, gb) {
-            (p @ TangentGeom::Plane { .. }, TangentGeom::Cylinder { point: c, .. } | TangentGeom::Sphere { center: c, .. })
-            | (TangentGeom::Cylinder { point: c, .. } | TangentGeom::Sphere { center: c, .. }, p @ TangentGeom::Plane { .. }) => p.signed_distance(c) < -1e-9,
-            _ => false,
-        }
+        let (Some(ga), Some(gb)) = (geom(a), geom(b)) else { return false };
+        let (pin, face, axis, normal) = match (ga, gb) {
+            ((TangentGeom::Cylinder { axis, .. }, Some(_)), (TangentGeom::Plane { normal, .. }, _)) => (a.instance, b.instance, axis, normal),
+            ((TangentGeom::Plane { normal, .. }, _), (TangentGeom::Cylinder { axis, .. }, Some(_))) => (b.instance, a.instance, axis, normal),
+            _ => return false,
+        };
+        let fixed = |i: InstanceId| asm.instance(i).is_some_and(|x| x.fixed) || asm.fixed_inside(i);
+        let held = asm.mates.iter().any(|m| m.id != mate && !m.suppressed && (m.a.instance == pin || m.b.instance == pin));
+        axis.dot(normal).abs() >= solver::TANGENT_LIES && !held && !fixed(pin) && fixed(face)
     }
 
     /// Current values of the mates a named position stores (all mates with
@@ -4060,7 +4064,7 @@ impl AssemblyEvaluator {
         if m.lacks_second_entity() {
             return Err("Tangent mate needs two entities.".into());
         }
-        let geom = |c: &MateConnectorRef| -> Result<(usize, TangentGeom, Vec<TangentFace>), String> {
+        let geom = |c: &MateConnectorRef| -> Result<(usize, TangentGeom, Vec<TangentFace>, Option<DVec3>), String> {
             if c.connector.is_some() || c.instance == InstanceId::ORIGIN {
                 return Err("Geometry is not supported for tangent mate.".into());
             }
@@ -4089,10 +4093,11 @@ impl AssemblyEvaluator {
             let chain = if m.tangent_propagation { tangent_chain(&leaf.regen.context, leaf.body.as_ref(), &entity, units) } else { Vec::new() };
             // A single face needs no propagation.
             let chain: Vec<TangentFace> = if chain.len() > 1 { chain.iter().map(|f| face_transformed(f, &to_body)).collect() } else { Vec::new() };
-            Ok((bi, g.transformed(&to_body), chain))
+            let seam = leaf.body.as_ref().filter(|_| matches!(g, TangentGeom::Cylinder { .. })).and_then(|b| cylinder_seam(&leaf.regen.context, b, &entity, units));
+            Ok((bi, g.transformed(&to_body), chain, seam.map(|p| to_body.transform_point(p))))
         };
-        let (a, ga, chain_a) = geom(&m.a)?;
-        let (b, gb, chain_b) = geom(&m.b)?;
+        let (a, ga, chain_a, seam_a) = geom(&m.a)?;
+        let (b, gb, chain_b, seam_b) = geom(&m.b)?;
         // Live errors-1123 mates: both entities on one instance.
         if a == b {
             return Err("Mate is invalid.".into());
@@ -4113,7 +4118,12 @@ impl AssemblyEvaluator {
             (g @ (TangentGeom::Cone { .. } | TangentGeom::Torus { .. }), TangentGeom::Sphere { center, .. }) | (TangentGeom::Sphere { center, .. }, g @ (TangentGeom::Cone { .. } | TangentGeom::Torus { .. })) => g.signed_distance(center) < 0.0,
             _ => false,
         };
-        Ok((a, b, TangentPair { a: ga, b: gb, internal, chain_a, chain_b }))
+        let seam = match (ga, gb) {
+            (_, TangentGeom::Plane { .. }) => seam_a,
+            (TangentGeom::Plane { .. }, _) => seam_b,
+            _ => None,
+        };
+        Ok((a, b, TangentPair { a: ga, b: gb, internal, chain_a, chain_b, seam }))
     }
 }
 
@@ -4268,6 +4278,25 @@ pub fn tangent_geometry(ctx: &Arc<Context>, body: Option<&BodyId>, entity: &Refe
         Reference::Origin => Some(TangentGeom::Sphere { center: DVec3::ZERO, radius: 0.0 }),
         _ => None,
     }
+}
+
+/// The end of a whole outer cylindrical face's seam, on the side its axis points to (studio coordinates).
+fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &UnitPrefs) -> Option<DVec3> {
+    let Reference::Face(_) = entity else { return None };
+    let params = ParamValues::default();
+    let vars = BTreeMap::new();
+    let ev = studio_eval_ctx(ctx, Some(body), units, &params, &vars);
+    let (bi, fi) = *ev.resolve_faces(std::slice::from_ref(entity)).first()?;
+    let face = ev.face_shape(bi, fi).ok()?;
+    let noshape_kernel::Surface::Cylinder { origin, axis, x_dir, radius } = face.face_surface().ok()? else { return None };
+    let [u0, u1, _, v1] = face.uv_bounds().ok()?;
+    if u1 - u0 < std::f64::consts::TAU - 1e-6 {
+        return None;
+    }
+    let (axis, x) = (axis.normalize(), x_dir.normalize());
+    let out = x * u0.cos() + axis.cross(x) * u0.sin();
+    let end = origin + axis * v1 + out * radius;
+    (face.normal_at_point(end).ok()?.dot(out) > 0.0).then_some(end)
 }
 
 fn face_transformed(f: &TangentFace, t: &Frame) -> TangentFace {
