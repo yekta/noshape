@@ -1868,9 +1868,8 @@ const ROLLED_OFF_WORK: u64 = 75_000;
 /// builds too; c2-opt-loft-periodic-trim-thin's cut by one loft doesn't end in 259k).
 const ONE_BOOLEAN_WORK: u64 = 150_000;
 
-/// The same with more than [`MANY_LOFTS`] lofts among the tools (25 along a loft's wall at 3 mm didn't end in 2 million,
-/// c2-surfaces-lofts-projected; a try that comes out has at most four, its corners' tools beside them).
-const MANY_LOFTS_WORK: u64 = 30_000;
+/// A try with a work limit and more lofts than this ends before it makes them (25 along a loft's wall at 3 mm didn't end
+/// in 2 million steps, c2-surfaces-lofts-projected; a try that comes out has at most four, its corners' tools beside them).
 const MANY_LOFTS: usize = 8;
 
 /// The steps of work left as they were, but for those used since.
@@ -2181,7 +2180,6 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let general = chain.iter().any(|c| c.shape.edge_info().is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. })));
     let feature = ev.feature;
     let (mut cuts, mut adds) = (Vec::new(), Vec::new());
-    let mut loft_count = 0;
     // Each cut's chain edge (its rim, for the direct build).
     let mut cut_edges: Vec<usize> = Vec::new();
     let mut left_ends: Vec<Left> = Vec::new();
@@ -2680,6 +2678,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let prism = |ci: usize| {
             !chamfer && !held && !closed && matches!(chain[ci].shape.edge_curve(), Ok(k::Curve::Line { .. })) && ef.get(chain[ci].index).is_some_and(|fs| fs.iter().all(|&f| faces[f as usize].is_planar()))
         };
+        if bounded_work() && jobs.len() > MANY_LOFTS {
+            return Err(fail("too many tools for a try with a work limit"));
+        }
         let lofts = jobs
             .par_iter()
             // Every section starts at its corner: a curvature section's B-spline wires twisted otherwise.
@@ -2693,7 +2694,6 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             .collect::<Result<Vec<_>, _>>()?;
         // (Run-on tools past a sharp corner into the part, whole, for the second piece there: (corners, tool).)
         let mut run_past: Vec<(Vec<DVec3>, NamedShape)> = Vec::new();
-        loft_count = jobs.len();
         for ((pi, ci, secs, _, convex, (corners, beyond)), tool) in jobs.into_iter().zip(lofts) {
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: loft of {} sections (closed {closed}, chain {} edges): valid {} volume {:?} faces {}", secs.len(), chain.len(), tool.shape.is_valid(), tool.shape.volume(), tool.shape.count(ShapeType::Face));
@@ -3264,9 +3264,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if tools.is_empty() {
                 continue;
             }
-            let at_once = || tools_boolean(|| bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, takes_open: true, ..Default::default() }));
-            let share = if loft_count > MANY_LOFTS { MANY_LOFTS_WORK } else { ONE_BOOLEAN_WORK };
-            let (mut s, mut n) = if bounded_work() { with_tools_work(share, at_once) } else { at_once() }?;
+            let at_once = || tools_boolean(|| bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, takes_open: true, fused_once: bounded_work(), ..Default::default() }));
+            let (mut s, mut n) = if bounded_work() { with_tools_work(ONE_BOOLEAN_WORK, at_once) } else { at_once() }?;
             // (Closed rounds crossing at a thin wall's bottom: OCCT's cut can leave the part as it was (c2-rings-loft's
             // Fillet 1 at Extrude 1 depth 10.4 mm); again with a tolerance of a 200th of the radius.)
             let unchanged = |s: &Shape| (named.shape.volume().unwrap_or(0.0) - s.volume().unwrap_or(0.0)).abs() < 1e-3 * tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum::<f64>();
