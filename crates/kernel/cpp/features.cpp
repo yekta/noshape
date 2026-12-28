@@ -10157,6 +10157,13 @@ static bool too_loose(double tolerance, double size)
   return tolerance > std::max(1e-2 * size, 10 * Precision::Confusion());
 }
 
+// Whether a round this loose is built again: of 68 of the parity documents' rounds loose by a hundredth to a tenth of
+// their size, 60 came out the same again, or no tighter.
+static bool worth_building_again(double tolerance, double size)
+{
+  return tolerance > std::max(1e-1 * size, 10 * Precision::Confusion());
+}
+
 // Its faces, and how many of them are exact (planes, cylinders, cones, spheres, tori).
 static std::pair<int, int> face_kinds(const TopoDS_Shape& s)
 {
@@ -10243,8 +10250,8 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double facto
 {
   try
   {
-    // (There is a loose one to keep: one build each, c2-surf-workshop-split's 1 mm round took 3.5 s of retries for nothing.)
-    const RetriesOff once(!loose.IsNull());
+    // (One build each: c2-surf-workshop-split's 1 mm round took 3.5 s of retries for nothing.)
+    const RetriesOff once(true);
     auto b = blend_at(factor, input, true, size, what, loose.IsNull() ? make : stopped_unclean(make, loose, what, size), false,
                       loose.IsNull() ? hopeless : std::function<bool(bool)>());
     if (too_loose(new_tolerance(input, b.first), size))
@@ -10336,7 +10343,7 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
           new_vertex_tolerance(input, r) <= size)
       {
         // (A chamfer has no mitre to walk: as built, rings-loft's overlapping ones are refused from it.)
-        if (working_scale() == 1.0 || std::strcmp(what, "chamfer") == 0 || !too_loose(new_tolerance(input, r), size))
+        if (working_scale() == 1.0 || std::strcmp(what, "chamfer") == 0 || !worth_building_again(new_tolerance(input, r), size))
           return as_is.finish(r, h);
         loose = {r, h};
       }
