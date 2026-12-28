@@ -1383,7 +1383,9 @@ pub fn tag(ev: &mut EvalCtx) -> FResult<()> {
         let mut sketches: Vec<FeatureId> = ev.query("sketch").iter().filter_map(sketch_of).collect();
         sketches.dedup();
         if sketches.len() != 1 || !ev.ctx.sketches.iter().any(|s| s.feature == sketches[0] && !s.regions.is_empty()) {
-            return err_at(&["instanceFunction"], "Select a single sketch feature. The selected feature must create sketch regions.");
+            // Live reddens the empty Sketch profile, a field std doesn't name (hm1228-ps-tag-emptyred).
+            let faulty = if ev.query("sketch").is_empty() { "sketch" } else { "instanceFunction" };
+            return err_at(&[faulty], "Select a single sketch feature. The selected feature must create sketch regions.");
         }
         return Ok(());
     }
@@ -1397,7 +1399,8 @@ pub fn tag(ev: &mut EvalCtx) -> FResult<()> {
         return err_at(&["positivePart", "negativePart"], "Select different parts to add and remove.");
     }
     if add.is_none() && remove.is_none() {
-        return err("Form must be tagged with at least one part to add or remove.");
+        // Live reddens both, though std names neither (hm1228-ps-tag-emptyred, hm1222-fieldrow-tag).
+        return err_at(&["positivePart", "negativePart"], "Form must be tagged with at least one part to add or remove.");
     }
     let sketch = ev.query("flatFormSketch").iter().find_map(sketch_of);
     let origin = ev.query("cSysMateConnector").first().and_then(|r| ev.resolve_connector(r)).map(|c| (c.origin, c.x, c.z));
