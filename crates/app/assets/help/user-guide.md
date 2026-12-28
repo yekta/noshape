@@ -334,7 +334,7 @@ Selects many faces or edges at once from one you pick: a pocket, a boss, a hole,
 
 ### References
 
-Lists what this tab takes from other tabs and documents, with the version it uses. Pick a newer version and update one row or all of them.
+Lists the versions this tab uses, of this document and of others. Update them all to the latest, or choose the rows and their versions under **Selective update**.
 
 ### Repair
 
