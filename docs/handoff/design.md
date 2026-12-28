@@ -1,5 +1,11 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## 02:03 UTC, newest of all
+- red10 on spark was stopped by the lead at 02:00: app-core 140, assembly 357, drawing 274 passed, 0 failed; Part Studio 809 of 1526 done, one red: `dialogs::a_pick_or_a_row_click_leaves_no_tooltip` (dialogs_feel_tests.rs:5148; green in earlier runs; its message was lost with the stop).
+- `design-red11` on ymini2 (red11.log, RED11-DONE; behind qa): first that test alone, then the 717 Part Studio tests left (ps-rest.txt), then theme, ui, release-ui, variable-studio-ui. *.tmp.* files in the worktree belong to it.
+- Still waiting on spark in red10: the app's tab_manager + stands_on_the_scale. Spark's next build gap is about 03:45, then small ticket 2335135, then 2463019. Builds there at most 12 minutes each.
+- Then: clippy, full ops tests, Classic comparison (design-cr queues itself).
+
 ## 01:40 UTC, newest of all
 - ymini is OFF LIMITS until 17:40 UTC 28 Dec (user): no ssh, builds, runs, copies. Always NOSHAPE_RB_ONLY=1 with NOSHAPE_RB_HOST=spark or ymini2.
 - App built 01:39 (nxapp.log APP-OK, c8ecb76601). red10 runs on spark; small ticket 2335135 (nxqs.list) waits in the slot; big ticket 2463019 about 04:00, after qa's four and psui's. red9 ended without crate results (EXIT 255): red10 counts.
