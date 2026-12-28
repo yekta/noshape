@@ -1124,7 +1124,7 @@ pub(super) fn other_document_source(a: &Args) -> Result<noshape_scene::drawing_t
     };
     let doc_name = crate::derived::external_doc_info(&path).map(|i| i.name).unwrap_or_default();
     let pinned = noshape_model::drawing::PinnedVersion { locked: false, id: r.key(), name: format!("{doc_name} {}", v.label) };
-    Ok(noshape_scene::drawing_tools::view_edit::NewSource { tab: tab.id, part, pinned: Some(pinned), config: Default::default() })
+    Ok(noshape_scene::drawing_tools::view_edit::NewSource { tab: tab.id, part, pinned: Some(pinned), config: super::source_config_in(&snapshot, tab.id, a)? })
 }
 
 /// The Insert view panel's options from the arguments.
