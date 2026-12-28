@@ -2,6 +2,14 @@
 
 (12-28 04:47; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
 
+
+## Newest (05:26 12-28; counts over the rest)
+- Order (lead): open P1s first. FILLET-VARIABLE-CLOSED-LOOP, FILLET-FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS and INFENTO-EXTRUDE-51 are fixed in parked/core-next 61aec4ded2 (compiles green on spark; its tests: unit core-nt, p47/nt.log). PATTERN-RIB / -GROOVE are fixed in parked/core-all a2c2f6bc22 (tests, build, parity: unit core-al4 on ymini2, p47/al.log).
+- Ticks go in with each landing: `core-scratch/p47/ticks.py docs/TICKETS.md all|next`, after the rebase.
+- FILLET-LOST-SINCE-113 is traced (its ticket); left: crash957's face (live asked, 12-29) and the private antenna (unit core-ant2, core-scratch/ant/a8a.txt).
+- parked/core-offbody 98d50cb0eb and parked/core-mfold e81ca325da (on core-next): compile checks follow core-nt by themselves (p47/nxc.log).
+- parked/core-copies3 6772097e43 (on core-mfold): MOVE-FACE-SESSION's operations on their own copies, a pocket's floor past its rim. g++-13 clean; not compiled as Rust, not tested.
+
 ## Orders (lead, 12-28)
 - core-all is closed (14 commits, for v0.4.121). One of them red: take that commit out and pass on the rest, unless a later one needs it.
 - Green in tests, parity and times: its sha goes to bool for ONE gate (relay file, not a message). Times against main AND v0.4.120 (8a590b2d); FILLET-FAILS-SLOWER-2's two fillets and Lettering cut also against v0.4.118. The fillets' times go to qa and the lead.
