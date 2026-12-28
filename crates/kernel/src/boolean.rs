@@ -796,10 +796,11 @@ pub fn common(a: &Shape, b: &Shape) -> Result<OpResult> {
 /// hide an overlap).
 pub fn common_sure(a: &Shape, b: &Shape) -> Result<OpResult> {
     let r = common(a, b)?;
-    if last_boolean_path() == "occt_doubtful" {
-        return Err(crate::KernelError::OperationFailed("the parts' edges or corners are too inexact to tell whether they overlap".into()));
+    match last_boolean_path().as_str() {
+        "occt_doubtful" => Err(crate::KernelError::OperationFailed("the parts' edges or corners are too inexact to tell whether they overlap".into())),
+        "occt_lost" => Err(crate::KernelError::OperationFailed("the parts overlap, but the material they share couldn't be computed".into())),
+        _ => Ok(r),
     }
-    Ok(r)
 }
 
 /// Fuse all shapes together (first is the object, the rest are tools).

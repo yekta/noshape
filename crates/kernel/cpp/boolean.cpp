@@ -170,6 +170,9 @@
 #include <limits>
 #include <ElCLib.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
+#include <BOPDS_DS.hxx>
+#include <BOPAlgo_PaveFiller.hxx>
+#include <ShapeFix_ShapeTolerance.hxx>
 #include <TopoDS_Compound.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <IMeshData_Status.hxx>
@@ -10625,6 +10628,97 @@ bool no_interaction(uint8_t op, const std::vector<TopoDS_Shape>& a, const std::v
   }
 }
 
+// Whether two solids share material beside a crossing of their faces: where two faces cross at an angle, the insides of
+// both solids meet. Told by points inside both, so a crossing they only touch along, or a sliver, doesn't count.
+bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Shape& t)
+{
+  constexpr size_t most_curves = 64;
+  constexpr int    most_points = 7;
+  // (The crossings as found, not the edges made of them: a corner known to 1 mm swallows those.)
+  struct Crossing
+  {
+    occ::handle<Geom_Curve> curve;
+    double                  from, to, length, tolerance;
+    TopoDS_Face             face[2];
+  };
+  std::vector<Crossing> crossings;
+  for (BOPDS_InterfFF& ff : ds.InterfFF())
+  {
+    int f0, f1;
+    ff.Indices(f0, f1);
+    for (const BOPDS_Curve& c : ff.Curves())
+    {
+      const IntTools_Curve& ic = c.Curve();
+      if (ic.Curve().IsNull())
+        continue;
+      Crossing x{ic.Curve(), ic.Curve()->FirstParameter(), ic.Curve()->LastParameter(), 0, ic.Tolerance(), {TopoDS::Face(ds.Shape(f0)), TopoDS::Face(ds.Shape(f1))}};
+      gp_Pnt   ends[2];
+      if (ic.HasBounds())
+        ic.Bounds(x.from, x.to, ends[0], ends[1]);
+      if (Precision::IsInfinite(x.from) || Precision::IsInfinite(x.to))
+        continue;
+      const GeomAdaptor_Curve whole(x.curve, x.from, x.to);
+      x.length = GCPnts_AbscissaPoint::Length(whole, 1e-6);
+      crossings.push_back(std::move(x));
+    }
+  }
+  std::sort(crossings.begin(), crossings.end(), [](const Crossing& x, const Crossing& y) { return x.length > y.length; });
+  if (crossings.size() > most_curves)
+    crossings.resize(most_curves);
+  Bnd_Box box[2];
+  BRepBndLib::Add(a, box[0]);
+  BRepBndLib::Add(t, box[1]);
+  const double                                 size = std::sqrt(std::min(box[0].SquareExtent(), box[1].SquareExtent()));
+  std::unique_ptr<BRepClass3d_SolidClassifier> in[2];
+  for (const Crossing& x : crossings)
+  {
+    fail_if_cancelled();
+    const double depth = std::max({5e-6, 3e-5 * size, 2 * x.tolerance});
+    for (int i = 0; i < most_points; ++i)
+    {
+      const gp_Pnt p = x.curve->Value(x.from + (x.to - x.from) * (i + 0.5) / most_points);
+      gp_Vec       out[2];
+      bool         known = true;
+      for (int k = 0; k < 2 && known; ++k)
+      {
+        ShapeAnalysis_Surface on(BRep_Tool::Surface(x.face[k]));
+        const gp_Pnt2d        uv = on.ValueOfUV(p, Precision::Confusion());
+        gp_Pnt                q;
+        BRepGProp_Face(x.face[k]).Normal(uv.X(), uv.Y(), q, out[k]);
+        known = out[k].Magnitude() > 1e-12;
+        if (known)
+          out[k].Normalize();
+      }
+      // (As deep in one as in the other; nearly back to back, the shared wedge is too thin to look into.)
+      const double wide = known ? 1 + out[0].Dot(out[1]) : 0;
+      if (wide < 1e-2 || out[0].Crossed(out[1]).Magnitude() < 1e-3)
+        continue;
+      const gp_Pnt q  = p.Translated((out[0] + out[1]) * (-depth / wide));
+      bool         is = !box[0].IsOut(q) && !box[1].IsOut(q);
+      for (int k = 0; k < 2 && is; ++k)
+      {
+        if (!in[k])
+          in[k] = std::make_unique<BRepClass3d_SolidClassifier>(k == 0 ? a : t);
+        in[k]->Perform(q, Precision::Confusion());
+        is = in[k]->State() == TopAbs_IN;
+      }
+      if (is)
+        return true;
+    }
+  }
+  return false;
+}
+
+// A copy with every tolerance as small as its curves and surfaces allow. (The copy's sub-shapes come in the same order.)
+TopoDS_Shape tight_copy(const TopoDS_Shape& s)
+{
+  const TopoDS_Shape c = BRepBuilderAPI_Copy(s).Shape();
+  ShapeFix_ShapeTolerance().SetTolerance(c, Precision::Confusion());
+  BRepLib::SameParameter(c, Precision::Confusion(), true);
+  BRepLib::UpdateTolerances(c, true);
+  return c;
+}
+
 // Whether some solid of `t` reaches into one of `a`: a point just inside a
 // face of a tool (at its middle) inside an argument.
 bool tools_reach_in(const std::vector<TopoDS_Shape>& a, const std::vector<TopoDS_Shape>& t)
@@ -12504,6 +12598,11 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   // freed before the unify and the checks below, and handed back: a diamond
   // knurl's subtract held 8 GB through its 30 s unify.
   const bool merged_within = !by_tree && op == 2 && b->HasWarning(STANDARD_TYPE(BOPAlgo_AlertAcquiredSelfIntersection));
+  // An empty common of two solids whose faces cross where they share material: OCCT lost the shared body, without a
+  // word (it hands out whole pieces, and one open edge among them leaves none).
+  const bool lost_common = !by_tree && op == 2 && args.items.size() == 1 && tools.items.size() == 1 && !TopExp_Explorer(res, TopAbs_SOLID).More()
+                           && all_solids({args.items[0], tools.items[0]}) && b->DSFiller() != nullptr
+                           && share_beside_crossing(*b->DSFiller()->PDS(), args.items[0], tools.items[0]);
   b.reset();
   trim_if_grown(trim_after.start);
   fail_if_cancelled();
@@ -12574,8 +12673,28 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   // An empty common where OCCT merged edges or corners of one solid through their tolerances: solids that do overlap
   // come out so too (a box's corner 1 mm wide lost the 40 mm³ it shares with another), so the caller can't take it
   // as "apart" (noshape_kernel::common_sure).
-  if (merged_within && t_bool_path == std::string("occt") && all_solids(inputs) && no_interaction(op, args.items, tools.items, res))
-    t_bool_path = "occt_doubtful";
+  // First on copies with tight tolerances, where nothing merges.
+  if ((merged_within || lost_common) && t_bool_path == std::string("occt") && all_solids(inputs) && no_interaction(op, args.items, tools.items, res))
+  {
+    t_bool_path = lost_common ? "occt_lost" : "occt_doubtful";
+    std::vector<TopoDS_Shape> a2, t2;
+    std::transform(args.items.begin(), args.items.end(), std::back_inserter(a2), tight_copy);
+    std::transform(tools.items.begin(), tools.items.end(), std::back_inserter(t2), tight_copy);
+    std::unique_ptr<BRepAlgoAPI_BooleanOperation> b2 = make();
+    b2->SetArguments(to_list(a2));
+    b2->SetTools(to_list(t2));
+    apply_opts(*b2, first);
+    build_cancellable(*b2);
+    fail_if_cancelled();
+    if (!b2->HasErrors() && b2->IsDone() && BRepCheck_Analyzer(b2->Shape()).IsValid() && !no_interaction(op, a2, t2, b2->Shape())
+        && volume_possible(op, a2, t2, b2->Shape()))
+    {
+      t_bool_path = "occt_tight";
+      inputs      = concat(a2, t2);
+      hist        = cancellable_history(inputs, *b2);
+      res         = b2->Shape();
+    }
+  }
   // A cut by several tools leaving an edge on more than two faces where no input has one (cf-straight-spline: a slot's
   // flat side and its run-out's cone touch along the profile edge, and OCCT keeps the cone's half inside the slot;
   // live's part is manifold): again with the tools fused first, kept when that is manifold.
