@@ -30,9 +30,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-28 21:13 UTC; older history: git log of this file)
+## NOW (12-28 22:24 UTC; older history: git log of this file)
 - **P1 for 0.4.122, on main by 02:30 UTC: psui-dimkeep f869a1739a (worktree psui-bom, parked):** SKETCH-EDITED-DIMENSION-DELETED, ticket ticked. Units: psui-dk (dk/run.log: crate tests, red run, clippy on ymini; ends "DK-DONE", "rc N HH:MM:SS"), psui-dkapp (dk/app.log: builds app-fix and app-trace on spark after the bar's base app, then ONE slot ticket, "queued", "APP-DONE"; the lead must let the ticket through: send its number). Proof: a851-a853, b851, b852 (the first take 5 times) match past s153; -editlate s164 redo is no target. Then rebase, check linkmenu landed, land.sh from psui-bom, release line to the lead.
-- **FRONT-TRACE-END-MISSED (P3, ours; its trace build is NOT queued yet: spark ~/tmp/psui/dk/trace-later.py, qa's short copies):** live lights Front at (75, 0) in both takes; ours mostly finds no plane. The trace plays f1, f2, g1, g2 (~/tmp/psui/dk/out/*/*.stderr, lines PICK-TRACE, steps 139-141) show the ids, class, prio and distance there: read them, then fix.
+- **FRONT-TRACE-END-MISSED: fixed on psui-tracepress dc4e239685 (parked, on dimkeep):** a press before the pick is back missed a plane seen edge-on (`reference_at`) and counted as an empty click. Press tests 9 passed; sketch set, red run, clippy: tp/run.log ("TP-DONE"). Lands after dimkeep. The sync_pick_filter idea is ruled out by reading.
 - **Bar replays:** ticket 1798494516606169870.1070528, in ~/.slot-aside-first until the lead lets it through (told 21:50).
 - **Landed 21:10 / 21:15:** psui-updhelper (8cd4a191), psui-repnum (a9fc5977). 21:58: psui-linkmenu (4c951d4a). Nothing in the queue.
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
@@ -62,4 +62,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   Worktrees psui-bom, psui-next3 (code), psui-handoff (docs).
 - psui-linkmenu is on main (4c951d4a, 21:58). Dimkeep: crate tests green (1453 passed, red without the fix, clippy clean), rebased f869a1739a; only the 5 plays are missing.
 - 21:55 UTC: spark order by the lead: design's ticket (running), the edited dimension's plays 1128432 (dk/play.log: a1 to a5 are the 5 plays), the bar 1070528 (no new plays after 01:45, the rest named LEFT-OUT). Dimkeep lands from worktree psui-bom: `git checkout psui-dimkeep` first (the worktree is on psui-tagflat).
-- psui-tagflat (local, uncommitted test in crates/model/tests/features_c.rs): a Form tag with two flat sketches; unit psui-tf on ymini, tf/run.log. Green = TAG-FORM-TWO-FLAT-SKETCHES is already right through std's Tag: land the test and tick it.
+- **psui-tagflat 5bbe9915e6** (local, test green on ymini 22:11, 4 passed): tick TAG-FORM-TWO-FLAT-SKETCHES and land it on the tracepress stack.
+- **psui-slowsolve d889fbeb4b (worktree psui-bom, parked, on tracepress), not compiled yet:** SLOW-SKETCH-INPUT-LOST (input during a slow sketch's solve waits for it, in order; ✓ and Undo end the solve; leaving the sketch drops it) and MANIPULATOR-LOST-ON-ACCEPT (✓ waits for an arrow's change function, `accept_waits`). Unit psui-ss on ymini, ss/run.log ("SS-DONE": slow tests, clippy, sketch set, red run). Lands after tracepress.
+- **ACCEPT-BEFORE-EDITING-LOGIC (P2):** live2 asked at 22:21 (relay file). If live waits for the logic, `accept_edit`'s guard takes `std_edit_task` in as well.
