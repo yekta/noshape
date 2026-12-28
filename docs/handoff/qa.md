@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 13:00)
+# QA handoff (agent qa; current state only, updated 2026-12-28 14:00)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,29 +7,19 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 13:00; wins over everything below)
-**0.4.121 = main + what is in the landing queue now (psui's three pieces, skasm's Fastened and Tangent mates, look's round edges, design's four pieces, live2's recordings). NOT in it: bool's Shell stack and core's fillet change (both 0.4.122).**
-**1. The final comparison is prepared. The lead gives the final sha probably before 15:00: start at once, the verdict can come earlier (due by 16:45 at the latest; alert 16:15).**
-- `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>` and **message the lead that the final build started**. From the commit alone it does:
-  - ymini2: twin121.sh: CLI built there (6 min), 253 public documents against v0.4.120 -> compat/twin-s121-<sha8>.txt.
-  - vibe2: CLI (qa-bisect, keep its build folder until then) and app (green's when the code is the same); one ticket with every private document (~/keep/qa/privall121.sh, rehearsed 12:14 on 5 small ones: works; v0.4.120's bodies are complete in ~/keep/qa/privcache) -> compat/priv121-<sha8>.txt;
-    one with the 63 ticket and saved documents (PARTS=a docs121.sh); then what bin/left121.py says hasn't played on the same code, each piece's own first.
-  - Not played by the verdict = "not measured". Private documents only on vibe2. An Ok -> Error: bool and the lead at once, with the case. SLOWER in the private lanes counts only after a run alone (bin/opencpu.py: a whole document in turns, ymini2).
-- vibe2's run slot is mine until core's gate comes (about 15:30); core's gate steps go before my less urgent runs. bool's pin and times left the queue. Disk 79 %.
-- compat/cut-defer is set (the timed 15:45 / 16:50 cuts stay quiet): **remove it after the verdict, before 03:45.**
-**2. Running (13:00).** Verdict draft with every check and its state: /root/qa-scratch/compat/verdict-0.4.121.md. bin/list121.py: 1,057 takes, 934 left (4.6 h on four lanes at most), new group NEW (40).
-  On vibe2 in this order: REPLACERELATEDSINCE's last 10, qa-updall, SHELL's last 5, NEW (qa-new121, mainc75e85e4), the dlgcpu.py rehearsal, qa-old121.
-- **qa-old121** (old121.sh): v0.4.120 plays the left recordings ahead -> vibe2 ~/agents/qa-parity/old120-ahead/results.txt; uip2v121.sh reads them on a miss ("(played ahead)"; not yet seen working: check it on the first miss).
-  **It doesn't stop by itself: `touch compat/old121.stop` when the final runs need the slot.** The runs share one copy of the takes per tree hash (takes-<hash>).
-- **qa-auto121b** (until 15:40; stop: `touch compat/pieces/stop`): a piece found in /root/green plays its own recordings: TK2, REL, PICK, SKASM, SKETCH, DESIGN-DRAWINGS. look's round edges have no own group: look for its commits.
-- **qa-starts121**: when live2's first batch (39eb6f5751, queued 11:43, not on main 13:00: the lead told) is on main, updsel, updnest2, tworefs, tworefsb play on mainc75e85e4 (STARTS). In tworefs/tworefsb don't count steps 90 and 105.
-  Picture `two-rows`: live lists two "Part 1" rows, ours one: the same in v0.4.120 = a ticket, only in the new build = the lead at once. chain24, rigid-sub, mass-none-drawing, mass-sub-drawing wait for live2's second batch.
-- Update all expected (compat/updall.txt): B "V1 -> new version", C "V1 -> V2"; Selective only B "V1 -> V1", dead button; after: B has V2 with both on C's V2, A holds it, "Versions of 2 instances updated."; v0.4.120 as counter-check. Doesn't hold the release.
-- dlgcpu.py on hat15 (vibe2 ~/lead-private), v0.4.120 against the final app: look's finer pass while an Extrude is open (processor time, first preview).
-**3. Judged:** main 09129003 on 253 public documents: 0 Ok -> Error, the 4 slower ones even in turns; cli-fillet2-segv Part 2 has 2 edges and 2 corners fewer (qa-shcause: CLI with and without bool's 59888c0719 -> compat/shcause.txt).
-  Shell stack 66397e57 (0.4.122): 0 Ok -> Error. SHELL 83 of 89, NEXT3 36 of 45 (chgcfg-large = the recording's), REPLACERELATEDSINCE 34: none worse. The lead's (a) triage, (b) starts, (c) New look script are done, the tickets are on main.
-**After the verdict:** the Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left); the whole New look run
-(bin/wholego.sh `<app> <tickets> [light|dark]`, plan newlook/whole/plan.md), only once psui's PLAYER-EMPTY-PIXEL-NEW-LOOK is on main. hat15 and the New look trial are done (no regression, no P1; details in the archive).
+## START HERE, NEWEST (12-28 14:00; wins over everything below)
+**0.4.121 is judged on cand/0.4.121 = c5fc685e80 (main + everything in the landing queue). The lead compares its crates with main when all has landed: same crates = these results count, no further build. A piece that drops out: repeat only what it touches. Verdict at 16:45 at the latest (alert 16:15), cut 17:00.** NOT in it: bool's Shell stack and core's fillet change (0.4.122).
+**1. Running as units, all by themselves; logs in /root/qa-scratch/compat; alerts through bin/nextalert.sh:**
+- qa-cand121 (cand121.sh): app -> vibe2 ~/keep/qa/apps/mainc5fc685e, CLI -> ~/keep/qa/clis/c5fc685e. cand121.log. A CLI ticket stuck in ~/.build-q: `bash ~/lead/build-front.sh <pid>` on vibe2.
+- qa-candgo (candgo.sh): twin-v2-c5fc685e.txt (253 public), priv121-c5fc685e.txt, docs121-c5fc685e.txt (63 ticket and saved), then the recordings run121.sh over takes-0.4.121.list (1,067, the new pieces' own first) -> v121/mainc5fc685e.txt. Ends CANDGO-DONE. What is left: bin/left121.py `<sha>`.
+- qa-hand121 (handcand.sh): oldpick-, updcand- (one new version only: B V1, V2), dlgcpu-c5fc685e.txt.
+- qa-shcause (shcause.sh): the candidate without bool's 59888c0719 -> shcause.txt. If that change is the cause of cli-fillet2-segv Part 2's 2 edges and 2 corners fewer: known difference (lead), name it in the ticket.
+- Rules: 3 apps wide, a new ticket only with 8 GB free, v0.4.120 plays only the misses. Not played by 16:45 = "not measured" (accepted by the lead). An Ok -> Error: bool and the lead at once, with the case. core's gate steps (about 15:30) go first.
+**2. Both Macs are unreachable since 13:08: nothing there.** spark not until the lead says so. rows-0.4.121.list timing: vibe2 in turns, or not measured.
+**3. Judged so far (verdict-0.4.121.md has every row):** SHELL 88 of 89 match, 1 same or better; REPLACE, RELATED-DRAG, SINCE 44 played and NEXT3 37 of 45: none worse; main 09129003 on 253 public documents: 0 Ok -> Error. Update all by hand: pass, plain and through a linked folder; the linked one passes without the lead's fix too, so it doesn't prove it.
+  tworefs/tworefsb: steps 90 and 105 don't count; picture `two-rows`: live two "Part 1" rows, ours one: same in v0.4.120 = a ticket, only new = the lead at once. chain24, rigid-sub, mass-none-drawing, mass-sub-drawing wait for live2's second batch.
+**4. After the verdict:** remove compat/cut-defer (before 03:45); then qa-bisect's build output on vibe2; Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left);
+  the New look run (bin/wholego.sh `<app> <tickets> [light|dark]`, tickets of at most 40 minutes) once psui's PLAYER-EMPTY-PIXEL-NEW-LOOK is on main.
 
 ## Still true from the morning (12-28)
 - By hand for the verdict: private Shells (one has 2 edges fewer = a PASS, bool.md A), timing picks of compat/rows-0.4.121.list, core's saved picks (item 8 below), compat/pieces/expected.txt,
