@@ -25,6 +25,26 @@ fn studio(cx: &mut TestAppContext, name: &str, scale: f32) -> List {
     List { window, view }
 }
 
+/// Tag 1 made with this purpose on Sketch 1, and its row's menu.
+fn tag_menu(l: &List, cx: &mut TestAppContext, purpose: &str) -> Vec<String> {
+    let sketch = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id))).expect("Sketch 1");
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    let d = cx.update(|cx| l.view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| {
+        d.update(cx, |d, cx| {
+            d.set_value("tagPurpose", noshape_model::ParamValue::Enum(purpose.into()), cx);
+            d.set_value("sketch", noshape_model::ParamValue::Query(vec![Reference::Sketch(sketch)]), cx);
+        })
+    });
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    draw(cx, l.window);
+    l.right_click(cx, "feature:Tag 1");
+    l.menu(cx)
+}
+
 struct List {
     window: AnyWindowHandle,
     view: Entity<PartStudioView>,
@@ -358,6 +378,17 @@ fn rows() -> Vec<Row> {
             l.click(cx, "feature:Extrude 1", CTRL);
             expect((!l.menu(cx).is_empty(), l.selected(cx)), (true, names(&["Extrude 2"])), "menu open, selected")
         } },
+        Row { id: "Ctrl+click a feature with a row's menu open / the menu closes, selection kept", live: "the menu closes, on its own row and on another; the selection doesn't change (hm1220-flist-multisel s34, -multictrl s12)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Extrude 2", NONE);
+            l.click(cx, "feature:Extrude 1", CTRL);
+            let opened = !l.menu(cx).is_empty();
+            l.click(cx, "feature:Extrude 1", CTRL);
+            let closed = l.menu(cx).is_empty();
+            l.click(cx, "feature:Extrude 1", CTRL);
+            let again = !l.menu(cx).is_empty();
+            l.click(cx, "feature:Sketch 1", CTRL);
+            expect((opened, closed, again, l.menu(cx).is_empty(), l.selected(cx)), (true, true, true, true, names(&["Extrude 2"])), "(opened, closed on its row, opened, closed from another row, selected)")
+        } },
         Row { id: "clearing / a click on empty canvas", live: "clears everything", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);
             l.click(cx, "part:Part 2", NONE);
@@ -616,22 +647,17 @@ fn rows() -> Vec<Row> {
             let after_folder = rows.iter().position(|r| r == "Add selection to folder…").and_then(|k| rows.get(k + 1)).cloned();
             expect((after_folder, rows.iter().any(|r| r == "Clear selection")), (Some("Section view…".to_string()), true), &format!("rows {rows:?}"))
         } },
-        Row { id: "menu / a Tag's row", live: "Rename, Edit…, Add selection to folder…, Hide, Suppress, Dynamic suppression, Show dependencies…, Expand, Collapse, Delete (live tg216-delete s17-18)", gap: false, check: |l, cx| {
-            let sketch = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id))).expect("Sketch 1");
-            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
-            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
-            let d = cx.update(|cx| l.view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
-            cx.update(|cx| d.update(cx, |d, cx| d.set_value("sketch", noshape_model::ParamValue::Query(vec![Reference::Sketch(sketch)]), cx)));
-            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
-            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
-            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
-            draw(cx, l.window);
-            l.right_click(cx, "feature:Tag 1");
-            let rows = l.menu(cx);
+        Row { id: "menu / a Form Tag's row", live: "Rename, Edit…, Add selection to folder…, Hide, Suppress, Dynamic suppression, Show dependencies…, Expand, Collapse, Delete (live tg216-delete s17-18)", gap: false, check: |l, cx| {
+            let rows = tag_menu(l, cx, "FORM");
             let after = |name: &str| rows.iter().position(|r| r == name).and_then(|k| rows.get(k + 1)).cloned();
             let got = (after("Add selection to folder…"), after("Show dependencies…"), after("Expand"), after("Collapse"));
             let want = (Some("Hide".to_string()), Some("Expand".to_string()), Some("Collapse".to_string()), Some("Delete".to_string()));
             expect(got, want, &format!("rows {rows:?}"))
+        } },
+        Row { id: "menu / a Frame Tag's row", live: "Rename, Edit…, Add selection to folder…, Suppress, Dynamic suppression, Show dependencies…, Delete: no Hide, Expand or Collapse (live tg110-suppress s16)", gap: false, check: |l, cx| {
+            let rows = tag_menu(l, cx, "FRAME");
+            let listed: Vec<&str> = ["Hide", "Show", "Expand", "Collapse"].into_iter().filter(|n| rows.iter().any(|r| r == n)).collect();
+            expect((listed, rows.iter().any(|r| r == "Show dependencies…")), (Vec::new(), true), &format!("rows {rows:?}"))
         } },
         Row { id: "list / a Tag edited leaves its sketch hidden", live: "Tag 1 on Sketch 1 (hidden by Extrude 1) re-edited: Sketch 1's row stays hidden (live tg166-tag-reedit s32, tg219-frame-reedit-escape s17)", gap: false, check: |l, cx| {
             let sketch = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id))).expect("Sketch 1");
@@ -2542,6 +2568,52 @@ fn a_part_row_goes_into_the_section_dialogs_items_field(cx: &mut TestAppContext)
     assert_eq!(state(cx), (1, Some(1)), "Items to exclude active: Part 2 is an item, selected while it is");
     cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.end_section_dialog(true, w, cx))).unwrap();
     assert_eq!(state(cx), (0, None), "✓: the item leaves the selection");
+}
+
+/// A Plane feature's row menu has the default planes' items (live hm1227-rowmenu-plane s18, s46), and they work on its
+/// plane; hidden, it offers Show all planes. (Add comment is cloud.)
+#[gpui::test]
+fn a_plane_features_row_menu_has_the_planes_items(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 40]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "cPlane", "name": "Plane 1", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "30 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "list-plane-row-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.planes.len() == 4);
+    draw(cx, window);
+    let l = List { window, view };
+    let choose = |cx: &mut TestAppContext, name: &str| {
+        l.right_click(cx, "feature:Plane 1");
+        let at = l.bounds(cx, &format!("menu:{name}")).unwrap_or_else(|| panic!("no {name} row: {:?}", l.menu(cx))).center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        wait_until(cx, window, |cx| !l.view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    let shown = |cx: &mut TestAppContext| -> Vec<String> { cx.update(|cx| l.view.read(cx).display.planes.iter().filter(|p| !p.hidden).map(|p| p.name.clone()).collect()) };
+    let plane = cx.update(|cx| l.view.read(cx).display.planes.iter().find(|p| p.name == "Plane 1").expect("Plane 1").reference.clone());
+
+    l.right_click(cx, "feature:Plane 1");
+    let want = ["Rename", "Edit…", "Add selection to folder…", "New sketch…", "Offset plane…", "Size to Part Studio", "Hide", "Hide other planes", "Hide all planes", "Section view…", "Suppress", "Dynamic suppression", "Zoom to selection", "View normal to", "Show dependencies…", "Delete"];
+    assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Plane 1's menu, shown");
+
+    choose(cx, "Size to Part Studio");
+    assert!(cx.update(|cx| l.view.read(cx).studio(cx).unwrap().plane_sizes.iter().any(|(r, ..)| *r == plane)), "Size to Part Studio sizes Plane 1");
+    choose(cx, "Hide other planes");
+    assert_eq!(shown(cx), ["Plane 1"], "Hide other planes keeps Plane 1");
+    choose(cx, "Hide all planes");
+    assert_eq!(shown(cx), [""; 0], "Hide all planes");
+    l.right_click(cx, "feature:Plane 1");
+    let want = ["Rename", "Edit…", "Add selection to folder…", "New sketch…", "Offset plane…", "Size to Part Studio", "Show", "Show all planes", "Section view…", "Suppress", "Dynamic suppression", "Zoom to selection", "View normal to", "Show dependencies…", "Delete"];
+    assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Plane 1's menu, hidden");
+    choose(cx, "Show all planes");
+    assert_eq!(shown(cx).len(), 4, "Show all planes");
+    choose(cx, "Offset plane…");
+    let picked = cx.update(|cx| {
+        let v = l.view.read(cx);
+        v.edit.as_ref().map(|e| { let f = &e.dialog.read(cx).feature; (f.type_id.clone(), f.params.query("entities").to_vec()) })
+    });
+    assert_eq!(picked, Some(("cPlane".to_string(), vec![plane])), "Offset plane… starts Plane with Plane 1 picked");
 }
 
 /// Live cl218-delete s15: a Cut list's row menu has no Zoom to selection and no appearance item (Rename, Edit…, Add
