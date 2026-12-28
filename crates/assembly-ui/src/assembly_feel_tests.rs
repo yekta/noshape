@@ -1228,6 +1228,16 @@ fn a_gear_relations_ok_is_on_with_its_first_mate(cx: &mut TestAppContext) {
     assert_eq!(dialog(cx), ("error".into(), "disabled".into()), "no mate yet");
     cx.update(|cx| view.update(cx, |v, cx| v.pick_relation_mate(id, cx)));
     assert_eq!(dialog(cx), ("error".into(), "enabled".into()), "one of its two mates");
+    let related = |cx: &mut TestAppContext| -> Vec<String> {
+        cx.update(|cx| {
+            let rows = view.read(cx).ui_state(cx)["features"]["rows"].as_array().cloned().unwrap_or_default();
+            rows.iter().filter(|r| r["related"] == true).filter_map(|r| r["name"].as_str().map(String::from)).filter(|n| n.contains('<') || n.starts_with("Mate features")).collect()
+        })
+    };
+    assert_eq!(related(cx), ["Part 1 <1>", "Part 2 <1>", "Mate features (2)"], "a new relation's mate relates its parts");
+    // Live asm42-gear-reverse-edit s62, asm42-rack-drag-slider-reverse s67, asm42-screw-edit-reverse s37.
+    cx.update(|cx| view.update(cx, |v, _| v.relation.as_mut().expect("the dialog").editing = Some(id)));
+    assert_eq!(related(cx), ["Mate features (2)"], "an opened relation's mates relate no parts");
 }
 
 /// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph after live's delay;
