@@ -8355,3 +8355,48 @@ B0. REBASED 13:07: parked/bool-housing2 = 764d034acf = the long splines and the 
 B2. QUIET TIME: SHELL-SPROCKET-OUTWARD (c2/tooth: public sprocket, face 4 tip, 73 gullet, 32 flat; W_METHOD=5 forces the offset sheets; five.out "FIVE END").
    Outward the sheets run only where the opening joins a neighbour smoothly, so the slabs get it (over 96 s of CPU). Draft: parked/bool-sprocket.
    boolean.cpp:15476 warns with Apple clang (captured structured bindings, on main since 37a0b703700): mend with the next kernel change.
+## Taken out of the handoff 12-28 14:50 UTC (finished or replaced)
+A. LEAD'S PLAN (13:26): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first. ymini2 is back
+   (13:36; core's picks go first there), ymini off limits until 17:40: core's gate runs wholly on vibe2; for the stack the kernel suite on vibe2 is enough, a Mac run is a bonus.
+   Nothing big on vibe2 outside its slot (about 5 GB free); don't move my builds ahead in its build queue.
+   CORE'S GATE, armed, NOTHING QUEUED: core's final sha comes ~15:30 in the relay file core-to-bool-1228.md, with an environment variable that prints a line where
+   the changed place runs. Then ONE command: `bash c2/mc/again.sh <sha>` (merges it onto main 09129003a6 in bool-newton, which must be clean; prints how many of
+   main's own commits it brings along: 0 wanted). It starts bool-mcb2 (vibe2 program, c2/mc/build.out "MCB END") and bool-mc (c2/mc/gate.sh, a ticket each: pair1 =
+   242 documents + own chamfer picks, pair2 = own edge + face, pair3 = public edge + chamfer, pair4 = public face, times0-2 alone; gate.out "MC END"; ticket pids in
+   c2/mc/tickets). Step script: c2/mc/mc-step.sh = vibe2 trim/mc.sh. A trial in small ran
+   through on vibe2 13:41 (c2/mc/dry, all seven kinds of part, rc 0). Send the lead pair1's ticket pid once it is queued.
+   ITS TICKETS MUST BE QUEUED BEFORE 17:12 (the nightly tests queue then). Tell the lead at 15:00 if the baseline hasn't started building.
+   Baseline 3rd in vibe2's build queue 14:21 (qa-bisect building, then lead-samefile, skasm-next) (a paused build there goes on by itself: don't restart it): unit bool-mcb -> c2/mc/base.out "BASE OK" (c2/mc/base2.sh, up to five tries); it must be there before the sha comes.
+   core's changed place + dock's "USB Pencere R" (253 ms in v0.4.120) and "Kapak Alt R" (156 ms) by name in the times. Tell core keepvert goes with bool-sewn's gate.
+A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). The three red tests are mended:
+   hose cups (all four faces as live: 30, 22, 41, 33), bent pipe (main fails too; now two walls, half the pipe's volume). Outward corners: 2044cab286, 1099d73245 (table),
+   2d67d7eb62 (300 points and more). 4aa4e80c91 = SHELL-GIVE-UP-SOONER names every slower made-up Shell (done; outward ones with the same body are all under 20 % in turns).
+   4fe267e975 = a variable named `far` renamed: build.rs defines near and far empty on every system, so 2d67d7eb62 did NOT compile; the Mac's build found it 13:41.
+   My drivers now use the same setting (vb/b.sh); vb/ws.ttg = 4fe267e975, three bodies as before. ALL 364 outward rows are as in the table (vb/ws.ttf, 2d67d7eb62).
+   RUNNING from bool-soon: bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0" (wanted; brep waits 5th in vibe2's build queue; the kernel part takes 4fe267e975),
+   bool-mact -> c2/stk/mg/all.out "MACT END" (ymini2, waits until core's runs there are through; a bonus). The spark run is stopped, not needed.
+   GATE, straight behind core's parts: `bash c2/ss2/gate/go3.sh 4fe267e975` as a unit (refuses unless x86 is green; builds the merge onto 09129003a6, clears the old
+   stack's results, then walk, pin, pout, times, a ticket each; "STG3 END"). Its trial in small: unit bool-dry2 -> c2/mc/dry/dry2.out
+   "DRYRUN END" (also every 40th of core's picks: are bodies built at all?). Baseline = cli-seal's stored results: main's kernel has
+   changed since only in mesh*.cpp. g++-13 clean 13:22. Then clippy, rebase, land.
+   After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
+   neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
+B0. parked/bool-housing2 = 3ae3de93f7 (13:45: on the stack 4fe267e975, two more `far` renamed, compiles with the product's settings) = the long splines and the
+   housing; replaces bool-longspline 8ff7df4a1f and bool-housing ee6ab80fed named below. Driver vb/ws.h3. No Rust tests, no gate yet. bool-planar is still on the old
+   commits. Its private pairs (c2/spl/priv11.out, goes on in unit bool-long11): the two "DIFFERS" so far were only timeouts, right in all versions.
+B2. QUIET TIME: OFFSET SHEETS SOONER, parked/bool-sheetfast 59fb53e2ce (draft, on parked/bool-housing2; sources c2/ss3, driver vb/ws.s5). Same bodies so far, sooner:
+   meet_at_corners measured every pair of joined edges (a box test first now), points told by outlines (BRepTopAdaptor_FClass2d), balls and rings
+   know themselves how far a point is (Spread::straight/feet), a ring's or ball's volume by nine points a turn (common.cpp inner_round). Public sprocket (c2/tooth, W_METHOD=5
+   forces the sheets), CPU s: tip 2 mm 103 -> 59 (7,104.1513 mm3), tip 1 mm refused 49 -> 29, gullet 1 mm over 84 -> 54 (3,190.4822). Tip at 1 mm: find why it is refused.
+   Running: all 728 made-up rows (unit bool-rows5 -> c2/ss3/rows/s5/rows "ROWS END"; `python3 c2/ss3/cmp.py s5`: 66 rows 14:23, 0 off the table); a shorter run-on
+   (unit bool-run4 -> c2/tooth/run4.out "RUN4 END"): the general fuse of the 104 sheets is what is left (~22 s), each runs on 4 walls all round, a 4 mm2 flank gets 227 mm2.
+   Only if the bodies stay the same: per face as far as its own edges' angles need. Then the private corpus (211), Rust tests, and land with housing2 after the stack.
+B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
+   sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
+   main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).
+   RUNNING: bool-lsp (spark: build, spline, shell, all) -> c2/spl/sp/sp.out "LSP END", "PARTS".
+   ON TOP: parked/bool-housing ee6ab80fed (bool-coreg stands on it): a wall beside a smooth edge made from bend to bend where one fit fails, so c2-housing-draft's
+   bottom builds (SHELL-INWARD-HALF-HOLLOW: 1,125.1279 mm3, right by points, 45 s on one core; bool-hv/bool-hv2 -> c2/half/hv.out, hv2.out "HV2 DONE": on 8, 4, 2 cores of
+   vibe2, and its other three faces); and the distances without OCCT's search (10 to 17 % off hard Shells). Driver ws.st11.
+   RUNNING: bool-long11, after GO4 END -> spl/priv11.out "PRIV11 END" (211 private, "DIFFERS" = not as ws.st6), spl/long11.out "LONG11 END" (1,232 made-up; then
+   python3 spl/long11j.py: other bodies than the stack's are findings; cone-ring-m/p-0-0-2 there are old rows), then cure.out (C). LEFT: one gate for both branches.
