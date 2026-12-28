@@ -3278,6 +3278,69 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1224-ses-editlate s140 (two takes): in a sketch on Top a click on Front's or Right's line takes that plane, also
+/// at the line's end and also before the hover's pick is back.
+#[gpui::test]
+fn a_press_before_the_pick_is_back_takes_a_plane_seen_edge_on(cx: &mut TestAppContext) {
+    use noshape_model::reference::DatumPlane;
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "press-on-a-trace", None);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Plane(DatumPlane::Top)];
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::ZERO, 0.120, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.settle(cx, &view);
+    let (front, right) = (Reference::Plane(DatumPlane::Front), Reference::Plane(DatumPlane::Right));
+    // (mm in the sketch, then px off it.)
+    let cases = [
+        ((75.0, 0.0), (0.0, 0.0), Some(&front)),
+        ((75.0, 0.0), (3.0, 0.0), Some(&front)),
+        ((40.0, 0.0), (0.0, 0.0), Some(&front)),
+        ((40.0, 0.0), (0.0, 4.0), Some(&front)),
+        ((0.0, -60.0), (-3.0, 0.0), Some(&right)),
+        ((40.0, 0.0), (0.0, 12.0), None),
+        ((75.0, 0.0), (12.0, 0.0), None),
+    ];
+    let mut wrong = Vec::new();
+    for ((x, y), (dx, dy), plane) in cases {
+        for hovered in [true, false] {
+            let (away, to) = cx.update(|cx| {
+                let vp = view.read(cx).viewport.read(cx);
+                let at = |x: f64, y: f64| vp.project(glam::DVec3::new(x, y, 0.0) * 1e-3).unwrap();
+                (at(-40.0, 40.0), at(x, y) + DVec2::new(dx, dy))
+            });
+            pointer.move_to(cx, &view, away);
+            if hovered {
+                pointer.move_to(cx, &view, to);
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+                assert!(!cx.update(|cx| view.read(cx).viewport.read(cx).hover_settled()), "{x}, {y}: pressed before the hover is back");
+            }
+            pointer.click(cx, &view, to);
+            let took = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.clone());
+            if took.iter().collect::<Vec<_>>() != plane.into_iter().collect::<Vec<_>>() {
+                wrong.push(format!("({x}, {y}) mm and ({dx}, {dy}) px, hovered {hovered}: {took:?}, not {plane:?}"));
+            }
+            cx.update_window(window, |_, _, cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection.clear())).unwrap();
+            pointer.frames(cx, &view);
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Qa's plays of hm1223-edgemid t2 s392 in the app: the hover of a short jump comes before its move, or the pointer goes
 /// along the edge with the pick the same all the way: the middle lights in its window and the edge out of it, under each
 /// tool that takes middles.
