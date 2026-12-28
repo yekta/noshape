@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 06:10)
+# QA handoff (agent qa; current state only, updated 2026-12-28 09:15)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,6 +6,38 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (branch agent/qa):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
+
+## START HERE (12-28 09:15; wins over everything below)
+Lead's order of 09:1x, in work (no reply needed):
+1. vibe2 ~/agents/qa-bisect: DELETED 09:12 (12 GB, 80 -> 76 %; nothing used it, v0.4.120's CLI is ~/keep/qa/clis/8a590b2d).
+2. **Close open tickets main has fixed, with evidence.** 121 open tickets name takes (compat/open-takes.txt), set beside my newest results on
+   v0.4.120's app (bin/openticks.py -> compat/open-takes-res.txt, bin/stepnow.py -> compat/stepnow.txt; bin/diffsteps.py `<ours.json>` = every
+   differing step). NOT YET WRITTEN into TICKETS, ready to close, all played in v0.4.120's app (8a590b2d):
+   - ASM-SUPPRESSED-INSTANCE-LIST: the take was recorded again (9ba243d79f), asm-instance-suppress-unsuppress 5/5 and asm418-suppress-fixed 17/17 match.
+   - SKETCH-POINT-ONTO-CIRCLE-TOP: hms1215-none-f t1 and t2 match in all 152; s124 has live's Coincident, Horizontal, Vertical.
+   - SKETCH-MIDPOINT-SNAP-8PX: hm1226-tie-perpthird t1 matches in the app, 157/157 (that was all that was left). t2 not played on it.
+   - SKETCH-ARC-CENTRE-DRAG: hm1224-rare-drag t1, t2, t3: s121 matches in the app. s126/s134 (t1) are live's own fault by the ticket. s31, s35,
+     s39 (all three, an ellipse's major axis) and t3 s190, s194 are something else: see that they have a ticket before closing.
+   Not closable yet: MENU-ROW-MATE-MARK (4de9bd301d isn't in v0.4.120, and it is a picture difference: a state match proves nothing);
+   ASM-BALL-LIMITS-FLIP (t2 passes s8, t1 not played on it); the four view tickets (the score doesn't compare the view).
+   Fixed on main, not in v0.4.120, need a newer app: MENU-ROW-MATE-MARK (rowmenu-rev, picture), DRW-SYMBOL-DRAG (66c8db3d8e, e001a72eb3;
+   symdrag2, symdrag3), TAKE-CFG29-TAB (the player, ab96fcbced), PICKS-1223, DIALOG-FIELDS-1223. In v0.4.120, one play in the app left:
+   SKETCH-TANGENT-TILE-ON-LINE (hm1223-feel-hook), SKETCH-ARC-PROFILE-DRAG (hm1224-ses-arcprofile).
+   Newest green app here: /root/green/noshape c9994a9cb4 (09:10); which of these fixes it has is NOT checked (git merge-base --is-ancestor). If it
+   has them: copy to vibe2 ~/keep/qa/apps/main<sha8>, play that list with bin/p1check.sh (main's newest takes and player), behind hat15.
+3. **NOT WRITTEN YET: the list of takes the 0.4.121 verdict must play**, to start the moment the cut is built. Parts: the flip, Tangent's side,
+   Fastened's side, the drag's end = compat/p1-0.4.121.list (48, ready, own command bin/p1check.sh); plus the takes of compat/next-0.4.121.list;
+   Replace... at Main: drw-bom-row-replace, drw-sheet-ref-replace, hm1228-drw-tworefs t1/t2, -tworefsb t1/t2 (hm1227-drw-replace-other2 is named in
+   psui-cfg2b); the sealed Shell (bool-seal, queued to land 09:06 as c00ce779): the 105 takes with a Shell plus the private Shells, one Shell
+   has 2 edges fewer = a PASS (docs/handoff/bool.md A); design's four pieces: every dialog and drawing take they touch, Classic and New
+   (docs/handoff/design.md). Timing picks: compat/rows-0.4.121.list.
+**View tickets filed 08:50 (68fff02525):** EXPLODE-ROW-NO-REFIT, VIEW-TALL-CROPS, ASM-ZOOM-SELECTION-LOOSE, ASM-EMPTY-VIEW-SIZE. The lead wants the
+same four takes on v0.4.118: unit **qa-zoom118** takes its ticket after both hat15 runs -> compat/tight/zoom118.log (ZOOM118-DONE), out/p-fa3c322697;
+then `python3 compat/tight/camwalk.py <take>` in a folder with the results; if v0.4.118 does the same, write "not new" into the four tickets.
+**Waiting for vibe2's slot (the lead set my older tickets aside behind bool's gate part; they come back by themselves in the same order, by about
+10:00; leave them):** qa-barwalk (BARWALK-DONE) and qa-fm4 (FM4-DONE), both compat/tight/*.log: name the feature that moves hat15's volumes and the
+right version, tell the lead; qa-wholetrial -> hours into the plan, then wholego.sh; qa-p1base -> compat/p1/main8a590b2d-base.txt; qa-next (4 done);
+qa-relnext (RELNEXT-DONE). Alerts: bin/nextalert.sh in the background, again after each firing.
 
 ## NEWEST (12-28 07:06; wins over what is below)
 - v0.4.120 ships: again3 = live; again4 = zoom (ASM-INSERT-FIRST-ZOOM P2, old). Part places at 0.01 mm: nothing worse than v0.4.118 (7 takes played on it, out/p-fa3c322697). Rows: ASM-REVOLUTE-OFFSET-FLIP, ASM-TURN-DRAG-ENDS-ELSEWHERE, ASM-TANGENT-OTHER-PLACE, ASM-FASTENED-SPLINE-SIDE (P1), PLAYER-FLIP-ICON-BY-PIXEL.
