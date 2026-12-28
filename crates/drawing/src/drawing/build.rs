@@ -1376,7 +1376,11 @@ pub fn field_value(drawing: &Drawing, si: usize, info: &SheetInfo, sources: &Sou
     Some(match key {
         "part.name" => part().map(|(n, p, asm)| if asm { n } else { p.map(|p| p.name).unwrap_or_default() }).unwrap_or_default(),
         "part.number" => part().and_then(|(_, p, _)| p).map(|p| p.number).unwrap_or_default(),
-        "part.material" => part().and_then(|(_, p, _)| p).map(|p| p.material).unwrap_or_default(),
+        // An assembly has none of its own: "N/A" (live hm1228-drw-massnone).
+        "part.material" => part().map(|(_, p, asm)| match p.map(|p| p.material).unwrap_or_default() {
+            m if asm && m.is_empty() => "N/A".into(),
+            m => m,
+        }).unwrap_or_default(),
         "part.description" => part().and_then(|(_, p, _)| p).map(|p| p.description).unwrap_or_default(),
         "model.name" => part().map(|(n, _, _)| n).unwrap_or_default(),
         "doc.name" => info.doc_name.clone(),

@@ -4004,14 +4004,18 @@ fn edit_studio(doc: &mut crate::Document, tab: TabId, f: impl Fn(&mut crate::par
 
 /// The text of a note with the Mass field, on a sheet with `view`.
 fn mass_field(doc: &crate::Document, view: DrawingView) -> String {
+    note_field(doc, view, "part.mass")
+}
+
+fn note_field(doc: &crate::Document, view: DrawingView, key: &str) -> String {
     let mut d = Drawing { units_mm: true, ..Default::default() };
     d.sheets[0].views.push(view);
-    d.sheets[0].annotations.push(Annotation { id: 1, kind: AnnotationKind::note("W[{part.mass}]", 3.5), position: [30.0, 40.0], ..Default::default() });
+    d.sheets[0].annotations.push(Annotation { id: 1, kind: AnnotationKind::note(&format!("W[{{{key}}}]"), 3.5), position: [30.0, 40.0], ..Default::default() });
     texts(&render_sheet(&d, 0, &regenerate_sources(doc, &d), &ViewCache::new(), false).unwrap()).into_iter().find(|t| t.starts_with("W[")).unwrap()
 }
 
 /// An assembly's Mass field is its BOM's: none while one of its parts has none, a subassembly's Mass override for all
-/// its parts.
+/// its parts (live hm1228-drw-massnone, -masssub).
 #[test]
 fn an_assemblys_mass_field_is_its_boms() {
     use crate::assembly::{Assembly, InstanceId, InstanceSource};
@@ -4030,6 +4034,7 @@ fn an_assemblys_mass_field_is_its_boms() {
     assert_eq!(mass_field(&doc, of(asm)), "W[----]", "the pin has no mass");
     edit_studio(&mut doc, pin.0, |ps| ps.part_properties.entry(pin.1.clone()).or_default().mass_override = Some(0.5));
     assert_eq!(mass_field(&doc, of(asm)), "W[2.500 kg]");
+    assert_eq!(note_field(&doc, of(asm), "part.material"), "W[N/A]", "an assembly has no material of its own");
 
     let mut sub = inner.instances[0].clone();
     (sub.id, sub.name, sub.source) = (InstanceId(101), "Sub <1>".into(), InstanceSource::Assembly { assembly: asm, config: ConfigValues::default() });
