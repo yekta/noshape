@@ -93,7 +93,7 @@ pub fn ops() -> Vec<Op> {
             group: "drawing",
             verb: "change_configuration",
             summary: "Show another configuration in every view of a view's reference",
-            description: "Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio and part), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. One edit \"Change configuration\".",
+            description: "Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio, part and version), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. One edit \"Change configuration\".",
             fields: with(common(), vec![req("view", json!({ "type": "integer" }), "A view of the reference."), req("configuration", json!({ "type": "object" }), "{input id or name: value} (list option id or name, true/false, an expression).")]),
             mutates: true,
             destructive: false,
@@ -113,7 +113,7 @@ pub fn ops() -> Vec<Op> {
             group: "drawing",
             verb: "replace",
             summary: "Replace a view's model reference, or a BOM table's assembly",
-            description: "With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly shows `source`. One edit \"Replace\".",
+            description: "With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) at its version show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit \"Replace\".",
             fields: with(
                 common(),
                 vec![
@@ -393,7 +393,9 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut t = target(od, a)?;
     let sheet = t.sheet;
     let v = view_arg(&t, a, "view")?;
-    let (key, part) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
+    let none = || OpError::param("view", "the view shows no model");
+    let of = ve::Reference::of(&t.d.sheets[sheet], v).ok_or_else(none)?;
+    let (key, _) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(none)?;
     let pinned = match &key.version {
         Some(v) => Some(crate::drawing::document_of_version(&od.session, v).ok_or_else(|| OpError::param("view", "its reference's version can't be read"))?),
         None => None,
@@ -408,7 +410,7 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     config.0.extend(super::source_config_in(source, key.tab, a)?.0);
     let versions = |v: &str| crate::drawing::document_of_version(&od.session, v);
     let mut held = noshape_model::drawing::HeldViews::of(&t.d, &crate::drawing::cached_sources(od.doc(), &t.d, &versions));
-    ve::change_configuration(&mut t.d, key.tab, &part, &config, &defaults);
+    ve::change_configuration(&mut t.d, &of, &config, &defaults);
     let sources = crate::drawing::cached_sources(od.doc(), &t.d, &versions);
     held.settle(&mut t.d, &sources);
     let tab = t.tab;
@@ -430,11 +432,11 @@ fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         (Some(_), Some(_)) => return Err(OpError::param("table", "give `view` or `table`, not both")),
         (Some(_), None) => {
             let v = view_arg(&t, a, "view")?;
-            let (key, old_part) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
+            let old = ve::Reference::of(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
             if new.pinned.is_none() {
                 new.part = part_arg(od, new.tab, a)?;
             }
-            ve::replace_reference(&mut t.d, key.tab, &old_part, &new);
+            ve::replace_reference(&mut t.d, &old, &new);
         }
         (None, Some(id)) => {
             if a.get("part").is_some() {
@@ -445,8 +447,8 @@ fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 Some(_) => return Err(OpError::param("table", "Replace is on BOM tables")),
                 None => return Err(OpError::param("table", "no table with that id on the sheet")),
             };
-            let (key, _) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], view).ok_or_else(|| OpError::param("table", "the table's view shows no model"))?;
-            ve::replace_sheet_source(&mut t.d.sheets[sheet], key.tab, &new);
+            let old = ve::Reference::of(&t.d.sheets[sheet], view).ok_or_else(|| OpError::param("table", "the table's view shows no model"))?;
+            ve::replace_sheet_source(&mut t.d.sheets[sheet], &old, &new);
         }
         (None, None) => return Err(OpError::param("view", "give `view` (its reference) or `table` (a BOM table)")),
     }
@@ -503,16 +505,12 @@ fn pin_reference(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut t: Target = target(od, a)?;
     let v = view_arg(&t, a, "view")?;
     let sheet = &t.d.sheets[t.sheet];
-    let root = noshape_model::drawing::views::root_view(sheet, v).and_then(|r| sheet.view(r)).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
-    let (source, part) = match &root.kind {
-        noshape_model::drawing::ViewKind::Base { source, part, .. } => (*source, part.clone()),
-        _ => return Err(OpError::param("view", "the view shows no model")),
-    };
-    if !root.pinned.as_ref().is_some_and(|p| p.id.starts_with("ext:")) {
+    let of = ve::Reference::of(sheet, v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
+    if !of.version.as_ref().is_some_and(|id| id.starts_with("ext:")) {
         return Err(OpError::param("view", "Pin reference is for a view of another document's version (drawing_insert_view with `document`)"));
     }
     let pin = a.bool_or("pin", true)?;
-    crate::workspace_update::pin_drawing_reference(&mut t.d, source, part.as_ref(), pin);
+    crate::workspace_update::pin_drawing_reference(&mut t.d, &of, pin);
     let id = v.0;
     done(od, t, if pin { "Pin reference" } else { "Unpin reference" }, "view", id)
 }
