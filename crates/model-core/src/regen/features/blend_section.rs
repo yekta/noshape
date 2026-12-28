@@ -5437,6 +5437,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let edge = |n: usize| own.iter().find(|x| x.0 == n).map(|x| &x.1).ok_or_else(|| fail("a chain vertex's edge not forked"));
         let (ei, ej) = (edge(i)?, edge(j)?);
         if mitre_at(own, q)?.is_some() {
+            if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() { eprintln!("JUNCTION {q:?} mitre"); }
             return Ok(None);
         }
         // Two asymmetric rounds at an outside corner share no ball: each rolls on past it, their mitre where they cross
@@ -5473,10 +5474,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 balls.push((pair[0].faces, b));
             }
         }
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() { eprintln!("JUNCTION {q:?} straight first {} tangency balls {} out {:.6}", edges[i].straight, balls.len(), out_i.dot(out_j)); }
         if let Some((_, b)) = balls.iter().find(|x| x.0 == asking.faces).or(balls.first()) {
             return Ok(Some((b.0, [asking.sup[0].fresh_foot(b.0)?.0, asking.sup[1].fresh_foot(b.0)?.0])));
         }
         let ball = rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, ei.radii(rr), q + ei.inward * r)?;
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() { eprintln!("JUNCTION {q:?} ball {:?} on both {} convex {} {} gaps {:?}", ball.0, on_both(ball.0), ei.convex, ej.convex, [ei, ej].iter().flat_map(|e| e.sup.iter().map(|s| s.fresh_foot(ball.0).map_or(f64::NAN, |(x, _)| (x - ball.0).length() - r))).collect::<Vec<_>>()); }
         // At a sharp outside corner whose faces no one ball touches (one narrower than the round, a slot beside it), both
         // rounds roll on past it, their mitre where they cross (asm-infento-subs f0eedd's Fillet 3): ended on one's last
         // section, a wedge stays between their tools.
