@@ -227,7 +227,7 @@ impl FeatureDialog {
                     })
                     // Scripts click it by its label (live der46-derived-edit-source s9: {"field": "Part Studio"}).
                     .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
-                    .h(noshape_ui::item_height(27.))
+                    .h(noshape_ui::md(27.))
                     .p(noshape_ui::spaced(2.))
                     .gap(noshape_ui::spaced(4.))
                     .rounded(px(noshape_ui::t().radius.small))

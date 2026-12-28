@@ -223,7 +223,7 @@ impl AssemblyView {
                     .into_any_element()
             }))
             .chain(self.not_computed_rows(d).into_iter().map(|(k, label, why)| {
-                crate::os_ui::result_row(SharedString::from(format!("aintf-failed-{k}")), label).text_color(pal.error).tooltip(crate::ui::tooltip(why)).into_any_element()
+                crate::os_ui::result_note(SharedString::from(format!("aintf-failed-{k}")), label).text_color(pal.error).tooltip(crate::ui::tooltip(why)).into_any_element()
             }))
             .collect();
         // Include standard content changes what is analyzed; Show top level
@@ -255,7 +255,7 @@ impl AssemblyView {
                             div()
                                 .id("aintf-close")
                                 .map(|d| noshape_ui::cancel_box(d, false))
-                                .when(!noshape_ui::floating(), |d| d.opacity(0.5))
+                                .opacity(noshape_ui::whole(0.5))
                                 .cursor_pointer()
                                 .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_interference(cx))),

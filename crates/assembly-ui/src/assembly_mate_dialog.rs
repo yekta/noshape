@@ -1210,7 +1210,7 @@ impl MateDialog {
                         .absolute()
                         .top(noshape_ui::hairline())
                         .right(noshape_ui::spaced(5.))
-                        .map(|d| noshape_ui::beside_name(d, 20.))
+                        .map(|d| noshape_ui::beside_name(noshape_ui::line_icon(d), 20.))
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
                         // reorder-items icon at opacity 0.5, "Reorder items".
@@ -1280,7 +1280,7 @@ impl Render for MateDialog {
                 let select = div()
                     .id("mate-rot-axis")
                     .w(noshape_ui::row_width(194.))
-                    .h(noshape_ui::item_height(26.))
+                    .h(noshape_ui::md(26.))
                     .pl(noshape_ui::spaced(6.))
                     .pr(noshape_ui::spaced(6.))
                     .flex()
@@ -1360,7 +1360,7 @@ impl Render for MateDialog {
                             // Live E11: min above max turns both pink (#f9ebec, 2 px #bd3039).
                             .when(pink, |d| d.bg(noshape_ui::role::danger_soft()).border_b_2().border_color(noshape_ui::role::danger_fill()))
                             .map(noshape_ui::input_box)
-                            .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::spaced(3.)).text_right(), 25.)),
+                            .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.)).text_right(), 25.)),
                     )), move || target)
             };
             // Unlabelled too: the runner's "field:#n" after the offset boxes (live asm-planar-limits-z-ok: #4 is Z's minimum).
@@ -1539,7 +1539,7 @@ impl Render for MateDialog {
                                 div()
                                     .id("mate-solve")
                                     .debug_selector(|| "mate-solve".into())
-                                    .h(px(21.))
+                                    .h(noshape_ui::md(21.))
                                     .px(noshape_ui::spaced(10.))
                                     .flex()
                                     .items_center()
@@ -1570,7 +1570,7 @@ impl Render for MateDialog {
                                     .text_size(noshape_ui::text_step(10.))
                                     .font_weight(noshape_ui::bold())
                                     
-                                    .child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))),
+                                    .child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help())),
                             ),
                     )
                     // Configure mode: the mate's suppression as a checkbox (live 195).

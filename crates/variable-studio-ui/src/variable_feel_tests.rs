@@ -503,6 +503,11 @@ fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext)
     cx.update_window(window, |_, w, cx| crate::variable_insert::open(doc.clone(), InsertTarget::Studio(tab), w, cx)).unwrap();
     draw(cx, window);
     ruler.measure_hovered(cx, window, "Insert Variable Studio", draw);
+    ruler.measure_sources(cx, window, "Insert Variable Studio", draw);
+    closed(cx);
+    cx.update_window(window, |_, w, cx| crate::file_tab_view::pick_file(doc.clone(), "Select CSV file", &[noshape_model::file_tab::FileKind::Csv], &["csv"], w, cx, |_, _, _| {})).unwrap();
+    draw(cx, window);
+    ruler.measure_sources(cx, window, "Select CSV file", draw);
     closed(cx);
     ruler.assert_on_scale();
 }

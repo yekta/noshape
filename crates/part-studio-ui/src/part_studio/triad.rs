@@ -776,14 +776,10 @@ pub(super) fn triad_glyph(t: &Triad, hover: Option<usize>, dragging: bool, turn:
     // hollow strokes, edge ≈ rgb(152,158,164), core rgb(215,217,219), ~4 px; the hovered handle solid rgb(107,144,195)
     // edged rgb(85,128,180). Transform's strokes 4.5 px with a 1.4 px core (live psui/manip-feel-1122 transform-x-hover
     // ~4 / 1.45 px, its outline darker): a rim of ~1.5 px each side, so along a slanted shaft the outline stays as dark.
-    let (gray, white, blue, blue_inner, edge_px, core_px) = if t.full {
-        (crate::theme::rgb8(0x989ea4), crate::theme::rgb8(0xd7d9db), crate::theme::rgb8(0x5580b4), crate::theme::rgb8(0x6b90c3), 4.0, 2.0)
-    } else {
-        (crate::theme::rgb8(0xa8adb2), crate::theme::rgb8(0xffffff), crate::theme::rgb8(0x3f6fac), crate::theme::rgb8(0x97b1d9), 4.5, 1.4)
-    };
-    use noshape_scene::view_look::{Handle, handle};
-    let (gray, white) = handle(if t.full { Handle::Quiet } else { Handle::Idle }, (gray, white));
-    let (blue, blue_inner) = handle(Handle::Hovered, (blue, blue_inner));
+    let look = &crate::theme::view().handle;
+    let (idle, hovered, edge_px, core_px) =
+        if t.full { (&look.triad, &look.triad_hovered, 4.0, 2.0) } else { (&look.transform, &look.transform_hovered, 4.5, 1.4) };
+    let ((gray, white), (blue, blue_inner)) = (super::manipulators::stroke(idle), super::manipulators::stroke(hovered));
     // While dragging, the other handles go translucent (part-studio/445).
     let fade = |c: [u8; 4], on: bool| if dragging && !on { [c[0], c[1], c[2], 70] } else { c };
     let mut stroke = |pts: &[DVec3], on: bool| {

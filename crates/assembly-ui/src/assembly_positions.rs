@@ -488,7 +488,7 @@ impl AssemblyView {
         self.ui.np_count = asm.named_positions.len();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
         let head_bg = noshape_ui::role::surface_band();
-        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(noshape_ui::spaced(6.)).border_r_1().border_b_1().border_color(border).text_size(noshape_ui::text_step(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(noshape_ui::field_side(6.)).border_r_1().border_b_1().border_color(border).text_size(noshape_ui::text_step(14.));
         let drivers = asm.position_drivers.clone();
         let subs = asm.position_subs.clone();
         let two_level = !drivers.is_empty() || !subs.is_empty();
@@ -505,8 +505,9 @@ impl AssemblyView {
         head = head.child(
             cell(name_w)
                 .relative()
-                .h(px(if two_level { 68. } else { 34. }))
+                .h(noshape_ui::text_line(if two_level { 68. } else { 34. }))
                 .justify_center()
+                .map(noshape_ui::column_title)
                 .when(two_level, |d| d.items_end().pb(noshape_ui::spaced(6.)))
                 .bg(head_bg)
                 .child("Name")
@@ -653,6 +654,7 @@ impl AssemblyView {
                                 .border_color(pal.info_outline)
                                 .text_size(noshape_ui::text_step(14.))
                                 .text_color(pal.info_text)
+                                .map(noshape_ui::side_note)
                                 .child(div().font_weight(noshape_ui::bold()).child("Capture variants of the assembly as named positions"))
                                 .child("Position instances in the graphics area and define driving mates."),
                         )
@@ -682,7 +684,7 @@ impl AssemblyView {
                                 .bg(noshape_ui::role::surface_panel())
                                 .text_size(noshape_ui::text_step(14.))
                                 .cursor_pointer()
-                                .map(noshape_ui::pane_button)
+                                .map(|d| noshape_ui::pane_push(d, true))
                                 .tooltip(crate::ui::tooltip("Add a new named position for this assembly"))
                                 .child("Add named position")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -692,7 +694,7 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || "button:Add a new named position for this assembly".into())),
                         ),
                     )
-                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)))),
+                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()))),
             )
             .into_any_element()
     }
@@ -733,6 +735,7 @@ impl AssemblyView {
         let d = self.ui.np_driver.as_ref()?;
         let pal = p();
         let asm = self.assembly(cx)?.clone();
+        let answers = |row: Stateful<Div>| noshape_ui::pane_line(row, false, noshape_ui::floating(), [gpui_kit::transparent_black(); 2]);
         let mut list = v_flex().pb(noshape_ui::spaced(2.));
         for m in d.mates.clone() {
             let Some(mate) = asm.mate(m) else { continue };
@@ -747,8 +750,9 @@ impl AssemblyView {
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(noshape_ui::role::text_label())
                     .cursor_pointer()
+                    .map(answers)
                     .tooltip(crate::ui::tooltip(format!("{name} (click to {})", if open { "collapse" } else { "expand" })))
-                    .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., noshape_ui::role::text_secondary()))
+                    .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., noshape_ui::role::text_secondary())))
                     .child(div().pl(noshape_ui::spaced(4.)).flex_1().truncate().child(crate::ui::user_text(name.clone())))
                     .child(
                         div()
@@ -785,8 +789,9 @@ impl AssemblyView {
                             .id(SharedString::from(format!("npd-dof-{}-{ix}", m.0)))
                             .h(noshape_ui::sm(27.))
                             .pl(noshape_ui::spaced(20.))
-                            .gap(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::check_gap(4.))
                             .cursor_pointer()
+                            .map(answers)
                             .child(
                                 div()
                                     .size(noshape_ui::length::glyph_sm())
@@ -838,12 +843,12 @@ impl AssemblyView {
                             .border_1()
                             .border_color(noshape_ui::role::accent_fill())
                             .bg(noshape_ui::role::accent_soft())
-                            .map(|d| noshape_ui::pane_picks(d, true))
-                            .child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Mates to drive positions"))
+                            .map(|d| noshape_ui::pane_group(d, true))
+                            .child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Mates to drive positions"))
                             .child(list),
                     ),
                 )
-                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(crate::ui::help_mark(crate::theme::help_dot(0x888888))))
+                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help_strong())))
                 .into_any_element(),
         )
     }
@@ -870,7 +875,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
             div()
                 .id("banner-done")
                 .debug_selector(|| "banner-done".into())
-                .h(px(22.))
+                .h(noshape_ui::text_line(22.))
                 .px(noshape_ui::spaced(10.))
                 .flex()
                 .items_center()
@@ -879,7 +884,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
                 .border_color(noshape_ui::role::border_control())
                 .bg(noshape_ui::role::surface_panel())
                 .cursor_pointer()
-                .map(noshape_ui::pane_button)
+                .map(|d| noshape_ui::pane_push(d, true))
                 .child("Done")
                 .on_click(done),
             || "button:Done".to_string(),

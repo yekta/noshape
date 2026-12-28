@@ -121,7 +121,7 @@ impl AssemblyView {
         let pal = p();
         let items = matching(&self.ui.tool_query);
         let sel = self.ui.tool_sel.min(items.len().saturating_sub(1));
-        let chip = |t: &str| div().px(noshape_ui::spaced(3.)).h(px(18.)).flex().items_center().border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_quiet()).map(noshape_ui::key_chip).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(t.to_string());
+        let chip = |t: &str| div().px(noshape_ui::spaced(3.)).h(noshape_ui::text_line(18.)).flex().items_center().border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_quiet()).map(noshape_ui::key_chip).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(t.to_string());
         let rows: Vec<AnyElement> = items
             .iter()
             .enumerate()
@@ -247,7 +247,7 @@ impl AssemblyView {
                             .py(noshape_ui::spaced(14.))
                             .map(noshape_ui::finder_body)
                             .child(v_flex().w(noshape_ui::length::finder_list()).flex_none().when(!noshape_ui::floating(), |d| d.gap(noshape_ui::spaced(2.))).children(rows))
-                            .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))
+                            .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(noshape_ui::text_line(142.)).bg(noshape_ui::role::border_field())))
                             .children(detail),
                     )
                 })
@@ -270,7 +270,7 @@ impl AssemblyView {
                             cx.notify();
                         })))
                         // Live tool-search-01: the help mark after the checkbox, as the Part Studio's.
-                        .child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)).ml(noshape_ui::spaced(6.))),
+                        .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()).ml(noshape_ui::spaced(6.))),
                 )
                 .into_any_element(),
         )

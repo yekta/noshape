@@ -124,7 +124,7 @@ impl PartStudioView {
         }
         let pal = p();
         let swatch = |c: [u8; 4], label: &'static str| {
-            h_flex().gap_2().child(div().w(noshape_ui::length::slot_lg()).h(noshape_ui::xs(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
+            h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::length::slot_lg()).h(noshape_ui::xs(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
         };
         Some(
             div()
@@ -187,8 +187,7 @@ impl PartStudioView {
         let side = pull.any_orthonormal_vector() * size * 0.04;
         let f = |v: DVec3| [v.x as f32, v.y as f32, v.z as f32];
         let mut lines = LineData::default();
-        let grey = [120, 120, 120, 255];
-        let (ink, _) = noshape_scene::view_look::handle(noshape_scene::view_look::Handle::Idle, (grey, grey));
+        let ink = crate::theme::view().handle.pull.outline.rgba8();
         lines.push_polyline(&[f(start), f(tip)], ink, 0, 2.0, LineSegment::ON_TOP);
         lines.push_polyline(&[f(tip - pull * size * 0.06 + side), f(tip), f(tip - pull * size * 0.06 - side), f(tip - pull * size * 0.06 + side)], ink, 0, 2.0, LineSegment::ON_TOP);
         vec![Instance::new(Drawable::Lines(self.gpu.uploader().upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(35)]
@@ -266,7 +265,7 @@ impl PartStudioView {
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
                 .child(
                     h_flex()
-                        .gap_1()
+                        .gap(noshape_ui::room(3.5))
                         .child(field(0, "Mold split direction", direction, cx))
                         .child(
                             div()
@@ -284,7 +283,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
                 .child(super::analysis_tools::panel_check("dr-undercut", "Show undercut regions", d.undercut, cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {

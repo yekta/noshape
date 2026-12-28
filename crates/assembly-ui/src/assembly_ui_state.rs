@@ -94,7 +94,7 @@ impl AssemblyView {
             let free = grid.into_iter().find(|at| {
                 let win = vp.origin() + point(px(at.x as f32), px(at.y as f32));
                 let on_part = boxes.iter().any(|(min, max)| at.cmpge(*min - glam::DVec2::splat(10.0)).all() && at.cmple(*max + glam::DVec2::splat(10.0)).all());
-                !on_part && !dialog.is_some_and(|b| b.dilate(px(10.)).contains(&win))
+                !on_part && !dialog.is_some_and(|b| b.dilate(noshape_ui::spaced(10.)).contains(&win))
             });
             let at = free.ok_or("no empty spot in the graphics area")?;
             return Ok(vp.origin() + point(px(at.x as f32), px(at.y as f32)));

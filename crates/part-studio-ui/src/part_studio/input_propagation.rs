@@ -246,7 +246,7 @@ pub type PropagationRows = Vec<(FeatureId, String, Vec<Option<bool>>)>;
 pub fn open_propagation_dialog(owner_name: String, inputs: Vec<(String, String)>, rows: PropagationRows, checked: Vec<Vec<bool>>, on_confirm: OnConfirm, window: &mut Window, cx: &mut App) {
     let width = 300. * (inputs.len() + 1) as f32 + 2. * f32::from(noshape_ui::modal_side(10.));
     let dialog = cx.new(|_| PropagationDialog { studio_name: owner_name, inputs, rows, checked, on_confirm });
-    window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
+    window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(noshape_ui::modal_from_top(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
 }
 
 /// The dialog's state: references (rows), inputs (columns) and the
@@ -323,24 +323,24 @@ impl Render for PropagationDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
-        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::item_height(36.)).px(noshape_ui::spaced(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::item_height(36.)).px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
         let everything: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(|_, _| true);
         let mut head = h_flex().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).child(
             cell(298.)
-                .justify_center()
+                .map(noshape_ui::column_title)
                 .font_weight(noshape_ui::bold())
                 .relative()
                 .child("References")
-                .child(div().absolute().right(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
+                .child(div().absolute().right(noshape_ui::field_side(8.)).child(crate::ui::os_checkbox("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
         );
         for (k, (_, name)) in self.inputs.iter().enumerate() {
             let column: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |_, c| c == k);
             head = head.child(
                 cell(298.)
-                    .justify_center()
+                    .map(noshape_ui::column_title)
                     .font_weight(noshape_ui::bold())
                     .relative()
-                    .child(div().absolute().left(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
+                    .child(div().absolute().map(|d| if noshape_ui::switches() { d.right(noshape_ui::field_side(8.)) } else { d.left(noshape_ui::spaced(8.)) }).child(crate::ui::os_checkbox(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
                     .child(crate::ui::user_text(name.clone())),
             );
         }
@@ -374,7 +374,7 @@ impl Render for PropagationDialog {
             .w_full()
             .child(
                 h_flex()
-                    .h(px(64.))
+                    .h(noshape_ui::text_line(64.))
                     .px(noshape_ui::spaced(10.))
                     .map(noshape_ui::modal_top)
                     .gap(noshape_ui::spaced(6.))
@@ -382,7 +382,7 @@ impl Render for PropagationDialog {
                     .child(crate::assets::icon("part-studio", 22., cx))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(self.studio_name.clone()))
                     .child(div().flex_1())
-                    .child(div().id("prop-close").cursor_pointer().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))).on_click(|_, window, cx| window.close_dialog(cx))),
+                    .child(div().id("prop-close").cursor_pointer().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_strong()))).on_click(|_, window, cx| window.close_dialog(cx))),
             )
             .child(div().h(noshape_ui::hairline()).bg(os::modal_rule()))
             .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(18.)).map(|d| {
@@ -407,9 +407,10 @@ impl PropagationDialog {
         let n = picked.len();
         let on_confirm = self.on_confirm.clone();
         h_flex()
-            .h(px(60.))
+            .h(noshape_ui::text_line(60.))
             .px(noshape_ui::modal_side(12.))
             .gap(noshape_ui::spaced(12.))
+            .map(noshape_ui::modal_foot)
             .border_t_1()
             .border_color(os::modal_rule())
             .child(crate::assets::icon("help", 20., cx))

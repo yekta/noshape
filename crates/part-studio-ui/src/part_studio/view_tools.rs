@@ -147,7 +147,7 @@ impl PartStudioView {
                 PaletteItem::Construction => ("construction".into(), "Construction".to_string(), Some("Q"), crate::tool_text::sketch_description("Construction").unwrap_or_default().to_string()),
             }
         };
-        let chip = |t: &str| div().px(noshape_ui::spaced(3.)).h(px(18.)).flex().items_center().border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_quiet()).map(noshape_ui::key_chip).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(t.to_string());
+        let chip = |t: &str| div().px(noshape_ui::spaced(3.)).h(noshape_ui::text_line(18.)).flex().items_center().border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_quiet()).map(noshape_ui::key_chip).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(t.to_string());
         let rows: Vec<AnyElement> = items
             .iter()
             .enumerate()
@@ -240,7 +240,7 @@ impl PartStudioView {
         // right edge, drawn over the panels.
         let top = self.ui.palette_top.clone();
         let probe = top.clone();
-        let anchor = point(window.viewport_size().width - px(noshape_ui::pane_margin()), top.get() + px(10.));
+        let anchor = point(window.viewport_size().width - px(noshape_ui::pane_margin()), top.get() + noshape_ui::spaced(10.));
         let popover = div()
                 .id("tool-search")
                 .debug_selector(|| "tool-search".into())
@@ -298,7 +298,7 @@ impl PartStudioView {
                                 .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(noshape_ui::text_line(22.)).flex_none().flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
                                 .children(rows),
                         )
-                        .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))
+                        .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(noshape_ui::text_line(142.)).bg(noshape_ui::role::border_field())))
                         .children(detail),
                 ))
                 .child(
@@ -321,7 +321,7 @@ impl PartStudioView {
                             this.ui.palette_no_highlight = !this.ui.palette_no_highlight;
                             cx.notify();
                         })))
-                        .child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)).ml(noshape_ui::spaced(6.))),
+                        .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()).ml(noshape_ui::spaced(6.))),
                 );
         Some(
             div()

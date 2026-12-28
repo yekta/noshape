@@ -1561,11 +1561,12 @@ impl PartStudioView {
                 // and its axis arrow (the measure panel's glyphs and colours).
                 Measurement::Point(pt) => {
                     let axis = |i: usize, v: f64| {
-                        let (name, color, arrow) = [("X", 0xbd3039, "axis-arrow-x"), ("Y", 0x009400, "axis-arrow-y"), ("Z", 0x1651b0, "axis-arrow-z")][i];
+                        let (name, arrow) = [("X", "axis-arrow-x"), ("Y", "axis-arrow-y"), ("Z", "axis-arrow-z")][i];
+                        let color = noshape_ui::measure_axis(i).1;
                         h_flex()
-                            .ml(px(if i == 0 { 6. } else { 12. }))
+                            .ml(noshape_ui::spaced(if i == 0 { 6. } else { 12. }))
                             .child(div().text_size(noshape_ui::text_step(15.)).text_color(noshape_ui::role::text_hint()).child(name))
-                            .child(div().ml(noshape_ui::spaced(-1.)).child(crate::ui::glyph(arrow, 14., gpui_kit::rgb(color))))
+                            .child(div().ml(noshape_ui::spaced(-1.)).child(crate::ui::glyph(arrow, 14., color)))
                             .child(div().ml(noshape_ui::spaced(2.)).child(value(l(v))))
                     };
                     item.child(axis(0, pt.x)).child(axis(1, pt.y)).child(axis(2, pt.z))
@@ -1640,6 +1641,7 @@ impl PartStudioView {
                                 div()
                                     .id(SharedString::from(format!("readout-var-{label}")))
                                     .debug_selector(move || format!("readout-var:{l4}"))
+                                    .map(|d| noshape_ui::row_icon(d, 14., 0.))
                                     .ml(noshape_ui::spaced(4.))
                                     .cursor_pointer()
                                     .child(crate::assets::icon("variable", 14., cx))
@@ -2156,7 +2158,7 @@ impl PartStudioView {
                     cx.notify();
                 }))
         };
-        let help = || crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa));
+        let help = || crate::ui::help_mark(noshape_ui::role::icon_help_faint());
         // Onshape's selection box: `#def1fb` with a 1 px `#1651b0` border when
         // active, the caption small on top once something is listed.
         // `invalid`: entries in red (live: parts without a material).
@@ -2260,7 +2262,7 @@ impl PartStudioView {
             // Live (part-studio/121): the letter in #999, a coloured arrow glyph.
             let axis = |i: usize| {
                 let (letter, color) = noshape_ui::measure_axis(i);
-                h_flex().w(side(6.) + px(24.)).pl(side(6.)).child(letter).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i], 14., color))
+                h_flex().w(side(6.) + noshape_ui::room(24.)).pl(side(6.)).child(letter).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i], 14., color))
             };
             let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("mass-tab-part", "Part", false, cx), tab("mass-tab-face", "Face", true, cx)]).mb(noshape_ui::spaced(2.)));
             // The Face tab: ✓ only when it cleared the parts the dialog opened with (live mass-properties-two-faces;
@@ -2426,7 +2428,7 @@ impl PartStudioView {
                                 Some(o) => override_cell(k, key, v.clone(), o, cx),
                                 None => precise_value(key, v.clone(), cx).into_any_element(),
                             };
-                            h_flex().mt(px(if k == 0 { 3. } else { 2. })).h(noshape_ui::measure_tall(29.)).child(axis(k)).child(div().flex_1().flex().mr(side(5.)).child(value))
+                            h_flex().mt(noshape_ui::spaced(if k == 0 { 3. } else { 2. })).h(noshape_ui::measure_tall(29.)).child(axis(k)).child(div().flex_1().flex().mr(side(5.)).child(value))
                         }))
                         .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, format!("Mass moments of inertia ({})", m.inertia_unit), cx)));
                     for (r, row_names) in MOMENT_NAMES.iter().enumerate() {
@@ -2664,7 +2666,7 @@ impl PartStudioView {
                         Some(i) => {
                             let ((name, color), arrow) = (noshape_ui::measure_axis(i), ["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i]);
                             let glyph = if parent.starts_with("Min") { crate::ui::glyph("measure-min-dist", 16., color) } else if parent.starts_with("Max") { crate::ui::glyph("measure-max-dist", 16., color) } else { crate::ui::glyph(arrow, 14., color) };
-                            row.pl(side(4.) + px(16.)).child(h_flex().child(name).child(glyph)).child(value)
+                            row.pl(side(4.) + noshape_ui::room(16.)).child(h_flex().child(name).child(glyph)).child(value)
                         }
                         None => row.child(div().child(format!("{k}:"))).child(value),
                     };
@@ -2685,6 +2687,7 @@ impl PartStudioView {
                     row.child(div().flex_1()).children(var.map(|var| {
                         div()
                             .id(SharedString::from(format!("measure-var-{n}")))
+                            .map(|d| noshape_ui::row_icon(d, 14., 0.))
                             .cursor_pointer()
                             .child(crate::assets::icon("variable", 14., cx))
                             .tooltip(crate::ui::tooltip("Add variable for this measurement"))

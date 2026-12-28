@@ -15,6 +15,15 @@ use noshape_model::reference::Reference;
 use noshape_model::select::Criterion;
 use std::sync::Arc;
 
+/// How far under the top of the field's button the dialog's top stands.
+const FIELD_BELOW: Pixels = px(64.);
+/// The same from the top of the feature dialog, when the field isn't drawn.
+const FIRST_FIELD: Pixels = px(97.);
+/// Where the dialog's top stands beside Flatten surfaces'.
+const FLATTEN_TOP: Pixels = px(100.);
+/// What a drag leaves of the dialog in the window.
+const KEPT_IN: Size<Pixels> = Size { width: px(80.), height: px(40.) };
+
 /// Faces tab select, in Onshape's order and labels.
 const FACE_KINDS: [(Criterion, &str); 6] = [
     (Criterion::Protrusion, "Protrusion"),
@@ -124,18 +133,18 @@ impl PartStudioView {
     /// (live 3096: Mirror's Faces to mirror and Delete face's, the dialog anywhere).
     pub(super) fn open_create_selection_for_field(&mut self, field: String, cx: &mut Context<Self>) {
         let origin = super::behaviors::feature_dialog_pos();
-        let width = self.ui.dialog_width.unwrap_or(px(220.));
+        let width = self.ui.dialog_width.unwrap_or(px(noshape_ui::t().form.width));
         let top = self.edit.as_ref().and_then(|e| e.dialog.read(cx).cs_buttons.borrow().get(&field).map(|b| b.top()));
         let y = match top {
-            Some(t) => t - self.viewport.read(cx).origin().y + px(64.),
-            None => origin.y + px(97.),
+            Some(t) => t - self.viewport.read(cx).origin().y + FIELD_BELOW,
+            None => origin.y + FIRST_FIELD,
         };
-        self.open_create_selection(point(origin.x + width + px(4.), y), CsTarget::Field(field), cx);
+        self.open_create_selection(point(origin.x + width + noshape_ui::menu_gap(4.), y), CsTarget::Field(field), cx);
     }
 
     /// From a Flatten surfaces field's button: beside that dialog.
     pub(super) fn open_create_selection_for_flatten(&mut self, field: u8, cx: &mut Context<Self>) {
-        self.open_create_selection(point(px(224.), px(100.)), CsTarget::Flatten(field), cx);
+        self.open_create_selection(point(px(noshape_ui::t().form.width) + noshape_ui::menu_gap(4.), FLATTEN_TOP), CsTarget::Flatten(field), cx);
     }
 
     /// A feature dialog closing takes a Create selection dialog that fills
@@ -345,30 +354,33 @@ impl PartStudioView {
             .map(|(i, r)| {
                 let r2 = r.clone();
                 let r3 = r.clone();
-                h_flex()
-                    .id(SharedString::from(format!("cs-seed-{i}")))
-                    .h(noshape_ui::md(23.))
-                    .pl(noshape_ui::spaced(6.))
-                    .pr(noshape_ui::spaced(4.))
-                    .text_size(noshape_ui::text_step(13.33))
-                    .text_color(noshape_ui::role::text_label())
-                    .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(with_alpha(noshape_ui::role::surface_panel(), 0.35)))
-                    .on_hover(cx.listener(move |this, on: &bool, _, cx| {
+                let id = SharedString::from(format!("cs-seed-{i}"));
+                let cross = div().id(SharedString::from(format!("cs-seed-x-{i}")));
+                let (row, cross) = if noshape_ui::floating() {
+                    (crate::os_ui::query_row(id, labeler(r)), crate::os_ui::query_x(cross))
+                } else {
+                    let row = h_flex()
+                        .id(id)
+                        .h(noshape_ui::md(23.))
+                        .pl(noshape_ui::spaced(6.))
+                        .pr(noshape_ui::spaced(4.))
+                        .text_size(noshape_ui::text_step(13.33))
+                        .text_color(noshape_ui::role::text_label())
+                        .hover(|d| d.bg(noshape_ui::pointed(with_alpha(noshape_ui::role::surface_panel(), 0.35))))
+                        .child(div().flex_1().truncate().child(labeler(r)));
+                    // Live: Onshape's selection-list × (7 px, #666), red on hover.
+                    let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("cs-seed-x", |s| s.text_color(pal.error));
+                    (row, cross.group("cs-seed-x").cursor_pointer().child(mark))
+                };
+                row.on_hover(cx.listener(move |this, on: &bool, _, cx| {
                         let want = on.then(|| r3.clone());
                         if this.ui.query_hover != want {
                             this.ui.query_hover = want;
                             this.refresh_scene(false, cx);
                         }
                     }))
-                    .child(div().flex_1().truncate().child(labeler(r)))
                     .child(
-                        div()
-                            .id(SharedString::from(format!("cs-seed-x-{i}")))
-                            .group("cs-seed-x")
-                            .cursor_pointer()
-                            // Live: Onshape's selection-list × (7 px, #666), red on hover.
-                            .child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("cs-seed-x", |s| s.text_color(pal.error)))
+                        cross
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if let Some(cs) = &mut this.ui.create_selection {
@@ -382,27 +394,31 @@ impl PartStudioView {
             })
             .collect();
         let empty = chips.is_empty();
-        let field = v_flex()
-            .id("cs-selection")
-            .track_focus(&cs.focus)
-            .mx(noshape_ui::inset(3.))
-            .mt(noshape_ui::spaced(5.))
-            .min_h(noshape_ui::md(26.))
-            .max_h(px(160.))
-            .overflow_y_scroll()
-            .rounded(px(noshape_ui::t().radius.small))
-            .border_1()
-            .border_color(pal.accent)
-            .bg(pal.row_hover)
-            .child(
-                div()
-                    .px(noshape_ui::spaced(6.))
-                    .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)))
-                    .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)))
-                    .text_color(pal.text_muted)
-                    .child("Selection"),
-            )
-            .children(chips);
+        let field = if noshape_ui::floating() {
+            crate::os_ui::query_box("cs-selection", "Selection", true, chips).track_focus(&cs.focus).mt(noshape_ui::spaced(5.))
+        } else {
+            v_flex()
+                .id("cs-selection")
+                .track_focus(&cs.focus)
+                .mx(noshape_ui::inset(3.))
+                .mt(noshape_ui::spaced(5.))
+                .min_h(noshape_ui::md(26.))
+                .max_h(noshape_ui::text_line(160.))
+                .overflow_y_scroll()
+                .rounded(px(noshape_ui::t().radius.small))
+                .border_1()
+                .border_color(pal.accent)
+                .bg(pal.row_hover)
+                .child(
+                    div()
+                        .px(noshape_ui::spaced(6.))
+                        .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)))
+                        .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)))
+                        .text_color(pal.text_muted)
+                        .child("Selection"),
+                )
+                .children(chips)
+        };
         let patterns = cs.patterns;
         let checkbox = h_flex()
             .id("cs-patterns")
@@ -410,7 +426,7 @@ impl PartStudioView {
             // Live 54b: 6 px under the Selection field.
             .mt(noshape_ui::spaced(6.))
             .px(noshape_ui::spaced(4.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::check_gap(4.))
             .cursor_pointer()
             .child(
                 div()
@@ -447,7 +463,7 @@ impl PartStudioView {
             .text_size(noshape_ui::text_step(12.25))
             .text_color(noshape_ui::role::text_primary())
             .when(!enabled, |d| noshape_ui::off_label(d.text_color(noshape_ui::role::text_hint()), true, 0.4))
-            .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xf2f2f2)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::part_studio_criterion_button()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 this.cs_add(cx);
                 if let Some(f) = this.ui.create_selection.as_ref().map(|c| c.focus.clone()) {
                     window.focus(&f, cx);
@@ -523,7 +539,7 @@ impl PartStudioView {
     /// dom/dialog-create-selection.txt: 194 px, white, 1 px #d7d7d7 underline,
     /// 13.33 px black text, padding 1 6 1 / 20 px right for the arrow).
     fn render_cs_select(&self, list: &'static [(Criterion, &'static str)], current: Criterion, open: bool, cx: &mut Context<Self>) -> AnyElement {
-        let highlight = gpui_kit::rgb(0x1e90ff);
+        let highlight = noshape_ui::role::part_studio_criterion();
         let rows = list.iter().map(|(k, label)| {
             let (k, on) = (*k, *k == current);
             div()
@@ -535,7 +551,7 @@ impl PartStudioView {
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(noshape_ui::role::text_strong())
                 .map(noshape_ui::menu_row)
-                .map(|d| noshape_ui::page_option(d, on, highlight, gpui_kit::rgb_static(0xffffff)))
+                .map(|d| noshape_ui::page_option(d, on, highlight, noshape_ui::role::text_on_accent()))
                 .child(*label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(cs) = &mut this.ui.create_selection {
@@ -573,7 +589,7 @@ impl PartStudioView {
             .when(open, |d| {
                 d.child(crate::ui::popup_anchor().child(
                     deferred(
-                        anchored().snap_to_window_with_margin(px(4.)).child(
+                        anchored().snap_to_window_with_margin(noshape_ui::menu_gap(4.)).child(
                             v_flex()
                                 .id("cs-kind-list")
                                 .occlude()
@@ -603,8 +619,8 @@ impl PartStudioView {
     pub(super) fn cs_drag(&mut self, e: &DragMoveEvent<CsMove>, cx: &mut Context<Self>) {
         let grab = *e.drag(cx).0.lock();
         let p = e.event.position - e.bounds.origin - grab;
-        let max_x = (e.bounds.size.width - px(80.)).max(px(0.));
-        let max_y = (e.bounds.size.height - px(40.)).max(px(0.));
+        let max_x = (e.bounds.size.width - KEPT_IN.width).max(px(0.));
+        let max_y = (e.bounds.size.height - KEPT_IN.height).max(px(0.));
         if let Some(cs) = &mut self.ui.create_selection {
             cs.pos = point(p.x.clamp(px(0.), max_x), p.y.clamp(px(0.), max_y));
         }

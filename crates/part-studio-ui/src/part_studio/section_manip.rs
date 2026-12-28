@@ -20,8 +20,6 @@ use noshape_render::camera_geometry::{ARROW_END_ON_DEG, SECTION_ARROW_END_ON_DEG
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
 use noshape_scene::builder::PickKind;
 
-/// A dragged handle of the section (Classic).
-const DRAG_BLUE: [u8; 4] = crate::theme::rgb8(0x2861b6);
 /// Ring geometry (screen px; live qa4-r5-s9-5b / 5f: the rings ≈14 px across, touching the arrow's
 /// apex, their axis lines ≈40 px long crossing there): the ring radius, its centre past the apex, and each axis
 /// line's half length.
@@ -652,16 +650,15 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
     }
     let mut back = LineData::default();
     let mut front = LineData::default();
-    use noshape_scene::view_look::{Handle, handle};
-    let (grabbed, _) = handle(Handle::Dragged, (DRAG_BLUE, DRAG_BLUE));
+    let look = &crate::theme::view().handle;
     let colors = |h: SectionHandle| {
         if dragging == Some(h) {
-            (grabbed, grabbed)
+            super::manipulators::stroke(&look.section_dragged)
         } else if hover == Some(h) {
-            handle(Handle::Hovered, (crate::theme::rgb8(0x467bb1), crate::theme::rgb8(0x467bb1)))
+            super::manipulators::stroke(&look.section_hovered)
         } else {
             // Live qa4-r5-s9-5f: grey edges ≈ (147,155,160), the core ≈ (246,247,247).
-            handle(Handle::Idle, (crate::theme::rgb8(0x939ba0), crate::theme::rgb8(0xf6f7f7)))
+            super::manipulators::stroke(&look.section)
         }
     };
     let mut draw = |pts: &[DVec3], h: SectionHandle| {
@@ -683,8 +680,9 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
         && st.distance(s.arrow.base) > 1e-9
     {
         let across = (st - s.arrow.base).cross(view.direction()).try_normalize().unwrap_or_else(|| s.axes[0]) * 15.0 * sw;
-        front.push_polyline(&[f(s.arrow.base), f(st)], grabbed, 0, 2.0, LineSegment::ON_TOP);
-        front.push_polyline(&[f(st - across), f(st + across)], grabbed, 0, 2.0, LineSegment::ON_TOP);
+        let grabbed = super::manipulators::stroke(&look.section_dragged);
+        front.push_polyline(&[f(s.arrow.base), f(st)], grabbed.0, 0, 2.0, LineSegment::ON_TOP);
+        front.push_polyline(&[f(st - across), f(st + across)], grabbed.0, 0, 2.0, LineSegment::ON_TOP);
     }
     [(disc, 39), (back, 40), (front, 41)]
         .into_iter()

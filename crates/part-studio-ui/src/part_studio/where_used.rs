@@ -119,7 +119,7 @@ impl PartStudioView {
             }));
             crate::ui::popup_under(26.).child(deferred(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(list)).with_priority(1))
         };
-        let mut body = v_flex().flex_1().min_h_0().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.));
+        let mut body = v_flex().flex_1().min_h_0().px(px(noshape_ui::padded_side(10., 4.))).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.));
         // The part and the version selector.
         let current = versions.iter().position(|v| *v == version).unwrap_or(0);
         body = body.child(
@@ -131,7 +131,7 @@ impl PartStudioView {
                     div()
                         .id("wu-version")
                         .relative()
-                        .h(noshape_ui::item_height(24.))
+                        .h(noshape_ui::md(24.))
                         .px(noshape_ui::spaced(8.))
                         .flex()
                         .items_center()
@@ -171,7 +171,7 @@ impl PartStudioView {
                     .joined()
                     .gap(noshape_ui::spaced(6.))
                     .child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).child("Results:"))
-                    .child(div().id("wu-refresh").cursor_pointer().child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
+                    .child(div().id("wu-refresh").cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
                     .child(div().flex_1())
                     .child(
                         div()
@@ -184,6 +184,7 @@ impl PartStudioView {
                             .gap(noshape_ui::spaced(4.))
                             .text_size(noshape_ui::text_step(12.))
                             .cursor_pointer()
+                            .map(noshape_ui::quiet_box)
                             .child(FILTERS[filter])
                             .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -202,6 +203,7 @@ impl PartStudioView {
                             }),
                     ),
             );
+            let mut list = v_flex().joined().gap(noshape_ui::inset(6.));
             for (i, u) in rows.iter().enumerate() {
                 let other = noshape_ops::doc_library::canonical(&u.path) != noshape_ops::doc_library::canonical(&me);
                 let icon = match u.kind {
@@ -211,7 +213,7 @@ impl PartStudioView {
                 };
                 let tip = format!("{} -> {}", u.document, u.element);
                 let open = u.path.clone();
-                body = body.child(
+                list = list.child(
                     h_flex()
                         .id(SharedString::from(format!("wu-row-{i}")))
                         .h(noshape_ui::md(28.))
@@ -227,7 +229,7 @@ impl PartStudioView {
                         .child(crate::assets::icon(icon, 16., cx))
                         .child(div().flex_1().truncate().child(u.element.clone()))
                         .child(div().text_color(pal.text_muted).child(u.version.clone()))
-                        .child(div().px(noshape_ui::spaced(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xe8e8e8)).text_size(noshape_ui::text_step(11.)).map(noshape_ui::page_badge).child("In progress"))
+                        .child(div().px(noshape_ui::spaced(6.)).rounded(noshape_ui::round()).bg(noshape_ui::role::part_studio_in_progress()).text_size(noshape_ui::text_step(11.)).map(noshape_ui::page_badge).child("In progress"))
                         .tooltip(crate::ui::tooltip(tip))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(w) = &mut this.ui.where_used {
@@ -247,6 +249,7 @@ impl PartStudioView {
                         }),
                 );
             }
+            body = body.child(list);
         }
         Some(
             v_flex()
@@ -254,7 +257,7 @@ impl PartStudioView {
                 .debug_selector(|| "where-used".into())
                 .occlude()
                 .absolute()
-                .left(px(40.))
+                .left(noshape_ui::spaced(40.))
                 .top_0()
                 .bottom_0()
                 .map(|d| noshape_ui::padded(d, 380., 4.))
@@ -263,7 +266,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 4.)
-                        .child(div().flex_1().pl(noshape_ui::spaced(2.)).child("Where used"))
+                        .child(div().flex_1().pl(noshape_ui::inset(2.)).child("Where used"))
                         .child(
                             div()
                                 .id("wu-close")

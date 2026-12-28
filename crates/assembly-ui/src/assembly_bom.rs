@@ -476,7 +476,7 @@ impl AssemblyView {
                     .border_1()
                     .border_color(border)
                     .bg(noshape_ui::role::surface_panel())
-                    .map(noshape_ui::pane_button)
+                    .map(|d| noshape_ui::pane_push(d, true))
                     .text_size(noshape_ui::text_step(13.))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip("Add columns to the BOM table"))
@@ -497,7 +497,7 @@ impl AssemblyView {
                     .map(|d| crate::ui_script::mark(d, || "panel_more:Bill of materials".into()))
                     .relative()
                     .ml(noshape_ui::spaced(4.))
-                    .w(px(25.))
+                    .w(noshape_ui::spaced(25.))
                     .h(noshape_ui::sm(22.))
                     .flex()
                     .items_center()
@@ -539,7 +539,9 @@ impl AssemblyView {
             let label = match self.ui.bom_sort.filter(|(by, _)| by == c) {
                 Some((_, z_first)) => {
                     let mark = if z_first { crate::os_ui::GLYPH_CARET } else { crate::os_ui::GLYPH_CARET_UP };
-                    v_flex().items_center().child(label).child(crate::os_ui::glyph(mark, 8., ink))
+                    let mark = crate::ui::sort_mark(Some(z_first), crate::os_ui::glyph(mark, 8., ink));
+                    // (Beside the name in the new look, so a sorted column's name stays in line with the others.)
+                    if noshape_ui::floating() { h_flex().gap(px(noshape_ui::t().space.xs)) } else { v_flex().items_center() }.child(label).child(mark)
                 }
                 None => label,
             };
@@ -554,6 +556,7 @@ impl AssemblyView {
                     .justify_center()
                     .when(sel_col == Some(*c), |d| d.bg(noshape_ui::chosen(noshape_ui::role::border_subtle())))
                     .tooltip(crate::ui::tooltip(c.label()))
+                    .map(|d| crate::ui_script::mark(d, || format!("button:BOM {}", c.label())))
                     .child(label)
                     // Item isn't sortable (live).
                     .when(*c != BomColumn::Item, |d| {
@@ -599,7 +602,7 @@ impl AssemblyView {
                     .when(missing, |d| d.bg(noshape_ui::role::danger_soft()))
                     .when(chosen_row, |d| d.bg(noshape_ui::chosen(pal.accent_soft)))
                     .when(line.top_level, |d| d.font_weight(noshape_ui::bold()))
-                    .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(noshape_ui::role::accent_fill())));
+                    .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())));
                 if let Some((_, _, st)) = editing.as_ref().filter(|(er, ec, _)| *er == r && ec == c) {
                     rows_cell_input(&mut el, st);
                     row = row.child(noshape_ui::cell_editor(el, true, noshape_ui::role::accent_fill()));
@@ -611,7 +614,11 @@ impl AssemblyView {
                 el = match &content {
                     BomCell::Text(t) if frozen && structured && line.has_children => {
                         let open = expanded.contains(&item_key);
-                        el.child(div().truncate().child(crate::ui::user_text(format!("{} {t}", if open { "⌄" } else { "›" }))))
+                        if noshape_ui::floating() {
+                            el.child(h_flex().w_full().gap(noshape_ui::spaced(4.)).child(crate::ui::written_arrow(if open { "⌄" } else { "›" })).child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(t.clone()))))
+                        } else {
+                            el.child(div().truncate().child(crate::ui::user_text(format!("{} {t}", if open { "⌄" } else { "›" }))))
+                        }
                     }
                     BomCell::Text(t) if c.edit() == CellEdit::Choice && can_edit => el.child(h_flex().w_full().justify_between().child(div().truncate().child(t.clone())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary()))),
                     // Names and properties are the user's; states, units and
@@ -755,7 +762,7 @@ impl AssemblyView {
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1())
-                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)))),
+                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()))),
             )
             .text_color(pal.text)
             .into_any_element()

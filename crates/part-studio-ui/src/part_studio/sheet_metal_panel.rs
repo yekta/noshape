@@ -17,6 +17,9 @@ use noshape_model::sheetmetal::SheetMetalData;
 use noshape_ops::sheetmetal::{RIP_STYLES, RipEdit, bend_faces, bend_row_order, joint_rows, plain};
 use std::sync::Arc;
 
+/// How high the strip is that a drag of the line above the bends takes hold of.
+const BENDS_GRIP: Pixels = px(9.);
+
 /// os-splitter-container: the tables' default share and the two minimums
 /// (os-default-length 50 %, os-min-length 140 / 210).
 const SPLIT_MIN_TOP: f32 = 140.0;
@@ -430,10 +433,10 @@ impl PartStudioView {
                     .id(SharedString::from(format!("sm-so-{i}")))
                     .flex_none()
                     .h(noshape_ui::md(24.))
-                    .pl(noshape_ui::spaced(6.))
+                    .pl(px(noshape_ui::padded_side(6., 12.)))
                     .pr(noshape_ui::spaced(20.))
                     .cursor_pointer()
-                    .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
+                    .when(i % 2 == 1 && !noshape_ui::floating(), |d| d.bg(noshape_ui::role::assembly_stripe()))
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
                     .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(label.clone()))
@@ -469,9 +472,9 @@ impl PartStudioView {
                     .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
-            .child(div().h(px(92.)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
-            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
-        Some(deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(popup)).with_priority(2).into_any_element())
+            .child(div().h(px(noshape_ui::framed_height(noshape_ui::padded_side(90., 96.)))).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
+            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., noshape_ui::role::icon_help_soft())));
+        Some(deferred(anchored().position(at).snap_to_window_with_margin(noshape_ui::menu_gap(8.)).child(popup)).with_priority(2).into_any_element())
     }
 
     /// Select other… on the flat's face (live request 1605): its two faces,
@@ -898,7 +901,7 @@ impl PartStudioView {
                 .border_color(grid)
                 // Live (sm-092, sm-094, workflows-1123 02 s19/s23): a 2 px #1651b0 outline on the selected cell, or round
                 // the row from its "#" (after the grid lines: their grey had taken the outline's colour).
-                .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(noshape_ui::role::accent_fill())))
+                .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| noshape_ui::cell_frame(d, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())))
                 .bg(fill)
                 .when(bold, |d| d.font_weight(noshape_ui::bold()))
                 .child(div().truncate().child(text))
@@ -924,7 +927,7 @@ impl PartStudioView {
                         .bg(head)
                         .cursor_pointer()
                         // os-icon-xsmall expanded / collapsed: a 10 x 5 px chevron.
-                        .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))
+                        .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
                         .child(div().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).child(title))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if id == "sm-bends-title" {
@@ -996,7 +999,7 @@ impl PartStudioView {
                     .px(noshape_ui::spaced(2.))
                     .bg(editable)
                     .map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(1.), px(1.)), blur_radius: px(6.), spread_radius: px(0.), inset: true }])
+                    .shadow(noshape_ui::cell_shadow())
                     .map(noshape_ui::cell_edit)
                     .text_size(noshape_ui::text_step(13.33))
                     .on_key_down(move |e: &KeyDownEvent, _, cx| {
@@ -1075,7 +1078,7 @@ impl PartStudioView {
         // The table scrolls inside the panel's width (its columns are wider).
         let bends_table = v_flex()
             .w_full()
-            .child(v_flex().id("sm-bends").w_full().overflow_x_scroll().track_scroll(&scroll).child(v_flex().flex_none().min_w(px(1. + bend_cols.iter().map(|c| c.1).sum::<f32>())).items_start().child(bend_head).children(bend_rows)))
+            .child(v_flex().id("sm-bends").w_full().overflow_x_scroll().track_scroll(&scroll).child(v_flex().flex_none().min_w(noshape_ui::hairline() + px(bend_cols.iter().map(|c| c.1).sum::<f32>())).items_start().child(bend_head).children(bend_rows)))
             .children(h_scrollbar(&scroll, 15., 15., cx))
             .into_any_element();
         // Other joints: Name (frozen) | Type ▾ | Style ▾.
@@ -1296,7 +1299,7 @@ impl PartStudioView {
             .child(
                 div()
                     .id("sm-splitter")
-                    .h(px(9.))
+                    .h(BENDS_GRIP)
                     .mt(noshape_ui::spaced(-5.))
                     .mb(noshape_ui::spaced(-3.))
                     .flex_none()
@@ -1304,7 +1307,7 @@ impl PartStudioView {
                     .items_center()
                     .occlude()
                     .cursor(CursorStyle::ResizeRow)
-                    .child(div().w_full().h(noshape_ui::hairline()).bg(pal.border))
+                    .child(noshape_ui::split_line(div().w_full(), pal.border))
                     .on_mouse_down(MouseButton::Left, |e, _, _| {
                         SPLIT_PRESS.with(|p| p.set((SPLIT.with(|s| s.get()), e.position.y)));
                     })
@@ -1334,11 +1337,10 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
     let track = (view_w - 30.0 - 6.0).max(10.0);
     let thumb = (track * view_w / (view_w + max)).max(20.0);
     let x = 3.0 + (track - thumb) * (off / max).clamp(0.0, 1.0);
-    // Live dk-973: a #9f9f9f thumb in dark mode.
-    let ink = if gpui_kit::hex_theme_active() { gpui_kit::rgb_static(0x9f9f9f) } else { gpui_kit::rgb(0x8b8b8b) };
+    let ink = noshape_ui::role::part_studio_scroll_thumb();
     let step = |id: &'static str, glyph: &'static str, d: f32| {
         let h = handle.clone();
-        div().id(id).w(px(15.)).h_full().flex().items_center().justify_center().child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
+        div().id(id).w(noshape_ui::text_width(15.)).h_full().flex().items_center().justify_center().child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
             let o = h.offset();
             h.set_offset(point(o.x - px(d), o.y));
             window.refresh();
@@ -1361,7 +1363,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
                     .relative()
                     .flex()
                     .items_center()
-                    .child(div().absolute().left(px(x)).h(px(9.)).w(px(thumb)).rounded(noshape_ui::round()).bg(ink))
+                    .child(div().absolute().left(px(x)).h(noshape_ui::spaced(9.)).w(px(thumb)).rounded(noshape_ui::round()).bg(ink))
                     .on_mouse_down(MouseButton::Left, move |e, window, _| {
                         // A press on the track jumps the thumb's middle there.
                         let start = f32::from(e.position.x - h.bounds().origin.x) - 15.0;
