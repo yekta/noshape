@@ -135,7 +135,7 @@ fn color_json(c: [f32; 4]) -> Value {
 
 /// Parts by id or by the name the parts list shows.
 fn parts_arg(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, a: &Args, name: &str) -> Result<Vec<BodyId>, OpError> {
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     // `parts`, or one `part`.
     let list: Vec<Value> = match (a.opt_array(name)?, a.opt_str("part")?) {
         (Some(l), _) => l.clone(),
@@ -272,7 +272,7 @@ fn set_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         (None, None, None, Some(_)) => return Err(OpError::param("features", "at least one feature")),
         _ => return Err(OpError::invalid("give one of `parts`, `faces`, `feature` or `features`")),
     };
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let mut set: Vec<Value> = Vec::new();
     edit_studio(od, tab, ap::EDIT_APPEARANCE, |ps| {
         let shown = ap::ShownColors::new(ps, &r.display.bodies);
@@ -323,7 +323,7 @@ fn remove_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     if a.get("parts").is_some() {
         let bodies = parts_arg(od, tab, a, "parts")?;
-        let r = od.regenerate(tab, None)?;
+        let r = od.regenerate_unmeshed(tab, None)?;
         edit_studio(od, tab, ap::EDIT_APPEARANCE, |ps| {
             for b in &bodies {
                 ap::reset_part_appearance(ps, b, &r.display.pieces);
@@ -349,7 +349,7 @@ fn remove_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 fn appearances(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let ps = doc::studio(od.doc(), tab)?;
     let parts: Vec<Value> = r
         .display

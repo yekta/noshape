@@ -363,7 +363,7 @@ fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Names> {
     }
     let od = ctx.doc(args.get("doc").and_then(Value::as_str)).ok()?;
     let tab = od.tab_of_kind(args.get("tab").and_then(Value::as_str), "Part Studio", crate::doc::is_part_studio).ok()?;
-    let regen = od.regenerate(tab, None).ok()?;
+    let regen = od.regenerate_unmeshed(tab, None).ok()?;
     let display = &regen.display;
     let mut parts: Vec<(String, BodyId)> = display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect();
     let mut others: Vec<(String, Reference)> = display.planes.iter().map(|p| (p.name.clone(), p.reference.clone())).collect();
@@ -372,7 +372,7 @@ fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Names> {
     let ps = crate::doc::studio(od.doc(), tab).ok()?;
     let before = args.get("feature").and_then(Value::as_str).and_then(|f| crate::doc::find_feature(ps, f).ok()).and_then(|id| ps.features.iter().position(|f| f.id == id));
     if let Some(i) = before
-        && let Ok(r) = od.regenerate_with(tab, None, |o| o.upto = Some(i))
+        && let Ok(r) = od.regenerate_with(tab, None, |o| (o.upto, o.made_meshes_only) = (Some(i), true))
     {
         for b in &r.display.bodies {
             if !parts.iter().any(|(_, id)| *id == b.id) {
@@ -401,7 +401,7 @@ fn learn_ids(ctx: &mut Ctx, args: &Value) {
         if crate::refs::unknown_short_ids(args).is_empty() {
             return;
         }
-        let Ok(r) = od.regenerate(tab, None) else { continue };
+        let Ok(r) = od.regenerate_unmeshed(tab, None) else { continue };
         for b in &r.context.bodies {
             for n in &b.faces {
                 crate::refs::to_id(&Reference::Face((**n).clone()));

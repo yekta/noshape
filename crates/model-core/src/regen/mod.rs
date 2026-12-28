@@ -69,6 +69,9 @@ pub struct RegenOptions {
     /// Only the context (the parts as shapes) and the features' states, no display: what a Derived feature takes from
     /// its source (hat8's Mac mini was meshed again inside its Derived feature: 3.5-6.2 s of each open).
     pub context_only: bool,
+    /// A display whose bodies have only the meshes made before (else none: `needs_refine` is set), for queries that
+    /// draw nothing: GOGGLES-MODEL-SPEED's body takes a minute to mesh.
+    pub made_meshes_only: bool,
     /// Results kept across sessions ([`ResultStore`]): a whole regeneration found there under its key is shown
     /// without evaluating a feature.
     pub store: Option<Arc<dyn ResultStore>>,
@@ -169,7 +172,7 @@ impl RegenCancel {
 
 impl Default for RegenOptions {
     fn default() -> Self {
-        Self { upto: None, editing_sketch: None, relative_deflection: 8e-4, angular_deflection: 0.35, document_variables: BTreeMap::new(), preview_meshes: false, coarser_levels: false, derived: None, custom_features: None, cancel: None, touch_probe: None, context_only: false, store: None }
+        Self { upto: None, editing_sketch: None, relative_deflection: 8e-4, angular_deflection: 0.35, document_variables: BTreeMap::new(), preview_meshes: false, coarser_levels: false, made_meshes_only: false, derived: None, custom_features: None, cancel: None, touch_probe: None, context_only: false, store: None }
     }
 }
 

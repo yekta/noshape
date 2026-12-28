@@ -93,6 +93,11 @@ impl OpenDoc {
         self.regenerate_with(tab, config, |_| ())
     }
 
+    /// [`OpenDoc::regenerate`] for an op that reads no mesh: the bodies' display meshes aren't made for it.
+    pub fn regenerate_unmeshed(&mut self, tab: TabId, config: Option<&ConfigValues>) -> Result<RegenResult, OpError> {
+        self.regenerate_with(tab, config, |o| o.made_meshes_only = true)
+    }
+
     /// A drawing's Part Studio sources in the configuration their tabs show,
     /// regenerated with the tabs' own regenerations (incremental: no work
     /// when nothing changed), and its assemblies with the document's
@@ -184,7 +189,7 @@ impl OpenDoc {
     /// (a dialog's preview), in the active configuration; `probe`: the new
     /// feature whose tool's touched parts the dialog wants.
     pub fn preview(&mut self, tab: TabId, edited: &noshape_model::partstudio::PartStudio, probe: Option<noshape_model::reference::FeatureId>) -> Result<RegenResult, OpError> {
-        let opts = RegenOptions { touch_probe: probe, ..self.regen_options(tab) };
+        let opts = RegenOptions { touch_probe: probe, made_meshes_only: true, ..self.regen_options(tab) };
         let units = self.session.doc.settings.units;
         let values = crate::config::current(edited, self.active_config.get(&tab).unwrap_or(&ConfigValues::default()));
         Ok(self.with_regen(tab, |reg| reg.regenerate(edited, &values, &units, &opts)))

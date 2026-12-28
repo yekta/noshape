@@ -5984,6 +5984,69 @@ pub(crate) fn a_studio_commit_runs_only_the_features_it_changed() {
     assert_eq!(r.0, ids, "an error");
 }
 
+/// What a kept feature must not be kept for: its own body edited, a function its function calls, a constant they use,
+/// a variable it reads in its code, and a body before it that it looks up.
+#[test]
+pub(crate) fn a_real_change_is_always_computed() {
+    const TOP: &str = r#"
+const EXTRA = 1 * millimeter;
+function inner() { return 4 * millimeter + EXTRA; }
+function outer() { return 2 * inner(); }
+annotation { "Feature Type Name" : "Base" }
+export const base = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition { annotation { "Name" : "Size" } isLength(definition.size, LENGTH_BOUNDS); }
+    {
+        fCuboid(context, id + "box", { "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(definition.size, 10 * millimeter, 10 * millimeter) });
+    });
+annotation { "Feature Type Name" : "Top" }
+export const top = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        const box = evBox3d(context, { "topology" : qAllModifiableSolidBodies(), "tight" : true });
+        const width = box.maxCorner[0] - box.minCorner[0];
+        fCuboid(context, id + "box", { "corner1" : vector(0, 20, 0) * millimeter, "corner2" : vector(width, 20 * millimeter + outer(), getVariable(context, "h")) });
+    });
+"#;
+    let mut fx = Fixture::new(&studio(TOP));
+    let mut ps = PartStudio::new();
+    let mut h = ps.new_feature("assignVariable", &fx.units).unwrap();
+    h.params.set("name", ParamValue::Text("h".into()));
+    h.params.set("variableType", ParamValue::Enum("LENGTH".into()));
+    h.params.set("lengthValue", expr("10 mm"));
+    ps.features.push(h);
+    let mut base = ps.new_feature(&fx.ty("base"), &fx.units).unwrap();
+    base.params.set("size", expr("10 mm"));
+    ps.features.push(base);
+    let top = ps.new_feature(&fx.ty("top"), &fx.units).unwrap();
+    let id = top.id;
+    ps.features.push(top);
+    let mut reg = Regenerator::new();
+    let volume = |r: &RegenResult| (total_volume(r) * 1e9).round();
+    let r = fx.regen(&mut reg, &ps);
+    assert_ok(&r);
+    assert_eq!(volume(&r), 2000.0);
+    let mut source = TOP.to_string();
+    for (from, to, want) in [
+        ("fCuboid(context, id + \"box\", { \"corner1\" : vector(0, 20, 0)", "fCuboid(context, id + \"box\", { \"corner1\" : vector(0, 15, 0)", 2500.0),
+        ("4 * millimeter + EXTRA", "9 * millimeter + EXTRA", 3500.0),
+        ("EXTRA = 1", "EXTRA = 6", 4500.0),
+    ] {
+        assert_eq!(source.matches(from).count(), 1, "{from}");
+        source = source.replace(from, to);
+        fx.set_source(&studio(&source));
+        let r = fx.regen(&mut reg, &ps);
+        assert_eq!((r.evaluated.clone(), volume(&r)), (vec![id], want), "{to}");
+    }
+    ps.features[0].params.set("lengthValue", expr("20 mm"));
+    let r = fx.regen(&mut reg, &ps);
+    assert!(r.evaluated.contains(&id));
+    assert_eq!(volume(&r), 8000.0, "the variable");
+    ps.features[1].params.set("size", expr("20 mm"));
+    let r = fx.regen(&mut reg, &ps);
+    assert!(r.evaluated.contains(&id));
+    assert_eq!(volume(&r), 16000.0, "the body before it");
+}
+
 /// The line of a kept feature's notice follows its code.
 #[test]
 pub(crate) fn a_kept_features_notice_follows_its_code() {

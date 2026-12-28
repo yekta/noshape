@@ -414,7 +414,7 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
     for b in &ctx.bodies {
         *partners.entry(b.shape.partner_hash()).or_default() += 1;
     }
-    let meshed_here = mesh_in_parallel(ctx, studio, opts, &partners, meshes);
+    let meshed_here = if opts.made_meshes_only { Default::default() } else { mesh_in_parallel(ctx, studio, opts, &partners, meshes) };
     for b in &ctx.bodies {
         // A newer edit made this run stale (meshes made so far stay cached).
         if aborted(opts) {
@@ -436,7 +436,9 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
         // meshes, made once for all of them; their world meshes are made
         // from them. Whether each level was made just now.
         let partner = b.shape.partner_hash();
-        let partner_levels = (partner != 0 && !open_composite && partners.get(&partner).is_some_and(|&n| n > 1)).then(|| {
+        let left_out = opts.made_meshes_only && !open_composite && !keys.iter().all(|&k| valid(meshes, k));
+        needs_refine |= left_out;
+        let partner_levels = (partner != 0 && !open_composite && !left_out && partners.get(&partner).is_some_and(|&n| n > 1)).then(|| {
             let lkeys: Vec<u64> = qualities.iter().map(|&q| local_key(partner, q)).collect();
             used.extend(lkeys.iter().copied());
             for &k in &lkeys {
@@ -463,7 +465,7 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
         if aborted(opts) {
             return (d, needs_refine);
         }
-        let levels: Vec<Arc<MeshBuffers>> = if open_composite {
+        let levels: Vec<Arc<MeshBuffers>> = if open_composite || left_out {
             vec![Arc::new(MeshBuffers::default())]
         } else {
             // A new shared mesh replaces world meshes made without it, so

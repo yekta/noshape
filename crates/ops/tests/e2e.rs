@@ -12451,6 +12451,34 @@ fn a_mass_override_without_a_material_spreads_the_mass_uniformly() {
     assert!(call(&mut ctx, "query_mass_properties", json!({ "parts": ["Part 1"] })).get("variance").is_none());
 }
 
+/// A part's mass, asked before, follows its body and its material (its integrals are kept: GOGGLES-MODEL-SPEED).
+#[test]
+fn a_mass_asked_before_follows_the_body_and_the_material() {
+    let mut ctx = Ctx::new();
+    let path = scratch("mass-asked-before.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [40, 30]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sketch }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "name": "Plate", "params": { "entities": [region], "depth": "10 mm" } }));
+    let mut steps = vec![];
+    let mut mass = |ctx: &mut Ctx, step: &str| {
+        let m = call(ctx, "query_mass_properties", json!({ "parts": ["Part 1"] }));
+        assert_eq!(m, call(ctx, "query_mass_properties", json!({ "parts": ["Part 1"] })), "{step}");
+        steps.push(num(&m["mass_kg"]));
+    };
+    call(&mut ctx, "part_set_material", json!({ "part": "Part 1", "material": "Aluminum - 6061" }));
+    mass(&mut ctx, "aluminum");
+    call(&mut ctx, "feature_edit", json!({ "feature": "Plate", "params": { "depth": "20 mm" } }));
+    mass(&mut ctx, "thicker");
+    call(&mut ctx, "part_set_material", json!({ "part": "Part 1", "material": "Steel" }));
+    mass(&mut ctx, "steel");
+    call(&mut ctx, "feature_edit", json!({ "feature": "Plate", "params": { "depth": "10 mm" } }));
+    mass(&mut ctx, "thinner");
+    assert!((steps[1] / steps[0] - 2.0).abs() < 1e-6 && (steps[2] / steps[3] - 2.0).abs() < 1e-6, "{steps:?}");
+    assert!((2.7..3.1).contains(&(steps[2] / steps[1])), "steel for aluminum: {steps:?}");
+}
+
 /// This machine's setup through the API (Help › Install command line tool…
 /// and Connect to coding agents…): the agents listed with their state, the
 /// command line tool linked into a folder, bad agent ids named. No agent's

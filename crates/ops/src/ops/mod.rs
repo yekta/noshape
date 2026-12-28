@@ -174,7 +174,7 @@ pub(crate) fn api_status(s: &noshape_model::display::FeatureState) -> noshape_mo
 /// [`regen_report`], listing the `keep` features whatever their state (the
 /// feature a call made or edited).
 pub(crate) fn regen_report_with(od: &mut OpenDoc, tab: TabId, keep: &[noshape_model::reference::FeatureId]) -> Result<Value, OpError> {
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let ps = doc::studio(od.doc(), tab)?;
     let mut features = Vec::new();
     let mut ok = 0;
