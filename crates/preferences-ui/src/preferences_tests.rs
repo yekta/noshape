@@ -2,7 +2,7 @@
 
 use super::{Page, PreferencesView, PrefsWindow, show};
 use crate::preferences_hooks::{Hooks, register};
-use crate::prefs_general::{EnvProfilePrefsView, LabsPrefsView};
+use crate::prefs_general::EnvProfilePrefsView;
 use crate::shortcuts::{self, Tab};
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, TestAppContext, VisualTestContext, Window, px, size};
@@ -100,10 +100,9 @@ fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
 
     let profiles = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).env_profile.clone());
     type Open = Box<dyn FnOnce(&mut Window, &mut App)>;
-    let dialogs: [(&str, Open); 3] = [
+    let dialogs: [(&str, Open); 2] = [
         ("Add material library", Box::new(|window, cx| crate::material_libraries::open(|_, _, _| {}, window, cx))),
         ("New environment profile", Box::new(|window, cx| EnvProfilePrefsView::create_dialog(profiles, window, cx))),
-        ("Noshape Labs", Box::new(LabsPrefsView::consent_dialog)),
     ];
     for (name, open) in dialogs {
         cx.update_window(window, |_, w, cx| open(w, cx)).unwrap();

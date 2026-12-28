@@ -63,12 +63,6 @@ pub struct ListPrefs {
     /// Theming › Light mode, Dark mode or Same as system.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<crate::theme::Shade>,
-    /// Onshape Labs, accepted in its consent dialog, and its FeatureScript
-    /// Co-complete feature (the Feature Studio switch's default).
-    #[serde(default)]
-    pub labs: bool,
-    #[serde(default)]
-    pub labs_co_complete: bool,
     /// Environment profile settings: the user's profiles (the default one is
     /// implicit) and the selected one (None: "Noshape (default)").
     #[serde(default)]
@@ -278,7 +272,6 @@ pub struct PreferencesView {
     language: Entity<crate::prefs_general::LanguagePrefsView>,
     theming: Entity<crate::theming::ThemingPrefsView>,
     env_profile: Entity<crate::prefs_general::EnvProfilePrefsView>,
-    labs: Entity<crate::prefs_general::LabsPrefsView>,
     updates: Entity<crate::prefs_general::UpdatesPrefsView>,
     export_rules: Entity<crate::prefs_export_rules::ExportRulesPrefsView>,
     /// Drawings section (drawing_prefs.rs).
@@ -298,7 +291,7 @@ impl PreferencesView {
         // The page itself holding the focus is live's body: none.
         let focus = if window.focused(cx).is_some() && !self.focus.is_focused(window) { serde_json::json!({ "kind": "other" }) } else { serde_json::json!({ "kind": "none" }) };
         // The sections are separate views drawn in any order: listed as the page shows them.
-        const PAGE_ORDER: [&str; 15] = ["Language", "Theming", "Decimal format", "Units", "Mouse controls", "Environment profile settings", "Part Studio settings", "Assembly settings", "Keyboard shortcuts", "Shortcut toolbars", "Toolbars", "Drawings", "Material libraries", "User export rules", "Noshape Labs"];
+        const PAGE_ORDER: [&str; 14] = ["Language", "Theming", "Decimal format", "Units", "Mouse controls", "Environment profile settings", "Part Studio settings", "Assembly settings", "Keyboard shortcuts", "Shortcut toolbars", "Toolbars", "Drawings", "Material libraries", "User export rules"];
         // Updates and the look (noshape's own: no Onshape counterpart) are left out.
         let mut fields: Vec<serde_json::Value> = crate::ui_script::take_fields().into_iter().filter(|f| !f["label"].as_str().is_some_and(|l| l.starts_with("Updates › ") || l.starts_with("Look › "))).collect();
         fields.sort_by_key(|f| {
@@ -383,7 +376,6 @@ impl PreferencesView {
             language: cx.new(|_| crate::prefs_general::LanguagePrefsView::default()),
             theming: cx.new(crate::theming::ThemingPrefsView::new),
             env_profile: cx.new(|_| crate::prefs_general::EnvProfilePrefsView::default()),
-            labs: cx.new(|_| crate::prefs_general::LabsPrefsView),
             updates: cx.new(|_| crate::prefs_general::UpdatesPrefsView),
             export_rules: cx.new(|_| crate::prefs_export_rules::ExportRulesPrefsView),
             drawings: cx.new(|_| crate::drawing_prefs::DrawingPrefsView::new()),
@@ -1287,7 +1279,6 @@ impl Render for PreferencesView {
                 self.drawings.clone().into_any_element(),
                 self.materials.clone().into_any_element(),
                 self.export_rules.clone().into_any_element(),
-                self.labs.clone().into_any_element(),
                 self.updates.clone().into_any_element(),
             ]
         };

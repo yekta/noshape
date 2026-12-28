@@ -1055,7 +1055,6 @@ def live_annotation_text(t):
 
 # Live's brand in text ours names Noshape (AGENTS.md: no Onshape brand marks; TICKETS BRAND-IN-UI-TEXT, prefs line).
 LIVE_BRAND = [
-    ("Onshape Labs", "Noshape Labs"),
     ("your Onshape documents", "your Noshape documents"),
     ("within Onshape on your behalf", "within Noshape on your behalf"),
     ("Onshape does not warrant", "Noshape does not warrant"),

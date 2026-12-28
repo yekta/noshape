@@ -664,10 +664,6 @@ pub struct FeatureStudioView {
     pub ctrl_link: Option<CtrlLink>,
     /// The toolbar as a cached view (see `render`).
     toolbar: Option<Entity<crate::cached_slice::Slice<FeatureStudioView>>>,
-    /// Onshape Labs › FeatureScript Co-complete switch for this session (live:
-    /// a new session takes the account's checkbox; the AI service itself is
-    /// cloud-only and not built, so the switch does nothing else).
-    co_complete: bool,
     /// The pointer is over the profile's total badge (its sentence and heading show).
     badge_hover: bool,
     /// Ace's bracket boxes (live FEEL-FS-BRACKET-MATCH): the collection and the caret / text length it was made for.
@@ -816,7 +812,7 @@ impl FeatureStudioView {
             DocEvent::Reloaded | DocEvent::TabsChanged => this.sync_from_doc(window, cx),
             _ => {}
         }));
-        let mut this = Self { tab, doc, editor, synced: source.clone(), notices: Vec::new(), shown: Vec::new(), save_task: None, check_task: None, quiet: false, error_task: None, compile_task: None, checked: None, outline: None, nav: Vec::new(), caret_before_click: None, nav_at: 0, focus: cx.focus_handle(), import_panel: None, import_anchor: Default::default(), tb: ToolbarFit::default(), outline_anchor: Default::default(), hover_at: None, pointer: None, ctrl_link: None, toolbar: None, co_complete: { let p = crate::preferences_window::ListPrefs::load(); p.labs && p.labs_co_complete }, badge_hover: false, bracket_box: None, snippet_boxes: None, _subs: subs };
+        let mut this = Self { tab, doc, editor, synced: source.clone(), notices: Vec::new(), shown: Vec::new(), save_task: None, check_task: None, quiet: false, error_task: None, compile_task: None, checked: None, outline: None, nav: Vec::new(), caret_before_click: None, nav_at: 0, focus: cx.focus_handle(), import_panel: None, import_anchor: Default::default(), tb: ToolbarFit::default(), outline_anchor: Default::default(), hover_at: None, pointer: None, ctrl_link: None, toolbar: None, badge_hover: false, bracket_box: None, snippet_boxes: None, _subs: subs };
         this.recompile(source, cx);
         // std's names, read for the completion list off the UI thread before the first key needs them.
         cx.background_spawn(async {
@@ -1867,54 +1863,6 @@ impl FeatureStudioView {
             .into_any_element()
     }
 
-    /// Onshape Labs › Co-complete (live feature-studio/1905, 1906, 1920): a
-    /// 28 × 14 switch, "Co-complete" and the flask after Search tools…;
-    /// disabled and faded while Onshape Labs is off.
-    fn render_co_complete(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
-        let labs = crate::preferences_window::ListPrefs::load().labs;
-        let on = labs && self.co_complete;
-        let (title, body) = if labs {
-            ("Co-complete (Noshape Labs)", "AI suggests and completes code while you type. This switch counts for this session only.")
-        } else {
-            ("Co-complete (must enable Noshape Labs)", "AI suggests and completes code while you type. To use it, turn on Noshape Labs in your preferences.")
-        };
-        let switch = div()
-            .w(noshape_ui::length::slot_lg())
-            .h(noshape_ui::text_line(14.))
-            .flex_none()
-            .rounded(noshape_ui::round())
-            .border_1()
-            .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_hint() })
-            .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-            .flex()
-            .items_center()
-            .px(noshape_ui::spaced(1.))
-            .when(on, |d| d.justify_end())
-            .child(div().size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).bg(if on { noshape_ui::role::surface_panel() } else { noshape_ui::role::border_swatch() }))
-            .map(|own| noshape_ui::page_switch(own, on));
-        let row = h_flex()
-            .id("fs-co-complete")
-            .map(|d| crate::ui_script::mark(d, || "checkbox:Co-complete".into()))
-            .ml(noshape_ui::room(10.))
-            .h(noshape_ui::item_height(30.))
-            .gap(noshape_ui::room(6.))
-            .flex_none()
-            .text_color(pal.text)
-            .map(|d| noshape_ui::off_label(d, !labs, 0.5))
-            .when(labs, |d| d.cursor_pointer())
-            .child(noshape_ui::off_mark(switch, !labs))
-            .when(self.tb.icons_only.is_none(), |d| d.child(div().text_size(noshape_ui::text_step(14.)).child(crate::i18n::tr("Co-complete"))))
-            .child(noshape_ui::off_mark(div().flex_none().child(crate::assets::icon("labs-blue", 20., cx)), !labs))
-            .when(labs, |d| {
-                d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                    this.co_complete = !this.co_complete;
-                    cx.notify();
-                }))
-            });
-        crate::ui::with_rich_tooltip("fs-co-complete-tip", crate::i18n::tr(title), crate::i18n::tr(body), row)
-    }
-
     /// Search tools… (alt+c): the Feature Studio's commands.
     fn open_tools(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         let (v1, v2, v3, v4) = (cx.entity(), cx.entity(), cx.entity(), cx.entity());
@@ -2300,8 +2248,6 @@ impl FeatureStudioView {
                     })))
                     .child(probe(&tools_anchor)),
             )
-            // (Greyed, it gives its room to the buttons that work.)
-            .when(self.tb.icons_only.is_none() || crate::preferences_window::ListPrefs::load().labs, |d| d.child(self.render_co_complete(cx)))
             .child(div().flex_1().relative().child(probe(&self.tb.spacer)));
         // Right side: Monitor ▾, Module outline ▾, back / forward, Line, Column.
         let d = &self.doc.read(cx).session.doc;

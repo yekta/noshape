@@ -1,5 +1,5 @@
-//! My account › Preferences: Language, Theming, Environment profile settings
-//! and Onshape Labs (live prefs/00-y0, 1860–1893, dk-900…904; behaviours "My
+//! My account › Preferences: Language, Theming and Environment profile settings
+//! (live prefs/00-y0, 1860–1893, dk-900…904; behaviours "My
 //! account › Preferences" and "ui2 10-22 05:00: Preferences"), plus the page's
 //! message bubble (live: top centre, "Theme updated.").
 
@@ -365,112 +365,6 @@ impl Render for EnvProfilePrefsView {
                     this.density = None;
                     toast(crate::i18n::tr("Profile __name__ is updated.").replace("__name__", &name), cx);
                 })))),
-        )
-    }
-}
-
-// ----------------------------------------------------------------- Onshape Labs
-
-#[derive(Default)]
-pub struct LabsPrefsView;
-
-impl LabsPrefsView {
-    /// Live 1873–1874: ticking opens this consent; only "Enable" ticks the box.
-    pub(crate) fn consent_dialog(window: &mut Window, cx: &mut App) {
-        window.open_dialog(cx, move |dialog, _, cx| {
-            let pal = p();
-            // Live 1873 / dk-pref-labs-modal-top (the same in both themes): 24 px
-            // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart. The words are ours.
-            let para = |t: &str| div().mt(noshape_ui::room(10.5)).text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(19.5)).text_color(pal.text).child(tr(t));
-            os::modal_doc_page(dialog, tr("Enable access to Noshape Labs features?"), 600.)
-                .child(
-                    os::modal_body()
-                        .px(noshape_ui::room(24.))
-                        .pt(noshape_ui::room(18.))
-                        .pb(noshape_ui::room(16.))
-                        .gap_0()
-                        .child(h_flex().gap(noshape_ui::room(4.)).items_baseline().child(div().text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).child(tr("Noshape Labs"))).child(div().text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(tr("Experimental features — opt-in preview"))))
-                        .child(para("Labs features are new ideas to try early. They may change, stop working or be removed."))
-                        .child(para("Check their results before you rely on them."))
-                        .child(para("You can turn Noshape Labs off at any time in Preferences.")),
-                )
-                .footer(os::modal_footer().child(os::modal_ok(os::primary_button("labs-enable", tr("Enable Noshape Labs")))).child(os::modal_cancel(os::cancel_button("labs-cancel", tr("Cancel"), cx))))
-                .on_ok(|_, window, cx| {
-                    let mut prefs = ListPrefs::load();
-                    prefs.labs = true;
-                    prefs.save();
-                    window.refresh();
-                    toast(crate::i18n::tr("Access to the Noshape Labs features is enabled."), cx);
-                    true
-                })
-        });
-    }
-}
-
-impl Render for LabsPrefsView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        crate::ui_script::set_section("Noshape Labs");
-        let pal = p();
-        let prefs = ListPrefs::load();
-        let (on, co) = (prefs.labs, prefs.labs_co_complete);
-        let check_row = |id: &'static str, checked: bool, label: SharedString| h_flex().id(id).map(|d| {
-            let name = crate::ui_script::note_control(&label, "checkbox", serde_json::json!(checked));
-            crate::ui_script::mark(d, || format!("checkbox:{name}"))
-        }).h(noshape_ui::text_line(21.)).gap(noshape_ui::check_gap(3.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
-        // (A guide section: noshape links to its offline guide, not Onshape's help.)
-        let external = |id: &'static str, label: &'static str, help: &'static str, cx: &App| {
-            div()
-                .id(id)
-                .ml(noshape_ui::room(4.))
-                .cursor_pointer()
-                .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("open-external", 16., cx)))
-                .tooltip(crate::ui::tooltip(tr(label)))
-                .on_click(move |_, _, cx| {
-                    cx.stop_propagation();
-                    noshape_app_core::help::open(help, cx);
-                })
-        };
-        section(
-            "Noshape Labs",
-            // Live 1870, 1919: the blue flask, Labs on or off.
-            Some(crate::assets::icon("labs-blue", 20., cx).into_any_element()),
-            v_flex()
-                .child(
-                    check_row("pref-labs", on, tr("Enable users to access experimental, proof of concept features."))
-                        .child(div().id("pref-labs-learn").ml(noshape_ui::room(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::page_link).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
-                            cx.stop_propagation();
-                            noshape_app_core::help::open("Noshape Labs", cx);
-                        }))
-                        .on_click(cx.listener(move |_, _: &ClickEvent, window, cx| {
-                            if on {
-                                // Live: no confirmation.
-                                let mut prefs = ListPrefs::load();
-                                prefs.labs = false;
-                                prefs.save();
-                                toast(crate::i18n::tr("Access to the Noshape Labs features is disabled."), cx);
-                                cx.notify();
-                            } else {
-                                Self::consent_dialog(window, cx);
-                            }
-                        })),
-                )
-                // The Labs features (live 1902; Descriptive image search is
-                // left out: it searches Onshape's Public documents only).
-                .when(on, |d| {
-                    d.child(
-                        v_flex().pl(noshape_ui::room(14.)).pt(noshape_ui::room(23.)).child(
-                            check_row("pref-labs-co", co, tr("FeatureScript Co-complete"))
-                                .child(external("pref-labs-co-help", "FeatureScript Co-complete", "Noshape Labs", cx))
-                                .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
-                                    let mut prefs = ListPrefs::load();
-                                    prefs.labs_co_complete = !co;
-                                    prefs.save();
-                                    toast(crate::i18n::tr("Noshape Labs features updated."), cx);
-                                    cx.notify();
-                                })),
-                        ),
-                    )
-                }),
         )
     }
 }

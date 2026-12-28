@@ -339,7 +339,7 @@ const VERSION_TIP_W: f32 = 300.;
 
 impl Render for RichTooltip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Live's recorder reads the whole tooltip, title then description once expanded (fs-co-complete-off; tt409-short-hover
+        // Live's recorder reads the whole tooltip, title then description once expanded (tt409-short-hover
         // s2: the title alone before).
         if crate::ui_script::active() {
             let text = if self.description.is_empty() || !self.expanded { self.title.to_string() } else { format!("{} {}", self.title, self.description) };
