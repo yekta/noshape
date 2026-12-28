@@ -59,7 +59,7 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
   are `kind_tabs_at` + `tall_tab`; both tests come from agent/design-switch, so move these parts (workspace_tests.rs, release_dialog.rs,
   pane.rs `kind_tabs_at`, ruler.rs) into the switch commit before it lands. ruler.rs: a line hidden under a later card is skipped, a line over
   both columns of a dialog with an upright line between them may be wider than the switch. `form::name_room`, `picker_held`, `picker_height`.
-- red25's even.tmp.patch is older than this commit: write it again (restack.sh 14) before red25 starts its rsync, else run the tests again.
+- red25's even.tmp.patch was written again at 08:33 with this commit (628df4bcaa) in it, so red25 compiles and tests it.
 - Still open in `every_box_of_the_document_pickers…`: Upload in Select image 31 high (at 588,569), a box 62 x 30 with rounding 6 inside
   "Rotation angle" (382,174; quantity_field.rs), Add custom features' text 10 in (914,210, box 288 x 32) and 11 in (Other documents, 953,159).
 - workspace.rs:1963 (a tab's name while renamed) has its text 3 px in: 12 as everywhere, not done.
