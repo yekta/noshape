@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 10:39)
+# QA handoff (agent qa; current state only, updated 2026-12-28 10:47)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,12 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 10:39; wins over everything below)
+## START HERE, NEWEST (12-28 10:47; wins over everything below)
 **0.4.121 (lead 09:47): the verdict must be in before 16:57.** Each piece is checked as soon as it is in a green build, so only the rest is left at the end.
-- Unit **qa-auto121** (bin/auto121.sh, until 15:40; stop: `touch compat/pieces/stop`; log compat/pieces/auto.log): a piece found in /root/green by its commit's
+- Units **qa-auto121b** (bin/auto121b.sh, until 15:40) and qa-auto121 (only waits for its queued SHELL and NEXT3 runs: don't stop it; stop: `touch compat/pieces/stop`; log compat/pieces/auto.log): a piece found in /root/green by its commit's
   subject -> that app to vibe2 (bin/greenapp.sh), its recordings against v0.4.120 (run121.sh), and for Shell, skasm and core also that commit's CLI,
   the 190 public documents (bin/docs121.sh -> compat/docs121-<sha8>.txt) and the private ones (bin/priv121one.sh -> compat/priv121-<sha8>-{light,heavy}.txt).
 - What each piece touches: takes by group in compat/takes-0.4.121.list (counts: .txt; made by bin/pieces121.py, then bin/list121.py), documents in compat/pieces/documents.json.
+- Groups for what is still to land (10:46): SKASM = the two mate fixes (agent/skasm-mates), SHELL2 = bool-stack-r1 (plays SHELL and SHELL-LONG again), CORE2 = core-all2 (72 takes
+  that finish a fillet, chamfer or pattern), DESIGN = design-p1's four commits, TK2 and REL = psui (their landing failed 10:31, coming again), SKETCH = skasm-sk (not in the cut unless it lands).
 - When the lead names the commit: `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>`; it takes green's app if the
   code is the same, and plays only what a later commit can still change (bin/left121.py -> compat/left121.txt). None of these scripts has run to its end yet.
 - Unit qa-warmcli builds main's CLI on vibe2, so that later builds are short.
@@ -26,43 +28,15 @@ NEW-LOOK-REPAIR-MENU-LIT (design, P3). Whole run: 2,326 takes at about 63 s = ab
 **vibe2 (lead 10:28):** order: 0.4.121's recordings (REPLACERELATEDSINCE, SHELL, NEXT3), then the rest. The long nightly run waits until 17:10. relstatus-0.4.120 ended (docs121.sh plays
 v0.4.120 itself). qa-left was stopped 10:29: after the verdict again with `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left). Deleted there: cw119, old takes, apps, CLIs, releases 0.4.112-116.
 
-## Before that (12-28 09:23)
-**0.4.121's verdict starts with one command** (needs only the commit; builds the CLI and the app in worktree qa-bisect, which must stay):
-`systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>` -> compat/go121.log, "GO121-DONE" (runs
-ended, not a verdict). vibe2 ~/agents/qa-bisect was deleted 09:12, so the first build there starts from nothing: start it early.
-- Takes: compat/takes-0.4.121.list, made by bin/list121.py (counts and minutes: compat/takes-0.4.121.txt): the four P1s 50, Replace... 6, related
-  drags 21, other changes since v0.4.120 23, Shell 95 + 18 long, drawings 30, every dialog, tab of a dialog and panel 232. 475 takes, 9.7 h of
-  one app, about 2.4 h on vibe2. The first four groups (100 takes, about 35 min) play first, then the private documents, then the rest, then the
-  dialogs and drawings again in New light.
-- bin/run121.sh `<app> [groups] [lanes] [light|dark]`: a miss is played on v0.4.120 too, and again if that did better -> compat/v121/<app>-….txt,
-  WORSE-TWICE first. Private documents against v0.4.120: vibe2 ~/keep/qa/priv121.sh, bin/privbodies121.sh.
-- By hand besides: private Shells (one has 2 edges fewer = a PASS, bool.md A), timing picks of compat/rows-0.4.121.list, core's saved picks
-  (item 8 below), the picture of sm-u-hm-long, install and update.
-- Not on main yet under these names: hm1227-drw-replace-other2, hm1227-drw-dimframe, hm1227-asm-chgcfg-keep, hm1228-asm-cfginst, hm1224-reach2.
-**Tickets:** closed 09:18-09:22 with plays in v0.4.120's app: ASM-SUPPRESSED-INSTANCE-LIST, SKETCH-POINT-ONTO-CIRCLE-TOP, SKETCH-MIDPOINT-SNAP-8PX,
-SKETCH-ARC-CENTRE-DRAG, SKETCH-TANGENT-TILE-ON-LINE. New: SKETCH-DIM-CURVE-OWN-POINT (P3). Fast step-by-step comparison: bin/diffsteps1.py.
-**On vibe2's slot, in this order:** qa-barwalk and qa-fm4 (compat/tight/*.log: name the feature that moves hat15's volumes and the right version, tell
-the lead), qa-wholetrial (hours into the plan, then wholego.sh), qa-relnext, qa-p1base (compat/p1/main8a590b2d-base.txt), qa-left (21 takes of
-tickets whose fix only main has, on app mainc9994a9c = main of 09:11 -> compat/p1/mainc9994a9c-left.txt: close or keep MENU-ROW-MATE-MARK (by
-picture), DRW-SYMBOL-DRAG, TAKE-CFG29-TAB, SKETCH-ARC-PROFILE-DRAG, ASM-BALL-LIMITS-FLIP, PICKS-1223, DIALOG-FIELDS-1223), qa-v121a (run121.sh on
-the same app, groups REPLACE, RELATED, SINCE: an early look and the command's trial). qa-next goes on in between (compat/v2-8a590b2d-on0500bc.txt).
-qa-zoom118 after both hat15 runs: the four view takes on v0.4.118 (compat/tight/zoom118.log; compare with compat/tight/camwalk.py); the same there =
-write "not new" into EXPLODE-ROW-NO-REFIT, VIEW-TALL-CROPS, ASM-ZOOM-SELECTION-LOOSE, ASM-EMPTY-VIEW-SIZE.
-Alerts: bin/nextalert.sh in the background, again after each firing.
-
-## NEWEST (12-28 07:06; wins over what is below)
-- v0.4.120 ships: again3 = live; again4 = zoom (ASM-INSERT-FIRST-ZOOM P2, old). Part places at 0.01 mm: nothing worse than v0.4.118 (7 takes played on it, out/p-fa3c322697). Rows: ASM-REVOLUTE-OFFSET-FLIP, ASM-TURN-DRAG-ENDS-ELSEWHERE, ASM-TANGENT-OTHER-PLACE, ASM-FASTENED-SPLINE-SIDE (P1), PLAYER-FLIP-ICON-BY-PIXEL.
-- NEXT: the tighter limit (lead 07:0x): 0.01 mm / 0.01 deg for parts at rest, the old 0.5 mm / 0.002 during a drag; where the view already differs, the view is the miss, not each part. In tools/ui-parity/run.py `placed_alike` (compared for 739 of 1,822 assembly takes; the js-step `pos` lists of 10 takes aren't compared at all) + test_compare.py. Score runs we have first: vibe2 ~/agents/qa-parity/asmlive.py <version=folder>.. (copy in qa-scratch/bin); list what turns from match to miss, tickets by cause.
-- 07:31: the 70 done (298: 200 match, 89 same or better, 8 worse all ruled or ticketed); hat15 done (no status change, 12.1 s / 46.3 s); part-place check LANDED 50cf1831; ymini2 trial of bin/macinst.sh GO (0.4.118 over 0.4.117), its folder removed. When the lead says published: `systemd-run --unit=qa-mac120 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/macinst.sh 0.4.120 0.4.117 0.4.118`.
-- 08:25: **v0.4.120 (published 08:11) is GO on all three systems**: Windows, Linux, GitHub's Mac 9 of 9 films (compat/rel-0.4.120-evidence/films); ymini2 MACINST-DONE GO 08:25 (compat/rel-0.4.120-mac.log), its folder deleted. Left: qa-relnext's CLI comparison (RELNEXT-DONE) and the extra evidence.
-- 08:23: **the four P1s for v0.4.121** (ASM-REVOLUTE-OFFSET-FLIP, ASM-TANGENT-OTHER-PLACE, ASM-FASTENED-SPLINE-SIDE, ASM-TURN-DRAG-ENDS-ELSEWHERE): 48 recordings, compat/p1-0.4.121.list. The day a fix lands: its app onto vibe2 as ~/keep/qa/apps/main<sha8>, then `systemd-run --unit=qa-p1 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/p1check.sh main<sha8> p1-0.4.121.list` -> compat/p1/main<sha8>-p1.txt (main's newest player and takes). v0.4.120's own results: unit qa-p1base -> compat/p1/main8a590b2d-base.txt.
-- New look, first part: after the trial, `bin/wholego.sh main8a590b2d <tickets>` plays newlook/whole/cover.list in 40 min tickets -> newlook/whole/part1/results.txt; `touch newlook/whole/stop` ends it.
-- 08:01: the four hat15 volumes that differ from 0.4.43 (Fan Riser, Mac mini, two imported) are being worked out from fine meshes: unit qa-fm4 (vibe2 ~/tmp/qa/finemesh.py) -> compat/tight/fm4.log; which feature: qa-barwalk.
-- 07:46: plan for the whole new look against Classic written (below, "Before New becomes the default"); its trial is unit qa-wholetrial on vibe2's slot -> /root/qa-scratch/newlook/whole/trial-results.txt; put the measured hours into the plan.
-- Running: qa-relnext (run 52235374450), qa-next (skasm's 7, the 18, never-played -> compat/v2-8a590b2d-on0500bc.txt), qa-zoom4 (compat/tight/zoom4.log: does v0.4.120 refit on an exploded view's double-click? live refits on EVERY activation, in and out: 122.6 -> 79.9 mm wide, also when the parts fit already; read of hm1226-explode-reset and hm1227-explode-missing; ours only from the row menu's Activate, assembly_panels.rs row on_click). File it P2 psui after the play. qa-barwalk (compat/tight/barwalk.log: Fan Riser 45094.52 / 45100.35 mm3, which feature; then a fine STL of the body both ways; older right = ticket for core).
-- After psui's next batch lands: replay the 8 (hm1227-drw-calloutbare t1/t2, hm1227-asm-insert-esc1/2/3 t1/t2).
-- When the lead says published: `systemd-run --unit=qa-mac120 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/macinst.sh 0.4.120 0.4.117 0.4.118` (macinst120.sh is the old form).
-- After rest70: compat/on0500b.ord (266, 5 done), then on0500c.ord (skasm's 7), all with v2takes76.sh and 8a590b2d. sm-u-hm-long is in next-0.4.121.list.
+## Still true from the morning (12-28)
+- By hand for the verdict: private Shells (one has 2 edges fewer = a PASS, bool.md A), timing picks of compat/rows-0.4.121.list, core's saved picks (item 8 below), compat/pieces/expected.txt,
+  the picture of sm-u-hm-long, install and update (`macinst.sh 0.4.121 0.4.118 0.4.120`, unit qa-mac121, when the lead says published; form: archive).
+- run121.sh `<app> [groups] [lanes] [light|dark]` -> compat/v121/<app>-....txt, WORSE-TWICE first. Worktree qa-bisect must stay (CLI and app builds).
+- qa-zoom118 (compat/tight/zoom118.log, compare with compat/tight/camwalk.py): the same on v0.4.118 = write "not new" into EXPLODE-ROW-NO-REFIT, VIEW-TALL-CROPS,
+  ASM-ZOOM-SELECTION-LOOSE, ASM-EMPTY-VIEW-SIZE.
+- qa-left after the verdict: close or keep MENU-ROW-MATE-MARK (by picture), DRW-SYMBOL-DRAG, TAKE-CFG29-TAB, SKETCH-ARC-PROFILE-DRAG, ASM-BALL-LIMITS-FLIP, PICKS-1223, DIALOG-FIELDS-1223.
+- After psui's batch lands (group TK2): the 8 of hm1227-drw-calloutbare and hm1227-asm-insert-esc1/2/3. Part places: 0.01 mm / 0.01 deg at rest, 0.5 mm in a drag.
+- Alerts: bin/nextalert.sh in the background, again after each firing. v0.4.120: GO on all three systems (08:25).
 
 ## RESUME HERE (2026-12-28 06:10 UTC)
 
