@@ -980,33 +980,74 @@ fn a_thin_round_part_of_the_way_round_keeps_its_area_at_every_quality() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-#[test]
-fn a_thin_round_between_splines_keeps_its_area_with_few_triangles() {
-    use crate::nurbs::NurbsCurve;
-    // A 0.1 mm round half way round a 12 mm ring, its flat side's edge and one end of it splines: their steps don't lie
-    // across from the other edges'. Without BENT_ROUNDS its strips cut a fifth of it off, without its swapped sides it
-    // takes twice the triangles.
-    let (radius, round) = (0.012, 1e-4);
+/// Half a [`turned_rim`], its flat side's edge and one end of its round splines, `off` the circle halfway: its body, those
+/// curves, and each face's area.
+fn round_between_splines(rim: Rim, radius: f64, round: f64, off: f64) -> (Vec<DVec3>, Vec<MeshEdge>, Vec<MeshFace>, [crate::nurbs::NurbsCurve; 2], [f64; 3]) {
     let spline = |poles: Vec<DVec3>, weights: Vec<f64>| {
         let n = poles.len();
-        NurbsCurve { degree: n - 1, knots: [vec![0.0; n], vec![1.0; n]].concat(), poles, weights, spans: Default::default() }
+        crate::nurbs::NurbsCurve { degree: n - 1, knots: [vec![0.0; n], vec![1.0; n]].concat(), poles, weights, spans: Default::default() }
     };
+    let way = if rim == Rim::Bore { -1.0 } else { 1.0 };
+    let (v, mut e, faces, areas) = turned_rim(rim, radius, 0.2 * round, round, 2e-3, 0.0, TAU / 2.0);
+    let half = [(1.0, 0.0, 0.0), (1.0, 2.0, off), (-1.0, 2.0, off), (-1.0, 0.0, 0.0)].map(|(x, y, z)| DVec3::new(radius * x, radius * y, 2e-3 + z));
+    let quarter = vec![half[0], half[0] + DVec3::Z * round, DVec3::new(radius - way * round, 0.0, 2e-3 + round)];
+    let curves = [spline(half.to_vec(), vec![1.0, 1.0 / 3.0, 1.0 / 3.0, 1.0]), spline(quarter, vec![1.0, 0.5f64.sqrt(), 1.0])];
+    for (index, k) in [(0, 2), (1, 5)] {
+        (e[k].curve, e[k].t1) = (Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), 1.0);
+    }
+    (v, e, faces, curves, areas)
+}
+
+fn area_of(m: &FaceMesh) -> f64 {
+    m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum()
+}
+
+#[test]
+fn a_thin_round_beside_a_spline_off_its_circle_keeps_its_area_with_few_triangles() {
+    // A 0.1 mm round half way round a 12 mm ring, a spline's steps not across from the other edges'. Without BENT_ROUNDS
+    // its strips cut a fifth of it off, without its swapped sides it takes twice the triangles.
     for (rim, linear) in [(Rim::Boss, 1.2e-4), (Rim::Bore, 6e-4)] {
-        let way = if rim == Rim::Bore { -1.0 } else { 1.0 };
-        let (v, mut e, faces, areas) = turned_rim(rim, radius, 0.2 * round, round, 2e-3, 0.0, TAU / 2.0);
-        let half = [(1.0, 0.0), (1.0, 2.0), (-1.0, 2.0), (-1.0, 0.0)].map(|(x, y)| DVec3::new(radius * x, radius * y, 2e-3));
-        let quarter = vec![half[0], half[0] + DVec3::Z * round, DVec3::new(radius - way * round, 0.0, 2e-3 + round)];
-        let curves = [spline(half.to_vec(), vec![1.0, 1.0 / 3.0, 1.0 / 3.0, 1.0]), spline(quarter, vec![1.0, 0.5f64.sqrt(), 1.0])];
-        for (index, k) in [(0, 2), (1, 5)] {
-            (e[k].curve, e[k].t1) = (Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), 1.0);
-        }
+        let (v, e, faces, curves, areas) = round_between_splines(rim, 0.012, 1e-4, 1e-6);
         let defl = Deflection { linear, angular: TAU / 6.0 };
         let out = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { curves: &curves, ..Default::default() });
         let m = out.faces[1].as_ref().expect("meshed");
-        let sum: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
-        assert!((sum / areas[1] - 1.0).abs() < area_off(defl), "{rim:?}: {:+.4} of the face, {} triangles", sum / areas[1] - 1.0, m.triangles.len());
+        let off = area_of(m) / areas[1] - 1.0;
+        assert!(off.abs() < area_off(defl), "{rim:?}: {off:+.4} of the face, {} triangles", m.triangles.len());
         assert!(m.triangles.len() < 800, "{rim:?}: {} triangles", m.triangles.len());
     }
+}
+
+#[test]
+fn a_thin_round_between_splines_is_meshed_as_between_circles() {
+    // (Up to 7.5 % off at fine, and fifteen times as slow, while a spline's steps weren't across from the circle's. A
+    // spline's own steps are finer than a circle's.)
+    let mut wrong = Vec::new();
+    for (radius, round) in [0.012, 0.03, 0.1].into_iter().flat_map(|r| [(r, 1e-4), (r, 3e-4)]) {
+        for rim in [Rim::Boss, Rim::Bore] {
+            let (v, e, faces, curves, areas) = round_between_splines(rim, radius, round, 0.0);
+            let circles = turned_rim(rim, radius, 0.2 * round, round, 2e-3, 0.0, TAU / 2.0);
+            for q in [6.0, 3.0, 1.0, 0.24] {
+                let defl = Deflection { linear: 1e-4 * q, angular: TAU / 36.0 * q };
+                let of = |out: &BodyMesh, k: usize| out.faces[k].as_ref().map(|m| (area_of(m) / areas[k] - 1.0, m.triangles.len()));
+                let own = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { curves: &curves, ..Default::default() });
+                let like = of(&mesh_body(&circles.0, &circles.1, &circles.2, defl), 1);
+                let (Some((off, count)), Some((_, most))) = (of(&own, 1), like) else {
+                    wrong.push(format!("{rim:?} {radius} {round} at {q}: not meshed"));
+                    continue;
+                };
+                if off.abs() > 0.2 * area_off(defl) || count > 6 * most {
+                    wrong.push(format!("{rim:?} {radius} {round} at {q}: {:+.2} %, {count} triangles, {most} between circles", 100.0 * off));
+                }
+                for k in [0, 2] {
+                    match of(&own, k) {
+                        Some((off, _)) if off.abs() <= 1.1 * area_off(defl) => {}
+                        got => wrong.push(format!("{rim:?} {radius} {round} at {q}: beside it, face {k}: {got:?}")),
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 #[test]
