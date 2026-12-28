@@ -3201,7 +3201,7 @@ fn an_assemblys_and_another_documents_reference_change_their_configuration(cx: &
     let views = |cx: &mut TestAppContext| {
         cx.update(|cx| {
             let s = editor.read(cx).current_sheet().clone();
-            let of = |v: &noshape_model::drawing::View| noshape_model::drawing::views::view_source(&s, v.id).map(|(k, part)| (k, part, v.pinned.clone()));
+            let of = |v: &noshape_model::drawing::DrawingView| noshape_model::drawing::views::view_source(&s, v.id).map(|(k, part)| (k, part, v.pinned.clone()));
             s.views.iter().filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Base { .. })).filter_map(of).collect::<Vec<_>>()
         })
     };
