@@ -120,6 +120,8 @@ pub struct MateDialog {
     /// The connector chip under the pointer: its entity lights yellow-green (live2 asm-dialogs-1119 chip).
     pub hovered_field: Option<usize>,
     pub flip_primary: bool,
+    /// Tangent: `Mate::starts_inside`.
+    pub starts_inside: bool,
     /// The connector field the Mate connector panel is editing (its chip is
     /// bold, live 578).
     pub editing_field: Option<usize>,
@@ -385,6 +387,7 @@ impl MateDialog {
             hovered_field: None,
             picks_redo: Vec::new(),
             flip_primary: mate.flip_primary,
+            starts_inside: mate.starts_inside,
             editing_field: None,
             reorient: mate.reorient_secondary,
             suppressed: mate.suppressed,
@@ -903,6 +906,7 @@ impl MateDialog {
             rotation: off(3, orot),
             rotation_axis: self.rotation_axis,
             flip_primary: self.flip_primary,
+            starts_inside: self.starts_inside,
             reorient_secondary: self.reorient,
             limits,
             suppressed: self.suppressed,
@@ -1029,6 +1033,14 @@ impl MateDialog {
     pub fn set_flip(&mut self, flip_primary: bool, cx: &mut Context<Self>) {
         if self.flip_primary != flip_primary {
             self.flip_primary = flip_primary;
+            cx.emit(MateDialogEvent::Changed);
+            cx.notify();
+        }
+    }
+
+    pub fn set_starts_inside(&mut self, inside: bool, cx: &mut Context<Self>) {
+        if self.starts_inside != inside {
+            self.starts_inside = inside;
             cx.emit(MateDialogEvent::Changed);
             cx.notify();
         }

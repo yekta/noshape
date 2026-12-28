@@ -3745,10 +3745,15 @@ impl AssemblyView {
             if is_new && dialog.read(cx).connectors_complete() {
                 // Default primary-axis alignment (`default_flip_primary`: the
                 // moving instance keeps its orientation, a tie aligns; Onshape's
-                // flip = !flip_primary). A Tangent stays unflipped (live's
-                // flipAlignment: on the face's outside, asm-cov-tangent).
+                // flip = !flip_primary). A Tangent stays unflipped: on the
+                // side of the face it starts on (live asm41-tangent).
                 let units = self.units(cx);
                 let (a, b) = { let d = dialog.read(cx); (d.field(0).cloned(), d.field(1).cloned()) };
+                if let (Some(a), Some(b), MateType::Tangent) = (&a, &b, dialog.read(cx).mate_type) {
+                    // (Picked again after a flip, the part has moved over.)
+                    let inside = self.result.tangent_starts_inside(a, b, &units) != dialog.read(cx).flip_primary;
+                    dialog.update(cx, |d, cx| d.set_starts_inside(inside, cx));
+                }
                 if let (Some(a), Some(b)) = (a, b)
                     && dialog.read(cx).mate_type != MateType::Tangent
                     && let Some(agree) = noshape_ops::assembly::default_flip_primary(&self.result, &a, &b, &units)

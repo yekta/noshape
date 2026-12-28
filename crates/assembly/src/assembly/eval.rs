@@ -1161,6 +1161,28 @@ impl AssemblyResult {
         Some(f.mul(&implicit_move(c, units)))
     }
 
+    /// Whether a new Tangent of `a` and `b` starts with its cylinder's or sphere's centre behind its plane: live keeps
+    /// the part on that side until it is flipped (asm41-tangent: a pin beside a block, its centre below the block's top,
+    /// is laid in the block).
+    pub fn tangent_starts_inside(&self, a: &MateConnectorRef, b: &MateConnectorRef, units: &UnitPrefs) -> bool {
+        let world = |c: &MateConnectorRef| {
+            let mut path = vec![c.instance];
+            path.extend(c.path.iter().copied());
+            let o = self.occurrences.iter().find(|o| o.path == path)?;
+            let on = match &c.reference {
+                Reference::Implicit { on, .. } => on.as_ref(),
+                r => r,
+            };
+            Some(tangent_geometry(&o.context, Some(&o.body), on, units)?.transformed(&matrix_frame(&o.transform)))
+        };
+        let (Some(ga), Some(gb)) = (world(a), world(b)) else { return false };
+        match (ga, gb) {
+            (p @ TangentGeom::Plane { .. }, TangentGeom::Cylinder { point: c, .. } | TangentGeom::Sphere { center: c, .. })
+            | (TangentGeom::Cylinder { point: c, .. } | TangentGeom::Sphere { center: c, .. }, p @ TangentGeom::Plane { .. }) => p.signed_distance(c) < -1e-9,
+            _ => false,
+        }
+    }
+
     /// Current values of the mates a named position stores (all mates with
     /// free values that can be imposed: not fastened, ball, tangent or width).
     pub fn named_position_values(&self, asm: &Assembly) -> Vec<(MateId, [f64; 4])> {
@@ -1843,7 +1865,7 @@ fn fill_solver_mate(m: &super::Mate, sm: &mut SolverMate, units: &UnitPrefs) {
         sm.rotation = rot;
     }
     sm.kind = m.mate_type;
-    sm.flip_primary = m.flip_primary;
+    sm.flip_primary = m.flip_primary != (m.mate_type == MateType::Tangent && m.starts_inside);
     sm.reorient = m.reorient_secondary;
     sm.limits = limits;
 }

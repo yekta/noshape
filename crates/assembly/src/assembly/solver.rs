@@ -1364,6 +1364,7 @@ fn solve_oriented(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[
             }
         }
     }
+    lay_square_tangents(bodies, mates);
     let stays = orient_axial_mates(bodies, mates);
     seat_cone_limits(bodies, mates);
     // Live (behaviours "skasm (2026-10-27): oracle_asm R3 rule"): after an
@@ -1811,6 +1812,35 @@ fn axis_disagrees(poses: &[Frame], m: &SolverMate) -> bool {
 /// The first coordinate of `v` (x, then y, then z) that isn't zero.
 fn first_nonzero(v: DVec3) -> f64 {
     v.to_array().into_iter().find(|c| c.abs() > 1e-9).unwrap_or(0.0)
+}
+
+/// A free part whose cylinder stands square to the fixed plane of its only mate, a Tangent, is laid on its side a
+/// quarter turn about [`HALF_TURN_W`]'s direction in the plane, as live to its digits (asm41-tangent): square axes give
+/// the solve no slope to turn it by. Live also slides it along its new axis, by a rule not known: here it stays.
+fn lay_square_tangents(bodies: &mut [SolverBody], mates: &[SolverMate]) {
+    for m in mates.iter().filter(|m| m.follow.is_none()) {
+        let Some(g) = &m.geom else { continue };
+        let (round, flat) = match (g.a, g.b) {
+            (TangentGeom::Cylinder { .. }, TangentGeom::Plane { .. }) => ((m.a, g.a), (m.b, g.b)),
+            (TangentGeom::Plane { .. }, TangentGeom::Cylinder { .. }) => ((m.b, g.b), (m.a, g.a)),
+            _ => continue,
+        };
+        if bodies[round.0].fixed || !bodies[flat.0].fixed || mates.iter().filter(|o| mate_bodies(o).any(|b| b == round.0)).count() != 1 {
+            continue;
+        }
+        let (TangentGeom::Cylinder { point, axis, .. }, TangentGeom::Plane { normal, .. }) =
+            (round.1.transformed(&bodies[round.0].pose), flat.1.transformed(&bodies[flat.0].pose))
+        else {
+            continue;
+        };
+        let Some(about) = (HALF_TURN_W - normal * HALF_TURN_W.dot(normal)).try_normalize() else { continue };
+        if axis.cross(normal).length() > 1e-9 {
+            continue;
+        }
+        let turn = DQuat::from_axis_angle(about, std::f64::consts::FRAC_PI_2);
+        let p = bodies[round.0].pose;
+        bodies[round.0].pose = Frame { origin: point + turn * (p.origin - point), rotation: (turn * p.rotation).normalize() };
+    }
 }
 
 /// Live's world vector for exact half-turns (fitted over 14 runs to 3e-16;
@@ -3408,6 +3438,28 @@ mod tests {
         let r = solve(&mut bodies, &[m], &[], &[]);
         assert!(r.converged);
         assert!((bodies[1].pose.origin.length() - 0.015).abs() < 1e-8);
+    }
+
+    #[test]
+    fn a_tangent_lays_a_square_pin_as_live() {
+        // Live asm41-tangent: a pin 10 across and 30 tall stands beside a fixed block, its centre 5 mm under the block's
+        // top; it falls over in the block, and on it when flipped.
+        for (flip, z) in [(true, 0.015), (false, 0.025)] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::new(0.06, 0.0, 0.0), false)];
+            let mut m = mate(MateType::Tangent, 1, Frame::default(), 0, Frame::default());
+            m.flip_primary = flip;
+            m.geom = Some(TangentPair::new(
+                TangentGeom::Cylinder { point: DVec3::Z * 0.015, axis: DVec3::Z, radius: 0.005 },
+                TangentGeom::Plane { point: DVec3::Z * 0.02, normal: DVec3::Z },
+                false,
+            ));
+            let r = solve(&mut bodies, &[m], &[], &[]);
+            assert!(r.converged, "{r:?}");
+            let axis = bodies[1].pose.rotation * DVec3::Z;
+            assert!((axis - DVec3::new(0.195284, -0.980747, 0.0)).length() < 1e-5, "{axis:?}");
+            let centre = bodies[1].pose.transform_point(DVec3::Z * 0.015);
+            assert!((centre - DVec3::new(0.06, 0.0, z)).length() < 1e-7, "{centre:?}");
+        }
     }
 
     #[test]
