@@ -215,6 +215,22 @@ pub fn page_start() -> Option<String> {
     read_json(&starts).ok()?[name]["page"].as_str().map(str::to_string)
 }
 
+/// The name in ours of the document tab a scenario calls `tab`: a start's assembly is "start <name> asm", which live's
+/// runner also finds as "Assembly 1" (cfg29-asm-change-configuration s25).
+fn start_tab(tab: &str) -> String {
+    if tab != "Assembly 1" {
+        return tab.to_string();
+    }
+    let path = scenario_path();
+    let starts = std::env::var_os("NOSHAPE_UI_STARTS").map(PathBuf::from).unwrap_or_else(|| path.with_file_name("starts.json"));
+    let name = read_json(&path).ok().and_then(|s| s["start"].as_str().map(str::to_string)).unwrap_or_default();
+    let start = read_json(&starts).map(|s| s[&name].clone()).unwrap_or_default();
+    if start.get("assembly").is_none() || start.get("tabs").is_some() {
+        return tab.to_string();
+    }
+    format!("start {name} asm")
+}
+
 /// The tab the scenario start opens on: its assembly ("start <name> asm") or its drawing ("<part> Drawing 1"); none for the
 /// Part Studio.
 fn opens_on_tab() -> Option<String> {
@@ -234,7 +250,7 @@ fn opens_on_tab() -> Option<String> {
     let first = &scenario["steps"][0];
     let tab_first = first["on"]["doc_tab"].as_str().filter(|_| !whole);
     if let Some(tab) = tab_first.filter(|_| first["do"] != "rclick") {
-        return Some(tab.to_string());
+        return Some(start_tab(tab));
     }
     // A drawing made before the start's workspaces (`"first": true`, start merge-drawing): a whole document, opening on
     // its first tab as live's runner does.
@@ -434,7 +450,7 @@ fn control_name(t: &Value) -> Option<String> {
     ["tool", "field", "feature", "part", "menu", "tab", "checkbox", "group", "list_row", "dropdown", "instance", "mate", "doc_tab", "config_more", "config_row", "config_param", "sheet_tab", "sheet_ref", "sheet_table", "panel_row", "panel_more", "caret", "context_more", "navbar", "nav", "doc_row", "history_row", "var_cell", "var_header", "table_title", "table_header", "crumb", "col_header", "col_grip", "row_icon", "recent_card", "editor", "cp_header", "notice", "profile_badge", "table_cell", "measure_value", "toggle", "expander", "array_item"]
         .iter()
         .filter(|k| !(geometry && **k == "instance"))
-        .find_map(|k| t.get(*k).and_then(Value::as_str).map(|v| format!("{k}:{v}")))
+        .find_map(|k| t.get(*k).and_then(Value::as_str).map(|v| if *k == "doc_tab" { format!("{k}:{}", start_tab(v)) } else { format!("{k}:{v}") }))
 }
 
 type Studio = Option<Entity<PartStudioView>>;
