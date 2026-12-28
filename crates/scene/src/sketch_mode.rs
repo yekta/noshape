@@ -5784,7 +5784,7 @@ impl SketchEditor {
     }
 
     /// Extend (live 11-18 sketch-tools t4-ext, t7): where the picked line end goes for the pointer at `p`: along the
-    /// line to the pointer's foot, back over the line too (shorter); past a crossing curve it stops on the first one
+    /// line to the pointer's foot, back over the line too (shorter); past crossing curves it stops on the last one
     /// (even clicked 42 px beyond it). The place and the curve it stops on.
     pub fn extend_target(&self, sk: &Sketch, p: DVec2) -> Option<(DVec2, Option<EntityId>)> {
         let (line, end) = (self.extend_from?, self.extend_end?);
@@ -5805,17 +5805,16 @@ impl SketchEditor {
         let path = Curve2::Line { a: b, b: q + d * ahead };
         let near_end = self.world_per_px * 0.5;
         let on_screen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
-        let hits: Vec<(DVec2, EntityId)> = sk
+        // The last crossing on the way to the pointer: a circle's far side, the second of two lines (live2 hm1225-rare-edit
+        // s285, hm1228-sk-extcross).
+        let last = sk
             .entities()
             .filter(|x| x.id != line && x.kind() != EntityKind::Point && x.handle_of.is_none())
             .filter_map(|x| sk.curve(x.id).map(|c| (x.id, c)))
             .flat_map(|(id, c)| noshape_sketch::intersect::intersect(&path, &c, self.world_per_px * 0.01).into_iter().map(move |h| (h.point, id)))
             .filter(|(at, _)| at.distance(b) > near_end && ((*at - a).dot(d) <= t || on_screen(*at - p) <= reach))
-            .collect();
-        let far = |x: &&(DVec2, EntityId), y: &&(DVec2, EntityId)| x.0.distance(b).total_cmp(&y.0.distance(b));
-        // The first curve in the way, a circle at its far side when clicked beyond that (live2 hm1225-rare-edit s285).
-        let last = hits.iter().min_by(far).and_then(|(_, first)| hits.iter().filter(|h| h.1 == *first).max_by(far));
-        Some(last.map_or((q, None), |&(at, id)| (at, Some(id))))
+            .max_by(|x, y| x.0.distance(b).total_cmp(&y.0.distance(b)));
+        Some(last.map_or((q, None), |(at, id)| (at, Some(id))))
     }
 
     fn corner_click(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
@@ -22875,6 +22874,24 @@ mod tests {
         let end = data.sketch.curve(l).unwrap().end_point();
         assert!((end - v(0.0545646, -0.0359351)).length() < 1e-6, "{end}");
         assert_eq!(ed.selection, vec![c]);
+    }
+
+    /// Live2 hm1228-sk-extcross: two upright lines in the way: beyond both the end goes to the second, between them to the
+    /// first, 16 px short of the first to the pointer.
+    #[test]
+    fn extend_goes_to_the_last_crossing_on_the_way() {
+        let (first, second) = (0.0501, 0.0702);
+        for (x, want) in [(second + 90.0 * PX, second), ((first + second) / 2.0, first), (first - 16.0 * PX, first - 16.0 * PX)] {
+            let (mut ed, mut data) = editor(Tool::Extend);
+            let l = data.sketch.add_line(v(0.0, 0.0), v(0.02, 0.0));
+            for at in [first, second] {
+                data.sketch.add_line(v(at, -0.02), v(at, 0.02));
+            }
+            click(&mut ed, &mut data, v(0.018, 0.0));
+            click(&mut ed, &mut data, v(x, 0.0));
+            let end = data.sketch.curve(l).unwrap().end_point();
+            assert!((end - v(want, 0.0)).length() < 1e-9, "clicked at {x}: {end}");
+        }
     }
 
     /// Live hm1219-sktools-extend3 (t1 = t2): a pick adds the line to what the last extend left selected (the curve it
