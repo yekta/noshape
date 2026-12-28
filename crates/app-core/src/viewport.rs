@@ -13,7 +13,7 @@ use crate::gpu::{FrameImage, Gpu};
 use crate::navigation::{self as nav, Buttons, Inertia, Keys, Mode, ModeResolver, MouseControls, RotateDir, RotationSpeed, StepRotation, Zoom};
 use gpui_kit::*;
 use glam::{DVec2, DVec3};
-use noshape_render::{Camera, Frame, PickBuffer, PickRect, PresentTexture, Projection, Scene, StandardView, Style, worker::RenderJob};
+use noshape_render::{Camera, Frame, Margin, PickBuffer, PickRect, PresentTexture, Projection, Scene, StandardView, Style, worker::RenderJob};
 use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -81,13 +81,19 @@ struct PickRules {
     radius: f64,
     scale: f64,
     reach: (i32, f64, f64, f64, i32),
+    margin: Margin,
+}
+
+/// The pixel of a view's picture at `local` (viewport px): the picture starts its `margin` before the view.
+fn picture_px(local: DVec2, scale: f64, margin: Margin) -> (i32, i32) {
+    ((local.x * scale).floor() as i32 + margin.left as i32, (local.y * scale).floor() as i32 + margin.top as i32)
 }
 
 impl PickRules {
     /// The pick at viewport-local `local`, the ids `skip` holds never picked.
     fn pick(&self, b: &PickBuffer, local: DVec2, skip: impl Fn(u32) -> bool) -> Option<u32> {
         let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
-        let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
+        let at = picture_px(local, self.scale, self.margin);
         // A point under the glyph drawn over everything is out of the pick (`Viewport::pick_cover`).
         let cover = self.cover.and_then(|(at, r)| Some((project(at)?, r)));
         let covered = |id| (self.class)(id) != noshape_render::PickClass::SketchPoint && cover.is_some_and(|(c, r)| (self.point)(id).and_then(project).is_some_and(|q| q.distance(c) <= r));
@@ -258,7 +264,7 @@ pub const PICK_RADIUS: f64 = 5.0;
 /// vertex-reach-1209: -7 to +6 at 1x, clicks alike, with its edge lit too).
 pub fn in_vertex_square(local: DVec2, q: DVec2, scale: f64) -> bool {
     let r = (PICK_RADIUS * scale).round() as i32 + (2.0 * scale).round() as i32;
-    let d = ((local.x * scale) as i32 - (q.x * scale).round() as i32, (local.y * scale) as i32 - (q.y * scale).round() as i32);
+    let d = ((local.x * scale).floor() as i32 - (q.x * scale).round() as i32, (local.y * scale).floor() as i32 - (q.y * scale).round() as i32);
     (-r..r).contains(&d.0) && (-r..r).contains(&d.1)
 }
 
@@ -553,7 +559,13 @@ pub struct Viewport {
     retry_scheduled: bool,
     /// Camera and device size of the last submitted frame (a change
     /// invalidates the pick buffer even if the caller did not say so).
-    last_submitted_view: Option<(Camera, u32, u32)>,
+    last_submitted_view: Option<(Camera, u32, u32, Margin)>,
+    /// How far the picture goes on past the view, behind the cards round it ([`Self::draw_on_at`]).
+    room: Edges<Pixels>,
+    /// The sides it may do so at.
+    open_sides: Edges<bool>,
+    /// The view's hitbox in the frame shown: it reaches over the picture's room, but for the cards there.
+    hitbox: Option<HitboxId>,
     /// When the viewport was last laid out in a window frame: frames are only
     /// submitted ahead of GPUI's render pass while it is on screen.
     last_layout: Option<Instant>,
@@ -990,6 +1002,9 @@ impl Viewport {
             submit_scheduled: false,
             retry_scheduled: false,
             last_submitted_view: None,
+            room: Edges::default(),
+            open_sides: Edges::default(),
+            hitbox: None,
             last_layout: None,
             layouts: 0,
             pick_changed_at: Instant::now(),
@@ -1170,6 +1185,53 @@ impl Viewport {
     /// What ☰ › Print… renders: the GPU, the scene shown, its camera and style (print_setup).
     pub fn print_source(&self) -> (Gpu, Arc<Scene>, Camera, Style) {
         (self.gpu.clone(), self.scene.clone(), self.camera, noshape_render::Style { software: false, ..self.style })
+    }
+
+    /// The picture goes on past the view at `sides`, to the window's edges ([`crate::picture_area`]).
+    pub fn draw_on_at(&mut self, sides: Edges<bool>) {
+        self.open_sides = sides;
+    }
+
+    /// The view's size in device px.
+    fn frame_size(&self) -> (u32, u32) {
+        let px = |v: Pixels| (f32::from(v) * self.scale).round() as u32;
+        (px(self.bounds.size.width), px(self.bounds.size.height))
+    }
+
+    /// The picture's margin round the view, in device px (even, as the halves drawn for the shading are); none where the
+    /// picture would be larger than a texture can be.
+    fn margin(&self) -> Margin {
+        crate::picture_area::picture_margin(self.room, self.scale, self.frame_size())
+    }
+
+    /// Where the picture lies in the window, to the device pixel, and what of it may show.
+    fn picture_place(&self, window: &Window) -> (Bounds<Pixels>, Bounds<Pixels>) {
+        let (margin, view) = (self.margin(), window.pixel_snap_bounds(self.bounds));
+        let px = |v: u32| px(v as f32 / self.scale);
+        (view.extend(Edges { top: px(margin.top), right: px(margin.right), bottom: px(margin.bottom), left: px(margin.left) }), self.picture_area())
+    }
+
+    /// The view's place in the window.
+    pub fn view_bounds(&self) -> Bounds<Pixels> {
+        self.bounds
+    }
+
+    /// The part of the window the picture is drawn over: the view, and what it runs on over behind the cards.
+    pub fn picture_area(&self) -> Bounds<Pixels> {
+        self.bounds.extend(self.room)
+    }
+
+    /// Whether the graphics are at window position `at`: in the view, and where its picture shows between the cards.
+    fn shows_at(&self, at: Point<Pixels>, window: &Window) -> bool {
+        self.bounds.contains(&at) || self.hitbox.is_some_and(|h| window.hitbox_at(h, at))
+    }
+
+    fn set_room(&mut self, room: Edges<Pixels>, cx: &mut Context<Self>) {
+        if self.room != room {
+            self.room = room;
+            self.pick_dirty = true;
+            self.request_frame(cx);
+        }
     }
 
     fn set_bounds(&mut self, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
@@ -1845,8 +1907,7 @@ impl Viewport {
     }
 
     fn device_px(&self, local: DVec2) -> (i32, i32) {
-        let s = self.scale as f64;
-        ((local.x * s) as i32, (local.y * s) as i32)
+        picture_px(local, f64::from(self.scale), self.margin())
     }
 
     /// Pick id at a viewport-local position from the cached pick rectangle:
@@ -1923,6 +1984,7 @@ impl Viewport {
             radius: self.scene_radius(),
             scale: f64::from(self.scale),
             reach: pick_reach(self.scale, self.edges_from_square),
+            margin: self.margin(),
         }
     }
 
@@ -1990,8 +2052,8 @@ impl Viewport {
     }
 
     fn whole_frame_rect(&self) -> PickRect {
-        let s = self.size() * self.scale as f64;
-        PickRect { x: 0, y: 0, width: s.x.ceil() as u32 + 1, height: s.y.ceil() as u32 + 1, depth_samples: 0 }
+        let ((width, height), margin) = (self.frame_size(), self.margin());
+        PickRect { x: margin.left as i32, y: margin.top as i32, width, height, depth_samples: 0 }
     }
 
     fn on_pick(&mut self, token: u64, result: Result<Arc<PickBuffer>, String>, cx: &mut Context<Self>) {
@@ -2110,7 +2172,7 @@ impl Viewport {
             }
             PickPurpose::Box { a, b, crossing, modifiers } => {
                 let ids = match &buf {
-                    Some(buf) => box_ids(buf, a, b, s, crossing),
+                    Some(buf) => box_ids(buf, a, b, s, self.margin(), crossing),
                     None => Vec::new(),
                 };
                 cx.emit(ViewportEvent::BoxSelect { ids, modifiers, crossing, rect: (a, b) });
@@ -2185,10 +2247,8 @@ impl Viewport {
         if let Some(t) = self.presented_at.filter(|_| self.bench.as_ref().is_some_and(|b| b.started.is_some())) {
             noshape_render::perf::record("v.present_to_submit", t.elapsed());
         }
-        let size = self.bounds.size;
         let scale = self.scale;
-        let w = (f32::from(size.width) * scale).round() as u32;
-        let h = (f32::from(size.height) * scale).round() as u32;
+        let ((w, h), margin) = (self.frame_size(), self.margin());
         if w < 2 || h < 2 {
             return;
         }
@@ -2196,7 +2256,7 @@ impl Viewport {
         // simply invalidated here (also during navigation). Any camera or
         // size change invalidates it, also when the caller only asked for a
         // redraw (e.g. keyboard zoom).
-        let view = (self.camera, w, h);
+        let view = (self.camera, w, h, margin);
         let now = Instant::now();
         if !std::mem::take(&mut self.camera_jumped) && self.last_submitted_view.is_some_and(|v| v.0 != self.camera) {
             self.interactive_until = Some(now + nav::INTERACTIVE_WINDOW);
@@ -2210,16 +2270,17 @@ impl Viewport {
         self.style.software = self.gpu.is_software();
         // Interactive frames draw what the detail manager leaves in
         // (benchmarks can keep full detail: `NOSHAPE_PERF_DETAIL=full`).
+        let full = Style { margin, ..self.style };
         let style = if interactive && !perf_full_detail() {
             self.detail.update(&mut self.frame_timer);
             if noshape_render::perf::enabled() {
                 noshape_render::perf::record_ms("v.detail_steps", self.detail.interactive.steps() as f32);
             }
-            interactive_style(self.style, &self.detail.interactive)
+            interactive_style(full, &self.detail.interactive)
         } else {
-            self.style
+            full
         };
-        self.reduced_frame = style != self.style;
+        self.reduced_frame = style != full;
         if self.reduced_frame {
             self.schedule_full_detail(cx);
         }
@@ -3270,7 +3331,7 @@ impl Viewport {
             self.hover_waits_at = None;
         }
         // Moves outside the bounds arrive while a button is held (drags).
-        self.pointer_inside = self.bounds.contains(&e.position);
+        self.pointer_inside = self.shows_at(e.position, window);
         let delta = p - self.last_pos;
         self.last_pos = p;
         if self.pointer_inside {
@@ -3555,10 +3616,14 @@ impl Viewport {
         // Crossing selection only needs the box; window selection also needs
         // what is outside it.
         let rect = if crossing {
-            let s = self.scale as f64;
-            let (x0, y0) = ((a.x.min(b.x) * s).floor() as i32, (a.y.min(b.y) * s).floor() as i32);
-            let (x1, y1) = ((a.x.max(b.x) * s).ceil() as i32, (a.y.max(b.y) * s).ceil() as i32);
-            PickRect { x: x0, y: y0, width: (x1 - x0).max(0) as u32 + 1, height: (y1 - y0).max(0) as u32 + 1, depth_samples: 0 }
+            // In the view alone: what its picture shows behind the cards isn't boxed.
+            let (s, size, margin) = (self.scale as f64, self.size(), self.margin());
+            let (low, high) = (a.min(b).clamp(DVec2::ZERO, size) * s, a.max(b).clamp(DVec2::ZERO, size) * s);
+            let (x0, y0) = (low.x.floor() as i32 + margin.left as i32, low.y.floor() as i32 + margin.top as i32);
+            let view = self.whole_frame_rect();
+            let span = |low: i32, high: f64, start: i32, whole: u32| (high.ceil() as i32 + 1).min(whole as i32) - (low - start);
+            let (width, height) = (span(x0, high.x, view.x, view.width).max(1), span(y0, high.y, view.y, view.height).max(1));
+            PickRect { x: x0, y: y0, width: width as u32, height: height as u32, depth_samples: 0 }
         } else {
             self.whole_frame_rect()
         };
@@ -3955,11 +4020,12 @@ pub fn box_overlay(a: DVec2, b: DVec2, style: BoxStyle) -> Div {
 /// Distinct ids for a box selection from a pick rectangle: crossing selects
 /// everything visible inside the box, window selection only what is visible
 /// inside and nowhere outside it.
-fn box_ids(buf: &PickBuffer, a: DVec2, b: DVec2, s: f64, crossing: bool) -> Vec<u32> {
+fn box_ids(buf: &PickBuffer, a: DVec2, b: DVec2, s: f64, margin: Margin, crossing: bool) -> Vec<u32> {
     // Rounded, as a browser's whole pixels: a straight up-and-down drag is no box, not a column one pixel wide where the
     // two ends' x differ by rounding noise (live pl230-drag-from-face s15: nothing picked).
-    let (x0, x1) = ((a.x.min(b.x) * s).round() as i64, (a.x.max(b.x) * s).round() as i64);
-    let (y0, y1) = ((a.y.min(b.y) * s).round() as i64, (a.y.max(b.y) * s).round() as i64);
+    let (left, top) = (i64::from(margin.left), i64::from(margin.top));
+    let (x0, x1) = ((a.x.min(b.x) * s).round() as i64 + left, (a.x.max(b.x) * s).round() as i64 + left);
+    let (y0, y1) = ((a.y.min(b.y) * s).round() as i64 + top, (a.y.max(b.y) * s).round() as i64 + top);
     if crossing {
         return buf.ids_in(x0, y0, x1, y1);
     }
@@ -4132,18 +4198,32 @@ impl Render for Viewport {
                                 // The view cube is placed from the bounds.
                                 this.sync_overlay(cx);
                             }
-                        });
-                        // Hitboxes can only be inserted during prepaint.
-                        window.insert_hitbox(bounds, HitboxBehavior::Normal)
+                            let room = crate::picture_area::picture_room(window, bounds, this.open_sides, cx);
+                            this.set_room(room, cx);
+                            // Hitboxes can only be inserted during prepaint.
+                            let hitbox = window.insert_hitbox(bounds, HitboxBehavior::Normal);
+                            if room != Edges::default() {
+                                window.reach_over(bounds.extend(room));
+                            }
+                            this.hitbox = Some(hitbox.id);
+                            hitbox
+                        })
                     },
                     {
                         let entity = cx.entity();
-                        move |bounds, hitbox: Hitbox, window: &mut Window, _cx: &mut App| {
-                            // The frame texture, if frames stay on the GPU.
+                        move |bounds, hitbox: Hitbox, window: &mut Window, cx: &mut App| {
+                            // The frame texture, if frames stay on the GPU; else the frame read back.
+                            let picture = |window: &mut Window, place: Bounds<Pixels>| {
+                                window.paint_external_texture(place, texture_id);
+                                if let Some(image) = image {
+                                    let _ = window.paint_image(place, place, Corners::default(), image, 0, false);
+                                }
+                            };
                             if noshape_ui::floating() {
-                                window.paint_behind(|window| window.paint_external_texture(bounds, texture_id));
+                                let (place, area) = entity.read(cx).picture_place(window);
+                                window.paint_behind_over(area, |window| picture(window, place));
                             } else {
-                                window.paint_external_texture(bounds, texture_id);
+                                picture(window, bounds);
                             }
                             // Touchscreen: raw touches that start on this
                             // viewport (nothing in front of it) are claimed
@@ -4197,7 +4277,6 @@ impl Render for Viewport {
                 .absolute()
                 .size_full(),
             )
-            .children(image.map(|img| noshape_ui::behind(gpui_kit::img(img).absolute().top_0().left_0().size_full())))
             .children(box_rect.map(|(a, b, style)| box_overlay(a, b, style)))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down))
@@ -4322,8 +4401,8 @@ mod press_tests {
         let (w, h) = (8u32, 8u32);
         let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids: vec![7; (w * h) as usize], samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
         let (a, b) = (DVec2::new(4.0, 1.0), DVec2::new(4.0 - 1e-9, 6.0));
-        assert_eq!(box_ids(&buf, a, b, 1.0, true), Vec::<u32>::new());
-        assert_eq!(box_ids(&buf, a, DVec2::new(3.0, 6.0), 1.0, true), vec![7]);
+        assert_eq!(box_ids(&buf, a, b, 1.0, noshape_render::Margin::default(), true), Vec::<u32>::new());
+        assert_eq!(box_ids(&buf, a, DVec2::new(3.0, 6.0), 1.0, noshape_render::Margin::default(), true), vec![7]);
     }
 
     /// Live/feel/3d.json "drag_thresholds", each measured press.
@@ -4402,6 +4481,7 @@ mod front_pick_tests {
             radius: 0.05,
             scale: 1.0,
             reach: (5, 5.0, f64::INFINITY, f64::INFINITY, 0),
+            margin: Margin::default(),
         };
         let buffer = |at: &dyn Fn(usize, usize) -> u32| PickBuffer {
             x0: 0, y0: 0, width: 41, height: 41, frame_width: 41, frame_height: 41,

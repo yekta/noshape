@@ -754,6 +754,7 @@ impl AssemblyView {
             let mut vp = Viewport::new(gpu.clone(), window, cx);
             // An empty assembly's view (live hm1226-asm-bomrows4 s1: 3252.98 mm high, a 2 m cube about the origin fitted).
             vp.camera.fit_box(DVec3::NEG_ONE, DVec3::ONE, 1.0);
+            vp.draw_on_at(gpui_kit::Edges::all(true));
             vp
         });
         let mut subs = Vec::new();
@@ -8812,7 +8813,6 @@ impl Render for AssemblyView {
                                     .left_0()
                                     .right(px(dock_w))
                                     .child(self.viewport.clone())
-                                    .children(noshape_ui::view_shade())
                                     .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
                                     .child(self.render_evaluation_tools(cx)),
                             )

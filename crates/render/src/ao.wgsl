@@ -9,6 +9,8 @@ struct U {
     p: vec4<f32>,
     // ring radius (occlusion buffer px), the scene's depth extent, uOcclusionFactor
     q: vec4<f32>,
+    // the view's top-left corner in the occlusion buffer (px)
+    o: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> u: U;
@@ -75,7 +77,7 @@ fn fs_occlusion(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     if (dot(n, n) < 1e-30) { return vec4(0.0); }
     n = normalize(n);
     if (dot(n, toward) < 0.0) { n = -n; }
-    let random = fract(sin(dot(floor(pos.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    let random = fract(sin(dot(floor(pos.xy) - u.o.xy, vec2(12.9898, 78.233))) * 43758.5453);
     let radius_max = u.q.x;
     let radius_min = radius_max / 5.0;
     let step = 6.2831853 / 5.0;

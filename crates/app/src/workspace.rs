@@ -2712,6 +2712,9 @@ impl Render for Workspace {
                 h_flex()
                     .flex_1()
                     .min_h_0()
+                    .relative()
+                    // First, so a view in it is laid out by this frame's place.
+                    .child(canvas(|b, window, cx| noshape_app_core::picture_area::set_picture_area(window, b, cx), |_, _, _, _| {}).absolute().inset_0())
                     .child(noshape_ui::rail_column(self.rail_joined(cx)).child(rail))
                     // One left panel at a time: the Tab manager or Versions and history.
                     .children(match &self.tab_manager {

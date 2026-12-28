@@ -428,6 +428,8 @@ pub struct DrawingEditor {
     image: Option<Arc<RenderImage>>,
     /// The camera (centre, zoom, canvas size) the shown image was rendered for, and each submitted frame's by its seq.
     image_cam: Option<FrameCam>,
+    /// How far the sheet's picture goes on past the canvas, behind the cards round it (`picture_area`).
+    room: Edges<Pixels>,
     frame_cams: std::collections::VecDeque<(u64, FrameCam)>,
     _frames: Task<()>,
 
@@ -866,6 +868,7 @@ impl DrawingEditor {
             cached_open: Default::default(),
             image: None,
             image_cam: None,
+            room: Edges::default(),
             frame_cams: Default::default(),
             _frames: frames,
             tool: Tool::Select,
@@ -1552,6 +1555,11 @@ impl DrawingEditor {
     }
 
     // ------------------------------------------------------------ camera
+
+    /// The part of the window the sheet's picture is drawn over: the canvas, and what it runs on over behind the cards.
+    pub fn picture_area(&self) -> Bounds<Pixels> {
+        self.bounds.extend(self.room)
+    }
 
     pub fn size_px(&self) -> [f64; 2] {
         [f64::from(f32::from(self.bounds.size.width)), f64::from(f32::from(self.bounds.size.height))]
@@ -2539,13 +2547,16 @@ impl DrawingEditor {
             }
         }
         self.rebuild_overlay();
-        let style = self.render_style();
+        let mut style = self.render_style();
+        style.margin = crate::picture_area::picture_margin(self.room, scale, (w, h));
+        let past = |v: u32| f64::from(v) / f64::from(scale);
+        let margin = [style.margin.left, style.margin.top, style.margin.right, style.margin.bottom].map(past);
         self.seq += 1;
         let armed = noshape_render::perf::take_armed();
         if !armed.is_empty() {
             self.frame_milestones.push_back((self.seq, armed));
         }
-        self.frame_cams.push_back((self.seq, FrameCam { center: self.center, zoom: self.zoom, size: self.size_px() }));
+        self.frame_cams.push_back((self.seq, FrameCam { center: self.center, zoom: self.zoom, size: self.size_px(), margin }));
         while self.frame_cams.len() > 8 {
             self.frame_cams.pop_front();
         }
@@ -2727,9 +2738,9 @@ fn on_paper<E: IntoIterator<Item = AnyElement>>(build: impl FnOnce() -> E) -> Ve
     gpui_kit::with_light_colors(|| build().into_iter().map(|el| in_view(LightScope(el))).collect())
 }
 
-/// `el` cut off at the view's edge.
+/// `el` cut off where the cards round the view begin.
 fn in_view(el: impl IntoElement) -> AnyElement {
-    if noshape_ui::floating() { div().absolute().inset_0().overflow_hidden().child(el).into_any_element() } else { el.into_any_element() }
+    if noshape_ui::floating() { noshape_ui::view_marks(el).into_any_element() } else { el.into_any_element() }
 }
 
 /// The ground of a field or a head typed as white into a drawing's panels.
@@ -2875,6 +2886,9 @@ impl DrawingEditor {
         };
         crate::cached_slice::Slice::follow(&slices.panel, editing_text.as_ref(), cx);
         let panel = slices.panel.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full());
+        let ground = rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex()));
+        let placed = self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px()));
+        let (margin, shot) = self.image_cam.map_or(([0.0; 4], self.size_px()), |c| (c.margin, c.size));
         let canvas_el = div()
             .id("drawing-canvas")
             .flex_1()
@@ -2882,7 +2896,6 @@ impl DrawingEditor {
             .relative()
             // The cards' shadows reach past the view.
             .when(!noshape_ui::floating(), |d| d.overflow_hidden())
-            .child(noshape_ui::behind(div().absolute().inset_0().bg(rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex())))))
             // Live (dom/cursors.txt): no tool `auto`; the tools Onshape's
             // DrawingCrosshair-01.cur, Centermark DrawingCrosshairBox3-01.cur.
             .on_hover(cx.listener(|this, h: &bool, _, cx| {
@@ -2891,28 +2904,37 @@ impl DrawingEditor {
             }))
             .child(
                 canvas(
-                    move |bounds, _window, cx| {
+                    move |bounds, window, cx| {
+                        let room = crate::picture_area::picture_room(window, bounds, Edges::all(true), cx);
+                        if room != Edges::default() {
+                            window.reach_over(bounds.extend(room));
+                        }
                         entity.update(cx, |this, cx| {
                             if this.bounds != bounds {
                                 this.resize_canvas(bounds, cx);
                             }
+                            if this.room != room {
+                                this.room = room;
+                                this.redraw(cx);
+                            }
                         });
+                        bounds.extend(room)
                     },
-                    |_, _, _, _| {},
+                    // The ground, and on it the last frame: until the one for a new zoom or pan comes back, scaled and
+                    // moved to it (a wheel notch shows at once, feel coverage 11-20 D3).
+                    move |bounds, area, window, _| {
+                        let paint = |window: &mut Window| {
+                            window.paint_quad(fill(area, ground));
+                            let Some(image) = image else { return };
+                            let place = picture_place(window.pixel_snap_bounds(bounds), placed, margin, shot);
+                            let _ = window.paint_image(place, place, Corners::default(), image, 0, false);
+                        };
+                        if noshape_ui::floating() { window.paint_behind_over(area, paint) } else { paint(window) }
+                    },
                 )
                 .absolute()
                 .size_full(),
             )
-            // Until the frame for a new zoom or pan comes back, the last one scaled and moved to it (a wheel notch
-            // shows at once, feel coverage 11-20 D3).
-            .children(image.map(|img| {
-                let el = gpui_kit::img(img).absolute();
-                noshape_ui::behind(in_view(match self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px())) {
-                    Some([x, y, w, h]) => el.left(px(x as f32)).top(px(y as f32)).w(px(w as f32)).h(px(h as f32)),
-                    None => el.top_0().left_0().size_full(),
-                }))
-            }))
-            .children(noshape_ui::view_shade())
             .child(self.sheets_toggle(0., cx))
             .children(sheet_chips)
             .child(status)
@@ -3095,12 +3117,24 @@ enum CutLook {
     Grips,
 }
 
+/// Where a frame's picture goes for a canvas at `view`: its sheet `placed` in the canvas (as large as the canvas when
+/// None), and round that its `margin` (left, top, right, bottom in canvas px), as much larger as the sheet is.
+fn picture_place(view: Bounds<Pixels>, placed: Option<[f64; 4]>, margin: [f64; 4], size: [f64; 2]) -> Bounds<Pixels> {
+    let [x, y, w, h] = placed.unwrap_or([0.0, 0.0, f64::from(f32::from(view.size.width)), f64::from(f32::from(view.size.height))]);
+    let (kx, ky) = (w / size[0].max(1.0), h / size[1].max(1.0));
+    let [left, top, right, bottom] = [margin[0] * kx, margin[1] * ky, margin[2] * kx, margin[3] * ky];
+    let at = |v: f64| px(v as f32);
+    Bounds::new(view.origin + point(at(x - left), at(y - top)), gpui_kit::size(at(w + left + right), at(h + top + bottom)))
+}
+
 /// The camera a frame was rendered for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct FrameCam {
     center: [f64; 2],
     zoom: f64,
     size: [f64; 2],
+    /// How far its picture goes on past the canvas (left, top, right, bottom in canvas px).
+    margin: [f64; 4],
 }
 
 impl FrameCam {
@@ -3119,12 +3153,13 @@ impl FrameCam {
 
 #[cfg(test)]
 mod frame_cam_tests {
-    use super::FrameCam;
+    use super::{FrameCam, picture_place};
+    use gpui_kit::{Bounds, point, px, size};
 
     /// The last frame, moved to a new camera, puts every sheet point where the new camera draws it.
     #[test]
     fn a_frame_moved_to_a_new_camera_keeps_the_sheet_under_the_pointer() {
-        let old = FrameCam { center: [100.0, 80.0], zoom: 2.0, size: [800.0, 600.0] };
+        let old = FrameCam { center: [100.0, 80.0], zoom: 2.0, size: [800.0, 600.0], margin: [0.0; 4] };
         let local = |c: [f64; 2], z: f64, p: [f64; 2]| [(p[0] - c[0]) * z + 400.0, (c[1] - p[1]) * z + 300.0];
         let (center, zoom) = ([112.0, 70.0], 2.12);
         let [left, top, w, h] = old.placed(center, zoom, [800.0, 600.0]).expect("moved");
@@ -3135,6 +3170,16 @@ mod frame_cam_tests {
         }
         assert_eq!(old.placed(old.center, old.zoom, old.size), None, "its own camera");
         assert_eq!(old.placed(center, zoom, [900.0, 600.0]), None, "a resized canvas");
+    }
+
+    /// The picture's margin lies round the canvas, and grows with a sheet shown larger until its own frame is back.
+    #[test]
+    fn a_frames_margin_lies_round_the_canvas() {
+        let at = |x, y, w, h| Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+        let (view, margin, shot) = (at(300., 90., 800., 600.), [300.0, 50.0, 10.0, 40.0], [800.0, 600.0]);
+        assert_eq!(picture_place(view, None, margin, shot), at(0., 40., 1110., 690.));
+        assert_eq!(picture_place(view, Some([-400.0, -300.0, 1600.0, 1200.0]), margin, shot), at(-700., -310., 2220., 1380.));
+        assert_eq!(picture_place(view, None, [0.0; 4], shot), view, "Classic");
     }
 }
 

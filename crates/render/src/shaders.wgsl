@@ -69,6 +69,7 @@ struct Globals {
     compare2: vec4<f32>,     // x its far distance, y on (1), z mix alpha
     desk: vec4<f32>,         // a drawing's paper on a dark desk: its width and height, the ink's grey beside it (0: off)
     look: Look,
+    picture: vec4<f32>,      // the view in the picture's clip space: its size (xy), its middle (zw)
 };
 
 struct Inst {
@@ -598,7 +599,9 @@ fn fs_backsil(i: BackSilOut) -> @location(0) vec4<f32> {
 @vertex
 fn vs_outline(v: MeshIn, @builtin(instance_index) slot: u32) -> MeshOut {
     var o = mesh_vertex(v, slot);
-    let n = (g.view_proj * vec4(o.normal, 0.0)).xy;
+    let out = g.view_proj * vec4(o.normal, 0.0);
+    // (In the view's own clip space, whatever is drawn round it.)
+    let n = (out.xy - g.picture.zw * out.w) / g.picture.xy;
     let len = length(n);
     if (len > 1e-6) {
         // A whole selected part (BODY): live ins-902's band is 3 px at the

@@ -233,6 +233,8 @@ pub(crate) struct Globals {
     /// [`Scene::desk`]: the paper's width and height, the grey of the ink beside it (0: off).
     desk: [f32; 4],
     pub look: crate::look::LookUniform,
+    /// The view in the picture's clip space: its size (x, y), its middle (z, w).
+    pub picture: [f32; 4],
 }
 
 #[repr(C)]
@@ -656,7 +658,8 @@ fn pick_area(need: Option<[u32; 4]>, width: u32, height: u32, software: bool) ->
 
 const PICK_AREA_MARGIN: u32 = 96;
 
-/// Everything needed to render one frame of a target.
+/// Everything needed to render one frame of a target: a view of `width` x `height`, its picture that and
+/// `style.margin` round it. The pixels of a pick are the picture's.
 #[derive(Clone)]
 pub struct FrameRequest {
     pub scene: Arc<Scene>,
@@ -1025,6 +1028,8 @@ struct DrawLists {
     mesh_error_px: f32,
     /// Every body at its coarsest level ([`Style::software`]).
     coarsest: bool,
+    /// What the picture shows round the view ([`Style::margin`]).
+    margin: Margin,
 }
 
 /// A body for [`lod_boxes`]: its [`Instance::lod_box`]'s transform (the
@@ -1064,8 +1069,9 @@ fn box_radius(b: &LodBody) -> f32 {
 pub fn body_diagonals_px(bodies: &[LodBody], view_proj: &Mat4, (_, height, dpr): (u32, u32, f32), out: &mut Vec<f32>) {
     let dpr = dpr.max(1e-3);
     // Clip-space y per world unit: row 1 of the view-projection's 3x3 (a
-    // rotation times the projection's y scale).
-    let y_scale = Vec3::new(view_proj.x_axis.y, view_proj.y_axis.y, view_proj.z_axis.y).length();
+    // rotation times the projection's y scale), less what a picture larger than its view adds of the depth's row.
+    let row = |r: usize| view_proj.row(r).truncate();
+    let y_scale = row(1).reject_from_normalized(row(3).normalize_or_zero()).length();
     out.clear();
     out.extend(bodies.iter().map(|b| {
         if !b.has_box {
@@ -1313,6 +1319,7 @@ impl DrawLists {
                 self.mesh_levels.push(level);
             }
             if let Some(detail) = self.lod.filter(|_| !pick) {
+                let (width, height) = self.margin.view(width, height);
                 lod_boxes(&self.lod_bodies, view_proj, (width, height, dpr), &detail, &self.diagonal_px, &mut self.lod_order, &mut self.boxes);
                 self.line_levels.extend(self.diagonal_px.iter().map(|&px| line_lod_level(px)));
                 if perf::enabled() {
@@ -1920,16 +1927,30 @@ fn msaa_of(style: &Style) -> u32 {
     }
 }
 
-fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f32, s: &Style) -> Globals {
-    let bounds = scene.bounds();
-    let scene_radius = bounds
+/// The radius round the camera's target that holds the whole scene.
+fn scene_radius(scene: &Scene, camera: &Camera) -> f64 {
+    scene
+        .bounds()
         .map(|(lo, hi)| {
             let c = (lo + hi) * 0.5;
             ((hi - lo).length() as f64 * 0.5) + (c.as_dvec3() - camera.target).length()
         })
-        .unwrap_or(1.0);
+        .unwrap_or(1.0)
+}
+
+/// The view-projection of a view of `width` x `height`, without the picture round it.
+fn view_matrix(scene: &Scene, camera: &Camera, width: u32, height: u32) -> Mat4 {
+    camera.view_proj_f32(f64::from(width) / f64::from(height), scene_radius(scene, camera))
+}
+
+/// The globals of a view of `width` x `height`, drawn into its picture (`Style::margin`).
+fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f32, s: &Style) -> Globals {
+    let bounds = scene.bounds();
+    let scene_radius = scene_radius(scene, camera);
     let aspect = width as f64 / height as f64;
-    let vp = camera.view_proj_f32(aspect, scene_radius);
+    let plain = s.margin == Margin::default();
+    let vp = if plain { camera.view_proj_f32(aspect, scene_radius) } else { (s.margin.to_picture(width, height) * camera.projection_matrix(aspect, scene_radius) * camera.view_matrix()).as_mat4() };
+    let (picture, middle) = (s.margin.picture(width, height), s.margin.middle(width, height));
     // A pixel's size at w = 1 and (orthographic) depth per distance, for the depth ranks' push (`depth_step_px`).
     let projection = camera.projection_matrix(aspect, scene_radius);
     let pixel_angle = (2.0 / (projection.y_axis.y * f64::from(height.max(1)))) as f32;
@@ -1971,7 +1992,7 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
         camera_pos: [light_eye.x, light_eye.y, light_eye.z, (camera.projection == Projection::Perspective) as u32 as f32],
         camera_fwd: [fwd.x, fwd.y, fwd.z, 0.0],
         camera_up: [up.x, up.y, up.z, 0.0],
-        viewport: [width as f32, height as f32, dpr, 0.0],
+        viewport: [picture.0 as f32, picture.1 as f32, dpr, 0.0],
         clip,
         flags: [clip_count, 0, 0, 0],
         clip2: extra(0),
@@ -1990,6 +2011,7 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
         compare2,
         desk: scene.desk.map_or([0.0; 4], |d| [d.paper[0], d.paper[1], d.ink, 0.0]),
         look: crate::look::LookUniform::new(&s.look, [hover[0], hover[1], hover[2]], [select[0], select[1], select[2]]),
+        picture: [width as f32 / picture.0 as f32, height as f32 / picture.1 as f32, middle[0] as f32, middle[1] as f32],
     }
 }
 
@@ -3786,8 +3808,9 @@ impl Renderer {
     pub fn submit_frame(&mut self, target: u64, seq: u64, req: FrameRequest) -> Result<(), RenderError> {
         let t_prep = perf::scope("r.prep");
         let req = self.with_camera_geometry(target, req);
-        let width = req.width.clamp(1, 8192);
-        let height = req.height.clamp(1, 8192);
+        let margin = req.style.margin;
+        let (view_width, view_height) = (req.width.clamp(1, 8192), req.height.clamp(1, 8192));
+        let (width, height) = margin.picture(view_width, view_height);
         let msaa = msaa_of(&req.style);
         self.ensure_pipelines(msaa);
         self.upload_states(&req.scene.states);
@@ -3796,7 +3819,8 @@ impl Renderer {
             self.rebuild_bind_groups();
         }
         let dpr = req.device_pixel_ratio;
-        let globals = make_globals(&req.scene, &req.camera, width, height, dpr, &req.style);
+        let globals = make_globals(&req.scene, &req.camera, view_width, view_height, dpr, &req.style);
+        let view_vp = view_matrix(&req.scene, &req.camera, view_width, view_height);
         self.queue.write_buffer(&self.globals_color, 0, bytemuck::bytes_of(&globals));
         let mut lists = std::mem::take(&mut self.lists);
         // Compare mode: the frame shows the "under" version alone (the base
@@ -3812,9 +3836,10 @@ impl Renderer {
         lists.lod = Some(req.style.detail);
         lists.mesh_error_px = req.style.detail.mesh_error_px;
         lists.coarsest = req.style.software;
+        lists.margin = req.style.margin;
         lists.build(&req.scene, &Mat4::from_cols_array_2d(&globals.view_proj), (width, height, dpr), false, &mut self.mesh_lod_memory);
         lists.apply_detail(&req.style.detail);
-        lists.drop_rims_beside_parts(&req.scene.instances, &req.camera, height as f64 / f64::from(dpr), &Mat4::from_cols_array_2d(&globals.view_proj), glam::Vec2::new(width as f32, height as f32));
+        lists.drop_rims_beside_parts(&req.scene.instances, &req.camera, f64::from(view_height) / f64::from(dpr), &Mat4::from_cols_array_2d(&globals.view_proj), glam::Vec2::new(width as f32, height as f32));
         let bind_inst = self.prepare_slots(SLOTS_COLOR, &lists.slots);
         (lists.sil_draws, lists.sil_plain) = self.sil_cull(&req.scene.instances, &lists, &bind_inst);
         // ...then both versions together, and each version's opaque faces
@@ -3828,6 +3853,7 @@ impl Renderer {
             over.lod = Some(req.style.detail);
             over.mesh_error_px = req.style.detail.mesh_error_px;
             over.coarsest = req.style.software;
+            over.margin = req.style.margin;
             over.build(&req.scene, &Mat4::from_cols_array_2d(&globals.view_proj), (width, height, dpr), false, &mut self.mesh_lod_memory);
             over.apply_detail(&req.style.detail);
             let bind_over = self.prepare_slots(SLOTS_COMPARE_OVER, &over.slots);
@@ -3848,6 +3874,7 @@ impl Renderer {
             post.lod = Some(req.style.detail);
             post.mesh_error_px = req.style.detail.mesh_error_px;
             post.coarsest = req.style.software;
+            post.margin = req.style.margin;
             post.build(&req.scene, &Mat4::from_cols_array_2d(&globals.view_proj), (width, height, dpr), false, &mut self.mesh_lod_memory);
             post.apply_detail(&req.style.detail);
             let bind = self.prepare_slots(SLOTS_PREVIEW_POST, &post.slots);
@@ -3967,7 +3994,7 @@ impl Renderer {
             }
         }
         // Section caps: the mask and its outline first.
-        let cap_planes = req.scene.clip.is_some().then(|| section_cap_planes(&req.scene, &req.camera, &Mat4::from_cols_array_2d(&globals.view_proj), canvas_height(height, dpr)));
+        let cap_planes = req.scene.clip.is_some().then(|| section_cap_planes(&req.scene, &req.camera, &view_vp, canvas_height(view_height, dpr)));
         ts.caps = match &cap_planes {
             Some((planes, _)) => {
                 section_caps.write_planes(queue, planes);
@@ -4034,7 +4061,7 @@ impl Renderer {
             && let Some(ao) = ao.as_ref()
         {
             let timestamp_writes = timer.as_ref().zip(timer_slot).and_then(|(t, i)| t.writes(i, false, true));
-            let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, strength: ao_strength, extent: ao_extent, timestamp_writes };
+            let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, timestamp_writes };
             ao.encode(device, queue, &mut encoder, &tex.depth_sample, color_view, frame);
         }
         let hover_rgb = match req.scene.hover_outline_rgb {
@@ -4192,7 +4219,7 @@ impl Renderer {
                 draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, points_flat, ..Default::default() });
             }
             if let Some(ao) = ao.as_ref().filter(|_| ao_on) {
-                let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, strength: ao_strength, extent: ao_extent, timestamp_writes: None };
+                let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, timestamp_writes: None };
                 ao.encode(device, queue, &mut encoder, &c.over.depth_sample, &c.over.resolve_view, frame);
             }
             // A preview's highlights on the "with" layer, against the frame's
@@ -4253,11 +4280,10 @@ impl Renderer {
         }
         if let Some(overlay) = ts.overlay.clone() {
             let _t = perf::scope("r.overlay");
-            let view_proj = Mat4::from_cols_array_2d(&globals.view_proj).as_dmat4();
-            let logical = glam::DVec2::new(width as f64 / dpr as f64, height as f64 / dpr as f64);
-            let draw = overlay.build(&req.camera, &view_proj, logical, dpr);
+            let logical = glam::DVec2::new(view_width as f64 / dpr as f64, view_height as f64 / dpr as f64);
+            let draw = overlay.build(&req.camera, &view_vp.as_dmat4(), logical, dpr);
             let frame = present_texture.as_ref().map_or(&tex.resolve_unorm, |t| &t.view);
-            let target = crate::overlay_gpu::LayerTarget { layer: &mut ts.overlay_layer, frame, size: (width, height) };
+            let target = crate::overlay_gpu::LayerTarget { layer: &mut ts.overlay_layer, frame, size: (width, height), margin };
             overlay_gpu.get_or_insert_with(|| crate::overlay_gpu::OverlayGpu::new(device)).encode(device, queue, &mut encoder, target, &draw, *text_shading);
         }
         if let (Some(t), Some(i)) = (timer.as_ref(), timer_slot) {
@@ -4344,11 +4370,12 @@ impl Renderer {
         if !covered {
             let area = pick_area(need, width, height, last.style.software);
             self.upload_states(&last.scene.states);
-            self.upload_instances(&last.scene, &last.camera, f64::from(height) / f64::from(last.device_pixel_ratio.max(1e-3)));
+            let (view_width, view_height) = last.style.margin.view(width, height);
+            self.upload_instances(&last.scene, &last.camera, f64::from(view_height) / f64::from(last.device_pixel_ratio.max(1e-3)));
             if self.bind_color.is_none() {
                 self.rebuild_bind_groups();
             }
-            let mut globals = make_globals(&last.scene, &last.camera, width, height, last.device_pixel_ratio, &last.style);
+            let mut globals = make_globals(&last.scene, &last.camera, view_width, view_height, last.device_pixel_ratio, &last.style);
             // Lines and points take their pick footprints.
             globals.viewport[3] = PICK_PASS;
             self.queue.write_buffer(&self.globals_pick, 0, bytemuck::bytes_of(&globals));
@@ -4356,6 +4383,7 @@ impl Renderer {
             lists.skip_post_only = false;
             lists.mesh_error_px = last.style.detail.mesh_error_px;
             lists.coarsest = last.style.software;
+            lists.margin = last.style.margin;
             // A feature preview picks the model with the feature: the frame's
             // list leaves that out (it draws the model before), and the
             // unpickable base copy would hide every pick behind it.
@@ -4366,7 +4394,7 @@ impl Renderer {
             let bind_inst = self.prepare_slots(SLOTS_PICK, &lists.slots);
             let tex = self.targets[&target].tex.as_ref().expect("textures");
             // The caps pick where the last frame's mask holds material (its planes' uniforms are that frame's).
-            let cap_planes = last.scene.clip.is_some().then(|| section_cap_planes(&last.scene, &last.camera, &Mat4::from_cols_array_2d(&globals.view_proj), canvas_height(height, last.device_pixel_ratio)).1);
+            let cap_planes = last.scene.clip.is_some().then(|| section_cap_planes(&last.scene, &last.camera, &view_matrix(&last.scene, &last.camera, view_width, view_height), canvas_height(view_height, last.device_pixel_ratio)).1);
             let caps = self.targets[&target].caps.as_ref().zip(cap_planes.as_ref()).map(|(c, visible)| (&c.cap, visible.as_slice()));
             {
                 let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -4399,12 +4427,13 @@ impl Renderer {
             ts.pick_valid = true;
             ts.pick_area = area;
         }
+        let (view_width, view_height) = last.style.margin.view(width, height);
         // Visible-depth sampling queries render their own tiny pass.
         let samples: Vec<(u64, SampleRead, Vec<wgpu::Texture>)> = queries
             .iter()
             .filter(|(_, r)| r.depth_samples > 0)
             .map(|&(token, r)| {
-                let (read, textures) = self.render_depth_samples(&mut encoder, &last, width, height, r.depth_samples, msaa);
+                let (read, textures) = self.render_depth_samples(&mut encoder, &last, view_width, view_height, r.depth_samples, msaa);
                 (token, read, textures)
             })
             .collect();
@@ -4413,7 +4442,7 @@ impl Renderer {
         let mut size = 0u64;
         for &(token, rect) in queries {
             if rect.depth_samples > 0 {
-                let (sw, sh) = depth_sample_size(width, height, rect.depth_samples);
+                let (sw, sh) = depth_sample_size(view_width, view_height, rect.depth_samples);
                 let padded_row = (sw * 4).div_ceil(256).max(1) * 256;
                 let read = samples.iter().find(|s| s.0 == token).map(|s| SampleRead { view_proj: s.1.view_proj });
                 regions.push(RegionRead { token, samples: read, x0: 0, y0: 0, width: sw, height: sh, frame_width: sw, frame_height: sh, offset: size, padded_row });
@@ -4487,7 +4516,7 @@ impl Renderer {
         }
         // Line and point widths stay in device pixels of the full frame.
         let dpr = last.device_pixel_ratio * sw as f32 / width.max(1) as f32;
-        let mut globals = make_globals(&last.scene, &last.camera, sw, sh, dpr, &last.style);
+        let mut globals = make_globals(&last.scene, &last.camera, sw, sh, dpr, &Style { margin: Margin::default(), ..last.style });
         globals.viewport[3] = PICK_PASS;
         self.queue.write_buffer(&self.globals_sample, 0, bytemuck::bytes_of(&globals));
         let view_proj = Mat4::from_cols_array_2d(&globals.view_proj);
@@ -4718,7 +4747,8 @@ impl Renderer {
         };
         self.submit_frame(SYNC_TARGET, 0, req)?;
         if p.pick {
-            self.submit_picks(SYNC_TARGET, &[(0, PickRect { x: 0, y: 0, width: p.width, height: p.height, depth_samples: 0 })]);
+            let (width, height) = p.style.margin.picture(p.width, p.height);
+            self.submit_picks(SYNC_TARGET, &[(0, PickRect { x: 0, y: 0, width, height, depth_samples: 0 })]);
         }
         let (mut frame, mut pick) = (None, None);
         while frame.is_none() || (p.pick && pick.is_none()) {
