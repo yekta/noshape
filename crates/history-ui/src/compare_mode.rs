@@ -576,7 +576,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
     let rows = panel_rows(s, a, b);
     let selected = s.selected.and_then(|id| rows.iter().find(|r| r.id == id)).cloned();
     // As far from the pane's edge as every text in it, the target's names under the target's.
-    let (edge, side_w) = if noshape_ui::floating() { (noshape_ui::t().row.side + noshape_ui::t().space.sm, BASE_W + MARK_W) } else { (6., 197.) };
+    let (edge, side_w) = (f32::from(noshape_ui::side_text(6.)), if noshape_ui::floating() { BASE_W + MARK_W } else { 197. });
     let side = |name: String, color: Rgba, units: String| {
         v_flex()
             .w(px(side_w))
@@ -642,6 +642,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .text_size(noshape_ui::text_step(13.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, on, true, [noshape_ui::role::compare_base_row(), pal.panel_hover]))
+                .map(noshape_ui::side_line)
                 .child(name(in_base, Some(BASE_W)))
                 .child(
                     div()
@@ -708,7 +709,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .flex_none()
                     .items_start()
                     .pt(noshape_ui::room(4.))
-                    .px(noshape_ui::room(10.))
+                    .px(noshape_ui::side_text(10.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
                     .map(noshape_ui::line_under)
@@ -716,7 +717,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .child(side(s.target_label.clone(), noshape_ui::role::danger_fill(), units_label(&s.target))),
             )
             .children(config_section(doc, a, b, s))
-            .child(div().px(px(if noshape_ui::floating() { edge } else { 4. })).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Features"))
+            .child(div().px(noshape_ui::side_text(4.)).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Features"))
             .child(div().id("compare-features").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children(feature_rows)))
             .child(
                 h_flex()
@@ -724,7 +725,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .map(|d| crate::ui_script::mark(d, || "checkbox:Only show differences".into()))
                     .h(noshape_ui::item_height(30.))
                     .flex_none()
-                    .px(px(if noshape_ui::floating() { edge } else { 10. }))
+                    .px(noshape_ui::side_text(10.))
                     .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 4. }))
                     .border_t_1()
                     .border_b_1()
@@ -817,7 +818,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
     };
     Some(
         v_flex()
-            .px(noshape_ui::room(10.))
+            .px(noshape_ui::side_text(10.))
             .pb(noshape_ui::room(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
@@ -965,7 +966,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
     });
     v_flex()
         .map(wide)
-        .when(new, |d| d.px(px(noshape_ui::t().row.side + noshape_ui::t().space.sm)).pb(px(noshape_ui::t().space.sm)))
+        .when(new, |d| d.px(noshape_ui::side_text(0.)).pb(px(noshape_ui::t().space.sm)))
         .gap(px(noshape_ui::row_gap(3.)))
         .child(div().h(noshape_ui::lg(35.)).when(!new, |d| d.px(noshape_ui::spaced(6.))).flex().items_center().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::name_size(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
         .children(rows)

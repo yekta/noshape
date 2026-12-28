@@ -379,6 +379,7 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
         assert_eq!((list_end(), pane_margin()), (5., 0.));
         assert_eq!((list_room(10.), t().shell.list_side), (px(10.), 0.));
         assert!(pane_list(div()).style().padding.left.is_none() && side_line(div()).style().shape_inset.width.is_none());
+        assert_eq!(side_text(6.), px(6.));
         assert_eq!((card_side_room(10.), bar_text_room(5.)), (px(10.), px(5.)));
         assert!(list_group(div()).style().margin.bottom.is_none() && list_group(div()).style().gap.height.is_none());
         assert_eq!(pane_top(div(), 30.).style().size.height, Some(px(30.).into()));
@@ -393,6 +394,7 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
             assert_eq!((list_room(10.), t().shell.list_side), (px(0.), t().space.sm));
             assert_eq!(pane_list(div()).style().padding.left, Some(px(t().shell.list_side).into()));
             assert_eq!(side_line(div()).style().shape_inset.width, Some(px(t().shell.list_side)));
+            assert_eq!(side_text(6.), px(t().shell.list_side + t().space.sm), "as far inside the fill as in the other lists");
             assert_eq!((card_side_room(10.), bar_text_room(5.)), (px(12.), px(12. - t().form.pad)));
             assert_eq!(field().style().size.height, Some(px(t().size.control).into()));
         });

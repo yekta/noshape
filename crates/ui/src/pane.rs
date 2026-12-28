@@ -373,6 +373,11 @@ pub fn side_line<E: Styled>(line: E) -> E {
     if floating() { line.shape_inset(px(t().shell.list_side), crate::apart(0.)) } else { line }
 }
 
+/// Where the texts of a panel with [`side_line`]s start, inside their fills and above them; Classic's `own`.
+pub fn side_text(own: f32) -> gpui_kit::Pixels {
+    px(if floating() { t().shell.list_side + t().space.sm } else { own })
+}
+
 /// A split button a screen draws itself, around its two [`pane_half`]s.
 pub fn pane_split<E: Styled>(frame: E) -> E {
     let frame = pane_button(frame);
