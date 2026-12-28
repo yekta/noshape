@@ -1,4 +1,4 @@
-# look: handoff (2026-12-28, 08:10 UTC)
+# look: handoff (2026-12-28, 08:23 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
@@ -12,7 +12,7 @@ Older notes: this file's history in git (`5d632fb8d0` and before).
 - Commands print at most 40 lines of 160 characters. At 180k tokens end the turn with "compact me".
 - Tell design when dark is good (they hold back dark pictures with a picked part or face): after the picked line is right in sp14's pictures.
 
-## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for its check, `c373c2740d` (clone `/root/look-scratch/next`, section E)
+## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for their check, `c373c2740d`, `f7cc1b006a`, `b7d751eb5f` (clone `/root/look-scratch/next`, section E)
 Worktree look-sketch is detached there (`.y/` untracked, never commit). Commits are made in the clone `/root/look-scratch/next` (branch look-strengths), then
 `git fetch /root/look-scratch/next look-strengths`, `merge --ff-only FETCH_HEAD`, `branch -f` for both names, `touch -c` the changed files.
 It sits on design's `5ce2722bd7` and lands after design's `agent/design-typed` is on main: `git rebase --onto <main> 5ce2722bd7 look-onto`. Two known conflicts:
@@ -90,6 +90,16 @@ connection and deviation analysis, exploded view, assembly section, shown mates,
 | Debug marks of custom features | Good; widths and dots fixed |
 | Points of patterns, routing curves, custom features | Colours good; sizes stay in the code: they are also the click area |
 | Round marks | Round: at most about 0.1 px off a true circle at their size |
+| Lines that aren't a sketch's or a part's edge (measure, triads, turn arcs, exploded, analysis, bends) | **Old**: in steps, sketch lines and edges smooth. Fixed in the line shader, New only (`f7cc1b006a`) |
+| Back of a surface in a section view | **Fault in both looks**: half the hover colour lay over it. Live's shaders ask for the side in the cap mask only. Removed in both |
+| Decal on a picked face | Classic's amber typed in; New takes the theme's (the same amber today). Fixed |
+| Failing part in an assembly | Red share typed in, less than a Part Studio's failing face. Fixed, New only |
+| Drag arrows, arcs, a flange's ring | Colours good; widths typed in: `view3d.handle.arrow-edge`, `arrow-core`, `tangent-edge` |
+| Print, Download image | Good: the light theme's inks on white |
+| The picture kept with a document | **Fault in dark**: a sketch-only one had dark's pale lines on white, for everybody. Fixed (`b7d751eb5f`, `print::on_paper`) |
+| Caps, lit lines and points, ghosts, comparison, zebra, shading: the shaders' own numbers | Good: from the theme in New, or Classic only |
+
+The second half of the table is the second pass (the shaders, 08:20). look-sp14 now also runs all of render's tests, and three of them with the fixes taken out (must fail).
 
 New tokens: `view3d.mark-width`, `view3d.mark-dot`, `view3d.analysis.joint`, seven widths in `view3d.handle`. Classic has its old numbers there, so it draws the same.
 
