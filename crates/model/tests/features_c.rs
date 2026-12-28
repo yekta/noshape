@@ -6885,6 +6885,69 @@ fn the_round_rims_of_many_dimples_in_a_lofted_face_build_together() {
     assert!((2.0..2.6).contains(&each), "{each} mm3 a rim");
 }
 
+/// A recess, conical or round, from below into the bulging side of a lofted body: OCCT leaves its smooth rim in two edges,
+/// which the app shows, and live rounds, as one (live freeform-rim-1228: one closed edge, one round, a face and an edge
+/// more). The round's volume is the integral of its section along the ball's path. (LETTERING-CUT-SLOWER.)
+#[test]
+fn the_round_of_a_recess_in_a_lofted_face_is_one_face() {
+    use noshape_kernel as k;
+    // Straight sides, and a spline through (-20, 0), (0, -deep) and (20, 0), its ends' derivatives (20, -30) and (20, 30).
+    let outline = |z: f64, deep: f64| {
+        let at = |x: f64, y: f64| DVec3::new(mm(x), mm(y), mm(z));
+        let poles = [at(-20.0, 0.0), at(-50.0 / 3.0, -5.0), at(0.0, 5.0 - 2.0 * deep), at(50.0 / 3.0, -5.0), at(20.0, 0.0)];
+        let bulge = k::make_bspline(&poles, None, &[0.0, 0.5, 1.0], &[4, 1, 4], 3, false).unwrap();
+        let side = |a: DVec3, b: DVec3| k::make_line(a, b).unwrap();
+        k::make_wire(&[bulge, side(poles[4], at(20.0, 20.0)), side(at(20.0, 20.0), at(-20.0, 20.0)), side(at(-20.0, 20.0), poles[0])]).unwrap()
+    };
+    let wires = [outline(0.0, 8.0), outline(20.0, 12.0), outline(40.0, 8.0)];
+    let starts = [0.0, 20.0, 40.0].map(|z| DVec3::new(mm(-20.0), 0.0, mm(z)));
+    let body = k::loft_tool(&wires, false, &starts, false).unwrap().shape;
+    let foot = k::Plane::new(DVec3::new(0.0, mm(-30.0), mm(20.0)), DVec3::X, DVec3::Y);
+    let cone = k::make_cone(&foot, mm(10.5), mm(3.0), mm(30.0), 2.0 * PI).unwrap();
+    for (tool, taken) in [(cone, 5.1956), (k::make_cylinder(&foot, mm(6.0), mm(30.0), 2.0 * PI).unwrap(), 9.6994)] {
+        let part = k::cut(&body, &tool).unwrap().shape;
+        let (v0, n0) = (part.volume().unwrap(), part.faces().len());
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let (faces, ef) = (b.shape.faces(), b.shape.edge_faces().unwrap());
+        let wall = |f: &u32| matches!(faces[*f as usize].face_surface(), Ok(k::Surface::Cone { .. } | k::Surface::Cylinder { .. }));
+        let lofted = |f: &u32| matches!(faces[*f as usize].face_surface(), Ok(k::Surface::BSpline { .. }));
+        let rim: Vec<usize> = (0..ef.len()).filter(|&i| ef[i].iter().any(wall) && ef[i].iter().any(lofted)).collect();
+        assert_eq!(rim.len(), 2, "in two pieces");
+        assert_eq!(b.edges[rim[0]], b.edges[rim[1]], "shown as one edge");
+        let pick = Reference::Edge((*b.edges[rim[0]]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set("radius", expr("0.8 mm"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        assert_eq!(shape.faces().len(), n0 + 1, "one round");
+        let got = (v0 - shape.volume().unwrap()) * 1e9;
+        assert!((got - taken).abs() < 0.01, "{got} mm3, not {taken}");
+        // Tangent along both its edges.
+        let (faces, edges, ef) = (shape.faces(), shape.edges(), shape.edge_faces().unwrap());
+        let spline = |f: u32| matches!(faces[f as usize].face_surface(), Ok(k::Surface::BSpline { .. }));
+        let of_round = |e: usize| match ef[e][..] {
+            [a, b] if a != b => [a, b].iter().any(|&f| spline(f) && faces[f as usize].area().unwrap() < 1e-4),
+            _ => false,
+        };
+        for e in (0..edges.len()).filter(|&e| of_round(e)) {
+            let i = edges[e].edge_info().unwrap();
+            for q in 0..40 {
+                let p = edges[e].point_at(i.first_param + (i.last_param - i.first_param) * (q as f64 + 0.5) / 40.0).unwrap();
+                let n = [0, 1].map(|j| faces[ef[e][j] as usize].normal_at_point(p).unwrap().normalize());
+                let off = n[0].cross(n[1]).length().asin().to_degrees();
+                assert!(off < 0.02, "{off} degrees at {p}");
+            }
+        }
+    }
+}
+
 /// A lofted body cut level at z 17.4 and a lofted post out of its side, whose foot comes to 1.5 mm from the cut's sharp
 /// edge (live overedge-1227, the free-form part): with Allow edge overflow the cut's plane, carried on, trims the round;
 /// without it the plane stays and the round rolls over its edge. (FILLET-R3-REFUSED-SINCE-113.)
