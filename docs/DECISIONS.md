@@ -862,6 +862,10 @@ holds the change that made it so.
   restart every document window comes back at its own size and place, maximised or full screen if it was. No saved size: today's
   default. A second window opens a step down and right; beside a maximised one it opens at normal size; after a full-screen one at
   the size before full screen. A place on no screen is moved and shrunk to fit. The same on all three systems; document windows only.
+- 2026-12-28 16:05 (user, lead) **No small icon button without room around it, anywhere** (the × of a field, the eye of a row, and all
+  others): a square as high as the row or field, at its end, all of it takes the click, a hover 2 px inside with corners that follow
+  the row's or field's. Components `field_x`, `row_end`, `row_eye` (docs/DESIGN.md); what is left: ticket NO-TINY-ICON-BUTTONS.
+
 - 2026-12-28 15:38 (user, lead) **Explanations are our own words, never Onshape's paragraphs**: every tool's description (all 157 rewritten,
   with their translations), and any dialog's, preference's or empty list's explanation. Clear and short: one to three plain sentences
   (docs/DESIGN.md "Words"). Labels, short tooltips and errors stay word for word. The comparer checks a tool's title and shortcut, not

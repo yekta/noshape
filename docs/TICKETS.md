@@ -439,6 +439,16 @@ Side: not looked at yet unless the row says so. The step and both values are the
 
 ## lead 12-28: texts copied from Onshape
 
+- [ ] P1 **NO-TINY-ICON-BUTTONS (design)** (side: ours; user 12-28: "don't put tiny no padding icon buttons like this on my interface
+  anywhere") New look only; clicks, keys and Classic stay. The fields' × and the lists' eyes are done in lead-toolsearch (`field_x`,
+  `row_end`, `row_eye`). Left, each a bare icon or one lit by a square no larger than itself: `take_out` (drawing_hide_parts.rs,
+  ui/src/drawing.rs), `pick_x` chips (os_ui.rs `query_x`), `line_icon` (assembly_mate_dialog.rs), `row_icon` (in_context.rs,
+  assembly_props.rs, custom_tables.rs, menus.rs twice, assembly_view.rs, mod.rs `feat-dyn`), `quiet_icon` / `cell_icon`
+  (date_time_field.rs, config_panel.rs, variable_studio.rs), and the 8-10 px `ui-clear` crosses with no hover: section_dialog.rs,
+  measure_panel.rs, feature_dialog.rs (three), create_selection.rs, draft_tool.rs, flatten_tool.rs, menus.rs `measure-x`, mod.rs,
+  config_panel.rs, where_used.rs, drawing_refs.rs, revision_template.rs, notifications.rs, assembly_panels.rs (two). At a row's or
+  field's end: the square fills the end. Alone in a header: an icon button of the five sizes. Then a guard in style_guard.rs so that
+  no new one gets in, and pictures of each at 200 %. Starts once lead-toolsearch is on main.
 - [ ] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
   word: preferences, import, export rules, workspace protection, releases, variable studios, empty assembly lists, configurations.
   List with files: /root/keep/lead/long-texts-1228.tsv. Rewrite each as DESIGN.md "Words" says, check its facts against what the
