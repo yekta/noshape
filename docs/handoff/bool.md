@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:27 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:05 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 04:27 UTC)
+## RESUME HERE (12-28 05:05 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    SPARK IS OFF since 03:58 on 12-28 (UPS): nothing of mine waits for it. Driver builds moved to vibe2's slot (c2/slit/build.sh, c2/ovl/{ovs,why}.sh,
    log c2/slit/vb.log): the new way has only had a syntax check. Nothing is built on vibe2 before qa's verdict (VIBE120-DONE).
@@ -54,15 +54,21 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      an overlap; then again on copies with tight tolerances (path "occt_tight"); else path "occt_lost", and Interference names the pair as not computed.
      Test: interference.rs a_pair_hidden_by_wide_corners_is_found (corners known to 1, 2, 4 mm; 40 mm3). Finds the first goggles pair (1,196.13 mm3) by
      what the notes say; the second (ca6165a9) should be NAMED. Both still to be shown, and the 308 empties: how many are named, and is each one right.
-   - **parked/bool-sewn f470a0475b** = this stack + two commits, NOT COMPILED: (1) common_of_pieces, path "occt_sewn": the pieces of each part's faces that
+   - **parked/bool-sewn 533773347d** = this stack + three commits, NOT COMPILED: (1) common_of_pieces, path "occt_sewn": the pieces of each part's faces that
      lie inside the other, sewn; kept only closed, valid and right by points; (2) an overlap missing BESIDE others found is looked for too (path "occt_part":
-     Interference names the pair unless a retry finds the rest; test: a bridge, 1,040 mm3). bool-outmac compiles and tests this commit now.
+     Interference names the pair unless a retry finds the rest; test: a bridge, 1,040 mm3). (3) a Shell's own overlap (quick_boolean) gets the same retry.
+     bool-outmac still names f470a0475b: restart it with 533773347d, and refresh c2/ovl/ov/src from the branch before bool-ovc builds.
+   - SYNTHETIC CASE that fails today: a tube 28.7/24.2 x 50 mm, 1 mm chamfer, a pair of oval holes 45 x 15, Shell 1 mm in without one hole's wall:
+     "Could not shell"; OCCT's common of walls and part is empty (c2/jack59/syn.py case h, input w/dump-h/shell-3). To do: prove the fix on it, add the test.
    - ITS PROOF on the goggles, here only: unit bool-ovc (c2/ovl/ov/go.sh; spark compiles the driver ovc from the repo's sources after ws.ss2) runs the kernel's
      own common: ov/go.out "OVC KNOWN" (the two pairs; want 1,196.13 and about 190 mm3, or named), "OVC END" (all 456); then python3 c2/ovl/ov/cmp.py.
      Drop commit (1) if it never gives a body. A pair that had a volume and is now named: tell the lead before landing.
    - PROBE of the cause: c2/ovl/why.cpp, unit bool-why (after ws.ss2's build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
      w-ca61-t.out. Not compiled yet: "WHY NO BUILD" = mend it. If the pieces inside close when sewn, sewing them is the next mend for the second pair.
      bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out).
+   - MOTOR-MOUNT-JACK 59/73 FACES (lead's item 2): the same body, 11,142.1385 mm3; only its oval hole walls are cut into pieces. The local drivers leave 63
+     faces on 31 surfaces (c2/jack59/brepfaces.py), so by reasoning neither is live's (one face a wall). Cause likely unify: all or nothing, its fallback
+     keeps periodic neighbours apart; d04b245634 took out inner edges, so more merged. NOT PROVEN. Next: ask live2 with a synthetic tube; mend unify.
    - RIMS (CUT-HOLE-RIM-TWO-EDGES): OCCT closes a rim beside the hole's seam with a two-point chord; it now joins as the arc it stands for (chord_joint,
      rounded_chord, coded 12-27; a second fix of 12-28 was a duplicate and is dropped). New tests: 9 holes in the lofted body, exactly 13 rims.
      TO DO: the 52 holes give 106 edges as live (c2/rim2/ex.py, tan.py), then the full gate for the whole stack. A Cut or Union going Ok to Error: the lead.
