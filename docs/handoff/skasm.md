@@ -1,37 +1,39 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-28 18:46 (read first; it wins over everything below)
+## NEWEST, 12-28 20:16 (read first; it wins over everything below)
 
-**P0 SKETCH-SLOT-CAP-FOLDS-IN: all code done and committed, the full checks run, NOT queued yet. On main by 02:30 UTC 12-29 (release 05:00).** It lands ALONE, not on land2.
-- **Branch: agent/skasm-slotmain = eaf00d4857** on main 0ca4ccb28d, checked out in skasm-next (skasm-perp detached on the same commit), nothing uncommitted. Commits: slot + saved-cap repair; drag test in steps; more tests; 88dc6264ca the Ø
-  on the first PICKED piece's free end; ae1eecf47e `SlotJoints`/`keep_sides` (a side's end on a cap or the next side held once); d6457603a8 the label; eaf00d4857 `slot_drag.rs`.
-- **The red sketch test `a_slotted_arcs_end_dragged_across_its_circle_stays_on_it` is settled.** Two things: (1) my test typed the arc's end rounded, so the two arcs weren't joined and the end ran off: a fault of the test, the path alone was
-  right all along; (2) a real fault: with a slot, an end pulled far in ONE move came 11 mm short. `Sketch::drag_slotted_path` (slot_drag.rs, first thing in `drag`): the path is dragged with the slot's constraints off, the slot's curves are
-  carried along with the path's ends, then all is solved; falls back to the old drag when that doesn't hold. Only for slots round chains with an ARC; line chains drag as before. The test is now live2's slotdrag (4 releases, path alone / 0.8 / 4 mm,
-  30 moves and one jump): the end on the circle where the line from its centre through the pointer meets it.
-- **Label (live2 slotends3, -4, -5, slotuser2):** twice the width straight above the `.end` of the FIRST PICKED piece, whichever cap has the Ø (sketch_mode.rs `make_slots_in`; single curves as before).
-- **Last run (ymini2 18:43, all of this but the limit below):** sketch lib 81 ok, tests 315 ok, 1 red = that same test's 0.4 mm limit against live's whole-pixel pointer (0.407), now 0.45: NOT RERUN YET, the full run has it. Scene `sketch_mode slot` 683 ok. New
-  tests green: S with both arcs ending at the joint (slotends5: two COINCIDENT, crosswise), joints bent by 0.106 and 0.395 degrees (live leaves only pieces there; ours draws the whole slot).
-- **Full checks waiting for the Macs' slots since 18:44:** unit skasm-maca (ymini, slotmaca.txt, MACAALL: sketch, scene, model features_c, the takes of land2.tmp.lst) and skasm-macb (ymini2, slotmacb.txt, MACBALL: the app's whole tests, clippy of
-  sketch+scene+part-studio-ui+model). Then the takes: copy slotmaca.txt's TAKESTXT part, compare with st1-run.txt (main) by cmpt.py: none worse without a reason.
-- **Linux builds waiting:** skasm-app (spark, app + CLI, slotapp.txt) and skasm-cli (vibe2, CLI, slotcli.txt). eaf00d4857's sources were copied into both trees at 18:44 (their TREE line still says 3401b97844); copy again after any change.
-- **Left, in this order:** (1) the two Mac runs green; (2) `/root/qa-scratch/bin/slotui.py <app> <cli> <display>` (copy: vibe2 ~/agents/skasm-pr/slotui): 17 chains right, no path moved; (3) the user's document with the new CLI (next line);
-  (4) in skasm-next `NOSHAPE_LAND_QUEUE_HOST=vibe2 bash tools/tiers/land.sh`; (5) two lines to the lead (is a saved folded slot right after the update, or what must the user do), landdocs.py SHA ROOT, one line to qa.
-- **User's document** (vibe2 ~/agents/skasm-pr/clip700, `check.sh CLI`, old.txt = main's CLI): volume 1729.133229 as saved, 2151.247967 at 1.4, 1073.830557 at 0.5, 1729.133229 back at 0.8. Sweep 1 already FAILS there as saved ("Could not create
-  valid swept body, check input."), the rest Ok. Does the sweep come right with the new CLI, does the part stay.
-- **Dev loop:** `bash /root/tmp/skasm/dev2.sh` (sketch + scene on ymini2, starts and returns), then `wait1.sh skasm-dev slotdev.txt 60`. It swaps slot_chains.rs for slot_chains.probe.tmp.rs (= the tests + `zz_probe`) ON THE HOST only: every test change into
-  both files (backup /root/tmp/skasm/slot_chains.probe.rs); `zz_probe` never into a commit. "FOLDED" at slot 4 long in the probe is the slot running into itself, not a fault.
-- **live2, still coming, nothing waits for it:** slotmix (closed path), slotdrag2 (the slotted drag at 1/4 to 3/4), slotone (a slot on the tangent arc ONLY: dragging that path's end changed nothing in live, one take, don't code from it). Known, harmless: live's
-  OFFSETs hang on 0.left when the Ø is on the start cap, ours on the cap; our corner arc is last in the list.
-- 3-point arc drawn clockwise: live stores it counterclockwise with `.start` at the second click; ours does too (shapes.rs `three_point_arc`). Not true of the tangent arc.
+**1. Slot fix (P0 SKETCH-SLOT-CAP-FOLDS-IN): agent/skasm-slotmain = 997d6c7cf7, NOT landed, NOT queued.** All Mac tests, takes and the user's document are right, but qa's slotui.py on spark (slotapp.txt, 20:06) says 1 right, 16 wrong. No cap is wrong. What fails:
+- *The path moves when the width is typed* (16 chains). `apply_dimension`'s edit options do that; the solver alone keeps the path. Single arcs move by exactly as much in v0.4.120 (measured with both CLIs: /root/tmp/skasm/slotmove/m.py OLD NEW). Live moves a free path by half the width change too (live2 slotuser2, slotside). **Asked the lead (20:09): may a free path move as live's does? No answer yet.** "No path moved" was the lead's condition, so don't land before the answer.
+- *Wrong area* of the three "line, arc, line" chains (68.16 expected, 71.30 nearest): NOT explained. Unknown whether it is a fault of the fix or a neighbouring chain moved over it. Two runs are to show it: skasm-probe and skasm-slotuik (below).
+- Old, in v0.4.120 too: a free 90° arc runs off by 19 m at width 4 (four single arcs in one sketch, widths by a variable). Ticket not written yet.
+- Order: answer + area explained, then from a worktree on slotmain `NOSHAPE_LAND_QUEUE_HOST=vibe2 bash tools/tiers/land.sh`; two lines to the lead: the user has to do nothing, the folded cap comes right by itself on opening (volume and all built on it unchanged); a width of 0.45, 0.5 or 0.55 mm can crash the app until the crash is fixed. Then landdocs.py SHA ROOT, the ticket /root/tmp/skasm/ticket-slotclosed.md, one line to qa.
 
-**agent/skasm-land2 = 4c51d1aa96 (after the slot, next release):** its own slot commits (ba09a70c14, 4c51d1aa96) drop out when rebased on the landed slot. One red: `a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text` (sketch_ui_tests.rs:19051, also with
-446e316806): the menu counts 2 entities, but `hover` isn't the text's region any more once it has settled. Read through without finding it (sketch.rs 2377, 2743, 2869, 3349, 5298 of behaviors.rs all put `hover` out): print from each of those in one run (0.5 s test).
+**2. P0 SWEEP-CORNER-TRIM-CRASH: agent/skasm-trim = 671e5bd984** (skasm-next; one commit on slotmain: patches/occt/0057-paves-of-blocks-apart.patch and the test kernel_robustness `a_bead_round_a_kinked_slot_is_a_body_or_an_error`). Not reviewed, not queued, no library installed anywhere.
+- *Cause, shown:* `BOPDS_DS::Paves` (TKBO) has room for pieces + 1 paves and writes every distinct one. valgrind on the user's document: 7 bad writes at 0.5, all there; none at 0.8. A counting build on ymini2 with the synthetic case: 136 / 112 / 212 writes past the end at the recorded 0.45 / 0.5 / v0.4.120's 0.55, none at any other width (31 cases).
+- *Mac:* without 0057 the test dies in its first case ("memory corruption of free block"); with 0057 all 31 cases ran, every sweep in its normal error. So "a right body" is NOT tested yet: outlines with tangent caps (off 0) were added for that, their first run is skasm-p57all.
+- *Same mistake elsewhere:* none found in TKBO and TKBool (searched, the closest ones read). Only BRepFill_TrimShellCorner calls Paves.
+- *The lead's four checks, still open:* (1) the test without 0057 stops at the bad write in Paves on vibe2 (valgrind on t-old); (2) clean with it (t-new); (3) all widths with glibc's checker (LD_PRELOAD=libc_malloc_debug.so.0 GLIBC_TUNABLES=glibc.malloc.check=3); (4) the user's document on vibe2 with the patched CLI: `python3 -I slotui/user57.py clip700/clip.noshape p57/cli-old p57/cli-new` in ~/agents/skasm-pr (1 min a CLI; before the patch: 0.45 and 0.5 crash, 25 widths run, 0.8 = 1729.133229) and slotui/same.py cli-old cli-new.
+- *Then:* core reviews (not asked yet); g++-13 compiled the one file on vibe2, the whole library not; send bool the commit for its gate (it knows, waits for me); tell the lead BEFORE installing OCCT anywhere; the library is on all hosts before the test lands. 0.4.122 only if everything is done and on main by 02:30 UTC, else 0.4.123.
+- vibe2: ~/agents/skasm-occt57 = /opt/occt in hard links with its own patched libTKBO.a. The three builds link the patched object with `cargo rustc … -C link-arg=BOPDS_DS.cxx.o`, no OCCT build needed.
 
-**whole4 (ymini2) is done:** 3,738 shared takes, 0 worse, 0 better. Infento 74d3d6 173 and f0eedd 144 differing features (the limits). 1dc32b stopped at its 19 min without a result: run it alone again; SECOND-LENGTH-AFTER-ENTER,
-MIDDLE-BACK-EDGE, EDGE-BEHIND-EDGE can be ticked from whole4-run.txt, INFENTO tickets for 1dc32b not. br3, br4, br6, tick still wait on spark (the lead set their tickets aside).
+**3. Runs going on; each a unit, output in /root/tmp/skasm/, waiter `wait1.sh UNIT FILE LINES` (timeout 7200000):**
+| unit | file | what |
+|---|---|---|
+| skasm-p57 | p57.txt (P57END) | vibe2, first in its build queue behind core's: t-old, t-new, cli-new into ~/agents/skasm-pr/p57. Its two `cargo rustc` builds queue anew: put each first with `bash ~/lead/build-front.sh <pid after the dot in ~/.build-q>` (allowed for this fix only) |
+| skasm-p57all | p57all.txt (ALLDONE) | ymini2: test without / with 0057 and counting, now 58 cases with tangent caps; outputs in …/skasm-next/p57out |
+| skasm-probe | probe.txt (PROBEEND) | ymini2: qa's chains in one sketch and alone (`probe_seventeen_chains`, uncommitted in skasm-perp's sketch_mode.rs: never commit it); lines "PR": want = area expected, own = the outline alone, near = in the whole sketch |
+| skasm-slotuik | slotuik.txt (KEPTEND) | spark, behind qa's run (till ~20:46): slotui.py again, keeps kept.noshape (before the widths) and kept-W.json in ~/agents/skasm/slotui |
+| skasm-spl | spl.txt | spark: hm1218-armdrag2-e5/-f5 for SKETCH-SPLINE-HANDLE-BY-CLICK |
+| skasm-ui3 | ui3.txt (UI3END) | ymini: land3's whole UI crate and clippy |
+| skasm-br3, -br4, -br6, -tick | | spark, set aside by the lead |
 
-SKETCH-POINT-PLUMB-WITH-CORNER: code after live2's plumbcorner5 (relay 17:03: the part's CORNER lit in passing, not the edge).
+**4. agent/skasm-land3 = 6330ae3211** (the landing after the slot, checked out nowhere): sketch 82 + 321, scene 749, takes 0 worse / 12 better than the slot fix, snaps 69 / 69. Whole UI and clippy: skasm-ui3.
+
+**5. agent/skasm-closed** (skasm-dev; on land3): a slot over a closed path or a full circle has ONE distance of the full width (live2 slotclosed, slotcirc); sketch tests 82 + 323 green, scene / UI / takes not run. Open: which side stays (live2 slotside2: don't code a rule before it); qa's slotui.py reads "half width" and must change with it. Asked live2 for three free paths (90° arc, two tangent arcs, line + arc + line).
+
+**6. Clean up when done (exact names, look first):** /root/tmp/skasm/vg (private copy of the user's document), /root/tmp/skasm/slotmove, vibe2 ~/agents/skasm-pr/{clip700,p57} and ~/agents/skasm-occt57, spark ~/agents/skasm/slotui, ymini2 …/skasm-next/p57out.
+
+**After these:** pr.sh (s175, s185); SKETCH-PROFILE-FREE-ARC-PULL; SKETCH-POINT-PLUMB-WITH-CORNER after live2's plumbcorner5; agent/skasm-second (0765763820); 1a8fa4244f (extcross t2 same as t1) into a landing; tick SECOND-LENGTH-AFTER-ENTER, MIDDLE-BACK-EDGE, EDGE-BEHIND-EDGE from whole4-run.txt; Infento 1dc32b alone.
 
 ## 12-28 14:56 (where the section above differs, that one holds)
 
