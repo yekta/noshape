@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 14:00)
+# QA handoff (agent qa; current state only, updated 2026-12-28 14:53)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 14:00; wins over everything below)
-**0.4.121 is judged on cand/0.4.121 = c5fc685e80 (main + everything in the landing queue). The lead compares its crates with main when all has landed: same crates = these results count, no further build. A piece that drops out: repeat only what it touches. Verdict at 16:45 at the latest (alert 16:15), cut 17:00.** NOT in it: bool's Shell stack and core's fillet change (0.4.122).
-**1. Running as units, all by themselves; logs in /root/qa-scratch/compat; alerts through bin/nextalert.sh:**
-- qa-cand121 (cand121.sh): app -> vibe2 ~/keep/qa/apps/mainc5fc685e, CLI -> ~/keep/qa/clis/c5fc685e. cand121.log. A CLI ticket stuck in ~/.build-q: `bash ~/lead/build-front.sh <pid>` on vibe2.
-- qa-candgo (candgo.sh): twin-v2-c5fc685e.txt (253 public), priv121-c5fc685e.txt, docs121-c5fc685e.txt (63 ticket and saved), then the recordings run121.sh over takes-0.4.121.list (1,067, the new pieces' own first) -> v121/mainc5fc685e.txt. Ends CANDGO-DONE. What is left: bin/left121.py `<sha>`.
-- qa-hand121 (handcand.sh): oldpick-, updcand- (one new version only: B V1, V2), dlgcpu-c5fc685e.txt.
-- qa-shcause (shcause.sh): the candidate without bool's 59888c0719 -> shcause.txt. If that change is the cause of cli-fillet2-segv Part 2's 2 edges and 2 corners fewer: known difference (lead), name it in the ticket.
-- Rules: 3 apps wide, a new ticket only with 8 GB free, v0.4.120 plays only the misses. Not played by 16:45 = "not measured" (accepted by the lead). An Ok -> Error: bool and the lead at once, with the case. core's gate steps (about 15:30) go first.
+## START HERE, NEWEST (12-28 14:53; wins over everything below)
+**0.4.121 is judged on cand/0.4.121 = 02d02d04ce (= c5fc685e80 but for crates/ops/tests/coverage.rs). The lead compares its crates with main when all has landed and tells me; same = these results count, no further build. Verdict at 16:45 at the latest (alert 16:15), cut 17:00; a HOLD at once.** NOT in it: bool's Shell stack and core's fillet change (0.4.122).
+**1. App (vibe2 ~/keep/qa/apps/mainc5fc685e, spark the same name) and CLI (~/keep/qa/clis/c5fc685e) are built. Running by themselves; alerts through bin/nextalert.sh (start it again after each firing); logs in /root/qa-scratch/compat:**
+- vibe2's slot, in this order (tickets 14:51): saved picks (325269 -> oldpick-c5fc685e.txt, unit qa-hand121; expected faces: item 8 below), 253 public documents (327266 -> twin-v2-c5fc685e.txt), private (327699 -> priv121-c5fc685e.txt; one Shell with 2 edges fewer = a pass), 63 ticket and saved (328183 -> docs121-c5fc685e.txt), then the recordings' next ticket (408311, run121.sh in unit qa-candgo -> v121/mainc5fc685e.txt) and dlgcpu on hat15 (433549 -> dlgcpu-c5fc685e.txt).
+  The lead ruled: bool's tickets (dry2, pool) stand behind the three document runs. Slot needed first again: send the lead the ticket's number.
+- Beside the slot until about 15:22: two recording lanes on the same queue (unit qa-morelanes). The memory guard can stop a lane or a run: look whether they still play; fewer lines than takes = not measured, never a pass.
+- spark: ticket 1625980 (unit qa-spark121a, spark121.sh, 145 public recordings = lines 46-190 of takes-0.4.121.list -> v121/spark-a.txt), first there after two builds of the lead's. A miss on spark counts only after a replay on vibe2.
+- A miss that clicks a round face can come from load alone (first-hover timing, in v0.4.119 and v0.4.120 too; psui files it): replay it alone (form: vibe2 ~/tmp/qa/two.sh). asm-revolute-limits-values-ok is settled as that.
+- Order for the verdict: documents, the new pieces' recordings, drags and P1, the rest; not played = "not measured" with the count. An Ok -> Error: bool and the lead at once, with the case. core's gate steps (about 15:30) go first.
+- Judged on it: Update all by hand passes (one new version, plain and linked folder); 21 recordings, none worse. FILLET2-SEGV-PART2-EDGES is filed (known difference; cause = the sealed hollows' commits together). left121.py `<sha>` = what is left; sum121.py sums.
 **2. Both Macs are unreachable since 13:08: nothing there.** spark not until the lead says so. rows-0.4.121.list timing: vibe2 in turns, or not measured.
 **3. Judged so far (verdict-0.4.121.md has every row):** SHELL 88 of 89 match, 1 same or better; REPLACE, RELATED-DRAG, SINCE 44 played and NEXT3 37 of 45: none worse; main 09129003 on 253 public documents: 0 Ok -> Error. Update all by hand: pass, plain and through a linked folder; the linked one passes without the lead's fix too, so it doesn't prove it.
   tworefs/tworefsb: steps 90 and 105 don't count; picture `two-rows`: live two "Part 1" rows, ours one: same in v0.4.120 = a ticket, only new = the lead at once. chain24, rigid-sub, mass-none-drawing, mass-sub-drawing wait for live2's second batch.
 **4. After the verdict:** remove compat/cut-defer (before 03:45); then qa-bisect's build output on vibe2; Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left);
-  the New look run (bin/wholego.sh `<app> <tickets> [light|dark]`, tickets of at most 40 minutes) once psui's PLAYER-EMPTY-PIXEL-NEW-LOOK is on main.
+  the New look run (bin/wholego.sh `<app> <tickets> [light|dark]`, tickets of at most 40 minutes) (psui's 7e87407b32 is on main and in the candidate: it can start; asm-standard-content-edit-instance first).
 
 ## Still true from the morning (12-28)
 - By hand for the verdict: private Shells (one has 2 edges fewer = a PASS, bool.md A), timing picks of compat/rows-0.4.121.list, core's saved picks (item 8 below), compat/pieces/expected.txt,
