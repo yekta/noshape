@@ -30,30 +30,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-28 18:38 UTC; older history: git log of this file)
-- **P1 VIEW-UNDER-BAR** (user; for 05:00, on main by 02:30; the lead: land without asking when the ymini run is green): **psui-underbar-main**
-  (parked, one commit on b9a7113155). First ymini run: clippy clean, window tests green, two tests had wrong numbers (fixed). No loss of speed: 80k
-  triangles 1.60 / 1.59 ms, 4.5M 9.49 / 7.78 ms (alone / with the margin). Running: unit psui-ubred2 (ubt/red2.log: green-marks, green-render must
-  pass, red-* must fail), spark ~/tmp/psui/ub/build.sh (app-new, app-base). Then play.sh takes (new = base), play.sh shots, ubp/shotcmp.py, whole
-  windows light + dark into /root/lead-scratch/design/next-16/view-under-bar-*.png, checked at 200 % below the toolbar.
-- **In check on vibe2** (batch 1228-182044): frameline + winplace 105fc863, hatchorder 1b178b2e. Units psui-follow-psui-entry (psui-bom) and
-  psui-follow-psui-repnum (psui-next3) queue the next ones; logs follow-<branch>.log, "STOP" = next task.
-- **psui-entry 7656fbc46c** = entry + qa1228 + chooserwait, one landing. **psui-repnum** bb65eb9e3d.
-- **Waiting on psui-entry, parked:**
-  - psui-linkmenu: another document's assembly has Add to named positions and Create Drawing (unit psui-lnk, lnk/run.log, "LNK-DONE"). Lands after entry.
-  - psui-p3s (Redo after Escape in Insert): after live2's repeat of hm1228-asm-insert-redo. < psui-draglim: after a live t2 of draglim-pin or -pinlim.
-  - psui-chooserpics: after the hm1228-drw-choosercfg3 repeat. < psui-heldlook: after hm1228-drw-heldlook t2. < psui-sectend 89c9dd4247
-    (DRW-SECTION-END-REACH, unit psui-sec, sec/run.log, "SEC-DONE"): after hm1228-drw-sectend-half (1:2) says paper or model; coded as paper.
-- **On main today:** asmlook, lk2, notecust. After the next landings: tick the tickets, tell qa (entry: asm-revolute-limits-values-ok; qa1228; winplace on
-  macOS), tell design and qa about lk2, report the release notes to the lead.
+## NOW (12-28 19:33 UTC; older history: git log of this file)
+- **In the land queue on vibe2:** psui-underbar-main a32ffc8468 (P1 VIEW-UNDER-BAR, in check since 19:21), psui-entry dad47e8a89 (entry, qa1228, chooserwait,
+  four commits). Units psui-follow-psui-repnum (psui-next3) and psui-follow-psui-linkmenu (psui-bom) queue the next two; logs follow-<branch>.log, "STOP" = next task.
+- **VIEW-UNDER-BAR, still to do before 02:30 UTC:**
+  - Pictures: unit psui-aftergreen takes them on the lead's machine once /root/green has the change (ubp/aftergreen.log, "AFTER-DONE"); then ubp/shotcmp.py new against
+    base, 200 % check under the toolbar, whole windows into /root/lead-scratch/design/next-16/view-under-bar-light.png and -dark.png, tell the lead.
+  - Replays on spark: ~/tmp/psui/ub/build.sh waits in the build queue behind qa and design (about 21:45-22:15 UTC). Then `~/bin/slot timeout -k 20 2380 bash
+    ~/tmp/psui/ub/play.sh top` (20 takes near the top edge; "BAR <name>" = the change's fault: tell the lead at once, it comes off main if not fixed), then `takes`.
+- **Coded, tested, parked, each waits for live2's second take:** psui-sectend 2497efe530 (hm1228-drw-sectend-half) on psui-heldlook (-drw-heldlook t2) on psui-chooserpics
+  (-drw-choosercfg3 repeat); psui-draglim 60087b9586 (ASM-DRAG-LIMITS: draglim-pin / -pinlim / -planar t2, -parallel, -ball) on psui-p3s (-asm-insert-redo repeat).
+- **On main today:** asmlook, lk2, notecust, hatchorder, frameline, winplace (its ticket stays open until qa has seen the first update from 0.4.122).
+- **After the landings:** entry: tick its tickets, tell qa (asm-revolute-limits-values-ok, the triad ring's View normal to). Release notes go to the lead, one line each.
 - **Rulings:** a new Gear moves with the first drag (live's dead first drag is its fault; note live2's typed "1" take in live_defects). INSERT-RESULTS-AS-LIST-DEAD
   and ASM-INSERT-CONFIG-NUMBER-FIXED are look's. Older files' Pin slots and X/Y-limited mates keep their old axes until type or connectors change.
 - **spark, set aside by the lead:** psui-al, psui-app, psui-ht, psui-entry (en/run.log), 335992 (25 takes, "PLAY-DONE"), psui-nv ("NV-DONE": replay a miss once, then
   file and fix). After the 25 takes: tick per take, land psui-play2n c08d02e05c, tell qa.
-- **Open at live2:** hm1228-asm-linkedsub-rows (Properties…, Where used… of ASM-LINKED-SUBASM-MENU-ROWS); draglim-ball (the ball's 78 mm); -pin / -pinlim / -planar t2;
-  drw-inversion2; paneledit4 t2, panelsketch / panelrect t2; appsel3 t2; fblend-side2; rp517-*; DRW-OUT-OF-DATE-OTHER-TAB; hm1229-drw-twops;
-  whether Replace… clears a version picked before.
-- **Later:** 7797533200 after cfgasm4 t2; replays for tk3 and hm1221-userflow3; hm1227-cfg-mass4 s8; hm1227-rowmenu-ps s154/155 is live's fault, note at the take;
-  SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded and wait for takes or replays.
+- **Also open at live2:** hm1228-asm-linkedsub-rows, -draw, -used; DRW-OUT-OF-DATE-OTHER-TAB; drw-inversion2; paneledit4 t2, panelsketch / panelrect t2; appsel3 t2;
+  fblend-side2; rp517-*; hm1229-drw-twops; whether Replace… clears a version picked before.
+- **Replays still owed:** hm1225-drw-breakdrag (s27, s34), hm1226-asm42-seed58, boxhist -n0 -n1 -pp1 -pp2, pointpick, tk3's, hm1221-userflow3 (s109 too), hm1227-cfg-mass4 s8;
+  7797533200 after cfgasm4 t2. SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
 - **How to run:** tests on ymini (one ticket, at most 40 min, target psui-undo), pictures and takes on spark through ~/bin/slot, nothing new on vibe2.
   Worktrees psui-bom, psui-next3 (code), psui-handoff (docs).
