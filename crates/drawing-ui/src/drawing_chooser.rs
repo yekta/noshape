@@ -670,9 +670,11 @@ impl DrawingEditor {
         .detach();
     }
 
-    /// Replace… of a reference (its `part`) or of a BOM table's assembly: the chooser, its studios at their defaults.
+    /// Replace… of a reference (its `part`) or of a BOM table's assembly: the chooser at the current document, its studios at
+    /// their defaults (live hm1227-drw-replace-other2).
     pub(crate) fn open_replace_chooser(&mut self, source: TabId, part: Option<Option<BodyId>>, assembly: bool, cx: &mut Context<Self>) {
         self.chooser.studio_config.clear();
+        self.chooser.other = false;
         self.insert.replace = Some(source);
         self.insert.replace_part = part;
         self.insert.chooser = Some(assembly as u8);
