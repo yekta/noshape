@@ -30,7 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 13:27 UTC)
+## Newest (12-28 13:43 UTC)
+- **vibe2:** my drawing-ui run (dbl.log, wrapper 2922807) has had the build slot since 13:32 and was still compiling dependencies at 13:42. **Green: one line to the lead.** Nothing else on vibe2. 1eb4f2974d and 50de5c8b12 are queued to land.
+- ymini2 is back (restarted 13:36, its queue is empty; core first, one ticket of at most 40 min). I need nothing there.
+- **spark, psui-pl running:** asl: scene 139, app-core 735 ok; assembly-ui 368 ok and 1 red, a wrong count in my own test (`a_gear_relations_ok…`: an opened relation adds no row, so "Mate features (1)"). Mended on **psui-asmlook = 6e9da625b6** and in al/src; al.sh runs it again as piece `asg`. If "AL-DONE" comes without asg, noheld and held (the round that ran at 13:43 has the old script), delete al/done on spark and start unit psui-pl again.
+- **psui-heldlook = e0bccbb06e** (psui-next3 checked out, clean, parked), two commits on psui-lk2: 88068491cd DRW-HELD-DATUM-LOOK (a held datum stays orange, a hovered one lights the edge it stands on; live2 13:33, heldlook t1; **land only after t2**; note "A datum stays highlighted while you drag it, and shows the edge it stands on under the pointer.") and e0bccbb06e the replay's reader (a hovered dimension's tan box and a held datum's ink inside a view read EDGE; raddrag2, orddrag2, datumdrag; no note). Pieces in al.sh: noheld (red), held (green).
+- psui-lk2 (864cf124de) stands on the old psui-asmlook: rebase it onto 6e9da625b6 (then heldlook onto it) before landing.
+- Tickets: UNITS-PRESSURE-SEED ticked, DRW-HELD-DATUM-LOOK new (a3a00f3b17); DRW-EDGE-UNDER-POINTER-TAKES explained (psui-ticks5, landing). No other open psui ticket could be coded without live2.
+- live2: hm1228-asm-insert-cfgvar t1 is next on its lane 2.
+## Before that (12-28 13:27 UTC)
 - 13:27: psui-lk2 (864cf124de) also has the player's empty pixel (PLAYER-EMPTY-PIXEL-NEW-LOOK), style check ok, its tests are in al.sh on spark
   (pieces lkm, lkp, nolk). Custom colours match live2's custupd / custcolor2. ASM-INSERT-CONFIG-NUMBER-FIXED waits for live2 (relay 13:23).
 - **Queued:** psui-dblclk 1eb4f2974d (from psui-handoff, 13:08) and **psui-asm8 50de5c8b12** (the five Pin slot commits on main, from psui-next3, 13:15; bad52a06 had failed at 13:04 on a rebase conflict). Precheck and style_guard passed. On main, psui-asm8: `ticks.py docs/TICKETS.md pin <sha>`, assembly-behaviour.md:436 (the removed test's name), and tell the lead about older files' axes.
@@ -197,17 +205,6 @@ All for 0.4.121 is QUEUED, nothing of it left to code. A failure comes first; as
 - **SPLIT-SKETCH-PICKS:** the start names the sketch "Cut lines" and the label looks the name up; no fault found by reading, sp490 a/c are in the batch's replays. **DRW-SYMBOL-DRAG:** both parts are on main (66c8db3d8e, e001a72eb3), four symdrag takes in the batch: match, then tick. **FILLET-BOX:** the take, corrected; the app untouched.
 - **vibe2's compile check of the five (v0) found one error,** in psui-nested (assembly_panels.rs check_external_updates: `own` moved in the loop). Fixed on psui-merge5 (f78d3ca446, parked/psui-merge5); cherry-pick it into psui-nested. v0 was started again ("END check rc").
 - Next: landings as runs report (play1 0cdaad22 was in its last check; play2n, drwro after "PLAY-DONE"; then tell qa); qa's ASM-INSERT-FIRST-ZOOM once it's in TICKETS; then the open P3s at TICKETS ~240-248.
-## Before that (12-28 06:34 UTC)
-- **Lead ~06:30: tickets while runs wait, fix and test each, all in ONE ticket; finished branches land first when a run reports; a missing live take is asked in REQUESTS.md:** ASM-INSERT-ROWS-SELECTED, DRW-CALLOUT-BARE-DRAG-TEXT, FILLET-BOX-TAKES-TWO, SPLIT-SKETCH-PICKS-WRONG-SKETCH, DRW-SYMBOL-DRAG's two open parts.
-- **psui-tk1 = 2465f04cec** (from main, parked, NOT compiled): callout fix c7bbfab53f taken out of explode (drop it there on the rebase) + ASM-INSERT-ROWS-SELECTED (`start_placing` selects only `ids`; asserted in `escape_drops_only_the_last_row_picked`, to be seen red without the line; `parts_picked_row_by_row_are_dropped_together` must stay green).
-- **FILLET-BOX-TAKES-TWO**, read so far: probably the take. Live's script put the box 12 px round model points (15,0,10) and (25,0,10); ours replays live's window pixels (1173,522)-(1118,489) in another layout. Change its s5 `ours` to from {"world":[25,0,10],"dpx":[12,12]}, to {"world":[15,0,10],"dpx":[-12,-12]} and replay it (the runner's drag must honour dpx on both); one edge = tick, else look in the app. ev1214-ps-no-tool-box-select-right-to-left has fixed pixels too.
-- **SPLIT-SKETCH-PICKS-WRONG-SKETCH**: start "block-cutline" in tests/ui-parity/starts.json: look first whether its sketch is NAMED "Cut lines" there (ui_parity::build_start); live's chip "Edges of Cut lines"; ours' label is feature_dialog.rs ~2462 / mod.rs ~2406 (fname).
-## Before that (12-28 06:19 UTC)
-- **Player fault (a)** = psui-play1 (0cdaad220f, TAKE-CFG29-TAB): QUEUED to land. **(b)** = psui-play2n (c08d02e05c, on top of play1, checked out in psui-next3, parked): the cause was the drag's START above the canvas (live pressed at y 4), not its end. Test, app and five replays on spark: user unit psui-pl (~/tmp/psui/pl, lines come to /root/psui-scratch/pl.log, unit psui-plw, "PLAY-DONE"). Green: `landst.sh psui-next3 psui-play2n`; then tell qa both are on main.
-- **DRW-VERSION-EDITS-SHOWN** = psui-drwro (from main, checked out in psui-handoff, parked): `commit` keeps the sheet when the document refuses the edit. In the same spark ticket: `drw0` red wanted, `drw` ok wanted. Green: land alone, tick the ticket; note "A drawing opened in a version no longer shows edits it doesn't keep." cfg2b's `commit_as` needs the same on its rebase.
-- **psui-cfg2b** took old cfg2's place in ymini2's queue (c1.log; c2run.sh; "STARTED part 1/2"; no1-no4 must be red; docs to out/AGENT_API-cfg2b.md). Lands only after live2's answer. n1/x1/r1 follow it.
-- Next: ASM-INSERT-ROWS-SELECTED after psui-rel; cfgedit, then explode onto cfg2b once that compiles.
-
 ## 04:19
 - **psui-v0 (vibe2, v0.log)** is the compile check of all five (psui-bom = psui-merge5, re-merged 04:12): waits for the lead's ~/land/hold to go, qa's apps to end and 14 GB; gives up after 6 h.
 - **psui-cfg2 = 78dd700e09** (compile fix in, on the newest psui-rel; Replace… opens at the current document, replace-other2 t1/t2), **psui-cfgedit = 8f81490c9d** on it, **psui-nested = a4474dd4a7** (Update all makes no version of the document it runs in, e2e extended; live asked, relay 04:04). n1src/c1src: n1.sh archives nested when it starts; c1's source on ymini2 has the same crates code but psui-rel's last commit.
