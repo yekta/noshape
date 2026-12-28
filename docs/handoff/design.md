@@ -2,7 +2,16 @@
 
 
 
-## 04:26 UTC 28 Dec (newest)
+## 04:38 UTC 28 Dec (newest)
+
+- Tip `cbe6e855a9`: the ruler leaves out what lies behind a dialog (red13's one red test, Variable Studio's `stands_on_the_scale`, measured the page's
+  rows behind Import variable); drawn icons for the last typed signs (mass axes, Customize's sled, Import's "?", Appearance's "+"). In the pictures' tree too.
+- red13: assembly 357 green, Variable Studio 17 of 18 (fixed above); red15 (syncs by itself when it starts) now begins with Variable Studio and mass properties again.
+- Every "?" and every bare icon button is done. Still typed: where_used.rs, release_workflow.rs (look), Drawing's "+", "≡", "↙" (psui).
+- `deadbtn.py` lists controls without a click. One real: "Custom colors +" in the Part Studio's Appearance does nothing, in Classic too (a drawing's saves the colour);
+  what live does there isn't recorded. Inspection's "⋯" opens an empty box in live, so it stays.
+
+## 04:26 UTC 28 Dec
 
 - Tip `b87d44993d` (branch `agent/design-typed`), not compiled yet; syntax and guard pass. Pictures' tree merged and synced to spark, code synced to ymini2.
 - **App build** (unit design-app, `nxapp.log`): first in spark's build queue (ticket 147359), starts after psui's replays, about 05:00. Its
