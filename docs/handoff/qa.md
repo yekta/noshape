@@ -7,7 +7,16 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 22:12; wins over everything below)
+## START HERE, NEWEST (12-28 23:40)
+
+- **0.4.121 is done:** Mac mini install GO (22:14), films 3 of 3, last long recordings (22:44) nothing worse that isn't a ticket.
+- **0.4.122:** everything is in /root/qa-scratch/compat/checks-0.4.122.md (what to check, results on greens, known differences). Verdict to the lead by 04:30 UTC, full run 02:30 (timer qa-at0230), checks on each green until 02:20 (unit qa-lands122; items-0.4.122.txt says which commit starts which check).
+- **New checks (run122.sh starts them):** fold (old Offsets), slotopen (old slots), clipw (sweep crash), fields (dialog fields), clover (an Offset that takes all memory, v0.4.120 too), editlate three times, iconlook3.sh and iconedge.py (look's edges, unit qa-iconedge).
+- **Memory:** a check of mine took 24 GB here at 23:29 and earlyoom closed live2's Chromes and t3. Every check now runs in a scope of 9 GB; a loose one goes through `systemd-run --scope -p MemoryMax=9G -p MemorySwapMax=512M`.
+- **Waiting:** unit qa-prep122c (v0.4.120's app draws the 17 slots into v122/slots120*, fields in low windows), alert when it ends. Without v122/slots120.json slotopen says NOT MEASURED.
+- **Tickets of the evening:** SUBASM-MENU-SAME-CONFIG, RIGID-TOGGLE-NO-NAME, NOTE-PANEL-CHECK-CUT, NOTE-STATE-BEHIND-SHEETS, REPLICATE-RP517-LEFT (psui), ICON-EDGES-DARK (look).
+
+## Before that (12-28 22:12; wins over everything below)
 **1. v0.4.121 is out (21:51:26) and passed install and update on all three systems** (told the lead 21:55: update card's Restart 0.4.120 -> 0.4.121, document, part and drawing the same). All three films (from 0.4.118, from 0.4.120, 0.4.121 itself) passed on 3 of 3 systems (22:11). Left, write to the lead only if something is wrong: qa-mac121 (the real Mac mini, waits in ymini2's slot) -> compat/rel-0.4.121-mac.log; the released command line at the end of rel-0.4.121-install.log (unit qa-relnext).
 - Verdict 0.4.121, NOT PLAYED: PICK's 4 long ones until ticket j (unit qa-spark121j, 3699982 -> spark-j.txt), 49 SKASM-AROUND-MATE, most of DESIGN-DIALOGS, 19 of RELATED-DRAG, SKETCH's 20 second recordings: from 02:30 on 0.4.122's main.
 **2. 0.4.122: verdict to the lead by 04:30 UTC (cut 05:00); earlier only what stops the release.** Rows and results: compat/checks-0.4.122.md. Passed on greens: core's sweep, Replicate numbers, the view behind the toolbar, the update helper on Linux, flat icons by script.
