@@ -1,6 +1,6 @@
 {
- "name": "sketch-offset-circle-inward",
- "about": "Offset a circle inward (click at (7,0))",
+ "name": "hm1226-re-sketch-offset-too-large-inward--t2",
+ "about": "Offset a r5 circle inward, 8 typed (bigger than the radius): error or flips? (recorded again: the pointer travels)",
  "area": "psui",
  "source": "live depth batch 6: sketching (11-27)",
  "start": "empty",
@@ -34,7 +34,7 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     10,
+     5,
      0
     ]
    }
@@ -55,19 +55,28 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     10,
+     5,
      0
     ]
    }
   },
   {
-   "do": "click",
+   "do": "hover",
    "on": {
     "sketch_point": [
-     7,
+     2,
      0
     ]
-   }
+   },
+   "ms": 600
+  },
+  {
+   "do": "type",
+   "text": "8"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
   },
   {
    "do": "key",

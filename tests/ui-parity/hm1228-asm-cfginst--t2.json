@@ -1,0 +1,1113 @@
+{
+ "name": "hm1228-asm-cfginst--t2",
+ "about": "psui 12-28 04:19 (2): Part 1 with Material Steel and Mass 0.5 kg configured in Large: Properties\u2026 of an instance in Large and of one in Small, and what Save (Title 1) writes back",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "config-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Large"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1731,
+     94
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add property"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Material"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add property"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Mass"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "px": [
+     1377,
+     193
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Select box activate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Steel"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "steel"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "px": [
+     1557,
+     193
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "0.5 kg"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "halfkg"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ins1-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ins1"
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ins2-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ins2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/asmopen.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/asmpickL.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "chg-Large"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "chg-Large-ok"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "L"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "L-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "L-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Title 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "from instance"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "L-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Save"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "L-saved"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "L-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "L-again-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "L-again-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "S"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "S-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "S-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "S-save"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "S-save-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "S-save-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Title 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "from small"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "S-save-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Save"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "S-save-saved"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "S-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "S-again-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "S-again-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "L-third"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "L-third-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "L-third-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "studio"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "studio-L"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "studio-L-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "studio-L-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Small"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "studio-S"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Material"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "studio-S-material"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mass"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "studio-S-mass"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfginstrd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  }
+ ],
+ "config_data": true
+}
