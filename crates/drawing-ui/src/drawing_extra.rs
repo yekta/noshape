@@ -1053,8 +1053,8 @@ impl DrawingEditor {
                     text.push(self.sheet_table_label(s, t, cx).0);
                 }
             }
-            // (Not over an open Reference manager: live reads that one then.)
-            if self.ref_manager.is_none() {
+            // (Not over an open Reference manager or Note editor: live reads that one then.)
+            if self.ref_manager.is_none() && !matches!(self.panel, Some(Panel::Note { .. })) {
                 crate::ui_script::note_dialog_pinned(|| serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text }));
             }
         }

@@ -4874,6 +4874,34 @@ fn two_parts_document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mu
     path
 }
 
+/// Live hm1227-asm-rigid-more (t1, t2): the "Select instances with same … configuration" rows are a part's only; a configured
+/// subassembly and a whole Part Studio have Change configuration… without them.
+#[gpui::test]
+fn only_a_part_selects_the_instances_of_its_configuration(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "same-config-rows", |ctx| {
+        call(ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "tab": "Sub" }));
+        for tab in ["Part Studio 1", "Sub"] {
+            call(ctx, "config_add_input", json!({ "tab": tab, "kind": "list", "name": "Size" }));
+            call(ctx, "config_add_option", json!({ "tab": tab, "input": "Size", "name": "Large" }));
+        }
+        call(ctx, "assembly_insert", json!({ "source": "Sub", "tab": "Assembly 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "tab": "Assembly 1" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let menus: Vec<(bool, Vec<String>)> = cx.update(|cx| {
+        let v = view.read(cx);
+        let instances = &v.assembly(cx).unwrap().instances;
+        instances.iter().map(|i| (matches!(i.source, noshape_model::assembly::InstanceSource::Part { .. }), labels(&v.instance_menu(i.id, false, cx)))).collect()
+    });
+    assert_eq!(menus.iter().filter(|(part, _)| !part).count(), 2, "the subassembly and the whole Part Studio");
+    for (part, rows) in menus {
+        assert!(rows.iter().any(|r| r == "Change configuration…"), "{rows:?}");
+        assert_eq!(rows.iter().filter(|r| r.starts_with("Select instances with same")).count(), if part { 2 } else { 0 }, "{rows:?}");
+    }
+}
+
 /// Interference detection never says "No interferences" when a pair couldn't be computed: the dialog names the pair, the
 /// reason in its tooltip, under live's red bubble (INTERFERENCE-ERROR-SAYS-NONE: two parts sharing 1,155 mm³ read as none).
 #[gpui::test]

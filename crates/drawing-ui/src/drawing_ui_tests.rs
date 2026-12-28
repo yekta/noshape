@@ -1395,6 +1395,39 @@ fn the_view_simplification_list_is_in_lives_order(cx: &mut TestAppContext) {
     assert_eq!(labels, Some(["None", "Absolute", "Ratio to studio", "Ratio to part", "Auto"].map(String::from).to_vec()));
 }
 
+/// Live hm1228-drw-massnone: the Note panel stands above its note while all of it fits under the toolbar, else below it.
+#[gpui::test]
+fn the_note_panel_never_opens_half_under_the_toolbar(cx: &mut TestAppContext) {
+    let (window, editor) = drawing(cx, "note-panel-top");
+    real_sheet(cx, window, &editor);
+    let (top_mm, step_mm) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let top = e.current_sheet().size.size_mm().1;
+        (top, 3.0 / (e.sheet_to_local([60.0, top - 1.0])[1] - e.sheet_to_local([60.0, top])[1]).abs())
+    });
+    let mut above = Vec::new();
+    for y in (0..100).map(|i| top_mm - step_mm * f64::from(i)) {
+        let note = cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.panel = None;
+            e.open_note_panel(None, [60.0, y], w, cx);
+            f32::from(e.bounds.origin.y) + e.sheet_to_local([60.0, y])[1] as f32
+        }))
+        .unwrap();
+        draw(cx, window);
+        let edge = cx.update(|cx| f32::from(editor.read(cx).bounds.origin.y));
+        let panel = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dr-note-panel").expect("the Note panel");
+        let (top, bottom) = (f32::from(panel.top()), f32::from(panel.bottom()));
+        assert!(top >= edge - 1.5, "a note at {y} mm: the panel's top {top} is over the window's {edge}");
+        if bottom <= note {
+            above.push(top - edge);
+        } else {
+            assert!(top >= note, "a note at {y} mm ({note}): the panel is over it, {top} to {bottom}");
+        }
+    }
+    let least = above.iter().copied().reduce(f32::min).expect("a note low enough has it above");
+    assert!(least < 6.0, "above as soon as it fits: {least} px were left");
+}
+
 /// Live note-opts-1119 (border/z*.png; dom drawing-titleblock-dblclick's select): a flag note's Border size lists Tight
 /// fit, then 1 to 5 Characters.
 #[gpui::test]
