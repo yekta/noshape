@@ -7608,6 +7608,11 @@ impl SketchEditor {
                 // (A spline's handle is its tip: live2 spot-repeat-selfix s133, the spline and its handle "Min dist".)
                 let kind = |e: EntityId| match (sk.point(e).or_else(|| tip(e)), sk.curve(e)) {
                     (Some(p), _) => Some(Pick::Point(p)),
+                    // A plane seen edge-on has no ends (100 m each way).
+                    (_, Some(Curve2::Line { a, b })) if is_plane(e) => {
+                        let beyond = (b - a).normalize_or_zero() * 100.0;
+                        Some(Pick::Segment(a - beyond, b + beyond))
+                    }
                     (_, Some(Curve2::Line { a, b })) => Some(Pick::Segment(a, b)),
                     (_, Some(Curve2::Circle { center, radius })) => Some(Pick::Round(Round { center, radius, start: 0.0, sweep: TAU })),
                     (_, Some(Curve2::Arc { center, radius, start_angle, end_angle })) => {
@@ -7624,7 +7629,7 @@ impl SketchEditor {
                 }
                 let (Some(ka), Some(kb)) = (kind(*a), kind(*b)) else { return line_meets_curve(sk, *a, *b, units).or_else(|| line_meets_curve(sk, *b, *a, units)).unwrap_or_default() };
                 let min_max_center = |(min, max): (f64, f64), center: f64| vec![("Min dist".into(), len(min)), ("Max dist".into(), len(max)), ("Center dist".into(), len(center))];
-                match (ka, kb) {
+                let mut rows = match (ka, kb) {
                     (Pick::Point(p), Pick::Point(q)) => one("Min dist", len((q - p).length())),
                     (Pick::Point(p), Pick::Segment(l0, l1)) | (Pick::Segment(l0, l1), Pick::Point(p)) => one("Min dist", len(segment_distance(p, l0, l1))),
                     (Pick::Point(p), Pick::Round(r)) | (Pick::Round(r), Pick::Point(p)) => min_max_center(r.extremes_from(p), (p - r.center).length()),
@@ -7633,14 +7638,14 @@ impl SketchEditor {
                         let ((min, max), center) = (r.extremes_from_segment(l0, l1), (r.center - l0).perp_dot(d).abs());
                         // Where they meet, the angle there first and Center before Max (live maker-select-used-click-shift
                         // s10, a used line and the arc it runs into: "Intersection angle 0.000 deg", Min, Center, Max).
-                        let Some(tangent) = r.meets_segment(l0, l1).and_then(|p| (p - r.center).perp().try_normalize()) else { return min_max_center((min, max), center) };
-                        let ang = d.dot(tangent).abs().clamp(0.0, 1.0).acos();
-                        vec![
-                            ("Intersection angle".into(), format!("{} deg", noshape_units::to_fixed(ang.to_degrees(), units.angle_precision))),
-                            ("Min dist".into(), len(min)),
-                            ("Center dist".into(), len(center)),
-                            ("Max dist".into(), len(max)),
-                        ]
+                        let angle = |tangent: DVec2| {
+                            let ang = d.dot(tangent).abs().clamp(0.0, 1.0).acos();
+                            ("Intersection angle".into(), format!("{} deg", noshape_units::to_fixed(ang.to_degrees(), units.angle_precision)))
+                        };
+                        match r.meets_segment(l0, l1).and_then(|p| (p - r.center).perp().try_normalize()) {
+                            Some(tangent) => vec![angle(tangent), ("Min dist".into(), len(min)), ("Center dist".into(), len(center)), ("Max dist".into(), len(max))],
+                            None => min_max_center((min, max), center),
+                        }
                     }
                     (Pick::Round(r), Pick::Round(s)) => {
                         let (min, max) = r.extremes_from_round(&s);
@@ -7675,7 +7680,12 @@ impl SketchEditor {
                             one(name, format!("{} deg", noshape_units::to_fixed(ang.to_degrees(), units.angle_precision)))
                         }
                     }
+                };
+                // A plane has no farthest point (live2 hm1223-feel-flange s187: an arc and Front, "Min dist", "Center dist").
+                if is_plane(*a) || is_plane(*b) {
+                    rows.retain(|(name, _): &(String, String)| name != "Max dist");
                 }
+                rows
             }
             _ => Vec::new(),
         }
@@ -22120,6 +22130,14 @@ mod tests {
         let upright = d.sketch.add_line(v(0.01, 0.01), v(0.01, 0.03));
         ed.selection = vec![upright, plane];
         assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), vec![("Perp line and plane angle".to_string(), "90.000 deg".to_string())]);
+        // An arc below Front and one past the drawn trace's end: no farthest point, the plane going on (live2
+        // hm1223-feel-flange s187: "Min dist 15.007", "Center dist 0.000").
+        for (x, picks_plane_first) in [(0.0, true), (0.0, false), (0.2, true)] {
+            let arc = d.sketch.add_arc(v(x, 0.0), v(x - 0.0264, -0.015), v(x + 0.0264, -0.015));
+            ed.selection = if picks_plane_first { vec![plane, arc] } else { vec![arc, plane] };
+            let want = [("Min dist", "15.000 mm"), ("Center dist", "0.000 mm")].map(|(n, t)| (n.to_string(), t.to_string()));
+            assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), want, "{x} {picks_plane_first}");
+        }
     }
 
     /// Live sk2-1121 dim-circle-centres: a circle's centre picked by Dimension shows Construction active; a line's end
