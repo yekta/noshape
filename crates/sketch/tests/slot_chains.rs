@@ -89,8 +89,18 @@ fn check(sk: &Sketch, ids: &[EntityId], curves: &[EntityId], width: f64, corner:
     assert!((area - want).abs() < want * 1e-5, "{what}: area {area}, not {want}");
 }
 
-/// Slot, then its Ø small to large and back, twice.
+/// The path's own points: ends and centres.
+fn points(sk: &Sketch, ids: &[EntityId]) -> Vec<DVec2> {
+    let of = |id: &EntityId| {
+        let (a, b) = sk.endpoints(*id).unwrap();
+        [Some(a), Some(b), sk.entity(*id).unwrap().center()]
+    };
+    ids.iter().flat_map(of).flatten().map(|p| sk.point(p).unwrap()).collect()
+}
+
+/// Slot, then its Ø small to large and back, twice: the path stays where it was drawn.
 fn slot_and_resize(sk: &mut Sketch, ids: &[EntityId], widths: &[f64], corner: impl Fn(f64) -> f64, what: &str) {
+    let drawn = points(sk, ids);
     let (curves, caps) = sk.slot_chains(ids, widths[0] * MM).unwrap_or_else(|e| panic!("{what}: {e}"));
     assert_eq!(caps.len(), 1, "{what}: only the end cap takes the width");
     check(sk, ids, &curves, widths[0] * MM, corner(widths[0] * MM), &format!("{what}, as made"));
@@ -99,6 +109,8 @@ fn slot_and_resize(sk: &mut Sketch, ids: &[EntityId], widths: &[f64], corner: im
         sk.set_dimension_value(d, w * MM).unwrap();
         assert!(sk.solve().is_solved(), "{what} at {w}");
         check(sk, ids, &curves, w * MM, corner(w * MM), &format!("{what} at {w}"));
+        let moved = points(sk, ids).iter().zip(&drawn).map(|(a, b)| a.distance(*b)).fold(0.0, f64::max);
+        assert!(moved < 1e-7, "{what} at {w}: the path moved by {} mm", moved / MM);
     }
 }
 
@@ -226,6 +238,52 @@ fn a_corner_with_an_arc_is_rounded_outside_and_trimmed_inside() {
             PI * h * h / 4.0 - covered_twice
         };
         slot_and_resize(&mut sk, &ids, &[6.0, 1.0, 10.0], corner, "a corner");
+    }
+}
+
+/// Two arcs that meet at a bend (live2 hm1228: 9.83° and 35°), the second turning on or back: round the vertex outside,
+/// trimmed inside.
+#[test]
+fn a_bend_between_two_arcs_is_rounded_outside_and_trimmed_inside() {
+    for (bend, turn, clockwise) in [(9.83, 1.0, false), (9.83, -1.0, true), (-9.83, 1.0, true), (35.0, 1.0, true), (35.0, -1.0, false), (-35.0, -1.0, true)] {
+        let (joint, sweep) = (v(30.0, 0.0), 100.0_f64);
+        let on = DVec2::from_angle((-90.0_f64 + bend).to_radians());
+        let c = joint + on.perp() * 20.0 * turn;
+        let end = c + DVec2::from_angle((sweep * turn).to_radians()).rotate(joint - c);
+        let (a, b) = if turn > 0.0 { (joint, end) } else { (end, joint) };
+        let pieces = [Piece::Arc { centre: DVec2::ZERO, a: joint, b: at(DVec2::ZERO, 30.0, sweep), clockwise }, Piece::Arc { centre: c, a, b, clockwise: !clockwise }];
+        let (mut sk, ids) = draw(&pieces, false);
+        for id in &ids {
+            sk.add_constraint(ConstraintKind::Fix { entity: *id }).unwrap();
+        }
+        // The outer wedge round the vertex more, the part both bands cover on the inner side less.
+        let covers = |centre: DVec2, from: DVec2, p: DVec2, h: f64| {
+            let (r, d) = ((from - centre).length(), p - centre);
+            let turned = (from - centre).angle_to(d).rem_euclid(2.0 * PI);
+            (d.length() - r).abs() < h && turned < sweep.to_radians()
+        };
+        let corner = |w: f64| {
+            let (h, n) = (w / 2.0 / MM, 600);
+            let cell = 2.6 * h / n as f64;
+            let both = (0..n * n).filter(|i| {
+                let p = joint + v((i % n) as f64 + 0.5, (i / n) as f64 + 0.5) * cell - DVec2::splat(1.3 * h);
+                covers(DVec2::ZERO, joint, p, h) && covers(c, a, p, h)
+            });
+            (h * h * f64::abs(bend).to_radians() / 2.0 - both.count() as f64 * cell * cell) * MM * MM
+        };
+        slot_and_resize(&mut sk, &ids, &[6.0, 1.0, 10.0], corner, &format!("a bend of {bend}°, turning {turn}"));
+    }
+}
+
+/// qa's S of two arcs, drawn either way, its joint tangent or only joined: slotted at 20 mm and made narrow, the path
+/// stays put.
+#[test]
+fn an_s_of_two_arcs_stays_where_it_is() {
+    for k in 0..8 {
+        let first = Piece::Arc { centre: DVec2::ZERO, a: v(15.0, 0.0), b: v(0.0, 15.0), clockwise: k & 1 != 0 };
+        let second = Piece::Arc { centre: v(30.0, 0.0), a: v(15.0, 0.0), b: v(30.0, -15.0), clockwise: k & 2 != 0 };
+        let (mut sk, ids) = draw(&[first, second], k & 4 != 0);
+        slot_and_resize(&mut sk, &ids, &[20.0, 1.2, 0.3, 4.0, 0.8], |_| 0.0, &format!("an S, case {k}"));
     }
 }
 
