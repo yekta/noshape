@@ -105,11 +105,14 @@ impl MixedCorners {
 /// At corners whose third edge isn't picked, the convex rounds roll round the concave ones and off the part along that
 /// edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face). There too where two convex picks in
 /// line end at a concave one, the fourth edge not picked.
+/// Where that third edge is concave too (the wall stands out past the face below the convex pick), the other way round:
+/// the concave rounds roll on round the convex ones until that face ends them (live's duct-1227).
 fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {
-    super::blend_section::with_tools_work(corners.work(), || concave_rounds_first(ev, bi, edges, spec, corners))
+    super::blend_section::with_tools_work(corners.work(), || rounds_in_turn(ev, bi, edges, spec, corners, true))
 }
 
-fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {
+/// [`concave_first`]; `may_turn`: the convex rounds first where live has them so, the concave ones first where that fails.
+fn rounds_in_turn(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners, may_turn: bool) -> FResult<Option<bool>> {
     let before = ev.ctx.bodies[bi].clone();
     let shape = &before.shape;
     let Some(links) = TangentLinks::new(shape) else { return Ok(None) };
@@ -130,17 +133,20 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
                 || beside_unpicked && in_line(ve)
         })
         .collect();
-    let square = |ve: &[u32]| {
-        let Some(&c) = ve.iter().find(|e| convexity.get(&(**e as usize)) == Some(&-1)) else { return false };
+    let square = |ve: &[u32], first: i32| {
+        let Some(&c) = ve.iter().find(|e| convexity.get(&(**e as usize)) == Some(&first)) else { return false };
         let Ok(k::Curve::Line { direction, .. }) = links.edges[c as usize].edge_info().map(|i| i.curve) else { return false };
         let mut others = ve.iter().filter(|e| **e != c && (ve.len() == 3 || convexity.contains_key(&(**e as usize)))).map(|&e| &links.edge_faces[e as usize]);
         let (Some(a), Some(b)) = (others.next(), others.next()) else { return false };
         a.iter().filter(|f| b.contains(f)).any(|&f| matches!(links.faces[f as usize].face_surface(), Ok(k::Surface::Plane(p)) if p.normal.normalize().cross(direction.normalize()).length() < 1e-6))
     };
-    let (concave, convex): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] < 0);
-    // (Before OCCT only where the concave rounds are straight and so quickly cut: one lofted round c2-rib-wrap's bent rib took 0.9 s.)
     let straight = |e: &usize| matches!(links.edges[*e].edge_info().map(|i| i.curve), Ok(k::Curve::Line { .. }));
-    if corners == MixedCorners::ThirdUnpickedSquare && !concave.iter().all(straight) {
+    let third_concave = |ve: &[u32]| ve.len() == 3 && ve.iter().map(|&e| e as usize).find(|e| !convexity.contains_key(e)).is_some_and(|e| links.convexity(e) < 0);
+    let turned = may_turn && corners == MixedCorners::ThirdUnpickedSquare && edges.iter().all(straight) && mixed.iter().all(|ve| third_concave(ve) && square(ve, 1));
+    let first = if turned { 1 } else { -1 };
+    let (before_others, others): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] * first > 0);
+    // (Before OCCT only where the first rounds are straight and so quickly cut: one lofted round c2-rib-wrap's bent rib took 0.9 s.)
+    if corners == MixedCorners::ThirdUnpickedSquare && !before_others.iter().all(straight) {
         return Ok(None);
     }
     // (A straight edge's section is set against its faces' tangents: beside a curved wall it's off by the wall's bend, the
@@ -149,12 +155,12 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
     if beside_unpicked && !edges.iter().all(between_planes) {
         return Ok(None);
     }
-    if mixed.is_empty() || (corners == MixedCorners::ThirdUnpickedSquare && !mixed.iter().all(|ve| square(ve))) || convex.iter().any(|e| convexity[e] == 0) {
+    if mixed.is_empty() || (corners == MixedCorners::ThirdUnpickedSquare && !mixed.iter().all(|ve| square(ve, first))) || others.iter().any(|e| convexity[e] == 0) {
         return Ok(None);
     }
-    // (Each convex edge found again by its middle: the concave rounds only cut them back at their ends.)
-    let middles: Vec<DVec3> = convex.iter().filter_map(|&e| links.edges[e].edge_info().ok().and_then(|i| links.edges[e].point_at(0.5 * (i.first_param + i.last_param)).ok())).collect();
-    if middles.len() != convex.len() {
+    // (Each other edge found again by its middle: the first rounds only cut them back at their ends.)
+    let middles: Vec<DVec3> = others.iter().filter_map(|&e| links.edges[e].edge_info().ok().and_then(|i| links.edges[e].point_at(0.5 * (i.first_param + i.last_param)).ok())).collect();
+    if middles.len() != others.len() {
         return Ok(None);
     }
     let bodies = ev.ctx.bodies.len();
@@ -164,14 +170,17 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
             ev.ctx.bodies.remove(bi + 1);
         }
         ev.ctx.bodies[bi] = before.clone();
+        if turned {
+            return rounds_in_turn(ev, bi, edges, spec, corners, false);
+        }
         Ok(Some(false))
     };
     // (Two concave picks round an outside corner, as a flush gusset's foot: their rounds run on to a mitre, where sections end
     // in caps.)
     let mitred = beside_unpicked
         && links.vertex_edges.iter().any(|ve| ve.len() == 3 && ve.iter().filter(|&&e| convexity.get(&(e as usize)) == Some(&-1)).count() == 2 && ve.iter().any(|&e| !edges.contains(&(e as usize)) && links.convexity(e as usize) == 1));
-    let rounded = mitred && rounds_with_mitres(ev, bi, &concave, spec.r1).is_ok();
-    if (!rounded && super::blend_section::section_blend(ev, bi, &concave, spec).is_err()) || ev.ctx.bodies.len() != bodies {
+    let rounded = (mitred || turned) && rounds_with_mitres(ev, bi, &before_others, spec.r1).is_ok();
+    if (!rounded && super::blend_section::section_blend(ev, bi, &before_others, spec).is_err()) || ev.ctx.bodies.len() != bodies {
         return restore(ev);
     }
     let now = ev.ctx.bodies[bi].shape.clone();
