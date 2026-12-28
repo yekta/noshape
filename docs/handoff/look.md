@@ -1,6 +1,23 @@
-# look: handoff (2026-12-28, 16:45 UTC)
+# look: handoff (2026-12-28, 16:55 UTC)
 
-**16:45 UTC Dec 28, FIRST (wins over everything below):**
+**16:55 UTC Dec 28, FIRST: FLAT-2D-ICONS (user, 16:50; lead's brief `/root/lead-scratch/relay/look-flat-icons-1228.md`, read it again). The mesh waits behind it, its runs go on. Aim: main by 02:30 UTC (05:00 cut).**
+- User: "Sketch and other icons doing 2d stuff doesn't need to be 2 tone. They can be single tone, they don't need to be 3d as well since they are literally 2d. For example for sketch just pen is enough".
+- **Deliver** in `/root/lead-scratch/design/icons-flat/`: one sheet of all changed icons at 18 px and at 8x, light and dark, before and after; a whole window with the sketch toolbar; the list 2D / solid with each borderline decision;
+  then report to the lead, who starts the rounding check. **Nothing goes to the user before that check.** Also check disabled, selected, menus, feature list; DESIGN.md "Icons" (solid = two-tone 3D, 2D = flat one tone) and a ruling in DECISIONS.md.
+- **Clone `/root/look-scratch/flat2d`** (sparse, branch `look-flat2d` on `2ae542b7d1`, origin = look-faults; local commit `0a4fc72ec1`, WIP, not pushed): `tools/icongen/flat.py` (pieces S lines, F fills, dot, box, ring, arrow, `clear` =
+  cuts lines open 1.5 round a sign) and `flat_art.py` (about half the drawings). **Neither has been run yet.** Take the `if False else` leftovers out of flat_art.py, and the names datum-target, save-as, show-preview-tab (no such icons).
+- **Rule I set:** an icon that shows a body or a face stays two-tone (`f2d/solid.txt`, all view cubes, mates, relations between parts, planes, hidden/shaded edges too); one made only of lines, sheets, tables, signs or text is flat. So the curve
+  features of lines alone (fit spline, bridging, routing, composite, offset, trim, edit curve, wire body) are flat; helix, projected curve, isocline, wrap stay. Red, amber, green, blue that say a state stay (fs-error, cm-errors, stack-*, labs-blue).
+- **Style:** lines 2 wide, round ends, boxes 4 to 20 with corners 2, points 2.25, 1.5 clear between pieces, ink within 3 to 21; a drawing's views are small filled shapes. Sketch = a pen alone; edit = a smaller pen over a line, so they differ.
+  Open: whether Sketch's pen is an outline (drawn now) or filled like the approved icon's pen (nearer to its solid neighbours): draw both, look, decide.
+- **Counts:** 818 files, 592 two-tone, of them 107 only need the pale role made primary (and widths 2.25, 1.5, 2.75 made 2; a one-off script, not written), 183 still to draw or decide (about 40 hatches: only their frame is pale).
+  `python3 /root/look-scratch/f2d/cover.py` prints what is still to do; `f2d/gapcheck.py` (`icons-venv/bin/python`) measures the gaps; `f2d/grid.py <folder> <png> <names file> [cols] [size]` draws a labelled sheet.
+- **Then:** the 183 (help, lock, history, search signs, hole diagrams as outlines, file types as an open page over their letters, legend, release triangles, user, tag); run flat.py into a scratch folder; checks: gaps at least 1.45, ink in the frame,
+  no two alike (`toolbars.py`), no `secondary` left in a flat icon; look at 18 px; also the one-tone fills beside them (`fix`, `appearance`, `drawing-styles`, `page-label`, `save`). A test: only solid icons may hold `secondary`.
+- The app needs no change: a file's roles decide its tones (`icon_roles.rs`). Constraint marks drawn on the sketch itself stay unless they use the same file: not checked yet.
+- Landing: worktree `/root/projects/noshape-wt/look-<topic>` from look-faults, then `landv.sh`. Mesh build kn3 was first in vibe2's queue at 16:46; the tasks bsmvm7ry5 and baik1pud8 had printed nothing at 16:54. relaywatch.sh (b0qmlx1yz) hit its time limit: look at REQUESTS.md by hand.
+
+**16:45 UTC, the mesh (wins over everything below):**
 - **NOW (lead, 14:50 and 15:22): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1), ready for bool's gate tomorrow (`gate3.sh`, started by hand). "Builds and long
   profiles belong on spark, vibe2 or ymini2 (this machine stays free)". The bodies are private: vibe2 only.**
 - **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), sources `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`: syncs first, then waits
@@ -200,26 +217,9 @@ connection and deviation analysis, exploded view, assembly section, shown mates,
 
 | Thing | Verdict |
 |---|---|
-| Mate connectors (Part Studio, assembly, snap marks) | Good: colours in both looks. Rim and dot sizes were typed in: fixed |
-| Mate icons | Good; the strokes inside the icon stay in the code, they are its drawing. Look at them in `win/aud` |
-| Mate axes, values, limits, drag values | Colours good, seen in light and dark; widths and dots typed in: fixed |
-| Move triad, Transform, arrows, angle and flange handles | Colours good; triad and Transform widths typed in: fixed |
-| Exploded lines and triad | Good, in the ink that reads on what lies behind; widths fixed |
-| Section handle, Part Studio | Good (approved in sp6-b) |
 | Section handle, assembly | **Old**: Classic's thin stroke, one flat line when hovered or dragged. Fixed: as the Part Studio's; click width as before; test added |
-| Section caps | Good (approved in sp6-b) |
-| Measure lines and labels | Colours good; line width typed in: fixed |
-| Sketch curves, constraints, dimensions, construction, projected, snap marks | Good; the tools' own preview lines had typed widths: fixed |
-| Origin, planes | Good, seen in light and dark; origin's size fixed |
-| Faces, edges, points, parts hovered or picked | Good (approved earlier) |
 | Hidden edges, unshaded modes | **Too pale in light** (1.4:1): fixed, 2.2:1 (dark 2.0:1). Shaded with hidden edges: good |
-| Ghosts, previews | Good; the outline round removed material was **too pale** on parts and on light (1.2, 1.5:1): fixed, 3:1 on both |
 | Connection analysis | **Old**: colours typed in, Classic's for both looks, violet 1.2:1 on dark. Fixed: tokens, 3:1 on ground and part, held by the theme's contrast test |
-| Other analysis marks | Colours good; widths and dots fixed. Thickness and curvature scales are data: the same in every look, on purpose |
-| Box select | Good: colours and line from the theme (dash lengths in the code) |
-| Cosmetic threads | Nothing to change: the code draws no thread marks in the 3D view, only in drawings |
-| Bend lines, flat pattern | Colours good; widths fixed |
-| Debug marks of custom features | Good; widths and dots fixed |
 | Points of patterns, routing curves, custom features | Colours good; sizes stay in the code: they are also the click area |
 | Round marks | Round: at most about 0.1 px off a true circle at their size |
 | Lines that aren't a sketch's or a part's edge (measure, triads, turn arcs, exploded, analysis, bends) | **Old**: in steps, sketch lines and edges smooth. Fixed in the line shader, New only (`f7cc1b006a`) |
