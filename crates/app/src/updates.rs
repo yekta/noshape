@@ -10,6 +10,7 @@
 
 use crate::os_ui as os;
 use crate::theme::p;
+use crate::window_place::OpenDocument;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -213,10 +214,15 @@ fn download(setup: Arc<Setup>, release: Release, cx: &mut AsyncApp) {
 /// Restart into the new version: the open documents (saved with every edit) are listed for it to reopen, the
 /// helper waits for this process to end, swaps the install and starts it.
 fn restart(cx: &mut App) {
+    // After the click's own window update: that window is asked for its place too.
+    cx.defer(restart_now);
+}
+
+fn restart_now(cx: &mut App) {
     let Some(staged) = cx.global::<Updates>().staged.clone() else { return };
-    let docs: Vec<String> = cx.try_global::<crate::files::OpenDocs>().map(|o| o.0.keys().map(|p| p.display().to_string()).collect()).unwrap_or_default();
+    let docs = crate::window_place::open_documents(cx);
     let list = dir().join("reopen.json");
-    let written = std::fs::create_dir_all(dir()).and_then(|_| std::fs::write(&list, serde_json::to_vec(&docs).unwrap_or_default()));
+    let written = std::fs::create_dir_all(dir()).and_then(|_| std::fs::write(&list, crate::window_place::write_documents(&docs)));
     let r = written.map_err(|e| format!("{}: {e}", list.display())).and_then(|_| noshape_update::apply(&staged, &list, std::process::id()));
     match r {
         Ok(()) => {
@@ -232,10 +238,10 @@ fn restart(cx: &mut App) {
 }
 
 /// The documents a restart for an update left open (`--reopen <list>`).
-pub fn reopen_list(path: &std::path::Path) -> Vec<std::path::PathBuf> {
-    let paths: Vec<String> = std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+pub fn reopen_list(path: &std::path::Path) -> Vec<OpenDocument> {
+    let docs = std::fs::read(path).map(|b| crate::window_place::read_documents(&b)).unwrap_or_default();
     let _ = std::fs::remove_file(path);
-    paths.into_iter().map(std::path::PathBuf::from).filter(|p| p.exists()).collect()
+    docs.into_iter().filter(|d| d.path.exists()).collect()
 }
 
 fn whats_new(window: &mut Window, cx: &mut App) {

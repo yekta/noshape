@@ -124,6 +124,11 @@ fn with_workspace(path: &std::path::Path, f: impl FnOnce(&Entity<workspace::Work
 }
 
 pub fn open_document_window(path: PathBuf, create_with: Option<noshape_model::Document>, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
+    open_document_window_at(path, create_with, None, gpu, cx)
+}
+
+/// [`open_document_window`] where its window was before a restart.
+pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model::Document>, place: Option<crate::window_place::WindowPlace>, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
     if let Some(h) = cx.try_global::<OpenDocs>().and_then(|o| o.0.get(&canonical(&path)).copied())
         && h.update(cx, |_, window, _| window.activate_window()).is_ok() {
             return Ok(());
@@ -146,7 +151,7 @@ pub fn open_document_window(path: PathBuf, create_with: Option<noshape_model::Do
         Ok(s)
     };
     let title = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
-    let (handle, loading) = open_document_frame(&title, cx)?;
+    let (handle, loading) = open_document_frame(&title, place.as_ref(), cx)?;
     if cx.has_global::<OpenDocs>() {
         cx.global_mut::<OpenDocs>().0.insert(canonical(&path), handle);
     }
@@ -187,9 +192,13 @@ pub fn open_document_window(path: PathBuf, create_with: Option<noshape_model::Do
 }
 
 /// A document window with its loading state, before the document is read.
-fn open_document_frame(title: &str, cx: &mut App) -> anyhow::Result<(AnyWindowHandle, Entity<DocLoading>)> {
+fn open_document_frame(title: &str, place: Option<&crate::window_place::WindowPlace>, cx: &mut App) -> anyhow::Result<(AnyWindowHandle, Entity<DocLoading>)> {
     let title = format!("{title} — Noshape");
-    crate::os_menu::open_window(document_window_options(cx), cx, move |window, cx| {
+    let mut options = document_window_options(cx);
+    if let Some(place) = place {
+        place.apply(&mut options, cx);
+    }
+    crate::os_menu::open_window(options, cx, move |window, cx| {
         noshape_render::perf::milestone("window: created");
         window.set_window_title(&title);
         cx.new(|cx| DocLoading {
