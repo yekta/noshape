@@ -1,33 +1,33 @@
-# look: handoff (2026-12-28, 14:30 UTC)
+# look: handoff (2026-12-28, 14:56 UTC)
 
-**14:30 UTC Dec 28, FIRST (wins over everything below):**
-- **Disk (lead, 14:29; the local disk is at 83 %): do this first after the compaction.** Clear under `/root/look-scratch` what isn't needed any more: `mrest`
-  (2.3 GB), `breploc` (2.2 GB), `theme-target` (0.7 GB), and worktrees whose work has landed. Look inside before deleting, every path written out in full.
-  **mrest has one uncommitted change** (the `narrow` closure in `swap_sides`, waiting for time1s): save it with `git -C /root/look-scratch/mrest diff >
-  /root/look-scratch/swap_sides.diff` first, and check that no unit still builds from it (look-gate3l, look-late, look-kmac3b, time1s.sh). Its commit
-  `eb33e47cd3` is also `agent/look-mesh2`. Copies of private cases: list in "How to run". `breploc` holds a test program that
-  older notes below run by hand: not needed once the gate has passed.
+**14:56 UTC Dec 28, FIRST (wins over everything below):**
+- **NOW (lead, 14:50): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1): "a faster and complete mesh of those faces ready to go through bool's
+  gate tomorrow". On vibe2 or HERE (small builds here are allowed for this), own small reproductions; goggles files only here and on vibe2. What waits on spark stays queued, don't watch it.**
+  The code that closes them is in the stack `eb33e47cd3` (0 open sides on the reported bodies). Left: speed. look-gate3l is stopped (the gate is tomorrow, started by hand: `gate3.sh`).
+  Tools: `mq.sh <name>` builds clone mrest's mesher as it stands into `mq/<name>` (1.5 min); `mr.sh <a> <b> [files]` runs both by turns over `mrest/.y/slow/*.txt` and `gog/conv-*.txt`:
+  ms at qualities 6, 3, 1, "same" or DIFF. Built: `mq/head` (`eb33e47cd3`), `mq/swap` (+ the open `swap_sides` change, also `swap_sides.diff`). **Next: `bash mr.sh head swap`**: all "same"
+  and not slower -> commit it in mrest. Then: a B-spline face's whole first pass is wasted when the finished face asks for finer edge steps (`mesh` closure, `coarse_steps(.., false)`,
+  mod.rs about 660): ask earlier (`Outline.asks`, `before = true`). The new stack then needs kmac3 again (mesh-gate worktree + `agent/look-mesh2`), and brep tests + clippy (`pball5.sh`).
+- **Ticket to write (lead: "note it in the ticket"):** new look, a sketch shown over 400 dark parts of 9000 triangles costs 3 to 4 ms a frame (`ink_marks` are drawn a second time); it may stay.
+- Disk done (77 %): theme-target and breploc's old targets deleted; mrest, look-dead, look-ins are sparse (without `tests/ui-parity/live`; mrest without `tests/`). Tests need
+  `tests/ui-parity/starts.json` to compile: never leave out all of `tests/`. breploc/target is in use again (mq.sh).
 - **Orders (lead, 13:49 to 14:08):** for 0.4.122: my tickets ASM-INSERT-CONFIG-NUMBER-FIXED and DEFAULT-TOLERANCES-SEARCH-DEAD, then points 2, 6, 8, 9 of
   design's step5 list. No builds on this machine; spark is the build host; vibe2 only after 17:10. Mesh tickets wait for bool's gate tonight.
 - **Round fix `30613082`** (worktree look-mesh) queued 14:04, not on main at 14:25. Landed -> delete vibe2 `~/agents/look-keep/round`, sha to the lead. Then
   after 17:10 and with the seam test green: `git -C /root/projects/noshape-wt/look-mesh checkout -B look-seam agent/look-seam`, `landv.sh look-mesh`.
-- **`/root/look-scratch/look-dead`** (branch look-dead, HEAD `884254e897`, on `c5fc685e80` = cand/0.4.121, not on main yet). Never compiled; style guard green:
-  `572c039005` op part_default_tolerances, `8d8d61fd1e` picker's search, `e9320bb8bb` psui's results as list, then the release workflow's colours and lines,
-  the documents page (magnifier in its field, card under the side buttons), one folder icon, Preferences' texts, Compare's row inset (points 2, 6, 8, 9: coded).
-  Unit look-step5 (spark) -> `step5.finished` (check, ops tests with UPDATE_DOCS=1, UI tests, clippy): fix, rerun `step5.sh`, copy `docs/AGENT_API.md` back
-  from spark `~/agents/look-dead/src/docs/`. look-step5pics -> `win/step5`: check at 200 %, light and dark, whole windows to the lead.
-  To land: rebase on main once 0.4.121's commits are there; owners in docs/TICKETS.md about 428-433 to look, tick what is done.
-- **`/root/look-scratch/look-ins`** (branch look-ins, `44a06a5915` on `884254e897`): Insert's number and text inputs. Syntax-checked only, NOT compiled; style
-  guard green (14:28). New `assembly_insert_typed.rs`: number = QuantityInput with the
-  input's limits (red, no hover text), text = left-aligned field; a changed value left by Tab, click or Enter hides the part rows until Generate, which writes
-  the values and shows them in the workspace unit; Generate grey while typing and with a wrong value; Reset / Set to last viewed renew the fields. Test
-  `inserts_number_and_text_inputs_apply_with_generate`; ops: an assembly source's value outside its limits is refused (`source_config_in`), checked in
-  `insert_configuration_menu_and_variable_table_copy`. It follows live2's FIRST take (relay `live2-c153-0750.md` 8544); live2 asked not to code from it until the
-  repeat: **lands only when the repeat agrees.** Open there: a row / Generate / view click straight after typing (point 5), and whether the parts come back when the
-  old value is typed again (mine: no, any change waits for Generate).
+- **`/root/look-scratch/look-dead`** (branch look-dead, HEAD `884254e897`, on `c5fc685e80` = cand/0.4.121; `30613082` not on main at 14:55). The app crates' libs compile (14:34); their tests
+  not yet. `572c039005` op part_default_tolerances, `8d8d61fd1e` picker's search, `e9320bb8bb` psui's results as list, then points 2, 6, 8, 9 (points 1 and 11 were done before).
+  Units look-step5 -> `step5.finished`, look-step5pics -> `win/step5` (check at 200 %, light and dark, whole windows to the lead), look-step6 -> `step6.finished` (look-ins in the same
+  tree and target; `step6.sh now` without waiting). Don't edit look-dead's tree while they run. Failures: fix, rerun; copy `docs/AGENT_API.md` back from spark `~/agents/look-dead/src/docs/`.
+  To land: rebase on main once 0.4.121's commits are there; owners in docs/TICKETS.md about 428-433 to look. About 10 files clash with `agent/design-even` (`f733603821`), a few places each:
+  start_window, release_prefs, compare_mode, assembly_behaviors/panels/view, select_item, pane, classic_tests: whoever lands second merges.
+- **`/root/look-scratch/look-ins`** (branch look-ins, `aa68f9502f` on `884254e897`): Insert's number and text inputs. NOT compiled; style guard green (14:43). `assembly_insert_typed.rs`;
+  test `inserts_number_and_text_inputs_apply_with_generate`; ops `source_config_in`. live2 14:40: points 2, 3, 4 seen twice and may be coded (ours agrees); seen once: the rows' order (1),
+  a click straight after typing (5: a part comes as last generated, the same click leaves the field; Generate is grey, so that click only leaves the field; coded in `aa68f9502f`,
+  `insert_pressed`) and the text input (6). **Lands only when the repeat agrees.** `relaywatch.sh 8575` watches the relay. Open: do the parts come back when the old value is typed again (mine: no).
 - INSERT-RESULTS-AS-LIST: lands when ctxfilter's repeat agrees. DEFAULT-TOLERANCES: my request (look 13:54, REQUESTS.md) unanswered; the tabs Current document and
   Other documents depend on it. `relaywatch.sh 8552` watches the relay. APPEARANCE-CUSTOM-COLOR-DEAD is psui's.
-- **Clone next = `bce476ab37`** (branch look-strengths), syntax-checked only. `r2-scene.finished` (`510ce2ce2b`): theme 49 ok, scene lib 744 ok, 4 failures:
+- **Clone next = `6f0fd36a6e`** (branch look-strengths; `bce476ab37` + the cut's outline), syntax-checked only. `r2-scene.finished` (`510ce2ce2b`): theme 49 ok, scene lib 744 ok, 4 failures:
   1. sketch line lit over a part: fixed in `1dc78bc6f1`; 4. hidden and phantom edges in dark: `dark-part-base` `#646464` (`bce476ab37`); both unproven.
   2. `an_outline_covers_the_picked_faces_boundary_beside_it` (67 against 66) and 3. `a_picked_cylinders_sides_are_of_its_rims_ink` (0.0638 off): the messages now
      print the pixels; decide only from them. `cr.sh` group 1 runs the three render tests first.
@@ -39,7 +39,8 @@
   and land look-marks; slower -> make the outline cheaper first.
 - **time1s again on spark** (`time1s.sh`, unit look-time1s): tests 124 ok, clippy 0; the comparison of triangles and areas was cut off. "same triangles and areas" ->
   commit swap_sides on the mesh stack (before the gate starts, then kmac3 again; else after it); "MESHES DIFFER" -> drop it.
-- Mesh stack `eb33e47cd3`: look-cuttime3 (within 1 ms), look-kmac3b, then from 17:10 look-gate3l and look-late (-> `gate-stack.finished`, `three.finished`).
+- `cuttime3.finished`: a section's one-pass outline is as fast as the old three passes or faster, but 400 bars at 1440x900 5.7 against 4.2 ms. `6f0fd36a6e` in clone next reads every other pixel;
+  look-cuttime4 (after band5) -> `cuttime4.finished`: old and new by turns, and their pixels. look-kmac3b still measures `eb33e47cd3`; look-late (17:10) runs `three.sh` with mrest's newest commit.
 - Pictures coming by themselves: look-sp7pics, look-sp8pics, look-pics2 (sp14, audpics, `cost.finished`): each at 200 %, light and dark, whole windows to the lead.
 - Watcher: `bash /root/look-scratch/anyrun.sh` in the background, started again after each report.
 - **Trial rebase, 13:15: branch `look-on-design` in clone next** = my 57 commits on design's `c08840134e` (two conflicts, both from recorded resolutions; style guard and theme files green, not compiled).
