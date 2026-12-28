@@ -169,8 +169,8 @@ fn camera_move(vp: &Entity<Viewport>, mv: CameraMove, cx: &mut App) {
     vp.update(cx, |vp, cx| match mv {
         CameraMove::Fit(None) => vp.zoom_to_fit(true, cx),
         CameraMove::Fit(Some(rotation)) => vp.animate_to_rotation_fit(rotation, cx),
-        CameraMove::FitBox { lo, hi, sphere } => {
-            let to = if sphere {
+        CameraMove::FitBox { lo, hi, instances } => {
+            let to = if instances {
                 co::fit_instances(&vp.camera, lo, hi, vp.size())
             } else {
                 let mut to = vp.camera;
