@@ -3,8 +3,9 @@
 //! colour button, ✓ (enabled once the colour changed) ✕; tabs Palette |
 //! Mixer; a row of 11 standard colours (3 + 8) over a 3 + 8 by 7 grid of
 //! greys and tints / shades; the colour bar; # hex, R, G, B; Custom colors
-//! with ⊞ (kept with the drawing); help.
+//! with ⊞ (the user's list, the Appearance dialog's too: live hm1228-drw-notecustom); help.
 
+use crate::drawing_color::own_color_menu;
 use crate::drawing_view::*;
 use crate::theme::p;
 use gpui_kit::component::input::{Escape, Input, InputEvent, InputState};
@@ -114,7 +115,7 @@ impl DrawingEditor {
         Some(serde_json::json!({ "kind": "field", "label": null, "text": text, "selection": [a, b], "all": a == 0 && b == text.chars().count() && b > 0 }))
     }
 
-    fn pick_note_color(&mut self, c: [u8; 3], window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn pick_note_color(&mut self, c: [u8; 3], window: &mut Window, cx: &mut Context<Self>) {
         if let Some(d) = &mut self.note_color {
             d.color = c;
             d.hex.update(cx, |s, cx| s.set_value(format!("{:06X}", join(c)), window, cx));
@@ -230,18 +231,15 @@ impl DrawingEditor {
         body = body
             .child(div().mt(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
             .child(h_flex().mt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
-        // Custom colors: ⊞ saves the current colour with the drawing.
-        let customs = self.drawing.props.custom_colors.clone();
+        // Custom colors: ⊞ adds the current colour.
         let mut custom_row = h_flex().joined().gap(noshape_ui::spaced(2.)).mt(noshape_ui::spaced(4.));
-        for (i, c) in customs.into_iter().enumerate() {
-            custom_row = custom_row.child(swatch(SharedString::from(format!("nc-custom-{i}")), c, cx));
+        for (i, (c, kept)) in self.own_colors().into_iter().enumerate() {
+            let own = swatch(SharedString::from(format!("nc-custom-{i}")), c, cx).debug_selector(move || format!("nc-custom-{i}"));
+            custom_row = custom_row.child(own_color_menu(own, kept, color, cx));
         }
-        custom_row = custom_row.child(div().id("nc-add").size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-            this.edit("Save custom color", cx, |dr| {
-                if !dr.props.custom_colors.contains(&color) {
-                    dr.props.custom_colors.push(color);
-                }
-            });
+        custom_row = custom_row.child(div().id("nc-add").debug_selector(|| "nc-add".into()).size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
+            crate::custom_colors::add(color);
+            cx.notify();
         })));
         body = body.child(div().mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).child("Custom colors")).child(custom_row);
         body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help()))));

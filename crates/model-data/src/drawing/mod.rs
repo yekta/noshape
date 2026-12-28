@@ -3616,7 +3616,7 @@ pub struct DrawingProps {
     pub hole_indicator: String,
     #[serde(default)]
     pub fit_iso: bool,
-    /// The color dialog's Custom colors.
+    /// Custom colors an older drawing kept itself (the user's own list holds them now).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub custom_colors: Vec<[u8; 3]>,
 }

@@ -508,6 +508,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("drawing:View", Op("drawing_replicate")),
     ("drawing:Zoom to fit", Op("view_camera")),
     ("drawing:Zoom to sheet", Op("view_camera")),
+    ("drawing:Update color", Op("ui_custom_colors")),
     ("drawing:Zoom to window", Op("view_camera")),
     ("partStudio:Add expression…", Op("feature_dynamic_suppression")),
     ("partStudio:Add selection to folder…", Op("feature_add_folder")),
