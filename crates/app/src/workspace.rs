@@ -2312,7 +2312,7 @@ impl Workspace {
         let paused = self.active_part_studio().is_some_and(|v| v.read(cx).regen_paused());
         // At a version there is no Create version… (live psui/q2485: 6 icons become 5).
         let at_version = self.doc.read(cx).session.viewing_version().is_some();
-        let perf_error = crate::doc_panels::PerfSnapshot { adapter: self.gpu.adapter_name(), ..Default::default() }.software_renderer();
+        let perf_error = !crate::ui_script::as_with_graphics() && crate::doc_panels::PerfSnapshot { adapter: self.gpu.adapter_name(), ..Default::default() }.software_renderer();
         // (Each button pads 1 px at the left: centred as if the rail's right border weren't there, live part-studio/181.)
         let buttons = noshape_ui::rail()
             .child(

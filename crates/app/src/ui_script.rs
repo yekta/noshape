@@ -1705,6 +1705,13 @@ fn view_height(scenario: &Value) -> f32 {
     take.or(scenario["window"]["height"].as_f64().map(|h| h as f32)).unwrap_or(992.0)
 }
 
+/// Pictures as on a computer with graphics (NOSHAPE_UI_WITH_GRAPHICS=1): without the badge for the software renderer that
+/// draws them.
+pub fn as_with_graphics() -> bool {
+    static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("NOSHAPE_UI_WITH_GRAPHICS").is_some());
+    *ON
+}
+
 /// The scenario's theme (`"theme": "dark"`, live 2466: Preferences › dark set for the take); the take's list width
 /// (NOSHAPE_UI_LEFT_PANEL_W, the runner's for a take with a wider list: the same graphics area).
 fn apply_view(scenario: &Value, cx: &mut App) {
