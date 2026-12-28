@@ -98,6 +98,11 @@ def poly(*pts, r=0.8, tone="primary"):
     return F(d + "Z", tone)
 
 
+def outline(*pts, r=2):
+    """A closed line with round corners."""
+    return [("s", i[1], i[2]) for i in poly(*pts, r=r)]
+
+
 def block(x0, y0, x1, y1, r=0.8):
     return poly((x0, y0), (x1, y0), (x1, y1), (x0, y1), r=r)
 
