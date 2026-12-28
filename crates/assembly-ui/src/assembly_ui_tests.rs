@@ -8636,8 +8636,10 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         ("Derived mirror's strategy", |v, i, _, _, _| {
             v.ui.derived_mirror = Some(super::panels::DerivedMirrorDialog { node: i, source: v.tab, rows: Default::default(), strategy_open: true });
         }),
-        ("A section's value", |v, _, m, w, cx| {
+        ("A section's value", |v, i, m, w, cx| {
             v.selected_mate = Some(m);
+            let face = v.result.occurrences.iter().find(|o| o.top() == i).unwrap().face_refs[0].clone();
+            v.ui.entity_sel = vec![(vec![i], face)];
             v.toggle_section(w, cx);
             let plane0 = v.ui.section.as_ref().expect("Section view is open").planes[0].clone();
             let handle = crate::assembly_scene::SectionHandle::Arrow;

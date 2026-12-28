@@ -5997,6 +5997,7 @@ impl PartStudioView {
         head.push(
             h_flex()
                 .h(noshape_ui::md(30.))
+                .mb(noshape_ui::apart(0.))
                 .flex_none()
                 .joined()
                 .gap(noshape_ui::toggle_gap(0.))

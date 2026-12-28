@@ -348,6 +348,7 @@ impl DrawingEditor {
             .pl(px(noshape_ui::side_room(6.)))
             .pr(px(noshape_ui::side_room(2.)))
             .pt(noshape_ui::line_room(6.))
+            .pb(noshape_ui::apart(0.))
             .joined()
             .gap(noshape_ui::between(5.))
             .child(div().flex_1().min_w_0().child(crate::os_ui::search_field(search, Input::new(search).small().h(noshape_ui::md(30.)).text_size(noshape_ui::text_step(13.33)).focus_bordered(false).when(self.chooser.search_focused, |i| i.border_color(noshape_ui::role::drawing_chooser_focus())).map(noshape_ui::kit_field), cx)))
@@ -972,6 +973,7 @@ impl DrawingEditor {
                 .m(noshape_ui::spaced(6.))
                 .mt(noshape_ui::line_room(6.))
                 .mx(px(noshape_ui::side_room(6.)))
+                .when(noshape_ui::floating(), |d| d.gap(noshape_ui::between(0.)))
                 .child(div().flex_1().children(self.chooser.url.as_ref().map(|s| Input::new(s).small().map(noshape_ui::kit_field))))
                 .child(div().id("dr-ch-other-search").w(noshape_ui::text_width(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
         );

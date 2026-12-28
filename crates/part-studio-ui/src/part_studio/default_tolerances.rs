@@ -60,7 +60,7 @@ fn icon_button(id: &'static str, icon: &'static str, pressed: bool, cx: &App) ->
     let pal = p();
     div()
         .id(id)
-        .size(noshape_ui::item_height(26.))
+        .size(noshape_ui::md(26.))
         .flex_none()
         .flex()
         .items_center()
@@ -260,8 +260,8 @@ impl PartStudioView {
         }));
         let reset = div()
             .id("insp-reset-filters")
-            .size(noshape_ui::sm(26.))
-            .rounded(noshape_ui::sm_corner(0.))
+            .size(noshape_ui::md(26.))
+            .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
             .flex()
             .items_center()
             .justify_center()

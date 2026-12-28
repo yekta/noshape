@@ -215,7 +215,8 @@ impl Ruler {
         }
     }
 
-    /// Notes every switch that ends elsewhere than the fields over and under it, all of them near the card's right side.
+    /// Notes every switch whose row ends elsewhere than the fields over and under it, all of them near the card's right side.
+    /// The row takes the click as a whole; the switch stands as far from its end as from its top.
     fn measure_switches(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
         let place = |q: &Quad| {
             let seen = q.bounds.intersect(&q.content_mask.bounds);
@@ -223,6 +224,7 @@ impl Ruler {
         };
         let filled = |q: &&Quad| !q.background.is_transparent();
         let [track_wide, track_high] = SWITCH;
+        let inside = (self.steps[2].0 - track_high) / 2.;
         let track = |q: &&Quad| {
             let [w, h, r] = [q.bounds.size.width.0, q.bounds.size.height.0, q.corner_radii.top_left.0].map(|v| v / scale);
             (w - track_wide).abs() < 0.1 && (h - track_high).abs() < 0.1 && r >= h / 2.
@@ -239,7 +241,7 @@ impl Ruler {
             let ends = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|&[l, t, r, b]| {
                 (27.5..=40.5).contains(&(b - t)) && r - l >= 50. && l >= from && t >= over && b <= under && (8. ..=30.).contains(&(to - r))
             });
-            let off = ends.map(|[_, _, r, _]| right - r).min_by(|a, b| a.abs().total_cmp(&b.abs()));
+            let off = ends.map(|[_, _, r, _]| right + inside - r).min_by(|a, b| a.abs().total_cmp(&b.abs()));
             let Some(off) = off.filter(|off| (0.6..24.).contains(&off.abs())) else { continue };
             let middle = point(px((left + right) / 2.), px((top + bottom) / 2.));
             let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
@@ -346,7 +348,7 @@ impl Ruler {
     }
 
     /// Notes every two items on one card whose shapes touch, and those side by side that are of two sizes or not on one middle line.
-    /// (Joined halves have square corners between them; the smallest step, key chips and count marks, stands beside any size.)
+    /// (Joined halves have square corners between them, also under the fill of a pressed one; the smallest step, key chips and count marks, stands beside any size.)
     fn measure_neighbours(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
         let place = |q: &Quad| [q.bounds.left(), q.bounds.top(), q.bounds.right(), q.bounds.bottom()].map(|v| v.0 / scale);
         let inside = |[l, t, r, b]: [f32; 4], [from, over, to, under]: [f32; 4]| l >= from - 0.1 && t >= over - 0.1 && r <= to + 0.1 && b <= under + 0.1;
@@ -366,18 +368,21 @@ impl Ruler {
             let card = cards.iter().filter(|(c, order)| *order <= q.order && inside(at, *c)).max_by_key(|(_, order)| *order).map(|(c, _)| *c);
             Some((at, corners, size, card))
         }).collect();
-        for (i, (a, a_corners, a_size, a_card)) in items.iter().enumerate() {
-            for (b, b_corners, b_size, b_card) in &items[i + 1..] {
+        for (i, (a, _, a_size, a_card)) in items.iter().enumerate() {
+            for (b, _, b_size, b_card) in &items[i + 1..] {
                 if a_card != b_card || inside(*a, *b) || inside(*b, *a) {
                     continue;
                 }
-                let ((a, a_corners, a_size), (b, b_corners, b_size)) = if a[0] <= b[0] { ((a, a_corners, a_size), (b, b_corners, b_size)) } else { ((b, b_corners, b_size), (a, a_corners, a_size)) };
+                let ((a, a_size), (b, b_size)) = if a[0] <= b[0] { ((a, a_size), (b, b_size)) } else { ((b, b_size), (a, a_size)) };
                 let shared = |from: usize, to: usize| (a[to].min(b[to]) - a[from].max(b[from])) / (a[to] - a[from]).min(b[to] - b[from]);
                 let (beside, under) = (b[0] - a[2], if a[1] <= b[1] { b[1] - a[3] } else { a[1] - b[3] });
                 let close = self.gap - 0.1;
                 let fault = if shared(1, 3) >= 0.5 && (-0.5..=12.).contains(&beside) {
-                    let joined = a_corners[1] == 0. && a_corners[2] == 0. && b_corners[0] == 0. && b_corners[3] == 0.;
-                    let small = a_size.min(*b_size) <= self.steps[0].0 + 0.1;
+                    let square = |at: &[f32; 4], corners: [usize; 2]| items.iter().any(|(p, c, ..)| p.iter().zip(at).all(|(p, a)| (p - a).abs() < 0.1) && corners.iter().all(|i| c[*i] == 0.));
+                    let joined = square(a, [1, 2]) && square(b, [0, 3]);
+                    // A button inside a field stands beside the field's end, not beside the button joined to the field.
+                    let held = items.iter().any(|(p, ..)| p != a && inside(*a, *p) && (b[0] - p[2]).abs() < 0.6 && square(p, [1, 2]) && square(b, [0, 3]));
+                    let small = held || a_size.min(*b_size) <= self.steps[0].0 + 0.1;
                     let off = (a[1] + a[3] - b[1] - b[3]) / 2.;
                     if joined || small {
                         continue;
@@ -455,6 +460,15 @@ impl Ruler {
             let over = q.border_widths.top.0 / scale;
             let ruled = |c: &Quad| c.border_widths.bottom.0 > 0. && (c.bounds.bottom().0 - q.bounds.bottom().0).abs() < 0.1 && c.bounds.left().0 >= q.bounds.left().0 - 0.1 && c.bounds.right().0 <= q.bounds.right().0 + 0.1;
             if radius == 0. && over > 0. && (ruled(q) || quads.iter().any(ruled)) && self.steps.iter().any(|&(h, _)| is(h, height - over)) {
+                continue;
+            }
+            // The colour inside an outlined swatch: its corner is the outline's less the line.
+            let outlined = |c: &Quad| {
+                let line = c.border_widths.top.0 / scale;
+                let within = [q.bounds.left().0 - c.bounds.left().0, q.bounds.top().0 - c.bounds.top().0, c.bounds.bottom().0 - q.bounds.bottom().0].iter().all(|v| is(v / scale, line));
+                line > 0. && within && is(c.corner_radii.top_left.0 / scale - line, radius) && self.steps.iter().any(|&(h, r)| is(h, c.bounds.size.height.0 / scale) && is(r, c.corner_radii.top_left.0 / scale))
+            };
+            if quads.iter().any(outlined) {
                 continue;
             }
             let place = q.bounds.map(|v| px(v.0 / scale));

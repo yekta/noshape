@@ -1018,7 +1018,7 @@ impl SelectItemPanel {
             .h(noshape_ui::md(32.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::between(6.))
-            .child(div().w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+            .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
             .child(div().flex_1().min_w_0().overflow_hidden().child(select))
             .into_any_element()
     }
@@ -1443,7 +1443,7 @@ impl SelectItemPanel {
             self.lib_image_thumb = Some((chosen, render_image(buf)));
         }
         let row = |label: &'static str, control: AnyElement| {
-            h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(div().w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
+            h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
         };
         let fixed = |value: &'static str| {
             h_flex()

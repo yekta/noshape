@@ -133,7 +133,7 @@ pub fn padded_header(header: Div, own: f32) -> Div {
 
 /// The name in a [`list_header`]; Classic sets it `left` px in, at `size` and `weight`.
 pub fn header_name(name: Div, left: f32, size: f32, weight: FontWeight) -> Div {
-    if floating() { name.flex_1() } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
+    if floating() { name.flex_1().min_w_0().truncate() } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
 }
 
 /// [`list_header`] in a dialog that keeps `side` px around everything it holds.

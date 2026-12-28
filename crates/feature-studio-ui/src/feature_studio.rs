@@ -2213,6 +2213,7 @@ impl FeatureStudioView {
             h_flex()
                 .flex_none()
                 .relative()
+                .mx(noshape_ui::apart(0.))
                 .joined()
                 .gap(noshape_ui::room(2.))
                 .child(

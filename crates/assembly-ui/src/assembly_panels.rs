@@ -4099,6 +4099,7 @@ impl AssemblyView {
                 .px(px(noshape_ui::side_room(6.)))
                 .child(
                     v_flex()
+                        .ml(noshape_ui::text_inset())
                         .flex_1()
                         .min_w_0()
                         .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(doc_name)))

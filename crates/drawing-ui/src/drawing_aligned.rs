@@ -306,7 +306,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("da-flip")
-                                        .size(noshape_ui::item_height(26.))
+                                        .size(noshape_ui::md(26.))
                                         .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                                         .flex()
                                         .items_center()

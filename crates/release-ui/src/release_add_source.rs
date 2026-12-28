@@ -500,6 +500,7 @@ impl AddItemsDialog {
         let mut col = v_flex().child(
             h_flex()
                 .h(noshape_ui::lg(39.))
+                .mb(noshape_ui::apart(0.))
                 .pt(noshape_ui::room(6.))
                 .px(noshape_ui::room(6.))
                 .child(div().w(noshape_ui::md(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })))

@@ -1629,7 +1629,7 @@ impl PartStudioView {
             .debug_selector(|| "analysis-tool".into())
             .occlude()
             .map(|d| match (held, floating && kind == ToolKind::Draft) {
-                (true, _) => d,
+                (true, _) => d.min_h_0(),
                 (_, true) => d.absolute().left(px(left)).bottom(px(noshape_ui::t().space.sm)),
                 _ => d.absolute().left(px(left)).top(px(top)),
             })

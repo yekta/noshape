@@ -3196,7 +3196,7 @@ impl PartStudioView {
                     .px(noshape_ui::spaced(6.))
                     .gap(noshape_ui::between(8.))
                     .text_size(noshape_ui::text_step(13.33))
-                    .child(div().text_color(pal.text).child("Model"))
+                    .child(div().ml(noshape_ui::text_inset()).text_color(pal.text).child("Model"))
                     .child(div().flex_1().text_color(pal.text).child("No models."))
                     // Live (592): ⋯ opens an (empty) dropdown and looks pressed.
                     .child(
@@ -3304,7 +3304,7 @@ impl PartStudioView {
                     .when(noshape_ui::floating(), |d| d.px_0())
                     .gap(noshape_ui::between(12.))
                     .text_size(noshape_ui::text_step(13.33))
-                    .child(div().text_color(pal.text).child("Model"))
+                    .child(div().ml(noshape_ui::text_inset()).text_color(pal.text).child("Model"))
                     .child(h_flex().w(noshape_ui::text_width(170.)).h(noshape_ui::md(26.)).px(noshape_ui::spaced(4.)).justify_between().border_b_1().border_color(grid).map(noshape_ui::input_box).child(div().text_color(pal.text).child(part)).child(crate::ui::menu_arrow("ui-caret-down", 8., noshape_ui::role::text_secondary())))
                     .child(self.render_insp_model_tools(part_id, cx))
                     .child(div().flex_1())
