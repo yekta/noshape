@@ -1476,7 +1476,9 @@ impl Sketch {
             let left = self.offset_rounding(&chain, h, true)?;
             let right = self.offset_rounding(&chain, -h, true)?;
             let mut made: Vec<EntityId> = left.created.iter().chain(right.created.iter()).copied().filter(|e| self.kind(*e).is_some_and(|k| k != EntityKind::Point)).collect();
-            if !closed {
+            if closed {
+                self.one_width_across(&left, &right, width);
+            } else {
                 // Live, as for one line: the end cap's Ø sets the width, the
                 // offsets follow it; their own distances would over-define
                 // the slot (SKETCH-REDUNDANT-SOLVES).
@@ -1541,6 +1543,37 @@ impl Sketch {
             curves.extend(made);
         }
         Ok((curves, caps))
+    }
+
+    /// A closed path's two outlines on one width (live2 hm1228-sk-slotclosed): the DISTANCE from the first picked curve's
+    /// left copy to its right one, every other copy OFFSET from that left one.
+    fn one_width_across(&mut self, left: &EditResult, right: &EditResult, width: f64) {
+        let mut own: Vec<ConstraintId> = Vec::new();
+        let [lefts, rights] = [left, right].map(|side| {
+            let mut pairs: Vec<(EntityId, EntityId)> = Vec::new();
+            for c in side.constraints_added.iter().filter_map(|c| self.constraint(*c)) {
+                let (ConstraintKind::Distance { a: source, b: copy, .. } | ConstraintKind::OffsetPair { source, copy, .. }) = c.kind else { continue };
+                own.push(c.id);
+                if !pairs.contains(&(source, copy)) {
+                    pairs.push((source, copy));
+                }
+            }
+            pairs
+        });
+        let (Some(&(first, a)), Some(&(_, b))) = (lefts.first(), rights.first()) else { return };
+        if !matches!(self.kind(a), Some(EntityKind::Line | EntityKind::Arc | EntityKind::Circle)) {
+            return;
+        }
+        for c in own {
+            let _ = self.remove_constraint(c);
+        }
+        let _ = self.add_constraint(ConstraintKind::Distance { a, b, value: width, mode: crate::constraints::DistanceMode::Minimum });
+        let _ = self.link_offset_pair(first, b, first, a);
+        for (l, r) in lefts.iter().zip(&rights).skip(1) {
+            for (source, copy) in [l, r] {
+                let _ = self.link_offset_pair(*source, *copy, first, a);
+            }
+        }
     }
 
     /// Groups curves into chains: (items (id, forward), closed).

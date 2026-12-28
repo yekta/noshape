@@ -1,6 +1,6 @@
 //! Slots round chains with arcs in them (SKETCH-SLOT-CAP-FOLDS-IN, the user's document of 2026-12-28).
 
-use noshape_sketch::{ConstraintKind, DVec2, DragHandle, EntityId, EntityKind, Geometry, Sketch};
+use noshape_sketch::{ConstraintKind, Curve2, DVec2, DragHandle, EntityId, EntityKind, Geometry, Sketch};
 use std::f64::consts::PI;
 
 fn v(x: f64, y: f64) -> DVec2 {
@@ -333,6 +333,75 @@ fn a_closed_path_with_arcs_has_no_caps() {
     let area: f64 = sk.regions().iter().map(|r| r.area()).fold(f64::INFINITY, f64::min);
     let length = path(&sk, &ids).0;
     assert!((area - length * 4.0 * MM).abs() < 1e-9, "the band round the path {area}");
+}
+
+/// Live2 hm1228-sk-slotclosed, -slotclosedw2: one distance of the full width, between the two copies of the curve picked
+/// first; typed anew, both outlines end half of it from the path, held or not.
+#[test]
+fn a_closed_paths_slot_has_one_width() {
+    let pieces = [
+        Piece::Line(v(-79.8559, 20.2393), v(-39.6526, 20.2393)),
+        Piece::Arc { centre: v(-39.6526, 0.41305), a: v(-39.6526, -19.4132), b: v(-39.6526, 20.2393), clockwise: true },
+        Piece::Line(v(-79.8559, -19.4132), v(-39.6526, -19.4132)),
+        Piece::Arc { centre: v(-79.8559, 0.41305), a: v(-79.8559, 20.2393), b: v(-79.8559, -19.4132), clockwise: false },
+    ];
+    for (first, held) in [(0, true), (0, false), (1, true), (1, false)] {
+        let (mut sk, mut ids) = draw(&pieces, true);
+        if held {
+            for id in &ids {
+                sk.add_constraint(ConstraintKind::Fix { entity: *id }).unwrap();
+            }
+        }
+        ids.rotate_left(first);
+        let (curves, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+        assert!(caps.is_empty() && curves.len() == 8);
+        let widths: Vec<_> = sk.constraints().filter_map(|c| if let ConstraintKind::Distance { a, b, value, .. } = c.kind { Some((c.id, a, b, value)) } else { None }).collect();
+        let [(width, a, b, value)] = widths[..] else { panic!("one distance: {widths:?}") };
+        assert!((value - 20.0 * MM).abs() < 1e-12 && curves.contains(&a) && curves.contains(&b));
+        assert_eq!([a, b].map(|c| sk.kind(c)), [sk.kind(ids[0]); 2], "both copies of the curve picked first");
+        for w in [20.0, 30.0, 6.0, 20.0] {
+            sk.set_dimension_value(width, w * MM).unwrap();
+            assert!(sk.solve().is_solved(), "{w} mm");
+            let apart = |c: EntityId, of: EntityId| match (sk.curve(c).unwrap(), sk.curve(of).unwrap()) {
+                (Curve2::Line { a, .. }, Curve2::Line { a: p, b: q }) => (q - p).normalize().perp_dot(a - p) / MM,
+                (Curve2::Arc { center: c, radius: r, .. }, Curve2::Arc { center: o, radius: s, .. }) if c.distance(o) < 1e-9 => (r - s) / MM,
+                _ => f64::NAN,
+            };
+            for id in &ids {
+                let mut off: Vec<f64> = curves.iter().map(|c| apart(*c, *id)).filter(|d| (d.abs() - w / 2.0).abs() < 1e-5).collect();
+                off.sort_by(f64::total_cmp);
+                assert!(off.len() == 2 && off[0] < 0.0 && off[1] > 0.0, "{w} mm, picked {first}, held {held}: {off:?}");
+            }
+        }
+    }
+}
+
+/// Live2 hm1228-sk-slotcirc: round one circle two more on its centre, one OFFSET and one DISTANCE of the full width.
+#[test]
+fn a_circles_slot_has_one_width() {
+    let mut sk = Sketch::new();
+    let path = sk.add_circle(v(-109.8707, 10.0508) * MM, 30.0148 * MM);
+    let before = sk.constraints().count();
+    let (curves, caps) = sk.slot_chains(&[path], 20.0 * MM).unwrap();
+    assert!(caps.is_empty());
+    let [left, right] = curves[..] else { panic!("two circles: {curves:?}") };
+    let made: Vec<_> = sk.constraints().skip(before).map(|c| (c.id, c.kind.clone())).collect();
+    assert_eq!(made.len(), 2, "{made:?}");
+    let width = made.iter().find_map(|(id, k)| matches!(k, ConstraintKind::Distance { a, b, .. } if (*a, *b) == (left, right)).then_some(*id)).unwrap();
+    assert!(made.iter().any(|(_, k)| matches!(k, ConstraintKind::OffsetPair { .. })));
+    let circle = |sk: &Sketch, id: EntityId| match sk.curve(id) {
+        Some(Curve2::Circle { center, radius }) => (center / MM, radius / MM),
+        other => panic!("{other:?}"),
+    };
+    for w in [20.0, 6.0, 30.0] {
+        sk.set_dimension_value(width, w * MM).unwrap();
+        assert!(sk.solve().is_solved(), "{w} mm");
+        let (centre, r) = circle(&sk, path);
+        for (id, off) in [(left, -w / 2.0), (right, w / 2.0)] {
+            let (c, own) = circle(&sk, id);
+            assert!(c.distance(centre) < 1e-6 && (own - r - off).abs() < 1e-6, "{w} mm: r {own} round {r}");
+        }
+    }
 }
 
 /// The path pulled about: the caps follow its ends.
