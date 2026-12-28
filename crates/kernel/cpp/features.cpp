@@ -7,6 +7,7 @@
 #include <tuple>
 #include <gp_Cylinder.hxx>
 #include <gp_Lin.hxx>
+#include <gp_Quaternion.hxx>
 #include <GeomLib_IsPlanarSurface.hxx>
 #include <NCollection_Array2.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
@@ -1795,6 +1796,311 @@ OpOut op_sweep_mitred_lines(const OcShape& profile, const OcShape& path)
             h->AddGenerated(e, b);
   std::vector<TopoDS_Shape> args{profile.shape, sw};
   return make_result(args, r, h.get());
+}
+
+// A piece of a sweep path: its start, the direction it leaves it in, and how far it runs: `len` along a line, or an
+// angle about `axis` round an arc.
+struct PathPiece
+{
+  gp_Pnt start;
+  gp_Dir dir;
+  bool   arc = false;
+  double len = 0, angle = 0;
+  gp_Ax1 axis;
+
+  gp_Trsf along(double part) const
+  {
+    gp_Trsf m;
+    if (arc)
+      m.SetRotation(axis, angle * part);
+    else
+      m.SetTranslation(gp_Vec(dir) * (len * part));
+    return m;
+  }
+};
+
+static std::vector<PathPiece> line_and_arc_pieces(const TopoDS_Wire& w)
+{
+  std::vector<PathPiece> out;
+  for (BRepTools_WireExplorer x(w); x.More(); x.Next())
+  {
+    const BRepAdaptor_Curve c(x.Current());
+    const bool   back = x.Current().Orientation() == TopAbs_REVERSED;
+    const double a = c.FirstParameter(), b = c.LastParameter();
+    gp_Pnt       p;
+    gp_Vec       d;
+    c.D1(back ? b : a, p, d);
+    if (d.Magnitude() < gp::Resolution())
+      fail_op("sweep path: a piece without a direction");
+    PathPiece s;
+    s.start = p;
+    s.dir   = gp_Dir(back ? d.Reversed() : d);
+    if (c.GetType() == GeomAbs_Line)
+      s.len = b - a;
+    else if (c.GetType() == GeomAbs_Circle)
+    {
+      s.arc   = true;
+      s.axis  = c.Circle().Axis();
+      if (back)
+        s.axis.Reverse();
+      s.angle = b - a;
+    }
+    else
+      fail_op("a sweep in pieces takes a path of lines and arcs");
+    out.push_back(s);
+  }
+  return out;
+}
+
+// The part of a planar face on the side of the line (`p`, `along`) that `side` points to, null where there is none.
+// `h` gathers what became of its edges.
+static TopoDS_Shape face_beside(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& side, double reach, HHist& h)
+{
+  const gp_Ax2       ax(p, side);
+  const gp_Pnt       o = p.Translated((gp_Vec(ax.XDirection()) + gp_Vec(ax.YDirection())) * -reach);
+  BRepPrimAPI_MakeBox box(gp_Ax2(o, side, ax.XDirection()), 2 * reach, 2 * reach, 2 * reach);
+  BRepAlgoAPI_Common  half(f, box.Shape());
+  if (half.HasErrors())
+    fail_op("sweep in pieces: splitting the profile failed");
+  h = history_of({f}, half);
+  return half.Shape();
+}
+
+// A point of the inside of a planar face.
+static std::optional<gp_Pnt> point_in(const TopoDS_Face& f)
+{
+  const BRepAdaptor_Surface s(f);
+  constexpr int             N = 23;
+  for (int i = 1; i < N; ++i)
+    for (int j = 1; j < N; ++j)
+    {
+      const gp_Pnt2d uv(s.FirstUParameter() + (s.LastUParameter() - s.FirstUParameter()) * i / N,
+                        s.FirstVParameter() + (s.LastVParameter() - s.FirstVParameter()) * j / N);
+      if (BRepClass_FaceClassifier(f, uv, Precision::Confusion()).State() == TopAbs_IN)
+        return s.Value(uv.X(), uv.Y());
+    }
+  return std::nullopt;
+}
+
+// Everything a planar profile passes through along a smooth path of lines and arcs, for a path that bends tighter
+// than the profile reaches or comes back beside itself: a prism along each line; round each arc the profile's parts
+// on either side of the arc's axis, each turned on its own; all fused and the faces on one surface merged. The path
+// leaves the profile's plane square to it, its pieces tangent to each other within what the kernel's tolerance hides.
+// History as the sweep's: the profile's edges generate the side faces, an open path's ends are the caps (args:
+// profile, path).
+OpOut op_sweep_through_itself(const OcShape& profile, const OcShape& path)
+{
+  require_non_null(profile.shape, "profile");
+  require_non_null(path.shape, "sweep path");
+  ShapeIMap pfaces, pedges;
+  TopExp::MapShapes(profile.shape, TopAbs_FACE, pfaces);
+  if (pfaces.Extent() != 1)
+    fail_invalid("a sweep in pieces takes one profile face");
+  const TopoDS_Face         face = TopoDS::Face(pfaces(1));
+  const BRepAdaptor_Surface fs(face, false);
+  if (fs.GetType() != GeomAbs_Plane)
+    fail_op("a sweep in pieces takes a planar profile");
+  TopExp::MapShapes(face, TopAbs_EDGE, pedges);
+  const gp_Dir                 np     = fs.Plane().Axis().Direction();
+  const TopoDS_Wire            sw     = as_wire(path.shape, "sweep path");
+  const bool                   closed = BRep_Tool::IsClosed(sw);
+  const std::vector<PathPiece> run    = line_and_arc_pieces(sw);
+  const int                    n      = (int)run.size();
+  Bnd_Box                      pb;
+  BRepBndLib::Add(face, pb, false);
+  const gp_Pnt middle((pb.CornerMin().XYZ() + pb.CornerMax().XYZ()) / 2);
+
+  // Where the path crosses the profile's plane square to it, nearest the profile.
+  int    k = -1;
+  double part = 0, nearest = std::numeric_limits<double>::max();
+  gp_Pnt foot;
+  auto   crossing = [&](int i, double t) {
+    if (t < -1e-9 || t > 1 + 1e-9)
+      return;
+    const gp_Pnt p = run[i].start.Transformed(run[i].along(t));
+    if (std::abs(gp_Vec(p, fs.Plane().Location()).Dot(gp_Vec(np))) > Precision::Confusion())
+      return;
+    if (const double d = p.Distance(middle); d < nearest - Precision::Confusion())
+    {
+      nearest = d;
+      k       = i;
+      part    = t;
+      foot    = p;
+    }
+  };
+  for (int i = 0; i < n; ++i)
+  {
+    const PathPiece& s = run[i];
+    if (!s.arc)
+    {
+      if (const double c = s.dir.Dot(np); std::abs(c) > 1 - 1e-9)
+        crossing(i, gp_Vec(s.start, fs.Plane().Location()).Dot(gp_Vec(np)) / c / s.len);
+      continue;
+    }
+    if (std::abs(s.axis.Direction().Dot(np)) > 1e-6)
+      continue;
+    for (const gp_Dir& d : {np, np.Reversed()})
+    {
+      double a = s.dir.AngleWithRef(d, s.axis.Direction());
+      if (a < -1e-6)
+        a += 2 * M_PI;
+      crossing(i, a / s.angle);
+    }
+  }
+  if (k < 0)
+    fail_op("the profile isn't square to the path");
+  const double size = std::sqrt(pb.SquareExtent()) + foot.Distance(middle);
+
+  // How the profile is turned at each piece's start.
+  auto kink = [&](const gp_Dir& from, const gp_Dir& to) {
+    if (from.Angle(to) * size > 0.5 * Precision::Confusion())
+      fail_op("a sweep in pieces takes a smooth path");
+    gp_Trsf t;
+    t.SetRotation(gp_Quaternion(gp_Vec(from), gp_Vec(to)));
+    return t;
+  };
+  auto turning = [&](int i, double t) {
+    gp_Trsf r;
+    if (run[i].arc)
+      r.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), run[i].axis.Direction()), run[i].angle * t);
+    return r;
+  };
+  auto leaving = [&](int i) { return run[i].dir.Transformed(turning(i, 1)); };
+  std::vector<gp_Trsf> turn(n);
+  const gp_Dir         tf = run[k].dir.Transformed(turning(k, part));
+  turn[k]                 = turning(k, -part) * kink(tf.Dot(np) > 0 ? np : np.Reversed(), tf);
+  for (int j = 1; j < (closed ? n : n - k); ++j)
+  {
+    const int a = (k + j - 1) % n, b = (k + j) % n;
+    turn[b] = kink(leaving(a), run[b].dir) * turning(a, 1) * turn[a];
+  }
+  for (int i = k - 1; !closed && i >= 0; --i)
+    turn[i] = turning(i, -1) * kink(run[i + 1].dir, leaving(i)) * turn[i + 1];
+  if (closed)
+  {
+    const int     a     = (k + n - 1) % n;
+    const gp_Trsf round = turn[k].Inverted() * kink(leaving(a), run[k].dir) * turning(a, 1) * turn[a];
+    gp_Vec        axis;
+    double        angle = 0;
+    round.GetRotation().GetVectorAndAngle(axis, angle);
+    if (std::min(std::abs(angle), std::abs(2 * M_PI - std::abs(angle))) * size > Precision::Confusion())
+      fail_op("a sweep in pieces: the profile comes round turned");
+  }
+
+  std::vector<TopoDS_Shape>                          pieces, first, last;
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> sides;  // (profile edge, its side face)
+  std::vector<gp_Pnt>                                within;
+  double                                             total = 0, largest = 0;
+  gp_Trsf                                            back;
+  back.SetTranslation(gp_Vec(foot, gp_Pnt(0, 0, 0)));
+  for (int i = 0; i < n; ++i)
+  {
+    const PathPiece& s = run[i];
+    gp_Trsf          place;
+    place.SetTranslation(gp_Vec(gp_Pnt(0, 0, 0), s.start));
+    BRepBuilderAPI_Transform copy(face, place * turn[i] * back, true);
+    const TopoDS_Face        at = TopoDS::Face(copy.Shape());
+    auto add = [&](auto& mk, const TopoDS_Shape& base, const HHist& h) {
+      if (!mk.IsDone())
+        fail_op("a sweep in pieces: a piece failed");
+      GProp_GProps g;
+      BRepGProp::VolumeProperties(mk.Shape(), g);
+      total += std::abs(g.Mass());
+      largest = std::max(largest, std::abs(g.Mass()));
+      pieces.push_back(mk.Shape());
+      if (const auto p = point_in(TopoDS::Face(base)))
+        within.push_back(p->Transformed(s.along(0.5)));
+      for (int e = 1; e <= pedges.Extent(); ++e)
+        for (const TopoDS_Shape& part_of : h.IsNull() ? std::vector<TopoDS_Shape>{copy.ModifiedShape(pedges(e))} : images_vec(h, copy.ModifiedShape(pedges(e))))
+          for (const TopoDS_Shape& g2 : mk.Generated(part_of))
+            sides.emplace_back(pedges(e), g2);
+      if (!closed && i == 0)
+        first.push_back(mk.FirstShape());
+      if (!closed && i == n - 1)
+        last.push_back(mk.LastShape());
+    };
+    if (!s.arc)
+    {
+      BRepPrimAPI_MakePrism prism(at, gp_Vec(s.dir) * s.len);
+      add(prism, at, HHist());
+      continue;
+    }
+    gp_Vec out(s.axis.Location(), s.start);
+    out -= gp_Vec(s.axis.Direction()) * out.Dot(gp_Vec(s.axis.Direction()));
+    for (const gp_Vec& side : {out, out.Reversed()})
+    {
+      HHist              h;
+      const TopoDS_Shape half = face_beside(at, s.axis.Location().Translated(gp_Vec(s.axis.Direction()) * gp_Vec(s.axis.Location(), s.start).Dot(gp_Vec(s.axis.Direction()))), gp_Dir(side), 4 * (size + out.Magnitude()), h);
+      for (TopExp_Explorer x(half, TopAbs_FACE); x.More(); x.Next())
+      {
+        BRepPrimAPI_MakeRevol revol = s.angle > 2 * M_PI - 1e-9 ? BRepPrimAPI_MakeRevol(x.Current(), s.axis) : BRepPrimAPI_MakeRevol(x.Current(), s.axis, s.angle);
+        add(revol, x.Current(), h);
+      }
+    }
+  }
+  TopoDS_Shape all = pieces.at(0);
+  HHist        fh;
+  if (pieces.size() > 1)
+  {
+    BRepAlgoAPI_Fuse fu;
+    fu.SetArguments(single(pieces[0]));
+    fu.SetTools(to_list(std::vector<TopoDS_Shape>(pieces.begin() + 1, pieces.end())));
+    fu.Build();
+    if (fu.HasErrors())
+      fail_op("a sweep in pieces: fusing the pieces failed");
+    fh  = history_of(pieces, fu);
+    all = fu.Shape();
+  }
+  ShapeUpgrade_UnifySameDomain u(all, true, true, false);
+  u.Build();
+  const HHist         uh = u.History();
+  const TopoDS_Shape& r  = u.Shape();
+
+  // One body, no smaller than its largest piece and no larger than all of them, with every piece's middle inside.
+  ShapeIMap solids;
+  TopExp::MapShapes(r, TopAbs_SOLID, solids);
+  if (solids.Extent() != 1)
+    fail_op("a sweep in pieces: the pieces don't make one body");
+  GProp_GProps g;
+  BRepGProp::VolumeProperties(r, g);
+  if (g.Mass() < largest * (1 - 1e-4) || g.Mass() > total * (1 + 1e-4))
+    fail_op("a sweep in pieces: the body misses a piece");
+  BRepClass3d_SolidClassifier in(solids(1));
+  for (const gp_Pnt& p : within)
+  {
+    in.Perform(p, Precision::Confusion());
+    if (in.State() == TopAbs_OUT)
+      fail_op("a sweep in pieces: the body misses a piece");
+  }
+
+  auto became = [&](const TopoDS_Shape& f) {
+    std::vector<TopoDS_Shape> out;
+    for (const TopoDS_Shape& a : fh.IsNull() ? std::vector<TopoDS_Shape>{f} : images_vec(fh, f))
+      for (const TopoDS_Shape& b : images_vec(uh, a))
+        if (b.ShapeType() == TopAbs_FACE)
+          out.push_back(b);
+    return out;
+  };
+  HHist h = new BRepTools_History();
+  for (const auto& [e, f] : sides)
+    for (const TopoDS_Shape& b : became(f))
+      h->AddGenerated(e, b);
+  HistoryBuilder hb({profile.shape, sw}, r);
+  hb.add_history(h.get());
+  auto caps = [&](uint8_t relation, const std::vector<TopoDS_Shape>& ends) {
+    ShapeIMap seen;
+    for (const TopoDS_Shape& c : ends)
+      for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
+        for (const TopoDS_Shape& b : became(x.Current()))
+          if (!seen.Contains(b))
+          {
+            seen.Add(b);
+            hb.add_cap(0, relation, b);
+          }
+  };
+  caps(REL_FIRST, first);
+  caps(REL_LAST, last);
+  return hb.finish();
 }
 
 OpOut op_pipe(const OcShape& profile, const OcShape& spine)

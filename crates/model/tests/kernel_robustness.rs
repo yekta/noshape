@@ -600,12 +600,12 @@ fn move_face_like_onshape() {
 }
 
 /// G1 SW: a Ø6 circle swept along a line and a 90° bend. Onshape: bend R6 and R3
-/// (= the profile radius) OK, R2 fails "Could not create valid swept body, check input."
-/// (OCCT builds a self-intersecting solid).
+/// (= the profile radius) OK. R2 fails there; ours makes all the circle passes through (OCCT builds a
+/// self-intersecting solid): the straight part, and half a turn's worth of a spindle torus.
 #[test]
 #[ignore = "T2: oracle vs live (exact values, known-difference lists)"]
 fn sweep_round_tight_bend() {
-    for (rb, want) in [(6.0, Ok(1114.7093352986567)), (3.0, Ok(981.4696758839505)), (2.0, Err("Could not create valid swept body, check input."))] {
+    for (rb, want) in [(6.0, 1114.7093352986567), (3.0, 981.4696758839505), (2.0, 939.0334)] {
         let mut t = T::new();
         let mut prof = noshape_sketch::Sketch::new();
         prof.add_circle(DVec2::ZERO, 0.003);
@@ -619,39 +619,73 @@ fn sweep_round_tight_bend() {
         let sw = t.add("sweep", &[("profiles", q(vec![Reference::SketchRegion { sketch: pf, key }])), ("path", q(vec![Reference::SketchEntity { sketch: pp, entity: l.0 }, Reference::SketchEntity { sketch: pp, entity: a.0 }]))]);
         let r = t.regen();
         let s = r.display.features.iter().find(|s| s.id == sw).unwrap();
-        match want {
-            Ok(v) => {
-                assert_eq!(s.status, FeatureStatus::Ok, "R{rb}: {:?}", s.message);
-                assert!((volume(&r) - v).abs() < 1e-2, "R{rb}: {}", volume(&r));
-            }
-            Err(m) => {
-                assert_eq!(s.status, FeatureStatus::Error, "R{rb} should fail");
-                assert_eq!(s.message.as_deref(), Some(m));
-            }
-        }
+        assert_eq!(s.status, FeatureStatus::Ok, "R{rb}: {:?}", s.message);
+        assert!((volume(&r) - want).abs() < 1e-2, "R{rb}: {}", volume(&r));
     }
 }
 
+/// A round rib swept along the top outline of a 0.8 mm wall bent as a paper clip, joined to it: the wall's ends turn
+/// tighter (R0.4) than the rib's R0.6, and the two sides' ribs overlap along the wall. Within 0.6 mm of the outline
+/// (integrated on a grid), with the wall: 867.51 mm³.
+#[test]
+fn a_rib_round_a_thin_walls_top_joins_the_wall() {
+    let mut t = T::new();
+    let v = |x: f64, y: f64| DVec2::new(x * 1e-3, y * 1e-3);
+    let sketch = |sk| ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() }));
+    let mut outline = noshape_sketch::Sketch::new();
+    let far = -1.556998891;
+    let arcs = [
+        ((0.0, 0.0), (-14.6, 0.0), (14.599999999, -0.000162905)),
+        ((far, 0.0), (14.599999999, -0.000162905), (-16.6, 5.895483934)),
+        ((-16.972418987, 6.041443168), (-17.3448397, 6.187398), (-16.6, 5.895483934)),
+        ((far, 0.0), (15.4, 0.0), (-17.3448397, 6.187398)),
+        ((0.0, 0.0), (-15.4, 0.0), (15.4, 0.0)),
+        ((-15.0, 0.0), (-14.6, 0.0), (-15.4, 0.0)),
+    ]
+    .map(|(c, a, b)| outline.add_arc(v(c.0, c.1), v(a.0, a.1), v(b.0, b.1)));
+    let top = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", sketch(outline))]);
+    let mut circle = noshape_sketch::Sketch::new();
+    circle.add_circle(v(-14.6, 0.0), 0.0006);
+    let front = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", sketch(circle))]);
+    let r = t.regen();
+    let region = |f| Reference::SketchRegion { sketch: f, key: r.display.sketches.iter().find(|x| x.feature == f).unwrap().regions[0].key.clone() };
+    let wall = t.add("extrude", &[("entities", q(vec![region(top)])), ("depth", e("9.6 mm")), ("operationType", en("NEW")), ("oppositeDirection", ParamValue::Bool(true))]);
+    let path = arcs.iter().map(|a| Reference::SketchEntity { sketch: top, entity: a.0 }).collect();
+    let rib = t.add("sweep", &[("profiles", q(vec![region(front)])), ("path", q(path)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.regen();
+    for f in [wall, rib] {
+        let s = r.display.features.iter().find(|s| s.id == f).unwrap();
+        assert_eq!(s.status, FeatureStatus::Ok, "{:?}", s.message);
+    }
+    assert_eq!(r.display.bodies.len(), 1);
+    assert!((volume(&r) - 867.512).abs() < 0.02, "{}", volume(&r));
+}
+
 /// Live errors-1123 sweep tight-bend: a sweep refused round a bend tighter than its profile draws the body it couldn't
-/// make dark red (the tube folding through itself), as G1 SW's R2 bend.
+/// make dark red (the tube folding through itself): a spline's bend, and G1 SW's R2 bend with a twist.
 #[test]
 fn a_sweep_round_too_tight_a_bend_draws_its_body_red() {
-    let mut t = T::new();
-    let mut prof = noshape_sketch::Sketch::new();
-    prof.add_circle(DVec2::ZERO, 0.003);
-    let pf = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: prof, ..Default::default() })))]);
-    let mut path = noshape_sketch::Sketch::new();
-    let l = path.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.0, 0.03));
-    let a = path.add_arc(DVec2::new(0.002, 0.03), DVec2::new(0.002, 0.032), DVec2::new(0.0, 0.03));
-    let pp = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: path, ..Default::default() })))]);
-    let r = t.regen();
-    let key = r.display.sketches.iter().find(|x| x.feature == pf).unwrap().regions[0].key.clone();
-    let sw = t.add("sweep", &[("profiles", q(vec![Reference::SketchRegion { sketch: pf, key }])), ("path", q(vec![Reference::SketchEntity { sketch: pp, entity: l.0 }, Reference::SketchEntity { sketch: pp, entity: a.0 }]))]);
-    let r = t.regen();
-    let s = r.display.features.iter().find(|s| s.id == sw).unwrap();
-    assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Could not create valid swept body, check input.")));
-    let m = s.error_mesh.as_ref().expect("the failed body");
-    assert!(!m.face_ranges.is_empty());
+    for spline in [true, false] {
+        let mut t = T::new();
+        let mut prof = noshape_sketch::Sketch::new();
+        prof.add_circle(DVec2::ZERO, 0.003);
+        let pf = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: prof, ..Default::default() })))]);
+        let mut path = noshape_sketch::Sketch::new();
+        let ids = if spline {
+            vec![path.add_fit_spline(&[DVec2::new(0.0, 0.0), DVec2::new(0.0, 0.03), DVec2::new(0.002, 0.032), DVec2::new(0.03, 0.032)]).unwrap()]
+        } else {
+            vec![path.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.0, 0.03)), path.add_arc(DVec2::new(0.002, 0.03), DVec2::new(0.002, 0.032), DVec2::new(0.0, 0.03))]
+        };
+        let pp = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: path, ..Default::default() })))]);
+        let r = t.regen();
+        let key = r.display.sketches.iter().find(|x| x.feature == pf).unwrap().regions[0].key.clone();
+        let sw = t.add("sweep", &[("profiles", q(vec![Reference::SketchRegion { sketch: pf, key }])), ("path", q(ids.iter().map(|i| Reference::SketchEntity { sketch: pp, entity: i.0 }).collect())), ("hasTwist", ParamValue::Bool(!spline)), ("turns", e("0.1"))]);
+        let r = t.regen();
+        let s = r.display.features.iter().find(|s| s.id == sw).unwrap();
+        assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Could not create valid swept body, check input.")));
+        let m = s.error_mesh.as_ref().expect("the failed body");
+        assert!(!m.face_ranges.is_empty());
+    }
 }
 
 /// A spline's two handle tips are marked in its sketch's display (drawn as Onshape's handle: hollow at rest, a 14 px

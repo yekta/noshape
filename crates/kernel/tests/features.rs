@@ -74,6 +74,44 @@ fn a_profile_from_a_polygons_centre_swept_round_it_mitres_as_live() {
     assert_eq!(r.history.generated(0, ShapeType::Edge, top as u32).len(), 1, "the top: one face over the six pieces");
 }
 
+/// A profile swept along a smooth path that bends tighter than it reaches, or comes back beside itself: all it passes
+/// through, one body. Round a 10 x 0.8 mm stadium the 0.6 mm disc's body is what lies within 0.6 mm of the outline
+/// (integrated over the height), the 1 x 1.2 mm rectangle's a block 1.2 mm high; round a ring of 2 mm the 3 mm disc's
+/// is the torus' outer sheet.
+#[test]
+fn a_profile_swept_past_its_paths_bends_makes_all_it_passes_through() {
+    use std::f64::consts::PI;
+    let mm = 1e-3;
+    let p = |x: f64, y: f64| DVec2::new(x * mm, y * mm);
+    let arc = |x: f64, a: f64| Segment2d::Arc { center: p(x, 0.0), radius: 0.4 * mm, start_angle: a, end_angle: a + PI };
+    let stadium = [Segment2d::Line { a: p(0.0, -0.4), b: p(10.0, -0.4) }, arc(10.0, -PI / 2.0), Segment2d::Line { a: p(10.0, 0.4), b: p(0.0, 0.4) }, arc(0.0, PI / 2.0)];
+    let stadium = make_face_2d(&Plane::xy(), &stadium, &[]).unwrap().wires().remove(0);
+    let ring = make_face_2d(&Plane::xy(), &[Segment2d::Circle { center: DVec2::ZERO, radius: 2.0 * mm }], &[]).unwrap().wires().remove(0);
+    let across = Plane::new(DVec3::new(0.0, -0.4 * mm, 0.0), DVec3::X, DVec3::Y);
+    let disc = make_face_2d(&across, &[Segment2d::Circle { center: DVec2::ZERO, radius: 0.6 * mm }], &[]).unwrap();
+    let q = [p(-0.5, -0.6), p(0.5, -0.6), p(0.5, 0.6), p(-0.5, 0.6)];
+    let rect = make_face_2d(&across, &[0, 1, 2, 3].map(|i| Segment2d::Line { a: q[i], b: q[(i + 1) % 4] }), &[]).unwrap();
+    let at_ring = Plane::new(DVec3::new(2.0 * mm, 0.0, 0.0), DVec3::Y, DVec3::X);
+    let wide = make_face_2d(&at_ring, &[Segment2d::Circle { center: DVec2::ZERO, radius: 3.0 * mm }], &[]).unwrap();
+    // The ring's: 2 pi r dA over the disc's part beyond the axis.
+    let n = 200_000;
+    let outer: f64 = (0..n).map(|k| 5.0 * (k as f64 + 0.5) / n as f64).map(|r| 4.0 * PI * r * (9.0 - (r - 2.0) * (r - 2.0)).sqrt() * 5.0 / n as f64).sum();
+    for (what, profile, path, faces, want) in [
+        ("disc", &disc, &stadium, 6, 23.0471915),
+        ("rectangle", &rect, &stadium, 6, 1.2 * (10.0 * 1.8 + PI * 0.81)),
+        ("ring", &wide, &ring, 2, outer),
+    ] {
+        let r = sweep_through_itself(profile, path).unwrap();
+        assert!(r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1, "{what}");
+        let v = r.shape.volume().unwrap() / mm.powi(3);
+        assert!((v - want).abs() < 1e-4 * want, "{what}: {v} mm³, not {want}");
+        assert_eq!(r.shape.faces().len(), faces, "{what}");
+        assert!((0..profile.edges().len() as u32).any(|e| !r.history.generated(0, ShapeType::Edge, e).is_empty()), "{what}");
+    }
+    let corner = make_polyline(&[DVec3::new(0.0, -0.4 * mm, 0.0), DVec3::new(5.0 * mm, -0.4 * mm, 0.0), DVec3::new(5.0 * mm, 5.0 * mm, 0.0)], false).unwrap();
+    assert!(sweep_through_itself(&disc, &corner).is_err(), "a corner isn't smooth");
+}
+
 /// Live (core/loft-coaxial-1206 seam): coaxial circles whose seams are 90° apart (the second sketch's x axis +y) loft to
 /// the same cone as cone2, whose seams line up: one side face, generated from both circles.
 #[test]

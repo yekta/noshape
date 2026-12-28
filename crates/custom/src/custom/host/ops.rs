@@ -1773,13 +1773,15 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             let solid = |r: &k::OpResult| r.shape.count(ShapeType::Solid) > 0;
             let whole = |r: &k::OpResult| solid(r) && r.shape.is_valid();
             let pieces = || (!keep && !locked && lock_dir.is_none()).then(|| k::sweep_mitred_lines(&p.shape, &wire).ok()).flatten().filter(whole);
+            // All the profile passes through, as the Sweep feature, where a smooth path bends tighter than it reaches.
+            let through = || (!keep && !locked && lock_dir.is_none()).then(|| k::sweep_through_itself(&p.shape, &wire).ok()).flatten().filter(whole);
             let (res, made) = match run(&mitred) {
                 Ok((r, mode)) if whole(&r) => (r, Some((mode, &mitred))),
                 _ => match run(&opts) {
                     Ok((r, mode)) if whole(&r) => (r, Some((mode, &opts))),
                     // Then piece by piece, as the Sweep feature. No solid at all is a failed sweep (live
                     // sw210-reverse-chain: the operation stays New).
-                    second => match pieces() {
+                    second => match pieces().or_else(through) {
                         Some(r) => (r, None),
                         None => match second.map_err(|e| fe(format!("Sweep failed: {e}")))? {
                             (r, mode) if solid(&r) => (r, Some((mode, &opts))),
@@ -1790,10 +1792,13 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             };
             // Turned round a segment shorter than the profile reaches, OCCT's solid meets itself, which the Sweep feature
             // refuses too (live sw210-reverse-chain s14: the operation stays New).
-            let straight = || wire.edges().iter().all(|e| matches!(e.edge_curve(), Ok(k::Curve::Line { .. })));
-            let meets_itself = made.is_some() && straight() && crate::regen::features::solid_a::may_self_intersect(&p.shape, &wire, &res.shape, 1.0) && res.shape.self_intersects();
+            let curves: Vec<_> = wire.edges().iter().map(|e| e.edge_curve()).collect();
+            let straight = curves.iter().all(|c| matches!(c, Ok(k::Curve::Line { .. })));
+            let arcs = !straight && curves.iter().all(|c| matches!(c, Ok(k::Curve::Line { .. } | k::Curve::Circle { .. })));
+            let meets_itself = made.is_some() && (straight || arcs) && crate::regen::features::solid_a::may_self_intersect(&p.shape, &wire, &res.shape, 1.0) && res.shape.self_intersects();
             let (res, made) = match meets_itself {
-                true => (pieces().ok_or_else(|| super::code_error("SWEEP_SELF_INT"))?, None),
+                true if straight => (pieces().ok_or_else(|| super::code_error("SWEEP_SELF_INT"))?, None),
+                true => through().map_or((res, made), |r| (r, None)),
                 false => (res, made),
             };
             recipes.push(made.map(|(mode, used)| super::SweepRecipe { profile: p.shape.clone(), path: wire.clone(), opts: k::SweepOptions { mode, ..used.clone() } }));

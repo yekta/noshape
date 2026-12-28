@@ -243,6 +243,13 @@ pub fn sweep_mitred_lines(profile: &Shape, path: &Shape) -> Result<OpResult> {
     op(ffi::op_sweep_mitred_lines(profile.raw(), path.raw()))
 }
 
+/// Everything a planar profile face passes through along a smooth path of lines and arcs: for a path that bends tighter
+/// than the profile reaches, or comes back beside itself, where OCCT's sweep folds through itself. History as
+/// [`sweep`]'s (args: profile, path). An error for any other path, or a profile not square to it.
+pub fn sweep_through_itself(profile: &Shape, path: &Shape) -> Result<OpResult> {
+    op(ffi::op_sweep_through_itself(profile.raw(), path.raw()))
+}
+
 // ---------------------------------------------------------------- loft
 
 /// Options for [`loft`].
