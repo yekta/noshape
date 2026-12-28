@@ -1820,6 +1820,13 @@ fn rolling_balls(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec)
 /// and the direct build by them when made before OCCT's try ended.
 pub struct BallTools(FResult<BallSet>, Option<k::Result<k::OpResult>>);
 
+impl BallTools {
+    /// Whether they are all there, for `edges` edges [`rolling_ball_blend`] would make them again for.
+    pub fn done(&self, edges: usize) -> bool {
+        self.0.is_ok() && edges <= MANY_BALLS
+    }
+}
+
 /// Rolling-ball tools, their contact conics, and what each tool is of.
 type BallSet = (Vec<Shape>, Vec<k::Conic>, Vec<ToolOf>);
 /// A tool's chain edge, the faces its balls touch, and its run-ons' ends.
@@ -1845,7 +1852,8 @@ pub fn rolling_ball_tools(shape: &Shape, edges: &[usize], r: f64, stop: &std::sy
     match made {
         Ok((tools, Ok(rims))) if !stop.load(std::sync::atomic::Ordering::Relaxed) => {
             let direct = k::with_cancel(stop, || k::blend_direct(shape, &tools.0, &rims));
-            BallTools(Ok(tools), Some(direct))
+            let given_up = direct.is_err() && stop.load(std::sync::atomic::Ordering::Relaxed);
+            BallTools(Ok(tools), (!given_up).then_some(direct))
         }
         Ok((tools, _)) => BallTools(Ok(tools), None),
         Err(e) => BallTools(Err(e), None),
@@ -1862,9 +1870,9 @@ pub fn rolling_ball_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, 
 }
 
 /// [`rolling_ball_blend`], and again with concave edges' balls where one stopped it.
-pub fn rolling_ball_blend_any(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<()> {
+pub fn rolling_ball_blend_any(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, made: Option<BallTools>) -> FResult<()> {
     CONCAVE_MISSED.set(false);
-    match rolling_ball_blend(ev, bi, edges, r, None) {
+    match rolling_ball_blend(ev, bi, edges, r, made) {
         Err(_) if CONCAVE_MISSED.get() => with_concave_balls(|| rolling_ball_blend(ev, bi, edges, r, None)),
         done => done,
     }
@@ -2039,6 +2047,9 @@ pub(super) const ONE_BOOLEAN_WORK: u64 = 150_000;
 
 /// The most edges rolling balls are tried along: c2-config-parts-sprockets' outline of 159 took 2.6 s more to fail.
 const MANY_BALLS: usize = 128;
+/// The most edges whose balls may touch past their faces where a face's side of its edge is only told by the exact test
+/// ([`off_their_faces`]).
+const MANY_OFF: usize = 32;
 
 /// A try with a work limit and more lofts than this ends before it makes them (25 along a loft's wall at 3 mm didn't end
 /// in 2 million steps, c2-surfaces-lofts-projected; a try that comes out has at most four, its corners' tools beside them).
@@ -4945,20 +4956,66 @@ fn into_face(f: &Shape, p: DVec3, tangent: DVec3, step: f64) -> FResult<Option<(
             (false, true) => return Ok(Some((-dir, m))),
             _ => {}
         }
-        let near = |v: DVec3| f.project_point(p + v * step).map(|q| q.distance).unwrap_or(f64::INFINITY);
-        let (a, b) = (near(dir), near(-dir));
-        // (On a face curving away within the step, its sag there: under a fifth of the step, where the side off the
-        // face projects back onto the edge, a step away; c2-impeller-loft's rib side, ~2 mm round at its lip.)
-        return Ok(match (a < step * 1e-2, b < step * 1e-2) {
-            (true, true) => continue,
-            (true, false) => Some((dir, m)),
-            (false, true) => Some((-dir, m)),
-            _ if a < step * 0.2 && b > step * 0.8 => Some((dir, m)),
-            _ if b < step * 0.2 && a > step * 0.8 => Some((-dir, m)),
-            _ => None,
+        return Ok(match side_by_distance(f, p, dir, step) {
+            Side::Both => continue,
+            Side::Ahead => Some((dir, m)),
+            Side::Behind => Some((-dir, m)),
+            Side::Neither => None,
         });
     }
     Ok(None)
+}
+
+/// Which side of an edge its face lies on: along a direction, against it, both or neither.
+#[derive(PartialEq)]
+enum Side {
+    Ahead,
+    Behind,
+    Both,
+    Neither,
+}
+
+/// The side of its edge's point `p` along `dir` face `f` lies on, by how far a step to each side is off it.
+fn side_by_distance(f: &Shape, p: DVec3, dir: DVec3, step: f64) -> Side {
+    let near = |v: DVec3| f.project_point(p + v * step).map(|q| q.distance).unwrap_or(f64::INFINITY);
+    let (a, b) = (near(dir), near(-dir));
+    // (On a face curving away within the step, its sag there: under a fifth of the step, where the side off the
+    // face projects back onto the edge, a step away; c2-impeller-loft's rib side, ~2 mm round at its lip.)
+    match (a < step * 1e-2, b < step * 1e-2) {
+        (true, true) => Side::Both,
+        (true, false) => Side::Ahead,
+        (false, true) => Side::Behind,
+        _ if a < step * 0.2 && b > step * 0.8 => Side::Ahead,
+        _ if b < step * 0.2 && a > step * 0.8 => Side::Behind,
+        _ => Side::Neither,
+    }
+}
+
+/// Whether, on a chain of over [`MANY_OFF`] edges, one's ball touches past its face and a face's side of its edge isn't
+/// told by its distance: a gear's outline at a radius its teeth can't take, all its tools made to be declined
+/// (sprockets, 80 edges: 3 s).
+fn off_their_faces(chain: &[ChainEdge], edges: &[BallEdge], faces: &[Shape], rr: Radii, scale: f64) -> FResult<bool> {
+    if chain.len() <= MANY_OFF {
+        return Ok(false);
+    }
+    let mut middles = Vec::with_capacity(chain.len());
+    for c in chain {
+        let info = c.shape.edge_info()?;
+        let t = info.first_param + (info.last_param - info.first_param) * 0.5;
+        middles.push((c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize(), (info.length * 1e-3).max(scale * 1e-5)));
+    }
+    let untold = |((p, d, step), e): (&(DVec3, DVec3, f64), &BallEdge)| {
+        e.faces.iter().any(|&f| faces[f].normal_at_point(*p).is_ok_and(|n| side_by_distance(&faces[f], *p, n.normalize().cross(*d).normalize(), *step) == Side::Neither))
+    };
+    if !middles.iter().zip(edges).any(untold) {
+        return Ok(false);
+    }
+    let r = rr[0].max(rr[1]);
+    Ok(middles.iter().zip(edges).filter(|(_, e)| e.convex).any(|((p, d, _), e)| {
+        let sup = [e.sup[0].fresh(), e.sup[1].fresh()];
+        let Ok((_, touch)) = rolling_ball(*p, *d, &sup, e.radii(rr), *p + e.inward * r) else { return false };
+        (0..2).any(|j| faces[e.faces[j]].contains_point(touch[j], r * 1e-3).is_ok_and(|on| !on))
+    }))
 }
 
 /// The ball touching the three faces of two chain edges meeting at `q` (one face common, each support carried on past
@@ -5297,6 +5354,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             ball_edge(c, [fs[0] as usize, fs[1] as usize], [&faces[fs[0] as usize], &faces[fs[1] as usize]], scale)
         })
         .collect::<FResult<Vec<_>>>()?;
+    if off_their_faces(chain, &edges, faces, rr, scale)? {
+        return Err(fail("too many edges whose balls touch past their faces"));
+    }
     for s in edges.iter_mut().flat_map(|e| e.sup.iter_mut()) {
         if let Support::Extruded { own, .. } = s {
             *own = !at_middle;
@@ -11653,9 +11713,52 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, holds_point, holds_points, into_face, keep_loop_tools, kept_loop_tools, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
+    use super::{off_their_faces, NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, holds_point, holds_points, into_face, keep_loop_tools, kept_loop_tools, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
+
+    /// A sprocket's outline of 64 edges, its teeth's sides relieved round the axis (c2-config-parts-sprockets' shape: 16
+    /// teeth, 2.8 mm thick): refused before its tools are made only where no distance tells its faces' sides and its balls
+    /// touch past them, and only as an outline of many edges.
+    #[test]
+    fn a_long_outline_with_balls_past_its_faces_gets_no_tools() {
+        let (n, pitch, seat, outer, lean) = (16, 4.0 / (std::f64::consts::PI / 16.0).sin(), 2.55, 21.7, 65f64.to_radians());
+        let turned = |i: usize, x: f64, y: f64| glam::DQuat::from_rotation_z(i as f64 * std::f64::consts::TAU / n as f64) * DVec3::new(pitch + x, y, 0.0);
+        // A roller's seat to where its flanks go on tangent, and the flank to the outer circle.
+        let (x, y) = (-seat * lean.cos(), seat * lean.sin());
+        let b = (pitch + x) * lean.sin() + y * lean.cos();
+        let along = -b + (b * b - (pitch + x).powi(2) - y * y + outer * outer).sqrt();
+        let (tx, ty) = (x + along * lean.sin(), y + along * lean.cos());
+        let mut outline = Vec::new();
+        for i in 0..n {
+            let (a, c) = (turned(i, tx, ty), turned(i + 1, tx, -ty));
+            outline.push(k::make_line(turned(i, tx, -ty), turned(i, x, -y)).unwrap());
+            outline.push(k::make_arc_3pts(turned(i, x, -y), turned(i, -seat, 0.0), turned(i, x, y)).unwrap());
+            outline.push(k::make_line(turned(i, x, y), a).unwrap());
+            outline.push(k::make_arc_3pts(a, (a + c).normalize() * outer, c).unwrap());
+        }
+        let face = k::make_face_from_wire(&k::make_wire(&outline).unwrap(), true).unwrap();
+        let mut body = k::extrude(&face, DVec3::Z * 2.8).unwrap().shape;
+        for (z, s) in [(2.8, -1.0), (0.0, 1.0)] {
+            let p = |x: f64, d: f64| DVec3::new(x, 0.0, z + s * d);
+            let relief = [k::make_arc_3pts(p(20.3, 0.0), p(21.35, 0.25), p(22.2, 0.9)), k::make_line(p(22.2, 0.9), p(22.2, 0.0)), k::make_line(p(22.2, 0.0), p(20.3, 0.0))];
+            let relief = k::make_face_from_wire(&k::make_wire(&relief.map(Result::unwrap)).unwrap(), true).unwrap();
+            body = k::cut(&body, &k::revolve(&relief, DVec3::ZERO, DVec3::Z, std::f64::consts::TAU).unwrap().shape).unwrap().shape;
+        }
+        let (faces, ef) = (body.faces(), body.edge_faces().unwrap());
+        let top = faces.iter().position(|f| f.bounding_box(false).is_ok_and(|b| b.min.z > 2.8 - 1e-6)).unwrap() as u32;
+        let rim: Vec<usize> = (0..ef.len()).filter(|&i| ef[i].contains(&top)).collect();
+        assert_eq!(rim.len(), 64);
+        let chain = chain_ordered(&body, &rim, false).unwrap();
+        let scale = body.bounding_box(false).unwrap().diagonal();
+        let edges: Vec<_> = chain.iter().map(|c| ball_edge(c, [ef[c.index][0] as usize, ef[c.index][1] as usize], [&faces[ef[c.index][0] as usize], &faces[ef[c.index][1] as usize]], scale).unwrap()).collect();
+        // (Its sides told by their distance: the tools are made.)
+        assert!(!off_their_faces(&chain, &edges, &faces, [1.0; 2], scale).unwrap());
+        // The faces a little off the outline: no side of it is told, and the balls touch past them.
+        let off: Vec<Shape> = faces.iter().map(|f| f.translated(DVec3::Z * 3e-3).unwrap()).collect();
+        assert!(off_their_faces(&chain, &edges, &off, [1.0; 2], scale).unwrap());
+        assert!(!off_their_faces(&chain[..32], &edges[..32], &off, [1.0; 2], scale).unwrap());
+    }
 
     /// A loft through a round's sections leaves them as they were: trunk-hanger "1.5"'s round fading to a point ends at
     /// a junction's section, which a two-section loft by it left at 6.3 um; the round's loft through it then ended there
