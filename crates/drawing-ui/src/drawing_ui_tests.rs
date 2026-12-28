@@ -502,6 +502,50 @@ fn the_dimension_palette_stays_open_on_enter_and_closes_on_a_click_away(cx: &mut
     assert!(cx.update(|cx| editor.read(cx).palette.is_none()), "Esc closes it");
 }
 
+/// Replace…'s chooser left without a pick (its ✕, Escape on the sheet, another tool): the source picked next is Insert
+/// view's, and no view of the sheet is replaced.
+#[gpui::test]
+fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "replace-left");
+    real_sheet(cx, window, &editor);
+    let base = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).drawing_sheet().views.iter().find_map(|v| match &v.kind {
+        ViewKind::Base { source, part, .. } => Some((*source, part.clone())),
+        _ => None,
+    }))
+    .expect("a base view");
+    let (source, part) = base(cx);
+    for how in ["close", "escape", "tool"] {
+        cx.update(|cx| editor.update(cx, |e, cx| {
+            e.set_tool(Tool::Select, cx);
+            e.insert.replace = Some(source);
+            e.insert.replace_part = Some(part.clone());
+            e.insert.chooser = Some(0);
+            e.ensure_sources(false, cx);
+        }));
+        draw(cx, window);
+        match how {
+            "close" => press(cx, window, "dr-chooser-close"),
+            "escape" => cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx))),
+            _ => cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Note, cx))),
+        }
+        draw(cx, window);
+        let before = cx.update(|cx| editor.read(cx).drawing_sheet().views.clone());
+        cx.update(|cx| editor.update(cx, |e, cx| {
+            assert!(e.insert.chooser.is_none(), "{how}: closed");
+            e.set_tool(Tool::Select, cx);
+            e.open_insert_panel(cx);
+            e.open_insert_chooser(cx);
+            e.choose_source(source, None, cx);
+        }));
+        let (tool, after) = cx.update(|cx| (editor.read(cx).tool.clone(), editor.read(cx).drawing_sheet().views.clone()));
+        assert!(matches!(tool, Tool::InsertView { .. }), "{how}: Insert view goes on: {tool:?}");
+        assert!(before == after, "{how}: the views stay");
+    }
+}
+
 /// Live drw-insert-view-isometric s8: placing an isometric view ends the tool, nothing lit; Front, Top, Left and Back go on to
 /// Projected view from the new view (the other drw-insert-view takes).
 #[gpui::test]

@@ -162,6 +162,7 @@ impl DrawingEditor {
         self.painter = None;
         self.insert.panel = false;
         self.insert.chooser = None;
+        self.drop_replace();
         if matches!((&self.tool, &self.panel), (Tool::Note, Some(Panel::Note { .. })) | (Tool::SurfaceFinish, Some(Panel::SurfaceFinish { edit: None, .. }))) {
             self.panel = None;
             self.note_leader = None;

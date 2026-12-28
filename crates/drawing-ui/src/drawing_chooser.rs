@@ -661,6 +661,11 @@ impl DrawingEditor {
         .detach();
     }
 
+    /// Replace…'s chooser left without a pick: the next one inserts a view again.
+    pub(crate) fn drop_replace(&mut self) {
+        (self.insert.replace, self.insert.replace_part) = (None, None);
+    }
+
     /// A source of this document (at the Version graph's version, if chosen).
     /// A row of the tree: of this document, or of the opened other one.
     fn pick_tree(&mut self, id: TabId, part: Option<BodyId>, cx: &mut Context<Self>) {
@@ -1350,8 +1355,7 @@ impl DrawingEditor {
                     cx.notify();
                 } else {
                     this.insert.chooser = None;
-                    this.insert.replace = None;
-                    this.insert.replace_part = None;
+                    this.drop_replace();
                     window.focus(&this.focus, cx);
                     cx.stop_propagation();
                     cx.notify();
