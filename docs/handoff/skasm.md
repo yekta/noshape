@@ -1,29 +1,39 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 14:10, newest, wins over everything below it.**
-- **Lead's orders:** write code while runs wait, sketch first, then mates, on agent/skasm-cs, for v0.4.122 (12:58). ymini2 is back since 13:36 (13:40): one ticket there, 40 minutes at most. ymini off
-  limits until 17:40. Builds and crate tests otherwise on spark, one at a time (`NOSHAPE_RB_ONLY=1 NOSHAPE_RB_HOST=spark tools/tiers/rb.sh`). End turns with "compact me" at 180k.
-- **Both mate fixes are on main** (0bd808ddff, 13:59), tickets ticked, qa and lead told; both are in the v0.4.121 candidate c5fc685e80, qa plays them first. Left: ASM-TANGENT-HALF-ROUND (live2).
-- **agent/skasm-cs is at bfc2f4eeb1.** Order after 9d65b58591: 5aa27c701f 529ed8da2f d9d5942e88 2bc9e325ed 2c03e11cdc 6f18cf98c2 95a33b9efe 4cbbb49486, then new and **not compiled**:
-  e8b13608ba (fillet corner not tied to its own arc), eb68e486e9 (chamfer pulled by its end keeps the far ends), f9787e4c2d (Midpoint takes no plane seen edge on), a31b36348c (a rectangle's first corner
-  leaves no middle point), bfc2f4eeb1 (a sketch text's box ends a quarter space past its last letter). Each has a test and a ticket. 10eb0ca896 is an ancestor and must not land.
-- **Runs** (unit, file in /root/tmp/skasm, what it decides):
-  - skasm-arc5, spark, arc5.txt, ARC5END: which NV variant fixes SKETCH-ARC-PROFILE-DRAG. The experiment isn't in the worktree any more: `git apply /root/tmp/skasm/arc5.diff` (made on 4cbbb49486). Keep the best
-    variant in `drag_weights` without the switches (expected: 5 or 6), take the by_variant test, OFF lines and eprintln out, one commit, then test again.
-    NV bit 1: the Coincident chain goes through points only; 2: it takes a curve but not past it; 4: Symmetric twins of what is dragged count as dragged.
-  - skasm-two, spark, two.txt, TWOEND: starts by itself after arc5; tests agent/skasm-cs as it stands then (sketch, scene, glyph, chamfer, edge-on, midpoint and text tests, ops and model text tests, clippy).
-  - skasm-tile2, vibe2, tile2.txt, TILE2END: 143 takes before and after, up to 95a33b9efe. Green: land 5aa27c701f 529ed8da2f d9d5942e88 95a33b9efe 2bc9e325ed 2c03e11cdc, and 6f18cf98c2 if feel-hook
-    s240 is better for it, with /root/tmp/skasm/pickonto.sh, from a full checkout.
-  - skasm-whole4, ymini2, whole4.txt, WHOLE4UNITEND: agent/skasm-after2 (fff4cc08be), st1 comparison.
-  - skasm-br2b, fs2a, fs2b, sk3c: spark's slot, behind core's tests since 10:52.
-- **After two is green:** play the takes the five new commits came from with a new player build, before they land: hm1226-chafree, -chadrag, -edgeback, -tilemargin-offn, hm1227-text-end4, hm1226-text-end3,
-  sketch-hover-plane (its s49 is a point brought to a text's end), and the takes tile2 plays. No take worse than before without a named reason.
-- **86 takes never played before** ran in the take player (13:45 to 13:56; states in /root/tmp/skasm/newout, live in newtk; `newworst.py newout LIST` prints each take's misses, `newdiff.py TAKE STEPS` the curves).
-  Six new differences: the five above and SKETCH-DROP-LEVEL-STOOD-NEAR (asked live2 14:05). The rest is known: rimdrop, tie-pardist, par3g-origin1, ptvert4, offset-reach-start; tie-perpon is 0.02 to
-  0.07 mm of a tie. 11 takes stop before their sketch (a click on a part, or P), so the player says nothing about them.
+**12-28 14:25, newest, wins over everything below it.**
+- **Lead's orders:** write code while runs wait, sketch first, on agent/skasm-cs, for v0.4.122; a ticket for each difference before coding it; no second copies of queued runs. Send the lead the sha once the five
+  fixes below are compiled and green. If `skasm-two` is still queued on spark at 16:00: move those tests to whichever machine is free first and take the old ticket out. ymini off limits until 17:40. End turns with
+  "compact me" at 180k.
+- **agent/skasm-cs is at 09bb444d41**, clean. Order after 9d65b58591: 5aa27c701f 529ed8da2f d9d5942e88 2bc9e325ed 2c03e11cdc 6f18cf98c2 95a33b9efe 4cbbb49486, then **not compiled yet**: e8b13608ba (fillet corner
+  not tied to its own arc), eb68e486e9 (chamfer pulled by its end keeps the far ends), f9787e4c2d (Midpoint takes no plane seen edge on), b586972f9c (a rectangle's first corner leaves no middle point),
+  6d5c0ea201 (text box width), 09bb444d41 (take player). 10eb0ca896 is an ancestor and must not land.
+- **The five fixes were read again against their takes** (14:10). One thing taken out of the rectangle's (was a31b36348c): it shared an existing midpoint point for every tool, which no recording shows. By reading, each
+  test fails without its fix; that is not run. To prove it, revert each source change alone once and run its test.
+- **Take player, 09bb444d41:** each step also has `ties` (what each constraint ties: origin, model, end, centre, item), and play.py names the first step where that differs from live's `constraintRefs` (377 live files have
+  them), as a hint that isn't counted. Our comparison only had the constraints' names, so a Horizontal with the wrong point passed. Never run: look at the first output for noise before believing it.
+- **Runs** (unit, file in /root/tmp/skasm). spark's connection dropped at 14:10 and ended my local side of all of them:
+  - skasm-two, spark, two.txt, TWOEND: started again; its sync ran as 09bb444d41 was being written, so check that ui tests compiled the `ties` code. The files aren't emptied at a restart: read only what is new.
+  - fs2a, fs2b, sk3c, br2: their tickets on spark survived with their places. Their scripts now write to spark ~/keep/skasm/tick/NAME.out; unit skasm-tick fetches these to /root/tmp/skasm/tick every 2 min and
+    prints TICKEND when all four are done (FS2DONE, FS2DONE, SK3DONE, BR2DONE). Units skasm-fs2a, -fs2b, -sk3c, -br2b are over: don't start them again.
+  - skasm-tile2, vibe2, tile2.txt, TILE2END: 143 takes before and after, up to 95a33b9efe, waits for the build slot since 13:41. Green: land 5aa27c701f 529ed8da2f d9d5942e88 95a33b9efe 2bc9e325ed 2c03e11cdc, and
+    6f18cf98c2 if feel-hook s240 is better for it, with /root/tmp/skasm/pickonto.sh, from a full checkout.
+  - skasm-whole4, ymini2, whole4.txt, WHOLE4UNITEND: agent/skasm-after2 (fff4cc08be) against st1.
+- **SKETCH-ARC-PROFILE-DRAG, skasm-arc5 is done** (arc5.txt; experiment arc5b.diff, `git apply` it; test a_mirrored_profiles_pulls_are_lives): places off from live, of all its pulls: NV 0, 1, 2: 16; NV 4: 11; **NV 5
+  and 6: 6**. The solver's other 303 tests pass with each. 5 and 6 give the same numbers. With 20 steps they leave one: Equal without Vertical, the bottom pull ends at y -17.27, live -17.63. The other five are the
+  pull in one step (bottom: x -82.7 for -19.17, y 24.6 for -17.63; the rim 0.1 to 1.4 mm off). Not decided: whether the one-step pull counts (live's drags have many moves: check the take's `mt`), and why it goes the other
+  way. Bits: 1, the Coincident chain goes through points only; 2, it takes a curve but not past it; 4, Symmetric twins of what is dragged count as dragged. Next: 5's rule in `drag_weights` without the switches,
+  hm1224-ses-arcprofile s170 no worse, one commit, tests again. No variant passes the test whole, so it isn't fixed yet.
+- **After two is green:** build a new player, play hm1226-chafree, -chadrag, -edgeback, -tilemargin-offn, -tilemargin-on, hm1227-text-end4, hm1226-text-end3, sketch-hover-plane (s49) and tile2's takes. No take worse than
+  before without a named reason. Then land from a full checkout.
+- **Takes nobody had played: none left with a sketch that the player can play.** 60 more ran at 14:18 (new2out; new2cmp.py compares), no new difference: hm1227-sk-planeedge s18 is SKETCH-POINT-PLUMB-WITH-CORNER
+  (parked), -planeedge2 s88 SKETCH-PLANE-EDGE-REACH (coded), hm1219-planesk s296 the player's own limit (planes parallel to the sketch; the app has a test). 17 of them stop early (menus, clicks on parts). live2's two newest,
+  hm1226-re-sketch-offset-too-large-inward and hm1226-tilemargin-on, match (15 of 15, 261 of 261 states). Next: hm1226-re-sketch-offset-open-chain, which live2 was still recording. hm1226-valueslow2 s218 is nothing: live's
+  two takes disagree. Mate drags are qa's and psui's (ASM-TURN-DRAG-ENDS-ELSEWHERE).
+- **Both mate fixes are on main** (0bd808ddff) and in the v0.4.121 candidate. Left: ASM-TANGENT-HALF-ROUND (live2). SKETCH-DROP-LEVEL-STOOD-NEAR: asked live2 14:05.
 - Live's text width rule: last letter's right edge + a quarter of the font's space, from 19 recorded texts (/root/tmp/skasm/texts2.py). Italics are 0.03 to 0.06 em wider still, two samples, no rule.
-- SKETCH-DROP-BESIDE-CIRCLE-TOP: no rule from live2's t1; t2 queued there. Extend's crossings are being recorded. The rest of my open tickets is coded, parked, or waits for live2 or a run.
-- Clean up when tile2 and the replay are done: vibe2 ~/agents/skasm-play, local newtk, newout, dragout, font.
+- SKETCH-DROP-BESIDE-CIRCLE-TOP: no rule from live2's t1; t2 queued there. Extend's crossings are being recorded.
+- skasm-handoff's worktree and its vibe2 copy were removed (14:13; all of it was on main). For a handoff: `git worktree add --no-checkout`, sparse docs/handoff and tools, remove it after landing.
+- Clean up when tile2 and the replay are done: vibe2 ~/agents/skasm-play, local newtk, new2tk, new3tk, newout, new2out, new3out, unp2, dragout, font, ho-*.lst.
 
 **12-28 12:10. What stands above "Coding order" wins over everything below it.**
 - **Mates: landed.** Notes still to add once played: MIDPOINT-SNAP-8PX (tie-perpthird matches) and ARC-CENTRE-DRAG (rare-drag t1 still differs at s31, radius 26.86 against 26.03).
