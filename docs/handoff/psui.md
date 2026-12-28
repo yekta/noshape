@@ -30,8 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 09:16 UTC)
-- **c3 (psui-cfg2c, 02c11d7708) ended 09:29 with 3 reds in drawing-ui** (279 passed; ops 630, model-data 274, drawing 138 green; the reds without the fixes all red as wanted). NOT only test faults as I had said: `a_changed_configuration_keeps_the_model_in_place_in_one_undo_step` (drawing_ui_tests.rs:3280: views at x 150, wanted 125) and `a_second_configuration_change_keeps_the_first_ones_place` (:3229: 150, wanted 175): the view isn't moved at all, so either HeldViews never settles in the app or `geometry_in` reads too early: find out which. `a_released_configurations_view_shows_that_configuration` (:119): no row `dr-ch-c-c04380115af9f33c-0` in the chooser. cfg2b/2c don't land before these are understood; psui-cfgedit sits on them.
+## Newest (12-28 09:55 UTC)
+- **Landing chain (unit psui-land2, landch.log; precheck text in landst.log):** psui-tk2 = fa2618ce07 passed its precheck and went to the queue (END rc 0; the queue itself not looked at yet), then **psui-rel** (rebased on tk2, parked; r1 all green, its rc 1 was the clippy error fixed since; old tip psui-rel-old), all from psui-handoff. tk2's 09:41 try failed only because that worktree lacked tests/parity-models and tests/ui-parity/starts.json; its sparse list is now non-cone with both. Check "tk2 END rc 0", "LANDED handoff", "rel END rc 0", and the jobs on vibe2. Then tick the tickets.
+- **ASM-TURN-DRAG-ENDS-ELSEWHERE, the Pin slot's cause (from the takes):** the slot sits on the other part than live's (limits2 s34: live slides 10 mm along the fixed part's x, ours along the turned part's). psui-asm6 changes that. **psui-asm7 = b5775e9cbf** is asm6's four commits rebased on psui-rel without conflicts (local branch in psui-next3, parked).
+- **Its run on spark:** ~/tmp/psui/as (as.sh, lst of 40 takes, no/), started by rn4's old ticket (rn4/rn4.sh now runs as.sh; the 119 takes of rn4b are dropped). Lines come to as.log by unit psui-asw (up to 2 more tickets if unfinished). Wanted: axes0, sign0 red; asmlib, data, asmui, opsasm ok; "AS-DONE". Compare the drags: copy as/w*/ into /root/psui-scratch/pin, then `python3 -I pin/cmp.py slot limturn axes cyl` (live and ours, turn and shift for each drag) and pin/an.py TAKE:STEP. cyl80 is already within 0.1 degrees (6.34 / 6.27).
+- live2 is preparing takes of a Pin slot's and a Cylindrical's turn drag (lead).
+- **psui-tall = f36519711c** (on psui-exfit, parked): VIEW-TALL-CROPS; a view taller than wide keeps its shorter side's length. vt7 on vibe2 after vt6: tall0r, tall0 red; tallr, tallc, tallp, talla ok; "VT7-DONE". Perspective left as it is (not measured). Note: "When a side panel makes the 3D view taller than wide, the model stays fully in view." Lands with psui-exfit (EXPLODE-ROW-NO-REFIT).
+- ymini2: c4 (cfg2c) runs since 09:55. psui-tk on spark: src moved to as/, its w* results can go.
+- Monitor filter: landch.log landst.log pl.log c4.log ma3.log n3.log x1.log vt.log as.log.
+
+## Before that (09:46 UTC)
+- **psui-tk2 is landing from psui-handoff since 09:41** (unit psui-land1, landst.log; the first try failed only because that worktree had no vendor/: its sparse list now has it). All replays played (69): the flip take matches in all three repeats (its first run lost a pointer move on the busy host); nothing is worse than before. The turn drag (be7b42ea6f) stays in: Ball takes match much longer (asm41-ball 26 states, was 9; ball-limits 28, was 8; ballaskew t1 all), Pin slot and Cylindrical differ first where they did (pinslot-limits2/3 s34, cyl-drag-spin s12): **its note says Ball only, and ASM-TURN-DRAG-ENDS-ELSEWHERE stays open for Pin slot, Cylindrical, limturn (0.725 / 0.759) and slot6**. hm1227-cfg-mass4 t1 stops at s8 ("Add property" not shown): read it. nested (23808e4f) is in its check on vibe2 since 09:09, behind bool's.
+- **psui-cfg2c = 49cd4b0534 (parked): c3's three reds explained and fixed, not yet run.** Two (`a_changed_configuration_keeps…`, `a_second_configuration_change…`): HeldViews is right; the agent API's `stamp_sources` judged a drawing with its NEW view in it, so a view of a tab changed since the drawing's last edit was drawn from the old state (an assembly filled meanwhile: empty, so no place to hold). It now goes by the drawing before the edit; ops test `a_new_view_shows_its_source_as_it_is_now`. Third (`a_released_configurations_view…`): the chooser's Other documents tab never asked for that document's parts by itself; both tabs now call `ensure_sources`, the test clicks the real tab. This is by reading: c4 proves it (no5 two reds, no6 one red, related green).
+- **ymini2's order now:** r1 psui-rel (part 3 since 09:45) -> **c4** psui-cfg2c (c4.log, "END") -> x1 explode (x1b.sh) -> n3 nested's icons. r1 part 1's only fault was a clippy error in a test, fixed in psui-rel = 5f645f064b (parked); its three reds without the fix were seen. r1 green: rebase psui-rel (drop b682761c84's part), land, then cfg2b+cfg2c.
+- **Drag probes (tk):** 7 of 14 match on main and on psui-tk2 alike. Next: ASM-TURN-DRAG-ENDS-ELSEWHERE for Pin slot and Cylindrical. psui-exfit waits for exf0/exf in vt2.
+- To file (P3): a drawing out of date for one source gets a view of another changed tab: the app shows it as it is now, after reopening as it was (one `sources_at` for the whole drawing); live not known.
 - **psui-nested: queued on the land server since 09:09 as 23808e4f** (check origin/main, `land.sh --status`). n2: four reds seen, clippy clean; its icon reds were not tested (the Mac's sed refused the edit): again as psui-n3 after x1 (n3.log, "N3-DONE", two reds wanted).
 - **psui-tk on spark, 22 of 69 in: 8 of the 9 revolute/cylindrical takes match** (values, limits, offset-rotate, cylindrical limits: all differed before). asm-revolute-flip-offset-ok still ends at 29 mm (live 39): the same two clicks as the ones that match, so perhaps the second pointer move was lost on the busy host. Three repeats (`…--r1` to `--r3`) stand at the list's end in tk/lst. All match: land psui-tk2 (`landst.sh psui-handoff psui-tk2`). Still 29: the flip with an offset itself, look there first (P1 for 0.4.121).
 - Others so far, nothing worse: hm1227-asm-ballaskew t1 matches fully (it confirms the turn drag be7b42ea6f), drag16-asm-ball from step 6 to 13 (off by 0.001), insert-esc1/-esc2 pass their old step, then differ in Redo (new P3), calloutbare t1, t2 match with the player fix below, symdrag3 only DRW-EDGE-UNDER-POINTER-TAKES.
@@ -41,13 +54,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## Before that (12-28 09:12 UTC)
 - **psui-rearm is on main (7b117440be)**, ticket ticked: drop b682761c84's part from psui-rel at its rebase.
 - **psui-nested: landing since 09:09** (unit psui-land1, landst.log, worktree psui-next3): full tests green on ymini2 (n1 parts 2 and 3, 08:44-09:07). Its first part had a clippy error (a tuple type) and one test without a view on its sheet, both fixed in b1e5a656a2; n2 repeats that part (the icons' two reds count only from n2).
-- **ymini2's order now:** n2 -> c3 cfg2c -> r1 psui-rel -> x1 explode.
 - **vibe2:** evl got no build slot in its 20 minutes (no result): again as evlb at vt5's end. core, ps, evl0, ps0 in vt may go the same way; vt2-vt5 have an hour each now.
 - **spark:** psui-tk runs since 09:04, the revolute takes first. psui-tk2 also holds ASM-TURN-DRAG-ENDS-ELSEWHERE and ASM-INSERT-FIRST-ZOOM, the lead's next two.
 
 ## Before that (12-28 08:36 UTC)
 - **cfg2c's full run on ymini2 (c1, ended 08:29): 6 reds, model-data and drawing green.** By reading them all six are the tests': two read a changed configuration's places before its geometry was in (new helper `geometry_in`), one pressed a part row the chooser doesn't list while a configuration loads, one looked for the first view's scale on the view (the sheet takes it), one wanted the view's centre kept (live: the model stays, hm1228-drw-varviews), one the parameter `configuration` where the operation names `configuration.Size`. Fixed: **psui-cfg2c 02c11d7708**, not run yet.
-- **ymini2's order (units, each after the one before):** n1 nested (synced 08:29) -> **c3** cfg2c: related, no1-no4 (reds without the fixes, never run so far), clippy, then the full crates (c3.log) -> r1 psui-rel -> x1 explode. Landing order: psui-rearm, psui-rel (drop b682761c84's part at the rebase), cfg2b with 2c.
 - **psui-cfgedit 78d37d8148**: its three commits now sit on psui-cfg2c, parked, not compiled. Old one: local psui-cfgedit-old. Its View menu part waits for hm1228-drw-cfgasm4 t2.
 - **psui-mixapp fca7a69455**: ma2 was red by a wrong module path in a test (fixed) and the older test fault. Runs again on vibe2 as unit psui-vt5 after vt4 ("MIX-DONE"), then drw0 again as drw0b ("VT5-DONE"), all in vt.log.
 - **ASM-REVOLUTE-OFFSET-FLIP (P1, 0.4.121):** spark's psui-tk ticket builds the app and plays the revolute takes first, then the others ("PLAYED"), then the drag probes; the crate tests went to vibe2, where assembly-ui is green (360) and its 5 new tests red without the fixes. Eighth in .slot-aside-first at 08:28; asked the lead to move it up. If the flip takes match: land psui-tk2.
@@ -210,40 +221,3 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Lead 20:09:** leave vibe2 alone until bool's gate is through (about 21:00).
 - **Matrix:** PS-REGION-FIELD-PICKED-TINT is fixed since 12-03: set the region cell "field picked" to "=" with blame's two.
 - Assembly rows don't have psui-key's second bug (they light after a delay). Feature and instance rows and keys: asked, relay 19:33.
-
-## Before that (12-27 15:52)
-- **`psui-key`** (25c3d8ba76, on it): unit psui-k1 is next on ymini (k1.log); unit psui-landkey lands it by itself if green (landkey.log). Must be queued by 22:00; not in 0.4.119.
-- **`psui-asm6`** = 5ec1da0d12, **`psui-next4`** = 398ff891e5 on it (both parked). next4's three red spots are fixed in the code, NOT compiled or run yet: jog.rs import; b3_connector_hovered_shows_its_owners_hidden_edges (types); an_open_row_menu_keeps_what_its_row_lights presses the second row 40 px left of the first press, where the first menu can't cover it, and asserts that. That the menu covered the row before is likely, not proven: part 1's "without cover" (both presses at 60 px) must be red with "under the open menu". If it isn't, the origin's row is wrong in the app: look at live's takes first.
-- **Unit psui-ab5** (spark, writes ab4.log): test targets of scene, part-studio-ui, assembly-ui, drawing-ui, line "TESTS rc", then the app, "END rc". **psui-n4** (n4w.sh, n4.log) takes ymini2's tickets only after "TESTS rc 0" ("END rc not compiled" otherwise). **psui-rn4w** (rn4.log, rn4ok/) plays 81 takes with the new app. The old tickets (old, red commit) are out.
-- **`psui-cfgsel`** = 54ef0d8b23 on next4 (parked, checked out in psui-next3): "Clear selection" in a selected instance's row menu; a changed configuration clears the selection; the dialog's list boxes are named for the runner. Not compiled; run assembly-ui's tests (the_instance_and_top_row_menus_are_lives and the test around assembly_ui_tests.rs:5485) and play cfg29-asm-change-configuration. n4src holds next4 without it.
-- **ASM-BALL-LIMITS-FLIP:** with nx2's app (vb2) hm1225-asm-ball-limits t1 matches live through s26 (Opposite direction, limits, ok); from s27 only the free twist of the drag differs, live's t1 and t2 differ there too (parked ruling). Tick when nx3b lands. asm41-ball likewise from s17.
-
-### 16:33 UTC 12-27
-- **Next: ASM-FASTENED-SPLINE-FACE-BOX is a real fault**, not a box: s15 clicks [52,15,10] on Part 1 (spline-fillet-asm); live's connector is at (40,30,0) with z (-0.768,0.64,0), 37 px from the pointer, and turns the Blend block there; ours takes one at (40,0,9) with z up, about 227 px from the pointer. Find which face and which inference point ours chose (inference.rs `choose`); ours' run is /root/psui-scratch/ad/spl.json. Compare asm-spline-fastened-block-to-spline-fillet-face-ok.
-- Still to do there: replay the 13 takes with a triad ring (hm1224-asm-triaddrag, triad2-5, asm-triad-rotate-*) with an asm4 build.
-- spark: mt3.sh stopped (ymini runs its tests).
-
-### 15:33 UTC 12-27, newest (replaces the 15:22 and 15:02 blocks)
-- r4 on ymini2 (b00d18b865): part-studio-ui 1493 passed, assembly 193 passed; assembly-ui's three test imports fixed since.
-- **P1 found and fixed: a distance typed into a mate's value box went the opposite way** (5 mm in X gave -5 mm; proven with
-  the released CLI on a Planar mate; angles were right). Commit 3875c50544 on **psui-nx2 (now six commits, tip 3875c50544**,
-  parked/psui-nx2): `noshape_ops::assembly::solve_mate_value`, shared by the app's box and `assembly_mate_value`; tests
-  `a_typed_mate_value_is_the_one_shown` (ops lib), `a_distance_typed_into_a_planar_mate_moves_the_part_that_way` (ops e2e).
-- Unit **psui-b1** on ymini (b1.sh, b1run.sh, b1.log; waits for the slot, its source is now 3875c50544): assembly-ui, assembly,
-  ops in full, clippy, then the new tests without their fixes: 4 + 2 must FAIL (b1-nofix, -nofix2, -nofix3). b1.log's first
-  line still names ae3741cece.
-- **Worktree psui-bom is on psui-asm3 = 973abd7a5c** (parked/psui-asm3): psui-nx2 + the runner's second move (940a2cc0fd) +
-  **ASM-DRAG-LIMITS coded** (973abd7a5c): solver.rs `in_second` (mate_values, Pin slot's residual, fasten_at),
-  ops `solver_values_for`. NOTHING of the last two is compiled or tested. Still to do on it:
-  - unit tests from the takes: Planar / Parallel / Pin slot with the first part turned, X/Y stay in 0..10 along the second's
-    axes; `fasten_at(mate_values)` keeps the pose; a typed angle leaves X and Y;
-  - **saved named positions** (`NamedPosition.mate_values`, model-data assembly/mod.rs:590) were stored along the first's axes:
-    convert old files on load (new xy = Rz(v0) * old xy; per entry, no mate type needed), with a new field name or a flag;
-  - replays: planar-limits, parallel-limits2, pinslot-limits2/3, asm41-pin-slot, all mate drags;
-  - the label (X/Y/Z) reads along the second connector as picked, the limits along the lined-up one: opposite signs in Y and Z
-    for facing connectors. Not changed; asked live2.
-- Asked live2 (relay file's end, 15:28 and 15:33): slot part first / nothing fixed / typed 5 mm in X; Slider label at its limits.
-- Then ASM-DRAG-UNDO-ON, ASM-TRIAD-RING-ANGLE, ASM-SUPPRESSED-INSTANCE-LIST, ASM-DRAG-ANGLE, ASM-FASTENED-SPLINE-FACE-BOX
-  (steps in docs/TICKETS.md; qa's runs of these takes in /root/psui-scratch/ad, pr.py prints transforms).
-- ASM-REVOLUTE-OFFSET-FLIP = 940a2cc0fd (runner): replay asm-revolute-flip-offset-ok and the eleven takes that click the hole's
-  wall at z 18. ASM-BALL-LIMITS-FLIP = ae3741cece (in psui-nx2); askew faces asked of live2.
