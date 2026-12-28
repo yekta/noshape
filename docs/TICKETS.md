@@ -435,6 +435,14 @@ Side: not looked at yet unless the row says so. The step and both values are the
 - [x] (skasm 12-27: landed as 8748555067) P2 **SKETCH-TILTED-VALUE-MISSED (skasm)** (side: ours; ss-sketch-mid-constraint-dim-edits s134, in the app too, 12-26 20:47) In a view that isn't square on to the sketch, a double-click 3 px beside a short value ("36") does nothing; live opens it: its plate lies in the sketch's plane, about 10 px round the text (live2 dim-label-box-iso-1211). In b13 (6a7dec07bb), its tests queued on ymini2.
 - [ ] P3 **THREE-LINES-PARALLEL (skasm)** Which of three lines a new one is Parallel to (par3): the takes show no single rule. Listed, not fitted.
 
+## lead 12-28: texts copied from Onshape
+
+- [ ] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
+  word: preferences, import, export rules, workspace protection, releases, variable studios, empty assembly lists, configurations.
+  List with files: /root/keep/lead/long-texts-1228.tsv. Rewrite each as DESIGN.md "Words" says, check its facts against what the
+  dialog does, and put the translations into crates/app/assets/i18n/own-<code>.tsv (all eight languages); take the old rows out of
+  the main tables. Errors and one-line tooltips on the list stay. Starts once lead-toolsearch is on main.
+
 ## design 12-28: buttons that do nothing when clicked
 
 - [ ] P2 **ASM-INSERT-CONFIG-NUMBER-FIXED (psui)** (side: ours, both looks; design 12-28, read from the source, not played in live) Insert in an assembly shows a configured Part Studio's or assembly's inputs. A list and a checkbox can be set there; a configuration variable (a number) is only shown as text, and a text input isn't shown at all (`render_insert_config` in assembly_behaviors.rs). So a part can't be inserted at another length; Change configuration afterwards can do it (`os_ui::config_typed` is its field). A live take of a typed number in Insert is needed first. psui 12-28: no take we have shows a number or a text there; asked live2 (relay 12-28 13:23).
