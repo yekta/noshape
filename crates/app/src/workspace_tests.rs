@@ -954,7 +954,7 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
     };
     // The tab picked, the rows' names, texts and ticks, and the button.
     let shown = |cx: &mut TestAppContext| {
-        let s = ws.read_with(cx, |ws, cx| ws.reference_manager.as_ref().map(|(m, _)| m.read(cx).state())).expect("the panel is open");
+        let s = ws.read_with(cx, |ws, cx| ws.reference_manager.as_ref().map(|(m, _)| m.read(cx).state(cx))).expect("the panel is open");
         let rows: Vec<Value> = s["fields"].as_array().unwrap().iter().map(|f| if f["kind"] == "boolean" { json!([f["text"], f["checked"]]) } else if f["kind"] == "text" { f["label"].clone() } else { f["text"].clone() }).collect();
         (s["tabs"][1]["selected"] == true, json!(rows), s["ok"] == "enabled")
     };
@@ -969,6 +969,9 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
     draw(cx, w);
     open(cx);
     assert_eq!(shown(cx), (false, json!(["Newer versions available for 1 document", "V1 ⇨ V2"]), true), "Update to latest first when something is newer");
+    let tips = |cx: &mut TestAppContext| ws.read_with(cx, |ws, cx| ws.reference_manager.as_ref().map(|(m, _)| m.read(cx).tips(cx))).unwrap();
+    assert_eq!(tips(cx), ["Versioned reference from other document with newer version"]);
+    assert!(VisualTestContext::from_window(w, cx).debug_bounds("rm-mark-0").is_some(), "the row shows its icon");
     click(cx, "rm-tab-selective");
     assert_eq!(shown(cx), (true, json!(["Newer versions available for 1 document", ["V1 ⇨ V2", false]]), false), "nothing ticked: Update selected is off");
     // The Version graph lists Main, V2, V1, Start: Start picked.
@@ -980,6 +983,7 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
     click(cx, "rm-update");
     assert_eq!(version(cx), "V2");
     assert_eq!(shown(cx), (true, json!(["Newer versions available for 0 documents", ["V2 ⇨ V2", false]]), false), "after the update");
+    assert_eq!(tips(cx), ["Versioned reference from other document"]);
     // Live hm1223-refdlg: a ticked row that changes nothing leaves Update selected off; Update to latest lists nothing.
     click(cx, "rm-check-0");
     assert_eq!(shown(cx), (true, json!(["Newer versions available for 0 documents", ["V2 ⇨ V2", true]]), false), "V2 ⇨ V2 ticked");

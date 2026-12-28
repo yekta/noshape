@@ -748,8 +748,11 @@ impl RefManager {
         if self.makes(i) { "new version".into() } else { self.docs[i].pick_label(self.chosen.get(&i).copied().unwrap_or(0)) }
     }
 
-    pub fn panel(&self) -> crate::reference_panel::ReferencePanel {
-        use crate::reference_panel::{ReferencePanel, ReferenceRow};
+    /// `own`: this document's file.
+    pub fn panel(&self, own: &std::path::Path) -> crate::reference_panel::ReferencePanel {
+        use crate::reference_panel::{ReferenceMark, ReferencePanel, ReferenceRow};
+        let on_main = |d: &RefDoc| d.keys.is_empty() && d.inside.is_none();
+        let mark = |d: &RefDoc| (!on_main(d)).then(|| ReferenceMark { own: d.path == own, newer: d.newer, inside: d.make });
         let pick = |i: usize| self.chosen.get(&i).copied().unwrap_or(0);
         // Update to latest lists only what has a newer version (live hm1223-refdlg).
         let listed = self.docs.iter().enumerate().filter(|(_, d)| if self.tab == 1 { d.inside.is_none() } else { d.newer });
@@ -758,7 +761,7 @@ impl RefManager {
             tab: self.tab,
             // This document's own row (Change to version…) isn't a newer one (live asm-menu-change-to-version).
             newer: self.docs.iter().filter(|d| d.newer).count(),
-            rows: listed.map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: self.to_label(i), checked: self.checked.contains(&i), thumbnail: d.thumbnail.clone() }).collect(),
+            rows: listed.map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: self.to_label(i), checked: self.checked.contains(&i), mark: mark(d), thumbnail: d.thumbnail.clone() }).collect(),
             graph: self.picking.and_then(|i| self.docs.get(i).map(|d| (d.name.clone(), d.picker_rows(), if pick(i) == PICK_MAIN { 0 } else { pick(i) + 1 }))),
         }
     }
@@ -994,7 +997,7 @@ impl AssemblyView {
     pub(super) fn render_reference_manager(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         use crate::reference_panel::ReferenceAct;
         let m = self.ui.ref_manager.as_ref()?;
-        let panel = m.panel();
+        let panel = m.panel(&self.doc.read(cx).session.path);
         let view = cx.entity();
         Some(panel.render(
             Rc::new(move |act, _, cx| {
