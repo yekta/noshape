@@ -494,10 +494,11 @@ fn a_selected_points_glyph_sits_above_it(cx: &mut TestAppContext) {
     assert_eq!(two.len(), 2, "{two:?}");
     assert!(two.iter().all(|c| (c.y + 40.0).abs() <= 1.5) && (two[1].x - two[0].x - 22.0).abs() <= 0.5, "a row 22 px apart, 40 px up: {two:?}");
     assert!((-13.0..=-5.0).contains(&two[0].x) && (fix_x - two[1].x).abs() <= 0.5, "Coincident left, Fix right: {two:?}, Fix at {fix_x}");
-    // Show constraints on: one 40 px strip centred 22 px up-left, not a second tile further left (live glyph-tiles-1208).
+    // Show constraints on: one strip centred 22 px up-left, its icons 22 px apart, not a second tile further left (live
+    // glyph-tiles-1208, the pitch from constraint-glyphs-1209's measured boxes).
     let mut on = boxes(cx, true);
     on.sort_by(|a, b| a.x.total_cmp(&b.x));
-    assert!(on.len() == 2 && (on[0] - DVec2::new(-32.0, -22.0)).length() <= 1.0 && (on[1] - DVec2::new(-12.0, -22.0)).length() <= 1.0, "a 2-icon strip at (-22, -22): {on:?}");
+    assert!(on.len() == 2 && (on[0] - DVec2::new(-33.0, -22.0)).length() <= 0.5 && (on[1] - DVec2::new(-11.0, -22.0)).length() <= 0.5, "a 2-icon strip at (-22, -22): {on:?}");
 }
 
 /// Live glyph-taken-1125 gl5: a lone selected point's glyph sits ~38.5 px from it, at right angles to the line to the
