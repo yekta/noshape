@@ -30,7 +30,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 16:13 UTC)
+## Newest (12-28 16:31 UTC)
+- **Lead 16:22: the eleven small "side: ours" P3 tickets on one branch, one build.** Eight were already coded in the queue (asmlook, lk2, notecust), two on psui-qa1228, one on psui-chooserwait, FACE-BLEND-SIDE-OWNER closes with frameline. The last, ASM-INSERT-ESC-REDO, is on **psui-p3s 2846fc1f53** (parked, on psui-qa1228, ticked): Redo after Escape in Insert brings the last part back in its place (`redo_dropped_insert`). Note: "In Insert, Redo brings back the part Escape removed." Lands after live2's repeat of hm1228-asm-insert-redo.
+- **Mac, tri2 ended 16:26:** heldlook, chooserwait and testfix green but the picture test, whose window had two devices: fixed on **psui-chooserpics 43f9e2e76e**. hatchred, gearred red as they must be. app builds. **psui-geardrag's own test is red with its code** (assembly_feel_tests.rs:659, "both gears turn"): look only if the lead wants the branch.
+- **One Mac ticket queued: psui-tri3** (tri/tri3.log, run34.sh): qared = four tests red without their code (triad ring, appearance order, Insert's Redo, chooser pictures), qagreen = the same with the code and their neighbours. Then land qa1228 (tell qa), chooserpics after the repeat of choosercfg3.
+- **chooserwait may land once notecust is on main** (testfix's chooser test folded in); heldlook after hm1228-drw-heldlook t2.
+- **live2, first takes, code nothing yet:** a typed gear ratio (1 or 2) makes the first drag move at once (typed1, typed2): the dead first drag is only the untouched field's, not "ratio 1". Pin slot at its lower limit goes round it, the turn following the pointer (-draglim-pinlim t1); planar and parallel come next.
+- **Asked the lead 16:14, no answer yet:** does the ruling of 12-27 hold (a new gear moves with the first drag)? My advice: yes, drop psui-geardrag.
+## Before that (12-28 16:13 UTC)
 - **Mac, first run ended 16:09, as it must be:** entry, Replicate and all of assembly-ui and app-core green, Replicate's test red without the fix; part-studio-ui 1509 green, 4 take_player tests red only because the takes aren't in the Mac copy ("No such file").
 - **Landings queue themselves** (units psui-follow-*, logs follow-<branch>.log, "STOP" is the next task): psui-frameline, then **psui-entry** 831b7afc03 from psui-bom; psui-hatchorder, then **psui-repnum** bb65eb9e3d from psui-next3 (both tickets ticked in them). asmlook and lk2 still in the check on vibe2, notecust queued.
 - **Mac runs going on alone:** psui-tri2 (tri/tri2.log): dfix green, hatchred, **picsred**, gearred red, aui and appb green; psui-tri3 (tri3.log): qared red, qagreen green. A red "dfix" with the picture test means psui-chooserpics.
@@ -47,15 +54,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - frameline, hatchorder, entry, repnum merge cleanly with the new stack (merge-tree, 15:27).
 - live2 15:21-15:23: varviews, varbom, notecustom2a/2b confirmed by second takes; ours does the same (e2df2eafc6). Nothing to code.
 - psui-tri waits in the lead's order on ymini2 (slotq.aside), tri2 after it. The tests' tree is from the old main, kept as branch psui-trimerge.
-## Before that (12-28 15:23 UTC)
-- **Green on the Mac (15:17):** psui-winplace, psui-frameline, psui-hatchorder. **psui-entry was red** (the hover's moves were forgotten before its event reached the studio): fixed in 2f9309389d, parked, runs again now.
-- **New branch psui-repnum** (dd858e960f, parked, one commit on main, ticket REPLICATE-COPY-NUMBER-KEPT in it): in Match individual faces a copy keeps the number its face got at its first pick (live2 04:53). Not compiled before the run below.
-- **Landings queue themselves:** psui-autoland (three branches, as below), then units psui-follow-psui-frameline (carries winplace; from psui-bom once asmlook is on main) and psui-follow-psui-hatchorder (from psui-next3 once lk2 is). Logs follow-<branch>.log, "FOLLOW-DONE" or "STOP". Keep the three worktrees clean. By hand after them: psui-entry, psui-repnum, each alone.
-- **Mac runs, one after the other:** psui-tri (tri.log: entry, Replicate with and without the fix, all of assembly-ui, app-core and part-studio-ui), then psui-tri2 (tri2.log: psui-testfix's drawing tests, the hatch test without its fix, the app's build). Both end "TRI-DONE".
-- spark: qa's 0.4.121 runs hold the slot; psui-al, psui-app, psui-ht, 335992, psui-entry, psui-nv wait.
-- The 329 never-compared recordings: every word live shows in them is in our source (labels.py); what they do needs the replays.
-- Asked live2 (15:20): Face blend's Side 2 at (20, 0, 2.5), Replicate with the farther hole first and with parts, a perspective view made taller than wide.
-- **Next:** read (1), then restack.sh and the landings; then recordings of assemblies and drawings never compared (item 3).
 ## Before that (12-28 14:24 UTC)
 - **Lead (14:2x): when green and 50de5c8b is on main, land in this order without asking:** psui-asmlook, psui-lk2, psui-notecust, psui-winplace with psui-frameline (0.4.122). Then the work list: (1) PLAYER-INTERFERENCES-FIELD, PLAYER-FLIP-ICON-BY-PIXEL, REPLAY-REFERENCE-MANAGER-ROWS are on psui-asmlook, UIP-ASM-SKETCH-POINT on main (2af04b064b): all four coded, their takes are in the 25 below; (2) DRW-HATCH-CREATION-ORDER, DRW-DXF-DRAFT-EDGE-POLYLINE (now mine, not started; TICKETS.md has both); (3) assembly and drawing recordings never compared: file and fix. A failed take is replayed once before it counts.
 - **The lead's seven tickets (14:14):** six were already on psui-asmlook (0c9d4300cf, 94e2422475; the lead knows). The seventh, FEEL-DRW-DIM-FRAME-LINE, is **psui-frameline ef1fc694eb** on **psui-winplace 67f81da65b** (both parked): the Dimension tool lights the sheet frame's line from 7 px; red without the fix, its green run (held) passed it at 14:21. Also closes FACE-BLEND-SIDE-OWNER. Note: "The Dimension tool lights the sheet frame's line before you click it."
