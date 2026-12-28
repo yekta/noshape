@@ -4603,6 +4603,9 @@ impl PartStudioView {
             ed.dim_edit = Some(crate::sketch_mode::DimEdit { constraint: cid, text, created: false, compact: false, at: None });
             // The label is replaced by the input, so it never sees the hover end.
             ed.hover_constraint = None;
+            // The double-click's first click selected it: a line clicked and deleted after the edit leaves it (live2
+            // hm1224-ses-editlate, -editlate2, -editlate5).
+            ed.selected_constraints.retain(|c| *c != cid);
         }
         self.sync_dim_edit(window, cx);
         cx.notify();
