@@ -1073,6 +1073,16 @@ fn mass_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     Ok(v.into())
 }
 
+/// A new version of the open document with the references of its assemblies `tabs` brought up to date.
+fn own_version(s: &mut crate::session::Session, tabs: &[String], from: &str) -> anyhow::Result<crate::derived::VersionChoice> {
+    use crate::nested_updates::{EDIT, Moves, version_of};
+    let moves = Moves::of_own(&s.doc, &s.path, tabs, from)?;
+    for t in moves.tabs() {
+        s.edit_tab(t, EDIT, |c| moves.apply(t, c))?;
+    }
+    version_of(s, from)
+}
+
 fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     use crate::derived::ExternalRef;
     let (od, tab) = target(ctx, a)?;
@@ -1118,7 +1128,8 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         // A linked assembly out of date inside: a new version of its document.
         if version.is_none() && !made.iter().any(|(x, ..)| together(x)) && refs.iter().any(|(_, x)| together(x) && crate::nested_updates::newer(x, &own).is_some_and(|n| n.version.is_none())) {
             let tabs: Vec<String> = refs.iter().filter(|(_, x)| together(x)).map(|(_, x)| x.tab.clone()).collect();
-            let v = crate::nested_updates::make_version(&r.path, &tabs, &from, &own).map_err(|e| OpError::invalid(format!("{} could not be updated: {e:#}", info.name)))?;
+            let v = if r.path == own { own_version(&mut od.session, &tabs, &from) } else { crate::nested_updates::make_version(&r.path, &tabs, &from, &own) };
+            let v = v.map_err(|e| OpError::invalid(format!("{} could not be updated: {e:#}", info.name)))?;
             made.push((r.clone(), info.name.clone(), v));
         }
         let to = made.iter().find(|(x, ..)| together(x)).map_or(to, |(_, _, v)| v);

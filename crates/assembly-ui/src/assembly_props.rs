@@ -797,6 +797,23 @@ fn linked_doc(path: std::path::PathBuf, keys: Vec<String>, mv: noshape_store::Mi
     Some(RefDoc { name: info.name, current, versions, keys, path, thumbnail, newer: true, main: head, make, inside })
 }
 
+/// What Update all made of a document out of date inside.
+enum Made {
+    Version(crate::derived::VersionChoice),
+    /// This document: the linked ones have their new versions, its own references move in its open session.
+    Own(noshape_ops::nested_updates::Moves),
+}
+
+impl Made {
+    /// `doc`: this document as it stands, its file at `own`.
+    fn of(path: &std::path::Path, tabs: &[String], from: &str, own: &std::path::Path, doc: Option<&noshape_model::document::Document>) -> anyhow::Result<Self> {
+        match doc.filter(|_| path == own) {
+            Some(doc) => noshape_ops::nested_updates::Moves::of_own(doc, path, tabs, from).map(Made::Own),
+            None => noshape_ops::nested_updates::make_version(path, tabs, from, own).map(Made::Version),
+        }
+    }
+}
+
 impl AssemblyView {
     /// What another document's reference can be brought up to (looked up in the background when the assembly opened).
     fn newer_reference(&self, key: &str, own: &std::path::Path) -> Option<noshape_ops::nested_updates::Newer> {
@@ -881,7 +898,8 @@ impl AssemblyView {
     /// toolbar's Update all references button is enabled then; live 621).
     pub(super) fn has_newer_references(&self, cx: &App) -> bool {
         let own = &self.doc.read(cx).session.path;
-        self.ext_updates.iter().any(|(k, v)| v.is_some() && crate::derived::ExternalRef::parse(k).is_some_and(|r| r.path != *own))
+        // This document's own version counts when it is out of date inside (live hm1228-asm-updowndoc).
+        self.ext_updates.iter().any(|(k, v)| v.as_ref().is_some_and(|n| n.version.is_none() || crate::derived::ExternalRef::parse(k).is_some_and(|r| r.path != *own)))
     }
 
     /// Move one document's references to the version `to`.
@@ -920,16 +938,22 @@ impl AssemblyView {
             let session = &self.doc.read(cx).session;
             (format!("{} · {}", session.name(), session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default()), session.path.clone())
         };
+        let doc = make.iter().any(|(_, path, _)| *path == own).then(|| self.doc.read(cx).session.doc.clone());
         if let Some(m) = &mut self.ui.ref_manager {
             m.updating = true;
         }
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let made = cx.background_spawn(async move { make.into_iter().map(|(i, path, tabs)| (i, noshape_ops::nested_updates::make_version(&path, &tabs, &from, &own))).collect::<Vec<_>>() }).await;
+            let by = from.clone();
+            let made = cx.background_spawn(async move { make.into_iter().map(|(i, path, tabs)| (i, Made::of(&path, &tabs, &by, &own, doc.as_ref()))).collect::<Vec<_>>() }).await;
             let _ = this.update(cx, |this: &mut Self, cx| {
                 let mut done = VersionsMade::new();
                 let mut failed = None;
                 for (i, v) in made {
+                    let v = v.and_then(|v| match v {
+                        Made::Version(v) => Ok(v),
+                        Made::Own(moves) => this.make_own_version(&moves, &from, cx),
+                    });
                     match v {
                         Ok(v) => _ = done.insert(i, v),
                         Err(e) => failed = Some(format!("{} could not be updated: {e:#}", m.docs[i].name)),
@@ -943,6 +967,20 @@ impl AssemblyView {
             });
         })
         .detach();
+    }
+
+    /// A new version of this document with its references moved as `moves` says.
+    fn make_own_version(&mut self, moves: &noshape_ops::nested_updates::Moves, from: &str, cx: &mut Context<Self>) -> anyhow::Result<crate::derived::VersionChoice> {
+        use noshape_ops::nested_updates::{EDIT, version_of};
+        self.doc.update(cx, |doc, cx| {
+            for t in moves.tabs() {
+                doc.edit_tab(t, EDIT, cx, |c| moves.apply(t, c));
+            }
+            doc.flush_pending(cx);
+            let made = version_of(&mut doc.session, from);
+            cx.emit(crate::doc_model::DocEvent::HistoryChanged);
+            made
+        })
     }
 
     fn finish_reference_update(&mut self, m: RefManager, made: &VersionsMade, cx: &mut Context<Self>) {

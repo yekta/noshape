@@ -31,10 +31,10 @@ pub struct Inside {
     pub newer: Newer,
 }
 
-/// What reference `r` of the document at `own` can be brought up to, if it is out of date. No version is made of `own`
-/// itself: its versions, used by it or by a linked document, have only their newer ones.
+/// What reference `r` of the document at `own` can be brought up to, if it is out of date. A linked document's reference
+/// back to `own` makes no version of it: that has only its newer ones.
 pub fn newer(r: &ExternalRef, own: &Path) -> Option<Newer> {
-    newer_in(r, &mut vec![own.to_path_buf()])
+    newer_in(r, &mut if r.path == own { Vec::new() } else { vec![own.to_path_buf()] })
 }
 
 fn newer_in(r: &ExternalRef, trail: &mut Vec<PathBuf>) -> Option<Newer> {
@@ -120,11 +120,56 @@ pub fn make_version(path: &Path, tabs: &[String], from: &str, own: &Path) -> any
     make_in(path, tabs, from, &mut vec![own.to_path_buf()])
 }
 
+/// Where a document's references go: assembly, reference, its new one.
+pub struct Moves(Vec<(TabId, String, String)>);
+
+impl Moves {
+    /// The first half of [`make_version`] for the asking document itself, at `path` and open as `doc` (its version used in
+    /// its own assembly, live hm1228-asm-updowndoc): makes the linked documents' new versions. `tabs` as there.
+    pub fn of_own(doc: &Document, path: &Path, tabs: &[String], from: &str) -> anyhow::Result<Self> {
+        moves_in(doc, tabs, from, &mut vec![path.to_path_buf()])
+    }
+
+    /// The assemblies with references to move.
+    pub fn tabs(&self) -> Vec<TabId> {
+        let mut out: Vec<TabId> = Vec::new();
+        self.0.iter().for_each(|m| if !out.contains(&m.0) { out.push(m.0) });
+        out
+    }
+
+    /// Moves assembly `tab`'s references.
+    pub fn apply(&self, tab: TabId, c: &mut TabContent) {
+        if let TabContent::Assembly(a) = c {
+            self.0.iter().filter(|m| m.0 == tab).for_each(|(_, k, to)| _ = crate::assembly::repoint_external(a, k, to, None));
+        }
+    }
+}
+
+pub const EDIT: &str = "Update references";
+
+/// The version of `s` as it stands, after its references were moved.
+pub fn version_of(s: &mut Session, from: &str) -> anyhow::Result<VersionChoice> {
+    let name = format!("V{}", s.store.graph()?.versions.len() + 1);
+    let v = s.create_version(&name, &format!("Updated out of date external references from {from}"))?;
+    Ok(VersionChoice { label: name, microversion: s.store.version(v)?.microversion })
+}
+
 fn make_in(path: &Path, tabs: &[String], from: &str, trail: &mut Vec<PathBuf>) -> anyhow::Result<VersionChoice> {
-    trail.push(path.to_path_buf());
     let mut s = Session::open_with_markers(path, None)?;
+    trail.push(path.to_path_buf());
+    let moves = moves_in(&s.doc, tabs, from, trail);
+    trail.pop();
+    let moves = moves?;
+    for t in moves.tabs() {
+        s.edit_tab(t, EDIT, |c| moves.apply(t, c))?;
+    }
+    version_of(&mut s, from)
+}
+
+/// The moves of the references of assemblies `tabs` of `doc`, whose file is the last of `trail`.
+fn moves_in(doc: &Document, tabs: &[String], from: &str, trail: &mut Vec<PathBuf>) -> anyhow::Result<Moves> {
     let mut inner: Vec<TabId> = Vec::new();
-    for t in tabs.iter().filter_map(|t| tab_of(&s.doc, t)).flat_map(|t| assemblies(&s.doc, t)) {
+    for t in tabs.iter().filter_map(|t| tab_of(doc, t)).flat_map(|t| assemblies(doc, t)) {
         if !inner.contains(&t) {
             inner.push(t);
         }
@@ -132,7 +177,7 @@ fn make_in(path: &Path, tabs: &[String], from: &str, trail: &mut Vec<PathBuf>) -
     // Every reference to one document at one version moves together: at most one new version of each.
     let mut documents: Vec<(PathBuf, noshape_store::MicroversionId, Vec<(TabId, String, ExternalRef)>)> = Vec::new();
     for &t in &inner {
-        for (k, r) in references(&s.doc, t) {
+        for (k, r) in references(doc, t) {
             match documents.iter_mut().find(|d| d.0 == r.path && d.1 == r.microversion) {
                 Some(d) => d.2.push((t, k, r)),
                 None => documents.push((r.path.clone(), r.microversion, vec![(t, k, r)])),
@@ -152,20 +197,5 @@ fn make_in(path: &Path, tabs: &[String], from: &str, trail: &mut Vec<PathBuf>) -
         };
         moves.extend(refs.into_iter().map(|(t, k, r)| (t, k, ExternalRef { microversion: to.microversion, ..r }.key())));
     }
-    for &t in &inner {
-        let mine: Vec<&(TabId, String, String)> = moves.iter().filter(|m| m.0 == t).collect();
-        if mine.is_empty() {
-            continue;
-        }
-        s.edit_tab(t, "Update references", |c| {
-            if let TabContent::Assembly(a) = c {
-                mine.iter().for_each(|(_, k, to)| _ = crate::assembly::repoint_external(a, k, to, None));
-            }
-        })?;
-    }
-    let name = format!("V{}", s.store.graph()?.versions.len() + 1);
-    let v = s.create_version(&name, &format!("Updated out of date external references from {from}"))?;
-    let microversion = s.store.version(v)?.microversion;
-    trail.pop();
-    Ok(VersionChoice { label: name, microversion })
+    Ok(Moves(moves))
 }
