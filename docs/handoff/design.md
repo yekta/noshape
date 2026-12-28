@@ -53,3 +53,13 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
 - `form_foot` was defined twice in crates/ui (the tip did not compile): the one in pane.rs is `settings_foot` now. The pieces were
   restacked (tip `34c8b1b8c0`, switch `d417f47ea5`, 9 commits of even up to `1b8c59487e`); the fixed files and the pieces' patches
   were copied into the running red23 (ymini2) and v2 (vibe2). `design-red24` (ymini2, red24.log) repeats what failed before it.
+
+## Four red size tests on design-even / design-switch (28 Dec, 08:33 UTC; from ev-b.log, not compiled since)
+- New top commit on agent/design-even (restack is now 14, not 13). In it: Move to document's test opens in `dialog_window` and Add items' kinds
+  are `kind_tabs_at` + `tall_tab`; both tests come from agent/design-switch, so move these parts (workspace_tests.rs, release_dialog.rs,
+  pane.rs `kind_tabs_at`, ruler.rs) into the switch commit before it lands. ruler.rs: a line hidden under a later card is skipped, a line over
+  both columns of a dialog with an upright line between them may be wider than the switch. `form::name_room`, `picker_held`, `picker_height`.
+- red25's even.tmp.patch is older than this commit: write it again (restack.sh 14) before red25 starts its rsync, else run the tests again.
+- Still open in `every_box_of_the_document_pickers…`: Upload in Select image 31 high (at 588,569), a box 62 x 30 with rounding 6 inside
+  "Rotation angle" (382,174; quantity_field.rs), Add custom features' text 10 in (914,210, box 288 x 32) and 11 in (Other documents, 953,159).
+- workspace.rs:1963 (a tab's name while renamed) has its text 3 px in: 12 as everywhere, not done.
