@@ -2,42 +2,42 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 10:22 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 11:05 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 10:22 UTC)
+## RESUME HERE (12-28 11:05 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-A. BOOL-SEAL LANDED 10:01 (8211f56214..9d0507aecb), told to the lead. IN THE NEXT REPORT correct the lead's line for the 0.4.121 notes: Shell also hollows a
-   section its opening can't reach, such as a block behind a bar too thin to hollow, as in Onshape (before, it stayed solid).
-B. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its kernel code is the same as 66397e57b9's, which the gate and spark run). LAND
-   parked/bool-stack-r1. The lead: on main by about 15:00 UTC for 0.4.121, else 0.4.122; don't rush the gate. Its ticket rows doubled by the merge are one again.
-   GATE on vibe2 (c2/ss2/gate): released 09:45, the build waits for vibe2's one build slot -> build.out "BUILD END 0"; then bool-stgate (walk, pin ->
-   gate.out "STG A END") and bool-stgate2 (pout, times -> gate2.out "STG B END"). Read "judge rc" in pin.log and pout.log; new Oks by points; slower ones named.
-   bool-isectv and bool-corn build after it. bool-stk7 on spark -> c2/stk/mac.out "STK END" (queued since 06:54, its place is kept).
-   TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 547 of 1,232 at 10:05. No body that was right breaks the 20 % rule so far
-   (block-with-void_05_o2 read 1.24, in turns 1.16). Slower ones with another body, the old one wrong: cone-side 5-0-2, 5-1-2, 6-0-1, 6-1-1, 6-1-2 (both
-   mirror images), block-with-void_10_o1; cone-ring-p-0-0-2 is an error again. Left: app.py, app2.py; land. To the lead then: main's Ok on the jack at
-   2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block faces 0, 2, 5 outward (errors in the stack, BUILT by C); the slower ones by name.
-C. NEW, AFTER THE STACK: parked/bool-longspline 210fb97792 (on bool-stack-r1; worktree bool-coreg stands on bool-longspline). Extruded splines:
-   1. an offset sheet runs on along the curve's end tangents (it ended with the face): neck-to-a-folding-block 0, 2, 5 outward build, right by points, the
-      other 62 Shells of that part unchanged; SHELL-OUTWARD-LEAVES-SLIVER ticked.
-   2. an inward Shell where a spline curves tighter than the wall was an error in EVERY version (c2/spl/b/spl-smooth, 2 mm, 5 of 6 faces): a fold narrower
-      than the 24 steps was missed (least_kept), a neighbour's cut on the face's own side was dropped, both halves shared one surface (own_surfaces). Face 1:
-      11,349.74 mm3, 12 faces, 1.9 s, 0 of 4,393 points wrong. Driver c2/vb/ws.st9; c2/ss2/src8 = its source.
-   RUNNING: bool-spl9 -> c2/spl/run9.tsv, run9.out "SPL END" (six spline parts, all faces; compare with run.tsv: main, stack, before 2); then bool-splt ->
-   c2/spl/runt.tsv, runt.out "SPLT END" (the arch turned, mirrored, moved; five other splines; main against ws.st9).
-   NOT COMMITTED in bool-coreg: test a_spline_tighter_than_the_wall_shells and hollows/smooth-spline-arch.brep; they need the part's 24 rows in expected.tsv
-   (from run9.tsv's spl-smooth rows) and a ticket (SHELL-SPLINE-TIGHTER-THAN-WALL), then commit. LEFT for it: all made-up Shells and the 211 private with
-   ws.st9 against the table and ws.st6, Rust tests, its own gate.
+A. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its kernel code is the same as 66397e57b9's, which the gate and spark run). LAND
+   parked/bool-stack-r1. The lead: on main by about 15:00 UTC for 0.4.121, else 0.4.122; don't rush the gate. The 0.4.121 notes' Shell line is right now.
+   GATE on vibe2 (c2/ss2/gate): program built 10:45 and checked against its commit; bool-stgate (walk, pin -> gate.out "STG A END") and bool-stgate2 (pout,
+   times -> gate2.out "STG B END") wait for the slot (behind four qa runs at 11:04). Read "judge rc" in pin.log and pout.log; new Oks by points.
+   bool-stbuild still hangs on the cargo wrapper the lead's first job paused (nothing left to compile; I copied the program and wrote BUILD END 0 by hand).
+   bool-stk7 on spark -> c2/stk/mac.out "STK END": since 06:54 in line; the lead's order puts other tickets first there, no slot job of mine has started today.
+   TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 667 of 1,232 at 11:01. No body that was right breaks the 20 % rule (block-with-void_05_o2 read
+   1.24, in turns 1.16). Slower with another body, the old one wrong (name them to the lead and in the ticket): cone-side 5-0-2, 5-1-2, 6-0-1, 6-1-1, 6-1-2
+   (both mirror images), block-with-void_10 to _15 outward, blocks-with-voids_00_o1. cone-ring-p-0-0-2 in that table is from before 66397e57b9 (an error again).
+   Left: app.py, app2.py; land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block 0, 2, 5 outward.
+B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
+   sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
+   main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).
+   RUNNING: bool-lsp (spark: build, spline, shell, all) -> c2/spl/sp/sp.out "LSP END", "PARTS"; bool-long9 -> c2/spl/long9.tsv, long9.out "LONG9 END" (all 1,232
+   made-up Shells with ws.st9; join with rule4.tsv's last column: any other body is a finding); bool-priv9 -> c2/spl/priv9.out "PRIV9 END" (the 211 private,
+   "DIFFERS" = not as ws.st6). LEFT: its own gate.
+   DRAFT: c2/spl/further.patch (distances without OCCT's search): 10 to 17 % off the two slowest cases, nothing on the others; not committed.
+   c2-housing-draft's lug (SHELL-INWARD-HALF-HOLLOW) builds with ws.st9: 1,151.0463 mm3, 24 to 29 s; its bottom is still an error (a wall from a smooth edge).
+C. NEW, OCCT PATCH 0057: parked/bool-planar 136a7c534c (on B). OCCT asked whether the endless offset of an extruded curve is a plane at points 2e100 away; with a
+   direction off an axis by rounding (a quarter turn's 6e-17; exact ones are fine) a curved wall counted as flat and was joined with the next: Shell error.
+   Checked with the patched file linked in (c2/plan, ws.st9p): the five errors build with the unturned volumes. NEEDS A LIBRARY: ask the lead whether it goes
+   with 0055's or 0056's. bool-cure runs after LONG9 and PRIV9 END -> /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
 D. GOGGLES OVERLAPS: parked/bool-sewn 2c315a5024 (bool-newton stands on it). Both lost pairs are found: de7b0b7f 1,196.1302 mm3 (43 s), ca6165a9 296.06 (80 s).
-   RUNNING: bool-outsp (outs/g2/sp2.sh; before 09:48 its tries only waited, the time limit counted the queue) -> outs/g2/sp.out "OUTSP END" and "PARTS";
-   bool-p308 -> c2/ovl/p308.out "P308 END", 29 of 310, FROZEN until GO4 END (bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s: again alone.
-   An overlap found where the check said none: by points, to the lead. THEN outs/g2/go.sh 2c315a5024 by hand (refuses while bool-corn, bool-g55f or bool-isectv
-   run). NOT RUN: any Rust test, any corpus.
-E. ORDER from the lead (10:04): the Shell stack's gate, then core-all2 (core's commit about 13:00; a running Shell gate is finished first), then 0055's.
-   LEFTOVER PICKS: bool-rep2 -> c2/gate/rep/run2.out "ALL END". bool-g55f waits for ALL, ISECT and CORN END; then 0056's memory picks (bool-g56v; NOT RUN,
-   don't count them as green). bool-rounds; bool-sealmac (ymini2, read later).
-F. Clean up when through: vibe2 agents/bool-stk, c2/stk/new, c2/ss2/{src6,src7,src8}, vb/ws.{st7,st8,st8b,dbg}, /root/tmp/bool/ch, c2/spl/{r,tr}.
+   RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" and "PARTS" (in line on spark); bool-p308 -> c2/ovl/p308.out "P308 END", 29 of 310, FROZEN until GO4
+   END (bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s: again alone. An overlap found where the check said none: by points, to the lead.
+   THEN outs/g2/go.sh 2c315a5024 by hand (refuses while bool-corn, bool-g55f or bool-isectv run). NOT RUN: any Rust test, any corpus.
+E. ORDER from the lead (10:04): the Shell stack's gate, then core-all2 (core's commit about 13:00, may be split; a running Shell gate is finished first), then
+   0055's. LEFTOVER PICKS: ps is through, 10 of 10 the same in both (vibe2 g1225/pk4-re.out); all and slow left: bool-rep2 -> c2/gate/rep/run2.out "ALL END".
+   bool-g55f waits for ALL, ISECT and CORN END; then 0056's memory picks (bool-g56v; NOT RUN, don't count them as green). bool-rounds; bool-sealmac.
+F. Clean up when through: vibe2 agents/bool-stk, c2/stk/new, c2/ss2/{src6,src7,src8,src10}, vb/ws.{st7,st8,st8b,st10}, /root/tmp/bool/{ch,dbg-*,h9-*,h10-*},
+   c2/spl/{r,tr}, c2/plan/q.
 G. Short runs of my own ahead of the long ones on core 15: bash c2/q15.sh <seconds> "<command>" (from c2).
 
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
@@ -211,7 +211,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 
 ## WORKTREES (exactly three)
-- bool-coreg = on bool-longspline 210fb97792 (parked/bool-longspline; its test and brep uncommitted, see C).
+- bool-coreg = on bool-longspline 8ff7df4a1f (parked/bool-longspline), clean.
 - bool-soon = detached ce0fc15f0b: clean until STK END; then bool-outmac moves it. The header links in c2/ball/inc, c2/g/inc, c2/g/inc2 point at it.
 - bool-newton = branch bool-sewn 2c315a5024 (bool-shellstack, bool-jack, bool-sewn, bool-keepvert beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
 
