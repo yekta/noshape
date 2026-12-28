@@ -980,9 +980,11 @@ fn a_thin_round_part_of_the_way_round_keeps_its_area_at_every_quality() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Half a [`turned_rim`], its flat side's edge and one end of its round splines, `off` the circle halfway: its body, those
-/// curves, and each face's area.
-fn round_between_splines(rim: Rim, radius: f64, round: f64, off: f64) -> (Vec<DVec3>, Vec<MeshEdge>, Vec<MeshFace>, [crate::nurbs::NurbsCurve; 2], [f64; 3]) {
+/// A body, the curves of its splines, and each face's area.
+type Splined = (Vec<DVec3>, Vec<MeshEdge>, Vec<MeshFace>, [crate::nurbs::NurbsCurve; 2], [f64; 3]);
+
+/// Half a [`turned_rim`], its flat side's edge and one end of its round splines, `off` the circle halfway.
+fn round_between_splines(rim: Rim, radius: f64, round: f64, off: f64) -> Splined {
     let spline = |poles: Vec<DVec3>, weights: Vec<f64>| {
         let n = poles.len();
         crate::nurbs::NurbsCurve { degree: n - 1, knots: [vec![0.0; n], vec![1.0; n]].concat(), poles, weights, spans: Default::default() }
