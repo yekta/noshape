@@ -1510,8 +1510,8 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], d
         // A strip's rows, else (a piece bounded by other curves: a knurl's lands) a grid as a B-spline's.
         MeshSurface::Cylinder { origin, axis, xdir, direct, radius } => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, 0.0), nodes, defl, outline),
         MeshSurface::Cone { origin, axis, xdir, direct, radius, angle } => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, angle, 0.0), nodes, defl, outline),
-        // A spindle or horn torus (the tube through its axis) isn't meshed here.
-        MeshSurface::Torus { origin, axis, xdir, direct, radius, minor } if minor > 0.0 && radius > minor => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, minor), nodes, defl, outline),
+        MeshSurface::Torus { origin, axis, xdir, direct, radius, minor } if minor > 0.0 && radius > 0.0 && (radius > minor || beside_the_axis(edges, face, origin, axis, nodes)) => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, minor), nodes, defl, outline),
+        // Its tube crosses its axis, and the face too, or it has a whole turn round it for an outline.
         MeshSurface::Torus { .. } => None,
         MeshSurface::Sphere { origin, axis, xdir, direct, radius } if radius > 0.0 => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, 0.0, 0.0, radius), nodes, defl, outline),
         MeshSurface::Sphere { .. } => None,
@@ -1521,6 +1521,22 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], d
         }
         MeshSurface::Other => None,
     }
+}
+
+/// Whether a face stays beside `axis`: none of its loops ends there or goes round it. (On a torus whose tube is thicker
+/// than its ring is wide; a node of the part inside the axis is off the surface as [`Revolved::uv`] has it.)
+fn beside_the_axis(edges: &[MeshEdge], face: &MeshFace, origin: DVec3, axis: DVec3, nodes: &[Option<EdgeNodes>]) -> bool {
+    face.loops.iter().all(|l| {
+        let turned: Option<f64> = l
+            .iter()
+            .map(|u| {
+                let n = nodes.get(u.edge as usize)?.as_ref().filter(|_| edges[u.edge as usize].curve != Some(Curve::Degenerate))?;
+                let turn: f64 = n.points.windows(2).map(|w| turn_between(w[0] - origin, w[1] - origin, axis)).sum();
+                Some(if u.reversed { -turn } else { turn })
+            })
+            .sum();
+        turned.is_some_and(|t| t.abs() < 1.0)
+    })
 }
 
 /// A curve in a plane through an axis turned round it (OCCT's surface of revolution): `origin + R(u) (C(v) - origin)`.
