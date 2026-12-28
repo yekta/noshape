@@ -137,21 +137,26 @@ pub fn edge_nodes_with(vertices: &[DVec3], edge: &MeshEdge, defl: Deflection, nu
             let n = if tiny { 1 } else { arc_steps(arc, radius, defl) };
             circle_nodes(vertices, edge, &(0..=n).map(|k| k as f64 * ((edge.t1 - edge.t0) / n as f64)).collect::<Vec<_>>())
         }
-        Some(Curve::Ellipse { center, normal, xdir, major, minor, .. }) => {
+        Some(conic @ (Curve::Ellipse { .. } | Curve::Hyperbola { .. } | Curve::Parabola { .. })) => {
             // Steps of its parameter by its bending where they are (half the deflections, as a circle's): a chord's
-            // sag under `|P''| h² / 8`, a step's turn (`a b / |P'|²` per unit of t) under the angle; spread by their
+            // sag under `|P''| h² / 8`, a step's turn (`|P' × P''| / |P'|²` per unit of t) under the angle; spread by their
             // density over the range, as a B-spline face's grid steps.
             let arc = edge.t1 - edge.t0;
-            if !(arc > 0.0 && arc <= std::f64::consts::TAU + 1e-9 && minor > 1e-7 && major >= minor) {
+            let good = match conic {
+                Curve::Ellipse { major, minor, .. } => arc <= std::f64::consts::TAU + 1e-9 && minor > 1e-7 && major >= minor,
+                // (An arc of an open curve; its point far out is past an f64.)
+                Curve::Hyperbola { major, minor, .. } => edge.v[0] != edge.v[1] && major > 1e-7 && minor > 1e-7 && edge.t0.abs().max(edge.t1.abs()) < 50.0,
+                Curve::Parabola { focal, .. } => edge.v[0] != edge.v[1] && focal > 1e-7 && edge.t1.is_finite(),
+                _ => false,
+            };
+            if !(arc > 0.0 && good) {
                 return None;
             }
             let (lin, ang) = (0.5 * defl.linear, 0.5 * defl.angular);
             let density = |t: f64| {
-                let (c, s) = (t.cos(), t.sin());
-                let second = (major * major * c * c + minor * minor * s * s).sqrt();
-                let turn = major * minor / (major * major * s * s + minor * minor * c * c);
-                let h = (8.0 * lin / second).sqrt().min(ang / turn).max(1e-7 / major);
-                1.0 / h
+                let [_, first, second] = conic_at(&conic, t).unwrap_or_default();
+                let turn = first.cross(second).length() / first.length_squared();
+                1.0 / (8.0 * lin / second.length()).sqrt().min(ang / turn).max(1e-7 / first.length())
             };
             const SAMPLES: usize = 256;
             let dt = arc / SAMPLES as f64;
@@ -164,7 +169,6 @@ pub fn edge_nodes_with(vertices: &[DVec3], edge: &MeshEdge, defl: Deflection, nu
             }
             let total = at[SAMPLES];
             let n = (total.ceil().min(1e6) as usize).max(3);
-            let ydir = normal.cross(xdir);
             let mut points = Vec::with_capacity(n + 1);
             let mut params = Vec::with_capacity(n + 1);
             let mut k = 0;
@@ -182,7 +186,7 @@ pub fn edge_nodes_with(vertices: &[DVec3], edge: &MeshEdge, defl: Deflection, nu
                 points.push(match i {
                     0 => a,
                     _ if i == n => b,
-                    _ => center + major * t.cos() * xdir + minor * t.sin() * ydir,
+                    _ => conic_at(&conic, t)?[0],
                 });
             }
             Some(EdgeNodes { points, params })
@@ -1190,9 +1194,26 @@ fn on_curve(edge: &MeshEdge, nurbs: MeshNurbs, t: f64) -> Option<DVec3> {
     match edge.curve {
         Some(Curve::Nurbs { index, .. }) => nurbs.curves.get(index as usize).map(|c| c.at(t)),
         Some(Curve::Circle { center, normal, xdir, radius }) => Some(center + radius * (t.cos() * xdir + t.sin() * normal.cross(xdir))),
-        Some(Curve::Ellipse { center, normal, xdir, major, minor, .. }) => Some(center + major * t.cos() * xdir + minor * t.sin() * normal.cross(xdir)),
-        _ => None,
+        Some(conic) => conic_at(&conic, t).map(|d| d[0]),
+        None => None,
     }
+}
+
+/// An ellipse's, hyperbola's or parabola's point at `t` and its first two derivatives (OCCT's parameters).
+fn conic_at(curve: &Curve, t: f64) -> Option<[DVec3; 3]> {
+    let (center, x, y, [a, b, c]) = match *curve {
+        Curve::Ellipse { center, normal, xdir, major, minor, .. } => {
+            let (sin, cos) = t.sin_cos();
+            (center, major * xdir, minor * normal.cross(xdir), [(cos, sin), (-sin, cos), (-cos, -sin)])
+        }
+        Curve::Hyperbola { center, normal, xdir, major, minor, .. } => {
+            let (sinh, cosh) = (t.sinh(), t.cosh());
+            (center, major * xdir, minor * normal.cross(xdir), [(cosh, sinh), (sinh, cosh), (cosh, sinh)])
+        }
+        Curve::Parabola { center, normal, xdir, focal, .. } => (center, xdir / (4.0 * focal), normal.cross(xdir), [(t * t, t), (2.0 * t, 1.0), (2.0, 0.0)]),
+        _ => return None,
+    };
+    Some([center + a.0 * x + a.1 * y, b.0 * x + b.1 * y, c.0 * x + c.1 * y])
 }
 
 /// How much of a face its edges' steps, or the triangles inside it, may cut off or add: what a ball loses at the
@@ -1212,7 +1233,7 @@ fn most_sag(long2: f64, turn: f64) -> f64 {
 }
 
 fn is_curved(edge: &MeshEdge) -> bool {
-    matches!(edge.curve, Some(Curve::Nurbs { .. } | Curve::Circle { .. } | Curve::Ellipse { .. }))
+    matches!(edge.curve, Some(Curve::Nurbs { .. } | Curve::Circle { .. } | Curve::Ellipse { .. } | Curve::Hyperbola { .. } | Curve::Parabola { .. }))
 }
 
 /// Whether a planar face's edges' steps could cut off too much of it ([`coarse_steps`]), from its outline alone.
@@ -1286,6 +1307,9 @@ impl Bends<'_> {
         match edge.curve {
             Some(Curve::Circle { normal, radius, .. }) => return Some(Bend { cut: normal * (0.5 * radius * radius * turn), mid: at(0.5)? }),
             Some(Curve::Ellipse { normal, major, minor, .. }) => return Some(Bend { cut: normal * (0.5 * major * minor * turn), mid: at(0.5)? }),
+            // (Their arcs bend round the other side: each cut is the part of the sector the chord leaves, below nought.)
+            Some(Curve::Hyperbola { normal, major, minor, .. }) => return Some(Bend { cut: normal * (0.5 * major * minor * ((t1 - t0) - (t1 - t0).sinh())), mid: at(0.5)? }),
+            Some(Curve::Parabola { normal, focal, .. }) => return Some(Bend { cut: normal * (-(t1 - t0).powi(3) / (24.0 * focal)), mid: at(0.5)? }),
             _ => {}
         }
         *self.kept[e as usize].lock().unwrap_or_else(|e| e.into_inner()).entry([t0.to_bits(), t1.to_bits()]).or_insert_with(|| {

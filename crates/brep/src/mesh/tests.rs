@@ -1689,3 +1689,84 @@ fn a_corner_round_of_next_to_no_radius_is_meshed() {
         }
     }
 }
+
+/// The chamfer of a hex nut's side: a flat side met by the chamfer's cone in a hyperbola. The flat face and the cone's
+/// strip above it are both meshed here, on the same nodes, and keep their area; so is a side along a ruling of the
+/// cone (a parabola), its nodes on it.
+#[test]
+fn a_flat_side_under_a_chamfers_cone_is_meshed() {
+    // The cone z = high - r tan(30°) about z; the side x = across, y from -half to half, down to z 0.
+    let (across, slope) = (0.008f64, 30f64.to_radians().tan());
+    let half = across * slope;
+    let corner = across.hypot(half);
+    let high = 0.005 + corner * slope;
+    let on_side = |y: f64| DVec3::new(across, y, high - across.hypot(y) * slope);
+    // On the side: (z - high)² / slope² - y² = across²: about (across, 0, high), opening down.
+    let hyperbola = Curve::Hyperbola { center: DVec3::new(across, 0.0, high), normal: -DVec3::X, xdir: -DVec3::Z, major: across * slope, minor: across, faces: [(0, 0); 2] };
+    let ydir = (-DVec3::X).cross(-DVec3::Z);
+    let t = (half / across).asinh() * ydir.y.signum();
+    let line = |a: DVec3, b: DVec3, v: [u32; 2]| MeshEdge { curve: Some(Curve::Line), v, t0: 0.0, t1: a.distance(b) };
+    let from = |s: f64| on_side(across * s.sinh() * ydir.y);
+    // The cone's ring above: where it is as wide as the side is far.
+    let ring_z = high - 0.9 * across * slope;
+    let turn = (half / across).atan();
+    let ring = |u: f64| DVec3::new(0.9 * across * u.cos(), 0.9 * across * u.sin(), ring_z);
+    let (first, last) = (from(-t.abs()), from(t.abs()));
+    let v = vec![first, last, DVec3::new(across, last.y, 0.0), DVec3::new(across, first.y, 0.0), ring(-turn), ring(turn)];
+    let (low, up) = if first.y < last.y { (0, 1) } else { (1, 0) };
+    let e = vec![
+        MeshEdge { curve: Some(hyperbola), v: [0, 1], t0: -t.abs(), t1: t.abs() },
+        line(v[1], v[2], [1, 2]),
+        line(v[2], v[3], [2, 3]),
+        line(v[3], v[0], [3, 0]),
+        MeshEdge { curve: Some(Curve::Circle { center: DVec3::Z * ring_z, normal: DVec3::Z, xdir: DVec3::X, radius: 0.9 * across }), v: [4, 5], t0: -turn, t1: turn },
+        line(v[low], v[4], [low as u32, 4]),
+        line(v[up], v[5], [up as u32, 5]),
+    ];
+    let on = |edge: u32, reversed: bool| Use { edge, reversed };
+    let flat = MeshSurface::Plane { origin: v[3], normal: DVec3::X, xdir: DVec3::Y };
+    let cone = MeshSurface::Cone { origin: DVec3::Z * ring_z, axis: DVec3::Z, xdir: DVec3::X, direct: true, radius: 0.9 * across, angle: -60f64.to_radians() };
+    let faces = [
+        MeshFace { surface: flat, loops: vec![vec![on(0, false), on(1, false), on(2, false), on(3, false)]] },
+        MeshFace { surface: cone, loops: vec![vec![on(0, low == 1), on(6, false), on(4, true), on(5, true)]] },
+    ];
+    // Each by a fine sum over its angle or width.
+    let n = 20000;
+    let mids = |a: f64, b: f64| (0..n).map(move |k| a + (b - a) * (k as f64 + 0.5) / n as f64);
+    let own = [
+        mids(-half, half).map(|y| on_side(y).z).sum::<f64>() * 2.0 * half / n as f64,
+        mids(-turn, turn).map(|u| 0.5 * ((across / u.cos()).powi(2) - (0.9 * across).powi(2)) * (1.0 + slope * slope).sqrt()).sum::<f64>() * 2.0 * turn / n as f64,
+    ];
+    for (q, most) in [(6.0, 9.0), (3.0, 2.28), (1.0, 0.5), (0.24, 0.5)] {
+        let defl = Deflection { linear: 0.02 * q, angular: 4.0 * std::f64::consts::PI / 72.0 * q };
+        let out = mesh_body(&v, &e, &faces, defl);
+        let edge = out.edges[0].as_ref().expect("the hyperbola's nodes");
+        for (p, w) in edge.points.iter().zip(edge.params.windows(2)) {
+            assert!(p.distance(on_side(p.y)) < 1e-12, "{q}: a node {} m off the edge", p.distance(on_side(p.y)));
+            assert!(w[0] < w[1], "{q}: its steps in turn");
+        }
+        for (k, m) in out.faces.iter().enumerate() {
+            let m = m.as_ref().unwrap_or_else(|| panic!("{q}: face {k} meshed here"));
+            let off = 100.0 * (area_of(m) / own[k] - 1.0).abs();
+            assert!(off < most, "{q}: face {k} {off:.2} % off");
+        }
+    }
+    let focal = 0.002;
+    let parabola = Curve::Parabola { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, focal, faces: [(0, 0); 2] };
+    let at = |t: f64| DVec3::new(t * t / (4.0 * focal), t, 0.0);
+    let edge = MeshEdge { curve: Some(parabola), v: [0, 1], t0: -0.004, t1: 0.007 };
+    let defl = Deflection { linear: 2e-5, angular: 0.35 };
+    let nodes = edge_nodes(&[at(-0.004), at(0.007)], &edge, defl).expect("the parabola's nodes");
+    for (w, t) in nodes.points.windows(2).zip(nodes.params.windows(2)) {
+        assert!(w[0].distance(at(t[0])) < 1e-12 && ((w[0] + w[1]) * 0.5).distance(at(0.5 * (t[0] + t[1]))) <= defl.linear, "sag at {}", t[0]);
+    }
+    // What each step's chord cuts off its arc, against a fine sum.
+    for (curve, t0, t1) in [(hyperbola, -0.5, 0.9), (parabola, -0.004, 0.007)] {
+        let p = |t: f64| conic_at(&curve, t).unwrap()[0];
+        let sum: DVec3 = (0..n).map(|k| [k, k + 1].map(|k| p(t0 + (t1 - t0) * k as f64 / n as f64) - p(t0))).map(|[a, b]| a.cross(b) * 0.5).sum();
+        let edges = [MeshEdge { curve: Some(curve), v: [0, 1], t0, t1 }];
+        let bends = Bends { edges: &edges, nurbs: MeshNurbs::default(), kept: vec![Default::default()] };
+        let cut = bends.of(0, (t0, p(t0)), (t1, p(t1))).unwrap().cut;
+        assert!(cut.distance(sum) < 1e-6 * sum.length(), "cut {cut} of {sum}");
+    }
+}

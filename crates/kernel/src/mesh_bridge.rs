@@ -103,12 +103,14 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
                 1 => Some(Curve::Circle { center: v3(c, 1), normal: v3(c, 4), xdir: v3(c, 7), radius: c[10] }),
                 2 => Some(Curve::Degenerate),
                 5 => nurbs_at(c[1], false).map(|index| Curve::Nurbs { index, t0: c[11], t1: c[12] }),
-                // An ellipse: its centre, major and minor axis vectors (`faces` is a Boolean's, unused here).
-                6 => {
-                    let (major, minor) = (v3(c, 4), v3(c, 7));
-                    let normal = major.cross(minor).normalize_or_zero();
-                    (normal != DVec3::ZERO).then(|| Curve::Ellipse { center: v3(c, 1), normal, xdir: major.normalize(), major: major.length(), minor: minor.length(), faces: [(0, 0); 2] })
+                // An ellipse, a hyperbola: centre, major and minor axis vectors (`faces` is a Boolean's, unused here).
+                6 | 7 => {
+                    let (center, major, minor) = (v3(c, 1), v3(c, 4), v3(c, 7));
+                    let (normal, xdir) = (major.cross(minor).normalize_or_zero(), major.normalize_or_zero());
+                    let (major, minor, faces) = (major.length(), minor.length(), [(0, 0); 2]);
+                    (normal != DVec3::ZERO).then(|| if c[0] == 6.0 { Curve::Ellipse { center, normal, xdir, major, minor, faces } } else { Curve::Hyperbola { center, normal, xdir, major, minor, faces } })
                 }
+                8 => Some(Curve::Parabola { center: v3(c, 1), normal: v3(c, 4).cross(v3(c, 7)), xdir: v3(c, 4), focal: c[10], faces: [(0, 0); 2] }),
                 _ => None,
             };
             MeshEdge { curve, v: [ends[i][0], ends[i][1]], t0: c[11], t1: c[12] }

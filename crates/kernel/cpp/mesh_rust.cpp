@@ -16,6 +16,8 @@
 #include <gp_Ax3.hxx>
 #include <gp_Circ.hxx>
 #include <Geom_Ellipse.hxx>
+#include <Geom_Hyperbola.hxx>
+#include <Geom_Parabola.hxx>
 #include <GeomConvert.hxx>
 #include <BRepTools.hxx>
 #include <NCollection_Array2.hxx>
@@ -388,8 +390,9 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
   for (int i = 1; i <= vertices.Extent(); ++i)
     push3(in.vertices, BRep_Tool::Pnt(TopoDS::Vertex(vertices(i))).XYZ());
   // Edges: kind (0 line, 1 circle, 3 another curve or none), centre, normal, x direction, radius, parameter
-  // range (13 numbers); 6 an ellipse: centre, major and minor axis vectors, parameter range; start and end vertex. Each edge's own slots, read in parallel (OCCT's pool, as
-  // BRepMesh's InParallel under the same lock).
+  // range (13 numbers); 6 an ellipse, 7 a hyperbola: centre, major and minor axis vectors, parameter range; 8 a
+  // parabola: vertex, x and y directions, focal length, parameter range; start and end vertex. Each edge's own slots,
+  // read in parallel (OCCT's pool, as BRepMesh's InParallel under the same lock).
   sub = std::make_unique<KernelTimer>("mesh.rust.in.edges");
   const int ne = edges.Extent();
   in.edges.assign(3 * (size_t)ne, 0);
@@ -436,6 +439,23 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       put3(cv + 1, g.Location().XYZ());
       put3(cv + 4, g.XAxis().Direction().XYZ() * g.MajorRadius());
       put3(cv + 7, g.YAxis().Direction().XYZ() * g.MinorRadius());
+    }
+    else if (const occ::handle<Geom_Hyperbola> hy = bc.IsNull() ? occ::handle<Geom_Hyperbola>() : occ::down_cast<Geom_Hyperbola>(bc); !hy.IsNull())
+    {
+      const gp_Hypr g = hy->Hypr().Transformed(loc.Transformation());
+      cv[0]           = 7;
+      put3(cv + 1, g.Location().XYZ());
+      put3(cv + 4, g.XAxis().Direction().XYZ() * g.MajorRadius());
+      put3(cv + 7, g.YAxis().Direction().XYZ() * g.MinorRadius());
+    }
+    else if (const occ::handle<Geom_Parabola> pa = bc.IsNull() ? occ::handle<Geom_Parabola>() : occ::down_cast<Geom_Parabola>(bc); !pa.IsNull())
+    {
+      const gp_Parab g = pa->Parab().Transformed(loc.Transformation());
+      cv[0]            = 8;
+      put3(cv + 1, g.Location().XYZ());
+      put3(cv + 4, g.XAxis().Direction().XYZ());
+      put3(cv + 7, g.YAxis().Direction().XYZ());
+      cv[10] = g.Focal();
     }
     else if (!bc.IsNull() && !occ::down_cast<Geom_BSplineCurve>(bc).IsNull())
       cv[0] = 5; // a B-spline: flattened below, in turn
