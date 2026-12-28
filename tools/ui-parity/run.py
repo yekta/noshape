@@ -3531,6 +3531,10 @@ def main():
         if not (scen_dir / f"{name}.json").exists():
             print(f"{name}: no scenario file")
             continue
+        start = json.loads((scen_dir / f"{name}.json").read_text()).get("start")
+        if isinstance(start, str) and start not in STARTS and "NOSHAPE_UI_STARTS" not in os.environ:
+            print(f"{name}: its start document `{start}` isn't in {scen_dir / 'starts.json'}")
+            continue
         if not args.compare_only:
             height = heights.get(name)
             problem = run_one(args.app, scen_dir / f"{name}.json", out, args.display, args.timeout, height, live_dir / f"{name}.json")

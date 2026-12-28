@@ -71,3 +71,10 @@ with tempfile.TemporaryDirectory() as d:
     take.write_text('{"name": "take", "start": "empty", "steps": []}')
     problem = runner.run_one("/bin/true", take, Path(d) / "out.json", ":0", 10, None, Path(d) / "live" / "take.json")
     assert isinstance(problem, str) and problem, problem
+
+# A take whose start document starts.json doesn't have: named, never played.
+with tempfile.TemporaryDirectory() as d:
+    Path(d, "starts.json").write_text('{"empty": {}}')
+    Path(d, "take.json").write_text('{"name": "take", "start": "no-such-start", "steps": []}')
+    ran = subprocess.run([sys.executable, str(RUN), "--app", "/bin/true", "--scenarios", d, "--out", str(Path(d, "out")), "--all", "take"], capture_output=True, text=True)
+    assert "take: its start document `no-such-start` isn't in" in ran.stdout, ran.stdout + ran.stderr
