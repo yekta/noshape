@@ -375,7 +375,7 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
     themes(|_| {
         assert_eq!(appearance_tall(div(), 371.).style().size.height, Some(form_height(371.).into()));
         assert!(toolbar_middle(div()).style().inset.bottom.is_none() && toolbar_banner(div()).style().background.is_none());
-        assert!(!round() && !room() && view_shade().is_none() && corner_shade().is_none() && field_frame().is_none());
+        assert!(!round() && !room() && corner_shade().is_none() && field_frame().is_none());
         assert_eq!((list_end(), pane_margin()), (5., 0.));
         assert_eq!((list_room(10.), t().shell.list_side), (px(10.), 0.));
         assert!(pane_list(div()).style().padding.left.is_none() && side_line(div()).style().shape_inset.width.is_none());
@@ -388,7 +388,7 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
     });
     for theme in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
-            assert!(round() && room() && view_shade().is_some() && corner_shade().is_some());
+            assert!(round() && room() && corner_shade().is_some());
             assert_eq!((list_end(), pane_margin()), (0., t().shell.side));
             assert_eq!((list_room(10.), t().shell.list_side), (px(0.), t().space.sm));
             assert_eq!(pane_list(div()).style().padding.left, Some(px(t().shell.list_side).into()));

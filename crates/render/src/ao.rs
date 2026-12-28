@@ -12,6 +12,7 @@ struct AoUniform {
     inv_view_proj: [[f32; 4]; 4],
     params: [f32; 4],
     more: [f32; 4],
+    origin: [f32; 4],
 }
 
 /// The frame an AO pass darkens.
@@ -19,6 +20,8 @@ pub(crate) struct AoFrame<'a> {
     pub view_proj: Mat4,
     pub width: u32,
     pub height: u32,
+    /// How far the picture runs on round the view.
+    pub margin: crate::scene::Margin,
     /// Graphics preferences "Ambient occlusion", 0..1 (live's 37.5 % is AMBIENT_OCCLUSION_EFFECT_FACTOR 1.5).
     pub strength: f32,
     /// Onshape's depth extent of the scene (its far minus near distance).
@@ -88,12 +91,14 @@ impl AoPass {
     /// Darken `target` (the resolved color) by the occlusion read from `depth`.
     pub fn encode(&self, device: &wgpu::Device, queue: &wgpu::Queue, encoder: &mut wgpu::CommandEncoder, depth: &wgpu::TextureView, target: &wgpu::TextureView, f: AoFrame) {
         let half = (f.width.div_ceil(2).max(1), f.height.div_ceil(2).max(1));
-        // The rings' radius: 1 % of the buffer's diagonal, at least 2 px (AMBIENT_OCCLUSION_RADIUS_NEAR / _FAR).
-        let radius = (0.01 * (half.0 as f32).hypot(half.1 as f32)).max(2.0);
+        let view = f.margin.view(f.width, f.height);
+        // The rings' radius: 1 % of the buffer's diagonal (the view's part of it), at least 2 px (AMBIENT_OCCLUSION_RADIUS_NEAR / _FAR).
+        let radius = (0.01 * (view.0.div_ceil(2) as f32).hypot(view.1.div_ceil(2) as f32)).max(2.0);
         let u = AoUniform {
             inv_view_proj: f.view_proj.inverse().to_cols_array_2d(),
             params: [f.width as f32, f.height as f32, half.0 as f32, half.1 as f32],
             more: [radius, f.extent.max(1e-9), 4.0 * f.strength, 0.0],
+            origin: [(f.margin.left / 2) as f32, (f.margin.top / 2) as f32, 0.0, 0.0],
         };
         queue.write_buffer(&self.uniform, 0, bytemuck::bytes_of(&u));
         let mut buffers = self.buffers.lock().unwrap_or_else(|e| e.into_inner());

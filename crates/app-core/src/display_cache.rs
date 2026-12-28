@@ -380,12 +380,30 @@ pub fn loading_overlay(message: &'static str) -> AnyElement {
         .left_0()
         .size_full()
         .bg(noshape_ui::paint(noshape_ui::t().progress.veil))
+        .child(canvas(|_, _, _| {}, |view, _, window, cx| veil_round(view, window, cx)).absolute().size_full())
         .flex()
         .flex_col()
         .items_center()
         .justify_center()
         .child(noshape_ui::loading(message))
         .into_any_element()
+}
+
+/// The loading veil goes on over the view's picture, behind the cards round it.
+fn veil_round(view: Bounds<Pixels>, window: &mut Window, cx: &App) {
+    let room = crate::picture_area::picture_room(window, view, Edges::all(true), cx);
+    let area = view.extend(room);
+    let strips = [
+        Bounds::from_corners(area.origin, point(area.right(), view.top())),
+        Bounds::from_corners(point(area.left(), view.bottom()), area.bottom_right()),
+        Bounds::from_corners(point(area.left(), view.top()), view.bottom_left()),
+        Bounds::from_corners(view.top_right(), point(area.right(), view.bottom())),
+    ];
+    window.paint_behind_over(area, |window| {
+        for strip in strips.into_iter().filter(|s| !s.is_empty()) {
+            window.paint_quad(fill(strip, noshape_ui::paint(noshape_ui::t().progress.veil)));
+        }
+    });
 }
 
 /// How long a studio opens before its loading state shows (a quick open shows none).

@@ -9,7 +9,7 @@ use noshape_model::document::TabId;
 use noshape_ops::{Ctx, registry};
 use serde_json::{Value, json};
 
-fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
+pub(crate) fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
     let op = registry::by_tool_name(tool).unwrap_or_else(|| panic!("no tool {tool}"));
     registry::run(ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {e:?}")).value
 }
@@ -50,7 +50,7 @@ fn workspace(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Wo
 }
 
 /// The same, with more done to the document before it is opened.
-fn workspace_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 4]) {
+pub(crate) fn workspace_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 4]) {
     let gpu = app(cx);
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-workspace-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -98,7 +98,7 @@ fn workspace_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ct
     (w, ws, ids)
 }
 
-fn draw(cx: &mut TestAppContext, w: AnyWindowHandle) {
+pub(crate) fn draw(cx: &mut TestAppContext, w: AnyWindowHandle) {
     cx.update_window(w, |_, window, cx| window.draw(cx).clear(cx)).unwrap();
     cx.run_until_parked();
 }
