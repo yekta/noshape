@@ -1515,6 +1515,11 @@ impl AssemblyView {
         let mut tops = self.selected_mate.filter(|id| self.pattern.as_ref().is_none_or(|p| p.editing != Some(*id))).map(|id| self.mate_instances(id, cx)).unwrap_or_default();
         tops.extend(self.selected.iter().copied().filter(|t| self.pattern.is_none() && self.picked_inside(*t)));
         tops.extend(self.mate_dialog_connectors(cx).into_iter().map(|(_, owner)| owner));
+        // The Driving mate selector's mates relate their instances (live asm-mate-menu-edit-driver-mate), and so do the
+        // mates picked for a new relation (asm43-gear-ratio1 s42); an opened one's don't (asm42-rack-drag-slider-reverse
+        // s67, asm42-gear-reverse-edit s62, asm42-screw-edit-reverse s37).
+        let new_relation = self.relation.as_ref().filter(|r| r.editing.is_none()).map(|_| self.relation_picks()).unwrap_or_default();
+        tops.extend(self.ui.np_driver.iter().flat_map(|d| d.mates.iter()).chain(&new_relation).flat_map(|m| self.mate_instances(*m, cx)));
         // Live hm1226-asm-bomrows: a selected BOM row counts a part inside.
         tops.extend(self.ui.bom_rows.iter().flat_map(|l| &l.instances).filter(|p| p.len() > 1).map(|p| p[0]));
         tops
@@ -1557,6 +1562,11 @@ impl AssemblyView {
     /// The part in an open Tangent dialog's active box.
     fn tangent_part(&self, cx: &App) -> Option<InstanceId> {
         self.mate.as_ref()?.dialog.read(cx).tangent_part()
+    }
+
+    /// The mates in an open relation dialog.
+    pub(super) fn relation_picks(&self) -> Vec<MateId> {
+        self.relation.as_ref().map(|r| [r.a, r.b].into_iter().flatten().collect()).unwrap_or_default()
     }
 
     fn mate_instances(&self, id: MateId, cx: &App) -> Vec<InstanceId> {
@@ -6588,7 +6598,7 @@ impl AssemblyView {
         if !filtering || (tree && !mate_rows.is_empty()) {
             let folder = crate::ui::tree_row("mates-folder", false)
                     // Live (ui-parity asm-fastened-two-faces): also while a new mate has a picked connector.
-                    .when(self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id)) || new_mate.as_ref().is_some_and(|m| m.4) || self.mate.as_ref().is_some_and(|m| m.editing.is_some()), related_row)
+                    .when(self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id)) || new_mate.as_ref().is_some_and(|m| m.4) || self.mate.as_ref().is_some_and(|m| m.editing.is_some()) || self.ui.np_driver.is_some() || !self.relation_picks().is_empty(), related_row)
                     .cursor_pointer()
                     .child(crate::ui::caret(mates_open))
                     // Live (request 1559, cf-6): a red ⬇ disc before the name
