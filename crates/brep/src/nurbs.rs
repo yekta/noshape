@@ -55,6 +55,13 @@ pub struct NurbsSurface {
     pub weights: Vec<f64>,
 }
 
+/// A box of a surface's parameters: from and to, along u and v.
+type Window = ((f64, f64), (f64, f64));
+
+/// A surface's grid of samples, for the searches of many points' parameters ([`NurbsSurface::param_among`]).
+#[derive(Default)]
+pub struct Samples(OnceLock<Vec<DVec3>>);
+
 /// The knot span holding `t` (A2.1): `knots[s] <= t < knots[s + 1]`, the last span at the end.
 fn span(knots: &[f64], degree: usize, n: usize, t: f64) -> usize {
     // n poles: spans degree..n-1.
@@ -161,6 +168,34 @@ fn basis_derivs_n<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize, nd:
         f *= (p - k) as f64;
     }
     ders
+}
+
+/// [`basis_derivs_n`] with the first derivatives alone, to the bit: a mesh takes them at every node, side and triangle.
+fn basis_slopes<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize) -> [[f64; N]; 2] {
+    let (mut n, mut d) = ([0.0; N], [0.0; N]);
+    let (mut left, mut right) = ([0.0; N], [0.0; N]);
+    n[0] = 1.0;
+    for j in 1..=p {
+        left[j] = t - knots[s + 1 - j];
+        right[j] = knots[s + j] - t;
+        let mut saved = 0.0;
+        for r in 0..j {
+            let wide = right[r + 1] + left[j - r];
+            if j == p {
+                let part = n[r] * (1.0 / wide);
+                d[r] -= part;
+                d[r + 1] = part;
+            }
+            let tmp = n[r] / wide;
+            n[r] = saved + right[r + 1] * tmp;
+            saved = left[j - r] * tmp;
+        }
+        n[j] = saved;
+    }
+    for v in &mut d[..=p] {
+        *v *= p as f64;
+    }
+    [n, d]
 }
 
 /// [`basis`] likewise.
@@ -714,10 +749,14 @@ impl NurbsSurface {
     /// The point at (u, v) and its derivatives: [S, Su, Sv, Suu, Suv, Svv].
     /// The point at (u, v) and its first derivatives: [S, Su, Sv] (a mesh node's point and normal).
     pub fn d1(&self, u: f64, v: f64) -> [DVec3; 3] {
+        if self.udegree < 8 && self.vdegree < 8 { self.d1_n::<8>(u, v) } else { self.d1_n::<M>(u, v) }
+    }
+
+    fn d1_n<const N: usize>(&self, u: f64, v: f64) -> [DVec3; 3] {
         let (p, q) = (self.udegree, self.vdegree);
         let (su, sv) = (span(&self.uknots, p, self.nu, u), span(&self.vknots, q, self.nv, v));
-        let bu = basis_derivs(&self.uknots, su, u, p, 1);
-        let bv = basis_derivs(&self.vknots, sv, v, q, 1);
+        let bu = basis_slopes::<N>(&self.uknots, su, u, p);
+        let bv = basis_slopes::<N>(&self.vknots, sv, v, q);
         // Homogeneous point and derivatives, then the quotient rule.
         let (mut a, mut au, mut av) = (DVec3::ZERO, DVec3::ZERO, DVec3::ZERO);
         let (mut w, mut wu, mut wv) = (0.0, 0.0, 0.0);
@@ -887,22 +926,27 @@ impl NurbsSurface {
     /// The parameters of the point of it nearest `p` (from a grid of samples, 8 a span each way, or near
     /// `seed`; then Newton's method on the distance's gradient), and the distance.
     pub fn param_of(&self, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
-        if let Some(s) = seed {
-            return self.refine(p, s);
+        match seed {
+            Some(s) => self.refine(p, s),
+            None => self.param_among(p, &Samples::default()),
         }
+    }
+
+    /// [`Self::param_of`] without a seed, for many points: the surface's first grid of samples is made once.
+    pub fn param_among(&self, p: DVec3, samples: &Samples) -> (DVec2, f64) {
         // The nearest of a grid of samples, refined: at most 64 a side first (a 512 × 512 pole surface had 16 M), then
         // 8 a span within two coarse cells of that sample when it lands off the surface (the whole grid took a second
         // a node on a displaced top's rim).
         let full = (8 * (self.nu - self.udegree).max(1), 8 * (self.nv - self.vdegree).max(1));
         let coarse = (full.0.min(64), full.1.min(64));
-        let c = self.nearest_sample(p, coarse, None);
+        let c = self.nearest_sample(p, coarse, Err(samples));
         let r = self.refine(p, c);
         if r.1 <= 1e-9 * (1.0 + p.abs().max_element()) || coarse == full {
             return r;
         }
         let ((u0, u1), (v0, v1)) = self.range();
         let (cu, cv) = (2.0 * (u1 - u0) / coarse.0 as f64, 2.0 * (v1 - v0) / coarse.1 as f64);
-        let near = self.refine(p, self.nearest_sample(p, full, Some(((c.x - cu, c.x + cu), (c.y - cv, c.y + cv)))));
+        let near = self.refine(p, self.nearest_sample(p, full, Ok(((c.x - cu, c.x + cu), (c.y - cv, c.y + cv)))));
         if near.1 < r.1 { near } else { r }
     }
 
@@ -913,29 +957,37 @@ impl NurbsSurface {
         let (su, sv) = ((u1 - u0) / (self.nu - self.udegree).max(1) as f64, (v1 - v0) / (self.nv - self.vdegree).max(1) as f64);
         let full = (8 * (self.nu - self.udegree).max(1), 8 * (self.nv - self.vdegree).max(1));
         let window = ((seed.x - spans * su, seed.x + spans * su), (seed.y - spans * sv, seed.y + spans * sv));
-        self.refine(p, self.nearest_sample(p, full, Some(window)))
+        self.refine(p, self.nearest_sample(p, full, Ok(window)))
     }
 
-    /// The nearest of an `mu` × `mv` grid of samples over the surface (or only those within `window`).
-    fn nearest_sample(&self, p: DVec3, (mu, mv): (usize, usize), window: Option<((f64, f64), (f64, f64))>) -> DVec2 {
+    /// The nearest of an `mu` × `mv` grid of samples over the surface (kept in `samples`), or of those within a window.
+    fn nearest_sample(&self, p: DVec3, (mu, mv): (usize, usize), within: Result<Window, &Samples>) -> DVec2 {
         let ((u0, u1), (v0, v1)) = self.range();
-        let mut best = (DVec2::new(u0, v0), f64::INFINITY);
         let index = |t: f64, a: f64, b: f64, m: usize| ((t - a) / (b - a) * m as f64).clamp(0.0, m as f64);
-        let (ia, ib, ja, jb) = match window {
-            Some(((ua, ub), (va, vb))) => (index(ua, u0, u1, mu).floor() as usize, index(ub, u0, u1, mu).ceil() as usize, index(va, v0, v1, mv).floor() as usize, index(vb, v0, v1, mv).ceil() as usize),
-            None => (0, mu, 0, mv),
+        let (ia, ib, ja, jb) = match within {
+            Ok(((ua, ub), (va, vb))) => (index(ua, u0, u1, mu).floor() as usize, index(ub, u0, u1, mu).ceil() as usize, index(va, v0, v1, mv).floor() as usize, index(vb, v0, v1, mv).ceil() as usize),
+            Err(_) => (0, mu, 0, mv),
         };
-        for i in ia..=ib {
-            let u = u0 + (u1 - u0) * i as f64 / mu as f64;
-            for j in ja..=jb {
-                let v = v0 + (v1 - v0) * j as f64 / mv as f64;
-                let d = (self.at(u, v) - p).length_squared();
-                if d < best.1 {
-                    best = (DVec2::new(u, v), d);
-                }
+        let u = |i: usize| u0 + (u1 - u0) * i as f64 / mu as f64;
+        let v = |j: usize| v0 + (v1 - v0) * j as f64 / mv as f64;
+        let make = || self.grid(&(ia..=ib).map(u).collect::<Vec<_>>(), &(ja..=jb).map(v).collect::<Vec<_>>());
+        let made;
+        let points = match within {
+            Ok(_) => {
+                made = make();
+                &made
+            }
+            Err(samples) => samples.0.get_or_init(make),
+        };
+        let mut best = (0, f64::INFINITY);
+        for (k, q) in points.iter().enumerate() {
+            let d = (*q - p).length_squared();
+            if d < best.1 {
+                best = (k, d);
             }
         }
-        best.0
+        let across = jb + 1 - ja.min(jb);
+        DVec2::new(u(ia + best.0 / across), v(ja + best.0 % across))
     }
 
     /// Newton's iteration from `uv` towards the surface point nearest `p`, kept in the parameter box.
@@ -1128,6 +1180,37 @@ mod tests {
         let foot = s.at(uv.x, uv.y);
         let [_, su, sv, ..] = s.derivs(uv.x, uv.y);
         assert!((q - foot).dot(su).abs() < 1e-12 && (q - foot).dot(sv).abs() < 1e-12 && (d - (q - foot).length()).abs() < 1e-15);
+    }
+
+    #[test]
+    fn first_derivatives_alone_as_with_the_second() {
+        let knots = [0.0, 0.0, 0.0, 0.0, 0.3, 1.1, 1.1, 1.9, 2.0, 2.0, 2.0, 2.0];
+        for p in 1..=3 {
+            let of = &knots[3 - p..knots.len() - (3 - p)];
+            let n = of.len() - p - 1;
+            for k in 0..=40 {
+                let t = k as f64 * 0.05;
+                let s = span(of, p, n, t);
+                let [all, slopes, _] = basis_derivs_n::<8>(of, s, t, p, 1);
+                assert_eq!(basis_slopes::<8>(of, s, t, p), [all, slopes], "degree {p} at {t}");
+            }
+        }
+    }
+
+    #[test]
+    fn points_searched_with_one_grid_of_samples_as_each_alone() {
+        // 12 × 10 cubic spans, more than the first grid's 64 samples each way hold at 8 a span; points beside it.
+        let knots = |n: usize| (0..n + 4).map(|i| (i as f64 - 3.0).clamp(0.0, n as f64 - 3.0)).collect::<Vec<_>>();
+        let poles = (0..15 * 13).map(|k| DVec3::new((k / 13) as f64, (k % 13) as f64, ((k * 7) % 5) as f64 * 0.3)).collect();
+        let s = NurbsSurface { udegree: 3, vdegree: 3, uknots: knots(15), vknots: knots(13), nu: 15, nv: 13, poles, weights: Vec::new() };
+        let samples = Samples::default();
+        for k in 0..12 {
+            let uv = DVec2::new(0.9 * k as f64 + 0.31, 0.7 * k as f64 + 0.27);
+            let p = s.at(uv.x, uv.y) + DVec3::new(0.0, 0.0, 1e-5 * k as f64);
+            let (one, far) = s.param_among(p, &samples);
+            assert_eq!((one, far), s.param_of(p, None));
+            assert!(far <= 1e-5 * k as f64 + 1e-9 && (one - uv).length() < 1e-3, "{k}: {one} for {uv}, {far:e} off");
+        }
     }
 
     #[test]
