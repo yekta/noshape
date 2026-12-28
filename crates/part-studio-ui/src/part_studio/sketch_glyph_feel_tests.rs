@@ -926,6 +926,47 @@ fn a_points_tile_is_hit_where_it_stands_between_pixels(cx: &mut TestAppContext) 
     assert_eq!([23.6, 24.0, 25.0].map(&mut on_margin), [Some(fix), Some(fix), None], "right of the tile's left edge");
 }
 
+/// `build`'s sketch with Show constraints on, no tool and the pointer away: the middle of each tile from the point `build`
+/// returns, in px, left to right.
+fn tiles_round_a_point(cx: &mut TestAppContext, name: &str, build: impl FnOnce(&mut noshape_sketch::Sketch) -> noshape_sketch::EntityId) -> Vec<DVec2> {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, name, Tool::Select);
+    let point = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| build(&mut data.sketch)))).expect("in a sketch");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().unwrap();
+        ed.set_show_constraints(true);
+        ed.cursor = None;
+        cx.notify();
+    }));
+    draw(cx, window);
+    let mut tiles = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let place = data.sketch.point(point).unwrap();
+        let at = v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.to_world(place)).unwrap();
+        let on = |e| data.sketch.point(e).is_some_and(|q| q.distance(place) < 1e-9);
+        v.ui.glyph_boxes.iter().filter(|b| on(b.1)).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect::<Vec<_>>()
+    });
+    tiles.sort_by(|a, b| a.x.total_cmp(&b.x));
+    tiles
+}
+
+/// Live constraint-glyphs-1209, cg572-stack-z1's point with two Coincidents and a Fix: three tiles 22 px apart, the middle
+/// one 27 px left of and above the point.
+#[gpui::test]
+fn a_points_three_tiles_stand_22_px_apart(cx: &mut TestAppContext) {
+    let tiles = tiles_round_a_point(cx, "glyph-point-row", |sk| {
+        let [p, q, r] = [(); 3].map(|_| sk.add_point(DVec2::new(0.012, 0.009)));
+        for (a, b) in [(p, q), (p, r)] {
+            sk.add_constraint(noshape_sketch::ConstraintKind::Coincident { a, b }).unwrap();
+        }
+        sk.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: p }).unwrap();
+        p
+    });
+    let live = [-49.0, -27.0, -5.0].map(|x| DVec2::new(x, -27.0));
+    assert!(tiles.len() == 3 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
+}
+
 /// Live constraint-glyphs-1209 (Show constraints on): a constraint is drawn once, on its first entity (an Equal of two
 /// lines only in the first line's row), and an arc's row is centred 20 px out from its middle along the radius.
 #[gpui::test]

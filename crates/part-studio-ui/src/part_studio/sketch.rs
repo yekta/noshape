@@ -8086,12 +8086,12 @@ impl PartStudioView {
                         });
                         (x, y, left + 22.0 * kf, top)
                     } else if g.on_point {
-                        // Show constraints on: one strip of 20 px icons centred 17 px up-left of the point, 5 px
-                        // further for each icon past the first, wherever other tiles are (live glyph-tiles-1208:
-                        // leaderOffset 0.8536 one icon, 1.1036 two).
+                        // Show constraints on: one strip of 20 px icons, 22 px apart, centred 17 px up-left of the
+                        // point, 5 px further for each icon past the first, wherever other tiles are (live
+                        // glyph-tiles-1208, constraint-glyphs-1209: leaderOffset 0.8536 one icon, 1.1036 two, 1.3536 three).
                         leader = true;
                         let c = -17.0 - 5.0 * (n - 1.0);
-                        (x, y, c - 10.0 * n + 20.0 * kf, c - 10.0)
+                        (x, y, c - 10.0 - 11.0 * (n - 1.0) + 22.0 * kf, c - 10.0)
                     } else if let Some((nx, ny)) = line_side(g.entity) {
                         // Shown only because its line is (or just was)
                         // hovered (Show constraints off): the row sits ~40 px
