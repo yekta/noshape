@@ -521,6 +521,20 @@ fn a_saved_folded_cap_is_put_right_on_opening() {
     assert!((tip(&reopened(&open), end_cap) - v(-30.0, -0.4) * MM).length() < 1e-7);
 }
 
+/// The same cap askew, as that app left it once a new width had moved the path (0.8 to 6 mm: 24° off): outside as well.
+#[test]
+fn a_saved_folded_cap_left_askew_is_put_right_too() {
+    let (mut sk, [_, end_cap]) = saved_folded();
+    let Geometry::Arc { center, start, end } = sk.entity(end_cap).unwrap().geometry else { panic!("the cap") };
+    let c = sk.point(center).unwrap();
+    for p in [start, end] {
+        let turned = c + DVec2::from_angle(24f64.to_radians()).rotate(sk.point(p).unwrap() - c);
+        sk.set_point(p, turned).unwrap();
+    }
+    let folded = tip(&sk, end_cap) - c;
+    assert!((tip(&reopened(&sk), end_cap) - c + folded).length() < 1e-9, "outside: {}", tip(&reopened(&sk), end_cap) / MM);
+}
+
 /// A half circle the user drew inwards on purpose stays.
 #[test]
 fn a_cap_of_the_users_own_is_left_alone() {

@@ -867,9 +867,10 @@ impl Sketch {
         .try_normalize()?;
         let c = self.point(center)?;
         let (s, e) = (self.point(start)? - c, self.point(end)? - c);
-        // A half circle, bulging along the chain's end one way or the other.
+        // A half circle, bulging along the chain's end one way or the other (askew by 24° once that app had moved
+        // the path at a new width).
         let bulge = s.perp().try_normalize()?.dot(out);
-        ((s + e).length() < s.length() * 0.01 && bulge.abs() > 0.99).then_some(bulge < 0.0)
+        ((s + e).length() < s.length() * 0.01 && bulge.abs() > 0.5).then_some(bulge < 0.0)
     }
 
     /// Marks an entity (and its defining points) as construction geometry.
