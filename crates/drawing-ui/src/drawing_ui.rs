@@ -166,9 +166,11 @@ impl DrawingEditor {
         // Above the text (and the note's ruler); below it (a table: below the
         // whole table) when there is no room under the toolbar (qa
         // NOTE-PANEL-UNDER-PROPS: ✓ ✕ hidden).
-        let panel_h = 128.0 + f64::from(noshape_ui::drawing_bar_more(28.));
+        let flag_row = if matches!(self.panel, Some(Panel::Note { .. })) { noshape_ui::md(28.) } else { px(0.) };
+        let panel_h = 34.0 + f64::from(noshape_ui::drawing_bar_more(28.)) + f64::from(noshape_ui::md(30.) * 3. + flag_row + noshape_ui::spaced(8.));
         let over = b.text_top.min(b.top) - above - 6.0;
-        let (top, bottom) = if over - panel_h < 4.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.size_px()[1] - over) as f32)) };
+        // (Live hm1228-drw-massnone: above while all of it fits, its top on the window's edge.)
+        let (top, bottom) = if over - panel_h < -1.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.size_px()[1] - over) as f32)) };
         // Inside the graphics area: clear of Drawing properties / the right
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
         let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { 370.0 + 35.0 } else { 0.0 };
@@ -177,6 +179,7 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-note-panel")
+                .debug_selector(|| "dr-note-panel".into())
                 .absolute()
                 .left(px(left))
                 .when_some(top, |d, t| d.top(px(t)))
