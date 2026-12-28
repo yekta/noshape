@@ -597,7 +597,12 @@ fn touches_freeform(shape: &Shape, faces: &[usize]) -> bool {
             near.extend(fs.iter().map(|f| *f as usize));
         }
     }
-    near.iter().any(|&f| all.get(f).is_some_and(|x| !matches!(x.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))))
+    near.iter().any(|&f| all.get(f).is_some_and(freeform))
+}
+
+/// Whether a face's surface is anything but a plane, cylinder, cone, sphere or torus.
+fn freeform(f: &Shape) -> bool {
+    !matches!(f.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
 }
 
 /// A moved face beside an unmoved one on its own surface (std's thread undercut: the 3 mm end of a split shaft):
@@ -1054,6 +1059,11 @@ fn face_slab(f: &Shape, d: f64) -> FResult<Shape> {
             hi = hi.max(t);
         }
         return Ok(k::make_cylinder(&k::Plane::from_normal(origin + axis * lo, axis), radius, hi - lo, std::f64::consts::TAU)?);
+    }
+    // A free-form face turned over by its own offset has no slab: thickened all the same, its Boolean ran for over a minute
+    // (rust-zero-solid-f197, a 0.7 mm² face moved 3 mm).
+    if freeform(f) && k::offset_folds(f, d)? > 0.05 {
+        return err("Could not offset selected faces as requested.");
     }
     // Thicken, then make sure the slab is on the requested side: probed off a point on the face (a flange's face has
     // its centroid in its bore: asm-scissor-lift 404ddb's Move face 1).
