@@ -364,7 +364,7 @@ impl DrawingEditor {
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Revision table", "fields": fields }), text.0)
         });
         let order = select("rev-order", [("Top to bottom", !d.newest_top), ("Bottom to top", d.newest_top)], |d, i| d.newest_top = i == 1);
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let corner = d.corner;
         let corner_btn = |k: TableCorner, name: &'static str, cx: &mut Context<Self>| {
             let on = corner == k;
@@ -431,7 +431,7 @@ impl DrawingEditor {
                             }))),
                         )
                         .child(row("Fixed corner", h_flex().gap(noshape_ui::between(4.)).children(corners).into_any_element()))
-                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
+                        .when(inserting, |v| v.child(div().ml(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),
         )
