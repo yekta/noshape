@@ -10818,6 +10818,21 @@ std::optional<gp_Pnt> ball_centre(BallSide& f1, BallSide& f2, const gp_Pnt& P, c
   }
   return std::nullopt;
 }
+
+// Whether `f` is a round of radius r: a ball that wide stands still inside it, on its axis.
+bool round_of(const TopoDS_Face& f, double r)
+{
+  const BRepAdaptor_Surface s(f, false);
+  double                    own = 0;
+  switch (s.GetType())
+  {
+    case GeomAbs_Cylinder: own = s.Cylinder().Radius(); break;
+    case GeomAbs_Sphere: own = s.Sphere().Radius(); break;
+    case GeomAbs_Torus: own = s.Torus().MinorRadius(); break;
+    default: return false;
+  }
+  return std::abs(own - r) < 1e-6 * r;
+}
 } // namespace
 
 // Whether a fillet that failed would have to roll past the faces it touches
@@ -10834,6 +10849,9 @@ bool fillet_overflows(const TopoDS_Shape& input, const std::vector<TopoDS_Edge>&
     const double     r  = rs.size() == 1 ? rs[0] : rs[i];
     const ShapeList* fl = e2f.Seek(es[i]);
     if (fl == nullptr || fl->Extent() != 2)
+      continue;
+    // (Nor on the seam of two rounds of this radius, where the ball stands still: Infento f0eedd's Fillet 2.)
+    if (round_of(TopoDS::Face(fl->First()), r) && round_of(TopoDS::Face(fl->Last()), r))
       continue;
     BallSide          f1(TopoDS::Face(fl->First())), f2(TopoDS::Face(fl->Last()));
     BRepAdaptor_Curve c(es[i]);
