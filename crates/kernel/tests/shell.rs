@@ -2236,27 +2236,51 @@ fn dumped_sweep_shell_probe() {
     }
 }
 
-/// PARITY-SPEED (cf-hose-routing): a Ø6 tube swept along a smooth spline, shelled 1 mm in without its end caps: the
-/// smooth walls' path (OCCT's offset spent 30 s and failed, live 0.1 s): the wall 5/9 of the tube, its inner faces
-/// B-splines.
-#[test]
-fn a_tube_shells_by_its_smooth_offset() {
-    set_working_scale(1000.0).unwrap();
+/// A round rod of radius `r` swept along a smooth spline.
+fn bent_rod(r: f64) -> Shape {
     let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
     let path = make_wire(&[make_interpolated_spline(&[mm(0.0, 0.0, 0.0), mm(40.0, 10.0, 5.0), mm(80.0, -10.0, 20.0), mm(120.0, 0.0, 0.0)], &[], false).unwrap()]).unwrap();
     let e = &path.edges()[0];
     let i = e.edge_info().unwrap();
     let start = e.point_at(i.first_param).unwrap();
     let dir = e.tangent_at(i.first_param).unwrap().normalize();
-    let profile = make_face_from_wire(&make_wire(&[make_circle(start, dir, 0.003).unwrap()]).unwrap(), true).unwrap();
-    let tube = sweep(&profile, &path, &SweepOptions { solid: true, mode: SweepMode::Discrete, ..Default::default() }).unwrap().shape;
-    let caps: Vec<Shape> = tube.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Plane(_)))).collect();
+    let profile = make_face_from_wire(&make_wire(&[make_circle(start, dir, r).unwrap()]).unwrap(), true).unwrap();
+    sweep(&profile, &path, &SweepOptions { solid: true, mode: SweepMode::Discrete, ..Default::default() }).unwrap().shape
+}
+
+fn flat_faces(s: &Shape) -> Vec<Shape> {
+    s.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Plane(_)))).collect()
+}
+
+/// PARITY-SPEED (cf-hose-routing): a Ø6 tube swept along a smooth spline, shelled 1 mm in without its end caps: the
+/// smooth walls' path (OCCT's offset spent 30 s and failed, live 0.1 s): the wall 5/9 of the tube, its inner faces
+/// B-splines.
+#[test]
+fn a_tube_shells_by_its_smooth_offset() {
+    set_working_scale(1000.0).unwrap();
+    let tube = bent_rod(0.003);
+    let caps = flat_faces(&tube);
     assert_eq!(caps.len(), 2);
     let r = shell_solid(&tube, &caps, 0.001, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
     assert_eq!(last_shell_path(), "smooth");
     assert!(r.is_valid());
     assert_eq!(r.faces().len(), 2 * (tube.faces().len() - 2) + 2);
     let want = vol(&tube) * 5.0 / 9.0;
+    assert!((vol(&r) - want).abs() < 1e-5 * want, "{} mm3, want {}", vol(&r) * 1e9, want * 1e9);
+}
+
+/// The same tube with a Ø2 bore, 0.5 mm in: a wall along each, half of the pipe together. The two sides touch nowhere, and
+/// asking the outside's offset for the bore's edges ended the Shell.
+#[test]
+fn a_bent_pipe_open_at_both_ends_has_a_wall_along_each_side() {
+    set_working_scale(1000.0).unwrap();
+    let pipe = cut(&bent_rod(0.003), &bent_rod(0.001)).unwrap().shape;
+    let ends = flat_faces(&pipe);
+    assert_eq!(ends.len(), 2);
+    let r = shell_solid(&pipe, &ends, 0.0005, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "smooth");
+    assert!(r.is_valid());
+    let want = vol(&pipe) / 2.0;
     assert!((vol(&r) - want).abs() < 1e-5 * want, "{} mm3, want {}", vol(&r) * 1e9, want * 1e9);
 }
 
