@@ -4,6 +4,18 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-28: Offset of splines, conics and ellipses in a sketch: what 0.4.122's fix leaves
+
+- [ ] P1 **SKETCH-OFFSET-MIXED-CORNER (core)** (known difference in 0.4.122, in v0.4.120 too; for 0.4.123) a line and a spline that meet at a sharp corner, offset
+  together: after a new distance the spline's copy stays at the old one and the sketch says it is fine. Made with any distance the offset is right.
+  Shape: line (-40, 0) to (0, 0); spline from (0, 0) through (15, 0), (30, 8), (45, 0), these turned by 60 degrees about (0, 0) (mm). 17 edits:
+  - 2, 8 and 25 mm, on either side, each set to 0.5 and to 1.5 times its distance (12): the copy is off by half the old distance (1, 4, 12.5 mm).
+  - The same shape 3 times as large, 1.5 mm, either side, set to 0.75 and to 2.25 mm (4): off by 0.75 mm.
+  - The same shape 0.002 times as large, 0.001 mm, flipped, set to other distances and back (1): off by 0.00004 mm.
+  Worse than v0.4.120 and accepted for 0.4.122 (lead 12-28): 8 mm set to 12, 4 and 8 again: 0.22 mm of the copy is missing at its end.
+  Cause: the distance holds the line's copy only; nothing ties the spline's copy to it. To do: the chain's distance holds both, its test from live's
+  recordings of such corners (hm1228-sk-ofschain and the ones after it).
+
 ## psui 12-28: the user's word on the New look's 3D view
 - [x] P1 **VIEW-UNDER-BAR (psui)** (user 12-28) In the New look the 3D view's picture stops 8 px under the toolbar, so a part running up there is cut by a straight line. The picture must run on behind the toolbar, the side panels and the tabs bar, out to the window's edges, in Part Studio, sketch, assembly, a version's view and drawings; camera, fit, clicks, marks and overlays stay where they are. Classic unchanged. Done with a test on the drawn rectangle, equal replays, no slower turn of a big part, and whole-window pictures in light and dark.
 ## psui 12-28: a quick click on a round face takes its middle
