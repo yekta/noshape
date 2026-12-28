@@ -183,6 +183,7 @@ impl AssemblyView {
         let pattern_state = |id: MateId| if self.result.pattern_errors.iter().any(|(p, _)| *p == id) { "error" } else { "ok" };
         // The pattern whose dialog is open: its row selected and edited (live asm42-linear-pattern-edit-later s28).
         let pattern_edited = |id: MateId| self.pattern.as_ref().is_some_and(|p| p.editing == Some(id));
+        let tangent = self.tangent_part(cx);
         for i in &asm.instances {
             if let Some(p) = asm.generated_by(i.id) {
                 if placed_groups.insert(p.id) {
@@ -208,7 +209,8 @@ impl AssemblyView {
                 || self.pattern.as_ref().filter(|p| p.kind == PatternDialogKind::Replicate && p.active == Some(2)).is_some_and(|p| p.scope_refs.iter().any(|r| r.instance == i.id))
                 || self.ui.group.as_ref().is_some_and(|(_, ids)| ids.contains(&i.id))
                 || matches!(&self.ui.dynamic_suppression, Some((super::props::DynTarget::Instance(x), _, _)) if *x == i.id)
-                || self.mc_picks().iter().any(|c| c.instance == i.id);
+                || self.mc_picks().iter().any(|c| c.instance == i.id)
+                || tangent == Some(i.id);
             // (Dynamically suppressed too: the evaluation's node, live asm-menu-add-expression.)
             let suppressed = i.suppressed || self.result.node(&[i.id]).is_some_and(|n| n.suppressed);
             // (Red when its part no longer resolves, as the list draws it: live asm26-broken-suppress s36.)

@@ -239,7 +239,7 @@ fn camera(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 (co::fit_instances(&cam, lo, hi, vc.viewport), lo, hi)
             };
             vc.set(to);
-            Some(CameraMove::FitBox { lo, hi, sphere: kind == Kind::Assembly })
+            Some(CameraMove::FitBox { lo, hi, instances: kind == Kind::Assembly })
         }
         "zoom_in" | "zoom_out" => {
             let zoom_in = action == "zoom_in";

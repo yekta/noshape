@@ -750,7 +750,12 @@ impl AssemblyView {
     pub fn new(doc: Entity<DocModel>, tab: TabId, gpu: Gpu, window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Read before `doc` moves into the view: the document's assembly evaluator (derived parts' sources, DER8).
         let assemblies = doc.read(cx).assemblies.clone();
-        let viewport = cx.new(|cx| Viewport::new(gpu.clone(), window, cx));
+        let viewport = cx.new(|cx| {
+            let mut vp = Viewport::new(gpu.clone(), window, cx);
+            // An empty assembly's view (live hm1226-asm-bomrows4 s1: 3252.98 mm high, a 2 m cube about the origin fitted).
+            vp.camera.fit_box(DVec3::NEG_ONE, DVec3::ONE, 1.0);
+            vp
+        });
         let mut subs = Vec::new();
         subs.push(cx.subscribe_in(&viewport, window, Self::on_viewport_event));
         // Typing into a selected BOM cell edits it, before any shortcut sees
@@ -1546,6 +1551,11 @@ impl AssemblyView {
     fn chip_mc_owner(&self) -> Option<InstanceId> {
         let c = self.mc.as_ref().filter(|m| m.for_mate.is_some())?.on.as_ref()?;
         Some(c.path.first().copied().unwrap_or(c.instance))
+    }
+
+    /// The part in an open Tangent dialog's active box.
+    fn tangent_part(&self, cx: &App) -> Option<InstanceId> {
+        self.mate.as_ref()?.dialog.read(cx).tangent_part()
     }
 
     fn mate_instances(&self, id: MateId, cx: &App) -> Vec<InstanceId> {
@@ -5382,7 +5392,7 @@ impl AssemblyView {
             Some(pick) => pick == Some(top),
             None => self.selected.contains(&top) && !self.picked_inside(top),
         };
-        let selected = is_top && (picked || self.chip_mc_owner() == Some(top) || self.ui.group.as_ref().is_some_and(|(_, ids)| ids.contains(&top)));
+        let selected = is_top && (picked || self.chip_mc_owner() == Some(top) || self.tangent_part(cx) == Some(top) || self.ui.group.as_ref().is_some_and(|(_, ids)| ids.contains(&top)));
         let has_children = node.is_some_and(|n| !n.children.is_empty());
         let expanded = self.expanded.contains(&path);
         let icon = match kind {
