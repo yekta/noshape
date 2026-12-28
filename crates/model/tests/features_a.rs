@@ -6350,6 +6350,32 @@ fn a_brackets_inner_corner_is_rounded_as_in_live() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// A plate's top edge and the foot of the wall beside it, the wall standing out past the plate's front: as live
+/// (duct-1227), the foot's round rolls on round the edge's and down until the front ends it, one torus piece, no notch.
+#[test]
+fn a_foot_round_rolls_on_round_the_plates_edge_beside_a_wall_that_stands_out() {
+    for (radius, propagation) in [(3.0f64, false), (3.0, true), (2.0, false)] {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.06, 0.04, "20 mm");
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.01, -0.01, 0.0, 0.04));
+        let region = t.regions(id)[0].clone();
+        t.extrude(region, "40 mm", "ADD");
+        let body = t.ok().context.bodies[0].clone();
+        assert!((body.shape.volume().unwrap() * 1e9 - 68000.0).abs() < 1e-6);
+        let edges = vec![edge_near(&body, DVec3::new(0.03, 0.0, 0.02)), edge_near(&body, DVec3::new(0.0, 0.02, 0.02))];
+        t.add("fillet", &[("entities", q(edges)), ("radius", e(&format!("{radius} mm"))), ("tangentPropagation", b(propagation))]);
+        let b = t.ok().context.bodies[0].clone();
+        assert!(b.shape.is_valid());
+        // (By hand: the edge's round 60 long, the foot's 40 less the radius, the torus piece 0.563111 r³. Live at 3 mm: 67970.7807.)
+        let quarter = (1.0 - std::f64::consts::FRAC_PI_4) * radius * radius;
+        let exact = 68000.0 - 60.0 * quarter + (40.0 - radius) * quarter + 0.563111 * radius.powi(3);
+        let volume = b.shape.volume().unwrap() * 1e9;
+        assert!((volume - exact).abs() < 2e-3, "{radius} mm, propagation {propagation}: {volume}, {exact} expected");
+        let tori = b.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Torus { .. }))).count();
+        assert_eq!((b.shape.faces().len(), b.shape.edges().len(), tori), (12, 29, 1), "{radius} mm, propagation {propagation}");
+    }
+}
+
 /// One edge of a groove's rim where it crosses a chamfered hole, picked alone: as live (rail-edge-fillet-1224), its round
 /// runs on along the groove past the hole's wall and the rim's other edge, one face down to the underside.
 #[test]
