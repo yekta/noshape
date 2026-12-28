@@ -83,10 +83,10 @@ impl AssemblyView {
             let dialog = crate::ui_script::bounds_of("dialog");
             let mut grid: Vec<glam::DVec2> = (1..8).flat_map(|i| (1..8).map(move |j| glam::DVec2::new(size.x * i as f64 / 8.0, size.y * j as f64 / 8.0))).collect();
             grid.sort_by(|a, b| (*a - size * 0.5).length().total_cmp(&(*b - size * 0.5).length()));
-            // Live's recorder clicks "empty" at window pixel (1560, 960) (live-pw uip/run.mjs): there first when it
-            // is free here too, so a placement on empty space lands where live's does (live 2736's bolt).
-            let o = vp.origin();
-            let live = glam::DVec2::new(1560.0 - f64::from(f32::from(o.x)), 960.0 - f64::from(f32::from(o.y)));
+            // Live's recorder's own pixel first when it is free here too, so a placement on empty space lands where
+            // live's does (live 2736's bolt).
+            let live = crate::ui_script::fixed_empty() - vp.origin();
+            let live = glam::DVec2::new(f64::from(f32::from(live.x)), f64::from(f32::from(live.y)));
             if live.cmpge(glam::DVec2::ZERO).all() && live.cmplt(size).all() {
                 grid.insert(0, live);
             }
