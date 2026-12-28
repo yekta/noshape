@@ -2286,6 +2286,7 @@ impl Viewport {
             return;
         }
         self.hover_at = id.map(|_| self.last_pos);
+        self.moves_answered(id, cx);
         // (After the scene's geometry changed the same id may stand for something else: said again.)
         if self.hover != id || std::mem::take(&mut self.hover_id_stale) {
             self.hover = id;
