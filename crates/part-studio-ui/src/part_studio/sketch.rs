@@ -3747,16 +3747,18 @@ impl PartStudioView {
     /// hm1223-feel-flangeP s186: the Front plane's line through a ring is lit and picked).
     fn dimension_plane(&self, under: Option<&Reference>, vp: &Entity<Viewport>, cx: &App) -> Option<Option<(Reference, u32)>> {
         let by_outline = |reach: f64| self.plane_by_outline(vp.read(cx).pointer_position(), reach, vp, cx);
+        // (Midpoint takes no plane there: live2 hm1226-edgeback s438.)
+        let tool = self.sketch.as_ref().map(|ed| ed.tool).filter(|t| *t != Tool::Constraint(ConstraintTool::Midpoint));
         match under {
             None | Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }) => self.dimension_plane_reach(cx).map(by_outline),
             // Over a part's face the Dimension tool and a constraint tool take the plane's line (live hm1227-sk-planeedge,
             // -planeedge2), over a region a constraint tool (live hm1226-edgeback s709: Coincident on the Right plane
             // seen edge on over a disc).
-            Some(Reference::Face(_)) if self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Dimension | Tool::Constraint(_))) => {
+            Some(Reference::Face(_)) if matches!(tool, Some(Tool::Dimension | Tool::Constraint(_))) => {
                 let lit = self.plane_by_outline(half_open(vp.read(cx).pointer_position()), FACE_PLANE_OUTLINE_PX, vp, cx)?;
                 (!self.dimension_skips_plane(&lit.0, vp.read(cx).pointer_position(), cx)).then_some(Some(lit))
             }
-            Some(Reference::SketchRegion { .. }) if self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Constraint(_))) => {
+            Some(Reference::SketchRegion { .. }) if matches!(tool, Some(Tool::Constraint(_))) => {
                 by_outline(DIM_PLANE_OUTLINE_PX).map(Some)
             }
             Some(Reference::SketchRegion { sketch, .. }) => {

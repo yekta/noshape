@@ -2960,6 +2960,30 @@ fn coincident_takes_a_plane_seen_edge_on(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live2 hm1226-edgeback s438 (t1 = t2): Midpoint on a sketch point, then a click on the Right plane's trace over the part's
+/// face: nothing is constrained, the point stays and is let go.
+#[gpui::test]
+fn midpoint_takes_no_plane_seen_edge_on(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let (window, view, pointer) = sketch_on_blocks_top(cx, "plane-edge-on-midpoint", noshape_render::StandardView::Top, &[(9.0, -9.0)]);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x * 1e-3, y * 1e-3, 0.005)).unwrap());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Midpoint), w, cx))).unwrap();
+    draw(cx, window);
+    for to in [at(cx, 9.0, -9.0), at(cx, 0.0, 20.0)] {
+        pointer.move_to(cx, &view, to);
+        pointer.click(cx, &view, to);
+    }
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let point = d.sketch.entities().filter(|e| !e.external).find_map(|e| d.sketch.point(e.id)).unwrap();
+        assert!(point.distance(DVec2::new(9.0, -9.0) * 1e-3) < 1e-9, "the point stays: {point}");
+        assert_eq!((d.sketch.constraints().count(), d.external_refs.len(), v.sketch.as_ref().unwrap().tool_picks().len()), (0, 0, 0), "constraints, used geometry, picks left");
+    });
+}
+
 /// Live hm1227-sk-planeedge, -planeedge2 (a sketch on Top, a block standing on it): over a part's face the Dimension and Coincident tools light a plane seen edge on
 /// up to 6 px left and short of 6 px right of its line, after a point and (Dimension) with nothing picked; the click
 /// takes what is lit, with no hover before it too. Past the reach the click clears the picked point.
