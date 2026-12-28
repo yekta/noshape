@@ -4290,6 +4290,8 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
       }
       if (std::any_of(ends.begin(), ends.end(), [](const std::vector<double>& e) { return e.size() % 2 != 0; }))
         continue; // (along a face or through an edge)
+      long asked = -1; // (the piece of the line asked last, and whether it is in the wall)
+      bool in_wall = true;
       for (double x = x0 - from + aside(line + 2 * row) * step; x < x1 - from; x += step)
       {
         const auto within = [&](const std::vector<double>& e) { return (std::upper_bound(e.begin(), e.end(), x) - e.begin()) % 2 != 0; };
@@ -4327,7 +4329,20 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
           const TopoDS_Shape at = dd.SupportOnShape2(1);
           least = dd.Value(), most = !inward.Contains(at) && !open_parts.Contains(at) ? 1.02 * t : outside && at.ShapeType() == TopAbs_VERTEX ? 1.77 * t : 1.5 * t;
         }
-        off += least > most;
+        if (least <= most)
+          continue;
+        // (A line close along a face can miss where it goes in and out: a far point is asked for by itself.)
+        long piece = 0;
+        for (const std::vector<double>& e : ends)
+          piece += std::upper_bound(e.begin(), e.end(), x) - e.begin();
+        if (piece != asked)
+        {
+          asked   = piece;
+          const auto in = [&](const TopoDS_Shape& s) { return BRepClass3d_SolidClassifier(s, q, 1e-7).State() == TopAbs_IN; };
+          in_wall = in(solid) && std::none_of(cavity.begin(), cavity.end(), in);
+        }
+        wall -= !in_wall;
+        off += in_wall;
       }
     }
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
