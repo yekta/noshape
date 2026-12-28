@@ -1160,16 +1160,11 @@ impl AssemblyView {
 
     /// "Insert and go to assembly" from a Part Studio created in context:
     /// its parts are inserted at the Part Studio's origin connector.
-    pub fn insert_from_context(&mut self, studio: TabId, parts: Vec<BodyId>, sketches: Vec<FeatureId>, at: Placement, cx: &mut Context<Self>) {
-        let names: HashMap<BodyId, String> = self.evaluator.lock().studio(&self.doc.read(cx).session.doc, studio, &ConfigValues::default()).map(|r| r.display.bodies.iter().map(|b| (b.id.clone(), b.name.clone())).collect()).unwrap_or_default();
+    pub fn insert_from_context(&mut self, studio: TabId, parts: Vec<(BodyId, String)>, sketches: Vec<FeatureId>, at: Placement, cx: &mut Context<Self>) {
         let sketch_names: HashMap<FeatureId, String> = match self.doc.read(cx).session.doc.tab(studio).map(|t| &t.content) {
             Some(noshape_model::TabContent::PartStudio(ps)) => ps.features.iter().map(|f| (f.id, f.name.clone())).collect(),
             _ => HashMap::new(),
         };
-        let parts: Vec<(BodyId, String)> = parts.into_iter().map(|b| {
-            let n = names.get(&b).cloned().unwrap_or_else(|| "Part".into());
-            (b, n)
-        }).collect();
         let sketches: Vec<(FeatureId, String)> = sketches.into_iter().map(|f| (f, sketch_names.get(&f).cloned().unwrap_or_else(|| "Sketch".into()))).collect();
         self.edit("Insert and go to assembly", cx, |a| {
             noshape_ops::in_context::insert_from_context(a, studio, &parts, &sketches, at);

@@ -75,7 +75,7 @@ pub enum PartStudioEvent {
     /// … and Create version and update in assembly: a version of this document, the instance moved to it.
     VersionAndUpdate(noshape_app_core::assembly_context::OtherAssembly, noshape_model::document::TabId),
     /// "Insert and go to assembly" (Part Studio created in context).
-    InsertInAssembly { assembly: noshape_model::document::TabId, studio: noshape_model::document::TabId, parts: Vec<BodyId>, sketches: Vec<FeatureId>, at: noshape_model::assembly::Placement },
+    InsertInAssembly { assembly: noshape_model::document::TabId, studio: noshape_model::document::TabId, parts: Vec<(BodyId, String)>, sketches: Vec<FeatureId>, at: noshape_model::assembly::Placement },
 }
 
 impl EventEmitter<PartStudioEvent> for PartStudioView {}
@@ -545,12 +545,14 @@ impl PartStudioView {
     /// ✓: nothing picked closes the dialog and stays (live 546); otherwise
     /// the items go into the assembly at the Part Studio's origin and the
     /// assembly opens (live 547–550).
-    fn accept_insert_go(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn accept_insert_go(&mut self, cx: &mut Context<Self>) {
         let items = self.insert_go_items();
         let target = self.ui.in_context.as_ref().and_then(|c| c.ctx.insert_at.map(|at| (c.ctx.assembly, at)));
         self.close_insert_go(cx);
         let Some((assembly, at)) = target.filter(|_| !items.is_empty()) else { return };
-        let parts = items.iter().filter_map(|r| if let Reference::Body(b) = r { Some(b.clone()) } else { None }).collect();
+        // (Named here: the assembly's evaluator is busy with the assembly it opens.)
+        let name = |b: &BodyId| self.display.bodies.iter().find(|d| d.id == *b).map_or_else(|| "Part".to_string(), |d| d.name.to_string());
+        let parts = items.iter().filter_map(|r| if let Reference::Body(b) = r { Some((b.clone(), name(b))) } else { None }).collect();
         let sketches = items.iter().filter_map(|r| if let Reference::Sketch(f) = r { Some(*f) } else { None }).collect();
         let studio = self.tab;
         self.exit_context(cx);
