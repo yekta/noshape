@@ -108,8 +108,9 @@ impl DrawingEditor {
         let same_dim = matches!((&tool, &self.tool), (Tool::Dimension { kind: a, .. }, Tool::Dimension { kind: b, .. }) if a == b)
             || matches!((&tool, &self.tool), (Tool::Sketch { tool: a, .. }, Tool::Sketch { tool: b, .. }) if a == b)
             || matches!((&tool, &self.tool), (Tool::Constrain { kind: a, .. }, Tool::Constrain { kind: b, .. }) if a == b)
-            || matches!((&tool, &self.tool), (Tool::CircleCenterline { three: a, .. }, Tool::CircleCenterline { three: b, .. }) if a == b);
-        if std::mem::discriminant(&tool) == std::mem::discriminant(&self.tool) && (same_dim || !matches!(tool, Tool::Select | Tool::InsertView { .. } | Tool::Dimension { .. } | Tool::Sketch { .. } | Tool::Constrain { .. } | Tool::CircleCenterline { .. })) {
+            || matches!((&tool, &self.tool), (Tool::CircleCenterline { three: a, .. }, Tool::CircleCenterline { three: b, .. }) if a == b)
+            || matches!((&tool, &self.tool), (Tool::Table { kind: a, .. }, Tool::Table { kind: b, .. }) if a == b);
+        if std::mem::discriminant(&tool) == std::mem::discriminant(&self.tool) && (same_dim || !matches!(tool, Tool::Select | Tool::InsertView { .. } | Tool::Table { .. } | Tool::Dimension { .. } | Tool::Sketch { .. } | Tool::Constrain { .. } | Tool::CircleCenterline { .. })) {
             self.tool = Tool::Select;
         } else {
             // A new Insert view starts from the drawing's View simplification default.
