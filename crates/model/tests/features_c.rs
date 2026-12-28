@@ -8574,6 +8574,23 @@ fn a_chamfered_top_moved_through_the_part_is_an_error() {
     }
 }
 
+/// A 5 mm boss on a plate, its top moved in: 3 mm lower a lower boss, to its foot and past it the plain plate, also past the
+/// plate's bottom (live 12-28, REST, two runs: 24,800 and 24,000 mm³, 6 faces). A pocket as deep as the move ran past the foot.
+#[test]
+fn a_boss_moved_in_past_its_foot_is_gone() {
+    use noshape_kernel::{fuse, make_box_corners};
+    let at = |x: f64, y: f64, z: f64| DVec3::new(mm(x), mm(y), mm(z));
+    let plate = make_box_corners(at(-30.0, -20.0, 0.0), at(30.0, 20.0, 10.0)).unwrap();
+    let boss = make_box_corners(at(-10.0, -10.0, 10.0), at(10.0, 10.0, 15.0)).unwrap();
+    let part = fuse(&plate, &boss).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    for (d, volume, faces) in [(-3.0, 24800.0, 11), (-5.0, 24000.0, 6), (-10.0, 24000.0, 6), (-20.0, 24000.0, 6)] {
+        let (_, r) = part_with_face_moved(&brep, [0.0, 0.0, 15.0], d).unwrap();
+        let v = r.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 1e-3 && r.faces().len() == faces, "{d} mm: {v} mm³, {} faces", r.faces().len());
+    }
+}
+
 /// Moving or deleting a part's faces leaves the part itself as it was, to the last tolerance: the feature before it still
 /// holds that part, and a second Move face after a deleted first one came out otherwise than in a fresh session (c2-housing-draft:
 /// an Error).

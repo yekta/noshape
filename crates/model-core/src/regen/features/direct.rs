@@ -532,6 +532,28 @@ fn swallowed_healed(shape: &Shape, faces: &[usize], dist: f64) -> Option<(k::OpR
     (moved.len() == faces.len()).then_some((healed, moved))
 }
 
+/// The part without a boss whose top `faces` is moved in to its foot or past it: top and walls gone, what stood round the
+/// foot closed over it (live 12-28: a 5 mm boss, its top 5, 10 and 20 mm in, is the plain plate of 6 faces, no pocket).
+/// None where a wall beside the top goes on past where the top would end, or nothing closes over the place.
+fn boss_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<k::OpResult> {
+    if dist >= 0.0 {
+        return None;
+    }
+    let mut gone = swallowed(shape, faces, dist)?;
+    let ef = shape.edge_faces().ok()?;
+    let mut beside = ef.iter().filter(|fs| fs.iter().any(|&f| faces.contains(&(f as usize)))).flatten().map(|&f| f as usize);
+    if beside.any(|f| !faces.contains(&f) && !gone.contains(&f)) {
+        return None;
+    }
+    gone.extend(faces);
+    let all = shape.faces();
+    if gone.len() == all.len() {
+        return None;
+    }
+    let left = k::delete_faces(shape, &gone.iter().map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
+    (left.shape.count(ShapeType::Solid) == 1 && left.shape.is_valid() && left.shape.faces().len() + gone.len() <= all.len()).then_some(left)
+}
+
 /// The planes `faces` of body `bi`, all facing one way, moved `dist` along their normal as Move face does. An error, the
 /// bodies as they were, where that leaves anything but the part less or more what they sweep (a cap moved out through the
 /// part's far side: OCCT's offset turned it inside out).
@@ -830,6 +852,11 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             continue;
         }
         by.sweep(&shapes, dist, translate_dir);
+        if translate_dir.is_none() && let Some(left) = boss_gone(&body.shape, &faces, dist) {
+            let names = ev.name_result(&[&body.shape_names()], &left.history, &left.shape, &BTreeMap::new(), None);
+            ev.replace_body(bi, left.shape, names);
+            continue;
+        }
         // moveFace.fs "Reapply fillet" (default on): the fillets beside the
         // moved faces are removed and rolled again at their radii.
         // (A translation moves only planes along their normals there: curved faces would stay put, c2-config-parts-
