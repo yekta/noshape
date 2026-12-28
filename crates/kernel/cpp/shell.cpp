@@ -15055,25 +15055,78 @@ static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
   return out;
 }
 
+// A body's solids, loaded once, to ask of many points whether one lies in or on it.
+struct InSolids
+{
+  std::vector<std::pair<Bnd_Box, std::unique_ptr<BRepClass3d_SolidClassifier>>> of;
+  explicit InSolids(const TopoDS_Shape& s)
+  {
+    for (TopExp_Explorer x(s, TopAbs_SOLID); x.More(); x.Next())
+    {
+      Bnd_Box b;
+      BRepBndLib::Add(x.Current(), b);
+      b.Enlarge(1e-6);
+      of.emplace_back(b, std::make_unique<BRepClass3d_SolidClassifier>(x.Current()));
+    }
+  }
+  bool operator()(const gp_Pnt& q)
+  {
+    return std::any_of(of.begin(), of.end(), [&](auto& c) {
+      if (c.first.IsOut(q))
+        return false;
+      c.second->Perform(q, 1e-7);
+      return c.second->State() != TopAbs_OUT;
+    });
+  }
+};
+
+// A shape's faces, to ask of many points whether one lies on them: only those it may lie on by their boxes and planes.
+struct OnFaces
+{
+  struct One
+  {
+    TopoDS_Face           f;
+    Bnd_Box               box;
+    std::optional<gp_Pln> plane;
+  };
+  std::vector<One> of;
+  void add(const TopoDS_Face& f)
+  {
+    One o{f, {}, {}};
+    BRepBndLib::Add(f, o.box);
+    o.box.Enlarge(1e-6);
+    if (const BRepAdaptor_Surface on(f, false); on.GetType() == GeomAbs_Plane)
+      o.plane = on.Plane();
+    of.push_back(o);
+  }
+  bool operator()(const gp_Pnt& q) const
+  {
+    return std::any_of(of.begin(), of.end(), [&](const One& o) {
+      if (o.box.IsOut(q) || (o.plane && o.plane->Distance(q) > 1e-6))
+        return false;
+      const BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(q).Vertex(), o.f);
+      return d.IsDone() && d.Value() < 1e-6;
+    });
+  }
+};
+
 // Those of an outward Shell's slabs and fillers that stand on the part past the plane at `o` with normal `n` (a point of
 // their edges there lies on the part), or on another kept face in that plane (two blocks side by side on a web). None
 // where the part ends at the opening.
 ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, const gp_Pnt& o,
                      const gp_Dir& n)
 {
-  TopoDS_Compound beside;
-  BRep_Builder().MakeCompound(beside);
-  bool any = false;
+  OnFaces beside, part;
   for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
   {
+    part.add(TopoDS::Face(x.Current()));
     gp_Pnt p;
     gp_Dir m;
-    if (BRepAdaptor_Surface(TopoDS::Face(x.Current())).GetType() != GeomAbs_Plane || !inner_point(TopoDS::Face(x.Current()), p, m)
+    if (!part.of.back().plane || !inner_point(TopoDS::Face(x.Current()), p, m)
         || !m.IsEqual(n, 1e-6) || std::abs(gp_Vec(o, p).Dot(gp_Vec(n))) > 1e-6
         || std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& g) { return g.IsSame(x.Current()); }))
       continue;
-    BRep_Builder().Add(beside, x.Current());
-    any = true;
+    beside.add(TopoDS::Face(x.Current()));
   }
   // The points of a shape's edges past the plane, or in it.
   const auto over = [&](const TopoDS_Shape& s, bool in) {
@@ -15098,16 +15151,21 @@ ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const st
   };
   ShapeList  out;
   const bool past = !over(solid, false).empty();
-  const auto on   = [](const std::vector<gp_Pnt>& at, const TopoDS_Shape& s) {
-    return std::any_of(at.begin(), at.end(), [&](const gp_Pnt& q) {
-      const BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(q).Vertex(), s);
-      return d.IsDone() && d.Value() < 1e-6;
-    });
-  };
-  if (past || any)
-    for (const TopoDS_Shape& x : tools)
-      if ((past && on(over(x, false), solid)) || (any && on(over(x, true), beside)))
-        out.Append(x);
+  if (!past && beside.of.empty())
+    return out;
+  std::optional<InSolids> within;
+  if (past)
+    within.emplace(solid);
+  const auto on_part = [&](const gp_Pnt& q) { return part(q) || (*within)(q); };
+  for (const TopoDS_Shape& x : tools)
+  {
+    std::vector<gp_Pnt> at = past ? over(x, false) : std::vector<gp_Pnt>();
+    bool                on = std::any_of(at.begin(), at.end(), on_part);
+    if (!on && !beside.of.empty())
+      at = over(x, true), on = std::any_of(at.begin(), at.end(), [&](const gp_Pnt& q) { return beside(q); });
+    if (on)
+      out.Append(x);
+  }
   return out;
 }
 
@@ -15118,12 +15176,8 @@ bool cut_lost_wall(const TopoDS_Shape& c, const TopoDS_Shape& all, const TopoDS_
 {
   if (volume_of(c) > 0.999 * volume_of(all))
     return false;
-  const auto in = [](const TopoDS_Shape& s, const gp_Pnt& q) {
-    for (TopExp_Explorer x(s, TopAbs_SOLID); x.More(); x.Next())
-      if (BRepClass3d_SolidClassifier(x.Current(), q, 1e-7).State() != TopAbs_OUT)
-        return true;
-    return false;
-  };
+  InSolids                in_cut(c);
+  std::optional<InSolids> in_all, in_part; // (loaded where a point isn't in the cut)
   for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
   {
     gp_Pnt p;
@@ -15137,7 +15191,11 @@ bool cut_lost_wall(const TopoDS_Shape& c, const TopoDS_Shape& all, const TopoDS_
           return gp_Vec(e.first, q).Dot(m) > -1e-7 && gp_Vec(e.first, p).Dot(m) < -1e-7;
         }))
       continue;
-    if (!in(c, q) && in(all, q) && !in(solid, q))
+    if (in_cut(q))
+      continue;
+    if (!in_all)
+      in_all.emplace(all), in_part.emplace(solid);
+    if ((*in_all)(q) && !(*in_part)(q))
       return true;
   }
   return false;
