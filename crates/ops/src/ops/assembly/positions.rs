@@ -542,7 +542,8 @@ fn explode_step(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         _ => return Err(OpError::param("direction", "[x, y, z] or a mate connector")),
     };
     let picked = match a.get("direction") {
-        Some(o @ Value::Object(_)) => Some(resolve_entity(&result, parse_connector(&asm, od, tab, o, "direction")?, &units)),
+        // (A pivot of its own: a fixed axis, not the connector's.)
+        Some(o @ Value::Object(_)) if a.opt_array("pivot")?.is_none() => Some(resolve_entity(&result, parse_connector(&asm, od, tab, o, "direction")?, &units)),
         _ => None,
     };
     let flip = a.bool_or("flip", false)?;
@@ -567,6 +568,9 @@ fn explode_step(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     // (A vector is the step as dragged: nothing picked to flip later.)
     (step.specify, step.flip) = (picked.is_some(), picked.is_some() && flip);
     step.direction = picked;
+    if let (Some(_), Some(d)) = (&step.direction, a.get("distance")) {
+        step.distance = Some(quantity(d, Dim::LENGTH, &units, "distance")?);
+    }
     let line_refs: Option<Vec<MateConnectorRef>> = match a.opt_array("line_entities")? {
         Some(list) => Some(list.iter().enumerate().map(|(i, e)| parse_connector(&asm, od, tab, e, &format!("line_entities[{i}]"))).collect::<Result<_, _>>()?),
         None => None,
