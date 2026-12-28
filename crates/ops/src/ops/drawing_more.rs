@@ -406,7 +406,11 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let defaults = inputs.defaults();
     let mut config = key.config.clone();
     config.0.extend(super::source_config_in(source, key.tab, a)?.0);
+    let versions = |v: &str| crate::drawing::document_of_version(&od.session, v);
+    let mut held = noshape_model::drawing::HeldViews::of(&t.d, &crate::drawing::cached_sources(od.doc(), &t.d, &versions));
     ve::change_configuration(&mut t.d, key.tab, &part, &config, &defaults);
+    let sources = crate::drawing::cached_sources(od.doc(), &t.d, &versions);
+    held.settle(&mut t.d, &sources);
     let tab = t.tab;
     commit(od, tab, sheet, t.d, "Change configuration")?;
     Ok(reply(od, tab, sheet, false)?.into())
