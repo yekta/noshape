@@ -271,7 +271,7 @@ fn a_lines_glyph_row_is_20_px_boxes_22_px_apart_10_px_clear_of_the_line(cx: &mut
             wrong.push(format!("line {line:?}: centres {centres:?}, want one row 22 px apart"));
         }
         let off = centres.iter().sum::<DVec2>() / centres.len() as f64 - *mid;
-        let want = 10.0 + 10.0 * (dir.x.abs() + dir.y.abs());
+        let want = 10.0 + 10.0 * (dir.x.abs() + row.len() as f64 * dir.y.abs());
         if (off.length() - want).abs() > 1.5 || off.normalize().dot(*dir).abs() > 0.1 {
             wrong.push(format!("line {line:?}: the row's centre {off:?} from its middle, want {want:.1} px square to it"));
         }
@@ -1038,6 +1038,29 @@ fn an_arcs_row_of_tiles_leaves_its_rim_to_a_press(cx: &mut TestAppContext) {
         assert_eq!(tiles, 1 + usize::from(two), "{name}");
         assert!((row - want).length() < 1.5, "{name}: the row's middle {row:?}, want {want:?}");
         assert!(!on_rim, "{name}: the rim's middle is the arc's");
+    }
+}
+
+/// An upright line's row stands clear of it at any count, as an arc's does.
+#[gpui::test]
+fn an_upright_lines_row_of_tiles_leaves_it_to_a_press(cx: &mut TestAppContext) {
+    for tiles in [1, 2, 3] {
+        let (row, drawn, on_line) = row_by_a_curve(cx, &format!("glyph-line-row-{tiles}"), |sk| {
+            let line = sk.add_line(DVec2::new(0.0, -0.02), DVec2::new(0.0, 0.02));
+            sk.add_constraint(noshape_sketch::ConstraintKind::Vertical { a: line, b: None }).unwrap();
+            if tiles > 1 {
+                sk.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: line }).unwrap();
+            }
+            if tiles > 2 {
+                let other = sk.add_line(DVec2::new(-0.03, 0.0), DVec2::new(-0.03, 0.04));
+                sk.add_constraint(noshape_sketch::ConstraintKind::Equal { a: line, b: other }).unwrap();
+            }
+            line
+        });
+        assert_eq!(drawn, tiles);
+        let want = DVec2::new(10.0 + 10.0 * tiles as f64, 0.0);
+        assert!((row - want).length() < 1.5, "{tiles}: the row's middle {row:?}, want {want:?}");
+        assert!(!on_line, "{tiles}: the line's middle is the line's");
     }
 }
 

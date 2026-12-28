@@ -8131,7 +8131,7 @@ impl PartStudioView {
                         // (A row shown for its hovered line keeps its place when one of its glyphs is selected.)
                         let hover_only = !show_all && (!ed.selection.contains(&g.entity) || line_or_arc(g.entity)) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
                         // (Live te150h-c7-glyphs still, te151-trim-end-hover trim.)
-                        let off = if hover_only { -39.0 } else { row_off(1.0, nx, ny) };
+                        let off = if hover_only { -39.0 } else { row_off(n, nx, ny) };
                         // Walked onto, a level or upright line's row goes beside the pointer's last move: down onto it
                         // left, up right, along it above (live2 hm1222-glyphrow; an upright one hm1217-recttile2-r s45;
                         // a slanted one's and a jump's aren't settled).
