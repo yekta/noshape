@@ -28,6 +28,8 @@ pub(super) struct InContextUi {
     pub hide_show_open: bool,
     /// Hide/show context instances: its filter box and the row clicked (selected).
     hs_filter: Option<Entity<gpui_kit::component::input::InputState>>,
+    /// "Show search results as list" (off: the matches stay in their tree).
+    hs_flat: bool,
     hs_selected: Option<InstanceId>,
     slider_bounds: Rc<std::cell::Cell<Bounds<Pixels>>>,
     /// Top-level instance of each context body (in snapshot order).
@@ -113,7 +115,7 @@ impl PartStudioView {
                 .context
                 .and_then(|id| self.studio(cx).and_then(|s| s.contexts.iter().find(|c| c.id == id)).map(|c| c.bodies.iter().map(|b| InstanceId(b.path.first().copied().unwrap_or(0))).collect()))
                 .unwrap_or_default();
-            InContextUi { ctx, gpu, hidden: HashSet::new(), show_internal: false, select_transparent: true, slider: DEFAULT_SLIDER, hide_show_open: false, hs_filter: None, hs_selected: None, slider_bounds: Default::default(), body_tops, split_go_to_assembly: false, insert_go: false }
+            InContextUi { ctx, gpu, hidden: HashSet::new(), show_internal: false, select_transparent: true, slider: DEFAULT_SLIDER, hide_show_open: false, hs_filter: None, hs_flat: false, hs_selected: None, slider_bounds: Default::default(), body_tops, split_go_to_assembly: false, insert_go: false }
         });
         self.refresh_scene(false, cx);
         cx.notify();
@@ -690,7 +692,8 @@ impl PartStudioView {
         let view = cx.entity();
         let row = |id: SharedString, indent: f32, icon: &'static str, name: String, hidden: bool, selected: bool, cx: &mut Context<Self>| {
             h_flex()
-                .id(id)
+                .id(id.clone())
+                .debug_selector(move || id.to_string())
                 .h(noshape_ui::md(26.))
                 .flex_none()
                 .pl(px(indent - 6. + noshape_ui::side_room(6.)))
@@ -703,15 +706,22 @@ impl PartStudioView {
                 .child(crate::assets::icon(icon, 16., cx))
                 .child(div().truncate().child(crate::ui::user_text(name)))
         };
-        let mut tree = v_flex().id("hs-tree").flex_1().min_h_0().overflow_y_scroll().child(row("hs-root".into(), 6., "assembly", c.ctx.assembly_name.clone(), false, false, cx));
+        // As the Instances list's filter: the matches in their tree, "…" for the rest; as a list, the matches alone.
+        let (filtering, flat) = (!query.is_empty(), !query.is_empty() && c.hs_flat);
+        let mut tree = v_flex().id("hs-tree").flex_1().min_h_0().overflow_y_scroll();
+        if !flat {
+            tree = tree.child(row("hs-root".into(), 6., "assembly", c.ctx.assembly_name.clone(), false, false, cx));
+        }
         let tops: Vec<(InstanceId, String)> = c.ctx.occurrences.iter().filter(|o| !list_has(&c.ctx.occurrences, o)).map(|o| (o.top, o.name.clone())).collect();
         let all: Vec<InstanceId> = tops.iter().map(|t| t.0).collect();
-        for (top, name) in tops.into_iter().filter(|(_, n)| query.is_empty() || n.to_lowercase().contains(&query)) {
+        let hits: Vec<(InstanceId, String)> = tops.into_iter().filter(|(_, n)| !filtering || n.to_lowercase().contains(&query)).collect();
+        let more = hits.len() < all.len() || mates > 0;
+        for (top, name) in hits {
             let hidden = c.hidden.contains(&top);
             let selected = c.hs_selected == Some(top);
             let (v, all) = (view.clone(), all.clone());
             tree = tree.child(
-                row(SharedString::from(format!("hs-inst-{}", top.0)), 26., "part", name, hidden, selected, cx)
+                row(SharedString::from(format!("hs-inst-{}", top.0)), if flat { 6. } else { 26. }, "part", name, hidden, selected, cx)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(c) = &mut this.ui.in_context {
                             c.hs_selected = if c.hs_selected == Some(top) { None } else { Some(top) };
@@ -743,8 +753,13 @@ impl PartStudioView {
                     }),
             );
         }
-        tree = tree.child(row("hs-mates".into(), 6., "folder", format!("Mate features ({mates})"), false, false, cx));
+        if !filtering {
+            tree = tree.child(row("hs-mates".into(), 6., "folder", format!("Mate features ({mates})"), false, false, cx));
+        } else if !flat && more {
+            tree = tree.child(h_flex().id("hs-more").debug_selector(|| "hs-more".into()).h(noshape_ui::md(26.)).flex_none().pl(noshape_ui::spaced(28.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child("..."));
+        }
         let pal = crate::theme::p();
+        let as_list = c.hs_flat;
         Some(
             v_flex()
                 .id("hs-panel")
@@ -776,8 +791,17 @@ impl PartStudioView {
                         .px(px(noshape_ui::side_room(6.)))
                         .gap(noshape_ui::spaced(6.))
                         .child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text)))
-                        .child(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.))))
-                        .child(div().id("hs-list-btn").tooltip(crate::ui::tooltip("Show search results as list")).child(crate::assets::icon("list", 18., cx))),
+                        .child(div().debug_selector(|| "hs-filter".into()).flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.))))
+                        .child(
+                            noshape_ui::search_toggle(div().id("hs-list-btn").debug_selector(|| "hs-list-btn".into()), as_list, crate::assets::icon("list", 18., cx))
+                                .tooltip(crate::ui::tooltip("Show search results as list"))
+                                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    if let Some(c) = &mut this.ui.in_context {
+                                        c.hs_flat = !c.hs_flat;
+                                    }
+                                    cx.notify();
+                                })),
+                        ),
                 )
                 .child(tree)
                 .into_any_element(),
