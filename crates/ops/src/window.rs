@@ -246,8 +246,8 @@ pub struct TabDisplay {
 pub enum CameraMove {
     /// Zoom to fit, at this orientation (a standard view) if given.
     Fit(Option<DQuat>),
-    /// Zoom to selection: frame this box (an assembly's instances: as a sphere).
-    FitBox { lo: DVec3, hi: DVec3, sphere: bool },
+    /// Zoom to selection: frame this box (`instances`: an assembly's).
+    FitBox { lo: DVec3, hi: DVec3, instances: bool },
     /// Z / Shift+Z.
     Step { zoom_in: bool },
     /// Zoom to window: the box between two points given as fractions of

@@ -668,6 +668,13 @@ impl MateDialog {
         self.slot(i).as_ref()
     }
 
+    /// The part whose face a Tangent's active box holds: its row is filled (live asm41-tangent s4, asm-tangent-mate-pin-side
+    /// s3); the mates that pick connectors fill none.
+    pub fn tangent_part(&self) -> Option<InstanceId> {
+        let picked = self.field(self.active.filter(|_| self.mate_type == MateType::Tangent)?)?;
+        Some(picked.path.first().copied().unwrap_or(picked.instance))
+    }
+
     /// Replace a filled field (after editing its mate connector).
     pub fn replace_field(&mut self, i: usize, c: MateConnectorRef, cx: &mut Context<Self>) {
         *self.slot_mut(i) = Some(c);

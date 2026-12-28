@@ -1267,6 +1267,19 @@ impl Render for OsMenu {
                     cx.set_global(PressClosedMenu(Some(e.position)));
                 }
             }))
+            // A right click on an open right-click menu only closes it; its left edge, where it opened, is beside it (live
+            // hm1227-rowmenu-asm s120, -rowmenu-asmtwo s19 and s55).
+            .on_mouse_down(MouseButton::Right, cx.listener(|this, e: &MouseDownEvent, window, cx| {
+                if !this.pointer_only(cx) {
+                    return;
+                }
+                cx.stop_propagation();
+                let beside = e.position.x < this.bounds.get().left() + px(1.);
+                this.dismiss(window, cx);
+                if beside {
+                    hand_on(e, window, cx);
+                }
+            }))
             .on_mouse_move(cx.listener(|this, _: &MouseMoveEvent, _, _| this.moved = true))
             .on_hover(cx.listener(|this, h: &bool, _, cx| {
                 // Leaving the menu clears the row highlight unless a submenu is open.
@@ -1690,19 +1703,25 @@ pub fn layer_behind(window: &Window, priority: usize) -> AnyElement {
         .on_any_mouse_down(|e, window, cx| {
             cx.stop_propagation();
             cx.default_global::<PressClosedMenu>().0 = None;
-            let hands_on = e.button == MouseButton::Right || crate::viewport::is_ctrl_click(e);
-            if !hands_on || cx.default_global::<HandedOn>().0 {
-                return;
+            if e.button == MouseButton::Right || crate::viewport::is_ctrl_click(e) {
+                hand_on(e, window, cx);
             }
-            let press = e.clone();
-            window.defer(cx, move |window, cx| {
-                window.draw(cx).clear(cx);
-                cx.set_global(HandedOn(true));
-                window.dispatch_event(PlatformInput::MouseDown(press), cx);
-                cx.set_global(HandedOn(false));
-            });
         });
     deferred(anchored().position(Point::default()).child(layer)).with_priority(priority).into_any_element()
+}
+
+/// Gives a press that closed a menu to what lies under the pointer once the menu is gone.
+fn hand_on(press: &MouseDownEvent, window: &mut Window, cx: &mut App) {
+    if cx.default_global::<HandedOn>().0 {
+        return;
+    }
+    let press = press.clone();
+    window.defer(cx, move |window, cx| {
+        window.draw(cx).clear(cx);
+        cx.set_global(HandedOn(true));
+        window.dispatch_event(PlatformInput::MouseDown(press), cx);
+        cx.set_global(HandedOn(false));
+    });
 }
 
 /// A press beside a menu is being handed on: it isn't handed on a second time.

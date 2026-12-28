@@ -1069,7 +1069,7 @@ impl AssemblyView {
     pub(super) fn origin_row(&self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let origin_picked = self.ui.ps_in_context == Some(behaviors::PsOrigin::Origin);
-        h_flex()
+        let row = h_flex()
             .id("asm-origin-row")
             .debug_selector(|| "asm-origin-row".into())
             .map(|d| crate::ui_script::mark(d, || "instance:Origin".into()))
@@ -1152,8 +1152,11 @@ impl AssemblyView {
                     ];
                     fill_menu(menu, entries, view.clone(), window, cx)
                 }
-            })
-            .into_any_element()
+            });
+        if crate::os_menu::is_open(cx) {
+            return row.into_any_element();
+        }
+        crate::assembly_flyout::with_row_tip(row, "Origin".into()).into_any_element()
     }
 
     pub(super) fn connector_row(&self, c: &AsmMateConnector, message: Option<String>, cx: &mut Context<Self>) -> AnyElement {
