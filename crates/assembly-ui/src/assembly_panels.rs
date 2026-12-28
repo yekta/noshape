@@ -2583,7 +2583,7 @@ impl AssemblyView {
                 self.edit("Edit : Explode step", cx, |a| {
                     if let Some(step) = a.exploded_views.get_mut(i).and_then(|v| v.steps.last_mut()) {
                         match handle {
-                            ManipHandle::Axis(_) => step.translation = (axis * v).into(),
+                            ManipHandle::Axis(_) => (step.translation, step.distance) = ((axis * v).into(), step.distance.map(|_| v)),
                             ManipHandle::Ring(_) => step.rotation_angle = v,
                             ManipHandle::Plane(_) | ManipHandle::Center => {}
                         }
@@ -4978,6 +4978,15 @@ impl AssemblyView {
             _ => {}
         });
         (value, sub)
+    }
+
+    /// Which way the open step's arrow points: along the move, on the picked edge as it is now.
+    pub(super) fn step_arrow_dir(&self, cx: &App) -> Option<DVec3> {
+        let step = self.step_from_edit(cx)?;
+        match step.rotation_axis {
+            Some(axis) => DVec3::from(axis).try_normalize(),
+            None => DVec3::from(step.translation).try_normalize(),
+        }
     }
 
     /// The step as the dialog defines it (None while a value doesn't parse).
