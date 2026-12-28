@@ -2791,6 +2791,8 @@ impl PartStudioView {
             }
             // An open context menu's layer covers the graphics: nothing under it hovers (live: the canvas cursor
             // default, no row tooltips under it; sketch-entity-copy-paste: the way to Copy crosses the line, unlit).
+            // (A text lit whole by the right press stays so: a pick still on its way comes after it.)
+            ViewportEvent::Hover(_) if self.context_menu.is_some() && matches!(&self.hover, Some(Reference::SketchRegion { sketch, .. }) if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch)) => true,
             ViewportEvent::Hover(_) | ViewportEvent::PointerMove { .. } if self.context_menu.is_some() => false,
             ViewportEvent::Hover(gpu_id) => self.sketch_hover(*gpu_id, vp, window, cx),
             ViewportEvent::PointerMove { position, modifiers } => {
