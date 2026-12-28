@@ -6083,6 +6083,17 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     change(&mut ctx, &whole, json!({ "Variant": "Default" })).unwrap();
     assert_eq!(size(&mut ctx, &whole)[0], 280.0, "both instances again");
     assert_eq!(places(&mut ctx), (start, left), "and the views back at their first places");
+    // From one view's own menu (live hm1228-drw-cfgasm4): its base and what hangs from that, not another base view.
+    let lone = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Assembly 1", "orientation": "front", "scale": 0.5, "position": [110, 60] }))["view"].clone();
+    let widths = |ctx: &mut Ctx| [&whole, &top, &lone].map(|v| size(ctx, v)[0]);
+    let family = |ctx: &mut Ctx, view: &Value, to: &str| call(ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": view, "configuration": { "Variant": to }, "family": true }));
+    family(&mut ctx, &side, "Lite");
+    assert_eq!(widths(&mut ctx), [80.0, 80.0, 280.0], "from the projected view: its base too, the lone one not");
+    family(&mut ctx, &lone, "Lite");
+    family(&mut ctx, &whole, "Default");
+    assert_eq!(widths(&mut ctx), [280.0, 280.0, 80.0]);
+    change(&mut ctx, &side, json!({ "Variant": "Default" })).unwrap();
+    assert_eq!(widths(&mut ctx), [280.0; 3], "the reference's row: every view of it");
     for (view, config, param) in [(&whole, json!({ "Variant": "Huge" }), "configuration"), (&part, json!({ "Size": "Huge" }), "configuration.Size")] {
         let e = change(&mut ctx, view, config).unwrap_err();
         assert_eq!(e.param.as_deref(), Some(param), "{e:?}");

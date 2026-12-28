@@ -3395,6 +3395,55 @@ fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppCont
     assert!(part_on_top(cx), "and stays there when it's undone");
 }
 
+/// Live hm1228-drw-cfgasm3, -cfgasm4: a view of a configured source has Change configuration... in its menu, just before
+/// Switch to; from a projected view its base and that one's other views change with it, a base view of its own doesn't;
+/// one Undo.
+#[gpui::test]
+fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewId, ViewKind, views};
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    }));
+    let (window, editor) = drawing(cx, "view-config");
+    real_sheet(cx, window, &editor);
+    let (projected, base, lone) = cx.update(|cx| editor.update(cx, |e, cx| {
+        let s = e.current_sheet();
+        let projected = s.views.iter().find(|v| matches!(v.kind, ViewKind::Projected { .. })).expect("a projected view").id;
+        let base = views::root_view(s, projected).expect("its base");
+        let mut v = s.view(base).expect("the base").clone();
+        v.id = ViewId(s.views.iter().map(|v| v.id.0).max().unwrap_or(0) + 1);
+        let lone = v.id;
+        e.edit_sheet("Insert view", cx, |s| s.views.push(v));
+        (projected, base, lone)
+    }));
+    draw(cx, window);
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        [projected, base, lone].map(|v| views::view_source(e.current_sheet(), v).map(|(k, _)| e.config_summary(k.tab, None, &k.config, cx)).unwrap_or_default())
+    });
+    let (small, large) = ("Size: Default", "Size: Large");
+    assert_eq!(shown(cx), [small; 3]);
+    let change = |cx: &mut TestAppContext, view: ViewId| {
+        let rows = cx.update(|cx| editor.update(cx, |e, cx| e.onshape_view_entries(view, cx)));
+        let labels: Vec<String> = rows.iter().filter_map(|m| if let MenuEntry::Item { label, .. } = m { Some(label.to_string()) } else { None }).collect();
+        let at = labels.iter().position(|l| l == "Change configuration...").unwrap_or_else(|| panic!("{labels:?}"));
+        assert!(labels[at + 1].starts_with("Switch to "), "{labels:?}");
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(view, w, cx))).unwrap();
+        draw(cx, window);
+        pick(cx, window, "change-config-dd-0", "Large");
+        press(cx, window, "change-config-ok");
+    };
+    change(cx, projected);
+    assert_eq!(shown(cx), [large, large, small], "from the projected view");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    assert_eq!(shown(cx), [small; 3], "one Undo");
+    change(cx, lone);
+    assert_eq!(shown(cx), [small, small, large], "from the view of its own");
+}
+
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).
 #[gpui::test]
 fn a_text_of_several_lines_is_as_wide_as_its_widest(cx: &mut TestAppContext) {

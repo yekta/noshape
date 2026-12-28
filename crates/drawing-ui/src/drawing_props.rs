@@ -386,6 +386,12 @@ impl DrawingEditor {
             ));
         }
         out.push(MenuEntry::Separator);
+        // Of a configured source, between Align views and Switch to (live hm1228-drw-cfgasm3).
+        if let Some((key, _)) = views::view_source(sheet, id)
+            && self.reference_configurable(key.tab, key.version.as_deref(), cx)
+        {
+            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_view_change_config(id, w, cx)));
+        }
         // Switch to <source tab>.
         if let Some(root) = views::root_view(sheet, id).and_then(|r| sheet.view(r))
             && let ViewKind::Base { source, .. } = &root.kind
