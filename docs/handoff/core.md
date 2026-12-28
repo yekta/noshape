@@ -1,23 +1,18 @@
 # core: state
 
-(12-27 18:17; written by core)
+(12-28 00:25; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 18:17, newest (this counts over everything below): the commit to land is 77f1dda76a = origin/parked/core-enclose2 (worktree core-r3), four tickets at once.**
-  - FILLET-WORK-COUNTED-BY-CHANCE, FILLET-FAILS-SLOWER-VALVE, FILLET-MANY-RIMS, SOLID-CROSSING-ITSELF-VALID. Six commits; Enclose alone is 49d896447f (boolean.cpp), so it can be taken out if only it is red in the gate.
-  - Limits now, counted on all threads: ThirdUnpicked 260k, ThirdUnpickedSquare 125k, ROLL_OFF 20k, ROLLED_OFF 75k; inside such a try one Boolean gets 150k, with more than 8 lofts 30k; a loft with no positive volume is refused at once. After any change of a limit, crash957 48 times on 1, 2, 3 and 8 threads comes first.
-  - Green on z4 = 54703d3691 (the same code but for one `mut`): crash957 48 of 48, the slower picks in turns, 1 mm picks (0 lost), parity, times over 221 documents, model, lib and assembly tests, the goggles, the private foam.
-  - Open: 3 mm picks (p47/z4p.log), 1 mm picks in turns (p47/a1.log), clippy (p47/cl2.log), bool's gate on f3a10e43c0. Then land.sh from core-r3, by 22:00 UTC.
-  - Allowed slower: c2-valve-config's face at 1 and 3 mm, crash957 (-13.2933, 0.5, -10.2873) at 3 mm; crash957 (26.0039, 9.0303, -6.9026) goes from an error to a right round.
-- **Next release: FILLET-FIN-THROUGH-THIN-WALL (P2), written: 23e81f90a0 = origin/parked/core-finwall, on 77f1dda76a** (worktree core-rimseam). `ledge_walls` also trims at a wall that rises from the support where the tool comes out of the part behind it. Its test holds live's four volumes and is green with its neighbours (before the rebase). Left: all picks at 1 and 3 mm, parity, shapes, times, model and assembly tests, clippy, the ticket.
+- **12-28 00:25, newest (this counts over everything below): on main: FILLET-WORK-COUNTED-BY-CHANCE, FILLET-FAILS-SLOWER-VALVE, FILLET-MANY-RIMS, SOLID-CROSSING-ITSELF-VALID.** The speed fix for v0.4.119 (dock, pulley, groove) is queued as db897576 with its tickets ticked; the release branch has it already. The order now: core-patrib, core-tight2, core-finwall, core-rimspeed.
+  - **core-patrib = origin/parked/core-patrib 9dcd433850** (worktree core-rimseam, on 7915d0c8): PATTERN-RIB-LOSES-ROUNDS, PATTERN-GROOVE-NOT-COPIED, FILLET-RUNS-ON-AT-A-CORNER. Green on ymini: parity, times (221 documents, 0 slower), assembly, 912 model tests; the spline test runs again (unit core-pt4, p47/pt4.log "PT4 ENDED"). Needs bool's picks (asked in the relay 12-28 00:24), then p47/landpat.sh go. Open with live2 (23:19): whether copies keep rounds with Reapply features on when the edges are picked as in the app; if not, `foot` and `made` go out of pattern.rs and the test changes.
+  - **core-tight2 = origin/parked/core-tight2 2fc0be82c1** (FILLET-LEANING-WALL-SLIT; features.cpp, tests; on the speed fix). Compiles with g++-13, no tests run yet. Then the 72 blocks against their exact volumes, .ct2.sh (parity, crash957, times) and bool's picks at 1 and 2 mm. A corner that can't close must not be an Ok with a wrong volume; if refusing it turns a saved document's Ok into an error, the case goes to the lead first. The pedal's Fillet 3 is tested with it once skasm's chamfer rule is right.
+  - **core-finwall = origin/parked/core-finwall 5ddb74bf2a** (worktree core-sliv6, detached; its branch core-loft3 is kept): the fin through a thin wall, a try's early stop, and the thin rib (FILLET-THIN-RIB-UNCHANGED, with a test of live's numbers). All its checks: unit core-f6 on ymini2, p47/f6.log "F6 ENDED". It and core-tight2 conflict in features_a.rs only.
+  - **core-rimspeed = origin/parked/core-rimspeed b1daa9194d** (blend_direct.cpp only): 52 rims 9.07 to 5.97 s in one replay run, the same body to the byte. Not built with cargo, no model tests yet. Tools in core-scratch/rs.
+  - Limits, counted on all threads: ThirdUnpicked 260k, ThirdUnpickedSquare 125k, ROLL_OFF 20k, ROLLED_OFF 75k; inside such a try one Boolean gets 150k, with more than 8 lofts 30k. After any change of a limit, crash957 48 times on 1, 2, 3 and 8 threads comes first.
+- Loft and STEP tickets: branch core-loft3 (worktree core-sliv6), loft 7587dd0b22, STEP 4abbc6ec90; checks in unit core-ltq (p47/ltq.log). Left: a real export, a rebase, one land each.
+- The order after that: INFENTO-PEDAL-FILLET, FILLET-VARIABLE-CLOSED-LOOP with FILLET-LOOP-ROUND-CORNER (parked/core-loopvar4 cf4d44481a, never built with cargo), SHELL-NUTS-MEMORY, slivers and foot (parked/core-sliv8 c14c08e475), FILLET-LOST-SINCE-113, FILLET-OVER-CUTS-SLOW, FILLET-STEP-UNDER-RADIUS, Infento, GOGGLES-SPLITS-AND-SPEED last.
 - Loft and STEP tickets: branch core-loft3 (worktree core-sliv6), 83c3b99f03 STEP on f540285df1 loft; tests and shapes green. Left: patches.py, times, a real export, a rebase, one land each.
-- The order after that: SHELL-NUTS-MEMORY (core-rimseam/.nut.sh), FILLET-VARIABLE-CLOSED-LOOP with FILLET-LOOP-ROUND-CORNER (parked/core-loopvar, probe in core-scratch/vb; all six boxes within live's tolerance), FILLET-OVER-CUTS-SLOW, FILLET-STEP-UNDER-RADIUS, FILLET-LOST-SINCE-113, slivers, foot, Infento, GOGGLES-SPLITS-AND-SPEED last.
-
-
-
-
-
 
 - FILLET-VARIABLE-CLOSED-LOOP: cause found. Where the round (9.5) is larger than the corner (R), OCCT fills the corner with a sagging patch.
   `exact_vertex_blends` (cpp/vertex_blend.cpp) puts in Onshape's face, a ball of the corner's radius rolling between the two rounds, but
@@ -27,11 +22,6 @@ On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swall
 - FILLET-LOOP-ROUND-CORNER: the same face with leaning walls; `corner_of` takes a slanted corner already, but OCCT fails before it and the
   Rust rounds (crates/brep blend.rs `roll_corner`) take square walls only: let `RollCorner` start at another angle of its ellipse.
 - Slivers: the debug test on spark passed with 21 faces (sld.log); its volume wasn't printed there, check -659.3061 before it goes on the stack.
-
-
-
-
-
 
 - **12-27 03:59, the orders and targets, newest first (this counts over everything below). Lead's order (ae6e6db8e6): the right round first, for the 17:00 cut; then FILLET-OK-UNCHANGED (with the first fix if ready), FILLET-MANY-RIMS (the 30 s limit first, then why all 52 fail), then the loft and STEP tickets. End each turn at 180k:**
   - **The right round (P0 and FILLET-OVERFLOW-FOOT together), written, NOT built: cd8e32f969 = parked/core-r3 (WIP).** `foot_overflow_blend` in blend_section.rs (after `section_blend`), called in detail.rs before the boss rims, only with overflow on: rolling-ball tools of a closed concave loop; the faces past the sharp edges inside a tool are carried on and split it; the piece hanging past such an edge is dropped, the rest fused. It declines (Ok(false)) where nothing hangs; an error falls through to the old routes.
