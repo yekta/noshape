@@ -1920,6 +1920,47 @@ fn a_hovered_cylinder_side_is_outlined_round_its_image(cx: &mut TestAppContext) 
         assert_eq!(inference(cx, low + DVec2::X), Some(0.0), "round {round}: the next one");
         assert_eq!(inference(cx, low), Some(0.0), "round {round}: back where it came on");
     }
+    // A busy machine: the hover's answer comes only after the last move, or after the click
+    // (asm-revolute-limits-values-ok took the middle).
+    let unanswered = |cx: &mut TestAppContext, moves: &[DVec2]| {
+        move_to(cx, window, &view, side + (silhouette - side) * 3.0);
+        for at in moves {
+            let position = at_window(cx, &view, *at);
+            cx.update_window(window, |_, w, cx| w.dispatch_event(gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() }), cx)).unwrap();
+            assert_eq!(cx.update(|cx| view.read(cx).viewport.read(cx).pick_under_pointer()), None, "no answer yet");
+            std::thread::sleep(std::time::Duration::from_millis(60));
+        }
+    };
+    for (moves, z) in [(&[low][..], 10.0), (&[low, low + DVec2::X], 0.0)] {
+        unanswered(cx, moves);
+        settle(cx, window, &view);
+        let chosen = cx.update(|cx| {
+            let v = view.read(cx);
+            v.infer.as_ref().zip(v.infer_choice).map(|((_, _, c), i)| (c[i].frame.origin.z * 1e3).round())
+        });
+        assert_eq!(chosen, Some(z), "{} moves before the answer", moves.len());
+    }
+    unanswered(cx, &[low, low + DVec2::X]);
+    let position = at_window(cx, &view, low + DVec2::X);
+    for down in [true, false] {
+        let (button, modifiers) = (MouseButton::Left, Modifiers::default());
+        let e = if down {
+            gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false })
+        } else {
+            gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 })
+        };
+        cx.update_window(window, |_, w, cx| w.dispatch_event(e, cx)).unwrap();
+    }
+    settle(cx, window, &view);
+    let picked = cx.update(|cx| {
+        let v = view.read(cx);
+        let taken = v.mate.as_ref().unwrap().dialog.read(cx).connectors().into_iter().cloned().collect::<Vec<_>>();
+        let ((path, _), _, points) = v.infer.as_ref().expect("the side's points");
+        let at = |c: &noshape_model::assembly::MateConnectorRef| points.iter().find(|p| p.connector(path) == *c).map(|p| (p.frame.origin.z * 1e3).round());
+        taken.iter().map(at).collect::<Vec<_>>()
+    });
+    assert_eq!(picked, [Some(0.0)], "clicked before the answer");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
     move_to(cx, window, &view, side + (silhouette - side) * 3.0);
     move_to(cx, window, &view, side);
     wait_until(cx, window, &view, |v, _| v.infer.is_some());

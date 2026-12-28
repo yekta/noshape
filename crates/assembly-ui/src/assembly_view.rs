@@ -3679,7 +3679,7 @@ impl AssemblyView {
                 self.infer_curved = matches!(h.reference, Reference::Face(_)) && o.is_some_and(|o| !noshape_model::assembly::standard::planar_face(&o.context, Some(&o.body), &h.reference));
                 self.infer = Some((key, h.occ, cands));
                 self.infer_choice = None;
-                self.infer_entry = Some(self.viewport.read(cx).pointer_entry());
+                self.infer_entry = Some(self.viewport.read(cx).pointer_entry(self.pointer));
                 entered = true;
             }
         }
