@@ -593,6 +593,10 @@ fn main() {
         noshape_render::perf::milestone("preferences and keys set");
 
         files::init(cx);
+        // A scripted run sets its windows' size itself.
+        if !ui_script::enabled() {
+            window_place::init(noshape_app_core::paths::config_dir().join("document_window.json"), cx);
+        }
         // Help › Install command line tool… / Connect to coding agents… (and the macOS app menu).
         agent_setup::init(cx);
         about::init(cx);
