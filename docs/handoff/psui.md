@@ -30,13 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 12:31 UTC)
+## Newest (12-28 12:54 UTC)
+- 12:45: the four pieces for 0.4.121 still CHECKING. ymini2: agents/psui-undo cut from 74 to 30 GB (150,000 `*.rcgu.o` in debug/deps, only debug info: `find …/target/debug/deps -name "*.rcgu.o" -mmin +30 -delete`; and incremental beyond the two newest per crate). spark's hold is gone.
+- **psui-asmlook = 1bb8e0ef11** (psui-bom, clean, parked): + "Add appearance to N selections…" counts selected features and faces together, on a row and on a face, a selected sketch in a row of its own (hm1228-appsel s48, -appsel3; note: "Add appearance counts selected features and faces together."). Tests: psui-cust2's part 4 (custmix2.log, after psui-cust): `app` and `repl` green, `g` and `h` red without the fixes, clippy. Custom colours: compared with custupd/custcolor2 t1 = t2, all the same (Update color at once, stays after Cancel, 11 tiles a row).
+- **Next, not coded: ROW-MENU-MATE-CONNECTOR** (qa's P3). hm1227-rowmenu-ps s88 (t1 = t2): a Mate connector's row in a Part Studio is Rename, Edit…, Add selection to folder…, New sketch…, Hide, Section view…, Suppress, Dynamic suppression, Add comment, Show dependencies…, Delete: ours lacks New sketch… and Section view…? (read part_studio/mod.rs ~8592–8662, `is_plane` branch) and has Zoom to selection (`no_zoom`, ~8257). Its second half (s155: Sketch 1's row with Top's menu open lacks Section view…): 89 of 89 other sketch rows in live's takes have it, so it's live's fault; note it at the take, change nothing.
+- Then RELATION-OPEN-RELATED-PART (qa's P3, asm42-rack-drag-slider-reverse s67: a relation opened by a double-click doesn't mark the part's row as related).
+- as.log: 40 of 40 played 12:50: judge (AS-DONE, `python3 -I pin/cmp.py`); pl waits for spark's slot.
+
+## Before that (12-28 12:31 UTC)
 - 12:25: 20e51e6b, b8629322 (batch since 12:05), 7438964a and bad52a06 (batch since 12:21) all CHECKING on vibe2. When one lands: `python3 -W ignore /root/psui-scratch/ticks.py docs/TICKETS.md player|tk2rel|stack|pin <sha>` (ASM-TRIAD-RING-ANGLE stands there twice: drop one), assembly-behaviour.md:436 names a removed test and `solver_values_for`, report, qa.
 - **psui-asmlook** (psui-bom, clean, f92c83f953 at the tip): test of the empty assembly's view fixed (the helper refitted the camera), Replace... lists the Part Studios closed (DRW-REPLACE-STUDIO-OPEN), SKETCH-TOOLTIP-LONG-TEXT-LATE: replay hm1221-userflow3 with the newest player. psui-cust runs on ymini2 (custmix.log; its one part 1 failure is that test; its part 2 result for an_empty_assembly doesn't count), then psui-cust2 part 4 (custmix2.log: with the fix ok, without red). Not run yet: the Replace test `replace_takes…` in drawing-ui (drawing_ui_tests.rs ~3520), with and without `chooser.open.clear()`. Then style_guard, land from psui-bom.
 - spark: held for all by its disk guard since 12:23 (515 of 512 GB). Deleted of mine: psui-next3/target/debug/incremental (27 GB), a2. Check that the hold went; psui-ma3 stopped (the queue runs the same tests). pl, as, rn6 wait there.
 - live2 asked (relay end, 12:27): chooser rows while a configuration is worked out, custom colours in a drawing's dialog, a version's drawing.
 
-## Before that
+## Before that (12:24)
 All for 0.4.121 is QUEUED, nothing of it left to code. A failure comes first; as each lands: ticks, one report to the lead (≤5 lines with notes, psui-nested too).
 1. **Player fix 7438964a** (psui-bom's branch psui-emptypx): on main: tick PLAYER-EMPTY-PIXEL-NEW-LOOK, tell qa. No release note.
 2. **psui-handoff 20e51e6b and the stack b8629322**: in one batch being checked since 12:05. Also tick DRW-CONFIG-TWICE-JUMP (fixed by ad5e6b0e2a in it, with a test).
