@@ -978,13 +978,14 @@ fn trimmed_run_on(shape: &Shape, (supports, [from, to]): ([usize; 2], [DVec3; 2]
 }
 
 /// Concave rounds' tools without the pieces of them that `part`'s walls close off from every rounded edge and every other
-/// tool, as the inside of a tube standing in the round (rust-zero-solid-f197's Fillet 1).
-fn reached(part: &Shape, tools: Vec<NamedShape>, chain: &[ChainEdge], scale: f64) -> Vec<NamedShape> {
+/// tool, as the inside of a tube standing in the round (rust-zero-solid-f197's Fillet 1); none where there is no such piece.
+fn reached(part: &Shape, tools: &[NamedShape], chain: &[ChainEdge], scale: f64) -> Option<Vec<NamedShape>> {
     let tol = scale * 1e-7;
     let ends: Vec<DVec3> = chain.iter().flat_map(|c| c.shape.vertices()).filter_map(|v| v.vertex_point().ok()).collect();
     let at_ends = |f: &Shape| f.vertices().iter().filter_map(|v| v.vertex_point().ok()).any(|p| ends.iter().any(|q| (p - *q).length() <= tol));
     let mut away: Option<Vec<k::BoundingBox>> = None;
-    let mut out = tools.clone();
+    let mut out = tools.to_vec();
+    let mut changed = false;
     for (i, t) in tools.iter().enumerate() {
         let Ok(tb) = t.shape.bounding_box(true) else { continue };
         let (lo, hi) = (tb.min + DVec3::splat(tol), tb.max - DVec3::splat(tol));
@@ -1021,9 +1022,35 @@ fn reached(part: &Shape, tools: Vec<NamedShape>, chain: &[ChainEdge], scale: f64
             .collect::<Option<Vec<Name>>>();
         if let Some(names) = names {
             out[i] = NamedShape::new(less, names);
+            changed = true;
         }
     }
-    out
+    changed.then_some(out)
+}
+
+/// Whether concave rounds fused at once may have closed off a piece of a tool: no whole part, or one face of a tool in
+/// pieces that neither the rounds nor the faces they lie on (`supports`) join.
+fn may_be_closed_off(fused: &FResult<(Shape, Vec<Name>)>, tools: &[NamedShape], supports: &[Name]) -> FResult<bool> {
+    let Ok((s, names)) = fused else { return Ok(true) };
+    if s.count(ShapeType::Solid) != 1 || s.open_edges()? > 0 {
+        return Ok(true);
+    }
+    let made: Vec<&Name> = tools.iter().flat_map(|t| &t.names.faces).collect();
+    let round: Vec<bool> = names.iter().map(|n| made.iter().copied().chain(supports).any(|f| n.descends_from(f))).collect();
+    let mut group: Vec<usize> = (0..names.len()).collect();
+    for fs in s.edge_faces()? {
+        let [a, b] = fs[..] else { continue };
+        let (a, b) = (a as usize, b as usize);
+        if round.get(a) == Some(&true) && round.get(b) == Some(&true) && group[a] != group[b] {
+            let (from, to) = (group[a], group[b]);
+            group.iter_mut().filter(|g| **g == from).for_each(|g| *g = to);
+        }
+    }
+    let apart = |f: &Name| {
+        let mut own = names.iter().zip(&group).filter(|(n, _)| n.descends_from(f)).map(|(_, g)| g);
+        own.next().is_some_and(|first| own.any(|g| g != first))
+    };
+    Ok(made.into_iter().any(apart))
 }
 
 /// A surface's round: its faces less what each tool covers, with the tools' faces off the sheet between them sewn in
@@ -1965,11 +1992,11 @@ const ROLLED_OFF_WORK: u64 = 75_000;
 
 /// The steps of work a try may put into one Boolean (the largest of one that came out took 141k, 57k of one v0.4.118
 /// builds too; c2-opt-loft-periodic-trim-thin's cut by one loft doesn't end in 259k).
-const ONE_BOOLEAN_WORK: u64 = 150_000;
+pub(super) const ONE_BOOLEAN_WORK: u64 = 150_000;
 
 /// A try with a work limit and more lofts than this ends before it makes them (25 along a loft's wall at 3 mm didn't end
 /// in 2 million steps, c2-surfaces-lofts-projected; a try that comes out has at most four, its corners' tools beside them).
-const MANY_LOFTS: usize = 8;
+pub(super) const MANY_LOFTS: usize = 8;
 
 /// The steps of work left as they were, but for those used since.
 struct ToolsBound {
@@ -3359,14 +3386,24 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if named.shape.count(ShapeType::Solid) == 0 {
         named = sheet_blend(ev, &named, cuts.into_iter().chain(adds).collect(), &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), scale)?;
     } else {
-        let adds = reached(&named.shape, adds, &chain, scale);
         let on_free_form = || add_edges.iter().any(|&e| ef[e].iter().any(|&f| !plain_face(&faces[f as usize])));
-        for (op, tools) in [(k::BooleanOp::Cut, cuts), (k::BooleanOp::Fuse, adds)] {
+        let supports: Vec<Name> = chain.iter().flat_map(on).filter_map(|f| uncut.names.faces.get(f as usize).cloned()).collect();
+        for (op, mut tools) in [(k::BooleanOp::Cut, cuts), (k::BooleanOp::Fuse, adds)] {
             if tools.is_empty() {
                 continue;
             }
-            let at_once = || tools_boolean(|| bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, takes_open: true, fused_once: bounded_work(), ..Default::default() }));
-            let (mut s, mut n) = if bounded_work() { with_tools_work(ONE_BOOLEAN_WORK, at_once) } else { at_once() }?;
+            let at_once = |tools: &[NamedShape]| tools_boolean(|| bool_named_with(ev, op, &named, tools, &k::BooleanOptions { tools_touch, takes_open: true, fused_once: bounded_work(), ..Default::default() }));
+            let fused = |tools: &[NamedShape]| if bounded_work() { with_tools_work(ONE_BOOLEAN_WORK, || at_once(tools)) } else { at_once(tools) };
+            let mut first = fused(&tools);
+            // (After the fuse: the cuts that look for closed-off pieces took 0.65 s of c2-impeller-loft's Fillet 38.)
+            if op == k::BooleanOp::Fuse
+                && may_be_closed_off(&first, &tools, &supports)?
+                && let Some(less) = reached(&named.shape, &tools, &chain, scale)
+            {
+                tools = less;
+                first = fused(&tools);
+            }
+            let (mut s, mut n) = first?;
             // (Closed rounds crossing at a thin wall's bottom: OCCT's cut can leave the part as it was (c2-rings-loft's
             // Fillet 1 at Extrude 1 depth 10.4 mm); again with a tolerance of a 200th of the radius.)
             let unchanged = |s: &Shape| (named.shape.volume().unwrap_or(0.0) - s.volume().unwrap_or(0.0)).abs() < 1e-3 * tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum::<f64>();
@@ -3432,7 +3469,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // fails here: unifying it crashed the kernel.
         if named.shape.open_edges()? > 0 {
             let shapes: Vec<Shape> = again.iter().map(|t| t.shape.clone()).collect();
-            // (At the working scale last: a spline's round run straight on through the next side stays open in metres.)
+            // (At the working scale last, a spline's round run straight on through the next side: it stays open in metres.)
             let mended = [
                 k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), takes_open: true, ..Default::default() },
                 k::BooleanOptions { scaled: true, takes_open: true, ..Default::default() },
@@ -3440,7 +3477,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let whole = |s: &Shape| s.count(ShapeType::Solid) == 1 && s.open_edges().is_ok_and(|n| n == 0) && within_tools(&uncut.shape, s, k::BooleanOp::Cut, &again);
             let cut = |opts: &k::BooleanOptions| tools_boolean(|| Ok(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, opts)?));
             let mut res = None;
-            for opts in mended.iter().filter(|_| !again.is_empty()) {
+            for opts in mended.iter().take(if leaves { 2 } else { 1 }).filter(|_| !again.is_empty()) {
                 res = cut(opts).ok().filter(|r| whole(&r.shape));
                 if res.is_some() {
                     break;
