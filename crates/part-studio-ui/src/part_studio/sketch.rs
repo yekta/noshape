@@ -1451,7 +1451,7 @@ impl PartStudioView {
         // 5 above to 6 below (hm1222-drawreach).
         let select_at = |p: DVec2| from_pixel(p, DVec2::new(0.5, -0.5));
         let curve_r = ed.world_per_px * match ed.tool {
-            Tool::Dimension => 5.76,
+            Tool::Dimension | Tool::Offset => 5.76,
             // A lone circle or arc lights whole, 8 px either side (DECISIONS 12-16, live2 hms1216-trim-*).
             Tool::Trim if matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) && d.sketch.meets_nothing(e) => 8.5,
             Tool::Trim => 6.5,
@@ -1510,7 +1510,9 @@ impl PartStudioView {
             (None, Some(_)) if ed.tool == Tool::Dimension && let Some(noshape_sketch::Curve2::Line { a, b }) = d.sketch.curve(e) => {
                 ed.dim_box_meets_segment(a, b, p, Some(self.viewport.read(cx).pointer_position()))
             }
-            (None, Some(m)) if ed.tool == Tool::Dimension => d.sketch.screen_box_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r),
+            // Offset by the square alone (live2 hm1227-offset-reach-start, -fine, -n: a second click in it lets go of the picked
+            // circle, 7.6 px off its rim at 45°; 7.0 px off a level spot of it, outside the square, places the copy).
+            (None, Some(m)) if matches!(ed.tool, Tool::Dimension | Tool::Offset) => d.sketch.screen_box_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r),
             // A drawing tool reaches 15 pointer pixels across a line, no tool 12 (live2 hm1222-drawreach: level 7.5 px above
             // and plumb 7.5 px right stay dark with a tool on).
             (None, Some(m)) if ed.tool.draws() => d.sketch.screen_distance_to(e, tool_at(p), &m).is_some_and(|x| x <= ed.world_per_px * TOOL_REACH),

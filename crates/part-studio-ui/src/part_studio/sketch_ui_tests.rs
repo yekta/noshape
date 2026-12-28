@@ -18250,6 +18250,37 @@ fn offset_a_click_beside_the_picked_side_drops_it(cx: &mut TestAppContext) {
     assert_eq!(got, (false, 0, false, curves), "(previewing, selected, box, curves) after the click at {at:?}; the value label at {label:?}, the side at {on:?}");
 }
 
+/// Live2 hm1227-offset-reach-fine and -n, normal to the sketch: a circle of 37 px picked with Offset, a second click lets go of
+/// it in a square round the pointer (6 px inside the rim beside the centre, 4 above it) and places a copy from 7 px on;
+/// towards a corner the square reaches farther (-reach-start: 7.6 px off the rim lets go).
+#[gpui::test]
+fn offsets_second_click_lets_go_of_the_circle_in_a_square_round_the_pointer(cx: &mut TestAppContext) {
+    for (n, (at, made)) in [((31., 0.), 0), ((0., -33.), 0), ((21., 21.), 0), ((30., 0.), 1), ((27., 0.), 1)].into_iter().enumerate() {
+        let (window, view) = sketch_with(cx, &format!("offset-circle-reach-{n}"), Tool::Circle);
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        click(cx, window, &view, (450., 300.));
+        click(cx, window, &view, (487., 300.));
+        keys(cx, window, &["escape", "escape"]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Offset, w, cx))).unwrap();
+        draw(cx, window);
+        click(cx, window, &view, (487., 300.));
+        draw(cx, window);
+        let state = |cx: &mut TestAppContext| cx.update(|cx| {
+            let v = view.read(cx);
+            let circles = v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).count();
+            { let ed = v.sketch.as_ref().unwrap(); (ed.offset_pending.is_some(), ed.selection.len(), circles) }
+        });
+        assert_eq!(state(cx), (true, 1, 1), "the circle is picked");
+        click(cx, window, &view, (450. + at.0, 300. + at.1));
+        draw(cx, window);
+        assert_eq!(state(cx), (false, 0, 1 + made), "(picked, selected, circles) after a click at {at:?} from the centre");
+    }
+}
+
 fn on_screen_in(v: &PartStudioView, q: DVec2, cx: &gpui_kit::App) -> Option<DVec2> {
     v.viewport.read(cx).project(v.sketch.as_ref()?.frame.to_world(q))
 }
