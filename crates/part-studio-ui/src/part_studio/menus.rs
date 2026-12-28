@@ -1115,8 +1115,9 @@ impl PartStudioView {
         let configured = self.studio(cx).map(|ps| spec.values.take_configured(ps, &body, &self.config_values)).unwrap_or_default();
         // The mass kept: the part's own while its cell is configured, or in full while the rounded text shown is left.
         let mass_kept = {
+            let units = self.doc.read(cx).session.doc.settings.units;
             let (own, shown, cell) = (props.mass_override, spec.values.mass_override.clone(), configured.contains(&"Mass"));
-            move |typed: &Option<String>| if cell || *typed == shown { own } else { typed.as_deref().and_then(crate::properties_dialog::parse_mass) }
+            move |typed: &Option<String>| if cell { own } else { crate::properties_dialog::mass_typed(&units, typed, &shown, own) }
         };
         // In a version: its own properties, live's locked fields greyed, no Reset all (live2 11_studios_abc (c)).
         if self.doc.read(cx).session.viewing.is_some() {
