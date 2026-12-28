@@ -8980,6 +8980,13 @@ impl SketchEditor {
                     } else if let Drop::Level(h) = drop {
                         // Dragged there, so nothing else gives way (live2 hm1223-feel-zoom s137: an arc's end dropped plumb
                         // with the Origin grows the arc, the upright at its other end stays).
+                        // A free arc's centre from where the drag began: the end that goes with it lies on the ray from the
+                        // level through its old place (live2 hm1227-arccentre5 s129 to s204, -arccentre7 s254 to s304).
+                        if let Some(o) = &drag_origin {
+                            for q in free_arc_ends(&data.sketch, id).into_iter().flat_map(|[a, b]| [id, a, b]) {
+                                let _ = o.point(q).map(|was| data.sketch.set_point(q, was));
+                            }
+                        }
                         let _ = data.sketch.drag(&[(DragHandle::Point(id), at)]);
                         let who = level_partner(&data.sketch, id, target, h).unwrap_or(id);
                         let kind = if h { ConstraintKind::Horizontal { a: who, b: Some(target) } } else { ConstraintKind::Vertical { a: who, b: Some(target) } };
@@ -14805,6 +14812,17 @@ fn split_from_unmoved(sk: &mut Sketch, ids: &[EntityId]) {
     for (p, curve) in shared {
         let _ = sk.split_point(p, curve);
     }
+}
+
+/// The two ends of the arc whose centre `center` is, nothing else on any of the three.
+fn free_arc_ends(sk: &Sketch, center: EntityId) -> Option<[EntityId; 2]> {
+    let arc = sk.entities().find_map(|e| match e.geometry {
+        noshape_sketch::Geometry::Arc { center: c, start, end } if c == center => Some((e.id, [start, end])),
+        _ => None,
+    });
+    let (arc, ends) = arc?;
+    let alone = |p: EntityId| sk.users_of_point(p) == [arc] && sk.constraints_on(p).is_empty();
+    (alone(center) && ends.into_iter().all(alone) && sk.constraints_on(arc).is_empty()).then_some(ends)
 }
 
 fn drop_ties_to_unmoved(sk: &mut Sketch, ids: &[EntityId]) {
@@ -25176,6 +25194,29 @@ mod tests {
         assert!(e.distance(mm(0.0, 58.0372)) < 1e-6, "the end plumb with the Origin: {e}");
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })));
         assert!((h.x - 30.1599e-3).abs() < 1e-6, "the upright stays: {h}");
+    }
+
+    /// Live2 hm1227-arccentre5 s129, s154 and -arccentre7 s254: a free arc's centre let go beside the Origin's level lands on
+    /// it with a HORIZONTAL; one end stays, the other lies on the ray from there through its old place.
+    #[test]
+    fn a_free_arcs_centre_dropped_on_the_origins_level_takes_its_end_along_from_there() {
+        let mm = |(x, y): (f64, f64)| v(x * 1e-3, y * 1e-3);
+        for (take, centre, start, end, to, live) in [
+            ("5 s129", (-112.8997, 3.1343), (-126.1172, -1.5145), (-99.6822, -1.5145), (-104.9141, 0.1377), [(-104.9141, 0.0), (-126.1172, -1.5145), (-84.4953, -5.9107)]),
+            ("5 s154", (-46.9804, 2.7329), (-60.0296, -1.5145), (-35.5221, -4.8189), (-38.8265, 0.1377), [(-38.8265, 0.0), (-60.0296, -1.5145), (-26.805, -17.5314)]),
+            ("7 s254", (-46.4626, 4.1305), (-42.4062, -2.3406), (-42.4062, 10.6016), (-38.8265, 1.2393), [(-38.8265, 0.0), (-42.4062, -2.3406), (-40.1948, 4.0523)]),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = 1e-3 / 3.63;
+            let arc = d.sketch.add_arc(mm(centre), mm(start), mm(end));
+            let refs = d.sketch.entity(arc).unwrap().point_refs();
+            drag(&mut ed, &mut d, mm(centre), mm(to));
+            assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { b: Some(_), .. })), "{take}: HORIZONTAL");
+            for (q, at) in refs.into_iter().zip(live) {
+                let ours = d.sketch.point(q).unwrap();
+                assert!(ours.distance(mm(at)) < 2e-6, "arccentre{take}: {:?} mm, live {at:?}", ours * 1e3);
+            }
+        }
     }
 
     /// The same outline drawn as in that take, with a side dimensioned or not: the upright stays while the arc's end is
