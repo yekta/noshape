@@ -10227,6 +10227,16 @@ static MakeBuild stopped_unclean(const MakeBuild& make, const TopoDS_Shape& loos
   };
 }
 
+// checked_blend's retries off in here where `off`.
+struct RetriesOff
+{
+  const bool was = blend_retries();
+  explicit RetriesOff(bool off) { set_blend_retries(was && !off); }
+  ~RetriesOff() { set_blend_retries(was); }
+  RetriesOff(const RetriesOff&) = delete;
+  RetriesOff& operator=(const RetriesOff&) = delete;
+};
+
 // The same where it comes out valid and tight, and may replace the loose round `loose` (`unclean`: tight, but it may not).
 static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double factor, const TopoDS_Shape& input, double size, const char* what,
                                                                     const MakeBuild& make, const std::function<bool(bool)>& hopeless,
@@ -10234,7 +10244,10 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double facto
 {
   try
   {
-    auto b = blend_at(factor, input, true, size, what, loose.IsNull() ? make : stopped_unclean(make, loose, what, size), false, hopeless);
+    // (There is a loose one to keep: one build each, c2-surf-workshop-split's 1 mm round took 3.5 s of retries for nothing.)
+    const RetriesOff once(!loose.IsNull());
+    auto b = blend_at(factor, input, true, size, what, loose.IsNull() ? make : stopped_unclean(make, loose, what, size), false,
+                      loose.IsNull() ? hopeless : std::function<bool(bool)>());
     if (too_loose(new_tolerance(input, b.first), size))
       return std::nullopt;
     if (!loose.IsNull() && !as_clean(loose, b.first))
@@ -14416,12 +14429,7 @@ static OpOut op_chamfer_unbudgeted(const OcShape& s, const OcShapeList& edges, c
   // (Not where it is too wide for its faces anyway: no start makes it fit, and each try costs a full build: qa
   // SPEED-0498-REGEN, cli-suppress-segv's 20 mm Chamfer 6 1.95 -> 5.37 s with them.)
   auto from_other_starts = [&]() -> std::optional<OpOut> {
-    struct Retries
-    {
-      const bool was = blend_retries();
-      Retries() { set_blend_retries(false); }
-      ~Retries() { set_blend_retries(was); }
-    } const no_retries;
+    const RetriesOff no_retries(true);
     std::vector<size_t> starts;
     for (int pass = 0; pass < 2; ++pass)
       for (size_t i = 1; i < es.size(); ++i)
