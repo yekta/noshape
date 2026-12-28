@@ -15055,11 +15055,28 @@ static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
   return out;
 }
 
-// Those of an outward Shell's slabs and fillers that stand on the part past the plane at `o` with normal `n`: a point of
-// their edges there lies on the part. None where the part ends at the plane.
-ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const gp_Pnt& o, const gp_Dir& n)
+// Those of an outward Shell's slabs and fillers that stand on the part past the plane at `o` with normal `n` (a point of
+// their edges there lies on the part), or on another kept face in that plane (two blocks side by side on a web). None
+// where the part ends at the opening.
+ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, const gp_Pnt& o,
+                     const gp_Dir& n)
 {
-  const auto past = [&](const TopoDS_Shape& s) {
+  TopoDS_Compound beside;
+  BRep_Builder().MakeCompound(beside);
+  bool any = false;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+  {
+    gp_Pnt p;
+    gp_Dir m;
+    if (BRepAdaptor_Surface(TopoDS::Face(x.Current())).GetType() != GeomAbs_Plane || !inner_point(TopoDS::Face(x.Current()), p, m)
+        || !m.IsEqual(n, 1e-6) || std::abs(gp_Vec(o, p).Dot(gp_Vec(n))) > 1e-6
+        || std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& g) { return g.IsSame(x.Current()); }))
+      continue;
+    BRep_Builder().Add(beside, x.Current());
+    any = true;
+  }
+  // The points of a shape's edges past the plane, or in it.
+  const auto over = [&](const TopoDS_Shape& s, bool in) {
     std::vector<gp_Pnt> at;
     ShapeIMap           es;
     TopExp::MapShapes(s, TopAbs_EDGE, es);
@@ -15072,24 +15089,25 @@ ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const gp
       for (int k = 0; k <= 8; ++k)
       {
         const gp_Pnt q = c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8);
-        if (gp_Vec(o, q).Dot(gp_Vec(n)) > 1e-6)
+        const double h = gp_Vec(o, q).Dot(gp_Vec(n));
+        if (in ? std::abs(h) <= 1e-6 : h > 1e-6)
           at.push_back(q);
       }
     }
     return at;
   };
-  ShapeList out;
-  if (past(solid).empty())
-    return out;
-  for (const TopoDS_Shape& x : tools)
-  {
-    const std::vector<gp_Pnt> at = past(x);
-    if (std::any_of(at.begin(), at.end(), [&](const gp_Pnt& q) {
-          const BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(q).Vertex(), solid);
-          return d.IsDone() && d.Value() < 1e-6;
-        }))
-      out.Append(x);
-  }
+  ShapeList  out;
+  const bool past = !over(solid, false).empty();
+  const auto on   = [](const std::vector<gp_Pnt>& at, const TopoDS_Shape& s) {
+    return std::any_of(at.begin(), at.end(), [&](const gp_Pnt& q) {
+      const BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(q).Vertex(), s);
+      return d.IsDone() && d.Value() < 1e-6;
+    });
+  };
+  if (past || any)
+    for (const TopoDS_Shape& x : tools)
+      if ((past && on(over(x, false), solid)) || (any && on(over(x, true), beside)))
+        out.Append(x);
   return out;
 }
 
@@ -15116,7 +15134,7 @@ bool cut_lost_wall(const TopoDS_Shape& c, const TopoDS_Shape& all, const TopoDS_
     const gp_Pnt q = p.Translated(gp_Vec(n) * (0.5 * t));
     if (std::any_of(ends.begin(), ends.end(), [&](const auto& e) {
           const gp_Vec m(e.second);
-          return gp_Vec(e.first, q).Dot(m) > -1e-7 && gp_Vec(e.first, p).Dot(m) < 1e-7;
+          return gp_Vec(e.first, q).Dot(m) > -1e-7 && gp_Vec(e.first, p).Dot(m) < -1e-7;
         }))
       continue;
     if (!in(c, q) && in(all, q) && !in(solid, q))
@@ -16586,8 +16604,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         gp_Ax3       ax(p, n);
         TopoDS_Face  big = BRepBuilderAPI_MakeFace(gp_Pln(ax), -size, size, -size, size).Face();
         TopoDS_Shape past = BRepPrimAPI_MakePrism(big, gp_Vec(n) * size).Shape();
-        // (Where the part itself runs on past the plane, a boss over the opening's edge, its wall stays there.)
-        const ShapeList kept = walls_past(tools, solid, p, n);
+        // (Where the part itself runs on past the plane, or has another face in it, its wall stays there.)
+        const ShapeList kept = walls_past(tools, solid, removed, p, n);
         if (!kept.IsEmpty())
         {
           ShapeList whole;
