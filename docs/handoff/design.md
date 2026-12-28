@@ -1,5 +1,14 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## 02:36 UTC, newest of all
+- Tip `b1af29ed79` (agent/design-typed), syntax + guard passed, NOT compiled: `3de498496a` every group and section folds with the one arrow and grey (`crate::ui::fold_arrow`; `fold_ink` where it also shows an error or off; `os_ui::glyph` maps GLYPH_EXPANDED/COLLAPSED too); `b1af29ed79` PDF viewer's bar has icons (`written_sign`) and radius.control, Explode's dragged rollback bar uses `drag_pill`. The app built 01:39 lacks both: the pictures' tree needs a merge and a build for them.
+- Variable Studio's breaking "Configuration" label is fixed since `f089edc988` (`setting_name`: one line, cut short); proof comes with the small ticket (own3-vs-configurations).
+- Red tooltip test: `ui_script::shown_tooltip` is per thread, so no other test disturbs it; cause still open, wait for red11.log.
+- Next in code, found by search, not begun:
+  1. Search fields not yet `os_ui::search_field`: reflection.rs:182, assembly_reflection.rs:262, custom_tables.rs:737, variable_insert.rs:~901, drawing_chooser.rs:345, fs_notices.rs:459.
+  2. "Filter inputs" rows differ in three Configurations panels (config_panel.rs:1505, assembly_config.rs:1088, variable_config.rs:722: a kit field of 26 px, own toggles); in_context.rs:778 the same. One row: the assembly list's `search_line` + `search_box` with the funnel inside + `search_toggle`.
+  3. Sorted columns are marked three ways: sort-asc/desc icon (behaviors.rs:3113, doc_panels.rs:367), an up/down pair (start_window.rs:3839), a caret (material_library_view.rs:200). Plan: one `ui::sort_mark(sorted, own)`, the sort-asc/desc icon at icon_small, secondary when sorted, faint when it only can be.
+
 ## 02:03 UTC, newest of all
 - red10 on spark was stopped by the lead at 02:00: app-core 140, assembly 357, drawing 274 passed, 0 failed; Part Studio 809 of 1526 done, one red: `dialogs::a_pick_or_a_row_click_leaves_no_tooltip` (dialogs_feel_tests.rs:5148; green in earlier runs; its message was lost with the stop).
 - `design-red11` on ymini2 (red11.log, RED11-DONE; behind qa): first that test alone, then the 717 Part Studio tests left (ps-rest.txt), then theme, ui, release-ui, variable-studio-ui. *.tmp.* files in the worktree belong to it.
