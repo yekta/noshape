@@ -2475,6 +2475,9 @@ const OFF_ROUNDS: usize = 5;
 /// How many times its first triangles a face is cut to before its outline is asked about again.
 const OFF_MANY: usize = 4;
 
+/// The surface is asked for this many places at a time, each lot on a thread of its own.
+const PLACES: usize = 512;
+
 /// What a round has to bring a face's missed area down to for another.
 const OFF_FALLS: f64 = 0.7;
 
@@ -2500,7 +2503,7 @@ impl Middles {
                 (*side, [DVec3::ZERO; 3])
             }));
         }
-        for (k, d) in in_parallel(new.len(), 4096, |k| middle(s, nodes, sides[new[k]])) {
+        for (k, d) in in_parallel(new.len(), PLACES, |k| middle(s, nodes, sides[new[k]])) {
             self.0[new[k]].1 = d;
         }
     }
@@ -2573,8 +2576,11 @@ fn off_area(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles:
         scale(&s.d1(q.x, q.y))
     };
     // (Most triangles are the last call's: a swap leaves them in their places.)
-    let had = std::mem::take(inners);
-    *inners = triangles.iter().enumerate().map(|(i, t)| had.get(i).filter(|h| h.0 == *t).copied().unwrap_or_else(|| (*t, inner(t)))).collect();
+    let new: Vec<usize> = (0..triangles.len()).filter(|&i| inners.get(i).is_none_or(|h| h.0 != triangles[i])).collect();
+    inners.resize(triangles.len(), ([0; 3], 0.0));
+    for (k, size) in in_parallel(new.len(), PLACES, |k| inner(&triangles[new[k]])) {
+        inners[new[k]] = (triangles[new[k]], size);
+    }
     let cubic = 0.15 * rough + 0.4 * (area - off) + 1.35 * triangles.iter().zip(&*inners).map(|(t, h)| wide(nodes, t) * h.1).sum::<f64>();
     // (Far apart, but both that far off the same way: a few triangles over a whole dome.)
     let other = area - cubic;
