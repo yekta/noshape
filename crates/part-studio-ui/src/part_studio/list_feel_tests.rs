@@ -2975,6 +2975,21 @@ fn a_rows_appearance_takes_the_selected_face_too(cx: &mut TestAppContext) {
     assert_eq!(rows, ["Part 1", "Face appearance 1", &count, "Part 2", "Face appearance 1", &count, "Part 3"]);
 }
 
+/// Live hm1228-appsel3 s9-12: two extrudes, the sketch between them and a face selected: the row's menu has the sketch's
+/// appearance, then one item for the extrudes and the face together.
+#[gpui::test]
+fn several_rows_appearance_counts_the_selected_face(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-face-and-rows-appearance", 1.0);
+    let face = l.view.update(cx, |v, _| v.display.bodies.iter().find(|b| b.name == "Part 2").and_then(|b| b.face_refs.first().cloned())).expect("a face of Part 2");
+    l.click(cx, "feature:Extrude 1", Modifiers::default());
+    l.click(cx, "feature:Extrude 2", Modifiers::shift());
+    l.view.update(cx, |v, _| v.selection = vec![face]);
+    l.right_click(cx, "feature:Extrude 1");
+    let rows = l.menu(cx);
+    let rows: Vec<&str> = rows.iter().map(String::as_str).filter(|r| r.contains("appearance")).collect();
+    assert_eq!(rows, ["Edit sketch appearance…", "Add appearance to 3 selections…"]);
+}
+
 /// Live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo: a Boolean's row menu offers
 /// "Add appearance to feature…" only for a Subtract.
 #[gpui::test]
