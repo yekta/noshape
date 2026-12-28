@@ -2,27 +2,31 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 00:44 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 01:14 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 00:44 UTC)
-0. CORE'S SPEED FIX IS GREEN (told lead, core and qa 00:21): fcd512dd8f against main f3a10e43c0. Picks: no Ok lost. Bounds: 231 documents on
-   1 and 8 threads, 0 statuses differ (the unread row read again). Times: 231 documents, 4,119 features, 0 slower, 0 not measured. Queued for
-   main as db897576 (origin/queue/core-r3-db897576). If qa's bodies comparison finds a difference core looks at it.
-   THE LEAD'S ORDER NOW: springs, paused and leftover picks, then bool-seal's own gate, then the round hole, the rail Shells, 0055, all for
-   after the cut. Every slot ticket 40 minutes at most (qa's private times go in between).
-0a. SPRINGS, NUMBERS BEFORE 03:30 to the lead (over the limit: core and the lead at once): unit bool-rep (c2/gate/rep/run.sh -> run.out
-   "spring END", "redo END", "ps END", "all END", "slow END", "ALL END"; one <part>.log each; vibe2 g1225/tick.sh, 38 minutes at most, goes on
-   where it ended). Three rounds in turns: r118 = 0.4.118, old = before core's fillet work, new = core's fix; vibe2 g1225/pk4-sp1..3.out.
-   ROUND 1 and half of 2: NO SLOWDOWN. CPU s r118 / old / new and peak GB: (-0.728 0 2) 138/137/134, 3.0/3.0/3.0; (-0.7919 0.5 2.5) 96/96/94,
-   2.1/2.3/2.3; (10.8019 0 1.8298) 127/173/132, 3.4/5.1/3.4; (11.8332 0 4.7423) 150/155/152, 3.4/3.6/3.8. The third changes from run to run
-   on every version (round 2: 157 s with 0.4.118, 187 s and 5.4 GB with old). All end in the same error.
-0b. redo (15 picks that hung or changed: vibe2 trim/redo-shell.out). TWO HUNG ON MAIN AND ARE OK WITH THE FIX: loftmir-loft (8 10 20) in and
-   motor-mount-jack (-11.7571 0 25) in, 1 mm: compare the bodies by points, with 0.4.118 too; a wrong volume -> the lead. Their inputs:
-   vibe2 ~/tmp/bool/rnd/d3, d4 (fix) and e3, e4 (0.4.118), the Shell's own pair is the last shell-N.brep/.txt; local driver
-   c2/slit/ws.g, then c2/soon/ef/wall <part> <face> <result> 0.001 4000 0 1.
-   slow = 251 picks that looked slower by the clock, by processor time (vibe2 trim/slow-shell.out, slow-fillet.out).
-0c. The gate's points part fails when there is nothing to compare (c2/gate/points.py; tried with made-up runs).
+## RESUME HERE (12-28 01:14 UTC)
+0. CORE'S SPEED FIX: NOTHING OPEN ON BOOL'S SIDE (lead, after 01:08). Gate green (00:21), queued for main as db897576, release 8a590b2d.
+   SPRINGS (told the lead 01:08): 12 runs each, the same error, 0.4.118 / old main / fix 1,546 / 1,643 / 1,559 s of CPU, peak 5.3 / 5.4 /
+   4.8 GB: no slowdown. Three of the 36 readings ran into a memory pause and read too low.
+   LOFTMIR-LOFT AND MOTOR-MOUNT-JACK (hung on main, Ok with the fix and 0.4.118): right by points, 781 of 782 and 464 of 465.
+   Tool: c2/soon/ef/wallm <part> <removed faces, by commas, from 0> <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier,
+   which `wall` uses, misread 124 points of the loft).
+0a. THE JACK'S 63 AND 73 FACES (lead's question, NOT YET ANSWERED TO THE LEAD): AN OLD DIFFERENCE. 0.4.118, 0.4.119 and core's fix all give 73
+   faces, 11,142.1385 mm3; the release program 8a590b2d itself hasn't been run on it (one pick on vibe2 after qa's private times, or in a gap qa
+   gives). Pick: motor-mount-jack, Shell 1 mm inward without (-11.7571 0 25). Compared by area and centre with my local driver's 63 (the
+   driver has no Rust Boolean, so it takes another way): 51 faces the same. The app leaves the outer cylinder (r 14.35, 5,875.32 mm2) in 13
+   pieces (5,181.35 + 12 of 57.83 around the slots) and the inner wall (4,185.10) in 3; the driver leaves two cones and two tori in
+   halves: 12 + 2 - 4 = 10. The faces at the opening differ a little (111.27 for 106.10 mm2, 15.60 for 15.89): not looked into. Files:
+   /root/tmp/bool/jack63 (app.py, after.json, drv.txt); v0.4.119 needs NOSHAPE_BLEND_BUDGET=600 here, else it ends in an error on this
+   machine's one core. Ticket SHELL-SPLIT-OUTER-FACES. Next: is it our fuse of the slabs that leaves the pieces, and does live keep one face.
+0b. VIBE2: NOTHING OF MINE STARTS THERE BEFORE qa's PRIVATE RESULTS (lead). g1225/tick.sh refuses every part but spring until g1225/may-start
+   exists. Unit bool-free (c2/gate/rep/free.sh -> free.out "FREE") waits for "MAINCLI-OK" (came 01:02) and then the USERDOCS line of
+   8a590b2d in /tmp/lead/qa-alerts, makes may-start, and starts the gate's build (4b) and the leftover picks (run2.sh -> run2.out: redo, ps,
+   all, slow; tickets of 38 minutes). bool-rep's own later parts end refused (rc 1): meant so. If the release's commit changes, put the new
+   one into free.sh's V and start the unit again. The lead: vibe2 is mine after qa's recordings there.
+0c. 0056's FOUR MEMORY PICKS HAVE NOT RUN. NOT GREEN. c2/slit/g56/go.sh stopped after its build; its program went with spark's bool-slitp
+   (deleted 01:01, tables in c2/slit/pk/spark-last). Library: /root/keep/bool/occt56/spark. Build again after the cut.
 1. CORE'S GATE IS GREEN (told core and the lead 21:06; accepted): f3a10e43c0 against main f087fd214a. core lands it as 7e07346bb6.
    - Picks: 12 WORSE, all Error in v0.4.111 too; the -9 was pickmatrix.py's own 120 s limit. Again on main and branch in turn, by
      processor time (c2/gate/pk4: pkrun.py, out1.txt, out2.txt, reader cmp.py): the same error on both, no real difference in time
@@ -74,6 +78,15 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      (0b0f65ef 0.80 -> 1.52 s, 26e07a19 45 -> 53 s of CPU).
    - All three of live's bodies right: 4470, 3510.7298, 3515.3773. 88b475e0a2's last commit makes the test setting NOSHAPE_OCCT_THREADS wait
      for a busy pool (it ended the program): compiled, tests running.
+4b2. ITS PART ON THE MAC AND THE RECORDED SHELLS (01:14): unit bool-sealmac (c2/seal/mg/run.sh -> run.out "in END", "out END", "spring END",
+   "MAC END"; in-N.log, out-N.log): both programs are built on ymini2 (~/noshape-host/bool-keep/seal), 359 inward, 353 outward and 32 spring
+   picks of 27 public documents wait there in 35-minute tickets behind qa (qa goes first till 04:00). Clean up afterwards: that folder,
+   agents/bool-newton/target, agents/bool-coreg. Mac tests and clippy: GREEN (mac5.out rc 0). Recorded and made-up Shells (CMP END):
+   728 made-up, no body differs (6 slower rows, taken while the core was shared: time them again); 211 recorded, no Ok lost: 1b21da33 has 48
+   faces for 49, both 381 of 382 points, 4 s for 23; 13655d43 builds in 67 s where main's side had no result within its shorter limit.
+4b3. ROUND HOLE'S TWO PICKS (RND END, c2/rnd/run.out, ptm.out): draft-pool-hang 2133 and b184 build 39 faces, 22,634.7563 and 22,869.8700 mm3,
+   the same with ws.round and ws.g (so not the fix's doing). By winding numbers 887 of 894 and 877 of 884 points, 2 extra each
+   (49.616 36.551 19.222, 1.34 mm from a kept face): the extra ones are NOT explained yet.
 4c. ROUND HOLE (SHELL-ROUND-HOLE-LOSES-FILLETS): parked/bool-round6 = 9d9b973dee, on 4b (worktree bool-newton). The slit edges are on main
    (d04b245634). The two doubtful screws picks (body c2/rnd/s2.brep) are errors on it on this machine, as on main, so right by the ruling "right or
    an error". Unit bool-rnd (after CMP END): draft-pool-hang 2133 and b184 by points, c2/rnd/run.out "RND END". Then its own gate with
