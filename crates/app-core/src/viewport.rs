@@ -1172,6 +1172,22 @@ impl Viewport {
         (self.gpu.clone(), self.scene.clone(), self.camera, noshape_render::Style { software: false, ..self.style })
     }
 
+    fn set_bounds(&mut self, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
+        let (before, camera) = (self.size(), self.camera);
+        self.bounds = bounds;
+        let after = self.size();
+        self.camera.resized(before, after);
+        if let Some(anim) = &mut self.anim {
+            anim.from.resized(before, after);
+            anim.to.resized(before, after);
+        }
+        self.pick_dirty = true;
+        if self.camera != camera {
+            self.camera_changed(cx);
+        }
+        self.request_frame(cx);
+    }
+
     /// Size of the viewport in logical pixels.
     pub fn size(&self) -> DVec2 {
         DVec2::new(f64::from(f32::from(self.bounds.size.width)), f64::from(f32::from(self.bounds.size.height)))
@@ -4112,9 +4128,7 @@ impl Render for Viewport {
                                 noshape_render::perf::record("v.present_to_paint", t.elapsed());
                             }
                             if this.bounds != bounds {
-                                this.bounds = bounds;
-                                this.pick_dirty = true;
-                                this.request_frame(cx);
+                                this.set_bounds(bounds, cx);
                                 // The view cube is placed from the bounds.
                                 this.sync_overlay(cx);
                             }
