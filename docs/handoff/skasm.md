@@ -1,6 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-28 15:15 (read this first; where the rest of the file differs, this holds)
+## NEWEST, 12-28 15:20 (read first; it wins over everything below)
+
+**Landing (shas to the lead by 20:00 UTC: arc profile drag, centre-on-circle, edited dimension deleted, chamfer drag first).** agent/skasm-land1 084547beb5 (worktree skasm-next) was compiled and tested by skasm-tile3 on vibe2: build and clippy clean, solver 82 + 304 green, scene 692 of 693, part of the UI tests 158 of 159. The two reds:
+- scene `a_free_filleted_corner_dragged_in_takes_nothing_from_its_own_arc`: nothing is tied (right), but the lines' far ends move 0.7 mm (0.0011471, -0.0809994 for 0.0011015, -0.0802689; the arc's middle 0.0312096, -0.0702144 for 0.0311523, -0.0701503). A guess: the test's drag has 4 moves, the take 15; it has 15 now. Still red: the far ends really move and the code needs a fix (solver.rs begin_drag ~2524-2600: a chamfer's far ends are kept through `chamfered_lines_end_loose`, look whether a fillet's are), or 30788778ca + its test stay out. The take presses at (39.435, -78.835), not on the corner itself.
+- UI `a_chamfers_corner_has_one_strip_clear_of_its_line`: the tiles are where they should be; by reading, the 5 mm chamfer's own end tiles (new in 157288770a) cover the gap the test looks at. The test's chamfer is 10 mm now.
+- Both test changes: **03c3f83453 on agent/skasm-dev** = land1 + 88e70d10d7 (TEXT-LETTER-HOVER-WHOLE with its test) + these. Worktree skasm-dev is sparse: never land from it. Green: `git checkout -B agent/skasm-land1 agent/skasm-dev` in skasm-next (full checkout), then land.sh from there.
+- Before landing: tile3's takes (153 before and after, still running at 15:19): none worse than base without a named reason; hm1223-feel-hook s240 decides 60e914e3e2 (= 6f18cf98c2's change on this branch); see hm1226-chafree s252 and hm1225-rare-edit s115.
+
+**Runs** (unit; output in /root/tmp/skasm; every waiter ends after 2 h though its unit goes on: look at the unit and its file, not only at the waiter):
+- skasm-tile3 vibe2: takes running, tile3.txt, TILE3END. Its waiter is gone.
+- **skasm-dev2** vibe2, dev2.txt, DEV2END (waiter b7x7cvzgh): agent/skasm-dev's scene tests and the WHOLE editor test run (UIALL), waiting for the build slot behind bool-lpar. Logs on vibe2 agents/skasm-next/D2-scene.log, D2-ui.log; player.dev is its binary. It replaces skasm-dev (stopped, don't restart) and the separate whole UI run.
+- skasm-br4 spark, tick/br4.out, BR4DONE (waiter bnwxrnge5), v0.4.120's app: cs105-normal-edge (CONSTRAINED-SURFACE-NORMAL-EDGE), sketch-split-at-crossing (SKETCH-SPLIT-PERPENDICULAR-AGAIN), sp154c-tangent-arcs (MEASURE-ARCS-MIN-MAX), hm1224-dimown-radius and -diameter t1, t2 (TAKES-1225-SKETCH).
+- skasm-br6 spark, tick/br6.out, BR6DONE (waiter buaa3z3do), the same app: 16 asm433 takes (ASM-MATE-DRAG-433), cp465-paste-constraints (DEPTH-0157), hm1218-vperp, -vperp2, -bracket (SKETCH-LINE-FROM-EDGE-VERTICAL).
+- skasm-two, -arc6, -neg, -cs5, -br3, -tick (spark) and -whole4 (ymini2) wait as before. neg's waiter is gone. The lead set spark's waiting build tickets aside at about 15:02 (~/.build-q-aside, mine too) for lead-toolsearch: leave that alone. tile3 has reported before two: at 16:00 stop two and run only its TEXTS and MODEL parts where a machine is free.
+- arc6 and neg sync skasm-next when they start: keep that tree at land1 or a compiled successor.
+
+**The list of 14:51:** 4 TEXT-LETTER-HOVER-WHOLE coded (88e70d10d7, not run). 7 can be ticked. 8 SPEED-ASM-OPEN: no code changed; left is the first opening of asm-scissor-lift (fillets on one thread: core's, who has fillet work in flight); infento's 13 s against 9 to 11 is under the 2x we act on. `solid_inside_out` already integrates to 5 % only; a shortcut by kept faces would miss a Draft that turns a part inside out, so not done. 1, 2, 3, 5, 6 as below.
+**Ticket edits ready:** `python3 /root/tmp/skasm/tk.py docs/TICKETS.md < /root/tmp/skasm/edits1` (TEXT-LETTER, ASM-INSERT ticked, SPEED-ASM-OPEN to core); not landed; add the lines for what the runs settle (format NAME|x or -|note).
+**Clean up later, also mine:** worktree skasm-dev; vibe2 agents/skasm-next/{player.dev,D2*,U1.log}; spark keep/skasm/br2/{out4,out6}; local br4out, br6out, t.test.md.
+
+## 12-28 14:56 (where the section above differs, that one holds)
 
 **Lead's order of 14:51:** while the runs wait, code on (with tests, same branch or a new one), in this order: SKETCH-OFFSET-CLOCKWISE-ARC, SKETCH-SPLINE-HANDLE-BY-CLICK, SKETCH-EDGE-BEHIND-EDGE, TEXT-LETTER-HOVER-WHOLE, SKETCH-SECOND-LENGTH-AFTER-ENTER, CONSTRAINED-SURFACE-NORMAL-EDGE, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE (-spline-part), then the assembly opening time (SPEED-ASM-OPEN). A ticket that needs a live rule: ask live2 and take the next. Then close the tickets in the list that my own later runs already settled. **For the 05:00 cut he wants shas by 20:00 UTC of what has compiled and passed: arc profile drag, centre-on-circle, edited dimension deleted and the chamfer drag first.**
 
@@ -21,7 +41,7 @@
 8. SPEED-ASM-OPEN: not started again. Left is the first opening only (scissor-lift 26 s against live's 8.3 to 10.7; infento 13 against 9 to 11): fillets 60 to 70 %, Move face, the Boolean, `solid_inside_out`'s exact volume (0.95 s of infento, only the sign is asked for: a cheaper test there is the smallest win).
 - SKETCH-UNSOLVABLE-LINE-STRETCHED: parked, live2 asks to wait for four short cases.
 
-**12-28 14:25, newest, wins over everything below it.**
+**12-28 14:25, wins over everything below it.**
 - **Lead's orders:** write code while runs wait, sketch first, on agent/skasm-cs, for v0.4.122; a ticket for each difference before coding it; no second copies of queued runs. Send the lead the sha once the five
   fixes below are compiled and green. If `skasm-two` is still queued on spark at 16:00: move those tests to whichever machine is free first and take the old ticket out. ymini off limits until 17:40. End turns with
   "compact me" at 180k.
