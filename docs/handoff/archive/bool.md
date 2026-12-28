@@ -8028,3 +8028,42 @@ and OCCT takes >= 0.5 s there, time-boxed. Survey: the decline ranking above, or
   as systemd-run units. Delete probe / A-B binaries after use. Agent ids only from /root/lead-scratch/roster.md.
 - Recordings: NOSHAPE_RECORD_BOOLEANS=<dir> on a CLI / parity run; replay NOSHAPE_BOOL_CORPUS=<dir>
   bool_replay::bool_corpus_replay --ignored (prints each case's path and decline).
+
+## Taken out of the handoff 12-28 06:27 UTC (finished or replaced)
+0. CORE'S SPEED FIX, THE JACK, THE SPRINGS: CLOSED (release 8a590b2d). Tool worth keeping: c2/soon/ef/wallm <part> <removed faces, by commas, from 0>
+   <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier misread 124 points of the loft).
+1. (core's gate of 12-27 and the slit edges have landed; tables in c2/gate/pk4 and c2/slit/pk.)
+4. (22:21: shell.rs:1286 fixed: 1439e5e62f = parked/bool-stack3, 6b9c6d4065 with that one line changed. Its kernel and brep tests are
+   queued on ymini: unit bool-stk2, c2/stk/mac.out "STK END". bool-stack4 still sits on 6b9c6d4065: rebase it.)
+   STACK, next release: the cone fixes are finished, local branch bool-stack4 = 275d96991e on 6b9c6d4065 (not pushed).
+   - Compared: made-up, kept and private Shells, in and out: only cone-ring and cone-side change (both right by points) and
+     two private bodies lose two edges at the same volume. Runs left alone, ended (c2/cl/left.out): 13655d43da6b7386 the same
+     error before and after (76 / 71 s); cone-side 7-0-2 no result in 280 s before or after.
+   - The stack's driver (c2/q/ws.fin) turns down the screws' 1 mm Shell only after 60 to 257 s: refusal too slow.
+   - Then: bool-soon on bool-stack4 once bool-stk ended, the five hollows' rows for expected.tsv from
+     made_up_shells_keep_their_hollows, push as parked/bool-stack4, g++ 13, kernel tests, Mac tests, corpora, gate.
+   - live2 (19:5x): loft-mirrored outward 2 mm, top removed: 4,078.9043 mm3, 11 faces; ours 4,078.967 and, mirrored,
+     4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
+     11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
+     Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
+4b3. ROUND HOLE'S TWO PICKS ARE RIGHT (01:21, c2/rnd/ptm3.out): draft-pool-hang 2133 and b184, 39 faces, 22,634.7563 and 22,869.8700 mm3.
+   887 of 894 and 877 of 884 points; the 7 left all lie past the opened face's plane, beyond the rim; the 2 extra each lie in the mitre
+   at a reentrant edge (within 1 mm of both faces' planes, 1.34 and 1.21 mm from their edge). Left: its own gate, after the cut.
+   - TESTS GREEN on ymini 22:05 (5 of 5). PUBLIC CHECK DONE there: 231 documents, 504 tabs, no failed tab, SIX pairs newly named:
+     cli-fillet-segv Part 1 with Parts 3, 4, 13, 14, 15; cli-draft-hang Part 2 with Part 3 (c2/doubt/out-mac.jsonl, reader named.py).
+   - THE NEWLY NAMED PAIRS ARE RIGHT TO BE NAMED: by 4,000 points each the five of cli-fillet-segv share about 540 to 670 mm3 that
+     Interference left out until now. The sixth (cli-draft-hang, record f8fef91e in c2/doubt/rec): see the state file's last lines.
+   - GOGGLES FILE GREEN 22:31 (c2/doubt/gog.jsonl): Lower shell x Face foam named in the assembly (= de7b0b7f), Face foam x Face
+     plate in the studio Face side (= ca6165a9; one rigid instance, so the assembly doesn't compare them). Lower shell x Face frame
+     named as before ("inside out"). Nothing that is apart is named. The sixth public pair overlaps too, about 29,363 mm3.
+   - THEN: boolean.cpp's retry for "no interaction" (~12412) asks tools_reach_in, which looks only just inside each face's middle and
+     misses this pair; and when no retry helps it keeps the empty answer without a word. Add: again on copies with tightened
+     tolerances (as the retry with baked locations does, history by index), where an input's vertex is far looser than its edges
+     need. Our Cut or Union going from Ok to Error: the lead first.
+- **parked/bool-stack3** = 77f1dda76a + one tmp commit (slit + round; drop it once both landed) + H, F, sculpt and
+  fixes. Next release: private 211 Shells, made-up set, Mac tests, clippy, CI, feature_times, full gate.
+  - The red chamfered-hole test is FIXED in 6b9c6d4065 (cells_of in shell_sheets.cpp): OCCT put a boundary lying round the
+    hole's small pocket into that pocket, depending on how the part lies. 15 of 15 turned, moved and mirrored copies are
+    right here (c2/mouth/mv.sh; 7 were wrong before), g++ 13 compiles it; the Mac's tests are still to run.
+  - Notes for landing: n1 also becomes an error, draft-pool-hang goes back to today's body. Release-note line: "Shells to
+    the outside of a part whose opened face runs smoothly into a rounded edge now go on past the opening, as in Onshape".
