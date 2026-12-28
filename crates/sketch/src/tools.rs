@@ -1995,6 +1995,7 @@ impl Sketch {
                 }
                 Off::Arc { center_pt, ccw, .. } => {
                     let id = if ccw { self.add_arc_between(center_pt, sp, ep)? } else { self.add_arc_between(center_pt, ep, sp)? };
+                    self.set_clockwise(id, self.entity(offs[k].0).is_some_and(|e| e.clockwise));
                     res.created.push(id);
                     id
                 }

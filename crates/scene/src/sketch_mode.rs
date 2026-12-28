@@ -1560,7 +1560,8 @@ fn one_chain(sk: &Sketch, ids: &[EntityId]) -> bool {
 
 /// Whether a positive offset of the chain `ids` goes, at its first curve, to the left of its direction: live's default
 /// side is to its right, whatever region it bounds (live workflows-1122 22 s16: a line drawn left to right, its copy
-/// below; ev1211-offset-side-dim-edit s13: a corner rectangle's top, into the rectangle; a circle, outward).
+/// below; ev1211-offset-side-dim-edit s13: a corner rectangle's top, into the rectangle; a circle, outward; an arc drawn
+/// clockwise, inward: hm1223-feel-hook s325).
 fn offset_goes_in(sk: &Sketch, ids: &[EntityId]) -> bool {
     let Some(&first) = ids.first() else { return false };
     let Some(c) = sk.curve(first) else { return false };
@@ -1570,7 +1571,8 @@ fn offset_goes_in(sk: &Sketch, ids: &[EntityId]) -> bool {
     let eps = c.bbox().size().max_element().max(1e-9) * 1e-3;
     let Ok(r) = tmp.offset(ids, eps) else { return false };
     let Some(q) = r.created.iter().filter_map(|e| tmp.curve(*e)).map(|c| c.closest(mid).1).min_by(|x, y| (*x - mid).length().total_cmp(&(*y - mid).length())) else { return false };
-    let t = c.tangent((t0 + t1) * 0.5);
+    let clockwise = sk.kind(first) == Some(EntityKind::Arc) && sk.entity(first).is_some_and(|e| e.clockwise);
+    let t = if clockwise { -c.tangent((t0 + t1) * 0.5) } else { c.tangent((t0 + t1) * 0.5) };
     (q - mid).dot(DVec2::new(t.y, -t.x)) < 0.0
 }
 
@@ -27052,6 +27054,23 @@ mod tests {
         assert_eq!(black(&ed), shown - 14, "2 arrowheads of 7 strokes go");
         ed.set_tool(Tool::Select);
         assert!(!ed.offset_label_hovered);
+    }
+
+    /// Live hm1223-feel-hook s325: an arc drawn clockwise, from its left end to its top: the copy is inside it. One
+    /// drawn counter-clockwise has it outside (om155-offset-arc).
+    #[test]
+    fn an_offset_of_an_arc_drawn_clockwise_goes_inside() {
+        for (clockwise, radius) in [(false, 0.05), (true, 0.04)] {
+            let (mut ed, mut d) = editor(Tool::Offset);
+            let arc = d.sketch.add_arc(v(0.0, 0.0), v(0.0, 0.045), v(-0.045, 0.0));
+            d.sketch.set_clockwise(arc, clockwise);
+            let at = DVec2::from_angle(0.75 * std::f64::consts::PI) * 0.045;
+            click(&mut ed, &mut d, at);
+            let (tmp, created) = ed.offset_result(&d.sketch).unwrap();
+            let Some(Curve2::Arc { radius: r, .. }) = tmp.curve(created[0]) else { panic!() };
+            assert!((r - radius).abs() < 1e-9, "clockwise {clockwise}: {r}");
+            assert_eq!(tmp.entity(created[0]).unwrap().clockwise, clockwise, "the copy runs as its arc");
+        }
     }
 
     /// Live (behaviours "qa4 round 5 s1 follow-up 2" (3)-(4), OFF-TOAST, OFF-BOX; ev1211-offset-side-dim-edit s13): the
