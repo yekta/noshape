@@ -4920,14 +4920,14 @@ impl AssemblyView {
         let Some(step) = self.assembly(cx).and_then(|a| a.exploded_views.get(i).and_then(|v| v.steps.get(k).cloned())) else { return };
         let units = self.units(cx);
         let rotation = step.rotation_axis.is_some();
-        let t = DVec3::from(step.translation);
+        let t = DVec3::from(step.translation) * step.length().signum();
         let base_dir = match step.rotation_axis {
             Some(a) => DVec3::from(a).normalize_or(DVec3::Z),
             None => t.normalize_or(DVec3::Z),
         };
         let base_dir = if step.specify && step.flip { -base_dir } else { base_dir };
         // Live writes angles as "55 deg" (805/810).
-        let text = if rotation { noshape_units::format_quantity(Quantity::radians(step.rotation_angle), &units).replace('°', " deg") } else { noshape_units::format_quantity(Quantity::meters(t.length()), &units) };
+        let text = if rotation { noshape_units::format_quantity(Quantity::radians(step.rotation_angle), &units).replace('°', " deg") } else { noshape_units::format_quantity(Quantity::meters(step.length()), &units) };
         let (value, sub) = self.step_value_input(rotation, text, window, cx);
         self.select_only(step.instances.clone());
         self.step_edit = Some(StepEdit {
@@ -5005,6 +5005,7 @@ impl AssemblyView {
         step.specify = s.specify;
         step.direction = s.direction.clone().filter(|_| s.specify);
         step.flip = s.specify && s.flip;
+        step.distance = (picked.is_some() && !s.rotation).then_some(v);
         Some(step)
     }
 
