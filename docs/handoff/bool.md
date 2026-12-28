@@ -2,17 +2,19 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:16 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:27 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 04:16 UTC)
+## RESUME HERE (12-28 04:27 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    SPARK IS OFF since 03:58 on 12-28 (UPS): nothing of mine waits for it. Driver builds moved to vibe2's slot (c2/slit/build.sh, c2/ovl/{ovs,why}.sh,
    log c2/slit/vb.log): the new way has only had a syntax check. Nothing is built on vibe2 before qa's verdict (VIBE120-DONE).
 00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
-   - Its kernel and brep tests: unit bool-stk5 on ymini2 (c2/stk/again.sh -> c2/stk/mac.out "STK END"), queued; NOTHING has run yet.
+   - Its tests: on SPARK (lead 12-28 04:18; behind design's, core's and look's builds, after 05:00), unit bool-stk6 (c2/stk/sp/go.sh): build, shell, brep,
+     kernel, a ticket of at most 20 min each -> c2/stk/mac.out "STK END". Unit bool-stkwd then ends the old ticket on ymini2 (sp/withdraw.out "WITHDRAW END").
+     NOTHING has run yet.
    - Made-up Shells, driver c2/slit/ws.ss (units bool-ss, bool-ssagain; c2/ss/cmp.out). The cone and touch parts: 504, 0 differ, 0 slower. The
      728 others: all as in the test's table (python3 c2/ss/exp.py c2/ss/hm/res.tsv). Against the sealed hollows alone (c.py c2/ss/hm/res.tsv
      c2/seal/hm2/res.tsv s) 49 differ: 46 walls the slab route lost, right in the stack, and three that go from Ok to an error, ruled right by the
@@ -37,11 +39,9 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      were missing from the made-up Shells' test (hollows/expected.tsv); 168 rows added. By plain formulas (c2/ss/csg.py) 164 of 166 volumes
      and all 440 differing points are right; the other two are the lost wall's, their rows hold the right volume. Two rows (cone-side-m and
      -p face 7 Inside 2 mm) say "error" UNCONFIRMED: the local driver gave nothing in 100 s; see what the Mac says.
-   - NONE OF THE FOUR LAST COMMITS IS BUILT YET: unit bool-ss3 (c2/ss2/go.sh, source ss2/src -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3,
-     "HOL2 DONE", "SS2 END") builds on vibe2 once the sealed hollows' programs are built and their walk has begun, and runs every made-up Shell again. Compare
+   - NONE OF THE FOUR LAST COMMITS IS BUILT YET: unit bool-ss4 (c2/ss2/go2.sh -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3, "HOL2 DONE",
+     "SS2 END") compiles the driver ws.ss2 on spark (c2/slit/build-sp.sh) once the tests' build runs there, then runs every made-up Shell again, here. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
-     bool-stk5's tests on ymini2 now run on 917f086ebc too, new rows included (mac.out's START line names an older commit). mac-prune.sh had deleted
-     agents/bool-soon there (it skips jobs with the word grep in their command; mended by the lead on 12-28: waiting folders are safe).
    - LANDS ONLY WHEN (lead 12-28 03:03, processor time, in turns): a body right in both versions is at most 20 % slower or under 0.1 s (three-blocks, and
      blocks-with-voids_17_o2 at 1.23); a body that was wrong may take longer, each named in the ticket. Else a cheap test that no sheet is needed.
      The three neck-to-a-folding-block errors are right and go into main's ticket by name. Build both sides with the same compiler.
@@ -54,12 +54,15 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      an overlap; then again on copies with tight tolerances (path "occt_tight"); else path "occt_lost", and Interference names the pair as not computed.
      Test: interference.rs a_pair_hidden_by_wide_corners_is_found (corners known to 1, 2, 4 mm; 40 mm3). Finds the first goggles pair (1,196.13 mm3) by
      what the notes say; the second (ca6165a9) should be NAMED. Both still to be shown, and the 308 empties: how many are named, and is each one right.
-   - IF THE COPIES DON'T HELP EITHER: **parked/bool-sewn aed35f73a3** = this stack + one commit (common_of_pieces, path "occt_sewn"): the pieces of each
-     part's faces that lie inside the other, sewn at 1, then 10 um; kept only closed, valid and right at 512 points. NOT COMPILED, no test yet. It joins the
-     stack only when the probe below shows that the second pair's pieces close; otherwise that pair stays named as not computed.
-   - PROBE of the cause: c2/ovl/why.cpp, unit bool-why (after bool-ss3's small build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
+   - **parked/bool-sewn f470a0475b** = this stack + two commits, NOT COMPILED: (1) common_of_pieces, path "occt_sewn": the pieces of each part's faces that
+     lie inside the other, sewn; kept only closed, valid and right by points; (2) an overlap missing BESIDE others found is looked for too (path "occt_part":
+     Interference names the pair unless a retry finds the rest; test: a bridge, 1,040 mm3). bool-outmac compiles and tests this commit now.
+   - ITS PROOF on the goggles, here only: unit bool-ovc (c2/ovl/ov/go.sh; spark compiles the driver ovc from the repo's sources after ws.ss2) runs the kernel's
+     own common: ov/go.out "OVC KNOWN" (the two pairs; want 1,196.13 and about 190 mm3, or named), "OVC END" (all 456); then python3 c2/ovl/ov/cmp.py.
+     Drop commit (1) if it never gives a body. A pair that had a volume and is now named: tell the lead before landing.
+   - PROBE of the cause: c2/ovl/why.cpp, unit bool-why (after ws.ss2's build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
      w-ca61-t.out. Not compiled yet: "WHY NO BUILD" = mend it. If the pieces inside close when sewn, sewing them is the next mend for the second pair.
-     bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out). An overlap missing beside others found isn't looked for yet.
+     bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out).
    - RIMS (CUT-HOLE-RIM-TWO-EDGES): OCCT closes a rim beside the hole's seam with a two-point chord; it now joins as the arc it stands for (chord_joint,
      rounded_chord, coded 12-27; a second fix of 12-28 was a duplicate and is dropped). New tests: 9 holes in the lofted body, exactly 13 rims.
      TO DO: the 52 holes give 106 edges as live (c2/rim2/ex.py, tan.py), then the full gate for the whole stack. A Cut or Union going Ok to Error: the lead.
