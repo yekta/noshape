@@ -253,22 +253,44 @@ impl NewSource {
 /// views of `old` show `new` instead (one drawing edit "Replace"; help
 /// H:sheets).
 pub fn replace_reference(d: &mut Drawing, old: &Reference, new: &NewSource) {
-    for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
-        if old.shown_by(v) {
-            new.show_in(v, true);
-        }
+    for s in &mut d.sheets {
+        replace_views(s, new, true, |v| old.shown_by(v));
     }
-    d.sheets.iter_mut().for_each(|s| forget_bom_config(s, new.tab));
 }
 
-/// A replaced source's BOM tables show the new one as its views do, not at the old one's configuration.
-fn forget_bom_config(s: &mut Sheet, new: noshape_model::document::TabId) {
-    let of_new: Vec<ViewId> = s.views.iter().filter(|v| views::view_source(s, v.id).is_some_and(|(k, _)| k.tab == new)).map(|v| v.id).collect();
-    for t in &mut s.tables {
-        if let TableKind::Bom { view, config, .. } = &mut t.kind
-            && of_new.contains(view)
-        {
-            *config = None;
+/// The base views that show `old` show `new`, their BOM tables too, at its configuration.
+fn replace_views(s: &mut Sheet, new: &NewSource, with_part: bool, old: impl Fn(&DrawingView) -> bool) {
+    let mut bases = Vec::new();
+    for v in s.views.iter_mut().filter(|v| old(v)) {
+        new.show_in(v, with_part);
+        bases.push(v.id);
+    }
+    for i in boms_of(s, &bases) {
+        if let TableKind::Bom { config, .. } = &mut s.tables[i].kind {
+            *config = Some(new.config.clone());
+        }
+    }
+}
+
+/// The BOM tables (their places in `s.tables`) of the views hanging from the base views `bases`.
+fn boms_of(s: &Sheet, bases: &[ViewId]) -> Vec<usize> {
+    let root = |v: ViewId| views::root_view(s, v);
+    let of = |k: &TableKind| matches!(k, TableKind::Bom { view, source: None, .. } if root(*view).is_some_and(|r| bases.contains(&r)));
+    s.tables.iter().enumerate().filter(|(_, t)| of(&t.kind)).map(|(i, _)| i).collect()
+}
+
+/// The base views `bases` show `config`; a BOM table keeps the one it was made at (an older drawing's follows its view
+/// until then).
+fn configure_views(s: &mut Sheet, bases: &[ViewId], config: &noshape_model::configuration::ConfigValues) {
+    for i in boms_of(s, bases) {
+        let now = views::table_source(s, &s.tables[i]).map(|k| k.config);
+        if let TableKind::Bom { config, .. } = &mut s.tables[i].kind {
+            *config = now;
+        }
+    }
+    for v in s.views.iter_mut().filter(|v| bases.contains(&v.id)) {
+        if let ViewKind::Base { config: c, .. } = &mut v.kind {
+            *c = config.clone();
         }
     }
 }
@@ -283,13 +305,10 @@ fn forget_bom_config(s: &mut Sheet, new: noshape_model::document::TabId) {
 pub fn change_configuration(d: &mut Drawing, of: &Reference, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> usize {
     let config = every_input(config, defaults);
     let mut n = 0;
-    for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
-        if of.shown_by(v)
-            && let ViewKind::Base { config: c, .. } = &mut v.kind
-        {
-            *c = config.clone();
-            n += 1;
-        }
+    for s in &mut d.sheets {
+        let bases: Vec<ViewId> = s.views.iter().filter(|v| of.shown_by(v)).map(|v| v.id).collect();
+        configure_views(s, &bases, &config);
+        n += bases.len();
     }
     n
 }
@@ -297,9 +316,8 @@ pub fn change_configuration(d: &mut Drawing, of: &Reference, config: &noshape_mo
 /// A view's own menu › Change configuration…: only the views hanging from the same base view as `view`, the base
 /// included; another base view of the same part keeps its own (live hm1228-drw-cfgasm4).
 pub fn change_family_configuration(s: &mut Sheet, view: ViewId, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) {
-    let root = noshape_model::drawing::views::root_view(s, view);
-    if let Some(ViewKind::Base { config: c, .. }) = s.views.iter_mut().find(|v| Some(v.id) == root).map(|v| &mut v.kind) {
-        *c = every_input(config, defaults);
+    if let Some(root) = views::root_view(s, view) {
+        configure_views(s, &[root], &every_input(config, defaults));
     }
 }
 
@@ -314,10 +332,62 @@ fn every_input(config: &noshape_model::configuration::ConfigValues, defaults: &n
 /// BOM table › Replace: every base view of `old`'s tab and version on the
 /// sheet shows `new` (one sheet edit "Replace").
 pub fn replace_sheet_source(s: &mut Sheet, old: &Reference, new: &NewSource) {
-    for v in s.views.iter_mut() {
-        if old.source_of(v) {
-            new.show_in(v, false);
-        }
+    replace_views(s, new, false, |v| old.source_of(v));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use noshape_model::configuration::ConfigValues;
+    use noshape_model::document::TabId;
+
+    fn size(v: &str) -> ConfigValues {
+        ConfigValues([("size".to_string(), v.to_string())].into())
     }
-    forget_bom_config(s, new.tab);
+
+    fn old() -> Reference {
+        Reference { tab: TabId(1), part: None, version: None }
+    }
+
+    /// Two base views of one assembly (1, with 2 projected from it, and 3), a BOM on 2 and one on 3.
+    fn sheet() -> Sheet {
+        let view = |id: u64, kind: ViewKind| DrawingView { id: ViewId(id), kind, ..Default::default() };
+        let base = || ViewKind::Base { source: TabId(1), config: size("small"), orientation: ViewOrientation::Front, part: None };
+        let bom = |id: u64, view: u64| {
+            let kind = TableKind::Bom { view: ViewId(view), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None, config: None };
+            Table::new(id, kind, [0.0, 0.0])
+        };
+        Sheet { views: vec![view(1, base()), view(2, ViewKind::Projected { parent: ViewId(1), direction: None }), view(3, base())], tables: vec![bom(1, 2), bom(2, 3)], ..Default::default() }
+    }
+
+    fn shown(s: &Sheet) -> ([ConfigValues; 2], [ConfigValues; 2]) {
+        let view = |id: u64| views::view_source(s, ViewId(id)).unwrap().0.config;
+        let table = |i: usize| views::table_source(s, &s.tables[i]).unwrap().config;
+        ([view(2), view(3)], [table(0), table(1)])
+    }
+
+    /// Live hm1228-drw-cfgasm4 (one family changes) and hm1228-drw-varviews (a BOM keeps its own), an older drawing's
+    /// BOM, without one of its own, too.
+    #[test]
+    fn a_boms_configuration_stays_when_its_views_changes() {
+        let mut s = sheet();
+        change_family_configuration(&mut s, ViewId(2), &size("large"), &ConfigValues::default());
+        assert_eq!(shown(&s), ([size("large"), size("small")], [size("small"), size("small")]));
+        let mut d = Drawing { sheets: vec![sheet()], ..Default::default() };
+        assert_eq!(change_configuration(&mut d, &old(), &size("large"), &ConfigValues::default()), 2);
+        assert_eq!(shown(&d.sheets[0]), ([size("large"), size("large")], [size("small"), size("small")]));
+    }
+
+    /// A replaced view's BOM goes with it; one on a view that showed the new source before keeps its configuration.
+    #[test]
+    fn a_replaced_views_bom_goes_with_it() {
+        let mut s = sheet();
+        if let ViewKind::Base { source, .. } = &mut s.views[2].kind {
+            *source = TabId(2);
+        }
+        change_family_configuration(&mut s, ViewId(3), &size("large"), &ConfigValues::default());
+        let mut d = Drawing { sheets: vec![s], ..Default::default() };
+        replace_reference(&mut d, &old(), &NewSource { tab: TabId(2), part: None, pinned: None, config: size("medium") });
+        assert_eq!(shown(&d.sheets[0]), ([size("medium"), size("large")], [size("medium"), size("small")]));
+    }
 }
