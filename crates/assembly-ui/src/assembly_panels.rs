@@ -6077,11 +6077,12 @@ impl AssemblyView {
                         let n3 = pname.clone();
                         let part_thumb = key.as_deref().and_then(|k| self.external_thumb(k, &config, Some(&b)));
                         let c3 = config.clone();
-                        col = col.child(item_row(SharedString::from(format!("ins-other-p-{t}-{i}")), 14., None, "part", part_thumb, pname, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        let row = item_row(SharedString::from(format!("ins-other-p-{t}-{i}")), 14., None, "part", part_thumb, pname, cx);
+                        col = col.child(Self::insert_part_row(row, slot, cx, move |this, cx| {
                             if let Some(k) = k3.clone() {
                                 this.insert_external(k, Some(b.clone()), c3.clone(), n3.clone(), cx);
                             }
-                        })));
+                        }));
                     }
                 }
             }

@@ -652,6 +652,8 @@ pub struct AsmUi {
     pub insert_cfg_subs: Vec<Subscription>,
     /// Its number and text fields, per configured row.
     pub insert_typed: HashMap<TabId, super::insert_typed::InsertTyped>,
+    /// The Part Studio one of whose parts is pressed in the Insert dialog.
+    pub insert_pressed: Option<TabId>,
     /// The configured row whose split button is under the pointer (its row stays untinted).
     pub insert_cfg_btn_hover: Option<TabId>,
     /// The "Folder name" dialog of Add selection to folder….
@@ -3520,6 +3522,7 @@ impl AssemblyView {
             self.end_insert_step(cx);
             self.insert_open = true;
             self.ui.insert_typed.clear();
+            self.ui.insert_pressed = None;
             // Its list's sort, as last picked.
             self.insert_memory();
             self.ui.insert_inserted.clear();

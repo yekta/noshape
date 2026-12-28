@@ -6988,8 +6988,7 @@ impl AssemblyView {
                         let part2 = part.clone();
                         let tab = s.tab;
                         body = body.child(
-                            item_row(SharedString::from(format!("ins-part-{}-{}", s.tab, part.0)), 22., None, if s.composites.contains(&part.0) { "composite-part" } else if part.3 { "surface-body" } else { "part" }, self.insert_dialog_thumb(s.tab, Some(&part.0)), part.1.clone(), cx)
-                                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_and_place(tab, Some(part2.clone()), cx))),
+                            Self::insert_part_row(item_row(SharedString::from(format!("ins-part-{}-{}", s.tab, part.0)), 22., None, if s.composites.contains(&part.0) { "composite-part" } else if part.3 { "surface-body" } else { "part" }, self.insert_dialog_thumb(s.tab, Some(&part.0)), part.1.clone(), cx), Some(tab), cx, move |this, cx| this.insert_and_place(tab, Some(part2.clone()), cx)),
                         );
                     }
                     // Sketches are listed under the parts (live assembly/121).
@@ -6998,8 +6997,7 @@ impl AssemblyView {
                         let n2 = name.clone();
                         let thumb = self.insert_dialog_thumb(s.tab, Some(&noshape_model::assembly::eval::sketch_body_id(feature)));
                         body = body.child(
-                            item_row(SharedString::from(format!("ins-sk-{}-{}", s.tab, feature.0)), 22., None, "sketch", thumb, name, cx)
-                                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_sketch(tab, feature, n2.clone(), cx))),
+                            Self::insert_part_row(item_row(SharedString::from(format!("ins-sk-{}-{}", s.tab, feature.0)), 22., None, "sketch", thumb, name, cx), Some(tab), cx, move |this, cx| this.insert_sketch(tab, feature, n2.clone(), cx)),
                         );
                     }
                 }
@@ -7043,6 +7041,7 @@ impl AssemblyView {
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| this.insert_pressed_beside(window, cx)))
             .child(crate::cached_slice::Slice::sized(&s.insert_top, row(), cx))
             .children(if source0 { self.insert_search_box(cx) } else { None })
             .when(source0 && self.ui.insert_tab == 0, |d| d.child(crate::cached_slice::Slice::sized(&s.insert_filters, row(), cx)))

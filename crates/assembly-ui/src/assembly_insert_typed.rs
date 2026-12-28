@@ -20,6 +20,13 @@ impl InsertField {
         }
     }
 
+    fn focused(&self, window: &Window, cx: &App) -> bool {
+        match self {
+            Self::Number(q) => q.read(cx).is_focused(),
+            Self::Text(st) => st.read(cx).focus_handle(cx).is_focused(window),
+        }
+    }
+
     fn valid(&self, cx: &App) -> bool {
         match self {
             Self::Number(q) => q.read(cx).value().is_some(),
@@ -49,9 +56,33 @@ fn typed(kind: &ConfigInputKind) -> bool {
 }
 
 impl AssemblyView {
-    /// `studio`'s parts wait for Generate.
+    /// `studio`'s parts wait for Generate; a pressed one stays until it is let go.
     pub(super) fn insert_waits(&self, studio: TabId) -> bool {
-        self.ui.insert_typed.get(&studio).is_some_and(|t| t.pending)
+        self.ui.insert_pressed != Some(studio) && self.ui.insert_typed.get(&studio).is_some_and(|t| t.pending)
+    }
+
+    /// A part's row. Pressed straight after typing it leaves the field, and the click still takes the part, as it was
+    /// last generated (live hm1228-asm-insert-cfgvar).
+    pub(super) fn insert_part_row(row: Stateful<Div>, studio: Option<TabId>, cx: &mut Context<Self>, take: impl Fn(&mut Self, &mut Context<Self>) + 'static) -> Stateful<Div> {
+        row.on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, _| this.ui.insert_pressed = studio))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| {
+                if this.ui.insert_pressed.take().is_some() {
+                    cx.notify();
+                }
+            }))
+            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                this.ui.insert_pressed = None;
+                take(this, cx);
+                cx.notify();
+            }))
+    }
+
+    /// A press beside a typed input leaves it: the dialog's layer has no focus of its own to take it.
+    pub(super) fn insert_pressed_beside(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let typing = self.ui.insert_typed.values().flat_map(|t| &t.inputs).any(|i| i.field.focused(window, cx));
+        if typing && !window.default_prevented() {
+            window.focus(&self.focus, cx);
+        }
     }
 
     /// The values typed for `studio`, applied or not.
@@ -74,7 +105,7 @@ impl AssemblyView {
             InsertField::Number(q) => field.child(q.clone()).into_any_element(),
             InsertField::Text(st) => {
                 let text = Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.));
-                let on = st.read(cx).focus_handle(cx).is_focused(window);
+                let on = input.field.focused(window, cx);
                 let value = div().id(SharedString::from(format!("ins-text-{studio}-{}", inp.id))).w_full().h(noshape_ui::md(26.));
                 field.child(noshape_ui::value_box(value.child(os::input_h(text, 25.)), on, false)).into_any_element()
             }

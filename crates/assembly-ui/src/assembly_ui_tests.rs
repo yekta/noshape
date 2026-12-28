@@ -5879,6 +5879,41 @@ fn inserts_number_and_text_inputs_apply_with_generate(cx: &mut TestAppContext) {
         click(cx, generate);
         assert_eq!((applied(cx)[&len].as_str(), rows(cx)), ("25.4 mm", false), "{outside} mm: outside its limits");
     }
+    let last = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.last().map(|i| i.source.clone()));
+    let config = |source: Option<noshape_model::assembly::InstanceSource>| match source {
+        Some(noshape_model::assembly::InstanceSource::Part { config, .. }) => config.0,
+        other => panic!("a part, not {other:?}"),
+    };
+    // Straight after typing: a press on Generate only leaves the field, a click on a part takes it as last generated.
+    let typing = |cx: &mut TestAppContext, text: &str| {
+        click(cx, len_at);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_keystrokes("secondary-a");
+        vcx.simulate_input(text);
+        draw(cx, window);
+    };
+    let press_and_let_go = |cx: &mut TestAppContext, at: &'static str| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(at).unwrap_or_else(|| panic!("{at} shows")).center();
+        vcx.simulate_mouse_down(at, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(at, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    typing(cx, "20");
+    click(cx, mark_at);
+    click(cx, generate);
+    assert_eq!((applied(cx)[&len].as_str(), rows(cx)), ("20 mm", true));
+    typing(cx, "25");
+    press_and_let_go(cx, generate);
+    assert_eq!((typed(cx)[&len].as_str(), applied(cx)[&len].as_str(), rows(cx)), ("25 mm", "20 mm", false), "Generate is grey while typing");
+    click(cx, generate);
+    assert_eq!((applied(cx)[&len].as_str(), rows(cx)), ("25 mm", true));
+    typing(cx, "30");
+    press_and_let_go(cx, "ins-row Part 1");
+    assert_eq!((config(last(cx))[&len].as_str(), typed(cx)[&len].as_str(), rows(cx)), ("25 mm", "30 mm", false), "the part as last generated, the field left");
+
     click(cx, len_at);
     keys(cx, "40", "tab");
     click(cx, mark_at);
@@ -5887,8 +5922,8 @@ fn inserts_number_and_text_inputs_apply_with_generate(cx: &mut TestAppContext) {
     assert_eq!((applied(cx)[&len].as_str(), applied(cx)[&mark].as_str(), rows(cx)), ("40 mm", "HELLO", true));
 
     click(cx, "ins-row Part 1");
-    let new = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.last().map(|i| i.source.clone()));
-    assert!(matches!(&new, Some(noshape_model::assembly::InstanceSource::Part { config, .. }) if config.0[&len] == "40 mm" && config.0[&mark] == "HELLO"), "{new:?}");
+    let new = config(last(cx));
+    assert_eq!((new[&len].as_str(), new[&mark].as_str()), ("40 mm", "HELLO"));
 }
 
 /// Live hm1227-asm-insert-otherdoc-config: a configured Part Studio of another document shows its inputs under its row and
