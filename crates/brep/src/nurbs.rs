@@ -1209,6 +1209,11 @@ mod tests {
             let p = s.at(uv.x, uv.y) + DVec3::new(0.0, 0.0, 1e-5 * k as f64);
             let (one, far) = s.param_among(p, &samples);
             assert_eq!((one, far), s.param_of(p, None));
+            // The search starts at the sample beside the point, over the whole surface or within a window of it.
+            let window = (uv - DVec2::splat(0.6), uv + DVec2::splat(0.6));
+            for start in [s.nearest_sample(p, (64, 64), Err(&samples)), s.nearest_sample(p, (96, 80), Ok(((window.0.x, window.1.x), (window.0.y, window.1.y))))] {
+                assert!((start - uv).abs().max_element() < 0.2, "{k}: from {start} for {uv}");
+            }
             assert!(far <= 1e-5 * k as f64 + 1e-9 && (one - uv).length() < 1e-3, "{k}: {one} for {uv}, {far:e} off");
         }
     }
