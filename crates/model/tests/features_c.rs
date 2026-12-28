@@ -6902,7 +6902,7 @@ fn the_round_of_a_recess_in_a_lofted_face_is_one_face() {
     let wires = [outline(0.0, 8.0), outline(20.0, 12.0), outline(40.0, 8.0)];
     let starts = [0.0, 20.0, 40.0].map(|z| DVec3::new(mm(-20.0), 0.0, mm(z)));
     let body = k::loft_tool(&wires, false, &starts, false).unwrap().shape;
-    let foot = k::Plane::new(DVec3::new(0.0, mm(-30.0), mm(20.0)), DVec3::X, DVec3::Y);
+    let foot = k::Plane::new(DVec3::new(0.0, mm(-30.0), mm(20.0)), DVec3::Y, DVec3::X);
     let cone = k::make_cone(&foot, mm(10.5), mm(3.0), mm(30.0), 2.0 * PI).unwrap();
     for (tool, taken) in [(cone, 5.1956), (k::make_cylinder(&foot, mm(6.0), mm(30.0), 2.0 * PI).unwrap(), 9.6994)] {
         let part = k::cut(&body, &tool).unwrap().shape;
@@ -7239,7 +7239,9 @@ fn two_distance_chamfers_on_several_edges_stop_at_the_selection() {
 
 /// A fillet's edges that don't meet run on at the chain's ends alone, not at the gap between them (only a chamfer
 /// stopped at its selection does that): rust-zero-solid-f197's Fillet 1, R25 on a shelled box's top edge and a far
-/// corner's, failed since 6910009d2; 0.4.61 built it (22 faces, 16122.149 mm³).
+/// corner's, failed since 6910009d2. Both are rounded (the first one's tool was cut down to its
+/// stub in the wall past its end, and up to 0.4.114 its edge stayed sharp, 16122.149 mm³), and the tube standing in the
+/// first round stays open: its inside, 105.118 mm³ of the round's section, isn't filled.
 #[test]
 fn fillet_edges_apart_run_on_only_at_the_chains_ends() {
     let brep = include_str!("data/rustzero-fillet1-input.brep").to_string();
@@ -7261,9 +7263,9 @@ fn fillet_edges_apart_run_on_only_at_the_chains_ends() {
     let r = s.ok();
     let shape = &r.context.bodies[0].shape;
     assert!(shape.is_valid() && shape.solids().len() == 1);
-    assert_eq!(shape.faces().len(), 22);
     let v = volume(&r, 0) * 1e9;
-    assert!((v - 16122.149).abs() < 0.05, "{v} mm³ (0.4.61: 16122.149)");
+    assert!((v - 23659.511).abs() < 0.05, "{v} mm³, {} faces", shape.faces().len());
+    assert_eq!(shape.classify_point(DVec3::new(20.0, 20.0, -2.0) * mm(1.0), 1e-9).unwrap(), noshape_kernel::PointClass::Outside, "the tube's inside");
 }
 
 /// Distance and angle past 90° at an acute edge (std allows 0.1-179.9°; OCCT stops below 90°): a 60° wedge, 2 mm at
