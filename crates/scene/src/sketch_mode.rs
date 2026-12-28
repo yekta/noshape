@@ -713,6 +713,30 @@ pub fn shared_glyph_point(c: ConstraintId) -> Option<EntityId> {
     (c.0 & 0xE000_0000 == SHARED_GLYPH_BASE).then_some(EntityId(c.0 & !SHARED_GLYPH_BASE))
 }
 
+/// Points tied by Coincidents, each with the first drawn of its group: with Show constraints on they share one strip of
+/// tiles (live2 hm1225-rare-edit s115: a chamfer's corner is three points with five Coincidents, and no tile of one icon
+/// covers the chamfer line 13 px off it). Points tied to none aren't listed.
+pub fn tied_points(sk: &Sketch) -> std::collections::HashMap<EntityId, EntityId> {
+    let mut first: std::collections::HashMap<EntityId, EntityId> = std::collections::HashMap::new();
+    let root = |first: &std::collections::HashMap<EntityId, EntityId>, mut p: EntityId| {
+        while let Some(&q) = first.get(&p).filter(|q| **q != p) {
+            p = q;
+        }
+        p
+    };
+    for c in sk.constraints() {
+        let ConstraintKind::Coincident { a, b } = c.kind else { continue };
+        if !is_point(sk, a) || !is_point(sk, b) {
+            continue;
+        }
+        let (a, b) = (root(&first, a), root(&first, b));
+        let (low, high) = if a.0 <= b.0 { (a, b) } else { (b, a) };
+        first.insert(low, low);
+        first.insert(high, low);
+    }
+    first.keys().map(|p| (*p, root(&first, *p))).collect()
+}
+
 /// Line and arc ends meeting on one point entity, by point (2 or more).
 fn shared_ends(sk: &Sketch) -> Vec<(EntityId, Vec<EntityId>)> {
     let mut by: std::collections::BTreeMap<EntityId, Vec<EntityId>> = std::collections::BTreeMap::new();

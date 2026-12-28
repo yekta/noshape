@@ -967,6 +967,23 @@ fn a_points_three_tiles_stand_22_px_apart(cx: &mut TestAppContext) {
     assert!(tiles.len() == 3 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
 }
 
+/// Live2 hm1225-rare-edit s115 (both takes, Show constraints on): a sketch chamfer's corner is three points tied by
+/// Coincidents, one strip of five tiles; a press on the chamfer line 10 px left of and 8 px above it takes the line.
+#[gpui::test]
+fn a_chamfers_corner_has_one_strip_clear_of_its_line(cx: &mut TestAppContext) {
+    let tiles = tiles_round_a_point(cx, "glyph-chamfer-corner", |sk| {
+        let level = sk.add_line(DVec2::new(-0.03, 0.009), DVec2::new(0.012, 0.009));
+        let corner = sk.endpoints(level).unwrap().1;
+        let top = sk.add_point(DVec2::new(0.012, 0.04));
+        sk.add_line_between(corner, top).unwrap();
+        sk.chamfer_corner(corner, 0.005, 0.005).unwrap();
+        corner
+    });
+    let live: Vec<DVec2> = (0..5).map(|k| DVec2::new(-37.0 - 44.0 + 22.0 * f64::from(k), -37.0)).collect();
+    assert!(tiles.len() == 5 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
+    assert!(tiles.iter().all(|t| (*t - DVec2::new(-9.6, -8.2)).abs().max_element() > 14.5), "no tile where the line is pressed: {tiles:?}");
+}
+
 /// Live constraint-glyphs-1209 (Show constraints on): a constraint is drawn once, on its first entity (an Equal of two
 /// lines only in the first line's row), and an arc's row is centred 20 px out from its middle along the radius.
 #[gpui::test]

@@ -7989,9 +7989,11 @@ impl PartStudioView {
         // Show constraints off, a used curve's own use glyph sits centred on its middle (live sketch-tools-1123
         // use-convert: 10 x 8 on the edge), out of its row.
         let on_curve = |g: &crate::sketch_mode::GlyphInfo| !show_all && !g.on_point && crate::sketch_mode::use_glyph_entity(g.constraint) == Some(g.entity);
+        let tied = if show_all { crate::sketch_mode::tied_points(&data.sketch) } else { HashMap::new() };
+        let row_of = |g: &crate::sketch_mode::GlyphInfo| tied.get(&g.entity).filter(|_| g.on_point).unwrap_or(&g.entity).0;
         let mut counts: HashMap<u32, usize> = HashMap::new();
         for g in glyphs.iter().filter(|g| g.offset.is_none() && !on_curve(g)) {
-            *counts.entry(g.entity.0).or_default() += 1;
+            *counts.entry(row_of(g)).or_default() += 1;
         }
         // A line's side for its glyphs (screen unit normal): below a
         // horizontal line, right of a vertical one (live, behaviours "skasm
@@ -8062,8 +8064,8 @@ impl PartStudioView {
                     };
                     let arc_row = hover_row && matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Arc { .. }));
                     let Some((x, y)) = project(at) else { continue };
-                    let k = per_entity.entry(g.entity.0).or_default();
-                    let n = counts.get(&g.entity.0).copied().unwrap_or(1) as f32;
+                    let k = per_entity.entry(row_of(&g)).or_default();
+                    let n = counts.get(&row_of(&g)).copied().unwrap_or(1) as f32;
                     let kf = *k as f32;
                     *k += 1;
                     if g.on_point && !show_all {
