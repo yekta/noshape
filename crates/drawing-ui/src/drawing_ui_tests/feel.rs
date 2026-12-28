@@ -6986,6 +6986,7 @@ fn a_drawing_in_a_version_is_read_not_edited(cx: &mut TestAppContext) {
     assert_eq!(double_click(cx, view), (true, false), "View properties");
     assert_eq!(double_click(cx, note), (false, true), "Sheet properties");
 
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", noshape_app_core::actions::Cancel, Some("Drawing && !Input"))]));
     // Its fields read as disabled: typed text doesn't reach the scale, and Escape closes the panel.
     let _ = window.update(cx, |_, w, cx| editor.update(cx, |e, cx| e.open_sheet_props(0, w, cx)));
     draw(cx, window);
