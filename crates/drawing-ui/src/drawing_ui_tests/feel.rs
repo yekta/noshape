@@ -1712,6 +1712,7 @@ fn a_tool_started_over_an_edit_panel_keeps_a_hatchs_and_a_sections_change_and_dr
     for panel in 0..3 {
         edit(cx, panel, false);
         callout(cx);
+        assert!(head(cx) == start, "panel {panel} left unchanged: nothing to undo");
         edit(cx, panel, true);
         cx.update(|cx| (0..3).for_each(|_| editor.update(cx, |e, cx| e.cancel(cx))));
         draw(cx, window);
