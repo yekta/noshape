@@ -2,12 +2,12 @@
 
 ## 28 Dec 07:40 UTC, newest first (wins over what stands below)
 - design-next's tip is `7b8630dd60` (pieces b92bbb9180, ef88e24689, ce96f3ed9d, 7b8630dd60); switch and even restacked on it. `restack.sh 8` now also runs `piecefix.py` (each piece compiles its own tests).
-- 08:20 UTC 28 Dec. design-next tip `34c8b1b8c0`: all tests so far green on ymini2 (red23: assembly-ui and app too; part-studio-ui in full and the pieces'
-  clippy running). `design-red24` repeats what failed before the last fix; `design-red25` follows it (red25.log: RUN25-DONE, RUN26-DONE, RED25-DONE) with
+- 08:20 UTC 28 Dec. design-next tip `ad4a6a61df`: every app crate green on ymini2 (red23, part-studio-ui in full too); Feature Studio Import moved into piece 1, the pieces'
+  clippy repeats at the end of red24). `design-red24` repeats what failed before the last fix; `design-red25` follows it (red25.log: RUN25-DONE, RUN26-DONE, RED25-DONE) with
   design-even on top (even.tmp.patch: clippy, sizes, all ten app crates). vibe2's run is redundant (its EXIT 124 was queue time).
 - Landing the four pieces: `bash /root/design-scratch/landprep.sh` (ticks both Classic tickets, message, rebase), then the design-land0 unit.
 - Classic comparison: parts 2 and 3 clean but for the expected differences; 4 and 5 wait for spark's slot since 07:53, then 6 (cr3.log), then 1 (cr3b.log).
-- agent/design-even: tip `b1e8cc6920`, 13 commits (`restack.sh 13`), chk.sh green, none compiled since `1b8c59487e`. New: the drawing dialogs' switches
+- agent/design-even: tip `3dc3f55bbf`, 13 commits (`restack.sh 13`), chk.sh green, none compiled since the tenth. New: the drawing dialogs' switches
   (lead's decision, docs/DECISIONS.md), a size test rule that a card's switches end where its fields do (`Ruler::measure_switches`), a size test of Insert
   with a configured Part Studio, Insert's shown number in `read_field`, numbers at the field's start in Graphics preferences and Variable Studio's
   configurations. Values written on the model (`value_side`) and in the mass table stay at the right on purpose.
