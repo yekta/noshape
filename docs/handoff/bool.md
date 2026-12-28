@@ -2,17 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:05 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:18 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 05:05 UTC)
+## RESUME HERE (12-28 05:18 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
-   SPARK IS OFF since 03:58 on 12-28 (UPS): nothing of mine waits for it. Driver builds moved to vibe2's slot (c2/slit/build.sh, c2/ovl/{ovs,why}.sh,
-   log c2/slit/vb.log): the new way has only had a syntax check. Nothing is built on vibe2 before qa's verdict (VIBE120-DONE).
+   SPARK IS BACK (04:03): drivers and the stack's tests go through its slot. qa's verdict on vibe2 came 05:17; bool-seal's gate has the slot since.
 00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
-   - Its tests: on SPARK (lead 12-28 04:18; behind design's, core's and look's builds, after 05:00), unit bool-stk6 (c2/stk/sp/go.sh): build, shell, brep,
+   - Its tests: on SPARK (queued since 04:57), unit bool-stk6 (c2/stk/sp/go.sh): build, shell, brep,
      kernel, a ticket of at most 20 min each -> c2/stk/mac.out "STK END". Unit bool-stkwd then ends the old ticket on ymini2 (sp/withdraw.out "WITHDRAW END").
      NOTHING has run yet.
    - Made-up Shells, driver c2/slit/ws.ss (units bool-ss, bool-ssagain; c2/ss/cmp.out). The cone and touch parts: 504, 0 differ, 0 slower. The
@@ -42,36 +41,29 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    - NONE OF THE FOUR LAST COMMITS IS BUILT YET: unit bool-ss4 (c2/ss2/go2.sh -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3, "HOL2 DONE",
      "SS2 END") compiles the driver ws.ss2 on spark (c2/slit/build-sp.sh) once the tests' build runs there, then runs every made-up Shell again, here. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
-   - LANDS ONLY WHEN (lead 12-28 03:03, processor time, in turns): a body right in both versions is at most 20 % slower or under 0.1 s (three-blocks, and
-     blocks-with-voids_17_o2 at 1.23); a body that was wrong may take longer, each named in the ticket. Else a cheap test that no sheet is needed.
-     The three neck-to-a-folding-block errors are right and go into main's ticket by name. Build both sides with the same compiler.
    - Order (lead 12-28 03:03): sealed hollows' gate and landing, this stack, the leftover picks, then core's parked/core-corners.
-00a2. THE GOGGLES' MISSED OVERLAPS AND THE 52 RIMS: BOTH CODED, ONE STACK: **parked/bool-outside** (local branch bool-outside2, rebased on main 12-28).
-   NOT BUILT since the rebase. First compile and tests: unit bool-outmac, on ymini2 after STK END and MAC END (it moves worktree bool-soon) ->
-   c2/outs/g2/mac.out "OUTMAC END". Its GATE is written, not started: `bash c2/outs/g2/go.sh <sha>` (as a unit; after a rebase; refuses while another gate of
-   mine runs): every corpus by side, points, shells, picks, all documents' bodies, times, Interference (goggles, public), the 52 rims (106 edges) -> "OUTS END". It also holds the foil walls and the inside-out solids.
-   - OVERLAPS (boolean.cpp, only an empty common of two solids): share_beside_crossing = a point inside both solids beside a crossing of their faces proves
-     an overlap; then again on copies with tight tolerances (path "occt_tight"); else path "occt_lost", and Interference names the pair as not computed.
-     Test: interference.rs a_pair_hidden_by_wide_corners_is_found (corners known to 1, 2, 4 mm; 40 mm3). Finds the first goggles pair (1,196.13 mm3) by
-     what the notes say; the second (ca6165a9) should be NAMED. Both still to be shown, and the 308 empties: how many are named, and is each one right.
-   - **parked/bool-sewn 533773347d** = this stack + three commits, NOT COMPILED: (1) common_of_pieces, path "occt_sewn": the pieces of each part's faces that
-     lie inside the other, sewn; kept only closed, valid and right by points; (2) an overlap missing BESIDE others found is looked for too (path "occt_part":
-     Interference names the pair unless a retry finds the rest; test: a bridge, 1,040 mm3). (3) a Shell's own overlap (quick_boolean) gets the same retry.
-     bool-outmac still names f470a0475b: restart it with 533773347d, and refresh c2/ovl/ov/src from the branch before bool-ovc builds.
-   - SYNTHETIC CASE that fails today: a tube 28.7/24.2 x 50 mm, 1 mm chamfer, a pair of oval holes 45 x 15, Shell 1 mm in without one hole's wall:
-     "Could not shell"; OCCT's common of walls and part is empty (c2/jack59/syn.py case h, input w/dump-h/shell-3). To do: prove the fix on it, add the test.
-   - ITS PROOF on the goggles, here only: unit bool-ovc (c2/ovl/ov/go.sh; spark compiles the driver ovc from the repo's sources after ws.ss2) runs the kernel's
-     own common: ov/go.out "OVC KNOWN" (the two pairs; want 1,196.13 and about 190 mm3, or named), "OVC END" (all 456); then python3 c2/ovl/ov/cmp.py.
-     Drop commit (1) if it never gives a body. A pair that had a volume and is now named: tell the lead before landing.
-   - PROBE of the cause: c2/ovl/why.cpp, unit bool-why (after ws.ss2's build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
-     w-ca61-t.out. Not compiled yet: "WHY NO BUILD" = mend it. If the pieces inside close when sewn, sewing them is the next mend for the second pair.
-     bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out).
-   - MOTOR-MOUNT-JACK 59/73 FACES (lead's item 2): the same body, 11,142.1385 mm3; only its oval hole walls are cut into pieces. The local drivers leave 63
-     faces on 31 surfaces (c2/jack59/brepfaces.py), so by reasoning neither is live's (one face a wall). Cause likely unify: all or nothing, its fallback
-     keeps periodic neighbours apart; d04b245634 took out inner edges, so more merged. NOT PROVEN. Next: ask live2 with a synthetic tube; mend unify.
-   - RIMS (CUT-HOLE-RIM-TWO-EDGES): OCCT closes a rim beside the hole's seam with a two-point chord; it now joins as the arc it stands for (chord_joint,
-     rounded_chord, coded 12-27; a second fix of 12-28 was a duplicate and is dropped). New tests: 9 holes in the lofted body, exactly 13 rims.
-     TO DO: the 52 holes give 106 edges as live (c2/rim2/ex.py, tan.py), then the full gate for the whole stack. A Cut or Union going Ok to Error: the lead.
+00a1. THE JACK AT 2 mm (SHELL-JACK-THIN-SPOTS, P2) MUST NOT HOLD THE STACK (lead 05:1x). Right is 11,597.29 mm3 (live's cup confirms our rule). The
+   stack: an error; neighbouring slots' walls graze by 0.005 mm, the fuse widens a vertex to 0.94 mm, the common fails. The 92 s are the driver's, which has
+   no 30 s limit; W_APP=1 (c2/q/w.cpp, from the next driver on) gives it the app's. Main's time: c2/jt/jack-wn.{out,err}, unit bool-jtold. TRIAL: the
+   28 slabs joined one at a time (c2/q/seq.cpp on c2/jt/tools; ov/go.out "OVC SEQ"). Gives 11,597.29 in one go: a retry in shell.cpp where the fuse
+   widens a vertex past 10 x the slabs'. Else the stack lands without it if it fails no slower than v0.4.118, and the jack keeps its own ticket.
+00a2. THE GOGGLES' MISSED OVERLAPS, THE 52 RIMS, THE JACK'S FACES: ALL WRITTEN, NONE COMPILED.
+   - **parked/bool-outside 191e68ae6e**: the 52 rims and the first overlap mend: share_beside_crossing (a point inside both solids beside a crossing proves
+     an overlap), again with tight tolerances (path "occt_tight"), else "occt_lost" and Interference names the pair as not computed.
+   - **parked/bool-sewn e41910b4ba** = that + four commits: common_of_pieces ("occt_sewn": the pieces inside the other part, sewn; kept only closed, valid,
+     right by points); an overlap missing beside others found ("occt_part"); the same retry for a Shell's own overlap (quick_boolean); the synthetic test
+     a_chamfered_tubes_shell_isnt_lost_with_its_overlap (kernel shell.rs; an error today, right 6,123.2775 mm3 and 14 faces).
+     First compile and tests: unit bool-outmac on ymini2 after STK END and MAC END -> c2/outs/g2/mac.out "OUTMAC END".
+     GATE, not started: `bash c2/outs/g2/go.sh <sha>` as a unit, after a rebase -> "OUTS END".
+   - **parked/bool-groups 482d5486c2** (on main; its own gate): MOTOR-MOUNT-JACK 59/73 FACES. The same body, 11,142.1385 mm3; its seven oval hole walls stay in
+     four pieces each, for unify is all or nothing and its fallback keeps every periodic pair apart. Now only the group that merges wrongly stays apart.
+     Want 31 faces, as many as surfaces. Neither 59 nor 73 is likely live's: live2 asked 05:11 with made-up tubes (SHELL-TUBE-OVAL-HOLES).
+   - PROOF, here only: unit bool-ovc (c2/ovl/ov/go.sh) builds six drivers on spark after ws.ss2 -> ov/go.out: "OVC KNOWN" (de7b0b7f want 1,196.13; ca6165a9
+     about 190 mm3, or named), tubes a 6161.2958/12 faces, b 6893.0208/12, h 6123.2775/14, the jack at 1 mm 31 faces, "OVC TUBES", "OVC SEQ", all pairs,
+     "OVC END"; then python3 c2/ovl/ov/cmp.py. Drop common_of_pieces if it never gives a body. A pair that had a volume and is now only named: the lead first.
+   - PROBES: unit bool-why -> c2/ovl/why.out "WHY END"; bool-ovl2 asks 308 empties by points -> c2/ovl/all2.log "OVL2 END".
+   - RIMS (CUT-HOLE-RIM-TWO-EDGES): a rim closed beside the seam with a two-point chord joins as the arc it stands for (chord_joint, rounded_chord). TO DO:
+     the 52 holes give 106 edges as live (c2/rim2/ex.py, tan.py), then the full gate. A Cut or Union going Ok to Error: the lead.
 00a3. CORE'S STACK (parked/core-corners): ITS GATE IS QUEUED behind the sealed hollows' (unit bool-corn, c2/corn/gate.sh -> gate.out "CORN END"): cli-main of
    that gate against main's tree + the stack (tag bool-corn-gate): every body of 138 documents (walk2.diff, by name), all 3,328 recorded fillet picks
    (edge.log, face.log), times0-2. Differences go into the relay file for core.
@@ -186,17 +178,14 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 ## WAITING UNITS (start nothing twice)
 - bool-g55f: 0055's gate, see 0b. New parts joined (the join check under 5 % of OCCT-made unions' processor time) and times0-7 (all 231 documents);
   g55-verdict.py ends it with GATE55 GREEN or NOT GREEN by part. The parts themselves have not run. Unions still unlike go into the ticket by name.
-- (bool-newton2 has ended: parked/bool-newton now c7778706ce, clippy repaired but not rerun; the Mac tested 93cb5e9388 only: brep green, CLI
-  built. The rail's 32 Shells: same results, NOT faster (510 -> 503 s). The union of 90 slabs wants 5 rounds of merged vertices (1395, 1792, 3994,
-  446, 80 groups), then "two edges leave a vertex in one direction"; more rounds are slower. Next: decline where hundreds are found in round 0,
-  and why the slabs' vertices are 1e-5 apart. c2/newton/{nm,diag-3,diag-12}.err. Later release.)
+- The rail's 32 Shells (parked/bool-newton c7778706ce): same results, not faster; 90 slabs want five rounds of merged vertices. Next: decline where
+  hundreds are found in round 0; why the slabs' vertices are 1e-5 apart (c2/newton/{nm,diag-3,diag-12}.err). Later release.
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 
 ## WORKTREES (exactly three)
-- bool-coreg (f3a10e43c0): core's gate; remove when it has ended. Then g55c makes bool-loose, gouts bool-regroup.
-- bool-soon (6b9c6d4065 = parked/bool-stack3): keep clean until bool-stk has started. The header links in c2/ball/inc,
-  c2/g/inc, c2/g/inc2 point at it: repoint them before it goes.
-- bool-newton (c7778706ce = parked/bool-newton): also borrowed for handoff lands and the slit land.
+- bool-coreg = branch bool-seal2 88b475e0a2: untouched while bool-sealmac and bool-seal's gate run.
+- bool-soon = detached 917f086ebc: clean until STK END; then bool-outmac moves it. The header links in c2/ball/inc, c2/g/inc, c2/g/inc2 point at it.
+- bool-newton = branch bool-shellstack 917f086ebc: also borrowed for handoff landings (c2/cl/hoNNN.sh).
 
 ## BRANCHES (all pushed)
 - **parked/bool-stack3** = 77f1dda76a + one tmp commit (slit + round; drop it once both landed) + H, F, sculpt and
@@ -222,7 +211,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
   (bb6227d88c) goes into a gate after H and E.
 
 ## WAITS FOR LIVE2 (live/REQUESTS.md, 12-27 09:02 and 11:09; 12-26 07:58 part C)
-SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck rule.
+SHELL-LOFTMIR-1MM-RIM-TWICE, the neck rule; 12-28 05:11: SHELL-TUBE-OVAL-HOLES (faces of a tube's oval hole walls).
 
 ## NEXT, WHEN NOTHING ABOVE IS READY
 - Made-up Shells for the gate for good: about 5 mirrored cone parts and 5 to 7 touching walls from c2/hol/b, once
