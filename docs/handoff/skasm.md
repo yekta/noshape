@@ -1,9 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 08:22 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 08:19 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 
-## Now (12-28 08:22): the two mate P1s for v0.4.121
+## Coding order (lead, 12-28 ~08:16)
+"Don't stand still while runs wait: there is coding left that needs no run." In order, one branch, tested together; a run that reports comes first; v0.4.120 is
+published, so green work may land:
+1. SKETCH-CENTRE-ON-CIRCLE-FOLDS: coded, 2b8ee30f6a on agent/skasm-cs, not tested yet (skasm-sk2 on spark tests it).
+2. SKETCH-ARC-PROFILE-DRAG: 773f15a1cb on agent/skasm-arcdrag, right for the recorded sketch by its trace so far; the test's variant without Equal and Vertical ends
+   10 mm off in 20 steps. Read skasm-arc's ARC.log (CASE / PROBE / AT lines; it waited for vibe2's one build slot at 08:18), fix, then bring it onto agent/skasm-cs.
+3. TANGENT-TILE-ON-LINE, ARC-CENTRE-DRAG, MIDPOINT-SNAP-8PX: on main and in v0.4.120, nothing left to code; one app play each is in spark's asm1 ticket.
+4. Then my next open tickets in docs/TICKETS.md, wrong result first. Looked at 08:20 and not codable now: HORIZONTAL-MOVES-OTHER, POINT-PLUMB-WITH-CORNER,
+   DROP-BESIDE-CIRCLE-TOP, EDITED-DIMENSION-DELETED, POINT-ONTO-CIRCLE-TOP, UNSOLVABLE-LINE-STRETCHED (wait for live2), TEXT-LETTER-HOVER-WHOLE and
+   TEXT-DELETE-COUNT (no rule), ASM-INSERT-DROP-ANCHOR-SPLINE-PART (no rule for live's loose box), Infento's rest (after whole4). Not looked at yet:
+   SKETCH-EDGE-BEHIND-EDGE against agent/skasm-after, LINE-END-ONTO-ELLIPSE-SPOT, SKETCH-TEXT-FEATURE-REGION-KINDS, dimown-radius/-diameter in the app.
+
+## Now (12-28): the two mate P1s for v0.4.121
 
 - **ASM-FASTENED-SPLINE-SIDE: coded** on agent/skasm-cs (its tip, one commit, not compiled yet). Cause: over a face's first
   move `choose` (crates/assembly/src/assembly/inference.rs) shows the face's own centre; a B-spline side has none, so ours
