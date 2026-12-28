@@ -6982,4 +6982,69 @@ el466 (ruling), polygon count (live's 0.1 mm) and hm1220-sk3r-label2 (half a pix
 
 Updated 2026-12-28 08:28 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
+## Before that, 12-28 16:12
+- **Landing candidate: agent/skasm-textcorner 0d212c5461** (worktree skasm-dev, sparse, clean; land from skasm-next). On top of c50eaa1f4d: arc tiles 4b977b41ef, two mended tests 9ed134803c, fillet at the other end of a pulled line 03e0d95bf5 (s175), text on a rectangle's corner 0d212c5461 (text-end3 s444). The last three commits have NOT been built or run yet. Sha to the lead by 20:00 UTC (the land queue takes about 2 h).
+- **Results so far:** dev3 (51568dd81e): solver, scene, clippy green, takes 0 worse and 4 better than main; its editor subset 328 ok, 1 red. dev4 (arctile): build ok, `glyph tile row constraint` 181 ok, 2 red. Both reds are the tests' own faults, mended in 9ed134803c: the text tile's right-click (didn't wait for the pick) and the chamfer strip (other tiles over its gaps; my reading, its new assertion prints all tiles). dev4's takes and clippy still ran at 16:10. dev5 (on arctile): model's text and sketch tests 62 ok; the ops tests did NOT build (rc 101, 16:09: rustc on the ops test binary ended without a compile error in the log, see ~/agents/skasm-next/D5.log, probably the short memory; not confirmed), so ops' text and sketch tests are still to run: dev5.host.sh again, once vibe2 is quieter. dev2's whole editor run was terminated at 730 of 1536 (16:03, vibe2 short of memory; cause not confirmed).
+- **Units on vibe2, one after the other** (output /root/tmp/skasm/NAME.txt): skasm-sk1 (solver tests of 03e0d95bf5, own dir ~/agents/skasm-sk), skasm-dev6b (dev6.txt: build, the two mended tests, scene, solver, 155 takes against T3-dev, clippy, editor subset; syncs the worktree skasm-dev when it starts, so leave agent/skasm-textcorner checked out there), skasm-dev7 (the other 339 takes, all 492 against main's st1-run.txt with cmpt.py, the editor tests that haven't passed yet), skasm-neg8 (the three new tests must FAIL without their fixes; puts the sources back, but touch the files before the next build).
+- **Then land:** in skasm-next `git checkout -B agent/skasm-land1 agent/skasm-textcorner`; `python3 /root/tmp/skasm/landdocs.py SHA ROOT` makes every docs edit (ticks, SKETCH-PROFILE-SIDE-SHIFT, SKETCH-TEXT-ON-RECTANGLE-CORNER, the interaction-feel row); it ticks SKETCH-ARC-PROFILE-DRAG, so only if s170 and s175 match in dev6's takes. Docs go alone from a docs worktree. One line to qa. If a new commit is red, land the last green one below it.
+- **s175 solved:** the line's end POINT is pulled there, not the line. Live keeps the upper fillet whole, which alone gives its numbers.
+- **s180 and s195 stay different** (the bottom pulled by its middle): live shifts it sideways by 0.351 of the way down (2.80 of 7.99, 2.13 of 6.06), whatever the pointer does along it. Upper corner's sharp point and fillet centre stay. Weighted sums of squares taken step by step come within about 2 %, no unweighted one does (s180d.py, s180e.py). Not coded; live2 asked in REQUESTS.md (16:05).
+- **Stopped by me:** skasm-arc6 and skasm-cs5 (dev7 does their work). neg follows skasm-two on spark; neg syncs skasm-next. fs2a, fs2b, br3, br4, br6 still wait for spark's slot, whole4 runs on ymini2.
+- Known, not targets: sktools-fillet s292 (a fillet over a fillet), us201-extend-to-used s62.
+- Clean up too (mine): vibe2 ~/agents/skasm-sk, skasm-next/{player.dev*,D3*..D7*,T4*..T7*,t4-*,t6-dev,t7-dev,ok7.lst,left7.lst,src/*.tmp.lst}; local /root/tmp/skasm/{neg8tree,ldtry,ldtry0,dev4tree}.
 
+## 12-28 15:47
+
+**Landing candidate: agent/skasm-dev c50eaa1f4d** (sparse worktree skasm-dev; land it from skasm-next, a full checkout: `git checkout -B agent/skasm-land1 agent/skasm-dev`).
+- dev3 (vibe2, on 51568dd81e): build, solver 82 + 304, scene 746, clippy green; 153 takes: 124 match, against main's run (141 shared) none worse, 4 better
+  (chafree now matches in both takes). Its UI subset still ran (dev3.txt, "UI rc", DEV3END).
+- dev2 (vibe2, whole editor suite on the commit before): one red so far, `a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text`: the TEST's fault
+  (the test sketch opens in the slanted view, so the box's line slopes away from its tile). Fixed in c50eaa1f4d (Top view; the rim is 7 px from the line, the
+  limit now 7.5). Not run yet: dev4 runs it.
+- **dev4** (unit skasm-dev4, dev4.txt, DEV4END; starts when dev3 ends): builds agent/skasm-arctile as it is then, UI tests `glyph tile row constraint`, the takes with
+  Show constraints on (showcons.lst + arcprofile) with the new player and dev3's, clippy. **dev5** (dev5.txt, DEV5END; after dev4's build): `text sketch` tests of ops
+  and model, instead of spark's skasm-two (when dev5 has reported: stop skasm-two and its spark ticket by its exact pid).
+- dev2, dev3, dev4, dev5 green → land, sha to the lead by 20:00 UTC, tickets with edits2, one line to qa. main moved much in part-studio-ui; merges clean.
+
+**SKETCH-ARC-PROFILE-DRAG s170 is found** (ticket SKETCH-TILE-ROW-COVERS-CURVE, landed bdfc95bc3d): with Show constraints on ours centres every outside row of tiles 20 px
+off, so a row of two (Tangent, Symmetric) lies over a rim that faces sideways and takes the press. Live's rule: the row's middle is 10 + 10·n·|nx| + 10·|ny| px
+off (n tiles DRAWN); exact for points with 1 to 5, slot caps, circles, slanted lines, lone slanted arcs.
+- **agent/skasm-arctile 4b977b41ef** (on c50eaa1f4d): arcs. Test `an_arcs_row_of_tiles_leaves_its_rim_to_a_press`. If dev4 is green and no take worse, land it WITH the
+  candidate and say to the lead that s170 is right too. By hand still: the test must fail without the fix.
+- **agent/skasm-linetile a757a7c758** (on arctile): the same for upright lines; no recording has two drawn tiles on one, so it waits for live2 (asked in REQUESTS.md 15:46).
+- Not settled: an arc with exactly two Tangents (also a sketch fillet's arc) is taken for a slot's cap, its row inside.
+
+**What is left of ARC-PROFILE-DRAG: s175** (the bottom line pulled 6, -6): in live the lower fillet goes along with the line (centre +5.45, -6.04) and the free arc's
+centre hardly moves (+1.07, -1.83; r 28.1 → 30.2; its top end stays). Ours keeps the lower fillet's x and swings the free arc's centre by (-9.4, -3.0). The sums of squared
+moves are near equal (ours 219, live 222), so it is about weights: `drag_weights` in crates/sketch/src/solver.rs, where `follows(e)` only makes the fillet light.
+Live's other pulls of the same profile, to check a rule against (free arc's centre / lower fillet's centre): s180 (0, -8 at x -40): (1.84, -3.35) / (2.53, -7.99);
+s195: (1.39, -2.52) / (1.92, -6.06); s185, the free arc's own rim by (-7, 1): centre stays, r 35.0; s170, the rim: (-13.56, -3.87) / (-2.47, -7.06); s200: (-9.0, -3.36) / (-0.91, -6.24),
+r stays 28.098. Next: a small Python model of the least-squares step, one rule for all of them, before any code.
+
+The other runs are as at 15:37 (spark far behind: br3, br4, br6, tick, arc6, neg, cs5, two; whole4 on ymini2, its waiter ended at 2 h, the unit goes on).
+New to clean up later: /root/tmp/skasm/{dev4tree,tilescan.py,tilescan2.py,cmpt.py,showcons.lst}; vibe2 agents/skasm-next/{player.dev4,t4-dev,t4-old,D4*,D5*,T4*}, src/showcons.tmp.lst.
+
+## 12-28 15:37
+
+**Landing (shas to the lead by 20:00 UTC: arc profile drag, centre-on-circle, edited dimension deleted, chamfer drag first): agent/skasm-dev 51568dd81e** (worktree skasm-dev, sparse: never land from it). It is land1 with these changes: without 60e914e3e2 (hm1223-feel-hook s240 no better with it: its own rule), with 88e70d10d7's TEXT-LETTER-HOVER-WHOLE, the two test changes, and **51568dd81e** (solver.rs: the arc of a dragged fillet corner goes along when both lines end loose; ours moved the far ends 0.7 mm, a real fault, not the test's).
+- **skasm-dev3** (vibe2, dev3.txt, DEV3END, waiter bqu5b7ov0) tests that tip. Done, green: build, solver 82 + 304, scene 746 of 746 (the filleted corner too). To come: the 153 takes against T3-new.txt, clippy, part of the UI tests (D3-ui.log).
+- **skasm-dev2** (dev2.txt, DEV2END, waiter b7x7cvzgh): the WHOLE editor test run on the tip before 51568dd81e and still with 60e914e3e2. Its scene red is the filleted corner, fixed since.
+- **When both are green and no take is worse:** in skasm-next (full checkout) `git checkout -B agent/skasm-land1 agent/skasm-dev`, land.sh from there, sha to the lead, `tk.py docs/TICKETS.md < /root/tmp/skasm/edits2` (put the sha for LANDSHA; DIM-CURVE-OWN-POINT and ARC-PROFILE-DRAG are left out of it, neither is settled), a line to qa. arc6 and neg sync skasm-next when they start.
+- **tile3 is done:** the branch against the build of 12:47: 116 -> 122 of 153 takes match, none worse. Against main's st1-run.txt, on the 141 takes both have, none worse either (rare-edit 67 -> 101 states, text-end3 281 -> 317). Left: hm1226-text-end3 s444 (20.2393 live, 21.7701 ours), rare-edit s169 (0.0001 mm).
+
+**SKETCH-ARC-PROFILE-DRAG: the solver's part works, the take still doesn't move at s170.** Replayed with copies of the take (vibe2 agents/skasm-next/vara.py, varb.py, binary player.new = land1):
+- The press as recorded, or 1 or 2 px lower, or 3 px higher: nothing moves, as on main. Pressed 12, 25, 50 or -25 degrees along the rim: the pull goes as live's, the worst point 1.6 mm off (the small mirrored fillets).
+- So something at the arc's middle takes the press. By reading, the arc's constraint tile or its 5 px margin (Show constraints is on from step 8); not traced. v0.4.120's app stops at the same step.
+- Live drags the arc from there, though live's rule (behaviours.md 55114) lets a tile take a drag up to 5 px outside it. So live's tile probably stands elsewhere than ours; where is not known. I was looking for live's screenshot hm1224-ses-arcprofile--t1-s170.png (background `find`, bipga2vlk) to read the tile's place by script. Not found: ask live2 for the arc's tile places (Show constraints on, a mirrored arc) and don't guess one.
+- s175 (the bottom's pull): from 8 mm off at the top to under 1 mm; the left fillet's arc stays 5 mm off, the free arc's centre 10 mm.
+- For the landing: tell the lead this plainly. The pull is right off the tile, not at the arc's middle with constraints shown. Don't tick the ticket; write the tile as its own ticket before coding it.
+
+**Runs** (unit; output in /root/tmp/skasm; a waiter ends after 2 h though its unit goes on): br4 and br6 (spark, tick/br4.out, tick/br6.out) have lost their waiters, units still waiting; what they play:
+- skasm-br4 spark, tick/br4.out, BR4DONE v0.4.120's app: cs105-normal-edge (CONSTRAINED-SURFACE-NORMAL-EDGE), sketch-split-at-crossing (SKETCH-SPLIT-PERPENDICULAR-AGAIN), sp154c-tangent-arcs (MEASURE-ARCS-MIN-MAX), hm1224-dimown-radius and -diameter t1, t2 (TAKES-1225-SKETCH).
+- skasm-br6 spark, tick/br6.out, BR6DONE the same app: 16 asm433 takes (ASM-MATE-DRAG-433), cp465-paste-constraints (DEPTH-0157), hm1218-vperp, -vperp2, -bracket (SKETCH-LINE-FROM-EDGE-VERTICAL).
+- skasm-two, -arc6, -neg, -cs5, -br3, -tick (spark) and -whole4 (ymini2) wait as before. neg's waiter is gone. The lead set spark's waiting build tickets aside at about 15:02 (~/.build-q-aside, mine too) for lead-toolsearch: leave that alone. tile3 has reported before two: at 16:00 stop two and run only its TEXTS and MODEL parts where a machine is free.
+- arc6 and neg sync skasm-next when they start: keep that tree at land1 or a compiled successor.
+
+**The list of 14:51:** 4 TEXT-LETTER-HOVER-WHOLE coded (88e70d10d7, not run). 7 can be ticked. 8 SPEED-ASM-OPEN: no code changed; left is the first opening of asm-scissor-lift (fillets on one thread: core's, who has fillet work in flight); infento's 13 s against 9 to 11 is under the 2x we act on. `solid_inside_out` already integrates to 5 % only; a shortcut by kept faces would miss a Draft that turns a part inside out, so not done. 1, 2, 3, 5, 6 as below.
+**Ticket edits ready (edits2 has these and the landing's ticks; use edits2):** `python3 /root/tmp/skasm/tk.py docs/TICKETS.md < /root/tmp/skasm/edits1` (TEXT-LETTER, ASM-INSERT ticked, SPEED-ASM-OPEN to core); not landed; add the lines for what the runs settle (format NAME|x or -|note).
+**Clean up later, also mine:** worktree skasm-dev; vibe2 agents/skasm-next/{player.dev,player.dev3,D2*,D3*,U1.log,t3-*,T3-*,vararc,vara.py,varb.py}, local arcp, vara.py, varb.py; spark keep/skasm/br2/{out4,out6}; local br4out, br6out, t.test.md.

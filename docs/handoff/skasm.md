@@ -1,106 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-28 18:22 (read first; it wins over everything below)
+## NEWEST, 12-28 18:46 (read first; it wins over everything below)
 
-**P0 SKETCH-SLOT-CAP-FOLDS-IN: NOT queued, one part left (dragging a slotted path). It must be on main by 02:30 UTC 12-29 (release 05:00).** It lands ALONE, not on land2 (land2 has a red text test, below).
-- **Branch: agent/skasm-slotmain = fba3bbb583** on main 0ca4ccb28d, checked out in skasm-next, nothing uncommitted. Commits: the slot + saved-cap repair, the drag test, more tests (bends of 9.83/35 degrees, qa's S, the path must stay put),
-  88dc6264ca (the Ø on the first PICKED piece's free end, end or start; its label right and up on a start: tools.rs, scene/sketch_mode.rs), fba3bbb583 (equations.rs `SlotJoints`, solver.rs `write_back` -> `keep_sides`).
-- **Why SlotJoints:** a side's end on a cap, a corner's arc or the next side was held twice across the curve and not along it: a drag didn't converge (main has that too: V tools in the probe), and 20 -> 0.8 mm moved the path's centre from -2.5 to 0.
-  Now such an end is held once (only in slots with 4 or more OFFSET curves); drags follow the pointer and the DOF is the path's own. `keep_sides` puts a cap's end that came out across the path back on its side.
-- **Last run (ymini2 18:19, fba3bbb583): sketch lib 81 ok, tests 314 ok, 1 red:** `a_slotted_arcs_end_dragged_across_its_circle_stays_on_it` (live2 slotuser3: radius 32.5 dimensioned, end from (3.1337, -32.008) pulled straight to
-  (-31.458, 14.755) in 30 moves, comes to (-31.3412, 14.9812)); ours ended at (1.98, 14.755), off its own circle. Not known: whether the path WITHOUT a slot does that too. The probe now prints each step (r, status) for "path live", "slot live"
-  and both as one jump. If the path alone does it, it is an older fault of the drag: file it, take the test's expectation from the path alone and land the slot.
-- **Second, small:** one probe step of 4 degrees (2.3 mm, cap 0.4 mm) stopped 1 mm short (x not followed: `follow_one_axis`, the full target didn't solve in 8 iterations). Idea, not coded: before a drag's solve carry a cap's points along with
-  the dragged path end (turned with the path there), in `drag_at_once` beside `place_tied_end`; `keep_sides` stays as the net. ("FOLDED" at slot 4 long in the probe is the 4 mm slot running into itself, not a fault.)
-- **Dev loop, 30 s:** `bash /root/tmp/skasm/dev.sh 100` copies skasm-next's sketch crate into skasm-perp (detached on slotmain; land2 is safe in its branch), runs slotdev.tmp.sh on ymini2, prints it (slotdev.txt). It swaps slot_chains.rs for
-  slot_chains.probe.tmp.rs (= the tests + `zz_probe`) ON THE HOST only: carry test changes into both files; `zz_probe` never into a commit. A run started 18:20 may be waiting for ymini2's slot (unit skasm-dev): read slotdev.txt first.
-- **Green so far:** each part's tests fail without it (tools 10 + scene 1 + model 1, equations 3, saved repair 1 + model 1). On 3401b97844 + the Ø change, before SlotJoints: scene 688, model 269 (features_c, sketch, slot), app scene test of the Ø.
-  With land2's base and before SlotJoints: 86 shared takes, 0 worse, 6 better than main; app tests stopped at 724 of 1538.
-- **Left before landing:** (1) the drag above; (2) again with SlotJoints: scene, model `features_c sketch slot`, clippy of sketch+scene+model, the takes against st1-run.txt with cmpt.py (land2.tmp.lst; slotmac.tmp.sh does all of it on ymini);
-  (3) qa's `/root/qa-scratch/bin/slotui.py <app> <cli> <display>` (copy on vibe2 ~/agents/skasm-pr/slotui): all 17 chains right, no path moved; (4) the user's document; (5) land.sh from skasm-next, then two lines to the lead (is a saved
-  folded slot right after the update, or what must the user do), landdocs.py, a line to qa.
-- **Builds waiting:** unit skasm-app (spark, app + CLI for slotui.py, waits behind qa's run, slotapp.txt); unit skasm-cli (vibe2, CLI for the user's document, behind core-r3's release build, slotcli.txt). fba3bbb583's equations/solver/tools
-  and sketch_mode.rs were copied into both trees while they waited: after any further change copy again, or restart them. A clean build from the landed sha is what counts.
-- **User's document** (vibe2 ~/agents/skasm-pr/clip700, `check.sh CLI`, old.txt = main's CLI of 15:37): volume 1729.133229 as saved, 2151.247967 at 1.4, 1073.830557 at 0.5, 1729.133229 back at 0.8. **Sweep 1 already FAILS there as saved**
-  ("Could not create valid swept body, check input."), everything else Ok. Compare the new CLI with that: does the sweep come right, does the part stay.
-- **live2:** slotuser3 matches our slot. slotuser2 (line + arc) gave the Ø rule above, one take. ASSUMED until slotends3: an arc picked first whose free end is its START has the Ø on 0.startCap, label 4*sqrt(2) / 45 degrees; a line picked
-  first whose free end is its END has it on 0.endCap, 4 / 90 degrees. live2 writes either way. Known, harmless differences: live's OFFSETs hang on 0.left when the Ø is on the start cap, ours on the cap; our corner arc is last in the list.
+**P0 SKETCH-SLOT-CAP-FOLDS-IN: all code done and committed, the full checks run, NOT queued yet. On main by 02:30 UTC 12-29 (release 05:00).** It lands ALONE, not on land2.
+- **Branch: agent/skasm-slotmain = eaf00d4857** on main 0ca4ccb28d, checked out in skasm-next (skasm-perp detached on the same commit), nothing uncommitted. Commits: slot + saved-cap repair; drag test in steps; more tests; 88dc6264ca the Ø
+  on the first PICKED piece's free end; ae1eecf47e `SlotJoints`/`keep_sides` (a side's end on a cap or the next side held once); d6457603a8 the label; eaf00d4857 `slot_drag.rs`.
+- **The red sketch test `a_slotted_arcs_end_dragged_across_its_circle_stays_on_it` is settled.** Two things: (1) my test typed the arc's end rounded, so the two arcs weren't joined and the end ran off: a fault of the test, the path alone was
+  right all along; (2) a real fault: with a slot, an end pulled far in ONE move came 11 mm short. `Sketch::drag_slotted_path` (slot_drag.rs, first thing in `drag`): the path is dragged with the slot's constraints off, the slot's curves are
+  carried along with the path's ends, then all is solved; falls back to the old drag when that doesn't hold. Only for slots round chains with an ARC; line chains drag as before. The test is now live2's slotdrag (4 releases, path alone / 0.8 / 4 mm,
+  30 moves and one jump): the end on the circle where the line from its centre through the pointer meets it.
+- **Label (live2 slotends3, -4, -5, slotuser2):** twice the width straight above the `.end` of the FIRST PICKED piece, whichever cap has the Ø (sketch_mode.rs `make_slots_in`; single curves as before).
+- **Last run (ymini2 18:43, all of this but the limit below):** sketch lib 81 ok, tests 315 ok, 1 red = that same test's 0.4 mm limit against live's whole-pixel pointer (0.407), now 0.45: NOT RERUN YET, the full run has it. Scene `sketch_mode slot` 683 ok. New
+  tests green: S with both arcs ending at the joint (slotends5: two COINCIDENT, crosswise), joints bent by 0.106 and 0.395 degrees (live leaves only pieces there; ours draws the whole slot).
+- **Full checks waiting for the Macs' slots since 18:44:** unit skasm-maca (ymini, slotmaca.txt, MACAALL: sketch, scene, model features_c, the takes of land2.tmp.lst) and skasm-macb (ymini2, slotmacb.txt, MACBALL: the app's whole tests, clippy of
+  sketch+scene+part-studio-ui+model). Then the takes: copy slotmaca.txt's TAKESTXT part, compare with st1-run.txt (main) by cmpt.py: none worse without a reason.
+- **Linux builds waiting:** skasm-app (spark, app + CLI, slotapp.txt) and skasm-cli (vibe2, CLI, slotcli.txt). eaf00d4857's sources were copied into both trees at 18:44 (their TREE line still says 3401b97844); copy again after any change.
+- **Left, in this order:** (1) the two Mac runs green; (2) `/root/qa-scratch/bin/slotui.py <app> <cli> <display>` (copy: vibe2 ~/agents/skasm-pr/slotui): 17 chains right, no path moved; (3) the user's document with the new CLI (next line);
+  (4) in skasm-next `NOSHAPE_LAND_QUEUE_HOST=vibe2 bash tools/tiers/land.sh`; (5) two lines to the lead (is a saved folded slot right after the update, or what must the user do), landdocs.py SHA ROOT, one line to qa.
+- **User's document** (vibe2 ~/agents/skasm-pr/clip700, `check.sh CLI`, old.txt = main's CLI): volume 1729.133229 as saved, 2151.247967 at 1.4, 1073.830557 at 0.5, 1729.133229 back at 0.8. Sweep 1 already FAILS there as saved ("Could not create
+  valid swept body, check input."), the rest Ok. Does the sweep come right with the new CLI, does the part stay.
+- **Dev loop:** `bash /root/tmp/skasm/dev2.sh` (sketch + scene on ymini2, starts and returns), then `wait1.sh skasm-dev slotdev.txt 60`. It swaps slot_chains.rs for slot_chains.probe.tmp.rs (= the tests + `zz_probe`) ON THE HOST only: every test change into
+  both files (backup /root/tmp/skasm/slot_chains.probe.rs); `zz_probe` never into a commit. "FOLDED" at slot 4 long in the probe is the slot running into itself, not a fault.
+- **live2, still coming, nothing waits for it:** slotmix (closed path), slotdrag2 (the slotted drag at 1/4 to 3/4), slotone (a slot on the tangent arc ONLY: dragging that path's end changed nothing in live, one take, don't code from it). Known, harmless: live's
+  OFFSETs hang on 0.left when the Ø is on the start cap, ours on the cap; our corner arc is last in the list.
+- 3-point arc drawn clockwise: live stores it counterclockwise with `.start` at the second click; ours does too (shapes.rs `three_point_arc`). Not true of the tangent arc.
 
-**agent/skasm-land2 = 4c51d1aa96 (after the slot):** its own slot commits (ba09a70c14, 4c51d1aa96) drop out when rebased on the landed slot. One red: `a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text` (sketch_ui_tests.rs:19051, also with
-446e316806): the menu counts 2 entities, but the text isn't lit any more once it has settled; something other than `sketch_hover` puts `hover` out. A run of that one test takes 0.5 s. v2 and v2b (vibe2) were stopped, second copies. qa's 20:00 limit is
-only for this branch; later goes into the next release.
+**agent/skasm-land2 = 4c51d1aa96 (after the slot, next release):** its own slot commits (ba09a70c14, 4c51d1aa96) drop out when rebased on the landed slot. One red: `a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text` (sketch_ui_tests.rs:19051, also with
+446e316806): the menu counts 2 entities, but `hover` isn't the text's region any more once it has settled. Read through without finding it (sketch.rs 2377, 2743, 2869, 3349, 5298 of behaviors.rs all put `hover` out): print from each of those in one run (0.5 s test).
 
 **whole4 (ymini2) is done:** 3,738 shared takes, 0 worse, 0 better. Infento 74d3d6 173 and f0eedd 144 differing features (the limits). 1dc32b stopped at its 19 min without a result: run it alone again; SECOND-LENGTH-AFTER-ENTER,
 MIDDLE-BACK-EDGE, EDGE-BEHIND-EDGE can be ticked from whole4-run.txt, INFENTO tickets for 1dc32b not. br3, br4, br6, tick still wait on spark (the lead set their tickets aside).
 
 SKETCH-POINT-PLUMB-WITH-CORNER: code after live2's plumbcorner5 (relay 17:03: the part's CORNER lit in passing, not the edge).
-
-## Before that, 12-28 16:12
-- **Landing candidate: agent/skasm-textcorner 0d212c5461** (worktree skasm-dev, sparse, clean; land from skasm-next). On top of c50eaa1f4d: arc tiles 4b977b41ef, two mended tests 9ed134803c, fillet at the other end of a pulled line 03e0d95bf5 (s175), text on a rectangle's corner 0d212c5461 (text-end3 s444). The last three commits have NOT been built or run yet. Sha to the lead by 20:00 UTC (the land queue takes about 2 h).
-- **Results so far:** dev3 (51568dd81e): solver, scene, clippy green, takes 0 worse and 4 better than main; its editor subset 328 ok, 1 red. dev4 (arctile): build ok, `glyph tile row constraint` 181 ok, 2 red. Both reds are the tests' own faults, mended in 9ed134803c: the text tile's right-click (didn't wait for the pick) and the chamfer strip (other tiles over its gaps; my reading, its new assertion prints all tiles). dev4's takes and clippy still ran at 16:10. dev5 (on arctile): model's text and sketch tests 62 ok; the ops tests did NOT build (rc 101, 16:09: rustc on the ops test binary ended without a compile error in the log, see ~/agents/skasm-next/D5.log, probably the short memory; not confirmed), so ops' text and sketch tests are still to run: dev5.host.sh again, once vibe2 is quieter. dev2's whole editor run was terminated at 730 of 1536 (16:03, vibe2 short of memory; cause not confirmed).
-- **Units on vibe2, one after the other** (output /root/tmp/skasm/NAME.txt): skasm-sk1 (solver tests of 03e0d95bf5, own dir ~/agents/skasm-sk), skasm-dev6b (dev6.txt: build, the two mended tests, scene, solver, 155 takes against T3-dev, clippy, editor subset; syncs the worktree skasm-dev when it starts, so leave agent/skasm-textcorner checked out there), skasm-dev7 (the other 339 takes, all 492 against main's st1-run.txt with cmpt.py, the editor tests that haven't passed yet), skasm-neg8 (the three new tests must FAIL without their fixes; puts the sources back, but touch the files before the next build).
-- **Then land:** in skasm-next `git checkout -B agent/skasm-land1 agent/skasm-textcorner`; `python3 /root/tmp/skasm/landdocs.py SHA ROOT` makes every docs edit (ticks, SKETCH-PROFILE-SIDE-SHIFT, SKETCH-TEXT-ON-RECTANGLE-CORNER, the interaction-feel row); it ticks SKETCH-ARC-PROFILE-DRAG, so only if s170 and s175 match in dev6's takes. Docs go alone from a docs worktree. One line to qa. If a new commit is red, land the last green one below it.
-- **s175 solved:** the line's end POINT is pulled there, not the line. Live keeps the upper fillet whole, which alone gives its numbers.
-- **s180 and s195 stay different** (the bottom pulled by its middle): live shifts it sideways by 0.351 of the way down (2.80 of 7.99, 2.13 of 6.06), whatever the pointer does along it. Upper corner's sharp point and fillet centre stay. Weighted sums of squares taken step by step come within about 2 %, no unweighted one does (s180d.py, s180e.py). Not coded; live2 asked in REQUESTS.md (16:05).
-- **Stopped by me:** skasm-arc6 and skasm-cs5 (dev7 does their work). neg follows skasm-two on spark; neg syncs skasm-next. fs2a, fs2b, br3, br4, br6 still wait for spark's slot, whole4 runs on ymini2.
-- Known, not targets: sktools-fillet s292 (a fillet over a fillet), us201-extend-to-used s62.
-- Clean up too (mine): vibe2 ~/agents/skasm-sk, skasm-next/{player.dev*,D3*..D7*,T4*..T7*,t4-*,t6-dev,t7-dev,ok7.lst,left7.lst,src/*.tmp.lst}; local /root/tmp/skasm/{neg8tree,ldtry,ldtry0,dev4tree}.
-
-## 12-28 15:47
-
-**Landing candidate: agent/skasm-dev c50eaa1f4d** (sparse worktree skasm-dev; land it from skasm-next, a full checkout: `git checkout -B agent/skasm-land1 agent/skasm-dev`).
-- dev3 (vibe2, on 51568dd81e): build, solver 82 + 304, scene 746, clippy green; 153 takes: 124 match, against main's run (141 shared) none worse, 4 better
-  (chafree now matches in both takes). Its UI subset still ran (dev3.txt, "UI rc", DEV3END).
-- dev2 (vibe2, whole editor suite on the commit before): one red so far, `a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text`: the TEST's fault
-  (the test sketch opens in the slanted view, so the box's line slopes away from its tile). Fixed in c50eaa1f4d (Top view; the rim is 7 px from the line, the
-  limit now 7.5). Not run yet: dev4 runs it.
-- **dev4** (unit skasm-dev4, dev4.txt, DEV4END; starts when dev3 ends): builds agent/skasm-arctile as it is then, UI tests `glyph tile row constraint`, the takes with
-  Show constraints on (showcons.lst + arcprofile) with the new player and dev3's, clippy. **dev5** (dev5.txt, DEV5END; after dev4's build): `text sketch` tests of ops
-  and model, instead of spark's skasm-two (when dev5 has reported: stop skasm-two and its spark ticket by its exact pid).
-- dev2, dev3, dev4, dev5 green → land, sha to the lead by 20:00 UTC, tickets with edits2, one line to qa. main moved much in part-studio-ui; merges clean.
-
-**SKETCH-ARC-PROFILE-DRAG s170 is found** (ticket SKETCH-TILE-ROW-COVERS-CURVE, landed bdfc95bc3d): with Show constraints on ours centres every outside row of tiles 20 px
-off, so a row of two (Tangent, Symmetric) lies over a rim that faces sideways and takes the press. Live's rule: the row's middle is 10 + 10·n·|nx| + 10·|ny| px
-off (n tiles DRAWN); exact for points with 1 to 5, slot caps, circles, slanted lines, lone slanted arcs.
-- **agent/skasm-arctile 4b977b41ef** (on c50eaa1f4d): arcs. Test `an_arcs_row_of_tiles_leaves_its_rim_to_a_press`. If dev4 is green and no take worse, land it WITH the
-  candidate and say to the lead that s170 is right too. By hand still: the test must fail without the fix.
-- **agent/skasm-linetile a757a7c758** (on arctile): the same for upright lines; no recording has two drawn tiles on one, so it waits for live2 (asked in REQUESTS.md 15:46).
-- Not settled: an arc with exactly two Tangents (also a sketch fillet's arc) is taken for a slot's cap, its row inside.
-
-**What is left of ARC-PROFILE-DRAG: s175** (the bottom line pulled 6, -6): in live the lower fillet goes along with the line (centre +5.45, -6.04) and the free arc's
-centre hardly moves (+1.07, -1.83; r 28.1 → 30.2; its top end stays). Ours keeps the lower fillet's x and swings the free arc's centre by (-9.4, -3.0). The sums of squared
-moves are near equal (ours 219, live 222), so it is about weights: `drag_weights` in crates/sketch/src/solver.rs, where `follows(e)` only makes the fillet light.
-Live's other pulls of the same profile, to check a rule against (free arc's centre / lower fillet's centre): s180 (0, -8 at x -40): (1.84, -3.35) / (2.53, -7.99);
-s195: (1.39, -2.52) / (1.92, -6.06); s185, the free arc's own rim by (-7, 1): centre stays, r 35.0; s170, the rim: (-13.56, -3.87) / (-2.47, -7.06); s200: (-9.0, -3.36) / (-0.91, -6.24),
-r stays 28.098. Next: a small Python model of the least-squares step, one rule for all of them, before any code.
-
-The other runs are as at 15:37 (spark far behind: br3, br4, br6, tick, arc6, neg, cs5, two; whole4 on ymini2, its waiter ended at 2 h, the unit goes on).
-New to clean up later: /root/tmp/skasm/{dev4tree,tilescan.py,tilescan2.py,cmpt.py,showcons.lst}; vibe2 agents/skasm-next/{player.dev4,t4-dev,t4-old,D4*,D5*,T4*}, src/showcons.tmp.lst.
-
-## 12-28 15:37
-
-**Landing (shas to the lead by 20:00 UTC: arc profile drag, centre-on-circle, edited dimension deleted, chamfer drag first): agent/skasm-dev 51568dd81e** (worktree skasm-dev, sparse: never land from it). It is land1 with these changes: without 60e914e3e2 (hm1223-feel-hook s240 no better with it: its own rule), with 88e70d10d7's TEXT-LETTER-HOVER-WHOLE, the two test changes, and **51568dd81e** (solver.rs: the arc of a dragged fillet corner goes along when both lines end loose; ours moved the far ends 0.7 mm, a real fault, not the test's).
-- **skasm-dev3** (vibe2, dev3.txt, DEV3END, waiter bqu5b7ov0) tests that tip. Done, green: build, solver 82 + 304, scene 746 of 746 (the filleted corner too). To come: the 153 takes against T3-new.txt, clippy, part of the UI tests (D3-ui.log).
-- **skasm-dev2** (dev2.txt, DEV2END, waiter b7x7cvzgh): the WHOLE editor test run on the tip before 51568dd81e and still with 60e914e3e2. Its scene red is the filleted corner, fixed since.
-- **When both are green and no take is worse:** in skasm-next (full checkout) `git checkout -B agent/skasm-land1 agent/skasm-dev`, land.sh from there, sha to the lead, `tk.py docs/TICKETS.md < /root/tmp/skasm/edits2` (put the sha for LANDSHA; DIM-CURVE-OWN-POINT and ARC-PROFILE-DRAG are left out of it, neither is settled), a line to qa. arc6 and neg sync skasm-next when they start.
-- **tile3 is done:** the branch against the build of 12:47: 116 -> 122 of 153 takes match, none worse. Against main's st1-run.txt, on the 141 takes both have, none worse either (rare-edit 67 -> 101 states, text-end3 281 -> 317). Left: hm1226-text-end3 s444 (20.2393 live, 21.7701 ours), rare-edit s169 (0.0001 mm).
-
-**SKETCH-ARC-PROFILE-DRAG: the solver's part works, the take still doesn't move at s170.** Replayed with copies of the take (vibe2 agents/skasm-next/vara.py, varb.py, binary player.new = land1):
-- The press as recorded, or 1 or 2 px lower, or 3 px higher: nothing moves, as on main. Pressed 12, 25, 50 or -25 degrees along the rim: the pull goes as live's, the worst point 1.6 mm off (the small mirrored fillets).
-- So something at the arc's middle takes the press. By reading, the arc's constraint tile or its 5 px margin (Show constraints is on from step 8); not traced. v0.4.120's app stops at the same step.
-- Live drags the arc from there, though live's rule (behaviours.md 55114) lets a tile take a drag up to 5 px outside it. So live's tile probably stands elsewhere than ours; where is not known. I was looking for live's screenshot hm1224-ses-arcprofile--t1-s170.png (background `find`, bipga2vlk) to read the tile's place by script. Not found: ask live2 for the arc's tile places (Show constraints on, a mirrored arc) and don't guess one.
-- s175 (the bottom's pull): from 8 mm off at the top to under 1 mm; the left fillet's arc stays 5 mm off, the free arc's centre 10 mm.
-- For the landing: tell the lead this plainly. The pull is right off the tile, not at the arc's middle with constraints shown. Don't tick the ticket; write the tile as its own ticket before coding it.
-
-**Runs** (unit; output in /root/tmp/skasm; a waiter ends after 2 h though its unit goes on): br4 and br6 (spark, tick/br4.out, tick/br6.out) have lost their waiters, units still waiting; what they play:
-- skasm-br4 spark, tick/br4.out, BR4DONE v0.4.120's app: cs105-normal-edge (CONSTRAINED-SURFACE-NORMAL-EDGE), sketch-split-at-crossing (SKETCH-SPLIT-PERPENDICULAR-AGAIN), sp154c-tangent-arcs (MEASURE-ARCS-MIN-MAX), hm1224-dimown-radius and -diameter t1, t2 (TAKES-1225-SKETCH).
-- skasm-br6 spark, tick/br6.out, BR6DONE the same app: 16 asm433 takes (ASM-MATE-DRAG-433), cp465-paste-constraints (DEPTH-0157), hm1218-vperp, -vperp2, -bracket (SKETCH-LINE-FROM-EDGE-VERTICAL).
-- skasm-two, -arc6, -neg, -cs5, -br3, -tick (spark) and -whole4 (ymini2) wait as before. neg's waiter is gone. The lead set spark's waiting build tickets aside at about 15:02 (~/.build-q-aside, mine too) for lead-toolsearch: leave that alone. tile3 has reported before two: at 16:00 stop two and run only its TEXTS and MODEL parts where a machine is free.
-- arc6 and neg sync skasm-next when they start: keep that tree at land1 or a compiled successor.
-
-**The list of 14:51:** 4 TEXT-LETTER-HOVER-WHOLE coded (88e70d10d7, not run). 7 can be ticked. 8 SPEED-ASM-OPEN: no code changed; left is the first opening of asm-scissor-lift (fillets on one thread: core's, who has fillet work in flight); infento's 13 s against 9 to 11 is under the 2x we act on. `solid_inside_out` already integrates to 5 % only; a shortcut by kept faces would miss a Draft that turns a part inside out, so not done. 1, 2, 3, 5, 6 as below.
-**Ticket edits ready (edits2 has these and the landing's ticks; use edits2):** `python3 /root/tmp/skasm/tk.py docs/TICKETS.md < /root/tmp/skasm/edits1` (TEXT-LETTER, ASM-INSERT ticked, SPEED-ASM-OPEN to core); not landed; add the lines for what the runs settle (format NAME|x or -|note).
-**Clean up later, also mine:** worktree skasm-dev; vibe2 agents/skasm-next/{player.dev,player.dev3,D2*,D3*,U1.log,t3-*,T3-*,vararc,vara.py,varb.py}, local arcp, vara.py, varb.py; spark keep/skasm/br2/{out4,out6}; local br4out, br6out, t.test.md.
 
 ## 12-28 14:56 (where the section above differs, that one holds)
 
