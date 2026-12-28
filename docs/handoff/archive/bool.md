@@ -8099,3 +8099,27 @@ and OCCT takes >= 0.5 s there, time-boxed. Survey: the decline ranking above, or
    and rest miss 96 mm3 of the whole. Tightening vertices alone made it empty WITHOUT a warning.
    FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
    88,747 and 70,494 mm3 bodies. OCCT's common is empty and "valid"; right is 1,196.13 mm3, 10 faces (points: about 890 to 970).
+
+## Taken out of the handoff 12-28 09:08 UTC (finished or replaced)
+NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
+A. BOOL-SEAL'S GATE: walk, pin (796 inward picks, none lost, 4 new Oks, all right by points: c2/seal/new4) and times (37 documents, 1,285 features, none
+   slower) are GREEN. Only pout is left (unit bool-early-pout -> c2/seal/gate/early-pout.log, "pout EARLY END" in early.out; waits in vibe2's queue).
+   Green -> rebase bool-coreg on main, land.sh, tell the lead (volumes changed by name: none; one Shell with 2 edges fewer, a PASS).
+B. THE SHELL STACK IS ONE BRANCH NOW: **parked/bool-stack2** ff3f1322ac (bool-newton stands on it) = bool-seal + the round hole + the stack + the jack's
+   change + the table, on main f583d9f943; g++-13 clean. Driver c2/vb/ws.st2. The 58 rows of the made-up table: 52 right by points and corrected; six
+   (blocks-with-voids 0 and 12, three-blocks 0 and 22) say "not right yet: SHELL-OUTWARD-TANGENT-OPENING" (new P3 ticket, main is wrong there too; live2
+   asked 07:49, also what an outward Shell opened at a void's face gives). Jack's change: 157 of 157 made-up and 44 of 47 private alike, 3 new Oks.
+   RUNNING: bool-st2 -> c2/ss2/st2.out ("SHC END", "ST2 END"; then python3 c2/ss2/cmpf2.py: 211 private + 248 made-up); bool-go4 -> c2/ss2/rule4.tsv,
+   go4.out "GO4 END" (time rule against ws.gg = bool-seal; a Shell right in both may be at most 20 % or 0.1 s slower; name the others); spark: bool-stk7 "STK END" (tests of ce0fc15f0b).
+   Left: 13655d43da6b7386 (new Ok, 18,620.09) by points with ovl/wall2; app.py, app2.py; corpora, feature_times, gate on vibe2; then land.
+   To the lead when it lands: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; the neck-to-a-folding-block faces 0, 2, 5; slower ones.
+C. NEW, parked/bool-keepvert 5305198c6c (core's note, MOVE-FACE-SESSION): our Boolean copies an argument's corner it has to widen instead of changing
+   it. Compiles (g++-13, -15); its test (bool_patterns::a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were) and the corpora are NOT RUN.
+D. GOGGLES ca6165a9 IS FOUND, in a probe (c2/ovl/chunk2.cpp, not in the product yet): both bodies as tight copies, the box they share halved wherever
+   common_agrees refuses OCCT's common: 8 boxes, 42 Booleans, 60 s of processor time; the pieces hold 306.80 of 307.17 mm3 on the same 16,666 lines.
+   common_agrees tries 5, 1 and 0.3 um beside a face now (c2/ovl/boolean-steps.cpp = parked/bool-sewn's boolean.cpp with it, not committed).
+   OPEN: OCCT's volume integral is off on two of the boxes (133.8 for about 97; 12.0 for 15.4; their mesh volumes are right: c2/ovl/vface). NEXT: a box
+   counts only if both volumes agree within 2 %, else halve it; try it on ca6165a9 (wanted 295.65) and de7b0b7f (1,196.13; its first cut leaves an
+   invalid half: cut elsewhere). Then common_in_boxes in boolean.cpp after "occt_sewn" fails: the pieces stay a compound, their volumes added.
+E. Disk (the lead): bool-loose is gone (parked/bool-lost); old drivers and dumps deleted, 82 -> 79 %. bool-newton and bool-soon hold different commits.
+F. Stopped, replaced by B: units bool-five, bool-jc5, bool-w13b, bool-go3; bool-whyt ended.
