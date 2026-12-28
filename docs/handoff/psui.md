@@ -30,17 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-28 19:33 UTC; older history: git log of this file)
-- **In the land queue on vibe2:** psui-underbar-main a32ffc8468 (P1 VIEW-UNDER-BAR, in check since 19:21), psui-entry dad47e8a89 (entry, qa1228, chooserwait,
-  four commits). Units psui-follow-psui-repnum (psui-next3) and psui-follow-psui-linkmenu (psui-bom) queue the next two; logs follow-<branch>.log, "STOP" = next task.
-- **VIEW-UNDER-BAR, still to do before 02:30 UTC:**
+## NOW (12-28 20:12 UTC; older history: git log of this file)
+- **In the land queue on vibe2:** psui-entry dad47e8a89 (entry, qa1228, chooserwait, four commits; in check), psui-updhelper a2a6101a (UPDATE-HELPER's tests; in check),
+  psui-repnum (being queued from psui-next3, unit psui-landrep). psui-follow-psui-linkmenu (psui-bom) queues linkmenu after entry (log follow-psui-linkmenu.log).
+- **psui-fskeep 893e87997a, parked (GOGGLES-MODEL-SPEED; lead's first item):** a Feature Studio commit runs only the changed custom features, mass and the inside-out
+  check are found once a body, a query that shows nothing makes no meshes. ymini: units psui-fsk2, fsk/run2.log ("FSK-DONE"; red runs must fail). Then land it, and take
+  before/after medians and the ten slowest features. The private copy is in ~/tmp/psui/gog (mode 700): logs before.log, dbg.log, all.log; delete it afterwards.
+  Open: the first list took more than 440 s of CPU without the profile on, 247 s with it; the display mesh's 60 s limit (mesh.cpp 1727) is suspected, not proven.
+- **VIEW-UNDER-BAR (on main), still to do before 02:30 UTC:**
   - Pictures: unit psui-aftergreen takes them on the lead's machine once /root/green has the change (ubp/aftergreen.log, "AFTER-DONE"); then ubp/shotcmp.py new against
     base, 200 % check under the toolbar, whole windows into /root/lead-scratch/design/next-16/view-under-bar-light.png and -dark.png, tell the lead.
   - Replays on spark: ~/tmp/psui/ub/build.sh waits in the build queue behind qa and design (about 21:45-22:15 UTC). Then `~/bin/slot timeout -k 20 2380 bash
     ~/tmp/psui/ub/play.sh top` (20 takes near the top edge; "BAR <name>" = the change's fault: tell the lead at once, it comes off main if not fixed), then `takes`.
 - **Coded, tested, parked, each waits for live2's second take:** psui-sectend 2497efe530 (hm1228-drw-sectend-half) on psui-heldlook (-drw-heldlook t2) on psui-chooserpics
   (-drw-choosercfg3 repeat); psui-draglim 60087b9586 (ASM-DRAG-LIMITS: draglim-pin / -pinlim / -planar t2, -parallel, -ball) on psui-p3s (-asm-insert-redo repeat).
-- **On main today:** asmlook, lk2, notecust, hatchorder, frameline, winplace (its ticket stays open until qa has seen the first update from 0.4.122).
+- **On main today:** VIEW-UNDER-BAR (966a428c), asmlook, lk2, notecust, hatchorder, frameline, winplace (its ticket stays open until qa has seen the first update from 0.4.122).
 - **After the landings:** entry: tick its tickets, tell qa (asm-revolute-limits-values-ok, the triad ring's View normal to). Release notes go to the lead, one line each.
 - **Rulings:** a new Gear moves with the first drag (live's dead first drag is its fault; note live2's typed "1" take in live_defects). INSERT-RESULTS-AS-LIST-DEAD
   and ASM-INSERT-CONFIG-NUMBER-FIXED are look's. Older files' Pin slots and X/Y-limited mates keep their old axes until type or connectors change.

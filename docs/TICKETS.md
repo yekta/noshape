@@ -5,7 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## psui 12-28: the user's word on the New look's 3D view
-- [ ] P1 **VIEW-UNDER-BAR (psui)** (user 12-28) In the New look the 3D view's picture stops 8 px under the toolbar, so a part running up there is cut by a straight line. The picture must run on behind the toolbar, the side panels and the tabs bar, out to the window's edges, in Part Studio, sketch, assembly, a version's view and drawings; camera, fit, clicks, marks and overlays stay where they are. Classic unchanged. Done with a test on the drawn rectangle, equal replays, no slower turn of a big part, and whole-window pictures in light and dark.
+- [x] P1 **VIEW-UNDER-BAR (psui)** (user 12-28) In the New look the 3D view's picture stops 8 px under the toolbar, so a part running up there is cut by a straight line. The picture must run on behind the toolbar, the side panels and the tabs bar, out to the window's edges, in Part Studio, sketch, assembly, a version's view and drawings; camera, fit, clicks, marks and overlays stay where they are. Classic unchanged. Done with a test on the drawn rectangle, equal replays, no slower turn of a big part, and whole-window pictures in light and dark.
 
 ## lead 12-27: bugs from the user's agent modelling goggles in FeatureScript (0.4.113; next cut, none new in v0.4.118)
 
