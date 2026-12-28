@@ -104,10 +104,10 @@ impl Render for MateFlyout {
             .text_color(ink)
             .shadow(noshape_ui::control_shadow(1., 2., 0.2))
             .map(noshape_ui::tip_edge)
-            .child(div().min_h(noshape_ui::item_height(HEAD_H)).py((noshape_ui::item_height(HEAD_H) - noshape_ui::text_line(HEAD_LINE)) / 2.).px(noshape_ui::tip_side(PAD)).flex().items_center().whitespace_normal().bg(noshape_ui::role::border_pane()).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(noshape_ui::text_line(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
+            .child(div().min_h(noshape_ui::item_height(HEAD_H)).py((noshape_ui::item_height(HEAD_H) - noshape_ui::text_line(HEAD_LINE)) / 2.).px(noshape_ui::tip_side(PAD)).flex().items_center().whitespace_normal().bg(noshape_ui::role::border_pane()).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(noshape_ui::text_line(HEAD_LINE)).child(div().debug_selector(|| "mate-flyout-title".into()).min_w_0().child(crate::ui::user_text(self.head.clone()))))
             .children(body);
         // (Bold runs ~6 % wider than the regular face text_width measures.)
-        let head_lines = (crate::ui::text_width(window, &self.head, 12.) * 1.06 / (MAX_W - 2. * PAD)).ceil().max(1.) as usize;
+        let head_lines = (crate::ui::text_width(window, &self.head, 12.) * 1.06 / (MAX_W - 2. * f32::from(noshape_ui::tip_side(PAD)))).ceil().max(1.) as usize;
         let a = self.anchor;
         let at = point(a.right() + noshape_ui::spaced(3.), a.center().y - self.height(head_lines) / 2.);
         div().child(anchored().position(at).snap_to_window().child(content))

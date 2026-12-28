@@ -2834,6 +2834,38 @@ fn a_failed_mates_flyout_lists_every_row(cx: &mut TestAppContext) {
     });
 }
 
+/// Live errors-1123 mates: a failed mate's title too long for the flyout's 400 px goes on below, inside its sides.
+#[gpui::test]
+fn a_long_title_wraps_in_the_mates_flyout(cx: &mut TestAppContext) {
+    // Then here, in Classic.
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "a_long_title_wraps_in_the_mates_flyout", crate::theme::set_dark);
+    const MATE: &str = "Fastened between the two fixed blocks";
+    let path = document(cx, "mate-flyout-long", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>", "Part 2 <1>"], "fixed": true }));
+        call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b }, "offset": { "x": "30 mm" } }));
+        call(ctx, "assembly_rename", json!({ "feature": "Fastened 1", "name": MATE }));
+    });
+    let (window, _view) = open_from_top_when(cx, &path, |v| v.result.mates.first().is_some_and(|s| !s.ok));
+    draw(cx, window);
+    let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = w.debug_bounds(format!("mate-row {MATE}").leak()).expect("the mate's row");
+    w.simulate_mouse_move(row.center(), None, Modifiers::default());
+    for _ in 0..40 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+    let (tip, title) = (w.debug_bounds("mate-flyout").expect("its flyout"), w.debug_bounds("mate-flyout-title").expect("the title"));
+    let side = noshape_ui::tip_side(4.);
+    assert!(tip.size.width <= px(400.), "{tip:?}");
+    assert!(title.left() >= tip.left() + side && title.right() <= tip.right() - side, "{title:?} inside {tip:?}");
+    assert!(title.size.height >= noshape_ui::text_line(18.) * 2., "on two lines: {title:?}");
+}
+
 /// Interaction-feel "Graphics → list (2)": a part hovered in the graphics area lights nothing in the instance list
 /// (no hovered or related row) and opens no flyout.
 #[gpui::test]
