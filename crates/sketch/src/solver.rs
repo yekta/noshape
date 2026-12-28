@@ -3988,7 +3988,9 @@ impl Sketch {
         let (mut light, mut still) = (Vec::new(), Vec::new());
         for e in self.entities().filter(|e| e.kind() != EntityKind::Point && !e.external) {
             let pts = e.point_refs();
-            if dimensioned(e.id) && !dragged.contains(&e.id) && !follows(e) && !pts.iter().any(|p| dragged.contains(p)) {
+            // (A dragged corner's own fillet goes along where its lines end loose: live2 hm1226-chafree s252.)
+            let rounded = far_ends.len() == 2 && self.chamfer_corner_of(e.id) == corner;
+            if dimensioned(e.id) && !rounded && !dragged.contains(&e.id) && !follows(e) && !pts.iter().any(|p| dragged.contains(p)) {
                 still.extend(pts.iter().copied());
             } else {
                 light.push(e.id);
