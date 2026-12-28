@@ -5126,6 +5126,29 @@ fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec
     Ok(None)
 }
 
+/// The curve's length from `first` to each of 1025 even steps of its parameter up to `last`, by chords.
+fn lengths_along(edge: &Shape, first: f64, last: f64) -> FResult<Vec<f64>> {
+    const STEPS: usize = 1024;
+    let mut lengths = vec![0.0];
+    let mut from = edge.point_at(first)?;
+    for i in 1..=STEPS {
+        let to = edge.point_at(first + (last - first) * i as f64 / STEPS as f64)?;
+        lengths.push(lengths[i - 1] + (to - from).length());
+        from = to;
+    }
+    Ok(lengths)
+}
+
+/// Where along the parameter (0 to 1) the fraction `f` of the whole length lies, by [`lengths_along`].
+fn at_length(lengths: &[f64], f: f64) -> f64 {
+    let steps = lengths.len() - 1;
+    let want = f.clamp(0.0, 1.0) * lengths[steps];
+    let i = lengths.partition_point(|&l| l <= want).clamp(1, steps);
+    let (a, b) = (lengths[i - 1], lengths[i]);
+    let within = if b > a { (want - a) / (b - a) } else { 0.0 };
+    (i as f64 - 1.0 + within) / steps as f64
+}
+
 /// Where two concave prism rounds meet: the three-face ball, the other round's way out, whether it starts there, and
 /// past a mitre its plane wall (a point and its normal into the air).
 type PrismCorner = (DVec3, DVec3, bool, Option<(DVec3, DVec3)>);
@@ -5785,8 +5808,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             return Ok(Some(Ball::Tool(tool)));
         }
+        // (Round a closed edge the direct build's stations at even lengths: at even parameters of a spline that runs slow
+        // through its turns they crowd there, and the loft strayed 2 mm off its walls between the others.)
+        let lengths = if sides_on_faces && near(c.start, c.end) { Some(lengths_along(&c.shape, info.first_param, info.last_param)?) } else { None };
         let at = |f: f64| -> FResult<(DVec3, DVec3)> {
-            let t = info.first_param + (info.last_param - info.first_param) * if c.forward { f } else { 1.0 - f };
+            let f = if c.forward { f } else { 1.0 - f };
+            let t = info.first_param + (info.last_param - info.first_param) * lengths.as_ref().map_or(f, |l| at_length(l, f));
             Ok((c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize()))
         };
         let mut turn = 0.0;
