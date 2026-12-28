@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 01:42)
+# QA handoff (agent qa; current state only, updated 2026-12-28 02:18)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,23 +7,31 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-28 01:42 UTC)
+## RESUME HERE (2026-12-28 02:18 UTC)
 
-**v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06.** Verdict (GO/HOLD) to the lead by 04:00, release 05:00. Nothing holds it now. Draft: /root/qa-scratch/compat/verdict-0500-draft.md (all results so far are in it).
-**ymini IS CLOSED UNTIL 17:40 UTC (user, 01:38): no ssh, runs, copies, messages there; its tunnel is shut. Everything for a Mac goes to ymini2, also the install and update test.** Before 15:45: cut-auto.sh's timers
-(qa-cut-1545, -1650) start cand1223.sh, whose line 41 (featspeed.sh) uses ymini: point it to ymini2 or stop the two timers.
-1. **Green:** features of 253 public documents, 18,168 bodies, 42 single fillets, 2,471 fillet and Shell picks (0 lost; 3 shape changes looked at by facediff), 1,664 Shell picks (1 Error -> Ok, none slower), knurls 7 of 7, split names,
-   191 saved assemblies, drawing loop, real pointer, light private documents (times and parts), timing rows 5 of 12 on ymini before it closed (hunting-knife, impeller-loft, extension-spring, britatap, workshop-loft: ratios 0.94-1.00).
-   Expected difference: private folded_foam's Enclose (DECISIONS 01:19). If another private Enclose gains a part or gets slower: export the body from both versions first; a hold only if the old export was closed with the right volume.
-2. **Running (local units, results in /tmp/lead/qa-alerts; bin/nextalert.sh waits for the next, place in compat/alert.pos):**
-   - qa-vibe120c, vibe2: heavy private times (compat/priv0500-8a590b2d-heavy.txt), then recordings on0500.ord; ends VIBE120-DONE. qa-privbodies: parts of the heavy private documents after them (compat/privbodies-8a590b2d-heavy.txt).
-   - qa-pickagain3, ymini2, ticket 1798422048.54419: the 7 rows left, core's loft pick, the 17 slower fillet picks, the spring's Shell at -12.2578, faces of the changed shapes; by processor time -> compat/mac3-8a590b2d.txt/.sum.
-     For "wall only" nothing to do; SLOWER on processor time twice -> the lead.
-   - qa-takes120c, spark: group a's 32 misses on the held build (ticket 2041175) -> suites/main1224/8a590b2d-n120-a-vs4a5f.txt; group b in 3 parts (6657, 7002, 9041), each part's misses at once on the held build: the alert names the
-     new ticket's number, send it to the lead, who puts it first; -> 8a590b2d-n120-b{1,2,3}-vs4a5f.txt, TAKES120-AB-DONE. Then the unplayed 67 (25988, 27514; after the verdict, for tickets; a crash, lost data or a wrong result at once) and the 18 of pre0500b.
-     WORSE there (live and the held build agree, the candidate doesn't) -> play again; worse twice -> the lead at once with recording and step. Not sorted by 04:00 = open, named to the lead, who would rather cut an hour later than guess.
-   - bool: c2-extension-spring (even so far) and motor-mount-jack (73 faces also in v0.4.118: no hold). CI: only Windows Test 1 was left at 01:22.
-3. **By hand:** letting go of a dragged corner on a Mac (within 20 % or 0.1 s; not on ymini). After the release: tickets for the misses of group a that both versions have (none of them is in TICKETS but sk550-trim-b-top, dd458-redundant-dup, us201-tangent-circle, hm1224-ses-arcprofile).
+**v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06.** Verdict (GO/HOLD) to the lead by 04:00, release 05:00; a fix needs 90 min of CI, so a hold must be known by about 03:00. Draft: /root/qa-scratch/compat/verdict-0500-draft.md (all results up to 02:15 are in it, but not Lettering cut).
+**FIRST: ONE OPEN, POSSIBLE HOLD, the lead and core don't know it yet: "Lettering cut" (extrude, index 47 of tab "Battery pack") in private interference_misses_1155mm3 (vibe2 only).** Ok in both. That feature alone (rollback bar right before and after it, 4 rounds in turns, bin/featcpu.py): processor time
+5.5-6.2 -> 11.2-12.1 s, wall 3.8-4.8 -> 5.0-5.9 s; in the whole document 4.1/3.7 -> 4.9/4.8 s. "Lower body" (enclose, "Lower shell") the same way is even: 1.76 -> 1.77 s. The document's total is even (244 -> 247 s CPU).
+   Running at 02:17: the same on 5501f686, 0088dfd7, 5aeafcf4, fcd512dd (2 rounds): output /tmp/claude-0/-root--motile-worktrees-noshape-776dfea9/37f3d589-5f1c-45f0-b6b4-e34f7f042d93/tasks/bynqtumfz.output. If it is empty or gone, run again on vibe2 in ~/tmp/qa:
+   `umask 077; nice -n 19 python3 ~/keep/qa/featcpu.py ~/lead-private/goggles-1227/native/interference_misses_1155mm3.noshape 'Battery pack' 'Lettering cut' 2 <name>=<cli> ...`. Then by the lead's rule of 02:1x:
+   does it use Face foam (tab "Face side", 22nd feature)? Time it with Face foam suppressed in both; if the gap goes, it falls under the Enclose ruling: name it in the verdict. If it stays: possible hold, to the lead AND core at once with type, times and whether 5aeafcf4 is slow already.
+   My copy ~/tmp/qa/lc on vibe2 (d.noshape, private) is to be deleted by its full path.
+**ymini IS CLOSED UNTIL 17:40 UTC (user, 01:38): no ssh, runs, copies, messages there. Everything for a Mac goes to ymini2, also the install and update test.** featspeed.sh, abmac.sh and walks.sh now end with NOT MEASURED before 17:40, so the 17:00 cut's timings, features and shapes need ymini2 or a start after 17:40.
+1. **Green:** CI on all three systems (52191046776, 01:47); features of 253 public documents, 18,168 bodies, 42 single fillets, 2,471 fillet and Shell picks (0 lost; the 3 changed shapes looked at are better), 1,664 Shell picks, knurls, split names, 191 saved assemblies, drawing loop, real pointer,
+   light private documents (times and parts), all 12 timing rows (the last 7 on ymini2, 02:06, by CPU), motor-mount-jack (59 faces for 73, same volume), c2-extension-spring's Shells even. Heavy private: shell_after_fillets, b6v2, rims_ok_alone, plt_base, plt_full, b6v1 even in time, parts the same but rims_ok_alone (its "All 52 rims" Error -> Ok).
+   **Allowed once by the lead (DECISIONS, 01:48), to be named in the verdict:** two fillets that fail in both and take longer: crash957-after-del-sk4 1 mm face (26.0039, 9.0303, -6.9026) with and without propagation, c2-surfaces-lofts-projected 3 mm face (14.2936, 2.1725, 12.5). Core's FILLET-FAILS-SLOWER-2 for v0.4.121
+   (cause most likely d60e3ceab6; fix parked, 89a8250c3a). Both are in compat/rows-0.4.121.list. Another failing fillet over the limit goes to the lead with CPU times in turns; a fillet that builds in both and got slower is a hold.
+   **Expected, no hold (DECISIONS 01:19; lead 02:1x):** two private Encloses "Face foam": folded_foam_reported_valid feature 22, and interference_misses tab "Face side" (1.2 -> 4.1 s, a Part 2 of 0.0 mm3; old STL 628 open edges and 27,395 of 35,425 mm3, new 0 open and 35,418). For any other private Enclose: bin/foamexp.py on vibe2 (~/keep/qa) exports both.
+2. **Running (local units, results in /tmp/lead/qa-alerts; bin/nextalert.sh waits for the next, place in compat/alert.pos; the waiter bsloo1idl is running):**
+   - vibe2: qa-priv0500b, the goggles model dji-goggles-integra-ref on its own ticket since 02:12 (1 round, again if close) -> compat/priv0500-8a590b2d-heavy-b.txt (part a is done). qa-imtime: 4 more rounds of interference_misses in the slot -> compat/imtime-8a590b2d.txt (not needed once Lettering cut is sorted by featcpu.py).
+     qa-privim: that document's parts -> compat/privbodies-8a590b2d-im.txt. qa-privbodies: parts of integra-ref, dock, AppleWatchDock still to come -> compat/privbodies-8a590b2d-heavy.txt. qa-vibe120c: the recordings on0500.ord, last in the queue (I ended its waiting ticket twice to let the times go first; 6 tries in all).
+   - ymini2: qa-dragmac, letting go of a dragged corner (test live_speed_1125 built for v0.4.118 and the candidate, 4 runs each in turns; first try 02:15 didn't compile for want of tests/ui-parity/starts.json, mended, ticket 1798423148.46307) -> compat/dragmac-8a590b2d.txt; within 20 % or 0.1 s; a hold only if new and wrong.
+     Afterwards delete ~/noshape-host/agents/qa-cut/drag there (3.6 GB) and /root/qa-scratch/dragsrc here.
+   - spark: qa-takes120c, group a's 32 misses on the held build since 01:58 (2041175, till about 02:25) -> suites/main1224/8a590b2d-n120-a-vs4a5f.txt; then group b in 3 parts (6657, 7002, 9041, till about 03:50), each part's misses at once on the held build: the alert names the
+     new ticket, send its number to the lead, who puts it right behind the running part; -> 8a590b2d-n120-b{1,2,3}-vs4a5f.txt, TAKES120-AB-DONE. Then the unplayed 67 (25988, 27514; a crash, lost data or a wrong result at once) and the 18 of pre0500b.
+     WORSE there (live and the held build agree, the candidate doesn't) -> play again; worse twice -> the lead at once with recording and step.
+   **The verdict needs:** Lettering cut sorted, group a sorted, the goggles model's time, the parts of the last heavy private documents. If only misses of group b's last part are open at 04:00: send the verdict with those named; the lead then cuts when they are sorted, up to an hour later. No other message is needed.
+3. After the release: tickets for the misses of group a that both versions have (none of them is in TICKETS but sk550-trim-b-top, dd458-redundant-dup, us201-tangent-circle, hm1224-ses-arcprofile). For v0.4.121: compat/next-0.4.121.list (skasm's 713a6bcd00 ex135-two-instances s16, 333231d662 drw431-dim-frame-edge s10).
 4. **Real pointer:** vibe2 `~/keep/qa/xt/xtpass.sh <app under ~/keep/qa/apps>` as a user unit (5 min; rows, draw, toolslow against v0.4.118 and the held build; tried 22:56). Draft verdict compat/verdict-0500-draft.md.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
    no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
