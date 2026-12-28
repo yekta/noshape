@@ -8254,7 +8254,8 @@ impl PartStudioView {
             && matches!(f.type_id.as_str(), "extrude" | "revolve" | "sweep" | "loft")
             && matches!(f.params.enum_("operationType"), "NEW" | "")
             && self.display.feature_state(id).is_none_or(|x| matches!(x.status, FeatureStatus::Ok | FeatureStatus::Info | FeatureStatus::Warning));
-        let no_zoom = variable || tag || cut_list || consumed || f.type_id == "deleteBodies";
+        // Nor a Mate connector's (live hm1227-rowmenu-ps t1 and t2 s88).
+        let no_zoom = variable || tag || cut_list || consumed || matches!(f.type_id.as_str(), "deleteBodies" | "mateConnector");
         // A Derived feature's source studio ("Switch to qa5 src", live "qa5
         // derived" (6)).
         let derived_source: Option<(TabId, String)> = (f.type_id == "importDerived")
@@ -8589,7 +8590,18 @@ impl PartStudioView {
             // A Plane feature's row has the default planes' items too (live hm1227-rowmenu-plane s18, s46).
             let plane = Reference::FeaturePlane(id);
             let is_plane = plane_feature && view.read(cx).display.planes.iter().any(|p| p.reference == plane);
-            if is_plane {
+            // A Mate connector's row: New sketch… on it, and Section view… through it after Hide (live hm1227-rowmenu-ps s88).
+            let connector = view.read(cx).display.connectors.iter().map(|c| c.reference.clone()).find(|r| matches!(r, Reference::MateConnector { feature, .. } if *feature == id));
+            if let Some(r) = connector.clone() {
+                m = m.separator().item(
+                    item("New sketch…", Box::new(move |this, w, cx| {
+                        this.selection = vec![r.clone()];
+                        this.selected_features.clear();
+                        this.start_feature("sketch", w, cx);
+                    }))
+                    .icon_name("sketch"),
+                );
+            } else if is_plane {
                 m = m.separator();
                 if PartStudioView::clipboard_has_sketch(cx) {
                     let r = plane.clone();
@@ -8638,6 +8650,9 @@ impl PartStudioView {
                         .item(item("Hide all planes", Box::new(|this, _, cx| this.hide_planes(None, cx))))
                 };
                 m = m.separator().item(item("Section view…", Box::new(move |this, w, cx| this.section_through(through.clone(), w, cx))).icon_name("menu-section-view"));
+            }
+            if let Some(r) = connector {
+                m = m.separator().item(item("Section view…", Box::new(move |this, w, cx| this.section_through(r.clone(), w, cx))).icon_name("menu-section-view"));
             }
             if is_sketch {
                 // Live order: Create Drawing of Sketch N…, Export as DXF/DWG… (a sketch view; asb).
