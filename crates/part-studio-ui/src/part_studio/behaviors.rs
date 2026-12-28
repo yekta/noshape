@@ -2019,7 +2019,7 @@ impl PartStudioView {
             return;
         }
         if let Some(dialog) = self.picking_dialog() {
-            let Some((_, filter, _)) = dialog.read(cx).active_filter() else {
+            let Some((field, filter, _)) = dialog.read(cx).active_filter() else {
                 if self.sketch_takes_row(&target, cx) {
                     return;
                 }
@@ -2048,7 +2048,15 @@ impl PartStudioView {
             let inferred = self.inferred_origin(&target.reference);
             // Corner's and Bend relief's box takes a sheet metal part's thin side face as the joint's edge, its definition
             // entity (live 11-18 sm-rip-1118: a rip's side face goes in as "Edge of Sheet metal model 1").
-            let taken = if filter == SM_CORNER_FILTER { self.side_face_edge(&target.reference).unwrap_or_else(|| target.reference.clone()) } else { target.reference.clone() };
+            let taken = if filter == SM_CORNER_FILTER {
+                self.side_face_edge(&target.reference)
+            } else if dialog.read(cx).ty.id == "splitPart" && field == "tool" {
+                // A click on a surface takes all of it (live hm1227-split-dialog s12: "Surface 1").
+                self.part_for_field(&target.reference, QueryFilter::SHEET_BODY)
+            } else {
+                None
+            };
+            let taken = taken.unwrap_or_else(|| target.reference.clone());
             dialog.update(cx, |d, cx| match inferred {
                 Some(o) => d.pick_connector(o, cx),
                 None => d.add_pick(taken, cx),

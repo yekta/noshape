@@ -856,6 +856,39 @@ fn a_surface_exports_and_a_sketch_alone_has_no_geometry(cx: &mut TestAppContext)
     assert_eq!(got.iter().map(|g| g.0).collect::<Vec<_>>(), vec![true, false], "(surface only, sketch only) exportable: {got:?}");
 }
 
+/// Live hm1227-split-dialog s12 (SPLIT-TOOL-SURFACE-NAME): a click on a surface takes all of it as Split's "Entity to
+/// split with" and leaves Keep tools off, a second click takes it out; a part's face stays a face (sp209-back-face).
+#[gpui::test]
+fn a_surface_clicked_as_splits_tool_is_taken_whole(cx: &mut TestAppContext) {
+    use noshape_model::display::BodyKind;
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let (window, view) = start(cx, "split-surface-tool", serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Block", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 20]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Block"], "depth": "10 mm" } },
+        { "type": "newSketch", "name": "Cut", "plane": "Top", "shapes": [{ "line": [[20, -5], [20, 25]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "bodyType": "SURFACE", "surfaceOperationType": "NEW", "surfaceEntities": ["Cut edges"], "endBound": "BLIND", "depth": "30 mm" } },
+    ] }));
+    let of = |cx: &mut TestAppContext, kind: BodyKind| cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == kind).expect("a body of each kind");
+        (Reference::Body(b.id.clone()), b.face_refs[0].clone())
+    });
+    let ((part, part_face), (surface, sheet)) = (of(cx, BodyKind::Solid), of(cx, BodyKind::Surface));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("splitPart", w, cx))).unwrap();
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("targets", noshape_model::ParamValue::Query(vec![part]), cx)));
+    let click = |cx: &mut TestAppContext, face: &Reference| {
+        cx.update(|cx| d.update(cx, |d, _| d.user_focus_query("tool")));
+        cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: face.clone(), kind: PickKind::Face, anchor: None }, cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| (d.read(cx).feature.params.query("tool").to_vec(), d.read(cx).feature.params.bool("keepTools")))
+    };
+    let label = cx.update(|cx| view.read(cx).labeler(cx)(&surface));
+    assert_eq!((click(cx, &sheet), label.as_str()), ((vec![surface], false), "Surface 1"), "the surface clicked");
+    assert_eq!(click(cx, &sheet).0, vec![], "clicked again");
+    assert_eq!(click(cx, &part_face).0, vec![part_face], "a part's face clicked");
+}
+
 /// Live qa/mistakes-1125: a rectangle dimensioned 40 x 20 with a third length on the opposite side, conflicting (30) or
 /// only redundant (40): the row red, its tooltip "<name> did not regenerate properly: Sketch could not be solved.";
 /// opened, the sketch's title red and ✓ enabled. Live overdefined-downstream-1125: an Extrude of it (hiding it) keeps
