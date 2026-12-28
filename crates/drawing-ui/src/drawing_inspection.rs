@@ -379,13 +379,13 @@ impl DrawingEditor {
             crate::ui_script::mark(
                 h_flex()
                     .id(id)
-                    .w(noshape_ui::text_width(164.))
+                    .map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(noshape_ui::text_width(164.)) })
                     .h(noshape_ui::md(24.))
-                    .pl(noshape_ui::spaced(5.))
+                    .pl(noshape_ui::typed_side(5.))
                     .pr(noshape_ui::spaced(4.))
                     .justify_between()
                     .cursor_pointer()
-                    .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(label))
+                    .child(div().when(noshape_ui::floating(), |d| d.min_w_0().truncate()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(label))
                     .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label())),
                 move || mark.clone(),
             )
@@ -427,7 +427,7 @@ impl DrawingEditor {
         if let Some(st) = reorder.as_ref() {
             // Live (live2 drw-inspection-reorder): the instruction, then Number: (empty until typed).
             const HINT: &str = "Enter new inspection item identifier and then select the item to renumber";
-            body = body.child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(HINT)).child(row("Number:", Input::new(st).small().into_any_element()));
+            body = body.child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(HINT)).child(row("Number:", Input::new(st).small().map(noshape_ui::kit_field).into_any_element()));
             text.extend([HINT.into(), "Number:".into()]);
             let v = st.read(cx).value().to_string();
             if !v.is_empty() {
@@ -445,18 +445,21 @@ impl DrawingEditor {
                     h_flex()
                         .h(noshape_ui::md(26.))
                         .px(noshape_ui::inset(5.))
-                        .gap(noshape_ui::spaced(3.))
+                        .gap(noshape_ui::card_gap(3.))
                         .child(div().text_size(noshape_ui::text_step(12.)).child("Number:"))
-                        .child(div().w(px(w)).bg(gpui_kit::rgb(0xefefef)).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(12.)).xsmall())),
+                        .child(match noshape_ui::floating() {
+                            true => noshape_ui::input_box(div().w(px(w + 48.)).h(noshape_ui::md(26.)).flex().items_center()).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.)).xsmall().px(noshape_ui::typed_side(0.))),
+                            false => div().w(px(w)).bg(noshape_ui::role::drawing_number_field()).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(12.)).xsmall()),
+                        }),
                 );
                 text.extend(["Number:".into(), v]);
             }
             // Text height · Border shape · Border size, each underlined with its caret (live: 74 / 166 / 166 px).
             let cell = |w: f32, child: AnyElement| div().w(px(w)).h(noshape_ui::md(24.)).flex().items_center().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(child);
-            let mut opts = h_flex().joined().px(noshape_ui::spaced(1.)).gap(noshape_ui::spaced(3.)).h(noshape_ui::md(28.));
+            let mut opts = h_flex().joined().px(noshape_ui::inset(1.)).gap(noshape_ui::card_gap(3.)).h(noshape_ui::md(28.));
             if let Some(h) = height.as_ref() {
-                let field = h_flex().w(noshape_ui::text_width(72.)).pl(noshape_ui::spaced(1.)).pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label()));
-                opts = opts.child(cell(74., crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
+                let field = h_flex().map(|d| if noshape_ui::floating() { d.w_full().pr(noshape_ui::spaced(4.)) } else { d.w(noshape_ui::text_width(72.)).pl(noshape_ui::spaced(1.)).pr(noshape_ui::spaced(4.)) }).child(div().flex_1().child(Input::new(h).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label()));
+                opts = opts.child(cell(if noshape_ui::floating() { 88. } else { 74. }, crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
             }
             // The new look's two selects share what the height leaves: the last ends where the panel's other fields do.
             let select = |child: AnyElement| cell(166., child).when(noshape_ui::floating(), |d| d.flex_1().min_w_0());
@@ -506,7 +509,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, 420., 3.))
+                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 456. } else { 420. }, 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

@@ -4319,20 +4319,43 @@ fn delete_with_a_view_edge_selected_does_nothing(cx: &mut TestAppContext) {
     assert_eq!((kept, undo), (sel, false));
 }
 
+/// At Drawing properties' foot the "?" stands under the middle of the template's button.
+#[gpui::test]
+fn in_the_new_look_drawing_properties_help_is_under_the_middle_of_the_button(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_drawing_properties_help_is_under_the_middle_of_the_button", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "drawprops-foot");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_drawing_props(cx)));
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).center().x;
+    assert_eq!(at("dp-help"), at("dp-dwt-box"));
+}
+
 /// Every item of the drawing's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawing_stands_on_the_scale", crate::theme::set_dark).is_some() {
         return;
     }
-    let (window, _view) = drawing(cx, "new-look-scale");
+    let (window, editor) = drawing(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the window", draw);
-    ruler.measure_tools(cx, window, draw);
+    ruler.measure_tools_alone(cx, window, draw, |cx| {
+        cx.update(|cx| editor.update(cx, |e, cx| (e.cancel_hatch(cx), e.cancel_inspection(cx))));
+    });
+    // The rows with a menu are the sheet list's: its sheet, view and reference.
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    draw(cx, window);
     ruler.measure_menus(cx, window, draw);
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_studio_chooser(cx)));
+    draw(cx, window);
+    ruler.measure_sources(cx, window, "the Part Studio picker", draw);
     ruler.assert_on_scale();
 }
 
@@ -4364,4 +4387,14 @@ fn an_edit_in_a_version_leaves_the_sheet_as_it_was(cx: &mut TestAppContext) {
     assert_eq!(shift(cx), x, "nothing moves in a version");
     view(cx, false);
     assert_eq!(shift(cx), x + 20.0, "the workspace takes it");
+}
+
+/// Ink beside the paper is drawn light only where the ground round it is dark: in the new look's dark theme.
+#[test]
+fn ink_beside_the_paper_is_light_on_a_dark_desk_only() {
+    for (theme, dark) in [("light", false), ("dark", true), ("classic-light", false), ("classic-dark", false)] {
+        noshape_ui::scoped(noshape_ui::shipped(theme).unwrap(), || {
+            assert_eq!(super::drawing_view::dark_desk([297.0, 210.0]).is_some_and(|d| d.ink > 0.5), dark, "{theme}");
+        });
+    }
 }

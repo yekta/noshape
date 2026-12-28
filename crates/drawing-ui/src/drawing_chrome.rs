@@ -14,7 +14,7 @@ pub fn cancel_x(cx: &App) -> AnyElement {
 
 /// The ✓ of a drawing tool dialog's header, `size` px (`{"button": "ok"}` for the ui-parity driver).
 pub fn ok_check(size: f32) -> AnyElement {
-    crate::ui_script::wrap(noshape_ui::accept_sign(crate::ui::glyph("check", size, gpui_kit::white())), || "button:ok".into())
+    crate::ui_script::wrap(noshape_ui::accept_sign(crate::ui::glyph("check", size, noshape_ui::role::text_on_accent())), || "button:ok".into())
 }
 
 /// A [`DrCheckbox`] click handler, given the new value.
@@ -37,7 +37,7 @@ pub struct DrCheckbox {
     checked: bool,
     disabled: bool,
     /// The label's size and colour (default 12 px, the theme's text).
-    label_style: Option<(f32, u32)>,
+    label_style: Option<(f32, Rgba)>,
     tooltip: Option<SharedString>,
     on_click: Option<CheckHandler>,
 }
@@ -76,7 +76,7 @@ impl DrCheckbox {
     }
 
     /// The label's size and colour.
-    pub fn label_style(mut self, size: f32, color: u32) -> Self {
+    pub fn label_style(mut self, size: f32, color: Rgba) -> Self {
         self.label_style = Some((size, color));
         self
     }
@@ -130,9 +130,9 @@ impl RenderOnce for DrCheckbox {
             })
             .flex()
             .items_center()
-            .gap(px(if self.native { 6. } else { 9. }))
+            .gap(noshape_ui::check_gap(if self.native { 6. } else { 9. }))
             .text_size(px(self.label_style.map_or(12., |s| s.0)))
-            .text_color(self.label_style.map_or(pal.text, |s| gpui_kit::rgb(s.1)))
+            .text_color(self.label_style.map_or(pal.text, |s| s.1))
             .when(self.disabled, |d| d.opacity(noshape_ui::greyed(0.5)))
             .when(handler.is_some(), |d| d.cursor_pointer())
             .child(if self.native { crate::os_ui::checkbox_box(checked) } else { custom_box() })

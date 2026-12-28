@@ -660,17 +660,17 @@ impl DrawingEditor {
             .px(noshape_ui::spaced(6.))
             .flex()
             .items_center()
-            .gap_1()
-            .text_xs()
+            .gap(noshape_ui::room(3.5))
+            .text_size(noshape_ui::text_step(10.5))
             .border_1()
             .border_color(if closed { noshape_ui::role::border_frame() } else { pal.accent })
-            .when(!closed, |d| d.bg(noshape_ui::role::surface_callout()).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
+            .when(!closed, |d| d.bg(noshape_ui::role::surface_callout()).child("Create closed profile")).map(|d| if closed { noshape_ui::pick_line(d) } else { noshape_ui::line_picks(d, true) })
             .when(closed, |d| {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
                         .px(noshape_ui::spaced(4.))
                         .gap(noshape_ui::spaced(4.))
-                        .bg(gpui_kit::rgb(0xe4e4e4))
+                        .bg(noshape_ui::role::drawing_bar())
                         .map(noshape_ui::pane_pick)
                         .child("Profile")
                         // × drops the profile: drawn again from the start.
@@ -750,14 +750,14 @@ impl DrawingEditor {
             .h(noshape_ui::md(24.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::spaced(4.))
-            .text_xs()
+            .text_size(noshape_ui::text_step(10.5))
             .border_1()
             .border_color(noshape_ui::role::border_frame())
-            .map(noshape_ui::line_box)
+            .map(noshape_ui::pick_line)
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
-                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).bg(gpui_kit::rgb(0xe4e4e4)).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).bg(noshape_ui::role::drawing_bar()).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(Panel::BrokenOut { depth_ref, .. }) = &mut this.panel {
                             *depth_ref = None;
                         }
@@ -799,23 +799,23 @@ impl DrawingEditor {
             .absolute()
             .top(px(DIALOG_TOP))
             .left(px(self.dialog_left()))
-            .p_3()
+            .p(noshape_ui::room(10.5))
             .joined()
-            .gap_2()
+            .gap(noshape_ui::room(7.))
             .bg(pal.panel_raised)
             .border_1()
             .border_color(pal.border_strong)
-            .rounded_md()
+            .rounded(noshape_ui::corner(5.25))
             .shadow(noshape_ui::menu_shadow())
             .map(noshape_ui::page_dialog)
-            .text_sm()
+            .text_size(noshape_ui::text_step(12.25))
             .text_color(pal.text)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_mouse_move(cx.listener(Self::pointer_off_sheet))
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
                 h_flex()
-                    .gap_1()
+                    .gap(noshape_ui::room(3.5))
                     .map(|d| noshape_ui::inner_header(d, 12.))
                     .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold())).child("Broken-out section"))
                     .child(div().id("ok-box").map(|d| noshape_ui::drawing_apply(d, false)).opacity(noshape_ui::faded(0.3)).child(crate::drawing_chrome::ok_check(16.)))
@@ -825,7 +825,7 @@ impl DrawingEditor {
             .child(Self::broken_out_mode(up, true, cx))
             .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false)))
             // Blind: its Depth box, filled once the profile closes.
-            .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_xs().border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
+            .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(10.5)).border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()
     }
 
@@ -859,10 +859,10 @@ impl DrawingEditor {
                             .into_any_element(),
                     );
                     if let Some(o) = offset {
-                        rows.push(Self::label_row("Offset", h_flex().gap_2().child(Input::new(o).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
+                        rows.push(Self::label_row("Offset", h_flex().gap(noshape_ui::room(7.)).child(Input::new(o).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element()));
                     }
                 } else {
-                    rows.push(Self::label_row("Depth", h_flex().gap_2().child(Input::new(depth).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
+                    rows.push(Self::label_row("Depth", h_flex().gap(noshape_ui::room(7.)).child(Input::new(depth).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element()));
                 }
                 if assembly {
                     let field = div()
@@ -871,7 +871,7 @@ impl DrawingEditor {
                         .px(noshape_ui::spaced(6.))
                         .flex()
                         .items_center()
-                        .text_xs()
+                        .text_size(noshape_ui::text_step(10.5))
                         .border_1()
                         .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
                         .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::line_picks(d, on))
@@ -893,8 +893,8 @@ impl DrawingEditor {
                     "Resize"
                 },
                 vec![
-                    Self::label_row("Column width", h_flex().gap_2().child(Input::new(width).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
-                    Self::label_row("Row height", h_flex().gap_2().child(Input::new(height).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
+                    Self::label_row("Column width", h_flex().gap(noshape_ui::room(7.)).child(Input::new(width).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child("mm")).into_any_element()),
+                    Self::label_row("Row height", h_flex().gap(noshape_ui::room(7.)).child(Input::new(height).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child("mm")).into_any_element()),
                 ],
             ),
             Panel::DatumTarget { label, area, width, height, .. } => {
@@ -912,12 +912,12 @@ impl DrawingEditor {
                     })
                     .collect();
                 let mut rows = vec![
-                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(noshape_ui::length::label_md()).into_any_element()),
+                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(noshape_ui::length::label_md()).map(noshape_ui::kit_field).into_any_element()),
                     Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
-                    1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::text_width(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
-                    2 => rows.push(Self::label_row("Width × height", h_flex().gap_1().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
+                    1 => rows.push(Self::label_row("Diameter", h_flex().gap(noshape_ui::room(7.)).child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::text_width(70.)).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element())),
+                    2 => rows.push(Self::label_row("Width × height", h_flex().gap(noshape_ui::room(3.5)).child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs()).map(noshape_ui::kit_field)).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element())),
                     _ => {}
                 }
                 ("Datum target", rows)

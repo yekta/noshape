@@ -149,7 +149,7 @@ impl DrawingEditor {
         type Set = std::rc::Rc<dyn Fn(&mut EdgeConditionSpec)>;
         let dropdown = |id: &'static str, label: &str, w: f32, items: Vec<(&'static str, bool, Set)>| {
             let ed = ed.clone();
-            Button::new(id).ghost().xsmall().w(px(w)).h(noshape_ui::item_height(26.)).dropdown_caret(true).border_1().border_color(noshape_ui::role::border_field()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::choice_value).map(noshape_ui::input_box).label(label.to_string()).os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
+            Button::new(id).ghost().xsmall().w(px(w)).h(noshape_ui::md(26.)).dropdown_caret(true).border_1().border_color(noshape_ui::role::border_field()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::choice_word).map(noshape_ui::input_box).label(label.to_string()).os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(*l).checked(*on).on_click(move |_, _, cx| {
@@ -170,7 +170,7 @@ impl DrawingEditor {
             let off = s.rows[i].sign == EdgeSign::None;
             h_flex()
                 .gap(noshape_ui::spaced(4.))
-                .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), 60., signs))
+                .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), if noshape_ui::floating() { 76. } else { 60. }, signs))
                 .child(div().w(noshape_ui::text_width(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(noshape_ui::role::surface_well())).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut EdgeConditionSpec), cx: &mut Context<Self>| {
@@ -210,8 +210,8 @@ impl DrawingEditor {
                         .child(h_flex().gap(noshape_ui::spaced(4.)).child(div().w(noshape_ui::text_width(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::spaced(6.)).child(row(0)).child(row(1))))
                         .child(
                             h_flex()
-                                .gap(noshape_ui::spaced(30.))
-                                .child(div().pl(noshape_ui::spaced(14.)).child(crate::ui::glyph("drawing-edge-condition-preview", 56., ink)))
+                                .gap(noshape_ui::spaced(if noshape_ui::floating() { 4. } else { 30. }))
+                                .child(div().pl(noshape_ui::spaced(14.)).when(noshape_ui::floating(), |d| d.w(noshape_ui::text_width(90.))).child(crate::ui::glyph("drawing-edge-condition-preview", 56., ink)))
                                 .child(v_flex().gap(noshape_ui::spaced(12.)).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
                         ),
                 )

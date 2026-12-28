@@ -132,10 +132,10 @@ impl DrawingEditor {
             (n.to_string(), d.color == c, std::rc::Rc::new(move |d: &mut LinestyleDlg| d.color = c) as Set)
         }).collect();
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch = div().size(noshape_ui::xs(18.)).border_1().border_color(noshape_ui::role::border_strong()).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
+        let swatch = div().size(noshape_ui::md(18.)).border_1().border_color(noshape_ui::role::border_strong()).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c))).when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)));
         let chips: Vec<AnyElement> = d.edges.iter().enumerate().map(|(i, _)| {
             h_flex().id(("ls-edge", i)).h(noshape_ui::xs(22.)).px(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_well()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.))
-                .map(|d| if noshape_ui::floating() { noshape_ui::pane_pick(d).w_full() } else { d })
+                .map(|d| if noshape_ui::floating() { noshape_ui::pane_pick(d).w_full().flex_grow(1.) } else { d })
                 .child(div().when(noshape_ui::floating(), |d| d.flex_1()).child(format!("{view_name} : entity")))
                 .child(div().id(("ls-edge-x", i)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.linestyle && i < d.edges.len() {
@@ -205,15 +205,15 @@ impl DrawingEditor {
                         .flex_wrap()
                         .gap(px(noshape_ui::padded_side(4., 2.)))
                         .border_1()
-                        .border_color(gpui_kit::rgb(0xabcbff))
+                        .border_color(noshape_ui::role::drawing_list_line())
                         .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
                         .when(empty, |b| b.child(div().text_size(noshape_ui::text_step(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
                 )
                 .child(row("Linestyle", select("ls-pattern", d.pattern.name().into(), 150., patterns).into_any_element()))
-                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().when(noshape_ui::floating(), |i| i.h(noshape_ui::sm(21.)))).into_any_element()))
-                .child(row("Thickness", h_flex().gap(noshape_ui::spaced(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).child(swatch).os_dropdown_menu("ls-color-dd", true, {
+                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().when(noshape_ui::floating(), |i| i.h(noshape_ui::md(21.)))).into_any_element()))
+                .child(row("Thickness", h_flex().gap(noshape_ui::spaced(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).map(noshape_ui::tall_button).when(noshape_ui::floating(), |b| b.w(noshape_ui::md(17.5)).p_0()).child(swatch).os_dropdown_menu("ls-color-dd", true, {
                     let ed = ed.clone();
                     move |mut m, _, _| {
                         for (l, on, f) in &colors {

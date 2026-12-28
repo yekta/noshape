@@ -285,7 +285,7 @@ impl DrawingEditor {
                 .child(label)
         };
         let n = m.docs.iter().filter(|d| d.newer).count();
-        let mut list = v_flex().flex_1().min_h_0();
+        let mut list = v_flex().flex_1().min_h_0().when(noshape_ui::floating(), |d| d.pt(noshape_ui::room(6.)));
         for (i, d) in m.docs.iter().enumerate() {
             let chosen = m.chosen.get(&i).copied().unwrap_or(d.latest);
             let to = d.choices.get(chosen).map(|c| c.0.clone()).unwrap_or_default();
@@ -297,7 +297,7 @@ impl DrawingEditor {
                     .h(noshape_ui::lg(40.))
                     .my(noshape_ui::spaced(2.))
                     .when(tab == 1, |r| {
-                        r.child(div().w(px(19.)).pl(noshape_ui::spaced(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                        r.child(div().w(noshape_ui::spaced(19.)).pl(noshape_ui::spaced(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked).on_click(cx.listener(move |this, v: &bool, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
                                 if *v {
                                     m.checked.insert(i);
@@ -309,7 +309,7 @@ impl DrawingEditor {
                         }))))
                     })
                     .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
-                        Some(img) => gpui_kit::img(img).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                        Some(img) => gpui_kit::img(img).w(noshape_ui::spaced(66.)).h(px(noshape_ui::t().picture.height)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon("document", 32., cx).into_any_element(),
                     }))
                     .child(
@@ -336,7 +336,7 @@ impl DrawingEditor {
                                 .border_1()
                                 .border_color(noshape_ui::role::border_control())
                                 .cursor_pointer()
-                                .map(noshape_ui::pane_button)
+                                .map(|d| noshape_ui::pane_push(d, true))
                                 .tooltip(crate::ui::tooltip("Version graph"))
                                 .child(crate::ui::glyph("version-graph", 20., ink))
                                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
@@ -396,7 +396,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 330., 3.))
-                .h(px(430.))
+                .h(noshape_ui::text_line(430.))
                 .bg(pal.dialog_bg)
                 .text_color(ink)
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
@@ -409,7 +409,7 @@ impl DrawingEditor {
                     h_flex()
                         .h(noshape_ui::md(29.))
                         .bg(noshape_ui::role::surface_panel())
-                        .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
+                        .map(|d| if noshape_ui::floating() { d } else { noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()) })
                         .map(noshape_ui::list_header)
                         .map(|d| noshape_ui::padded_header(d, 3.))
                         .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Reference manager"))
@@ -458,7 +458,7 @@ impl DrawingEditor {
                                 .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
                                 .gap(noshape_ui::spaced(4.))
-                                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
+                                .map(|d| noshape_ui::line_inside(d, noshape_ui::role::surface_band()))
                                 .child(crate::assets::icon("inserted-version-update", 20., cx))
                                 .child(div().text_size(noshape_ui::text_step(12.)).child(info)),
                         )
@@ -475,7 +475,7 @@ impl DrawingEditor {
                             .items_center()
                             .rounded(noshape_ui::corner(5.25))
                             // Disabled: a pale blue, the text still white (live drawing/294).
-                            .bg(if enabled { blue } else { gpui_kit::rgb(0xa2b9df) })
+                            .bg(if enabled { blue } else { noshape_ui::role::drawing_go_off() })
                             .text_size(noshape_ui::text_step(14.))
                             .text_color(noshape_ui::role::text_on_accent())
                             .when(enabled, |d| d.cursor_pointer())
@@ -489,7 +489,7 @@ impl DrawingEditor {
                     ),
                 )
                 // Live drawing/294: a strip with the help "?" under the button.
-                .child(h_flex().h(noshape_ui::help_row()).justify_end().map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.pr(noshape_ui::spaced(4.)) }).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).bg(noshape_ui::role::surface_panel()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+                .child(h_flex().h(noshape_ui::help_row()).justify_end().map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.pr(noshape_ui::spaced(4.)) }).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).bg(noshape_ui::role::surface_panel()).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_strong())))
                 .into_any_element(),
         )
     }

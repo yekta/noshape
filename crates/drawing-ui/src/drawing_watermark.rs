@@ -15,9 +15,8 @@ use noshape_model::drawing::sheet::{Anchor, Text2};
 pub const COLOR: [u8; 3] = [192, 192, 192];
 pub const ALPHA: f32 = 0.25;
 
-/// The editor's fill: [`COLOR`] at [`ALPHA`], live's `#efefef` over the
+/// How much of the theme's `drawing.watermark` the editor lays over the sheet: live's `#efefef` over the
 /// white sheet and `#303030` over black ink.
-pub const EDITOR_COLOR: u32 = 0xc0c0c0;
 pub const EDITOR_ALPHA: f32 = 0.25;
 
 /// The watermark of a drawing tab, if any (the release settings and log are the app's:

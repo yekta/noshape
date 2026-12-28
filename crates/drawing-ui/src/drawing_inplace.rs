@@ -34,7 +34,7 @@ fn metrics(family: &str) -> (f64, f64, f64) {
 /// A property field in an in-place editor: its value (or "----") as a
 /// light-grey highlighted run in the note's type (live drw2 10-21 h).
 fn field_run(t: &gpui_kit::component::input::InlineTokenContext, _: &mut Window, _: &mut App) -> Div {
-    div().bg(gpui_kit::rgb(if t.is_selected() { 0xb4d5fe } else { 0xe6e6e6 })).child(t.token().label().clone())
+    div().bg(if t.is_selected() { noshape_ui::role::drawing_text_selected() } else { noshape_ui::role::drawing_text_value() }).child(t.token().label().clone())
 }
 
 /// Where the in-place editor goes (canvas pixels) and its type metrics.
@@ -95,8 +95,8 @@ impl DrawingEditor {
                 .px(noshape_ui::spaced(6.))
                 .py(noshape_ui::spaced(3.))
                 .rounded(px(noshape_ui::t().radius.control))
-                .bg(gpui_kit::rgb(0x333333))
-                .text_color(gpui_kit::white())
+                .bg(noshape_ui::role::drawing_tip())
+                .text_color(noshape_ui::role::text_on_accent())
                 .text_size(noshape_ui::text_step(12.))
                 .child(label)
                 .into_any_element(),
@@ -159,7 +159,7 @@ impl DrawingEditor {
         if b.italic {
             f.style = FontStyle::Italic;
         }
-        let run = TextRun { len: line.len(), font: f, color: black(), background_color: None, underline: None, strikethrough: None };
+        let run = TextRun { len: line.len(), font: f, color: noshape_ui::role::drawing_text_ink().into(), background_color: None, underline: None, strikethrough: None };
         let shaped = window.text_system().shape_line(SharedString::from(line.to_string()), px(b.font_px as f32), &[run], None);
         let i = shaped.closest_index_for_x(px((l[0] - b.left) as f32)).min(line.len());
         Some((row as u32, line.get(..i).map_or(0, |s| s.chars().count()) as u32))
@@ -184,7 +184,7 @@ impl DrawingEditor {
         let ruler = self.note_ruler(&style, b.width / self.zoom, cx);
         let ink = match style.color {
             Some([r, g, bl]) => gpui_kit::rgb(((r as u32) << 16) | ((g as u32) << 8) | bl as u32),
-            None => gpui_kit::rgb(0x000000),
+            None => noshape_ui::role::drawing_text_ink(),
         };
         let mut text = Textarea::new(&input)
             .appearance(false)
@@ -247,7 +247,7 @@ impl DrawingEditor {
                     div()
                         .p(px(pad as f32))
                         .border_1()
-                        .border_color(gpui_kit::rgb(0x3f3f3f))
+                        .border_color(noshape_ui::role::drawing_text_line())
                         // A double-click in the text selects all of it, not a word (live fc-1121 (3)).
                         .capture_any_mouse_down(cx.listener(|this, e: &MouseDownEvent, window, cx| {
                             if e.button == MouseButton::Left
@@ -280,12 +280,12 @@ impl DrawingEditor {
                 .top(px(p[1] as f32 - 34.0))
                 .px(noshape_ui::spaced(2.))
                 .bg(crate::theme::light().panel)
-                .border_2()
-                .border_color(gpui_kit::rgb(0xf5a623))
+                .border(noshape_ui::strong_line())
+                .border_color(noshape_ui::role::drawing_angle_line())
                 // Live 235: 14 px, no space before "deg".
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::medium())
-                .text_color(gpui_kit::rgb(0x000000))
+                .text_color(noshape_ui::role::drawing_text_ink())
                 .child(format!("{deg}deg"))
                 .into_any_element(),
         )
@@ -406,7 +406,7 @@ impl DrawingEditor {
             .text_size(px(b.font_px as f32))
             .line_height(px(b.pitch_px as f32))
             .font_family(SharedString::from(b.family.clone()))
-            .text_color(gpui_kit::rgb(0x000000))
+            .text_color(noshape_ui::role::drawing_text_ink())
             .token(field_run);
         if b.bold {
             text = text.font_weight(noshape_ui::bold());
@@ -428,7 +428,7 @@ impl DrawingEditor {
                 .top(px(b.top as f32))
                 .w(px(b.width as f32))
                 .min_h(px(b.height as f32))
-                .border_2()
+                .border(noshape_ui::strong_line())
                 .border_color(noshape_ui::role::accent_fill())
                 .bg(noshape_ui::role::surface_panel())
                 .p(px(pad as f32 - 1.0))

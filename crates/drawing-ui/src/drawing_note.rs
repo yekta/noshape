@@ -211,7 +211,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 // Live 1140: pressed = #cfdbe5 with a 1 px #9aa5af border.
                 .border_1()
-                .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
+                .border_color(if on { Hsla::from(noshape_ui::role::border_switched()) } else { gpui_kit::transparent_black() })
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .map(|d| noshape_ui::page_toggle(d, on))
                 .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
@@ -270,7 +270,7 @@ impl DrawingEditor {
         }
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
-        let field = |w: f32| div().w(px(w)).h(noshape_ui::item_height(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(noshape_ui::md(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
@@ -289,7 +289,7 @@ impl DrawingEditor {
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::spaced(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
+            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
@@ -394,6 +394,7 @@ impl DrawingEditor {
             .flex()
             .items_center()
             .rounded(px(noshape_ui::t().radius.small))
+            .map(noshape_ui::button_scale)
             .opacity(noshape_ui::whole(0.95))
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))

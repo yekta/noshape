@@ -228,7 +228,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())).border_color(noshape_ui::role::border_switched()))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(!on, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe6ebef)))))
+                .when(!on, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::drawing_shape_hover()))))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(*tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -250,11 +250,12 @@ impl DrawingEditor {
                     div()
                         .id("crop-spline-more")
                         .map(|d| crate::ui_script::mark(d, || "dropdown:Spline".to_string()))
-                        .w(px(12.))
+                        .w(noshape_ui::glyph_step(12.))
                         .h(noshape_ui::md(30.))
                         .flex()
                         .items_center()
                         .justify_center()
+                        .map(noshape_ui::quiet_box)
                         .cursor_pointer()
                         .child(crate::assets::icon("drawing-tool-caret", 12., cx))
                         .on_click(move |e: &ClickEvent, window, cx| {
@@ -298,7 +299,7 @@ impl DrawingEditor {
         }
         let field = div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption());
         let field = if pending {
-            field.py(noshape_ui::spaced(3.)).child(div().child("Edit closed profile")).child(
+            field.when(!noshape_ui::floating(), |f| f.py(noshape_ui::spaced(3.))).child(noshape_ui::picks_hint(div()).child("Edit closed profile")).child(
                 h_flex()
                     .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))

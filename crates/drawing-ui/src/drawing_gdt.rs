@@ -116,8 +116,8 @@ impl DrawingEditor {
             let row = self.gdt_row(sym(r.first()), r, extra.prefix.get(i + 1).map(String::as_str).unwrap_or(""), extra.suffix.get(i + 1).map(String::as_str).unwrap_or(""), window, cx);
             rows.push(row);
         }
-        let upper = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::regular()), color: Some(gpui_kit::rgb(0x707070).into()) }).default_value(extra.upper.clone()));
-        let lower = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::regular()), color: Some(gpui_kit::rgb(0x707070).into()) }).default_value(extra.lower.clone()));
+        let upper = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::regular()), color: Some(noshape_ui::role::drawing_hint().into()) }).default_value(extra.upper.clone()));
+        let lower = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::regular()), color: Some(noshape_ui::role::drawing_hint().into()) }).default_value(extra.lower.clone()));
         // The Tolerance field takes the keys at once (qa5 D7: it looked
         // focused but typing went to the canvas). Deferred: the dialog is
         // created while rendering.
@@ -345,12 +345,12 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(Input::new(input).text_size(noshape_ui::text_step(21.)).appearance(false).small().text_color(noshape_ui::role::text_label()).px(px(0.)))
+                .child(Input::new(input).text_size(noshape_ui::text_step(21.)).appearance(false).small().text_color(noshape_ui::role::text_label()).px(px(0.)).pl(noshape_ui::typed_side(0.)))
         };
         // A 69 x 34 cell: 1 px `#ccc`, radius 4, the slot 6 px in.
         let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(noshape_ui::text_width(69.)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(2.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
-        let label_row = h_flex().h(noshape_ui::xs(20.)).mt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).child(div().w(noshape_ui::text_width(87.)).child("Prefix")).child(div().w(noshape_ui::text_width(67.)).child("Type")).child(div().w(noshape_ui::text_width(239.)).child("Tolerance")).child(div().w(noshape_ui::text_width(245.)).child("Datums")).child(div().child("Suffix"));
+        let label_row = h_flex().h(noshape_ui::xs(20.)).mt(noshape_ui::card_gap(3.)).text_size(noshape_ui::text_step(14.)).child(div().w(noshape_ui::text_width(87.)).child("Prefix")).child(div().w(noshape_ui::text_width(67.)).child("Type")).child(div().w(noshape_ui::text_width(239.)).child("Tolerance")).child(div().w(noshape_ui::text_width(245.)).child("Datums")).child(div().child("Suffix"));
         let sep = || div().w(noshape_ui::hairline()).h(noshape_ui::md(34.)).mx(noshape_ui::spaced(8.)).flex_none().bg(noshape_ui::role::border_divider());
         let mut frame_rows = v_flex().joined().mt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
@@ -443,7 +443,7 @@ impl DrawingEditor {
                             .pt(noshape_ui::spaced(2.))
                             .rounded(noshape_ui::corner(4.))
                             .bg(crate::drawing_view::panel_ground())
-                            .when(active, |d| d.border_2().border_color(gpui_kit::rgb(0xabcbff)))
+                            .when(active, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::role::drawing_list_line()))
                             .when(!active, |d| d.border_1().border_color(noshape_ui::role::border_field()))
                             .map(noshape_ui::tolerance_frame)
                             .child(slot_box(ri, BEFORE, &inputs[BEFORE], 69., cx))
@@ -478,7 +478,7 @@ impl DrawingEditor {
             m
         });
         let palette = show_symbols.then(|| {
-            let mut grid = h_flex().flex_wrap().gap(noshape_ui::spaced(2.));
+            let mut grid = h_flex().joined().flex_wrap().gap(noshape_ui::spaced(2.));
             for (i, (sym, tip)) in PALETTE.iter().enumerate() {
                 let enabled = if focus.0 == usize::MAX || focus.1 == PREFIX || focus.1 == SUFFIX { true } else { allowed(focus.1, sym) };
                 grid = grid.child(
@@ -490,7 +490,7 @@ impl DrawingEditor {
                         .justify_center()
                         .border_1()
                         .border_color(noshape_ui::role::border_field())
-                        .map(noshape_ui::pane_button)
+                        .map(|d| noshape_ui::pane_push(d, enabled))
                         .text_size(noshape_ui::text_step(14.))
                         .tooltip(crate::ui::tooltip(*tip))
                         .when(!enabled, |d| d.opacity(noshape_ui::faded(0.3)))
@@ -520,7 +520,7 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(noshape_ui::typed_size(21.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(px(0.)))
+                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(noshape_ui::typed_size(21.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(0.)))
         };
         // Live: ✓ is enabled once something is entered (placing: it ends the tool).
         let can_accept = entered;

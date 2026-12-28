@@ -309,7 +309,7 @@ impl DrawingEditor {
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => {
                     if let Some((_, st)) = d.fields.iter().find(|(id, _)| *id == iid) {
                         texts.extend([input.name.clone(), st.read(cx).value().to_string()]);
-                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(noshape_ui::length::field_lg()).into_any_element()));
+                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(noshape_ui::length::field_lg()).map(noshape_ui::kit_field).into_any_element()));
                     }
                 }
             }
@@ -346,7 +346,7 @@ impl DrawingEditor {
                 )
                 .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(document))
                 .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
-                .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(10.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(0xe5e5e5))).child(div().flex_1().text_color(grey).child(studio)).child(pair))
+                .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(10.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::drawing_pair_rule())).child(div().flex_1().text_color(grey).child(studio)).child(pair))
                 .children(rows)
                 .child(
                     v_flex()
@@ -354,7 +354,7 @@ impl DrawingEditor {
                         .mt(noshape_ui::spaced(8.))
                         .w(noshape_ui::text_width(96.))
                         .items_center()
-                        .child(div().size(px(80.)).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph(if assembly { "assembly" } else { "part" }, 40., grey)).flex().items_center().justify_center())
+                        .child(div().size(noshape_ui::length::picture_part()).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph(if assembly { "assembly" } else { "part" }, 40., grey)).flex().items_center().justify_center())
                         .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(part)),
                 )
                 .into_any_element(),

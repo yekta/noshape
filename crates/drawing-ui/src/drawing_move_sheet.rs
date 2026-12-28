@@ -348,7 +348,7 @@ impl DrawingEditor {
         let (shown, value) = (cur.clone(), cur.clone());
         let moves = d.sheet != d.from;
         // Live 284: 120 px, the value at 13.33 px; ✓ pale until another sheet is picked.
-        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cur)).ghost().xsmall().w(noshape_ui::length::field_lg()).h(noshape_ui::item_height(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box);
+        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cur)).ghost().xsmall().w(noshape_ui::length::field_lg()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box);
         let sheet = self.first_lit_underline(sheet).os_dropdown_menu("ms-sheet-dd", true, move |mut m, _, _| {
             for (i, n) in names.iter().enumerate() {
                 let e = ed.clone();
@@ -428,7 +428,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
-                .child(div().pl(px(noshape_ui::side_room(11.))).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::side_room(11.))).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::corner_title).child("Select fixed corner"))
                 .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
                 .into_any_element(),
         )

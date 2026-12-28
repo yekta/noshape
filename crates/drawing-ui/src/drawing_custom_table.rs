@@ -476,11 +476,11 @@ impl DrawingEditor {
                     .justify_center()
                     .cursor_pointer()
                     .border_1()
-                    .border_color(gpui_kit::rgb(if on { 0xc8c8c8 } else { 0xd3d7d9 }))
+                    .border_color(if on { noshape_ui::role::drawing_tile_line_on() } else { noshape_ui::role::drawing_tile_line() })
                     .map(|d| noshape_ui::page_tile(d, on))
                     .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(pal.accent)))
                     .child(crate::ui::glyph("table", 20., ink))
-                    .child(div().absolute().size(px(4.)).rounded(noshape_ui::round()).bg(ink).when(top, |e| e.top(px(dot))).when(!top, |e| e.bottom(px(dot))).when(left, |e| e.left(px(dot))).when(!left, |e| e.right(px(dot))))
+                    .child(noshape_ui::corner_dot(top, left, px(dot)).bg(ink))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {
                             d.corner = k;
@@ -513,7 +513,7 @@ impl DrawingEditor {
                 .bg(crate::drawing_view::panel_ground())
                 .text_size(noshape_ui::text_step(14.))
                 .when(!enabled, |b| b.opacity(noshape_ui::greyed(0.4)))
-                .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(p().panel_hover)))
+                .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(noshape_ui::button_pointed(p().panel_hover))))
                 .when(pressed && !noshape_ui::floating(), |b| b.bg(noshape_ui::role::surface_strip()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(p().accent)))
                 .map(noshape_ui::pane_button)
             .map(|b| noshape_ui::page_toggle(b, pressed))
@@ -665,7 +665,7 @@ impl DrawingEditor {
                 noshape_ui::table_field("Order", names, [28., 8., 8., 68., 12.], div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders)).into_any_element())
                     .mt(noshape_ui::spaced(4.)),
             )
-            .child(div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).child("Select fixed corner"))
+            .child(div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).map(noshape_ui::corner_title).child("Select fixed corner"))
             .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(26.)).children(corners));
         // The pickers sit beside the dialog.
         let picker = d.picker.clone().filter(|pk| *pk != Picker::Studio).map(|pk| self.render_custom_picker(pk, &mine, &ws, cx));
@@ -739,6 +739,7 @@ impl DrawingEditor {
                             .primary()
                             .small()
                             .h(noshape_ui::md(21.))
+                            .map(noshape_ui::tall_button)
                             .disabled(ready.is_none())
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(t) = ready.clone() {
@@ -753,7 +754,7 @@ impl DrawingEditor {
             .id("dr-custom-picker")
             .absolute()
             .top(px(DIALOG_TOP))
-            .left(px(self.dialog_left() + 200. + 2. * noshape_ui::side_room(8.)))
+            .left(px(self.dialog_left() + 210. + f32::from(noshape_ui::card_gap(6.))))
             .w(noshape_ui::length::pane())
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)

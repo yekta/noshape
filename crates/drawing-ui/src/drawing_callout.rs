@@ -22,6 +22,8 @@ const LEFT: usize = 1;
 const CENTRE: usize = 2;
 const RIGHT: usize = 3;
 const BELOW: usize = 4;
+/// How wide the boxes above and below the others are.
+const BOX_WIDTH: f32 = 356.;
 const HEIGHT: usize = 5;
 
 /// The centre box's default: the BOM item number (a callout's empty text).
@@ -256,7 +258,7 @@ impl DrawingEditor {
         // A property button: icon + caret, a list of tokens.
         let prop = |id: &'static str, icon: AnyElement, tip: &'static str, enabled: bool, items: Vec<(&'static str, String)>| {
             let ed = ed.clone();
-            let btn = Button::new(id).ghost().xsmall().w(noshape_ui::text_width(45.)).h(noshape_ui::md(30.)).dropdown_caret(true).child(icon).tooltip(tip);
+            let btn = Button::new(id).ghost().xsmall().w(noshape_ui::text_width(45.)).h(noshape_ui::md(30.)).map(noshape_ui::tall_button).dropdown_caret(true).child(icon).tooltip(tip);
             let btn = btn.when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)));
             if !enabled {
                 return btn.into_any_element();
@@ -339,7 +341,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(356. + 2. * noshape_ui::side_room(4.)))
+                .w(px(BOX_WIDTH + 2. * noshape_ui::side_room(4.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -368,14 +370,14 @@ impl DrawingEditor {
                                 .child(prop("callout-flag", crate::ui::glyph("note", 18., ink).into_any_element(), "Flag note", has_flags, vec![]))
                                 .child(prop("callout-cut", crate::ui::glyph("cut-list", 18., ink).into_any_element(), "Cut list table property", has_cut_list, tokens_of("Cut list"))),
                         )
-                        .child(boxed(ABOVE, 356., 26., cx))
+                        .child(boxed(ABOVE, BOX_WIDTH, 26., cx))
                         .child(h_flex().gap(noshape_ui::spaced(10.)).child(boxed(LEFT, 83., 66., cx)).child(boxed(CENTRE, 170., 66., cx)).child(boxed(RIGHT, 83., 66., cx)))
-                        .child(boxed(BELOW, 356., 26., cx))
+                        .child(boxed(BELOW, BOX_WIDTH, 26., cx))
                         .child(
                             h_flex()
                                 .gap(noshape_ui::spaced(2.))
                                 .child(symbols)
-                                .child(div().w(noshape_ui::text_width(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall()))
+                                .child(div().w(noshape_ui::text_width(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.))))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
                                 .child(select("callout-size", size_label.into(), 115., sizes)),
                         ),
@@ -497,7 +499,7 @@ impl DrawingEditor {
             .p(noshape_ui::spaced(4.))
             .border_1()
             .border_color(pal.accent)
-            .bg(gpui_kit::rgb(0xe4f1fb)).map(|d| noshape_ui::pane_picks(d, true))
+            .bg(noshape_ui::role::drawing_picked()).map(|d| noshape_ui::pane_picks(d, true))
             .child(h_flex().child(div().flex_1().text_size(noshape_ui::text_step(10.)).text_color(pal.text_muted).child("Stacked instances")).child(
                 // Live request 1682: ⇅ ("Reorder items") switches the list to
                 // reorder mode, DONE back.
@@ -611,9 +613,9 @@ impl DrawingEditor {
                         .gap(noshape_ui::spaced(12.))
                         .px(noshape_ui::spaced(14.))
                         .h(noshape_ui::md(32.))
-                        .bg(gpui_kit::rgb(0xfff3c4))
+                        .bg(noshape_ui::role::drawing_remark())
                         .border_1()
-                        .border_color(gpui_kit::rgb(0xe8c547))
+                        .border_color(noshape_ui::role::drawing_remark_line())
                         .map(noshape_ui::page_notice)
                         .text_size(noshape_ui::text_step(12.))
                         .child("Select BOM instances")

@@ -61,20 +61,33 @@ impl DrawingEditor {
         let step = if self.drawing.units_mm { 0.25 } else { 0.254 };
         let ink = noshape_ui::role::text_primary();
         let stepper = |id: (&'static str, usize), glyph: &'static str, d: f64, cx: &mut Context<Self>| {
-            div().id(id).h(px(11.)).w(px(14.)).flex().items_center().justify_center().cursor_pointer().text_size(px(8.)).text_color(ink).child(glyph).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            let cell = div().id(id);
+            if noshape_ui::floating() {
+                noshape_ui::field_arrow(cell, d > 0., crate::os_ui::glyph(crate::drawing_drawprops::select_caret(d > 0.), 8., noshape_ui::role::drawing_list_caret()))
+            } else {
+                cell.h(noshape_ui::text_line(11.)).w(noshape_ui::text_width(14.)).flex().items_center().justify_center().cursor_pointer().text_size(noshape_ui::picture_text(8.)).text_color(ink).child(glyph)
+            }
+            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 let next = (value_mm + d).max(0.0);
                 this.styles_gap[k] = None;
                 this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| set(a.style.get_or_insert_with(Default::default), next)), cx);
             }))
         };
-        h_flex()
+        let floating = noshape_ui::floating();
+        let arrows = [stepper(("st-up", k), "▲", step, cx), stepper(("st-down", k), "▼", -step, cx)];
+        let field = h_flex()
             .w(noshape_ui::text_width(200.))
-            .h(noshape_ui::item_height(26.))
+            .h(noshape_ui::md(26.))
             .border_b_1()
             .border_color(noshape_ui::role::border_divider())
             .map(noshape_ui::input_box)
-            .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())))
-            .child(v_flex().child(stepper(("st-up", k), "▲", step, cx)).child(stepper(("st-down", k), "▼", -step, cx)))
+            .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())));
+        if floating {
+            // The arrows stand over the field's right end, which nothing is typed in.
+            return div().relative().child(field.pr(noshape_ui::length::slot_sm())).children(arrows).into_any_element();
+        }
+        field
+            .child(v_flex().children(arrows))
             .into_any_element()
     }
 
@@ -587,8 +600,8 @@ impl DrawingEditor {
                     .pl(px(noshape_ui::corner_room(4.)))
                     .pr(px(noshape_ui::side_room(9.)))
                     .gap(noshape_ui::spaced(5.))
-                    .border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdcdcdc)))
-                    .bg(gpui_kit::rgb(0xf9f9f9))
+                    .border_t_1().border_color(noshape_ui::rule(noshape_ui::role::drawing_row_rule()))
+                    .bg(noshape_ui::role::drawing_foot())
                     .map(noshape_ui::page_foot)
                     .child(div().id(id).size(noshape_ui::sm(28.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).bg(crate::drawing_view::panel_ground()).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Revert to drawing properties"))

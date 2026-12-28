@@ -219,7 +219,7 @@ impl DrawingEditor {
                     }))
                 })
                 .w(noshape_ui::text_width(194.))
-                .h(px(if done { 47. } else { 26. }))
+                .h(noshape_ui::text_line(if done { 47. } else { 26. }))
                 .px(noshape_ui::spaced(6.))
                 .justify_center()
                 .border_1()
@@ -294,7 +294,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .joined()
                         .gap(noshape_ui::spaced(6.))
-                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::item_height(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
+                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::md(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()
@@ -314,7 +314,7 @@ impl DrawingEditor {
                                         .border_color(noshape_ui::role::border_frame())
                                         .when(flipped, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
-                                        .map(noshape_ui::pane_button)
+                                        .map(|d| noshape_ui::pane_push(d, !flipped))
                                         .tooltip(crate::ui::tooltip("Flip direction"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

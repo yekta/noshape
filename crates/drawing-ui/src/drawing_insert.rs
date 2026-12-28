@@ -460,7 +460,7 @@ impl DrawingEditor {
                         .px(px(noshape_ui::side_room(4.)))
                         .gap(px(noshape_ui::row_gap(3.)))
                         .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).map(noshape_ui::outlined).small().map(noshape_ui::line_height).w(noshape_ui::text_width(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
-                        .child(div().flex_1().min_w_0().child(if src_items.is_empty() { div().px_1().truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(source_label)).into_any_element() } else { select("div-source", source_label, src_items, 0) })),
+                        .child(div().flex_1().min_w_0().child(if src_items.is_empty() { div().px(noshape_ui::room(3.5)).truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(source_label)).into_any_element() } else { select("div-source", source_label, src_items, 0) })),
                 )
                 .child(row("View orientation", select("div-orient", orient_label, orient_items, ORIENTATIONS.len())))
                 .children(asm_rows)
@@ -468,7 +468,7 @@ impl DrawingEditor {
                 .child(row("View simplification", select("div-simp", simp.name().to_string(), simp_items, usize::MAX)))
                 .children(self.insert.simp_value.as_ref().filter(|_| !simplification_text(simp, true).is_empty()).map(|(st, _)| {
                     let unit = simplification_text(simp, mm).split_once(' ').map(|(_, u)| u.to_string()).unwrap_or_default();
-                    row("Threshold", h_flex().id("div-simp-threshold").gap(noshape_ui::spaced(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(Input::new(st).small())).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element())
+                    row("Threshold", h_flex().id("div-simp-threshold").gap(noshape_ui::spaced(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(Input::new(st).small().map(noshape_ui::kit_field))).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element())
                 }))
                 .child(
                     div().px(px(noshape_ui::side_room(6.))).py(noshape_ui::spaced(3.)).child(crate::drawing_chrome::DrCheckbox::new("div-sketch-app").label("Show sketch appearances").checked(self.insert.sketch_appearances).on_click(cx.listener(|this, on: &bool, _, cx| {
