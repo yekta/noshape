@@ -1368,6 +1368,10 @@ impl AssemblyView {
                     .id(SharedString::from(format!("pat-exp-{}", id.0)))
                     .w(noshape_ui::length::slot_xs())
                     .map(noshape_ui::tree_fold)
+                    .map({
+                        let name = pat.name.clone();
+                        move |d| crate::ui_script::mark(d, || format!("expander:{name}"))
+                    })
                     .child(crate::ui::fold_arrow(expanded, svg().path(icon_path(if expanded { "chevron-down" } else { "chevron-right" })).size(noshape_ui::glyph_step(10.5)).text_color(pal.text_faint)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let k = vec![InstanceId(id.0)];
@@ -2415,7 +2419,15 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(noshape_ui::md(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help())));
+        // A press beside the fields takes the keyboard from the one that has it (live rp517-parts-pin s9).
+        let beside = div().id("pat-beside").debug_selector(|| "pat-beside".into()).h(noshape_ui::md(20.)).on_mouse_down(
+            MouseButton::Left,
+            cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                this.ui.keyboard_away = true;
+                cx.notify();
+            }),
+        );
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(beside)).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help())));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).

@@ -3022,6 +3022,8 @@ impl AssemblyView {
         let mirror = matches!(p.kind, PatternKind::Mirror { .. });
         let replicate = matches!(p.kind, PatternKind::Replicate { .. });
         let suppressed = p.suppressed;
+        // Live rp517-unsuppress s18: nothing of a suppressed Replicate is there to show, dissolve or open.
+        let gone = replicate && suppressed;
         let mut m = vec![
             item("Rename", move |t, w, cx| t.start_row_rename(RenameRow::Feature(id), w, cx)),
             item("Edit…", move |t, w, cx| t.edit_mate(id, w, cx)),
@@ -3036,10 +3038,12 @@ impl AssemblyView {
             let com_on = self.ui.com_ids.as_ref().is_some_and(|c| *c == copies);
             m.push(icon_item(if com_on { "Hide center of mass" } else { "Show center of mass" }, "com-indicator", move |t, _, cx| t.toggle_center_of_mass(tg.clone(), cx)));
         }
-        let tg = copies.clone();
-        m.push(item("Isolate…", move |t, _, cx| t.isolate_cmd(false, tg.clone(), cx)));
-        let tg = copies.clone();
-        m.push(item("Make transparent…", move |t, _, cx| t.isolate_cmd(true, tg.clone(), cx)));
+        if !gone {
+            let tg = copies.clone();
+            m.push(item("Isolate…", move |t, _, cx| t.isolate_cmd(false, tg.clone(), cx)));
+            let tg = copies.clone();
+            m.push(item("Make transparent…", move |t, _, cx| t.isolate_cmd(true, tg.clone(), cx)));
+        }
         if asm.unsuppressed_if.contains_key(&id) {
             m.extend(AssemblyView::dynamic_suppression_entries(super::props::DynTarget::Mate(id), true));
         } else {
@@ -3058,41 +3062,44 @@ impl AssemblyView {
             m.push(item("Configure suppression", move |t, _, cx| t.configure_suppression(target, cx)));
         }
         m.push(MenuEntry::Sep);
-        if replicate {
+        if replicate && !gone {
             m.push(item(format!("Dissolve {}", p.name), move |t, _, cx| {
                 t.edit("Dissolve pattern", cx, |a| a.dissolve_pattern(id));
             }));
-        } else if !mirror {
+        } else if !replicate && !mirror {
             let tg = copies.clone();
             m.push(item("Move to new subassembly", move |t, w, cx| t.move_to_new_subassembly(tg.clone(), w, cx)));
         }
         m.push(MenuEntry::Sep);
-        let tg = copies;
-        m.push(item("Zoom to selection", move |t, _, cx| t.zoom_to_instances(tg.clone(), cx)));
+        if !gone {
+            m.push(item("Zoom to selection", move |t, _, cx| t.zoom_to_instances(copies.clone(), cx)));
+        }
         m.push(MenuEntry::Sep);
         m.push(item("Add selection to folder…", move |t, w, cx| t.folder_from_features(vec![id], w, cx)));
-        let key = vec![InstanceId(id.0)];
-        let k2 = key.clone();
-        m.push(MenuEntry::Sub {
-            label: "Expand".into(),
-            children: vec![
-                item("Expand selected", move |t, _, cx| {
-                    t.expanded.insert(key.clone());
-                    cx.notify();
-                }),
-                item("Expand all", |t, _, cx| t.expand_all(true, cx)),
-            ],
-        });
-        m.push(MenuEntry::Sub {
-            label: "Collapse".into(),
-            children: vec![
-                item("Collapse selected", move |t, _, cx| {
-                    t.expanded.remove(&k2);
-                    cx.notify();
-                }),
-                item("Collapse all", |t, _, cx| t.expand_all(false, cx)),
-            ],
-        });
+        if !gone {
+            let key = vec![InstanceId(id.0)];
+            let k2 = key.clone();
+            m.push(MenuEntry::Sub {
+                label: "Expand".into(),
+                children: vec![
+                    item("Expand selected", move |t, _, cx| {
+                        t.expanded.insert(key.clone());
+                        cx.notify();
+                    }),
+                    item("Expand all", |t, _, cx| t.expand_all(true, cx)),
+                ],
+            });
+            m.push(MenuEntry::Sub {
+                label: "Collapse".into(),
+                children: vec![
+                    item("Collapse selected", move |t, _, cx| {
+                        t.expanded.remove(&k2);
+                        cx.notify();
+                    }),
+                    item("Collapse all", |t, _, cx| t.expand_all(false, cx)),
+                ],
+            });
+        }
         m.push(MenuEntry::Sep);
         m.push(icon_item("Delete", "delete", move |t, _, cx| t.delete_mate(id, cx)));
         m
