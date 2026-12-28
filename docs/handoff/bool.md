@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 20:38 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 20:46 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 20:38 UTC)
+## RESUME HERE (12-28 20:46 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:52): ffd19f4525 = parked/bool-stackmend7 (d5b27e08de -> 969ca0634c ->
    ff14f2e80e -> a T1 test, C++ the same as ff14f2e80e). Gate copy on main eeb583e973e921f843e3361893eb263e859b61bd (tag bool-stack-gate3, c2/ss6/gate3.sha).
@@ -18,15 +18,16 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    ROWS with s38: ALL CLEAN (12-28 20:36): inward five/okrall.s38 966 rows (846 same, 120 refused as before, 0 different), outward c2/ss6/outr.s38 364 (its 4 "DIFF",
    three-blocks_00/05/22/27_o2, are the corrected volumes 59,774.29 / 60,566.29; rule4.tsv holds the old ones), refused inward five/inr.s38 193, all refused.
    cone-side-m-7-0-2 and -p-7-0-2: name them in the ticket as "no answer after 120 s, before and after" (lead).
-   OTHER RUNS AND THEIR FILES: bool-stb3 = first short check with d5b27e08de's program (only to find faults): five/short.out, ss6/build4.log "SHORT END"; read it with
-   `python3 five/cmp.py <out>`. bool-stb5 = the final program (vibe2 bool-lpar, second in the build queue behind skasm-next, the lead's order): ss2/gate/build5.out "B5 END",
-   comes here as five/cli-mend5. bool-r7 relabels it to the gate copy, then runs the WHOLE short check with it: ss6/relabel7.out ("R7 PROGRAM", "R7 END"), five/short7.out,
-   five/short7b.out. bool-mac11 = ymini: ss6/mac/all5.out; hose and rods green at ffd19f4525, the whole suite ("kernel4 END rc 0") waits there since 20:10. bool-x86c =
-   the x86 suite on vibe2, ss6/x86c/all.out; may come after the gate's start (lead). bool-spm3 = spark: ss6/sp3.out "SP END". bool-judge3: five/judge3.out,
-   judgeo3.out. bool-okr39 = rows of the sheets-first merge, five/okrall.s39 (next stack). bool-knm = the knurl's memory: c2/t2x/m.out "KNM END" (see A0b).
-   EVERY PICK THAT GOES FROM ERROR TO BUILT (lead): own volume against its mesh's, mesh closed, right by points, named in the ticket: `c2/ovl/mvol <deflection mm> <brep>`
-   (link it with c2/lk.sh, it needs TKMesh). So far: c2-config-parts-linear-rail 2 mm in at (-100, 0.0036, 3.1922) 4,473.106 (UNCHANGED: main builds the same body, 126 faces, if given 184 s; ours 6.5 s) and (-50, 3.6302, 4.0805) 4,489.767, and motor-mount-jack (0, 0, -3) 12,299.526 (these two: five/judge456.out), main
-   Error at 37 s: NOT JUDGED YET. AN ERROR UNDER LOAD COUNTS ONLY AFTER A REPEAT ALONE: while a Shell waits for the pool its 30 s run by the clock (boolean.cpp:615).
+   DONE: ymini at ffd19f4525: hose, rods and the whole kernel suite green (821 passed, "MAC7 END hose 0 rods 0 kernel 0"). The final program is built and relabelled
+   (R7 PROGRAM 20:41:56; five/cli-mend5, vibe2 trim/cli-stack). RUNNING: bool-r7 = the WHOLE short check with it: five/short7.out, five/short7b.out, ss6/relabel7.out
+   "R7 END"; read with `python3 five/cmp.py <out>`; THE LAST CONDITION OF THE STACK'S GATE. bool-okr39 (next stack's rows, five/okrall.s39) is FROZEN for it: thaw it
+   after R7 END (`systemctl thaw bool-okr39`). bool-x86c: x86 suite on vibe2, last in the build queue, ss6/x86c/all.out; may come after the gate's start (lead).
+   bool-spm3 = spark: ss6/sp3.out "SP END".
+   EVERY PICK THAT GOES FROM ERROR TO BUILT (lead): own volume against its mesh's, mesh closed, right by points, named in the ticket (c2/ovl/mvol <deflection mm> <brep>;
+   five/judge4.sh <n> with j<n>.list). JUDGED, all closed, mesh within 0.03 %: linear-rail 2 mm in at (-50, 3.6302, 4.0805) 4,489.767, RIGHT (main Error even with
+   189 s; ours 9 s); motor-mount-jack 2 mm in at (0, 0, -3) 12,299.526, RIGHT by live 1752's flat rim (part less the opened ring 1 mm deep; main refuses in 0.3 s "the
+   walls fill the part", ours 12 s; live wasn't asked about just this). linear-rail (-100, 0.0036, 3.1922) 4,473.106 is NOT new: main builds the same with 184 s,
+   ours 6.5 s. AN ERROR UNDER LOAD COUNTS ONLY AFTER A REPEAT ALONE: while a Shell waits for the pool its 30 s run by the clock (boolean.cpp:615).
    exercise-jan 1 mm is UNCHANGED: main builds the same 31,496.704 (mesh closed, 31,499.90) when the core is free. Its thin webs between the lobes are in both: ticket
    SHELL-WEB-BETWEEN-LOBES, asked of live.
    JUDGED: j9 cli-draft-segv 49,766.6380 (main 95,467.5712 is wrong), j10 14,796.8374 right, j11 24,355.5740 right (the wall ends in a flat rim beside an opened
@@ -46,7 +47,13 @@ A0b. SKASM'S OCCT PATCH 0057, ITS GATE GOES FIRST (lead 20:22 and 20:37; for 0.4
    cli-new (skasm's object from ~/agents/skasm-occt57, the only one that differs in libTKBO.a), cli-trace (logs each pipe), kbin-old, kbin-new. gate.sh (unit bool-p57g,
    gate.out, "P57 GATE END rc") runs part.sh reach (the list) and old, then WAITS for the file c2/p57/GO with skasm's sha, then kernel, new, check, kcheck and the
    comparison (pw.py diff). WRITE GO ONLY WHEN SKASM'S RUN WITH THE PATCH IS CLEAN; if it isn't, stop, the patch changes. Without the patch: 9 bad writes, all in Paves.
-   save.sh / save2.sh made documents of the 40 parity models that had none; 14 aren't scored (their Feature Studios aren't public any more): name those left out.
+   STATE 20:46. HAS RUN: patch read, library checked (only BOPDS_DS.cxx.o differs), malloc checker and pw.py tried on one document. BUILDING: the program (since 20:40),
+   the kernel tests after skasm's test (logs vibe2 p57/cli.log, kern.log). WAITS: reach and old for the programs AND for "SAVE END" in c2/p57/save2.out; kernel, new,
+   check, kcheck for GO. NOTHING OF THE GATE'S PARTS HAS RUN YET. LISTS (vibe2 ~/tmp/bool/p57): docs.lst (262 documents, remade by reach with the saved ones added),
+   docs/ (23 of the 40 parity models without a document, saved so far; save2.sh, unit bool-p57sv2, does those ended by time or memory, 2 at once), miss2 (still
+   missing), reach/<doc>.json (which features build a pipe, by step), with.lst (documents that have one), old/ new/ check/ (results); part outputs c2/p57/part.<part>.out.
+   A document "FAILED" in a part has no result: repeat it (LIM=<s> raises its 900 s), and pw.py diff counts it as not measured. Look first whether reach puts the
+   pipes at features or all under "(open)": then the walk has to change. Models that aren't scored (Feature Studios no longer public): name those left out.
    NEXT MESSAGE TO THE LEAD: this gate's result or the first wrong result. My own patch is 0058 now: parked/bool-planar 8635c1f60c.
    vibe2: one heavy job at a time (memory), knurl alone. BUILD ORDER THERE (lead): stack's program, skasm's test, my two for 0057, look's two, my x86 suite.
    T2'S TWO FAILURES are no faults of main: bool_corpus_replay's list is out of date (corrected in parked/bool-judged 4a0c5c5d2b, NOT TESTED, lands with the stack;
