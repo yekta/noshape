@@ -1,9 +1,16 @@
 # core: state
 
-(12-28 09:24; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
+(12-28 21:31; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
 
+## Newest (21:31 12-28): sketch Offset (P0, user)
 
-## Newest (09:24 12-28)
+- **Coded:** `crates/sketch/src/offset.rs` on branch core-skoff (WIP, not compiled, not wired in): the true shape of a chain's offset, trimmed where the copies cross or fold.
+- **Found** (generator /root/core-scratch/off on v0.4.120, 633 offsets and 753 edits so far): the solver moves the source to fit the copy (making an offset moved it 42 times, only splines and ellipses); a new distance often gives a wrong shape; a spline isn't trimmed at an inner corner; joined splines and elliptical arcs get no dimension; short sides don't vanish; splines are slow.
+- **Live** (one take): a closed spline that falls into several pieces is refused, "Offset failed. One spline generated multiple offset curves."
+- **Next:** wire the shape into `offset_chain`, take spline copies out of the solver and place them from their source after each solve, tests, generator before and after, slot tests, recordings, then land fault 1 alone.
+- Behind it: the knife handle (48220dfa09, checks running), the slower picks (f28801d4a9), one open of the clip with main's CLI and the sweep ticket's tick.
+
+## Before (09:24 12-28)
 
 - **parked/core-all2 6c51574a64** (= core-all's 14 commits, the slit fix 73d2531f6c, and the six reds' fixes): tests green on ymini2 and vibe2 (kernel 801, model-core 174, model 922, assembly 195, custom 20; only the uip-box.stl test red, whose file my sparse worktrees leave out). Parity: only gains. One saved document changes: f197's Fillet 1 rounds both picked edges (23659.51 mm³ for 16122.15), nothing Ok turns into an error.
 - **Running:** core-tm (ymini2: times against v0.4.118, v0.4.120 and main; p47/tm.log "TM ENDED"); core-of (vibe2: the 2 mm rail edge, of.log "OF ENDED"); core-g9 (vibe2: the rebased stack's tests, g9.log "SV ENDED", "NV ENDED"); core-tw (spark: does core-thinwall compile, tw.log "TW ENDED").
