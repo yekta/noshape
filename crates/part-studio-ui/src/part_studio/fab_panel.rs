@@ -4,6 +4,7 @@
 use super::PartStudioView;
 use crate::theme::p;
 use gpui_kit::component::v_flex;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::custom::table::{CustomTable, TableCell, TableColumn, TableRow};
 use noshape_model::reference::BodyId;
