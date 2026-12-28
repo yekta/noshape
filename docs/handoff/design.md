@@ -5,6 +5,14 @@ Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older section
 
 ## Newest state, 13:27
 
+**13:46 UTC:** design-even's tip is `fa423b4936` (size tests also open the assembly's side panels, Zebra and Customize toolbar, the
+drawing's Edit section, a Variable Studio's internal IDs), never compiled. Running or waiting, each with a log in /root/design-scratch:
+- ymini2 (restarted 13:36, usable again, one ticket): `design-macsize`, `mac-size.tmp.sh` -> mac-size.log (compile check + size tests).
+- spark: `design-evt` clippy (evt-clippy.log; its loop `evt.sh`, pid 3724774, is stopped on purpose so it doesn't sync again: once
+  clippy has its EXIT line, `systemctl stop design-evt`); `design-evsize`, `even-size.tmp.sh` -> evt-size.log (same size tests: stop
+  it if the Mac's are through first); `design-evapp` -> evt-app.log (new app `ringev` for the pictures).
+
+
 - agent/design-even tip `7105813a0c` (31 commits; the last 6, from `ea8f3f9ca1`, never compiled or run). New: size tests also open the
   sketch's Text / Insert image / Insert DXF (`every_box_of_the_sketchs_dialogs…`), the flat view's Select other, Hide/show context
   instances, assembly's Select other, Mirror strategy, Edit standard content, the mate bar, an instance's configuration, and the
