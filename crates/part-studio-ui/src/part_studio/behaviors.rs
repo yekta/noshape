@@ -2686,6 +2686,12 @@ impl PartStudioView {
         cx.read_from_clipboard().and_then(|c| c.text()).is_some_and(|t| t.contains("noshape_sketch_entities"))
     }
 
+    /// A hidden plane's menus: "Show all planes".
+    pub(super) fn show_all_planes(&mut self, cx: &mut Context<Self>) {
+        let planes: Vec<Reference> = self.display.planes.iter().map(|p| p.reference.clone()).collect();
+        self.set_visibility(&planes, false, cx);
+    }
+
     /// Plane menus: "Hide other planes" (keep one) / "Hide all planes".
     pub(super) fn hide_planes(&mut self, keep: Option<&Reference>, cx: &mut Context<Self>) {
         let planes: Vec<Reference> = self.display.planes.iter().map(|p| p.reference.clone()).filter(|r| Some(r) != keep).collect();

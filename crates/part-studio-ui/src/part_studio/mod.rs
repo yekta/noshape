@@ -6847,12 +6847,7 @@ impl PartStudioView {
                     .separator()
                     .item(crate::os_menu::OsMenuItem::new(if hidden { "Show" } else { "Hide" }).icon_name(if hidden { "eye" } else { "eye-off" }).on_click(move |_, _, cx| v3.update(cx, |this, cx| this.set_visibility(std::slice::from_ref(&r3), !hidden, cx))));
                 let m = if hidden {
-                    m.item(crate::os_menu::OsMenuItem::new("Show all planes").on_click(move |_, _, cx| {
-                        v4.update(cx, |this, cx| {
-                            let planes: Vec<Reference> = this.display.planes.iter().map(|p| p.reference.clone()).collect();
-                            this.set_visibility(&planes, false, cx);
-                        })
-                    }))
+                    m.item(crate::os_menu::OsMenuItem::new("Show all planes").on_click(move |_, _, cx| v4.update(cx, |this, cx| this.show_all_planes(cx))))
                 } else {
                     m.item(crate::os_menu::OsMenuItem::new("Hide other planes").on_click(move |_, _, cx| v4.update(cx, |this, cx| this.hide_planes(Some(&r4), cx))))
                         .item(crate::os_menu::OsMenuItem::new("Hide all planes").on_click(move |_, _, cx| v5.update(cx, |this, cx| this.hide_planes(None, cx))))
@@ -7793,8 +7788,9 @@ impl PartStudioView {
         // Sketches, planes and mate connectors can be hidden from the list.
         let rc = &self.row_ctx;
         // So is a FeatureScript feature that left planes (live 11-02: an eye on its row).
-        // (A Tag's row too: live tg216-delete s17, Hide after Add selection to folder….)
-        let hideable = matches!(f.type_id.as_str(), "sketch" | "cPlane" | "mateConnector" | "tag") || rc.sketches.contains(&id) || rc.planes.contains(&id);
+        // (A Form Tag's row too: live tg216-delete s17, Hide after Add selection to folder…; a Frame Tag's not, tg110-suppress s17.)
+        let form_tag = f.type_id == "tag" && f.params.is("tagPurpose", "FORM");
+        let hideable = form_tag || matches!(f.type_id.as_str(), "sketch" | "cPlane" | "mateConnector") || rc.sketches.contains(&id) || rc.planes.contains(&id);
         let first_config_input = rc.first_config_input.clone();
         let dyn_expr = f.suppression_expr.clone();
         // A Union or Intersect Boolean owns no faces of its own in live: its row offers no appearance; a Subtract's
@@ -7806,9 +7802,9 @@ impl PartStudioView {
         // A sketch that failed, drawn nowhere (live ce438-sketch-plane-menu: its plane's Extrude deleted): Show
         // dimensions, Section view… and its appearance as a sketch's, but no Hide.
         let failed_sketch = sketch_feature && !is_sketch && errored;
-        let is_tag = f.type_id == "tag";
         let swatch = self.sketch_swatch(id, cx);
         let has_plane = is_sketch || rc.planes.contains(&id);
+        let plane_feature = f.type_id == "cPlane";
         // Live (part-studio/495): the icon's ink starts at x 46, the name at 67.
         let row = crate::ui::tree_row(SharedString::from(format!("feat-{}", f.id)), selected || editing)
             .pl(noshape_ui::spaced(4.))
@@ -8606,7 +8602,32 @@ impl PartStudioView {
                     }
                 })));
             }
-            m = section(m.separator().item(folder));
+            m = m.separator().item(folder);
+            // A Plane feature's row has the default planes' items too (live hm1227-rowmenu-plane s18, s46).
+            let plane = Reference::FeaturePlane(id);
+            let is_plane = plane_feature && view.read(cx).display.planes.iter().any(|p| p.reference == plane);
+            if is_plane {
+                m = m.separator();
+                if PartStudioView::clipboard_has_sketch(cx) {
+                    let r = plane.clone();
+                    m = m.item(item("Paste sketch", Box::new(move |this, _, cx| this.paste_sketch_onto(r.clone(), cx))));
+                }
+                let start = |label: &str, icon: &'static str, tool: &'static str| {
+                    let r = plane.clone();
+                    item(label, Box::new(move |this, w, cx| {
+                        this.selection = vec![r.clone()];
+                        this.selected_features.clear();
+                        this.start_feature(tool, w, cx);
+                    })).icon_name(icon)
+                };
+                let r = plane.clone();
+                m = m
+                    .item(start("New sketch…", "sketch", "sketch"))
+                    .item(start("Offset plane…", "plane", "cPlane"))
+                    .item(item("Size to Part Studio", Box::new(move |this, _, cx| this.size_plane_to_studio(r.clone(), cx))));
+            } else {
+                m = section(m);
+            }
             if hideable {
                 m = m.separator();
                 if !failed_sketch {
@@ -8624,6 +8645,16 @@ impl PartStudioView {
                 if others_hidden {
                     m = m.item(item("Show all sketches", Box::new(|this, _, cx| this.show_all_sketches(cx))));
                 }
+            }
+            if is_plane {
+                let (keep, through) = (plane.clone(), plane);
+                m = if hidden {
+                    m.item(item("Show all planes", Box::new(|this, _, cx| this.show_all_planes(cx))))
+                } else {
+                    m.item(item("Hide other planes", Box::new(move |this, _, cx| this.hide_planes(Some(&keep), cx))))
+                        .item(item("Hide all planes", Box::new(|this, _, cx| this.hide_planes(None, cx))))
+                };
+                m = m.separator().item(item("Section view…", Box::new(move |this, w, cx| this.section_through(through.clone(), w, cx))).icon_name("menu-section-view"));
             }
             if is_sketch {
                 // Live order: Create Drawing of Sketch N…, Export as DXF/DWG… (a sketch view; asb).
@@ -8687,8 +8718,8 @@ impl PartStudioView {
                 cx.notify();
             })));
             m = rolls(m);
-            // Live (tg216-delete s18): a Tag's row has Expand and Collapse after Show dependencies….
-            if is_tag {
+            // Live (tg216-delete s18): a Form Tag's row has Expand and Collapse after Show dependencies….
+            if form_tag {
                 let (ve, vc) = (view.clone(), view.clone());
                 m = m.separator().submenu("Expand", window, cx, move |sm, _, _| {
                     let v = ve.clone();
@@ -10642,12 +10673,7 @@ pub(super) fn default_geometry_menu(menu: crate::os_menu::OsMenu, view: &Entity<
         let (vz, rz) = (view.clone(), r.clone());
         // Live: a hidden plane offers Show all planes instead of Hide other / Hide all.
         m = if hidden {
-            m.item(crate::os_menu::OsMenuItem::new("Show all planes").on_click(move |_, _, cx| {
-                va.update(cx, |this, cx| {
-                    let planes: Vec<Reference> = this.display.planes.iter().map(|p| p.reference.clone()).collect();
-                    this.set_visibility(&planes, false, cx);
-                })
-            }))
+            m.item(crate::os_menu::OsMenuItem::new("Show all planes").on_click(move |_, _, cx| va.update(cx, |this, cx| this.show_all_planes(cx))))
         } else {
             m.item(crate::os_menu::OsMenuItem::new("Hide other planes").on_click(move |_, _, cx| vo.update(cx, |this, cx| this.hide_planes(Some(&ro), cx))))
                 .item(crate::os_menu::OsMenuItem::new("Hide all planes").on_click(move |_, _, cx| va.update(cx, |this, cx| this.hide_planes(None, cx))))
