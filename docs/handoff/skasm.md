@@ -1,19 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 08:19 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 08:28 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 
 ## Coding order (lead, 12-28 ~08:16)
 "Don't stand still while runs wait: there is coding left that needs no run." In order, one branch, tested together; a run that reports comes first; v0.4.120 is
 published, so green work may land:
 1. SKETCH-CENTRE-ON-CIRCLE-FOLDS: coded, 2b8ee30f6a on agent/skasm-cs, not tested yet (skasm-sk2 on spark tests it).
-2. SKETCH-ARC-PROFILE-DRAG: 773f15a1cb on agent/skasm-arcdrag, right for the recorded sketch by its trace so far; the test's variant without Equal and Vertical ends
-   10 mm off in 20 steps. Read skasm-arc's ARC.log (CASE / PROBE / AT lines; it waited for vibe2's one build slot at 08:18), fix, then bring it onto agent/skasm-cs.
+2. SKETCH-ARC-PROFILE-DRAG: now on agent/skasm-cs (10eb0ca896), not run yet there. Its test asks only the recorded kinds (fillets Equal and / or the axis Vertical);
+   with neither, never recorded, 20 steps end 10 mm off: skasm-arc's ARC.log (CASE / PROBE / AT lines) says why, and spark's sk2 ticket traces it too.
 3. TANGENT-TILE-ON-LINE, ARC-CENTRE-DRAG, MIDPOINT-SNAP-8PX: on main and in v0.4.120, nothing left to code; one app play each is in spark's asm1 ticket.
-4. Then my next open tickets in docs/TICKETS.md, wrong result first. Looked at 08:20 and not codable now: HORIZONTAL-MOVES-OTHER, POINT-PLUMB-WITH-CORNER,
-   DROP-BESIDE-CIRCLE-TOP, EDITED-DIMENSION-DELETED, POINT-ONTO-CIRCLE-TOP, UNSOLVABLE-LINE-STRETCHED (wait for live2), TEXT-LETTER-HOVER-WHOLE and
-   TEXT-DELETE-COUNT (no rule), ASM-INSERT-DROP-ANCHOR-SPLINE-PART (no rule for live's loose box), Infento's rest (after whole4). Not looked at yet:
-   SKETCH-EDGE-BEHIND-EDGE against agent/skasm-after, LINE-END-ONTO-ELLIPSE-SPOT, SKETCH-TEXT-FEATURE-REGION-KINDS, dimown-radius/-diameter in the app.
+4. Coded 08:25: an arc with a Radius dragged by its rim (hm1224-dimown-radius s486, s510, s534, in no ticket of its own, part of TAKES-1225-SKETCH): the centre goes
+   as before, each free end straight onto the moved circle (136b2311d8, test `a_dimensioned_arcs_free_ends_go_straight_onto_its_moved_circle`; not run yet).
+   dimown-diameter and dimown4 match in the app (12-26; dimown4 but for a tooltip's reading).
+5. SKETCH-SPLINE-HANDLE-BY-CLICK: test a618822c48 (agent/skasm-cs's tip), written to show the fault; cause not found by reading. Unit **skasm-spl** runs it on vibe2
+   after skasm-tan9b (spl.txt, SPLEND, SPL.log). Drop or fix it before landing: red until the cause is fixed.
+6. SKETCH-EDGE-BEHIND-EDGE: likely the cause of SKETCH-MIDDLE-BACK-EDGE (cf532edd5c on agent/skasm-after): play hm1224-edgecoin t1 in the app with it.
+7. Next to look at: app-only misses with no ticket checked yet: sketch-hover-plane s49, sketch-hover-face s25, tr185-dim-line s61 (the player matches it),
+   hm1226-lprof-lieneg and -lowrev s63 (5 mm, app at load 37 and 50 only). Then LINE-END-ONTO-ELLIPSE-SPOT (no rule), TEXT-FEATURE-REGION-KINDS (kind only).
+   Not codable now: HORIZONTAL-MOVES-OTHER, POINT-PLUMB-WITH-CORNER, DROP-BESIDE-CIRCLE-TOP, EDITED-DIMENSION-DELETED, POINT-ONTO-CIRCLE-TOP,
+   UNSOLVABLE-LINE-STRETCHED (live2), TEXT-LETTER-HOVER-WHOLE, TEXT-DELETE-COUNT, ASM-INSERT-DROP-ANCHOR-SPLINE-PART (no rule), Infento's rest (after whole4).
+   Settled: ASM-BALL-LIMITS-FLIP is psui's and done; ev1213-sketch-line-from-circle-rim-upward is live's jumping; ea167-drag-rim s30 (0.3 mm on an elliptical arc)
+   fits no simple rule from its one take.
+**Spark's sk2 ticket** holds agent/skasm-cs with agent/skasm-fs as of 136b2311d8 (without the spline test) and plays 26 more drag takes for 2 and 4
+(arcprofile, dimown-radius, sc183-fillet-drag-arc, mirror, slot, equal drags), all but arcprofile and dimown-radius matching in st1-run.txt. To send a newer
+tree: `sk2up.sh TREE`.
 
 ## Now (12-28): the two mate P1s for v0.4.121
 
@@ -59,7 +70,7 @@ an edge's middle a tool took read in the model (39b69dcc7f: SKETCH-MIDDLE-BACK-E
 the translator: negative angles to a model edge (6b317bbce1), two points' Concentric and nested arcs (544e64f0a1); the nightly check of stored sketches (a0a718dedd).
 **Judged by skasm-whole4** (ymini2, starts by itself after whole3; whole4.txt): 3745 sketch takes (whole4-run.txt against st1-run.txt, no take worse), then Infento's 1dc32b, 74d3d6, f0eedd against live
 (inf4/asm-infento-subs-*.main.diff.log, read with chgm.py; good: no more than 334, 173, 144 differences and no "taken back"). The pedal's faces come from skasm-gap2.
-**agent/skasm-arcdrag** (left out): SKETCH-ARC-PROFILE-DRAG, 773f15a1cb. The recorded case is right; the test's variant without Equal and without Vertical goes 10 mm off in 20 steps (path-dependent: the weights are the same). Its trace comes from spark (arccs.txt, arcprobe-spark.log) or from whole4's end (arcprobe.log).
+**agent/skasm-arcdrag**: its arc commit is on agent/skasm-cs as 10eb0ca896.
 **agent/skasm-cs** (from main, 9961590c46, not compiled yet; arccs.txt): a constrained surface lies along its points' longest side, 5 tolerances wider all round, as live's areas and boxes show (three corners 1207.41 mm2, ours about 1290). The shown deviation itself waits for live2 (REQUESTS 04:55, cs-bspline-bent-1228): live's smoothing can't be told from what we have. Tip b85133a7ad, clean. Since then also 14f98d48bb (the measure, replaces c7dc2de0df), b85133a7ad (the chamfer drag's scene test, green) and d49837a649 (a dimension edited by double-click isn't left selected, SKETCH-EDITED-DIMENSION-DELETED): NOT in skasm-both's tree, its UI test `a_dimension_edited_by_double_click_outlives_a_line_deleted_next` still has to run.
 
 ## Waiting for spark (slot tickets, 20 min each at most)
