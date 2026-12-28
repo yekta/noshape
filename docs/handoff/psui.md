@@ -30,12 +30,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-28 21:00 UTC; older history: git log of this file)
+## NOW (12-28 21:13 UTC; older history: git log of this file)
 - **In the land queue on vibe2:** psui-updhelper a2a6101a, psui-repnum bb4e638e (both in check), psui-linkmenu e86cb271 (psui-bom). If one turns a check red: take it out, fix it.
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
-  judges its own error, Tag's two red fields. **It lands only after bool's review** (send bool the sha once the tests are green; it changes `solid_inside_out`).
-  - Tests: ymini, units psui-tag (tag/run.log, "TAG-DONE") and psui-tag3 (tag/run3.log, "TAG3-DONE": the test with real inside-out bodies; its red run must fail).
+  judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
+  - Tests green on ymini (kernel, ui, model tag/frame/form, clippy; the red runs fail). Parked b9c452682e, sent to bool for review 21:13; bool gets the V3 result too.
   - Proof and times: unit psui-v3 (fsk/v3.sh, fsk/v3.log, "V3-DONE"), on vibe2 from 22:45 UTC when its slot is idle: before / after x3, profiled, results kept, then every
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
