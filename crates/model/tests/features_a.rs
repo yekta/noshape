@@ -2724,11 +2724,15 @@ fn a_splines_round_runs_straight_on_at_a_smooth_joint() {
     let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
     let region = t.regions(id).pop().unwrap();
     t.extrude(region, "20 mm", "NEW");
+    let before = t.ok().context.bodies[0].shape.volume().unwrap();
     let front = edge_near(&t.ok().context.bodies[0], DVec3::new(20.0, 0.0, 20.0) * 1e-3);
     t.add("fillet", &[("entities", q(vec![front])), ("radius", e("2 mm")), ("tangentPropagation", b(false))]);
     let body = t.ok().context.bodies[0].clone();
     assert!(body.shape.is_valid());
     assert_eq!(body.shape.faces().len(), 7);
+    let removed = (before - body.shape.volume().unwrap()) * 1e9;
+    // (44.022 by calculation; the kernel's volume beside an extruded spline is up to 3 mm³ off.)
+    assert!((removed - 44.022).abs() < 3.5, "{removed} mm³ off");
     let edges = body.shape.edges();
     for at in [DVec3::new(45.26, 4.01, 19.22), DVec3::new(19.91, -10.0, 18.0), DVec3::new(50.11, 20.57, 20.0)] {
         let v = noshape_kernel::make_vertex(at * 1e-3).unwrap();
