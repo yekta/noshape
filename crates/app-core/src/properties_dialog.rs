@@ -40,6 +40,23 @@ pub fn mass_number(x: f64) -> String {
     noshape_units::format_value(x, 3)
 }
 
+/// A mass (kg) as the Properties dialog writes it, in the document's mass unit (live hm1228-asm-cfginst: 0.5 kg reads
+/// "1.102 lb").
+pub fn mass_text(units: &noshape_units::UnitPrefs, kg: f64) -> String {
+    let (symbol, factor) = mass_unit(units);
+    format!("{} {symbol}", mass_number(kg * factor))
+}
+
+/// The mass override (kg) the dialog leaves: `own` in full while its rounded text `shown` is left as it was; a bare
+/// number is in the document's mass unit.
+pub fn mass_typed(units: &noshape_units::UnitPrefs, typed: &Option<String>, shown: &Option<String>, own: Option<f64>) -> Option<f64> {
+    if typed == shown {
+        return own;
+    }
+    let typed = typed.as_deref()?.trim();
+    if typed.chars().any(|c| c.is_ascii_alphabetic()) { parse_mass(typed) } else { parse_mass(&format!("{typed} {}", mass_unit(units).0)) }
+}
+
 /// A drawing's own fields, after Title 3 (live doc-tab-properties-drawing).
 const DRAWING_FIELDS: [&str; 4] = ["Drawn by", "Approver", "Date drawn", "Date approved"];
 /// A drawing's shown fields, after Not revision managed.
