@@ -1,14 +1,17 @@
-# look: handoff (2026-12-28, 11:48 UTC)
+# look: handoff (2026-12-28, 12:09 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
 ## Orders in force (lead)
+- **FIRST: land `agent/look-round` (`140d70d0b5`, worktree look-mesh) as soon as its test run is back, at 13:15 UTC at the latest; main closes for 0.4.121 about 15:00.** The run is
+  on spark since ~12:03 (look-sp13, `build:423535`): read `sp12.finished`, the part-studio-ui line: exit 0, or at least `a_round_part_stays_round_under_an_open_dialog` ok ->
+  `bash /root/look-scratch/landv.sh look-mesh`, look for QUEUED in `land-look-mesh.log`, sha to the lead. (The render line is green, the scene line has the two known failures: not this
+  branch's.) If the round test fails: fix first. Not back by 13:15: land anyway, the land queue runs the same test. It merged cleanly with main at 11:50. The run with the fix out is in sp14.
+- **Builds (lead, 11:49): none on this machine.** Always vibe2, spark or ymini2 with `tools/tiers/rb.sh` and `NOSHAPE_RB_ONLY=1`. So no `pball5.sh`, no `pz.sh` here any more: the clone mrest
+  goes to vibe2 with its `.y/time.sh` (`time1.sh`, a unit). Running a binary that is there (`breploc/target/release/deps/noshape_brep-f8b97efd78b1c15e` = `8b588f1cab`) is fine.
 - Waiting for runs: one background `bash /root/look-scratch/anyrun.sh` reports whichever `*.finished` comes next (since `anyrun.seen`); start it again after each report and
   after 2 h. No wait per run any more. Four branches merge cleanly onto main (09:47).
-- **28 Dec 11:08 (lead): for 0.4.121 only the fix for round edges under an open dialog is needed, on main by about 15:00.** It is alone on main in
-  `agent/look-round` (`140d70d0b5`, worktree look-mesh; that tree's old probes are in the local branch `look-mesh-probes`). Its test `a_round_part_stays_round_under_an_open_dialog`
-  runs in look-sp13's waiting job (`build:423535` on spark; NOT in sp6b, which is pictures only) -> read `sp12.finished`: part-studio-ui line exit 0 -> `bash landv.sh look-mesh`, sha to the
-  lead. If sp13 is still waiting at 13:15, land anyway: the land queue runs the same test. The run with the fix out is in sp14, later. The mesh stack isn't needed for 0.4.121.
+- 28 Dec 11:08 (lead): the mesh stack isn't needed for 0.4.121; one landing for all of it, correctness and speed first; while runs wait, go on with the parts still too slow.
 - 28 Dec 07:15: round edges must look round at every zoom, no slower opening or orbiting (fixed, see A). Leave the Thickness analysis with a part
   picked until live2's recording THICKNESS-PICKED-PART is in. Then **whole windows**, light and dark: finished sketch, draft arrow, hidden edges, flat
   pattern, parts in context. sp6-a and sp6-b are approved (callout, dimensions, arrows, section; a short dimension's arrows stay as live has them).
@@ -67,7 +70,14 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 
 ## C. The mesher
 - **Coarse faces landed 06:44**: `3ea84b5e02`, `e975ab98df` (COARSE_SHA for the tickets). `agent/look-coarse` can go.
-- **NEWER STILL (11:45): the slow B-spline faces.** Clone mrest, on top of `4825c1fe19` **`8b588f1cab`** (124 mesher tests pass; clippy 0; counter-run "a side left in" never ends, as it must; "rows for columns" not reported yet: `pb4.log`): 40 to 45 % less CPU on c2-surf-intro-examples 2,
+- **NEWEST (12:09).** Stack = `agent/look-mesh2` = `agent/look-mesh-rest` = **`54c66d33bc`** (look-mesh-gate detached there; `8b588f1cab` + a sharper test: "rows for columns" now fails as it
+  must; 124 tests, clippy 0). kmac3 measures it. In clone mrest, not committed: `swap_sides` asks the angles before the neighbours (one line, same result). `look-time1b` checks it on
+  vibe2 -> `time1.finished`: tests exit 0, clippy exit 0, "same triangles and areas", then per part old|old|new|new ms. All good -> commit; put it on the stack only if kmac3 hasn't
+  started (no `cuttime.finished`), else after the gate. "MESHES DIFFER" -> `git checkout` it.
+  The converter is now `brepconv2.py` (closed, revolved, extruded, offset, sphere, torus; edges' directions with their face's: without that the hose's rims ran backwards and its end rings
+  got 6631 triangles; not the mesher's fault, the kernel gives them right). One core at fine, busy machine: hose 290 ms, knife handle 730 ms (half of it one face's refining).
+  Hose tube 5450 triangles at medium, 1876 at fine: it is within its area only so (true 2941 mm², allowed 2.28 %). Left as it is.
+- **11:45: the slow B-spline faces.** Clone mrest, on top of `4825c1fe19` **`8b588f1cab`** (124 mesher tests pass; clippy 0; counter-run "a side left in" never ends, as it must; "rows for columns" fails, as it must, since `54c66d33bc`): 40 to 45 % less CPU on c2-surf-intro-examples 2,
   triangles and areas the same to the last digit. The search samples of a face made once as a grid (`Samples`, 50 -> 5 ms a round), first derivatives alone (`basis_slopes`, to the bit),
   numbered sides instead of hash maps (`Sides`, `Directed`), the area check's two lists at once (`Off`), triangles' middles kept over a swap, blocks before cells near the outline.
   Clippy 0 at 11:49; `agent/look-mesh2` = `agent/look-mesh-rest` = look-mesh-gate are on it, so look-kmac3 and the gate run it. look-three's rest.tar is still `4825c1fe19`'s (same meshes).
