@@ -376,6 +376,28 @@ fn with_a_value_box_open_lines_hover_and_a_click_selects_one(cx: &mut TestAppCon
     assert_eq!(value(cx), before, "the value unchanged");
 }
 
+/// Live2 hm1224-ses-editlate s133-s153: a rectangle's width double-clicked and edited, then another side clicked and
+/// deleted: the dimension stays.
+#[gpui::test]
+fn a_dimension_edited_by_double_click_outlives_a_line_deleted_next(cx: &mut TestAppContext) {
+    let (window, view, spots) = rect_dimensioned(cx, "dim-edit-then-delete");
+    let data = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.clone());
+    let cid = data(cx).constraints().find(|c| c.value().is_some()).unwrap().id;
+    let lines = |cx: &mut TestAppContext| data(cx).entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count();
+    // The double-click's first click selects it.
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selected_constraints = vec![cid]));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let before = lines(cx);
+    click(cx, window, &view, (spots.left.x, spots.left.y));
+    keys(cx, window, &["delete"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(lines(cx), before - 1, "the left side deleted");
+    assert!(data(cx).constraint(cid).is_some(), "the edited dimension stays");
+}
+
 /// Live sk-hover-combined-1201 6: a selected constraint glyph stays selected while its lines (and the others) light
 /// under the pointer.
 #[gpui::test]
