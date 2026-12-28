@@ -1,6 +1,37 @@
 # look: handoff (2026-12-28, 12:09 UTC)
-What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
-Older notes: this file's history in git (`5d632fb8d0` and before).
+
+**13:07 UTC Dec 28, FIRST (wins over everything below):**
+- **`agent/look-round` `48e8c2ff` FAILED in the land queue. Fix ready by 14:30 -> 0.4.121, else 0.4.122; no landing without a green test (lead).** `a_round_part_stays_round_under_an_open_dialog`,
+  new_look_tests.rs:54, "REMOVE: the body it takes away", left [] (not [12]: no body in `preview_tool` has a corner at z 0.005, radius 0.01). The ADD half and "the part before the feature" pass.
+  **Not load, not a too early read: it fails every time on vibe2** (5 of 5, alone, light and dark each, 1 s). Not from psui's or skasm's changes as far as read (only `inherit_changes` in model-core), not proven.
+  Spark's sp12 run (`b4a980c3d1`) didn't list it as failed, but I have no line "ok" for it, so don't count it as passed; its `FinerPass` and `schedule_tool_preview` are the same text as here.
+  Fast repro, no build: vibe2 `cd ~/land/wt-slot2/crates/part-studio-ui; NOSHAPE_THEME=light ~/agents/look-keep/round/t2 a_round_part_stays_round --nocapture` (the failed batch's test program, copied; delete after).
+  Ruled out by reading: std's editing logic turning the direction (an edited feature keeps it, behaviors.rs:6078). Open: is the tool missing from `preview_tool`, or elsewhere (z -5..0)? Does it fail
+  before the finer pass too? Is the test's own model wrong (is Extrude 2, run as New, Ok)?
+  Next: `round.sh` (unit look-round1, waits for vibe2's build slot since 13:05) -> `round.log`, `round.finished`: three "ZZ" lines print the boxes of the tool, before and shown bodies, the features'
+  states and the dialog's parameters. **These prints are uncommitted in worktree look-mesh (new_look_tests.rs): take them out before any commit.** If the tool is there but elsewhere, the test is
+  wrong; if it is missing after the finer pass, `FinerPass` is, a real fault: then no Remove tool shows.
+  The queue checks 48e8c2ff alone too (split 1228-130402). Text of the failure: vibe2 `~/land/results/1228-122123-2056295.red`.
+- `sildiag.finished` (13:02): the picked cylinder's missing side has 0 candidate edges: the seam is the cause, `3d974aca09` is the right fix; r2-scene proves it.
+- Goggles' large parts through the local test program `noshape_brep-f8b97efd78b1c15e`: b6p1's 147 faces and s48's 41 all meshed here, none empty. b0: 56 faces only not taken because my converter leaves out
+  ellipses. **That program reads tori, spheres and offsets as cones** (built before the reader knew them): no verdict on such faces from it (s48's many triangles were that, no fault).
+  Time on the B-spline faces is spread out, no single hot spot. So nothing of the goggles' display and export is left to code before the gate and `three.finished`.
+- Watcher `b7f1b1ugh` (anyrun.sh) runs since 13:03. Lead 13:0x: "write code: the mesh faults in the goggles model's display/export and your next open tickets".
+
+**12:48 UTC Dec 28, newest first (wins over what is below):**
+- Lead 12:22: **no build of mine on vibe2 before 17:10**; three-build outside the run slot. Units from 17:10: `look-gate3l` (gate3.sh), then `look-late` (three.sh). 12:42: building on
+  spark is fine; vibe2 `~/agents/look-mesh/target` deleted.
+- **spark: one chain, `run2.sh` (unit look-run2)**, on the clone's newest commit at each step; replaces sp13, sp7, sp9cr, clip2, sp14, sp15, sp16. It first lets the diagnosis at the
+  queue's head print (-> `sildiag.finished`), then `r2-psui` (all of part-studio-ui: the callout's and dashes' tests), `r2-scene` (theme, render, scene), `r2-app`, `r2-cr1`, `r2-cr2`, `r2-cr3`
+  (`cr.sh <group>`: fixes out together, one ticket each; every test listed must say "fails:", none "NOT FAILING", no "NOTHING TAKEN OUT"), `r2-clippy` -> `<name>.finished`.
+  `pics2.sh` (after r2-app and sp8pics): `win/sp14`, `win/aud`, `cost.finished`. All green -> `git branch -f` look-onto and look-strengths to it.
+- Clone next `3d974aca09`: `704058aaf0` finished sketch's dark ink `#4c4c52` (dashes 2.5:1 on a part's shaded side, 3.1:1 computed), callout test's circle; `3d974aca09` **the picked
+  cylinder's missing side**: `silhouette_edges` paired triangles by vertex number, so the seam (two copies of its vertices) never was a side; now by position. Not run yet.
+- **`agent/look-seam` `60bee792d2`**: the same fix on main (Classic has the fault too), clone worktree `/root/look-scratch/seam`. When r2-scene has `a_cylinder_has_a_side_at_its_seam_too`
+  green and look-round is on main: `git -C look-mesh checkout -B look-seam agent/look-seam`, landv.sh look-mesh (its clippy runs on vibe2: after 17:10).
+- Clone mrest, uncommitted: `swap_sides` tests the angles first, without a root where both are sharp. `look-time1s` checks it on spark -> `time1s.finished` (tests 0, clippy 0, "same
+  triangles and areas"). Good and no `cuttime.finished` yet -> commit, move look-mesh2, look-mesh-rest and look-mesh-gate to it: at quality 1 the stack is by my estimate 11 % over in total, bar 10 %.
+- The Mac's order is the lead's (`mac-order.sh`): my outline timing third, then kmac3 gets a ticket of its own.
 
 ## Orders in force (lead)
 - **FIRST: land `agent/look-round` (`140d70d0b5`, worktree look-mesh) as soon as its test run is back, at 13:15 UTC at the latest; main closes for 0.4.121 about 15:00.** The run is
