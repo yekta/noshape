@@ -1,5 +1,15 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## State 28 Dec 01:25 UTC (newest)
+
+- Branch `agent/design-typed` is REBASED onto main `333231d662`: tip `dbf8c9ae79` (old tip kept as local branch `design-typed-old`). One conflict (folder row in assembly_behaviors.rs: main's "row keeps its fill while its menu is open" + our arrow). Main's new menu_on fills use the same colour as our hover: nothing to change. Syntax + guard passed; NOT compiled yet.
+- New commit `dbf8c9ae79`: arrows Classic writes as characters (Dependencies, BOM's fold, calendar, version picker, file tab picker, dimension gap steppers) go through `crate::ui::written_arrow` (app-core/ui.rs). Released mark and ruler markers stay as they are.
+- Pictures' tree: /root/design-scratch/mrg/design-next `c8ecb76601` = tip + look's `agent/look-marks` `fc8dd491b1`. It was synced to spark UNDER the waiting build (syncwait.sh; only works while the build waits), so the app built by `design-nxapp5` holds everything; no design-nxapp6 needed before the big ticket.
+- Waiting on spark's build queue: `design-nxapp5` (nxapp.log, APP-OK), then `design-red10` (red10.log, RED10-DONE: box tests of seven crates + app's tab_manager and stands_on_the_scale, same tree). Then by themselves: `design-nxsmall2` (nxqs.list -> nx25-03, nx25-04), `design-cr` (cr.log, CR-DONE: Classic comparison, six slot tickets, cmpr.sh, results in spark ~/tmp/design/px-cr1..6), parked `design-nx2nd`, `design-nx3rd`.
+- Classic comparison: base app is main's green `d02d5cbf53` (spark ~/tmp/design/ringmain-d02d), three commits OLDER than our base: only the Explode step dialog's click-away and a drawing's dimension of the sheet frame may differ for that. Our side is ringnx, copied to ringnx-cr, so it holds look's changes too.
+- `design-red9` (ymini, set aside by the lead) tests the OLD tree: stop the unit once red10 is read.
+- Not run yet: clippy, full ops tests on the rebased tip. BOM's fold, the calendar and the steppers need a look in the pictures.
+
 ## State 28 Dec 01:08 UTC (newest)
 Branch agent/design-typed tip 8fff9ac4f7. Tests NOT seen yet for e277004ce7, bf92d998b8, 8fff9ac4f7.
 - bf92d998b8: one arrow for every dropdown and fold (ui/icon.rs ARROW_*, app-core ui.rs one_arrow, os_ui glyph; arrow_size; DESIGN.md says so); Variable Studio: left list's names as wide as their text and cut short (setting_name, form.rs), no sharp outline round an input, table_title head as in a Part Studio.
