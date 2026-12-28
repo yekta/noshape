@@ -3481,6 +3481,33 @@ fn a_constraints_model_query_without_ids_takes_the_ids_of_its_refs_line() {
     assert!(g["constraints"].as_array().is_some_and(|c| c.iter().filter(|c| to_vertex(c)).count() == 1), "{g} {:?}", s.problems);
 }
 
+/// A negative angle from a model edge (infento's Sketch 7, -13 deg): live's flip, done; the line stays where live
+/// solved it, whichever side of the edge it leans to and whichever end it is drawn from.
+#[test]
+fn a_negative_angle_to_a_model_edge_keeps_the_line_where_live_solved_it() {
+    for (n, (degrees, value)) in [(-13.0_f64, "-13 deg"), (13.0, "-13 deg"), (167.0, "-13 deg"), (-13.0, "13 deg"), (-13.0, "-167 deg")].into_iter().enumerate() {
+        let (mut features, _, mut refs) = block_model();
+        let (y, x) = degrees.to_radians().sin_cos();
+        let mut sketch = features["features"][0].clone();
+        sketch["featureId"] = json!("FS2");
+        sketch["name"] = json!("Sketch 2");
+        sketch["entities"] = json!([{ "btType": "BTMSketchCurveSegment-155", "entityId": "l", "isConstruction": false, "startParam": 0.0, "endParam": 0.03,
+            "geometry": { "btType": "BTCurveGeometryLine-117", "pntX": 0.02, "pntY": 0.01, "dirX": x, "dirY": y } }]);
+        sketch["constraints"] = json!([{ "btType": "BTMSketchConstraint-2", "constraintType": "ANGLE", "entityId": "an", "parameters": [
+            { "btType": "BTMParameterQueryList-148", "parameterId": "externalFirst", "queries": [{ "btType": "BTMIndividualQuery-138", "queryString": "", "deterministicIds": ["JHx"] }] },
+            { "btType": "BTMParameterString-149", "parameterId": "localSecond", "value": "l" },
+            { "btType": "BTMParameterQuantity-147", "parameterId": "angle", "expression": value }] }]);
+        features["features"].as_array_mut().unwrap().push(sketch);
+        refs.push_str(&format!("\n{}", json!({ "index": 3, "id": "JHx", "kind": "EDGE", "point": [0.03, 0.0, 0.0], "direction": [1.0, 0.0, 0.0], "constraintId": "an", "parameter": "externalFirst" })));
+        let mut ctx = Ctx::new();
+        let mut t = Translator::open(&mut ctx, &scratch(&format!("negative-angle-{n}.noshape")), &features, parse_refs(&refs)).unwrap();
+        let s = (0..4).map(|k| t.step(k)).last().unwrap();
+        assert!(!s.problems.iter().any(|p| p.contains("ANGLE") || p.contains("taken back")), "{degrees} {value}: {:?}", s.problems);
+        let g = t.call("sketch_get", json!({ "sketch": s.ours.unwrap() })).unwrap();
+        assert!(g["constraints"].as_array().is_some_and(|c| c.iter().any(|c| c["type"] == "Angle")), "{degrees} {value}: {g}");
+    }
+}
+
 /// A Concentric between an arc's centre and a line's end (learning-center-frank's Skizze 1): two points, which our
 /// Concentric refuses; the arc itself takes it, its centre on the line's end.
 #[test]

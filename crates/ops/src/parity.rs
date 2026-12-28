@@ -7324,13 +7324,16 @@ impl<'a> Translator<'a> {
     /// the quadrant Onshape's does: the one whose angle is the value, or
     /// else the one Onshape's label is in (`labelAngle` from the vertex,
     /// behind it when `labelDistance` is negative).
-    fn angle_label(&self, oid: &str, c: &Value, value: Option<&str>) -> Option<[f64; 2]> {
+    fn angle_label(&self, k: usize, oid: &str, c: &Value, value: Option<&str>) -> Option<[f64; 2]> {
         let par = |name: &str| c["parameters"].as_array().into_iter().flatten().find(|p| p["parameterId"] == name);
         let line = |name: &str| -> Option<([f64; 2], [f64; 2])> {
+            if par(name).is_none() {
+                return self.live_line(k, oid, c["entityId"].as_str()?, &name.replace("local", "external"));
+            }
             let p = self.curves.get(&(oid.to_string(), par(name)?["value"].as_str()?.to_string()))?;
             let (a, b) = (p.first()?, p.last()?);
             let l = (b[0] - a[0]).hypot(b[1] - a[1]);
-            (l > 1e-12).then(|| (*a, [(b[0] - a[0]) / l, (b[1] - a[1]) / l]))
+            (l > 1e-12).then(|| ([(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0], [(b[0] - a[0]) / l, (b[1] - a[1]) / l]))
         };
         let ((pa, da), (pb, db)) = (line("localFirst")?, line("localSecond")?);
         let den = da[0] * db[1] - da[1] * db[0];
@@ -7341,12 +7344,19 @@ impl<'a> Translator<'a> {
         let x = [pa[0] + t * da[0], pa[1] + t * da[1]];
         let between = (da[0] * db[0] + da[1] * db[1]).clamp(-1.0, 1.0).acos();
         let prefs = noshape_units::UnitPrefs::default();
-        let want = value.and_then(|v| noshape_units::evaluate_as(v, noshape_units::Dim::ANGLE, &prefs, &noshape_units::EmptyScope).ok()).map(|q| q.value);
+        let want = value.and_then(|v| noshape_units::evaluate_as(v, noshape_units::Dim::ANGLE, &prefs, &noshape_units::EmptyScope).ok()).map(|q| q.value.abs());
         let num = |name: &str| par(name).and_then(|p| p["expression"].as_str()).and_then(|e| e.split('*').next()?.trim().parse::<f64>().ok());
+        // The sector between da and `end`, or the one across from it when both lines are there: behind both, ours measures
+        // the reflex.
+        let sector = |end: [f64; 2]| {
+            let behind = |p: [f64; 2], d: [f64; 2]| (p[0] - x[0]) * d[0] + (p[1] - x[1]) * d[1] < 0.0;
+            let side = if behind(pa, da) && behind(pb, end) { -1.0 } else { 1.0 };
+            [side * (da[0] + end[0]), side * (da[1] + end[1])]
+        };
         let dir = match want {
             // Between da and db the angle is `between`; between da and −db its supplement.
-            Some(w) if (w - between).abs() < 1e-6 => [da[0] + db[0], da[1] + db[1]],
-            Some(w) if (w - (std::f64::consts::PI - between)).abs() < 1e-6 => [da[0] - db[0], da[1] - db[1]],
+            Some(w) if (w - between).abs() < 1e-6 => sector(db),
+            Some(w) if (w - (std::f64::consts::PI - between)).abs() < 1e-6 => sector([-db[0], -db[1]]),
             _ => {
                 let (a, d) = (num("labelAngle")?, num("labelDistance")?);
                 [d * a.cos(), d * a.sin()]
@@ -7357,6 +7367,18 @@ impl<'a> Translator<'a> {
             return None;
         }
         Some(self.sketch_map.local([x[0] + 0.01 * dir[0] / n, x[1] + 0.01 * dir[1] / n]))
+    }
+
+    /// The straight model edge live evaluated constraint `cid`'s parameter to, in sketch `oid`'s plane: a point on it
+    /// and its direction.
+    fn live_line(&self, k: usize, oid: &str, cid: &str, name: &str) -> Option<([f64; 2], [f64; 2])> {
+        let [o, x, y] = *self.frames.get(oid).or_else(|| self.our_frames.get(oid))?;
+        let r = self.refs.iter().find(|((j, _), l)| *j == k && l.constraints.iter().any(|(c, n)| c == cid && n == name))?.1;
+        let (p, d) = (r.point?, r.direction?);
+        let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let q = [0, 1, 2].map(|i| p[i] - o[i]);
+        let flat = [dot(d, x), dot(d, y)];
+        ((flat[0].hypot(flat[1]) - 1.0).abs() < 1e-9).then(|| ([dot(q, x), dot(q, y)], flat))
     }
 
     /// A distance to a circle or arc measures to its centre, its near side
@@ -7583,15 +7605,16 @@ impl<'a> Translator<'a> {
                 args["label"] = json!(l.map(|x| format!("{} mm", x * 1e3)));
             }
             if kind == "angle"
-                && let Some(l) = self.angle_label(oid, c, value.as_deref())
+                && let Some(l) = self.angle_label(k, oid, c, value.as_deref())
             {
                 args["label"] = json!(l.map(|x| format!("{} mm", x * 1e3)));
             }
             if let Some(v) = value {
                 // A negative distance is live's flip, done: its geometry is already on that side, as ours keeps it with
                 // the size alone (typed, ours flips and keeps the size: c2-impeller-loft's Sketch Ansaugflansch, -10 mm).
+                // A negative angle the same, its label in the sector solved (infento's Sketch 7, -13 deg to a model edge).
                 let v = match v.trim().strip_prefix('-') {
-                    Some(size) if kind.ends_with("distance") && !size.trim().is_empty() => size.trim().to_string(),
+                    Some(size) if (kind.ends_with("distance") || (kind == "angle" && args.get("label").is_some_and(Value::is_array))) && !size.trim().is_empty() => size.trim().to_string(),
                     _ => v,
                 };
                 args["value"] = json!(v);
