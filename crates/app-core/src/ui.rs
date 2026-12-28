@@ -1435,15 +1435,15 @@ pub fn finder_help(highlight: Stateful<Div>) -> Div {
         .child(finder_key("c"))
         .child(div().flex_1())
         .child(noshape_ui::toggle_inline(highlight.text_size(noshape_ui::text_step(12.))).debug_selector(|| "tool-search-highlight".into()))
-        .child(help_mark(noshape_ui::role::icon_help_faint()).flex_none().ml(noshape_ui::spaced(6.)))
+        .child(help_mark("Tool search", noshape_ui::role::icon_help_faint()).flex_none().ml(noshape_ui::spaced(6.)))
 }
 
-/// The "?" at the foot of a dialog or panel, `grey` in Classic.
-pub fn help_mark(grey: impl Into<Hsla>) -> Div {
+/// The "?" at the foot of a dialog or panel, `grey` in Classic: opens the user guide at its section `topic`.
+pub fn help_mark(topic: &'static str, grey: impl Into<Hsla>) -> Stateful<Div> {
     if noshape_ui::floating() {
-        return help_square(div(), px(0.)).child(glyph("help-dot", 0., grey));
+        return help_link(topic, div()).child(glyph("help-dot", 0., grey));
     }
-    div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, grey))
+    help_link(topic, div()).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, grey))
 }
 
 /// The square a "?" stands in, `own` in Classic.
@@ -1454,7 +1454,18 @@ pub fn help_square<E: Styled>(button: E, own: Pixels) -> E {
     noshape_ui::foot_icon(button, 0.)
 }
 
-/// The square round a "?" that opens something: it lights up under the pointer. One that does nothing on a click stays dark.
+/// What every "?" does, whatever it is drawn with: a click opens the user guide at its section `topic`.
+pub fn help_link(topic: &'static str, button: Div) -> Stateful<Div> {
+    help_opens(button.id(SharedString::from(format!("help-{topic}"))))
+        .map(|d| crate::ui_script::mark(d, || format!("button:{topic} help")))
+        .cursor_pointer()
+        .on_click(move |_, _, cx| {
+            cx.stop_propagation();
+            crate::help::open(topic, cx);
+        })
+}
+
+/// The square round a "?": it lights up under the pointer.
 pub fn help_opens<E: Styled + InteractiveElement>(button: E) -> E {
     if !noshape_ui::floating() {
         return button;
@@ -1464,13 +1475,13 @@ pub fn help_opens<E: Styled + InteractiveElement>(button: E) -> E {
 }
 
 /// A [`help_mark`] that Classic draws `size` high without its disc.
-pub fn help_sign(size: f32, grey: impl Into<Hsla>) -> gpui_kit::AnyElement {
-    if noshape_ui::floating() { help_mark(grey).into_any_element() } else { glyph("help-dot", size, grey).into_any_element() }
+pub fn help_sign(topic: &'static str, size: f32, grey: impl Into<Hsla>) -> Stateful<Div> {
+    if noshape_ui::floating() { help_mark(topic, grey) } else { help_link(topic, div()).child(glyph("help-dot", size, grey)) }
 }
 
 /// The [`help_mark`] under a list in a popover.
 pub fn help_under_list() -> Div {
-    let sign = help_sign(14., noshape_ui::role::icon_help_soft());
+    let sign = help_sign("Select other", 14., noshape_ui::role::icon_help_soft());
     if noshape_ui::floating() {
         return noshape_ui::help_foot(4., false).mt(noshape_ui::spaced(10.)).child(sign);
     }
@@ -1478,8 +1489,8 @@ pub fn help_under_list() -> Div {
 }
 
 /// A [`help_mark`] whose disc Classic draws itself.
-pub fn help_mark_or(own: Div) -> Div {
-    if noshape_ui::floating() { help_mark(noshape_ui::role::icon_help()) } else { own }
+pub fn help_mark_or(topic: &'static str, own: Div) -> Stateful<Div> {
+    if noshape_ui::floating() { help_mark(topic, noshape_ui::role::icon_help()) } else { help_link(topic, own) }
 }
 
 /// The new look has one help mark for every dialog, panel and bar: one size, one grey.

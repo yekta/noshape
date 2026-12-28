@@ -265,7 +265,7 @@ impl AssemblyView {
                 .child(check("aintf-std", "Include standard content", include, |d| d.include_standard = !d.include_standard, true, cx))
                 .child(check("aintf-top", "Show top level only", top_only, |d| d.top_only = !d.top_only, false, cx))
                 .child(div().mx(noshape_ui::inset(3.)).mt(noshape_ui::spaced(5.)).child(crate::os_ui::result_box("aintf-results", "Interferences", false, rows).cursor_default().map(|d| crate::ui_script::mark(d, || "field:Interferences".into()))))
-                .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Interference")))
                 .into_any_element(),
         )
     }

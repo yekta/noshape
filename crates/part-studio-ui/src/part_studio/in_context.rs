@@ -628,7 +628,7 @@ impl PartStudioView {
                 );
             }
         }
-        let help = crate::ui::help_mark(noshape_ui::role::icon_help_strong());
+        let help = crate::ui::help_mark("Editing in context", noshape_ui::role::icon_help_strong());
         Some(
             v_flex()
                 .id("insert-go")

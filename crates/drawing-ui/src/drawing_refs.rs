@@ -492,7 +492,7 @@ impl DrawingEditor {
                 .child(
                     noshape_ui::help_foot(4., false)
                         .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::surface_band()).bg(noshape_ui::role::surface_panel()))
-                        .child(crate::ui::help_sign(15.6, noshape_ui::role::icon_help_strong())),
+                        .child(crate::ui::help_sign("References", 15.6, noshape_ui::role::icon_help_strong())),
                 )
                 .into_any_element(),
         )

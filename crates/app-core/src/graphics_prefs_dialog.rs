@@ -485,7 +485,7 @@ impl Render for GraphicsPrefsDialog {
                                 this.update(|g| *g = GraphicsPrefs::default(), cx);
                             })),
                     )
-                    .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())),
+                    .child(crate::ui::help_mark("Graphics preferences", noshape_ui::role::icon_help_faint())),
             )
     }
 }

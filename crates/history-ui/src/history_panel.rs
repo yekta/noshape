@@ -996,7 +996,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
             )
             .footer(
                 os::modal_footer()
-                    .child(div().size(noshape_ui::length::glyph_lg()).flex_none().child(crate::assets::icon("help-faint", 16., cx)))
+                    .child(crate::ui::help_link("Custom features", div().size(noshape_ui::length::glyph_lg()).flex_none()).child(crate::assets::icon("help-faint", 16., cx)))
                     .child(div().flex_1())
                     // Live's disabled primary is the blue at 40 % (162,185,223); `on_ok` ignores it.
                     .child(os::modal_ok(div().child(noshape_ui::off_button(os::primary_button("ok", "Publish custom features and tables"), !ready, 0.4))))
@@ -2269,7 +2269,7 @@ impl Render for HistoryPanel {
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Right-click on a row to perform actions"))
-                    .child(crate::assets::icon("help-faint", 16., cx)),
+                    .child(crate::ui::help_link("Versions and workspaces", div()).child(crate::assets::icon("help-faint", 16., cx))),
             ))
     }
 }

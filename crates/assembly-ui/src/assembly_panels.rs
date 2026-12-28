@@ -1029,7 +1029,7 @@ impl AssemblyView {
                     .child(div().flex_1())
                     // Live (qa5/asm-043, MT8): no preview slider; the `?` on
                     // the flip row.
-                    .child(div().mr(noshape_ui::inset(4.)).child(super::props::help_dot())),
+                    .child(div().mr(noshape_ui::inset(4.)).child(super::props::help_dot("Mate connectors"))),
             );
         let title = if implicit { "Mate connector".to_string() } else { s.name.clone() };
         let ok = s.on.is_some() || s.touched;
@@ -2427,7 +2427,7 @@ impl AssemblyView {
                 cx.notify();
             }),
         );
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(beside)).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help())));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(beside)).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark("Assembly patterns", noshape_ui::role::icon_help())));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -3691,7 +3691,7 @@ impl AssemblyView {
                 .map(noshape_ui::page_foot)
                 .child(div().flex_1())
                 .when(!views.is_empty(), |d| d.child(add_button("ex-add", cx)))
-                .child(h_flex().flex_1().justify_end().pr(px(noshape_ui::side_room(14.))).child(super::props::help_dot())),
+                .child(h_flex().flex_1().justify_end().pr(px(noshape_ui::side_room(14.))).child(super::props::help_dot("Exploded views"))),
         )
         .into_any_element()
     }
@@ -4387,7 +4387,7 @@ impl AssemblyView {
                 this.ui.checkbox_focus = Some("Replace all instances");
                 cx.notify();
             })))
-            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()));
+            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Replace instances")));
         if !picking {
             return dialog.into_any_element();
         }
@@ -5352,7 +5352,7 @@ impl AssemblyView {
                     ),
             )
             .child(body.pb(noshape_ui::spaced(2.)))
-            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()))
+            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Exploded views")))
             .into_any_element()
     }
 

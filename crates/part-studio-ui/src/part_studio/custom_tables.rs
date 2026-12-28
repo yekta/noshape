@@ -551,7 +551,7 @@ impl PartStudioView {
                         .border_t_1()
                         .border_color(noshape_ui::seam(noshape_ui::role::surface_well()))
                         .child(div().id("cta-learn").ml(noshape_ui::text_inset()).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
-                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(noshape_ui::picture_text(9.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
+                        .child(crate::ui::help_mark_or("Custom tables", div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(noshape_ui::picture_text(9.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
                 )
                 .into_any_element(),
         )

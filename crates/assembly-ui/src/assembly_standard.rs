@@ -784,7 +784,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(head)
             .child(div().id("std-edit-room").when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).child(self.render_standard_content(true, cx)))
-            .child(noshape_ui::help_foot(4., false).child(super::props::help_dot()))
+            .child(noshape_ui::help_foot(4., false).child(super::props::help_dot("Standard content")))
             .into_any_element()
     }
 

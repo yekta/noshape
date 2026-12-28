@@ -791,7 +791,7 @@ impl VariableStudioView {
             .child(div().flex_1())
             .children(add)
             .child(div().flex_1())
-            .child(crate::ui::help_mark(noshape_ui::role::icon_help()));
+            .child(crate::ui::help_mark("Configurations", noshape_ui::role::icon_help()));
         v_flex()
             .w(px(PANEL_W))
             .h_full()

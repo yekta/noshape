@@ -242,7 +242,7 @@ impl DrawingEditor {
             cx.notify();
         })));
         body = body.child(div().mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).child("Custom colors")).child(custom_row);
-        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help())))));
+        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(crate::ui::help_mark_or("Notes", div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help())))));
         Some(
             v_flex()
                 .id("dr-note-color")

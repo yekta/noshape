@@ -338,8 +338,10 @@ fn every_help_link_names_a_guide_section() {
     let mut seen = 0;
     for f in files {
         let text = std::fs::read_to_string(&f).unwrap_or_default();
-        for (i, _) in text.match_indices("help::open(\"") {
-            let rest = &text[i + "help::open(\"".len()..];
+        // The name in a call may stand on a line of its own.
+        let calls = ["help::open(", "help_link(", "help_mark(", "help_mark_or(", "help_sign(", "label_help(", "modal_help(", "help_dot(", "diag_help("];
+        for rest in calls.iter().flat_map(|call| text.match_indices(call).map(|(i, _)| text[i + call.len()..].trim_start())) {
+            let Some(rest) = rest.strip_prefix('"') else { continue };
             let Some(end) = rest.find('"') else { continue };
             let section = &rest[..end];
             seen += 1;
@@ -349,7 +351,7 @@ fn every_help_link_names_a_guide_section() {
         }
         assert!(!text.contains("cad.onshape.com/help"), "{}: links to Onshape's help (use help::open with a guide section)", f.display());
     }
-    assert!(seen > 10, "found {seen} help links");
+    assert!(seen > 60, "found {seen} help links");
     assert!(bad.is_empty(), "help links to sections the guide doesn't have:\n{}", bad.join("\n"));
 }
 

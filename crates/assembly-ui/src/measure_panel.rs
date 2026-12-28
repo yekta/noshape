@@ -257,7 +257,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             .into_any_element()
         })
         .collect();
-    let help = crate::ui::help_mark(noshape_ui::role::icon_help_faint());
+    let help = crate::ui::help_mark("Measure", noshape_ui::role::icon_help_faint());
     v_flex()
         .id("measure-panel")
         .debug_selector(|| "measure-panel".into())

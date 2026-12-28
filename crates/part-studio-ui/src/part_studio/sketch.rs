@@ -475,8 +475,8 @@ fn tolerance_card(cid: noshape_sketch::ConstraintId, tol: DimTolerance, fields: 
 }
 
 /// The dialogs' ? in the bottom right corner.
-fn diag_help() -> Div {
-    let sign = crate::ui::help_sign(15.6, noshape_ui::role::icon_help());
+fn diag_help(topic: &'static str) -> Div {
+    let sign = crate::ui::help_sign(topic, 15.6, noshape_ui::role::icon_help());
     if noshape_ui::floating() { noshape_ui::help_foot(4., false).child(sign) } else { h_flex().justify_end().px(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).child(sign) }
 }
 
@@ -5978,7 +5978,7 @@ impl PartStudioView {
             ),
         );
         // Live: right of the Sketch dialog, level with its top.
-        Some(diag_dialog("cm-dialog", "Constraint manager", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_constraint_manager(cx))).top(noshape_ui::form_top()).left(noshape_ui::beside_form(221.)).child(body).child(diag_help()).into_any_element())
+        Some(diag_dialog("cm-dialog", "Constraint manager", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_constraint_manager(cx))).top(noshape_ui::form_top()).left(noshape_ui::beside_form(221.)).child(body).child(diag_help("Constraint manager")).into_any_element())
     }
 
     /// Live (1715): a 220 px dialog under the Sketch dialog's diagnostics
@@ -6024,7 +6024,7 @@ impl PartStudioView {
             .gap(noshape_ui::between(6.))
             .child(crate::os_ui::result_box("pi-list", "Loose ends", false, rows))
             .child(h_flex().justify_end().gap(noshape_ui::between(4.)).child(button("pi-prev", "Previous").on_click(cx.listener(step(-1)))).child(button("pi-next", "Next").on_click(cx.listener(step(1)))));
-        Some(diag_dialog("pi-dialog", "Profile inspector", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_profile_inspector(cx))).top(noshape_ui::spaced(217.)).left(noshape_ui::beside_form(172.)).child(body).child(diag_help()).into_any_element())
+        Some(diag_dialog("pi-dialog", "Profile inspector", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_profile_inspector(cx))).top(noshape_ui::spaced(217.)).left(noshape_ui::beside_form(172.)).child(body).child(diag_help("Profile inspector")).into_any_element())
     }
 
     // ------------------------------------------------------------ offset distance box
@@ -6255,7 +6255,7 @@ impl PartStudioView {
                                 .pr(noshape_ui::inset(4.))
                                 .text_size(noshape_ui::text_step(12.))
                                 .child(div().ml(noshape_ui::text_inset()).flex_1().text_color(if count > 250 { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() }).child(format!("{count}/250 characters")))
-                                .child(crate::ui::help_mark(noshape_ui::role::icon_help())),
+                                .child(crate::ui::help_mark("Text", noshape_ui::role::icon_help())),
                         )
                         .when_some(error, |this, error| this.child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child(error))),
                 )
@@ -6383,7 +6383,7 @@ impl PartStudioView {
                     .map(noshape_ui::form_edge)
                     .child(crate::os_ui::param_row("Units", units))
                     .child(origin)
-                    .child(diag_help()),
+                    .child(diag_help("Insert DXF or DWG")),
             );
         }
         if noshape_ui::floating() {

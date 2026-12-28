@@ -203,7 +203,7 @@ impl AssemblyView {
             .child(check("arefl-edges", "Show edges", s.show_edges, |r| r.show_edges = !r.show_edges, cx))
             .child(check("arefl-blur", "Blur environment", s.blur, |r| r.blur = !r.blur, cx))
             .child(check("arefl-lock", "Lock environment", s.lock, |r| r.lock = !r.lock, cx))
-            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()));
+            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Surface analysis")));
         let picker = self.render_env_picker(cx);
         Some(h_flex().items_start().gap(noshape_ui::between(6.)).child(dialog).children(picker).into_any_element())
     }

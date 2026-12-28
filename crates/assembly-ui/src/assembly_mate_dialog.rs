@@ -1583,6 +1583,7 @@ impl Render for MateDialog {
                             .child(div().flex_1())
                             .child(
                                 crate::ui::help_mark_or(
+                                    "Mates",
                                     div()
                                         .size(noshape_ui::length::glyph_md())
                                         .when(t == MateType::Tangent, |d| d.mt(noshape_ui::spaced(4.)))

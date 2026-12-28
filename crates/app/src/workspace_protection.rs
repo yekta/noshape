@@ -164,7 +164,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
         return None;
     }
     let pal = p();
-    let help = div().size(noshape_ui::text_line(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 20.0, noshape_ui::role::icon_help()));
+    let help = crate::ui::help_link("Workspace protection", div().size(noshape_ui::text_line(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold())).child(crate::ui::glyph("help-dot", 20.0, noshape_ui::role::icon_help()));
     let bar = h_flex().id("protected-banner").h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::between(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
     Some(if part_studio {
         let d = doc.clone();

@@ -759,7 +759,7 @@ impl PartStudioView {
                 .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, 5.)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
-                .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::side_room(4.))).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())))
+                .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::side_room(4.))).child(crate::ui::help_mark("Materials", noshape_ui::role::icon_help_faint())))
                 .into_any_element(),
         )
     }

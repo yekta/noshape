@@ -1589,7 +1589,7 @@ impl PartStudioView {
         // Live (Dihedral, 10-27): "Scale" on its own row over the slider.
         if kind == ToolKind::Dihedral {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
-            let help = crate::ui::help_mark(noshape_ui::role::icon_help_soft());
+            let help = crate::ui::help_mark("Surface analysis", noshape_ui::role::icon_help_soft());
             body = if floating {
                 body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(div().ml(noshape_ui::text_inset()).child("Scale")).child(div().flex_1().child(Slider::new(&t.slider))).child(help))
             } else {
@@ -1705,7 +1705,7 @@ impl PartStudioView {
                         )
                     })
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark(noshape_ui::role::icon_help_soft())),
+                    .child(crate::ui::help_mark("Surface analysis", noshape_ui::role::icon_help_soft())),
             ))
             .into_any_element();
         let dialog = if held { noshape_ui::form_layer().child(noshape_ui::form_held(div().child(dialog), px(left), px(top))).into_any_element() } else { dialog };

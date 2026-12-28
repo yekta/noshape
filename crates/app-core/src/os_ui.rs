@@ -347,30 +347,30 @@ pub fn page_secondary_button(id: impl Into<ElementId>, label: impl Into<SharedSt
 /// below the body. Put the body in `.child(..)` with [`modal_body`] and
 /// the buttons in `.footer(modal_footer()..)`.
 pub fn modal(dialog: Dialog, title: impl Into<SharedString>, width: f32) -> Dialog {
-    modal_with(dialog, title, width, false, false)
+    modal_with(dialog, title, width, false, None)
 }
 
 /// [`modal`] with a help "?" before the ✕ (live drawing/90 Export Drawing,
 /// the flat pattern's Export as DXF/DWG: a filled `#888` 16 px circle; the
-/// confirmations, Export and Import have none in the header).
-pub fn modal_help(dialog: Dialog, title: impl Into<SharedString>, width: f32) -> Dialog {
-    modal_with(dialog, title, width, false, true)
+/// confirmations, Export and Import have none in the header): it opens the guide at `topic`.
+pub fn modal_help(topic: &'static str, dialog: Dialog, title: impl Into<SharedString>, width: f32) -> Dialog {
+    modal_with(dialog, title, width, false, Some(topic))
 }
 
 /// [`modal`] as the documents page draws it: the title `#333`, weight 500
 /// (live documents/10, 43, 47), where the document window's is `#666`.
 pub fn modal_doc_page(dialog: Dialog, title: impl Into<SharedString>, width: f32) -> Dialog {
-    modal_with(dialog, title, width, true, false)
+    modal_with(dialog, title, width, true, None)
 }
 
-fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: bool, help: bool) -> Dialog {
+fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: bool, help: Option<&'static str>) -> Dialog {
     let title: SharedString = title.into();
     crate::ui_script::note_modal(&title);
     noshape_ui::modal(dialog.w(noshape_ui::modal_width(width)).margin_top(px(noshape_ui::t().modal.top_short)).close_button(false).p_0().gap_0()).title(
         noshape_ui::modal_header()
             .child(noshape_ui::modal_title(page).child(title))
             .child(div().flex_1())
-            .when(help, |d| d.child(div().flex_none().mr(noshape_ui::spaced(5.)).child(crate::ui::glyph("help-dot", 16., noshape_ui::role::icon_help_strong()))))
+            .when_some(help, |d, topic| d.child(crate::ui::help_sign(topic, 16., noshape_ui::role::icon_help_strong()).flex_none().mr(noshape_ui::spaced(5.))))
             .child(modal_cross("modal-close")),
     )
 }
@@ -414,9 +414,9 @@ pub fn field_label(text: impl Into<SharedString>) -> Div {
 }
 
 /// The "?" at the end of a [`field_label`]'s row: level with the label's text, `own` at the row's foot in Classic.
-pub fn label_help(own: Div) -> Div {
-    let mark = crate::ui::help_mark_or(own);
-    if noshape_ui::floating() { div().self_stretch().flex().items_center().pt(noshape_ui::spaced(4.)).child(mark) } else { mark }
+pub fn label_help(topic: &'static str, own: Div) -> Div {
+    let mark = crate::ui::help_mark_or(topic, own);
+    if noshape_ui::floating() { div().self_stretch().flex().items_center().pt(noshape_ui::spaced(4.)).child(mark) } else { div().flex_none().child(mark) }
 }
 
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,

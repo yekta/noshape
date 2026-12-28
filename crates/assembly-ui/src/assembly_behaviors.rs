@@ -4357,7 +4357,7 @@ impl AssemblyView {
                         }
                     })))
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark(noshape_ui::role::icon_help()).mr(noshape_ui::inset(4.))),
+                    .child(crate::ui::help_mark("Animate", noshape_ui::role::icon_help()).mr(noshape_ui::inset(4.))),
             );
         // Live dom dialog-animate: 220 px, the plain grey ×.
         Self::panel_frame_with("Animate mate", 220., body, cx.listener(|this, _: &ClickEvent, window, cx| this.close_animation(window, cx)), "anim-close").into_any_element()
@@ -4725,7 +4725,7 @@ impl AssemblyView {
             .pb(noshape_ui::spaced(2.))
             // The Instances field is active while the dialog is open.
             .child(div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(crate::os_ui::query_box("grp-instances", "Instances", true, rows)))
-            .child(h_flex().justify_end().px(noshape_ui::inset(4.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(2.)).child(crate::ui::help_mark(noshape_ui::role::icon_help())));
+            .child(h_flex().justify_end().px(noshape_ui::inset(4.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(2.)).child(crate::ui::help_mark("Mates", noshape_ui::role::icon_help())));
         v_flex()
             .id("group-dialog")
             .bg(pal.dialog_bg)

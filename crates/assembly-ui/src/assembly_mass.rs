@@ -470,7 +470,7 @@ impl AssemblyView {
             "tabs": [{ "label": "Part", "selected": !faces }, { "label": "Face", "selected": faces }],
             "fields": state_fields, "error": null, "ok": if can_accept { "enabled" } else { "disabled" },
         }));
-        let help = super::props::help_dot();
+        let help = super::props::help_dot("Mass properties");
         let mut out = vec![
             v_flex()
                 .id("amass-dialog")
@@ -649,7 +649,7 @@ impl AssemblyView {
                 .child(crate::os_ui::param_row_plain("Stripe count", d.stripes.clone()))
                 .child(check("azebra-flip", "Flip stripes", flip, |s| s.flip = !s.flip, cx))
                 .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx))
-                .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Surface analysis")))
                 .into_any_element(),
         )
     }

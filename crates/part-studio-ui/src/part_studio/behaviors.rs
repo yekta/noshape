@@ -2949,7 +2949,7 @@ impl PartStudioView {
             })
         });
         let field = gpui_kit::component::input::Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).h(noshape_ui::text_line(25.));
-        let help = crate::ui::help_mark(noshape_ui::role::icon_help_strong());
+        let help = crate::ui::help_mark("Dynamic suppression", noshape_ui::role::icon_help_strong());
         Some(
             v_flex()
                 .id("dyn-suppression")

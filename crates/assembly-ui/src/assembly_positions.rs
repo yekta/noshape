@@ -690,7 +690,7 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || "button:Add a new named position for this assembly".into())),
                         ),
                     )
-                    .child(div().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()))),
+                    .child(div().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark("Named positions", noshape_ui::role::icon_help_faint()))),
             )
             .into_any_element()
     }
@@ -844,7 +844,7 @@ impl AssemblyView {
                             .child(list),
                     ),
                 )
-                .child(noshape_ui::help_foot(4., true).child(crate::ui::help_mark(noshape_ui::role::icon_help_strong())))
+                .child(noshape_ui::help_foot(4., true).child(crate::ui::help_mark("Named positions", noshape_ui::role::icon_help_strong())))
                 .into_any_element(),
         )
     }

@@ -2034,7 +2034,7 @@ impl DrawingEditor {
                     .child(match noshape_ui::floating() {
                         true => div().debug_selector(|| "dp-help".into()).size(px(noshape_ui::t().size.control)).flex().items_center().justify_center(),
                         false => div().size(noshape_ui::length::glyph_md()).mt(noshape_ui::spaced(4.)),
-                    }.child(crate::assets::icon("help-filled", 14., cx))),
+                    }.child(crate::ui::help_link("Drawing properties", div()).child(crate::assets::icon("help-filled", 14., cx)))),
             )
             .into_any_element()
     }

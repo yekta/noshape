@@ -127,7 +127,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
                         })
                     })
             })
-            .child(div().size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("help-filled", 20., cx)))
+            .child(div().size(noshape_ui::length::glyph_xl()).child(crate::ui::help_link("Repair", div()).child(crate::assets::icon("help-filled", 20., cx))))
     };
     // The new look says both in one card; the graphics of either view are painted under the whole window, so the panel has
     // no ground of its own there.

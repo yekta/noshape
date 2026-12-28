@@ -15,8 +15,8 @@ use noshape_model::partstudio::{PartProperties, PartStudio};
 use noshape_ops::studio::{apply_part_values, set_part_properties, PartPropertyValues};
 
 /// The dialogs' gray "?" help button (14 px, `#888`).
-pub(super) fn help_dot() -> Div {
-    crate::ui::help_mark(noshape_ui::role::icon_help_strong())
+pub(super) fn help_dot(topic: &'static str) -> Stateful<Div> {
+    crate::ui::help_mark(topic, noshape_ui::role::icon_help_strong())
 }
 
 use crate::properties_dialog::{mass_text, mass_typed};
@@ -403,7 +403,7 @@ impl AssemblyView {
                         .child(div().w(noshape_ui::text_width(96.)).flex_none().ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
                         .child(div().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field)),
                 )
-                .child(noshape_ui::help_foot(4., true).child(help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(help_dot("Dynamic suppression")))
                 .into_any_element(),
         )
     }
@@ -1237,7 +1237,7 @@ impl AssemblyView {
                             .children(chip),
                     ),
                 )
-                .child(noshape_ui::help_foot(4., true).child(help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(help_dot("Editing in context")))
                 .into_any_element(),
         )
     }

@@ -249,7 +249,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                                 .items_end()
                                 .gap(px(TIP_GAP))
                                 .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
-                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).flex_none().child(crate::ui::help_mark_or(div().size(px(TIP_SIZE)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?"))).tooltip(crate::ui::tooltip(tip)))),
+                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).flex_none().child(crate::ui::help_mark_or("Import and export", div().size(px(TIP_SIZE)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?"))).tooltip(crate::ui::tooltip(tip)))),
                         )
                 })
                 .on_click(move |_, window, _| {

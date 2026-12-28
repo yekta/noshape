@@ -304,7 +304,7 @@ impl Render for ReleasePrefsView {
                 .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(noshape_ui::room(8.))))
                 .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("This is Noshape's default obsoletion workflow."))
         };
-        let workflows = section("Workflows", Some(crate::assets::icon("help-gray", 20., cx)))
+        let workflows = section("Workflows", Some(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx)).into_any_element()))
             .child(
                 v_flex()
                     .pl(px(indent))
@@ -484,7 +484,7 @@ impl Render for ReleasePrefsView {
                     h_flex()
                         .gap(noshape_ui::room(6.))
                         .child(toggle("rm-require-approver", "Require an approver in the Release dialog", approver, |s| s.require_approver = !s.require_approver, cx))
-                        .child(crate::assets::icon("help-gray", 20., cx)),
+                        .child(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx))),
                 )
                 .child(check("rm-no-creator", "Do not allow creator as approver", e.no_creator_approver, approver).when(approver, |d| {
                     d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

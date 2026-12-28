@@ -280,6 +280,130 @@ Places a picture in the sketch, to trace over.
 
 A spline's end flows along a model face's direction.
 
+## Panels and dialogs
+
+The **?** at the foot of a panel or dialog opens this guide at its section.
+
+### Tool search
+
+**Alt+C** opens a search over the tools of the tab you are in. Type part of a name, move with the arrow keys and press Enter to start the tool. **Highlight in toolbar** also marks the found tool's button.
+
+### Measure
+
+Select one or two things (a face, an edge, a point, a part) and the panel shows their size and the distance and angle between them. **Measure type** narrows it to one kind of value; the two unit lists change only what is shown here.
+
+### Mass properties
+
+Select parts to see their mass, volume, surface area, center of mass and inertia. A part needs a material for its mass. **Override** lets you type a value in place of the computed one.
+
+### Section view
+
+Select a plane or a flat face to cut the view there, then drag the arrow to move the cut. Only the view is cut; the parts stay whole.
+
+### Surface analysis
+
+Colors, stripes and combs over the parts show how their faces run: stripes that break at an edge mean the faces meet there without a smooth transition, and a comb shows how much a curve bends along its length. Close the panel to see the parts as before.
+
+### Isolate
+
+Shows the selected parts alone and fades or hides the rest. Close the panel to bring everything back.
+
+### Named views
+
+Keeps the way you look at the model now under a name. Click a name to look at it that way again.
+
+### Graphics preferences
+
+How the 3D view is drawn: smooth edges, detail and shading. They count on this computer, for every document.
+
+### Appearance
+
+The color and see-through of a part, a face or a feature. A face's own appearance is drawn over its part's.
+
+### Materials
+
+A material gives a part its density, which its mass is computed from. Search the list, or add your own materials in a Material Library tab.
+
+### Select other
+
+Lists everything under the pointer, front to back. Move over a row to see it light up in the view and click the one you want.
+
+### Create selection
+
+Selects many faces or edges at once from one you pick: those that run on smoothly from it, a pocket, a boss, or everything of the same size.
+
+### References
+
+Lists what this tab takes from other tabs and documents, with the version it uses. Pick a newer version and update one row or all of them.
+
+### Repair
+
+Shows the references a feature or mate has lost, one after another. Select what to use in place of each, or drop it.
+
+### Editing in context
+
+Edits a Part Studio while the assembly it stands in is shown around it, so that a sketch or feature can use the other parts. What it uses is kept as it was when the context was made, until you update the context.
+
+### Dynamic suppression
+
+Leaves a feature or an instance out when an expression says so, such as `#length < 20 mm`.
+
+### Inserting instances
+
+Pick a part, Part Studio or assembly from this document or another one, then click in the view to place it. The check mark places it at the origin.
+
+### Mates
+
+A mate holds two instances together at a mate connector on each, and its type says how they can still move. Limits stop a movement at a distance or angle. A group holds several instances as they stand.
+
+### Mate connectors
+
+A mate connector is a point with directions on a part, where mates take hold. Pick where it sits, then flip or turn it.
+
+### Relations
+
+A relation ties two mates' movements together: gears, a rack and its gear, a screw, or two sliders.
+
+### Animate
+
+Moves one mate through the values you give it, once or over and over, to see how the assembly runs.
+
+### Assembly patterns
+
+Repeat instances in a row, around an axis, or in the places of a feature's own pattern. The copies follow the first one's changes.
+
+### Replace instances
+
+Swaps the selected instances for another part or assembly. Mates are kept where the new one has a matching place for them.
+
+### Interference
+
+Select instances to find where they run into each other. Each row is one pair; click it to see the shared volume.
+
+### Bill of materials
+
+Lists the assembly's parts and how many there are of each. Click a cell to edit it, or a column's title for its menu. It can also be put on a drawing.
+
+### Standard content
+
+Bolts, nuts, washers and other standard parts by standard and size. Select holes first and one is fastened in each.
+
+### Drawing properties
+
+The sheet's standard, units, text, lines and arrowheads. Every dimension and note follows them unless it has its own.
+
+### Notes
+
+Text on a drawing sheet, with or without a leader to a view. Its style, size and color can differ within one note.
+
+### Constraint manager
+
+Lists the sketch's constraints and which of them conflict. Click one to see it in the sketch; delete it there or with its row's cross.
+
+### Profile inspector
+
+Shows where a sketch's outline is open or crosses itself, which is why a region can't be extruded. Click a row to go to the spot.
+
 ## Versions and workspaces
 
 - **Versions and history** (the clock on the left rail) lists versions, workspaces and every change.
@@ -298,6 +422,10 @@ Right-click another workspace › **Merge into current workspace…** brings its
 
 **Workspace protection** limits a workspace to merges: geometry, drawing and metadata changes and new tabs come only from merging another workspace in, while versions, branching and release management stay allowed.
 
+### Release management
+
+A release gives parts, assemblies and drawings a revision and freezes them in a version. Preferences › Release management sets who approves, how part numbers are made and the order of the revisions.
+
 ## Import and export
 
 - Import STEP, IGES, Parasolid, STL, DXF, DWG, images and other files from **+ › Import…** or the documents page's **Create ▾ › Import files…**.
@@ -314,10 +442,6 @@ On the documents page, **your name ▾ › Preferences…** sets the units of ne
 ### Default units
 
 Preferences › Units sets the units new documents start with. A document's own units are in its ☰ › Workspace units…; changing them shows every value in the new unit.
-
-### Noshape Labs
-
-Preferences › Noshape Labs turns on features that are still experimental, such as FeatureScript Co-complete (completions as you type in a Feature Studio).
 
 ## Keyboard shortcuts
 

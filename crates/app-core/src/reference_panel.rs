@@ -224,7 +224,7 @@ impl ReferencePanel {
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(noshape_ui::help_foot(4., false).child(crate::ui::help_sign(15.6, noshape_ui::role::icon_help_strong())))
+            .child(noshape_ui::help_foot(4., false).child(crate::ui::help_sign("References", 15.6, noshape_ui::role::icon_help_strong())))
             .into_any_element()
     }
 }
