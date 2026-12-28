@@ -1,0 +1,672 @@
+{
+ "name": "hm1227-drw-panelswap--t2",
+ "about": "One drawing tool picked while another's panel is open with nothing picked: Hatch region with Callout, Note and Table, both ways",
+ "area": "drawing",
+ "source": "live2: lead's request for design and psui, 12-27 23:18",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "key",
+   "key": "ctrl+s",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "base",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-callout-first"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-callout-first",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-callout-then"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-callout-then",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-callout-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-callout-esc1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-callout-clear"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-callout-clear",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-hatch-first"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "callout-hatch-first",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-hatch-then"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "callout-hatch-then",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-hatch-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "callout-hatch-esc1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-hatch-clear"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "callout-hatch-clear",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-note-first"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-note-first",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Note"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-note-then"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-note-then",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-note-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-note-esc1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-note-clear"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-note-clear",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Note"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "note-hatch-first"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "note-hatch-first",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "note-hatch-then"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "note-hatch-then",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "note-hatch-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "note-hatch-esc1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "note-hatch-clear"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "note-hatch-clear",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-table-first"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-table-first",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-table-then"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-table-then",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-table-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-table-esc1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hatch-table-clear"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "hatch-table-clear",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "table-hatch-first"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "table-hatch-first",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "table-hatch-then"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "table-hatch-then",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "table-hatch-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "table-hatch-esc1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "table-hatch-clear"
+  }
+ ]
+}
