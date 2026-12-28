@@ -7,7 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-28 09:23; wins over everything below)
+## START HERE, NEWEST (12-28 09:56; wins over everything below)
+**0.4.121 (lead 09:47): the verdict must be in before 16:57.** Each piece is checked as soon as it is in a green build, so only the rest is left at the end.
+- Unit **qa-auto121** (bin/auto121.sh, until 15:40; stop: `touch compat/pieces/stop`; log compat/pieces/auto.log): a piece found in /root/green by its commit's
+  subject -> that app to vibe2 (bin/greenapp.sh), its recordings against v0.4.120 (run121.sh), and for Shell, skasm and core also that commit's CLI,
+  the 190 public documents (bin/docs121.sh -> compat/docs121-<sha8>.txt) and the private ones (bin/priv121one.sh -> compat/priv121-<sha8>-{light,heavy}.txt).
+- What each piece touches: takes by group in compat/takes-0.4.121.list (counts: .txt; made by bin/pieces121.py, then bin/list121.py), documents in compat/pieces/documents.json.
+- When the lead names the commit: `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>`; it takes green's app if the
+  code is the same, and plays only what a later commit can still change (bin/left121.py -> compat/left121.txt). None of these scripts has run to its end yet.
+- Unit qa-warmcli builds main's CLI on vibe2, so that later builds are short.
+- qa-p1base and qa-next were stopped 09:53 (run121.sh plays each miss on v0.4.120 anyway): the never-played takes go on after the verdict (bin/after-hat15.sh).
+**hat15:** qa-fm4 first plays two takes with pictures (vibe2 ~/tmp/qa/shots), then bin/chamf.py saves the exact faces, edges and STEP of features 71 to 75 (vibe2
+~/tmp/qa/chamf, private): work the seat lip's 45 degree cut out by hand (v0.4.43 takes off 5,542.680 mm3, v0.4.120 5,537.038), then the meshes; tell the lead.
+**New look trial:** 22 of 36: 14 match, 2 the same in both looks, 6 differ. Tooltips under a resting pointer (3) and a menu lying under it (export-iges) are no
+fault. Open until the pictures: asm-standard-content-edit-instance s4 (a click in the empty view doesn't place the bolt in New; Classic and live do) and
+ver-repair-close-zoom s4 (the one-row menu opens with its row lit). newlook/whole/showdiff.py `<take>` shows a difference step by step.
+
+## Before that (12-28 09:23)
 **0.4.121's verdict starts with one command** (needs only the commit; builds the CLI and the app in worktree qa-bisect, which must stay):
 `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>` -> compat/go121.log, "GO121-DONE" (runs
 ended, not a verdict). vibe2 ~/agents/qa-bisect was deleted 09:12, so the first build there starts from nothing: start it early.
