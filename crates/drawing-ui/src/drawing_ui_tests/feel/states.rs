@@ -263,7 +263,20 @@ fn a_hovered_dimension_in_a_view_reads_as_its_edge(cx: &mut TestAppContext) {
     });
     let from = text(cx);
     assert_eq!(lit_at(cx, window, &editor, from), Some(dim));
-    assert_eq!(read_edge(cx, &editor), None, "beside the view: nothing");
+    // (Its text stands beside the view: only its extension lines, 2 px wide, can cross it.)
+    let crossing = cx.update(|cx| {
+        let e = editor.read(cx);
+        let (b, pl, picks) = (e.built.as_ref().expect("built"), e.placement(view).expect("placed"), e.picks_of(dim));
+        let inside = |a: [f64; 2], c: [f64; 2]| {
+            let on = (0..200).filter(|i| {
+                let t = (f64::from(*i) + 0.5) / 200.0;
+                (0..2).all(|k| (pl.min[k]..=pl.max[k]).contains(&(a[k] + (c[k] - a[k]) * t)))
+            });
+            on.count() as f64 / 200.0 * (c[0] - a[0]).hypot(c[1] - a[1])
+        };
+        b.geometry.lines.iter().filter(|l| picks.contains(&l.pick)).flat_map(|l| l.points.windows(2)).map(|w| inside(w[0], w[1])).sum::<f64>() * e.zoom * 2.0
+    });
+    assert_eq!(read_edge(cx, &editor), (crossing > 60.0).then_some(true), "beside the view, {crossing} px of its lines in it");
     let held = std::rc::Rc::new(std::cell::RefCell::new(None));
     let (d, ed) = (held.clone(), editor.clone());
     drag_sheet(cx, window, &editor, from, middle, move |cx| *d.borrow_mut() = Some(read_edge(cx, &ed)));
