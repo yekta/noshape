@@ -2,29 +2,29 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 01:14 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 01:25 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 01:14 UTC)
+## RESUME HERE (12-28 01:25 UTC)
 0. CORE'S SPEED FIX: NOTHING OPEN ON BOOL'S SIDE (lead, after 01:08). Gate green (00:21), queued for main as db897576, release 8a590b2d.
    SPRINGS (told the lead 01:08): 12 runs each, the same error, 0.4.118 / old main / fix 1,546 / 1,643 / 1,559 s of CPU, peak 5.3 / 5.4 /
    4.8 GB: no slowdown. Three of the 36 readings ran into a memory pause and read too low.
    LOFTMIR-LOFT AND MOTOR-MOUNT-JACK (hung on main, Ok with the fix and 0.4.118): right by points, 781 of 782 and 464 of 465.
    Tool: c2/soon/ef/wallm <part> <removed faces, by commas, from 0> <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier,
    which `wall` uses, misread 124 points of the loft).
-0a. THE JACK'S 63 AND 73 FACES (lead's question, NOT YET ANSWERED TO THE LEAD): AN OLD DIFFERENCE. 0.4.118, 0.4.119 and core's fix all give 73
-   faces, 11,142.1385 mm3; the release program 8a590b2d itself hasn't been run on it (one pick on vibe2 after qa's private times, or in a gap qa
-   gives). Pick: motor-mount-jack, Shell 1 mm inward without (-11.7571 0 25). Compared by area and centre with my local driver's 63 (the
-   driver has no Rust Boolean, so it takes another way): 51 faces the same. The app leaves the outer cylinder (r 14.35, 5,875.32 mm2) in 13
-   pieces (5,181.35 + 12 of 57.83 around the slots) and the inner wall (4,185.10) in 3; the driver leaves two cones and two tori in
-   halves: 12 + 2 - 4 = 10. The faces at the opening differ a little (111.27 for 106.10 mm2, 15.60 for 15.89): not looked into. Files:
-   /root/tmp/bool/jack63 (app.py, after.json, drv.txt); v0.4.119 needs NOSHAPE_BLEND_BUDGET=600 here, else it ends in an error on this
-   machine's one core. Ticket SHELL-SPLIT-OUTER-FACES. Next: is it our fuse of the slabs that leaves the pieces, and does live keep one face.
-0b. VIBE2: NOTHING OF MINE STARTS THERE BEFORE qa's PRIVATE RESULTS (lead). g1225/tick.sh refuses every part but spring until g1225/may-start
-   exists. Unit bool-free (c2/gate/rep/free.sh -> free.out "FREE") waits for "MAINCLI-OK" (came 01:02) and then the USERDOCS line of
-   8a590b2d in /tmp/lead/qa-alerts, makes may-start, and starts the gate's build (4b) and the leftover picks (run2.sh -> run2.out: redo, ps,
-   all, slow; tickets of 38 minutes). bool-rep's own later parts end refused (rc 1): meant so. If the release's commit changes, put the new
-   one into free.sh's V and start the unit again. The lead: vibe2 is mine after qa's recordings there.
+0a. THE JACK'S 73 FACES: ANSWERED (lead and qa, 01:18): 0.4.118 has 73 too, so an old difference; it doesn't hold the release. Ticket
+   SHELL-SPLIT-OUTER-FACES (P3). My local 63: the driver has no Rust Boolean. Still to come: the same pick on 8a590b2d, unit bool-jackrel
+   (c2/gate/jack/jack.out "JACK END", behind qa in vibe2's slot): send qa the faces and volume; the lead only if it isn't 73.
+   qa repeats c2-extension-spring out 1 mm at (-12.2578 0 1.8298) on ymini: 38 s in 0.4.118, 91 s in 8a590b2d, fails in both; not in my
+   spring list. If it stays slower: base and fix are vibe2 g1225/trim/cli-base and cli-fix.
+0b. THE QUEUE ON VIBE2, all by itself, each part after the one before, tickets of 38 minutes at most:
+   bool-free waits for qa's alert "vibe2 8a590b2d: VIBE120-DONE" (its wait for "USERDOCS" would never have ended; repaired 01:20), then
+   the leftover picks (c2/gate/rep/run2.out "ALL END") and the sealed hollows' programs (c2/seal/gate/build.out "BUILD END 0");
+   bool-sealgate (c2/seal/gate/gate.out "GATE END"); bool-isectv (c2/isect/v/go.out "ISECT END");
+   bool-g55e: 0055's gate (c2/o55/gate/go5.out "GATE55 END"); bool-rounds: the rail Shells' count (c2/newton/rounds/go.out "COUNT END").
+   0055 is rebased on the release: parked/bool-lost2 298db63a81 (one conflict, lib.rs's list). ITS CI ISN'T STARTED: start it after the cut.
+   The rail work is rebased: parked/bool-newton2 a238dc2847. The count says which recorded Booleans found MORE groups in a later round and
+   still ended Ok (GROWS, end Ok): those an early decline would lose. None: decline at the first growth over 50.
 0c. 0056's FOUR MEMORY PICKS HAVE NOT RUN. NOT GREEN. c2/slit/g56/go.sh stopped after its build; its program went with spark's bool-slitp
    (deleted 01:01, tables in c2/slit/pk/spark-last). Library: /root/keep/bool/occt56/spark. Build again after the cut.
 1. CORE'S GATE IS GREEN (told core and the lead 21:06; accepted): f3a10e43c0 against main f087fd214a. core lands it as 7e07346bb6.
@@ -84,9 +84,9 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    agents/bool-newton/target, agents/bool-coreg. Mac tests and clippy: GREEN (mac5.out rc 0). Recorded and made-up Shells (CMP END):
    728 made-up, no body differs (6 slower rows, taken while the core was shared: time them again); 211 recorded, no Ok lost: 1b21da33 has 48
    faces for 49, both 381 of 382 points, 4 s for 23; 13655d43 builds in 67 s where main's side had no result within its shorter limit.
-4b3. ROUND HOLE'S TWO PICKS (RND END, c2/rnd/run.out, ptm.out): draft-pool-hang 2133 and b184 build 39 faces, 22,634.7563 and 22,869.8700 mm3,
-   the same with ws.round and ws.g (so not the fix's doing). By winding numbers 887 of 894 and 877 of 884 points, 2 extra each
-   (49.616 36.551 19.222, 1.34 mm from a kept face): the extra ones are NOT explained yet.
+4b3. ROUND HOLE'S TWO PICKS ARE RIGHT (01:21, c2/rnd/ptm3.out): draft-pool-hang 2133 and b184, 39 faces, 22,634.7563 and 22,869.8700 mm3.
+   887 of 894 and 877 of 884 points; the 7 left all lie past the opened face's plane, beyond the rim; the 2 extra each lie in the mitre
+   at a reentrant edge (within 1 mm of both faces' planes, 1.34 and 1.21 mm from their edge). Left: its own gate, after the cut.
 4c. ROUND HOLE (SHELL-ROUND-HOLE-LOSES-FILLETS): parked/bool-round6 = 9d9b973dee, on 4b (worktree bool-newton). The slit edges are on main
    (d04b245634). The two doubtful screws picks (body c2/rnd/s2.brep) are errors on it on this machine, as on main, so right by the ruling "right or
    an error". Unit bool-rnd (after CMP END): draft-pool-hang 2133 and b184 by points, c2/rnd/run.out "RND END". Then its own gate with
@@ -133,7 +133,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
 
 ## WAITING UNITS (start nothing twice)
-- bool-g55c: 0055's gate (after core's), c2/o55/gate/go4.out "GATE55 END". Every changed body by points; the share of
+- bool-g55e (bool-g55c is dead, never use go4): 0055's gate, see 0b. Every changed body by points; the share of
   "boolean.joined" under 5 %; unions still unlike go into the ticket by name. Then feature_times, the lead installs.
 - bool-pv: 1,688 picks of the stack on vibe2 after it, c2/pv/go.out "PV END", pv/cmp.txt. No Ok of v0.4.117 lost; the
   five sprockets stay Ok; loftmir 2 mm stays an error unless live2 confirms it.
