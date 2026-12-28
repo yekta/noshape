@@ -2,34 +2,34 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 02:00 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 02:07 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 02:00 UTC)
+## RESUME HERE (12-28 02:07 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
 00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 9cb92dc324** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit. Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
    - Its kernel and brep tests: unit bool-stk5 on ymini2 (c2/stk/again.sh -> c2/stk/mac.out "STK END"), queued; NOTHING has run yet.
    - Made-up Shells, driver c2/slit/ws.ss: unit bool-ss (c2/ss/cmp.sh -> cmp.out "HOL DONE", "HM DONE", "SS END"), one core. Read:
-     `python3 c2/ss/c.py c2/ss/hol/res.tsv` (cone and touch parts against the stack alone; 0 of the first 250 or so differ) and
+     `python3 c2/ss/c.py c2/ss/hol/res.tsv` (cone and touch parts against the stack alone: all 504, 0 differ, 0 slower) and
      `python3 c2/ss/c.py c2/ss/hm/res.tsv c2/seal/hm2/res.tsv s` (728 made-up against the sealed hollows alone; not begun); then the 211
      recorded private ones, /root/tmp/bool/ss/res.tsv against /root/tmp/bool/seal2/res.tsv. Judge every difference by points.
    - Not looked at yet: the slow refusal (the screws' 1 mm Shell takes 38 s of CPU in the driver, with the stack or without).
-00b. NEW OK TO JUDGE: linear rail (-70 0 4.675) 1 mm inward, 184 faces, 3,081.6719 mm3: an Error in 0.4.115-0.4.118 on Macs, Ok in 0.4.119
-   and 8a590b2d (the clock: 28-30 s). c2/rnd/rl/nkc/rl/shell-3.brep (part, face 23), shell-4.brep (body). wallm: 2,063 of 2,082 wall points,
-   8 extra. The 19 missing lie round x -66.7..-73.3, z 2.2..3.9, 0.14 to 0.94 mm from a kept face: rim beside the opened face, or a real
-   hole? NOT JUDGED; if wrong, tell the lead: it has shipped since 0.4.119 where the machine is fast enough.
-00c. DISK (lead, 01:46): vibe2 83 -> 80 %, this machine 82 -> 78 %. vibe2 ~/agents/bool-lpar/target (6.8 GB) is KEPT: the sealed hollows' gate
-   and 0055's build in it; drop it after GATE55 END. The gates' source copies leave tests/ui-parity out now.
+00b. LINEAR RAIL (-70 0 4.675) 1 mm inward: ITS NEW OK IS RIGHT (Error in 0.4.115-0.4.118 on Macs, Ok since 0.4.119, 3,081.6719 mm3). By
+   points: all 19 missing are nearest the rim of the opened hole's floor (r 3, z 3) and lie outside the hole's opened wall (r > 3), where no
+   wall belongs; the 8 extra are corners where two offset faces meet.
+00c. DISK: vibe2 ~/agents/bool-lpar/target (6.8 GB) is KEPT: the sealed hollows' gate and 0055's build in it; drop it after GATE55 END.
+00d. THE SEALED HOLLOWS' GATE IS READY and starts by itself after qa's VIBE120-DONE (bool-free). Its walk and times parts said "fine" with
+   nothing compared; now they end "NOT COMPLETE" unless every document was read (c2/seal/gate/sg.sh, the same on vibe2).
 0. CORE'S SPEED FIX: NOTHING OPEN ON BOOL'S SIDE (lead, after 01:08). Gate green (00:21), queued for main as db897576, release 8a590b2d.
    SPRINGS (told the lead 01:08): 12 runs each, the same error, 0.4.118 / old main / fix 1,546 / 1,643 / 1,559 s of CPU, peak 5.3 / 5.4 /
    4.8 GB: no slowdown. Three of the 36 readings ran into a memory pause and read too low.
    LOFTMIR-LOFT AND MOTOR-MOUNT-JACK (hung on main, Ok with the fix and 0.4.118): right by points, 781 of 782 and 464 of 465.
    Tool: c2/soon/ef/wallm <part> <removed faces, by commas, from 0> <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier,
    which `wall` uses, misread 124 points of the loft).
-0a. THE JACK: CLOSED (lead and qa, 02:00). 8a590b2d gives 59 faces on vibe2, the same volume (11,142.138 mm3) and time as 0.4.118's 73; every
-   Mac version since 0.4.115 has 59. One run; the commit that did it isn't looked for (SHELL-SPLIT-OUTER-FACES, P3).
+0a. THE JACK: CLOSED. Five runs each on vibe2, in turn: fcd512dd 73 faces, 8a590b2d 59, the same volume and time, never another answer. Not
+   chance and not the machine: fcd512dd's branch lacks d04b245634, which takes out edges inside faces (SHELL-SPLIT-OUTER-FACES closed).
    c2-extension-spring out 1 mm (-12.2578 0 1.8298): qa's Mac table has 63 s in 0.4.118 and 49 s in 8a590b2d, Error in both: not slower.
 0b. THE QUEUE ON VIBE2, all by itself, each part after the one before, tickets of 38 minutes at most:
    bool-free waits for qa's alert "vibe2 8a590b2d: VIBE120-DONE" (its wait for "USERDOCS" would never have ended; repaired 01:20), then
