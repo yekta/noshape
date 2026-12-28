@@ -489,11 +489,13 @@ fn a_tangent_mate_lays_a_pin_on_the_face_unless_flipped() {
 }
 
 /// Live asm41-tangent s5, s9 (and hm1228-asm-tangent-raised s32): a pin extruded beside a block, its side Tangent to the
-/// block's top: the pin falls to (-3.38, 16.97, 26.72), its Z to (0.195, -0.981, 0), flipped to (112.04, 39.96, 13.28).
+/// block's top: the pin falls to (-3.38, 16.97, 26.72), its Z to (0.195, -0.981, 0), flipped to
+/// (112.04, 39.96, 13.28), turned half about its axis.
 #[test]
 fn a_tangent_lays_an_extruded_pin_where_live_does() {
     let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
-    for (flip, to, z_to) in [(false, [-3.3797, 16.9733, 26.7171], [0.1953, -0.9807, 0.0]), (true, [112.044, 39.956, 13.283], [0.1953, -0.9807, 0.0])] {
+    let z_to = [0.1953, -0.9807, 0.0];
+    for (flip, to, x_to) in [(false, [-3.3797, 16.9733, 26.7171], [0.9619, 0.1915, -0.1953]), (true, [112.044, 39.956, 13.283], [-0.9619, -0.1915, 0.1953])] {
         let path = std::env::temp_dir().join(format!("noshape-tangent-live-{flip}-{}.noshape", std::process::id()));
         let mut ctx = Ctx::new();
         noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["pin-block-apart"]).unwrap();
@@ -507,8 +509,10 @@ fn a_tangent_lays_an_extruded_pin_where_live_does() {
         let n = |k: &str, i: usize| pin[k][i].as_f64().unwrap();
         let (x, y, z, w) = (n("rotation", 0), n("rotation", 1), n("rotation", 2), n("rotation", 3));
         let axis = [2.0 * (x * z + w * y), 2.0 * (y * z - w * x), 1.0 - 2.0 * (x * x + y * y)];
+        let about = [1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y + w * z), 2.0 * (x * z - w * y)];
         let at = [0, 1, 2].map(|i| n("translation", i));
         let _ = std::fs::remove_file(&path);
+        assert!(near(about, x_to, 2e-4), "flipped {flip}: turned about its axis, X {about:?}, live {x_to:?}");
         assert!(near(at, to, 2e-3) && near(axis, z_to, 2e-4), "flipped {flip}: at {at:?}, Z {axis:?}, live {to:?}, {z_to:?}");
     }
 }
