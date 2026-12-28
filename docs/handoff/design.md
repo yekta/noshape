@@ -1,4 +1,21 @@
-# design: current state (2026-12-28 06:12 UTC)
+# design: current state (2026-12-28 06:32 UTC)
+
+## 06:32 UTC 28 Dec: newest; it wins over the sections below
+- **Order from the lead:** the four pieces of `agent/design-p1` land together once ymini2's run and the Classic comparison are clean, then
+  `agent/design-switch`, then `agent/design-even`. New against Classic is timed on spark; a clear slowdown is fixed before New is the default.
+- **design-p1** tip `0119f77aba` (base `eb18df7234`). The drawing size test was right: library buttons and fields 32 high kept the library's
+  rounding of 6. `kit_field` rounds itself now and `noshape_ui::tall_button` is for the buttons (picker's sort, callout, colour, custom table,
+  line style, the panels' OK and Cancel, sketch text's B / I / flips). New only, Classic untouched.
+- **red20** (ymini2, `/root/design-scratch/red20.log`): waits for red18's end; drawing first, clippy, all crates (`EXIT n tip3 <crate>`,
+  `TIP3-DONE`), each piece's clippy (`PIECES-DONE`), then design-even with `even.tmp.patch`, `RED20-DONE`. red18's drawing result is the old
+  code's and red; its even part is held back on purpose (patch renamed on ymini2). red19 is stopped, red20 does its work.
+- **design-switch** `7e71b68225`, **design-even** 8 commits on it: new `name_field` (every name typed in a list, table or title: 28 high, 6) with
+  the test `every_name_field_stands_on_the_scale`. `/root/design-scratch/restack.sh <even's number of commits>` puts design-next's changes into
+  the pieces and moves switch and even onto them.
+- **evgo** (spark, design-even's folder): clippy `ev-a.log`, timed app `aud-build.log`, the timing itself `aud.log` (Classic and New by turns, 3
+  rounds, `audlook.sh`; ends `AUD-END`), tests `ev-b.log`, tests with New as the look `ev-c.log` (the list for step 5 point 13).
+- **cr3** (Classic comparison and nx31-00's pictures) waits in spark's queue since 06:18, nx6 / gal2 / back after it. No build or sync in
+  spark's design-next until tickets 1883331 and 1866887 are through.
 
 ## 06:20 UTC 28 Dec
 - design-even tip `d870326280` (5 commits on switch): new `1` size tests also open everything at 900 x 560 (`Ruler::measure_small`, heading
