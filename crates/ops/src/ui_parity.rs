@@ -358,10 +358,10 @@ fn build_drawing(ctx: &mut Ctx, start: &Value, asm_tab: &str) -> Result<(), Stri
     let Some(d) = start.get("drawing") else { return Ok(()) };
     let template = d["template"].as_str().unwrap_or("ANSI_A_INCH.dwt");
     let suggested = d["views"].as_str() == Some("suggested");
-    // A part's drawing, or (`"assembly": true`) the start's assembly's.
+    // A part's drawing, or (`"assembly": true`, or its tab's name) an assembly's.
     // `"part": null`: Create Drawing of Part Studio 1 (all its parts).
-    let made = if d["assembly"] == true {
-        call(ctx, "drawing_create", json!({ "source": asm_tab, "template": template, "suggested_views": suggested }))
+    let made = if d["assembly"] == true || d["assembly"].is_string() {
+        call(ctx, "drawing_create", json!({ "source": d["assembly"].as_str().unwrap_or(asm_tab), "template": template, "suggested_views": suggested }))
     } else if d.get("part").is_some_and(Value::is_null) {
         call(ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": template, "suggested_views": suggested }))
     } else {
@@ -639,6 +639,10 @@ mod tests {
             let mass = call(&mut ctx, "query_mass_properties", json!({ "tab": "Part Studio 1", "parts": ["Part 1"] })).unwrap();
             // Steel: 24000 mm³ at 7850 kg/m³.
             assert!(mass["mass_kg"].as_f64().is_some_and(|m| (m - 0.1884).abs() < 1e-6), "{name}: {mass}");
+        }
+        for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-views", "held-ell", "held-sub",
+            "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks"] {
+            built(name);
         }
         let _ = std::fs::remove_dir_all(dir);
     }
