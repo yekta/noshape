@@ -21,6 +21,7 @@
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepLib.hxx>
@@ -35,7 +36,9 @@
 #include <GeomAPI_Interpolate.hxx>
 #include <GeomAPI_ProjectPointOnCurve.hxx>
 #include <Geom_BoundedCurve.hxx>
+#include <Geom_Circle.hxx>
 #include <Geom_Plane.hxx>
+#include <Geom_SphericalSurface.hxx>
 #include <GeomLib.hxx>
 #include <Precision.hxx>
 #include <Geom_BSplineCurve.hxx>
@@ -183,6 +186,99 @@ template <class At> occ::handle<Geom_BSplineSurface> blend_surface(const At& sec
       return {};
   }
   return surf;
+}
+
+// e's curve on a cylinder, moved by whole turns to where old's lies.
+void same_turn(const TopoDS_Edge& e, const TopoDS_Edge& old, const TopoDS_Face& on, double tol)
+{
+  if (BRepAdaptor_Surface(on, false).GetType() != GeomAbs_Cylinder)
+    return;
+  double     f, l, of, ol;
+  const auto c = BRep_Tool::CurveOnSurface(e, on, f, l), oc = BRep_Tool::CurveOnSurface(old, on, of, ol);
+  if (c.IsNull() || oc.IsNull())
+    return;
+  const double turns = std::round((oc->Value((of + ol) / 2).X() - c->Value((f + l) / 2).X()) / (2 * M_PI));
+  if (turns != 0)
+    BRep_Builder().UpdateEdge(e, occ::down_cast<Geom2d_Curve>(c->Translated(gp_Vec2d(turns * 2 * M_PI, 0))), on, tol);
+}
+
+// F as a ball at rest: three edges, all on cylinders of one radius whose axes meet, F's corners where the ball touches
+// between them (a corner as round as the edge, its walls leaning: OCCT rolls a patch there that sags). The sphere's face.
+TopoDS_Face resting_ball(const TopoDS_Face& F, const ShapeAncMap& e2f, double tol, double etol)
+{
+  if (BRepAdaptor_Surface(F, false).GetType() != GeomAbs_BSplineSurface)
+    return {};
+  std::vector<Cyl> cyls;
+  for (TopExp_Explorer ee(F, TopAbs_EDGE); ee.More(); ee.Next())
+  {
+    if (BRep_Tool::Degenerated(TopoDS::Edge(ee.Current())))
+      continue;
+    for (const TopoDS_Shape& g : e2f.FindFromKey(ee.Current()))
+      if (!g.IsSame(F))
+      {
+        cyls.emplace_back();
+        if (!cylinder_of(TopoDS::Face(g), cyls.back()))
+          return {};
+      }
+  }
+  if (cyls.size() != 3)
+    return {};
+  const double R = cyls[0].radius;
+  const gp_Vec d0(cyls[0].axis.Direction()), d1(cyls[1].axis.Direction()), w(cyls[1].axis.Location(), cyls[0].axis.Location());
+  const double b = d0.Dot(d1), den = 1 - b * b;
+  if (den < 1e-6)
+    return {};
+  const gp_Pnt q = cyls[0].axis.Location().Translated(d0 * ((b * d1.Dot(w) - d0.Dot(w)) / den));
+  for (const Cyl& c : cyls)
+    if (std::abs(c.radius - R) > tol || gp_Lin(c.axis).Distance(q) > tol)
+      return {};
+  // Corner i lies between cylinders i and i + 1, square to both axes, on F's side.
+  std::array<gp_Vec, 3> to;
+  gp_Vec                middle(0, 0, 0);
+  for (int i = 0; i < 3; ++i)
+  {
+    to[i] = gp_Vec(cyls[i].axis.Direction()).Crossed(gp_Vec(cyls[(i + 1) % 3].axis.Direction()));
+    if (to[i].Magnitude() < 1e-3)
+      return {};
+    to[i].Normalize();
+    bool found = false;
+    for (TopExp_Explorer ev(F, TopAbs_VERTEX); ev.More() && !found; ev.Next())
+      for (double sign : {1.0, -1.0})
+        if (!found && q.Translated(to[i] * (sign * R)).Distance(BRep_Tool::Pnt(TopoDS::Vertex(ev.Current()))) < tol * 10)
+          to[i] *= sign, found = true;
+    if (!found)
+      return {};
+    middle += to[i];
+  }
+  if (to[0].Crossed(to[1]).Dot(to[2]) < 0)
+    std::swap(to[0], to[2]);
+  const double turn = to[0].Crossed(to[1]).Dot(to[2]);
+  if (turn < 1e-3)
+    return {};
+  const gp_Vec  side = to[0] - middle * (to[0].Dot(middle) / middle.SquareMagnitude());
+  BRep_Builder  bb;
+  TopoDS_Vertex v[3];
+  for (int i = 0; i < 3; ++i)
+    bb.MakeVertex(v[i], q.Translated(to[i] * R), etol);
+  TopoDS_Face nf;
+  bb.MakeFace(nf, new Geom_SphericalSurface(gp_Ax3(q, gp_Dir(side), gp_Dir(-middle)), R), etol);
+  TopoDS_Wire wire;
+  bb.MakeWire(wire);
+  for (int i = 0; i < 3; ++i)
+  {
+    const gp_Vec &          x = to[i], &y = to[(i + 1) % 3];
+    BRepBuilderAPI_MakeEdge me(new Geom_Circle(gp_Ax2(q, gp_Dir(x.Crossed(y)), gp_Dir(x)), R), v[i], v[(i + 1) % 3], 0, x.Angle(y));
+    if (!me.IsDone())
+      return {};
+    TopoDS_Edge e = me.Edge();
+    ShapeFix_Edge().FixAddPCurve(e, nf, false, etol);
+    bb.SameParameter(e, false);
+    BRepLib::SameParameter(e, etol);
+    bb.Add(wire, e);
+  }
+  wire.Closed(true);
+  bb.Add(nf, wire);
+  return nf;
 }
 
 // F's corner, if F is such a corner face: three edges, on two cylinders of one
@@ -1142,7 +1238,12 @@ TopoDS_Shape corners_exact(const TopoDS_Shape& part, occ::handle<BRepTools_Histo
       const double tol  = R * 1e-7;
       occ::handle<Geom_BSplineSurface> surf;
       gp_Pnt                           centre; // the ball's, midway
-      if (corner_of(F, e2f, dtol, k))
+      const double                     etol = std::max(tol, Precision::Confusion()); // edge / vertex tolerances
+      TopoDS_Face                      nf   = resting_ball(F, e2f, dtol, etol);
+      if (!nf.IsNull())
+      {
+      }
+      else if (corner_of(F, e2f, dtol, k))
       {
         for (int n = 64; n <= 256 && surf.IsNull(); n *= 2)
           surf = blend_surface([&k](double th) { return section_at(k, th); }, k.th0, M_PI / 2, n, tol * 0.25);
@@ -1170,14 +1271,14 @@ TopoDS_Shape corners_exact(const TopoDS_Shape& part, occ::handle<BRepTools_Histo
           continue;
         centre = e.p.Translated(e.n * -g.rc);
       }
-      if (surf.IsNull())
-        continue;
-      const double            etol = std::max(tol, Precision::Confusion()); // edge / vertex tolerances
-      BRepBuilderAPI_MakeFace mf(surf, k.th0, M_PI / 2, 0, 1, etol);
-      if (!mf.IsDone())
-        continue;
-      TopoDS_Face nf = mf.Face();
+      if (nf.IsNull())
       {
+        if (surf.IsNull())
+          continue;
+        BRepBuilderAPI_MakeFace mf(surf, k.th0, M_PI / 2, 0, 1, etol);
+        if (!mf.IsDone())
+          continue;
+        nf = mf.Face();
         // Outward: away from the ball's centre.
         BRepAdaptor_Surface an(nf, false);
         gp_Pnt              p;
@@ -1261,6 +1362,7 @@ TopoDS_Shape corners_exact(const TopoDS_Shape& part, occ::handle<BRepTools_Histo
           ok = false;
           break;
         }
+        same_turn(e, old, nb, etol);
         bb.SameParameter(e, false);
         BRepLib::SameParameter(e, etol);
         old.Orientation(TopAbs_FORWARD);
