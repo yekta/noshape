@@ -673,9 +673,11 @@ impl DrawingEditor {
                 Sel::Annotation(a) if self.esc_kept.contains(&s) && !sheet.annotations.iter().any(|x| x.id == a && matches!(x.kind, AnnotationKind::Note { .. })) => Some(a),
                 _ => None,
             });
+            // (A dragged annotation is drawn plain, selected or not; the orange ones are `held_orange`.)
+            let dragged = self.dragging_annotation_id();
             let lit_as = |pick: u32, thin_ones: bool| {
                 let Some(p) = b.picks.get(pick as usize) else { return false };
-                if let (Some(a), PickTarget::Annotation(t)) = (hovered_ann, p) && a == *t && thin(a) == thin_ones && tan != Some(Sel::Annotation(a)) {
+                if let (Some(a), PickTarget::Annotation(t)) = (hovered_ann, p) && a == *t && dragged != Some(a) && thin(a) == thin_ones && tan != Some(Sel::Annotation(a)) {
                     return true;
                 }
                 self.selection.iter().any(|s| match (s, p) {
@@ -683,7 +685,7 @@ impl DrawingEditor {
                     // (One just placed reads nothing for recorders before 2026-11-18.1 (live2 drw-bom-table s2); see `placed`.)
                     (Sel::Table(a), PickTarget::Table(t)) => a == t && self.cell_sel.is_none_or(|c| c.table != *a) && self.placed_table != Some(*a),
                     (Sel::Hatch(a), PickTarget::Hatch(t)) => a == t,
-                    (Sel::Annotation(a), PickTarget::Annotation(t)) => a == t && thin(*a) == thin_ones && tan != Some(Sel::Annotation(*a)),
+                    (Sel::Annotation(a), PickTarget::Annotation(t)) => a == t && dragged != Some(*a) && thin(*a) == thin_ones && tan != Some(Sel::Annotation(*a)),
                     (Sel::AutoCentermark(v, k), PickTarget::AutoCentermark { view, center }) => thin_ones && v == view && k == center,
                     (Sel::Sketch(a), PickTarget::SketchEntity(t)) => a == t,
                     _ => false,
