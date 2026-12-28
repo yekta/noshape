@@ -1324,6 +1324,10 @@ fn a_ui_script_world_target_is_a_model_point(cx: &mut TestAppContext) {
         let d = (lo + hi) * 0.5e3;
         assert_ne!(world, v.ui_target_point(&json!({ "world": [d.x, d.y, d.z] }), cx).unwrap(), "another point elsewhere");
         assert!(v.ui_target_point(&json!({ "world": [1.0] }), cx).unwrap_err().contains("world"), "a short point named");
+        // (A drag may start off the canvas, as live's runner presses there: hm1227-asm-slidersign-facing.)
+        let far = [c.x + 9000.0, c.y - 9000.0, c.z];
+        assert!(v.ui_target_point(&json!({ "vertex": far }), cx).unwrap_err().contains("outside the graphics area"));
+        assert_eq!(v.ui_target_point(&json!({ "vertex": far, "off_canvas": true }), cx), v.ui_target_point(&json!({ "world": far }), cx));
         // (No sketch: a point of the Top plane, as live's recorder counts it in an assembly.)
         let on_top = v.ui_target_point(&json!({ "sketch_point": [c.x, c.y] }), cx);
         assert!(on_top.is_ok(), "{on_top:?}");

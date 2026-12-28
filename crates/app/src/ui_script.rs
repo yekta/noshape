@@ -1396,6 +1396,14 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 },
                 "drag" => {
                     let to = step.get("to").cloned().unwrap_or(Value::Null);
+                    // (It starts and ends where live's runner has it, on the canvas or off it: hm1227-asm-slidersign-facing s109.)
+                    let off_canvas = |mut t: Value| {
+                        if let Some(t) = t.as_object_mut() {
+                            t.insert("off_canvas".into(), json!(true));
+                        }
+                        t
+                    };
+                    let (target, to) = (off_canvas(target.clone()), off_canvas(to));
                     let from = cx.update(|_, cx| locate(&target, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()));
                     // `{"rel_px": [dx, dy]}`: that many pixels from the start (live section-view-drag-offset).
                     let path = path_moves(&to);

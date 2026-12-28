@@ -1339,7 +1339,7 @@ impl PartStudioView {
         };
         let at = vp.project(world).ok_or("behind the camera")?;
         let size = vp.size();
-        if at.x < 0.0 || at.y < 0.0 || at.x > size.x || at.y > size.y {
+        if t["off_canvas"] != true && (at.x < 0.0 || at.y < 0.0 || at.x > size.x || at.y > size.y) {
             return Err(format!("{t} is outside the graphics area"));
         }
         Ok(vp.origin() + point(px(at.x as f32), px(at.y as f32)))
