@@ -275,11 +275,11 @@ impl DrawingEditor {
         }
         // Live request 1638 (b): a configured Part Studio's cut list; a custom table of one (live cfgtbl-1121 (b)).
         let configured = match t.kind {
-            TableKind::CutList { view, .. } => noshape_model::drawing::views::view_source(sheet, view).map(|(key, _)| key.tab),
-            TableKind::Custom { studio, version: None, .. } => Some(studio),
+            TableKind::CutList { view, .. } => noshape_model::drawing::views::view_source(sheet, view).map(|(key, _)| (key.tab, key.version)),
+            TableKind::Custom { studio, version: None, .. } => Some((studio, None)),
             _ => None,
         };
-        if configured.is_some_and(|tab| self.reference_configurable(tab, cx)) {
+        if configured.is_some_and(|(tab, version)| self.reference_configurable(tab, version.as_deref(), cx)) {
             out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_table_change_config(id, w, cx)));
         }
         // (A hole table has no Copy: live's hole table menus, 11-15.)
@@ -388,7 +388,7 @@ impl DrawingEditor {
     /// dialog's dropdown.
     pub(crate) fn pick_studio(&mut self, tab: TabId, version: Option<String>, config: ConfigValues, name: String, cx: &mut Context<Self>) {
         let external = version.as_deref().and_then(crate::derived::ExternalRef::parse).map(|_| name);
-        let config = if version.is_none() { self.frozen_config(tab, &config, cx) } else { config };
+        let config = if version.is_none() { self.frozen_config(tab, None, &config, cx) } else { config };
         if let Some(d) = &mut self.custom_tables.dlg {
             d.studio = Some(tab);
             d.version = version;
@@ -415,7 +415,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         let editing = d.table.is_some();
         let config_text = match d.studio {
-            Some(s) if editing && d.external.is_none() => self.config_summary(s, &d.config, cx),
+            Some(s) if editing && d.external.is_none() => self.config_summary(s, None, &d.config, cx),
             _ => String::new(),
         };
         let mine = ct::my_tables();
