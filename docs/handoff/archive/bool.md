@@ -8067,3 +8067,12 @@ and OCCT takes >= 0.5 s there, time-boxed. Survey: the decline ranking above, or
     right here (c2/mouth/mv.sh; 7 were wrong before), g++ 13 compiles it; the Mac's tests are still to run.
   - Notes for landing: n1 also becomes an error, draft-pool-hang goes back to today's body. Release-note line: "Shells to
     the outside of a part whose opened face runs smoothly into a rounded edge now go on past the opening, as in Onshape".
+
+## Taken out of the handoff 12-28 07:39 UTC (finished or replaced)
+   - A TRUE FAULT FOUND AND MENDED 06:52 (663d0711a2, last commit): kept faces that touch nowhere (a bent pipe open at both ends) had an offset per group, and
+     asking the first for the other's edges ended the whole Shell with an empty error. It was the crash of private 86905a5b924022e6, wrongly put down to the driver.
+     With ws.ss4 that Shell goes on past the smooth route; its end (wanted: an error as now) not seen. Test a_bent_pipe_open_at_both_ends_has_a_wall_along_each_side.
+   - Made-up Shells, driver c2/slit/ws.ss (units bool-ss, bool-ssagain; c2/ss/cmp.out). The cone and touch parts: 504, 0 differ, 0 slower. The
+     728 others: all as in the test's table (python3 c2/ss/exp.py c2/ss/hm/res.tsv). Against the sealed hollows alone (c.py c2/ss/hm/res.tsv
+     c2/seal/hm2/res.tsv s) 49 differ: 46 walls the slab route lost, right in the stack, and three that go from Ok to an error, ruled right by the
+     lead 12-28: neck-to-a-folding-block faces 0, 2, 5 at 1 mm outward (1.19 mm3 left of two 40 mm blocks; seen Ok in the driver only).
