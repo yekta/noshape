@@ -10475,7 +10475,7 @@ fn drawing_replicate_copy_paste_replace_and_navigation() {
         v["configuration"].as_object().map(|o| o.values().cloned().collect::<Vec<_>>()).unwrap_or_default()
     };
     call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": top, "source": "Part Studio 1", "configuration": { "Size": "Large" } }));
-    assert_eq!(shown(&mut ctx), [large.clone()]);
+    assert_eq!(shown(&mut ctx), std::slice::from_ref(&large));
     call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": top, "source": "Part Studio 1" }));
     assert!(shown(&mut ctx).is_empty(), "the default");
     let e = try_call(&mut ctx, "drawing_open_feature_studio", json!({ "drawing": tab, "table": rid })).unwrap_err();
