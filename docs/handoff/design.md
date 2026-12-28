@@ -49,3 +49,12 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
    whole window to /root/lead-scratch/design/next-15.
 5. Step 5 list: /root/lead-scratch/design/step5-list.md.
 6. Open, look's: `a_dimensions_arrow_ends_on_an_unbroken_curve`, `a_values_number_has_its_rim_head_on_tilted_and_in_a_closed_sketch`.
+
+## Since 08:00 UTC 28 Dec
+- Comparison part 3 is complete (132 scenes): only the expected differences. Parts 4 and 5 wait for spark's slot.
+- `form_foot` was defined twice in crates/ui (the tip did not compile): the one in pane.rs is `settings_foot` now. The pieces were
+  restacked (tip `34c8b1b8c0`, switch `d417f47ea5`, 9 commits of even up to `1b8c59487e`); the fixed files and the pieces' patches
+  were copied into the running red23 (ymini2) and v2 (vibe2). `design-red24` (ymini2, red24.log) repeats what failed before it.
+- design-even has a tenth commit: the drawing dialogs' switch (`DrCheckbox` where `noshape_ui::switches()`; `.inline()` beside
+  other things; `check_line` puts what a switch opens in a line under it; without a name it stays a list's tick box). Not compiled.
+  Next: a rule in ruler.rs that a dialog's switches end where its fields do; its size test; restack.sh takes 10 from now on.
