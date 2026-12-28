@@ -2,11 +2,26 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 16:44 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 17:07 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 16:44 UTC)
+## RESUME HERE (12-28 17:07 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
+A0. THE STACK'S PICKS ARE RED (judged 17:03; pin.log, vibe2 trim/pp-stpin.jsonl): 796 compared, 5 Ok -> Error, 10 newly Ok, 14 other bodies (jack 2 mm expected).
+   DON'T LAND 4fe267e975. The lead doesn't know yet (asked for no message at 17:06): TELL IT FIRST THING, by its rule "a shape lost or clearly slower".
+   LOST, all inward 1 mm: c2-config-parts-sprockets (-7.0811 17.0954 0) 190 faces 2,492.90; draft-pool-hang-2133 (25.4056 38 10.8158) 22,634.76 and -b184
+   (25.3912 38 11.0271) 22,869.87 (both proven right by points earlier); loftmir-loft (8 10 20) 1,548.36; c2-surf-workshop-britatap (133.7689 0 318.6671) 56,290.69.
+   Load may explain some: the run was paused four times (load 98) and a worker thread counts WALL time against the 30 s limit (boolean.cpp, job->wall0).
+   Again here on ONE core (/root/tmp/bool/five/five.out, unit bool-five, "FIVE END"): sprockets errs on the stack after 4.5 s (2.3 s on vibe2): no time limit, a
+   REAL LOSS; the old program needs over 30 s on one core, so its Error here says nothing. 2133: stack Error at the 30 s limit, old Ok in 26.3 s; b184 stack Error at
+   the limit too: open, one core is too little for them; run them on vibe2 alone, unpaused (a slot ticket: pkone.py with a list, both programs in turns).
+   CLEARLY SLOWER, same result, never measured before (cpu s, old -> stack, under load, NOT CONFIRMED): c2-config-parts-links 1 mm, five faces, Ok 1.3-5.6 -> 39-48
+   (2 mm 5.7 -> 26.9); c2-config-parts-screws Error 1 -> 170-210 (2 mm), 15 -> 150 (1 mm); loft-paths-guides and surfaces-lofts-projected Error 0 -> 45-64; 330
+   refusals 2,346 -> 3,622 s in all. Unit bool-fslow runs five of them in turns with the Shell's log, part and case: /root/tmp/bool/five/{slow.out ("SLOW END"),
+   sN-<prog>.err,dN-<prog>/}. NEXT: read s1/s2's log for the step that takes the time; the same (NOSHAPE_SHELL_DEBUG=1 NOSHAPE_SHELL_DUMP=<dir> NSCLI_ERR=<file>)
+   for sprockets; then drivers ws.gg against ws.ttg, mend, new sha, its gate again (pick lists first, whole).
+   CORE'S GATE STANDS ON THE STACK (cli-stack is its baseline): with the stack red, core goes on alone, by A's fallback (basewalk.sh, again.sh <full sha> main).
+   Not switched yet; its result on the stack still judges core's own change. pout and times of the stack stay queued (pids 928074, 928601).
 A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change, gated ON core + stack (on core alone if the stack fails). Both for 0.4.122
    (05:00 cut), both on main by ~02:30; if there is time for one only, the green one lands and the other waits for the next release. All on vibe2; nothing big there
    outside its slot; its builds pause and go on by themselves, never restart one.
@@ -21,7 +36,7 @@ A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change
 A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
    suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). WALK GREEN 16:30: 0 lost, the same 8 of 3,031 features as at 11:45, all judged then
    (cli-delete-gpf Shell 5 159,347.07 -> 157,783.15 is an improvement, the lead; cli-draft-hang2 Shell 1 and cli-draft-segv Shell 7 Error -> Ok, right; cli-fillet2-segv Shell 3
-   edges only). PIN RUNNING (694 of 796 at 16:42), then pout, times. Main's kernel and brep still = the gate's baseline, the stack merges clean on it (16:31): when STG3 END is
+   edges only). PIN RED (A0), then pout, times. Main's kernel and brep still = the gate's baseline, the stack merges clean on it (16:31): when STG3 END is
    green, land at once: NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. The gate trial (dry2) went through every step. The plain windowed tube: 62.5 s, main 64.1.
    Program built 15:26, its four tickets queued 15:26 behind qa's; the lead holds them in ~/.slot-aside-first until qa's last run is through (~16:45), THEN THEY FOLLOW BY THEMSELVES (cli-stack = bd2a5817fb): unit bool-stg ->
    c2/ss2/gate/go3.out: walk, pin, pout, times, a ticket each, "STG3 END"; its program is built ahead by unit bool-pre (ss2/gate/pre.out "PRE OK"; gate copy bd2a5817fb,
@@ -42,6 +57,13 @@ B0. LANDS AFTER THE STACK, one gate for all: parked/bool-housing2 3ae3de93f7 (lo
 B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 of 10 same; all: 197 of 202 same, 3 springs slower (known), linear-rail
    (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133: CLOSED 16:26, Ok and the same body in all five programs (0.4.118 to main).
    "slow" (g1225/tick.sh slow) and hv/run2.sh: ended by vibe2's guard 13:30 while waiting, NOT RUN; queue again after core's gate.
+B1a. 17:05 SHEETS BEFORE SLABS: all 211 private rows done: same bodies but the three new Oks (right by points), 662 -> 618 s. LONG13's odd rows cone-side-m-5-0-2,
+   m-5-1-2, m-6-0-1 (error) are the starved core's doing (28 of 28 runs right alone, the stack's bodies): run its differing rows again alone at the end (spl/tri.sh
+   <names>, long13j.py lists them). bool-five/bool-fslow freeze bool-long13 and thaw it: `systemctl thaw bool-long13` if they were cut off.
+   ROUNDED WINDOWS: our own Fillet makes a sound tube (driver vb/fil, ss4/j/own15.brep, case own15.txt; no point edge), so SHELL-ROUNDED-WINDOWS's part is that one now;
+   its Shell gives up after 80 s of slabs. The sheets refuse it needlessly: "a closed face folds off its smooth end" (shell_sheets.cpp, the opened-face branch) for a
+   ring round a window that never folds nor crosses the opened line (first 96, 0 breaks). It needs a closed cut in both sheets. One private part, 2ada6f4312b79476, has
+   a 1.4 mm rounding edge marked as a point (ovl/degs finds them, ovl/degl prints them); its Shell is Ok. ss5/cpp has two more debug prints.
 B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS: parked/bool-sheetsfirst 4e259bdd1d on bool-sheetfast; sources c2/ss4/cpp (= the branch), driver vb/ws.s13.
    Inward, just before the slabs: one go with all the sheets, 400k steps. A cell part hollow, part wall ("torn") or a free-form face with a pole makes it give up.
    CPU s before -> now: 21497e46 24 -> 1.6, 82ac5e9a 26 -> 1.8, 2756e521 14.5 -> 3.9, 13655d43 none -> 1.5, 26e07a19 none -> 3.5, 5e01d142 none -> 38;
