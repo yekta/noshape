@@ -558,6 +558,7 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
     let mut occ_body: Vec<(usize, BodyId)> = Vec::new();
     let mut designators = HashMap::new();
     let mut part_order = HashMap::new();
+    let mut as_made: HashMap<*const Context, Vec<BodyId>> = HashMap::new();
     for (i, o) in result.occurrences.iter().enumerate() {
         // Inserted sketches come as wire bodies (drawn only with Show
         // sketches; views otherwise show the solids).
@@ -581,7 +582,8 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
         info.body = Some(id.clone());
         info.within = crate::assembly::analysis::subassembly_mass(doc, asm, result, &o.path).map(|(n, m)| (o.path[..n].to_vec(), m));
         parts.push(info);
-        let place = parts_as_made(studio_of(doc, o.studio), &o.context.bodies).iter().position(|x| *x == b.id).unwrap_or(usize::MAX);
+        let made = as_made.entry(Arc::as_ptr(&o.context)).or_insert_with(|| parts_as_made(studio_of(doc, o.studio), &o.context.bodies));
+        let place = made.iter().position(|x| *x == b.id).unwrap_or(usize::MAX);
         part_order.insert(id.clone(), (o.studio.0, place));
         if let Some(d) = o.path.first().and_then(|top| designator_of(doc, *top)) {
             designators.insert(id.clone(), d);
