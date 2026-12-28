@@ -270,6 +270,7 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
                 for (i, m) in made.into_iter().enumerate() {
                     ev.add_new_bodies(m, kind, i as u32)?;
                 }
+                ev.ctx.bodies.inherit_changes(&tool_ids, feature);
                 return Ok(());
             }
             let before: Vec<(crate::reference::BodyId, k::Shape)> = targets.iter().map(|&i| (ev.ctx.bodies[i].id.clone(), ev.ctx.bodies[i].shape.clone())).collect();

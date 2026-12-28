@@ -1520,6 +1520,22 @@ fn features_that_changed_a_part_or_a_face_are_their_history() {
     assert_eq!(res.display.reshaped_faces.len(), 1, "no face of it: {:?}", res.display.reshaped_faces);
 }
 
+/// Live ev1214-session-boolean s153 (SPLIT-PART-RELATED-ROWS): Boolean 1 unites two parts, Boolean 2 intersects the
+/// result with a third: the part it makes still has Boolean 1 in its history.
+#[test]
+fn an_intersected_part_keeps_its_tools_history() {
+    let mut t = T::new();
+    let (_, a) = t.block(0.0, 0.0, 0.03, 0.02, "10 mm");
+    let (_, b) = t.block(0.02, 0.01, 0.04, 0.03, "20 mm");
+    let (_, c) = t.block(0.01, 0.0, 0.035, 0.025, "15 mm");
+    let part = |feature| BodyId { feature, index: 0 };
+    let union = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![body_ref(&part(a)), body_ref(&part(b))]))]);
+    let common = t.add("booleanBodies", &[("operationType", en("INTERSECTION")), ("tools", q(vec![body_ref(&part(a)), body_ref(&part(c))]))]);
+    let res = t.ok();
+    assert_eq!(res.context.bodies.iter().map(|b| b.id.clone()).collect::<Vec<_>>(), vec![part(common)], "one new part");
+    assert_eq!(res.display.modified_bodies, vec![(part(a), union), (part(common), union)]);
+}
+
 /// qa DRAFT-BLOWUP-0415, live request 1626: a neutral-plane Draft of a face
 /// parallel to the pull (a 120 × 40 × 20 block's bottom about its end face)
 /// turns the face about their common line, 30° over 120 mm: the part grows by
