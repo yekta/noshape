@@ -675,6 +675,7 @@ impl DrawingEditor {
     /// their defaults (live hm1227-drw-replace-other2).
     pub(crate) fn open_replace_chooser(&mut self, of: Reference, table: bool, assembly: bool, cx: &mut Context<Self>) {
         self.chooser.studio_config.clear();
+        self.chooser.open.clear();
         self.chooser.other = false;
         self.insert.replace = Some(of);
         self.insert.replace_table = table;
