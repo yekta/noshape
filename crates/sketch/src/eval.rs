@@ -133,6 +133,16 @@ impl Sketch {
             // ev1214-sketch-hover-state-matrix s377, a line lying on a construction line, the click on both takes the line.)
             let tie = |b: &(u8, f64, EntityId)| (d - b.1).abs() <= radius * 1e-6;
             let real_over = |b: &(u8, f64, EntityId)| pri == b.0 && tie(b) && !e.construction && self.entity(b.2).is_some_and(|x| x.construction);
+            // (Of drawn points joined at one place the first drawn, not the one a rounding error nearer: live2
+            // hm1223-feel-hook s237, a line's end under the arc drawn on from it; 25 more takes' joints.)
+            if let Some(b) = best.as_mut()
+                && let Some((q, o)) = self.point(e.id).zip(self.point(b.2))
+                && q.distance(o) <= radius * 1e-4
+                && self.entity(b.2).is_some_and(|x| x.construction == e.construction && x.external == e.external)
+            {
+                b.0 = b.0.min(pri);
+                continue;
+            }
             let nearer = |b: &(u8, f64, EntityId)| (pri, d) < (b.0, b.1) && !(pri == b.0 && tie(b) && e.construction && self.entity(b.2).is_some_and(|x| !x.construction));
             if best.is_none_or(|b| nearer(&b) || real_over(&b)) {
                 best = Some((pri, d, e.id));
@@ -152,6 +162,27 @@ impl Sketch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Live2 hm1223-feel-hook s237: a click at the joint of a line and the arc drawn on from its end takes the line's end,
+    /// drawn first, also where the arc's own end lies a rounding error nearer; the Origin's point gives way to a drawn one.
+    #[test]
+    fn of_joined_points_the_first_drawn_is_picked() {
+        for off in [0.0, 1e-9, -1e-9] {
+            let mut sk = Sketch::new();
+            let line = sk.add_line(DVec2::new(100.0, 20.0), DVec2::new(35.0, 20.0));
+            let arc = sk.add_arc(DVec2::new(35.0, 45.0), DVec2::new(35.0 + off, 20.0), DVec2::new(35.0, 70.0));
+            let (first, own) = (sk.endpoints(line).unwrap().1, sk.endpoints(arc).unwrap().0);
+            for p in [DVec2::new(34.8, 20.3), DVec2::new(35.2, 20.3), DVec2::new(35.0, 19.6)] {
+                let got = sk.pick(p, 2.5);
+                assert_eq!(got, Some(first), "{off} {p}: the arc's own is {own:?}");
+            }
+        }
+        let mut sk = Sketch::new();
+        let origin = sk.use_external_point(DVec2::ZERO);
+        sk.set_construction(origin, true).unwrap();
+        let line = sk.add_line(DVec2::ZERO, DVec2::new(40.0, 0.0));
+        assert_eq!(sk.pick(DVec2::new(0.2, 0.3), 2.5), Some(sk.endpoints(line).unwrap().0));
+    }
 
     /// Live2 hm1223-circleoverside2 (3.63 px/mm): a circle touching a line at its middle, clicked 11 px along it, from 1 px
     /// outside to 3 px beyond the line: a construction curve over a solid one, a solid circle over a solid line; farther
