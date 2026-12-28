@@ -250,6 +250,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   many features under 2.3 s. By type (one run at load 60, 142 s): 53 fillets 78 s, 122 extrudes 28 s, 12 Booleans 15 s, 6 splits 7 s, 15 mirrors 6 s, 6 Encloses 6 s; by tab: Front shell 78 s,
   Lower shell 33 s, the other six 31 s. So the fillets are core's part, the extrudes' cuts and the Booleans bool's. Work on a copy; time it alone, as the loads here differ.
 
+## lead 12-28: crash in a sweep
+
+- [ ] P0 **SWEEP-CORNER-TRIM-CRASH (skasm; core reviews)** (skasm 12-28; not new: v0.4.120 and main too) a Sweep of a thin profile round corners aborts the whole program: glibc "corrupted size vs. prev_size", below BRepFill_TrimShellCorner in OCCT. By width, 14 tried from 0.3 to 1.6 mm: v0.4.120 and main at 0.55 mm; with the slot fix 997d6c7cf7 at 0.45 and 0.5. The document is private (vibe2 and the lead's machine only): a case rebuilt from numbers goes into the tests. Done when all widths build or fail with an error, without a bad memory write.
+
 ## lead 12-28: nightly tests
 
 - [ ] P2 **T2-HOLDS-BUILD-SLOT (qa)** `tools/tiers/t2.sh` compiles and runs in one `cargo test`, so on vibe2 it keeps the only build slot for its whole run (18:39 to about 22:40 on 12-28; six builds waited). Compile first with `cargo test --workspace --no-run`, then run the built tests without the slot; same tests, same names.
