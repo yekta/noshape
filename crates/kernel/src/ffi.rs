@@ -856,6 +856,8 @@ pub(crate) mod ffi {
         /// The ways this thread's last op_shell_solid tried, in order, and the steps its offset sheets took.
         fn last_shell_ways() -> String;
         fn last_sheet_work() -> u64;
+        /// Another bound for this thread's OCCT offsets in a Shell (0: the usual one), for a test.
+        fn set_offset_work(steps: u64);
         /// Whether `result` is open right behind one of the removed faces of `solid` (a Shell's own check).
         fn shell_opens_somewhere(solid: &OcShape, removed: &OcShapeList, result: &OcShape, thickness: f64) -> Result<bool>;
         fn op_unify_whole(s: &OcShape) -> Result<OpOut>;

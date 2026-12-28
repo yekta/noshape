@@ -20,6 +20,7 @@ struct SheetTries
   bool              all = true, fewer = true; // (all of them; without those that bound no cavity)
   std::vector<char> dead;                     // (which kept faces' bound none, once looked for)
   bool              nothing = false;          // (all of them made, and no cell they cut is a cavity's: the walls fill the part)
+  bool              large = false;            // (a large part's: its last try with all of them is a short one)
 };
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left);

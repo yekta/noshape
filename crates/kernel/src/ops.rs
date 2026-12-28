@@ -454,6 +454,11 @@ pub fn last_sheet_work() -> u64 {
     ffi::last_sheet_work()
 }
 
+/// Another bound, in steps of work, for OCCT's offset in this thread's [`shell_solid`]s (0: the usual one), for a test.
+pub fn set_offset_work(steps: u64) {
+    ffi::set_offset_work(steps)
+}
+
 /// Hollow a solid like Parasolid's shell: offsets of the kept faces are
 /// extended until they meet (faces whose offset vanishes disappear, walls that
 /// overlap merge), removed faces leave an opening. `faces` may be empty (closed
