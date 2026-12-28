@@ -655,6 +655,9 @@ pub struct ExplodeStep {
     pub direction: Option<MateConnectorRef>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub flip: bool,
+    /// The Distance typed along a picked direction, with its sign (None: `translation`'s length).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distance: Option<f64>,
 }
 
 fn is_true(b: &bool) -> bool {
@@ -665,6 +668,11 @@ impl ExplodeStep {
     /// The step's name in the Exploded views tree (index from 0).
     pub fn display_name(&self, index: usize) -> String {
         self.name.clone().unwrap_or_else(|| format!("Explode step {}", index + 1))
+    }
+
+    /// The Distance as its dialog shows it.
+    pub fn length(&self) -> f64 {
+        self.distance.unwrap_or_else(|| self.translation.iter().map(|x| x * x).sum::<f64>().sqrt())
     }
 }
 
@@ -687,10 +695,10 @@ impl ExplodedView {
 
 impl ExplodeStep {
     pub fn translate(instances: Vec<InstanceId>, t: [f64; 3]) -> Self {
-        Self { instances, translation: t, rotation_axis: None, rotation_angle: 0.0, pivot: None, name: None, lines: true, line_refs: Vec::new(), specify: false, direction: None, flip: false }
+        Self { instances, translation: t, rotation_axis: None, rotation_angle: 0.0, pivot: None, name: None, lines: true, line_refs: Vec::new(), specify: false, direction: None, flip: false, distance: None }
     }
     pub fn rotate(instances: Vec<InstanceId>, axis: [f64; 3], angle: f64, pivot: [f64; 3]) -> Self {
-        Self { instances, translation: [0.0; 3], rotation_axis: Some(axis), rotation_angle: angle, pivot: Some(pivot), name: None, lines: true, line_refs: Vec::new(), specify: false, direction: None, flip: false }
+        Self { instances, translation: [0.0; 3], rotation_axis: Some(axis), rotation_angle: angle, pivot: Some(pivot), name: None, lines: true, line_refs: Vec::new(), specify: false, direction: None, flip: false, distance: None }
     }
 }
 
