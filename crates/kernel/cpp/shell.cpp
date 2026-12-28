@@ -15262,12 +15262,86 @@ ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const st
   return out;
 }
 
+// An outward Shell's slabs `tools` that don't stand on the part past a flat opening's plane (walls_past) cut off there,
+// where some do; those openings in `ended`. False where a slab can't be cut.
+bool trimmed_past_openings(ShapeList& tools, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, std::vector<TopoDS_Shape>& ended,
+                           SourceMap& sources)
+{
+  struct End
+  {
+    gp_Pnt    p;
+    gp_Dir    n;
+    ShapeList kept;
+  };
+  std::vector<End> ends;
+  for (const TopoDS_Shape& g : removed)
+  {
+    End e;
+    if (BRepAdaptor_Surface(TopoDS::Face(g)).GetType() != GeomAbs_Plane || !inner_point(TopoDS::Face(g), e.p, e.n))
+      continue;
+    e.kept = walls_past(tools, solid, removed, e.p, e.n);
+    if (e.kept.IsEmpty())
+      continue;
+    ends.push_back(e);
+    ended.push_back(g);
+  }
+  if (ends.empty())
+    return true;
+  ShapeList out;
+  for (const TopoDS_Shape& x : tools)
+  {
+    std::vector<TopoDS_Shape> pieces{x};
+    for (const End& e : ends)
+    {
+      if (std::any_of(e.kept.begin(), e.kept.end(), [&](const TopoDS_Shape& k) { return k.IsSame(x); }))
+        continue;
+      std::vector<TopoDS_Shape> before;
+      for (const TopoDS_Shape& y : pieces)
+      {
+        Bnd_Box b;
+        BRepBndLib::AddOptimal(y, b, false, false);
+        if (b.IsVoid())
+          continue;
+        double lo = 1e100, hi = -1e100;
+        for (const double u : {b.CornerMin().X(), b.CornerMax().X()})
+          for (const double v : {b.CornerMin().Y(), b.CornerMax().Y()})
+            for (const double w : {b.CornerMin().Z(), b.CornerMax().Z()})
+            {
+              const double h = gp_Vec(e.p, gp_Pnt(u, v, w)).Dot(gp_Vec(e.n));
+              lo = std::min(lo, h), hi = std::max(hi, h);
+            }
+        if (hi < 1e-7)
+          before.push_back(y);
+        if (hi < 1e-7 || lo > -1e-7)
+          continue;
+        BRepAlgoAPI_Common cm(y, BRepPrimAPI_MakeHalfSpace(BRepBuilderAPI_MakeFace(gp_Pln(e.p, e.n)).Face(), e.p.Translated(gp_Vec(e.n) * -1.0)).Solid());
+        if (!cm.IsDone() || cm.HasErrors())
+          return false;
+        pass_sources(y, cm, sources);
+        for (TopExp_Explorer z(cm.Shape(), TopAbs_SOLID); z.More(); z.Next())
+          before.push_back(z.Current());
+      }
+      pieces = before;
+    }
+    for (const TopoDS_Shape& y : pieces)
+      out.Append(y);
+  }
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "slabs: %d walls kept past an opening's plane, %d slabs for %d\n", ends[0].kept.Extent(), out.Extent(), tools.Extent());
+  tools = out;
+  return !tools.IsEmpty();
+}
+
 // Whether an outward Shell's cut `c` of its slabs' union left out the wall over a kept face: the point half a wall over
 // the face, in the union, outside the solid and before the openings' planes `ends`.
 bool cut_lost_wall(const TopoDS_Shape& c, const TopoDS_Shape& all, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed,
                    const std::vector<std::pair<gp_Pnt, gp_Dir>>& ends, double t, gp_Pnt* where = nullptr)
 {
-  if (volume_of(c) > 0.999 * volume_of(all))
+  const double left = volume_of(c), whole = volume_of(all);
+  // (More than there was: the cut took the space round a piece for the piece.)
+  if (left > 1.001 * whole)
+    return true;
+  if (left > 0.999 * whole)
     return false;
   InSolids                in_cut(c);
   std::optional<InSolids> in_all, in_part; // (loaded where a point isn't in the cut)
@@ -16362,6 +16436,14 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     hb = ch;
     lap("pocket out");
   }
+  // Outward: where the part itself runs on past an opening's plane, or has another face in it, its walls stay there, and
+  // the others end at the plane. (Cut before the fuse, a slab at a time: all of a union by the space past the plane
+  // less the walls kept there took OCCT two thirds of a minute and lost walls.)
+  std::vector<TopoDS_Shape> ended;
+  if (!pocket && sign > 0 && !trimmed_past_openings(tools, solid, removed, ended, sources))
+    return false;
+  if (dbg && !ended.empty())
+    lap("walls kept past an opening's plane");
   // (Unify can turn our Boolean's slab pieces inside out: pieces of one cylinder on two surfaces of opposite axes
   // meeting along one's u = 0 line (sweep seed 195: OCCT's TransformPCurves makes those edges seams in place, the
   // merge fails, a face is left as its cylinder's complement). Then OCCT's Boolean again, whose pieces unify.)
@@ -16759,31 +16841,13 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         gp_Dir n;
         if (BRepAdaptor_Surface(TopoDS::Face(g)).GetType() != GeomAbs_Plane || !inner_point(TopoDS::Face(g), p, n))
           continue;
+        ends.emplace_back(p, n);
+        if (std::any_of(ended.begin(), ended.end(), [&](const TopoDS_Shape& x) { return x.IsSame(g); }))
+          continue;
         // A prism of a large rectangle on the removed face's plane, outward.
         const double size = std::sqrt(box.SquareExtent()) * 2 + 10 * t;
-        gp_Ax3       ax(p, n);
-        TopoDS_Face  big = BRepBuilderAPI_MakeFace(gp_Pln(ax), -size, size, -size, size).Face();
-        TopoDS_Shape past = BRepPrimAPI_MakePrism(big, gp_Vec(n) * size).Shape();
-        // (Where the part itself runs on past the plane, or has another face in it, its wall stays there.)
-        const ShapeList kept = walls_past(tools, solid, removed, p, n);
-        if (!kept.IsEmpty())
-        {
-          ShapeList whole;
-          whole.Append(past);
-          TopoDS_Shape left;
-          HHist        left_hist;
-          if (!quick_boolean(1, whole, kept, false, left, left_hist, false, which))
-          {
-            if (dbg)
-              std::fprintf(stderr, "slabs: the walls past an opening's plane couldn't be kept\n");
-            return false;
-          }
-          past = left;
-          if (dbg)
-            std::fprintf(stderr, "slabs: %d walls kept past an opening's plane\n", kept.Extent());
-        }
-        tls.Append(past);
-        ends.emplace_back(p, n);
+        TopoDS_Face  big  = BRepBuilderAPI_MakeFace(gp_Pln(gp_Ax3(p, n)), -size, size, -size, size).Face();
+        tls.Append(BRepPrimAPI_MakePrism(big, gp_Vec(n) * size).Shape());
       }
       TopoDS_Shape cu_out;
       HHist        cu_hist;
@@ -16792,7 +16856,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // on its side, opened there, 2 mm outward, kept the disc over the cone's top alone, 226 of 8,784 mm3. A turned
       // frame's rays pass it.)
       // (Where the wall lies in what is cut off no turn brings it back.)
-      gp_Pnt lost;
+      gp_Pnt lost(1e10, 0, 0);
       if (cut && cut_lost_wall(cu_out, union_, solid, removed, ends, t, &lost))
       {
         const bool cut_off = std::any_of(tls.begin(), tls.end(), [&](const TopoDS_Shape& x) { return !x.IsSame(solid) && InSolids(x)(lost); });

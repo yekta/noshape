@@ -1061,6 +1061,22 @@ fn an_end_tighter_than_the_wall_is_hollowed_as_far_as_the_wall_leaves_room() {
     assert_eq!(r.faces().len(), 12);
 }
 
+/// A tray opened by the inside of one wall, by its offset faces: that wall is hollow, and the floor's own ends flat in the
+/// opened face's plane (draft-pool-hang-2133's: taken for a wall too thin, refused).
+#[test]
+fn a_wall_ends_flat_at_an_opening_inside_the_part() {
+    let tray = boolean(BooleanOp::Cut, &[bx([0.0; 3], [0.04, 0.04, 0.02])], &[bx([0.003; 3], [0.037, 0.037, 0.03])], &BooleanOptions::default()).unwrap().shape;
+    let inside: Vec<Shape> = tray.faces().into_iter().filter(|f| f.centroid().is_ok_and(|c| (c.y - 0.037).abs() < 1e-9)).collect();
+    assert_eq!(inside.len(), 1);
+    let hollow = 38.0 * 38.0 * 18.0 - 36.0 * 35.0 * 17.0;
+    for method in [ShellMethod::Sheets, ShellMethod::Auto] {
+        let r = shell_solid(&tray, &inside, 0.001, ShellSide::Inside, method).unwrap().shape;
+        assert!(r.is_valid());
+        let v = volume_properties(&r).unwrap().mass * 1e9;
+        assert!((v - (32000.0 - 34.0 * 34.0 * 17.0 - hollow)).abs() < 1e-3, "{method:?}: {v}");
+    }
+}
+
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
