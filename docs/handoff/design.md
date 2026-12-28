@@ -1,9 +1,26 @@
-# design: current state (2026-12-28 16:25 UTC)
+# design: current state (2026-12-28 16:40 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 16:25 (read this first)
+## Newest state, 28 Dec 16:40 (read this first)
+- **LONG-HELP-OUR-OWN-WORDS: in the code** (7e139f50de on `agent/design-icons`, worktree design-even): 56 texts in ours' words, nine languages, NOT compiled.
+  Made by `python3 /root/design-scratch/lk/longhelp.py <tree>` (words.tsv, words2.tsv): it refuses when an old text isn't where it was. It writes the code, own-<code>.tsv,
+  takes old rows out of the main tables, and writes `tools/ui-parity/own_words.tsv` (live's text, ours), which run.py swaps in the recordings, cut texts too.
+  New `crate::ui::empty_words` (app-core/src/ui.rs): the words and the link of five empty panels (three Configurations, Custom tables, Inspection, Variable
+  tables), which were cut into fixed lines and never translated; the Custom tables panel showed its link's words twice.
+  The comparison's own test passes (run in /root/design-scratch/lk/cmp, which links to the recordings; this worktree has none).
+  Left: compile, i18n tests, the five empty panels at 200 % in English and German, ops `coverage::`. Labs terms wait for the lead's answer.
+- **Rebase once lead-toolsearch is on main**: `git rebase --onto origin/main 9a9d8d8a29 f4e3dfef5e` on a new branch, `git cherry-pick 4dfeb29df6 c197f320b6 d056ef0756`,
+  then run longhelp.py on that clean tree and commit it afresh (don't pick 7e139f50de, nor the TEMP commits: 253f21dd04 and "TEMP: the lead's own words tables").
+  The lead changes the Variable table's cell lines and title line (variable-studio-ui, pane.rs `table_title`) in lead-toolsearch: leave those to them.
+- **spark**: design-even (1af9bff902) built there: ~/tmp/design/ringev, 16:21. Its clippy ticket is in the queue, then the size tests (evd-size2.log, EVD2-DONE).
+  Picture tickets nxq5.list and nxq9.list use ringev and wait in line. Don't sync design-icons there before EVD2-DONE.
+- **ymini2**: agents/design-even holds 7e139f50de (checked, 16:36); ticket 1798465397.8211 still parked by the lead at 16:36, can be let go any time.
+  Send the tree with plain rsync (4 s, the line in rb.sh 74 with its excludes): `rb.sh true` hangs there waiting for the slot, that was the slow "copy".
+- Guard rule for `.gap(spaced(`: dropped, only 7 are left and most have a branch for the new look.
+
+## State at 16:25
 - **`agent/design-icons` (worktree design-even) is at d056ef0756.** Syntax and guard green, still NOT compiled: no host free for me (spark's and ymini2's tickets of
   mine are parked by the lead, vibe2 at load 64). main at 16:16 holds neither the pieces nor lead-toolsearch.
 - **NO-TINY-ICON-BUTTONS: the code is complete.** New since 16:10 (c197f320b6, d056ef0756):
