@@ -1436,6 +1436,15 @@ pub fn help_foot(own: f32, inside: bool) -> Div {
     foot.items_start().h(px(t().size.md.height + below)).pr(px(right))
 }
 
+/// How high a card is that holds a [`form_header`], a list `list` high and its [`help_foot`].
+pub fn list_card_height(list: f32) -> f32 {
+    if !floating() {
+        return 29. + list + 28.;
+    }
+    let t = t();
+    t.form.header.height + list + f32::from(crate::spaced(10.)) + t.size.md.height + t.form.pad
+}
+
 /// A button in the [`form_foot`] that is only an icon: as high as the fields above it, its right edge in line with theirs;
 /// `own` square in Classic.
 pub fn foot_icon<E: Styled>(button: E, own: f32) -> E {

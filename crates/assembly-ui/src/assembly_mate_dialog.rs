@@ -1466,7 +1466,7 @@ impl Render for MateDialog {
                 v_flex()
                     .pb(noshape_ui::spaced(2.))
                     // Live dom/dialog-mate-tangent-*, -width-*: no mate type select.
-                    .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).child(type_field)))
+                    .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().space.xxs))).child(type_field)))
                     .children(query_boxes.into_iter().map(|q| div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(q)))
                     .child(div().h(noshape_ui::spaced(5.)))
                     .when(t == MateType::Tangent, |d| {
@@ -1505,6 +1505,7 @@ impl Render for MateDialog {
                     // row (os-help-button-row-spacer, 22 px).
                     .child(
                         h_flex()
+                            .mt(px(noshape_ui::row_gap(0.)))
                             .h(noshape_ui::md(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
                             .px(noshape_ui::inset(3.))
                             .joined()

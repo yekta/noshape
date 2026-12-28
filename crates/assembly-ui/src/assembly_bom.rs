@@ -497,13 +497,12 @@ impl AssemblyView {
                     .map(|d| crate::ui_script::mark(d, || "panel_more:Bill of materials".into()))
                     .relative()
                     .ml(noshape_ui::spaced(4.))
-                    .w(noshape_ui::spaced(25.))
-                    .h(noshape_ui::sm(22.))
+                    .map(|d| if noshape_ui::floating() { d.size(noshape_ui::md(0.)) } else { d.w(noshape_ui::spaced(25.)).h(noshape_ui::sm(22.)) })
                     .flex()
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
-                    .map(noshape_ui::quiet_icon)
+                    .map(|d| if noshape_ui::floating() { noshape_ui::quiet_box(d) } else { noshape_ui::quiet_icon(d) })
                     .child(canvas(move |b, _, _| mb.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .child(crate::assets::icon("more", 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -532,7 +531,7 @@ impl AssemblyView {
         };
         // Selected cell: its column header and its row's Item go #d7d7d7.
         let sel_col = selected.map(|(_, c)| c);
-        let mut head = noshape_ui::table_top(h_flex().items_start()).border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
+        let mut head = noshape_ui::table_top(h_flex().items_start()).border_l_1().border_color(border).when(!noshape_ui::floating(), |d| d.bg(head_bg)).font_weight(noshape_ui::bold());
         for c in &s.columns {
             let menu = self.bom_header_menu(*c, &s, view.clone());
             let label = div().truncate().child(c.label());
@@ -554,6 +553,7 @@ impl AssemblyView {
                     .relative()
                     .child(crate::ui::col_grip("bom", &format!("{c:?}"), COL_W))
                     .justify_center()
+                    .when(noshape_ui::floating(), |d| d.bg(head_bg))
                     .when(sel_col == Some(*c), |d| d.bg(noshape_ui::chosen(noshape_ui::role::border_subtle())))
                     .tooltip(crate::ui::tooltip(c.label()))
                     .map(|d| crate::ui_script::mark(d, || format!("button:BOM {}", c.label())))

@@ -114,6 +114,14 @@ pub fn line_check(check: DrCheckbox) -> gpui_kit::AnyElement {
     div().w_full().px(noshape_ui::apart(0.)).child(check).into_any_element()
 }
 
+/// As [`line_check`], under fields that reach the line's end.
+pub fn field_check(check: DrCheckbox) -> gpui_kit::AnyElement {
+    if !noshape_ui::switches() {
+        return check.into_any_element();
+    }
+    div().w_full().child(check).into_any_element()
+}
+
 /// A line of a [`DrCheckbox`] and what it opens: where settings are switches, that stands in a line of its own under it.
 pub fn check_line(line: Div) -> Div {
     if noshape_ui::switches() { line.flex_wrap().h_auto().gap_y(px(noshape_ui::t().space.xs)) } else { line }

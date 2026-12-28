@@ -510,7 +510,7 @@ impl DrawingEditor {
             // tooltip, the field has none.
             let empty = d.label_text.is_empty();
             body = body.child(
-                h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(
+                h_flex().h(noshape_ui::md(30.)).mb(px(noshape_ui::row_gap(0.))).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(
                     div()
                         .id("dt-label")
                         .debug_selector(|| "dt-label".into())
@@ -548,7 +548,7 @@ impl DrawingEditor {
                         .map(|e| if d.area == 2 { e } else { crate::drawing_chrome::check_line(e) })
                         .when(d.area == 2, |e| e.child(div().text_size(noshape_ui::text_step(12.)).child("Area size:")))
                         .when(d.area != 2, |e| {
-                            e.child(crate::drawing_chrome::line_check(crate::drawing_chrome::DrCheckbox::new("dt-size").label("Area size:").checked(area_size).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(crate::drawing_chrome::field_check(crate::drawing_chrome::DrCheckbox::new("dt-size").label("Area size:").checked(area_size).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 let v = *v;
                                 this.edit_datum(|d| d.area_size = v, cx)
                             }))))

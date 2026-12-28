@@ -624,7 +624,7 @@ impl DrawingEditor {
                 .child(div().px(noshape_ui::spaced(3.)).child(row("Profile style", if noshape_ui::floating() { style_btn.into_any_element() } else { field(117.).child(style_btn).into_any_element() })))
                 // Live drawing/127: the checkbox rows start 3 px into the last field row.
                 // Connected: both greyed, the profile shown (live qa wf23-09 steps 22-25).
-                .child(div().mt(noshape_ui::spaced(-3.)).child(check("det-show", "Show detail view profile", show || style == 1, style == 1, |d, v| d.show_profile = v, cx)))
+                .child(div().mt(if noshape_ui::floating() { px(noshape_ui::row_gap(0.)) } else { noshape_ui::spaced(-3.) }).child(check("det-show", "Show detail view profile", show || style == 1, style == 1, |d, v| d.show_profile = v, cx)))
                 .child(check("det-clip", "Clip border to geometry", clip && style != 1, style == 1, |d, v| d.clip_border = v, cx))
                 .into_any_element(),
         )

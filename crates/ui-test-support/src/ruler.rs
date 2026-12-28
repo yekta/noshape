@@ -69,8 +69,9 @@ fn typed_fields(quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)]) 
             let [l, r, t, b] = [q.bounds.left(), q.bounds.right(), q.bounds.top(), q.bounds.bottom()].map(|v| v.0 / scale);
             l <= left && r + 1. >= right && t < middle && b > middle && (18. ..=50.).contains(&(b - t)) && q.corner_radii.top_left.0 > 0.
         });
-        let from = |q: &&Quad| left - q.bounds.left().0 / scale;
-        let frame = boxes.min_by(|a, b| from(a).total_cmp(&from(b)))?;
+        // (Its own box is the narrowest one: a page over a field can hold a wider one at the same place.)
+        let wide = |q: &&Quad| q.bounds.size.width.0;
+        let frame = boxes.min_by(|a, b| wide(a).total_cmp(&wide(b)))?;
         // A box's fill and its line are drawn apart.
         let line = quads.iter().filter(|q| q.bounds == frame.bounds && q.border_widths.top.0 > 0.).map(|q| q.border_color).find(|c| c.a > 0.);
         Some(TypedField { text, frame: frame.bounds.map(|v| px(v.0 / scale)), line: line.unwrap_or(gpui::transparent_black()) })
@@ -403,7 +404,7 @@ impl Ruler {
                 let middle = point(px((a[0] + a[2]) / 2.), px((a[1] + a[3]) / 2.));
                 let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
                 let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
-                let line = format!(": {fault}, in {named} at {:.0},{:.0} and {:.0},{:.0}", a[0], a[1], b[0], b[1]);
+                let line = format!(": {fault}, in {named} at {:.0},{:.0} ({:.0} by {:.0}) and {:.0},{:.0} ({:.0} by {:.0})", a[0], a[1], a[2] - a[0], a[3] - a[1], b[0], b[1], b[2] - b[0], b[3] - b[1]);
                 if !self.neighbours.iter().any(|n| n.ends_with(&line)) {
                     self.neighbours.insert(format!("{what}{line}"));
                 }
@@ -490,7 +491,7 @@ impl Ruler {
             }
             // Text that wraps has a free height (docs/DESIGN.md); a note of one line is an item.
             let [.., (one_line, rounded), _] = self.steps;
-            if near == "note-box~0" && height > one_line + 1. && is(radius, rounded) {
+            if near.starts_with("note-box-") && near.ends_with("~0") && height > one_line + 1. && is(radius, rounded) {
                 continue;
             }
             // The toolbar stands around its buttons, whose corner is one of the five sizes'.
