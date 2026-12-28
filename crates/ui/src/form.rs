@@ -2,7 +2,7 @@ use crate::{Button, Glyph, apart, apart_across, apart_down, field, floating, gly
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::input::Input;
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AbsoluteLength, AnyElement, BoxShadow, DefiniteLength, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, Length, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
+use gpui_kit::{AbsoluteLength, AnyElement, BoxShadow, DefiniteLength, Div, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, Length, ParentElement, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
