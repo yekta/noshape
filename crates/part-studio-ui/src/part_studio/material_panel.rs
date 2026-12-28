@@ -562,7 +562,7 @@ impl PartStudioView {
                 let s2 = search.clone();
                 h_flex()
                     .id("mat-search")
-                    .h(noshape_ui::text_line(34.))
+                    .h(noshape_ui::item_height(34.))
                     .pl(px(noshape_ui::padded_side(8., noshape_ui::t().space.md - noshape_ui::t().size.border)))
                     .pr(noshape_ui::spaced(6.))
                     .border_1()
@@ -601,7 +601,7 @@ impl PartStudioView {
                             div()
                                 .id("mat-search-clear")
                                 .cursor_pointer()
-                                .map(|d| if noshape_ui::floating() { crate::os_ui::query_x(d) } else { d.child(crate::ui::glyph("close", 12., pal.accent)) })
+                                .map(|d| if noshape_ui::floating() { crate::os_ui::field_x(d, noshape_ui::t().size.border, f32::from(noshape_ui::spaced(6.))) } else { d.child(crate::ui::glyph("close", 12., pal.accent)) })
                                 .on_mouse_down(MouseButton::Left, cx.listener(move |_, _: &MouseDownEvent, window, cx| {
                                     s2.update(cx, |s, cx| s.set_value("", window, cx));
                                     cx.stop_propagation();

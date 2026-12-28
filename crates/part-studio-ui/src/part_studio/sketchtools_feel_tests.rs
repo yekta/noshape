@@ -488,7 +488,7 @@ fn rows() -> Vec<Row> {
             let closed = cx.update(|cx| view.read(cx).palette.is_none());
             expect((f32::from(panel.size.width).round(), (f32::from(right - width)).abs() < 1., start, highlight, typed.as_str(), closed), (600., true, true, true, "f", true), "the panel's width, at the right edge, 'Start typing', Highlight on, the input typed into, Esc closes")
         } },
-        Row { id: "search / Recently used and the info box", live: "behaviours 4.9 (10-27): an empty search lists a bold 'Recently used' over the tools used last, newest first (Delete part, Extrude), the first row highlighted; the right pane shows its icon, bold name and description 'Delete one or more parts or surfaces. For composite parts, specify whether to delete, dissolve, or ignore.'", gap: false, check: |cx| {
+        Row { id: "search / Recently used and the info box", live: "behaviours 4.9 (10-27): an empty search lists a bold 'Recently used' over the tools used last, newest first (Delete part, Extrude), the first row highlighted; the right pane shows its icon, bold name and description (the words are ours)", gap: false, check: |cx| {
             use super::super::super::view_tools::PaletteItem;
             let (window, view) = part_studio(cx, "st-search-recent");
             for t in ["extrude", "deleteBodies"] {
@@ -507,7 +507,7 @@ fn rows() -> Vec<Row> {
             let desc = crate::tool_text::description("deleteBodies");
             expect(
                 (heading, names, sel, info, desc),
-                (true, vec!["Delete part", "Extrude"], 0, true, Some("Delete one or more parts or surfaces. For composite parts, specify whether to delete, dissolve, or ignore.")),
+                (true, vec!["Delete part", "Extrude"], 0, true, Some("Delete parts or surfaces. A composite part can also be split back into its pieces.")),
                 "'Recently used', newest first, the first row highlighted, its info pane",
             )
         } },

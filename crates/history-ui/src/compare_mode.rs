@@ -637,8 +637,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .h(noshape_ui::item_height(29.))
                 .flex_none()
                 .px(px(edge))
-                .border_b_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
+                .when(!noshape_ui::floating(), |d| d.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_rule())))
                 .text_size(noshape_ui::text_step(13.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, on, true, [noshape_ui::role::compare_base_row(), pal.panel_hover]))
@@ -663,10 +662,9 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                             .id(SharedString::from(format!("compare-eye-{}-{rk}", id.0)))
                             .map(|d| crate::ui_script::mark(d, || format!("button:Show sketch:{}", sketch_name)))
                             .flex_none()
-                            .map(|d| noshape_ui::row_icon(d, 16., 0.))
+                            .map(|d| noshape_ui::row_end(d, px(0.), px(edge - noshape_ui::t().row.side), crate::assets::icon(if shown { "eye" } else { "eye-off" }, 16., cx)))
                             .invisible()
                             .group_hover(group.clone(), |d| d.visible())
-                            .child(crate::assets::icon(if shown { "eye" } else { "eye-off" }, 16., cx))
                             .on_click(move |_, _, cx| {
                                 cx.stop_propagation();
                                 update(&d2, cx, |s| {

@@ -1130,6 +1130,44 @@ pub fn pick_x(cell: Stateful<Div>) -> Stateful<Div> {
     cell.flex_none().size(side).flex().items_center().justify_center().cursor_pointer()
 }
 
+/// The cross that empties a field, to hold the sign: a square from edge to edge at the field's right end takes the click, and
+/// the pointer lights a smaller one 2 px inside it whose corners follow the field's. `edge` is the width of the field's line,
+/// `room` what the field keeps free at its right.
+pub fn field_x(cell: Stateful<Div>, edge: f32, room: f32, sign: impl IntoElement) -> Stateful<Div> {
+    let t = t();
+    let side = t.size.control - 2. * edge;
+    let lit = end_shape("field-x", side, t.radius.control - edge, paint(t.state.hover)).debug_selector(|| "field-x-lit".into());
+    end_cell(cell, "field-x", side).h(px(side)).mr(px(-room)).debug_selector(|| "field-x".into()).child(lit.child(sign))
+}
+
+/// The button at the end of a list's row, such as its eye, to hold the sign: a cell as high as the row at the end of its
+/// fill takes the click, and the pointer lights a square 2 px inside the fill whose corners follow the fill's. `room` is what
+/// the row keeps free at its right, `own` what Classic keeps between the bare sign and that.
+pub fn row_end(cell: Stateful<Div>, own: impl Into<Pixels>, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    if !floating() {
+        return cell.mr(own.into()).child(sign);
+    }
+    let (t, room) = (t(), room.into());
+    let side = t.size.row - 2. * f32::from(crate::apart(0.));
+    let lit = end_shape("row-end", side, t.row.radius, paint(t.state.pressed)).debug_selector(|| "row-end-lit".into());
+    end_cell(cell, "row-end", side).h(px(t.size.row)).mr(-room).child(lit.child(sign))
+}
+
+fn end_cell(cell: Stateful<Div>, group: &'static str, wide: f32) -> Stateful<Div> {
+    cell.group(group).flex().flex_none().items_center().justify_center().w(px(wide)).cursor_pointer()
+}
+
+/// What the pointer lights in an [`end_cell`]: 2 px inside a shape `side` high with corners of `radius`.
+fn end_shape(group: &'static str, side: f32, radius: f32, hover: Hsla) -> Div {
+    let inset = t().space.xxs;
+    div().flex().items_center().justify_center().size(px(side - 2. * inset)).rounded(px((radius - inset).max(0.))).group_hover(group, move |d| d.bg(hover))
+}
+
+/// A field that had no height of its own, on the scale in the new look.
+pub fn field_step<E: Styled>(field: E) -> E {
+    if floating() { field.h(px(t().size.control)) } else { field }
+}
+
 /// An icon that opens something from a table's cell, bare in Classic: it answers the pointer inside the cell's lines.
 pub fn cell_icon(cell: Stateful<Div>) -> Stateful<Div> {
     if floating() { pick_x(crate::quiet_icon(cell)) } else { cell }
@@ -1145,14 +1183,15 @@ pub fn line_icon(cell: Stateful<Div>) -> Stateful<Div> {
 }
 
 /// An icon `size` wide that is a button in a list's row, `right` from the row's end, bare in Classic: it answers the
-/// pointer in a square around it, and stays where it stood.
+/// pointer in a square around it that stands out from the row's own fill, and stays where it stood.
 pub fn row_icon(cell: Stateful<Div>, size: impl Into<Pixels>, right: impl Into<Pixels>) -> Stateful<Div> {
     let (size, right) = (size.into(), right.into());
     if !floating() {
         return cell.mr(right);
     }
     let over = (px(t().size.control_small - 2. * t().size.border) - size) / 2.;
-    cell_icon(cell).ml(-over).mr(right - over)
+    let hover = paint(t().state.pressed);
+    pick_x(cell).rounded(px(t().size.sm.radius)).hover(move |d| d.bg(hover)).ml(-over).mr(right - over)
 }
 
 /// The cross that takes a line of a list out: a typed "×" in Classic, else the drawn sign in a cell as high as the line.

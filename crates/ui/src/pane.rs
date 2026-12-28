@@ -575,8 +575,9 @@ pub fn pane_error<E: Styled>(line: E) -> E {
     line.px(px(t.space.sm)).py(px(t.space.xs)).rounded(px(t.radius.control)).bg(paint(t.danger.soft)).text_size(px(t.font.size.body)).text_color(paint(t.danger.text))
 }
 
-/// A key named in a screen's text.
+/// A key named in a screen's text: as wide as its name, however little room its line has.
 pub fn key_chip<E: Styled>(key: E) -> E {
+    let key = key.flex_none();
     if !floating() {
         return key;
     }
@@ -598,6 +599,23 @@ pub fn table_title<E: Styled>(bar: E, line: impl Into<Hsla>) -> E {
         return bar;
     }
     bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(px(t().size.border)).border_color(line.into())
+}
+
+/// [`table_title`] in a panel wider than its table: without a line; the table's first row draws it ([`table_top`]).
+pub fn table_name<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.))
+}
+
+/// The first row of a table under its [`table_name`]: as wide as its cells, with the table's top line, so every line
+/// ends where the table does.
+pub fn table_top<E: Styled>(row: E) -> E {
+    if !floating() {
+        return row;
+    }
+    row.flex_none().self_start().border_t(px(t().size.border))
 }
 
 /// [`pane_head`] over a part of a dialog, which starts where its title does: the line as long as the part is wide.

@@ -1220,19 +1220,14 @@ impl AssemblyView {
                 crate::assembly_flyout::with_mate_flyout(d, head, rows, note)
             })
             .child(
-                Button::new(SharedString::from(format!("amc-eye-{}", id.0)))
-                    .icon(Icon::empty().path(icon_path(if hidden { "eye-off" } else { "eye" })))
-                    .ghost()
-                    .xsmall()
-                    .map(|b| noshape_ui::icon_square(b, 20., 20.))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        cx.stop_propagation();
-                        this.edit(if hidden { "Show mate connector" } else { "Hide mate connector" }, cx, |a| {
-                            if let Some(c) = a.connectors.iter_mut().find(|c| c.id == id) {
-                                c.hidden = !hidden;
-                            }
-                        });
-                    })),
+                crate::ui::row_eye(SharedString::from(format!("amc-eye-{}", id.0)), hidden, noshape_ui::room(7.), None, cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    cx.stop_propagation();
+                    this.edit(if hidden { "Show mate connector" } else { "Hide mate connector" }, cx, |a| {
+                        if let Some(c) = a.connectors.iter_mut().find(|c| c.id == id) {
+                            c.hidden = !hidden;
+                        }
+                    });
+                })),
             )
             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                 let new = if *h { Some(id) } else { None };
@@ -6108,7 +6103,7 @@ impl AssemblyView {
                         .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::input_box)
                         .relative()
-                        .children(self.ui.insert_url.clone().map(|st| crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(&st, self.ui.insert_url_ph.clone(), cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(13.33)).h(noshape_ui::item_height(28.)).pl(noshape_ui::spaced(7.))), || "field:Search or paste URL".to_string()))),
+                        .children(self.ui.insert_url.clone().map(|st| crate::ui_script::mark(div().child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, self.ui.insert_url_ph.clone(), cx)).appearance(false).text_size(noshape_ui::text_step(13.33)).h(noshape_ui::item_height(28.)).pl(noshape_ui::spaced(7.))), || "field:Search or paste URL".to_string()))),
                 )
                 .child(
                     div()
@@ -6580,7 +6575,7 @@ pub(super) fn sort_folders(dirs: &mut [std::path::PathBuf], sort: noshape_ops::p
 fn insert_search_clear(cx: &mut Context<AssemblyView>) -> Stateful<Div> {
     let cell = div().id("ins-search-clear").flex_none().cursor_pointer();
     let cell = if noshape_ui::floating() {
-        crate::os_ui::query_x(cell)
+        crate::os_ui::search_x(cell)
     } else {
         cell.size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(noshape_ui::role::assembly_clear()).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., noshape_ui::role::surface_panel()))
     };

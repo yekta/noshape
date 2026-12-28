@@ -16,9 +16,9 @@ pub fn toolbar_card() -> Div {
     let t = t();
     let bar = div().debug_selector(|| "toolbar-card".into()).flex().flex_none().items_center().joined().gap(px(t.space.xxs)).bg(paint(t.surface.panel)).overflow_hidden();
     if !floating() {
-        return bar.h(px(t.shell.toolbar)).px(px(t.space.xxs));
+        return bar.h(px(t.shell.toolbar)).px(px(t.tool.room));
     }
-    bar.w_full().h(px(t.size.toolbar)).px(px(t.space.sm)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
+    bar.w_full().h(px(t.size.toolbar)).px(px(t.tool.room)).rounded(px(t.tool.bar_radius)).shadow(shadow(|s| &s.panel))
 }
 
 thread_local! {
@@ -179,7 +179,7 @@ pub fn toolbar_room(window: f32) -> f32 {
     }
     let left = if toolbar_over_rail() { 0. } else if side_panel_open() { t.shell.rail + PANEL_WIDTH.with(Cell::get) } else { t.shell.rail };
     let before = if toolbar_over_rail() { t.shell.side } else { t.shell.gap };
-    window - left - before - t.shell.side - 2. * t.space.sm
+    window - left - before - t.shell.side - 2. * t.tool.room
 }
 
 /// What a set of tools takes beside the tools: the line before it and the room around that.

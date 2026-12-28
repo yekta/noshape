@@ -1621,7 +1621,7 @@ impl VariableStudioView {
                     .bg(pal.table_header)
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
-                    .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_control())))
+                    .map(noshape_ui::table_name)
                     .child(
                         h_flex()
                             .id("vs-collapse")
@@ -1735,6 +1735,7 @@ impl VariableStudioView {
                     h_flex()
                         .border_l_1()
                         .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+                        .map(noshape_ui::table_top)
                         .bg(pal.table_header)
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::bold())

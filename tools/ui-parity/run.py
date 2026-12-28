@@ -2811,6 +2811,48 @@ def held_drawing_positions(steps, ours_steps):
             o["state"]["drawing"][k][i]["position"] = at
 
 
+def tool_descriptions():
+    """The app's own descriptions of the tools (crates/app-core/src/tool_text.rs)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "crates", "app-core", "src", "tool_text.rs")
+    if not os.path.exists(path):
+        return ()
+    with open(path, encoding="utf-8") as f:
+        rows = re.findall(r'^\s*\("(?:[^"\\]|\\.)*",\s*"((?:[^"\\]|\\.)*)"\),?$', f.read(), re.M)
+    return tuple(sorted({json.loads(f'"{row}"') for row in rows}, key=len, reverse=True))
+
+
+TOOL_DESCRIPTIONS = tool_descriptions()
+
+
+def without_tool_descriptions(live, ours):
+    """A tool's title and shortcut are compared, its description isn't: the words are ours (DECISIONS 12-28)."""
+    titles = set()
+
+    def each(value, change):
+        items = value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()
+        for key, item in items:
+            if isinstance(item, str):
+                value[key] = change(item)
+            else:
+                each(item, change)
+
+    def cut_ours(text):
+        flat = " ".join(text.split())
+        for words in TOOL_DESCRIPTIONS:
+            if flat.endswith(" " + words):
+                titles.add(flat[: -len(words) - 1])
+                return flat[: -len(words) - 1]
+        return text
+
+    def cut_live(text):
+        flat = " ".join(text.split())
+        return next((title for title in titles if flat.startswith(title + " ") and flat.endswith((".", ":"))), text)
+
+    each(ours, cut_ours)
+    if titles:
+        each(live, cut_live)
+
+
 def compare(live, ours, whole_document=True):
     """(matched steps, total steps, first difference or None). `whole_document`: the scenario starts on a whole
     document or a page (README "Documents, tabs and preferences"); otherwise live's runner works in a lane copy whose
@@ -3346,6 +3388,7 @@ def compare(live, ours, whole_document=True):
             dr = a.get("drawing")
             if isinstance(dr, dict):
                 dr["annotations"] = [x for x in anns[0] if x.get("kind") not in ("line", "circle", "note")]
+        without_tool_descriptions(a, b)
         # Live's tooltip text reads its line breaks as spaces ("…to fillet. 1 missing selection").
         for side in (a, b):
             if isinstance(side.get("tooltip"), str):

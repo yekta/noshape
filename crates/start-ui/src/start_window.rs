@@ -2382,7 +2382,7 @@ impl StartView {
                                     .border_color(noshape_ui::role::border_control())
                                     .rounded_l(noshape_ui::corner(4.))
                                     .map(noshape_ui::input_box)
-                                    .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(14.)).h(noshape_ui::sm(28.)).px(noshape_ui::typed_side(6.))))
+                                    .child(div().flex_1().child(crate::os_ui::cleared(Input::new(&self.history_search)).appearance(false).text_size(noshape_ui::text_step(14.)).h(noshape_ui::sm(28.)).px(noshape_ui::typed_side(6.))))
                                     // ▾: the filter panel (live documents/117).
                                     .child(
                                         div()
@@ -2910,7 +2910,7 @@ impl StartView {
                                         .flex_1()
                                         .h_full()
                                         .map(|d| noshape_ui::start_search(d, search_focused))
-                                        .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).debug_selector(|| "search-field".into()).children(sign).child(Input::new(&self.search).text_size(noshape_ui::text_step(14.)).appearance(false).small().h(noshape_ui::sm(26.)).cleanable(true).clear_blurs().pl(input_left))))
+                                        .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).debug_selector(|| "search-field".into()).children(sign).child(crate::os_ui::cleared(Input::new(&self.search)).text_size(noshape_ui::text_step(14.)).appearance(false).small().h(noshape_ui::sm(26.)).clear_blurs().pl(input_left))))
                                         .child(
                                             div()
                                                 .id("adv-caret")

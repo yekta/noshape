@@ -219,7 +219,8 @@ fn wrappers_are_their_items_and_the_room() {
         let md = &t.size.md;
         assert_eq!((t.menu.row, t.menu.corner, t.radius.popup), (md.height, md.radius, md.radius + t.menu.inset), "{name}: menus");
         assert_eq!((t.list.row, t.list.row_radius, t.list.radius), (md.height, md.radius, md.radius + t.list.side + t.size.border), "{name}: dropdowns");
-        assert_eq!((t.size.toolbar, t.radius.panel), (md.height + 2. * t.space.sm, md.radius + t.space.sm), "{name}: the toolbar");
+        assert_eq!((t.size.toolbar, t.tool.radius, t.tool.bar_radius), (md.height + 2. * t.tool.room, t.radius.sm, t.radius.sm + t.tool.room), "{name}: the toolbar");
+        assert_eq!(t.radius.panel, md.radius + t.space.sm, "{name}: side panels");
         assert_eq!((t.size.rail, t.shell.rail_button), (md.height + 2. * t.space.sm, md.height), "{name}: the rail");
         assert_eq!((t.start.tile.folder_radius, t.start.tile.radius), (md.radius, md.radius + t.space.sm), "{name}: tiles without and with a picture");
         assert_eq!((t.modal.radius, t.notice.radius, t.form.radius), (t.radius.lg, t.radius.lg, t.radius.panel), "{name}: dialogs, messages, feature dialogs");
@@ -235,6 +236,15 @@ fn the_other_ink_is_the_other_themes_own() {
         let (ink, own) = (&shipped(theme).unwrap().view3d.other_ink, &shipped(other).unwrap().view3d);
         assert_eq!((&ink.sketch, &ink.dimension, &ink.tool), (&own.sketch, &own.dimension, &own.sketch_tool), "{theme}");
         assert_eq!((ink.hover, ink.selected, ink.chip, ink.rim), (own.highlight.hover, own.highlight.selected, own.highlight.chip, own.callout.rim), "{theme}");
+    }
+}
+
+/// A drawn box of 20 px beside a name looks like a pill with a button's corner.
+#[test]
+fn small_marks_are_less_round_than_the_smallest_item() {
+    for (name, _) in SHIPPED {
+        let t = shipped(name).unwrap();
+        assert!(t.radius.mark <= t.size.xs.radius && t.radius.mark <= 3., "{name}: {}", t.radius.mark);
     }
 }
 

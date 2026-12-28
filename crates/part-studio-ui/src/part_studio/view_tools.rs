@@ -147,7 +147,6 @@ impl PartStudioView {
                 PaletteItem::Construction => ("construction".into(), "Construction".to_string(), Some("Q"), crate::tool_text::sketch_description("Construction").unwrap_or_default().to_string()),
             }
         };
-        let chip = |t: &str| div().px(noshape_ui::spaced(3.)).h(noshape_ui::text_line(18.)).flex().items_center().border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_quiet()).map(noshape_ui::key_chip).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(t.to_string());
         let rows: Vec<AnyElement> = items
             .iter()
             .enumerate()
@@ -172,7 +171,7 @@ impl PartStudioView {
                     }))
                     .child(crate::assets::icon(&icon, 20., cx))
                     .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::pane_text(14.)).text_color(pal.text).child(label))
-                    .children(shortcut.map(|s| h_flex().map(noshape_ui::finder_keys).children(s.split(['-', '+']).filter(|k| !k.is_empty()).map(|k| chip(&k.to_lowercase())))))
+                    .children(shortcut.map(|s| h_flex().map(noshape_ui::finder_keys).children(s.split(['-', '+']).filter(|k| !k.is_empty()).map(|k| crate::ui::finder_key(k.to_lowercase())))))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| this.run_palette(it.clone(), window, cx)))
                     .into_any_element()
             })
@@ -272,8 +271,10 @@ impl PartStudioView {
                                 .rounded(noshape_ui::corner(2.))
                                 .border_1()
                                 .border_color(pal.focus)
+                                .map(noshape_ui::field_step)
+                                .debug_selector(|| "tool-search-field".into())
                                 .map(noshape_ui::input_box)
-                                .child(crate::ui::input_with_placeholder(&st, "Search tools", cx).appearance(false).cleanable(true).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::spaced(5.))),
+                                .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, "Search tools", cx)).appearance(false).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::spaced(5.))),
                         ),
                 )
                 .when(recents && nothing, |d| {
@@ -301,28 +302,12 @@ impl PartStudioView {
                         .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(noshape_ui::text_line(142.)).bg(noshape_ui::role::border_field())))
                         .children(detail),
                 ))
-                .child(
-                    h_flex()
-                        .h(noshape_ui::md(34.))
-                        .px(noshape_ui::spaced(5.))
-                        .gap(noshape_ui::spaced(2.))
-                        .bg(noshape_ui::role::surface_well())
-                        .map(noshape_ui::finder_foot)
-                        .text_size(noshape_ui::text_step(12.))
-                        .text_color(pal.text_muted)
-                        .child("Return to this dialog at any time by pressing")
-                        .child(div().w(noshape_ui::spaced(3.)))
-                        .child(chip("alt/⌥"))
-                        .child(chip("c"))
-                        .child(div().flex_1())
-                        .child(crate::ui::os_checkbox("pal-highlight", "Highlight tool in toolbar", highlight).text_size(noshape_ui::text_step(12.)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                            // Live search-tools-1118: the click takes the keyboard off the input; the panel stays.
-                            window.focus(&this.focus, cx);
-                            this.ui.palette_no_highlight = !this.ui.palette_no_highlight;
-                            cx.notify();
-                        })))
-                        .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()).ml(noshape_ui::spaced(6.))),
-                );
+                .child(crate::ui::finder_help(crate::ui::os_checkbox("pal-highlight", "Highlight tool in toolbar", highlight).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                    // Live search-tools-1118: the click takes the keyboard off the input; the panel stays.
+                    window.focus(&this.focus, cx);
+                    this.ui.palette_no_highlight = !this.ui.palette_no_highlight;
+                    cx.notify();
+                }))));
         Some(
             div()
                 .absolute()

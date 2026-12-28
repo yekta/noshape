@@ -517,6 +517,7 @@ The rounding's steps; what wraps an item adds its room (`radius.md + menu.inset`
 | `radius.full` | Round things. | `999` |  |
 | `radius.library` | What the widget library rounds by itself. | `radius.control` |  |
 | `radius.library-lg` | Its larger corners. | `radius.popup` |  |
+| `radius.mark` | Small marks beside a name, 20 px and less: a custom feature's initials. | `3` |  |
 | `radius.small` | Checkboxes, chips, badges. | `radius.sm` |  |
 | `radius.control` | Buttons, fields, rows. | `radius.md` |  |
 | `radius.least` | The least a control's corner measures where the screen names its own. | `radius.md` |  |
@@ -590,7 +591,7 @@ Dialog headers, large tiles' foot. One size of an item: height, rounding, side r
 | `size.control` | A button's or field's height. | `size.md.height` |  |
 | `size.control-small` | The same for small ones. | `size.sm.height` |  |
 | `size.row` | Row height. | `size.md.height` |  |
-| `size.toolbar` | The toolbar's height. | `size.md.height + space.sm + space.sm` |  |
+| `size.toolbar` | The toolbar's height. | `size.md.height + tool.room + tool.room` |  |
 | `size.rail` | The width of the strips of buttons at the window's sides. | `size.md.height + space.sm + space.sm` |  |
 | `size.icon-small` | An icon in a field or row. | `size.sm.icon` |  |
 | `size.icon` | Icon size. | `size.md.icon` |  |
@@ -1043,6 +1044,9 @@ The toolbar's buttons.
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `tool.weight` | Font weight. | `font.weight.medium` |  |
+| `tool.radius` | Corners of a toolbar's button. | `radius.sm` |  |
+| `tool.room` | From a toolbar's edge to its buttons. | `6` |  |
+| `tool.bar-radius` | Corners of a toolbar. | `tool.radius + tool.room` |  |
 | `tool.on` | Fill of a running tool. | `state.pressed` |  |
 | `tool.on-hover` | While switched on or shown, while the pointer is on it. | `state.hover` |  |
 | `tool.sketch-on-hover` | The same for a sketch tool with an arrow. | `state.hover` |  |

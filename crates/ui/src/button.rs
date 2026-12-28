@@ -160,7 +160,7 @@ fn tool_with(id: impl Into<ElementId>, state: State, on_hover: Color) -> Button 
 fn sunken_while_on(button: Button, state: State) -> Button {
     let t = t();
     let sunken = t.tool.pressed == ToolPressed::Sunken;
-    button.h(px(t.size.control)).when(state == State::On && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
+    button.h(px(t.size.control)).rounded(px(t.tool.radius)).when(state == State::On && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
 }
 
 /// Between an icon and the name beside it, on any button or tab: as far apart to the eye as in the toolbar. `classic`
@@ -195,9 +195,9 @@ fn split_tool(id: impl Into<ElementId>, icon: impl IntoElement, state: State, on
     let fills = fills(Kind::Ghost);
     // Under the pointer the tool's fill is its group's.
     let hover = if crate::floating() { fills.idle } else { t.state.hover };
-    let tool = sunken_while_on(filled(id, Kind::Ghost, state, on_hover, Fills { hover, ..fills }), state).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control));
+    let tool = sunken_while_on(filled(id, Kind::Ghost, state, on_hover, Fills { hover, ..fills }), state).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.tool.radius));
     // A picked tool is a whole shape of its own; its arrow has no fill to join.
-    let tool = if crate::floating() && state == State::On { tool.rounded(px(t.radius.control)) } else { tool };
+    let tool = if crate::floating() && state == State::On { tool.rounded(px(t.tool.radius)) } else { tool };
     tool.child(icon_of(icon, state))
 }
 
@@ -209,7 +209,7 @@ pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: Stat
     sunken_while_on(filled(id, Kind::Ghost, state, t.tool.on_hover, Fills { hover, pressed: t.tool.arrow, ..fills(Kind::Ghost) }), state)
         .w(px(t.size.icon))
         .rounded(px(0.))
-        .rounded_r(px(t.radius.control))
+        .rounded_r(px(t.tool.radius))
         .child(icon_of(arrow, state))
 }
 
@@ -240,7 +240,7 @@ pub fn split_box<E: Styled>(button: E) -> E {
 pub fn tool_group(name: impl Into<SharedString>, tool: impl IntoElement, caret: impl IntoElement) -> Div {
     let t = t();
     let name: SharedString = name.into();
-    let radius = px(t.radius.control);
+    let radius = px(t.tool.radius);
     let (hover, arrow) = (paint(t.state.hover), paint(t.tool.arrow));
     let place = Whole::default();
     let held = |first, color| crate::floating().then(|| held(first, color, radius, &place));

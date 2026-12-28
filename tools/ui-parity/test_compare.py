@@ -525,3 +525,13 @@ for _on, _x, _same in (({"triad": "ring-z"}, 59.927, True), ({"triad": "ring-z"}
     _start = lambda: _placed(0.0)
     run.places_as_live([(2, _start(), _start(), None, None, {"do": "rclick", "on": _on}), (3, a, b, None, None, {"do": "click", "on": {"menu": "Rotate 90 deg"}})])
     assert (a == b) == _same, (_on, _x, b)
+
+# A tool's description is worded by us: its title and shortcut are compared, the words after them aren't.
+words = next(x for x in run.TOOL_DESCRIPTIONS if x.startswith("Pull a sketch"))
+a = {"tooltip": "Extrude (shift+e) Live's own words.", "focus": {"text": "Extrude (shift+e) Live's own words."}}
+b = {"tooltip": f"Extrude (shift+e) {words}", "focus": {"text": f"Extrude (shift+e) {words}"}}
+run.without_tool_descriptions(a, b)
+assert a == b == {"tooltip": "Extrude (shift+e)", "focus": {"text": "Extrude (shift+e)"}}, (a, b)
+a, b = {"tooltip": "Extrude (shift+e) Live's own words."}, {"tooltip": f"Revolve (shift+w) {words}"}
+run.without_tool_descriptions(a, b)
+assert a["tooltip"] != b["tooltip"]

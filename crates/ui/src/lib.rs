@@ -340,7 +340,7 @@ pub fn table_row<E: Styled>(row: E, first: bool) -> E {
 }
 
 /// The row of column names of a table inside a card, which has no frame where nothing is docked.
-pub fn table_top<E: Styled>(row: E) -> E {
+pub fn table_names<E: Styled>(row: E) -> E {
     if floating() { row.border_b(px(0.)).rounded(px(t().radius.control)) } else { row }
 }
 
@@ -427,7 +427,7 @@ pub fn corner(own: f32) -> Pixels {
 
 /// The corner of a mark in a row or a text: a small box, a word that is chosen. `own` in Classic.
 pub fn mark_corner(own: f32) -> Pixels {
-    px(if floating() { t().radius.xs } else { own })
+    px(if floating() { t().radius.mark } else { own })
 }
 
 /// The rounding of an [`sm`] item that is only drawn under the pointer or while on, `own` in Classic.

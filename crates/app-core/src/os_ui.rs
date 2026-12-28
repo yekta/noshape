@@ -184,7 +184,7 @@ pub fn search_field(typed: &Entity<gpui_kit::component::input::InputState>, own:
 
 /// [`search_field`] with a cross that empties it once something is typed.
 pub fn search_field_cleared(typed: &Entity<gpui_kit::component::input::InputState>, own: impl IntoElement, cx: &App) -> AnyElement {
-    if noshape_ui::floating() { search_row("search", gpui_kit::component::input::Input::new(typed).cleanable(true), None, cx) } else { own.into_any_element() }
+    if noshape_ui::floating() { search_row("search", clears(gpui_kit::component::input::Input::new(typed), 0., noshape_ui::t().search.right), None, cx) } else { own.into_any_element() }
 }
 
 /// The new look's [`search_field`] with `end` at its right, a [`search_more`].
@@ -197,7 +197,31 @@ pub fn filter_field(typed: &Entity<gpui_kit::component::input::InputState>, clea
     if !noshape_ui::floating() {
         return own.into_any_element();
     }
-    search_row("filter", gpui_kit::component::input::Input::new(typed).cleanable(cleared), None, cx)
+    let input = gpui_kit::component::input::Input::new(typed);
+    search_row("filter", if cleared { clears(input, 0., noshape_ui::t().search.right) } else { input }, None, cx)
+}
+
+/// `input` with a cross that empties it once something is typed, in a field with a line around it.
+pub fn cleared(input: gpui_kit::component::input::Input) -> gpui_kit::component::input::Input {
+    clears(input, noshape_ui::t().size.border, 0.)
+}
+
+fn clears(input: gpui_kit::component::input::Input, edge: f32, room: f32) -> gpui_kit::component::input::Input {
+    let input = input.cleanable(true);
+    if !noshape_ui::floating() {
+        return input;
+    }
+    input.clear_cell(move |cell| field_x(cell, edge, room).tooltip(crate::ui::tooltip("Clear search")))
+}
+
+/// [`noshape_ui::field_x`] with its sign.
+pub fn field_x(cell: Stateful<Div>, edge: f32, room: f32) -> Stateful<Div> {
+    noshape_ui::field_x(cell, edge, room, crate::ui::glyph("close", 14., noshape_ui::paint(noshape_ui::t().text.secondary)))
+}
+
+/// [`field_x`] at the end of a [`noshape_ui::search_box`].
+pub fn search_x(cell: Stateful<Div>) -> Stateful<Div> {
+    field_x(cell, 0., noshape_ui::t().search.right)
 }
 
 fn search_row(sign: &'static str, input: gpui_kit::component::input::Input, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {

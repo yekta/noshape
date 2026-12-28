@@ -22,6 +22,9 @@ websocket frames (<locale>/{partstudio,assembly}-featurespecs-strings.json
 "flat"). Dialogs look these up first (Draft → "Formschräge" there, where
 the UI text has "Entwurf"; a spec string left in English stays English);
 strings only the specs have also join the main table.
+
+The tools' descriptions (<locales>/tool-descriptions.json) are left out: ours
+are our own words, and own-<code>.tsv, written by hand, translates them.
 """
 
 import json
@@ -104,15 +107,23 @@ def specs(src, folder):
     return out
 
 
+def tool_descriptions(src):
+    """Live's own help paragraphs of the tools, which the app never shows (docs/DESIGN.md "Words")."""
+    with open(os.path.join(src, "tool-descriptions.json"), encoding="utf-8") as f:
+        groups = json.load(f)
+    return {text for group in groups.values() if isinstance(group, dict) for text in group.values()}
+
+
 def main():
     src = sys.argv[1]
+    left_out = tool_descriptions(src)
     for code, folder in LOCALES.items():
         table = {}
         for ns in NAMESPACES:
             path = os.path.join(src, folder, f"{ns}.json")
             with open(path, encoding="utf-8") as f:
                 for english, text in json.load(f).items():
-                    if not isinstance(text, str) or not english.strip() or text == english or english in table:
+                    if not isinstance(text, str) or not english.strip() or text == english or english in table or english in left_out:
                         continue
                     if MARKUP.search(english) or MARKUP.search(text):
                         continue

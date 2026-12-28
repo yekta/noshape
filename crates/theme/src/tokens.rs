@@ -866,6 +866,12 @@ tokens! {
     /// The toolbar's buttons.
     ToolLook {
         weight: f32,
+        /// Corners of a toolbar's button.
+        radius: f32,
+        /// From a toolbar's edge to its buttons.
+        room: f32,
+        /// Corners of a toolbar.
+        bar_radius: f32,
         /// Fill of a running tool.
         on: Color,
         on_hover: Color,
@@ -1852,6 +1858,8 @@ tokens! {
         library: f32,
         /// Its larger corners.
         library_lg: f32,
+        /// Small marks beside a name, 20 px and less: a custom feature's initials.
+        mark: f32,
         /// Checkboxes, chips, badges.
         small: f32,
         /// Buttons, fields, rows.

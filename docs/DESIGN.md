@@ -85,6 +85,8 @@ card beside the rail (Features, instances) everything as wide as the list shares
 search field, the rows, the line between two lists and the rollback bar (the ruler tests check it). The card itself has no line around it, only its fill and shadow. Bars and footers of a page of cards have the ground's own colour, and every card
 keeps the same distance to the window's edge on all sides that it reaches: `shell.side`, 12, in every window. A line stops short of any control that sits on
 it (6 px on both sides), and runs through that control's middle; the control has a fill and an edge that show in light and dark.
+**A table's lines end with the table** (user, 12-28), not with the panel: its title has no line (`table_name`), its first row draws the top one (`table_top`), and
+nothing in a cell covers a line.
 
 **One size for the small parts.** An icon stands 6 px from its name to the eye (`icon_gap`), on toolbars, buttons and tabs alike; key chips
 stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the buttons and fields beside it, with one arrow (`arrow_size`);
@@ -96,13 +98,24 @@ closes with one cross (`close_mark`). An icon or a word that doesn't fit whole i
 component never brings a number of its own, and none is left to the UI library's defaults.
 - **Items** take their size's step (next rule), and it stops at `md`: 4 at 20 px, 6 at 28, 8 from 32 up. A higher one keeps 8: a row with two
   lines or a picture, a folder's tile. Rounding never grows with the height without end. `full` is for round things.
+- **A toolbar's buttons** (user, 12-28) are 6, though 32 high (`tool.radius`): many stand in one line, and 8 made each a pill. The room around them
+  is 6 (`tool.room`), so the bar is 12 (`tool.bar-radius`). The same for every toolbar and for "Search tools…" on it.
+- **Small marks** (user, 12-28): a drawn box of 20 px or less beside a name, as the two letters of a custom feature, is 3 (`radius.mark`,
+  `mark_corner`), at every place it is shown. A button's or a menu's corner on it makes it look like a pill.
 - **Concentric only where two rounded shapes stand close to each other at a corner**, 8 px of room or less: a menu or dropdown around its items,
-  a segmented control around its tabs, a field around its chips, a toolbar around its buttons, a document's tile around its picture, the focus
+  a segmented control around its tabs, a field around its chips, a toolbar around its buttons (6 + 6 = 12), a document's tile around its picture, the focus
   ring. There the outer radius is the inner one plus the room, a line between them included (a menu around `md` items: 8 + 4 = 12, a tile
   around its picture: 8 + 8 = 16), and the room is the same on all sides. Lying in something rounded, or having only text and an icon
   inside, is no reason for a bigger corner.
 - **Dialogs and messages**, large and standing free, are `lg`, 12. A feature dialog and a side panel are 16: their rows and buttons stand 8 px from
   the corner.
+- **The × that empties a field** (user, 12-28) is one component (`noshape_ui::field_x`). The whole square at the field's end, from line to line,
+  takes the click; the pointer lights a square 2 px inside it, whose corners are the field's less what lies between (8 - 1 - 2 = 5).
+- **No small icon button without room around it** (user, 12-28), anywhere. An icon that takes a click stands in a square as high as the row or
+  field that holds it, at its end; the whole square takes the click, up to the row's edges, with no dead space beside it. The pointer
+  lights a square 2 px inside the row's fill, its corners the fill's less those 2 px. A list row's button, such as its eye, is
+  `noshape_ui::row_end` (or `crate::ui::row_eye`), a field's `noshape_ui::field_x`; one alone is an icon button of the five sizes. A bare
+  icon with a click on it, or one lit by a square no larger than the icon, is a fault.
 - Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
 - Tests hold it: such a wrapper's radius equals its item's plus the room, no item is rounder than `md`, and the guard refuses a typed-in radius.
 
@@ -130,7 +143,7 @@ free at the bottom and scrolls inside when it is too tall. Behind a modal dialog
 | `xl` | 48 | dialog headers, large tiles' foot |
 
 - The same kind of item has the same step everywhere: a menu item is `md` in every menu, a list row is `md` in every list.
-- A bar or box has no height of its own: it is its items plus the room around them (the toolbar: 32 + 2 x 8 = 48).
+- A bar or box has no height of its own: it is its items plus the room around them (the toolbar: 32 + 2 x 6 = 44).
 - Items side by side in one line share one step. Small marks (checkbox, radio, switch) have one size each, drawn in the middle of their row.
 - Only content that wraps or is drawn to scale (notes, pictures, a drawing's own tables) has a free height.
 - The guard counts typed-in heights as it does radii, and a gallery test measures every item: a height that is no step fails.
@@ -252,6 +265,17 @@ Floating panels lie over a canvas that fills the window. The **free area** betwe
 fit, box selection, the view cube and the recordings' pixel positions refer to it.
 The picture runs on past it, behind the cards and out to the window's edges (`app-core/src/picture_area.rs`), and what
 shows between the cards takes the pointer too.
+
+## Words
+
+Labels, short tooltips, menu items and error messages are Onshape's, word for word. **Explanations are ours:** a tool's
+description, a dialog's or a preference's explanation, help. Never copy or lightly rephrase a paragraph of Onshape's.
+
+- One to three short plain sentences, at most 150 characters for a tool. The first says what the tool makes.
+- Say what to select only where it isn't obvious; no lists of every option, no brackets, no jargon.
+- Facts and names of options stay right: check them against the feature.
+- The tools' descriptions are in `crates/app-core/src/tool_text.rs`, their translations in
+  `crates/app/assets/i18n/own-<code>.tsv`. A test fails when a language misses one.
 
 ## Writing a screen
 

@@ -5,7 +5,7 @@ use super::hover_matrix::{Matrix, matrix_studio, matrix_studio_from};
 use super::*;
 use crate::part_studio::value_ink::Value;
 use gpui_kit::component::v_flex;
-use gpui_kit::{Context, MouseButton, VisualTestContext, point};
+use gpui_kit::{Context, MouseButton, Pixels, VisualTestContext, point};
 use noshape_theme::Color;
 use std::sync::Arc;
 
@@ -723,4 +723,126 @@ fn the_empty_inspection_panels_more_is_a_small_button(cx: &mut TestAppContext) {
         let at = VisualTestContext::from_window(m.window, cx).debug_bounds("insp-more").expect("the panel's more");
         assert_eq!((at.size.width, at.size.height), (small, small), "open {open}");
     }
+}
+
+struct Key;
+
+impl Render for Key {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().flex().child(crate::ui::finder_key("alt/⌥").debug_selector(|| "key-alone".into()))
+    }
+}
+
+/// The foot of the tool search: its keys as wide as their names, and its switch beside its label (user 12-28).
+#[gpui::test]
+fn the_tool_searchs_foot_keeps_its_keys_whole_and_its_switch_by_its_label(cx: &mut TestAppContext) {
+    if !in_theme("the_tool_searchs_foot_keeps_its_keys_whole_and_its_switch_by_its_label") {
+        return;
+    }
+    let (window, _, _, _) = block_part(cx, "new-look-tool-search");
+    let alone = cx.add_window(|_, _| Key);
+    let mut alone = VisualTestContext::from_window(alone.into(), cx);
+    alone.run_until_parked();
+    let whole = alone.debug_bounds("key-alone").expect("a key by itself").size.width;
+    let mut cx = VisualTestContext::from_window(window, cx);
+    cx.simulate_keystrokes("alt-c");
+    cx.run_until_parked();
+    let [key, setting] = ["tool-search-key", "tool-search-highlight"].map(|name| cx.debug_bounds(name).expect(name));
+    assert_eq!(key.size.width, whole, "the key's name stays inside its box");
+    let of_its_own = noshape_ui::t().font.size.body * 25.;
+    assert!(setting.size.width < px(of_its_own), "the switch stands away from its label: {setting:?}");
+    assert!(setting.left() > key.right(), "the setting stands after the keys: {setting:?} after {key:?}");
+}
+
+/// The cross in a field one types in fills the field's end, line to line; what the pointer lights stands 2 px inside it (user 12-28).
+#[gpui::test]
+fn the_cross_in_a_field_fills_the_fields_end(cx: &mut TestAppContext) {
+    if !in_theme("the_cross_in_a_field_fills_the_fields_end") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-field-cross");
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let two_px_inside = |cx: &mut VisualTestContext, cross: Bounds<Pixels>| {
+        let lit = cx.debug_bounds("field-x-lit").expect("what the pointer lights");
+        let room = [lit.top() - cross.top(), cross.bottom() - lit.bottom(), lit.left() - cross.left(), cross.right() - lit.right()];
+        assert_eq!(room, [px(2.); 4], "{lit:?} in {cross:?}");
+    };
+
+    cx.simulate_keystrokes("alt-c");
+    cx.simulate_input("fil");
+    cx.run_until_parked();
+    let [field, cross] = ["tool-search-field", "input-clear"].map(|name| cx.debug_bounds(name).expect(name));
+    let line = px(noshape_ui::t().size.border);
+    assert_eq!(field.size.height, px(noshape_ui::t().size.control));
+    assert_eq!([cross.top() - field.top(), field.bottom() - cross.bottom(), field.right() - cross.right()], [line; 3], "{cross:?} in {field:?}");
+    two_px_inside(&mut cx, cross);
+    // Its very corner takes the click; the keyboard stays in the field.
+    cx.simulate_click(point(cross.right() - px(0.5), cross.top() + px(0.5)), Modifiers::none());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("input-clear").is_none(), "the click emptied the field");
+    cx.simulate_input("fil");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("input-clear").is_some(), "typing goes on in the field");
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+
+    cx.update(|window, cx| view.update(cx, |v, cx| v.set_filter("ext", window, cx)));
+    cx.run_until_parked();
+    let cross = cx.debug_bounds("field-x").expect("the feature filter's cross");
+    assert_eq!(cross.size.height, px(noshape_ui::t().search.height), "from the field's top to its bottom");
+    two_px_inside(&mut cx, cross);
+    cx.simulate_click(point(cross.left() + px(0.5), cross.bottom() - px(0.5)), Modifiers::none());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("field-x").is_none(), "the click emptied the filter");
+    assert_eq!(cx.update(|_, cx| view.read(cx).ui.filter_query.clone()), "");
+}
+
+/// The eye of a row of the lists is a button at the end of the row's fill, as high as the row; what the pointer lights
+/// stands 2 px inside that fill all round (user 12-28).
+#[gpui::test]
+fn the_eye_of_a_row_fills_the_rows_end(cx: &mut TestAppContext) {
+    if !in_theme("the_eye_of_a_row_fills_the_rows_end") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-row-eye");
+    let (part, sketch) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.display.bodies[0].id.clone(), v.studio(cx).unwrap().features.iter().find(|f| f.type_id == "sketch").unwrap().id)
+    });
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let hidden = |cx: &mut VisualTestContext| cx.update(|_, cx| view.read(cx).display.bodies[0].hidden);
+    for (row, eye) in [(format!("part-row-{part}"), format!("part-eye-{part}")), (format!("feature-row-{sketch:?}"), format!("feat-eye-{sketch:?}"))] {
+        let [row, eye]: [&'static str; 2] = [row, eye].map(|name| &*name.leak());
+        let [row, eye] = [row, eye].map(|name| cx.debug_bounds(name).expect(name));
+        assert_eq!([eye.top(), eye.right(), eye.bottom()], [row.top(), row.right(), row.bottom()], "{eye:?} in {row:?}");
+        assert_eq!(eye.size.width, eye.size.height - px(noshape_ui::t().size.item_gap), "as wide as the row's fill is high");
+    }
+    let [row, eye] = [format!("part-row-{part}"), format!("part-eye-{part}")].map(|name| cx.debug_bounds(name.leak()).unwrap());
+    // The parts list is drawn last: the shape found by its name is its row's.
+    let lit = cx.debug_bounds("row-end-lit").expect("what the pointer lights");
+    assert_eq!((lit.size.width, lit.size.height), (eye.size.width - px(4.), eye.size.width - px(4.)), "2 px inside the fill");
+    assert_eq!(eye.right() - lit.right(), px(2.), "{lit:?} in {eye:?}");
+    for corner in [point(row.right() - px(0.5), row.top() + px(0.5)), point(eye.left() + px(0.5), row.bottom() - px(0.5))] {
+        let before = hidden(&mut cx);
+        cx.simulate_click(corner, Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(hidden(&mut cx), !before, "the eye's corner {corner:?} takes the click");
+    }
+}
+
+/// Every line of the Variable table shows: a computed value leaves the line under it free, and the line over the names
+/// ends with the table, not with the panel (user 12-28).
+#[gpui::test]
+fn the_variable_tables_lines_are_whole(cx: &mut TestAppContext) {
+    if !in_theme("the_variable_tables_lines_are_whole") {
+        return;
+    }
+    let (window, _, _) = rib_variables(cx, "new-look-variable-lines");
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let mut at = |name: &'static str| cx.debug_bounds(name).expect(name);
+    let [result, name, first, last, columns] = ["pvar-result-3", "pvar-name-drag-3", "pvar-head-0", "pvar-head-3", "pvar-columns"].map(&mut at);
+    let line = px(noshape_ui::t().size.border);
+    assert_eq!([result.top(), result.bottom()], [name.top(), name.bottom() - line], "{result:?} beside {name:?}");
+    assert_eq!([columns.left(), columns.top()], [first.left() - line, first.top() - line], "the lines over and before the names");
+    assert_eq!(columns.right(), last.right(), "the line over the names ends with the last column");
 }

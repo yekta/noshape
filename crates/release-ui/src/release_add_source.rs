@@ -504,7 +504,7 @@ impl AddItemsDialog {
                 .pt(noshape_ui::room(6.))
                 .px(noshape_ui::room(6.))
                 .child(div().w(noshape_ui::md(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })))
-                .child(gpui_kit::base::input::input_frame(div().ml(noshape_ui::room(6.)).flex_1().h(noshape_ui::item_height(30.)).rounded_l(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&self.browse.url).appearance(false).cleanable(true).small())))
+                .child(gpui_kit::base::input::input_frame(div().ml(noshape_ui::room(6.)).flex_1().h(noshape_ui::item_height(30.)).rounded_l(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(Input::new(&self.browse.url)).appearance(false).small())))
                 .child(
                     div()
                         .id("add-other-search")

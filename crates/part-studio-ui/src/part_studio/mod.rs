@@ -5551,9 +5551,8 @@ impl PartStudioView {
                         let (v_eye, r_eye) = (view.clone(), r.clone());
                         let eye = div()
                             .id(SharedString::from(format!("dg-eye-{label}")))
-                            .map(|d| noshape_ui::row_icon(d, 16., 0.))
+                            .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
                             .cursor_pointer()
-                            .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
                             .on_click(move |_, _, cx| {
                                 cx.stop_propagation();
                                 v_eye.update(cx, |this, cx| this.set_visibility(std::slice::from_ref(&r_eye), !hidden, cx));
@@ -5857,11 +5856,13 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("{key}-eye")))
-                                .map(|d| noshape_ui::row_icon(d, noshape_ui::glyph_step(12.25), 0.))
+                                .map(|d| {
+                                    let sign = svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::glyph_step(12.25)).text_color(pal.text_faint);
+                                    noshape_ui::row_end(d, px(0.), noshape_ui::spaced(3.), sign)
+                                })
                                 .opacity(0.)
                                 .group_hover("section-head", |d| d.opacity(1.))
                                 .cursor_pointer()
-                                .child(svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::glyph_step(12.25)).text_color(pal.text_faint))
                                 .tooltip(crate::ui::tooltip(format!("{} all {}", if all_hidden { "Show" } else { "Hide" }, title.to_lowercase())))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
@@ -5977,7 +5978,8 @@ impl PartStudioView {
                                         .cursor_pointer()
                                         .map(|d| {
                                             if noshape_ui::floating() {
-                                                return crate::os_ui::query_x(d);
+                                                let t = noshape_ui::t();
+                                                return crate::os_ui::field_x(d, 0., t.search.right + t.size.border);
                                             }
                                             d.size(noshape_ui::length::glyph_lg()).mr(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::border_divider()).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., noshape_ui::role::text_on_accent()))
                                         })
@@ -6405,11 +6407,10 @@ impl PartStudioView {
                         move || format!("part-eye-{id}")
                     })
                     .map(|d| crate::ui_script::mark(d, || format!("button:eye-part:{}", b.name)))
-                    .map(|d| noshape_ui::row_icon(d, 16., noshape_ui::spaced(9.)))
+                    .map(|d| noshape_ui::row_end(d, noshape_ui::spaced(9.), noshape_ui::spaced(3.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
                     .when(renaming, |d| d.hidden())
                     .when(!hidden, |d| crate::ui::hover_reveal(d, "part-row"))
                     .cursor_pointer()
-                    .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
                     .tooltip(crate::ui::tooltip(format!("{} {}", if hidden { "Show" } else { "Hide" }, b.name)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         cx.stop_propagation();
@@ -6817,10 +6818,9 @@ impl PartStudioView {
                 let v = view.clone();
                 let eye = div()
                     .id(SharedString::from(format!("cpl-eye-{key}")))
-                    .map(|d| noshape_ui::row_icon(d, 16., 0.))
+                    .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(eye_tip))
-                    .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
                     .on_click(move |_, _, cx| {
                         cx.stop_propagation();
                         v.update(cx, |this, cx| this.set_visibility(std::slice::from_ref(&r_eye), !hidden, cx));
@@ -7960,7 +7960,7 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id(SharedString::from(format!("feat-eye-{}", f.id)))
-                        .map(|d| noshape_ui::row_icon(d, 16., 0.))
+                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
                         .debug_selector({
                             let id = f.id;
                             move || format!("feat-eye-{id:?}")
@@ -7970,7 +7970,6 @@ impl PartStudioView {
                         // hidden sketch's row has no icon at rest).
                         .map(|d| crate::ui::hover_reveal(d, "feature-row"))
                         .cursor_pointer()
-                        .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             this.set_visibility(&[Reference::Feature(id)], !hidden, cx);

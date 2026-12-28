@@ -5547,13 +5547,12 @@ impl AssemblyView {
                         // (Live hover-list-1122 a01: a ~15 px wide eye, qa FEEL-ASM-ROW-EYE-ICON.)
                         div()
                             .id(SharedString::from(format!("eye-{}", top.0)))
-                            .map(|d| noshape_ui::row_icon(d, 20., 0.))
+                            .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(3.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 20., cx)))
                             .debug_selector({
                                 let s = format!("eye {name}");
                                 move || s
                             })
                             .cursor_pointer()
-                            .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 20., cx))
                             .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(if hidden { "Show" } else { "Hide" }).build(w, cx))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
@@ -5880,7 +5879,7 @@ impl AssemblyView {
                     div()
                         .opacity(0.)
                         .group_hover(SharedString::from(format!("mate-row-{}", id.0)), |d| d.opacity(1.))
-                        .child(Button::new(SharedString::from(format!("meye-{}", id.0))).icon(Icon::empty().path(icon_path(if hidden { "eye-off" } else { "eye" }))).ghost().xsmall().map(|b| noshape_ui::icon_square(b, 20., 20.)).tooltip(if hidden { "Show" } else { "Hide" }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(crate::ui::row_eye(SharedString::from(format!("meye-{}", id.0)), hidden, noshape_ui::spaced(3.), Some(if hidden { "Show" } else { "Hide" }), cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             this.set_mates_hidden(vec![id], !hidden, cx);
                         }))),

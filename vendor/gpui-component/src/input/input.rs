@@ -128,6 +128,8 @@ pub struct Input {
     appearance: bool,
     cleanable: bool,
     clear_blurs: bool,
+    /// NOSHAPE PATCH: `clear_cell`.
+    clear_cell: Option<Box<dyn FnOnce(gpui::Stateful<gpui::Div>) -> gpui::Stateful<gpui::Div>>>,
     mask_toggle: bool,
     disabled: bool,
     readonly: bool,
@@ -249,6 +251,7 @@ impl Input {
             appearance: true,
             cleanable: false,
             clear_blurs: false,
+            clear_cell: None,
             mask_toggle: false,
             disabled: false,
             readonly: false,
@@ -339,6 +342,12 @@ impl Input {
     /// noshape: the clear button leaves the field unfocused (Onshape's documents search: focus goes to the page).
     pub fn clear_blurs(mut self) -> Self {
         self.clear_blurs = true;
+        self
+    }
+
+    /// NOSHAPE PATCH: `cell` lays out and draws the clear button, at the input's very end, instead of the kit's small one.
+    pub fn clear_cell(mut self, cell: impl FnOnce(gpui::Stateful<gpui::Div>) -> gpui::Stateful<gpui::Div> + 'static) -> Self {
+        self.clear_cell = Some(Box::new(cell));
         self
     }
 
@@ -862,7 +871,9 @@ impl RenderOnce for Input {
                 this.child(state.clone().into_any_element())
             })
             .when(has_suffix, |this| {
-                this.pr(self.size.input_px()).child(
+                let clear_cell = self.clear_cell.filter(|_| show_clear_button);
+                let side = if clear_cell.is_some() { px(0.) } else { self.size.input_px() };
+                this.pr(side).child(
                     h_flex()
                         .id("suffix")
                         .gap(gap_x)
@@ -879,17 +890,23 @@ impl RenderOnce for Input {
                             // noshape: Onshape's search boxes say "Clear search"
                             // (live dom/assembly-insert-configured).
                             let blurs = self.clear_blurs;
-                            this.child(div().flex().debug_selector(|| "input-clear".into()).child(clear_button(cx).tooltip("Clear search").on_click({
-                                let state = state.clone();
-                                move |_, window, cx| {
-                                    state.clean(window, cx);
-                                    if blurs {
-                                        window.blur(cx);
-                                    } else {
-                                        state.focus(window, cx);
-                                    }
+                            let state = state.clone();
+                            let clear = move |_: &gpui::ClickEvent, window: &mut Window, cx: &mut App| {
+                                state.clean(window, cx);
+                                if blurs {
+                                    window.blur(cx);
+                                } else {
+                                    state.focus(window, cx);
                                 }
-                            })))
+                            };
+                            match clear_cell {
+                                Some(cell) => this.child(cell(div().id("clean")).debug_selector(|| "input-clear".into()).on_mouse_down(MouseButton::Left, |_, window, cx| {
+                                    // The press isn't the text's: no caret moves.
+                                    window.prevent_default();
+                                    cx.stop_propagation();
+                                }).on_click(clear)),
+                                None => this.child(div().flex().debug_selector(|| "input-clear".into()).child(clear_button(cx).tooltip("Clear search").on_click(clear))),
+                            }
                         })
                         .children(suffix),
                 )

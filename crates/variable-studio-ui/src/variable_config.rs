@@ -359,7 +359,7 @@ impl VariableStudioView {
             .bg(noshape_ui::role::surface_band())
             .border_b_1()
             .border_color(noshape_ui::role::border_field())
-            .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_field())))
+            .map(noshape_ui::table_name)
             .child(
                 div()
                     .id(SharedString::from(format!("vcfg-fold-{iid}")))
@@ -496,7 +496,7 @@ impl VariableStudioView {
         let head = h_flex().child(head_cell(NAME_W, head_h).child(if checkbox { "Value" } else { "Name" })).children(columns.iter().map(|c| {
             v_flex().child(head_cell(COL_W, row_h()).child(format!("#{}", c.variable))).child(head_cell(COL_W, row_h()).child(if c.field == VsField::Value { "Value" } else { "Description" }))
         }));
-        let mut table = v_flex().when(noshape_ui::floating(), |d| d.border_l_1().border_color(grid)).child(head);
+        let mut table = v_flex().when(noshape_ui::floating(), |d| noshape_ui::table_top(d.border_l_1().border_color(grid))).child(head);
         let default_key = match &input.kind {
             ConfigInputKind::List { default, .. } => default.clone(),
             ConfigInputKind::Checkbox { default } => default.to_string(),
@@ -587,7 +587,7 @@ impl VariableStudioView {
             };
             table = table.child(h_flex().child(cell(NAME_W).map(|d| crate::ui_script::mark(d, || "config_row:Name".into())).track_focus(&add_focus).child(add_cell)));
         }
-        section = section.child(div().id(SharedString::from(format!("vcfg-table-{iid}"))).overflow_x_scroll().child(table));
+        section = section.child(h_flex().items_start().id(SharedString::from(format!("vcfg-table-{iid}"))).overflow_x_scroll().child(table));
         if columns.is_empty() {
             // Live vs-914: a checkbox's notice is the title only.
             // Its second line only while the studio has one input (live vs-cfg-list-names: two lists, the title only).

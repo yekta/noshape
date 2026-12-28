@@ -3,7 +3,8 @@
 //! Strings are keyed by their English text, as Onshape's bundle does: `tr("Save
 //! language")` returns the current language's text, or the English key when
 //! the table has none. Tables are `assets/i18n/<code>.tsv` (`English\tTranslated`
-//! per line, `\n` / `\t` escaped), loaded on first use of a language.
+//! per line, `\n` / `\t` escaped), loaded on first use of a language; the texts
+//! we wrote ourselves are in `own-<code>.tsv`.
 //! The language is stored with the preferences; changing it re-renders every
 //! window (live: the page reloads in the new language).
 //!
@@ -364,7 +365,9 @@ fn table(code: &'static str) -> &'static HashMap<String, String> {
     if let Some(t) = tables.read().unwrap_or_else(|e| e.into_inner()).get(code) {
         return t;
     }
-    let parsed: &'static HashMap<String, String> = Box::leak(Box::new(load(code)));
+    let mut parsed = load(code);
+    parsed.extend(load(&format!("own-{code}")));
+    let parsed: &'static HashMap<String, String> = Box::leak(Box::new(parsed));
     tables.write().unwrap_or_else(|e| e.into_inner()).insert(code, parsed);
     parsed
 }
@@ -400,6 +403,12 @@ pub fn tr(english: &str) -> String {
         return english.to_string();
     }
     table(code).get(english).cloned().unwrap_or_else(|| english.to_string())
+}
+
+/// `english` has its own entry in the table of `code`.
+#[cfg(test)]
+pub(crate) fn translated(code: &'static str, english: &str) -> bool {
+    table(code).get(english).is_some_and(|t| !t.is_empty() && t != english)
 }
 
 #[cfg(test)]

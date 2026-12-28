@@ -1046,7 +1046,7 @@ impl Render for OsMenu {
                     icon.as_ref().map(|i| match i {
                         MenuIcon::Named(n) => crate::assets::icon(n, icon_sz, cx).into_any_element(),
                         MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(noshape_ui::glyph_step(12.)).text_color(pal.text)).into_any_element(),
-                        MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(noshape_ui::glyph_step(17.)).rounded(noshape_ui::sm_corner(3.)).bg(*c)).into_any_element(),
+                        MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(noshape_ui::glyph_step(17.)).rounded(noshape_ui::mark_corner(3.)).bg(*c)).into_any_element(),
                         MenuIcon::Initials(n) => div().size(px(icon_sz)).flex().items_center().justify_center().child(crate::ui::initials_icon(n)).into_any_element(),
                         MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
                     })

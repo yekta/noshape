@@ -778,7 +778,7 @@ impl PartStudioView {
                         .map(noshape_ui::filter_line)
                         .when(!noshape_ui::floating(), |d| d.child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text))))
                         .child(div().id("hs-filter").flex_1().when(noshape_ui::floating(), |d| d.tooltip(crate::ui::tooltip("Filter assembly contents"))).child({
-                            let own = div().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.)));
+                            let own = div().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&filter, "Filter by name", cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.)));
                             crate::os_ui::filter_field(&filter, true, own, cx)
                         }))
                         .child(div().id("hs-list-btn").tooltip(crate::ui::tooltip("Show search results as list")).child(crate::assets::icon("list", 18., cx))),

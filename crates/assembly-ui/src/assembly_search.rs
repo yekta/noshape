@@ -121,7 +121,6 @@ impl AssemblyView {
         let pal = p();
         let items = matching(&self.ui.tool_query);
         let sel = self.ui.tool_sel.min(items.len().saturating_sub(1));
-        let chip = |t: &str| div().px(noshape_ui::spaced(3.)).h(noshape_ui::text_line(18.)).flex().items_center().border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_quiet()).map(noshape_ui::key_chip).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(t.to_string());
         let rows: Vec<AnyElement> = items
             .iter()
             .enumerate()
@@ -145,7 +144,7 @@ impl AssemblyView {
                     }))
                     .child(crate::assets::icon(&icon_path(t.0), 20., cx))
                     .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::pane_text(14.)).text_color(pal.text).child(t.1))
-                    .children(t.2.map(|s| h_flex().map(noshape_ui::finder_keys).children(s.split('+').map(chip))))
+                    .children(t.2.map(|s| h_flex().map(noshape_ui::finder_keys).children(s.split('+').map(|k| crate::ui::finder_key(k.to_string())))))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| this.run_tool(i, window, cx)))
                     .into_any_element()
             })
@@ -230,8 +229,9 @@ impl AssemblyView {
                             .rounded(noshape_ui::corner(2.))
                             .border_1()
                             .border_color(pal.focus)
+                            .map(noshape_ui::field_step)
                             .map(noshape_ui::input_box)
-                            .child(crate::ui::input_with_placeholder(&st, "Search tools", cx).appearance(false).cleanable(true).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::spaced(5.))),
+                            .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, "Search tools", cx)).appearance(false).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::spaced(5.))),
                     ),
                 )
                 .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools")))
@@ -251,27 +251,10 @@ impl AssemblyView {
                             .children(detail),
                     )
                 })
-                .child(
-                    h_flex()
-                        .h(noshape_ui::md(34.))
-                        .px(noshape_ui::spaced(5.))
-                        .gap(noshape_ui::spaced(2.))
-                        .bg(noshape_ui::role::surface_well())
-                        .map(noshape_ui::finder_foot)
-                        .text_size(noshape_ui::text_step(12.))
-                        .text_color(pal.text_muted)
-                        .child("Return to this dialog at any time by pressing")
-                        .child(div().w(noshape_ui::spaced(3.)))
-                        .child(chip("alt/⌥"))
-                        .child(chip("c"))
-                        .child(div().flex_1())
-                        .child(crate::ui::os_checkbox("atool-highlight", "Highlight tool in toolbar", !self.ui.tool_no_highlight).text_size(noshape_ui::text_step(12.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            this.ui.tool_no_highlight = !this.ui.tool_no_highlight;
-                            cx.notify();
-                        })))
-                        // Live tool-search-01: the help mark after the checkbox, as the Part Studio's.
-                        .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()).ml(noshape_ui::spaced(6.))),
-                )
+                .child(crate::ui::finder_help(crate::ui::os_checkbox("atool-highlight", "Highlight tool in toolbar", !self.ui.tool_no_highlight).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.ui.tool_no_highlight = !this.ui.tool_no_highlight;
+                    cx.notify();
+                }))))
                 .into_any_element(),
         )
     }

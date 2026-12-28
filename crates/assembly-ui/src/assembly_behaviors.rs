@@ -2093,7 +2093,7 @@ impl AssemblyView {
             })
             .child(
                 div().when(!hidden, |d| crate::ui::hover_reveal(d, SharedString::from(format!("folder-row-{}", id.0)))).child(
-                    Button::new(SharedString::from(format!("feye-{}", id.0))).icon(Icon::empty().path(icon_path(if hidden { "eye-off" } else { "eye" }))).ghost().xsmall().map(|b| noshape_ui::icon_square(b, 20., 20.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    crate::ui::row_eye(SharedString::from(format!("feye-{}", id.0)), hidden, noshape_ui::room(3.5), None, cx.listener(move |this, _: &ClickEvent, _, cx| {
                         cx.stop_propagation();
                         if mate_folder {
                             this.set_mates_hidden(features.clone(), !hidden, cx);

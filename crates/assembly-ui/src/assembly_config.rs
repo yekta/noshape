@@ -515,7 +515,7 @@ impl AssemblyView {
             .border_b_1()
             .border_l_1()
             .border_color(grid)
-            .map(|d| noshape_ui::table_title(d, grid))
+            .map(noshape_ui::table_name)
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))
@@ -638,7 +638,7 @@ impl AssemblyView {
                 });
                 let value = self.cfg_cell_text(format!("var-def-{iid}"), default.text.clone(), (noshape_ui::text_step(13.33), noshape_ui::regular()), false, commit, cx);
                 let value_w = crate::ui::col_w(&table, "default", COL_W);
-                section = section.child(h_flex().border_l_1().border_color(grid).child(head(name_w).relative().child("Name").child(grip("name", NAME_W))).child(head(value_w).relative().child("Default value").child(grip("default", COL_W))));
+                section = section.child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child("Name").child(grip("name", NAME_W))).child(head(value_w).relative().child("Default value").child(grip("default", COL_W))));
                 section = section.child(h_flex().border_l_1().border_color(grid).child(cell(name_w).child(format!("#{}", input.id))).child(cell(value_w).child(value)));
             }
             ConfigInputKind::Text { .. } => {}
@@ -652,7 +652,7 @@ impl AssemblyView {
                 let col_ws: Vec<f32> = columns.iter().map(|(_, c)| crate::ui::col_w(&table, &col_key(c), COL_W)).collect();
                 // Two-level header: feature name spanning its parameters.
                 let two_level = !columns.is_empty();
-                let mut hrow = h_flex().items_start().border_l_1().border_color(grid).child(head(name_w).relative().h(noshape_ui::md(ROW_H) * if two_level { 2. } else { 1. }).child("Name").child(grip("name", NAME_W)));
+                let mut hrow = h_flex().items_start().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().h(noshape_ui::md(ROW_H) * if two_level { 2. } else { 1. }).child("Name").child(grip("name", NAME_W)));
                 let mut i = 0;
                 while i < columns.len() {
                     let t = columns[i].1.target;

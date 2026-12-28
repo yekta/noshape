@@ -4,9 +4,9 @@
 
 use crate::assets;
 use crate::theme::p;
-use gpui_kit::component::button::Button;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::tooltip::Tooltip;
-use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -1044,7 +1044,7 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
         .h(noshape_ui::item_height(32.))
         .px(noshape_ui::spaced(10.))
         .gap(px(after))
-        .rounded(px(noshape_ui::t().radius.control))
+        .rounded(px(noshape_ui::t().tool.radius))
         .bg(pal.search_fill)
         .hover(|d| d.bg(pal.border))
         .cursor_pointer()
@@ -1392,6 +1392,42 @@ pub fn written_sign(classic: &'static str, ink: impl Into<Hsla>) -> AnyElement {
     if noshape_ui::floating() { glyph(name, noshape_ui::t().size.icon_small, ink).into_any_element() } else { classic.into_any_element() }
 }
 
+/// A key of the tool search: one of a found tool's, or of those that open it.
+pub fn finder_key(name: impl Into<SharedString>) -> Div {
+    div()
+        .px(noshape_ui::spaced(3.))
+        .h(noshape_ui::text_line(18.))
+        .flex()
+        .items_center()
+        .border_1()
+        .border_color(noshape_ui::role::border_control())
+        .rounded(px(noshape_ui::t().radius.small))
+        .bg(noshape_ui::role::surface_quiet())
+        .map(noshape_ui::key_chip)
+        .text_size(noshape_ui::text_step(11.))
+        .text_color(p().text)
+        .child(name.into())
+}
+
+/// The foot of the tool search: the keys that open it, then its setting, `highlight`, and its help together at the end.
+pub fn finder_help(highlight: Stateful<Div>) -> Div {
+    h_flex()
+        .h(noshape_ui::md(34.))
+        .px(noshape_ui::spaced(5.))
+        .gap(noshape_ui::spaced(2.))
+        .bg(noshape_ui::role::surface_well())
+        .map(noshape_ui::finder_foot)
+        .text_size(noshape_ui::text_step(12.))
+        .text_color(p().text_muted)
+        .child("Return to this dialog at any time by pressing")
+        .child(div().w(noshape_ui::spaced(3.)))
+        .child(finder_key("alt/⌥").debug_selector(|| "tool-search-key".into()))
+        .child(finder_key("c"))
+        .child(div().flex_1())
+        .child(noshape_ui::toggle_inline(highlight.text_size(noshape_ui::text_step(12.))).debug_selector(|| "tool-search-highlight".into()))
+        .child(help_mark(noshape_ui::role::icon_help_faint()).flex_none().ml(noshape_ui::spaced(6.)))
+}
+
 /// The "?" at the foot of a dialog or panel, `grey` in Classic.
 pub fn help_mark(grey: impl Into<Hsla>) -> Div {
     div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, grey))
@@ -1503,6 +1539,18 @@ pub fn rail_error_mark(cx: &App) -> Div {
 /// drawn) went to the row instead.
 pub fn hover_reveal<E: InteractiveElement + Styled>(el: E, group: impl Into<SharedString>) -> E {
     el.opacity(0.).group_hover(group, |s| s.opacity(1.))
+}
+
+/// The eye of a list's row that was a library's button (it still is in Classic), its last child. `room` is what the row keeps
+/// free at its right.
+pub fn row_eye(id: impl Into<ElementId>, hidden: bool, room: impl Into<Pixels>, tip: Option<&'static str>, on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> AnyElement {
+    let sign = assets::icon_path(if hidden { "eye-off" } else { "eye" });
+    if !noshape_ui::floating() {
+        let eye = noshape_ui::icon_square(Button::new(id).icon(Icon::empty().path(sign)).ghost().xsmall(), 20., 20.);
+        return eye.when_some(tip, |b, tip| b.tooltip(tip)).on_click(on_click).into_any_element();
+    }
+    let sign = svg().path(sign).size(noshape_ui::glyph_step(14.)).text_color(p().text);
+    noshape_ui::row_end(div().id(id), px(0.), room, sign).when_some(tip, |d, t| d.tooltip(tooltip(t))).on_click(on_click).into_any_element()
 }
 
 /// Onshape's panel dialogs (Mass properties, Isolate, Named views, Section

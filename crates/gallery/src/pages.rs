@@ -293,7 +293,7 @@ fn details() -> Vec<Div> {
     let cells = |values: [&'static str; 3]| values.map(|value| div().flex_1().px(px(t().space.sm)).child(value));
     let table = div()
         .v_flex()
-        .child(table_top(div().h_flex().h(px(t().size.control)).bg(table_head(gpui_kit::transparent_black()))).font_weight(medium()).children(cells(["Item", "Quantity", "Part number"])))
+        .child(table_names(div().h_flex().h(px(t().size.control)).bg(table_head(gpui_kit::transparent_black()))).font_weight(medium()).children(cells(["Item", "Quantity", "Part number"])))
         .children([["1", "2", "PRT-0001"], ["2", "8", "PRT-0002"], ["3", "1", "ASM-0001"]].into_iter().enumerate().map(|(i, values)| table_row(div().h_flex().h(px(t().size.control)), i == 0).children(cells(values))));
     let tips = flow()
         .items_start()

@@ -684,7 +684,7 @@ impl PartStudioView {
             .bg(crate::theme::p().table_header)
             .border_1()
             .border_color(grid)
-            .map(|d| noshape_ui::table_title(d, grid))
+            .map(noshape_ui::table_name)
             // ⌄ folds the table; ⋯ = Copy table only (live part-studio/562).
             .child(
                 div()
@@ -766,8 +766,10 @@ impl PartStudioView {
             .collect();
         let columns = h_flex()
             .id("pvar-columns")
+            .debug_selector(|| "pvar-columns".into())
             .border_l_1()
             .border_color(grid)
+            .map(noshape_ui::table_top)
             .children(header_cells)
             // The guide follows the pointer (at least the minimum width); the width applies on release.
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<VarColDrag>, _, cx| {
@@ -952,9 +954,9 @@ impl PartStudioView {
                                 .debug_selector(|| format!("pvar-result-{k}"))
                                 .absolute()
                                 .top_0()
+                                .bottom(noshape_ui::hairline())
                                 .left_0()
                                 .w(px(ws[2] - 1.))
-                                .h(noshape_ui::md(33.))
                                 .flex()
                                 .items_center()
                                 .pl(noshape_ui::field_side(6.))
@@ -1639,7 +1641,7 @@ impl PartStudioView {
         }
         let cell = || div().w(noshape_ui::length::column()).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::field_side(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.));
         let badge = div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_strong()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).child(usages.len().to_string());
-        let mut out = section.child(h_flex().border_l_1().border_color(grid).child(cell().bg(crate::theme::p().table_header).map(noshape_ui::column_title).gap(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).child("Usages").child(badge)));
+        let mut out = section.child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(cell().bg(crate::theme::p().table_header).map(noshape_ui::column_title).gap(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).child("Usages").child(badge)));
         for u in usages {
             out = out.child(h_flex().border_l_1().border_color(grid).child(cell().child(div().truncate().child(u))));
         }
@@ -1681,7 +1683,7 @@ impl PartStudioView {
             .border_b_1()
             .border_l_1()
             .border_color(grid)
-            .map(|d| noshape_ui::table_title(d, grid))
+            .map(noshape_ui::table_name)
             .child(
                 div()
                     .id(SharedString::from(format!("cfg-fold-{iid}")))
@@ -1901,7 +1903,7 @@ impl PartStudioView {
                     .collect();
                 let input_name = input.name.clone();
                 if columns.is_empty() {
-                    section = section.child(h_flex().border_l_1().border_color(grid).child(head(name_w).relative().child(first).child(crate::ui::col_grip(&table, "name", NAME_W))));
+                    section = section.child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child(first).child(crate::ui::col_grip(&table, "name", NAME_W))));
                 } else {
                     let mut groups = h_flex();
                     let mut params = h_flex();
@@ -1920,6 +1922,7 @@ impl PartStudioView {
                         h_flex()
                             .border_l_1()
                             .border_color(grid)
+                            .map(noshape_ui::table_top)
                             .child(div().w(px(name_w)).h(noshape_ui::md(ROW_H) * 2.).relative().flex_none().flex().items_center().map(noshape_ui::column_title).border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).text_size(noshape_ui::text_step(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W)))
                             .child(v_flex().child(groups).child(params)),
                     );
@@ -2581,7 +2584,7 @@ impl PartStudioView {
             .bg(crate::theme::p().table_header)
             .border_1()
             .border_color(noshape_ui::role::border_field())
-            .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_field())))
+            .map(noshape_ui::table_name)
             .child(h_flex().flex_1().min_w_0().gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).child(div().text_color(pal.text).child("Properties for")).child(part_menu))
             .child(add_menu)
             .children(more);
@@ -2657,7 +2660,7 @@ impl PartStudioView {
                 }))
             })
         };
-        let mut head = h_flex().border_l_1().border_color(grid);
+        let mut head = h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top);
         for i in &inputs {
             head = head.child(cell().map(noshape_ui::column_title).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).child(div().truncate().child(crate::ui::user_text(i.name.clone()))));
         }
@@ -3341,7 +3344,7 @@ impl PartStudioView {
                 .bg(crate::theme::p().table_header)
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_field())))
+                .map(noshape_ui::table_name)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title))
                 .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(format!("({shown}/{count})")))
@@ -3354,7 +3357,7 @@ impl PartStudioView {
                 .bg(crate::theme::p().table_header)
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_field())))
+                .map(noshape_ui::table_name)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title))
         };
@@ -3382,12 +3385,12 @@ impl PartStudioView {
             )
             .child(self.render_inspection_tools(cx))
             .child(section("Datums", n, n))
-            .child(h_flex().border_l_1().border_color(grid).children(letters.into_iter().map(|l| cell(l, true))))
+            .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).children(letters.into_iter().map(|l| cell(l, true))))
             .child(div().h(noshape_ui::spaced(8.)))
             .child(section("Characteristics", shown.len(), chars.len()).child(self.render_characteristics_tools(cx)))
             // Hovering a cell darkens its row's Type cell and its column's
             // header (live psb/tl-99a).
-            .child(h_flex().border_l_1().border_color(grid).children(["Type", "Nominal value", "Tolerance", "Upper limit", "Lower limit"].into_iter().enumerate().map(|(col, h)| {
+            .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).children(["Type", "Nominal value", "Tolerance", "Upper limit", "Lower limit"].into_iter().enumerate().map(|(col, h)| {
                 let hot = self.ui.insp.hover_cell.is_some_and(|(_, c)| c == col);
                 cell(h.to_string(), true).when(hot, |d| d.bg(noshape_ui::pointed(noshape_ui::role::part_studio_inspected())))
             })))

@@ -439,17 +439,16 @@ impl Render for OsSelect {
                     noshape_ui::dropdown_box(div().id("os-select-search"), self.height, true, true, false)
                         .child(noshape_ui::dropdown_search(Input::new(st).appearance(false).text_size(px(noshape_ui::t().font.size.body))))
                         .when(!self.query.is_empty(), |d| {
+                            let t = noshape_ui::t();
+                            let cell = div().id("os-select-clear");
+                            let cell = if noshape_ui::floating() {
+                                crate::os_ui::field_x(cell, t.size.border, t.space.sm)
+                            } else {
+                                let cell = cell.size(noshape_ui::length::glyph_xl()).mr(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.));
+                                cell.flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("ui-clear", 11., accent))
+                            };
                             d.child(
-                                div()
-                                    .id("os-select-clear")
-                                    .size(noshape_ui::length::glyph_xl())
-                                    .mr(noshape_ui::spaced(1.))
-                                    .mb(noshape_ui::spaced(1.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .cursor_pointer()
-                                    .map(|d| if noshape_ui::floating() { crate::os_ui::query_x(d) } else { d.child(crate::ui::glyph("ui-clear", 11., accent)) })
+                                cell
                                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                         if let Some(st) = &this.search {
                                             st.update(cx, |s, cx| s.set_value("", window, cx));

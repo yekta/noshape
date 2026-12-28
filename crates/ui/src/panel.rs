@@ -20,7 +20,7 @@ pub fn panel() -> Div {
 /// The bar of tools over the 3D view.
 pub fn toolbar() -> Div {
     let t = t();
-    panel().flex_row().items_center().joined().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.space.sm))
+    panel().flex_row().items_center().joined().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.tool.room)).rounded(px(t.tool.bar_radius))
 }
 
 pub fn toolbar_separator() -> Div {

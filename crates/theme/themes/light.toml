@@ -216,6 +216,7 @@ md = 8
 lg = 12
 xl = 16
 full = 999
+mark = 3
 small = "radius.sm"
 control = "radius.md"
 least = "radius.md"
@@ -286,7 +287,7 @@ drop-end = "glyph.dot-lg"
 control = "size.md.height"
 control-small = "size.sm.height"
 row = "size.md.height"
-toolbar = "size.md.height + space.sm + space.sm"
+toolbar = "size.md.height + tool.room + tool.room"
 rail = "size.md.height + space.sm + space.sm"
 icon-small = "size.sm.icon"
 icon = "size.md.icon"
@@ -672,6 +673,9 @@ rest-arrow = "button.off"
 
 [tool]
 weight = "font.weight.medium"
+radius = "radius.sm"
+room = 6
+bar-radius = "tool.radius + tool.room"
 label-gap = 6
 icon-room = 2
 label-left = "space.sm"

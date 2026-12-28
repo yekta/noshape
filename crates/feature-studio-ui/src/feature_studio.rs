@@ -1147,7 +1147,7 @@ impl FeatureStudioView {
             .px(noshape_ui::room(8.))
             .flex()
             .items_center()
-            .rounded(px(noshape_ui::t().radius.control))
+            .rounded(px(noshape_ui::t().tool.radius))
             .bg(pal.accent)
             .cursor_pointer()
             .text_size(noshape_ui::text_step(12.))
@@ -1190,7 +1190,7 @@ impl FeatureStudioView {
             let c = cell.clone();
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
-        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
+        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().tool.radius)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
         let cell = |id: SharedString| tool(id, false);
         let pos = self.editor.read(cx).cursor_position();
         let symbols = outline_of(self.editor.read(cx));
@@ -2125,7 +2125,7 @@ impl FeatureStudioView {
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
         // Toolbar cells: 32 px, transparent, `#d7d7d7` hover (live toolbar tooltips list).
-        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
+        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().tool.radius)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
         let cell = |id: SharedString| tool(id, false);
         let tools_anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         // Fit-to-width stage, re-picked from the last frame's layout; the toolbar is a cached slice: it is the one
@@ -2330,7 +2330,7 @@ impl FeatureStudioView {
                     .gap(px(noshape_ui::icon_gap(6.)))
                     .border_1()
                     .border_color(noshape_ui::role::border_control())
-                    .rounded(px(noshape_ui::t().radius.control))
+                    .rounded(px(noshape_ui::t().tool.radius))
                     .cursor_pointer()
                     .map(noshape_ui::split_box)
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
