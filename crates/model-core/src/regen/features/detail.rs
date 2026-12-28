@@ -1577,7 +1577,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         }
         // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
         // try 0.5 of its 1.06 s).
-        if v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() {
+        if v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius, None).is_ok() {
             continue;
         }
         // (A round OCCT leaves in several faces is built as rolling balls below: OCCT's as built, not finished.)
@@ -1631,6 +1631,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         } else {
             (if lines_overflow { k::without_blend_retries(occt) } else { occt() }, None)
         };
+        // (For the rolling balls below, which hold a round to its faces where overflow is off.)
+        let reuse = first.is_err() && ev.bool("allowEdgeOverflow") && made.as_ref().is_some_and(|m| m.done(edges.len()));
         let first = match first {
             Err(_) if lines_overflow && !propagate && edges.len() == 1 && super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok() => continue,
             Err(_) if lines_overflow && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
@@ -1651,11 +1653,11 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
             // A chain OCCT can't end where its free ends run into a wall: rolling balls, run on and trimmed by the faces
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
-            // tools made beside OCCT's try were given up when it failed.) (Not again at a V corner, tried before OCCT:
+            // tools made beside OCCT's try, where all were done when it failed.) (Not again at a V corner, tried before OCCT:
             // c2-impeller-loft's Fillet Flansch zum Stroemungskanal, 100 ms twice.)
             // A chain turning from convex to concave: the concave edges' balls too, their tools added (asm-scissor-lift's
             // Studio 9cbb0e Fillet 2).
-            Err(_) if !width && !v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() => continue,
+            Err(_) if !width && !v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius, made.take().filter(|_| reuse)).is_ok() => continue,
             // A wall thinning to a zero-angle cusp between a convex and a concave pick: the concave rounds first, on the
             // wall raised past the plate (asm-scissor-lift's Studio 9cbb0e Fillet 18).
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
