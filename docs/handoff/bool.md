@@ -2,12 +2,12 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 03:02 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 03:45 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 03:02 UTC)
+## RESUME HERE (12-28 03:45 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
-00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack dad756b5de** (code 401cbdf620) (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
+00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
    - Its kernel and brep tests: unit bool-stk5 on ymini2 (c2/stk/again.sh -> c2/stk/mac.out "STK END"), queued; NOTHING has run yet.
@@ -15,12 +15,14 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      728 others: all as in the test's table (python3 c2/ss/exp.py c2/ss/hm/res.tsv). Against the sealed hollows alone (c.py c2/ss/hm/res.tsv
      c2/seal/hm2/res.tsv s) 49 differ: 46 walls the slab route lost, right in the stack, and three that go from Ok to an error, ruled right by the
      lead 12-28: neck-to-a-folding-block faces 0, 2, 5 at 1 mm outward (1.19 mm3 left of two 40 mm blocks; seen Ok in the driver only).
-   - SLOWER, MENDED BUT NOT BUILT: three-blocks at 2 mm outward (faces 0, 2, 5, 22), 3.4 -> 7.7 s of processor time, same bodies: the sheets are tried,
-     refused, and the search for unneeded ones (mark_dead) put 375,000 points on the box round the part, then found none to leave out. 401cbdf620
-     skips that box and stops where every face sees out. Measure again: python3 c2/seal/slow7.py with ws.ss2 for ws.ss (n = ws.g).
-   - The 211 private Shells, this machine's one core: /root/tmp/bool/ss/res.tsv against /root/tmp/bool/seal2/res.tsv (c2/ss/c.py, key s), "SS END". A row
-     "none" only ran into the 100 s clock limit: bool-ssagain runs those again in both programs by processor time -> /root/tmp/bool/ss/again.tsv,
-     c2/ss/again.out "AGAIN END". Judge none before that.
+   - SLOWER, MENDED BUT NOT BUILT: three-blocks at 2 mm outward (3.4 -> 7.7 s of processor time) and blocks-with-voids_17_o2 (2.90 -> 3.56), same
+     bodies. 401cbdf620 (mark_dead) and 917f086ebc (walls_past and cut_lost_wall load each body once) are for that. THE LEAD'S RULE FOR LANDING, by
+     processor time in turns: same body, right in both: at most 20 % slower or under 0.1 s; a body that was wrong before may take longer, named in the
+     ticket. Still too slow: a cheap test that no sheet is needed. Unit bool-rule (c2/ss2/rule.out "RULE END", rule.tsv: no OVER, every DIFFERS named).
+   - The 211 private Shells on ws.ss: 207 as the sealed hollows'; two new Oks, both right by points; two crashed ONLY because the driver lacked
+     shell_smooth.cpp (c2/slit/build.sh now links it and refuses a driver with functions missing): unit bool-two -> c2/ss2/two.out "TWO END",
+     wanted: the first Ok with 44 faces, the second an error as now. Not counted as passed before that. Run all 211 again on ws.ss2.
+   - When it lands: neck-to-a-folding-block faces 0, 2, 5 go into the ticket on main (dad756b5de has the text).
    - THE SLOW REFUSAL (the screws' 1 mm Shell, c2/rnd/s2.*) IS FOUND: 27 of its 35 s of processor time were up to 87,000 exact point-in-face
      tests on one narrow strip (the stack's own search, not on main or in a release). da9340deaf asks the face's outline first from the
      third grid on; the two coarse grids stay exact, so other faces get the same points.
@@ -36,10 +38,23 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    - NONE OF THE FOUR LAST COMMITS IS BUILT YET: unit bool-ss2 (c2/ss2/go.sh, source ss2/src -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3,
      "HOL2 DONE", "SS2 END") builds on spark after 03:50, when the recordings there are done, and runs every made-up Shell again. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
-     bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on 401cbdf620.
-   - THE GOGGLES' SMALL OVERLAPS: 308 recorded pairs came back empty (115 OCCT's, 193 our own Boolean's; until now only 106 were asked again,
-     with 250 random points). c2/ovl/ovs.cpp asks by points along every edge and face. Unit bool-ovl2, after bool-ss2's build, here only:
-     c2/ovl/all2.log "OVL2 END", all2.out; it stops if it doesn't find the two known pairs.
+     bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on 917f086ebc.
+   - Order (lead 12-28 03:03): sealed hollows' gate and landing, then this stack, then the leftover picks, then core's parked/core-corners (one stack, for my gate).
+00a2. THE GOGGLES' MISSED OVERLAPS, DESIGN (lead 12-28; nothing coded). OCCT's common hands out whole pieces of solids: one open edge anywhere in the pieces inside
+   leaves the body unsplit, so the ENTIRE overlap is lost, no error. That fits both known pairs (read in its source; to be shown by the probe).
+   - PROBE FIRST: c2/ovl/why.cpp, unit bool-why (after bool-ss2's small build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
+     w-ca61-t.out: the merged edges by name, dropped crossings, faces whose pieces don't add up, open edges inside, and the pieces sewn at 1 to 50 um.
+     It has not been compiled yet: "WHY NO BUILD" = mend it. bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out).
+   - (1) TELL: where two faces cross at an angle, inside both, the two bodies share material and the crossing is an edge of any right result (two bodies). So
+     a section edge missing from the result = wrong; costs next to nothing and sees thin strips. With it 0055's points per face, for lost crossings.
+   - (2) MEND, each try judged by (1) and by volume: copies with tolerances brought down (finds the first pair, 1,196.13 mm3); then the pieces inside
+     the other, by points, sewn to a closed valid body from the same intersection (only if the probe shows they close). Halving and fuzzy values don't help.
+   - (3) Else Interference names the pair as overlapping, not computed; never "apart". A Cut or Union that would go from Ok to Error: the lead first.
+00a3. THE 52 RIMS (CUT-HOLE-RIM-TWO-EDGES): CAUSE FOUND, FIX CODED, NOT BUILT, NO TEST: parked/bool-rim2 9307ef983f (on main). The hole (9, -4.5) alone, main of 12-27:
+   OCCT starts the rim 3.4 degrees beside the seam and closes with a two-point chord, 0.0013 mm off the wall, at 0.0296 rad to the rim, so join_loop_pieces
+   leaves it. Now chord_on_faces makes the faces' true curve there and the pieces join; saved documents (legacy topology) keep theirs. TO DO: a test
+   (the lofted body of features_c.rs "the_round_rims_of_many_dimples…"; the 8 holes of the ticket: one edge a rim, volume as before; its picks become exactly 13),
+   build, 52 holes: 106 edges as live, then the full gate. Tools: c2/rim2/ex.py, tan.py.
 00b. LINEAR RAIL (-70 0 4.675) 1 mm inward: ITS NEW OK IS RIGHT (Error in 0.4.115-0.4.118 on Macs, Ok since 0.4.119, 3,081.6719 mm3). By
    points: all 19 missing are nearest the rim of the opened hole's floor (r 3, z 3) and lie outside the hole's opened wall (r > 3), where no
    wall belongs; the 8 extra are corners where two offset faces meet.
@@ -171,8 +186,9 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
 
 ## WAITING UNITS (start nothing twice)
-- bool-g55e (bool-g55c is dead, never use go4): 0055's gate, see 0b. Every changed body by points; the share of
-  "boolean.joined" under 5 %; unions still unlike go into the ticket by name. Then feature_times, the lead installs.
+- bool-g55e (bool-g55c is dead, never use go4): 0055's gate, see 0b. Script finished 12-28: new parts joined (the join check under 5 % of OCCT-made unions'
+  processor time, g55-joined.py) and times0-7 (feature_times, all documents), and g55-verdict.py ends it with GATE55 GREEN or NOT GREEN by part.
+  Both scripts pass their own planted cases; the parts themselves have not run. Unions still unlike go into the ticket by name; the lead installs.
 - bool-pv: 1,688 picks of the stack on vibe2 after it, c2/pv/go.out "PV END", pv/cmp.txt. No Ok of v0.4.117 lost; the
   five sprockets stay Ok; loftmir 2 mm stays an error unless live2 confirms it.
 - bool-gouts: bool-outside's gate after 0055's, c2/gate/outs.out. bool-outsm: its Mac tests, c2/outs/mac3.out.
