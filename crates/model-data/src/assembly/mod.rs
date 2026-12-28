@@ -441,7 +441,7 @@ pub struct Mate {
     pub rotation_axis: u8,
     #[serde(default)]
     pub flip_primary: bool,
-    /// Tangent: the round part started behind the flat face, so unflipped it lies on that side (live asm41-tangent).
+    /// Tangent: live laid the pin behind the flat face, so unflipped it lies on that side (hm1228-asm-tangent-*).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub starts_inside: bool,
     #[serde(default)]
