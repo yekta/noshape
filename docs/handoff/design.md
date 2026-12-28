@@ -66,3 +66,8 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
 - 08:47: red24 green (tests and clippy of the finished four pieces). Pieces 1-3 alone failed on `band_to_edge` in main.rs: piecefix.py puts the
   new name in; tips now design-p1 `0ef022824d`, design-switch `d5b0211ad4`, design-even `fd9db960b6`. red25 starts with "clippy app of piece 3/2/1".
   Landing the four waits only for that and the comparison (parts 4-6, then part 1 again).
+- 09:06: comparison parts 4 and 5 are in (`earlyk.py` with 4 and 5): part 4 has 26, part 5 fewer than 40 runs with differences. Expected ones:
+  669,569-1049,599 (Release name), 432,291-445,301 / 572,472 (branch names in dark, to be confirmed). Not explained yet, look with cmpk.py:
+  977,332-985,426 and 977,675-985,769 (r-start-places, rel-settings, docs-account), t-drop-asm.dark 427,310, asm-menu-isolate + own3-isolate
+  .dark 494,298-560,393 (120 px), own2-fs-docs.light 338,167 (caret?), 3D views in ver-compare-no-differences, ver-linked-selective-update,
+  ver-merge-compare-base.light 04, r-context.light, ver-other-workspace-compare.dark 03. Part 6 runs since 09:04:37.
