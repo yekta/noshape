@@ -2,10 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 07:39 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 08:14 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 07:39 UTC)
+## RESUME HERE (12-28 08:14 UTC)
+NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
+A. BOOL-SEAL'S GATE: walk, pin (796 inward picks, none lost, 4 new Oks, all right by points: c2/seal/new4) and times (37 documents, 1,285 features, none
+   slower) are GREEN. Only pout is left (unit bool-early-pout -> c2/seal/gate/early-pout.log, "pout EARLY END" in early.out; waits in vibe2's queue).
+   Green -> rebase bool-coreg on main, land.sh, tell the lead (volumes changed by name: none; one Shell with 2 edges fewer, a PASS).
+B. THE SHELL STACK IS ONE BRANCH NOW: **parked/bool-stack2** ff3f1322ac (bool-newton stands on it) = bool-seal + the round hole + the stack + the jack's
+   change + the table, on main f583d9f943; g++-13 clean. Driver c2/vb/ws.st2. The 58 rows of the made-up table: 52 right by points and corrected; six
+   (blocks-with-voids 0 and 12, three-blocks 0 and 22) say "not right yet: SHELL-OUTWARD-TANGENT-OPENING" (new P3 ticket, main is wrong there too; live2
+   asked 07:49, also what an outward Shell opened at a void's face gives). Jack's change: 157 of 157 made-up and 44 of 47 private alike, 3 new Oks.
+   RUNNING: bool-st2 -> c2/ss2/st2.out ("SHC END", "ST2 END"; then python3 c2/ss2/cmpf2.py: 211 private + 248 made-up); bool-go4 -> c2/ss2/rule4.tsv,
+   go4.out "GO4 END" (time rule against ws.gg = bool-seal; a Shell right in both may be at most 20 % or 0.1 s slower; name the others); spark: bool-stk7 "STK END" (tests of ce0fc15f0b).
+   Left: 13655d43da6b7386 (new Ok, 18,620.09) by points with ovl/wall2; app.py, app2.py; corpora, feature_times, gate on vibe2; then land.
+   To the lead when it lands: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; the neck-to-a-folding-block faces 0, 2, 5; slower ones.
+C. NEW, parked/bool-keepvert 5305198c6c (core's note, MOVE-FACE-SESSION): our Boolean copies an argument's corner it has to widen instead of changing
+   it. Compiles (g++-13, -15); its test (bool_patterns::a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were) and the corpora are NOT RUN.
+D. GOGGLES ca6165a9 IS FOUND, in a probe (c2/ovl/chunk2.cpp, not in the product yet): both bodies as tight copies, the box they share halved wherever
+   common_agrees refuses OCCT's common: 8 boxes, 42 Booleans, 60 s of processor time; the pieces hold 306.80 of 307.17 mm3 on the same 16,666 lines.
+   common_agrees tries 5, 1 and 0.3 um beside a face now (c2/ovl/boolean-steps.cpp = parked/bool-sewn's boolean.cpp with it, not committed).
+   OPEN: OCCT's volume integral is off on two of the boxes (133.8 for about 97; 12.0 for 15.4; their mesh volumes are right: c2/ovl/vface). NEXT: a box
+   counts only if both volumes agree within 2 %, else halve it; try it on ca6165a9 (wanted 295.65) and de7b0b7f (1,196.13; its first cut leaves an
+   invalid half: cut elsewhere). Then common_in_boxes in boolean.cpp after "occt_sewn" fails: the pieces stay a compound, their volumes added.
+E. Disk (the lead): bool-loose is gone (parked/bool-lost); old drivers and dumps deleted, 82 -> 79 %. bool-newton and bool-soon hold different commits.
+F. Stopped, replaced by B: units bool-five, bool-jc5, bool-w13b, bool-go3; bool-whyt ended.
+
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    V0.4.120 IS TAGGED AND VIBE2'S SLOT IS MINE (the lead, 05:56): sealed hollows' gate first, then the Shell stack, then 0055's gate. Look at free memory
    before heavy parts (land queue and qa's takes run there too). 05:56: unit bool-sealbuild builds the gate's two programs (c2/seal/gate/build.out "BUILD END
@@ -28,20 +51,6 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    - Its tests: on SPARK, unit bool-stk7 (c2/stk/sp/go.sh, bool-soon on the new tip): build, shell, brep, kernel, a ticket each; build queued since 06:54
      -> c2/stk/mac.out "STK END", live sp/run.1. It still waited at 07:28 (the lead's order), so spark's files are now those of ce0fc15f0b (stack + jack, ee8ef3ce7a
      without its ticket rows); bool-soon stands there too; the folder on spark is still called stk-663d0711a2. If only the jack's two tests fail, land the stack alone. (The old tip's Shell part: 116 green, 1 failed, mended in 70cace8d55.)
-   - THE CONE'S 9,367.36 IS MENDED (b0c42d21eb): beside an opened face, the corner filler over a kept CONE stayed 1.5 walls tall; it ends at the cone's offset now
-     (within_cone_offset): 9,348.9073, 40 faces; by hand 9,348.9133 (c2/ovl/csi). Parts with a cone on ws.ss5: 31 private, 30 same + the known new Ok
-     2756e521fec08ecc; made-up ones, 146 so far, none differ. Unit bool-five: the rest and all 211 private -> c2/ss2/five.out "FIVE END"; python3 c2/ss2/cmpf.py.
-   - OPEN, LOOK AT THIS FIRST: 58 OF THE 728 MADE-UP SHELLS DIFFER FROM THE TABLE (c2/ss2/hm3 on ws.ss3; ws.ss had all as in the table), all Outside: block-with-void
-     faces 10-15, blocks-with-voids 44 rows, three-blocks faces 0 and 22 at 2 mm. Since b3538e6866/d78df86a6e a wall past the opening's plane stays. The table's rows are the
-     OLD body, cut off at the opened face's plane (block-with-void face 11, 1 mm: outer wall only up to y = 10 of 40; 2,617.58 -> 9,400.74), so the table is wrong there.
-     Points: unit bool-pt3 -> c2/ss2/pt3.out "PT3 END" (c2/ovl/wallo3 = an outward Shell by points, all shells, past the plane too; "missing"/"extra" must be 0). First eight:
-     six all right, BUT blocks-with-voids face 0 still misses wall past the plane (14 and 18 points, 1 and 2 mm): look at it (SHOW=12). Then new rows in expected.tsv
-     (bodies and shells counts from the new bodies), only for those right by points; ask live (REQUESTS) what an outward Shell opened at a void's face gives.
-     bool-go3 now runs the time rule on the OLD ws.ss3 (ss2/rule3.tsv): run it again on ws.ss5 at the end, or stop it (unit bool-go3) and start rule.py with ws.ss5.
-   - SLOWER, MENDED BUT NOT BUILT: three-blocks at 2 mm outward (3.4 -> 7.7 s of processor time) and blocks-with-voids_17_o2 (2.90 -> 3.56), same
-     bodies. 401cbdf620 (mark_dead) and 917f086ebc (walls_past and cut_lost_wall load each body once) are for that. THE LEAD'S RULE FOR LANDING, by
-     processor time in turns: same body, right in both: at most 20 % slower or under 0.1 s; a body that was wrong before may take longer, named in the
-     ticket. Still too slow: a cheap test that no sheet is needed. Unit bool-go3.
    - The 211 private Shells on ws.ss: 207 as the sealed hollows'; two new Oks, both right by points; two crashed ONLY because the driver lacked
      shell_smooth.cpp (c2/slit/build.sh now links it and refuses a driver with functions missing):
      asked again: 2756e521fec08ecc Ok, 44 faces, 32,253.1569 both ways; 26e07a19ca0a7133 and ea88061493ac8fb1 the two new Oks again (27,430.0132, 6,885.9738).
@@ -104,9 +113,6 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    - **parked/bool-groups 482d5486c2** (on main; its own gate): MOTOR-MOUNT-JACK 59/73 FACES. The same body, 11,142.1385 mm3; its seven oval hole walls stay in
      four pieces each, for unify is all or nothing and its fallback keeps every periodic pair apart. Now only the group that merges wrongly stays apart.
      Want 31 faces, as many as surfaces. Neither 59 nor 73 is likely live's: live2 asked 05:11 with made-up tubes (SHELL-TUBE-OVAL-HOLES).
-   - PROOF, here only: unit bool-ovc (c2/ovl/ov/go.sh) builds six drivers on spark after ws.ss2 -> ov/go.out: "OVC KNOWN" (de7b0b7f want 1,196.13; ca6165a9
-     about 190 mm3, or named), tubes a 6161.2958/12 faces, b 6893.0208/12, h 6123.2775/14, the jack at 1 mm 31 faces, "OVC TUBES", "OVC SEQ", all pairs,
-     "OVC END"; then python3 c2/ovl/ov/cmp.py. Drop common_of_pieces if it never gives a body. A pair that had a volume and is now only named: the lead first.
    - RIMS (CUT-HOLE-RIM-TWO-EDGES): a rim closed beside the seam with a two-point chord joins as the arc it stands for (chord_joint, rounded_chord). TO DO:
      the 52 holes give 106 edges as live (c2/rim2/ex.py, tan.py), then the full gate. A Cut or Union going Ok to Error: the lead.
 00a3. CORE'S STACK (parked/core-corners): ITS GATE IS QUEUED behind the sealed hollows' (unit bool-corn, c2/corn/gate.sh -> gate.out "CORN END"): cli-main of
@@ -169,10 +175,6 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    AFTER IT, P2: interference_misses takes over 2 min (qa checks 0.4.118). Pairs run one after the other, single empty commons take
    up to 76 s, and assembly/analysis.rs instance_interferences also computes pairs of ONE rigid instance and drops them. Plan: skip
    those, run pairs side by side, a cheap check for "really apart" before OCCT.
-   HALVING IS NO FIX (c2/ovl/sp.cpp, sq.cpp): ca6165a9 all pieces unsure or wrong; de7b0b7f tightened gives 1,196.13, but common
-   and rest miss 96 mm3 of the whole. Tightening vertices alone made it empty WITHOUT a warning.
-   FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
-   88,747 and 70,494 mm3 bodies. OCCT's common is empty and "valid"; right is 1,196.13 mm3, 10 faces (points: about 890 to 970).
    - Two vertices of the first body have a tolerance of 3.8 mm though they lie exactly on their edges' ends. With both bodies copied
      and tolerances tightened (ShapeFix_ShapeTolerance 1e-7, BRepLib::SameParameter, UpdateTolerances) OCCT finds the overlap, valid.
    - SMALL CASE from plain numbers (c2/ovl/sm.cpp): box (0,0,0)-(40,40,20) mm, its two vertices at x = 40, z = 20 with 1 mm
@@ -199,8 +201,8 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 
 ## WORKTREES (exactly three)
 - bool-coreg = branch bool-seal2 88b475e0a2: untouched while bool-sealmac and bool-seal's gate run.
-- bool-soon = detached 663d0711a2: clean until STK END; then bool-outmac moves it. The header links in c2/ball/inc, c2/g/inc, c2/g/inc2 point at it.
-- bool-newton = branch bool-shellstack 663d0711a2 (bool-jack, bool-sewn beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
+- bool-soon = detached ce0fc15f0b: clean until STK END; then bool-outmac moves it. The header links in c2/ball/inc, c2/g/inc, c2/g/inc2 point at it.
+- bool-newton = branch bool-stack2 ff3f1322ac (bool-shellstack, bool-jack, bool-sewn, bool-keepvert beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
 
 ## BRANCHES (all pushed)
 - **parked/bool-outside**: see 00a2; also BOOL-FOIL-LOSES-WALLS (tell psui) and SOLID-NEGATIVE-VOLUME (STATUS rows of c2/pile/late3.sh on spark decide

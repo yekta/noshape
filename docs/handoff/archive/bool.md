@@ -8076,3 +8076,26 @@ and OCCT takes >= 0.5 s there, time-boxed. Survey: the decline ranking above, or
      728 others: all as in the test's table (python3 c2/ss/exp.py c2/ss/hm/res.tsv). Against the sealed hollows alone (c.py c2/ss/hm/res.tsv
      c2/seal/hm2/res.tsv s) 49 differ: 46 walls the slab route lost, right in the stack, and three that go from Ok to an error, ruled right by the
      lead 12-28: neck-to-a-folding-block faces 0, 2, 5 at 1 mm outward (1.19 mm3 left of two 40 mm blocks; seen Ok in the driver only).
+
+## Taken out of the handoff 12-28 08:14 UTC (finished or replaced)
+   - THE CONE'S 9,367.36 IS MENDED (b0c42d21eb): beside an opened face, the corner filler over a kept CONE stayed 1.5 walls tall; it ends at the cone's offset now
+     (within_cone_offset): 9,348.9073, 40 faces; by hand 9,348.9133 (c2/ovl/csi). Parts with a cone on ws.ss5: 31 private, 30 same + the known new Ok
+     2756e521fec08ecc; made-up ones, 146 so far, none differ. Unit bool-five: the rest and all 211 private -> c2/ss2/five.out "FIVE END"; python3 c2/ss2/cmpf.py.
+   - OPEN, LOOK AT THIS FIRST: 58 OF THE 728 MADE-UP SHELLS DIFFER FROM THE TABLE (c2/ss2/hm3 on ws.ss3; ws.ss had all as in the table), all Outside: block-with-void
+     faces 10-15, blocks-with-voids 44 rows, three-blocks faces 0 and 22 at 2 mm. Since b3538e6866/d78df86a6e a wall past the opening's plane stays. The table's rows are the
+     OLD body, cut off at the opened face's plane (block-with-void face 11, 1 mm: outer wall only up to y = 10 of 40; 2,617.58 -> 9,400.74), so the table is wrong there.
+     Points: unit bool-pt3 -> c2/ss2/pt3.out "PT3 END" (c2/ovl/wallo3 = an outward Shell by points, all shells, past the plane too; "missing"/"extra" must be 0). First eight:
+     six all right, BUT blocks-with-voids face 0 still misses wall past the plane (14 and 18 points, 1 and 2 mm): look at it (SHOW=12). Then new rows in expected.tsv
+     (bodies and shells counts from the new bodies), only for those right by points; ask live (REQUESTS) what an outward Shell opened at a void's face gives.
+     bool-go3 now runs the time rule on the OLD ws.ss3 (ss2/rule3.tsv): run it again on ws.ss5 at the end, or stop it (unit bool-go3) and start rule.py with ws.ss5.
+   - SLOWER, MENDED BUT NOT BUILT: three-blocks at 2 mm outward (3.4 -> 7.7 s of processor time) and blocks-with-voids_17_o2 (2.90 -> 3.56), same
+     bodies. 401cbdf620 (mark_dead) and 917f086ebc (walls_past and cut_lost_wall load each body once) are for that. THE LEAD'S RULE FOR LANDING, by
+     processor time in turns: same body, right in both: at most 20 % slower or under 0.1 s; a body that was wrong before may take longer, named in the
+     ticket. Still too slow: a cheap test that no sheet is needed. Unit bool-go3.
+   - PROOF, here only: unit bool-ovc (c2/ovl/ov/go.sh) builds six drivers on spark after ws.ss2 -> ov/go.out: "OVC KNOWN" (de7b0b7f want 1,196.13; ca6165a9
+     about 190 mm3, or named), tubes a 6161.2958/12 faces, b 6893.0208/12, h 6123.2775/14, the jack at 1 mm 31 faces, "OVC TUBES", "OVC SEQ", all pairs,
+     "OVC END"; then python3 c2/ovl/ov/cmp.py. Drop common_of_pieces if it never gives a body. A pair that had a volume and is now only named: the lead first.
+   HALVING IS NO FIX (c2/ovl/sp.cpp, sq.cpp): ca6165a9 all pieces unsure or wrong; de7b0b7f tightened gives 1,196.13, but common
+   and rest miss 96 mm3 of the whole. Tightening vertices alone made it empty WITHOUT a warning.
+   FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
+   88,747 and 70,494 mm3 bodies. OCCT's common is empty and "valid"; right is 1,196.13 mm3, 10 faces (points: about 890 to 970).
