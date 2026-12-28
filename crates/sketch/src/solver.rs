@@ -2672,7 +2672,7 @@ impl Sketch {
 
     /// The corner point of the chamfer `line` is: a dimensioned construction line runs from it to each of the line's ends.
     /// Of an arc, the fillet's.
-    fn chamfer_corner_of(&self, line: EntityId) -> Option<EntityId> {
+    pub fn chamfer_corner_of(&self, line: EntityId) -> Option<EntityId> {
         if self.kind(line) == Some(EntityKind::Arc) && self.radius_dimensioned(line) {
             return self.fillet_corner_of(line);
         }

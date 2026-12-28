@@ -710,7 +710,36 @@ pub fn shared_glyph_id(p: EntityId) -> ConstraintId {
 
 /// The shared point of a shared-point glyph id.
 pub fn shared_glyph_point(c: ConstraintId) -> Option<EntityId> {
-    (c.0 & 0xE000_0000 == SHARED_GLYPH_BASE).then_some(EntityId(c.0 & !SHARED_GLYPH_BASE))
+    match c.0 & 0xE000_0000 {
+        SHARED_GLYPH_BASE => Some(EntityId(c.0 & !SHARED_GLYPH_BASE)),
+        CHAMFER_GLYPH_BASE => Some(EntityId(c.0 & !CHAMFER_GLYPH_BASE)),
+        _ => None,
+    }
+}
+
+/// Glyph ids of the second Coincident at a sketch chamfer's end: live ties the distance line and the chamfer line each
+/// to the shortened side there.
+const CHAMFER_GLYPH_BASE: u32 = 0x8000_0000;
+
+/// The curves joined by a shared point's glyph `c`, the one that keeps the point first.
+fn shared_glyph_curves(sk: &Sketch, c: ConstraintId) -> Vec<EntityId> {
+    let Some(p) = shared_glyph_point(c) else { return Vec::new() };
+    let Some((_, curves)) = shared_ends(sk).into_iter().find(|(q, _)| *q == p) else { return Vec::new() };
+    let Some([distance, chamfer]) = chamfer_end(sk, &curves) else { return curves };
+    let apart = if c == shared_glyph_id(p) { chamfer } else { distance };
+    let mut on: Vec<EntityId> = curves.into_iter().filter(|e| *e != apart).collect();
+    on.sort_by_key(|e| [distance, chamfer].contains(e));
+    on
+}
+
+/// The distance line and the chamfer line of a sketch chamfer whose end `curves` share.
+fn chamfer_end(sk: &Sketch, curves: &[EntityId]) -> Option<[EntityId; 2]> {
+    if curves.len() < 3 {
+        return None;
+    }
+    let distance = curves.iter().rev().copied().find(|e| sk.entity(*e).is_some_and(|e| e.construction && e.kind() == EntityKind::Line))?;
+    let chamfer = curves.iter().rev().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line) && sk.chamfer_corner_of(*e).is_some())?;
+    Some([distance, chamfer])
 }
 
 /// Points tied by Coincidents, each with the first drawn of its group: with Show constraints on they share one strip of
@@ -765,11 +794,12 @@ fn move_text_box(sk: &mut Sketch, points: &[(EntityId, DVec2)], d: DVec2) {
     let _ = sk.drag(&handles);
 }
 
-fn split_shared(data: &mut SketchData, p: EntityId) -> bool {
-    let Some((_, curves)) = shared_ends(&data.sketch).into_iter().find(|(q, _)| *q == p) else { return false };
+fn split_shared(data: &mut SketchData, c: ConstraintId) -> bool {
+    let Some(p) = shared_glyph_point(c) else { return false };
+    let curves = shared_glyph_curves(&data.sketch, c);
     let mut changed = false;
-    for c in curves.into_iter().skip(1) {
-        changed |= data.sketch.split_point(p, c).is_ok();
+    for e in curves.into_iter().skip(1) {
+        changed |= data.sketch.split_point(p, e).is_ok();
     }
     changed
 }
@@ -10559,11 +10589,14 @@ impl SketchEditor {
                 continue;
             }
             let Some(anchor) = glyph_anchor(sk, p) else { continue };
-            let cid = shared_glyph_id(p);
-            let offset = data.glyph_offsets.get(&glyph_key(cid, p)).map(|o| DVec2::new(o[0], o[1]));
             let external = curves.iter().all(|c| sk.entity(*c).is_some_and(|x| x.external));
             let at = out.iter().position(|g| g.entity == p).unwrap_or(out.len());
-            out.insert(at, GlyphInfo { constraint: cid, icon: "coincident", entity: p, anchor, on_point: true, offset, external, copy: false, inert: false });
+            // Two at a sketch chamfer's end, the distance line's and the chamfer line's (live2 hm1228-sk-chamfertiles).
+            let second = chamfer_end(sk, &curves).map(|_| ConstraintId(CHAMFER_GLYPH_BASE | p.0));
+            for (i, cid) in std::iter::once(shared_glyph_id(p)).chain(second).enumerate() {
+                let offset = data.glyph_offsets.get(&glyph_key(cid, p)).map(|o| DVec2::new(o[0], o[1]));
+                out.insert(at + i, GlyphInfo { constraint: cid, icon: "coincident", entity: p, anchor, on_point: true, offset, external, copy: false, inert: false });
+            }
         }
         out
     }
@@ -10738,8 +10771,8 @@ impl SketchEditor {
                 changed |= unlink_used(data, e);
                 continue;
             }
-            if let Some(p) = shared_glyph_point(c) {
-                changed |= split_shared(data, p);
+            if shared_glyph_point(c).is_some() {
+                changed |= split_shared(data, c);
                 continue;
             }
             if data.sketch.remove_constraint(c).is_ok() {
@@ -10814,8 +10847,8 @@ impl SketchEditor {
             data.sketch.solve();
             return true;
         }
-        if let Some(p) = shared_glyph_point(cid) {
-            if !split_shared(data, p) {
+        if shared_glyph_point(cid).is_some() {
+            if !split_shared(data, cid) {
                 return false;
             }
             data.sketch.solve();
@@ -12059,9 +12092,9 @@ impl SketchEditor {
                 let masters = constraint_masters(&c.kind, &data.sketch);
                 hover_roles.extend(c.kind.entities().into_iter().filter(|e| !masters.contains(e)).map(|e| (e, false)));
                 hover_roles.extend(masters.into_iter().map(|e| (e, true)));
-            } else if let Some(p) = shared_glyph_point(c) {
+            } else {
                 // A shared point's glyph: the curves meeting there.
-                hover_roles.extend(shared_ends(&data.sketch).into_iter().filter(|(q, _)| *q == p).flat_map(|(_, c)| c).map(|e| (e, false)));
+                hover_roles.extend(shared_glyph_curves(&data.sketch, c).into_iter().map(|e| (e, false)));
             }
         }
         if !hover_roles.is_empty() {
@@ -12413,8 +12446,8 @@ impl SketchEditor {
             for cid in constraints.iter().chain(self.hover_constraint.iter()) {
                 if let Some(e) = use_glyph_entity(*cid) {
                     v.push(e);
-                } else if let Some(p) = shared_glyph_point(*cid) {
-                    v.extend(shared_ends(&data.sketch).into_iter().filter(|(q, _)| *q == p).flat_map(|(_, c)| c));
+                } else if shared_glyph_point(*cid).is_some() {
+                    v.extend(shared_glyph_curves(&data.sketch, *cid));
                 } else if let Some(c) = data.sketch.constraint(*cid) {
                     v.extend(c.kind.entities());
                 }
@@ -25967,6 +26000,33 @@ mod tests {
         let to = v(-0.1167548, 0.0180364);
         drag(&mut ed, &mut d, v(-0.1125, 0.0225), to);
         assert!(has(&d, to) && has(&d, a) && has(&d, c), "the corner under the pointer, the far ends as they were: {:?}, {:?}", points(&d), d.sketch.constraints().map(|c| &c.kind).collect::<Vec<_>>());
+    }
+
+    /// Live2 hm1228-sk-chamfertiles t1: two Coincident tiles at each end of a sketch chamfer, the distance line's with the
+    /// side and the chamfer line's with it; each deleted by itself.
+    #[test]
+    fn a_chamfers_ends_show_two_coincidents_each() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        for p in [v(-0.05, 0.02), v(-0.01, 0.02), v(-0.01, 0.06)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Chamfer);
+        click(&mut ed, &mut d, v(-0.01, 0.02));
+        assert!(ed.commit_corner(&mut d).changed);
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        let end = d.sketch.pick(v(-0.015, 0.02), PX).expect("the chamfer's end");
+        let at = |ed: &SketchEditor, d: &SketchData| ed.constraint_glyphs(d).into_iter().filter(|g| g.entity == end && g.icon == "coincident").map(|g| g.constraint).collect::<Vec<_>>();
+        let tiles = at(&ed, &d);
+        let on: Vec<Vec<bool>> = tiles.iter().map(|c| shared_glyph_curves(&d.sketch, *c).iter().map(|e| d.sketch.entity(*e).unwrap().construction).collect()).collect();
+        assert_eq!(on, [vec![false, true], vec![false, false]], "the side with the distance line, then with the chamfer line");
+        assert_eq!(tiles.iter().filter_map(|c| shared_glyph_point(*c)).collect::<Vec<_>>(), [end, end]);
+        assert!(ed.delete_constraint(&mut d, tiles[1]));
+        assert_eq!(at(&ed, &d), tiles[..1], "the distance line stays joined");
     }
 
     /// Live cd463-fillet-arc-end-probe s53: a filleted corner dragged out by itself: its arc comes along, so the corner takes

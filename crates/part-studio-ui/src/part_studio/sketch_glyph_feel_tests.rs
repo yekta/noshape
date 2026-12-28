@@ -969,6 +969,21 @@ fn a_points_three_tiles_stand_22_px_apart(cx: &mut TestAppContext) {
     assert!(tiles.len() == 3 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
 }
 
+/// Live2 hm1228-sk-chamfertiles t1: two tiles at each end of a sketch chamfer, 33 and 11 px left of it and 22 above.
+#[gpui::test]
+fn a_chamfers_end_has_two_tiles(cx: &mut TestAppContext) {
+    let tiles = tiles_round_a_point(cx, "glyph-chamfer-end", |sk| {
+        let level = sk.add_line(DVec2::new(-0.03, 0.009), DVec2::new(0.012, 0.009));
+        let corner = sk.endpoints(level).unwrap().1;
+        let top = sk.add_point(DVec2::new(0.012, 0.04));
+        sk.add_line_between(corner, top).unwrap();
+        sk.chamfer_corner(corner, 0.005, 0.005).unwrap();
+        sk.endpoints(level).unwrap().1
+    });
+    let live = [-33.0, -11.0].map(|x| DVec2::new(x, -22.0));
+    assert!(tiles.len() == 2 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
+}
+
 /// Live2 hm1225-rare-edit s115 (both takes, Show constraints on), hm1228-sk-chamfertiles: a sketch chamfer's corner is
 /// three points tied by Coincidents, one strip of five tiles; a press on the chamfer line 10 px left of and 8 px above it takes the line.
 #[gpui::test]
