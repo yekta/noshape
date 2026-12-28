@@ -2,24 +2,28 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 16:14 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 16:44 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 16:14 UTC)
+## RESUME HERE (12-28 16:44 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change, gated ON core + stack (on core alone if the stack fails). Both for 0.4.122
    (05:00 cut), both on main by ~02:30; if there is time for one only, the green one lands and the other waits for the next release. All on vibe2; nothing big there
-   outside its slot; its builds pause and go on by themselves, never restart one. Until about 16:45 qa's three candidate runs go first in the slot.
-   core's final sha comes "by 17:00" (relay file core-to-bool-1228.md; branch parked/core-all5, not final; d03cc3d311 merges clean on the stack). THEN ONE COMMAND:
-   `bash c2/mc/again.sh <sha> stack` (or `main` if the stack has failed). It makes the gate copy, builds it (unit bool-mcb2 -> c2/mc/build.out "MCB END") and queues all seven
-   tickets at once (unit bool-mc, c2/mc/gate.sh -> gate.out "MC END"; ticket pids in c2/mc/tickets): pair1 = 242 documents + own chamfer picks, pair2 = own edge +
-   face, pair3 = public edge + chamfer, pair4 = public face, times0-2 alone. A ticket looks for the program at its turn (vibe2 trim/mcq.sh); not there: says so, ends, queues again.
-   ITS TICKETS IN BEFORE 17:12 (the nightly tests queue then). If the sha is late: send the lead the ticket pids, they get put ahead of the nightly tests.
-   On `stack` the baseline is cli-stack (trim/mcs.sh), so only core's own differences show. On `main` it is cli-mb (09129003a6, BUILT 14:46): start c2/mc/basewalk.sh as unit
-   bool-basewalk first (the baseline's half of the walk; output c2/mc/basewalk.out).
-   By name in the times: core's changed place, dock's "USB Pencere R" (253 ms in v0.4.120), "Kapak Alt R" (156 ms). Tell core keepvert goes with bool-sewn's gate.
+   outside its slot; its builds pause and go on by themselves, never restart one.
+   core's FINAL SHA CAME 16:40: 4ee11193c5 (parked/core-all8; relay file core-to-bool-1228.md, "16:40", READ ITS LISTS when judging: picks that differ on purpose, slower ones
+   the lead accepted; core adds results there). ITS GATE IS QUEUED since 16:42 on the stack (gate copy 5b279a395b): unit bool-mcb2 -> c2/mc/build.out "MCB END" (building at 16:43),
+   unit bool-mc -> c2/mc/gate.out "MC END", logs c2/mc/<part>.log. Tickets: pair1 2262091 (documents + own chamfers), pair2 2262866 (own edge + face), pair3 2263497 (public edge +
+   chamfer), pair4 2264261 (public face), times0-2 2265294 2266041 2266733; the lead has the numbers. Edge and face picks at 1 and 2 mm (as core asks), chamfers at 1.
+   Baseline cli-stack (trim/mcs.sh): only core's own differences show. If the stack fails: move c2/mc/*.log away, `bash c2/mc/again.sh 4ee11193c5b7bf10a514903f97fd905f9050bc7b main`
+   (FULL sha), first c2/mc/basewalk.sh as unit bool-basewalk. Late mode, tickets before a sha is known: c2/mc/late/go.sh.
+   By name in the times: core's changed place (NOSHAPE_BLEND_DEBUG=1 prints "loose fillet built again"), dock's "USB Pencere R" and "Kapak Alt R" (v0.4.120: 168 and 97 ms by core).
+   Red: document, feature and both volumes to core by the relay file. Tell core keepvert goes with bool-sewn's gate.
 A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
-   suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). PROGRAM BUILT 15:26, ITS FOUR TICKETS QUEUED 15:26 behind qa's; the lead holds them in ~/.slot-aside-first until qa's last run is through (~16:45), THEN THEY FOLLOW BY THEMSELVES (cli-stack = bd2a5817fb): unit bool-stg ->
+   suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). WALK GREEN 16:30: 0 lost, the same 8 of 3,031 features as at 11:45, all judged then
+   (cli-delete-gpf Shell 5 159,347.07 -> 157,783.15 is an improvement, the lead; cli-draft-hang2 Shell 1 and cli-draft-segv Shell 7 Error -> Ok, right; cli-fillet2-segv Shell 3
+   edges only). PIN RUNNING (694 of 796 at 16:42), then pout, times. Main's kernel and brep still = the gate's baseline, the stack merges clean on it (16:31): when STG3 END is
+   green, land at once: NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. The gate trial (dry2) went through every step. The plain windowed tube: 62.5 s, main 64.1.
+   Program built 15:26, its four tickets queued 15:26 behind qa's; the lead holds them in ~/.slot-aside-first until qa's last run is through (~16:45), THEN THEY FOLLOW BY THEMSELVES (cli-stack = bd2a5817fb): unit bool-stg ->
    c2/ss2/gate/go3.out: walk, pin, pout, times, a ticket each, "STG3 END"; its program is built ahead by unit bool-pre (ss2/gate/pre.out "PRE OK"; gate copy bd2a5817fb,
    tag bool-stack-gate). Baseline = cli-seal's stored results (main's kernel has changed since only in mesh*.cpp). The trial in small runs before it in the slot:
    unit bool-dry2 -> c2/mc/dry/dry2.out "DRYRUN END": READ IT when it has run (the lead set its ticket and the pool's behind qa's, ~/.slot-aside-after). ymini2: unit bool-mact -> c2/stk/mg/all.out "MACT END", a bonus.
@@ -36,24 +40,23 @@ B0. LANDS AFTER THE STACK, one gate for all: parked/bool-housing2 3ae3de93f7 (lo
    on it (B2; it also mends boolean.cpp's Apple clang warning). No Rust tests, no gate yet. bool-longspline, bool-housing and their spark run are replaced by this.
    STOPPED (I had deleted its driver; spl/long7.py with ws.s7 takes its place, see B1b): bool-long11 -> spl/priv11.out "PRIV11 END" (the "DIFFERS" so far were only timeouts), spl/long11.out "LONG11 END" (then python3 spl/long11j.py), cure.out (C).
 B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 of 10 same; all: 197 of 202 same, 3 springs slower (known), linear-rail
-   (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133 (-30.4021 -3.3864 21.33) out 1 mm Ok -> Error between two OLD programs: run
-   again with 0.4.118, 0.4.120, cli-main, cli-seal: unit bool-pool -> c2/gate/rep/pool.out "POOL END". A real lost Ok: to the lead with the case.
+   (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133: CLOSED 16:26, Ok and the same body in all five programs (0.4.118 to main).
    "slow" (g1225/tick.sh slow) and hv/run2.sh: ended by vibe2's guard 13:30 while waiting, NOT RUN; queue again after core's gate.
-B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS (16:14): parked/bool-sheetsfirst 4e259bdd1d on bool-sheetfast; sources c2/ss4/cpp (= the branch), driver vb/ws.s13.
-   Inward, just before the slabs: one go with all the sheets, 400k steps. In it too: drop_loose, loops_in_turn, "nothing left to hollow" at any turn of the sheets, and since
-   16:14: (a) a cell part hollow, part wall ("torn"; private 8eebe1e2578bfdff lost its main cavity that way: Ok 46,229.56, right 43,814.84) makes the early try give up; the other
-   tries give up only if nothing opens at all (forced sheets on 8eebe1e2 now say error); (b) a free-form face with a pole goes to the slabs first (06c4d99b 60 -> 18 s, same
-   body; its fuse asks OCCT's offset for normals at the pole; the "0 cells" were always there, the slabs built the body: the answer never changed from run to run).
-   The ten neck-to-a-folding-block 2 mm bodies: all right by points, in expected.tsv.
-   CPU s before -> now (s8): 21497e46 24 -> 1.6, 82ac5e9a 26 -> 1.8, 2756e521 14.5 -> 3.9, 13655d43 none -> 1.5, 26e07a19 none -> 3.5, 5e01d142 none -> 38 s.
-   RUNNING with s13 (rows of older drivers don't count): bool-r13priv, bool-r13b -> /root/tmp/bool/shc13/{rows,rowsb} "PRIV13 END", "PRIV13B END"; bool-r13made ->
-   ss4/r13/rows "MADE13 END"; `python3 c2/ss4/cmp13.py` names every other body and every row over 20 % slower. bool-long13 -> spl/long13.tsv, long13.out "LONG13 END", against
-   ss2/rule4.tsv (long8j.py with the name changed). THEN: new Oks 13655d43, 26e07a19, 5e01d142 and changed bodies by points (`bash ss4/pts.sh /root/tmp/bool/shc13/pt s13
-   <key...>`), Rust tests, one gate with B0.
-   QUESTION FOR THE STACK (A2): its late sheets lack (a). Which of its Oks by sheets have a torn cell and open nothing? cmp13.py's Ok -> error rows answer it (none known yet).
-   NEW TICKET TO WRITE, SHELL-ROUNDED-WINDOWS (P2): a tube with four windows, outer rims rounded 1.5 mm (ovl/mkwin.cpp, ss4/j/win10.brep, win45.brep, win.txt), 1 mm inward: "shell
-   failed" in every version. OCCT's IsClosed(edge, face) holds for the edge two rim halves share, so a half counts as closed: mend kept as ss4/halfface.patch, NOT in the branch:
-   with it the fuse takes over a minute and sheet 1's outline stays open (vertex 9, tolerance 0.0089 mm). The slabs have no slab for the rims (type 6).
+B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS: parked/bool-sheetsfirst 4e259bdd1d on bool-sheetfast; sources c2/ss4/cpp (= the branch), driver vb/ws.s13.
+   Inward, just before the slabs: one go with all the sheets, 400k steps. A cell part hollow, part wall ("torn") or a free-form face with a pole makes it give up.
+   CPU s before -> now: 21497e46 24 -> 1.6, 82ac5e9a 26 -> 1.8, 2756e521 14.5 -> 3.9, 13655d43 none -> 1.5, 26e07a19 none -> 3.5, 5e01d142 none -> 38;
+   a plain tube with four windows (ss4/j/win0.brep, win.txt) 64 -> 3.1, same body.
+   RIGHT BY POINTS (16:30): the three new Oks (what 13655d43 and 5e01d142 "lack" is the wall's flat end at an inside corner of the opening).
+   ROWS: private 182 of 211 at 16:18 all the same bodies, none slower (08f5dc59: 107 s on the stack, 114 now, an error both ways); MADE13 done, same bodies.
+   STILL RUNNING: bool-r13priv -> /root/tmp/bool/shc13/rows "PRIV13 END" (`python3 c2/ss4/cmp13.py`); bool-long13 -> spl/long13.tsv, long13.out "LONG13 END"
+   (`python3 c2/spl/long13j.py`; 249 of 1,232 at 16:43). Its Ok -> error rows cone-ring-m/p-0-0-2: the OLD stack's body was wrong (22,432 points missing), 4fe267e975 refuses it too.
+   QUESTION FOR THE STACK (its late sheets lack the "torn" refusal): none of its Oks known to be such a body so far.
+   RUST TESTS: unit bool-x86s13 (worktree bool-regroup, now on 4e259bdd1d) -> c2/ss4/x86/all.out "X86 END"; waits for vibe2's build slot. THEN one gate with B0.
+   SHELL-ROUNDED-WINDOWS (P2, on main 904d75e68f): NEEDS CORRECTING. Its test tube (ovl/mkwin, ss4/j/win10.brep) is faulty: OCCT's fillet marked one edge between two rim halves
+   as degenerated, with one vertex, though it is 2.1 mm long (14,0,13.5)-(12.5,0,15) (ovl/rimedges <brep> <face>). So one cut is missing and each half lies on the other: the
+   slow fuse. FIRST: do our own fillets (features.cpp) make such an edge on a windowed tube, and does the private part have it? If so mend it there or on the way into Shell.
+   A true fault of ours found on the way, in ss5/cpp (driver ws.s14, NOT in the branch): own_curve() (a half of a closed surface was cut at the other half's side) with
+   ss4/halfface.patch (such a half isn't closed); without the two debug prints they can go into the branch after the rows are run again.
 
 B2. OFFSET SHEETS SOONER, parked/bool-sheetfast 698f0efedb (sources c2/ss3, driver vb/ws.s6): corners measured only where boxes meet; points told by outlines
    (BRepTopAdaptor_FClass2d); balls and rings know how far a point is (Spread::straight/feet); a ring's volume by nine points a turn (common.cpp inner_round); too_thick
