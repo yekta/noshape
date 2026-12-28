@@ -2621,10 +2621,13 @@ const CHAMFER_OLDER_FACE_VERSION: u32 = 2211;
 /// curve is drawn, one between two sides against the extrude's direction. None for other edges (not measured in live).
 fn left_face(ev: &EvalCtx, body: &crate::regen::context::Body, edge: usize, faces: [usize; 2]) -> Option<usize> {
     use crate::reference::{Source, TopoName};
-    let role = |f: usize| match body.faces[f].root() {
-        TopoName::Face { feature, role } => Some((*feature, role)),
-        _ => None,
-    };
+    fn role_of(n: &Name) -> Option<(crate::reference::FeatureId, &Role)> {
+        match n.root() {
+            TopoName::Face { feature, role } => Some((*feature, role)),
+            _ => None,
+        }
+    }
+    let role = |f: usize| role_of(&body.faces[f]);
     let is_cap = |r: &Role| matches!(r, Role::CapStart(_) | Role::CapEnd(_));
     let extruded = |id| ev.features.iter().any(|f| f.id == id && f.type_id == "extrude" && matches!(f.params.enum_("operationType"), "NEW" | "ADD" | ""));
     let face = |f: usize| body.shape.sub_shape(ShapeType::Face, f).ok();
@@ -2632,10 +2635,10 @@ fn left_face(ev: &EvalCtx, body: &crate::regen::context::Body, edge: usize, face
     let ends = info.edge_info().ok()?;
     let t = 0.5 * (ends.first_param + ends.last_param);
     let (p, tangent) = (info.point_at(t).ok()?, info.tangent_at(t).ok()?);
-    let ((fa, ra), (fb, rb)) = (role(faces[0])?, role(faces[1])?);
-    if fa != fb || !extruded(fa) {
-        return None;
-    }
+    // A wall or cap merged of two extrudes' counts as either's (Infento's pedal, Chamfer 3: two pads on one line).
+    let names = faces.map(|f| std::iter::once(body.faces[f].clone()).chain(ev.ctx.bodies.merged_into(&body.faces[f])).collect::<Vec<_>>());
+    let roles = names.each_ref().map(|n| n.iter().filter_map(role_of).filter(|(f, _)| extruded(*f)).collect::<Vec<_>>());
+    let (fa, ra, rb) = roles[0].iter().find_map(|&(fa, ra)| roles[1].iter().find(|(fb, _)| *fb == fa).map(|&(_, rb)| (fa, ra, rb)))?;
     let along = match (ra, rb) {
         (cap, Role::Side(Source::Sketch { sketch, entity, .. })) | (Role::Side(Source::Sketch { sketch, entity, .. }), cap) if is_cap(cap) => {
             let s = ev.ctx.sketch_holding(*sketch, *entity)?;

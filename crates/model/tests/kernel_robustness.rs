@@ -1185,6 +1185,47 @@ fn a_chamfer_made_before_v2211_measures_distance_1_left_of_its_edge() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// The same on an edge whose wall two pads on one sketch line share: each pad's top edge keeps the line's direction
+/// (Infento f0eedd's pedal, Chamfer 3, V1472: 24 faces and 87,057.04 mm³ in live).
+#[test]
+fn an_older_chamfer_reads_its_edge_on_a_wall_two_extrudes_share() {
+    for clockwise in [false, true] {
+        for (x, top, length) in [(12.0, 10.0, 24.0), (32.0, 6.0, 16.0)] {
+            let mut t = T::new();
+            let mut sk = noshape_sketch::Sketch::new();
+            let mut p = [(0.0, 0.0), (40.0, 0.0), (40.0, 20.0), (0.0, 20.0)];
+            if clockwise {
+                p.reverse();
+            }
+            let p = p.map(|(x, y)| sk.add_point(DVec2::new(x, y) * 1e-3));
+            for i in 0..4 {
+                sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+            }
+            let middle = [(24.0, 0.0), (24.0, 20.0)].map(|(x, y)| sk.add_point(DVec2::new(x, y) * 1e-3));
+            sk.add_line_between(middle[0], middle[1]).unwrap();
+            let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+            let r = t.regen();
+            let mut regions = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.clone();
+            assert_eq!(regions.len(), 2);
+            regions.sort_by(|a, b| b.area.total_cmp(&a.area));
+            for (region, (depth, operation)) in regions.iter().zip([("10 mm", "NEW"), ("6 mm", "ADD")]) {
+                t.add("extrude", &[("entities", q(vec![Reference::SketchRegion { sketch: s, key: region.key.clone() }])), ("depth", e(depth)), ("operationType", en(operation)), ("defaultScope", ParamValue::Bool(true))]);
+            }
+            let r = t.regen();
+            let shape = &r.context.bodies[0].shape;
+            let at = DVec3::new(x, 0.0, top);
+            let found = shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| !i.degenerated && e.point_at(0.5 * (i.first_param + i.last_param)).is_ok_and(|q| (q * 1e3 - at).length() < 1e-6)));
+            let edge = Reference::Edge((*r.context.bodies[0].edges[found.unwrap_or_else(|| panic!("no edge at {at:?}"))]).clone());
+            let tops = |r: &RegenResult| r.context.bodies[0].shape.faces().iter().filter(|f| f.face_plane().ok().flatten().is_some_and(|p| p.normal.dot(DVec3::Z).abs() > 0.999)).map(|f| f.area().unwrap() * 1e6).sum::<f64>();
+            let before = tops(&r);
+            let f = t.add("chamfer", &[("entities", q(vec![edge])), ("chamferType", en("TWO_OFFSETS")), ("width1", e("2 mm")), ("width2", e("1 mm")), ("asVersion", ParamValue::Text("V1472_VERSION_BUMP".into()))]);
+            let lost = before - tops(&t.ok(f));
+            let width = if clockwise { 1.0 } else { 2.0 };
+            assert!((lost - length * width).abs() < 1e-6, "clockwise {clockwise}, x {x}: {lost}");
+        }
+    }
+}
+
 /// Chamfer "Two distances": the face Distance 1 is measured on, as Onshape
 /// picks it (live G30, rule from G37's entity order): the edge's first face in
 /// Onshape's order (front, bottom, top, right, back, left for this block), the
