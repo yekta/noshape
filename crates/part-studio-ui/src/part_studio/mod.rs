@@ -4856,7 +4856,7 @@ impl PartStudioView {
                 .id("part-studio-toolbar")
                 .w_full()
                 .relative()
-                .child(h_flex().flex_none().joined().gap(noshape_ui::spaced(2.)).child(self.toolbar_undo_redo(cx)))
+                .child(h_flex().flex_none().joined().gap(noshape_ui::between(2.)).child(self.toolbar_undo_redo(cx)))
                 .child(div().absolute().top_0().left_0().right_0().flex().justify_center().when(noshape_ui::floating(), |d| d.bottom_0().items_center()).child(self.render_paused_banner(cx)))
                 .into_any_element();
         }
@@ -4866,7 +4866,7 @@ impl PartStudioView {
         // the right edge).
         // Tool sets collapse from the right as the window narrows
         // (`toolbar_collapse_from`); narrower still, the last are left out (Classic clips them).
-        let mut bar = h_flex().debug_selector(|| "tb-tools".into()).h_full().flex_none().relative().joined().gap(noshape_ui::spaced(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
+        let mut bar = h_flex().debug_selector(|| "tb-tools".into()).h_full().flex_none().relative().joined().gap(noshape_ui::between(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
         let customizing = self.ui.tb_custom.is_some();
         let hidden = self.ui.toolbar.hide_search;
         // Customize toolbar… edits a draft: the toolbar shows it.
@@ -4948,7 +4948,7 @@ impl PartStudioView {
             }
             first = false;
             bar = if customizing {
-                bar.child(crate::toolbar_customize::toolset(gi, h_flex().joined().gap(noshape_ui::spaced(2.)).children(buttons), true, field, cx))
+                bar.child(crate::toolbar_customize::toolset(gi, h_flex().joined().gap(noshape_ui::between(2.)).children(buttons), true, field, cx))
             } else {
                 bar.children(buttons)
             };
@@ -5208,7 +5208,7 @@ impl PartStudioView {
             .px(noshape_ui::spaced(8.))
             .flex()
             .items_center()
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(noshape_ui::role::border_control())
@@ -5543,7 +5543,7 @@ impl PartStudioView {
                     .when(dimmed, |d| d.text_color(pal.text_faint))
                     .child(crate::ui::tree_icon(icon, dimmed, cx))
                     .child(match renaming {
-                        Some(st) => div().flex_1().child(gpui_kit::component::input::Input::new(&st).xsmall()).into_any_element(),
+                        Some(st) => div().flex_1().child(gpui_kit::component::input::Input::new(&st).xsmall().map(noshape_ui::name_field)).into_any_element(),
                         None => div().flex_1().truncate().child(crate::ui::user_text(name)).into_any_element(),
                     })
                     // The eye shows / hides the item (it had no click handler).
@@ -5998,6 +5998,8 @@ impl PartStudioView {
             h_flex()
                 .h(noshape_ui::md(30.))
                 .flex_none()
+                .joined()
+                .gap(noshape_ui::toggle_gap(0.))
                 .pl(noshape_ui::tree_title(4.))
                 .pr(noshape_ui::spaced(15.))
                 // Live (part-studio/94, 570): with failed features a red
@@ -6346,7 +6348,7 @@ impl PartStudioView {
                 // Live: a white input with a 1 px rgb(22,81,176) border, 13.33 px.
                 Some(st) => div()
                     .flex_1()
-                    .h(noshape_ui::md(24.))
+                    .h(noshape_ui::sm(24.))
                     .mr(noshape_ui::spaced(-3.))
                     .flex()
                     .items_center()
@@ -6802,7 +6804,7 @@ impl PartStudioView {
             .id(SharedString::from(format!("cpl-{key}")))
             .h(px(crate::ui::row_h()))
             .flex_none()
-            .gap(noshape_ui::spaced(3.))
+            .gap(noshape_ui::between(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(pal.text)
             .bg(if selected { pal.accent_soft } else { noshape_ui::role::row_plane() });
@@ -7127,7 +7129,7 @@ impl PartStudioView {
             // Elsewhere its arrow is its sign, as Default geometry's: its name stands under the features'.
             .when(!noshape_ui::floating(), |d| d.child(crate::ui::tree_icon("folder", suppressed || rolled_back, cx)))
             .child(match self.folder_renaming.as_ref().filter(|(fid, _, _)| *fid == id) {
-                Some((_, st, _)) => div().flex_1().child(gpui_kit::component::input::Input::new(st).xsmall().text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element(),
+                Some((_, st, _)) => div().flex_1().child(gpui_kit::component::input::Input::new(st).xsmall().map(noshape_ui::name_field).text_size(noshape_ui::text_step(13.33)).map(|i| noshape_ui::name_room(i, 3.))).into_any_element(),
                 // Live 587, 590: "New folder (0)" — the name and its feature count;
                 // a suppressed folder grey, italic and struck through (2d).
                 // Live (ui 10-25 c): the name 20 px after the folder glyph.
@@ -7798,7 +7800,7 @@ impl PartStudioView {
                 // Live 1582: caret ink at x 44, icon at 66.
                 .w(noshape_ui::spaced(17.))
                 .map(noshape_ui::tree_fold)
-                .child(crate::ui::caret(open))
+                .map(|d| noshape_ui::row_fold(d, crate::ui::caret(open)))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     cx.stop_propagation();
                     if !this.ui.derived_open.remove(&fid) {
@@ -7876,7 +7878,7 @@ impl PartStudioView {
                 // before the name to the list's right edge (over the row's right padding).
                 Some((_, st, _)) => div()
                     .flex_1()
-                    .h(noshape_ui::md(24.))
+                    .h(noshape_ui::sm(24.))
                     .ml(noshape_ui::spaced(-5.))
                     .mr(noshape_ui::spaced(-16.))
                     .border_1()
@@ -7907,7 +7909,7 @@ impl PartStudioView {
                             cx.notify();
                         }
                     }))
-                    .child(gpui_kit::component::input::Input::new(st).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(4.)))
+                    .child(gpui_kit::component::input::Input::new(st).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::field_side(4.)))
                     .into_any_element(),
                 // Live (psb 10-21 p): a Hole's row shows its whole callout,
                 // both parts ("Ø 6.6 mm ↧ 10 mm | ⌴Ø 11 mm ↧ 6.5 mm"), cut by
@@ -7926,10 +7928,9 @@ impl PartStudioView {
                         .debug_selector(move || format!("feat-update-{id:?}"))
                         .map(|d| crate::ui_script::mark(d, || "button:Change version of linked document".into()))
                         .flex_none()
-                        .map(|d| noshape_ui::row_icon(d, 16., 0.))
+                        .map(|d| noshape_ui::row_end(d, px(0.), px(0.), crate::assets::icon("inserted-version-update", 16., cx)))
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip("Change version of linked document"))
-                        .child(crate::assets::icon("inserted-version-update", 16., cx))
                         .on_click(move |_, _, cx| {
                             cx.stop_propagation();
                             doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Ui(noshape_ops::UiRequest::ReferenceManager)));
@@ -7948,7 +7949,7 @@ impl PartStudioView {
                         .italic()
                         .text_color(noshape_ui::role::text_quiet())
                         .cursor_pointer()
-                        .child("fx")
+                        .map(|d| noshape_ui::row_end(d, px(0.), px(0.), "fx"))
                         .tooltip(crate::ui::tooltip(e))
                         .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| {
                             cx.stop_propagation();

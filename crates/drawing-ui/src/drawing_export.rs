@@ -68,9 +68,9 @@ impl DrawingEditor {
             let strs = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
             let range_empty = matches!(f, DrawingFormat::Dwg | DrawingFormat::Dxf) && s.sheets == 2 && custom.read(cx).value().trim().is_empty();
             // Live drawing/40: 25 px from a field to the next label, 16 from a label to its field.
-            let mut body = crate::os_ui::modal_body().pt(px(0.)).mt(noshape_ui::spaced(-1.)).gap(noshape_ui::spaced(4.))
+            let mut body = crate::os_ui::modal_body().pt(px(0.)).mt(noshape_ui::spaced(-1.)).gap(noshape_ui::between(4.))
                 // Live drawing/40: "View export rules" next to the label.
-                .child(gpui_kit::component::h_flex().gap(noshape_ui::spaced(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::drawing_hooks::export_rules_link("ex-rules")))
+                .child(gpui_kit::component::h_flex().gap(noshape_ui::between(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::drawing_hooks::export_rules_link("ex-rules")))
                 .child(div().mb(noshape_ui::spaced(-1.)).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))))
                 // Live (dom g39-export-drawing-pdf): an empty name is an error.
                 .when(file.read(cx).value().trim().is_empty(), |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
@@ -320,7 +320,7 @@ impl DrawingEditor {
 /// The note under Format (live dom/dialog-export-drawing-all-formats).
 fn format_note(f: DrawingFormat) -> Option<&'static str> {
     match f {
-        DrawingFormat::Dwg | DrawingFormat::Dxf | DrawingFormat::Dwt => Some("In the exported file, dimensions added to a view with a scale different from the active sheet may be out of scale."),
+        DrawingFormat::Dwg | DrawingFormat::Dxf | DrawingFormat::Dwt => Some("In the file, dimensions may be out of scale in views whose scale isn't the sheet's."),
         DrawingFormat::InspectionList => Some("Exported csv file will contain an ordered list of all inspection symbols."),
         DrawingFormat::DefinitionList => Some("Exported csv file will contain all dimensions and annotations."),
         f if f == DrawingFormat::Svg || f.raster() => Some("Selected format only supports exporting the active sheet."),
@@ -335,7 +335,7 @@ mod tests {
     /// Live's dialog per format (dom/dialog-export-drawing-all-formats.txt): DWG, DXF and DWT warn about view scales.
     #[test]
     fn each_formats_note_is_lives() {
-        let scale = Some("In the exported file, dimensions added to a view with a scale different from the active sheet may be out of scale.");
+        let scale = Some("In the file, dimensions may be out of scale in views whose scale isn't the sheet's.");
         for f in [DrawingFormat::Dwg, DrawingFormat::Dxf, DrawingFormat::Dwt] {
             assert_eq!(format_note(f), scale, "{f:?}");
         }

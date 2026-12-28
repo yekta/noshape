@@ -210,12 +210,12 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .w(noshape_ui::text_width(308.))
             .map(noshape_ui::form_edge)
             .map(noshape_ui::section_plane)
-            .child(h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::spaced(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
+            .child(h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
             .child(
                 h_flex()
                     .px(noshape_ui::spaced(5.))
                     .py(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::spaced(5.))
+                    .gap(noshape_ui::between(5.))
                     .child(
                         v_flex()
                             .relative()

@@ -3402,7 +3402,7 @@ impl StartView {
                                         .font_weight(noshape_ui::medium())
                                         .text_color(pal.text)
                                         // Only the chevron folds it (live: a click on the word does nothing).
-                                        .child(div().id("folders-chevron").cursor_pointer().child(crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
+                                        .child(div().id("folders-chevron").cursor_pointer().map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
                                         .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
                                         .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child(caption)),
                                 )
@@ -4442,7 +4442,7 @@ impl StartView {
             "Loading documents…".into_any_element()
         } else if searching || self.adv_query.is_some() {
             // Live documents/131: two centred lines.
-            div().max_w(px(noshape_ui::t().start.nothing)).text_center().child("No results found that match this search. Try other search terms or refine the search by clicking the arrow in the search box.").into_any_element()
+            div().max_w(px(noshape_ui::t().start.nothing)).text_center().child("Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.").into_any_element()
         } else {
             match &self.source {
                 // Live documents/91: the Create / Learning Center line.
@@ -4896,7 +4896,7 @@ fn user_menu(cx: &App) -> AnyElement {
                     let dark = !gpui_kit::hex_theme_active();
                     noshape_preferences_ui::theming::show_dark(dark, cx);
                     if dark {
-                        StartView::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: None, text: "You are now viewing in dark mode. You may persist this setting. Go to user preferences.".into(), restore: Vec::new(), brief: false });
+                        StartView::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: None, text: "Dark mode is on for now. To keep it, set it in your preferences.".into(), restore: Vec::new(), brief: false });
                     }
                 }))
         })

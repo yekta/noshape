@@ -321,8 +321,7 @@ impl AddItemsDialog {
             .py(noshape_ui::room(4.))
             .joined()
             .gap(noshape_ui::room(4.))
-            .border_b_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+            .map(|d| noshape_ui::document_row_over_line(d, f32::from(noshape_ui::room(6.)), noshape_ui::rule(noshape_ui::role::border_divider())))
             .when(other, |d| {
                 d.child(
                     div()

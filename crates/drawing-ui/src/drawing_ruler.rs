@@ -250,7 +250,7 @@ impl DrawingEditor {
         h_flex()
             .p(noshape_ui::spaced(3.))
             .joined()
-            .gap(noshape_ui::spaced(3.))
+            .gap(noshape_ui::between(3.))
             .bg(BAR)
             .border_1()
             .border_color(noshape_ui::role::border_ruler())

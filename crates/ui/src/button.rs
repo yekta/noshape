@@ -218,6 +218,11 @@ pub fn arrow_size() -> f32 {
     t().space.sm + t().space.xxs
 }
 
+/// The colour of a dropdown's arrow that Classic draws in `own`.
+pub fn arrow_ink(own: gpui_kit::Hsla) -> gpui_kit::Hsla {
+    if crate::floating() { paint(t().text.secondary) } else { own }
+}
+
 /// The arrow's part of a split button a screen draws itself: a line, and the arrow in the middle of the rest.
 pub fn split_arrow<E: Styled>(part: E) -> E {
     if !crate::floating() {

@@ -429,7 +429,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
                 .child(div().pl(px(noshape_ui::side_room(11.))).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::corner_title).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
+                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners))
                 .into_any_element(),
         )
     }

@@ -417,7 +417,7 @@ pub fn regenerating_row() -> AnyElement {
         .id("regenerating-row")
         .h(px(crate::ui::row_h()))
         .flex_none()
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::between(6.))
         .pl(noshape_ui::spaced(9.))
         .child(noshape_ui::spinner(noshape_ui::t().progress.small))
         .child(div().text_size(px(crate::ui::ROW_TEXT)).text_color(pal.text_muted).child("Regenerating…"))

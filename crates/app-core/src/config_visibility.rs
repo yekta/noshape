@@ -326,7 +326,7 @@ impl VisibilityDialog {
             .m(noshape_ui::spaced(1.))
             .pl(noshape_ui::spaced(10.))
             .pr(noshape_ui::spaced(8.))
-            .gap(noshape_ui::spaced(6.))
+            .gap(noshape_ui::between(6.))
             .justify_between()
             .rounded(noshape_ui::corner(4.))
             .border_1()
@@ -425,7 +425,7 @@ impl VisibilityDialog {
             .h(noshape_ui::item_height(24.))
             .flex_none()
             .px(noshape_ui::spaced(10.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(noshape_ui::role::border_control())
@@ -646,7 +646,7 @@ impl VisibilityDialog {
             .id(SharedString::from(format!("vis-head-{id}")))
             .h(noshape_ui::md(35.))
             .pl(noshape_ui::spaced(10.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .bg(noshape_ui::role::surface_band())
             .border_b_1()
             .border_color(noshape_ui::role::border_control())
@@ -656,7 +656,7 @@ impl VisibilityDialog {
                 div()
                     .id(SharedString::from(format!("vis-chev-{id}")))
                     .cursor_pointer()
-                    .child(crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
+                    .map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(&id2) {
                             this.collapsed.insert(id2.clone());
@@ -681,6 +681,7 @@ impl VisibilityDialog {
                     crate::ui::alert(crate::ui::AlertKind::Info)
                         .py(noshape_ui::spaced(12.))
                         .px(noshape_ui::spaced(14.))
+                        .when(noshape_ui::floating(), |d| d.py_0().h(noshape_ui::xl(48.)))
                         .text_size(noshape_ui::text_step(14.))
                         .child(div().font_weight(noshape_ui::bold()).child("No conditions created. Input is always shown."))
                         .child(div().ml(noshape_ui::spaced(10.)).child(self.add_button(SharedString::from(format!("vis-addc-{id}")), "Add condition", "Add a visibility condition for this configuration input", can_add, Rc::new(move |this: &mut Self| this.change(k, |v| v.conditions.push(blank()))), cx))),
@@ -747,7 +748,7 @@ impl VisibilityDialog {
                 div()
                     .id(SharedString::from(format!("vis-rchev-{key}")))
                     .cursor_pointer()
-                    .child(crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
+                    .map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.rules_collapsed.remove(&key2) {
                             this.rules_collapsed.insert(key2.clone());
@@ -865,7 +866,7 @@ impl VisibilityDialog {
         // Incomplete conditions don't count yet (Onshape disables the preview
         // until every condition is valid).
         let (vis, eff) = self.complete_only().visibility(&self.preview);
-        let mut col = v_flex().p(noshape_ui::modal_side(25.)).joined().gap(noshape_ui::spaced(2.)).child(div().mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
+        let mut col = v_flex().p(noshape_ui::modal_side(25.)).joined().gap(noshape_ui::between(2.)).child(div().mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
         for (k, (input, v)) in self.cfg.inputs.iter().zip(&vis).enumerate() {
             if !v.visible && !self.show_hidden {
                 continue;
@@ -881,7 +882,7 @@ impl VisibilityDialog {
                 .min_h(noshape_ui::item_height(34.))
                 .when(!noshape_ui::floating(), |d| d.px(noshape_ui::spaced(5.)))
                 .pb(noshape_ui::spaced(5.))
-                .gap(noshape_ui::spaced(6.))
+                .gap(noshape_ui::between(6.))
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(pal.text)
                 .when(!v.visible, |d| d.bg(noshape_ui::head_fill(noshape_ui::role::surface_well())).cursor_not_allowed())
@@ -1056,7 +1057,7 @@ impl Render for VisibilityDialog {
                 h_flex()
                     .w(relative(0.75))
                     .justify_between()
-                    .child(h_flex().gap(noshape_ui::spaced(8.)).child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child("Configuration visibility conditions")).children(more))
+                    .child(h_flex().gap(noshape_ui::between(8.)).child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child("Configuration visibility conditions")).children(more))
                     .child(filter),
             )
             .child(div().flex_1())
@@ -1128,7 +1129,7 @@ impl Render for VisibilityDialog {
             .h(noshape_ui::text_line(64.))
             .px(noshape_ui::modal_side(12.))
             .joined()
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .map(noshape_ui::modal_foot)
             .border_t_1()
             .border_color(os::modal_rule())

@@ -669,7 +669,7 @@ impl DrawingEditor {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
                         .px(noshape_ui::spaced(4.))
-                        .gap(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::between(4.))
                         .bg(noshape_ui::role::drawing_bar())
                         .map(noshape_ui::pane_pick)
                         .child("Profile")
@@ -749,7 +749,7 @@ impl DrawingEditor {
         h_flex()
             .h(noshape_ui::md(24.))
             .px(noshape_ui::spaced(6.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .text_size(noshape_ui::text_step(10.5))
             .border_1()
             .border_color(noshape_ui::role::border_frame())
@@ -757,7 +757,7 @@ impl DrawingEditor {
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
-                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).bg(noshape_ui::role::drawing_bar()).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).bg(noshape_ui::role::drawing_bar()).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(Panel::BrokenOut { depth_ref, .. }) = &mut this.panel {
                             *depth_ref = None;
                         }
@@ -823,7 +823,7 @@ impl DrawingEditor {
             )
             .children(self.broken_out_profile_rows(false, cx))
             .child(Self::broken_out_mode(up, true, cx))
-            .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false)))
+            .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::line_check(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false))))
             // Blind: its Depth box, filled once the profile closes.
             .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(10.5)).border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()
@@ -845,7 +845,7 @@ impl DrawingEditor {
                 rows.push(Self::broken_out_mode(up, false, cx));
                 if up {
                     rows.push(Self::broken_out_depth_field(depth_ref.is_some(), cx));
-                    rows.push(
+                    rows.push(crate::drawing_chrome::line_check(
                         crate::drawing_chrome::DrCheckbox::new("dr-bo-offset")
                             .label("Offset")
                             .checked(offset.is_some())
@@ -855,9 +855,8 @@ impl DrawingEditor {
                                     *offset = input;
                                 }
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                    );
+                            })),
+                    ));
                     if let Some(o) = offset {
                         rows.push(Self::label_row("Offset", h_flex().gap(noshape_ui::room(7.)).child(Input::new(o).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element()));
                     }

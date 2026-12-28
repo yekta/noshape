@@ -254,7 +254,7 @@ impl DrawingEditor {
         let set = weld_set;
         let ink = noshape_ui::role::text_primary();
         let check = |id: &'static str, label: &'static str, on: bool, enabled: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
-            div().when(!enabled, |d| d.opacity(noshape_ui::greyed(0.45))).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
+            div().when(!enabled, |d| d.opacity(noshape_ui::greyed(0.45))).child(crate::drawing_chrome::DrCheckbox::new(id).inline().label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
         };
         // One of Stagger's two sides; the new look's mark stands before its name, as a checkbox's does.
         let side = |id: &'static str, name: &'static str, on: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
@@ -334,7 +334,7 @@ impl DrawingEditor {
             if joint == WeldJoint::None {
                 return vec![h_flex().h(row_height()).pl(px(PICKER)).child(picker).into_any_element()];
             }
-            let main = h_flex().h(row_height()).pl(px(ROW_LEFT)).gap(noshape_ui::spaced(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
+            let main = h_flex().h(row_height()).pl(px(ROW_LEFT)).gap(noshape_ui::between(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
             let contours: Vec<(Option<String>, String, bool, SetSpec)> = WeldContour::ALL.iter().map(|&c| (None, c.name().to_string(), c == side.contour, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.contour = c } else { s.arrow.contour = c }) as SetSpec)).collect();
             let finishes: Vec<(Option<String>, String, bool, SetSpec)> = FINISHES.iter().map(|&(f, n)| (None, n.to_string(), side.finish == f, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.finish = f.into() } else { s.arrow.finish = f.into() }) as SetSpec)).collect();
             let c_label = if side.contour == WeldContour::None { String::new() } else { side.contour.name().to_string() };
@@ -391,7 +391,7 @@ impl DrawingEditor {
             .w(px(WIDTH))
             .h(noshape_ui::spaced(66.) + noshape_ui::text_line(18.))
             .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.))))
-            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
+            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").inline().label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
             .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
             .when(iso && !s.symmetric, |m| m.child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
             .child(div().absolute().left(noshape_ui::spaced(405.)).top(noshape_ui::spaced(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))

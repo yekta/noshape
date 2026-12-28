@@ -119,7 +119,7 @@ impl Render for ToolDrag {
         h_flex()
             .h(noshape_ui::item_height(32.))
             .px(noshape_ui::spaced(6.))
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .child(svg().path(self.icon.clone()).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
             .when(self.ids.len() > 1, |d| d.child(crate::ui::menu_arrow("ui-caret-down", 8., noshape_ui::role::text_primary())))
     }
@@ -314,7 +314,7 @@ pub fn panel<V: 'static>(
                 .id(SharedString::from(format!("tbtool-{}", t.ids[0])))
                 .w(noshape_ui::text_width(186.))
                 .h(noshape_ui::item_height(34.))
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .when(in_bar, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!in_bar, |d| {
                     d.cursor(CursorStyle::Move).on_drag(ToolDrag { ids, icon: t.icon.clone() }, |d, _, _, cx| {

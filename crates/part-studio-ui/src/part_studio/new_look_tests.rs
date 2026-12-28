@@ -495,6 +495,48 @@ fn a_rows_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {
     assert_eq!((cell.right() - beside - mark.right(), cell.bottom() - mark.bottom()), (px(cut.right), px(cut.bottom)));
 }
 
+/// The field each name of the lists and of a dialog turns into while it is typed.
+#[gpui::test]
+fn every_name_field_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_name_field_stands_on_the_scale") {
+        return;
+    }
+    type Open = fn(&mut PartStudioView, &mut gpui_kit::Window, &mut Context<PartStudioView>);
+    let names: [(&str, Open); 4] = [
+        ("a feature's name", |v, w, cx| {
+            let id = v.studio(cx).unwrap().features[0].id;
+            v.start_rename(id, w, cx);
+        }),
+        ("a part's name", |v, w, cx| {
+            let id = v.display.bodies[0].id.clone();
+            v.start_part_rename(id, w, cx);
+        }),
+        ("a plane's name", |v, w, cx| v.start_default_rename(Reference::Plane(DatumPlane::Top), w, cx)),
+        ("a folder's name", |v, w, cx| {
+            let tab = v.tab;
+            v.doc.update(cx, |doc, cx| {
+                doc.edit_studio(tab, "Add folder", cx, |ps| {
+                    noshape_ops::studio::add_folder(ps, &[], "F1");
+                })
+            });
+            let id = v.studio(cx).and_then(|s| s.folders.first().map(|f| f.id)).expect("a folder");
+            v.start_folder_rename(id, w, cx);
+        }),
+    ];
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    for (k, (what, open)) in names.into_iter().enumerate() {
+        let (window, view, _, _) = block_part(cx, &format!("new-look-names-{k}"));
+        draw(cx, window);
+        let areas = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).pointer_areas();
+        let before = areas(cx);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| open(v, w, cx))).unwrap();
+        draw(cx, window);
+        assert!(areas(cx).iter().any(|area| !before.contains(area)), "{what} is typed");
+        ruler.measure(cx, window, what);
+    }
+    ruler.assert_on_scale();
+}
+
 #[gpui::test]
 fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_an_open_sketch_stands_on_the_scale") {
@@ -510,6 +552,35 @@ fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the sketch", draw);
     ruler.measure_tools(cx, window, draw);
+    ruler.assert_on_scale();
+}
+
+/// The dialogs of the sketch's Text, Insert image and Insert DXF or DWG.
+#[gpui::test]
+fn every_box_of_the_sketchs_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_the_sketchs_dialogs_stands_on_the_scale") {
+        return;
+    }
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    for (what, tool) in [("Text", Tool::Text), ("Insert image", Tool::InsertImage), ("Insert DXF or DWG", Tool::InsertDxf)] {
+        let (window, view) = sketch_with(cx, &format!("new-look-sketch-{tool:?}"), tool);
+        cx.update(|cx| {
+            let theme = gpui_kit::component::Theme::global_mut(cx);
+            (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
+        });
+        if tool == Tool::Text {
+            click(cx, window, &view, (400., 300.));
+            click(cx, window, &view, (500., 340.));
+        }
+        draw(cx, window);
+        let open = cx.update(|cx| {
+            let v = view.read(cx);
+            v.insert_dialog_open() || v.sketch.as_ref().is_some_and(|e| e.text_dialog_open())
+        });
+        assert!(open, "{what} is open");
+        ruler.measure_hovered(cx, window, what, draw);
+        close_windows(cx);
+    }
     ruler.assert_on_scale();
 }
 
@@ -538,6 +609,144 @@ fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext
         ruler.measure_sources(cx, window, what, draw);
     }
     ruler.assert_on_scale();
+}
+
+type OpenDialog = fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>);
+
+/// Opens each of `dialogs` over a part of its own with a configuration, and measures it with the pointer on every item.
+fn assert_dialogs_on_scale(cx: &mut TestAppContext, name: &str, dialogs: &[(&str, OpenDialog)]) {
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut unopened = Vec::new();
+    for (k, (what, open)) in dialogs.iter().enumerate() {
+        let (window, view, top, _) = block_part(cx, &format!("{name}-{k}"));
+        cx.update(|cx| {
+            let theme = gpui_kit::component::Theme::global_mut(cx);
+            (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
+        });
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                let tab = v.tab;
+                v.doc.update(cx, |doc, cx| {
+                    doc.edit_studio(tab, "Add inputs", cx, |ps| {
+                        noshape_ops::config::add_input(ps, "List");
+                        noshape_ops::config::add_checkbox_input(ps, "Holes", true);
+                        noshape_ops::config::add_variable_input(ps, "d", "length", "10 mm", None);
+                    })
+                });
+                v.selection = vec![top.clone()];
+                cx.notify();
+            })
+        });
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        let areas = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).pointer_areas();
+        let before = areas(cx);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        if areas(cx).iter().all(|area| before.contains(area)) {
+            unopened.push(*what);
+        }
+        ruler.measure(cx, window, what);
+        ruler.measure_hovered(cx, window, &format!("{what}, hovered"), draw);
+        close_windows(cx);
+    }
+    assert!(unopened.is_empty(), "nothing opened for {unopened:?}");
+    ruler.assert_on_scale();
+}
+
+/// What the rows' and the view's menus open.
+#[gpui::test]
+fn every_box_of_the_part_studios_menu_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_the_part_studios_menu_dialogs_stands_on_the_scale") {
+        return;
+    }
+    use crate::part_studio::{appearance::EditTarget, behaviors::IsolateMode, create_selection::CsTarget};
+    fn part(v: &PartStudioView) -> noshape_model::BodyId {
+        v.display.bodies[0].id.clone()
+    }
+    let dialogs: [(&str, OpenDialog); 23] = [
+        ("Part's properties", |v, w, cx| v.open_part_meta(part(v), w, cx)),
+        ("Several parts' properties", |v, w, cx| v.open_parts_meta(vec![part(v)], w, cx)),
+        ("Material", |v, w, cx| v.open_material_panel(vec![part(v)], w, cx)),
+        ("Appearance", |v, w, cx| v.edit_appearance(EditTarget::Parts(vec![part(v)]), w, cx)),
+        ("Where used", |v, _, cx| v.open_where_used(part(v), cx)),
+        ("Mass properties", |v, _, cx| v.open_mass(cx)),
+        ("Isolate", |v, w, cx| v.isolate(IsolateMode::Isolate, w, cx)),
+        ("Make transparent", |v, w, cx| v.isolate(IsolateMode::Transparent, w, cx)),
+        ("Dynamic suppression", |v, w, cx| {
+            let id = v.studio(cx).unwrap().features[0].id;
+            v.edit_dynamic_suppression(id, w, cx);
+        }),
+        ("Create selection", |v, _, cx| v.open_create_selection(point(px(300.), px(200.)), CsTarget::Selection, cx)),
+        ("Regeneration times", |v, _, cx| v.show_regen_times(cx)),
+        ("Print", |v, w, cx| v.open_print(w, cx)),
+        ("Named views", |v, w, cx| v.open_named_views(w, cx)),
+        ("Graphics preferences", |v, w, cx| v.open_graphics_prefs(w, cx)),
+        ("Keyboard shortcuts", |v, w, cx| v.toggle_shortcut_sheet(w, cx)),
+        ("The tools' search", |v, w, cx| v.open_palette(w, cx)),
+        ("Shortcut toolbar", |v, _, cx| v.open_mini_toolbar(cx)),
+        ("Configuration variable", |v, w, cx| v.open_variable_input(None, w, cx)),
+        ("Visibility conditions", |v, w, cx| v.open_visibility_conditions(None, w, cx)),
+        ("An input's FeatureScript IDs", |v, w, cx| {
+            let id = v.studio(cx).unwrap().configuration.inputs[0].id.clone();
+            v.open_edit_fs_ids(&id, w, cx);
+        }),
+        ("Datum", |v, w, cx| v.open_datum_tool(w, cx)),
+        ("Select other", |v, _, cx| {
+            v.ui.pointer = Some(v.viewport.read(cx).size() / 2.);
+            v.select_other_from_menu(cx);
+        }),
+        ("Input propagation", |v, w, cx| {
+            let feature = v.studio(cx).unwrap().features[0].id;
+            let inputs = vec![("size".into(), "Size".into()), ("holes".into(), "Holes".into())];
+            let rows = vec![(feature, "Derived 1".into(), vec![Some(true), None])];
+            crate::part_studio::input_propagation::open_propagation_dialog("Part Studio 1".into(), inputs, rows, vec![vec![true, false]], std::rc::Rc::new(|_, _, _| {}), w, cx);
+        }),
+    ];
+    assert_dialogs_on_scale(cx, "new-look-menu-dialog", &dialogs);
+}
+
+/// The panels at the right and those of the analysis tools.
+#[gpui::test]
+fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_the_part_studios_panels_stands_on_the_scale") {
+        return;
+    }
+    use crate::part_studio::sheet_metal_panel::{FlatRow, FlatSelectOther};
+    use crate::part_studio::{analysis_tools::ToolKind, config_panel::RightPanel, in_context::AssemblyContext};
+    let panels: [(&str, OpenDialog); 19] = [
+        ("Appearance panel", |v, w, cx| v.toggle_panel(RightPanel::Appearance, w, cx)),
+        ("Variable table", |v, w, cx| v.toggle_panel(RightPanel::Variables, w, cx)),
+        ("Configurations", |v, w, cx| v.toggle_panel(RightPanel::Configurations, w, cx)),
+        ("Custom tables", |v, w, cx| v.toggle_panel(RightPanel::CustomTables, w, cx)),
+        ("Inspection", |v, w, cx| v.toggle_panel(RightPanel::Inspection, w, cx)),
+        ("Select default tolerances", |v, w, cx| {
+            v.toggle_panel(RightPanel::Inspection, w, cx);
+            v.open_default_tolerances_picker(cx);
+        }),
+        ("The flat view's Select other", |v, _, _| {
+            let rows = vec![("Reference side".into(), FlatRow::Side(true)), ("Back side".into(), FlatRow::Side(false))];
+            v.ui.sm_select_other = Some(FlatSelectOther { at: point(px(500.), px(300.)), rows });
+        }),
+        ("Hide/show context instances", |v, _, cx| {
+            let ctx = AssemblyContext { assembly: v.tab, assembly_name: "Assembly 1".into(), part: None, occurrences: Vec::new(), insert_at: None, camera: None, context: None, other: None };
+            v.set_assembly_context(Some(ctx), cx);
+            v.ui.in_context.as_mut().unwrap().hide_show_open = true;
+        }),
+        ("Sheet metal", |v, w, cx| v.toggle_panel(RightPanel::SheetMetal, w, cx)),
+        ("Cut list", |v, w, cx| v.toggle_panel(RightPanel::CutList, w, cx)),
+        ("Curve/surface analysis", |v, w, cx| v.toggle_analysis_tool(ToolKind::CurveSurface, w, cx)),
+        ("Deviation", |v, w, cx| v.toggle_analysis_tool(ToolKind::Deviation, w, cx)),
+        ("Edge connection", |v, w, cx| v.toggle_analysis_tool(ToolKind::Connection, w, cx)),
+        ("Dihedral", |v, w, cx| v.toggle_analysis_tool(ToolKind::Dihedral, w, cx)),
+        ("Zebra stripes", |v, w, cx| v.toggle_analysis_tool(ToolKind::Zebra, w, cx)),
+        ("Environment", |v, w, cx| v.toggle_analysis_tool(ToolKind::Reflection, w, cx)),
+        ("Thickness", |v, w, cx| v.toggle_analysis_tool(ToolKind::Thickness, w, cx)),
+        ("Interference", |v, w, cx| v.toggle_analysis_tool(ToolKind::Interference, w, cx)),
+        ("Draft", |v, w, cx| v.toggle_analysis_tool(ToolKind::Draft, w, cx)),
+    ];
+    assert_dialogs_on_scale(cx, "new-look-panel", &panels);
 }
 
 #[gpui::test]

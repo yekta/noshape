@@ -123,7 +123,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
         .flex_none()
         .pl(noshape_ui::spaced(5.))
         .pr(noshape_ui::spaced(3.))
-        .gap(noshape_ui::spaced(3.))
+        .gap(noshape_ui::between(3.))
         .text_size(px(crate::ui::ROW_TEXT))
         .text_color(p().text)
         .when_some(base, |d, (color, mark)| {
@@ -146,12 +146,12 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .pl(noshape_ui::spaced(4.))
         .pr(noshape_ui::spaced(11.))
         .pb(noshape_ui::spaced(2.))
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::between(6.))
         .bg(noshape_ui::head_fill(noshape_ui::role::surface_switched()))
         .child(div().font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name.to_string())))
         .when(in_progress, |d| d.child(h_flex().h(noshape_ui::text_line(17.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_related()).text_color(noshape_ui::role::drawing_field_ink()).map(noshape_ui::page_badge).child("In progress")))
         .when_some(version, |d, v| {
-            d.child(h_flex().gap(noshape_ui::spaced(3.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
+            d.child(h_flex().gap(noshape_ui::between(3.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
         });
     let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(noshape_ui::md(26.)).child(crate::ui::user_text(k.clone()))));
     let values = v_flex().flex_1().min_w(noshape_ui::text_width(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
@@ -165,7 +165,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .bg(noshape_ui::role::surface_panel())
         .map(noshape_ui::drawing_card)
         .child(head)
-        .when(!config.is_empty(), |d| d.child(h_flex().items_start().pl(noshape_ui::spaced(4.)).pr(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(1.)).pb(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(11.)).child(labels).child(values)))
+        .when(!config.is_empty(), |d| d.child(h_flex().items_start().pl(noshape_ui::spaced(4.)).pr(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(1.)).pb(noshape_ui::spaced(4.)).gap(noshape_ui::between(11.)).child(labels).child(values)))
 }
 
 /// The row a Sheets panel "Rename" popup (Shift+N, live K20) renames.
@@ -690,6 +690,32 @@ impl DrawingEditor {
     /// open); drawn under the dialogs.
     pub fn sheets_toggle(&self, left: f32, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
+        let toggle = div()
+            .id("dr-sheets-toggle")
+            .occlude()
+            // Live's tooltip, open or not (live keys-1118 hov-sheets).
+            .tooltip(crate::ui::tooltip("Sheets (ctrl+s)"))
+            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                this.toggle_sheets_panel(cx);
+            }));
+        let icon = crate::assets::icon("sheet", 20., cx).into_any_element();
+        let toggle = if noshape_ui::floating() {
+            noshape_ui::list_toggle(toggle, self.sheets_open, || icon)
+        } else {
+            toggle
+                .w(noshape_ui::text_width(33.))
+                .h(noshape_ui::md(34.))
+                .ml(noshape_ui::spaced(-1.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(pal.panel)
+                .border_1()
+                .border_color(pal.border_strong)
+                .cursor_pointer()
+                .hover(|d| d.bg(pal.panel_hover))
+                .child(icon)
+        };
         div()
             .absolute()
             .top_0()
@@ -697,29 +723,7 @@ impl DrawingEditor {
             .left(px(left))
             .flex()
             .items_center()
-            .child(
-                div()
-                    .id("dr-sheets-toggle")
-                    .occlude()
-                    .w(noshape_ui::text_width(33.))
-                    .h(noshape_ui::md(34.))
-                    .ml(noshape_ui::spaced(-1.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(pal.panel)
-                    .border_1()
-                    .border_color(pal.border_strong)
-                    .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
-                    .map(noshape_ui::edge_handle)
-                    .child(crate::assets::icon("sheet", 20., cx))
-                    // Live's tooltip, open or not (live keys-1118 hov-sheets).
-                    .tooltip(crate::ui::tooltip("Sheets (ctrl+s)"))
-                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.toggle_sheets_panel(cx);
-                    })),
-            )
+            .child(toggle)
             .into_any_element()
     }
 
@@ -926,7 +930,7 @@ impl DrawingEditor {
                         .ml(noshape_ui::spaced(8.))
                         .flex()
                         .items_center()
-                        .gap(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::between(4.))
                         .child(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_badge).child("In progress"))
                         .child(match newer {
                             true => div()
@@ -942,7 +946,7 @@ impl DrawingEditor {
                             false => crate::assets::icon("version", 12., cx).into_any_element(),
                         })
                         .child(div().text_size(noshape_ui::text_step(11.)).child(label)),
-                    (Some(v), None) => div().ml(noshape_ui::spaced(8.)).flex().items_center().gap(noshape_ui::spaced(3.)).child(crate::ui::glyph("pin", 11., noshape_ui::role::text_secondary())).child(div().text_size(noshape_ui::text_step(11.)).child(v)),
+                    (Some(v), None) => div().ml(noshape_ui::spaced(8.)).flex().items_center().gap(noshape_ui::between(3.)).child(crate::ui::glyph("pin", 11., noshape_ui::role::text_secondary())).child(div().text_size(noshape_ui::text_step(11.)).child(v)),
                     (None, None) => div().ml(noshape_ui::spaced(8.)).px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_badge).child("In progress"),
                 })
                 .child(div().flex_1())

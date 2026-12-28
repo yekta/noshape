@@ -27,7 +27,7 @@ pub struct ToolHelp {
 /// words (DECISIONS 11-18: help popover texts).
 static HELP: &[(&str, ToolHelp)] = &[
     ("Update from this workspace", ToolHelp {
-        intro: "This button lights up when the design behind the drawing has changed and the drawing can catch up. A click brings every view and property on every sheet up to date, dependent views such as section and detail views included. To go back to the drawing as it was, restore the previous entry in the version history.",
+        intro: "Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.",
         steps: &[],
     }),
     ("Insert view", ToolHelp {
@@ -361,7 +361,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         steps: &[],
     }),
     ("Inspection item", ToolHelp {
-        intro: "Inspection items are made by hand or automatically. By hand: hover an annotation to preview its inspection item, then click to place it. Automatically: pick Automatic in the dialog, click Scope and add inspection items, a sheet or one view, check the preview and click to place them.",
+        intro: "Hover an annotation and click to place its inspection item. Or pick Automatic and a scope, and click to place them all.",
         steps: &[],
     }),
     ("Hide inspection items", ToolHelp {

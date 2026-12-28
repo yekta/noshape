@@ -57,7 +57,7 @@ mod toggle;
 mod tooltip;
 
 pub use appearance::*;
-pub use button::{Button, Kind, State, arrow_size, button, icon_button, icon_gap, off_button, off_label, off_main, off_mark, page_icon_button, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_tool_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, icon_button, icon_gap, off_button, off_label, off_main, off_mark, page_icon_button, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_tool_button, tool_button, tool_caret, tool_group};
 pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
@@ -70,7 +70,7 @@ pub use cover::{UnlessCovered, cover, unless_covered};
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, ARROW_UP, Glyph, glyph};
 pub use measure::*;
-pub use menu::{key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, menu_hover, popup_menu_look, select_box, select_focus, shortcut, window_room};
+pub use menu::{key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, menu_hover, menu_widest, popup_menu_look, select_box, select_focus, shortcut, window_room};
 pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
@@ -180,6 +180,12 @@ pub fn apart_both<E: Styled>(item: E) -> E {
 /// The side of an lg item in such a grid, with the gap to the next, `own` in Classic.
 pub fn grid_cell(own: f32) -> Pixels {
     px(if floating() { t().size.lg.height + t().size.item_gap } else { own })
+}
+
+/// The height of a table's row with its own line at the bottom: its cells keep an item's height.
+pub fn ruled_row(own: f32) -> Pixels {
+    let size = &t().size;
+    if floating() { px(size.md.height + size.border) } else { px(own) }
 }
 
 /// The rows of such a grid: the first fill starts where the texts above it do.
@@ -412,6 +418,11 @@ pub fn sheet(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().surface.panel) } else { own.into() }
 }
 
+/// Between the edges of a file's sheet and its text, table or picture, `own` in Classic.
+pub fn file_side(own: f32) -> Pixels {
+    px(if floating() { t().space.md } else { own })
+}
+
 /// The line under a screen's top bar: the new look has the ground's space there.
 pub fn bar_edge(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }
@@ -445,6 +456,11 @@ pub fn mark_corner(own: f32) -> Pixels {
 /// The rounding of an [`sm`] item that is only drawn under the pointer or while on, `own` in Classic.
 pub fn sm_corner(own: f32) -> Pixels {
     tall(t().size.sm.radius, own)
+}
+
+/// How round a box as high as a field is.
+pub fn field_corner(own: f32) -> Pixels {
+    tall(t().radius.control, own)
 }
 
 fn tall(step: f32, own: f32) -> Pixels {
@@ -634,6 +650,24 @@ pub fn spaced(own: f32) -> Pixels {
     let before = moved(steps[at]);
     let by = steps.get(at + 1).map_or(before, |&next| before + (moved(next) - before) * (size - steps[at].0) / (next.0 - steps[at].0));
     px((size + by).copysign(own))
+}
+
+/// Between neighbours: the new look's nearest step, or an icon's room beside its name (5.5 to 7), `own` in Classic.
+pub fn between(own: f32) -> Pixels {
+    if !floating() {
+        return spaced(own);
+    }
+    let step = &t().space;
+    px(match own {
+        _ if own <= 0. || own > 30. => own,
+        _ if own < 3. => step.xxs,
+        _ if own < 5.5 => step.xs,
+        _ if own < 7. => icon_gap(own),
+        _ if own < 11. => step.sm,
+        _ if own < 15. => step.md,
+        _ if own < 20. => step.lg,
+        _ => step.xl,
+    })
 }
 
 /// The room round and between the rows of a list of choices; Classic's grows with the window's text, as the library's own.

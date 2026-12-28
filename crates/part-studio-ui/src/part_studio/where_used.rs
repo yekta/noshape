@@ -119,12 +119,12 @@ impl PartStudioView {
             }));
             crate::ui::popup_under(26.).child(deferred(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(list)).with_priority(1))
         };
-        let mut body = v_flex().flex_1().min_h_0().px(px(noshape_ui::padded_side(10., 4.))).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.));
+        let mut body = v_flex().flex_1().min_h_0().px(px(noshape_ui::padded_side(10., 4.))).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.));
         // The part and the version selector.
         let current = versions.iter().position(|v| *v == version).unwrap_or(0);
         body = body.child(
             h_flex()
-                .gap(noshape_ui::spaced(8.))
+                .gap(noshape_ui::between(8.))
                 .child(crate::assets::icon("part", 16., cx))
                 .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()).child(part.clone()))
                 .child(
@@ -135,7 +135,7 @@ impl PartStudioView {
                         .px(noshape_ui::spaced(8.))
                         .flex()
                         .items_center()
-                        .gap(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::between(4.))
                         .border_1()
                         .border_color(pal.border)
                         .map(noshape_ui::input_box)
@@ -169,7 +169,7 @@ impl PartStudioView {
             body = body.child(
                 h_flex()
                     .joined()
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).child("Results:"))
                     .child(div().id("wu-refresh").cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
                     .child(div().flex_1())
@@ -181,7 +181,7 @@ impl PartStudioView {
                             .px(noshape_ui::spaced(8.))
                             .flex()
                             .items_center()
-                            .gap(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::between(4.))
                             .text_size(noshape_ui::text_step(12.))
                             .cursor_pointer()
                             .map(noshape_ui::quiet_box)
@@ -219,7 +219,7 @@ impl PartStudioView {
                         .h(noshape_ui::md(28.))
                         .px(noshape_ui::spaced(4.))
                         .joined()
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .text_size(noshape_ui::text_step(12.))
                         .when(selected == Some(i), |d| d.bg(pal.accent_soft))
                         .map(noshape_ui::list_item)

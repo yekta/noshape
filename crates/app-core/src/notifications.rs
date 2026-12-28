@@ -212,13 +212,13 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .id(SharedString::from(format!("notification-{id}")))
                 .px(noshape_ui::card_side_room(10.))
                 .py(noshape_ui::spaced(8.))
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.row_hover))
                 .child(
                     h_flex()
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .child(div().size(noshape_ui::dot(7.)).flex_none().rounded(noshape_ui::round()).when(n.unread, |d| d.bg(blue)))
                         .child(crate::ui::fold_arrow(n.open, crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text)))
                         .when(n.failed, |d| d.child(div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).bg(noshape_ui::role::progress_failed()).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).child("i")))
@@ -228,7 +228,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 // A job's steps: done ✓ green, running "…" grey, failed ✕ red; the link row last (live).
                 .when(n.open && !n.steps.is_empty(), |d| {
                     // A long step (a failure's reason) wraps.
-                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(noshape_ui::spaced(28.)).gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(step_sign(glyph, color)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
+                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(noshape_ui::spaced(28.)).gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(step_sign(glyph, color)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
                     d.children(n.steps.iter().map(|s| match s.state {
                         StepState::Done => step_row("✓", look.done, s.text.clone()),
                         StepState::Running => step_row("…", look.waiting, s.text.clone()).text_color(pal.text_muted),
@@ -239,7 +239,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         d.child(
                             h_flex()
                                 .pl(noshape_ui::spaced(28.))
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::between(6.))
                                 .text_size(noshape_ui::text_step(13.))
                                 .child(step_sign("✓", look.done))
                                 .child(
@@ -263,7 +263,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 // An import's steps (" · " apart) are rows with a green ✓ (live).
                 .when(n.open && n.steps.is_empty() && n.body.contains(" · "), |d| {
                     d.children(n.body.split(" · ").map(|step| {
-                        h_flex().pl(noshape_ui::spaced(28.)).gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(if noshape_ui::floating() { step_sign("✓", look.done) } else { div().text_color(noshape_ui::paint(look.done)).font_weight(noshape_ui::bold()).child("✓") }).child(crate::ui::user_text(step.to_string()))
+                        h_flex().pl(noshape_ui::spaced(28.)).gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(if noshape_ui::floating() { step_sign("✓", look.done) } else { div().text_color(noshape_ui::paint(look.done)).font_weight(noshape_ui::bold()).child("✓") }).child(crate::ui::user_text(step.to_string()))
                     }))
                 })
                 .when(n.open && n.steps.is_empty() && !n.body.contains(" · "), |d| d.child(div().pl(noshape_ui::spaced(28.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::ui::user_text(n.body.clone()))))
@@ -294,13 +294,13 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .flex_none()
                 .px(noshape_ui::card_side_room(10.))
                 .joined()
-                .gap(noshape_ui::spaced(8.))
+                .gap(noshape_ui::between(8.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                 .child(div().flex_1().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Notifications"))
                 .child(
                     h_flex()
                         .id("notifications-unread")
-                        .gap(noshape_ui::spaced(5.))
+                        .gap(noshape_ui::between(5.))
                         .when(noshape_ui::switches(), |d| d.flex_row_reverse())
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(12.))

@@ -238,14 +238,14 @@ impl DrawingEditor {
         let bom = matches!(t.kind, TableKind::Bom { .. });
         let sizes_only = bom || matches!(t.kind, TableKind::Hole { .. } | TableKind::Revision { .. } | TableKind::Custom { .. });
         // A BOM's row 1: the size icons, the cell's text and its Override, greyed (live drwm-4b b3).
-        let override_box = || div().pl(noshape_ui::spaced(6.)).pr(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").native().label("Override").checked(false).disabled(true));
+        let override_box = || div().pl(noshape_ui::spaced(6.)).pr(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").inline().native().label("Override").checked(false).disabled(true));
         let cell_text = if single { self.cell_text(cs.table, r0, c0) } else { String::new() };
         let row1 = if bom {
-            h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).gap(noshape_ui::spaced(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(8.)).overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cell_text)).child(override_box())
-        } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).joined().gap(noshape_ui::spaced(2.)).child(size_cols).child(size_rows) } else { h_flex()
+            h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).gap(noshape_ui::between(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(8.)).overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cell_text)).child(override_box())
+        } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).joined().gap(noshape_ui::between(2.)).child(size_cols).child(size_rows) } else { h_flex()
             .h(noshape_ui::md(30.))
             .pl(noshape_ui::spaced(1.))
-            .joined().gap(noshape_ui::spaced(2.))
+            .joined().gap(noshape_ui::between(2.))
             .child(icon_btn("cp-row-above", "cell-insert-row-above", "Insert row above", false, true, cx).on_click(table_op("Insert row above", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r0)), Some((1, 0)))))
             .child(icon_btn("cp-row-below", "cell-insert-row-below", "Insert row below", false, true, cx).on_click(table_op("Insert row below", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r1 + 1)), Some((0, 0)))))
             .child(icon_btn("cp-col-left", "cell-insert-col-left", "Insert column left", false, true, cx).on_click(table_op("Insert column left", std::rc::Rc::new(move |t: &mut Table| t.insert_col(c0)), Some((0, 1)))))
@@ -372,7 +372,7 @@ impl DrawingEditor {
         let row2 = h_flex()
             .h(noshape_ui::md(30.))
             .ml(noshape_ui::spaced(-1.))
-            .gap(noshape_ui::spaced(1.))
+            .gap(noshape_ui::between(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
             .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label())))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))

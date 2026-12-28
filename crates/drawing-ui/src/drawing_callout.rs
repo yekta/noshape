@@ -363,7 +363,7 @@ impl DrawingEditor {
                         .gap(px(noshape_ui::row_gap(4.)))
                         .child(
                             h_flex()
-                                .gap(noshape_ui::spaced(2.))
+                                .gap(noshape_ui::between(2.))
                                 .child(prop("callout-part", crate::assets::icon("callout-part", 18., cx), "Part property", true, part_props))
                                 .child(prop("callout-bom", crate::assets::icon("callout-bom", 18., cx), "BOM table property", true, bom_props))
                                 .child(prop("callout-inst", crate::assets::icon("callout-instance", 18., cx), "Instance property", true, inst_props))
@@ -371,11 +371,11 @@ impl DrawingEditor {
                                 .child(prop("callout-cut", crate::ui::glyph("cut-list", 18., ink).into_any_element(), "Cut list table property", has_cut_list, tokens_of("Cut list"))),
                         )
                         .child(boxed(ABOVE, BOX_WIDTH, 26., cx))
-                        .child(h_flex().gap(noshape_ui::spaced(10.)).child(boxed(LEFT, 83., 66., cx)).child(boxed(CENTRE, 170., 66., cx)).child(boxed(RIGHT, 83., 66., cx)))
+                        .child(h_flex().gap(noshape_ui::between(10.)).child(boxed(LEFT, 83., 66., cx)).child(boxed(CENTRE, 170., 66., cx)).child(boxed(RIGHT, 83., 66., cx)))
                         .child(boxed(BELOW, BOX_WIDTH, 26., cx))
                         .child(
                             h_flex()
-                                .gap(noshape_ui::spaced(2.))
+                                .gap(noshape_ui::between(2.))
                                 .child(symbols)
                                 .child(div().w(noshape_ui::text_width(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.))))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
@@ -519,7 +519,7 @@ impl DrawingEditor {
             ));
         let reorder = d.reorder;
         for (i, (name, _)) in d.picks.iter().enumerate() {
-            let row = h_flex().id(("stack-row", i)).h(noshape_ui::xs(20.)).gap(noshape_ui::spaced(4.));
+            let row = h_flex().id(("stack-row", i)).h(noshape_ui::xs(20.)).gap(noshape_ui::between(4.));
             // Reorder mode: a ≡ handle, the row dragged onto another moves
             // there; else its × removes it.
             let row = if reorder {
@@ -568,7 +568,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::drawing_room(d, 200., 4.))
                 .pb(px(noshape_ui::side_room(4.)))
                 .joined()
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -582,7 +582,7 @@ impl DrawingEditor {
                         .child(div().id("stack-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_stack_dlg(true, cx))))
                         .child(div().id("stack-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_stack_dlg(false, cx)))),
                 )
-                .child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).gap(noshape_ui::spaced(10.)).child(div().text_size(noshape_ui::text_step(11.)).child("Anchor:")).child(div().text_size(noshape_ui::text_step(11.)).child(anchor.unwrap_or_default())))
+                .child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).gap(noshape_ui::between(10.)).child(div().text_size(noshape_ui::text_step(11.)).child("Anchor:")).child(div().text_size(noshape_ui::text_step(11.)).child(anchor.unwrap_or_default())))
                 .child(
                     div().mx(noshape_ui::spaced(4.)).child(Button::new("stack-from-bom").label("Add instances from BOM").map(noshape_ui::outlined).small().w_full().when(d.from_bom, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.stack_dlg {
@@ -610,7 +610,7 @@ impl DrawingEditor {
                 .justify_center()
                 .child(
                     h_flex()
-                        .gap(noshape_ui::spaced(12.))
+                        .gap(noshape_ui::between(12.))
                         .px(noshape_ui::spaced(14.))
                         .h(noshape_ui::md(32.))
                         .bg(noshape_ui::role::drawing_remark())

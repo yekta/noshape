@@ -135,29 +135,25 @@ impl Render for FsIdsDialog {
             for (name, editor) in rows {
                 t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).child(crate::ui::user_text(name))).child(editor));
             }
-            v_flex().gap(noshape_ui::spaced(4.)).when(multiple, |d| d.child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::page_title).child(title.to_string()))).child(t)
+            v_flex().gap(noshape_ui::between(4.)).when(multiple, |d| d.child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::page_title).child(title.to_string()))).child(t)
         };
         let id_rows = vec![(self.input_name.clone(), id_cell(&self.id, cx).into_any_element())];
         let option_rows: Vec<(String, AnyElement)> = self.options.iter().map(|(_, name, st)| (name.clone(), id_cell(st, cx).into_any_element())).collect();
         let title = if multiple { "Edit FeatureScript IDs" } else { "Edit FeatureScript ID" };
-        let info = format!(
-            "{}This is typically only useful if you need to build {} inside a custom FeatureScript feature.",
-            if multiple {
-                format!("This dialog will change the internal FeatureScript identifiers of the input {}. ", self.input_name)
-            } else {
-                format!("This dialog will change the internal FeatureScript identifier of the input {}. ", self.input_name)
-            },
-            self.studio_name
-        );
+        let info = if multiple {
+            format!("These IDs name the input {0} in FeatureScript. Change them only if a custom feature uses {1}.", self.input_name, self.studio_name)
+        } else {
+            format!("This ID names the input {0} in FeatureScript. Change it only if a custom feature uses {1}.", self.input_name, self.studio_name)
+        };
         // Live 524: a ⚠ before the text.
         let warning_text = if can_confirm && id_change {
-            Some(format!("After this change, all assemblies, drawings, and other tabs which reference {0} will revert {0}'s {1} to the default value \"{2}\".", self.studio_name, self.input_name, self.default_display))
+            Some(format!("Everything that uses {0} will go back to the default value of {1}, \"{2}\".", self.studio_name, self.input_name, self.default_display))
         } else if can_confirm && option_change {
-            Some(format!("This change will break all references to {} in any assemblies, drawings, and other tabs which use a row of {} whose ID has changed.", self.studio_name, self.input_name))
+            Some(format!("References to {0} break wherever a row of {1} with a changed ID is used.", self.studio_name, self.input_name))
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::spaced(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::between(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         let on_confirm = self.on_confirm.clone();
         // The parity suite's modal: each row's name and id as inputs, the buttons and the headings (live
         // config-input-menu-edit-ids).
@@ -178,18 +174,18 @@ impl Render for FsIdsDialog {
                     .px(noshape_ui::spaced(16.))
                     .pt(noshape_ui::spaced(16.))
                     .pb(noshape_ui::spaced(12.))
-                    .gap(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::between(8.))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
             )
             .child(div().h(noshape_ui::hairline()).bg(os::modal_rule()))
-            .child(v_flex().p(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
+            .child(v_flex().p(noshape_ui::spaced(16.)).gap(noshape_ui::between(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
             .child(
                 v_flex()
                     .px(noshape_ui::spaced(16.))
                     .py(noshape_ui::spaced(12.))
                     .joined()
-                    .gap(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::between(8.))
                     .border_t_1()
                     .border_color(os::modal_rule())
                     .children(warning)
@@ -197,7 +193,7 @@ impl Render for FsIdsDialog {
                         h_flex()
                             .justify_end()
                             .joined()
-                            .gap(noshape_ui::spaced(8.))
+                            .gap(noshape_ui::between(8.))
                             .child(os::primary_button("fsid-ok", if multiple { "Break references and change IDs" } else { "Break references and change ID" }).disabled(!can_confirm).on_click(move |_, window, cx| {
                                 on_confirm(new_id.clone(), renames.clone(), cx);
                                 window.close_dialog(cx);

@@ -1874,9 +1874,9 @@ impl FeatureStudioView {
         let labs = crate::preferences_window::ListPrefs::load().labs;
         let on = labs && self.co_complete;
         let (title, body) = if labs {
-            ("Co-complete (Noshape Labs)", "Use AI to contextually suggest and complete code as you type. Toggling this setting will only affect this session.")
+            ("Co-complete (Noshape Labs)", "AI suggests and completes code while you type. This switch counts for this session only.")
         } else {
-            ("Co-complete (must enable Noshape Labs)", "Enable Noshape Labs in your preferences to use co-complete. Co-complete use AI to contextually suggest and complete code as you type.")
+            ("Co-complete (must enable Noshape Labs)", "AI suggests and completes code while you type. To use it, turn on Noshape Labs in your preferences.")
         };
         let switch = div()
             .w(noshape_ui::length::slot_lg())

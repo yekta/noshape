@@ -266,7 +266,7 @@ struct Picks;
 impl Render for Picks {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let height = px(t().size.sm.height);
-        div().size_full().child(div().w(px(200.)).h(height).flex().items_center().child(div().flex_1()).child(take_out(div().px(px(4.)).id("out").debug_selector(|| "out".into()))))
+        div().size_full().child(div().w(px(200.)).h(height).flex().items_center().child(div().flex_1()).child(take_out(div().px(px(4.)).id("out").debug_selector(|| "out".into()), px(0.))))
     }
 }
 
@@ -279,7 +279,63 @@ fn the_cross_is_as_high_as_its_line(cx: &mut TestAppContext) {
         let mut cx = VisualTestContext::from_window(window.into(), cx);
         cx.run_until_parked();
         let out = cx.debug_bounds("out").expect("the cross");
-        assert_eq!((out.size.width, out.size.height, out.right()), (px(t().size.xs.height), px(t().size.sm.height), px(200.)));
+        assert_eq!((out.size.width, out.size.height, out.right()), (px(t().size.sm.height), px(t().size.sm.height), px(200.)));
+    });
+}
+
+/// A line `high` that keeps 8 px free at both ends, with the button under test at one of them.
+struct Ends(fn() -> Stateful<Div>, f32, bool);
+
+impl Render for Ends {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let line = div().w(px(200.)).h(px(self.1)).px(px(8.)).flex().items_center().debug_selector(|| "line".into());
+        let (button, rest) = ((self.0)().debug_selector(|| "button".into()), div().flex_1());
+        div().size_full().child(if self.2 { line.child(button).child(rest) } else { line.child(rest).child(button) })
+    }
+}
+
+/// No icon that takes a click is a small mark with nothing around it (user 12-28): a button at a line's end or start is as
+/// high as the line and reaches its edge, and what the pointer lights is a square 2 px inside.
+#[gpui::test]
+fn a_button_at_a_lines_end_fills_it(cx: &mut TestAppContext) {
+    const LINES: [(&str, fn() -> Stateful<Div>, &str, bool); 5] = [
+        ("pick_x", || pick_x(cell("b"), px(8.), div()), "end-button-lit", false),
+        ("take_out", || take_out(cell("b"), px(8.)), "end-button-lit", false),
+        ("head_button", || head_button(cell("b"), 20., px(8.), div()), "row-end-lit", false),
+        ("title_fold", || title_fold(cell("b"), px(14.), px(8.), div()), "fold-lit", true),
+        ("entry_fold", || entry_fold(cell("b"), 20., px(8.), div()), "fold-lit", true),
+    ];
+    cx.update(gpui_kit::init);
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            for (name, button, lit, start) in LINES {
+                let small = matches!(name, "pick_x" | "take_out" | "entry_fold");
+                let high = if small { t().size.sm.height } else { t().size.row };
+                let window = cx.add_window(|_, _| Ends(button, high, start));
+                let mut cx = VisualTestContext::from_window(window.into(), cx);
+                cx.run_until_parked();
+                let [line, cell, lit] = ["line", "button", lit].map(|name| cx.debug_bounds(name).unwrap_or_else(|| panic!("{theme} {name}")));
+                assert_eq!((cell.top(), cell.bottom()), (line.top(), line.bottom()), "{theme} {name}: as high as its line");
+                let edge = if start { cell.left() - line.left() } else { line.right() - cell.right() };
+                assert_eq!(edge, px(0.), "{theme} {name}: up to the line's edge");
+                assert_eq!(lit.size.width, lit.size.height, "{theme} {name}: a square");
+                assert_eq!((lit.left() - cell.left(), cell.right() - lit.right()), (px(2.), px(2.)), "{theme} {name}: 2 px inside");
+            }
+        });
+    }
+}
+
+/// The arrow before a row's name takes the click over the row's whole height and lights a square as wide as its column.
+#[gpui::test]
+fn a_rows_arrow_is_as_high_as_the_row(cx: &mut TestAppContext) {
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
+        cx.update(gpui_kit::init);
+        let window = cx.add_window(|_, _| Ends(|| row_fold(cell("b"), div()), t().size.row, true));
+        let mut cx = VisualTestContext::from_window(window.into(), cx);
+        cx.run_until_parked();
+        let [line, cell, lit] = ["line", "button", "fold-lit"].map(|name| cx.debug_bounds(name).expect(name));
+        assert_eq!((cell.top(), cell.bottom()), (line.top(), line.bottom()));
+        assert_eq!((lit.size.width, lit.size.height, lit.left()), (px(t().size.xs.height), px(t().size.xs.height), cell.left()));
     });
 }
 

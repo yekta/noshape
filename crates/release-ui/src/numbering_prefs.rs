@@ -272,9 +272,9 @@ impl Render for NumberingPrefsView {
             .collect();
         // Help Plans/numbering_schemes (Part number propagation).
         let prop_note = match prop {
-            Propagation::Never => "Part numbers will only be applied in the version being released.",
-            Propagation::OneWorkspace => "Part numbers will be applied in the version being released and in its workspace, when the version has only one.",
-            Propagation::AllWorkspaces => "Part numbers will be applied in the version being released and in all of its workspaces.",
+            Propagation::Never => "Part numbers go only into the version being released.",
+            Propagation::OneWorkspace => "Part numbers also go into the version's workspace, if it has only one.",
+            Propagation::AllWorkspaces => "Part numbers also go into all of the version's workspaces.",
         };
         let changed = self.tab_changed();
         let reuse = self.edited.drawing_reuse;

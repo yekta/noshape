@@ -1,6 +1,6 @@
 //! Measures what a screen draws against the design system's five item sizes (docs/DESIGN.md).
 
-use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, TestAppContext, VisualTestContext, point, px};
+use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, Size, TestAppContext, VisualTestContext, point, px};
 use gpui_base::input::TextBoxLook;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -30,7 +30,17 @@ pub struct Ruler {
     edges: BTreeSet<String>,
     /// Lines beside a switch between documents that are narrower or wider than it, or too close to a box.
     sources: BTreeSet<String>,
+    /// Switches that end elsewhere than the fields of their card.
+    switches: BTreeSet<String>,
+    /// Items that touch the one beside or under them, or share a line with one of another size or height on it.
+    neighbours: BTreeSet<String>,
+    /// What was measured in the smallest window already, and what ran out of it.
+    small: BTreeSet<String>,
+    cut: BTreeSet<String>,
 }
+
+/// The smallest the app's window can be dragged to (`window.least-width`, `window.least-height`).
+pub const SMALLEST: Size<Pixels> = Size { width: px(900.), height: px(560.) };
 
 /// A field one types in as it is drawn: where its text stands, its box and the colour of the box's line.
 #[derive(Debug)]
@@ -72,6 +82,8 @@ fn typed_fields(quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)]) 
 const NAME_GAP: f32 = 4.;
 /// What a dialog's line keeps free above and below it.
 const LINE_ROOM: f32 = 8.;
+/// How wide and high a switch is.
+const SWITCH: [f32; 2] = [36., 20.];
 
 /// What the narrowest card, a menu, keeps between its side and its rows (`row.side`).
 const SHAPE_ROOM: f32 = 4.;
@@ -80,7 +92,7 @@ const TEXT_ROOM: f32 = 12.;
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), sources: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -183,7 +195,12 @@ impl Ruler {
             };
             let boxes: Vec<_> = quads.iter().filter(within).map(place).filter(|[l, t, r, b]| (17.5..=58.).contains(&(b - t)) && r - l >= 16.).collect();
             for [l, t, r, b] in quads.iter().filter(within).map(place).filter(|[l, t, r, b]| (0.4..=2.1).contains(&(b - t)) && r - l >= (right - left) * 0.6) {
-                if (l - start).abs() > 0.6 || (r - end).abs() > 0.6 {
+                // Over both columns of a dialog, whose left one has the switch and a line at its side: as far from the card's right.
+                let columns = (l - start).abs() < 0.6 && ((right - r) - (l - left)).abs() < 0.6 && quads.iter().filter(|q| q.order >= card.order).any(|q| {
+                    let [_, over, side, under] = place(q);
+                    q.border_widths.right.0 > 0. && q.border_color.a > 0. && side > end && side < r - 100. && under - over > (bottom - top) / 2.
+                });
+                if ((l - start).abs() > 0.6 || (r - end).abs() > 0.6) && !columns {
                     self.sources.insert(format!("{what}: a line at {t:.0} from {l:.1} to {r:.1}, the switch from {start:.1} to {end:.1}"));
                 }
                 if t > under + 100. {
@@ -198,6 +215,39 @@ impl Ruler {
         }
     }
 
+    /// Notes every switch that ends elsewhere than the fields over and under it, all of them near the card's right side.
+    fn measure_switches(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+        let place = |q: &Quad| {
+            let seen = q.bounds.intersect(&q.content_mask.bounds);
+            [seen.left(), seen.top(), seen.right(), seen.bottom()].map(|v| v.0 / scale)
+        };
+        let filled = |q: &&Quad| !q.background.is_transparent();
+        let [track_wide, track_high] = SWITCH;
+        let track = |q: &&Quad| {
+            let [w, h, r] = [q.bounds.size.width.0, q.bounds.size.height.0, q.corner_radii.top_left.0].map(|v| v / scale);
+            (w - track_wide).abs() < 0.1 && (h - track_high).abs() < 0.1 && r >= h / 2.
+        };
+        for q in quads.iter().filter(filled).filter(track) {
+            let [left, top, right, bottom] = place(q);
+            let around = |c: &&Quad| {
+                let [l, t, r, b] = place(c);
+                c.corner_radii.top_left.0 / scale > 11. && r - l >= 160. && b - t >= 60. && c.order <= q.order && l <= left && r >= right && t <= top && b >= bottom
+            };
+            let Some(card) = quads.iter().filter(filled).filter(around).max_by_key(|c| c.order) else { continue };
+            let [from, over, to, under] = place(card);
+            // A field, not the fill of a list's row, which goes further out.
+            let ends = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|&[l, t, r, b]| {
+                (27.5..=40.5).contains(&(b - t)) && r - l >= 50. && l >= from && t >= over && b <= under && (8. ..=30.).contains(&(to - r))
+            });
+            let off = ends.map(|[_, _, r, _]| right - r).min_by(|a, b| a.abs().total_cmp(&b.abs()));
+            let Some(off) = off.filter(|off| (0.6..24.).contains(&off.abs())) else { continue };
+            let middle = point(px((left + right) / 2.), px((top + bottom) / 2.));
+            let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+            let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
+            self.switches.insert(format!("{what}: in {named} at {top:.0}: {off:+.1}, {:.1} from the card", to - right));
+        }
+    }
+
     /// Notes every line that touches the card it lies in, or one beside it: a divider ends where the card's texts do.
     fn measure_lines(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
         let place = |q: &Quad| {
@@ -205,7 +255,7 @@ impl Ruler {
             [seen.left(), seen.top(), seen.right(), seen.bottom()].map(|v| v.0 / scale)
         };
         let card = |q: &&Quad| q.corner_radii.top_left.0 / scale > 11. && !q.background.is_transparent() && q.bounds.size.width.0 / scale >= 160. && q.bounds.size.height.0 / scale >= 60.;
-        let cards: Vec<_> = quads.iter().filter(card).map(|q| (place(q), q.background)).collect();
+        let cards: Vec<_> = quads.iter().filter(card).map(|q| (place(q), q.background, q.order)).collect();
         for q in quads {
             let [left, top, right, bottom] = place(q);
             let [over, under, before, after] = [q.border_widths.top, q.border_widths.bottom, q.border_widths.left, q.border_widths.right].map(|w| w.0 > 0. && q.border_color.a > 0.);
@@ -223,11 +273,11 @@ impl Ruler {
             for ([from, to], at, lying) in lines.into_iter().filter(|([from, to], ..)| to - from >= 28.) {
                 let along = |[l, t, r, b]: [f32; 4]| if lying { ([l, r], [t, b]) } else { ([t, b], [l, r]) };
                 let size = |[l, t, r, b]: [f32; 4]| (r - l) * (b - t);
-                let round = cards.iter().filter(|(c, _)| {
+                let round = cards.iter().filter(|(.., order)| *order <= q.order).filter(|(c, ..)| {
                     let ([start, end], [near, far]) = along(*c);
                     start <= from + 0.6 && end >= to - 0.6 && near <= at && far >= at
                 });
-                let Some((c, ground)) = round.min_by(|a, b| size(a.0).total_cmp(&size(b.0))) else { continue };
+                let Some((c, ground, _)) = round.min_by(|a, b| size(a.0).total_cmp(&size(b.0))) else { continue };
                 let ([start, end], _) = along(*c);
                 if (from - start >= 4. && end - to >= 4.) || (filled && q.background == *ground) {
                     continue;
@@ -295,6 +345,67 @@ impl Ruler {
         }
     }
 
+    /// Notes every two items on one card whose shapes touch, and those side by side that are of two sizes or not on one middle line.
+    /// (Joined halves have square corners between them; the smallest step, key chips and count marks, stands beside any size.)
+    fn measure_neighbours(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+        let place = |q: &Quad| [q.bounds.left(), q.bounds.top(), q.bounds.right(), q.bounds.bottom()].map(|v| v.0 / scale);
+        let inside = |[l, t, r, b]: [f32; 4], [from, over, to, under]: [f32; 4]| l >= from - 0.1 && t >= over - 0.1 && r <= to + 0.1 && b <= under + 0.1;
+        let cards: Vec<_> = quads.iter().filter(|q| !q.background.is_transparent() && q.corner_radii.top_left.0 / scale > 11.).map(|q| (place(q), q.order)).collect();
+        let items: Vec<_> = quads.iter().filter_map(|q| {
+            let at @ [left, top, right, bottom] = place(q);
+            let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0. && q.border_widths.top.0 / scale <= 1.5);
+            let whole = q.bounds.intersect(&q.content_mask.bounds) == q.bounds;
+            let corners = [q.corner_radii.top_left, q.corner_radii.top_right, q.corner_radii.bottom_right, q.corner_radii.bottom_left].map(|r| r.0 / scale);
+            let round = corners.iter().fold(0f32, |a, r| a.max(*r));
+            let height = bottom - top;
+            if !drawn || !whole || right - left < 16. || !(17.5..=48.5).contains(&height) || round == 0. || round >= height / 2. {
+                return None;
+            }
+            // A list row's fill is lower than the row by the gap.
+            let size = self.steps.iter().map(|s| s.0).find(|h| (h - self.gap - height).abs() < 0.1).unwrap_or(height);
+            let card = cards.iter().filter(|(c, order)| *order <= q.order && inside(at, *c)).max_by_key(|(_, order)| *order).map(|(c, _)| *c);
+            Some((at, corners, size, card))
+        }).collect();
+        for (i, (a, a_corners, a_size, a_card)) in items.iter().enumerate() {
+            for (b, b_corners, b_size, b_card) in &items[i + 1..] {
+                if a_card != b_card || inside(*a, *b) || inside(*b, *a) {
+                    continue;
+                }
+                let ((a, a_corners, a_size), (b, b_corners, b_size)) = if a[0] <= b[0] { ((a, a_corners, a_size), (b, b_corners, b_size)) } else { ((b, b_corners, b_size), (a, a_corners, a_size)) };
+                let shared = |from: usize, to: usize| (a[to].min(b[to]) - a[from].max(b[from])) / (a[to] - a[from]).min(b[to] - b[from]);
+                let (beside, under) = (b[0] - a[2], if a[1] <= b[1] { b[1] - a[3] } else { a[1] - b[3] });
+                let close = self.gap - 0.1;
+                let fault = if shared(1, 3) >= 0.5 && (-0.5..=12.).contains(&beside) {
+                    let joined = a_corners[1] == 0. && a_corners[2] == 0. && b_corners[0] == 0. && b_corners[3] == 0.;
+                    let small = a_size.min(*b_size) <= self.steps[0].0 + 0.1;
+                    let off = (a[1] + a[3] - b[1] - b[3]) / 2.;
+                    if joined || small {
+                        continue;
+                    } else if beside < close {
+                        format!("{beside:.1} px between two in a line")
+                    } else if (a_size - b_size).abs() > 0.1 {
+                        format!("{a_size:.0} high beside {b_size:.0}")
+                    } else if off.abs() > 0.6 {
+                        format!("{off:+.1} px off its neighbour's line")
+                    } else {
+                        continue;
+                    }
+                } else if shared(0, 2) >= 0.5 && (-0.5..close).contains(&under) {
+                    format!("{under:.1} px between one and the next below")
+                } else {
+                    continue;
+                };
+                let middle = point(px((a[0] + a[2]) / 2.), px((a[1] + a[3]) / 2.));
+                let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+                let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
+                let line = format!(": {fault}, in {named} at {:.0},{:.0} and {:.0},{:.0}", a[0], a[1], b[0], b[1]);
+                if !self.neighbours.iter().any(|n| n.ends_with(&line)) {
+                    self.neighbours.insert(format!("{what}{line}"));
+                }
+            }
+        }
+    }
+
     /// Notes every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its
     /// height's. (A 17 px check mark and the 2 px ring around what has the keyboard are no items.)
     pub fn measure(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
@@ -307,6 +418,7 @@ impl Ruler {
         let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
         self.measure_sides(&quads, scale, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
+        self.measure_small(cx, window, what);
         self.measure_names(&quads, scale, &names, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
@@ -315,6 +427,8 @@ impl Ruler {
             let drawn = quads.iter().find(|q| !q.background.is_transparent() && (q.bounds.map(|v| px(v.0 / scale)).origin.y - card.origin.y).abs() < px(0.1) && (q.bounds.size.width.0 / scale - f32::from(card.size.width)).abs() < 0.1 && (q.bounds.size.height.0 / scale - f32::from(card.size.height)).abs() < 0.1)?;
             Some((*card, drawn.corner_radii.top_left.0 / scale))
         });
+        self.measure_switches(&quads, scale, &names, what);
+        self.measure_neighbours(&quads, scale, &names, what);
         // Drawn anew, so that no cached view leaves its texts out.
         cx.update_window(window, |_, w, _| w.refresh()).unwrap();
         cx.run_until_parked();
@@ -360,17 +474,62 @@ impl Ruler {
             if near == "placed-tooltip~0" {
                 continue;
             }
+            // Text that wraps has a free height (docs/DESIGN.md); a note of one line is an item.
+            let [.., (one_line, rounded), _] = self.steps;
+            if near == "note-box~0" && height > one_line + 1. && is(radius, rounded) {
+                continue;
+            }
             // The toolbar stands around its buttons, whose corner is one of the five sizes'.
             let buttons = |h: f32| height > h && self.steps.iter().any(|&(_, r)| is(radius - (height - h) / 2., r));
             if near == "toolbar-card~0" && self.steps.iter().any(|&(h, _)| buttons(h)) {
                 continue;
             }
-            let at = format!("{what} {near} at {:.0},{:.0}", f32::from(place.origin.x), f32::from(place.origin.y));
+            let look = if q.background.is_transparent() { "a line" } else { "a fill" };
+            let at = format!("{what} {near} at {:.0},{:.0} ({look})", f32::from(place.origin.x), f32::from(place.origin.y));
             let seen = self.off.entry([height, radius, width].map(|v| (v * 10.).round() as i32).into()).or_default();
             if seen.len() < 4 && !seen.contains(&at) {
                 seen.push(at);
             }
         }
+    }
+
+    /// Notes every dialog, menu and card with a shadow that the smallest window cuts off, then gives the window its size back.
+    fn measure_small(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        if !self.small.insert(what.into()) {
+            return;
+        }
+        let own = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
+        // Twice: a list that takes the room left over learns it from the first.
+        let resize = |cx: &mut TestAppContext, to: Size<Pixels>| {
+            VisualTestContext::from_window(window, cx).simulate_resize(to);
+            for _ in 0..2 {
+                cx.update_window(window, |_, w, cx| w.draw(cx).clear(cx)).unwrap();
+                cx.run_until_parked();
+            }
+        };
+        resize(cx, SMALLEST);
+        let (scale, shadows) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_shadows())).unwrap();
+        let names = VisualTestContext::from_window(window, cx).named_areas();
+        let edges = |b: &Bounds<gpui::ScaledPixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| v.0 / scale);
+        let (width, height) = (f32::from(SMALLEST.width), f32::from(SMALLEST.height));
+        for s in shadows.iter().filter(|s| s.inset == 0) {
+            let ([left, top, right, bottom], seen) = (edges(&s.element_bounds), edges(&s.content_mask.bounds));
+            // One that is scrolled is cut by what scrolls it, before the window's edge.
+            let window_cuts = [seen[0] <= 0.5 && left < -0.5, seen[1] <= 0.5 && top < -0.5, seen[2] >= width - 0.5 && right > width + 0.5, seen[3] >= height - 0.5 && bottom > height + 0.5];
+            if !window_cuts.contains(&true) {
+                continue;
+            }
+            let far = |b: &Bounds<Pixels>| {
+                let b = [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
+                b.iter().zip([left, top, right, bottom]).map(|(a, b)| (a - b).abs()).sum::<f32>()
+            };
+            let near = names.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).map(|(n, b)| format!("{n}~{:.0}", far(b))).unwrap_or_default();
+            let line = format!(": {left:.0},{top:.0} to {right:.0},{bottom:.0}, {near}");
+            if !self.cut.iter().any(|l| l.ends_with(&line)) {
+                self.cut.insert(format!("{what}{line}"));
+            }
+        }
+        resize(cx, own);
     }
 
     /// Moves the pointer onto everything that is an item's height and measures what is drawn there.
@@ -453,10 +612,13 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 7] = [
+        let faults: [(String, Vec<String>); 10] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("lines of a dialog with a document switch, not as wide as it or without their room".into(), self.sources.into_iter().take(40).collect()),
+            ("switches that end elsewhere than their card's fields".into(), self.switches.into_iter().take(40).collect()),
+            ("items that touch, or share a line with one of another size".into(), self.neighbours.into_iter().take(40).collect()),
+            ("cut off in a window of 900 × 560".into(), self.cut.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),
             (format!("fields not {NAME_GAP} px under their names"), self.apart.into_iter().collect()),

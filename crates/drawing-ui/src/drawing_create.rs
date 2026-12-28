@@ -355,7 +355,7 @@ impl CreateDrawingDialog {
                             crate::ui_script::mark(h_flex(), move || format!("button:{label}"))
                                 .id(SharedString::from(format!("cd-src-{i}")))
                                 .h(noshape_ui::md(32.))
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::between(6.))
                                 .pl(noshape_ui::spaced(6.))
                                 .cursor_pointer()
                                 .text_size(noshape_ui::text_step(14.67))
@@ -405,7 +405,7 @@ impl CreateDrawingDialog {
         let pal = p();
         let ct = self.ct;
         let label = |w: f32, text: &'static str| div().w(px(w)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child(text);
-        let row = |w: f32, text: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::md(35.)).gap(noshape_ui::spaced(16.)).items_center().child(label(w, text)).child(body);
+        let row = |w: f32, text: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::md(35.)).gap(noshape_ui::between(16.)).items_center().child(label(w, text)).child(body);
         let choice = |id: String, text: &'static str, on: bool, cx: &mut Context<Self>, f: Box<dyn Fn(&mut CustomTemplate)>| {
             let name = format!("button:{id}");
             crate::ui_script::mark(div(), move || name)
@@ -506,7 +506,7 @@ impl CreateDrawingDialog {
             .child(
                 h_flex()
                     .min_h(noshape_ui::xl(45.))
-                    .gap(noshape_ui::spaced(16.))
+                    .gap(noshape_ui::between(16.))
                     .items_center()
                     .child(div().w(noshape_ui::text_width(133.)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child("Decimal").child(div().child("separator")))
                     .child(noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-dec-period".into(), "Period (12.34)", !ct.comma, cx, Box::new(|t| t.comma = false))).child(choice("cd-dec-comma".into(), "Comma (12,34)", ct.comma, cx, Box::new(|t| t.comma = true)))),
@@ -514,10 +514,10 @@ impl CreateDrawingDialog {
             .child(
                 h_flex()
                     .mt(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::spaced(16.))
+                    .gap(noshape_ui::between(16.))
                     .items_start()
                     .child(label(133., "Projection").mt(noshape_ui::spaced(10.)))
-                    .child(h_flex().gap(noshape_ui::spaced(5.)).child(tile("cd-proj-3", "Third angle (ANSI)", "projection-third-angle", !ct.first_angle, cx, false)).child(tile("cd-proj-1", "First angle (ISO)", "projection-first-angle", ct.first_angle, cx, true))),
+                    .child(h_flex().gap(noshape_ui::between(5.)).child(tile("cd-proj-3", "Third angle (ANSI)", "projection-third-angle", !ct.first_angle, cx, false)).child(tile("cd-proj-1", "First angle (ISO)", "projection-first-angle", ct.first_angle, cx, true))),
             );
         let right = v_flex()
             .flex_1()

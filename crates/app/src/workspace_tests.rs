@@ -554,6 +554,24 @@ fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+#[gpui::test]
+fn every_box_of_move_to_document_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_move_to_document_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, ws, [_, a, ..]) = workspace(cx, "move-to-document");
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    draw(cx, w);
+    let w = dialog_window(cx);
+    cx.update_window(w, |_, window, cx| crate::doc_dialogs::move_to_document(doc, vec![a], window, cx)).unwrap();
+    cx.run_until_parked();
+    draw(cx, w);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    ruler.measure(cx, w, "Move to document");
+    ruler.measure_sources(cx, w, "Move to document", draw);
+    ruler.assert_on_scale();
+}
+
 /// Live2 feel/documents.json `tabBar.dragStartPx` and bm 6562: a tab pressed and moved 5 px is still a click; from
 /// 6 px it drags, leaving a gap its own width in the strip and a 100 px ghost under the pointer.
 #[gpui::test]
@@ -734,6 +752,34 @@ fn imported_plain_files_are_read_in_the_background_and_a_missing_one_says_so(cx:
     assert_eq!(toast, Some(("Open document".to_string(), Some(crate::os_ui::BubbleKind::Success), std::time::Duration::from_secs(5))));
     let errors = errors.borrow();
     assert!(errors.len() == 1 && errors[0].starts_with("Import failed: gone.pdf could not be read"), "{errors:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A file's table and picture keep the room of every other screen to the sheet's edges; Classic has them in the corner, as live.
+#[gpui::test]
+fn a_file_keeps_its_room_on_the_sheet(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_file_keeps_its_room_on_the_sheet", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, ws, [_, _, _, c]) = workspace(cx, "file-room");
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-file-room");
+    std::fs::create_dir_all(&dir).unwrap();
+    let (table, picture) = (dir.join("sizes.csv"), dir.join("dot.png"));
+    std::fs::write(&table, "name,width\nplate,40\n").unwrap();
+    std::fs::write(&picture, b"\x89PNG\x0d\x0a\x1a\x0a\x00\x00\x00\x0dIHDR\x00\x00\x00\x02\x00\x00\x00\x02\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x19IDATx\x01\x01\x0e\x00\xf1\xff\x00 `\xc0 `\xc0\x00 `\xc0 `\xc0 \x8e\x05\x01\x9b\xca\x1b\xf3\x00\x00\x00\x00IEND\xaeB`\x82").unwrap();
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    cx.update(|cx| crate::workspace::import_picked(doc.clone(), Some(c), w, vec![table, picture], cx));
+    cx.run_until_parked();
+    for (tab, sheet, held) in [("sizes.csv", "file-table", "file-grid"), ("dot.png", "file-image", "file-picture")] {
+        cx.update_window(w, |_, window, cx| assert!(ws.update(cx, |ws, cx| ws.activate_named(tab, window, cx)), "{tab}")).unwrap();
+        for _ in 0..3 {
+            draw(cx, w);
+        }
+        let mut shown = VisualTestContext::from_window(w, cx);
+        let (sheet, held) = (shown.debug_bounds(sheet).expect(sheet), shown.debug_bounds(held).expect(held));
+        let room = noshape_ui::file_side(0.);
+        assert_eq!([held.left() - sheet.left(), held.top() - sheet.top()], [room, room], "{tab}");
+    }
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1086,7 +1132,9 @@ fn in_the_new_look_imports_tiles_end_with_its_buttons(cx: &mut TestAppContext) {
     let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let [first, last, check, cancel] = ["imp-single", "imp-flatten", "imp-yup", "modal-cancel"].map(&mut at);
     assert_eq!((first.left(), last.right()), (check.left(), cancel.right()));
-    assert_eq!(first.size.width, last.size.width);
+    assert_eq!((first.size.width, first.size.height), (last.size.width, last.size.height));
+    let note = at("imp-flatten-note");
+    assert!(last.bottom() - note.bottom() >= px(noshape_ui::t().space.md), "the small text stands clear of its card: {note:?} {last:?}");
 }
 
 /// The line under what is newer is as wide as the tabs above it, and the first document stands clear of it.

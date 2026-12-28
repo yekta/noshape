@@ -400,7 +400,7 @@ impl PartStudioView {
         } else {
             Icon::new(IconName::Loader).with_size(noshape_ui::glyph_step(14.)).text_color(pal.accent).into_any_element()
         };
-        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(7.)).px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
+        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap(noshape_ui::between(7.)).px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
         Some(noshape_ui::progress_note(note).child(turning).child(msg).into_any_element())
     }
 
@@ -428,7 +428,7 @@ impl PartStudioView {
         let menu = |id: &'static str, label: String, items: Items| {
             let view = view.clone();
             let items: std::rc::Rc<Items> = std::rc::Rc::new(items);
-            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().child(h_flex().gap(noshape_ui::spaced(7.)).child(label).child(Icon::new(IconName::ChevronDown).with_size(noshape_ui::glyph_step(10.)))), move |mut m, _, _| {
+            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().when(noshape_ui::floating(), |b| b.h(noshape_ui::sm(20.))).child(h_flex().gap(noshape_ui::between(7.)).child(label).child(Icon::new(IconName::ChevronDown).with_size(noshape_ui::glyph_step(10.)))), move |mut m, _, _| {
                 for k in 0..items.len() {
                     let (v, items2) = (view.clone(), items.clone());
                     m = m.item(OsMenuItem::new(items[k].0.clone()).checked(items[k].1).on_click(move |_, _, cx| v.update(cx, |this, cx| (items2[k].2)(this, cx))));
@@ -441,7 +441,7 @@ impl PartStudioView {
             table[palette.min(table.len() - 1)].0.to_string(),
             table.iter().enumerate().map(|(i, (name, _))| (name.to_string(), i == palette, Box::new(move |this: &mut Self, cx: &mut Context<Self>| this.set_bar(bar, cx, |b| b.palette = i)) as Box<dyn Fn(&mut Self, &mut Context<Self>)>)).collect(),
         );
-        let mut controls = h_flex().joined().gap(noshape_ui::spaced(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
+        let mut controls = h_flex().joined().gap(noshape_ui::between(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
         match bar {
             Bar::Thickness => {
                 let method = self.ui.thickness.as_ref().map_or(ThicknessMethod::RollingBall, |t| t.method);
@@ -466,7 +466,7 @@ impl PartStudioView {
                         let v = *v;
                         this.set_thickness(cx, |t| t.dim = v);
                     })))
-                    .child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
+                    .child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
             }
             Bar::Curvature => {
                 let kind = self.ui.curvature_map.as_ref().map_or(CurvatureKind::Gaussian, |c| c.kind);
@@ -486,7 +486,7 @@ impl PartStudioView {
                         })
                         .collect(),
                 );
-                controls = controls.child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
+                controls = controls.child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
             }
             Bar::Deviation => {
                 controls = controls.child(Checkbox::new("cb-dim").label("Dim color scale").checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -517,7 +517,7 @@ impl PartStudioView {
         };
         // Swatches for values beyond user bounds, labeled with the data extremes.
         let outside = |show: bool, color: u32, value: f64| {
-            div().when(show, |d| d.child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(look.outside)).h(noshape_ui::text_line(22.)).bg(rgb_of(color)))))
+            div().when(show, |d| d.child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(look.outside)).h(noshape_ui::text_line(22.)).bg(rgb_of(color)))))
         };
         let strip = h_flex()
             .items_end()
@@ -545,7 +545,7 @@ impl PartStudioView {
             }
             h_flex()
                 .joined()
-                .gap(noshape_ui::spaced(3.5))
+                .gap(noshape_ui::between(3.5))
                 .child(
                     div()
                         .id(SharedString::from(format!("cb-bound-{i}")))
@@ -588,7 +588,7 @@ impl PartStudioView {
                         .occlude()
                         .ml(offset.x * 2.)
                         .items_center()
-                        .gap(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::between(4.))
                         .px(noshape_ui::spaced(10.))
                         .py(noshape_ui::spaced(6.))
                         .rounded(px(noshape_ui::t().radius.small))

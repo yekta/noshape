@@ -535,3 +535,7 @@ assert a == b == {"tooltip": "Extrude (shift+e)", "focus": {"text": "Extrude (sh
 a, b = {"tooltip": "Extrude (shift+e) Live's own words."}, {"tooltip": f"Revolve (shift+w) {words}"}
 run.without_tool_descriptions(a, b)
 assert a["tooltip"] != b["tooltip"]
+
+# An explanation we word ourselves: live's text reads as ours, whole, inside a longer text and cut by the recorder.
+old, new = next(x for x in run.OWN_WORDS if x[0].startswith("Models built in"))
+assert run.noshape_names([old, f"Note {old} End", old[:40], old[:20]]) == [new, f"Note {new} End", new[:40], old[:20]]

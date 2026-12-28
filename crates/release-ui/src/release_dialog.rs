@@ -163,6 +163,13 @@ pub struct AddItemsDialog {
 /// What [Add] does with the picked items.
 type AddFn = std::rc::Rc<dyn Fn(Vec<ReleaseItem>, &mut Window, &mut App)>;
 
+/// Where a part starts in Add items' tree in the new look: a step further in than the picture of its Part Studio, which
+/// stands behind the arrow.
+fn under_studio() -> f32 {
+    let t = noshape_ui::t();
+    2. * t.space.xs + t.release.arrow + t.space.xl
+}
+
 const ADD_KINDS: [(&str, &str); 5] = [("Part Studios", "Search Part Studios"), ("Assemblies", "Search Assemblies"), ("Files", "Search Files"), ("Drawings", "Search Drawings"), ("Variable Studios", "Search Variable Studios")];
 
 pub fn open_add_items(doc: Entity<DocModel>, existing: Vec<ReleaseItem>, on_add: impl Fn(Vec<ReleaseItem>, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
@@ -218,7 +225,7 @@ impl AddItemsDialog {
         let menu_open = self.config_menu == Some(tab);
         col = col.child(
             h_flex()
-                .gap(noshape_ui::spaced(7.))
+                .gap(noshape_ui::between(7.))
                 .child(div().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Configuration"))
                 .child(
                     div()
@@ -269,7 +276,7 @@ impl AddItemsDialog {
             let control: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => h_flex()
                     .joined()
-                    .gap(noshape_ui::spaced(3.5))
+                    .gap(noshape_ui::between(3.5))
                     .flex_wrap()
                     .children(options.iter().map(|o| {
                         let (oid, on) = (o.id.clone(), o.id == current);
@@ -331,7 +338,7 @@ impl AddItemsDialog {
                     gpui_kit::base::input::input_frame(div().w(px(noshape_ui::t().release.config_field)).border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(Input::new(&st).appearance(false).xsmall().px(noshape_ui::typed_side(4.))).into_any_element()).into_any_element()
                 }
             };
-            col = col.child(h_flex().gap(noshape_ui::spaced(7.)).child(div().w(px(noshape_ui::t().release.config_name)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone()))).child(control));
+            col = col.child(h_flex().gap(noshape_ui::between(7.)).child(div().w(px(noshape_ui::t().release.config_name)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone()))).child(control));
         }
         col.child(
             h_flex().child(os::secondary_button(SharedString::from(format!("cfg-generate-{}", tab.0)), "Generate", cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -544,8 +551,9 @@ impl Render for AddItemsDialog {
                             .id(SharedString::from(format!("add-ps-{}", tab.0)))
                             .h(noshape_ui::lg(42.))
                             .pl(noshape_ui::room(4.))
-                            .gap(noshape_ui::room(14.))
+                            .gap(if noshape_ui::floating() { px(noshape_ui::t().space.xs) } else { px(14.) })
                             .cursor_pointer()
+                            .map(|d| if noshape_ui::floating() { noshape_ui::pane_line(d, false, true, [blue, pal.row_hover]) } else { d })
                             .child(div().w(px(noshape_ui::t().release.arrow)).flex().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 11., pal.text))))
                             .child(div().w(px(noshape_ui::t().release.studio_picture)).flex().justify_center().child(picture(&studio_item(tab, self.configs.get(&tab).cloned().unwrap_or_default()), 40., "part-studio", cx)))
                             .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(name)))
@@ -576,7 +584,7 @@ impl Render for AddItemsDialog {
                                         move || selector
                                     })
                                     .h(noshape_ui::lg(42.))
-                                    .pl(noshape_ui::spaced(34.))
+                                    .pl(px(if noshape_ui::floating() { under_studio() } else { 34. }))
                                     .gap(noshape_ui::room(4.))
                                     .cursor_pointer()
                                     .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
@@ -639,6 +647,7 @@ impl Render for AddItemsDialog {
                 .when(on, |d| d.text_color(pal.emphasis).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
+                .map(noshape_ui::tall_tab)
                 .child(div().when(noshape_ui::floating(), |d| d.w_full()).child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     this.kind = i;
@@ -678,12 +687,13 @@ impl Render for AddItemsDialog {
                     cx.notify();
                 }))
         };
-        let kind_tabs = h_flex().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_tabs).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
+        let side = f32::from(noshape_ui::room(6.));
+        let kind_tabs = h_flex().border_b_1().border_color(noshape_ui::role::border_divider()).map(|d| noshape_ui::kind_tabs_at(d, side)).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
         let mut left = v_flex().w(px(noshape_ui::t().release.picker)).h_full().pl(noshape_ui::modal_beside(6.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider()));
         // Release management › "Allow adding items from other documents"; off, the document's title row comes first
         // (live rel-1121b rl-b-add).
         if !self.obsolete && release_settings().allow_other_documents {
-            left = left.child(h_flex().map(noshape_ui::page_tabs).child(doc_tab("add-current-doc", "Current document", !self.other, false, cx)).child(doc_tab("add-other-docs", "Other documents", self.other, true, cx)));
+            left = left.child(h_flex().map(|d| noshape_ui::source_tabs(d, side)).child(doc_tab("add-current-doc", "Current document", !self.other, false, cx)).child(doc_tab("add-other-docs", "Other documents", self.other, true, cx)));
         }
         if self.other && self.source.is_none() {
             left = left.child(div().id("add-browser").flex_1().overflow_y_scroll().child(self.render_browser(cx)));
@@ -721,7 +731,7 @@ impl Render for AddItemsDialog {
                     .h(noshape_ui::text_line(61.))
                     .px(noshape_ui::room(12.))
                     .joined()
-                    .gap(noshape_ui::spaced(7.))
+                    .gap(noshape_ui::between(7.))
                     .justify_end()
                     .map(noshape_ui::modal_foot)
                     .child(os::primary_button("add-ok", "Add").tooltip(if self.obsolete { "Add selected items to Obsoletion" } else { "Add selected items to Release" }).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -1654,7 +1664,7 @@ impl ReleaseDialog {
                 .py(noshape_ui::room(6.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
-                .child(h_flex().gap(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(13.)).child(div().font_weight(noshape_ui::semibold()).text_color(pal.text).child(c.author.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(c.created))))
+                .child(h_flex().gap(noshape_ui::between(7.)).text_size(noshape_ui::text_step(13.)).child(div().font_weight(noshape_ui::semibold()).text_color(pal.text).child(c.author.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(c.created))))
                 .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(c.text.clone()))
         });
         v_flex()
@@ -2193,7 +2203,7 @@ impl Render for ReleaseDialog {
             h_flex()
                 .px(noshape_ui::room(8.))
                 .py(noshape_ui::room(4.))
-                .gap(noshape_ui::spaced(3.5))
+                .gap(noshape_ui::between(3.5))
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                 .map(noshape_ui::dialog_line_under)
@@ -2506,8 +2516,8 @@ impl Render for ReleaseDialog {
                         note(
                             match s {
                                 SinceRelease::Unchanged => "Item has not changed since its last revision.".to_string(),
-                                SinceRelease::MetadataChanged if policy_new_revision => "Item's geometry has not changed since its last revision, but its properties have changed and company policy requires a new revision.".to_string(),
-                                SinceRelease::MetadataChanged => "Item's geometry has not changed since its last revision, but its properties have changed.".to_string(),
+                                SinceRelease::MetadataChanged if policy_new_revision => "Only its properties have changed since its last revision. Your company's policy requires a new revision.".to_string(),
+                                SinceRelease::MetadataChanged => "Only its properties have changed since its last revision.".to_string(),
                             }
                             .into(),
                             Band::Info,
@@ -2552,7 +2562,7 @@ impl Render for ReleaseDialog {
         let name_empty = self.name.read(cx).value().trim().is_empty();
         let label = |text: String, required: bool, empty: bool| {
             noshape_ui::needed_name(text.clone(), required, (required && empty).then_some(MISSING), || h_flex()
-                .gap(noshape_ui::spaced(7.))
+                .gap(noshape_ui::between(7.))
                 // Live2 errors-1118: a required field left empty has its label red too.
                 .child(h_flex().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(if required && empty { red } else { pal.text }).child(text).when(required, |d| d.child(div().pl(noshape_ui::room(3.)).text_color(red).child("*"))))
                 .when(required && empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(red).child(MISSING))))
@@ -2657,7 +2667,7 @@ impl Render for ReleaseDialog {
                 .child(crate::assets::icon(icon, 18., cx))
                 .tooltip(crate::ui::tooltip(tip))
         };
-        let mut left = h_flex().joined().gap(noshape_ui::spaced(3.5));
+        let mut left = h_flex().joined().gap(noshape_ui::between(3.5));
         if self.mode == Mode::Release {
             left = left
                 .child(undo_btn("rel-undo", "undo", "Undo", can_undo, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(false, window, cx))))
@@ -2712,7 +2722,7 @@ impl Render for ReleaseDialog {
                 );
             }
         }
-        let mut footer = h_flex().joined().gap(noshape_ui::spaced(7.)).justify_end().children(status);
+        let mut footer = h_flex().joined().gap(noshape_ui::between(7.)).justify_end().children(status);
         match self.mode {
             Mode::Release => {
                 footer = footer
@@ -3037,7 +3047,7 @@ fn confirm_override_policy(view: Entity<ReleaseDialog>, window: &mut Window, cx:
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Release and override company policy", 600.)
-            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("Your company requires approvers for Releases, but as an administrator you can override this setting and release the Release candidate immediately.")))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("Your company requires approvers. As an administrator you can release without them.")))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Release"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 if view.update(cx, |t, cx| t.commit(cx)) {
@@ -3053,7 +3063,7 @@ fn confirm_reject_override(view: Entity<ReleaseDialog>, window: &mut Window, cx:
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Reject and override other approvers", 600.)
-            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("As creator of this release you can override all other approvers and reject this Release candidate immediately.")))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("You created this release, so you can reject it now without waiting for the other approvers.")))
             .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reject", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let done = view.update(cx, |t, cx| {
@@ -3072,7 +3082,7 @@ fn confirm_discard(view: Entity<ReleaseDialog>, window: &mut Window, cx: &mut Ap
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Discard Release candidate", 600.)
-            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("The Release candidate will be discarded and all items will be returned to their initial states.")))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("The Release candidate is discarded. Its items go back to the state they had before.")))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Discard"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.discard(cx));
@@ -3313,7 +3323,7 @@ impl Render for ReleaseDraftsPanel {
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .child(noshape_ui::one_line(div()).child(crate::ui::user_text(d.name.clone())))
-                        .child(h_flex().gap(noshape_ui::spaced(3.5)).text_size(noshape_ui::text_step(13.)).child("by").child(div().font_weight(noshape_ui::semibold()).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
+                        .child(h_flex().gap(noshape_ui::between(3.5)).text_size(noshape_ui::text_step(13.)).child("by").child(div().font_weight(noshape_ui::semibold()).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
                         .children(state.map(|s| div().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(if s == noshape_model::release::CandidateState::Rejected { noshape_ui::role::danger_fill() } else { noshape_ui::role::accent_fill() }).child(s.label()))),
                 )
                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
@@ -3392,7 +3402,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
             let pkg2 = pkg.clone();
             let author = version.as_ref().map(|v| v.author.clone()).filter(|a| !a.is_empty()).unwrap_or_else(noshape_store::local_user_name);
             let version_name = version.as_ref().map(|v| v.name.clone()).unwrap_or_else(|| pkg.name.clone());
-            let field = |label: &'static str, value: String| h_flex().gap(noshape_ui::spaced(3.5)).child(div().font_weight(noshape_ui::bold()).child(label)).child(value);
+            let field = |label: &'static str, value: String| h_flex().gap(noshape_ui::between(3.5)).child(div().font_weight(noshape_ui::bold()).child(label)).child(value);
             // Live: ▲ released (black), the obsolete and auto-obsolete icons.
             let mark: AnyElement = match (e.obsoleted_by.is_some(), auto) {
                 (true, _) => crate::assets::icon("release-obsolete", 20., cx).into_any_element(),
@@ -3456,7 +3466,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
             rows = rows.child(
                 h_flex()
                     .items_start()
-                    .gap(noshape_ui::spaced(10.5))
+                    .gap(noshape_ui::between(10.5))
                     .py(noshape_ui::room(10.))
                     .child(div().w(noshape_ui::length::slot_md()).pt(noshape_ui::room(2.)).child(mark))
                     .child(

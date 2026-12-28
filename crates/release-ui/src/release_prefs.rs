@@ -297,7 +297,7 @@ impl Render for ReleasePrefsView {
                 .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Noshape default release workflow"))
                 .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(noshape_ui::room(8.))))
                 .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("This is Noshape's default release workflow."))
-                .child(div().pt(noshape_ui::room(14.)).max_w(px(noshape_ui::t().release.note)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("The creator of a Release candidate specifies a set of approvers and a set of observers who will be notified when the Release candidate is transitioned. Observers are optional, and approvers may be optional or required depending on company settings."))
+                .child(div().pt(noshape_ui::room(14.)).max_w(px(noshape_ui::t().release.note)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are."))
         } else {
             v_flex()
                 .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Noshape default obsoletion workflow"))
@@ -311,7 +311,7 @@ impl Render for ReleasePrefsView {
                     .pt(noshape_ui::room(8.))
                     .child(toggle("rm-managed", "Enable managed workflows", e.managed_workflows, |s| s.managed_workflows = !s.managed_workflows, cx))
                     .when(e.managed_workflows, |d| {
-                        d.child(h_flex().pt(noshape_ui::room(10.)).pl(noshape_ui::spaced(175.)).gap(noshape_ui::spaced(90.)).map(noshape_ui::page_tabs).when(noshape_ui::floating(), |d| d.ml_0()).child(tab(0, "Release workflow", cx)).child(tab(1, "Obsoletion workflow", cx))).child(workflow)
+                        d.child(h_flex().pt(noshape_ui::room(10.)).pl(noshape_ui::spaced(175.)).gap(noshape_ui::between(90.)).map(noshape_ui::page_tabs).when(noshape_ui::floating(), |d| d.ml_0()).child(tab(0, "Release workflow", cx)).child(tab(1, "Obsoletion workflow", cx))).child(workflow)
                     }),
             );
 

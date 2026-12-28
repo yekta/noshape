@@ -229,7 +229,7 @@ impl FeatureDialog {
                     .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                     .h(noshape_ui::md(27.))
                     .p(noshape_ui::spaced(2.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(if error.is_some() { pal.error } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })

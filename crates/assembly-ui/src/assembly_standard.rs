@@ -501,7 +501,7 @@ impl AssemblyView {
             .map(|d| noshape_ui::icon_tool(d, true, self.ui.std.auto_size, [noshape_ui::role::assembly_auto_size(), noshape_ui::role::surface_well()]))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_toggle_auto_size(cx)));
-        let auto = crate::ui::with_rich_tooltip("std-auto-size", "Auto-size fastener", "Set the standard content diameter to a selected hole. 1. Select Auto-size. 2. Select a circular edge or cylindrical face on a part.", auto);
+        let auto = crate::ui::with_rich_tooltip("std-auto-size", "Auto-size fastener", "Fits the size to a hole. Turn it on, then select the hole's edge or its round face.", auto);
         params.push(row(c.size_label(), 27., h_flex().child(size_select).when(!editing, |d| d.child(auto)).into_any_element()));
         // The component's own selects after Size (live: Drive type, Series,
         // Bearing face, Head slot, Head type…), then Length and Thread length.
@@ -746,7 +746,7 @@ impl AssemblyView {
         let insert = crate::ui::with_rich_tooltip(
             "std-insert-tip",
             "Insert and drag to snap",
-            "To insert standard content and add a fastened mate: - Pre-select edges or faces of holes and click 'Insert', or - Pre-select planar faces that contains holes or standard content and click 'Insert', or - Click 'Insert' and drag standard content into the model view and snap to a mate connecter at a desired location",
+            "Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.",
             insert,
         );
         let stack = |id: &'static str, icon: &'static str, mode: Stack, last: bool, cx: &mut Context<Self>| {
@@ -756,8 +756,8 @@ impl AssemblyView {
                 .child(div().when(!stack_on, |d| d.opacity(noshape_ui::faded(0.4))).child(crate::assets::icon(&icon_path(icon), 20., cx)))
                 .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well()))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
         };
-        let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Pre-select planar faces that contains holes or standard content and click 'Insert closest to selection'", stack("std-closest", "stack-closest", Stack::Closest, false, cx));
-        let furthest = crate::ui::with_rich_tooltip("std-furthest-tip", "Insert furthest from selection", "Pre-select planar faces that contains holes or standard content and click 'Insert furthest from selection'", stack("std-furthest", "stack-furthest", Stack::Furthest, true, cx));
+        let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Puts the part right against the flat face you selected. What is already in the hole moves onto it.", stack("std-closest", "stack-closest", Stack::Closest, false, cx));
+        let furthest = crate::ui::with_rich_tooltip("std-furthest-tip", "Insert furthest from selection", "Puts the part at the far end of what is already in the holes of the flat face you selected.", stack("std-furthest", "stack-furthest", Stack::Furthest, true, cx));
         h_flex().h(noshape_ui::item_height(34.)).child(insert).child(closest).child(furthest).into_any_element()
     }
 
@@ -782,7 +782,7 @@ impl AssemblyView {
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(head)
-            .child(self.render_standard_content(true, cx))
+            .child(div().id("std-edit-room").when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).child(self.render_standard_content(true, cx)))
             .child(noshape_ui::help_foot(4., false).child(super::props::help_dot()))
             .into_any_element()
     }

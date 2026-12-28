@@ -287,7 +287,7 @@ impl DrawingEditor {
         let row1 = h_flex()
             .h(noshape_ui::md(30.))
             .ml(noshape_ui::spaced(-1.))
-            .gap(noshape_ui::spaced(1.))
+            .gap(noshape_ui::between(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
             .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
 
@@ -325,7 +325,7 @@ impl DrawingEditor {
         let row2 = h_flex()
             .h(noshape_ui::md(30.))
             .pl(noshape_ui::spaced(1.))
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .child(if shx {
                 button("note-b", "note-bold", "Bold", false, cx).opacity(noshape_ui::faded(0.4))
             } else {
@@ -438,7 +438,7 @@ impl DrawingEditor {
         let row3 = h_flex()
             .h(noshape_ui::md(30.))
             .pl(noshape_ui::spaced(1.))
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .child(symbol_btn.os_dropdown_menu("note-symbol-dd", false, insert_menu(symbols, false)))
             .child(popup("note-dprop", "note-drawing-prop", "Insert drawing property", true, cx).os_dropdown_menu("note-dprop-dd", false, insert_menu(drawing_props, true)))
             .child(popup("note-sprop", "note-sheet-prop", "Insert sheet reference property", true, cx).os_dropdown_menu("note-sprop-dd", false, insert_menu(sheet_props, true)))
@@ -556,7 +556,7 @@ impl DrawingEditor {
                 .child(div().flex_1().whitespace_nowrap().child(label))
                 .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
         };
-        let flag_box = crate::drawing_chrome::DrCheckbox::new("note-flag").label("Flag notes").checked(flagged).disabled(item.is_none()).on_click(cx.listener(move |this, v: &bool, _, cx| {
+        let flag_box = crate::drawing_chrome::DrCheckbox::new("note-flag").inline().label("Flag notes").checked(flagged).disabled(item.is_none()).on_click(cx.listener(move |this, v: &bool, _, cx| {
             let (v, Some(i)) = (*v, item) else { return };
             this.note_style(&move |s: &mut NoteStyle| {
                 s.flags.retain(|x| *x != i);
@@ -572,7 +572,7 @@ impl DrawingEditor {
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
         let row4 = h_flex()
             .h(noshape_ui::md(28.))
-            .child(div().w(noshape_ui::text_width(85.)).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
+            .child(div().map(|d| if noshape_ui::switches() { d.flex_none() } else { d.w(noshape_ui::text_width(85.)) }).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
             .child(div().w(noshape_ui::spaced(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
             .child(div().w(noshape_ui::spaced(15.)))

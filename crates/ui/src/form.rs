@@ -331,6 +331,12 @@ pub fn page_dialog_height(own: f32, window: &gpui_kit::Window) -> Pixels {
     if floating() { own_height.min(page_dialog_room(own, window) + px(t().size.xl.height)) } else { own_height }
 }
 
+/// The width of a dialog as wide as its table, `own` at most: in a small window it ends as far from the edge as it starts
+/// from the list, and the table scrolls. `area` is the graphics area's width.
+pub fn form_width(own: Pixels, area: f64) -> Pixels {
+    if floating() { own.min(px(area as f32) - form_place().x - px(t().form.left)) } else { own }
+}
+
 /// Puts a dialog where feature dialogs open; `left` and `top` are its own place under docked panels.
 pub fn form_placed<E: Styled>(frame: E, left: f32, top: f32) -> E {
     let at = if floating() { form_place() } else { point(px(left), px(top)) };
@@ -346,6 +352,19 @@ pub fn form_held(dialog: Div, left: Pixels, top: Pixels) -> Div {
     let first = form_place().y;
     let room = div().absolute().left_0().top(first).bottom(form_end()).w_0();
     room.child(dialog.absolute().left(left).top(top - first).flex().flex_col().max_h_full())
+}
+
+/// A picker that hangs from an area's top at `left`, no taller than the room above the tabs.
+pub fn picker_held(picker: Stateful<Div>, left: Pixels) -> Div {
+    if !floating() {
+        return div().absolute().top(px(0.)).left(left).child(picker);
+    }
+    div().absolute().top(px(0.)).bottom(form_end()).left(left).w_0().child(picker.absolute().top(px(0.)).left(px(0.)).max_h_full())
+}
+
+/// The height of a picker, `own` at most: in a small window it ends above the tabs.
+pub fn picker_height(own: Pixels, window: &gpui_kit::Window) -> Pixels {
+    if floating() { own.min(page_dialog_room(f32::MAX, window) + px(t().size.xl.height)) } else { own }
 }
 
 /// Holds the [`form_held`] dialogs of an area: as tall as it, with no width, so nothing covers the graphics.
@@ -595,6 +614,11 @@ pub fn form_field(name: Option<AnyElement>, after_name: Option<AnyElement>, cont
         .child(line(t.space.xs).w_full().child(div().flex_1().min_w_0().child(control)).children(aside))
 }
 
+/// The column a configuration's inputs stand in: as far apart as a dialog's settings.
+pub fn config_column(column: Div) -> Div {
+    if floating() { column.gap(px(t().form.gap)) } else { column }
+}
+
 /// A setting's name above it.
 pub fn form_label() -> Div {
     let t = t();
@@ -662,7 +686,7 @@ fn on_step_middle<E: Styled>(mut field: E) -> E {
     if middle || more <= 0. { field } else { field.pt(px(more / 2.)) }
 }
 
-/// A box as high as its content: at least sm, with the content in the middle. A column of lines keeps its height.
+/// A box as high as its content: at least a field's height, with the content in the middle. A column of lines keeps its height.
 fn on_least_step<E: Styled>(mut field: E) -> E {
     let style = field.style();
     let row = style.display == Some(gpui_kit::Display::Flex);
@@ -670,7 +694,7 @@ fn on_least_step<E: Styled>(mut field: E) -> E {
         return field;
     }
     let field = if row { field.items_center() } else { field.flex().flex_col().justify_center() };
-    crate::button_scale(field.min_h(px(t().size.sm.height)))
+    crate::button_scale(field.min_h(px(t().size.md.height)))
 }
 
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
@@ -753,11 +777,14 @@ pub fn outside_field(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
 }
 
-/// A button that shows a chosen value, before its [`input_box`]: the value starts where a dropdown's does. One no wider
-/// than a sign keeps the box's own room.
+/// A button that shows a chosen value, before its [`input_box`]: the value starts where a dropdown's does, and it is as high
+/// as every field unless it has a height of its own. One no wider than a sign keeps the box's own room.
 pub fn choice_value(button: Button) -> Button {
     let t = t();
     let mut button = if floating() { button.label_size(typed_size(0.)) } else { button };
+    if floating() && button.style().size.height.is_none() {
+        button = button.h(px(t.size.control));
+    }
     let narrow = match button.style().size.width {
         Some(Length::Definite(DefiniteLength::Absolute(AbsoluteLength::Pixels(width)))) => width < px(96.),
         _ => false,
@@ -883,6 +910,17 @@ pub fn kit_field(field: Input) -> Input {
         return field;
     }
     field.h(px(t.size.control)).rounded(px(t.radius.control)).px(px(t.select.left)).text_size(typed_size(0.)).text_color(paint(t.text.primary))
+}
+
+/// The kit's field a name in a row or a title turns into while it is typed: as [`crate::rename_box`].
+pub fn name_field(field: Input) -> Input {
+    let step = &t().size.sm;
+    if floating() { field.h(px(step.height)).rounded(px(step.radius)) } else { field }
+}
+
+/// The text of a field in a row that is typed in place starts `own` after its line in Classic, else as in every field.
+pub fn name_room(field: Input, own: f32) -> Input {
+    if floating() { field } else { field.pl(crate::spaced(own)) }
 }
 
 /// A [`kit_field`] for a number of three digits, too narrow for the room of the others.
@@ -1145,10 +1183,17 @@ pub fn taken_chip(chip: Div) -> Div {
     chip.h(px(t.size.control_small)).px(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_size(px(t.font.size.body)).text_color(paint(t.text.selected)).shadow(Vec::new())
 }
 
-/// The cross that takes a [`pick_chip`] out, to hold the sign: as high as the chip, so all of its end takes the click.
-pub fn pick_x(cell: Stateful<Div>) -> Stateful<Div> {
-    let side = px(t().size.control_small - 2. * t().size.border);
-    cell.flex_none().size(side).flex().items_center().justify_center().cursor_pointer()
+/// The cross that takes a [`pick_chip`] out, to hold the sign: an [`end_button`] of the chip. `room` is what the chip keeps
+/// free at its right.
+pub fn pick_x(cell: Stateful<Div>, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    end_button(cell, t().size.control_small, t().radius.small, room, sign)
+}
+
+/// A button at the end of something `high` with corners of `radius`, to hold the sign: the whole square takes the click, and
+/// the pointer lights a smaller one 2 px inside it whose corners follow. `room` is what is kept free at its right.
+pub fn end_button(cell: Stateful<Div>, high: f32, radius: f32, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    let lit = end_shape("end-button", high, radius, paint(t().state.pressed)).debug_selector(|| "end-button-lit".into());
+    end_cell(cell, "end-button", high).h(px(high)).mr(-room.into()).child(lit.child(sign))
 }
 
 /// The cross that empties a field, to hold the sign: a square from edge to edge at the field's right end takes the click, and
@@ -1174,6 +1219,69 @@ pub fn row_end(cell: Stateful<Div>, own: impl Into<Pixels>, room: impl Into<Pixe
     end_cell(cell, "row-end", side).h(px(t.size.row)).mr(-room).child(lit.child(sign))
 }
 
+/// A button in the line that heads a table or a group, to hold the sign: a [`row_end`], `own` square in Classic. `room` is
+/// what lies between it and the next one or the line's end.
+pub fn head_button(cell: Stateful<Div>, own: f32, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    if floating() { row_end(cell, px(0.), room, sign) } else { cell.size(px(own)).flex().items_center().justify_center().cursor_pointer().child(sign) }
+}
+
+/// The button at the end of a field one types in that opens what helps to fill it, to hold the sign: a [`field_x`] that
+/// stays. `own` is the room at its right in Classic, where it is bare.
+pub fn field_tool(cell: Stateful<Div>, own: f32, sign: impl IntoElement) -> Stateful<Div> {
+    if floating() { field_x(cell, t().size.border, 0., sign) } else { cell.pr(px(own)).child(sign) }
+}
+
+/// The arrow at the start of a table's title that folds the table, to hold the sign: a [`row_end`] at the other end. `room` is
+/// what the title keeps free at its left; Classic's bare sign is `own` wide.
+pub fn title_fold(cell: Stateful<Div>, own: impl Into<Pixels>, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    if !floating() {
+        return cell.w(own.into()).cursor_pointer().child(sign);
+    }
+    let t = t();
+    let side = t.size.row - 2. * f32::from(crate::apart(0.));
+    end_cell(cell, "fold", side).h(px(t.size.row)).ml(-room.into()).child(fold_shape(side, t.row.radius).child(sign))
+}
+
+/// The arrow at the start of an entry of a field that folds what the entry holds, to hold the sign: a small button that starts
+/// where the entry does. `room` is what the entry keeps free at its left; Classic's bare sign stands in a square of `own`.
+pub fn entry_fold(cell: Stateful<Div>, own: f32, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    let t = t();
+    if !floating() {
+        return cell.size(px(own)).flex_none().flex().items_center().justify_center().cursor_pointer().child(sign);
+    }
+    let high = t.size.control_small;
+    end_cell(cell, "fold", high).h(px(high)).ml(-room.into()).child(fold_shape(high, t.radius.small).child(sign))
+}
+
+/// The arrow before a row's name that folds what is under the row, to hold the sign, bare in Classic: a cell as high as the
+/// row in the tree's column of arrows takes the click, and the pointer lights a small square in it.
+pub fn row_fold<E: Styled + InteractiveElement + ParentElement>(cell: E, sign: impl IntoElement) -> E {
+    if !floating() {
+        return cell.child(sign);
+    }
+    let step = &t().size.xs;
+    let hover = paint(t().state.pressed);
+    let lit = div().flex().items_center().justify_center().size(px(step.height)).rounded(px(step.radius)).group_hover("fold", move |d| d.bg(hover)).debug_selector(|| "fold-lit".into());
+    cell.w(px(step.height)).h_full().flex().flex_none().items_center().justify_center().cursor_pointer().group("fold").child(lit.child(sign))
+}
+
+/// A [`row_fold`] in the line of a field's name: the line keeps its height.
+pub fn name_fold<E: Styled + InteractiveElement + ParentElement>(cell: E, sign: impl IntoElement) -> E {
+    if !floating() {
+        return cell.child(sign);
+    }
+    let high = t().size.xs.height;
+    let cell = row_fold(cell, sign).h(px(high));
+    match t().field.label {
+        FieldLabel::Inline => cell,
+        FieldLabel::Stacked => cell.my(px((label_line() - high) / 2.)),
+    }
+}
+
+fn fold_shape(side: f32, radius: f32) -> Div {
+    end_shape("fold", side, radius, paint(t().state.pressed)).debug_selector(|| "fold-lit".into())
+}
+
 fn end_cell(cell: Stateful<Div>, group: &'static str, wide: f32) -> Stateful<Div> {
     // Its least width instead of `flex_none`: taffy takes a stiff item with a negative margin for 0 wide in a box that fits it.
     cell.group(group).flex().flex_shrink_1().items_center().justify_center().w(px(wide)).min_w(px(wide)).cursor_pointer()
@@ -1190,40 +1298,28 @@ pub fn field_step<E: Styled>(field: E) -> E {
     if floating() { field.h(px(t().size.control)) } else { field }
 }
 
-/// An icon that opens something from a table's cell, bare in Classic: it answers the pointer inside the cell's lines.
-pub fn cell_icon(cell: Stateful<Div>) -> Stateful<Div> {
-    if floating() { pick_x(crate::quiet_icon(cell)) } else { cell }
+/// An icon that opens something from the end of a table's cell, to hold the sign, bare in Classic: as high as the cell between
+/// its lines. `room` is what the cell keeps free at its right.
+pub fn cell_icon(cell: Stateful<Div>, room: impl Into<Pixels>, sign: impl IntoElement) -> Stateful<Div> {
+    let t = t();
+    if floating() { end_button(cell, t.size.row - 2. * t.size.border, t.radius.control, room, sign) } else { cell.child(sign) }
 }
 
-/// An icon that is a button in the line of a field's name, bare in Classic: the pointer lights it and an xs square under it.
-pub fn line_icon(cell: Stateful<Div>) -> Stateful<Div> {
-    if !floating() {
-        return cell;
-    }
-    let (step, hover) = (&t().size.xs, paint(t().state.hover));
-    cell.flex().items_center().justify_center().size(px(step.height)).rounded(px(step.radius)).hover(move |d| d.bg(hover).opacity(1.))
+/// An icon that is a button at the end of the line of a field's name, to hold the sign, bare in Classic: a small button that
+/// reaches down to the field.
+pub fn line_icon(cell: Stateful<Div>, sign: impl IntoElement) -> Stateful<Div> {
+    let step = &t().size.sm;
+    if floating() { beside_name(end_button(cell, step.height, step.radius, px(0.), sign), step.height) } else { cell.child(sign) }
 }
 
-/// An icon `size` wide that is a button in a list's row, `right` from the row's end, bare in Classic: it answers the
-/// pointer in a square around it that stands out from the row's own fill, and stays where it stood.
-pub fn row_icon(cell: Stateful<Div>, size: impl Into<Pixels>, right: impl Into<Pixels>) -> Stateful<Div> {
-    let (size, right) = (size.into(), right.into());
-    if !floating() {
-        return cell.mr(right);
-    }
-    let over = (px(t().size.control_small - 2. * t().size.border) - size) / 2.;
-    let hover = paint(t().state.pressed);
-    pick_x(cell).rounded(px(t().size.sm.radius)).hover(move |d| d.bg(hover)).ml(-over).mr(right - over)
-}
-
-/// The cross that takes a line of a list out: a typed "×" in Classic, else the drawn sign in a cell as high as the line.
-pub fn take_out<E: Styled + gpui_kit::ParentElement>(cell: E) -> E {
+/// The cross that takes a line out of a list: a typed "×" in Classic, else an [`end_button`]. `room` is what the line
+/// keeps free at its right.
+pub fn take_out(cell: Stateful<Div>, room: impl Into<Pixels>) -> Stateful<Div> {
     if !floating() {
         return cell.child("×");
     }
     let t = t();
-    let cell = cell.flex_none().w(px(t.size.xs.height)).h_full().px(px(0.)).flex().items_center().justify_center();
-    cell.child(glyph(Glyph::Close, t.size.xs.icon, paint(t.text.faint)))
+    pick_x(cell.px(px(0.)), room, glyph(Glyph::Close, t.size.xs.icon, paint(t.text.faint)))
 }
 
 /// A box like [`picks_box`] around what was found, a list of lines.

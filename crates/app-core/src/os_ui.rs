@@ -540,9 +540,21 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
         .h(noshape_ui::md(26.))
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::between(6.))
         .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
         .child(noshape_ui::param_value(div().flex_1().min_w_0()).child(field))
+}
+
+/// An input of a configuration in the new looks: its name, the user's own, over its field, alike in every dialog that
+/// asks for one. A checkbox there is [`checkbox`].
+pub fn config_row(name: impl Into<SharedString>, field: impl IntoElement) -> Div {
+    noshape_ui::form_field(Some(crate::ui::user_text(name).into_any_element()), None, field, Vec::new())
+}
+
+/// A typed value of [`config_row`].
+pub fn config_typed(name: impl Into<SharedString>, state: &Entity<gpui_kit::component::input::InputState>) -> Div {
+    let input = gpui_kit::component::input::Input::new(state).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.));
+    config_row(name, noshape_ui::param_value(div().w_full()).child(input_h(input, 25.)))
 }
 
 /// [`param_row`] for a field that draws its own underline (a
@@ -559,7 +571,7 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
         .h(noshape_ui::md(26.))
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::between(6.))
         .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
         .child(div().flex_1().min_w_0().h(noshape_ui::md(26.)).child(field))
 }
@@ -637,7 +649,7 @@ pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> St
 }
 
 fn result_line(id: impl Into<ElementId>) -> Stateful<Div> {
-    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
+    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
 }
 
 /// A [`result_row`] that says what went wrong: in the new look a long one goes on in a second line, so it is read whole.
@@ -650,10 +662,15 @@ pub fn result_note(id: impl Into<ElementId>, text: impl Into<SharedString>) -> S
     result_line(id).h_auto().min_h(row).py((row - line) / 2.).line_height(line).child(div().flex_1().min_w_0().whitespace_normal().child(crate::ui::entity_text(text)))
 }
 
+/// [`noshape_ui::pick_x`] with its sign, `room` from the chip's end.
+pub fn chip_x(cell: Stateful<Div>, room: impl Into<Pixels>) -> Stateful<Div> {
+    noshape_ui::pick_x(cell, room, crate::ui::glyph("ui-clear", 8., p().icon_tertiary))
+}
+
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
 pub fn query_x(cell: Stateful<Div>) -> Stateful<Div> {
     if noshape_ui::floating() {
-        return noshape_ui::pick_x(cell).child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary));
+        return chip_x(cell, noshape_ui::spaced(4.));
     }
     cell.px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(p().text_muted).child("×")
 }
@@ -747,7 +764,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .pl(noshape_ui::spaced(10.))
         .pr(noshape_ui::spaced(37.))
         .py(noshape_ui::spaced(4.))
-        .gap(noshape_ui::spaced(10.))
+        .gap(noshape_ui::between(10.))
         .text_size(noshape_ui::text_step(14.))
         .map(noshape_ui::message)
         .map(|d| noshape_ui::notice(d, tone))
@@ -782,7 +799,7 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
         .h(noshape_ui::lg(34.))
         .pl(noshape_ui::spaced(16.))
         .pr(noshape_ui::spaced(19.))
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::between(6.))
         .text_size(noshape_ui::text_step(14.))
         .map(noshape_ui::notice_prompt)
         .child(crate::assets::icon("toast-info", 16., cx))

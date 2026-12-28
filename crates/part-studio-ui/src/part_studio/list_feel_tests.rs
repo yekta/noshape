@@ -3414,3 +3414,24 @@ fn in_the_new_look_properties_fields_are_as_wide_as_their_labels(cx: &mut TestAp
     }
     assert!(fields.iter().any(|f| f.frame.right() == label.right()), "{fields:?}, the label at {label:?}");
 }
+
+/// A right click in the graphics opens the menu just under the pointer, no row lit until the pointer moves onto one.
+#[gpui::test]
+fn in_the_new_look_the_graphics_menu_opens_with_no_row_lit(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_graphics_menu_opens_with_no_row_lit", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let l = studio(cx, "graphics-menu-lit", 1.0);
+    l.graphics_menu(cx);
+    let at = l.canvas(cx);
+    let mut lit = |by: f32| {
+        l.event(cx, MouseMoveEvent { position: at + gpui_kit::point(px(by), px(by)), pressed_button: None, modifiers: NONE });
+        draw(cx, l.window);
+        cx.update(|cx| {
+            let menu = l.view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.clone()).expect("the menu");
+            crate::os_menu::menu_state(&menu, cx).expect("its rows")["highlighted"].clone()
+        })
+    };
+    assert_eq!(lit(0.), serde_json::Value::Null, "right after the click");
+    assert_eq!(lit(12.), serde_json::json!(0), "the pointer on the first row");
+}

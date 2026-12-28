@@ -496,6 +496,16 @@ fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext)
         cx.update_window(window, |_, w, cx| w.close_all_dialogs(cx)).unwrap();
         draw(cx, window);
     };
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let input = v.studio(cx).unwrap().configuration.inputs[0].id.clone();
+            v.open_internal_ids(&input, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "Edit internal IDs", draw);
+    closed(cx);
     cx.update_window(window, |_, w, cx| crate::variable_import::open(doc.clone(), tab, 0, w, cx)).unwrap();
     draw(cx, window);
     ruler.measure_hovered(cx, window, "Import variable", draw);

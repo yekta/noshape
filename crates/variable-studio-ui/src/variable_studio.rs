@@ -240,7 +240,7 @@ impl VariableStudioView {
         })
     }
 
-    fn studio<'a>(&self, cx: &'a App) -> Option<&'a VariableStudio> {
+    pub(crate) fn studio<'a>(&self, cx: &'a App) -> Option<&'a VariableStudio> {
         match &self.doc.read(cx).session.doc.tab(self.tab)?.content {
             TabContent::VariableStudio(v) => Some(v),
             _ => None,
@@ -864,7 +864,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         // Live (psb/t-807, dark/dk-961): an 8 x 4 solid ▾, 16 px under the
         // row's top rule, its right end 6 px from the cell's right rule.
-        .child(div().absolute().right(noshape_ui::spaced(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - noshape_ui::arrow_size()) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+        .child(div().absolute().right(noshape_ui::spaced(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - noshape_ui::arrow_size()) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::arrow_ink(pal.text.into()))))
         .child(
             // A plain cell (a kit Button centres its label): text 7 px in, as live.
             div()
@@ -997,7 +997,7 @@ impl VariableStudioView {
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::pane_button)
-                    .child(h_flex().gap(noshape_ui::spaced(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
+                    .child(h_flex().gap(noshape_ui::between(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
                     .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::greyed(0.5)))
                     // Not an undo step (live vs-cfg-*: Undo stays off after ticking it).
@@ -1033,7 +1033,7 @@ impl VariableStudioView {
                     .border_color(if self.help_open { pal.accent } else { noshape_ui::role::border_control() })
                     .map(noshape_ui::pane_button)
                     // ▴: the popover opens upward (live document/12, 42).
-                    .child(h_flex().gap(noshape_ui::spaced(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text)))
+                    .child(h_flex().gap(noshape_ui::between(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.help_open = !this.help_open;
                         cx.notify();
@@ -1050,11 +1050,11 @@ impl VariableStudioView {
     fn render_help(&self, on: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let (title, body) = if on {
-            ("This Variable Studio is automatically referenced in this workspace", "New Part Studios and Assemblies in this workspace will automatically reference this Variable Studio.")
+            ("This Variable Studio is automatically referenced in this workspace", "Every Part Studio and Assembly in this workspace can use these variables. New ones can too.")
         } else {
             (
                 "Automatically insert this Variable Studio into all Part Studios and Assemblies in this workspace",
-                "Automatic references enable you to insert this Variable Studio into multiple tabs. References to this Variable Studio will be placed in every new and existing Part Studio and Assembly in this workspace.",
+                "Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.",
             )
         };
         let b = self.footer_bounds.get();
@@ -1079,7 +1079,7 @@ impl VariableStudioView {
                     .child(
                         v_flex()
                             .p(noshape_ui::spaced(14.))
-                            .gap(noshape_ui::spaced(21.))
+                            .gap(noshape_ui::between(21.))
                             .bg(pal.info_fill)
                             .border_1()
                             .border_color(pal.info_outline)
@@ -1280,9 +1280,9 @@ impl VariableStudioView {
                     cell_div(2)
                         .id(("vs-val", i))
                         .px(noshape_ui::field_side(7.))
-                        .gap(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::between(4.))
                         .child(div().flex_1().min_w_0().truncate().child(text))
-                        .child(div().id(("vs-edit", i)).map(|d| crate::ui_script::mark(d, || "button:Edit import".into())).flex_none().map(noshape_ui::cell_icon).cursor_pointer().tooltip(crate::ui::tooltip("Edit")).child(crate::ui::glyph("edit", 14., pal.text_muted)).on_click(move |_, window, cx| crate::variable_import::open(doc.clone(), tab, i, window, cx)))
+                        .child(div().id(("vs-edit", i)).map(|d| crate::ui_script::mark(d, || "button:Edit import".into())).flex_none().map(|d| noshape_ui::cell_icon(d, noshape_ui::field_side(7.), crate::ui::glyph("edit", 14., pal.text_muted))).cursor_pointer().tooltip(crate::ui::tooltip("Edit")).on_click(move |_, window, cx| crate::variable_import::open(doc.clone(), tab, i, window, cx)))
                         .into_any_element()
                 }
                 // Editing: the field inside the focused cell's blue border.

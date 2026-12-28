@@ -261,7 +261,7 @@ fn whats_new(window: &mut Window, cx: &mut App) {
                     .pb(noshape_ui::spaced(12.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .child(v_flex().map(noshape_ui::bare_text).gap(noshape_ui::spaced(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
+                    .child(v_flex().map(noshape_ui::bare_text).gap(noshape_ui::between(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
             )
             .footer(
                 os::modal_footer()
@@ -293,7 +293,7 @@ fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful
 /// The card's content and look for the update's phase (None: nothing to say).
 fn card_content(u: &Updates) -> Option<(os::BubbleKind, AnyElement)> {
     let v = u.release.as_ref()?.version().to_string();
-    let row = || h_flex().gap(noshape_ui::spaced(10.)).items_center();
+    let row = || h_flex().gap(noshape_ui::between(10.)).items_center();
     Some(match &u.phase {
         Phase::Idle => return None,
         Phase::Downloading => {

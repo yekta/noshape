@@ -433,7 +433,7 @@ impl DrawingEditor {
                 .child(div().debug_selector(|| "se-depth-row".into()).px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(if depth.is_none() { 4. } else { 12. })).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-depth").label("Section depth").checked(depth.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_depth(None, w, cx)))))
                 .when(depth.is_some(), |d| {
                     d.child(
-                        div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(4.)).child(
+                        div().px(noshape_ui::spaced(if noshape_ui::floating() { 10. } else { 8. })).pt(noshape_ui::spaced(4.)).child(
                             Button::new("se-end-type")
                                 .ghost()
                                 .w_full()
@@ -465,7 +465,7 @@ impl DrawingEditor {
                         ),
                     )
                 })
-                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
+                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
                 .when(depth.is_some() && up_to, |d| {
                     d.child(
                         div()
@@ -496,8 +496,9 @@ impl DrawingEditor {
                             .px(noshape_ui::spaced(8.))
                             .pt(noshape_ui::spaced(4.))
                             .joined()
-                            .gap(noshape_ui::spaced(6.))
-                            .child(div().capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-offset").label("Offset").checked(offset.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_offset(None, w, cx)))))
+                            .gap(noshape_ui::between(6.))
+                            .map(crate::drawing_chrome::check_line)
+                            .child(div().when(noshape_ui::switches(), |d| d.w_full()).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-offset").label("Offset").checked(offset.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_offset(None, w, cx)))))
                             .when_some(offset.clone(), |r, st| {
                                 r.child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field))).child(square("se-offset-flip", offset_flip, "Opposite direction").child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(e) = &mut this.section_edit {
@@ -531,7 +532,7 @@ impl DrawingEditor {
                             h_flex()
                                 .w_full()
                                 .px(noshape_ui::spaced(4.))
-                                .gap(noshape_ui::spaced(4.))
+                                .gap(noshape_ui::between(4.))
                                 .bg(noshape_ui::role::surface_strip())
                                 .map(noshape_ui::pane_pick)
                                 .text_size(noshape_ui::text_step(12.))
@@ -567,7 +568,7 @@ impl DrawingEditor {
                             .p(noshape_ui::spaced(3.))
                             .flex()
                             .flex_col()
-                            .gap(noshape_ui::spaced(3.))
+                            .gap(noshape_ui::between(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { noshape_ui::role::border_frame() })
                             .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, exclude_picking))

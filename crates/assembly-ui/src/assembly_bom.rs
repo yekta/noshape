@@ -441,7 +441,7 @@ impl AssemblyView {
         let type_select = crate::os_ui::select_field("bom-type", BomType::ALL.iter().map(|t| t.label().to_string()).collect(), type_ix, move |i, _, cx| {
             v.update(cx, |this, cx| this.edit_bom("BOM type", cx, |b| b.bom_type = BomType::ALL[i]));
         })
-        .h(noshape_ui::sm(26.))
+        .h(noshape_ui::md(26.))
         .w(noshape_ui::text_width(120.))
         .pl(noshape_ui::spaced(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
@@ -453,14 +453,14 @@ impl AssemblyView {
             .flex_none()
             .px(px(noshape_ui::side_room(6.)))
             .joined()
-            .gap(noshape_ui::spaced(1.))
+            .gap(noshape_ui::between(1.))
             .bg(head_bg)
             .border_1()
             .border_color(border)
-            .map(noshape_ui::pane_head)
+            .map(noshape_ui::table_bar)
             .text_size(noshape_ui::text_step(14.))
             .text_color(ink)
-            .child(div().pr(noshape_ui::spaced(10.)).child("BOM type:"))
+            .child(div().pl(noshape_ui::beside_search()).pr(noshape_ui::spaced(10.)).child("BOM type:"))
             .child(crate::ui_script::mark(type_select, || "dropdown:BOM type".into()))
             .child(div().flex_1())
             .child(
@@ -469,9 +469,9 @@ impl AssemblyView {
                     .debug_selector(|| "bom-add-column".into())
                     .map(|d| crate::ui_script::mark(d, || "panel_row:Add column".into()))
                     .relative()
-                    .h(noshape_ui::item_height(23.))
+                    .h(noshape_ui::md(23.))
                     .px(noshape_ui::spaced(10.))
-                    .gap(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::between(8.))
                     .rounded(noshape_ui::corner(3.5))
                     .border_1()
                     .border_color(border)
@@ -532,7 +532,7 @@ impl AssemblyView {
         };
         // Selected cell: its column header and its row's Item go #d7d7d7.
         let sel_col = selected.map(|(_, c)| c);
-        let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
+        let mut head = noshape_ui::table_top(h_flex().items_start()).border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
         for c in &s.columns {
             let menu = self.bom_header_menu(*c, &s, view.clone());
             let label = div().truncate().child(c.label());
@@ -546,7 +546,7 @@ impl AssemblyView {
                 None => label,
             };
             // Mass carries Onshape's italic ƒ (computed) marker.
-            let label = if *c == BomColumn::Mass { h_flex().gap(noshape_ui::spaced(3.)).child(label).child(div().italic().font_weight(noshape_ui::regular()).child("ƒ")).into_any_element() } else { label.into_any_element() };
+            let label = if *c == BomColumn::Mass { h_flex().gap(noshape_ui::between(3.)).child(label).child(div().italic().font_weight(noshape_ui::regular()).child("ƒ")).into_any_element() } else { label.into_any_element() };
             head = head.child(
                 cell(col_w(c))
                     .id(SharedString::from(format!("bom-h-{c:?}")))
@@ -615,7 +615,7 @@ impl AssemblyView {
                     BomCell::Text(t) if frozen && structured && line.has_children => {
                         let open = expanded.contains(&item_key);
                         if noshape_ui::floating() {
-                            el.child(h_flex().w_full().gap(noshape_ui::spaced(4.)).child(crate::ui::written_arrow(if open { "⌄" } else { "›" })).child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(t.clone()))))
+                            el.child(h_flex().w_full().gap(noshape_ui::between(4.)).child(crate::ui::written_arrow(if open { "⌄" } else { "›" })).child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(t.clone()))))
                         } else {
                             el.child(div().truncate().child(crate::ui::user_text(format!("{} {t}", if open { "⌄" } else { "›" }))))
                         }

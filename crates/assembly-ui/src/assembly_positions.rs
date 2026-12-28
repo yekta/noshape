@@ -500,7 +500,7 @@ impl AssemblyView {
         head = head.child(
             cell(name_w)
                 .relative()
-                .h(noshape_ui::text_line(if two_level { 68. } else { 34. }))
+                .h(noshape_ui::md(34.) * if two_level { 2. } else { 1. })
                 .justify_center()
                 .map(noshape_ui::column_title)
                 .when(two_level, |d| d.items_end().pb(noshape_ui::spaced(6.)))
@@ -631,7 +631,7 @@ impl AssemblyView {
                                 .text_size(noshape_ui::text_step(13.33))
                                 .text_color(pal.text_muted)
                                 .debug_selector(|| "np-empty".into())
-                                .child(div().text_center().child("Add named positions to precisely locate parts and subassemblies. Create multiple positional variations of an assembly to capture mate positions and subassembly positions."))
+                                .child(div().text_center().child("Save where the parts of the assembly stand under a name, so you can go back to that position at any time."))
                                 .child(div().id("np-learn").debug_selector(|| "np-learn".into()).mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
                         )
                     })
@@ -649,6 +649,7 @@ impl AssemblyView {
                                 .border_color(pal.info_outline)
                                 .text_size(noshape_ui::text_step(14.))
                                 .text_color(pal.info_text)
+                                .map(noshape_ui::note_box)
                                 .map(noshape_ui::side_note)
                                 .child(div().font_weight(noshape_ui::bold()).child("Capture variants of the assembly as named positions"))
                                 .child("Position instances in the graphics area and define driving mates."),

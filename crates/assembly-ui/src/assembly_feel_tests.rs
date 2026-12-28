@@ -1579,7 +1579,8 @@ fn a_long_row_of_an_instance_menu_wraps_unless_it_holds_a_name(cx: &mut TestAppC
     let mut row = |label: &str| v.debug_bounds(Box::leak(format!("menu:{label}").into_boxed_str())).unwrap_or_else(|| panic!("{label} drawn: {rows:?}"));
     let one = row("Select other…").size.height;
     let wrapped = row("Add mate connector to instance origin…");
-    assert!(wrapped.size.height > one, "two lines: {:?}, a row {one:?}", wrapped.size.height);
+    // (The new look's menu grows with it: a menu item has one height, docs/DESIGN.md.)
+    assert_eq!(wrapped.size.height > one, !noshape_ui::floating(), "two lines: {:?}, a row {one:?}", wrapped.size.height);
     let named: Vec<&String> = rows.iter().filter(|r| r.contains(LONG)).collect();
     assert!(named.len() > 1, "rows with the part's name: {rows:?}");
     for r in named {

@@ -87,6 +87,21 @@ pub fn modal_beside(own: f32) -> Pixels {
     if floating() { px(t().modal.left) - crate::room(own) } else { px(0.) }
 }
 
+/// The things of a dialog, left of the picked one's form: a box of its own that starts where the title does and ends over the
+/// footer's line, its rows' fills as far from it above as beside. Classic's stands at the dialog's edge.
+pub fn modal_list<E: Styled>(mut list: E) -> E {
+    if !floating() {
+        return list;
+    }
+    let t = t();
+    let tall = crate::own_height(&mut list);
+    let list = list.border_0().ml(px(t.modal.left)).py(px(t.space.xs)).rounded(px(t.radius.control));
+    match tall {
+        Some(tall) => list.h(px(tall - t.space.sm)),
+        None => list,
+    }
+}
+
 /// Its ✕.
 pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
     let look = &t().modal;

@@ -4533,6 +4533,103 @@ fn an_edit_in_a_version_leaves_the_sheet_as_it_was(cx: &mut TestAppContext) {
     assert_eq!(shift(cx), x + 20.0, "the workspace takes it");
 }
 
+/// The dialogs filled in on a sheet with views: every item has one of the five sizes too.
+#[gpui::test]
+fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
+    use crate::drawing_view::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawings_filled_dialogs_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "new-look-filled");
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    draw(cx, window);
+    real_sheet(cx, window, &editor);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));
+    assert!(view.is_some(), "a sheet with views");
+    let tools = [
+        ("Hole table", Tool::Table { kind: TableTool::Hole, view, origin: None }),
+        ("Detail view", Tool::Detail { parent: view, center: None, radius: None }),
+        ("Aligned section view", Tool::AlignedSection { parent: view, center: None, a: None, b: None }),
+        ("Datum", Tool::Datum { anchor: None }),
+        ("Datum target", Tool::DatumTarget { anchor: None }),
+    ];
+    for (name, tool) in tools {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(tool, cx)));
+        draw(cx, window);
+        let open = cx.update(|cx| {
+            let e = editor.read(cx);
+            [e.hole_dlg.is_some(), e.detail_dlg.is_some(), e.aligned_dlg.is_some(), e.datum_dlg.is_some()].contains(&true)
+        });
+        assert!(open, "{name}'s dialog is open");
+        ruler.measure_hovered(cx, window, name, draw);
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
+        draw(cx, window);
+    }
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_sheet_props(0, w, cx))).unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).sheet_props.is_some()), "Sheet properties is open");
+    ruler.measure_hovered(cx, window, "Sheet properties", draw);
+    cx.update(|cx| editor.update(cx, |e, _| e.sheet_props = None));
+    type Open = fn(&mut DrawingEditor, noshape_model::drawing::ViewId, &mut gpui_kit::Window, &mut gpui_kit::Context<DrawingEditor>);
+    let of_a_view: [(&str, Open); 3] = [
+        ("Reference manager", |e, _, _, cx| e.open_ref_manager(cx)),
+        ("Show/hide edges", |e, view, _, cx| e.open_hide_edges(view, cx)),
+        ("Line style", |e, view, w, cx| e.open_linestyle(view, w, cx)),
+    ];
+    for (name, open) in of_a_view {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| open(e, view.unwrap(), w, cx))).unwrap();
+        draw(cx, window);
+        assert!(cx.update(|cx| editor.read(cx).ref_manager.is_some() || editor.read(cx).hide_edges.is_some() || editor.read(cx).linestyle.is_some()), "{name} is open");
+        ruler.measure_hovered(cx, window, name, draw);
+        cx.update(|cx| editor.update(cx, |e, _| (e.ref_manager, e.hide_edges, e.linestyle) = (None, None, None)));
+    }
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::BrokenOut { parent: None, points: vec![], done: false }, cx)));
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "Broken-out section before its profile", draw);
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.set_tool(Tool::Select, cx);
+            let hole = serde_json::from_value(json!({ "profile": [[0., 0.], [0.01, 0.], [0.01, 0.01]], "depth": 0.01, "offset": 0.001 })).unwrap();
+            let sheet = e.sheet;
+            e.drawing.sheets[sheet].views[0].broken_out.push(hole);
+            e.open_broken_out_panel(view.unwrap(), 0, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).panel.is_some()), "Broken-out section is open");
+    ruler.measure_hovered(cx, window, "Broken-out section", draw);
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, _| {
+            e.panel = None;
+            let (sheet, parent) = (e.sheet, view.unwrap());
+            let mut section = e.drawing.sheets[sheet].views[0].clone();
+            section.id = noshape_model::drawing::ViewId(9000);
+            section.broken_out.clear();
+            section.kind = noshape_model::drawing::ViewKind::Section { parent, line: vec![[-0.01, 0.], [0.01, 0.]], label: "A".into(), cuts: vec![] };
+            e.drawing.sheets[sheet].views.push(section);
+        })
+    })
+    .unwrap();
+    for (name, depth, up_to) in [("Edit section", None, false), ("Edit section, blind", Some(0.01), false), ("Edit section, up to entity", Some(0.01), true)] {
+        cx.update_window(window, |_, w, cx| {
+            editor.update(cx, |e, cx| {
+                let sheet = e.sheet;
+                e.drawing.sheets[sheet].views.last_mut().unwrap().section_depth = depth;
+                e.open_section_edit(noshape_model::drawing::ViewId(9000), w, cx);
+                e.section_edit.as_mut().unwrap().up_to = up_to;
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        ruler.measure_hovered(cx, window, name, draw);
+        cx.update(|cx| editor.update(cx, |e, cx| e.close_section_edit(false, cx)));
+    }
+    ruler.assert_on_scale();
+}
+
 /// Ink beside the paper is drawn light only where the ground round it is dark: in the new look's dark theme.
 #[test]
 fn ink_beside_the_paper_is_light_on_a_dark_desk_only() {

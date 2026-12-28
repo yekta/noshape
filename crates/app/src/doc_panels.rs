@@ -164,7 +164,7 @@ impl Render for NotesPanel {
                             .text_size(noshape_ui::text_step(13.33))
                             .line_height(noshape_ui::text_line(21.))
                             .text_color(noshape_ui::role::text_secondary())
-                            .child("Add a description for your document, instructions, or notes for your collaborators here. This area supports Markdown."),
+                            .child("Describe your document here, or leave notes for others. You can use Markdown."),
                     )
                 })
                 .into_any_element(),
@@ -191,7 +191,7 @@ impl Render for NotesPanel {
 /// lists, paragraphs, **bold** and *italic*.
 pub(crate) fn markdown(src: &str) -> Div {
     let pal = p();
-    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(noshape_ui::spaced(15.)).gap(noshape_ui::spaced(8.)).text_color(pal.text);
+    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(noshape_ui::spaced(15.)).gap(noshape_ui::between(8.)).text_color(pal.text);
     let mut para: Vec<String> = Vec::new();
     let flush = |out: Div, para: &mut Vec<String>| {
         if para.is_empty() {
@@ -213,10 +213,10 @@ pub(crate) fn markdown(src: &str) -> Div {
             out = out.child(div().text_size(px(size)).font_weight(noshape_ui::bold()).child(inline(&t[m.len()..])));
         } else if let Some(rest) = bullet {
             out = flush(out, &mut para);
-            out = out.child(h_flex().items_start().gap(noshape_ui::spaced(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("•").child(div().flex_1().min_w_0().child(inline(rest))));
+            out = out.child(h_flex().items_start().gap(noshape_ui::between(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("•").child(div().flex_1().min_w_0().child(inline(rest))));
         } else if let Some((n, rest)) = numbered {
             out = flush(out, &mut para);
-            out = out.child(h_flex().items_start().gap(noshape_ui::spaced(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child(format!("{n}.")).child(div().flex_1().min_w_0().child(inline(rest))));
+            out = out.child(h_flex().items_start().gap(noshape_ui::between(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child(format!("{n}.")).child(div().flex_1().min_w_0().child(inline(rest))));
         } else {
             para.push(t.trim().to_string());
         }
@@ -322,7 +322,7 @@ impl PerformancePanel {
                         cx.notify();
                     })),
             )
-            .when(open, |d| d.child(v_flex().pt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).children(body)))
+            .when(open, |d| d.child(v_flex().pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).children(body)))
             .into_any_element()
     }
 
@@ -415,7 +415,7 @@ impl Render for PerformancePanel {
                 h_flex()
                     .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::spaced(15.))
-                    .gap(noshape_ui::spaced(5.))
+                    .gap(noshape_ui::between(5.))
                     .items_center()
                     .child(div().text_size(noshape_ui::text_step(13.33)).child(format!("Total regeneration time: {}", crate::ui::regen_time_text(tab.regen_ms))))
                     .child(
@@ -565,7 +565,7 @@ impl Render for WhereUsedPanel {
             })
             .collect();
         let close = header_icon("whereused-close", "close", "Close").map(noshape_ui::header_end).on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
-        let mut body = v_flex().joined().px(noshape_ui::panel_side(10.)).py(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(
+        let mut body = v_flex().joined().px(noshape_ui::panel_side(10.)).py(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.)).child(
             div().pb(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(if users.is_empty() {
                 format!("No other tab of this document uses {name}.")
             } else {
@@ -579,7 +579,7 @@ impl Render for WhereUsedPanel {
                     .h(noshape_ui::md(26.))
                     .px(noshape_ui::spaced(4.))
                     .when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().row.side)))
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::apart_down(d, 0.))

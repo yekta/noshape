@@ -5,3 +5,4 @@ and the render-time lookup). Generated from Onshape's locale files by
 
 `own-<code>.tsv` is written by hand: the translations of our own texts (the tools' descriptions), in the same format.
 They win over the generated tables. A changed English text changes its key here too, in every language.
+Where ours replaces a text of Onshape's, both stand in `tools/ui-parity/own_words.tsv`, for the comparison with its recordings.

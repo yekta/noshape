@@ -249,7 +249,10 @@ impl DrawingEditor {
         let other = d.version.as_deref().and_then(crate::derived::ExternalRef::parse);
         let document = other.and_then(|r| r.path.file_stem().map(|s| s.to_string_lossy().to_string())).unwrap_or(this_document);
         let part = self.sources.iter().find(|(k, _)| k.tab == d.tab).and_then(|(_, m)| d.part.as_ref().and_then(|_| m.part(d.part.as_ref())).map(|p| p.name.clone())).unwrap_or_else(|| studio.clone());
-        let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::text_width(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: String, body: AnyElement| match noshape_ui::floating() {
+            true => crate::os_ui::config_row(label, body).px(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(8.)).into_any_element(),
+            false => h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::between(8.)).child(div().w(noshape_ui::text_width(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element(),
+        };
         let mut rows: Vec<AnyElement> = Vec::new();
         // The panel's texts in reading order, for the runner's record (README "### Drawings").
         let mut texts = vec!["Change configuration".to_string(), document.clone(), branch.clone(), studio.clone()];
@@ -267,7 +270,7 @@ impl DrawingEditor {
                         .label(label)
                         .ghost()
                         .xsmall()
-                        .w(noshape_ui::length::field_lg())
+                        .map(|b| if noshape_ui::floating() { b.w_full() } else { b.w(noshape_ui::length::field_lg()) })
                         .dropdown_caret(true)
                         .border_b_1()
                         .border_color(noshape_ui::role::border_divider())
@@ -294,6 +297,16 @@ impl DrawingEditor {
                 ConfigInputKind::Checkbox { default } => {
                     let on = d.values.0.get(&iid).map(|v| v == "true").unwrap_or(*default);
                     texts.push(input.name.clone());
+                    if noshape_ui::floating() {
+                        let switch = crate::os_ui::user_checkbox(("change-config-check", i), input.name.clone(), on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            if let Some(d) = &mut this.change_config {
+                                d.values.0.insert(iid.clone(), (!on).to_string());
+                            }
+                            cx.notify();
+                        }));
+                        rows.push(div().px(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(8.)).child(switch).into_any_element());
+                        continue;
+                    }
                     rows.push(
                         h_flex()
                             .h(noshape_ui::md(26.))
@@ -310,7 +323,7 @@ impl DrawingEditor {
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => {
                     if let Some((_, st)) = d.fields.iter().find(|(id, _)| *id == iid) {
                         texts.extend([input.name.clone(), st.read(cx).value().to_string()]);
-                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(noshape_ui::length::field_lg()).map(noshape_ui::kit_field).into_any_element()));
+                        rows.push(row(input.name.clone(), Input::new(st).xsmall().map(|f| if noshape_ui::floating() { f.w_full() } else { f.w(noshape_ui::length::field_lg()) }).map(noshape_ui::kit_field).into_any_element()));
                     }
                 }
             }
@@ -346,7 +359,7 @@ impl DrawingEditor {
                         .child(div().id("change-config-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
                 )
                 .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(document))
-                .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
+                .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
                 .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(10.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::drawing_pair_rule())).child(div().flex_1().text_color(grey).child(studio)).child(pair))
                 .children(rows)
                 .child(

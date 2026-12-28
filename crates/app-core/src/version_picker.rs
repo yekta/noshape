@@ -15,10 +15,10 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
     crate::ui_script::note_list(Some(serde_json::json!({ "kind": "list", "rows": rows, "highlighted": picked, "disabled": [] })));
     let pal = p();
     let on_pick: Pick = std::rc::Rc::new(on_pick);
-    let legend = |icon: &str, text: &'static str| h_flex().gap(noshape_ui::spaced(4.)).child(crate::assets::icon(icon, 14., cx)).child(text);
+    let legend = |icon: &str, text: &'static str| h_flex().gap(noshape_ui::between(4.)).child(crate::assets::icon(icon, 14., cx)).child(text);
     let header = h_flex()
         .h(noshape_ui::lg(44.))
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::between(6.))
         .px(noshape_ui::spaced(4.))
         .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
         .child(
@@ -36,7 +36,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
             v_flex()
                 .min_w_0()
                 .child(div().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).truncate().child(crate::ui::user_text(name.to_string())))
-                .child(h_flex().gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::assets::icon("version-graph", 14., cx)).child(rows.get(picked).cloned().unwrap_or_default())),
+                .child(h_flex().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::assets::icon("version-graph", 14., cx)).child(rows.get(picked).cloned().unwrap_or_default())),
         );
     let mut list = v_flex().id("rm-picker-rows").flex_1().min_h_0().overflow_y_scroll();
     for (k, label) in rows.iter().enumerate() {
@@ -50,7 +50,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .map(|d| crate::ui_script::mark(d, move || format!("menu:{l}")))
                 .h(noshape_ui::item_height(30.))
                 .px(noshape_ui::spaced(8.))
-                .gap(noshape_ui::spaced(8.))
+                .gap(noshape_ui::between(8.))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(pal.text)
@@ -65,7 +65,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
     v_flex()
         .size_full()
         .child(header)
-        .child(h_flex().h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(legend("legend-workspace", "Workspace")).child(legend("legend-version", "Version")))
+        .child(h_flex().h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(12.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(legend("legend-workspace", "Workspace")).child(legend("legend-version", "Version")))
         .child(list)
         .into_any_element()
 }
