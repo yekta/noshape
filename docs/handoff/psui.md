@@ -30,7 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 07:56 UTC)
+## Newest (12-28 08:19 UTC)
+- **cfg2b/2c's six red tests are fixed; all six were the tests' own faults** (scale given as text, a projected view asked for its configuration, Replace… asked for the reference as it was before the first one, no part view on the sheet). New tips, on origin as parked/: **psui-rel 484a3b732b** (one test commit on top), **psui-cfg2b cb7acd1d03**, **psui-cfg2c f91f5a9221**. ymini2's psui-next4/src and run.sh have them (c2run3.sh: "does not compile" only on a compiler error); c1's part 2 runs "related" and the four no-fix parts, part 3 the full crates. vt2's ord1/ord2/ord take the new psui-cfg2c by name, r1 the new psui-rel.
+- **psui-rearm** (P1 DRW-REPLACE-STAYS-ARMED, alone as ordered): landing since 08:19 (unit psui-land1, landst.log, worktree psui-next3). Its test passed within cfg2c's run; not seen red without the fix yet. Note: "Closing Replace… in a drawing without a choice no longer makes the next inserted view replace the old ones." Then drop b682761c84's part from psui-rel at the rebase and tick the ticket.
+- **psui-mixapp 51addd9558**: ma2's red (an_appearance_edit_keeps_what_it_is_not_given) was the test: its face already had an appearance of its own, which ours changes in place; now a plain face as in live's take. ma2 goes on with the old source: run that one test again (vibe2, noshape-ops --test all). Asked live2 at 08:19 what live does with such a face.
+- vibe2: drw0 ran out of its 20 minutes waiting for a build slot (no result, run it again); asm runs since 08:12.
+- ASM-REVOLUTE-OFFSET-FLIP: coded in psui-tk2 (the player); its replays (psui-tk) and psui-pl wait in spark's slot behind rn4 and design. Nothing else to do for it before they run.
+- live2 08:04 / 08:13 (one take each, repeats coming): the drawing tab's menu says Update linked document… instead of Change to version… once a reference is at a version; that row stays enabled when pinned; unpinned rows show the update icon when a newer version is out. In a drawing opened in a version a view's menu has only View properties..., Select for replication, Zoom to fit; dragging does nothing; double-click opens View properties.
+- Next: psui-cfgedit's three commits (e3393079aa, 62d646bd7f, 8f81490c9d) onto psui-cfg2c.
+
+## Before that (12-28 07:56 UTC)
 - **vibe2, one unit after the other, all in `vt.log`** (they swap psui-bom's checkout: don't edit there before INTER-DONE; since 07:52 waiting behind core-sliv6 for the build slot):
   - psui-vt: drw had 275 passed, 1 failed: only drwro's own test, which had no view on its sheet. Fixed in the test (**psui-drwro is now 7237daea1e**). So psui-vt's drw0 is red twice over (callout counts), the other parts are as below.
   - psui-vt2: ro0 red, ro ok, "RO-DONE" -> land psui-drwro; then ord1, ord2, ord (cfg2c), exf0, exf (exfit), "ORD-DONE".
