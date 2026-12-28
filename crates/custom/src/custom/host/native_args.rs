@@ -194,7 +194,6 @@ const IGNORES_MAP: &[&str] = &[
     "setFeaturePatternInstanceData",
     "setDimensionedEntities",
     "addManipulators",
-    "addAuxiliaryEntities",
     "addReferenceCSysFrame",
     "clampContextVersion",
     "recordQuery",

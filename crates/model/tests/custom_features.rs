@@ -1845,6 +1845,8 @@ export const debugProbe = defineFeature(function(context is Context, id is Id, d
         debug(context, qNthElement(qCreatedBy(id + "cube", EntityType.VERTEX), 0), DebugColor.BLUE);
         debug(context, vector(30, 0, 0) * millimeter, DebugColor.MAGENTA);
         debug(context, vector(30, 0, 0) * millimeter, vector(30, 20, 10) * millimeter, DebugColor.ORANGE);
+        addAuxiliaryEntities(context, id, qNthElement(qCreatedBy(id + "cube", EntityType.VERTEX), 0), DebugColor.CYAN);
+        addAuxiliaryEntities(context, id + "cube", qNthElement(qCreatedBy(id + "cube", EntityType.VERTEX), 1), DebugColor.YELLOW);
         throw regenError("Intentional failure after debug");
     });
 "#,
@@ -1868,7 +1870,7 @@ export const debugProbe = defineFeature(function(context is Context, id is Id, d
             ColoredDebug::Point(_, c) => ("point", *c),
         })
         .collect();
-    assert_eq!(kinds, [("face", [255, 0, 0]), ("line", [0, 255, 0]), ("point", [0, 0, 255]), ("point", [255, 0, 255]), ("line", [242, 255, 128])]);
+    assert_eq!(kinds, [("face", [255, 0, 0]), ("line", [0, 255, 0]), ("point", [0, 0, 255]), ("point", [255, 0, 255]), ("line", [242, 255, 128]), ("point", [0, 255, 255])]);
 }
 
 /// opPolyline's bendRadii (std Routing curve): a tangent arc at each corner,

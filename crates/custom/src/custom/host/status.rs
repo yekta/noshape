@@ -48,7 +48,7 @@ pub const NATIVES: &[(&str, NativeFn)] = &[
     ("setDimensionedEntities", noop),
     // (3132's thin extrude: whether its wall is one-sided, for live's annotation manager; no annotations here.)
     ("setThinWallOneSided", noop),
-    ("addAuxiliaryEntities", noop),
+    ("addAuxiliaryEntities", add_auxiliary_entities),
     ("addReferenceCSysFrame", noop),
     ("setPatternData", noop),
     ("setFeaturePatternInstanceData", set_feature_pattern_instance_data),
@@ -430,8 +430,24 @@ fn clear_status(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 fn add_debug_entities(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let cx = context_arg(i, &a)?;
     let def = def_arg(i, &a, 1)?;
-    let color = debug_color(def.get("color").as_str().as_deref().unwrap_or("RED"));
-    let shapes = query::with_ents(i, &cx, def.get("entities"), |_, q, ents| Ok(ents.iter().filter_map(|e| q.shape(e)).collect::<Vec<_>>()))?;
+    highlight(i, &cx, def.get("entities"), def.get("color"))
+}
+
+/// std's `addAuxiliaryEntities(context, id, entities, color)`: as `addDebugEntities`, shown while `id`'s dialog is open.
+fn add_auxiliary_entities(i: &mut Interp, a: Vec<Value>) -> R<Value> {
+    let cx = context_arg(i, &a)?;
+    let id = id_arg(i, &a, 1)?;
+    let def = def_arg(i, &a, 2)?;
+    let (entities, color) = (def.get("entities"), def.get("color"));
+    if id != [Arc::<str>::from(cx.state.lock().feature.to_string())] {
+        return Ok(Value::Undefined);
+    }
+    highlight(i, &cx, entities, color)
+}
+
+fn highlight(i: &mut Interp, cx: &Arc<FsContext>, entities: &Value, color: &Value) -> R<Value> {
+    let color = debug_color(color.as_str().as_deref().unwrap_or("RED"));
+    let shapes = query::with_ents(i, cx, entities, |_, q, ents| Ok(ents.iter().filter_map(|e| q.shape(e)).collect::<Vec<_>>()))?;
     cx.state.lock().debug_entities.extend(shapes.into_iter().map(|s| (s, color)));
     Ok(Value::Undefined)
 }
