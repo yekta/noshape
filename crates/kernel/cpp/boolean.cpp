@@ -15472,8 +15472,9 @@ static occ::handle<Geom_Surface> fit_analytic(const occ::handle<Geom_Surface>& s
       continue;
     // The seam in the widest gap that the surface leaves round the axis; at its middle when it goes all the way round
     // (its own seam's edges then away from it: 2ada6f's halves merge).
-    const auto [e1, e2] = square_to(m.a);
-    const auto angle    = [&](const gp_XYZ& p) { return std::atan2((p - m.q).Dot(e2), (p - m.q).Dot(e1)); };
+    const auto   square = square_to(m.a);
+    const gp_XYZ e1 = square.first, e2 = square.second;
+    const auto   angle = [&](const gp_XYZ& p) { return std::atan2((p - m.q).Dot(e2), (p - m.q).Dot(e1)); };
     std::vector<double> th;
     for (const gp_XYZ& p : pts)
       th.push_back(angle(p));
