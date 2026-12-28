@@ -3880,7 +3880,7 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   ours, at (89.4, 41.5, 6.0), (90.0, 42.7, 5.8), (41.5, 44.2, 4.9) and (61.85, -39.1, 21.76) mm, and ours has 2 of 0.0007 mm² at
   (51.5, -50.8, 27.1) and (65.4, 43.1, 4.9). Sliver faces at a grazing contact follow the slightest change in the geometry, which
   already differs at the loft (row below). Held (lead 11-28).
-- [ ] P2 **LOFT-WIRE-3-PROFILES-SHAPE (skasm)** (cf-surface-pattern Loft 1: a surface loft through 3 wire profiles, default end
+- [x] (closed as a duplicate, skasm 12-28: it is LOFT-MID-KNOT (core, parked). By a script over the document's three splines and live2's surface-pattern-1216: the natural cubic through them at live's own knot, 0.503128 from Sketch 2, is 20480.050 mm2, live 20480.052, and the box and the thickened corners agree; at our mean chord, 0.4997, it is 0.01 % larger. No rule tried gives live's knot.) P2 **LOFT-WIRE-3-PROFILES-SHAPE (skasm)** (cf-surface-pattern Loft 1: a surface loft through 3 wire profiles, default end
   conditions): our loft face is 20482.36 mm², live's ~20480 (tessellated: 20480.53 on the sheet, 20479.11 as the solid's face). After
   Thicken 1 (0.25 in, an exact offset), Part 1 is 126856.43 mm³ in ours, 126831.66 in live (+0.02 %). After Split 1 it is
   126855.93 vs 126832.18 mm³ and the area 44012.93 vs 44007.49 mm² (live's exact mass properties). The counts match, so parity
