@@ -1,17 +1,16 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 04:12 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 05:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
-## FIRST: the hem fix lands again
-Failed at 03:38 with two part-studio-ui tests (`a_flange_on_a_joint_edge_draws_the_edge_red`, `…_draws_red_pixels`); model's regen.rs:298 was an old entry of the same log. Cause mine: an edge std marks as the error
-switched off the picked edge's red. Repaired in 2dd5fdf2a7 (custom run.rs `run_feature`; cases "lone" and "pick" in custom_features.rs). Live shows it so: errors-1123 fl-joint2 and u-hm-joint2 both draw one red line, 91 px wide.
-**agent/skasm-hem** = four commits up to 2dd5fdf2a7. Hem and joint-edge tests green on ymini2 04:07; the UI crate, the slow set, model, custom and clippy run there now (skasm-whole3, whole3.txt). Green: in worktree skasm-next
-`git checkout agent/skasm-hem`, land by the unit script /root/tmp/skasm/landhem.sh (vibe2's queue is on hold until qa's verdict, about 05:35; queue it all the same). Then tick ERR-SM-HEM-LONG, a line to qa.
+## FIRST: the hem fix is queued (6ab8c3da, 04:30)
+Four commits, all green on ymini2 (UI crate 1506, model 915, slow set 306, clippy). It starts when vibe2's hold ends after qa's verdict (about 06:00). Landed: tick ERR-SM-HEM-LONG, a line to qa
+(a hem that can't be made shows itself in red; a feature's coloured highlights are drawn while its dialog is open). Failed: the first job.
 
 ## Orders in force (the lead)
 - **No ymini until 17:40 UTC** (the user's). ymini2: one ticket at a time, each under 40 min, five agents share it. NOSHAPE_RB_ONLY=1.
-- spark is off since 03:58 (its owner's side); when it is back qa's recordings may go first; my runs only through the slot.
-- Right after the hem: SKETCH-CENTRE-ON-CIRCLE-FOLDS and Infento's constraints as one landing. Never wait for a go-ahead; reports only for a landing or a failure. Turns end at 180k.
+- spark is back since 04:26; qa's recordings may go first there; my runs only through the slot.
+- Right after the hem: SKETCH-CENTRE-ON-CIRCLE-FOLDS and Infento's constraints as one landing. On ymini2 my run (whole4) comes after design, core, look and psui (lead 04:45); meanwhile, one ticket for all: the back edge's middle
+  and the pedal's chamfer (both in agent/skasm-after), the mirrored arc (agent/skasm-arcdrag), the constrained surface (agent/skasm-cs). Never wait for a go-ahead; reports only for a landing or a failure. Turns end at 180k.
 
 ## Landed
 - 74f9093e, the two dialog fixes, as 713a6bcd00 and 333231d662 (after v0.4.120; tickets ticked).
@@ -19,16 +18,17 @@ switched off the picked edge's red. Repaired in 2dd5fdf2a7 (custom run.rs `run_f
   -POINT-ONTO-CIRCLE-TOP, -ARC-CENTRE-DRAG, -SPLIT-PERPENDICULAR-AGAIN, -TEXT-END-WIDTH, MEASURE-ARCS-MIN-MAX, CONSTRAINED-SURFACE-NORMAL-EDGE; play only what qa doesn't cover.
 
 ## agent/skasm-after (worktree skasm-perp): the landing after the hem, all committed
-A second length is driven; the trim's Coincident tile; 65 ms of rest; the four hem commits (drop them once landed); the pedal's Chamfer 3 (4d5e679c04); a circle's centre on another circle (a5229b6e1e);
-an edge's middle a tool took read in the model (5feff3ac5d: SKETCH-MIDDLE-BACK-EDGE, no hidden edge; probably SKETCH-EDGE-BEHIND-EDGE too; left, not fitted: hm1226-edgetop s662 against edgeback s790);
-the translator: negative angles to a model edge (0fb3db922f), two points' Concentric and nested arcs (128b9b915a); the nightly check of stored sketches (63e47f37dc).
+A second length is driven; the trim's Coincident tile; the four hem commits (drop them once landed); the pedal's Chamfer 3 (b2a2dde369); a circle's centre on another circle (07b7347c95);
+an edge's middle a tool took read in the model (39b69dcc7f: SKETCH-MIDDLE-BACK-EDGE, no hidden edge; probably SKETCH-EDGE-BEHIND-EDGE too; left, not fitted: hm1226-edgetop s662 against edgeback s790);
+the translator: negative angles to a model edge (6b317bbce1), two points' Concentric and nested arcs (544e64f0a1); the nightly check of stored sketches (a0a718dedd).
 **Judged by skasm-whole4** (ymini2, starts by itself after whole3; whole4.txt): 3745 sketch takes (whole4-run.txt against st1-run.txt, no take worse), then Infento's 1dc32b, 74d3d6, f0eedd against live
 (inf4/asm-infento-subs-*.main.diff.log, read with chgm.py; good: no more than 334, 173, 144 differences and no "taken back"). The pedal's faces come from skasm-gap2.
-**agent/skasm-arcdrag** (left out): SKETCH-ARC-PROFILE-DRAG, 773f15a1cb. The recorded case is right; the test's variant without Equal and without Vertical goes 10 mm off. whole4 ends with a probe of it (arcprobe.log).
+**agent/skasm-arcdrag** (left out): SKETCH-ARC-PROFILE-DRAG, 773f15a1cb. The recorded case is right; the test's variant without Equal and without Vertical goes 10 mm off in 20 steps (path-dependent: the weights are the same). Its trace comes from spark (arccs.txt, arcprobe-spark.log) or from whole4's end (arcprobe.log).
+**agent/skasm-cs** (from main, 9961590c46, not compiled yet; arccs.txt): a constrained surface lies along its points' longest side, 5 tolerances wider all round, as live's areas and boxes show (three corners 1207.41 mm2, ours about 1290). The shown deviation itself waits for live2 (REQUESTS 04:55, cs-bspline-bent-1228): live's smoothing can't be told from what we have.
 
 ## Waiting for spark (unit skasm-spq, spq.txt: starts them one after another once spark has answered for 10 minutes)
 - **gap2**: the pedal: live Chamfer 3 24 faces, 66 edges, 87,057.04 mm3; Fillet 3 80/182, 86,652.962. Result to core (relay file) and the lead.
-- **inf5**: the same three studios as whole4: drop it if whole4 has them. **lone**: every stored sketch alone, each `LOST` line a possible bug.
+- **arccs** (runs in inf5's place, inf5.sh): the arc's trace, then agent/skasm-cs's kernel and model tests. **lone** needs a test program built first (says NOBIN): every stored sketch alone, each `LOST` line a possible bug.
 - **br**: hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH.
 - **fs1**: FS-DEFAULT-PLANES-ARE-SHEETS, cc44435162 on agent/skasm-fs, never compiled; green: land alone.
 
