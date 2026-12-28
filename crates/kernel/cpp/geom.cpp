@@ -2033,6 +2033,37 @@ static double face_volume_coarse(BRepGProp_Face& face, BRepGProp_Domain& domain,
   return sum / 3;
 }
 
+// Whether a solid's volume is above zero whatever `face_volume_coarse` is off by: false says nothing.
+bool volume_surely_positive(const TopoDS_Shape& solid)
+{
+  Bnd_Box box;
+  BRepBndLib::AddClose(solid, box);
+  if (box.IsVoid())
+    return false;
+  const gp_Pnt o(0.5 * (box.CornerMin().XYZ() + box.CornerMax().XYZ()));
+  double sum = 0, size = 0;
+  try
+  {
+    for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
+    {
+      const TopoDS_Face& f = TopoDS::Face(e.Current());
+      TopLoc_Location    at;
+      if (BRep_Tool::Surface(f, at).IsNull())
+        return false;
+      BRepGProp_Face   face(f);
+      BRepGProp_Domain domain(f);
+      const double     m = face_volume_coarse(face, domain, o);
+      sum += m;
+      size += std::abs(m);
+    }
+  }
+  catch (const Standard_Failure&)
+  {
+    return false;
+  }
+  return std::isfinite(sum) && sum > 0.03 * size;
+}
+
 // `volume_change` to `eps` of each free-form face's own term, with what it can be off by: {change, error}, about the middle of the
 // faces that changed. By plain Gauss where `eps` is 0 (milliseconds; its error 3e-4 of a free-form face's term, not measured),
 // by few points where it is below 0 (its error 2e-2).

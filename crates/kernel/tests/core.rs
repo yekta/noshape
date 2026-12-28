@@ -991,9 +991,34 @@ fn an_inside_out_check_is_made_once() {
     let ball = make_sphere(&Plane::xy(), 0.01, 2.0 * PI).unwrap();
     let start = volume_integrals();
     assert!(!ball.has_inside_out_solid());
+    assert_eq!(volume_integrals() - start, 0, "a few points a face say it");
+    let turned = ball.reversed().unwrap();
+    assert!(turned.has_inside_out_solid());
     assert_eq!(volume_integrals() - start, 1);
-    assert!(!ball.has_inside_out_solid());
+    assert!(turned.has_inside_out_solid());
     assert_eq!(volume_integrals() - start, 1, "the second time");
+}
+
+/// After a small cut only the faces it changed or made are integrated for the body's volume, which is the one all of
+/// its faces give.
+#[test]
+fn a_volume_after_a_cut_integrates_the_changed_faces_only() {
+    let disc = |z: f64, r: f64| make_face_from_wire(&make_wire(&[make_circle(DVec3::new(0.0, 0.0, z), DVec3::Z, r).unwrap()]).unwrap(), true).unwrap();
+    let waisted = loft(&[disc(0.0, 0.01), disc(0.015, 0.006), disc(0.03, 0.01)], &LoftOptions { solid: true, ..Default::default() }).unwrap().shape;
+    let whole = mass_properties(&waisted).unwrap().mass;
+    let drill = make_cylinder(&Plane::new(DVec3::new(0.0, 0.0, 0.025), DVec3::Z, DVec3::X), 0.002, 0.01, 2.0 * PI).unwrap();
+    let start = face_integrals();
+    let drilled = cut(&waisted, &drill).unwrap().shape;
+    let in_cut = face_integrals() - start;
+    let p = mass_properties(&drilled).unwrap();
+    let of_volume = face_integrals() - start - in_cut;
+    let faces = drilled.faces().len() as u64;
+    println!("{faces} faces, {in_cut} integrated in the cut, {of_volume} for the volume");
+    let hole = PI * 0.002 * 0.002 * 0.005;
+    assert!((whole - p.mass - hole).abs() < 1e-6 * hole, "{} taken for {hole}", whole - p.mass);
+    assert_eq!(in_cut + of_volume, faces - 1, "all but the waisted wall");
+    let moved = drilled.translated(DVec3::new(1.0, 0.0, 0.0)).unwrap();
+    assert!((mass_properties(&moved).unwrap().mass - p.mass).abs() < 1e-9 * p.mass);
 }
 
 /// Mass properties › Show calculation variance (skasm audit G31): every value gets an error bound from a second,

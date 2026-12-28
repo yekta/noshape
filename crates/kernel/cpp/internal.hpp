@@ -562,6 +562,7 @@ struct ScaledInputs
 };
 // `made`: the shape's volume_props where they are made already, taken where nothing finer exists.
 GProp_GProps volume_props_precise(const TopoDS_Shape& s, const GProp_GProps* made = nullptr);
+bool         volume_surely_positive(const TopoDS_Shape& solid);
 // Area properties likewise (faces wrapping a periodic surface more than once).
 GProp_GProps surface_props(const TopoDS_Shape& s);
 

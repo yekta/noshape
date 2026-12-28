@@ -645,6 +645,11 @@ pub fn volume_integrals() -> u64 {
     ffi::volume_integrals()
 }
 
+/// The faces integrated one by one for a volume or an area on this thread so far, for the tests.
+pub fn face_integrals() -> u64 {
+    ffi::face_integrals()
+}
+
 /// Runs `f` with this thread's [`section`]s limited to `seconds` of CPU
 /// each (they fail with "section took too long" past it): for checks that
 /// may give up (std's collision detection in editing logic).
