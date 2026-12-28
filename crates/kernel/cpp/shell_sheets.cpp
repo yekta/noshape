@@ -4045,7 +4045,7 @@ bool has_room(const TopoDS_Shape& cell, const std::vector<Kept>& kept, double t)
 bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, bool outside, double t)
 {
   // (Outward, three walls at a corner meet up to 1.73 t from it.)
-  const double         far = (outside ? 1.8 : 1.5) * t;
+  const double         enough = (outside ? 1.8 : 1.5) * t;
   std::vector<Bnd_Box> boxes(kept.size()); // (no face further off tells)
   for (size_t k = 0; k < kept.size(); ++k)
     BRepBndLib::Add(kept[k].face, boxes[k]);
@@ -4114,11 +4114,11 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
           by[k] = {here.Distance(boxes[k]), k};
         std::sort(by.begin(), by.end());
         for (const auto& [away, k] : by)
-          if (away <= std::min(least, far) && least > 1.02 * t)
+          if (away <= std::min(least, enough) && least > 1.02 * t)
             least = std::min(least, spread[k]->from(q));
         for (const auto& [away, k] : by)
         {
-          if (away > std::min(least, far) || least <= 1.02 * t)
+          if (away > std::min(least, enough) || least <= 1.02 * t)
             break;
           BRepExtrema_DistShapeShape dd(v, kept[k].face);
           if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q, kept[k].beside))
