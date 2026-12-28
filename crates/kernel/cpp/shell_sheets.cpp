@@ -3565,8 +3565,8 @@ struct Spread
     const gp_Cone  c = on.Cone();
     const gp_Vec   w(c.Location(), p);
     const double   x = w.Dot(gp_Vec(c.XAxis().Direction())), y = w.Dot(gp_Vec(c.YAxis().Direction())), z = w.Dot(gp_Vec(c.Axis().Direction())), a = std::atan2(y, x);
-    const double   cs = std::cos(c.SemiAngle()), sn = std::sin(c.SemiAngle()), far = std::hypot(x, y);
-    at_[0] = {a, (far - c.RefRadius()) * sn + z * cs}, at_[1] = {a + M_PI, (-far - c.RefRadius()) * sn + z * cs};
+    const double   cs = std::cos(c.SemiAngle()), sn = std::sin(c.SemiAngle()), away = std::hypot(x, y);
+    at_[0] = {a, (away - c.RefRadius()) * sn + z * cs}, at_[1] = {a + M_PI, (-away - c.RefRadius()) * sn + z * cs};
     return 2;
   }
 
@@ -4288,7 +4288,7 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         {
           if (away > std::min(least, enough) || least <= 1.02 * t)
             break;
-          if (spread[k]->further(q, std::min(least, far)))
+          if (spread[k]->further(q, std::min(least, enough)))
             continue;
           BRepExtrema_DistShapeShape dd(v, kept[k].face);
           if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q, kept[k].beside))
