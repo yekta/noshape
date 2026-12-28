@@ -349,6 +349,7 @@ struct Kept
   bool                      closed[2] = {false, false};
   bool                      folds     = false;
   bool                      dead      = false; // (its offset nowhere a cavity's side)
+  bool                      gone      = false; // (a blend as tight as the wall: its offset a line or a point, where its neighbours' meet)
   // (A closed way opened at a fold, `from` on: the face's own parameters below it stand a `period` on.)
   int                       opened = -1;
   double                    from = 0, period = 0;
@@ -496,6 +497,9 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
   BRepOffset_Status st;
   k.base = g, k.d = d;
   k.off = offset_of(g, d, st);
+  const GeomAbs_SurfaceType kind = BRepAdaptor_Surface(f, false).GetType();
+  if (st == BRepOffset_Degenerated && (kind == GeomAbs_Cylinder || kind == GeomAbs_Sphere || kind == GeomAbs_Torus))
+    return k.gone = k.dead = true;
   if (k.off.IsNull() || st == BRepOffset_Degenerated)
     return why = "a face's offset degenerate", false;
   return true;
@@ -5259,8 +5263,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         tried.dead.push_back(K.dead);
     }
     for (size_t k = 0; k < faces_kept.size(); ++k)
-      faces_kept[k].dead = tried.dead[k];
-    if (std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.dead; }))
+      faces_kept[k].dead = tried.dead[k] || faces_kept[k].gone;
+    if (std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.dead && !K.gone; }))
       return tried.settled = true, false;
     // (Broken again where it was with all of them: after the other ways.)
     if (folding && !tried.fault.empty() && std::none_of(faces_kept.begin(), faces_kept.end(), [&](const Kept& K) {
