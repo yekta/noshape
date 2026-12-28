@@ -282,9 +282,7 @@ fn my_feature_menu(m: crate::os_menu::OsMenu, view: Entity<PartStudioView>, type
     m.list_no_icons()
         .item(crate::os_menu::OsMenuItem::new("Open linked document").disabled(linked.is_none()).on_click(move |_, _, cx| {
             let Some(r) = linked.clone() else { return };
-            v.update(cx, |this, cx| {
-                let _ = crate::part_studio_hooks::open_document_window(r.path.clone(), this.gpu.clone(), cx);
-            })
+            v.update(cx, |this, cx| this.open_linked_document(r.path, cx))
         }))
         .item(crate::os_menu::OsMenuItem::new("Remove").on_click(move |_, _, cx| view.update(cx, |this, cx| this.remove_my_feature(&id, cx))))
         .item(crate::os_menu::OsMenuItem::new("Customize toolbar…").on_click(move |_, window, cx| v2.update(cx, |this, cx| this.start_toolbar_customize(window, cx))))
