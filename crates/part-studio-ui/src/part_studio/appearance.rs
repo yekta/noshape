@@ -801,6 +801,33 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
                 .into_any_element()
         };
+        let own_swatches: Vec<AnyElement> = crate::custom_colors::current().into_iter().enumerate().map(|(i, c)| {
+            let check = (c == rgb).then(|| crate::ui::glyph("check", 12., noshape_ui::role::text_on_accent()));
+            let hex = u32::from_be_bytes([0, c[0], c[1], c[2]]);
+            let view = cx.entity();
+            noshape_ui::appearance_swatch(div().id(("ap-own", i)).debug_selector(move || format!("ap-own-{i}")), hex, check)
+                .cursor_pointer()
+                .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
+                .os_context_menu(move |m, _, _| {
+                    let item = |label: &str, change: fn(usize, [u8; 3])| {
+                        let view = view.clone();
+                        crate::os_menu::OsMenuItem::new(label).on_click(move |_, _, cx| {
+                            view.update(cx, |this, cx| {
+                                let Some(e) = &this.ui.appearance_edit else { return };
+                                change(i, e.rgb);
+                                cx.notify();
+                            })
+                        })
+                    };
+                    m.item(item("Update color", crate::custom_colors::update)).item(item("Delete", |i, _| crate::custom_colors::remove(i)))
+                })
+                .into_any_element()
+        }).collect();
+        let add_own = noshape_ui::appearance_add().id("ap-own-add").debug_selector(|| "ap-own-add".into()).cursor_pointer().child(crate::ui::written_sign("+", noshape_ui::appearance_add_ink())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            let Some(e) = &this.ui.appearance_edit else { return };
+            crate::custom_colors::add(e.rgb);
+            cx.notify();
+        }));
         let grid = |colors: &[u32], cols: usize, cx: &mut Context<Self>| {
             let mut col = v_flex();
             for row in colors.chunks(cols) {
@@ -1033,7 +1060,7 @@ impl PartStudioView {
                 )
                 .child(noshape_ui::appearance_code_row(h_flex().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
                 .child(noshape_ui::appearance_label(div().h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
-                .child(h_flex().h(noshape_ui::md(26.)).flex_none().pl(noshape_ui::spaced(6.)).child(noshape_ui::appearance_add().child(crate::ui::written_sign("+", noshape_ui::appearance_add_ink()))))
+                .child(h_flex().min_h(noshape_ui::md(26.)).flex_none().flex_wrap().pl(noshape_ui::spaced(6.)).children(own_swatches).child(add_own))
                 .when(is_part, |d| {
                     d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
                         .child(div().h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
