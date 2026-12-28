@@ -14740,7 +14740,15 @@ fn carry_concentric(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], light:
         _ => return,
     };
     let centre = |e: EntityId| sk.entity(e).and_then(|x| x.center()).or((is_point(sk, e)).then_some(e)).and_then(|p| sk.point(p));
-    let (Some(from), Some(to), Some(own)) = (centre(m), centre(other), sk.entity(m).map(|x| x.point_refs())) else { return };
+    let (Some(from), Some(mut to), Some(own)) = (centre(m), centre(other), sk.entity(m).map(|x| x.point_refs())) else { return };
+    // (Coincident with a round curve: on its whole rim, not at its centre, where infento's Sketch 1 folded its circle.)
+    if c == ConstraintTool::Coincident && !is_point(sk, other) {
+        to = match sk.curve(other) {
+            Some(Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) if from != center => center + (from - center).normalize() * radius,
+            Some(Curve2::Ellipse { center, major, minor } | Curve2::EllipticalArc { center, major, minor, .. }) => Curve2::Ellipse { center, major, minor }.closest(from).1,
+            _ => return,
+        };
+    }
     // (A point goes straight there: the solve takes the earlier-made of two merged points' place.)
     if is_point(sk, m) {
         let _ = sk.set_point(m, to);
@@ -27641,6 +27649,51 @@ mod tests {
         let (s, e) = (sk.point(s).unwrap(), sk.point(e).unwrap());
         assert!(sk.point(centre).unwrap().length() < 1e-9, "centre on the Origin");
         assert!((s - mm(9.9131, 5.0817)).length() < 1e-6 && (e - mm(-9.9132, 5.0817)).length() < 1e-6, "carried whole: {s:?} {e:?}");
+    }
+
+    /// An arc's or circle's centre made Coincident with another circle: on its rim, the circle keeping its size
+    /// (infento's Sketch 1, its 7 mm arc on the 87 mm circle, folded both onto the circle's centre).
+    #[test]
+    fn a_centre_coincident_with_another_circle_lands_on_its_rim() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (at, lands) in [(mm(0.0, 43.5), mm(0.0, 43.5)), (mm(0.0, 46.5), mm(0.0, 43.5)), (mm(30.0, 0.0), mm(43.5, 0.0))] {
+            for arc in [true, false] {
+                for swapped in [true, false] {
+                    let mut sk = Sketch::new();
+                    let circle = sk.add_circle(DVec2::ZERO, 0.0435);
+                    let small = if arc { sk.add_arc(at, at + mm(3.5, 0.0), at - mm(3.5, 0.0)) } else { sk.add_circle(at, 0.0035) };
+                    let centre = sk.entity(small).and_then(|x| x.center()).unwrap();
+                    let ids = if swapped { [circle, centre] } else { [centre, circle] };
+                    let said = format!("{at:?} arc {arc} swapped {swapped}");
+                    assert!(apply_constraint(&mut sk, ConstraintTool::Coincident, &ids).is_ok_and(|n| n > 0), "{said}");
+                    assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &ids), "{said}");
+                    let Some(Curve2::Circle { center, radius }) = sk.curve(circle) else { panic!("a circle") };
+                    assert!(center.length() < 1e-9 && (radius - 0.0435).abs() < 1e-9, "{said}: the circle stays: {center} {radius}");
+                    assert!((sk.point(centre).unwrap() - lands).length() < 1e-9, "{said}: {:?}", sk.point(centre));
+                    let (Some(Curve2::Circle { radius, .. }) | Some(Curve2::Arc { radius, .. })) = sk.curve(small) else { panic!("round") };
+                    assert!((radius - 0.0035).abs() < 1e-9, "{said}: its own size kept: {radius}");
+                }
+            }
+        }
+    }
+
+    /// A circle's centre that already lies on an arc's circle or an ellipse moves nothing when made Coincident with it.
+    #[test]
+    fn a_centre_already_on_an_arc_or_an_ellipse_stays() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let on = |a: f64| mm(15.0 * a.cos(), 15.0 * a.sin());
+        for (ellipse, at) in [(false, on(1.1)), (false, on(3.9)), (true, mm(20.0 * 0.7_f64.cos(), 10.0 * 0.7_f64.sin()))] {
+            let mut sk = Sketch::new();
+            let curve = if ellipse { sk.add_ellipse(DVec2::ZERO, mm(20.0, 0.0), 0.010) } else { sk.add_arc(DVec2::ZERO, on(0.2), on(2.4)) };
+            let small = sk.add_circle(at, 0.004);
+            let ids = [sk.entity(small).and_then(|x| x.center()).unwrap(), curve];
+            let drawn: Vec<(EntityId, DVec2)> = sk.entities().filter_map(|e| sk.point(e.id).map(|p| (e.id, p))).collect();
+            assert!(apply_constraint(&mut sk, ConstraintTool::Coincident, &ids).is_ok_and(|n| n > 0));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &ids));
+            for (id, p) in drawn {
+                assert!((sk.point(id).unwrap() - p).length() < 1e-9, "ellipse {ellipse}, {at}: {id:?} from {p} to {:?}", sk.point(id));
+            }
+        }
     }
 
     /// Live cc206-concentric-fixed-second s46: a free circle picked, then a Fixed one Shift-clicked: both selected.
