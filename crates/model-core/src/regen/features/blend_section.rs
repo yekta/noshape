@@ -350,6 +350,53 @@ fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize
     Ok(out)
 }
 
+/// `chain` with each closed loop of pieces the app shows as one edge as that edge, where a face along it is free-form: one
+/// round all the way and one face, as live's (OCCT leaves a cone's cut in a free-form face in two smooth pieces, whose
+/// rounds met 0.14 degrees apart).
+fn whole_loops(shape: &Shape, chain: Vec<ChainEdge>, ef: &[Vec<u32>], faces: &[Shape]) -> FResult<Vec<ChainEdge>> {
+    let free_form = |f: &u32| matches!(faces[*f as usize].face_surface(), Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. }));
+    let near = |a: DVec3, b: DVec3| (a - b).length() < 1e-9;
+    let alike = |a: &ChainEdge, b: &ChainEdge| ef.get(a.index).is_some_and(|f| f.len() == 2 && Some(f) == ef.get(b.index));
+    if !chain.windows(2).any(|w| near(w[0].end, w[1].start) && alike(&w[0], &w[1]) && ef[w[0].index].iter().any(free_form)) {
+        return Ok(chain);
+    }
+    let shown = crate::regen::context::joined_pieces(shape);
+    let mut out: Vec<ChainEdge> = Vec::new();
+    let mut left = chain.into_iter().peekable();
+    while let Some(first) = left.next() {
+        let mut run = vec![first];
+        while let Some(next) = left.next_if(|c| shown.get(c.index).is_some_and(|s| Some(s) == shown.get(run[0].index)) && alike(c, &run[0])) {
+            run.push(next);
+        }
+        match one_loop(&run)? {
+            Some(whole) => out.push(whole),
+            None => out.extend(run),
+        }
+    }
+    Ok(out)
+}
+
+/// The pieces of a closed loop smooth at every joint as one edge; none for any other run.
+fn one_loop(run: &[ChainEdge]) -> FResult<Option<ChainEdge>> {
+    if run.len() < 2 {
+        return Ok(None);
+    }
+    for (i, c) in run.iter().enumerate() {
+        let next = &run[(i + 1) % run.len()];
+        if (c.end - next.start).length() > 1e-9 || tangent_dir(c, false)?.dot(tangent_dir(next, true)?) < 1.0 - 5e-7 {
+            return Ok(None);
+        }
+    }
+    let Ok(shape) = k::concat_edges(&run.iter().map(|c| c.shape.clone()).collect::<Vec<_>>()) else { return Ok(None) };
+    let info = shape.edge_info()?;
+    if (info.start - info.end).length() > 1e-9 {
+        return Ok(None);
+    }
+    let Some(on) = run.iter().find(|c| (c.start - info.start).length() < 1e-9) else { return Ok(None) };
+    let forward = shape.tangent_at(info.first_param)?.dot(tangent_dir(on, true)?) > 0.0;
+    Ok(Some(ChainEdge { index: run[0].index, shape, start: info.start, end: info.start, length: info.length, forward }))
+}
+
 /// Std fillet.fs's partial fillet checks (getPath and the bounds), with
 /// its messages: one open chain (or a closed one with two bounds), offsets
 /// within the chain, two distinct bounds.
@@ -1615,8 +1662,9 @@ pub fn rolling_ball_tools(shape: &Shape, edges: &[usize], r: f64, stop: &std::sy
     let made = (|| {
         let ef = shape.edge_faces()?;
         let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
-        let chain = chain_ordered(shape, edges, true)?;
-        let tools = ball_tools(shape, &chain, &ef, &shape.faces(), ([r; 2], Section::Circular, false, false), scale, Some(stop))?;
+        let faces = shape.faces();
+        let chain = whole_loops(shape, chain_ordered(shape, edges, true)?, &ef, &faces)?;
+        let tools = ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, Some(stop))?;
         let rims = tools.2.iter().map(|&(ci, ..)| shape.sub_shape(ShapeType::Edge, chain[ci].index)).collect::<Result<Vec<_>, _>>();
         Ok((tools, rims))
     })();
@@ -1821,6 +1869,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let ef = shape.edge_faces()?;
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let chain = chain_from(shape, edges, ball, spec.partial.and_then(|p| p.from_edge))?;
+    let chain = if ball && spec.partial.is_none() && spec.sides.is_none() { whole_loops(shape, chain, &ef, &faces)? } else { chain };
     let total: f64 = chain.iter().map(|c| c.length).sum();
     // An edge's ends free in the chain: the chain's own ends, or where the next selected edge doesn't start (a stadium's
     // two straight edges, each run out at both ends).
