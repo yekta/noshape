@@ -27,7 +27,7 @@ EYE_SIGN = S("M13 17A4.05 4.05 0 0 1 21 17A4.05 4.05 0 0 1 13 17Z") + dot(17, 17
 SHEET = box(4, 5, 20, 19)
 PLATE = block(12.5, 13.5, 17.5, 16.5)
 PAGE = S("M12.67 4H7A2 2 0 0 0 5 6V18A2 2 0 0 0 7 20H17A2 2 0 0 0 19 18V10.33A2 2 0 0 0 18.41 8.91L14.09 4.59A2 2 0 0 0 12.67 4Z")
-SOLID_ON_PAGE = poly((12, 9.25), (15.25, 11.1), (15.25, 14.9), (12, 16.75), (8.75, 14.9), (8.75, 11.1), r=0.6)
+SOLID_ON_PAGE = poly((12, 8.25), (15.9, 10.5), (15.9, 15), (12, 17.25), (8.1, 15), (8.1, 10.5), r=0.7)
 FOLDER = S("M4 7A2 2 0 0 1 6 5H9.2A2 2 0 0 1 10.6 5.6L12 7H18A2 2 0 0 1 20 9V17A2 2 0 0 1 18 19H6A2 2 0 0 1 4 17Z")
 icon("sheet-page", SHEET, PLATE)
 icon("title-block dp-formats", SHEET, S("M12 19V13H20"))
@@ -44,7 +44,7 @@ icon("page-created src-created", clear(PAGE, poly((19.6, 9.7), (22, 12.1), (14.2
 icon("file", PAGE, S("M13 4.5V8A2 2 0 0 0 15 10H18.5"), poly((13, 4.5), (18.5, 10), (13, 10), r=0.3))
 icon("new-document", clear(PAGE, plus()))
 icon("file-txt", PAGE, S("M9 11.5H12M9 15.5H15"))
-icon("file-zip", PAGE, S("M9.25 8H10.25M9.25 12H10.25M9.25 16H10.25"))
+icon("file-zip", PAGE, dots((10.75, 8), (13.25, 10), (10.75, 12), r=1), block(10.25, 14.25, 13.75, 17.5))
 icon("file-geometry", PAGE, dot(9.75, 9.5, 2), block(12, 12.25, 16.25, 16.5))
 icon("file-image", PAGE, dot(9.6, 10.25, 1.4), poly((13.25, 11), (16.75, 16.75), (7.5, 16.75), r=0.7))
 icon("doc-notes notes-empty", clear(PAGE + S("M8.5 9H10.5M8.5 13H11"), PEN_SIGN))
@@ -109,7 +109,7 @@ icon("dimension dim-line-to-line", DIMENSION)
 icon("measure-min-dist", block(7, 10, 10, 20.5, r=1.2), block(14, 10, 17, 20.5, r=1.2), arrow((3, 5.5), (9.25, 5.5), 3), arrow((21, 5.5), (14.75, 5.5), 3))
 icon("dim-point-to-line", S("M5 4V18"), dot(5, 18.75), S("M20 4V20"), arrow((8.5, 9), (16.5, 9), 3, True))
 icon("dim-point-to-point", S("M4.25 4V18M19.75 4V18"), dots((4.75, 18.75), (19.25, 18.75)), arrow((7.75, 8.5), (16.25, 8.5), 2.75, True))
-icon("dim-foreshorten", S("M20 4V20M4 16H7.5L10.5 8.5H16.5M13.5 5.5L16.5 8.5L13.5 11.5"))
+icon("dim-foreshorten", S("M20 4V20M4 17H11L8.25 8.5H16.5M13.5 5.5L16.5 8.5L13.5 11.5"))
 icon("measure-max-dist", block(3, 10, 6, 20.5, r=1.2), block(18, 10, 21, 20.5, r=1.2), arrow((4, 5.5), (20, 5.5), 3, True))
 icon("linear-dim dp-dimensions", S("M4 17L7 20M17 4L20 7"), arrow((8, 16), (16, 8), 3.25, True))
 icon("radial-dim", S("M6 4A14 14 0 0 1 20 18"), dot(6, 18), arrow((6, 18), (13.4, 10.6), 3.25))
@@ -295,6 +295,7 @@ icon("page-workspace", S("M6.5 18V6M6.5 16A4 4 0 0 1 10.5 12H13.5A4 4 0 0 0 17.5
 icon("merge", S("M7 20V4M7 6A10 10 0 0 0 17 16"), dot(17, 16, 2.5))
 icon("merge-both", ring(7, 5.75, 2.75), S("M7 8.5V20M7 8.5A5 5 0 0 0 12 13.5H13A4.5 4.5 0 0 1 17.5 18V20"))
 icon("legend-workspace", ring(12, 12, 3.5), S("M12 3.75V5M12 19V20.25"))
+icon("list-versioned", S("M12 4V20"), dot(12, 12, 4.5))
 icon("version", dot(12, 12, 4), S("M12 3.75V5.5M12 18.5V20.25"))
 icon("legend-release-candidate-pin", S("M12 8.5L17 16.5H7Z"), S("M12 3.75V4.5M12 20V20.25"))
 icon("legend-obsoletion", poly((10.5, 7.5), (18.5, 21), (2.5, 21), r=1.2), dot(18.5, 5.5, 2.5))
@@ -374,7 +375,7 @@ RETONED = """
 hatch-region ac-function ac-unit add-custom-features analysis-tools arc-length-dim auto-size bell cell-size-cols-equal
 cell-size-rows-equal centerline-edge center-point-arc change-version checkbox-input collinear compare concentric curvature
 custom-feature dp-annotations elliptical-arc flip fs-snip-e fs-snip-op fs-snip-p fs-snip-q fs-snip-sketch function hide-merges
-inserted-version-update instance-list-view legend-change legend-release-pin legend-version link list-versioned
+inserted-version-update instance-list-view legend-change legend-release-pin legend-version link
 merge-card-keep-x merge-card-merge merge-card-replace midpoint note-align-center note-align-justify note-align-left
 note-align-right note-line-spacing note-list-bullets note-list-letters note-list-numbers note note-underline
 note-valign-bottom note-valign-middle note-valign-top open-external origin page-code-symbol page-collapse-all page-expand-all
