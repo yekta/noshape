@@ -2,6 +2,15 @@
 
 
 
+## 03:12 UTC, newest of all
+- Tip `a2577114be` (agent/design-typed), syntax + guard only; NOT compiled: the five commits before, `5d464bfac9` (tooltip fix), `cf9a263e8a` (BOM column names named for the UI scripts: `{"button": "BOM Name"}`), `a2577114be` (last typed signs are icons: `ui::written_sign` takes `impl Into<Hsla>` and knows × ↗ ↻ ▲; release_dialog `back_mark`).
+- Synced with the tip: spark's waiting app build 3733078 (03:07) and ymini2's ticket 74656 (03:11, before it started). Ticket numbers unchanged. ymini2's run (red11) therefore also tests the two newest commits.
+- Five missing scenes written (`nq7/own5-*.json`, on spark in sv200): own5-pdf, own5-bom-sorted, own5-select-image, own5-import-steps, own5-hide-show = folder nx27-01, first line of nxq3.list (unit design-nx3rd). Not run yet: own5-select-image clicks at px [434,189] (at-env), check that its panel opened.
+- New unit `design-nx4th` (after nx3rd; one ticket; nx4th.log, NX4-DONE; list nq7/nxq5.list): 40 scenes of step 4 never pictured: nx28-01/02 assemblies, 03 releases, 04 Variable Studio, 05 Feature Studio, 06 start page and drawing dialogs.
+- Left as characters: where_used.rs:226 "↳" (no icon of it; look), release_workflow.rs:466 "✕" (look), drawing's "+" "≡" "↙" (psui).
+- Typed-in values in step 4's crates: only zeros, tests and benches are left.
+- Next: read assembly_positions.rs, assembly_standard.rs (not begun) against the user's rules, or wait for nx28's pictures and fix what they show.
+
 ## 28 Dec 02:56: the red tooltip test
 - `a_pick_or_a_row_click_leaves_no_tooltip` failed every time on my branch (spark, old test binary run alone; psui-handoff's from main passes). Cause: after a pick in a
   dialog field's list (`OsSelect`), Mirror plane's field moves under the still pointer, and GPUI's patch 665f3ac49b (an element that comes under a resting pointer shows its
