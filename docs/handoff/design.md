@@ -1,5 +1,12 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## State 28 Dec 00:58 UTC (newest)
+Branch agent/design-typed tip e277004ce7 (tests NOT seen yet: red7 = drawing-ui, release-ui, ui lib tests; red8 = app tab_manager + box tests; both wait in spark's build queue; logs /root/design-scratch/red7.log, red8.log).
+In it: noshape_ui::needed_name (modal.rs; release dialog's fields and Comment, Preferences' scheme Name), under_line (pane.rs), tab manager's strip (left/right at row_side, gap 2, rows 4 px under the line), Weld (row_height, first_width, PICKER column 256, Reference at the check boxes' left, Symmetric level, Right beside Left, picker's arrow no longer cut), box test measures Drawing's tools alone (measure_tools_alone).
+Pictures nx24-03/nx24-04 (app 00:22, WITHOUT these fixes): workspace-units good, light + dark given to next-14. tab-manager and Weld must be shot again. Variable Studio (own3-vs-configurations/08): fault open: "Configuration" breaks mid-word in the narrow Configurations panel at the left; rest looked at small only, 200 % check still to do (own3-vs-insert/10, own3-vs-configurations/08, light + dark).
+Next: fix that label; read red7/red8; build the app again (merge tip into /root/design-scratch/mrg/design-next, unit design-nxapp5 with nxappm.sh, after red7/red8 end), before the big ticket (~04:00, nx3rd.sh/nxq3.list); add own3-tab-manager + own3-weld-stagger + the vs scenes there under new folder names. Lead wants next-14, one line per screen; four checks: lines at card edges, text in line, gaps between rows, rounding.
+DRW-PANELS-STACK is psui's.
+
 ## 28 Dec, 00:15 (newest)
 - Pictures' app is new (ringnx, APP-OK 00:06; without `865db9fa76`). Pictures (nx2nd, nx3rd) still wait for spark's slot (psui's ticket before them).
 - red4 on `865db9fa76`: start-ui and preferences-ui green; drawing: NO line touches a card. Only the 10 px field is left.
