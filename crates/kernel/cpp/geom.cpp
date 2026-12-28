@@ -489,6 +489,15 @@ P3 face_normal_at_uv(const OcShape& fs, double u, double v)
   return from_vec(n);
 }
 
+P3 face_normal_at_point(const OcShape& fs, P3 p)
+{
+  // (A plane's is the same everywhere: no point to look for, 0.1 ms off a face's edges.)
+  if (BRepAdaptor_Surface(as_face(fs.shape, "shape"), false).GetType() == GeomAbs_Plane)
+    return face_normal_at_uv(fs, 0.0, 0.0);
+  const ProjPoint foot = face_project_point(fs, p);
+  return face_normal_at_uv(fs, foot.u, foot.v);
+}
+
 P3 face_point_at_uv(const OcShape& fs, double u, double v)
 {
   const TopoDS_Face&  f = as_face(fs.shape, "shape");
