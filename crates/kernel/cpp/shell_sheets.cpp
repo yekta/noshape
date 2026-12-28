@@ -4341,6 +4341,58 @@ struct Tried
   std::vector<char>        dead;
 };
 
+// A flat side of the cavity level with an outer face it meets is one face with it, as live has them (a cavity that opens
+// through a step as high as the wall is thick); the part's own faces stay as they are. The merge's history, those outer
+// faces in `outer`, or none.
+static occ::handle<BRepTools_History> join_level_sides(const TopoDS_Shape& solid, const occ::handle<BRepTools_History>& history, TopoDS_Shape& wall, ShapeIMap& outer)
+{
+  ShapeIMap own;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+  {
+    const NCollection_List<TopoDS_Shape> now = history->Modified(x.Current());
+    if (now.IsEmpty() && !history->IsRemoved(x.Current()))
+      own.Add(x.Current());
+    for (const TopoDS_Shape& f : now)
+      own.Add(f);
+  }
+  const auto level = [&](const TopoDS_Shape& a, const TopoDS_Shape& b) {
+    if (own.Contains(a) == own.Contains(b))
+      return false;
+    const BRepAdaptor_Surface p(TopoDS::Face(a)), q(TopoDS::Face(b));
+    if (p.GetType() != GeomAbs_Plane || q.GetType() != GeomAbs_Plane)
+      return false;
+    const auto out = [](const BRepAdaptor_Surface& on, const TopoDS_Shape& f) {
+      const gp_Pln pl = on.Plane();
+      const gp_Dir n  = pl.XAxis().Direction().Crossed(pl.YAxis().Direction());
+      return f.Orientation() == TopAbs_REVERSED ? n.Reversed() : n;
+    };
+    return out(p, a).IsEqual(out(q, b), 1e-9) && p.Plane().Distance(q.Plane().Location()) < 1e-9;
+  };
+  TopTools_IndexedDataMapOfShapeListOfShape by;
+  TopExp::MapShapesAndAncestors(wall, TopAbs_EDGE, TopAbs_FACE, by);
+  std::vector<TopoDS_Shape> stay, joined;
+  for (int i = 1; i <= by.Extent(); ++i)
+    if (by(i).Extent() == 2 && level(by(i).First(), by(i).Last()))
+      joined.push_back(own.Contains(by(i).First()) ? by(i).First() : by(i).Last());
+    else
+      stay.push_back(by.FindKey(i));
+  if (joined.empty())
+    return {};
+  ShapeUpgrade_UnifySameDomain un(wall, true, true, false);
+  for (const TopoDS_Shape& e : stay)
+    un.KeepShape(e);
+  un.Build();
+  const TopoDS_Shape one = un.Shape();
+  const double       was = volume_of(wall);
+  if (one.IsNull() || one.ShapeType() != wall.ShapeType() || !BRepCheck_Analyzer(one).IsValid() || std::abs(volume_of(one) - was) > 1e-6 * was)
+    return {};
+  for (const TopoDS_Shape& f : joined)
+    for (const TopoDS_Shape& g : un.History()->Modified(f))
+      outer.Add(g);
+  wall = one;
+  return un.History();
+}
+
 // `less`: without the sheets that bound no cavity.
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
                       std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, Tried& tried)
@@ -5513,6 +5565,10 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   lap("cavity");
   history = new BRepTools_History;
   history->Merge(cut ? cut->History() : direct);
+  ShapeIMap                            outer;
+  const occ::handle<BRepTools_History> level = join_level_sides(solid, history, result, outer);
+  if (!level.IsNull())
+    history->Merge(level);
   // (Each inner face from the kept face whose sheet it is.)
   {
     ShapeIMap walls, taken;
@@ -5535,8 +5591,21 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         for (const TopoDS_Shape& g : m)
           end.Append(g);
       }
+      if (!level.IsNull())
+      {
+        NCollection_List<TopoDS_Shape> then;
+        for (const TopoDS_Shape& f : end)
+        {
+          const NCollection_List<TopoDS_Shape> m = level->Modified(f);
+          if (m.IsEmpty())
+            then.Append(f);
+          for (const TopoDS_Shape& g : m)
+            then.Append(g);
+        }
+        end = then;
+      }
       for (const TopoDS_Shape& f : end)
-        if (walls.Contains(f) && !taken.Contains(f))
+        if (walls.Contains(f) && !outer.Contains(f) && !taken.Contains(f))
           taken.Add(f), history->AddGenerated(sheets[(size_t)k->second].source, f), faces.push_back({f, sheets[(size_t)k->second].source});
     }
   }
