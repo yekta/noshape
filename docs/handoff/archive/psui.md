@@ -6300,3 +6300,34 @@ Later: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 r
 - **Unit psui-m6** (ymini, starts after psui-k1; m6.sh, m6run.sh, m6.log, source m6src): cfgsel's and blame's tests, each red without its fix ("without cfg", "without blame"), clippy, then full assembly-ui, model-core, model, part-studio-ui, ops in three tickets.
 - **All standing orders, rules, host notes and code notes in full:** /root/psui-scratch/full-summary-1227-1950.md (local; read by line range, `grep -nE "^[0-9]\\. |^\\*\\*"` gives its index).
 - **For main: `psui-nx3b`** (927c61d381, in psui-bom, don't edit): queued 19:39, in the land queue's checks. If it fails, fix it first.
+
+### Archived 12-28 (was "00:15 to 00:45")
+## 00:15 to 00:45
+- **v4, 00:28: the gear's cause is proven** (fixed: 31 solver tests green; only the limit back: -5.107 deg, red). `point` red too (screw 4.111 mm). **`stall` stayed GREEN: nothing shows the 1e-10 stall limit is needed, and it makes solves longer. **`turns` stayed GREEN too (00:31): `count_on` inside the solve isn't shown to be needed: find a drag that needs it (one solve past half a turn; e.g. the screw without substeps) or take it out as well.** Stall: take it out of the branch (back to 1e-6 for all, its comment and v4no/stall.* too), then run solver tests, controls, timing, assembly, assembly-ui, ops again before landing.**
+- **psui-rel rebased on main (962ceb5a8b, parked)**, so its replays play what lands. The stack's replays use their own source copy on spark, ~/tmp/psui/rn4/src (hard links; delete after RN4-DONE).
+- Ticks landed 8bb78f710e: PS-CONNECTOR-CURVED-SIDE-TURNS, PLANE-PICKED-VERTEX-RED, matrix cells, ASM-MATE-DRAG-433's two limit takes. Left: DRW-SYMBOL-DRAG, MENU-ROW-MATE-MARK after rn4.
+- **Lead 00:20:** qa's release checks go first on spark and both Macs until 04:00; rn4's ticket about 01:45; vibe2's landing checks start again about 00:35.
+- **The stack is ON MAIN since 00:09 (last commit 770e79cabf).** Lead told 00:15 with its three notes. Still to do: the ticks in "Order after it" below. psui-rel now only waits for
+  its 94 replays (ab5); then `git rebase --onto origin/main psui-rel-base psui-rel`. New checks in the queue are stopped until about 01:30-02:00.
+- **psui-rel = 5649c234a8 (parked/psui-rel): GREEN on the Mac**: every touched crate whole (ops 626, drawing-ui 273, assembly-ui 356, part-studio-ui 1508, app, small),
+  clippy, all eight controls red as wanted, AGENT_API.md in. Since the first run: a `held` in ui_script.rs that hid the script's own (the app didn't
+  compile), and three pointer offsets the style guard read as sizes. Left: its 94 replays on spark (unit psui-ab5, ab5.log, waits for psui-rn4w's END; both
+  behind qa and design in spark's slot; ab5 takes branch psui-rel as it is then), results rn5ok/. Then, with the stack on main,
+  `git rebase --onto origin/main psui-rel-base psui-rel`, land from psui-next3. Notes: "Inserting a released configuration of a part inserts that
+  configuration."; "Replacing a drawing's reference with a part of another document works."; "An edge is as easy to pick over the background as over a face."
+- **00:14 12-28: psui-solver = 0922225217 (parked, psui-bom): the red's cause found and fixed, tests running** (unit psui-v4 on ymini2, v4.log, v4run.sh, controls in v4no/:
+  reach, stall, point, turns, each red wanted; part 1 assembly + clippy, part 2 assembly-ui + ops). It was NOT `moved_alone` (false throughout) nor the LM: with the partner
+  held the part can't move, and `solve_dragged_only` keeps it there when the whole group would take less than 1e-3 off the pointer's distance (`drag_reach`): 1.8 deg on
+  a far pointer. Now 1e-8 for a group with a relation. Analytic nearest angles: -5.108, -5.488, -5.626, -5.698 (live -5.696). All green: land alone from psui-bom.
+- **DRW-CONFIG-OTHER-SOURCES: psui-cfgsrc = 33ef8783b9 on psui-rel (parked, checked out in psui-next3), WIP, NOT COMPILED, not to land yet.** Found on the way: a drawing view of
+  an assembly ignored its configuration altogether. In: views.rs draws and hashes the assembly's configured copy; `inputs_of(content)` in
+  model-data assembly/config.rs; `document_of_version(session, id)` in ops drawing.rs; op drawing_change_configuration reads the inputs of the pinned document; an assembly's
+  configuration by names in source_config_in. Left: drawing_config.rs (reference_configurable, config_selection, open_change_config, frozen_config,
+  close, render: the document through version_docs, whose name and version the panel shows), e2e tests (another document's part, an assembly), each seen red.
+  What live's menu and panel show there: live2's takes (relay 23:01) are queued.
+- **DRW-PANELS-STACK** (lead, relay 23:2x; after psui-rel, for the release after v0.4.120). Live (relay 23:45, first takes): one tool, one panel; a click on another
+  tool closes the open panel, and MAKES it when something complete is picked. Ours: panels of `self.tool` (Callout) close with the tool, `*_dlg` ones (Hatch
+  region: open_hatch_dialog) aren't closed by set_tool. Fix: one leave step in set_tool and each open_*_dialog. Wait for the repeats and the 17-tool take.
+- **Replace… in the same Part Studio** (relay 23:53, first take): all views change at once, places and scale kept; a dimension stays, dangling, moved with
+  the old edge's place in the model; one Undo. Compare ours when the repeat is in.
+- Monitors: no `cut` after `stdbuf` (it held every line back for 30 min); end the pipe with `grep --line-buffered`.
