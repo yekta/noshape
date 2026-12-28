@@ -2,25 +2,27 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 06:01 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 06:14 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 06:01 UTC)
+## RESUME HERE (12-28 06:14 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    V0.4.120 IS TAGGED AND VIBE2'S SLOT IS MINE (the lead, 05:56): sealed hollows' gate first, then the Shell stack, then 0055's gate. Look at free memory
    before heavy parts (land queue and qa's takes run there too). 05:56: unit bool-sealbuild builds the gate's two programs (c2/seal/gate/build.out "BUILD END
    0"); bool-sealgate then queues its own parts (gate.out "GATE END"). THE LEFTOVER PICKS ARE NOT STARTED: by hand once the gate's parts are through, unit
    bool-run2 = the last line of c2/gate/rep/free2.sh without its wait -> c2/gate/rep/run2.out "ALL END" (0055's gate waits for that too).
-   SPARK stood still 05:33 to 05:53 (a hold: our folder over 512 GB; now about 370). My tests are next in its queue.
-00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
+   06:10: main's program is built, the sealed hollows' one is building.
+   TEST DRIVERS NOW BUILD ON VIBE2 in about 3 minutes, no spark ticket: c2/vb/b.sh <name> <cpp dir> <groups 0|1> <out=driver ...>. Unit bool-vb5 builds
+   c2/vb/ws.ss3 (the stack, fc4ac10025) and c2/vb/ws.gg (the sealed hollows), same compiler, for times in turns -> c2/vb/all.out "VB END".
+00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack fc4ac10025** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
    - Its tests: on SPARK (queued since 04:57), unit bool-stk6 (c2/stk/sp/go.sh): build, shell, brep,
      kernel, a ticket of at most 20 min each -> c2/stk/mac.out "STK END". Unit bool-stkwd then ends the old ticket on ymini2 (sp/withdraw.out "WITHDRAW END").
-     BUILD GREEN 05:24; the Shell tests wait in spark's slot (live log c2/stk/sp/run.1).
-   - NEXT BUILD OF THE STACK takes **parked/bool-ownfeet 2e34f51669** too (NOT COMPILED): each thread its own last foot (SHELL-MARCH-SHARED-FOOT), and five
-     thin bodies whose walls touch in the made-up Shells' table (1,012 rows; right by points, the cup by hand: the points its check calls missing lie past
-     the opening's own surface, where a wall ends).
+     THAT RUN IS OF THE OLD TIP 917f086ebc: Shell part 116 green, 1 FAILED, a true fault of the stack: a_cup_with_a_hose_too_thin_for_its_wall_has_its_pocket.
+     Mended (70cace8d55: a wall counts on one side only in the space around a part, so for outward Shells); checked with a driver: 5,953.80 and 6,029.97
+     mm3, as main. brep and kernel parts go on there. BUILD AND THE SHELL PART MUST RUN AGAIN on fc4ac10025, which also has the two own-feet commits
+     (SHELL-MARCH-SHARED-FOOT; five thin bodies whose walls touch, 1,012 rows). Whatever says ws.ss2 below: use ws.ss3.
    - Made-up Shells, driver c2/slit/ws.ss (units bool-ss, bool-ssagain; c2/ss/cmp.out). The cone and touch parts: 504, 0 differ, 0 slower. The
      728 others: all as in the test's table (python3 c2/ss/exp.py c2/ss/hm/res.tsv). Against the sealed hollows alone (c.py c2/ss/hm/res.tsv
      c2/seal/hm2/res.tsv s) 49 differ: 46 walls the slab route lost, right in the stack, and three that go from Ok to an error, ruled right by the
@@ -49,14 +51,19 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      "SS2 END") compiles the driver ws.ss2 on spark (c2/slit/build-sp.sh) once the tests' build runs there, then runs every made-up Shell again, here. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
    - Order (lead 12-28 03:03): sealed hollows' gate and landing, this stack, the leftover picks, then core's parked/core-corners.
+00a0. THE JACK'S 2 mm SHELL IS SOLVED IN A TRIAL (06:14), NOT COMMITTED: by offset sheets 11,597.3885 mm3, valid, 43 faces, 19.7 s of processor time (was an
+   error after 92 s). c2/jc/edit.py is the change (source c2/jc/src, driver c2/slit/ws.jc with NOSHAPE_TRY_CURVED=1): a blend as tight as the wall has no
+   sheet, its neighbours' meet there; and sheets inward by a curved opening, off until now because they left sealed hollows solid, which bool-seal ended.
+   NEXT: every saved inward Shell with a curved opening (the 211 private ones here, the made-up ones, the corpora) with and without the setting: same body,
+   points, processor time. Then commit it without the setting, on the stack or after it. Its "not thick" check takes most of the time.
 00a1. THE JACK AT 2 mm (SHELL-JACK-THIN-SPOTS, P2) MUST NOT HOLD THE STACK (lead 05:1x). Right is 11,597.29 mm3 (live's cup confirms our rule). The
    stack: an error; neighbouring slots' walls graze by 0.005 mm, the fuse widens a vertex to 0.94 mm, the common fails. The 92 s are the driver's, which has
    no 30 s limit; W_APP=1 (c2/q/w.cpp, from the next driver on) gives it the app's. Main's driver: Ok after 58.6 s of processor time with 11,646.64, WRONG; in the
-   app both stop at 30 s, but a fast Mac may finish main's: tell the lead when landing that a wrong Ok may become an error there. TRIED
-   (12-28, release program, c2/jt/cl/seq.py): the 28 slabs cut from the part one at a time, the hollow then cut from the part: RIGHT, 11,597.38 mm3, valid,
-   but 70 s; in four groups 63 s, the same body. With the failed fuse before it (27 s) far over 30 s, so SPLIT OFF (the lead's rule): the stack lands
-   without it if W_APP=1 shows it fails no slower than v0.4.118. Next for the ticket: why slabs 2 and 10 take 11 to 12 s each and the others 3.
-00a2. THE GOGGLES' MISSED OVERLAPS, THE 52 RIMS, THE JACK'S FACES: ALL WRITTEN, NONE COMPILED.
+   app both stop at 30 s, but a fast Mac may finish main's: tell the lead when landing that a wrong Ok may become an error there.
+   If the sheets don't get in, the stack lands without it once W_APP=1 shows it fails no slower than v0.4.118. (Slabs cut one by one: right too, but 63 to 70 s.)
+00a2. THE GOGGLES' MISSED OVERLAPS, THE 52 RIMS, THE JACK'S FACES: COMPILED 06:12 ON VIBE2, NOT TESTED.
+   FIRST RESULT: de7b0b7f is now named as lost, but NOT FOUND (0 mm3, wanted 1,196.13), and takes 152 s where it took 20.5. Next: c2/ovl/why (built) on it, to
+   see why common_of_pieces gives up. The rest runs: unit bool-ovc5 -> c2/ovl/ov/go.out "OVC END".
    - **parked/bool-outside 191e68ae6e**: the 52 rims and the first overlap mend: share_beside_crossing (a point inside both solids beside a crossing proves
      an overlap), again with tight tolerances (path "occt_tight"), else "occt_lost" and Interference names the pair as not computed.
    - **parked/bool-sewn 5d94066329** = that + seven commits: common_of_pieces ("occt_sewn": the pieces inside the other part, sewn; kept only closed, valid,
