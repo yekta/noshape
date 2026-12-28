@@ -4075,10 +4075,15 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
       hollow += volume_of(c);
   }
   const double step = std::cbrt(std::max(volume_of(solid) - hollow, 1e-3 * t * t * t) / (outside ? 300 : 2000));
-  int          wall = 0, off = 0;
-  for (double z = z0 + step / 2; z < z1; z += step)
-    for (double y = y0 + step / 2; y < y1; y += step)
+  // (Outward the step is wider than the wall: each line a little aside, or an even grid passes flat walls by.)
+  const auto aside = [&](int i) { return outside ? std::fmod(0.5 + i * 0.6180339887, 1.) : 0.5; };
+  int        wall = 0, off = 0;
+  for (int row = 0; z0 + row * step < z1; ++row)
+    for (int line = 0; y0 + line * step < y1; ++line)
     {
+      const double z = z0 + (row + aside(line)) * step, y = y0 + (line + aside(row)) * step;
+      if (z >= z1 || y >= y1)
+        continue;
       for (size_t s = 0; s < ends.size(); ++s)
       {
         ends[s].clear();
@@ -4092,7 +4097,7 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
       }
       if (std::any_of(ends.begin(), ends.end(), [](const std::vector<double>& e) { return e.size() % 2 != 0; }))
         continue; // (along a face or through an edge)
-      for (double x = x0 - from + step / 2; x < x1 - from; x += step)
+      for (double x = x0 - from + aside(line + 2 * row) * step; x < x1 - from; x += step)
       {
         const auto within = [&](const std::vector<double>& e) { return (std::upper_bound(e.begin(), e.end(), x) - e.begin()) % 2 != 0; };
         if (!within(ends[0]) || std::any_of(ends.begin() + 1, ends.end(), within))
