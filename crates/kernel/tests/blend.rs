@@ -489,6 +489,30 @@ fn thicken_closed_surface() {
     }
 }
 
+/// A surface between two closed splines bent like a pair of goggles' rims, neither in a plane: its rulings join the two at
+/// like places. OCCT turned one of the two round and the loft crossed itself (LOFT-TWO-CLOSED-SPLINES).
+#[test]
+fn a_loft_between_two_closed_space_curves_runs_the_same_way_round_both() {
+    let at = |(a, b, c): (f64, f64, f64), i: usize, n: usize| {
+        let t = std::f64::consts::TAU * i as f64 / n as f64;
+        DVec3::new(a * t.cos(), b * t.sin(), c * (2.0 * t).cos()) * 1e-3
+    };
+    let (big, small) = ((60.0, 30.0, -20.0), (55.0, 25.0, -30.0));
+    let ring = |of, turned: bool| {
+        let points: Vec<DVec3> = (0..24).map(|i| at(of, if turned { 24 - i } else { i }, 24)).collect();
+        make_wire(&[make_interpolated_spline(&points, &[], true).unwrap()]).unwrap()
+    };
+    // The strip's area between the two at like places.
+    let n = 2000;
+    let area: f64 = (0..n).map(|i| (at(big, i + 1, n) - at(small, i, n)).cross(at(small, i + 1, n) - at(big, i, n)).length() / 2.0).sum();
+    for turned in [false, true] {
+        let made = loft(&[ring(big, false), ring(small, turned)], &LoftOptions { solid: false, ..Default::default() }).unwrap().shape;
+        assert!(made.is_valid());
+        let got = made.area().unwrap();
+        assert!((got - area).abs() < 0.01 * area, "turned {turned}: {} for {} mm2", got * 1e6, area * 1e6);
+    }
+}
+
 /// A loft through three sections interpolates them with a natural cubic
 /// spline like Parasolid (Onshape G10e: Ø20 at z0 → square 12 at z15 → Ø20 at
 /// z30, 6125.607 mm³); OCCT's own parabola gives 5917.6.
