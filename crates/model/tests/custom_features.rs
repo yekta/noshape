@@ -5736,6 +5736,41 @@ export const hose = defineFeature(function(context is Context, id is Id, definit
     });
 "#;
 
+const TIGHT_TUBE: &str = r#"
+annotation { "Feature Type Name" : "Tight tube" }
+export const tightTube = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition { }
+    {
+        const mm = millimeter;
+        const path = newSketchOnPlane(context, id + "path", { "sketchPlane" : plane(vector(0, 0, 0) * mm, vector(0, -1, 0), vector(1, 0, 0)) });
+        skLineSegment(path, "line", { "start" : vector(0, 0) * mm, "end" : vector(0, 30) * mm });
+        skArc(path, "bend", { "start" : vector(0, 30) * mm, "mid" : vector(2 - sqrt(2), 30 + sqrt(2)) * mm, "end" : vector(2, 32) * mm });
+        skSolve(path);
+        const sketch = newSketchOnPlane(context, id + "sketch", { "sketchPlane" : plane(vector(0, 0, 0) * mm, vector(0, 0, 1)) });
+        skCircle(sketch, "circle", { "center" : vector(0, 0) * mm, "radius" : 3 * mm });
+        skSolve(sketch);
+        opSweep(context, id + "sweep", { "profiles" : qSketchRegion(id + "sketch", false), "path" : qCreatedBy(id + "path", EntityType.EDGE) });
+        if (size(evaluateQuery(context, qCapEntity(id + "sweep", CapType.EITHER, EntityType.FACE))) != 2)
+            throw regenError("The tube has two ends");
+    });
+"#;
+
+/// `opSweep` round a bend tighter than its profile (R2, a disc of Ø6) makes all the disc passes through, as the Sweep
+/// feature: one solid of 939.033 mm³ with its two ends.
+#[test]
+fn a_custom_sweep_round_a_tight_bend_makes_all_it_passes_through() {
+    let fx = Fixture::new(&studio(TIGHT_TUBE));
+    let mut ps = PartStudio::new();
+    ps.features.push(PartStudio::new().new_feature(&fx.ty("tightTube"), &fx.units).unwrap());
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    assert_ok(&r);
+    let solids: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).collect();
+    assert_eq!(solids.len(), 1);
+    assert!(solids[0].shape.is_valid());
+    let v = solids[0].shape.volume().unwrap() * 1e9;
+    assert!((v - 939.0334).abs() < 1e-2, "{v}");
+}
+
 /// cf-hose-routing's hose (dx HOSE-RINGS): a circle swept along fitted splines and shelled inwards with its ends open is
 /// the sweep of the ring, its inner walls meeting at the joints as exactly as the outer ones (live's x_t: every edge on
 /// its faces; an offset of each wall left the inner joints 5e-8 apart): every edge within 1e-8 of its faces.
