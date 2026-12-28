@@ -279,8 +279,16 @@ fn a_hovered_dimension_in_a_view_reads_as_its_edge(cx: &mut TestAppContext) {
     assert_eq!(read_edge(cx, &editor), (crossing > 60.0).then_some(true), "beside the view, {crossing} px of its lines in it");
     let held = std::rc::Rc::new(std::cell::RefCell::new(None));
     let (d, ed) = (held.clone(), editor.clone());
-    drag_sheet(cx, window, &editor, from, middle, move |cx| *d.borrow_mut() = Some(read_edge(cx, &ed)));
-    assert_eq!(held.borrow_mut().take(), Some(None), "held: plain black, nothing");
+    drag_sheet(cx, window, &editor, from, middle, move |cx| {
+        let read = read_edge(cx, &ed);
+        let why = cx.update(|cx| {
+            let e = ed.read(cx);
+            format!("{} selected {:?} hover {:?} dragging {:?}", e.ui_drawing_state(cx)["selection"], e.selection, e.hover.and_then(|h| e.sel_of_pick(h)), e.dragging_annotation_id())
+        });
+        *d.borrow_mut() = Some((read, why));
+    });
+    let (read, why) = held.borrow_mut().take().expect("a drag");
+    assert_eq!(read, None, "held: plain black, nothing: {why}");
     let now = text(cx);
     assert_eq!(lit_at(cx, window, &editor, now), Some(dim), "released in the view, the pointer on it");
     assert_eq!(read_edge(cx, &editor), Some(true), "its tan box in the view");
