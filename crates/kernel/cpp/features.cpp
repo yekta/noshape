@@ -10238,6 +10238,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_past_end_faces(const TopoDS
     cm_tools.Append(input);
     cm.SetArguments(cm_args);
     cm.SetTools(cm_tools);
+    cm.SetNonDestructive(true);
     cm.SetToFillHistory(true);
     cm.Build(new_cancel_indicator()->Start());
     if (!cm.IsDone() || cm.HasErrors())
@@ -10478,6 +10479,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_by_groups(const TopoDS_Shap
       tools.Append(rounded);
       cm.SetArguments(args);
       cm.SetTools(tools);
+      cm.SetNonDestructive(true);
       cm.SetToFillHistory(true);
       cm.Build(new_cancel_indicator()->Start());
       if (!cm.IsDone() || cm.HasErrors())
@@ -10648,6 +10650,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_as_cut(const TopoDS_Shape& 
   args.Append(input);
   cut.SetArguments(args);
   cut.SetTools(tools);
+  cut.SetNonDestructive(true);
   cut.Build(new_cancel_indicator()->Start());
   if (!cut.IsDone() || cut.HasErrors() || !valid_shape(cut.Shape()))
     return std::nullopt;
@@ -10778,6 +10781,7 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> fillet_rim_as_cut(const Top
   tools.Append(rev.Shape());
   cut.SetArguments(args);
   cut.SetTools(tools);
+  cut.SetNonDestructive(true);
   cut.Build(new_cancel_indicator()->Start());
   if (!cut.IsDone() || cut.HasErrors() || !valid_shape(cut.Shape()))
     return std::nullopt;
@@ -11991,6 +11995,7 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> fillet_over_smooth_faces(
   BRepAlgoAPI_Cut cut;
   cut.SetArguments(single(input));
   cut.SetTools(to_list(tools));
+  cut.SetNonDestructive(true);
   cut.SetRunParallel(false);
   cut.Build(new_cancel_indicator()->Start());
   if (cut.HasErrors() || !valid_shape(cut.Shape()))
