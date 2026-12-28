@@ -1050,24 +1050,25 @@ fn with_record(solid: &Shape, mark: &str, change: impl Fn(&str) -> Option<String
     })
 }
 
-/// A ball inside out is found to be with a face without edges (OCCT integrates such a face whole), whose box-shaped
-/// void alone would read as the right way out.
+/// A ball inside out is found to be with a face without edges (OCCT integrates such a face whole), whose void alone
+/// would read as the right way out.
 #[test]
 fn a_ball_without_edges_is_found_inside_out() {
-    let half = DVec3::splat(0.003);
-    let ball = make_sphere(&Plane::xy(), 0.01, 2.0 * PI).unwrap();
-    let hollow = cut(&ball, &make_box_corners(-half, half).unwrap()).unwrap().shape.solids().remove(0);
-    assert_eq!((hollow.shells().len(), hollow.faces().len()), (2, 7));
-    // The ball's is the face on the one sphere among the surfaces ("4 …"): its wires go.
+    let ball = |r: f64| make_sphere(&Plane::xy(), r, 2.0 * PI).unwrap();
+    let hollow = cut(&ball(0.01), &ball(0.004)).unwrap().shape.solids().remove(0);
+    assert_eq!((hollow.shells().len(), hollow.faces().len()), (2, 2));
+    // The outer face is on the larger sphere among the surfaces ("4 …", its radius last): its wires go.
     let text = String::from_utf8(hollow.to_brep_bytes().unwrap()).unwrap();
     let surfaces = &text[text.find("\nSurfaces").unwrap() + 1..];
-    let sphere = surfaces.lines().skip(1).position(|l| l.starts_with("4 ")).unwrap() + 1;
+    let radius = |l: &str| l.split_whitespace().last().and_then(|r| r.parse::<f64>().ok()).unwrap_or(0.0);
+    let spheres = surfaces.lines().skip(1).take_while(|l| !l.is_empty()).enumerate().filter(|(_, l)| l.starts_with("4 "));
+    let sphere = spheres.max_by(|a, b| radius(a.1).total_cmp(&radius(b.1))).unwrap().0 + 1;
     let bare = with_record(&hollow, "\nFa\n", |face| {
         let (head, _) = face.trim_end().rsplit_once('\n')?;
         (head.split_whitespace().nth(2)? == sphere.to_string()).then(|| format!("{head}\n"))
     })
     .unwrap();
-    assert_eq!(bare.faces().len(), 7);
+    assert_eq!(bare.faces().len(), 2);
     assert_eq!(bare.faces().iter().filter(|f| f.edges().is_empty()).count(), 1);
     assert!(!bare.has_inside_out_solid());
     assert!(bare.reversed().unwrap().has_inside_out_solid());
