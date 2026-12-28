@@ -712,6 +712,21 @@ impl Bodies {
             Arc::make_mut(&mut self.reshaped).extend(faces);
         }
     }
+    /// The bodies `feature` made of `sources` keep what had changed those (live ev1214-session-boolean s153: a part
+    /// intersected from a Union's lights that Union too).
+    pub fn inherit_changes(&mut self, sources: &[BodyId], feature: FeatureId) {
+        let mut from: Vec<FeatureId> = Vec::new();
+        for (b, f) in self.modified.iter() {
+            if sources.contains(b) && !from.contains(f) {
+                from.push(*f);
+            }
+        }
+        if from.is_empty() {
+            return;
+        }
+        let made: Vec<BodyId> = self.v.iter().filter(|b| b.id.feature == feature).map(|b| b.id.clone()).collect();
+        Arc::make_mut(&mut self.modified).extend(made.iter().flat_map(|b| from.iter().map(|f| (b.clone(), *f))));
+    }
     /// (a body, a feature that changed it after it was made) for each change [`Bodies::note_changes`] noted.
     pub fn modified(&self) -> &[(BodyId, FeatureId)] {
         &self.modified
