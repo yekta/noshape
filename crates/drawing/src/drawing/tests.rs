@@ -4413,7 +4413,7 @@ fn a_configured_assemblys_view_and_bom_show_its_configuration() {
         config.0.insert("variant".into(), "all".into());
     }
     drawing.sheets[0].views = vec![few, all];
-    let count = |sources: &Sources, id| {
+    let count = |sources: &views::Sources, id| {
         let (key, _) = views::view_source(&drawing.sheets[0], ViewId(id)).unwrap();
         let s = &sources[&key];
         (s.parts.len(), s.bom.iter().map(|r| r.quantity).sum::<usize>(), s.bom_structured.iter().filter(|r| r.depth == 0).map(|r| r.quantity).sum::<usize>())
