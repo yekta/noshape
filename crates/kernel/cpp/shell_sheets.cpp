@@ -2395,7 +2395,8 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
         return false;
     }
     // The face's own points in this strip. (Closer together where none hits it: a narrow rim round a pocket.)
-    std::vector<gp_Pnt2d> asked;
+    std::vector<gp_Pnt2d>                    asked;
+    std::unique_ptr<BRepTopAdaptor_FClass2d> outline; // (thousands of points by the exact test take half a minute)
     for (int n = 8; n <= 256 && asked.empty(); n *= 2)
       for (int i = 1; i < n; ++i)
         for (int j = 1; j < n; ++j)
@@ -2407,6 +2408,10 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
             w = F.along[std::min(k, F.along.size() - 1)], lo = q.lo[std::min(k, q.lo.size() - 1)], hi = q.hi[std::min(k, q.hi.size() - 1)];
           }
           const gp_Pnt2d x = uv(w, lo + (hi - lo) * j / n);
+          if (n > 16 && !outline)
+            outline = std::make_unique<BRepTopAdaptor_FClass2d>(K.face, 1e-9);
+          if (outline && outline->Perform(K.own_of(x)) != TopAbs_IN)
+            continue;
           in.Perform(K.face, K.own_of(x), 1e-9);
           if (in.State() == TopAbs_IN)
             asked.push_back(x);
