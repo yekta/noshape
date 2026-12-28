@@ -3912,6 +3912,14 @@ impl AssemblyView {
         Some(text)
     }
 
+    /// The Change configuration dialog's list with the keyboard, as live's recorder reads it: a value picked in it leaves
+    /// it there (live cfg29-asm-change-configuration s34).
+    pub fn config_list_focus(&self, window: &Window) -> Option<serde_json::Value> {
+        let s = self.config_panel.as_ref()?;
+        let input = s.inputs.iter().find(|i| s.select_focus.get(&i.id).is_some_and(|f| f.is_focused(window)))?;
+        Some(serde_json::json!({ "kind": "field", "tag": "input", "label": input.name, "text": "", "selection": [0, 0], "all": false }))
+    }
+
     /// The Part Studio or assembly of this document the open dialog's instance is made from.
     fn config_studio(&self, s: &ConfigSession, cx: &App) -> Option<CatalogStudio> {
         let studio = self.assembly(cx).and_then(|a| a.instance(s.instance)).and_then(|i| match &i.source {

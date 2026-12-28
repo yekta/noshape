@@ -5465,6 +5465,19 @@ fn change_configuration_of_a_list_has_no_generate_and_folds_under_its_caret(cx: 
         // Live 06 s22: the 300 px dialog's underline ends 27 px from its right edge (x 367-519 of 246-546).
         let dialog = vcx.debug_bounds("config-dialog").expect("the dialog");
         assert_eq!((dialog.right() - select.right(), dialog.size.width, caret.left() - dialog.left()), (px(27.), px(300.), px(3.)), "the select's right edge, {select:?} in {dialog:?}");
+        // A value picked leaves the keyboard in its list (live cfg29-asm-change-configuration s34).
+        let listed = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).config_list_focus(w).map(|f| f["label"].clone())).unwrap();
+        vcx.simulate_click(select.center(), gpui_kit::Modifiers::none());
+        draw(cx, window);
+        let option = cx.update(|cx| crate::os_menu::open_labels(cx))[0].clone();
+        let option: &'static str = Box::leak(format!("menu:{option}").into_boxed_str());
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let row = vcx.debug_bounds(option).expect("the list's first value");
+        vcx.simulate_click(row.center(), gpui_kit::Modifiers::none());
+        draw(cx, window);
+        assert!(!cx.update(|cx| crate::os_menu::is_open(cx)));
+        assert_eq!(listed(cx), Some(json!("Configuration")));
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         vcx.simulate_click(caret.center(), gpui_kit::Modifiers::none());
         draw(cx, window);
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
