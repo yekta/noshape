@@ -25,7 +25,8 @@ pub struct OnScreen<'a> {
 /// centre and its midpoint. `entered`:
 /// the pointer has just come onto the entity, so the face's centroid (its points from the next move on: live2
 /// place-1118 21:05). Shift locks the entity, not the point: the same rule wherever the pointer is (mc-infer-1122
-/// shift.png). Other entities (a vertex): the nearest point.
+/// shift.png). A B-spline side has no centre of its own to show first: a point of its edges in reach at once
+/// (asm-spline-fastened-*-spline-face, one move and a click). Other entities (a vertex): the nearest point.
 pub fn choose(s: &OnScreen, pointer: DVec2, entered: bool) -> Option<usize> {
     let near = s.points.iter().enumerate().filter_map(|(i, (r, at))| Some((i, *r, (*at)? - pointer)));
     // A corner offered as each of its edges' end: the edge whose midpoint is nearer the pointer.
@@ -45,9 +46,10 @@ pub fn choose(s: &OnScreen, pointer: DVec2, entered: bool) -> Option<usize> {
         return near.min_by(nearest).map(|(i, ..)| i);
     }
     let axis = matches!(s.points.first(), Some((Reference::Implicit { inference: Inference::MidAxis, .. }, _)));
+    let by_its_edges = matches!(s.points.first(), Some((Reference::Implicit { inference: Inference::Midpoint, .. }, _)));
     let best = match s.on {
         Reference::Face(_) if !entered && axis => near.min_by(nearest),
-        Reference::Face(_) if !entered => near.filter(|(.., d)| d.x.abs().max(d.y.abs()) <= FACE_REACH_PX).min_by(nearest),
+        Reference::Face(_) if !entered || by_its_edges => near.filter(|(.., d)| d.x.abs().max(d.y.abs()) <= FACE_REACH_PX).min_by(nearest),
         // Along an edge its midpoint or the nearer end, switching half-way (live mc-reach-1124: the corner end, Z along
         // the edge, from 27 px of a 56 px half).
         // An arc: the nearer of its centre and its midpoint (qa FEEL-MC-ARC-PICK-VERTEX-ASM: live's hinge knuckle, a
