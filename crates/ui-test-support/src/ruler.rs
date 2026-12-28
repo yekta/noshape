@@ -28,6 +28,8 @@ pub struct Ruler {
     lines: BTreeSet<String>,
     /// Rows, fields, buttons and texts closer to their card's side than its room.
     edges: BTreeSet<String>,
+    /// Bare texts that begin where the fields and buttons of their card do, not further in.
+    flush: BTreeSet<String>,
     /// Lines beside a switch between documents that are narrower or wider than it, or too close to a box.
     sources: BTreeSet<String>,
     /// Switches that end elsewhere than the fields of their card.
@@ -93,7 +95,7 @@ const TEXT_ROOM: f32 = 12.;
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -348,6 +350,35 @@ impl Ruler {
         }
     }
 
+    /// Notes every bare text at a card's left side that begins where the card's fields and buttons do (docs/DESIGN.md "Text and shapes").
+    fn measure_flush(&mut self, items: &[PaintedItem], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+        let shapes: Vec<_> = items.iter().enumerate().filter_map(|(at, item)| {
+            let PaintedItem::Quad(q) = item else { return None };
+            let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
+            (drawn && q.corner_radii.top_left.0 > 0.).then(|| (at, q.bounds.map(|v| px(v.0 / scale)), q.corner_radii.top_left.0 / scale > 11.))
+        }).collect();
+        for (at, item) in items.iter().enumerate() {
+            let PaintedItem::Text { text, bounds, seen } = item else { continue };
+            let middle = bounds.center();
+            let tooltip = |(n, b): &(String, Bounds<Pixels>)| matches!(n.as_str(), "placed-tooltip" | "kit-tip") && b.contains(&middle);
+            if !seen.contains(&middle) || areas.iter().any(tooltip) {
+                continue;
+            }
+            // Straight on a card: what lies in a field, a button or a lit row has its place there.
+            let Some((card_at, card, true)) = shapes.iter().rfind(|(on, b, _)| *on < at && b.contains(&middle)) else { continue };
+            let left = bounds.left();
+            if left - card.left() >= px(TEXT_ROOM + 7.) {
+                continue;
+            }
+            let beside = shapes.iter().find(|(on, b, is_card)| {
+                !is_card && on > card_at && card.contains(&b.center()) && (px(17.5)..=px(58.)).contains(&b.size.height) && b.size.width >= px(16.) && (b.left() - left).abs() < px(1.)
+            });
+            if let Some((_, b, _)) = beside {
+                self.flush.insert(format!("{what}: {text:?} at {:.0},{:.0}, a box {:.0} by {:.0} at {:.0}", f32::from(left), f32::from(bounds.top()), f32::from(b.size.width), f32::from(b.size.height), f32::from(b.top())));
+            }
+        }
+    }
+
     /// Notes every two items on one card whose shapes touch, and those side by side that are of two sizes or not on one middle line.
     /// (Joined halves have square corners between them, also under the fill of a pressed one; the smallest step, key chips and count marks, stands beside any size.)
     fn measure_neighbours(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
@@ -442,6 +473,7 @@ impl Ruler {
         cx.run_until_parked();
         let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         self.measure_edges(&items, scale, &names, what);
+        self.measure_flush(&items, scale, &names, what);
         for q in &quads {
             let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
             let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
@@ -629,9 +661,10 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 10] = [
+        let faults: [(String, Vec<String>); 11] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
+            ("bare texts in line with their card's fields and buttons, not further in".into(), self.flush.into_iter().take(60).collect()),
             ("lines of a dialog with a document switch, not as wide as it or without their room".into(), self.sources.into_iter().take(40).collect()),
             ("switches that end elsewhere than their card's fields".into(), self.switches.into_iter().take(40).collect()),
             ("items that touch, or share a line with one of another size".into(), self.neighbours.into_iter().take(40).collect()),

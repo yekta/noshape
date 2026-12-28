@@ -4554,13 +4554,15 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
         ("Aligned section view", Tool::AlignedSection { parent: view, center: None, a: None, b: None }),
         ("Datum", Tool::Datum { anchor: None }),
         ("Datum target", Tool::DatumTarget { anchor: None }),
+        ("Break view", Tool::Break { parent: view, first: None, vertical: true }),
+        ("Revision table", Tool::Table { kind: TableTool::Revision, view: None, origin: None }),
     ];
     for (name, tool) in tools {
         cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(tool, cx)));
         draw(cx, window);
         let open = cx.update(|cx| {
             let e = editor.read(cx);
-            [e.hole_dlg.is_some(), e.detail_dlg.is_some(), e.aligned_dlg.is_some(), e.datum_dlg.is_some()].contains(&true)
+            [e.hole_dlg.is_some(), e.detail_dlg.is_some(), e.aligned_dlg.is_some(), e.datum_dlg.is_some(), e.break_dlg.is_some(), e.revision_dlg.is_some()].contains(&true)
         });
         assert!(open, "{name}'s dialog is open");
         ruler.measure_hovered(cx, window, name, draw);
@@ -4572,6 +4574,11 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
     assert!(cx.update(|cx| editor.read(cx).sheet_props.is_some()), "Sheet properties is open");
     ruler.measure_hovered(cx, window, "Sheet properties", draw);
     cx.update(|cx| editor.update(cx, |e, _| e.sheet_props = None));
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_props(view.unwrap(), w, cx))).unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).view_props.is_some()), "View properties is open");
+    ruler.measure_hovered(cx, window, "View properties", draw);
+    cx.update(|cx| editor.update(cx, |e, _| e.view_props = None));
     type Open = fn(&mut DrawingEditor, noshape_model::drawing::ViewId, &mut gpui_kit::Window, &mut gpui_kit::Context<DrawingEditor>);
     let of_a_view: [(&str, Open); 3] = [
         ("Reference manager", |e, _, _, cx| e.open_ref_manager(cx)),
