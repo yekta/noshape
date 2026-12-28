@@ -2471,7 +2471,13 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                 if quick && matches!(super::blend_section::rim_chamfer_cut(ev, bi, &edges, spec, &reference), Ok(true)) {
                     continue;
                 }
-                if super::blend_section::section_blend(ev, bi, &edges, &sections).is_ok() {
+                // (Within a round's limit where it makes no more lofts than one: cli-shell-gpf's Chamfer 2 took 2 s to fail.)
+                let by_sections = |ev: &mut EvalCtx| super::blend_section::section_blend(ev, bi, &edges, &sections);
+                let built = match quick || edges.len() > super::blend_section::MANY_LOFTS {
+                    true => by_sections(ev),
+                    false => super::blend_section::with_tools_work(super::blend_section::ONE_BOOLEAN_WORK, || by_sections(ev)),
+                };
+                if built.is_ok() {
                     continue;
                 }
                 // (Its failure isn't the chamfer's: OCCT's error stands, qa's CHAMFER-SAYS-FILLET.)
