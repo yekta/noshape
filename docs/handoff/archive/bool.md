@@ -8564,3 +8564,15 @@ B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-co
    - Tools: c2/ovl (ovl = volume shared by points, cc = OCCT's common whole or trimmed, tt = needed tolerances; b.sh builds on vibe2).
    Then SHELL-ROUND-HOLE-LOSES-FILLETS, then the slow rail Shells.
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
+
+## Taken out of the handoff 12-28 20:16 UTC (finished or replaced)
+   ROWS with s38: five/okrall.s38 DONE, 864 built and refused rows, 0 DIFF (without cone-side-m-7-0-2 and -p-7-0-2, which never answer in 120 s). RUNNING, unit bool-rows38:
+   364 outward rows ss6/outr.s38 ("OUTR END"), then the refused inward ones five/inr.s38 (log ss6/inr38.log "ROWS38 END"); want no DIFF, none newly Ok.
+   RUNS AND THEIR FILES: bool-stb3 = first short check with d5b27e08de's program (no proof, only to find faults): five/short.out, ss6/build4.log "SHORT END".
+   bool-stb5 = the final program in vibe2's bool-lpar (queued, -j 3): ss2/gate/build5.out "B5 END", comes here as five/cli-mend5. bool-r7 relabels it to the gate
+   copy (test file only differs) and then runs the WHOLE short check with it: ss6/relabel7.out ("R7 PROGRAM", "R7 END"), five/short7.out, five/short7b.out
+   (second list short2.list). bool-mac11 = kernel suite on ymini: ss6/mac/all5.out "MAC7 END" (969ca0634c was all green, 820 tests). bool-x86c = on vibe2:
+   ss6/x86c/all.out "X86 END brep 0 kernel 0" (header names an old sha, its sources were patched to the newest: check the sums). bool-spm3 = spark: ss6/sp3.out
+   "SP END". bool-judge3 = j12..j14 then jo1..jo10 with s34: five/judge3.out, judgeo3.out. bool-judge4 = exercise-jan 1 mm, new Ok 31,496.704 (main Error):
+   five/judge4.out "JUDGE END", it counts only if right by points. bool-okr39 = rows of the sheets-first merge: five/okrall.s39 (next stack, not this gate).   FULL GATE when R7 END, the rows and the kernel suites are clean and the lead has been told: `bash c2/ss2/gate/go4.sh eeb583e973e921f843e3361893eb263e859b61bd`
+   (walk, pin, pout, times, a ticket each; it reads ss6/x86c/all.out). Order on vibe2: T2 (to ~22:40), core's gate if its sha comes by 21:00, then these four.
