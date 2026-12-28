@@ -1183,7 +1183,7 @@ impl PartStudioView {
     /// "Manipulator Change Function" runs in the background on the model
     /// before it and its parameter changes go to the dialog (a result for
     /// values changed since is dropped).
-    pub(super) fn std_manip_change(&mut self, i: usize, moved: noshape_model::display::FeatureManipulator, cx: &mut Context<Self>) {
+    pub(super) fn std_manip_change(&mut self, i: usize, moved: noshape_model::display::FeatureManipulator, window: &mut Window, cx: &mut Context<Self>) {
         let Some((key, _)) = self.std_manipulator(i, cx) else { return };
         let Some(ctx) = self.ui.before_context.clone() else { return };
         let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return };
@@ -1195,29 +1195,37 @@ impl PartStudioView {
         self.refresh_scene(false, cx);
         let units = self.doc.read(cx).session.doc.settings.units;
         let sent = params.clone();
-        self.ui.std_manip_task = Some(cx.spawn(async move |this, cx| {
+        self.ui.std_manip_task = Some(cx.spawn_in(window, async move |this, cx| {
             let changed = cx.background_spawn(async move { noshape_model::custom::std_feature::manipulator_change_in((*ctx).clone(), &ty, id, &name, &units, &sent, &key, &moved) }).await;
-            let Some(changed) = changed else { return };
-            let _ = this.update(cx, |this: &mut Self, cx| {
-                if dialog.read(cx).feature.params != params {
-                    return;
+            let _ = this.update_in(cx, |this: &mut Self, window, cx| {
+                this.ui.std_manip_task = None;
+                this.std_manip_changed(&dialog, params, changed, cx);
+                if let Some(repeat) = this.ui.accept_waits.take() {
+                    this.accept_edit(repeat, window, cx);
                 }
-                let changes: Vec<(String, ParamValue)> = changed.0.into_iter().filter(|(k, v)| params.get(k) != Some(v)).collect();
-                if changes.is_empty() {
-                    return;
-                }
-                let mut next = params;
-                for (k, v) in &changes {
-                    next.set(k, v.clone());
-                }
-                this.ui.std_edit_old = Some(next);
-                dialog.update(cx, |d, cx| {
-                    for (k, v) in changes {
-                        d.set_value_logic(&k, v, cx);
-                    }
-                });
             });
         }));
+    }
+
+    fn std_manip_changed(&mut self, dialog: &Entity<crate::feature_dialog::FeatureDialog>, params: noshape_model::params::ParamValues, changed: Option<noshape_model::params::ParamValues>, cx: &mut Context<Self>) {
+        let Some(changed) = changed else { return };
+        if dialog.read(cx).feature.params != params {
+            return;
+        }
+        let changes: Vec<(String, ParamValue)> = changed.0.into_iter().filter(|(k, v)| params.get(k) != Some(v)).collect();
+        if changes.is_empty() {
+            return;
+        }
+        let mut next = params;
+        for (k, v) in &changes {
+            next.set(k, v.clone());
+        }
+        self.ui.std_edit_old = Some(next);
+        dialog.update(cx, |d, cx| {
+            for (k, v) in changes {
+                d.set_value_logic(&k, v, cx);
+            }
+        });
     }
 
     /// End of a FeatureScript manipulator's drag: the drawn one follows the
@@ -1268,7 +1276,7 @@ impl PartStudioView {
                 if let M::Linear { offset, .. } = &mut moved {
                     *offset = value;
                 }
-                self.std_manip_change(i, moved, cx);
+                self.std_manip_change(i, moved, window, cx);
                 true
             }
             ViewportEvent::ToolUp { .. } => {
@@ -1282,7 +1290,7 @@ impl PartStudioView {
                     if let M::Flip { flipped: f, .. } = &mut moved {
                         *f = !*flipped;
                     }
-                    self.std_manip_change(i, moved, cx);
+                    self.std_manip_change(i, moved, window, cx);
                 }
                 self.std_manip_end(primary.filter(|_| !clicked), window, cx);
                 true
@@ -1328,7 +1336,7 @@ impl PartStudioView {
                 if let M::Angular { angle, .. } = &mut moved {
                     *angle = value;
                 }
-                self.std_manip_change(i, moved, cx);
+                self.std_manip_change(i, moved, window, cx);
                 true
             }
             ViewportEvent::ToolUp { .. } => {
