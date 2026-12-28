@@ -1407,7 +1407,7 @@ impl PartStudioView {
                     list.push(line.text_color(p().error).tooltip(crate::ui::tooltip(n.reason.clone())).into_any_element());
                 }
                 body = body.child(if floating {
-                    crate::os_ui::result_box("at-intf", "Interferences", false, list).cursor_default().into_any_element()
+                    crate::os_ui::result_box("at-intf", "Interferences", false, list).cursor_default().map(|d| crate::ui_script::mark(d, || "field:Interferences".into())).into_any_element()
                 } else {
                     v_flex()
                         .rounded(px(noshape_ui::t().radius.small))
@@ -1415,6 +1415,7 @@ impl PartStudioView {
                         .border_color(noshape_ui::role::border_subtle())
                         .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(noshape_ui::role::text_secondary()).child("Interferences"))
                         .children(list)
+                        .map(|d| crate::ui_script::mark(d, || "field:Interferences".into()))
                         .into_any_element()
                 });
             }
