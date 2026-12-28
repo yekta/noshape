@@ -231,7 +231,7 @@ pub fn replace_reference(d: &mut Drawing, old: noshape_model::document::TabId, o
             new.show_in(v, true);
         }
     }
-    d.sheets.iter_mut().for_each(|s| forget_bom_config(s, new));
+    d.sheets.iter_mut().for_each(|s| forget_bom_config(s, new.tab));
 }
 
 /// A replaced source's BOM tables show the new one as its views do, not at the old one's configuration.
@@ -279,5 +279,5 @@ pub fn replace_sheet_source(s: &mut Sheet, old: noshape_model::document::TabId, 
             new.show_in(v, false);
         }
     }
-    forget_bom_config(s, new);
+    forget_bom_config(s, new.tab);
 }
