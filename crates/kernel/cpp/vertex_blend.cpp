@@ -26,16 +26,25 @@
 #include <BRepTools_ReShape.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
+#include <ElCLib.hxx>
+#include <Geom2d_Line.hxx>
 #include <GeomAPI_Interpolate.hxx>
+#include <GeomLib.hxx>
 #include <Precision.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <ShapeFix_Edge.hxx>
 #include <TopExp_Explorer.hxx>
+#include <TopoDS_Iterator.hxx>
+#include <gp_Lin2d.hxx>
 #include <gp_Cylinder.hxx>
 #include <gp_Lin.hxx>
 
+#include <math_Gauss.hxx>
+#include <math_Matrix.hxx>
+
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace noshape {
@@ -283,6 +292,175 @@ bool corner_of(const TopoDS_Face& F, const ShapeAncMap& e2f, double tol, Corner&
   return false;
 }
 
+// The same face where the neighbours aren't two equal cylinders (a round of varying radius along a loop): the ball of the
+// corner cylinder's radius Rc touching both rounds, found numerically, from the end of the corner cylinder to the point
+// where the two rounds run out on the loop's face (there both have that face's normal). The spine's angle is taken
+// about q as Corner's.
+struct Rolled
+{
+  BRepAdaptor_Surface a, b;
+  double              rc = 0; // signed: the ball's centre is a contact minus rc times the face's outward normal
+  double              sa = 1, sb = 1;
+  gp_Pnt              q;
+  gp_Vec              x, y; // the spine about q: q + x cos th + y sin th for a flat one
+  static constexpr int                   N = 64;
+  std::vector<std::array<double, 4>> seeds;
+
+  struct At
+  {
+    gp_Pnt p;
+    gp_Vec du, dv, n, nu, nv;
+  };
+  static bool eval(const BRepAdaptor_Surface& f, double sign, double u, double v, At& e)
+  {
+    gp_Vec uu, vv, uv;
+    f.D2(u, v, e.p, e.du, e.dv, uu, vv, uv);
+    const gp_Vec m = e.du.Crossed(e.dv);
+    const double l = m.Magnitude();
+    if (!(l > 1e-300))
+      return false;
+    e.n       = m * (sign / l);
+    auto part = [&](const gp_Vec& d) { return d * (sign / l) - e.n * (e.n.Dot(d) * sign / l); };
+    e.nu      = part(uu.Crossed(e.dv) + e.du.Crossed(uv));
+    e.nv      = part(uv.Crossed(e.dv) + e.du.Crossed(vv));
+    return true;
+  }
+  // The contacts at spine angle th, from the guess in `w` (Newton).
+  bool solve(double th, std::array<double, 4>& w) const
+  {
+    const double xx = x.SquareMagnitude(), yy = y.SquareMagnitude();
+    const gp_Vec plane = y * (std::cos(th) / yy) - x * (std::sin(th) / xx);
+    for (int it = 0; it < 30; ++it)
+    {
+      At e, f;
+      if (!eval(a, sa, w[0], w[1], e) || !eval(b, sb, w[2], w[3], f))
+        return false;
+      const gp_Pnt s   = e.p.Translated(e.n * -rc);
+      const gp_Vec gap(f.p.Translated(f.n * -rc), s), cu = e.du - e.nu * rc, cv = e.dv - e.nv * rc, du = f.nu * rc - f.du, dv = f.nv * rc - f.dv;
+      math_Matrix  m(1, 4, 1, 4);
+      math_Vector  r(1, 4), d(1, 4);
+      const gp_Vec col[4] = {cu, cv, du, dv};
+      const double size   = std::abs(rc);
+      for (int j = 0; j < 4; ++j)
+      {
+        for (int i = 0; i < 3; ++i)
+          m(i + 1, j + 1) = col[j].Coord(i + 1) / size;
+        m(4, j + 1) = j < 2 ? plane.Dot(col[j]) : 0;
+      }
+      for (int i = 0; i < 3; ++i)
+        r(i + 1) = -gap.Coord(i + 1) / size;
+      r(4) = -plane.Dot(gp_Vec(q, s));
+      math_Gauss g(m, 1e-30);
+      if (!g.IsDone())
+        return false;
+      g.Solve(r, d);
+      for (int j = 0; j < 4; ++j)
+        w[j] += d(j + 1);
+      const double step = (e.du * d(1) + e.dv * d(2)).Magnitude() + (f.du * d(3) + f.dv * d(4)).Magnitude();
+      if (!(step < 1e3 * size))
+        return false;
+      // (Close to the point where the rounds meet the ball's place along them is only good to the last digits' noise.)
+      if (step < (it < 12 ? 1e-10 : 1e-7) * size)
+        return true;
+    }
+    return false;
+  }
+  bool section(double th, Section& out) const
+  {
+    const double          at = std::max(0.0, std::min((double)N, th / (M_PI / 2) * N));
+    const int             i  = std::min(N - 1, (int)at);
+    std::array<double, 4> w;
+    for (int j = 0; j < 4; ++j)
+      w[j] = seeds[i][j] + (seeds[i + 1][j] - seeds[i][j]) * (at - i);
+    At e, f;
+    if ((th < M_PI / 2 - 1e-9 && !solve(th, w)) || !eval(a, sa, w[0], w[1], e) || !eval(b, sb, w[2], w[3], f))
+      return false;
+    const gp_Pnt s = e.p.Translated(e.n * -rc);
+    out            = th < M_PI / 2 - 1e-9 ? section_between(s, e.n * (rc > 0 ? 1 : -1), f.n * (rc > 0 ? 1 : -1), std::abs(rc))
+                                          : section_between(s, e.n * (rc > 0 ? 1 : -1), e.n * (rc > 0 ? 1 : -1), std::abs(rc));
+    return true;
+  }
+};
+
+// F as such a corner: three edges, one on a cylinder that ends in it, the other two on rounds with one normal where they
+// meet and the cylinder's normals where it ends.
+bool rolled_of(const TopoDS_Face& F, const ShapeAncMap& e2f, double tol, Rolled& k)
+{
+  if (BRepAdaptor_Surface(F, false).GetType() != GeomAbs_BSplineSurface)
+    return false;
+  std::vector<std::pair<TopoDS_Edge, TopoDS_Face>> sides;
+  for (TopExp_Explorer ee(F, TopAbs_EDGE); ee.More(); ee.Next())
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(ee.Current());
+    if (BRep_Tool::Degenerated(e))
+      continue;
+    for (const TopoDS_Shape& g : e2f.FindFromKey(e))
+      if (!g.IsSame(F))
+        sides.emplace_back(e, TopoDS::Face(g));
+  }
+  if (sides.size() != 3)
+    return false;
+  auto normal = [](const BRepAdaptor_Surface& s, const TopoDS_Face& f, const gp_Pnt2d& uv, double& sign, Rolled::At& e) {
+    sign = f.Orientation() == TopAbs_REVERSED ? -1 : 1;
+    return Rolled::eval(s, sign, uv.X(), uv.Y(), e);
+  };
+  // The corner's cylinder is the smallest: only its ball fits between the other two.
+  std::vector<std::pair<double, int>> cyls;
+  for (int c = 0; c < 3; ++c)
+    if (Cyl x; cylinder_of(sides[c].second, x))
+      cyls.emplace_back(x.radius, c);
+  if (cyls.empty())
+    return false;
+  const int c = std::min_element(cyls.begin(), cyls.end())->second;
+  Cyl       cyl;
+  cylinder_of(sides[c].second, cyl);
+  const auto &     A = sides[(c + 1) % 3], &B = sides[(c + 2) % 3];
+  TopoDS_Vertex    va, vb, t;
+  if (A.second.IsSame(B.second) || !TopExp::CommonVertex(sides[c].first, A.first, va) || !TopExp::CommonVertex(sides[c].first, B.first, vb) ||
+      !TopExp::CommonVertex(A.first, B.first, t))
+    return false;
+  k.a = BRepAdaptor_Surface(A.second, false);
+  k.b = BRepAdaptor_Surface(B.second, false);
+  const gp_Pnt2d a0 = BRep_Tool::Parameters(va, A.second), a1 = BRep_Tool::Parameters(t, A.second), b0 = BRep_Tool::Parameters(vb, B.second),
+                 b1 = BRep_Tool::Parameters(t, B.second);
+  Rolled::At ea, eb, ta, tb;
+  if (!normal(k.a, A.second, a0, k.sa, ea) || !normal(k.b, B.second, b0, k.sb, eb) || !normal(k.a, A.second, a1, k.sa, ta) ||
+      !normal(k.b, B.second, b1, k.sb, tb))
+    return false;
+  const gp_Vec d(cyl.axis.Direction()), am(cyl.axis.Location(), ea.p), bm(cyl.axis.Location(), eb.p);
+  const gp_Vec ra = am - d * am.Dot(d), rb = bm - d * bm.Dot(d);
+  k.rc = ra.Dot(ea.n) > 0 ? cyl.radius : -cyl.radius;
+  const double near = 1e-3, size = cyl.radius; // the rounds' fitted normals
+  if (std::getenv("NOSHAPE_VB_DEBUG"))
+    std::fprintf(stderr, "rolled corner: rc %.6g, normals off %.3g %.3g, at the point %.3g, apart %.3g, tol %.3g\n", k.rc, (ra / k.rc - ea.n).Magnitude(),
+                 (rb / k.rc - eb.n).Magnitude(), (ta.n - tb.n).Magnitude(), ta.p.Distance(tb.p), tol);
+  if ((ra / k.rc - ea.n).Magnitude() > near || (rb / k.rc - eb.n).Magnitude() > near || (ta.n - tb.n).Magnitude() > near ||
+      ta.p.Distance(tb.p) > tol * 10)
+    return false;
+  const gp_Pnt c0 = cyl.axis.Location().Translated(d * (0.5 * (am.Dot(d) + bm.Dot(d)))), c1 = ta.p.Translated(ta.n * -k.rc);
+  const gp_Vec up(c0, c1);
+  k.y = ta.n * up.Dot(ta.n);
+  k.x = k.y - up;
+  k.q = c1.Translated(k.y * -1);
+  if (k.y.Magnitude() < near * size || k.x.Magnitude() < near * size)
+    return false;
+  k.seeds.assign(1, {a0.X(), a0.Y(), b0.X(), b0.Y()});
+  bool ok = k.solve(0, k.seeds[0]);
+  for (int i = 1; i < Rolled::N && ok; ++i)
+  {
+    std::array<double, 4> w = k.seeds.back();
+    if (i > 1)
+      for (int j = 0; j < 4; ++j)
+        w[j] += w[j] - k.seeds[i - 2][j];
+    ok = k.solve(M_PI / 2 * i / Rolled::N, w);
+    k.seeds.push_back(w);
+  }
+  k.seeds.push_back({a1.X(), a1.Y(), b1.X(), b1.Y()});
+  if (std::getenv("NOSHAPE_VB_DEBUG"))
+    std::fprintf(stderr, "rolled corner: Rc %.9g, solved %d of %d\n", k.rc, (int)k.seeds.size() - 1, Rolled::N);
+  return ok;
+}
+
 // Endpoints of an edge, first to last.
 std::pair<gp_Pnt, gp_Pnt> ends(const TopoDS_Edge& e)
 {
@@ -475,11 +653,240 @@ bool rolling_pair(const TopoDS_Edge& dg, const ShapeAncMap& e2f, double tol, Rol
   return at(r.e1c, b.a, b.c) && at(r.e2c, e.a, e.c) ? true : no("the end arcs' ends");
 }
 
+// Where a loop's round is hardly larger than the corner's, OCCT's patch has a fourth edge on the loop's face P: its
+// rounds A and B stop short of the point where they run out on P. The next such corner with both carried on to that
+// point and the edge gone (the patch's sides only drawn: exact_vertex_blends puts the face there); null if there is none.
+TopoDS_Shape closed_corner(const TopoDS_Shape& s, occ::handle<BRepTools_History>& history)
+{
+  ShapeAncMap e2f;
+  TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, e2f);
+  auto across = [&](const TopoDS_Edge& e, const TopoDS_Face& f) {
+    for (const TopoDS_Shape& g : e2f.FindFromKey(e))
+      if (!g.IsSame(f))
+        return TopoDS::Face(g);
+    return TopoDS_Face();
+  };
+  // One round: its edges with the patch (e) and with P (rim), the rim's line in its surface and where that ends.
+  struct Round
+  {
+    TopoDS_Face               f;
+    TopoDS_Edge               e, rim;
+    TopoDS_Vertex             start, end, far;
+    occ::handle<Geom_Surface> surf;
+    gp_Lin2d                  line;
+    double                    t = 0, t_far = 0;
+    gp_Pnt2d                  uv0;
+  };
+  BRep_Builder bb;
+  for (TopExp_Explorer ef(s, TopAbs_FACE); ef.More(); ef.Next())
+  {
+    const TopoDS_Face& F = TopoDS::Face(ef.Current());
+    if (BRepAdaptor_Surface(F, false).GetType() != GeomAbs_BSplineSurface)
+      continue;
+    TopoDS_Edge              ec, ep;
+    TopoDS_Face              P;
+    std::vector<TopoDS_Edge> es;
+    double                   rc = 0;
+    for (TopExp_Explorer ee(F, TopAbs_EDGE); ee.More(); ee.Next())
+      if (const TopoDS_Edge& e = TopoDS::Edge(ee.Current()); !BRep_Tool::Degenerated(e))
+      {
+        es.push_back(e);
+        const TopoDS_Face g = across(e, F);
+        Cyl               c;
+        if (g.IsNull())
+          continue;
+        if (BRepAdaptor_Surface(g, false).GetType() == GeomAbs_Plane)
+          ep = e, P = g;
+        else if (cylinder_of(g, c) && (rc == 0 || c.radius < rc))
+          ec = e, rc = c.radius;
+      }
+    if (es.size() != 4 || ec.IsNull() || ep.IsNull())
+      continue;
+    const double small = BRep_Tool::Pnt(TopExp::FirstVertex(ep)).Distance(BRep_Tool::Pnt(TopExp::LastVertex(ep)));
+    if (small > 0.25 * rc)
+      continue;
+    std::vector<Round> two;
+    for (const TopoDS_Edge& e : es)
+    {
+      Round r;
+      if (e.IsSame(ec) || e.IsSame(ep) || !TopExp::CommonVertex(e, ec, r.start) || !TopExp::CommonVertex(e, ep, r.end))
+        continue;
+      r.e = e;
+      r.f = across(e, F);
+      TopLoc_Location at;
+      if (r.f.IsNull() || (r.surf = BRep_Tool::Surface(r.f, at), !at.IsIdentity()))
+        continue;
+      for (TopExp_Explorer x(r.f, TopAbs_EDGE); x.More(); x.Next())
+        if (TopoDS_Vertex v; !x.Current().IsSame(e) && across(TopoDS::Edge(x.Current()), r.f).IsSame(P) &&
+                             (TopExp::FirstVertex(TopoDS::Edge(x.Current())).IsSame(r.end) || TopExp::LastVertex(TopoDS::Edge(x.Current())).IsSame(r.end)))
+          r.rim = TopoDS::Edge(x.Current().Oriented(TopAbs_FORWARD));
+      if (r.rim.IsNull())
+        continue;
+      double     f, l;
+      const auto pc = occ::down_cast<Geom2d_Line>(BRep_Tool::CurveOnSurface(r.rim, r.f, f, l));
+      if (pc.IsNull())
+        continue;
+      const bool first = TopExp::FirstVertex(r.rim).IsSame(r.end);
+      r.far            = first ? TopExp::LastVertex(r.rim) : TopExp::FirstVertex(r.rim);
+      r.line           = pc->Lin2d();
+      r.t              = first ? f : l;
+      r.t_far          = first ? l : f;
+      r.uv0            = BRep_Tool::Parameters(r.start, r.f);
+      two.push_back(r);
+    }
+    if (two.size() != 2 || two[0].f.IsSame(two[1].f) || two[0].far.IsSame(two[1].far))
+      continue;
+    // Where the two rims meet, each carried on along its own line.
+    auto meet = [&]() {
+      for (int it = 0; it < 30; ++it)
+      {
+        gp_Pnt p[2];
+        gp_Vec d[2];
+        for (int i = 0; i < 2; ++i)
+        {
+          gp_Vec         du, dv;
+          const gp_Pnt2d uv = ElCLib::Value(two[i].t, two[i].line);
+          two[i].surf->D1(uv.X(), uv.Y(), p[i], du, dv);
+          d[i] = du * two[i].line.Direction().X() + dv * two[i].line.Direction().Y();
+        }
+        const gp_Vec gap(p[0], p[1]);
+        const double aa = d[0].Dot(d[0]), ab = -d[0].Dot(d[1]), bb2 = d[1].Dot(d[1]), ga = gap.Dot(d[0]), gb = -gap.Dot(d[1]), den = aa * bb2 - ab * ab;
+        if (!(den > 1e-12 * aa * bb2))
+          return false;
+        const double s0 = (ga * bb2 - gb * ab) / den, s1 = (gb * aa - ga * ab) / den;
+        two[0].t += s0;
+        two[1].t += s1;
+        if (std::abs(s0) * std::sqrt(aa) + std::abs(s1) * std::sqrt(bb2) < 1e-10 * rc)
+          return gap.Magnitude() < 1e-5 * rc;
+      }
+      return false;
+    };
+    const Round was[2] = {two[0], two[1]};
+    if (!meet())
+      continue;
+    occ::handle<BRepTools_ReShape> wider = new BRepTools_ReShape;
+    bool                           ok = true, wide = false;
+    for (int i = 0; i < 2 && ok; ++i)
+    {
+      Round&         r  = two[i];
+      const gp_Pnt2d uv = ElCLib::Value(r.t, r.line);
+      double         u0, u1, v0, v1;
+      r.surf->Bounds(u0, u1, v0, v1);
+      const auto bs  = occ::down_cast<Geom_BSplineSurface>(r.surf);
+      const bool inu = std::abs(r.line.Direction().X()) > 0.5;
+      const bool below = inu ? uv.X() < u0 : uv.Y() < v0, above = inu ? uv.X() > u1 : uv.Y() > v1;
+      if (bs.IsNull() || !(below || above))
+        continue;
+      occ::handle<Geom_BoundedSurface> longer = occ::down_cast<Geom_BoundedSurface>(bs->Copy());
+      GeomLib::ExtendSurfByLength(longer, 2 * small, 2, inu, above);
+      double a0, a1, b0, b1;
+      longer->Bounds(a0, a1, b0, b1);
+      ok = uv.X() > a0 - 1e-9 && uv.X() < a1 + 1e-9 && uv.Y() > b0 - 1e-9 && uv.Y() < b1 + 1e-9;
+      for (int k = 0; k <= 4 && ok; ++k)
+      {
+        const double u = u0 + (u1 - u0) * k / 4, v = v0 + (v1 - v0) * (4 - k) / 4;
+        ok             = longer->Value(u, v).Distance(bs->Value(u, v)) < 1e-9 * rc;
+      }
+      if (!ok)
+        break;
+      TopoDS_Face nf = TopoDS::Face(r.f.EmptyCopied().Oriented(TopAbs_FORWARD));
+      bb.UpdateFace(nf, longer, TopLoc_Location(), BRep_Tool::Tolerance(r.f));
+      for (TopExp_Explorer x(r.f, TopAbs_EDGE); x.More(); x.Next())
+      {
+        double            f, l;
+        const TopoDS_Edge e = TopoDS::Edge(x.Current().Oriented(TopAbs_FORWARD));
+        if (BRep_Tool::IsClosed(e, r.f))
+          ok = false; // (a seam: a round doesn't have one)
+        else
+          bb.UpdateEdge(e, BRep_Tool::CurveOnSurface(e, r.f, f, l), longer, TopLoc_Location(), BRep_Tool::Tolerance(e));
+      }
+      for (TopoDS_Iterator w(r.f.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
+        bb.Add(nf, w.Value());
+      wider->Replace(r.f.Oriented(TopAbs_FORWARD), nf);
+      r.f    = nf;
+      r.surf = longer;
+      wide   = true;
+    }
+    if (!ok || !meet())
+      continue;
+    TopoDS_Shape out = s;
+    history          = new BRepTools_History;
+    if (wide)
+    {
+      out = wider->Apply(s);
+      history->Merge(wider->History());
+    }
+    occ::handle<BRepTools_ReShape> rs  = new BRepTools_ReShape;
+    const double                   tol = std::max(1e-7 * rc, Precision::Confusion());
+    TopoDS_Vertex                  T;
+    {
+      const gp_Pnt2d uv = ElCLib::Value(two[0].t, two[0].line);
+      bb.MakeVertex(T, two[0].surf->Value(uv.X(), uv.Y()), std::max(tol, 1e-5 * rc));
+    }
+    auto drawn = [&](const Round& r, const occ::handle<Geom2d_Curve>& c, double f, double l, const TopoDS_Vertex& a, const TopoDS_Vertex& b) {
+      TopoDS_Edge e;
+      bb.MakeEdge(e);
+      bb.UpdateEdge(e, c, r.f, tol);
+      bb.Range(e, f, l);
+      bb.Add(e, a.Oriented(TopAbs_FORWARD));
+      bb.Add(e, b.Oriented(TopAbs_REVERSED));
+      ok = ok && BRepLib::BuildCurve3d(e, tol);
+      return e;
+    };
+    for (int i = 0; i < 2 && ok; ++i)
+    {
+      const Round&                    r  = two[i];
+      const gp_Pnt2d                  uv = ElCLib::Value(r.t, r.line);
+      const occ::handle<Geom2d_Curve> rl = new Geom2d_Line(r.line);
+      if (std::abs(r.t - r.t_far) < 1e-9 || (r.t - r.t_far) * (was[i].t - r.t_far) < 0)
+        ok = false;
+      else
+        rs->Replace(r.rim, r.t < r.t_far ? drawn(r, rl, r.t, r.t_far, T, r.far) : drawn(r, rl, r.t_far, r.t, r.far, T));
+      const TopoDS_Edge               e     = TopoDS::Edge(r.e.Oriented(TopAbs_FORWARD));
+      const bool                      first = TopExp::FirstVertex(e).IsSame(r.end);
+      const gp_Pnt2d                  p = first ? uv : r.uv0, q = first ? r.uv0 : uv;
+      const occ::handle<Geom2d_Curve> side = new Geom2d_Line(p, gp_Dir2d(gp_Vec2d(p, q)));
+      rs->Replace(e, drawn(r, side, 0, p.Distance(q), first ? T : r.start, first ? r.start : T));
+      rs->Replace(r.end.Oriented(TopAbs_FORWARD), T);
+    }
+    if (!ok)
+      continue;
+    rs->Remove(ep);
+    out = rs->Apply(out);
+    history->Merge(rs->History());
+    if (std::getenv("NOSHAPE_VB_DEBUG"))
+      std::fprintf(stderr, "rolled corner: closed over %.4g\n", small);
+    return out;
+  }
+  return {};
+}
+
 } // namespace
 
-TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_History>& history)
+TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& part, occ::handle<BRepTools_History>& history, bool rolled)
 {
   history.Nullify();
+  TopoDS_Shape                   s = part;
+  occ::handle<BRepTools_History> closing;
+  for (int i = 0; rolled && i < 1000; ++i)
+  {
+    occ::handle<BRepTools_History> h;
+    TopoDS_Shape                   x;
+    try
+    {
+      x = closed_corner(s, h);
+    }
+    catch (const Standard_Failure&)
+    {
+    }
+    if (x.IsNull())
+      break;
+    s = x;
+    if (closing.IsNull())
+      closing = h;
+    else
+      closing->Merge(h);
+  }
   ShapeAncMap e2f;
   TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, e2f);
   occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
@@ -510,11 +917,36 @@ TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_Hi
         vtol = std::max(vtol, BRep_Tool::Tolerance(TopoDS::Vertex(ev.Current())));
       const double dtol = std::max(R * 1e-5, vtol);
       const double tol  = R * 1e-7;
-      if (!corner_of(F, e2f, dtol, k))
-        continue;
       occ::handle<Geom_BSplineSurface> surf;
-      for (int n = 64; n <= 256 && surf.IsNull(); n *= 2)
-        surf = blend_surface([&k](double th) { return section_at(k, th); }, k.th0, M_PI / 2, n, tol * 0.25);
+      gp_Pnt                           centre; // the ball's, midway
+      if (corner_of(F, e2f, dtol, k))
+      {
+        for (int n = 64; n <= 256 && surf.IsNull(); n *= 2)
+          surf = blend_surface([&k](double th) { return section_at(k, th); }, k.th0, M_PI / 2, n, tol * 0.25);
+        centre = k.spine(0.5 * (k.th0 + M_PI / 2));
+      }
+      else if (Rolled g; rolled && rolled_of(F, e2f, dtol, g))
+      {
+        k.th0   = 0;
+        k.Rc    = g.rc;
+        bool ok = true;
+        // (The rounds are fitted surfaces themselves: 1e-6 of their size.)
+        for (int n = 32; n <= 256 && surf.IsNull() && ok; n *= 2)
+          surf = blend_surface(
+            [&](double th) {
+              Section x;
+              ok = ok && g.section(th, x);
+              return x;
+            },
+            0, M_PI / 2, n, tol * 10);
+        if (std::getenv("NOSHAPE_VB_DEBUG"))
+          std::fprintf(stderr, "rolled corner: sections %s, face %s\n", ok ? "found" : "missing", surf.IsNull() ? "not fitted" : "fitted");
+        const std::array<double, 4>& w = g.seeds[Rolled::N / 2];
+        Rolled::At                   e;
+        if (!ok || !Rolled::eval(g.a, g.sa, w[0], w[1], e))
+          continue;
+        centre = e.p.Translated(e.n * -g.rc);
+      }
       if (surf.IsNull())
         continue;
       const double            etol = std::max(tol, Precision::Confusion()); // edge / vertex tolerances
@@ -532,7 +964,7 @@ TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_Hi
         gp_Vec nn = du.Crossed(dv);
         if (nf.Orientation() == TopAbs_REVERSED)
           nn.Reverse();
-        if (nn.Dot(gp_Vec(k.spine(mid), p)) < 0)
+        if (nn.Dot(gp_Vec(centre, p)) * k.Rc < 0)
           nf.Reverse();
       }
       // Each new edge replaces the old edge with the same ends; it gets a
@@ -771,18 +1203,23 @@ TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_Hi
     }
   }
   if (replaced == 0)
-    return s;
+    return part;
   try
   {
     const TopoDS_Shape out = rs->Apply(s);
     if (out.IsNull() || !BRepCheck_Analyzer(out).IsValid())
-      return s;
+      return part;
     history = rs->History();
+    if (!closing.IsNull())
+    {
+      closing->Merge(history);
+      history = closing;
+    }
     return out;
   }
   catch (const Standard_Failure&)
   {
-    return s;
+    return part;
   }
 }
 
