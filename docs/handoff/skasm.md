@@ -1,6 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 09:18, newest:** lead: Tangent and ASM-FASTENED-SPLINE-SIDE land first, on their own. Two branches on main, made with
+**12-28 09:50, newest:** the two mate P1s are green on vibe2 (skasm-tan9b: 200 assembly tests, 34 flip tests, clippy). They land from **agent/skasm-mates**
+(merges with main cleanly) once spark's asm1 ticket is green too (br2.txt: takes, assembly-ui tests). Then tick both tickets, a line to qa.
+**SKETCH-DIM-CURVE-OWN-POINT coded**, 6091ad5302 on agent/skasm-cs (its tip) and on agent/skasm-sk (b57302ce31): of joined points the first drawn is
+picked, not the one a rounding error nearer; live's s237 is the line's end, not the arc's. In 11,172 recordings the first drawn wins 51 times; the 20
+others look like curves or model vertices picked first (four of the recordings read). Tests `of_joined_points_the_first_drawn_is_picked`,
+`an_arc_and_the_end_of_the_line_joined_to_it_take_a_dimension_of_0`; not compiled yet: vibe2's **skasm-joint** (joint.txt, JOINTEND; after skasm-spl
+and skasm-arc2). Spark's sk2 ticket got the new tree at 09:47 (hashes checked) and plays hm1223-feel-hook t1 and t2.
+**SKETCH-OFFSET-DISTANCE-FROM-CLICK, being read, nothing coded:** live2's hm1227-offset-reach-start, -fine and -n are on main (t1 = t2). A second click
+near the picked curve lets go of it and makes no copy. By the square round the pointer (`screen_box_distance_to`): 6.0 and 6.2 px let go, 7.0 and 7.6
+copy; by the straight distance 8.3 lets go and 7.0 copies, so it isn't that. Ours: `CURVE_REACH_PX` 7.8 straight, in `in_sketch_reach` (part_studio/sketch.rs:1504),
+wrong both ways. Likely the square at about 6.5 px for Offset. Other takes (/root/tmp/skasm/offall.py, offdist.py LO HI; 133 of 965 clicks measured,
+the other views skipped): copies at 6.86; sketch-offset-open-chain s12 at 6.44 changes nothing (read it first). Then code it with a test from the three takes.
+
+**12-28 09:18:** lead: Tangent and ASM-FASTENED-SPLINE-SIDE land first, on their own. Two branches on main, made with
 `/root/tmp/skasm/pickonto.sh BASE COMMIT...`: **agent/skasm-mates** (1836bc78bc, 782fe8cfca, 5ef98cd87d, 83e17b99fa; its files equal agent/skasm-cs's) and
 **agent/skasm-sk** (the other 15, without the spline handle's test). Together they equal agent/skasm-cs merged with main. Mates land when skasm-tan9b
 (assembly, ops mate tests, clippy) and spark's asm1 ticket (br2.txt: takes, assembly-ui tests) are green; skasm-sk after sk2.
