@@ -9038,8 +9038,21 @@ fn a_configured_material_or_mass_is_what_the_part_weighs() {
     let weighs = |ctx: &mut Ctx, inst: &Value| num(&call(ctx, "assembly_mass_properties", json!({ "instances": [inst] }))["mass_kg"]);
     call(&mut ctx, "tab_create", json!({ "kind": "assembly" }));
     let here = [json!({}), json!({ "configuration": { "Size": "Large" } })].map(|c| insert(&mut ctx, c));
+    let unit = [("kg", 1.0), ("g", 1e-3), ("lb", 0.45359237), ("oz", 0.028349523125)];
+    // The Mass column's top rows are these masses, to the three decimals it shows.
+    let bom = |ctx: &mut Ctx, want: &[f64]| {
+        let t = call(ctx, "assembly_bom", json!({ "type": "structured", "columns": ["Name", "Mass"], "show_top_level": false }));
+        let rows: Vec<&str> = t["rows"].as_array().unwrap().iter().filter(|r| r["depth"] == 0).map(|r| r["cells"]["Mass"].as_str().unwrap()).collect();
+        let is = |text: &str, kg: f64| {
+            let (v, u) = text.split_once(' ').unwrap_or_else(|| panic!("a number and its unit: {rows:?}"));
+            let per = unit.iter().find(|(n, _)| *n == u).unwrap_or_else(|| panic!("a mass: {rows:?}")).1;
+            (v.parse::<f64>().unwrap() * per - kg).abs() < 6e-4 * per
+        };
+        assert!(rows.len() == want.len() && rows.iter().zip(want).all(|(r, m)| is(r, *m)), "BOM {rows:?}, wanted {want:?} kg");
+    };
     let m = here.each_ref().map(|i| weighs(&mut ctx, i));
     assert!(near(m[0], aluminum) && near(m[1], steel), "in its document's assembly: {m:?}");
+    bom(&mut ctx, &[aluminum, steel]);
     call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
 
     // Mass wins over the material; a number alone is in the document's mass unit; empty: computed.
@@ -9047,8 +9060,8 @@ fn a_configured_material_or_mass_is_what_the_part_weighs() {
     table(&mut ctx, json!({ "action": "set", "property": "Mass", "configuration": { "Size": "Large" }, "value": "0.5 kg" }));
     let m = here.each_ref().map(|i| weighs(&mut ctx, i));
     assert!(near(m[0], aluminum) && near(m[1], 0.5) && near(studio(&mut ctx, "Large"), 0.5), "a Mass cell: {m:?}");
+    bom(&mut ctx, &[aluminum, 0.5]);
     table(&mut ctx, json!({ "action": "set", "property": "Mass", "configuration": { "Size": "Large" }, "value": "5" }));
-    let unit = [("kg", 1.0), ("g", 1e-3), ("lb", 0.45359237), ("oz", 0.028349523125)];
     let cell = table(&mut ctx, json!({}))["table"]["rows"][1]["values"]["Mass"].as_str().unwrap().to_string();
     let kg = unit.iter().find(|(u, _)| cell == format!("5 {u}")).unwrap_or_else(|| panic!("5 and the unit: {cell}")).1 * 5.0;
     assert!(near(studio(&mut ctx, "Large"), kg), "{cell}");
@@ -9069,11 +9082,13 @@ fn a_configured_material_or_mass_is_what_the_part_weighs() {
     let there = [json!({ "document": lib, "version": "V1" }), json!({ "document": lib, "version": "V1", "configuration": { "Size": "Large" } })].map(|c| insert(&mut ctx, c));
     let m = there.each_ref().map(|i| weighs(&mut ctx, i));
     assert!(near(m[0], aluminum) && near(m[1], steel), "in another document: {m:?}");
+    bom(&mut ctx, &[aluminum, steel]);
     for (version, mass) in [("V1", aluminum + steel), ("V2", 3.0)] {
         let whole = call(&mut ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": lib, "version": version }))["instance"].clone();
         let m = weighs(&mut ctx, &whole);
         assert!(near(m, mass), "its assembly at {version}: {m}, wanted {mass}");
     }
+    bom(&mut ctx, &[aluminum, steel, aluminum + steel, 3.0]);
 }
 
 /// Insert and Replace › Other documents › View released items: a released part by its part number (and revision),

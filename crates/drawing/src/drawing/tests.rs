@@ -3995,6 +3995,43 @@ fn assembly_drawing_fields_are_the_assemblys_own() {
     assert_eq!(note(&doc, &drawing), "N[----] M[----]");
 }
 
+fn edit_studio(doc: &mut crate::Document, tab: TabId, f: impl Fn(&mut crate::partstudio::PartStudio)) {
+    match doc.tab_mut(tab).map(|t| &mut t.content) {
+        Some(TabContent::PartStudio(ps)) => f(ps),
+        _ => panic!("no Part Studio"),
+    }
+}
+
+/// The text of a note with the Mass field, on a sheet with `view`.
+fn mass_field(doc: &crate::Document, view: DrawingView) -> String {
+    let mut d = Drawing { units_mm: true, ..Default::default() };
+    d.sheets[0].views.push(view);
+    d.sheets[0].annotations.push(Annotation { id: 1, kind: AnnotationKind::note("W[{part.mass}]", 3.5), position: [30.0, 40.0], ..Default::default() });
+    texts(&render_sheet(&d, 0, &regenerate_sources(doc, &d), &ViewCache::new(), false).unwrap()).into_iter().find(|t| t.starts_with("W[")).unwrap()
+}
+
+/// The Mass field of a part is its mass in the view's configuration.
+#[test]
+fn the_mass_field_weighs_the_views_configuration() {
+    use crate::assembly::InstanceSource;
+    use crate::configuration::{ConfigInput, ConfigInputKind, ConfigValues, ListOption};
+    use crate::configured_properties::{add_property, set_cell};
+    let (mut doc, _) = demo();
+    let Some(TabContent::Assembly(asm)) = doc.tab(assembly_tab(&doc)).map(|t| &t.content) else { panic!("no assembly") };
+    let InstanceSource::Part { studio, body, .. } = &asm.instances[0].source else { panic!("a part first") };
+    let plate = (*studio, body.clone());
+    edit_studio(&mut doc, plate.0, |ps| ps.part_properties.entry(plate.1.clone()).or_default().mass_override = Some(1.0));
+    let size = |v: &str| ConfigValues([("Size".to_string(), v.to_string())].into_iter().collect());
+    edit_studio(&mut doc, plate.0, |ps| {
+        let option = |o: &str| ListOption { id: o.into(), name: o.into() };
+        ps.configuration.inputs.push(ConfigInput { id: "Size".into(), name: "Size".into(), kind: ConfigInputKind::List { options: vec![option("Small"), option("Large")], default: "Small".into() }, visible_when: None, excluded: false });
+        add_property(ps, &plate.1, "Mass", &size("Large"), "Part 1");
+        set_cell(ps, &plate.1, 0, "Mass", "3 kg");
+    });
+    let part = |config: &str| DrawingView { kind: ViewKind::Base { source: plate.0, config: size(config), orientation: ViewOrientation::Front, part: Some(plate.1.clone()) }, ..base_view(1, plate.0, ViewOrientation::Front, [120.0, 150.0]) };
+    assert_eq!([mass_field(&doc, part("Small")), mass_field(&doc, part("Large"))], ["W[1.000 kg]", "W[3.000 kg]"]);
+}
+
 #[test]
 fn callout_on_an_edge_shows_its_parts_bom_item() {
     // qa5 D8: a callout clicked on an assembly part's edge (no snap point,
