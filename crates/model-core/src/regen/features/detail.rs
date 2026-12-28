@@ -1444,6 +1444,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
             continue;
         }
+        if !width && faces_only && super::step_under::round_over_steps(ev, bi, &picked, radius).unwrap_or(false) {
+            continue;
+        }
         // Allow edge overflow off and a ball wider than a straight edge's
         // planar face: it rests on the face's far edge (live oracle_p1 F7).
         if special.is_none() && !width && !ev.bool("allowEdgeOverflow") && overflows(&body.shape, &edges, radius) {
