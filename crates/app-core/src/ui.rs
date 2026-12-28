@@ -1440,13 +1440,21 @@ pub fn help_mark(grey: impl Into<Hsla>) -> Div {
     div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, grey))
 }
 
-/// The square a "?" lights up in, `own` in Classic.
-pub fn help_square<E: Styled + InteractiveElement>(button: E, own: Pixels) -> E {
+/// The square a "?" stands in, `own` in Classic.
+pub fn help_square<E: Styled>(button: E, own: Pixels) -> E {
     if !noshape_ui::floating() {
         return button.size(own);
     }
+    noshape_ui::foot_icon(button, 0.)
+}
+
+/// The square round a "?" that opens something: it lights up under the pointer. One that does nothing on a click stays dark.
+pub fn help_opens<E: Styled + InteractiveElement>(button: E) -> E {
+    if !noshape_ui::floating() {
+        return button;
+    }
     let hover = noshape_ui::paint(noshape_ui::t().state.hover);
-    noshape_ui::foot_icon(button, 0.).hover(move |d| d.bg(hover))
+    help_square(button, px(0.)).hover(move |d| d.bg(hover))
 }
 
 /// A [`help_mark`] that Classic draws `size` high without its disc.

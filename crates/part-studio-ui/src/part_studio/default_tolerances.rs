@@ -233,7 +233,7 @@ impl PartStudioView {
                             .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
-                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                div().px(noshape_ui::menu_side()).child(crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let list = &mut this.ui.insp.types;
                                     if let Some(i) = list.iter().position(|x| *x == t) {
                                         list.remove(i);
@@ -241,7 +241,7 @@ impl PartStudioView {
                                         list.push(t);
                                     }
                                     cx.notify();
-                                }))
+                                })))
                             }))
                             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                 this.ui.insp.types_open = false;

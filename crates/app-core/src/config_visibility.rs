@@ -931,9 +931,9 @@ impl VisibilityDialog {
                             .collect();
                         wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
                     }
-                    row.child(div().w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
+                    row.child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
                 }
-                _ => row.child(div().w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
+                _ => row.child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
             };
             col = col.child(row);
         }

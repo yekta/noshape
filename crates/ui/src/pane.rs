@@ -446,6 +446,11 @@ pub fn page_menu<E: Styled + InteractiveElement>(frame: E) -> E {
     if floating() { menu_frame(frame).px_0().border(px(t().size.border)) } else { frame }
 }
 
+/// Beside a [`toggle`](crate::toggle()) that is a line of a [`page_menu`].
+pub fn menu_side() -> gpui_kit::Pixels {
+    px(if floating() { t().menu.inset - t().size.border } else { 0. })
+}
+
 /// A push button that is an item of a [`page_menu`].
 pub fn menu_button(button: crate::Button) -> crate::Button {
     if !floating() {

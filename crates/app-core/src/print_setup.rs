@@ -125,6 +125,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
                     .id("print-help")
                     .map(|d| crate::ui_script::mark(d, || "button:Print setup help".into()))
                     .when(!noshape_ui::floating(), |d| d.size(noshape_ui::glyph_step(14.)))
+                    .map(crate::ui::help_opens)
                     .cursor_pointer()
                     .child(crate::ui::help_sign(15.6, noshape_ui::role::icon_help_faint()))
                     .on_click(|_, _, cx| crate::help::open("Printing", cx)),

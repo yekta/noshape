@@ -946,6 +946,7 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .gap(noshape_ui::room(8.))
         .border_t_1()
         .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
+        .when(noshape_ui::floating(), |d| d.w_auto().border_t_0().mx(noshape_ui::modal_side(0.)).map(noshape_ui::page_check))
         .cursor_pointer()
         .child(os::checkbox("publish-fs-box", "", checked))
         .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))

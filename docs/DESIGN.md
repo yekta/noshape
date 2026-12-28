@@ -77,6 +77,19 @@ themselves: a container never puts a plain `gap` or margin between such items. A
 it, the item's height and hit area stay whole, so there is still no dead space. Applies to rows, menu and dropdown items, tabs, toolbar, rail
 and strip buttons, segmented choices, chips and cards; not to table rows and other items a divider separates.
 
+**Text and shapes** (user, 12-28). A card's room (8 in a dialog, a side panel and the Measure panel; 4 in a menu or a list card) is for what has a
+shape: fields, buttons, tabs, notes with a fill, and the lit part of a row. Bare text and icons stand one `text-inset` (8) further in, so a title, a field's name and the
+text in a field or a lit row all start at one line. The shared parts do this (`form_label`, `modal_name`, `page_note`, `toggle`, `fold_row`, `measure_row`); a
+screen never types it. Where a page already gives text and fills one start, it stays so.
+- **A row whose text can be clicked** (a switch, a check box with its words, a group's header) is an item: as wide as its card allows, 32 high, corner 8,
+  its text 8 inside and its switch 6 from the right end. It lights up over that whole shape, and the whole shape takes the click. A disabled one stays dark.
+  A deliberate difference from Onshape (lead, 12-28), where only the box and its words take the click: our switch stands at the row's right
+  end, and no space between the words and the switch may be dead. What lights up and what takes the click are always the same area. Classic
+  keeps Onshape's.
+- **"?" and other buttons with only an icon** at a card's end are 32 px squares with a hover, their right edge in line with the fields (`help_mark`, `help_foot`). A "?" that opens nothing
+  stays dark (`help_opens` lights the others).
+- No shape, control or text stands closer to its card's side than the card's room. The ruler tests check it on every screen they open (`Ruler::measure`).
+
 **No divider next to a card** (user, 12-25). On the window's ground space alone separates: no line between cards, above a footer or under a
 top bar, and never one that touches a card or runs along its edge. A divider lives inside one card, between two groups of its content, and
 ends short of the card's edges on both sides, where the card's texts stand (`line_over`, `line_under`; `line_above`, `line_below` where Classic draws a line of its own colour). Beside the rail that is one inset,
