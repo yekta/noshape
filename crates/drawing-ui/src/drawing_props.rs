@@ -382,6 +382,12 @@ impl DrawingEditor {
             ));
         }
         out.push(MenuEntry::Separator);
+        // Of a configured source, between Align views and Switch to (live hm1228-drw-cfgasm3).
+        if let Some((key, _)) = views::view_source(sheet, id)
+            && self.reference_configurable(key.tab, key.version.as_deref(), cx)
+        {
+            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_view_change_config(id, w, cx)));
+        }
         // Switch to <source tab>; another document's (live hm1229-asm-linkedsub-draw3): Open linked document.
         if self.linked_view(id, cx).is_some() {
             out.push(MenuEntry::item("Open linked document", move |t, _, cx| t.open_linked_document(id, cx)));

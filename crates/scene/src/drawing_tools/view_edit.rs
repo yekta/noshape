@@ -303,10 +303,7 @@ fn configure_views(s: &mut Sheet, bases: &[ViewId], config: &noshape_model::conf
 /// Every input is stored, those not given at the reference's `defaults` (live dm batch 2: unchecking Boss gives every
 /// view "Boss=false;Height=10+mm;Size=Small").
 pub fn change_configuration(d: &mut Drawing, of: &Reference, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> usize {
-    let mut config = config.clone();
-    for (k, v) in &defaults.0 {
-        config.0.entry(k.clone()).or_insert_with(|| v.clone());
-    }
+    let config = every_input(config, defaults);
     let mut n = 0;
     for s in &mut d.sheets {
         let bases: Vec<ViewId> = s.views.iter().filter(|v| of.shown_by(v)).map(|v| v.id).collect();
@@ -314,6 +311,22 @@ pub fn change_configuration(d: &mut Drawing, of: &Reference, config: &noshape_mo
         n += bases.len();
     }
     n
+}
+
+/// A view's own menu › Change configuration…: only the views hanging from the same base view as `view`, the base
+/// included; another base view of the same part keeps its own (live hm1228-drw-cfgasm4).
+pub fn change_family_configuration(s: &mut Sheet, view: ViewId, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) {
+    if let Some(root) = views::root_view(s, view) {
+        configure_views(s, &[root], &every_input(config, defaults));
+    }
+}
+
+fn every_input(config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> noshape_model::configuration::ConfigValues {
+    let mut config = config.clone();
+    for (k, v) in &defaults.0 {
+        config.0.entry(k.clone()).or_insert_with(|| v.clone());
+    }
+    config
 }
 
 /// BOM table › Replace: every base view of `old`'s tab and version on the
