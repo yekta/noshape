@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 05:57)
+# QA handoff (agent qa; current state only, updated 2026-12-28 06:10)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,26 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-28 05:57 UTC)
+## RESUME HERE (2026-12-28 06:10 UTC)
 
-**v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06: GO sent to the lead at 05:53**; the lead tags and publishes. Text: /root/qa-scratch/compat/verdict-0.4.120-final.md; every result and ruling: compat/verdict-0500-draft.md.
-1. **Playing now:** the 70 left-over recordings (group R, mostly assemblies) as unit qa-rest70, 3 tickets on vibe2 -> compat/v2-8a590b2d-on0500.txt; state: `python3 -I /root/qa-scratch/bin/v2groups.py`. A worse one goes to the lead at once
-   (the only WORSE-TWICE so far is hm1227-drw-calloutbare t1/t2, ruled a known difference; its alert comes again with every ticket). Report when all are done.
-   A miss is judged against the held build (main4a5f765c) on the same machine. Closer to live overall and live's end result -> known difference with a ticket, no question.
-2. **When the lead says it's published:** `systemd-run -q --unit qa-relnext -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/relnext.sh 0.4.120 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06` (from 0.4.117, 0.4.118 and fresh, 3 OSes, Mac on ymini2; ends RELNEXT-DONE; never mac-smoke.sh).
+**v0.4.120 is tagged at 898cbef825efd11605fb75b164379ee652d0b30a** (8a590b2d plus the release notes, nothing else); release.yml run 52235374450, publishes by itself around 08:30. GO sent 05:53. Verdict: /root/qa-scratch/compat/verdict-0.4.120-final.md; results and rulings: compat/verdict-0500-draft.md.
+1. **First: hm1227-asm-insert-rows-again3 and -again4 (t1, t2) on both builds** (lead 06:0x): do parts picked row by row in Insert land where live puts them? `ssh vibe2 python3 ~/agents/qa-parity/poscmp.py` compares the places with live's own (js steps); -again3 with a longer limit by units qa-a3-t1/-t2 -> out/a3var-main8a590b2d, compat/a3var-t*.log.
+   As live, or as v0.4.118: nothing changes. **Wrong part, place or number where v0.4.118 is right: tell the lead at once, before 08:30** (it stops the release). The highlight itself (ASM-INSERT-ROWS-SELECTED: insert-esc1, 2, 3 s7) is ruled a known difference.
+2. **Playing:** the 70 left-over recordings (group R) as unit qa-rest70 -> compat/v2-8a590b2d-on0500.txt; state: `python3 -I /root/qa-scratch/bin/v2groups.py`; bin/front.py on vibe2 puts names first in the running queue. A new worse one goes to the lead at once; report when all are done. bool goes first on vibe2's slot; nothing beside its timings.
+   Then the 67 never played, then the 18 of pre0500b-again.ord on the held build (main4a5f765c). Judge against the held build on the same machine. Closer to live overall and live's end result: known difference with a ticket, no question.
+3. **Install and update check:** unit qa-relnext (relnext.sh 0.4.120 898cbef8…) already waits for the release; ends RELNEXT-DONE. **When it's published:** `bash /root/qa-scratch/bin/macinst120.sh` (ymini2, CLI and open only, never tried yet; compat/rel-0.4.120-mac.log). Never mac-smoke.sh.
    Evidence also: the version with its commit in the Documents footer, an old document opened, a part and a drawing drawn (the films don't show the first two).
-3. **Tickets to write:** all 95 misses with their lines in the docs are in compat/miss-docs.txt; about 47 have no row in TICKETS. First fields-analysis-interference-3 s5 ("Interferences" isn't shown) and hm1221-userflow3 s109 (live's longer tooltip on Sketch): app or take?
-   Six aren't the app's (lead told 05:5x): hm1227-asm-chgcfg-large t1/t2 (player, fixed on psui-mixapp ee1dba6ee4), hm1227-asm-slidersign-facing t1/t2 (the drag ends outside our window), hm1226-pocket-corner t1/t2 (live opens Fillet with 25 mm once, 3 mm once).
-   Never count: drag16-asm-revolute (one pixel near the axis), ea167-drag-rim (DECISIONS). hm1227-sm-flange-split's start doesn't open in builds before v0.4.120 (bin/flvar.py makes one that does).
-   Also: the network-drive check leaves an -shm file on vibe2 in v0.4.118 and 8a590b2d alike (compat/netstore-8a590b2d-again.txt).
-4. **Not measured:** 67 never-played recordings, the 18 of pre0500b on the held build, hat15 against 0.4.43 (lead: run it after the release).
-5. **ymini IS CLOSED UNTIL 17:40 UTC (user): no ssh, runs, copies, messages.** All Mac work on ymini2, public documents only.
-6. **Timers:** 15:45 check, 16:50 verdict (compat/cut-defer is removed). compat/cut-pin still holds 8a590b2d: the lead names the next candidate.
-7. **For v0.4.121:** compat/next-0.4.121.list, rows-0.4.121.list; core's fix of LETTERING-CUT-SLOWER: picks saved by v0.4.118 (face:2a08fd8de9ac) and by v0.4.120 (face:8ac62bf86729, face:800402f86079) must both find the round (bin/oldpick.py, oldpick2.py). FILLET-FAILS-SLOWER-2.
-8. **Long recordings** (over about 250 states): bin/longrun.py + longgo.sh play them beside my own ticket, both builds at once, not cut at a ticket's end; LOADMAX sets the load limit. Only while the lead gives me the host.
-9. "VIBE120-DONE" and the like mean that a set of tickets ended, never a verdict; bool started on it at 05:17.
+4. **hat15 against 0.4.43:** unit qa-hat15 waits for vibe2's slot -> compat/hat15v43-8a590b2d.txt, ends HAT15-DONE.
+5. **Misses:** all have rows now (TICKETS "qa 12-28: recordings that miss the same step in v0.4.120 and the build before it"; "first" = wrong result or a click that does something else). To do: replay ue470-split-front on vibe2 for the error's words (PATTERN-DIRECTION-FILLETED-EDGE).
+   Play again when psui or live2 say theirs is on main: hm1227-asm-chgcfg-large (ee1dba6ee4), -slidersign-facing (if it still differs then, it's a real miss), hm1226-pocket-corner (new recordings; the old two don't count). Never count drag16-asm-revolute and ea167-drag-rim.
+6. **ymini IS CLOSED UNTIL 17:40 UTC (user): no ssh, runs, copies, messages.** All Mac work on ymini2, public documents only.
+7. **Timers:** 15:45 check, 16:50 verdict (compat/cut-defer is removed). compat/cut-pin still holds 8a590b2d: the lead names the next candidate.
+8. **For v0.4.121:** compat/next-0.4.121.list, rows-0.4.121.list; core's fix of LETTERING-CUT-SLOWER: picks saved by v0.4.118 (face:2a08fd8de9ac) and by v0.4.120 (face:8ac62bf86729, face:800402f86079) must both find the round (bin/oldpick.py, oldpick2.py). FILLET-FAILS-SLOWER-2.
+9. **Long recordings** (over about 250 states): bin/longrun.py + longgo.sh play them beside my own ticket, both builds at once, not cut at a ticket's end; LOADMAX sets the load limit. Only while the lead gives me the host.
+10. "VIBE120-DONE" and the like mean that a set of tickets ended, never a verdict; bool started on it at 05:17.
 
-**After the release:** list of hover and menu states only pictures show; clean up by exact full path: vibe2 cw119/{edgecut,long1,long2,long3,xt13}, ~/keep/qa/{dlg119,ud119}, old apps and takes; SPEED-ASM-OPEN; Move face hang (ymini 1798364550.45352); restart qa-v2-beside.
+**After the release:** list of hover and menu states only pictures show; clean-up done 12-28 06:09 (about 8 GB; cw119/mrsrc and keep/qa/newlook/src stay: hand-made takes, used per version), left: ~/keep/qa/{dlg119,ud119 except ring.py, ovr.py}; SPEED-ASM-OPEN; Move face hang (ymini 1798364550.45352); restart qa-v2-beside.
 Core keeps both round113 folders. skasm's SPLIT-PIECE-NAME-COLOUR (bde015f377): fs/split-names-1227/t1.json on the release (rename and colour the pieces, save, reopen, undo; old documents keep theirs), then tick or reopen its ticket.
 
 **Other notes**
