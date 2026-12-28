@@ -175,7 +175,8 @@ fn moves_in(doc: &Document, tabs: &[String], from: &str, trail: &mut Vec<PathBuf
         }
     }
     // Every reference to one document at one version moves together: at most one new version of each.
-    let mut documents: Vec<(PathBuf, noshape_store::MicroversionId, Vec<(TabId, String, ExternalRef)>)> = Vec::new();
+    type OfDocument = (PathBuf, noshape_store::MicroversionId, Vec<(TabId, String, ExternalRef)>);
+    let mut documents: Vec<OfDocument> = Vec::new();
     for &t in &inner {
         for (k, r) in references(doc, t) {
             match documents.iter_mut().find(|d| d.0 == r.path && d.1 == r.microversion) {

@@ -6694,6 +6694,7 @@ fn a_radial_dimensions_value_moves_with_the_pointer(cx: &mut TestAppContext) {
 /// of this document, with a newer one or not (live ver-linked-selective-update, asm-menu-change-to-version).
 #[gpui::test]
 fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "ref-manager-mark");
     real_sheet(cx, window, &editor);
     let version = |cx: &mut TestAppContext, name: &str| {
