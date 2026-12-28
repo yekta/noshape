@@ -1054,6 +1054,15 @@ impl<'a> EvalCtx<'a> {
     /// [`Self::profiles`]; `join_arcs`: a region's arcs of other entities on one circle one edge where nothing else meets
     /// them (not a loft's sections: their vertices pair up, c2-impeller-loft's Loft Gehäuse).
     pub fn profiles_with(&self, refs: &[Reference], join_arcs: bool) -> FResult<Vec<Profile>> {
+        self.profiles_of(refs, join_arcs, false)
+    }
+
+    /// [`Self::profiles`] for a sweep along a line, which takes curved faces too (live fs/integra-1227).
+    pub fn profiles_or_curved(&self, refs: &[Reference]) -> FResult<Vec<Profile>> {
+        self.profiles_of(refs, true, true)
+    }
+
+    fn profiles_of(&self, refs: &[Reference], join_arcs: bool, curved: bool) -> FResult<Vec<Profile>> {
         // Many sketch regions (a plate's 400 holes): their faces made in
         // parallel. Each region's face gets its own edges (region_profile
         // makes them from the segments), so they share nothing.
@@ -1080,11 +1089,19 @@ impl<'a> EvalCtx<'a> {
                     for (bi, fi) in self.resolve_faces(std::slice::from_ref(r)) {
                         let b = &self.ctx.bodies[bi];
                         let face = b.shape.sub_shape(ShapeType::Face, fi)?;
-                        let Some(pl) = face.face_plane()? else { return err("Selected face is not planar") };
+                        let mut frame = match face.face_plane()? {
+                            Some(pl) => PlaneFrame { origin: pl.origin, x: pl.unit_x(), y: pl.unit_normal().cross(pl.unit_x()), normal: pl.unit_normal() },
+                            None if curved => {
+                                let origin = face.centroid()?;
+                                let normal = face.normal_at_point(origin)?.normalize();
+                                let x = normal.any_orthonormal_vector();
+                                PlaneFrame { origin, x, y: normal.cross(x), normal }
+                            }
+                            None => return err("Selected face is not planar"),
+                        };
                         // Name profile edges by the body's edge names.
                         let edges = face.edges();
                         let names: Vec<Name> = edges.iter().map(|e| b.shape.index_of(e, ShapeType::Edge).and_then(|i| b.edges.get(i).cloned()).unwrap_or_else(|| Arc::new(TopoName::face(self.feature, Role::New(0))))).collect();
-                        let mut frame = PlaneFrame { origin: pl.origin, x: pl.unit_x(), y: pl.unit_normal().cross(pl.unit_x()), normal: pl.unit_normal() };
                         let mut shape = face.clone();
                         if let Some(m) = &self.xform {
                             // Same sub-shape order after a transform: edge names stay aligned.
@@ -1095,7 +1112,7 @@ impl<'a> EvalCtx<'a> {
                         out.push(Profile { shape, frame, edge_sources: sources, key: Source::Topo(Arc::new((*n).clone())), from_face: true });
                     }
                 }
-                Reference::QueryVariable(name) => out.extend(self.profiles(self.query_variable(name))?),
+                Reference::QueryVariable(name) => out.extend(self.profiles_of(self.query_variable(name), true, curved)?),
                 // A whole sketch (Onshape's whole-sketch region query, a feature-list pick: "Faces of Sketch 1"): its
                 // regions as they are now, not the face's imprinted pieces nor what its holes hold (qSketchRegion(…,
                 // true): a plate with a circle in it extrudes with the hole, as live).
