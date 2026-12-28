@@ -71,14 +71,14 @@ impl Sketch {
         Some((slot.curves().collect(), path.into_iter().collect()))
     }
 
-    /// Several dimensions with a new value at once (a variable), widths of slots round paths with an arc among them: each path
-    /// stays, as with one. The other dimensions are left out (`unheld`), to be solved after.
+    /// Several dimensions with a new value at once (a variable), widths of slots round closed paths or paths with an arc
+    /// among them: each path stays, as with one. The other dimensions are left out (`unheld`), to be solved after.
     pub fn slot_widths_options(&self, changed: &[ConstraintId]) -> Option<SolveOptions> {
         let mut opts = SolveOptions { analyze: false, allow_collapse: true, constructive: true, ..Default::default() };
         for id in changed {
             let slot = match self.constraint(*id)?.kind {
                 ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => self.path_slot_options(curve),
-                _ => None,
+                _ => self.closed_slot_options(*id),
             };
             let Some((light, still)) = slot else {
                 opts.unheld.push(*id);
@@ -131,6 +131,54 @@ impl Sketch {
             }
             (at, done) = (next, to);
         }
+    }
+
+    /// A closed path's slot whose width is `cid` (one distance between the two copies of a piece): the path's pieces, the outlines'.
+    fn closed_slot(&self, cid: ConstraintId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+        let ConstraintKind::Distance { a, b, .. } = self.constraint(cid)?.kind else { return None };
+        let pairs: Vec<(EntityId, EntityId, EntityId)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } if master_copy == a => Some((master_source, source, copy)),
+            _ => None,
+        }).collect();
+        let first = pairs.iter().find(|(master, source, copy)| master == source && *copy == b)?.0;
+        let mut path: Vec<EntityId> = pairs.iter().map(|p| p.1).collect();
+        path.sort();
+        path.dedup();
+        path.contains(&first).then(|| (path, pairs.iter().map(|p| p.2).chain([a]).collect()))
+    }
+
+    fn is_sized(&self, curves: &[EntityId]) -> bool {
+        let own: HashSet<EntityId> = curves.iter().flat_map(|m| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+        self.constraints().any(|c| c.driving && c.kind.is_dimension() && c.kind.entities().iter().any(|e| own.contains(e)))
+    }
+
+    /// How the slot round a circle or a sized closed path takes a new width: the path stays, both outlines move (live2
+    /// hm1228-sk-slotfree: a Ø 50 circle; -slotclosedw3).
+    pub(crate) fn closed_slot_options(&self, cid: ConstraintId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+        let (path, outlines) = self.closed_slot(cid)?;
+        let circle = path.len() == 1 && self.kind(path[0]) == Some(EntityKind::Circle);
+        (circle || self.is_sized(&path)).then(|| {
+            let still = path.iter().flat_map(|m| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+            (outlines, still)
+        })
+    }
+
+    /// A slot round a circle without a size: circle and outlines grow about its centre as the width does (live2
+    /// hm1228-sk-slotcirc: 20 to 10 halves r 30.0148, the sketch's first dimension or not).
+    pub(crate) fn scale_circle_slot(&mut self, cid: ConstraintId) -> bool {
+        let Some((path, outlines)) = self.closed_slot(cid) else { return false };
+        let [circle] = path[..] else { return false };
+        let (Some(value), Some(now)) = (self.constraint(cid).and_then(|c| c.kind.value()), self.constraint(cid).and_then(|c| self.measure_kind(&c.kind, &c.hints))) else { return false };
+        let fixed = self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Fix { entity } if entity == circle));
+        if self.kind(circle) != Some(EntityKind::Circle) || self.is_sized(&path) || fixed || now < 1e-12 || value < 1e-12 {
+            return false;
+        }
+        for id in outlines.into_iter().chain([circle]) {
+            if let Some(Geometry::Circle { radius, .. }) = self.entity_mut_silent(id).map(|e| &mut e.geometry) {
+                *radius *= value / now;
+            }
+        }
+        true
     }
 
     /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.

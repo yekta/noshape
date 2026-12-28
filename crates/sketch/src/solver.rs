@@ -1812,6 +1812,10 @@ impl Sketch {
         let mut opts = SolveOptions { allow_collapse: true, constructive: true, ..Default::default() };
         // (A chain's whole copies are put in place, its curves stay.)
         let Some(c) = self.constraint(cid).filter(|c| !self.is_whole_chain(c)) else { return opts };
+        if let Some((light, still)) = self.closed_slot_options(cid) {
+            (opts.light, opts.still) = (light, still);
+            return opts;
+        }
         // An offset's distance: free sources take the change, the copies stay (live psb 10-24 j (c): 5 -> 3 on a free
         // r5 circle's copy, the copy keeps r10, the source grows to r7). A source joined to other geometry stays and its
         // copy moves (live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, typed -8: the copy goes
@@ -2040,7 +2044,7 @@ impl Sketch {
             ConstraintKind::Angle { .. } => return self.turn_free_angle_line(cid),
             _ => return false,
         };
-        if self.fixed_line_for_edit(cid) {
+        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) {
             return true;
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a

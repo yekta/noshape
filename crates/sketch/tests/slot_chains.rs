@@ -404,6 +404,59 @@ fn a_circles_slot_has_one_width() {
     }
 }
 
+/// A new width typed: a sized circle (live2 hm1228-sk-slotfree) and a sized stadium (-slotclosedw3) stay where they are, a
+/// circle without a size grows with the width about its centre (-slotcirc).
+#[test]
+fn a_closed_paths_new_width_moves_only_a_free_circle() {
+    let typed = |sk: &mut Sketch, width: ConstraintId, w: f64| {
+        sk.set_dimension_value(width, w * MM).unwrap();
+        sk.scale_for_edit(width);
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{w} mm");
+    };
+    let width_of = |sk: &Sketch| sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Distance { .. })).unwrap().id;
+    for (sized, others) in [(true, true), (true, false), (false, true), (false, false)] {
+        let mut sk = Sketch::new();
+        if others {
+            let line = sk.add_line(v(0.0, 80.0) * MM, v(40.0, 80.0) * MM);
+            sk.add_constraint(ConstraintKind::Length { curve: line, value: 40.0 * MM }).unwrap();
+        }
+        let (at, r) = (v(-109.8707, 10.0508), if sized { 25.0 } else { 30.0148 });
+        let path = sk.add_circle(at * MM, r * MM);
+        if sized {
+            sk.add_constraint(ConstraintKind::Diameter { curve: path, value: 2.0 * r * MM }).unwrap();
+        }
+        let (curves, _) = sk.slot_chains(&[path], 20.0 * MM).unwrap();
+        let width = width_of(&sk);
+        for w in [10.0, 30.0, 6.0, 20.0] {
+            typed(&mut sk, width, w);
+            let grown = if sized { r } else { r * w / 20.0 };
+            for (id, want) in [(path, grown), (curves[0], grown - w / 2.0), (curves[1], grown + w / 2.0)] {
+                let Some(Curve2::Circle { center, radius }) = sk.curve(id) else { panic!() };
+                assert!(center.distance(at * MM) < 1e-9 && (radius / MM - want).abs() < 1e-6, "sized {sized}, others {others}, {w} mm: r {}, not {want}", radius / MM);
+            }
+        }
+    }
+    let pieces = [
+        Piece::Line(v(-79.8559, 20.2393), v(-39.6526, 20.2393)),
+        Piece::Arc { centre: v(-39.6526, 0.41305), a: v(-39.6526, -19.4132), b: v(-39.6526, 20.2393), clockwise: true },
+        Piece::Line(v(-79.8559, -19.4132), v(-39.6526, -19.4132)),
+        Piece::Arc { centre: v(-79.8559, 0.41305), a: v(-79.8559, 20.2393), b: v(-79.8559, -19.4132), clockwise: false },
+    ];
+    let (mut sk, ids) = draw(&pieces, true);
+    sk.slot_chains(&ids, 20.0 * MM).unwrap();
+    let width = width_of(&sk);
+    sk.add_constraint(ConstraintKind::Length { curve: ids[0], value: 40.2033 * MM }).unwrap();
+    sk.add_constraint(ConstraintKind::Radius { curve: ids[1], value: 19.82625 * MM }).unwrap();
+    assert!(sk.solve().is_solved());
+    let places = |sk: &Sketch| -> Vec<DVec2> { ids.iter().flat_map(|i| sk.entity(*i).unwrap().point_refs()).map(|p| sk.point(p).unwrap()).collect() };
+    let drawn = places(&sk);
+    for w in [10.0, 30.0, 20.0] {
+        typed(&mut sk, width, w);
+        let off = drawn.iter().zip(places(&sk)).map(|(a, b)| a.distance(b)).fold(0.0, f64::max);
+        assert!(off < 1e-9, "{w} mm: the stadium moved by {} mm", off / MM);
+    }
+}
+
 /// The path pulled about: the caps follow its ends.
 #[test]
 fn a_dragged_path_keeps_its_caps_outside() {
