@@ -1785,6 +1785,47 @@ export const {name} = defineFeature(function(context is Context, id is Id, defin
     }
 }
 
+/// std's setErrorEntities: what a failed feature shows in red, once its bodies are rolled back; a subfeature's only when
+/// processSubfeatureStatus hands it on.
+#[test]
+fn error_entities_of_a_failed_feature_are_drawn() {
+    let feature = |name: &str, body: &str| {
+        format!(
+            r#"
+annotation {{ "Feature Type Name" : "{name}" }}
+export const {name} = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {{}}
+    {{
+        fCuboid(context, id + "cube", {{ "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(20, 20, 20) * millimeter }});
+        const cube = qCreatedBy(id + "cube", EntityType.BODY);
+        {body}
+    }});
+"#
+        )
+    };
+    let fail = r#"throw regenError("Too big");"#;
+    let sub = r#"reportFeatureError(context, id + "sub", "Too big"); setErrorEntities(context, id + "sub", { "entities" : cube });"#;
+    let cases = [
+        ("own", format!(r#"setErrorEntities(context, id, {{ "entities" : cube }}); {fail}"#), true),
+        ("none", fail.to_string(), false),
+        ("subOnly", format!("{sub} {fail}"), false),
+        ("handedOn", format!(r#"{sub} processSubfeatureStatus(context, id, {{ "subfeatureId" : id + "sub", "propagateErrorDisplay" : true }}); {fail}"#), true),
+        ("fine", r#"setErrorEntities(context, id, { "entities" : cube });"#.to_string(), false),
+    ];
+    let fx = Fixture::new(&studio(&cases.iter().map(|(n, b, _)| feature(n, b)).collect::<String>()));
+    for (name, _, drawn) in &cases {
+        let mut ps = PartStudio::new();
+        let f = ps.new_feature(&fx.ty(name), &fx.units).unwrap();
+        let fid = f.id;
+        ps.features.push(f);
+        let r = fx.regen(&mut Regenerator::new(), &ps);
+        let st = r.display.feature_state(fid).expect("state");
+        assert_eq!(st.status == FeatureStatus::Ok, *name == "fine", "{name}: {:?}", st.message);
+        let size = st.error_mesh.as_ref().map(|m| m.positions.iter().map(|p| p[0]).fold(0.0, f32::max));
+        assert_eq!(size.map(|x| (x * 1000.0).round()), drawn.then_some(20.0), "{name}");
+    }
+}
+
 /// FeatureScript debug() entities reach the feature's display state in
 /// their colours, also from aborted sub-features and when the feature fails
 /// (live "fs (10-25 c)": shown while its dialog is open).

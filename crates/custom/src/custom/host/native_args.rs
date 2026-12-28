@@ -185,8 +185,6 @@ fn std_sites(sources: &'static [(&'static str, &'static str)]) -> Vec<Site> {
 /// whole (`size`, `mergeMaps`' defaults).
 const IGNORES_MAP: &[&str] = &[
     // No-ops (display, history and pattern bookkeeping).
-    "setErrorEntities",
-    "transferSubfeatureErrorDisplay",
     "setFeatureComputedParameter",
     "setFeatureHiddenParameters",
     "setExternalDisambiguation",

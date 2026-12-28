@@ -408,6 +408,7 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
         eprintln!("[fs] {} failed: {t}; status {status:?}", ev.name);
     }
     let debug = std::mem::take(&mut st.debug_entities);
+    ev.error_shapes.extend(st.error_entities.remove(&top).unwrap_or_default());
     // std's addManipulators (Flange's length, custom features' handles).
     ev.manipulators = std::mem::take(&mut st.manipulators);
     // std's setFeatureComputedParameter values (Jog's bend angle).

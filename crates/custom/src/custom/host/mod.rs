@@ -217,6 +217,8 @@ pub struct CtxState {
     /// lines and arrows of sub-features it then aborts) and their colours
     /// (sRGB), shown while the feature is edited.
     pub debug_entities: Vec<(noshape_kernel::Shape, [u8; 3])>,
+    /// `setErrorEntities`' shapes per id, as they were then; the feature's own are shown while it fails.
+    pub error_entities: HashMap<FsId, Vec<noshape_kernel::Shape>>,
     /// `setFeatureComputedParameter`: values the dialog shows (Jog's
     /// computed bend angle), handed to the regeneration's feature state.
     pub computed: Vec<(String, crate::display::ComputedValue)>,
@@ -386,6 +388,7 @@ impl FsContext {
                 attr_filters: Mutex::new(HashMap::new()),
                 attr_fields: Mutex::new(HashMap::new()),
                 debug_entities: Vec::new(),
+                error_entities: HashMap::new(),
                 computed: Vec::new(),
                 manipulators: Vec::new(),
                 sketches: HashMap::new(),

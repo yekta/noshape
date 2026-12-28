@@ -42,9 +42,9 @@ pub const NATIVES: &[(&str, NativeFn)] = &[
     ("recordQuery", noop),
     ("setExternalDisambiguation", noop),
     ("skipOrderDisambiguation", noop),
-    ("setErrorEntities", noop),
+    ("setErrorEntities", set_error_entities),
     ("setHighlightedEntities", noop),
-    ("transferSubfeatureErrorDisplay", noop),
+    ("transferSubfeatureErrorDisplay", transfer_error_display),
     ("setDimensionedEntities", noop),
     // (3132's thin extrude: whether its wall is one-sided, for live's annotation manager; no annotations here.)
     ("setThinWallOneSided", noop),
@@ -433,6 +433,31 @@ fn add_debug_entities(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let color = debug_color(def.get("color").as_str().as_deref().unwrap_or("RED"));
     let shapes = query::with_ents(i, &cx, def.get("entities"), |_, q, ents| Ok(ents.iter().filter_map(|e| q.shape(e)).collect::<Vec<_>>()))?;
     cx.state.lock().debug_entities.extend(shapes.into_iter().map(|s| (s, color)));
+    Ok(Value::Undefined)
+}
+
+/// std's `setErrorEntities(context, id, { entities })`: shown in red, also once the feature failed and they are gone again.
+fn set_error_entities(i: &mut Interp, a: Vec<Value>) -> R<Value> {
+    let cx = context_arg(i, &a)?;
+    let id = id_arg(i, &a, 1)?;
+    let def = def_arg(i, &a, 2)?;
+    let shapes = query::with_ents(i, &cx, def.get("entities"), |_, q, ents| Ok(ents.iter().filter_map(|e| q.shape(e)).collect::<Vec<_>>()))?;
+    cx.state.lock().error_entities.entry(id).or_default().extend(shapes);
+    Ok(Value::Undefined)
+}
+
+/// `processSubfeatureStatus`'s `propagateErrorDisplay`: what a subfeature shows in red, shown for `id`.
+fn transfer_error_display(i: &mut Interp, a: Vec<Value>) -> R<Value> {
+    let cx = context_arg(i, &a)?;
+    let id = id_arg(i, &a, 1)?;
+    let def = def_arg(i, &a, 2)?;
+    let from = id_arg(i, &[def.get("subfeatureId").clone()], 0)?;
+    let mut st = cx.state.lock();
+    if from != id
+        && let Some(shapes) = st.error_entities.remove(&from)
+    {
+        st.error_entities.entry(id).or_default().extend(shapes);
+    }
     Ok(Value::Undefined)
 }
 

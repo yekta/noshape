@@ -3657,6 +3657,9 @@ fn sheet_metal_failures_say_what_live_says() {
             check("hem long opposite", (got.0, None), (FeatureStatus::Ok, None));
         } else {
             check("hem long", got, failed("Cannot create hem."));
+            let r = Regenerator::new().regenerate(&s.ps, &ConfigValues::default(), &s.units, &RegenOptions::default());
+            let hem = r.display.features.last().unwrap().error_mesh.clone().expect("the hem it couldn't make");
+            assert!(!hem.indices.is_empty() && !hem.edges.is_empty());
         }
     }
     // The same on sm-box (qa's ERR-SM-HEM-LONG: Flange 1 and Flange 2 apart, default distances): live "Cannot create hem."
