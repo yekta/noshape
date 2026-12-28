@@ -254,7 +254,7 @@ impl PartStudioView {
                 Ok(tables) => v_flex().children(tables.iter().enumerate().map(|(i, t)| self.table_section(i, t, cx))).into_any_element(),
             },
         };
-        Some(v_flex().mx(noshape_ui::spaced(-5.)).mt(noshape_ui::spaced(-5.)).child(toolbar).child(body).into_any_element())
+        Some(v_flex().map(|d| noshape_ui::pane_flush(d, 5.)).mt(noshape_ui::spaced(-5.)).child(toolbar).child(body).into_any_element())
     }
 
     /// One table: the grey header bar (⌄ title, ⋯ Copy table), then the grid.

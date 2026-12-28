@@ -825,7 +825,8 @@ fn the_eye_of_a_row_fills_the_rows_end(cx: &mut TestAppContext) {
     for corner in [point(row.right() - px(0.5), row.top() + px(0.5)), point(eye.left() + px(0.5), row.bottom() - px(0.5))] {
         let before = hidden(&mut cx);
         cx.simulate_click(corner, Modifiers::none());
-        cx.run_until_parked();
+        // The part hides once the studio has regenerated.
+        wait_until(&mut cx, window, |cx| !view.read(cx).ui_busy());
         assert_eq!(hidden(&mut cx), !before, "the eye's corner {corner:?} takes the click");
     }
 }
@@ -845,4 +846,6 @@ fn the_variable_tables_lines_are_whole(cx: &mut TestAppContext) {
     assert_eq!([result.top(), result.bottom()], [name.top(), name.bottom() - line], "{result:?} beside {name:?}");
     assert_eq!([columns.left(), columns.top()], [first.left() - line, first.top() - line], "the lines over and before the names");
     assert_eq!(columns.right(), last.right(), "the line over the names ends with the last column");
+    let foot = at("tables-foot-line");
+    assert_eq!([columns.left(), columns.right()], [foot.left(), foot.right()], "the table stands under the same edges as the line over its buttons");
 }

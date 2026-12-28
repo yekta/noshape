@@ -1,7 +1,7 @@
 //! The popup that finds a tool by its name: a field, the found tools beside what the chosen one does, a line of help.
 //! Each part is given as the screen draws it in Classic, which keeps it.
 
-use crate::{floating, form_edge, paint, t};
+use crate::{floating, form_edge, paint, t, text_inset};
 use gpui_kit::{Div, InteractiveElement as _, Stateful, Styled, px, transparent_black};
 
 pub fn finder<E: Styled>(frame: E) -> E {
@@ -37,18 +37,18 @@ pub fn finder_keys(caps: Div) -> Div {
     if floating() { caps.gap(px(t().space.xxs)) } else { caps }
 }
 
-/// What the chosen tool does.
+/// What the chosen tool does: bare text, off the popup's edge as the rows' names are.
 pub fn finder_detail(detail: Div) -> Div {
-    if floating() { detail.pl(px(0.)).pt(px(t().space.xs)).gap(px(t().space.sm)).line_height(gpui_kit::relative(t().font.line.normal)) } else { detail }
+    if floating() { detail.px(text_inset()).pt(px(t().space.xs)).gap(px(t().space.sm)).line_height(gpui_kit::relative(t().font.line.normal)) } else { detail }
 }
 
-/// The help at its bottom: on the popup's own ground, without a band.
+/// The help at its bottom: on the popup's own ground, without a band; it starts with bare text and ends with a button.
 pub fn finder_foot(bar: Div) -> Div {
     if !floating() {
         return bar;
     }
     let t = t();
-    bar.bg(transparent_black()).h_auto().px(px(t.form.pad)).pb(px(t.form.pad)).gap(px(t.space.xs))
+    bar.bg(transparent_black()).h_auto().pl(px(t.form.pad) + text_inset()).pr(px(t.form.pad)).pb(px(t.form.pad)).gap(px(t.space.xs))
 }
 
 /// The names the search may stand for.
@@ -57,5 +57,5 @@ pub fn finder_guesses(row: Div) -> Div {
         return row;
     }
     let t = t();
-    row.joined().px(px(t.form.pad)).pt(px(0.)).pb(px(t.space.md)).gap(px(t.space.sm))
+    row.joined().pl(px(t.form.pad) + text_inset()).pr(px(t.form.pad)).pt(px(0.)).pb(px(t.space.md)).gap(px(t.space.sm))
 }

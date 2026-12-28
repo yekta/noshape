@@ -5601,10 +5601,9 @@ impl PartStudioView {
             let diagnostics = Button::new("sk-diagnostics")
                 .child(crate::assets::icon("sketch-diagnostics", 18., cx))
                 // Live (dom/dialog-sketch-empty): 3 px under the footer's top.
-                .relative()
-                .top(-noshape_ui::hairline())
+                .when(!noshape_ui::floating(), |b| b.relative().top(-noshape_ui::hairline()))
                 .map(|b| if noshape_ui::floating() { b.ghost() } else { b.outline().rounded(noshape_ui::corner(3.5)).border_color(pal.border_strong) })
-                .map(|b| noshape_ui::icon_square(b, 22., 22.))
+                .map(|b| noshape_ui::foot_icon(b, 22.))
                 .p_0()
                 .selected(cm_open || pi_open)
                 .tooltip("Show sketch diagnostics tools")

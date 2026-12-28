@@ -581,6 +581,7 @@ radius = "radius.panel"
 shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
 tabs = "segmented"
 pad = "space.sm"
+text-inset = "space.sm"
 gap = 8
 bottom = 4
 bleed = 0
@@ -591,7 +592,7 @@ level = "text.secondary"
 
 [form.header]
 height = "size.xl.height"
-left = "form.pad"
+left = "form.pad + form.text-inset"
 right = "form.pad"
 gap = 6
 fill = "white / 0%"
@@ -905,7 +906,7 @@ line = "border.subtle"
 form-line = "border.subtle"
 rule = "white / 0%"
 header = "size.xl.height"
-left = 16
+left = "modal.pad + form.text-inset"
 right = 8
 title = "font.size.title"
 weight = "font.weight.bold"

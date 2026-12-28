@@ -5547,7 +5547,7 @@ impl AssemblyView {
                         // (Live hover-list-1122 a01: a ~15 px wide eye, qa FEEL-ASM-ROW-EYE-ICON.)
                         div()
                             .id(SharedString::from(format!("eye-{}", top.0)))
-                            .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(3.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 20., cx)))
+                            .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(3.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, noshape_ui::eye_size(20.).into(), cx)))
                             .debug_selector({
                                 let s = format!("eye {name}");
                                 move || s
@@ -7530,6 +7530,7 @@ impl AssemblyView {
                     .id("asm-variables-body")
                     .flex_1()
                     .p(noshape_ui::spaced(5.))
+                    .map(|d| noshape_ui::pane_tables(d, 0.))
                     .overflow_y_scroll()
                     .children(tables)
                     .when(empty, |d| {
@@ -7551,7 +7552,7 @@ impl AssemblyView {
                     .bg(noshape_ui::role::surface_well())
                     .border_t_1()
                     .border_color(noshape_ui::role::border_field())
-                    .map(noshape_ui::page_foot)
+                    .map(|d| noshape_ui::tables_foot(d, 0.))
                     .child(div().flex_1().flex().justify_center().child(crate::assembly_hooks::variable_panel_footer(self.doc.clone(), self.tab, cx)))
                     .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())),
             )

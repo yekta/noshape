@@ -5551,7 +5551,7 @@ impl PartStudioView {
                         let (v_eye, r_eye) = (view.clone(), r.clone());
                         let eye = div()
                             .id(SharedString::from(format!("dg-eye-{label}")))
-                            .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
+                            .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, noshape_ui::eye_size(16.).into(), cx)))
                             .cursor_pointer()
                             .on_click(move |_, _, cx| {
                                 cx.stop_propagation();
@@ -5857,7 +5857,7 @@ impl PartStudioView {
                             div()
                                 .id(SharedString::from(format!("{key}-eye")))
                                 .map(|d| {
-                                    let sign = svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::glyph_step(12.25)).text_color(pal.text_faint);
+                                    let sign = svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::eye_size(12.25)).text_color(pal.text_faint);
                                     noshape_ui::row_end(d, px(0.), noshape_ui::spaced(3.), sign)
                                 })
                                 .opacity(0.)
@@ -6407,7 +6407,7 @@ impl PartStudioView {
                         move || format!("part-eye-{id}")
                     })
                     .map(|d| crate::ui_script::mark(d, || format!("button:eye-part:{}", b.name)))
-                    .map(|d| noshape_ui::row_end(d, noshape_ui::spaced(9.), noshape_ui::spaced(3.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
+                    .map(|d| noshape_ui::row_end(d, noshape_ui::spaced(9.), noshape_ui::spaced(3.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, noshape_ui::eye_size(16.).into(), cx)))
                     .when(renaming, |d| d.hidden())
                     .when(!hidden, |d| crate::ui::hover_reveal(d, "part-row"))
                     .cursor_pointer()
@@ -6818,7 +6818,7 @@ impl PartStudioView {
                 let v = view.clone();
                 let eye = div()
                     .id(SharedString::from(format!("cpl-eye-{key}")))
-                    .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
+                    .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, noshape_ui::eye_size(16.).into(), cx)))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(eye_tip))
                     .on_click(move |_, _, cx| {
@@ -7960,7 +7960,7 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id(SharedString::from(format!("feat-eye-{}", f.id)))
-                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx)))
+                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::spaced(11.), crate::assets::icon(if hidden { "eye-off" } else { "eye" }, noshape_ui::eye_size(16.).into(), cx)))
                         .debug_selector({
                             let id = f.id;
                             move || format!("feat-eye-{id:?}")

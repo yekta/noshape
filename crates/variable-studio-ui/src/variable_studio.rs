@@ -845,7 +845,8 @@ fn invalid_name(typed: &str) -> bool {
 }
 
 fn cell_div(c: usize) -> Div {
-    div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+    let cell = div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control()));
+    if c == 3 { noshape_ui::last_cell(cell, col_w(3)) } else { cell }
 }
 
 /// A variable table's "Variable type" cell: the type 7 px in, a ▾ in the text
@@ -1493,6 +1494,7 @@ impl VariableStudioView {
                         div()
                             .id(("vs-desc", i))
                             .relative()
+                            .map(|d| noshape_ui::last_cell(d, col_w(3)))
                             .map(|d| crate::ui_script::mark(d, || format!("var_cell:{var}:Description")))
                             .child(desc_cell)
                             .when(cfg_desc, |d| d.child(variable_config::configured_outline()))
@@ -1736,6 +1738,7 @@ impl VariableStudioView {
                         .border_l_1()
                         .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                         .map(noshape_ui::table_top)
+                        .map(noshape_ui::wide_row)
                         .bg(pal.table_header)
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::bold())

@@ -261,7 +261,7 @@ fn whats_new(window: &mut Window, cx: &mut App) {
                     .pb(noshape_ui::spaced(12.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .child(v_flex().gap(noshape_ui::spaced(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
+                    .child(v_flex().map(noshape_ui::bare_text).gap(noshape_ui::spaced(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
             )
             .footer(
                 os::modal_footer()

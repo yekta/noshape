@@ -3037,7 +3037,7 @@ fn confirm_override_policy(view: Entity<ReleaseDialog>, window: &mut Window, cx:
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Release and override company policy", 600.)
-            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("Your company requires approvers for Releases, but as an administrator you can override this setting and release the Release candidate immediately.")))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("Your company requires approvers for Releases, but as an administrator you can override this setting and release the Release candidate immediately.")))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Release"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 if view.update(cx, |t, cx| t.commit(cx)) {
@@ -3053,7 +3053,7 @@ fn confirm_reject_override(view: Entity<ReleaseDialog>, window: &mut Window, cx:
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Reject and override other approvers", 600.)
-            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("As creator of this release you can override all other approvers and reject this Release candidate immediately.")))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("As creator of this release you can override all other approvers and reject this Release candidate immediately.")))
             .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reject", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let done = view.update(cx, |t, cx| {
@@ -3072,7 +3072,7 @@ fn confirm_discard(view: Entity<ReleaseDialog>, window: &mut Window, cx: &mut Ap
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Discard Release candidate", 600.)
-            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("The Release candidate will be discarded and all items will be returned to their initial states.")))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("The Release candidate will be discarded and all items will be returned to their initial states.")))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Discard"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.discard(cx));
@@ -3091,7 +3091,7 @@ fn confirm_delete_draft(doc: Entity<DocModel>, name: String, window: &mut Window
         // (Over the draft's dialog, which draws after it: pinned, the frame's state.)
         crate::ui_script::note_dialog_pinned(|| serde_json::json!({ "kind": "modal", "title": "Delete release candidate draft?", "fields": [], "buttons": ["Delete", "Cancel"] }));
         os::modal(dialog, "Delete release candidate draft?", 600.)
-            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child(StyledText::new(text).with_highlights([(bold, noshape_ui::bold().into())]))))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child(StyledText::new(text).with_highlights([(bold, noshape_ui::bold().into())]))))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let r = doc.update(cx, |doc, cx| {

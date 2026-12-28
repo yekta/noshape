@@ -388,7 +388,7 @@ impl VisibilityDialog {
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .map(noshape_ui::menu_row)
-                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_choice())))
+                    .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_choice()))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         act(this);
                         cx.notify();

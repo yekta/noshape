@@ -2234,7 +2234,7 @@ impl SelectItemPanel {
                         .border_1()
                         .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::input_box)
-                        .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&url, placeholder, cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::typed_side(6.))),
+                        .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&url, placeholder, cx).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::typed_side(6.)))),
                 )
                 .child(
                     div()

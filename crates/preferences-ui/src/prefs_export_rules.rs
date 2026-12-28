@@ -153,6 +153,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
                 .text_color(pal.text)
+                .map(noshape_ui::bare_text)
                 .child(tr(t))
                 .child(div().id(id).child(crate::assets::icon("help-gray", 18., cx)).tooltip(crate::ui::tooltip(tr(tip))))
         };
@@ -268,8 +269,8 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                     .child(label("Convention", "Create a file naming convention template to use when exporting applicable objects. Use template placeholder expressions of the form ${propertyName} to include an active metadata property in your naming convention. All properties must be valid and active and will be highlighted in blue, while invalid or inactive properties will be highlighted in red.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
                     .child(field_box)
                     // Live er-902: 14 px body text right under the field.
-                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
-                    .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(tr(e)))),
+                    .child(div().map(noshape_ui::bare_text).h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
+                    .when_some(error, |d, e| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(tr(e)))),
             )
             .footer(
                 os::modal_footer()

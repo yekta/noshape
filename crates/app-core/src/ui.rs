@@ -1121,12 +1121,16 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
 
 /// A dialog's checkbox, or switch: a row at least 27 px high (live DOM). Add `.on_click`.
 pub fn os_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
-    os_checkbox_focused(id, label.into(), on, false)
+    let label: SharedString = label.into();
+    if label.is_empty() && noshape_ui::switches() {
+        return noshape_ui::toggle_alone(id, on);
+    }
+    os_checkbox_focused(id, label, on, false)
 }
 
 /// [`os_checkbox`] with keyboard focus (feature dialogs; live feel/mirror 35, Merge with all just clicked).
 pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool) -> Stateful<Div> {
-    noshape_ui::toggle(id, label, on, focused, noshape_ui::State::Idle).min_h(px(noshape_ui::t().size.row.max(27.)))
+    noshape_ui::toggle(id, label, on, focused, noshape_ui::State::Idle).when(!noshape_ui::switches(), |d| d.min_h(px(noshape_ui::t().size.row.max(27.))))
 }
 
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;
@@ -1549,7 +1553,7 @@ pub fn row_eye(id: impl Into<ElementId>, hidden: bool, room: impl Into<Pixels>, 
         let eye = noshape_ui::icon_square(Button::new(id).icon(Icon::empty().path(sign)).ghost().xsmall(), 20., 20.);
         return eye.when_some(tip, |b, tip| b.tooltip(tip)).on_click(on_click).into_any_element();
     }
-    let sign = svg().path(sign).size(noshape_ui::glyph_step(14.)).text_color(p().text);
+    let sign = svg().path(sign).size(noshape_ui::eye_size(14.)).text_color(p().text);
     noshape_ui::row_end(div().id(id), px(0.), room, sign).when_some(tip, |d, t| d.tooltip(tooltip(t))).on_click(on_click).into_any_element()
 }
 

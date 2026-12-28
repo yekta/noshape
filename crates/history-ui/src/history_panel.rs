@@ -579,7 +579,7 @@ fn confirm_delete_workspace(view: Entity<HistoryPanel>, b: BranchId, name: Strin
             None => format!("This will delete workspace {name}."),
         };
         os::modal(dialog, "Delete workspace?", 600.)
-            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), noshape_ui::bold().into())]))))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), noshape_ui::bold().into())]))))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.delete_workspace(b, n.clone(), cx));
@@ -1120,7 +1120,7 @@ pub(crate) fn version_name_bad(name: &str) -> bool {
 
 fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, open: Option<Rc<std::cell::Cell<bool>>>, bad: bool, cx: &App) -> AnyElement {
     let pal = p();
-    let label = |t: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.to_string());
+    let label = |t: &str| div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.to_string());
     let name_input = os::modal_input(Some("Name"), name, cx);
     os::note_modal_input(Some("Description"), &desc.read(cx).value());
     os::modal_body()
@@ -1128,7 +1128,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
         .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(noshape_ui::length::pane()).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
         // The name rule (live ws-1118 b2, docver-1121): a red line under the field, both Create buttons off.
         .when(bad, |d| {
-            d.child(div().mt(noshape_ui::spaced(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
+            d.child(div().map(noshape_ui::bare_text).mt(noshape_ui::spaced(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
         })
         .child(v_flex().map(noshape_ui::tab_leaves).gap(noshape_ui::room(2.)).child(h_flex().gap(noshape_ui::room(8.)).child(label("Description:")).child(div().text_size(noshape_ui::text_step(14.)).child("(Maximum of 10000 characters)"))).child(noshape_ui::page_input(Textarea::new(desc).h(noshape_ui::text_line(96.)).text_size(noshape_ui::text_step(14.)), false)))
         .when_some(open, |d, open| {

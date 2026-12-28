@@ -1633,7 +1633,7 @@ impl StartView {
                 .child(
                     os::modal_body()
                         .child(
-                            h_flex()
+                            h_flex().map(noshape_ui::bare_text)
                                 .gap(noshape_ui::room(10.))
                                 .text_size(noshape_ui::text_step(14.))
                                 .child(div().font_weight(noshape_ui::bold()).text_color(pal.text).child(count))
@@ -1726,7 +1726,7 @@ impl StartView {
             os::modal_doc_page(dialog, "Delete forever?", 598.)
                 .child(
                     os::modal_body()
-                        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
+                        .child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
                         .child(Self::selection_box(&[(PathBuf::new(), item.name.clone(), item.folder)], cx)),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Delete forever", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
@@ -1756,7 +1756,7 @@ impl StartView {
             let pal = p();
             let view = view.clone();
             os::modal_doc_page(dialog, "Empty trash?", 598.)
-                .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("This will permanently delete all items from your trash; you can't undo this action.")))
+                .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("This will permanently delete all items from your trash; you can't undo this action.")))
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Empty trash", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, window, cx| {
                     view.update(cx, |this, cx| {
@@ -1872,7 +1872,7 @@ impl StartView {
         window.open_dialog(cx, move |dialog, _, cx| {
             let pal = p();
             os::modal_doc_page(dialog, title.clone(), 598.)
-                .child(os::modal_body().gap(noshape_ui::room(12.)).children(problems.iter().map(|t| div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(t.clone()))))
+                .child(noshape_ui::modal_words_body().gap(noshape_ui::room(12.)).children(problems.iter().map(|t| div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(t.clone()))))
                 .footer(os::modal_footer().child(os::modal_cancel(os::cancel_button("close", "Close", cx))))
         });
     }
@@ -2274,7 +2274,7 @@ impl StartView {
             }
             (Some(_), Some(d)) if panel == DocPanel::Properties => match &self.props {
                 Some(pe) => {
-                    let label = |t: &'static str, required: bool| h_flex().h(noshape_ui::sm(26.)).items_end().pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_label).child(t).when(required, |d| d.child(div().ml(noshape_ui::room(4.)).text_color(noshape_ui::role::text_invalid()).child("*")));
+                    let label = |t: &'static str, required: bool| h_flex().h(noshape_ui::sm(26.)).items_end().pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_name).child(t).when(required, |d| d.child(div().ml(noshape_ui::room(4.)).text_color(noshape_ui::role::text_invalid()).child("*")));
                     let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).px(noshape_ui::field_side(10.)).map(noshape_ui::input_box).flex().items_center().child(el);
                     // In the new look only the box keeps room beside the text, as beside a dropdown's value.
                     let typed = |st: &Entity<InputState>| Input::new(st).appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::floating(), |i| i.px(px(0.))).into_any_element();
@@ -2382,7 +2382,7 @@ impl StartView {
                                     .border_color(noshape_ui::role::border_control())
                                     .rounded_l(noshape_ui::corner(4.))
                                     .map(noshape_ui::input_box)
-                                    .child(div().flex_1().child(crate::os_ui::cleared(Input::new(&self.history_search)).appearance(false).text_size(noshape_ui::text_step(14.)).h(noshape_ui::sm(28.)).px(noshape_ui::typed_side(6.))))
+                                    .child(div().flex_1().child(crate::os_ui::cleared_before(Input::new(&self.history_search).appearance(false).text_size(noshape_ui::text_step(14.)).h(noshape_ui::sm(28.)).px(noshape_ui::typed_side(6.)))))
                                     // ▾: the filter panel (live documents/117).
                                     .child(
                                         div()
@@ -2910,7 +2910,7 @@ impl StartView {
                                         .flex_1()
                                         .h_full()
                                         .map(|d| noshape_ui::start_search(d, search_focused))
-                                        .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).debug_selector(|| "search-field".into()).children(sign).child(crate::os_ui::cleared(Input::new(&self.search)).text_size(noshape_ui::text_step(14.)).appearance(false).small().h(noshape_ui::sm(26.)).clear_blurs().pl(input_left))))
+                                        .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).debug_selector(|| "search-field".into()).children(sign).child(crate::os_ui::cleared_before(Input::new(&self.search).text_size(noshape_ui::text_step(14.)).appearance(false).small().h(noshape_ui::sm(26.)).clear_blurs().pl(input_left)))))
                                         .child(
                                             div()
                                                 .id("adv-caret")
@@ -5507,7 +5507,7 @@ fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl
                                 .child(Input::new(&state).appearance(false).text_size(noshape_ui::text_step(14.)).px(noshape_ui::typed_side(0.))),
                         )
                     })
-                    .when_some(hint.clone(), |d, h| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(p().text_muted).child(h)))
+                    .when_some(hint.clone(), |d, h| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(12.)).text_color(p().text_muted).child(h)))
                     .when_some(labels.clone().zip(label_search.clone()), |d, (l, st)| d.child(div().pt(noshape_ui::room(6.)).child(os::field_label("Document labels"))).child(l.render(&st, window, cx)))
                     .when_some(location.clone(), |d, loc| d.child(div().pt(noshape_ui::room(6.)).child(os::field_label(loc.0))).child(loc.1.render(cx))),
             )

@@ -325,7 +325,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                     .gap(noshape_ui::spaced(12.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .child(div().child(intro))
+                    .child(div().map(noshape_ui::bare_text).child(intro))
                     .child(list)
                     .when(none_found, |d| d.child(noshape_ui::empty_line(div().text_color(pal.text_muted)).child("No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…"))),
             )

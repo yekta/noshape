@@ -117,7 +117,11 @@ impl Ruler {
                 areas.iter().any(|(n, tip)| n == "placed-tooltip" && (tip.origin.x - place.origin.x).abs() < px(0.6) && (tip.origin.y - place.origin.y).abs() < px(0.6) && (tip.size.width - place.size.width).abs() < px(0.6))
             };
             // The card it stands on: a page's boxes behind a dialog, or under its end, are no fields of its.
-            let holds = |q: &&Quad| q.bounds.left().0 / scale <= left && q.bounds.right().0 / scale >= right && q.bounds.top().0 / scale <= f32::from(name.top()) && q.bounds.bottom().0 / scale > end + 14.;
+            // A dialog's (60 px and more) may end right under the name, where the rest is scrolled away.
+            let holds = |q: &&Quad| {
+                let [l, r, t, b] = [q.bounds.left(), q.bounds.right(), q.bounds.top(), q.bounds.bottom()].map(|v| v.0 / scale);
+                l <= left && r >= right && t <= f32::from(name.top()) && (b > end + 14. || (b - t >= 60. && b >= end))
+            };
             let card = quads.iter().filter(|q| !q.background.is_transparent()).filter(holds).max_by_key(|q| q.order);
             // The first box under it: further away than half a row is the next setting's.
             let below = quads.iter().filter(drawn).filter(|q| card.is_none_or(|c| q.order > c.order && q.bounds.top() < c.bounds.bottom())).filter(|q| !tooltip(q)).filter(|q| q.bounds.left().0 / scale < right && q.bounds.right().0 / scale > left && q.bounds.size.height.0 / scale > 17.5);
@@ -245,6 +249,10 @@ impl Ruler {
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
         self.measure_source_lines(&quads, scale, &names, what);
+        let bar = names.iter().find(|(n, _)| n == "toolbar-card").and_then(|(_, card)| {
+            let drawn = quads.iter().find(|q| !q.background.is_transparent() && (q.bounds.map(|v| px(v.0 / scale)).origin.y - card.origin.y).abs() < px(0.1) && (q.bounds.size.width.0 / scale - f32::from(card.size.width)).abs() < 0.1)?;
+            Some((*card, drawn.corner_radii.top_left.0 / scale))
+        });
         for q in quads {
             let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
             let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
@@ -262,7 +270,20 @@ impl Ruler {
             if self.steps.iter().any(|&(h, r)| (is(h, height) || is(h - self.gap, height)) && (round || is(r, radius)) || segment(h, r) || around(h, r)) {
                 continue;
             }
+            // A table's first row has the table's top line over it.
+            let over = q.border_widths.top.0 / scale;
+            if radius == 0. && over > 0. && q.border_widths.bottom.0 > 0. && self.steps.iter().any(|&(h, _)| is(h, height - over)) {
+                continue;
+            }
             let place = q.bounds.map(|v| px(v.0 / scale));
+            // In the toolbar's middle a button's corners follow the bar's: its corner less the room over the button.
+            let follows = |(card, corner): &(Bounds<Pixels>, f32)| {
+                let room = f32::from(place.origin.y - card.origin.y);
+                card.contains(&place.center()) && is(room, f32::from(card.bottom() - place.bottom())) && is(corner - room, radius)
+            };
+            if self.steps.iter().any(|&(h, _)| is(h, height)) && bar.as_ref().is_some_and(follows) {
+                continue;
+            }
             let far = |b: &Bounds<Pixels>| {
                 f32::from((b.origin.x - place.origin.x).abs() + (b.origin.y - place.origin.y).abs() + (b.size.height - place.size.height).abs() + (b.size.width - place.size.width).abs())
             };
@@ -271,8 +292,9 @@ impl Ruler {
             if near == "placed-tooltip~0" {
                 continue;
             }
-            // The toolbar stands around its buttons: their corner and the room it leaves them.
-            if near == "toolbar-card~0" && self.steps.iter().any(|&(h, r)| height > h && is((height - h) / 2., radius - r)) {
+            // The toolbar stands around its buttons, whose corner is one of the five sizes'.
+            let buttons = |h: f32| height > h && self.steps.iter().any(|&(_, r)| is(radius - (height - h) / 2., r));
+            if near == "toolbar-card~0" && self.steps.iter().any(|&(h, _)| buttons(h)) {
                 continue;
             }
             let at = format!("{what} {near} at {:.0},{:.0}", f32::from(place.origin.x), f32::from(place.origin.y));

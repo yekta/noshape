@@ -655,6 +655,11 @@ pub fn under_name(own: f32, mark: f32, gap: f32) -> Pixels {
     if floating() { px(mark) + room(gap) } else { px(own) }
 }
 
+/// [`under_name`] under a [`page_check`], whose name also stands in from the edge of the row that lights up.
+pub fn under_check(own: f32, mark: f32, gap: f32) -> Pixels {
+    if floating() { under_name(own, mark, gap) + text_inset() } else { px(own) }
+}
+
 /// A dot inside a line or a round box: one of the theme's two in the new look, `own` points in Classic.
 pub fn dot(own: f32) -> Pixels {
     let glyph = &t().glyph;
@@ -708,6 +713,11 @@ pub fn glyph_step(own: f32) -> Pixels {
         _ if own < 18. => glyph.lg,
         _ => glyph.xl,
     })
+}
+
+/// The eye at the end of a list's row: one size in every list, `own` in Classic.
+pub fn eye_size(own: f32) -> Pixels {
+    if floating() { px(t().glyph.lg) } else { px(own) }
 }
 
 /// The height of a dialog's last line, which holds only its help mark: an xs item and the least room.

@@ -90,7 +90,7 @@ fn labelled_with(label: &str, control: impl IntoElement, beside: Option<AnyEleme
     let name = crate::ui_script::in_section(label);
     // The mark on the control alone (a row's child is as wide as its content).
     let row = h_flex().gap(noshape_ui::room(5.)).child(crate::ui_script::mark(div().child(control), || format!("field:{name}"))).children(beside);
-    v_flex().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).map(noshape_ui::page_label).child(tr(label))).child(row)
+    v_flex().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).map(noshape_ui::page_name).child(tr(label))).child(row)
 }
 
 /// A 250 × 34 browser select, or its greyed look when `enabled` is false.
@@ -246,7 +246,7 @@ impl EnvProfilePrefsView {
                         .gap(noshape_ui::room(2.))
                         .child(os::input_h(os::modal_input(None, &name, cx), noshape_ui::md(34.).into()))
                         // Dark: Bootstrap's invalid-feedback #ff6b6b (live dk-pref-create-profile-dialog).
-                        .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::prefs_invalid()).child(tr(e)))),
+                        .when_some(error, |d, e| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::prefs_invalid()).child(tr(e)))),
                 )
                 .footer(
                     os::modal_footer()
@@ -279,7 +279,7 @@ impl EnvProfilePrefsView {
             let body = crate::i18n::tr("This will permanently delete profile __name__ from your preferences and cannot be restored.");
             let (before, after) = body.split_once("__name__").unwrap_or((body.as_str(), ""));
             os::modal_doc_page(dialog, tr("Delete profile?"), 600.)
-                .child(os::modal_body().child(div().child(before.to_string()).child(div().font_weight(noshape_ui::bold()).child(profile.clone())).child(after.to_string()).flex().flex_wrap()))
+                .child(noshape_ui::modal_words_body().child(div().child(before.to_string()).child(div().font_weight(noshape_ui::bold()).child(profile.clone())).child(after.to_string()).flex().flex_wrap()))
                 .footer(os::modal_footer().child(os::modal_ok(os::primary_button("env-delete-ok", tr("OK")))).child(os::modal_cancel(os::cancel_button("env-delete-cancel", tr("Cancel"), cx))))
                 .on_ok(move |_, _, cx| {
                     let mut prefs = ListPrefs::load();
@@ -530,7 +530,7 @@ impl Render for UpdatesPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(noshape_ui::under_name(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(note_grey()).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
+                .child(div().pl(noshape_ui::under_check(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(note_grey()).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
 }

@@ -201,9 +201,20 @@ pub fn filter_field(typed: &Entity<gpui_kit::component::input::InputState>, clea
     search_row("filter", if cleared { clears(input, 0., noshape_ui::t().search.right) } else { input }, None, cx)
 }
 
-/// `input` with a cross that empties it once something is typed, in a field with a line around it.
+/// `input` with a cross that empties it once something is typed, at the end of a [`noshape_ui::input_box`].
 pub fn cleared(input: gpui_kit::component::input::Input) -> gpui_kit::component::input::Input {
-    clears(input, noshape_ui::t().size.border, 0.)
+    clears_boxed(input, noshape_ui::t().space.xs)
+}
+
+/// [`cleared`] in a field with a line around it that has another button behind the cross.
+pub fn cleared_before(input: gpui_kit::component::input::Input) -> gpui_kit::component::input::Input {
+    clears_boxed(input, 0.)
+}
+
+fn clears_boxed(input: gpui_kit::component::input::Input, room: f32) -> gpui_kit::component::input::Input {
+    let size = &noshape_ui::t().size;
+    let input = clears(input, size.border, room);
+    if noshape_ui::floating() { input.h(px(size.control - 2. * size.border)).pr(px(0.)) } else { input }
 }
 
 fn clears(input: gpui_kit::component::input::Input, edge: f32, room: f32) -> gpui_kit::component::input::Input {
@@ -434,13 +445,13 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
 /// A dialog's checkbox, or switch. Add `.on_click`.
 pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
-    crate::ui_script::mark(checkbox_with(id, label.clone().into_any_element(), on), || format!("checkbox:{label}"))
+    crate::ui_script::mark(checkbox_with(id, (!label.is_empty()).then(|| label.clone().into_any_element()), on), || format!("checkbox:{label}"))
 }
 
 /// [`checkbox`] whose row carries the mark itself.
 pub fn plain_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
-    checkbox_with(id, label.into_any_element(), on)
+    checkbox_with(id, Some(label.into_any_element()), on)
 }
 
 /// A feature-style dialog's checkbox parameter: its tooltip is its name (live hm1222-userflow5 s70, "Offset").
@@ -488,18 +499,21 @@ pub fn note_modal_select(label: &str, value: &str) {
 
 /// [`checkbox`] labelled with user-authored text (a label's name).
 pub fn user_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
-    checkbox_with(id, crate::ui::user_text(label).into_any_element(), on)
+    checkbox_with(id, Some(crate::ui::user_text(label).into_any_element()), on)
 }
 
-fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> Stateful<Div> {
+fn checkbox_with(id: impl Into<ElementId>, label: Option<AnyElement>, on: bool) -> Stateful<Div> {
     let id: ElementId = id.into();
     let selector = id.clone();
-    noshape_ui::modal_toggle(id, label, on)
-        .debug_selector(move || selector.to_string())
+    let row = match label {
+        None if noshape_ui::switches() => noshape_ui::toggle_alone(id, on),
+        label => noshape_ui::modal_toggle(id, label.unwrap_or_else(|| SharedString::default().into_any_element()), on),
+    };
+    row.debug_selector(move || selector.to_string())
         // A click gives it the keyboard, as a browser's checkbox (live ver-branch-no-open); in a dialog Enter and Esc
         // stay the dialog's (its key context is above).
         .focusable()
-        .min_h(px(noshape_ui::t().size.row.max(27.)))
+        .when(!noshape_ui::switches(), |d| d.min_h(px(noshape_ui::t().size.row.max(27.))))
 }
 
 /// Chrome's native checkbox box (13 px, `#0075ff` when checked): the Preferences pages' checkboxes and the drawing

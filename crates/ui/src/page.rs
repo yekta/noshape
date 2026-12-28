@@ -57,7 +57,7 @@ pub fn page_section_name<E: Styled>(name: E) -> E {
     if !floating() {
         return name;
     }
-    name.text_size(px(t().start.title)).font_weight(FontWeight(t().start.title_weight)).text_color(paint(t().text.primary))
+    bare_text(name).text_size(px(t().start.title)).font_weight(FontWeight(t().start.title_weight)).text_color(paint(t().text.primary))
 }
 
 /// The room above or below a section's name, `own` in Classic.
@@ -216,14 +216,36 @@ pub fn page_label<E: Styled>(name: E) -> E {
     if floating() { name.text_size(px(t().font.size.body)).text_color(paint(t().text.primary)) } else { name }
 }
 
-/// A check box's line, the same height, gap and text on every page. Comes after what the line has in Classic.
-pub fn page_check<E: Styled>(line: E) -> E {
-    if floating() { page_label(line).h_auto().min_h(px(t().size.control_small)).gap(px(t().space.sm)) } else { line }
+/// Text (or an icon) with no shape of its own: it starts where the text in the fields and buttons above and below it
+/// does. Room it already has stays.
+pub fn bare_text<E: Styled>(mut text: E) -> E {
+    if text.style().padding.left.is_some() { text } else { text.pl(crate::text_bare_text()) }
+}
+
+/// [`page_label`] over a field.
+pub fn page_name<E: Styled>(name: E) -> E {
+    if floating() { bare_text(page_label(name)) } else { name }
+}
+
+/// A check box's line, the same height, gap and text on every page: a button as a whole, which lights up under the
+/// pointer. Comes after what the line has in Classic.
+pub fn page_check(line: Stateful<Div>) -> Stateful<Div> {
+    crate::toggle::lit(page_check_off(line))
+}
+
+/// [`page_check`] that can't be clicked.
+pub fn page_check_off<E: Styled>(line: E) -> E {
+    if !floating() {
+        return line;
+    }
+    let t = t();
+    let line = page_label(line).h_auto().min_h(px(t.size.row + t.size.item_gap)).gap(px(t.space.sm)).px(crate::text_bare_text()).rounded(px(t.size.md.radius));
+    crate::apart_down(line, 0.)
 }
 
 /// A line that explains a setting.
 pub fn page_note<E: Styled>(note: E) -> E {
-    if floating() { note.text_size(px(t().font.size.label)).text_color(paint(t().text.secondary)) } else { note }
+    if floating() { bare_text(note).text_size(px(t().font.size.label)).text_color(paint(t().text.secondary)) } else { note }
 }
 
 /// A word that marks a command, a setting or a part ("beta", "In progress"): a [`badge`] in the accent's pale tone.

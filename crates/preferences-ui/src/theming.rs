@@ -240,7 +240,7 @@ impl ThemingPrefsView {
                     .gap(noshape_ui::room(8.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(p().text)
-                    .map(noshape_ui::page_check)
+                    .map(if enabled { noshape_ui::page_check } else { noshape_ui::page_check_off })
                     .child(noshape_ui::page_radio(on, || radio(on)))
                     .child(label)
                     .children(extra)
@@ -253,7 +253,7 @@ impl ThemingPrefsView {
             )
             .child(
                 div()
-                    .pl(noshape_ui::under_name(22., 14., 8.))
+                    .pl(noshape_ui::under_check(22., 14., 8.))
                     .pt(noshape_ui::room(2.))
                     .text_size(noshape_ui::text_step(12.))
                     .text_color(crate::prefs_general::note_grey())
@@ -375,7 +375,7 @@ impl Render for ThemingPrefsView {
             })
             .collect();
         crate::ui_script::set_section("Theming");
-        let part = |title: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(p().text).map(noshape_ui::page_label).child(tr(title));
+        let part = |title: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(p().text).map(noshape_ui::page_name).child(tr(title));
         let folder = h_flex().child(
             div()
                 .id("pref-themes-folder")

@@ -606,7 +606,7 @@ pub fn table_name<E: Styled>(bar: E) -> E {
     if !floating() {
         return bar;
     }
-    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.))
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).px(px(0.))
 }
 
 /// The first row of a table under its [`table_name`]: as wide as its cells, with the table's top line, so every line
@@ -835,6 +835,34 @@ pub fn foot_item<E: Styled + InteractiveElement>(row: E) -> E {
 pub fn pane_tables<E: Styled>(tables: E, left: f32) -> E {
     let pad = t().form.pad;
     if floating() { tables.pl(px(pad - left)).pr(px(pad)) } else { tables }
+}
+
+/// A part of a side panel that Classic draws over the room beside it, `own` px, up to the panel's edge: in the new look
+/// the panel's [`pane_tables`] room is beside everything in it.
+pub fn pane_flush<E: Styled>(part: E, own: f32) -> E {
+    if floating() { part } else { part.mx(spaced(-own)) }
+}
+
+/// [`page_foot`] of a side panel, `left` px from its edge already: its line and its buttons end where the tables do.
+pub fn tables_foot<E: Styled + ParentElement>(bar: E, left: f32) -> E {
+    if !floating() {
+        return bar;
+    }
+    let line = line_between(px(t().form.pad)).left(px(t().form.pad - left)).top_0().debug_selector(|| "tables-foot-line".into());
+    pane_tables(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)), left).child(line)
+}
+
+/// The first row of a table that is at least as wide as its panel.
+pub fn wide_row<E: Styled>(row: E) -> E {
+    if floating() { row.min_w_full() } else { row }
+}
+
+/// A cell of such a table's last column, `own` px wide, or what holds one: it takes the room the others leave.
+pub fn last_cell<E: Styled>(cell: E, own: f32) -> E {
+    if !floating() {
+        return cell;
+    }
+    cell.w_full().min_w(px(own)).flex_basis(px(own)).flex_grow(1.).flex_shrink_0()
 }
 
 /// A page's own ✓ button in the colours of a dialog's.

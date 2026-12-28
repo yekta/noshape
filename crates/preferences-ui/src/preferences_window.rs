@@ -478,7 +478,7 @@ impl PreferencesView {
         // Onshape: a Bootstrap modal near the top.
         window.open_dialog(cx, |dialog, _, cx| {
             os::modal(dialog, "Reset shortcuts to defaults?", 600.)
-                .child(os::modal_body().child("Are you sure you want to reset all keyboard shortcuts to default values?"))
+                .child(noshape_ui::modal_words_body().child("Are you sure you want to reset all keyboard shortcuts to default values?"))
                 .footer(os::modal_footer().child(os::modal_ok(os::primary_button("kb-reset-all-ok", "Reset"))).child(os::modal_cancel(os::cancel_button("kb-reset-all-cancel", "Cancel", cx))))
                 .on_ok(|_, window, cx| {
                     shortcuts::update(cx, |s| s.reset_all());

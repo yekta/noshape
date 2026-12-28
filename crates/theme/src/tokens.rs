@@ -422,6 +422,8 @@ tokens! {
         pad: f32,
         gap: f32,
         bottom: f32,
+        /// How much further in than a button or a field bare text stands: titles, names, notes, a switch's label.
+        text_inset: f32,
         /// How far a row reaches into `pad`.
         bleed: f32,
         /// Room above a selection field, and under the last one before another setting.

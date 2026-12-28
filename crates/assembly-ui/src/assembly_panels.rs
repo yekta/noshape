@@ -6103,7 +6103,7 @@ impl AssemblyView {
                         .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::input_box)
                         .relative()
-                        .children(self.ui.insert_url.clone().map(|st| crate::ui_script::mark(div().child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, self.ui.insert_url_ph.clone(), cx)).appearance(false).text_size(noshape_ui::text_step(13.33)).h(noshape_ui::item_height(28.)).pl(noshape_ui::spaced(7.))), || "field:Search or paste URL".to_string()))),
+                        .children(self.ui.insert_url.clone().map(|st| crate::ui_script::mark(div().child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, self.ui.insert_url_ph.clone(), cx).appearance(false).text_size(noshape_ui::text_step(13.33)).h(noshape_ui::item_height(28.)).pl(noshape_ui::spaced(7.)))), || "field:Search or paste URL".to_string()))),
                 )
                 .child(
                     div()

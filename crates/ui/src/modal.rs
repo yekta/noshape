@@ -77,9 +77,9 @@ pub fn modal_word<E: Styled>(word: E, lead: bool) -> E {
     word.text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy))
 }
 
-/// The room at a dialog's sides, its title's.
+/// The room at a dialog's sides, beside its fields and buttons.
 pub fn modal_side(own: f32) -> Pixels {
-    px(if floating() { t().modal.left } else { own })
+    px(if floating() { t().modal.pad } else { own })
 }
 
 /// Beside a list in a modal whose rows leave `own` themselves, so that they start where its title does.
@@ -101,6 +101,11 @@ pub fn modal_body() -> Div {
     div().flex().flex_col().px(px(look.pad)).pt(px(look.top)).pb(px(look.bottom)).gap(px(look.gap)).text_size(px(look.text)).text_color(paint(t.text.primary))
 }
 
+/// [`modal_body`] of a dialog that only says something: its text starts under the title.
+pub fn modal_words_body() -> Div {
+    modal_body().px(px(t().modal.pad + t().form.text_inset))
+}
+
 /// Its buttons, at the right end.
 pub fn modal_footer() -> Div {
     let t = t();
@@ -111,7 +116,7 @@ pub fn modal_footer() -> Div {
 /// The name over a field of it.
 pub fn modal_name() -> Div {
     let look = &t().modal;
-    div().text_size(px(look.text)).font_weight(FontWeight(look.name_weight)).text_color(paint(t().text.primary))
+    div().pl(crate::text_inset()).text_size(px(look.text)).font_weight(FontWeight(look.name_weight)).text_color(paint(t().text.primary))
 }
 
 /// The name over a field that must be filled: a red star, and once `missing` says what is wrong, its name red too.
@@ -123,6 +128,7 @@ pub fn needed_name(name: impl Into<SharedString>, needed: bool, missing: Option<
     let red = paint(t.text.invalid);
     let ink = if missing.is_some() { red } else { paint(t.text.primary) };
     line(t.space.sm)
+        .pl(crate::text_inset())
         .child(line(t.space.xs).text_size(px(t.font.size.body)).font_weight(semibold()).text_color(ink).child(name.into()).when(needed, |d| d.child(div().text_color(red).child("*"))))
         .when_some(missing, |d, why| d.child(div().text_size(px(t.font.size.label)).text_color(red).child(why)))
 }

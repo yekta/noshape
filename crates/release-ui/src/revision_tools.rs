@@ -67,7 +67,7 @@ impl RevisionToolsView {
                 .child(
                     os::modal_body()
                         .child(crate::ui::alert(crate::ui::AlertKind::Warning).py(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).child(crate::assets::icon("warning", 18., cx)).child("This action cannot be undone."))
-                        .child(div().pt(noshape_ui::room(6.)).text_color(pal.text).child("Resetting the part number type of a releasable object will mark all previous revisions as obsolete and re-releasable. Revision history will still be visible for any previous revisions.")),
+                        .child(div().map(noshape_ui::bare_text).pt(noshape_ui::room(6.)).text_color(pal.text).child("Resetting the part number type of a releasable object will mark all previous revisions as obsolete and re-releasable. Revision history will still be visible for any previous revisions.")),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reset part number type", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, _, cx| {

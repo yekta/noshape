@@ -1,4 +1,4 @@
-use crate::{Glyph, State, floating, focus::ring_around, glyph, line, paint, shadow, t};
+use crate::{Glyph, State, apart_down, floating, focus::ring_around, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled, div, px};
 use noshape_theme::BooleanStyle;
@@ -25,17 +25,48 @@ fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focu
     let drop = if modal { 0. } else { t.size.border };
     let row = line(0.).min_h(px(t.size.row)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
-        BooleanStyle::Switch => row.w_full().min_w_0().gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
+        BooleanStyle::Switch => item(row).gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, state)),
         BooleanStyle::Checkbox => row.flex_none().pl(px(t.space.xs)).when(!modal, |d| d.pr(px(t.space.xs))).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state).mt(px(drop))).child(label),
     };
+    let row = if switches() { ring_around(row, focused) } else { row };
     let hover = paint(hover_ink(modal));
-    row.id(id).when(state == State::Idle, |d| d.hover(move |d| d.text_color(hover))).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
+    row.id(id).when(state == State::Idle, |d| if switches() { lit(d) } else { d.hover(move |d| d.text_color(hover)) }).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
+}
+
+/// A row that is a button as a whole: it lights up from the place where buttons and fields start, its text stands
+/// [`text_inset`](crate::text_inset) inside, what is at its end as far from that end as from above.
+fn item<E: Styled>(row: E) -> E {
+    let t = t();
+    let end = (t.size.row - t.size.xs.height) / 2.;
+    apart_down(row, 0.).w_full().min_w_0().min_h(px(t.size.row + t.size.item_gap)).pl(crate::text_inset()).pr(px(end)).rounded(px(t.size.md.radius))
+}
+
+/// Lights an [`item`] up under the pointer and while it is pressed, as a button; Classic's rows don't.
+pub(crate) fn lit(row: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    let (hover, pressed) = (paint(t().state.hover), paint(t().state.pressed));
+    row.hover(move |d| d.bg(hover)).active(move |d| d.bg(pressed))
+}
+
+/// The row that folds a group of settings: an [`item`] like the switches around it.
+pub fn fold_row(row: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    lit(item(row))
+}
+
+/// A [`toggle`] without a label, in a cell of a table: no wider than its switch.
+pub fn toggle_alone(id: impl Into<ElementId>, on: bool) -> Stateful<Div> {
+    line(0.).flex_none().min_h(px(t().size.row)).child(switch(on, State::Idle)).id(id).cursor_pointer()
 }
 
 /// A [`toggle`] that stands in a line with other things: as wide as it is.
 pub fn toggle_inline(row: Stateful<Div>) -> Stateful<Div> {
     match t().boolean.style {
-        BooleanStyle::Switch => row.w_auto().flex_none().pl(px(t().space.xs)),
+        BooleanStyle::Switch => row.w_auto().flex_none(),
         BooleanStyle::Checkbox => row,
     }
 }
@@ -55,7 +86,7 @@ pub fn toggle_room<E: Styled>(around: E) -> E {
 
 /// A switch a screen draws itself: themes whose settings are switches use theirs.
 pub fn page_switch(own: Div, on: bool) -> Div {
-    if switches() { switch(on, false, State::Idle) } else { own }
+    if switches() { switch(on, State::Idle) } else { own }
 }
 
 /// Classic's ring around a mark, over its outline.
@@ -65,7 +96,7 @@ fn ring(corner: f32) -> Div {
     div().absolute().top(px(-out)).left(px(-out)).right(px(-out)).bottom(px(-out)).rounded(px(corner + out)).border(px(out)).border_color(paint(t.boolean.ring))
 }
 
-fn switch(on: bool, focused: bool, state: State) -> Div {
+fn switch(on: bool, state: State) -> Div {
     let t = t();
     let height = t.size.xs.height;
     let knob = height - 2. * t.space.xxs;
@@ -87,7 +118,6 @@ fn switch(on: bool, focused: bool, state: State) -> Div {
         .rounded_full()
         .bg(paint(track))
         .child(div().size(px(knob)).rounded_full().bg(paint(dot)).shadow(shadow(|s| &s.control)))
-        .map(|d| ring_around(d, focused))
 }
 
 fn checkbox(on: bool, focused: bool, state: State) -> Div {

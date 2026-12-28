@@ -51,7 +51,7 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
             .child(
                 os::modal_body()
                     .map(noshape_ui::tab_leaves)
-                    .child(h_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
+                    .child(h_flex().map(noshape_ui::bare_text).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
                     .child({
                         os::note_modal_input(Some("Enter a document description"), &desc_st.read(cx).value());
                         noshape_ui::page_input(Textarea::new(&desc_st).h(noshape_ui::text_line(96.)).text_size(noshape_ui::text_step(14.)), false)
@@ -769,7 +769,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
             let s = state.borrow();
             (s.all_refs, s.details)
         };
-        let moved = v_flex().pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
+        let moved = v_flex().map(noshape_ui::bare_text).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
         let references: Option<AnyElement> = if !ref_names.is_empty() {
             let n = ref_names.len();
             let line = if n == 1 { "1 referenced tab will be moved".to_string() } else { format!("{n} referenced tabs will be moved") };
@@ -781,6 +781,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                     .gap(noshape_ui::spaced(2.))
                     .child(
                         h_flex()
+                            .map(noshape_ui::bare_text)
                             .gap(noshape_ui::spaced(6.))
                             .text_size(noshape_ui::text_step(13.))
                             .child(div().text_color(pal.text_muted).child(line))

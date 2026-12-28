@@ -128,7 +128,7 @@ impl Render for DrawingPrefsView {
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(16.))
-                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_name).child("Background color of model space (imported DWG and DXF files)"))
                     .child(div().mt(noshape_ui::room(9.)).child(select))
                     .child(
                         h_flex().mt(noshape_ui::room(24.)).child(

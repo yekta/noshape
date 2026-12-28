@@ -3249,7 +3249,7 @@ impl FeatureDialog {
         v
     }
 
-    fn render_params(&mut self, specs: &'static [ParamSpec], prefix: Option<(&'static str, usize)>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn render_params(&mut self, specs: &'static [ParamSpec], prefix: Option<(&'static str, usize)>, more: Vec<AnyElement>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let values: ParamValues = match prefix {
             None => self.feature.params.clone(),
             Some((arr, i)) => self.entry_values(arr, i),
@@ -3260,7 +3260,7 @@ impl FeatureDialog {
         let driven = prefix.is_some_and(|(arr, _)| self.ty.params.iter().any(|p| p.id == arr && p.hints.has(Hints::DRIVEN_QUERY) && !p.hints.has(Hints::COLLAPSE_ARRAY_ITEMS)));
         let driver = driven.then(|| specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })).map(|p| p.id)).flatten();
         // Rows with their group depth (indented once the next row is known).
-        let mut rows: Vec<(AnyElement, usize)> = Vec::new();
+        let mut rows: Vec<(AnyElement, usize, bool)> = Vec::new();
         let mut i = 0;
         // Open groups, outermost first: the header and whether it is expanded.
         // Groups nest (Sheet metal model's Selections holds Extrude's
@@ -3407,32 +3407,35 @@ impl FeatureDialog {
                 if prev_query && !is_query {
                     // Live (`os-param-requires-margin`): 5 px under the last
                     // field, inside its group.
-                    rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth)));
+                    rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth, false)));
                 }
                 (prev_query, prev_depth) = (is_query, depth);
-                rows.push((row, depth));
+                rows.push((row, depth, matches!(s.kind, ParamKind::Bool { .. })));
                 if prefix.is_none() && s.id == "name"
                     && let Some(row) = self.render_update_references(window, cx)
                 {
-                    rows.push((row, depth));
+                    rows.push((row, depth, true));
                 }
             }
         }
         // Live (dialogs/mirror, delete-part): a query field ending the
         // dialog keeps its 5 px bottom margin.
         if prev_query && prefix.is_none() {
-            rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth)));
+            rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth, false)));
         }
+        rows.extend(more.into_iter().map(|row| (row, 0, true)));
         // Live (extrude-24, dom/dialog-fillet-partial `os-param-group-indent`):
         // each group level indents its params 20 px with a 1 px `#d7d7d7`
         // guide 8 px in, under the expander; on the group's last row the
         // guide ends in a 10 px foot (`node-indent-line-end`).
         let depths: Vec<usize> = rows.iter().map(|r| r.1).collect();
+        let items: Vec<bool> = rows.iter().map(|r| r.2).collect();
+        let gap = noshape_ui::t().form.gap / if prefix.is_some() { 2. } else { 1. };
         rows.into_iter()
             .enumerate()
-            .map(|(k, (row, depth))| {
+            .map(|(k, (row, depth, item))| {
                 let next = depths.get(k + 1).copied().unwrap_or(0);
-                (0..depth).rev().fold(row, |r, level| {
+                let row = (0..depth).rev().fold(row, |r, level| {
                     div()
                         .relative()
                         .pl(noshape_ui::spaced(20.))
@@ -3440,7 +3443,11 @@ impl FeatureDialog {
                         .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(3.)).bottom_0().w(noshape_ui::spaced(10.)).h(noshape_ui::hairline()).bg(p().border))))
                         .child(r)
                         .into_any_element()
-                })
+                });
+                if !item {
+                    return row;
+                }
+                noshape_ui::form_item(row, gap, k > 0 && items[k - 1], items.get(k + 1).copied().unwrap_or(false))
             })
             .collect()
     }
@@ -3566,7 +3573,7 @@ impl FeatureDialog {
         let form = &noshape_ui::t().form;
         let focus = self.tab_stop("cb:name", cx);
         let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(noshape_ui::spaced(6.)).truncate().child("Update all references"), on, focus.is_focused(window))
-            .rounded(noshape_ui::corner(2.))
+            .when(!noshape_ui::switches(), |d| d.rounded(noshape_ui::corner(2.)))
             .debug_selector(|| "var-update-refs".into())
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 if let Some((_, on)) = &mut this.var_rename {
@@ -3757,6 +3764,7 @@ impl FeatureDialog {
                     // Live: 17.33 px line + 5 px padding each side.
                     .min_h(noshape_ui::sm(self.live_h(LIVE_CHECKBOX_ROW)))
                     .when(noshape_ui::labels_above(), |d| d.flex_row_reverse().justify_end())
+                    .map(noshape_ui::fold_row)
                     .cursor_pointer()
                     .child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color.into() } else { crate::ui::fold_ink(noshape_ui::role::text_label()) })))
                     .child(div().when(!noshape_ui::labels_above(), |d| d.px(noshape_ui::spaced(2.) + px(form.bleed))).py(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
@@ -3835,7 +3843,7 @@ impl FeatureDialog {
                             Some(arrow) => h_flex().w_full().child(label).child(arrow).into_any_element(),
                         };
                         let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), label, on, focus.is_focused(window))
-                            .rounded(noshape_ui::corner(2.))
+                            .when(!noshape_ui::switches(), |d| d.rounded(noshape_ui::corner(2.)))
                             .flex_shrink(1.)
                             .min_w_0()
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, cx)));
@@ -4645,7 +4653,7 @@ impl FeatureDialog {
                             continue;
                         }
                         if open {
-                            let inner = self.render_params(item_specs, Some((arr_id, k)), window, cx);
+                            let inner = self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx);
                             // Clicks inside stay with the entry's own fields.
                             field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
                         }
@@ -4770,7 +4778,7 @@ impl FeatureDialog {
                 for k in self.shown_items(arr_id, items) {
                     let key = format!("{arr_id}.{k}");
                     let closed = self.closed_items.contains(&key);
-                    let inner = if closed { Vec::new() } else { self.render_params(item_specs, Some((arr_id, k)), window, cx) };
+                    let inner = if closed { Vec::new() } else { self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx) };
                     let title = match (s.item_template, values.array(arr_id).get(k)) {
                         (Some(t), Some(it)) => self.item_label(t, it, item_specs, arr_id, k),
                         // No label template: the item's name alone (live iso72-two-curves: two "Curve" entries).
@@ -5482,13 +5490,27 @@ impl Render for FeatureDialog {
         let final_focus = self.tab_stop("final", cx);
         let params: &'static [ParamSpec] = self.ty.params.as_slice();
         self.live_y.set(0.);
-        let mut rows = self.render_params(params, None, window, cx);
-        let footer_pad = if self.feature.type_id == "sketch" { 0. } else { self.live_h(24.5) - 24. };
-        let (extra_rows, footer_extra) = match self.extra.clone() {
+        let (mut switches, footer_extra) = match self.extra.clone() {
             Some(f) => f(window, cx),
             None => (Vec::new(), None),
         };
-        rows.extend(extra_rows);
+        if self.configure_mode {
+            // Live (psb 10-21 g): configure mode ends with ☑ "Unsuppressed",
+            // so suppression can be configured too.
+            let key = noshape_model::configuration::SUPPRESSED_PARAM;
+            let mut el = div().id("cfg-unsuppressed").cursor_pointer().child(crate::ui::os_checkbox("cfg-unsuppressed-box", "Unsuppressed", !self.feature.suppressed)).capture_any_mouse_down(cx.listener(move |_, e: &MouseDownEvent, _, cx| {
+                if e.button == MouseButton::Left {
+                    cx.stop_propagation();
+                    cx.emit(DialogEvent::ConfigureParam(key.to_string()));
+                }
+            }));
+            if self.configured.contains(key) {
+                el = el.relative().child(noshape_app_core::dotted::dotted_outline(noshape_ui::role::border_editing(), 2.));
+            }
+            switches.push(el.into_any_element());
+        }
+        let rows = self.render_params(params, None, switches, window, cx);
+        let footer_pad = if self.feature.type_id == "sketch" { 0. } else { self.live_h(24.5) - 24. };
         // The Sketch dialog has no preview slider (live).
         let sketch = self.feature.type_id == "sketch";
         // Onshape: the title turns red while the feature is invalid.
@@ -5682,21 +5704,7 @@ impl Render for FeatureDialog {
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(DialogEvent::Cancel))),
                     ),
             )
-            .child(noshape_ui::form_body("dialog-body").overflow_y_scroll().children(rows).when(self.configure_mode, |d| {
-                // Live (psb 10-21 g): configure mode ends with ☑ "Unsuppressed",
-                // so suppression can be configured too.
-                let key = noshape_model::configuration::SUPPRESSED_PARAM;
-                let mut el = div().id("cfg-unsuppressed").cursor_pointer().child(crate::ui::os_checkbox("cfg-unsuppressed-box", "Unsuppressed", !self.feature.suppressed)).capture_any_mouse_down(cx.listener(move |_, e: &MouseDownEvent, _, cx| {
-                    if e.button == MouseButton::Left {
-                        cx.stop_propagation();
-                        cx.emit(DialogEvent::ConfigureParam(key.to_string()));
-                    }
-                }));
-                if self.configured.contains(key) {
-                    el = el.relative().child(noshape_app_core::dotted::dotted_outline(noshape_ui::role::border_editing(), 2.));
-                }
-                d.child(el)
-            }))
+            .child(noshape_ui::form_body("dialog-body").overflow_y_scroll().children(rows))
             // Live (`osc-resize-handle.osc-x`, dom/cursor-rows.json): a 3 px
             // handle inside the right edge resizes the width only; there is
             // no corner grip.
@@ -5722,21 +5730,19 @@ impl Render for FeatureDialog {
                     // Live workflow 13 step 10 (qa CUSTOM-FEATURE-DIALOG-HELP): a custom feature's dialog has no help.
                     .when(!noshape_model::custom::is_custom(&self.feature.type_id), |d| d.child(
                         Self::tab_stop_element(div().id("dlg-help").debug_selector(|| "dlg-help".into()).map(|d| crate::ui_script::mark(d, || "button:?".into())), &help_focus, Focus::Ring)
-                            // Live: a 12 px `#a0a0a0` disc, its centre 1 px
-                            // above the slider track, 11 px from the frame's
-                            // right edge (dialogs/*-01-open: disc x 449–461).
-                            .size(noshape_ui::length::glyph_sm())
-                            .relative()
-                            // Live (dom/dialog-sketch-empty): in the Sketch
-                            // dialog's 25 px footer the help sits 10 px down.
-                            .top(noshape_ui::inset(if sketch { 1. } else { -2. }))
-                            .rounded(noshape_ui::round())
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| {
+                                if noshape_ui::floating() {
+                                    return noshape_ui::quiet_box(noshape_ui::foot_icon(d, 0.));
+                                }
+                                // Live: a 12 px `#a0a0a0` disc, its centre 1 px above the slider track, 11 px from the
+                                // frame's right edge (dialogs/*-01-open: disc x 449–461); in the Sketch dialog's 25 px
+                                // footer 10 px down (dom/dialog-sketch-empty).
+                                let down = noshape_ui::inset(if sketch { 1. } else { -2. });
+                                d.size(noshape_ui::length::glyph_sm()).relative().top(down).rounded(noshape_ui::round()).flex().items_center().justify_center()
+                            })
                             // Live: the help-button sprite (dom svg-icon-help-button),
                             // its "?" cut out.
-                            .child(crate::ui::glyph("help-dot", 13.3, noshape_ui::paint(form.foot.help)))
+                            .child(crate::ui::glyph("help-dot", if noshape_ui::floating() { noshape_ui::t().size.icon_small } else { 13.3 }, noshape_ui::paint(form.foot.help)))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip(format!("{} help", self.ty.name)))
                             // Help: the feature's description (offline help).

@@ -1,4 +1,4 @@
-use crate::{Button, Glyph, apart_across, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, spaced, t};
+use crate::{Button, Glyph, apart, apart_across, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, spaced, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::input::Input;
 use gpui_kit::prelude::FluentBuilder as _;
@@ -206,6 +206,21 @@ pub fn field_room(own: f32) -> f32 {
 /// The tick Classic draws at the end of a folded-out group's line; the new look has the line alone.
 pub fn group_tick(tick: Div) -> Div {
     if floating() { tick.invisible() } else { tick }
+}
+
+/// How much further in than a button or a field bare text stands: titles, names over fields, notes.
+pub fn text_inset() -> Pixels {
+    px(t().form.text_inset)
+}
+
+/// A setting that lights up as a whole ([`crate::toggle`], [`crate::fold_row`]) in a [`form_body`] or a list `gap` px
+/// apart: right after another one it keeps the room between two buttons, not between two settings.
+pub fn form_item(row: AnyElement, gap: f32, after: bool, before: bool) -> AnyElement {
+    if !floating() {
+        return row;
+    }
+    let (joined, own) = (px(-gap), -apart(0.));
+    div().w_full().flex_none().mt(if after { joined } else { own }).when(!before, |d| d.mb(own)).child(row).into_any_element()
 }
 
 /// The room beside the settings of a dialog that has `own` there.
@@ -584,7 +599,7 @@ pub fn form_label() -> Div {
     });
     match t.field.label {
         FieldLabel::Inline => name,
-        FieldLabel::Stacked => name.line_height(px(label_line())).text_size(px(t.font.size.label)).font_weight(medium()).text_color(paint(t.text.faint)),
+        FieldLabel::Stacked => name.pl(text_inset()).line_height(px(label_line())).text_size(px(t.font.size.label)).font_weight(medium()).text_color(paint(t.text.faint)),
     }
 }
 
@@ -1289,6 +1304,16 @@ pub fn form_foot(own: f32) -> Div {
     let look = &t().form.foot;
     let foot = line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
     if crate::floating() { foot.pt(px(t().space.xs)).pb(px(look.left)) } else { foot.pt(px(own)) }
+}
+
+/// A button in the [`form_foot`] that is only an icon: as high as the fields above it, its right edge in line with theirs;
+/// `own` square in Classic.
+pub fn foot_icon<E: Styled>(button: E, own: f32) -> E {
+    if !floating() {
+        return button.size(px(own));
+    }
+    let step = &t().size.md;
+    button.flex().flex_none().items_center().justify_center().size(px(step.height)).rounded(px(step.radius))
 }
 
 /// The small button beside a dialog's slider; `on` while it holds.

@@ -205,7 +205,7 @@ impl Render for MousePrefsView {
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(15.))
-                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_name).child("View settings"))
                     .child(div().mt(noshape_ui::room(10.)).child(select))
                     .child(div().mt(noshape_ui::room(25.)).child(self.table()))
                     .child(
