@@ -1,6 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 08:45, newest:** agent/skasm-cs is at cd654bf6c7: the Origin takes a line's start 6 px off (SKETCH-ORIGIN-REACH-6PX,
+**12-28 09:11, newest:** agent/skasm-cs is at 83e17b99fa: a pin already along the face (live2's -walls and -walls3 takes) slides straight
+to it from the front; from behind it comes out in front, turned half about its own axis. Test `a_tangent_turns_an_upright_pin_that_changes_sides`;
+flipped, it's taken the same way (changing sides = half a turn), which no take shows. Not run yet: vibe2's skasm-tan9b (still waiting for the build
+slot) and spark's asm1 and sk2 tickets hold it. Half round pins: live2's take comes 12-29.
+
+**12-28 08:38:** agent/skasm-cs at cd654bf6c7: the Origin takes a line's start 6 px off (SKETCH-ORIGIN-REACH-6PX,
 `ORIGIN_SCREEN_REACH` 6.25 px; live's sketch point is the pointer's pixel centre, so old te152 numbers were half a pixel off).
 Nothing on the branch has run yet. The waiting sk2 ticket holds this tip with skasm-fs, and traces sk1216-inf-mid-origin--t1
 and sh419-construction-mode-draw (s29: one constraint more than live, cause unknown) beside the chamfer takes. skasm-arc was
@@ -48,7 +53,7 @@ tree: `sk2up.sh TREE`.
   tilted2} to 0.001 mm: a pin not along the face falls the short way (square to it, either way up: its axis goes to W x n), the end of its seam on the +axis side
   keeps its place over the face, it always ends behind the face, and turns half round its axis when the seam looks out of the face; the flip changes the side and
   that half turn. `lay_tangent_pins` (solver.rs), `cylinder_seam` and `tangent_lies_inside` (eval.rs), `Mate::starts_inside`; only a whole outer cylinder with no
-  other mate on a fixed part. Along the face already, holes, half round parts, other mates: as on main; asked of live2 (REQUESTS.md 12-28 07:52).
+  other mate on a fixed part. Along the face already: coded 12-28 (83e17b99fa). Holes, half round parts, other mates: as on main; asked of live2 (REQUESTS.md 12-28 07:52).
   Tests: `a_tangent_lays_a_pin_as_live`, mate_flip.rs. Running: skasm-tan9b on vibe2 (tan9b.txt: ASM, FLIP, CLIPPY; tan9.txt says nothing, its pipe cut the runs off);
   spark's waiting asm1 ticket has the new tree, live2's four takes and one play each of hm1223-feel-hook, hm1224-rare-drag, hm1226-tie-perpthird.
 - **SKETCH-ARC-PROFILE-DRAG's trace** also runs on vibe2 (skasm-arc: arc.txt, ARC.log; PROBE lines), so sk2's ARC step isn't needed for it.
