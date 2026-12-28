@@ -1,0 +1,196 @@
+{
+ "name": "hm1228-custcolor2--t2",
+ "about": "psui 12-28 04:49 item 2, goes on after custcolor t1: + twice, Delete from the swatch's menu, accept, then the same row on another part",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "part-studio",
+ "start": "doc-pin-block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "partmenu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit appearance\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custcol.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "3A7B11"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custcol.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custplus.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "plus1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custcol.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custplus.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "plus2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custcol.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custdel.js",
+   "label": "del1"
+  },
+  {
+   "do": "shot",
+   "name": "deleted-one"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custcol.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit appearance\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/custcol.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  }
+ ]
+}
