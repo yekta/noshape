@@ -286,7 +286,7 @@ The **?** at the foot of a panel or dialog opens this guide at its section.
 
 ### Tool search
 
-**Alt+C** opens a search over the tools of the tab you are in. Type part of a name, move with the arrow keys and press Enter to start the tool. **Highlight in toolbar** also marks the found tool's button.
+**Alt+C** opens a search over the tools of the tab you are in. Type part of a name, move with the arrow keys and press Enter to start the tool. With **Highlight tool in toolbar** on, the found tool's button is marked too.
 
 ### Measure
 
@@ -314,7 +314,7 @@ Keeps the way you look at the model now under a name. Click a name to look at it
 
 ### Graphics preferences
 
-How the 3D view is drawn: smooth edges, detail and shading. They count on this computer, for every document.
+How the 3D view is drawn: light and shadow, the lines of phantom edges and meshes, and how a sketch looks. They are yours, for every document.
 
 ### Appearance
 
@@ -330,7 +330,7 @@ Lists everything under the pointer, front to back. Move over a row to see it lig
 
 ### Create selection
 
-Selects many faces or edges at once from one you pick: those that run on smoothly from it, a pocket, a boss, or everything of the same size.
+Selects many faces or edges at once from one you pick: a pocket, a boss, a hole, its fillets, whatever runs on smoothly from it, or every edge of the same length or radius.
 
 ### References
 
@@ -338,7 +338,7 @@ Lists what this tab takes from other tabs and documents, with the version it use
 
 ### Repair
 
-Shows the references a feature or mate has lost, one after another. Select what to use in place of each, or drop it.
+Shows this Part Studio beside the model as it was at an earlier point of its history, so that you can see what a broken feature used to refer to and select it again. Open it with **View in repair** in the menu of an entry of the history. **Synchronize view** turns both views together.
 
 ### Editing in context
 
@@ -346,7 +346,7 @@ Edits a Part Studio while the assembly it stands in is shown around it, so that 
 
 ### Dynamic suppression
 
-Leaves a feature or an instance out when an expression says so, such as `#length < 20 mm`.
+Keeps an instance in the assembly only while an expression holds: type it at **Unsuppressed if**, such as `#length < 20 mm`.
 
 ### Inserting instances
 
@@ -398,11 +398,11 @@ Text on a drawing sheet, with or without a leader to a view. Its style, size and
 
 ### Constraint manager
 
-Lists the sketch's constraints and which of them conflict. Click one to see it in the sketch; delete it there or with its row's cross.
+Lists the sketch's constraints and which of them conflict. Click one to see it in the sketch. **Delete all** removes the selected ones.
 
 ### Profile inspector
 
-Shows where a sketch's outline is open or crosses itself, which is why a region can't be extruded. Click a row to go to the spot.
+Lists a sketch's loose ends: the points where its outline is open, so that a region can't be extruded. Click a row, or **Previous** and **Next**, to go from one to the other.
 
 ## Versions and workspaces
 
@@ -424,7 +424,7 @@ Right-click another workspace › **Merge into current workspace…** brings its
 
 ### Release management
 
-A release gives parts, assemblies and drawings a revision and freezes them in a version. Preferences › Release management sets who approves, how part numbers are made and the order of the revisions.
+A release gives parts, assemblies and drawings a revision and freezes them in a version. **Company settings › Release management** sets who approves, how part numbers are made and the order of the revisions.
 
 ## Import and export
 
