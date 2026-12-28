@@ -1120,12 +1120,24 @@ fn an_extruded_splines_wall_runs_on_past_its_ends() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 19623.82).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
+/// An arch over an extruded spline that runs smoothly into its sides and curves tighter (1.58 mm) than a 2 mm wall: its
+/// offset folds in a place narrower than the steps folds were looked for in, and the Shell was an error.
+#[test]
+fn a_spline_tighter_than_the_wall_shells() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let part = read_brep(&dir.join("smooth-spline-arch.brep")).unwrap();
+    let foot = faces_where(&part, |c| c.y.abs() < 1e-9);
+    let r = shell_solid(&part, &foot, 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!((last_shell_path().as_str(), r.faces().len()), ("sheets", 12));
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 11349.74).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right;
 /// one that isn't yet names its ticket.
 #[test]
-#[ignore = "T2: some 1,000 Shells"]
+#[ignore = "T2: some 1,060 Shells"]
 fn made_up_shells_keep_their_hollows() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
     let table = std::fs::read_to_string(dir.join("expected.tsv")).unwrap_or_default();
