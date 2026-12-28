@@ -559,10 +559,9 @@ impl PartStudioView {
                     d.child(
                         div()
                             .id(SharedString::from(format!("cb-reset-{i}")))
-                            .map(noshape_ui::line_icon)
+                            .map(|d| noshape_ui::chip_icon(d, crate::ui::written_sign("↻", pal.text_muted)))
                             .cursor_pointer()
                             .text_color(pal.text_muted)
-                            .child(crate::ui::written_sign("↻", pal.text_muted))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_bar(bar, cx, |b| b.bounds[i] = None))),
                     )
                 })

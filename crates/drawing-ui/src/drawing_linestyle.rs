@@ -137,7 +137,7 @@ impl DrawingEditor {
             h_flex().id(("ls-edge", i)).h(noshape_ui::xs(22.)).px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).bg(noshape_ui::role::surface_well()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.))
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_pick(d).w_full().flex_grow(1.) } else { d })
                 .child(div().when(noshape_ui::floating(), |d| d.flex_1()).child(format!("{view_name} : entity")))
-                .child(div().id(("ls-edge-x", i)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(div().id(("ls-edge-x", i)).cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.linestyle && i < d.edges.len() {
                         d.edges.remove(i);
                     }

@@ -1552,14 +1552,14 @@ impl FeatureDialog {
             .flex()
             .items_center()
             .justify_center()
-            .when(!on, noshape_ui::line_icon)
+            .map(|d| {
+                if on {
+                    return d.child(div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::border_control()).child("DONE"));
+                }
+                noshape_ui::line_icon(d, crate::ui::glyph("reorder-items-button", 16., noshape_ui::role::text_quiet()))
+            })
             .cursor_pointer()
             .tooltip(crate::ui::tooltip(if on { "Done reordering" } else { "Reorder items" }))
-            .child(if on {
-                div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::border_control()).child("DONE").into_any_element()
-            } else {
-                crate::ui::glyph("reorder-items-button", 16., noshape_ui::role::text_quiet()).into_any_element()
-            })
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 cx.stop_propagation();
                 if !this.reordering.remove(&p) {

@@ -606,7 +606,7 @@ impl DrawingEditor {
                         .cursor_pointer()
                         .child(crate::ui::caret(open))
                         .child(div().flex_1().text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(name.clone())))
-                        .child(div().id(("dt-row-x", k)).tooltip(crate::ui::tooltip(format!("Delete {name}"))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(("dt-row-x", k)).tooltip(crate::ui::tooltip(format!("Delete {name}"))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.edit_datum(
                                 |d| {
                                     if k < d.rows.len() {
@@ -709,7 +709,7 @@ impl DrawingEditor {
                                     .relative()
                                     // Its chip's × clears it (live2 drw-datum-target-hide-dim).
                                     .when(opts.origin.is_some(), |d| {
-                                        d.child(div().id(("dt-origin-x", k)).absolute().right(noshape_ui::spaced(4.)).bottom(noshape_ui::spaced(3.)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                        d.child(div().id(("dt-origin-x", k)).absolute().right(noshape_ui::spaced(4.)).bottom(noshape_ui::spaced(3.)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             cx.stop_propagation();
                                             if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                                 let o = r.ann.target.get_or_insert_with(Default::default);

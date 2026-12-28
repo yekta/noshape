@@ -1728,7 +1728,7 @@ impl ReleaseDialog {
                 .text_size(noshape_ui::text_step(13.))
                 .child(n.clone())
                 .when(!read_only, |d| {
-                    d.child(div().id(SharedString::from(format!("rel-person-x-{label}-{n}"))).cursor_pointer().text_color(pal.text_muted).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    d.child(div().id(SharedString::from(format!("rel-person-x-{label}-{n}"))).cursor_pointer().text_color(pal.text_muted).map(|d| noshape_ui::take_out(d, noshape_ui::spaced(6.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let list = if approvers { &mut this.approvers } else { &mut this.observers };
                         list.retain(|x| *x != n2);
                         cx.notify();

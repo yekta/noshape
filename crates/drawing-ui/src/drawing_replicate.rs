@@ -234,7 +234,7 @@ impl DrawingEditor {
             .map(|e| {
                 if profile {
                     e.py(noshape_ui::spaced(3.)).child(div().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_heading()).child("Edit closed profile")).child(
-                        h_flex().h(noshape_ui::md(22.)).text_size(noshape_ui::text_step(13.)).child(div().flex_1().child("Profile")).child(div().id("rr-profile-x").px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        h_flex().h(noshape_ui::md(22.)).text_size(noshape_ui::text_step(13.)).child(div().flex_1().child("Profile")).child(div().id("rr-profile-x").px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             match &mut this.replicate_dlg {
                                 Some(ReplicateDlg::Create { center, rect, .. }) => (*center, *rect) = (None, None),
                                 Some(ReplicateDlg::Place { at, .. }) => *at = None,

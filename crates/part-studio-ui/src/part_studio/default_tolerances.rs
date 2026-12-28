@@ -132,7 +132,7 @@ impl PartStudioView {
                         // Live: the × shows on hover only.
                         .invisible()
                         .group_hover("dtol-chip", |d| d.visible())
-                        .map(noshape_ui::take_out)
+                        .map(|d| noshape_ui::take_out(d, px(0.)))
                         .tooltip(crate::ui::tooltip("Remove"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();

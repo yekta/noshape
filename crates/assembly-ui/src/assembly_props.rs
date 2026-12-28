@@ -1197,7 +1197,7 @@ impl AssemblyView {
                     .text_color(noshape_ui::role::text_secondary())
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                    .map(noshape_ui::take_out)
+                    .map(|d| noshape_ui::take_out(d, px(0.)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.ui.ps_in_context = Some(behaviors::PsOrigin::Unset);
                         cx.notify();

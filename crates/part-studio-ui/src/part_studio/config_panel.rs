@@ -928,9 +928,8 @@ impl PartStudioView {
                     .child(
                         div()
                             .id(SharedString::from(format!("pvar-pencil-{fid}")))
-                            .map(noshape_ui::cell_icon)
+                            .map(|d| noshape_ui::cell_icon(d, noshape_ui::field_side(5.), crate::ui::glyph("edit", 14., pal.text_muted)))
                             .cursor_pointer()
-                            .child(crate::ui::glyph("edit", 14., pal.text_muted))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_feature(fid, window, cx))),
                     )
                     .into_any_element()

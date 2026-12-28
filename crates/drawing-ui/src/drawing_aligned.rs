@@ -229,7 +229,7 @@ impl DrawingEditor {
                 .when(!done, |e| e.child(div().text_size(noshape_ui::text_step(12.)).text_color(caption).child(title)))
                 .when(done, |e| {
                     e.child(div().text_size(noshape_ui::text_step(10.)).text_color(caption).child(title))
-                        .child(h_flex().pt(noshape_ui::spaced(2.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child("Point")).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out)))
+                        .child(h_flex().pt(noshape_ui::spaced(2.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child("Point")).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_sign)))
                 })
                 .into_any_element()
         };

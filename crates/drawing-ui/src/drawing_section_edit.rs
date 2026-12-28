@@ -543,7 +543,7 @@ impl DrawingEditor {
                                         .px(noshape_ui::spaced(2.))
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip(&format!("Delete {name}")))
-                                        .map(noshape_ui::take_out)
+                                        .map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs)))
                                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             if let Some(e) = &mut this.section_edit
                                                 && i < e.exclude.len()

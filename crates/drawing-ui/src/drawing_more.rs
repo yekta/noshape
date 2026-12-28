@@ -674,7 +674,7 @@ impl DrawingEditor {
                         .map(noshape_ui::pane_pick)
                         .child("Profile")
                         // × drops the profile: drawn again from the start.
-                        .child(div().id("dr-bo-profile-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("dr-bo-profile-x").cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(Panel::BrokenOut { view, .. }) = this.panel.take() {
                                 this.tool = Tool::BrokenOut { parent: Some(view), points: Vec::new(), done: false };
                             }
@@ -757,7 +757,7 @@ impl DrawingEditor {
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
-                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).bg(noshape_ui::role::drawing_bar()).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).bg(noshape_ui::role::drawing_bar()).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(Panel::BrokenOut { depth_ref, .. }) = &mut this.panel {
                             *depth_ref = None;
                         }
