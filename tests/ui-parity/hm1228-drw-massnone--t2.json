@@ -89,7 +89,13 @@
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/propmass.js",
    "label": "mass",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "menu": "Mass"
+    }
+   }
   },
   {
    "do": "wait",
@@ -338,7 +344,13 @@
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/propmass.js",
    "label": "mass",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "menu": "Mass"
+    }
+   }
   },
   {
    "do": "wait",
@@ -441,12 +453,24 @@
    "do": "wait",
    "until": "ms",
    "ms": 2700,
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "dropdown": "Material"
+    }
+   }
   },
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/pickmat.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "list_row": "Aluminum"
+    }
+   }
   },
   {
    "do": "shot",
@@ -468,7 +492,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/drwtab.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "doc_tab": "start mass-none-drawing asm Drawing 1"
+    }
+   }
   },
   {
    "do": "wait",

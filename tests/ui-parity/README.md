@@ -66,6 +66,10 @@ list's rows (the assembly's own, Origin, instances, "Mate features (n)", its row
 [{"name", "fixed", "transform"}], "mates": [{"name", "type", "status"}]}` as live's REST gives them (type
 "REVOLUTE", status "OK"); a mate selected in the list is a `FEATURE` item.
 
+An instance's `"angle": "30 deg"` turns it about Z before `at` moves it (`chain24`). What no key describes is a start's
+`"ops": [{"op": "assembly_insert", "args": {…}}]`: ops of docs/AGENT_API.md in order, after the assembly, the `tabs` and
+a linked document and before the versions and the drawing (`mass-sub-drawing`: a subassembly, materials).
+
 A start's `"feature_studio"` (dx, 11-07): `{"name": "Feature Studio 1", "source": "FeatureScript 3095; …"}`, a Feature
 Studio made after the features (and before a drawing) and committed, as start `block-drawing-table` (its custom table
 "Part faces").

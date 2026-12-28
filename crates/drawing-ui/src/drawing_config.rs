@@ -288,7 +288,8 @@ impl DrawingEditor {
                             }
                             m
                         });
-                    rows.push(row(input.name.clone(), select.into_any_element()));
+                    let name = input.name.clone();
+                    rows.push(row(input.name.clone(), crate::ui_script::mark(div().child(select), || format!("config_param:{name}")).into_any_element()));
                 }
                 ConfigInputKind::Checkbox { default } => {
                     let on = d.values.0.get(&iid).map(|v| v == "true").unwrap_or(*default);

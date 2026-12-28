@@ -89,7 +89,13 @@
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/propmass.js",
    "label": "mass",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "menu": "Mass"
+    }
+   }
   },
   {
    "do": "wait",
@@ -338,7 +344,13 @@
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/propmass.js",
    "label": "mass",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "menu": "Mass"
+    }
+   }
   },
   {
    "do": "wait",
@@ -407,7 +419,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/asmtab.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "doc_tab": "start mass-sub-drawing asm"
+    }
+   }
   },
   {
    "do": "wait",
@@ -420,7 +438,10 @@
    "on": {
     "feature": "Part 1 <1>"
    },
-   "quick": true
+   "quick": true,
+   "ours_on": {
+    "instance": "Part 1 <1>"
+   }
   },
   {
    "do": "wait",
@@ -507,7 +528,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/drwtab.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "doc_tab": "start mass-sub-drawing asm Drawing 1"
+    }
+   }
   },
   {
    "do": "wait",
@@ -620,7 +647,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/subroot.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "instance": "Sub"
+    }
+   }
   },
   {
    "do": "wait",
@@ -737,7 +770,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/drwtab.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "doc_tab": "start mass-sub-drawing asm Drawing 1"
+    }
+   }
   },
   {
    "do": "wait",

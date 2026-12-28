@@ -286,10 +286,17 @@ pub fn build_start(ctx: &mut Ctx, path: &Path, start: &Value) -> Result<(), Stri
         }
         call(ctx, "assembly_insert", args).map_err(|e| format!("linked {name}: {e}"))?;
     }
-    // (The run opens on Part Studio 1, where the versions' features go too.)
+    // What no other key describes (README `ops`), as ops of this API.
+    for (k, o) in start["ops"].as_array().into_iter().flatten().enumerate() {
+        let op = o["op"].as_str().ok_or_else(|| format!("start op {k}: no op"))?;
+        call(ctx, op, o["args"].clone()).map_err(|e| format!("start op {k} ({op}): {e}"))?;
+    }
+    // (The run opens on the first Part Studio, where the versions' features go too.)
     let has = |key: &str| start[key].as_array().is_some_and(|t| !t.is_empty());
-    if has("tabs") || has("files") || start.get("feature_studio").is_some() || start.get("linked").is_some() {
-        call(ctx, "tab_activate", json!({ "tab": "Part Studio 1" }))?;
+    if has("tabs") || has("files") || has("ops") || start.get("feature_studio").is_some() || start.get("linked").is_some() {
+        let doc = ctx.doc(None).map_err(|e| e.message)?.doc();
+        let first = doc.ordered_tabs().into_iter().find(|t| crate::doc::is_part_studio(&t.content)).map(|t| t.name.clone());
+        call(ctx, "tab_activate", json!({ "tab": first.ok_or("the start has no Part Studio")? }))?;
     }
     // `"drawing": {"first": true}`: the drawing before the versions and workspaces, each of which may note it.
     if start["drawing"]["first"].as_bool().unwrap_or(false) {
@@ -479,7 +486,7 @@ fn add_features(ctx: &mut Ctx, features: &Value) -> Result<(), String> {
 }
 
 /// A start's `assembly` (after the Part Studio's features): its instances
-/// (`part`, optional `fixed` and `at` [x, y, z] in the document's unit) and
+/// (`part`, optional `fixed`, `at` [x, y, z] in the document's unit and `angle` about Z) and
 /// its mates (`type`, `name`, sides `a` / `b` as an instance, a point on the
 /// face, and an inference).
 fn build_assembly(ctx: &mut Ctx, asm: &Value) -> Result<(), String> {
@@ -489,8 +496,14 @@ fn build_assembly(ctx: &mut Ctx, asm: &Value) -> Result<(), String> {
         let made = call(ctx, "assembly_insert", json!({ "source": i["studio"].as_str().unwrap_or("Part Studio 1"), "part": part })).map_err(what)?;
         // The one just inserted (`instances` lists the whole assembly's).
         let name = made["instance"].as_str().or_else(|| made["name"].as_str()).map(str::to_string).ok_or_else(|| what(format!("no instance in {made}")))?;
-        if let Some(at) = i.get("at") {
-            call(ctx, "assembly_transform", json!({ "instance": name, "translation": at })).map_err(what)?;
+        if i.get("at").is_some() || i.get("angle").is_some() {
+            let at = i.get("at").cloned().unwrap_or(json!([0, 0, 0]));
+            let mut args = json!({ "instance": name, "translation": at });
+            if let Some(angle) = i.get("angle") {
+                args["axis"] = json!([0, 0, 1]);
+                args["angle"] = angle.clone();
+            }
+            call(ctx, "assembly_transform", args).map_err(what)?;
         }
         if i["fixed"].as_bool() == Some(true) {
             call(ctx, "assembly_set_state", json!({ "instances": [name], "fixed": true })).map_err(what)?;
@@ -584,6 +597,49 @@ mod tests {
         let live = 3820.0738;
         let v = p5["volume"].as_f64().unwrap();
         assert!((v - live).abs() < 1e-3 && p5["faces"] == 4 && p5["edges"] == 3, "{v} mm³, live {live}: {p5}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Live2's starts that need `ops` or an instance's `angle`: the chain stands as live built it, the subassembly has its
+    /// input, the assemblies their parts and materials.
+    #[test]
+    fn the_starts_made_by_ops_have_lives_shape() {
+        let starts: Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/ui-parity/starts.json")).unwrap()).unwrap();
+        let dir = std::env::temp_dir().join(format!("noshape-uip-ops-{}", std::process::id()));
+        let built = |name: &str| {
+            let mut ctx = Ctx::new();
+            build_start(&mut ctx, &dir.join(format!("{name}.noshape")), &starts[name]).unwrap_or_else(|e| panic!("{name}: {e}"));
+            ctx
+        };
+        let instances = |ctx: &mut Ctx, tab: &str| call(ctx, "assembly_list", json!({ "tab": tab })).unwrap()["instances"].as_array().unwrap().clone();
+
+        let mut ctx = built("chain24");
+        let all = instances(&mut ctx, "start chain24 asm");
+        assert_eq!(all.len(), 26);
+        let list = call(&mut ctx, "assembly_list", json!({ "tab": "start chain24 asm" })).unwrap();
+        assert_eq!(list["mates"].as_array().unwrap().len(), 25, "{list}");
+        // The last bar's far hole is on the second anchor's (live: 24 bars of 20 mm at 30 degrees).
+        let end = 480.0 * 30f64.to_radians().cos();
+        for (instance, hole) in [("Part 2 <2>", [end, 1.5, 1.5]), ("Part 1 <24>", [end, 1.5, 1.5]), ("Part 1 <12>", [end / 2.0, 1.5, 1.5])] {
+            let f = call(&mut ctx, "assembly_entities", json!({ "instance": instance, "kind": "faces", "surface": "cylinder", "at": [hole] })).unwrap();
+            let c = &f["faces"][0]["centroid"];
+            assert!((c[0].as_f64().unwrap() - hole[0]).abs() < 1e-3 && c[1].as_f64().unwrap().abs() < 1e-3, "{instance}: {f}");
+        }
+
+        let mut ctx = built("rigid-sub");
+        assert_eq!(instances(&mut ctx, "start rigid-sub asm").len(), 1);
+        assert_eq!(instances(&mut ctx, "start rigid-sub cfg").len(), 1);
+        let inputs = call(&mut ctx, "config_list", json!({ "tab": "start rigid-sub cfg" })).unwrap();
+        assert!(inputs.to_string().contains("Flag"), "{inputs}");
+
+        for (name, parts) in [("mass-none-drawing", 2), ("mass-sub-drawing", 2)] {
+            let mut ctx = built(name);
+            let asm = format!("start {name} asm");
+            assert_eq!(instances(&mut ctx, &asm).len(), parts, "{name}");
+            let mass = call(&mut ctx, "query_mass_properties", json!({ "tab": "Part Studio 1", "parts": ["Part 1"] })).unwrap();
+            // Steel: 24000 mm³ at 7850 kg/m³.
+            assert!(mass["mass_kg"].as_f64().is_some_and(|m| (m - 0.1884).abs() < 1e-6), "{name}: {mass}");
+        }
         let _ = std::fs::remove_dir_all(dir);
     }
 
