@@ -2017,6 +2017,12 @@ fn replicate_takes_several_seeds() {
     assert!(res.mates.iter().all(|m| m.ok));
     asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2), InstanceId(3)], generated: vec![], suppressed: false });
     let targets = analysis::matched_targets(&res, &asm, &asm.patterns[0], &UnitPrefs::default()).unwrap();
+    // A target picked first and taken out again kept a number for each seed.
+    let (mut later, code) = (asm.clone(), targets[0].0);
+    let made = later.sync_matched_pattern(MateId(80), targets.clone());
+    later.number_copies_as_matched(MateId(80), &made, &[code ^ 1, code]);
+    let names: Vec<&str> = made.iter().map(|i| later.instance(*i).unwrap().name.as_str()).collect();
+    assert_eq!(names, ["Pin <5>", "Pin <6>"]);
     let created = asm.sync_matched_pattern(MateId(80), targets);
     assert_eq!(created.len(), 2, "a copy of each seed");
     assert_eq!(asm.pattern_mates(&asm.patterns[0]).count(), 2, "the matched mate's copy and the Fastened's");

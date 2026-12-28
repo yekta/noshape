@@ -1051,7 +1051,10 @@ impl AssemblyView {
             if s.kind.matched() {
                 match analysis::matched_targets(&self.result, &asm, &pat, &self.units(cx)) {
                     Ok(t) => {
-                        asm.sync_matched_pattern(id, t);
+                        let made = asm.sync_matched_pattern(id, t);
+                        if !s.matched.is_empty() {
+                            asm.number_copies_as_matched(id, &made, &s.matched);
+                        }
                     }
                     Err(_) if s.kind == PatternDialogKind::Replicate => {
                         asm.sync_matched_pattern(id, Vec::new());

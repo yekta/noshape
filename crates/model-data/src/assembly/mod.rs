@@ -1612,6 +1612,32 @@ impl Assembly {
         created
     }
 
+    /// Names the copies just `created` by the order their targets were first `matched` in the open dialog: a target
+    /// taken out again keeps its number free (live rp517-chip-x, hm1228-rp517-again20).
+    pub fn number_copies_as_matched(&mut self, id: MateId, created: &[InstanceId], matched: &[u32]) {
+        let Some(p) = self.pattern(id).cloned() else { return };
+        let (fresh, kept): (Vec<&PatternInstance>, Vec<&PatternInstance>) = p.generated.iter().partition(|g| created.contains(&g.instance));
+        let mut taken: std::collections::HashSet<String> = self.instances.iter().filter(|i| !created.contains(&i.id)).map(|i| i.name.clone()).collect();
+        let late = fresh.iter().map(|g| g.index).filter(|c| !matched.iter().any(|m| *m as u64 == *c));
+        let mut codes: Vec<u64> = Vec::new();
+        for code in matched.iter().map(|c| *c as u64).chain(late) {
+            if !codes.contains(&code) && !kept.iter().any(|g| g.index == code) {
+                codes.push(code);
+            }
+        }
+        for code in codes {
+            for seed in &p.seeds {
+                let Some(base) = self.instance(*seed).map(|i| Self::base_name(&i.name).to_string()) else { continue };
+                let Some(name) = (1..).map(|n| format!("{base} <{n}>")).find(|n| !taken.contains(n)) else { continue };
+                taken.insert(name.clone());
+                let copy = fresh.iter().find(|g| g.seed == *seed && g.index == code).map(|g| g.instance);
+                if let Some(i) = copy.and_then(|c| self.instance_mut(c)) {
+                    i.name = name;
+                }
+            }
+        }
+    }
+
     /// The mates among a matched pattern's seeds, copied among each target's copies (once per copy: on the later
     /// seed's).
     fn copy_seed_mates(&mut self, id: MateId) {
