@@ -979,6 +979,7 @@ fn trimmed_run_on(shape: &Shape, (supports, [from, to]): ([usize; 2], [DVec3; 2]
 
 /// Concave rounds' tools without the pieces of them that `part`'s walls close off from every rounded edge and every other
 /// tool, as the inside of a tube standing in the round (rust-zero-solid-f197's Fillet 1); none where there is no such piece.
+/// Not looked for in a lofted tool: c2-loft-paths-guides' round fused once more took 170 s to fail again.
 fn reached(part: &Shape, tools: &[NamedShape], chain: &[ChainEdge], scale: f64) -> Option<Vec<NamedShape>> {
     let tol = scale * 1e-7;
     let ends: Vec<DVec3> = chain.iter().flat_map(|c| c.shape.vertices()).filter_map(|v| v.vertex_point().ok()).collect();
@@ -987,6 +988,9 @@ fn reached(part: &Shape, tools: &[NamedShape], chain: &[ChainEdge], scale: f64) 
     let mut out = tools.to_vec();
     let mut changed = false;
     for (i, t) in tools.iter().enumerate() {
+        if !t.shape.faces().iter().all(plain_face) {
+            continue;
+        }
         let Ok(tb) = t.shape.bounding_box(true) else { continue };
         let (lo, hi) = (tb.min + DVec3::splat(tol), tb.max - DVec3::splat(tol));
         let away = away.get_or_insert_with(|| part.faces().iter().filter(|f| !at_ends(f)).filter_map(|f| f.bounding_box(true).ok()).collect());
