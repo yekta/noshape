@@ -264,7 +264,8 @@ fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
 /// sharp again beside the others. (OCCT's round first: past one cut by its section the others went by it as if it were
 /// still sharp, a slit of 0.03 to 0.1 mm at the turn.)
 fn shallow_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], shallow: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<Option<Vec<usize>>> {
-    let ways: [fn(&mut EvalCtx, usize, &[usize], &super::blend_section::BlendSpec) -> FResult<()>; 3] = [
+    type Way = fn(&mut EvalCtx, usize, &[usize], &super::blend_section::BlendSpec) -> FResult<()>;
+    let ways: [Way; 3] = [
         |ev, bi, edges, spec| rounds_with_mitres(ev, bi, edges, spec.r1),
         |ev, bi, edges, spec| super::blend_section::rolling_ball_blend_any(ev, bi, edges, spec.r1, None),
         super::blend_section::section_blend,
