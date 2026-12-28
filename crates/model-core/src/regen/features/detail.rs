@@ -246,6 +246,53 @@ fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
     edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.edges.get(e).cloned()).collect()
 }
 
+/// Those of `edges` whose faces turn by less than 0.1 rad all along, not smooth: OCCT's blends take them for tangent and
+/// leave them out beside other picks. Each with its largest turn.
+fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
+    let Some(links) = TangentLinks::new(shape) else { return vec![] };
+    edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.turn(e).filter(|t| *t < 0.1).map(|t| (e, t))).collect()
+}
+
+/// The `shallow` ones of `edges` rounded alone, before the others: the others' numbers on that body, with the new rounds'
+/// ends between them. None, the body as it was, where either round fails or an edge isn't found again.
+fn shallow_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], shallow: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<Option<Vec<usize>>> {
+    let was = ev.ctx.bodies[bi].clone();
+    let shape = &was.shape;
+    let before = shape.edges();
+    let middle = |e: &k::Shape| e.edge_info().ok().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param)).ok());
+    let others: Vec<usize> = edges.iter().copied().filter(|e| !shallow.contains(e)).collect();
+    // (Found again by their middles: the first rounds only cut them back at their ends.)
+    let middles: Vec<DVec3> = others.iter().filter_map(|&e| middle(&before[e])).collect();
+    let bodies = ev.ctx.bodies.len();
+    if others.is_empty() || middles.len() != others.len() {
+        return Ok(None);
+    }
+    let restore = |ev: &mut EvalCtx| {
+        // (A pass that split the part put its pieces after it.)
+        while ev.ctx.bodies.len() > bodies {
+            ev.ctx.bodies.remove(bi + 1);
+        }
+        ev.ctx.bodies[bi] = was.clone();
+        Ok(None)
+    };
+    if super::blend_section::section_blend(ev, bi, shallow, spec).is_err() || ev.ctx.bodies.len() != bodies {
+        return restore(ev);
+    }
+    let now = ev.ctx.bodies[bi].shape.clone();
+    let tol = now.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-7;
+    let Some(picked) = edges_at(&now, &middles, tol)? else { return restore(ev) };
+    let now_edges = now.edges();
+    let ends = |e: usize| now_edges[e].endpoints().map(|(a, b)| [a, b]).unwrap_or([DVec3::NAN; 2]);
+    let at_picks = |e: usize| ends(e).iter().all(|a| picked.iter().any(|&o| ends(o).iter().any(|b| a.distance(*b) < tol)));
+    let between: Vec<usize> = tangent_chain(&now, &picked, true).into_iter().filter(|e| !picked.contains(e) && at_picks(*e)).collect();
+    let rest: Vec<usize> = picked.into_iter().chain(between).collect();
+    let picks: Vec<k::Shape> = rest.iter().map(|&e| now_edges[e].clone()).collect();
+    match k::fillet_checked(&now, &picks, &[spec.r1]) {
+        Ok(r) if !super::blend_section::left_sharp(&now, &r.shape, &sharp_edges(&now, &rest)) => Ok(Some(rest)),
+        _ => restore(ev),
+    }
+}
+
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
 /// concave edge runs on into a convex one (asm-isaac-ball's Fillet 2: a tab's underside rounded into the cylinder below
 /// it, the tab's corner rounds' convex bottom edges left out, as live).
@@ -320,6 +367,19 @@ impl TangentLinks {
             Some(depth > 3.0 * off)
         };
         clears().unwrap_or(true)
+    }
+
+    /// The largest angle between the two faces' normals at five points of an edge, its ends left out.
+    fn turn(&self, ei: usize) -> Option<f64> {
+        let fs = self.edge_faces.get(ei)?;
+        let (a, b) = (self.faces.get(*fs.first()? as usize)?, self.faces.get(*fs.get(1)? as usize)?);
+        let edge = self.edges.get(ei)?;
+        let info = edge.edge_info().ok()?;
+        [0.02, 0.25, 0.5, 0.75, 0.98].iter().try_fold(0.0f64, |most, f| {
+            let p = edge.point_at(info.first_param + (info.last_param - info.first_param) * f).ok()?;
+            let (m, n) = (a.normal_at_point(p).ok()?.normalize_or_zero(), b.normal_at_point(p).ok()?.normalize_or_zero());
+            Some(most.max(m.cross(n).length().atan2(m.dot(n))))
+        })
     }
 
     fn share_a_face(&self, a: usize, b: usize) -> bool {
@@ -1746,7 +1806,20 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         };
         // (OCCT leaves out one of two edges in line on different faces; live refuses them. A seam or a smooth edge stays.)
         if !width && super::blend_section::left_sharp(&body.shape, &res.shape, &sharp_edges(&body.shape, &edges)) {
-            return err("Failed to fillet selections.");
+            let shallow = shallow_edges(&body.shape, &edges);
+            let others = sharp_edges(&body.shape, &edges.iter().copied().filter(|e| !shallow.iter().any(|(s, _)| s == e)).collect::<Vec<_>>());
+            if shallow.is_empty() || super::blend_section::left_sharp(&body.shape, &res.shape, &others) {
+                return err("Failed to fillet selections.");
+            }
+            let turned: Vec<usize> = shallow.iter().map(|(e, _)| *e).collect();
+            if let Some(rest) = shallow_first(ev, bi, &edges, &turned, &unpropagated(radius))? {
+                work.push((bi, rest, false));
+                continue;
+            }
+            // (A round of a turn this small lies within the kernel's own precision of the edge it takes off.)
+            if shallow.iter().any(|(_, turn)| radius * turn * turn / 8.0 > 1e-7) {
+                return err("Failed to fillet selections.");
+            }
         }
         let t1 = std::time::Instant::now();
         let names = body.shape_names();
