@@ -213,7 +213,7 @@ impl DrawingEditor {
                         }
                     }
                     (Some(path), RefTarget::External(mv)) => {
-                        if let Some(r) = v.pinned.as_ref().filter(|p| !p.locked).and_then(|p| crate::derived::ExternalRef::parse(&p.id)).filter(|r| r.path == *path) {
+                        if let Some(r) = v.pinned.as_ref().filter(|p| !p.locked).and_then(|p| crate::derived::ExternalRef::parse(&p.id)).filter(|r| crate::derived::same_document(&r.path, path)) {
                             v.pinned = Some(PinnedVersion { locked: false, id: crate::derived::ExternalRef { microversion: *mv, ..r }.key(), name: format!("{name} {label}") });
                         }
                     }
@@ -229,7 +229,7 @@ impl DrawingEditor {
                         TableKind::CutList { source: Some(s), .. } => &mut s.version,
                         _ => continue,
                     };
-                    if let Some(r) = version.as_deref().and_then(crate::derived::ExternalRef::parse).filter(|r| r.path == *path) {
+                    if let Some(r) = version.as_deref().and_then(crate::derived::ExternalRef::parse).filter(|r| crate::derived::same_document(&r.path, path)) {
                         *version = Some(crate::derived::ExternalRef { microversion: *mv, ..r }.key());
                     }
                 }

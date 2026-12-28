@@ -150,6 +150,16 @@ impl ExternalRef {
     }
 }
 
+/// Whether two paths are one document's file: a reference holds the resolved path, an open document the one it was opened by.
+pub fn same_document(a: &std::path::Path, b: &std::path::Path) -> bool {
+    let plain = |p: &std::path::Path| p.to_str().and_then(|s| s.strip_prefix(r"\\?\")).map(std::path::PathBuf::from);
+    let name = |p: &std::path::Path| p.file_name().map(|n| n.to_string_lossy().to_lowercase());
+    if a == b || plain(a).as_deref().unwrap_or(a) == plain(b).as_deref().unwrap_or(b) {
+        return true;
+    }
+    name(a) == name(b) && matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
+}
+
 /// One version a Derived feature can pin: a named version or the current state.
 #[derive(Clone, Debug)]
 pub struct VersionChoice {

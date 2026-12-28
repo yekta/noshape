@@ -13432,12 +13432,33 @@ fn assembly_update_references_moves_versions() {
 /// holds C at V2 as B's workspace does; B's V1 stays as it was, C gets nothing new.
 #[test]
 fn update_references_goes_through_a_linked_assembly() {
+    let [b, a] = ["nested-update-b.noshape", "nested-update-a.noshape"].map(scratch);
+    updates_through_a_linked_assembly("nested-update-c.noshape", &b, &a);
+}
+
+/// The same with the documents opened through a linked folder, as macOS's own temporary folder is: references hold the
+/// resolved path, and an extra version of B was made.
+#[cfg(unix)]
+#[test]
+fn update_references_knows_a_document_opened_through_a_linked_folder() {
+    let real = scratch("nested-update-real");
+    let link = scratch("nested-update-link");
+    std::fs::create_dir_all(&real).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let [b, a] = ["nested-update-b.noshape", "nested-update-a.noshape"].map(|n| {
+        let _ = std::fs::remove_file(real.join(n));
+        link.join(n)
+    });
+    updates_through_a_linked_assembly("nested-update-c2.noshape", &b, &a);
+}
+
+fn updates_through_a_linked_assembly(c: &str, b: &std::path::Path, a: &std::path::Path) {
     let mut ctx = Ctx::new();
-    two_part_assembly(&mut ctx, "nested-update-c.noshape");
+    two_part_assembly(&mut ctx, c);
     let dir = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id()));
-    let c = dir.join("nested-update-c.noshape").to_str().unwrap().to_string();
+    let c = dir.join(c).to_str().unwrap().to_string();
     call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
-    let [b, a] = ["nested-update-b.noshape", "nested-update-a.noshape"].map(|n| scratch(n).to_str().unwrap().to_string());
+    let [b, a] = [b, a].map(|p| p.to_str().unwrap().to_string());
     call(&mut ctx, "document_create", json!({ "path": b }));
     for _ in 0..2 {
         call(&mut ctx, "assembly_insert", json!({ "doc": b, "source": "Part Studio 1", "part": "Part 2", "document": c, "version": "V1" }));
