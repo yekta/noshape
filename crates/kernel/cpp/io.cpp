@@ -30,7 +30,11 @@
 #include <Geom_TrimmedCurve.hxx>
 #include <Geom_OffsetCurve.hxx>
 #include <Geom_OffsetSurface.hxx>
+#include <ShapeBuild_ReShape.hxx>
+#include <ShapeConstruct.hxx>
 #include <ShapeCustom.hxx>
+#include <ShapeCustom_ConvertToBSpline.hxx>
+#include <BRepTools_Modifier.hxx>
 #include <GeomConvert_ApproxCurve.hxx>
 #include <optional>
 #include <TopExp.hxx>
@@ -1496,6 +1500,65 @@ TopoDS_Shape step_forward_wires(const TopoDS_Shape& in)
   return any ? re->Apply(in) : in;
 }
 
+// As OCCT's conversion, but an offset surface becomes a B-surface over its face's own extent (and a hair more), not the
+// whole surface: 20 round floors cut up to one offset wrote it whole 20 times, 925 points each.
+class FaceSizedBSplines : public ShapeCustom_ConvertToBSpline
+{
+public:
+  bool NewSurface(const TopoDS_Face& F, occ::handle<Geom_Surface>& S, TopLoc_Location& L, double& Tol, bool& rev_wires, bool& rev_face) override
+  {
+    const occ::handle<Geom_OffsetSurface> offset = occ::down_cast<Geom_OffsetSurface>(BRep_Tool::Surface(F, L));
+    if (!offset.IsNull())
+      if (const occ::handle<Geom_BSplineSurface> own = over_the_face(F, offset); !own.IsNull())
+      {
+        S         = own;
+        Tol       = BRep_Tool::Tolerance(F);
+        rev_wires = rev_face = false;
+        return true;
+      }
+    return ShapeCustom_ConvertToBSpline::NewSurface(F, S, L, Tol, rev_wires, rev_face);
+  }
+
+  DEFINE_STANDARD_RTTI_INLINE(FaceSizedBSplines, ShapeCustom_ConvertToBSpline)
+
+private:
+  static occ::handle<Geom_BSplineSurface> over_the_face(const TopoDS_Face& F, const occ::handle<Geom_OffsetSurface>& offset)
+  {
+    double su0, su1, sv0, sv1, u0, u1, v0, v1;
+    offset->Bounds(su0, su1, sv0, sv1);
+    if (Precision::IsInfinite(su0) || Precision::IsInfinite(su1) || Precision::IsInfinite(sv0) || Precision::IsInfinite(sv1))
+      return {};
+    BRepTools::UVBounds(F, u0, u1, v0, v1);
+    const double eu = 1e-9 * (su1 - su0), ev = 1e-9 * (sv1 - sv0);
+    if (u0 < su0 - eu || u1 > su1 + eu || v0 < sv0 - ev || v1 > sv1 + ev || u1 - u0 < eu || v1 - v0 < ev)
+      return {};
+    const double mu = 0.02 * (u1 - u0), mv = 0.02 * (v1 - v0);
+    u0 = std::max(su0, u0 - mu), u1 = std::min(su1, u1 + mu), v0 = std::max(sv0, v0 - mv), v1 = std::min(sv1, v1 + mv);
+    if ((u1 - u0) * (v1 - v0) > 0.75 * (su1 - su0) * (sv1 - sv0))
+      return {};
+    try
+    {
+      return ShapeConstruct::ConvertSurfaceToBSpline(offset, u0, u1, v0, v1, Precision::Approximation(), GeomAbs_C0, 10000, 15);
+    }
+    catch (const Standard_Failure&)
+    {
+      return {};
+    }
+  }
+};
+
+TopoDS_Shape face_sized_bsplines(const TopoDS_Shape& in, bool revolutions, bool planes)
+{
+  const occ::handle<FaceSizedBSplines> to_bsplines = new FaceSizedBSplines();
+  to_bsplines->SetExtrusionMode(true);
+  to_bsplines->SetRevolutionMode(revolutions);
+  to_bsplines->SetOffsetMode(true);
+  to_bsplines->SetPlaneMode(planes);
+  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher> context;
+  BRepTools_Modifier                                                       modifier;
+  return ShapeCustom::ApplyModifier(in, to_bsplines, context, modifier);
+}
+
 // Offset surfaces and linear extrusions as B-surfaces, as live's STEP and IGES write them (c2-rings-loft: B-spline
 // surfaces, no OFFSET_SURFACE / SURFACE_OF_LINEAR_EXTRUSION, IGES 140 / 122): with no p-curves in the file (as live's) a reader projects the
 // faces' boundaries onto those surfaces and missed (ours read the ring's Part 1 back at 176 mm³ for 440.8). Only a
@@ -1514,8 +1577,7 @@ TopoDS_Shape step_bsurfaces(const TopoDS_Shape& in, bool all)
   }
   if (!any)
     return in;
-  const TopoDS_Shape out = all ? ShapeCustom::ConvertToBSpline(ShapeCustom::ConvertToRevolution(in), true, true, true, true)
-                              : ShapeCustom::ConvertToBSpline(in, true, false, true, false);
+  const TopoDS_Shape out = all ? face_sized_bsplines(ShapeCustom::ConvertToRevolution(in), true, true) : face_sized_bsplines(in, false, false);
   // A face that runs past its new B-surface's seam (a periodic extrusion's, converted closed but not periodic: the
   // face's p-curves at u 6.05..6.52 on a 0..2π surface, c2-rings-loft's top band) gets the surface cut to the part it
   // covers, in the same parameters (made periodic first), so no reader trims it across the seam.
