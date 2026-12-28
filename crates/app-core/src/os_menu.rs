@@ -1274,7 +1274,7 @@ impl Render for OsMenu {
                     return;
                 }
                 cx.stop_propagation();
-                let beside = e.position.x < this.bounds.get().left() + px(1.);
+                let beside = f32::from(e.position.x - this.bounds.get().left()) < 1.;
                 this.dismiss(window, cx);
                 if beside {
                     hand_on(e, window, cx);
