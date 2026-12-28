@@ -30,7 +30,7 @@ pub fn offers_material_density(paths: &[std::path::PathBuf]) -> bool {
 /// Import dialog offers "Upload only" for them (live upload-only-1118).
 pub const BARE_ASSEMBLIES: &[&str] = &["iam", "catproduct", "sldasm", "asm"];
 /// The Import dialog's info box over "Upload only" (live upload-only-1118).
-pub const BARE_ASSEMBLY_NOTE: &str = "It looks like you want to import an assembly. Onshape needs a zip file containing the assembly and all of its references to process the import.";
+pub const BARE_ASSEMBLY_NOTE: &str = "An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.";
 
 /// Whether any of `paths` is a bare assembly file ([`BARE_ASSEMBLIES`]): the dialog's "Upload only" variant.
 pub fn has_bare_assembly(paths: &[PathBuf]) -> bool {

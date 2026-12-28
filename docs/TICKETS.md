@@ -756,6 +756,7 @@ Side: not looked at yet unless the row says so. The step and both values are the
   around the panel's lower corner; the button and its shadow now stand beside the panel (`beside_panel`). Part Studio and assembly
   dialogs stand beside their bars; Measure over the assembly's and Part Studio's bar is done in the Measure change (`cover`).
 - [ ] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
+- [x] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (design 12-28: done; errors and one-line notes stay) (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
   word: preferences, import, export rules, workspace protection, releases, variable studios, empty assembly lists, configurations.
   List with files: /root/keep/lead/long-texts-1228.tsv. Rewrite each as DESIGN.md "Words" says, check its facts against what the
   dialog does, and put the translations into crates/app/assets/i18n/own-<code>.tsv (all eight languages); take the old rows out of

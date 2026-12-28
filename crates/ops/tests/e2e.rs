@@ -14205,7 +14205,7 @@ fn a_bare_assembly_imports_only_as_an_upload() {
     std::fs::write(&asm, b"not translated").unwrap();
     let e = try_call(&mut ctx, "import_files", json!({ "files": [asm.to_str().unwrap()] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("upload_only"), "{e:?}");
-    assert!(e.message.starts_with("It looks like you want to import an assembly. Onshape needs a zip file"), "{e:?}");
+    assert!(e.message.starts_with(noshape_ops::import::BARE_ASSEMBLY_NOTE), "{e:?}");
     let r = call(&mut ctx, "import_files", json!({ "files": [asm.to_str().unwrap()], "upload_only": true, "after": "Part Studio 1" }));
     let info = call(&mut ctx, "document_info", json!({}));
     let tabs = info["tabs"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();

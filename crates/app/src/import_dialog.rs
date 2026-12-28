@@ -18,7 +18,7 @@
 //! the five checkboxes, no Units. Every import starts from these defaults:
 //! nothing is remembered (live2 feel/importexport.json). A bare assembly file
 //! (live upload-only-1118: .iam, .catproduct, .sldasm, .asm) gets live's info
-//! box ("It looks like you want to import an assembly…" + Learn more), ☐ Upload
+//! box (an assembly needs a zip + Learn more), ☐ Upload
 //! only and ☐ Import material density; Import stays disabled until Upload only
 //! is ticked, then keeps the files as they are, as file tabs after the active tab.
 
