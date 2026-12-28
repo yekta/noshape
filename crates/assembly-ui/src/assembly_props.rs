@@ -19,7 +19,7 @@ pub(super) fn help_dot() -> Div {
     crate::ui::help_mark(noshape_ui::role::icon_help_strong())
 }
 
-use crate::properties_dialog::parse_mass;
+use crate::properties_dialog::{mass_text, mass_typed};
 
 /// `body`'s own properties, and those it has in configuration `config`.
 fn part_and_configured(ps: &PartStudio, body: &BodyId, config: &ConfigValues) -> (PartProperties, PartProperties) {
@@ -61,10 +61,11 @@ impl AssemblyView {
                 // The computed mass off the UI thread (a big imported part takes seconds): "Calculating…" until it comes.
                 let part = self.result.occurrences.iter().find(|o| o.path.starts_with(&path)).filter(|_| shown.material.is_some()).map(|o| (o.context.clone(), o.body.clone()));
                 let density = shown.density;
+                let units = self.doc.read(cx).session.doc.settings.units;
                 let mass = cx.background_spawn(async move {
                     let (ctx, body) = part?;
                     let m = noshape_model::regen::measure::mass_properties(&ctx, std::slice::from_ref(&body), &|_: &BodyId| density)?.mass?;
-                    Some(format!("{} kg", noshape_units::to_fixed(m, 4)))
+                    Some(mass_text(&units, m))
                 });
                 let mut spec = MetaSpec {
                     category: "Onshape Part",
@@ -78,7 +79,7 @@ impl AssemblyView {
                         part_number: props.part_number.clone().unwrap_or_default(),
                         revision: props.revision.clone().unwrap_or_default(),
                         meta: props.meta.clone(),
-                        mass_override: shown.mass_override.map(|m| format!("{m} kg")),
+                        mass_override: shown.mass_override.map(|m| mass_text(&units, m)),
                         bom: 0,
                         drawing: None,
                     },
@@ -87,7 +88,7 @@ impl AssemblyView {
                     Some(TabContent::PartStudio(ps)) => spec.values.take_configured(ps, &body, &config),
                     _ => Vec::new(),
                 };
-                let (kept, own_mass) = (configured.clone(), props.mass_override);
+                let (kept, own_mass, mass_shown) = (configured.clone(), props.mass_override, spec.values.mass_override.clone());
                 let (doc, view, pieces) = (self.doc.clone(), cx.entity(), self.pieces_of(studio, &body));
                 crate::properties_dialog::open_properties_mass_later(
                     spec,
@@ -101,7 +102,7 @@ impl AssemblyView {
                             part_number: v.part_number.clone(),
                             revision: v.revision.clone(),
                             meta: v.meta.clone(),
-                            mass_override: if kept.contains(&"Mass") { own_mass } else { v.mass_override.as_deref().and_then(parse_mass) },
+                            mass_override: if kept.contains(&"Mass") { own_mass } else { mass_typed(&units, &v.mass_override, &mass_shown, own_mass) },
                         };
                         doc.update(cx, |d, cx| {
                             d.edit_studio(studio, &format!("Properties : {}", v.name), cx, |ps| set_part_properties(ps, &body, &values, &kept, &pieces));
@@ -131,7 +132,7 @@ impl AssemblyView {
                     part_number: props.part_number.clone().unwrap_or_default(),
                     revision: props.revision.clone().unwrap_or_default(),
                     meta: props.meta.clone(),
-                    mass_override: shown.mass_override.map(|m| format!("{m} kg")),
+                    mass_override: shown.mass_override.map(|m| mass_text(&self.doc.read(cx).session.doc.settings.units, m)),
                     ..Default::default()
                 };
                 let configured = ps.map(|ps| values.take_configured(ps, &body, &config)).unwrap_or_default();
@@ -1263,6 +1264,7 @@ pub fn open_assembly_metadata_mass_later(doc: Entity<crate::doc_model::DocModel>
 }
 
 fn open_assembly_metadata_with(doc: Entity<crate::doc_model::DocModel>, tab: noshape_model::document::TabId, computed: Option<String>, mass_later: Option<Task<Option<String>>>, window: &mut Window, cx: &mut App) {
+    let units = doc.read(cx).session.doc.settings.units;
     let (name, props) = {
         let doc = &doc.read(cx).session.doc;
         let Some(t) = doc.tab(tab) else { return };
@@ -1281,11 +1283,12 @@ fn open_assembly_metadata_with(doc: Entity<crate::doc_model::DocModel>, tab: nos
             part_number: props.part_number.clone().unwrap_or_default(),
             revision: props.revision.clone().unwrap_or_default(),
             meta: props.meta.clone(),
-            mass_override: props.mass_override.map(|m| format!("{m} kg")),
+            mass_override: props.mass_override.map(|m| mass_text(&units, m)),
             bom: BomBehavior::ALL.iter().position(|b| *b == props.bom_behavior).unwrap_or(0),
             drawing: None,
         },
     };
+    let (own_mass, mass_shown) = (props.mass_override, spec.values.mass_override.clone());
     let release_doc = doc.clone();
     // In a version its own properties, the ones a release sets greyed (live feel/release.json
     // 12_studios_drawing_assembly_properties).
@@ -1317,7 +1320,7 @@ fn open_assembly_metadata_with(doc: Entity<crate::doc_model::DocModel>, tab: nos
                         a.properties.revision = Some(v.revision.clone()).filter(|s| !s.is_empty());
                         a.properties.meta = v.meta.clone();
                         a.properties.bom_behavior = BomBehavior::ALL.get(v.bom).copied().unwrap_or_default();
-                        a.properties.mass_override = v.mass_override.as_deref().and_then(parse_mass);
+                        a.properties.mass_override = mass_typed(&units, &v.mass_override, &mass_shown, own_mass);
                     }
                 }
             })

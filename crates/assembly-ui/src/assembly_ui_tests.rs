@@ -2160,6 +2160,7 @@ fn an_instances_properties_are_its_configurations(cx: &mut TestAppContext) {
         call(ctx, "assembly_insert", json!({ "source": tab, "part": "Part 2", "configuration": { "Size": "Large" } }));
     });
     let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.edit_document("Units", cx, |doc| doc.settings.units.other[2].0 = 2)));
     let open = |cx: &mut TestAppContext, name: &str| {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_instance_metadata(instance(v, name, cx), w, cx))).unwrap();
         draw(cx, window);
@@ -2174,9 +2175,10 @@ fn an_instances_properties_are_its_configurations(cx: &mut TestAppContext) {
     };
     let large = read(cx, "Part 2 <2>");
     assert_eq!((large[0].as_str(), large[1].as_str()), ("The large one", "Steel"));
-    assert!(large[2].starts_with("0.5"), "{large:?}");
+    // In the document's mass unit, rounded (live hm1228-asm-cfginst).
+    assert_eq!(large[2], "1.102 lb");
     let small = read(cx, "Part 2 <1>");
-    assert!(small[0] != "The large one" && small[1] != "Steel" && !small[2].starts_with("0.5"), "{small:?}");
+    assert!(small[0] != "The large one" && small[1] != "Steel" && small[2] != "1.102 lb", "{small:?}");
     // The part number edited on Large: the part's own description and mass stay unset.
     let form = open(cx, "Part 2 <2>");
     cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.focus_field("Part number", w, cx))).unwrap();

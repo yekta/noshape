@@ -95,7 +95,7 @@ pub fn open(doc: Entity<DocModel>, item: Item, window: &mut Window, cx: &mut App
 
 /// A tab's Properties as Tab › Properties… reads them: a drawing's and an assembly's from the tab, the other kinds'
 /// from the store (doc_dialogs::tab_properties). Drawn on the document at the item.
-fn tab_spec(t: &noshape_model::document::Tab, store: &noshape_store::Document) -> crate::properties_dialog::MetaSpec {
+fn tab_spec(t: &noshape_model::document::Tab, units: &noshape_units::UnitPrefs, store: &noshape_store::Document) -> crate::properties_dialog::MetaSpec {
     use crate::properties_dialog::{MetaSpec, MetaValues};
     let name = t.name.clone();
     let spec = |category, values| MetaSpec { category, material: None, computed_mass: None, bom_options: None, drawing_info: None, values };
@@ -120,7 +120,7 @@ fn tab_spec(t: &noshape_model::document::Tab, store: &noshape_store::Document) -
                 part_number: p.part_number.clone().unwrap_or_default(),
                 revision: p.revision.clone().unwrap_or_default(),
                 meta: p.meta.clone(),
-                mass_override: p.mass_override.map(|m| format!("{m} kg")),
+                mass_override: p.mass_override.map(|m| crate::properties_dialog::mass_text(units, m)),
                 bom: BomBehavior::ALL.iter().position(|b| *b == p.bom_behavior).unwrap_or(0),
                 drawing: None,
             };
@@ -208,7 +208,7 @@ impl ItemProperties {
             .into_iter()
             .map(|t| {
                 let (kind, icon) = tab_kind(&t.content);
-                let spec = tab_spec(t, store);
+                let spec = tab_spec(t, &at.settings.units, store);
                 TabRow { id: t.id, name: t.name.clone(), kind, icon, description: spec.values.description.clone(), fields: crate::properties_dialog::tab_fields(&spec) }
             })
             .collect();

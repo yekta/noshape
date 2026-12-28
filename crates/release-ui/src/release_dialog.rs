@@ -752,6 +752,7 @@ fn item_properties(doc: Entity<DocModel>, item: ReleaseItem, on_saved: impl Fn(S
     let d = doc.read(cx);
     let tab = item.tab;
     let content = d.session.doc.tab(tab).map(|t| &t.content);
+    let units = d.session.doc.settings.units;
     let (mut material, mut computed_mass) = (None, None);
     let (category, values) = match (content, &item.part) {
         (Some(TabContent::PartStudio(ps)), Some(b)) => {
@@ -763,9 +764,9 @@ fn item_properties(doc: Entity<DocModel>, item: ReleaseItem, on_saved: impl Fn(S
                 let provider = d.derived_provider();
                 let ctx = if item.config.is_empty() { provider.context(&tab.to_string()) } else { provider.context_in(&tab.to_string(), &item.config) };
                 let density = |_: &BodyId| p.density;
-                computed_mass = ctx.and_then(|c| noshape_model::regen::measure::mass_properties(&c, std::slice::from_ref(b), &density)?.mass).map(|m| format!("{} kg", noshape_units::to_fixed(m, 4)));
+                computed_mass = ctx.and_then(|c| noshape_model::regen::measure::mass_properties(&c, std::slice::from_ref(b), &density)?.mass).map(|m| crate::properties_dialog::mass_text(&units, m));
             }
-            ("Onshape Part", MetaValues { name: item.name.clone(), description: p.description.unwrap_or_default(), part_number: p.part_number.unwrap_or_default(), revision: p.revision.unwrap_or_default(), meta: p.meta, mass_override: p.mass_override.map(|m| format!("{m} kg")), bom: 0, drawing: None })
+            ("Onshape Part", MetaValues { name: item.name.clone(), description: p.description.unwrap_or_default(), part_number: p.part_number.unwrap_or_default(), revision: p.revision.unwrap_or_default(), meta: p.meta, mass_override: p.mass_override.map(|m| crate::properties_dialog::mass_text(&units, m)), bom: 0, drawing: None })
         }
         (Some(TabContent::Assembly(a)), _) => {
             let p = &a.properties;
@@ -786,6 +787,7 @@ fn item_properties(doc: Entity<DocModel>, item: ReleaseItem, on_saved: impl Fn(S
         }
     };
     let spec = MetaSpec { category, material, computed_mass, bom_options: None, drawing_info: None, values };
+    let mass_shown = spec.values.mass_override.clone();
     (
         spec,
         move |v: MetaValues, window: &mut Window, cx: &mut App| {
@@ -807,7 +809,7 @@ fn item_properties(doc: Entity<DocModel>, item: ReleaseItem, on_saved: impl Fn(S
                             p.part_number = Some(v.part_number.clone()).filter(|s| !s.is_empty());
                             p.revision = Some(v.revision.clone()).filter(|s| !s.is_empty());
                             p.meta = v.meta.clone();
-                            p.mass_override = v.mass_override.as_deref().and_then(crate::properties_dialog::parse_mass);
+                            p.mass_override = crate::properties_dialog::mass_typed(&units, &v.mass_override, &mass_shown, p.mass_override);
                         });
                     }
                     (Some(1), _) => {
