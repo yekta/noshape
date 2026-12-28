@@ -1194,6 +1194,8 @@ OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<con
 OpOut        op_offset_solid(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> distances, uint32_t face_budget);
 // The last op_offset_solid on this thread: each face's distance and the tolerance it reached, or where it failed.
 rust::String last_offset_report();
+// The part of a face (0 to 1) that turns over where the face is offset by `distance` along its outward normal.
+double offset_folds(const OcShape& face, double distance);
 OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces,
                       rust::Slice<const double> offsets);
 OpOut op_offset_shape(const OcShape& s, double offset, uint8_t join);

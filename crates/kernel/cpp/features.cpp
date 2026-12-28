@@ -16278,6 +16278,32 @@ static OpOut op_offset_faces_unbudgeted(const OcShape& s, const OcShapeList& fac
   return make_result(args, mo.Shape(), h.get());
 }
 
+double offset_folds(const OcShape& face, double distance)
+{
+  const TopoDS_Face f = TopoDS::Face(face.shape);
+  const double      along = f.Orientation() == TopAbs_REVERSED ? -distance : distance;
+  double            u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const BRepAdaptor_Surface surface(f);
+  BRepLProp_SLProps         at(surface, 2, 1e-9);
+  BRepTopAdaptor_FClass2d within(f, 1e-9);
+  constexpr int steps = 24;
+  int           inside = 0, folded = 0;
+  for (int i = 0; i < steps; ++i)
+    for (int j = 0; j < steps; ++j)
+    {
+      const gp_Pnt2d uv(u0 + (u1 - u0) * (i + 0.5) / steps, v0 + (v1 - v0) * (j + 0.5) / steps);
+      if (within.Perform(uv) != TopAbs_IN)
+        continue;
+      at.SetParameters(uv.X(), uv.Y());
+      if (!at.IsCurvatureDefined())
+        continue;
+      ++inside;
+      folded += std::min(1 - along * at.MaxCurvature(), 1 - along * at.MinCurvature()) < 0;
+    }
+  return inside == 0 ? 0.0 : double(folded) / inside;
+}
+
 OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> offsets)
 {
   OpOut     out;
