@@ -1,0 +1,33 @@
+noshape (patch 0057): the paves of an edge whose pave blocks don't join up. BOPDS_DS::Paves makes room for one pave
+more than the edge has blocks and writes every distinct pave: where a vertex stands at two parameters (a pipe's walls
+trimmed at a slight kink) there are more, and it wrote past the end of the array and crashed later
+(SWEEP-CORNER-TRIM-CRASH). There is room for two a block now, and only the paves found are given back.
+--- a/src/ModelingAlgorithms/TKBO/BOPDS/BOPDS_DS.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPDS/BOPDS_DS.cxx
+@@ -1360,7 +1360,8 @@
+     return;
+   }
+ 
+-  NCollection_Array1<BOPDS_Pave> pPaves(1, aPaveBlocks.Length() + 1);
++  // Blocks that don't join up (a vertex at two parameters) have more than their number and one: two each at most.
++  NCollection_Array1<BOPDS_Pave> pPaves(1, 2 * aPaveBlocks.Length());
+   int                            i = 1;
+   NCollection_Map<BOPDS_Pave>    aVisitedPaves;
+   for (const auto& aPaveBlock : aPaveBlocks)
+@@ -1375,13 +1376,10 @@
+     }
+   }
+ 
+-  Standard_ASSERT_VOID(aPaveBlocks.Length() + 1 == aVisitedPaves.Length(),
+-                       "Abnormal number of paves");
+-
+-  std::sort(pPaves.begin(), pPaves.end());
+-  for (const auto& aPave : pPaves)
++  std::sort(pPaves.begin(), pPaves.begin() + (i - 1));
++  for (int j = 1; j < i; ++j)
+   {
+-    theResultPaves.Append(aPave);
++    theResultPaves.Append(pPaves(j));
+   }
+ }
+ 
