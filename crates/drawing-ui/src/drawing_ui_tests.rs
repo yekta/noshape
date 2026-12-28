@@ -19,6 +19,8 @@ fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
 type Setup = fn(&mut Ctx, &str);
 
 thread_local! {
+    /// The next test drawing opens on this device (its buffers belong to one device: it can't be changed afterwards).
+    static DEVICE: std::cell::RefCell<Option<Gpu>> = const { std::cell::RefCell::new(None) };
     /// The next test drawing gets the source's suggested views.
     static SUGGESTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// The next test drawing gets a dimension on its first view's longest edge.
@@ -90,7 +92,7 @@ fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Draw
 fn open_drawing(cx: &mut TestAppContext, path: &std::path::Path) -> (AnyWindowHandle, Entity<DrawingEditor>) {
     let session = crate::session::Session::open(path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::Drawing(_))).unwrap().id;
-    let gpu = Gpu::headless().unwrap();
+    let gpu = DEVICE.take().unwrap_or_else(|| Gpu::headless().unwrap());
     let (window, editor) = cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(1200.)) };
@@ -3607,33 +3609,41 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
     assert!(untouched.0.is_empty(), "the default, not the old views' Large: {untouched:?}");
 }
 
-/// Live hm1228-drw-choosercfg: a Part Studio's configuration changed in the chooser leaves its rows for 0.7 s, then a
-/// spinner stands for them till the configuration's own parts are there.
-#[gpui::test]
-fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestAppContext) {
-    use noshape_model::drawing::views::SourceKey;
-    SETUP.set(Some(|ctx, dw| {
-        let sk = call(ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top" }))["sketch"].clone();
-        let d = call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[100, 0], [120, 20]] }));
-        let entities = json!([d["regions"][0]["id"]]);
-        let pin = call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": entities, "depth": "10 mm", "operationType": "NEW" } }))["feature"].clone();
-        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
-        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
-        call(ctx, "config_configure", json!({ "tab": "Part Studio 1", "feature": pin, "param": "suppressed", "input": "Size" }));
-        call(ctx, "config_set_value", json!({ "tab": "Part Studio 1", "feature": pin, "param": "suppressed", "configuration": "Large", "value": true }));
-        call(ctx, "drawing_update", json!({ "drawing": dw }));
-    }));
-    SUGGESTED.set(true);
-    let (window, editor) = drawing(cx, "chooser-config-wait");
-    real_sheet(cx, window, &editor);
-    let (studio, input, large) = cx.update(|cx| {
+/// Part Studio 1 with a second part, which its Size list's Large hasn't.
+fn size_drops_the_second_part(ctx: &mut Ctx, dw: &str) {
+    let sk = call(ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top" }))["sketch"].clone();
+    let d = call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[100, 0], [120, 20]] }));
+    let entities = json!([d["regions"][0]["id"]]);
+    let pin = call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": entities, "depth": "10 mm", "operationType": "NEW" } }))["feature"].clone();
+    call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+    call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    call(ctx, "config_configure", json!({ "tab": "Part Studio 1", "feature": pin, "param": "suppressed", "input": "Size" }));
+    call(ctx, "config_set_value", json!({ "tab": "Part Studio 1", "feature": pin, "param": "suppressed", "configuration": "Large", "value": true }));
+    call(ctx, "drawing_update", json!({ "drawing": dw }));
+}
+
+/// The first Part Studio, its Size input and that input's Large.
+fn studio_and_large(cx: &mut TestAppContext, editor: &Entity<DrawingEditor>) -> (noshape_model::TabId, String, String) {
+    cx.update(|cx| {
         let doc = &editor.read(cx).doc.read(cx).session.doc;
         let tab = doc.ordered_tabs().into_iter().find(|t| matches!(t.content, noshape_model::TabContent::PartStudio(_))).unwrap();
         let noshape_model::TabContent::PartStudio(ps) = &tab.content else { unreachable!() };
         let i = ps.configuration.inputs.first().expect("Size").clone();
         let noshape_model::configuration::ConfigInputKind::List { options, .. } = &i.kind else { panic!("a list") };
         (tab.id, i.id.clone(), options.iter().find(|o| o.name == "Large").expect("Large").id.clone())
-    });
+    })
+}
+
+/// Live hm1228-drw-choosercfg: a Part Studio's configuration changed in the chooser leaves its rows for 0.7 s, then a
+/// spinner stands for them till the configuration's own parts are there.
+#[gpui::test]
+fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestAppContext) {
+    use noshape_model::drawing::views::SourceKey;
+    SETUP.set(Some(size_drops_the_second_part));
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "chooser-config-wait");
+    real_sheet(cx, window, &editor);
+    let (studio, input, large) = studio_and_large(cx, &editor);
     let mut key = SourceKey::studio(studio);
     key.config.0.insert(input.clone(), large);
     cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx)));
@@ -3664,6 +3674,48 @@ fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestApp
     draw(cx, window);
     assert!(!there(cx, format!("dr-ch-wait-{studio}")), "the spinner goes");
     assert_eq!(rows(cx), before - 1, "Large hasn't the second part");
+}
+
+/// Live hm1228-drw-choosercfg3: the chooser's pictures are of the configuration picked in it.
+#[gpui::test]
+fn a_choosers_pictures_are_of_the_configuration_picked_in_it(cx: &mut TestAppContext) {
+    use crate::drawing_chooser::ThumbOf;
+    let _lock = noshape_ops::doc::gpu_lock();
+    let Some(gpu) = noshape_render::gpu_or_skip(Gpu::headless_rendering()) else { return };
+    SETUP.set(Some(size_drops_the_second_part));
+    SUGGESTED.set(true);
+    DEVICE.set(Some(gpu.clone()));
+    let (window, editor) = drawing(cx, "chooser-config-pictures");
+    real_sheet(cx, window, &editor);
+    let (studio, input, _) = studio_and_large(cx, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx);
+        })
+    });
+    draw(cx, window);
+    press(cx, window, &format!("dr-ch-ps-{studio}"));
+    let pictures = |cx: &mut TestAppContext, made: usize| {
+        let mut n = 0;
+        for _ in 0..400 {
+            gpu.deliver_frames();
+            cx.run_until_parked();
+            draw(cx, window);
+            let busy;
+            (busy, n) = cx.update(|cx| {
+                let c = &editor.read(cx).chooser;
+                (c.busy, c.thumbs.keys().filter(|(_, t, of)| *t == studio && matches!(of, ThumbOf::Part(Some(_)))).count())
+            });
+            if !busy && n == made {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        n
+    };
+    assert_eq!(pictures(cx, 2), 2, "both parts of the default");
+    pick(cx, window, &format!("dr-ch-cfg-{studio}-{input}"), "Large");
+    assert_eq!(pictures(cx, 1), 1, "Large hasn't the second part");
 }
 
 /// Live hm1228-drw-varlite: a configured assembly's row in Insert view's chooser has the configuration buttons; the left
