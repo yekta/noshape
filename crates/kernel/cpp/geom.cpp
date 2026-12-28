@@ -1865,6 +1865,31 @@ double max_edge_tolerance(const OcShape& s)
   return tol;
 }
 
+// How far an edge's curve ends from its vertex, at most: a vertex whose tolerance reaches that far hides the stretch
+// missing between them from OCCT's checker.
+double largest_end_gap(const OcShape& s)
+{
+  require_non_null(s.shape, "shape");
+  TopTools_IndexedMapOfShape es;
+  TopExp::MapShapes(s.shape, TopAbs_EDGE, es);
+  double gap = 0.0;
+  for (int i = 1; i <= es.Extent(); ++i)
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(es(i));
+    double             a = 0.0, b = 0.0;
+    const Handle(Geom_Curve) c = BRep_Tool::Curve(e, a, b);
+    if (c.IsNull())
+      continue;
+    TopoDS_Vertex va, vb;
+    TopExp::Vertices(TopoDS::Edge(e.Oriented(TopAbs_FORWARD)), va, vb);
+    if (!va.IsNull() && !Precision::IsInfinite(a))
+      gap = std::max(gap, c->Value(a).Distance(BRep_Tool::Pnt(va)));
+    if (!vb.IsNull() && !Precision::IsInfinite(b))
+      gap = std::max(gap, c->Value(b).Distance(BRep_Tool::Pnt(vb)));
+  }
+  return gap;
+}
+
 // How far a Boolean or split grew its result's vertex tolerances: the largest ratio of a result vertex's tolerance to
 // its own in the inputs (an input vertex it covers), or to the inputs' largest where it covers none. 1 or less: none
 // grew. (Only vertices above 100x the inputs' smallest are looked at, so the common result costs one pass.)
