@@ -10182,7 +10182,7 @@ static bool as_clean(const TopoDS_Shape& a, const TopoDS_Shape& b)
 static double precise_volume(const TopoDS_Shape& s)
 {
   GProp_GProps g;
-  BRepGProp::VolumeProperties(s, g, 1e-9);
+  BRepGProp::VolumeProperties(s, g, 1e-7);
   return g.Mass();
 }
 
@@ -10202,14 +10202,23 @@ static std::pair<TopoDS_Shape, HHist> blend_at(double factor, const TopoDS_Shape
   return sc.unscaled(r, h);
 }
 
-// The same where it comes out valid and tight.
+// The same where it comes out valid and tight, and may replace the loose round `loose` (`unclean`: tight, but it may not).
 static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double factor, const TopoDS_Shape& input, double size, const char* what,
-                                                                    const MakeBuild& make, const std::function<bool(bool)>& hopeless)
+                                                                    const MakeBuild& make, const std::function<bool(bool)>& hopeless,
+                                                                    const TopoDS_Shape& loose = {}, bool* unclean = nullptr)
 {
   try
   {
     auto b = blend_at(factor, input, true, size, what, make, false, hopeless);
-    if (!too_loose(new_tolerance(input, b.first), size) && valid_shape(b.first))
+    if (too_loose(new_tolerance(input, b.first), size))
+      return std::nullopt;
+    if (!loose.IsNull() && !as_clean(loose, b.first))
+    {
+      if (unclean != nullptr)
+        *unclean = true;
+      return std::nullopt;
+    }
+    if (valid_shape(b.first))
       return b;
   }
   catch (const std::exception& x)
@@ -10294,16 +10303,20 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   const auto result = [&](const std::pair<TopoDS_Shape, HHist>& b) { return make_result({input}, b.first, b.second.get()); };
   if (!loose)
     return result(blend_at(checked ? working_scale() : 1.0, input, checked, size, what, make, checked && as_is_failed, hopeless));
-  auto b = tight_blend_at(working_scale(), input, size, what, make, hopeless);
-  if (!b || !as_clean(loose->first, b->first))
-    b = tight_blend_at(other_scale(), input, size, what, make, hopeless);
-  if (b && !as_clean(loose->first, b->first))
-    b.reset();
-  if (!b && std::getenv("NOSHAPE_BLEND_DEBUG"))
-    std::fprintf(stderr, "loose %s kept: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
+  // (Tight with more faces at the working scale: the other scale's has them too, a user's dock's 0.5 mm round.)
+  bool unclean = false;
+  auto b       = tight_blend_at(working_scale(), input, size, what, make, hopeless, loose->first, &unclean);
+  if (!b && !unclean)
+    b = tight_blend_at(other_scale(), input, size, what, make, hopeless, loose->first);
+  if (!b)
+  {
+    if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+      std::fprintf(stderr, "loose %s kept: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
+    return result(*loose);
+  }
   // (The same volume: the loose one stays, a document's references hold.)
   const double kept = precise_volume(loose->first);
-  if (b && std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept))
+  if (std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept))
     return result(*b);
   return result(*loose);
 }
