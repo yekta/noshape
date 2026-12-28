@@ -440,6 +440,7 @@ impl Render for FsSearchPane {
                     .w(noshape_ui::length::slot_md())
                     .flex_none()
                     .cursor_pointer()
+                    .map(noshape_ui::quiet_icon)
                     .child(crate::ui::fold_arrow(self.replace_open, os::glyph(if self.replace_open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 18., pal.text)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.replace_open = !this.replace_open;

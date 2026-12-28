@@ -567,7 +567,7 @@ pub fn quiet_icon(button: Stateful<Div>) -> Stateful<Div> {
         return button;
     }
     let hover = paint(t().state.hover);
-    icon_square(button, 0., 0.).hover(move |d| d.bg(hover))
+    icon_square(button, 0., 0.).flex_none().p_0().hover(move |d| d.bg(hover))
 }
 
 /// [`quiet_icon`] for a button that has a control's height and its own width.

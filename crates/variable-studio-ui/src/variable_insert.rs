@@ -241,7 +241,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                             .bg(crate::theme::p().panel)
                             .map(noshape_ui::pane_button)
                             // ▦ "Set to last viewed configuration" (live vs-insert-config-expand).
-                            .child(div().id(SharedString::from(format!("ivs-cfg-open-{id}"))).map(|d| crate::ui_script::mark(d, || open_mark)).px(noshape_ui::spaced(5.)).h_full().flex().items_center().tooltip(crate::ui::tooltip("Set to last viewed configuration")).child(crate::assets::icon("configuration", 18., cx)).on_click({
+                            .child(div().id(SharedString::from(format!("ivs-cfg-open-{id}"))).map(|d| crate::ui_script::mark(d, || open_mark)).px(noshape_ui::spaced(5.)).h_full().flex().items_center().when(noshape_ui::floating(), |d| noshape_ui::pane_half(d, true, noshape_ui::role::border_control())).tooltip(crate::ui::tooltip("Set to last viewed configuration")).child(crate::assets::icon("configuration", 18., cx)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
                                 move |_, window, cx| {
                                     cx.stop_propagation();
@@ -976,9 +976,14 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     )
                     // Live: a 22 px footer under a #eaeaea rule with the ? at the right.
                     .child(
-                        h_flex().h(noshape_ui::text_line(22.)).flex_none().border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).justify_end().pr(px(noshape_ui::side_room(4.))).child(
+                        if noshape_ui::floating() {
+                            noshape_ui::help_foot(4., false)
+                        } else {
+                            h_flex().h(noshape_ui::text_line(22.)).flex_none().border_t_1().border_color(noshape_ui::role::surface_band()).justify_end().pr(noshape_ui::spaced(4.))
+                        }
+                        .child(
                             // Live: opens help "Variable Studios" (same from every tab).
-                            div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
+                            div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).map(crate::ui::help_opens).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                         ),
                     ),
             )

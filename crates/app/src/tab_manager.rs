@@ -99,7 +99,7 @@ const TM_GHOST_DY: f32 = 26.;
 /// Where a folder's arrow starts in its row; in the new look as far inside the row's fill as a field's sign.
 fn arrow_start() -> Pixels {
     let t = noshape_ui::t();
-    if noshape_ui::floating() { px(t.row.side + t.space.sm) } else { px(2.) }
+    if noshape_ui::floating() { px(t.row.side + t.space.sm) } else { noshape_ui::spaced(2.) }
 }
 
 /// Where a tab's icon or picture starts, `depth` folders in: behind the arrow of the folders beside it.
@@ -835,7 +835,7 @@ impl Render for TabManager {
                         cx.notify();
                     })))
                     // Live document/63: `a.os-help-link`, no tooltip; opens "Document Tabs".
-                    .child(div().id("tm-help").map(|d| noshape_app_core::ui_script::mark(d, || "button:Tab manager help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 16., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Tabs", cx))),
+                    .child(div().id("tm-help").map(|d| noshape_app_core::ui_script::mark(d, || "button:Tab manager help".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(crate::assets::icon("help-faint", 16., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Tabs", cx))),
             )
     }
 }

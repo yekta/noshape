@@ -690,7 +690,10 @@ impl PartStudioView {
                     .id("pvar-fold")
                     .cursor_pointer()
                     // The same fold glyph as the inserted tables (live psb/t-807).
-                    .child(crate::ui::fold_arrow(!self.ui.var_folded, crate::os_ui::glyph(if self.ui.var_folded { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text)))
+                    .map(|d| {
+                        let arrow = crate::ui::fold_arrow(!self.ui.var_folded, crate::os_ui::glyph(if self.ui.var_folded { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text));
+                        if noshape_ui::floating() { noshape_ui::title_fold(d, px(0.), px(0.), arrow) } else { d.child(arrow) }
+                    })
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.ui.var_folded = !this.ui.var_folded;
                         cx.notify();

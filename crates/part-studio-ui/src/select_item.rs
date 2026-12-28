@@ -845,6 +845,7 @@ impl SelectItemPanel {
                                 .justify_center()
                                 .border_r_1()
                                 .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+                                .when(noshape_ui::floating(), |d| noshape_ui::pane_half(d, true, noshape_ui::role::border_control()))
                                 .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
                                 .child(crate::assets::icon("configuration", 20., cx))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2820,7 +2821,7 @@ impl Render for SelectItemPanel {
                         .border_t_1()
                         .border_color(noshape_ui::seam(line))
                         .child(div().id("sel-learn-fs").ml(noshape_ui::text_inset()).map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
-                        .child(div().id("sel-learn-help").map(|d| crate::ui_script::mark(d, || "button:?".into())).cursor_pointer().child(crate::ui::glyph("help-dot", 12., noshape_ui::role::icon_help_faint())).on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx))),
+                        .child(div().id("sel-learn-help").map(|d| crate::ui_script::mark(d, || "button:?".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("help-dot", 12., noshape_ui::role::icon_help_faint())).on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx))),
                 )
             })
             // Live 1726: no Import… on the Libraries tab.

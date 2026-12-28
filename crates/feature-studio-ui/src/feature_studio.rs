@@ -1110,6 +1110,7 @@ impl FeatureStudioView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
+                .map(noshape_ui::quiet_icon)
                 .child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help()))
                 .on_click(|_, _, cx| noshape_app_core::help::open("Versions and workspaces", cx));
             let banner = h_flex()
@@ -1220,7 +1221,7 @@ impl FeatureStudioView {
                     .tooltip(crate::ui::tooltip("Back reference (ctrl+[/cmd+[)")).map(|d| crate::ui_script::mark(d, || "button:Back reference".into()))
                     .child(os::glyph(os::GLYPH_ARROW_LEFT, 20., pal.text_muted))
                     .child(
-                        div().id("fs-back-list").child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
+                        div().id("fs-back-list").map(|d| noshape_ui::row_fold(d, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted))).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                             cx.stop_propagation();
                             this.open_history(true, e.position() + point(px(HISTORY_AT.0), px(HISTORY_AT.1)), window, cx);
                         })),
@@ -1233,7 +1234,7 @@ impl FeatureStudioView {
                     .tooltip(crate::ui::tooltip("Forward reference (ctrl+]/cmd+])")).map(|d| crate::ui_script::mark(d, || "button:Forward reference".into()))
                     .child(os::glyph(os::GLYPH_ARROW_RIGHT, 20., pal.text_muted))
                     .child(
-                        div().id("fs-forward-list").child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
+                        div().id("fs-forward-list").map(|d| noshape_ui::row_fold(d, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted))).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                             cx.stop_propagation();
                             this.open_history(false, e.position() + point(px(HISTORY_AT.0), px(HISTORY_AT.1)), window, cx);
                         })),

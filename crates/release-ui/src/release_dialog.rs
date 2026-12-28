@@ -232,6 +232,7 @@ impl AddItemsDialog {
                         .id(SharedString::from(format!("cfg-menu-{}", tab.0)))
                         .px(noshape_ui::room(4.))
                         .cursor_pointer()
+                        .map(noshape_ui::quiet_icon)
                         .child(crate::assets::icon("configuration", 16., cx))
                         .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -551,7 +552,7 @@ impl Render for AddItemsDialog {
                             .id(SharedString::from(format!("add-ps-{}", tab.0)))
                             .h(noshape_ui::lg(42.))
                             .pl(noshape_ui::room(4.))
-                            .gap(if noshape_ui::floating() { px(noshape_ui::t().space.xs) } else { px(14.) })
+                            .gap(if noshape_ui::floating() { px(noshape_ui::t().space.xs) } else { noshape_ui::spaced(14.) })
                             .cursor_pointer()
                             .map(|d| if noshape_ui::floating() { noshape_ui::pane_line(d, false, true, [blue, pal.row_hover]) } else { d })
                             .child(div().w(px(noshape_ui::t().release.arrow)).flex().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 11., pal.text))))
@@ -633,7 +634,7 @@ impl Render for AddItemsDialog {
                 .map(|d| noshape_ui::pane_line(d, true, false, [blue, blue]))
                 .child(picture(it, noshape_ui::t().release.studio_picture, icon, cx))
                 .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(it.name.clone())))
-                .child(div().id(SharedString::from(format!("add-x-{k}"))).cursor_pointer().child(Icon::new(IconName::Close).with_size(noshape_ui::glyph_step(18.)).text_color(noshape_ui::role::danger_fill())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it2.clone(), cx))))
+                .child(div().id(SharedString::from(format!("add-x-{k}"))).cursor_pointer().map(noshape_ui::quiet_icon).child(Icon::new(IconName::Close).with_size(noshape_ui::glyph_step(18.)).text_color(noshape_ui::role::danger_fill())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it2.clone(), cx))))
         }).collect::<Vec<_>>();
         let tab_button = |i: usize, label: &'static str, cx: &mut Context<Self>| {
             let on = self.kind == i;
@@ -2188,6 +2189,7 @@ impl Render for ReleaseDialog {
                     .border_1()
                     .border_color(if on { pal.accent } else { noshape_ui::role::border_subtle() })
                     .when(on, |d| d.bg(pal.row_hover))
+                    .when(noshape_ui::floating() && !on, |d| d.hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover))))
                     .cursor_pointer()
                     .child(crate::assets::icon(icon, 18., cx))
                     .tooltip(crate::ui::tooltip(k.label()))
@@ -2315,14 +2317,13 @@ impl Render for ReleaseDialog {
                                 div()
                                     .id(SharedString::from(format!("rel-fold-{i}")))
                                     .absolute()
-                                    .left(noshape_ui::spaced(4.))
-                                    .top(noshape_ui::spaced(15.))
                                     .size(px(noshape_ui::t().release.arrow))
                                     .flex()
                                     .items_center()
                                     .justify_center()
                                     .cursor_pointer()
-                                    .child(crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 11., pal.text)))
+                                    .map(|d| if noshape_ui::floating() { d.left_0().top_0() } else { d.left(noshape_ui::spaced(4.)).top(noshape_ui::spaced(15.)) })
+                                    .map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 11., pal.text))))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                         if !this.folded.remove(&key) {
                                             this.folded.insert(key.clone());
@@ -2361,6 +2362,7 @@ impl Render for ReleaseDialog {
                                     .flex_none()
                                     .cursor_pointer()
                                     // Live2 errors-1118: a bold ✕ in full red rgb(189,48,57), 14 px across.
+                                    .map(noshape_ui::quiet_icon)
                                     .child(crate::ui::glyph("release-remove", 20., red))
                                     .tooltip(crate::ui::tooltip("Remove from release"))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -3485,7 +3487,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                                     .id(SharedString::from(format!("rh-ver-{k}")))
                                     .map(|el| { let n = version_name.clone(); crate::ui_script::mark(el, move || format!("history_row:{n}")) })
                                     .cursor_pointer()
-                                    .child(crate::assets::icon("open-external", 16., cx))
+                                    .map(|d| noshape_ui::line_icon(d, crate::assets::icon("open-external", 16., cx)))
                                     .tooltip(crate::ui::tooltip("Open in new tab"))
                                     .on_click({
                                         let (d, mv) = (doc.clone(), version.as_ref().map(|v| v.microversion));

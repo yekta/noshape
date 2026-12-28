@@ -136,9 +136,10 @@ impl VariableStudioView {
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.config_open = !this.config_open;
                 cx.notify();
-            }));
+            }))
+            .map(|d| if noshape_ui::floating() { noshape_ui::strip_cell(d, open, open) } else { d });
         if noshape_ui::floating() {
-            return noshape_ui::strip(v_flex()).child(noshape_ui::strip_cell(tab, open, open)).into_any_element();
+            return noshape_ui::strip(v_flex()).child(tab).into_any_element();
         }
         let pal = p();
         tab.w(noshape_ui::md(33.))

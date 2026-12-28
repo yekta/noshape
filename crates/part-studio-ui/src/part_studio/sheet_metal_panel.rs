@@ -1340,7 +1340,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
     let ink = noshape_ui::role::part_studio_scroll_thumb();
     let step = |id: &'static str, glyph: &'static str, d: f32| {
         let h = handle.clone();
-        div().id(id).w(noshape_ui::text_width(15.)).h_full().flex().items_center().justify_center().child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
+        div().id(id).w(noshape_ui::text_width(15.)).h_full().flex().items_center().justify_center().when(noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover)))).child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
             let o = h.offset();
             h.set_offset(point(o.x - px(d), o.y));
             window.refresh();

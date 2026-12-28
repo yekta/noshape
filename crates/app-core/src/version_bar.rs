@@ -79,6 +79,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
             .items_center()
             .justify_center()
             .cursor_pointer()
+            .map(noshape_ui::quiet_icon)
             .child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help()))
             .on_click(|_, _, cx| crate::help::open("Versions and workspaces", cx))
     });

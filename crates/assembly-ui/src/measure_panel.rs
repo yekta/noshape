@@ -212,7 +212,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                         .map(|d| crate::ui_script::mark(d, move || format!("button:x:measure:{i}")))
                         .map(|d| {
                             if noshape_ui::floating() {
-                                return crate::os_ui::chip_x(d, px(5.));
+                                return crate::os_ui::chip_x(d, noshape_ui::spaced(5.));
                             }
                             let sign = crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).group_hover("measure-x", |s| s.text_color(pal.error));
                             d.group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(sign)

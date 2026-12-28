@@ -8,6 +8,7 @@
 
 use crate::drawing_view::*;
 use gpui_kit::component::h_flex;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::drawing::note::{NoteStyle, TabKind, TabStop};
 use std::cell::Cell;
@@ -267,6 +268,7 @@ impl DrawingEditor {
                     .text_size(noshape_ui::text_step(12.))
                     .font_weight(noshape_ui::bold())
                     .cursor_pointer()
+                    .when(noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover.over(noshape_ui::t().surface.panel)))))
                     .tooltip(crate::ui::tooltip(format!("Tab stop alignment: {}", kind.name())))
                     .child(glyph(kind))
                     // Not a click on the sheet: the note stays in edit (qa

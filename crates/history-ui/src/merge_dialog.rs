@@ -529,6 +529,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.))
             .font_weight(noshape_ui::bold())
+            .map(noshape_ui::quiet_icon)
             .child(crate::ui::glyph("help-dot", 20.0, noshape_ui::role::icon_help()))
             .on_click(|_, _, cx| noshape_app_core::help::open("Merging", cx));
         let (doc, plan2, state2) = (doc.clone(), plan.clone(), state.clone());

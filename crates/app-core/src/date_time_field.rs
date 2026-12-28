@@ -358,7 +358,7 @@ impl Render for DateTimeField {
             .child(
                 div()
                     .id("dtf-calendar-button")
-                    .map(|d| noshape_ui::field_tool(d, 6., crate::assets::icon("calendar", 16., cx)))
+                    .map(|d| noshape_ui::field_end(d, 6., crate::assets::icon("calendar", 16., cx)))
                     .cursor_pointer()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {

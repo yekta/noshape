@@ -62,6 +62,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
                 .mr(noshape_ui::spaced(3.))
                 .opacity(noshape_ui::whole(0.8))
                 .cursor_pointer()
+                .map(noshape_ui::quiet_icon)
                 .child(crate::assets::icon("help-filled", 14., cx))
                 .on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)),
         )
@@ -423,6 +424,7 @@ impl Render for PerformancePanel {
                             .id("perf-regen-times")
                             .px(noshape_ui::spaced(5.))
                             .cursor_pointer()
+                            .map(noshape_ui::quiet_icon)
                             .child(crate::ui::glyph("regen-timer", 20., pal.text))
                             .tooltip(crate::ui::tooltip("Show regeneration times"))
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(ShowRegenTimes))),

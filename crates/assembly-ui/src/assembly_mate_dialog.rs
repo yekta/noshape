@@ -1180,7 +1180,7 @@ impl MateDialog {
                                 .debug_selector(move || format!("mc-edit-{field}"))
                                 .tooltip(crate::ui::tooltip(edit_tip))
                                 // Live: `mate-connector-qlv-item`, 15 px.
-                                .child(crate::assets::icon("mate-connector-qlv-item", 15., cx))
+                                .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("mate-connector-qlv-item", 15., cx)))
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     cx.emit(MateDialogEvent::EditConnector(field));

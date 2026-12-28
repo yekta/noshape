@@ -795,6 +795,7 @@ impl PreferencesView {
                     .cursor_pointer()
                     .opacity(0.)
                     .group_hover(group.clone(), |d| d.opacity(1.))
+                    .map(noshape_ui::quiet_icon)
                     .child(crate::assets::icon("shortcut-edit", 18., cx))
                     .tooltip(crate::ui::tooltip("Edit"))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_edit(e, window, cx))),
@@ -808,6 +809,7 @@ impl PreferencesView {
                         .cursor_pointer()
                         .opacity(0.)
                         .group_hover(group, |d| d.opacity(1.))
+                        .map(noshape_ui::quiet_icon)
                         .child(crate::assets::icon("shortcut-reset", 18., cx))
                         .tooltip(crate::ui::tooltip("Reset"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.reset_entry(e, cx))),
