@@ -30,7 +30,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 01:46 UTC)
+## Newest (12-28 01:48 UTC)
+- **psui-solver: QUEUED e818ce55 at 01:47.** When LANDED: tick ASM-RELATION-DRAG-STOPS-SHORT; then psui-links' own commit (`git rebase --onto origin/main psui-solver psui-links`, use the queued sha's place on main) once l1 is green.
+- **Disk (lead 01:46):** the old source copies in /root/psui-scratch are deleted (all were in git). Still there and needed: f3src (n1.sh, c2.sh and l5.sh copy its ui-parity), l1src, c1src, n1src: delete each by exact name after psui-n1's END.
 - **ymini: OFF LIMITS until 17:40 UTC 12-28** (user, through the lead): no ssh, builds, runs or copies. Its tunnel is closed (timer lead-ymini-back). Use `NOSHAPE_RB_HOST=ymini2`, or spark with `NOSHAPE_RB_ONLY=1` (without it an old worktree falls back to vibe2, full with the release). minit/go.sh points at ymini: don't run it. ymini's agents/psui-mini is deleted after 17:40.
 - **psui-l1 now on ymini2** (l5.sh, l5run.sh, after v8's END; parts 3 = BOM tests with two reds wanted, 2 = assembly-ui + ops; folder psui-next4); **psui-c1** (c2.sh) follows l1's END. Part 1 of psui-lt is green (198 assembly tests, clippy, times). Any older line below naming ymini for l1 is out of date. v8: assembly-ui green (355), ops running at 01:39.
 - **psui-panels: QUEUED 008398af** (274 green, both controls red). Tick DRW-PANELS-STACK when landed.
