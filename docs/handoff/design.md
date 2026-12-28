@@ -1,4 +1,15 @@
-# design: current state (2026-12-28 06:02 UTC)
+# design: current state (2026-12-28 06:12 UTC)
+
+## 06:12 UTC 28 Dec: newest; it wins over the section below
+
+- Tip to land: `agent/design-p1` `16465612cf` (four pieces, base `eb18df7234`). `agent/design-switch` `c199b8dc4e`, `agent/design-even` `32c0d4063d` on it.
+- red17 is done: history, release, preferences, start, app 0. Assembly's one red was "Export opens" (fixed). Two new test faults, both dialogs measured without
+  the panel they belong to: Part Studio's document pickers (Custom tables and Reflection are opened first now), Feature Studio's Import (Esc leaves it open as in
+  live, behaviours.md 1953, so the test's toggle closed it). Clippy of pieces 1 to 3 was red (`page_badge` not imported): fixed by `repiece.sh`, last tree
+  the same. After any later `refit.sh` check that pieces 1 to 3 still say `crate::page_badge` in ui/src/drawing.rs.
+- red18 (ymini2, synced with both test fixes, red18.log) runs: drawing proof (PROOF old true/false, PROOF-END), clippy, eight crates, TIP-DONE, then design-even
+  (EVEN lines), RED18-DONE. red19 (red19.log) after it: clippy of pieces 3, 2, 1. Its lines must be 0 before the landing.
+- spark: ring3B builds since 06:09; then ring3A, cr3 (comparison), nx6 (pictures), all by themselves.
 
 ## 06:02 UTC 28 Dec: where things stand
 
