@@ -1424,7 +1424,7 @@ pub fn finder_help(highlight: Stateful<Div>) -> Div {
     h_flex()
         .h(noshape_ui::md(34.))
         .px(noshape_ui::spaced(5.))
-        .gap(noshape_ui::spaced(2.))
+        .gap(noshape_ui::between(2.))
         .bg(noshape_ui::role::surface_well())
         .map(noshape_ui::finder_foot)
         .text_size(noshape_ui::text_step(12.))
