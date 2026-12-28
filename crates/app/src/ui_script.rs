@@ -2095,7 +2095,11 @@ pub(crate) fn window_state(w: &mut Workspace, window: &mut Window, cx: &mut Cont
         }
         s
     } else if let Some(a) = w.active_assembly() {
-        a.read(cx).ui_state(cx)
+        let mut s = a.read(cx).ui_state(cx);
+        if let Some(f) = a.read(cx).config_list_focus(window) {
+            s["focus"] = f;
+        }
+        s
     } else {
         other_tab_state(w, window, cx)
     };
