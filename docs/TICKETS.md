@@ -492,9 +492,9 @@ Side: not looked at yet unless the row says so. The step and both values are the
 
 - [x] P1 **SWEEP-ROUND-A-WALL-END (core)** (a user's file, 12-28 16:25): a 0.6 mm round rib swept along the top outline of a 0.8 mm wall
   and joined to it fails with "Could not create valid swept body, check input.": the wall's round ends (R0.4) are tighter than the rib, and
-  the ribs of its two sides overlap. Coded 12-28 (`sweep_through_itself`: each line's and arc's piece, fused; DECISIONS 12-28), to be
-  gated. Live (hm1228-sweepend-w8, 12-28): a Ø1.2 circle along the whole outline of a 0.8 mm wall fails there too, in
-  the same words.
+  the ribs of its two sides overlap. Coded 12-28 (`sweep_through_itself`: each line's and arc's piece, fused; DECISIONS 12-28).
+  Live, one take each (hm1228-sweepend-w8 and -w12, 12-28), a Ø1.2 circle along the top outline of a wall: the whole outline is refused in
+  the same words at 0.8 mm (Add and New) and at 1.2 mm, one end's half circle alone at R0.4 too; at R0.6 it builds, 2.132 mm³.
 
 ## lead 12-28: texts copied from Onshape
 
