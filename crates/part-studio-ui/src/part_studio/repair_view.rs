@@ -26,6 +26,7 @@ pub struct RepairView {
 impl RepairView {
     pub fn new(gpu: Gpu, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let viewport = cx.new(|cx| Viewport::new(gpu.clone(), window, cx));
+        viewport.update(cx, |v, _| v.draw_on_at(gpui_kit::Edges { left: false, ..gpui_kit::Edges::all(true) }));
         let sub = cx.subscribe_in(&viewport, window, |this: &mut Self, _, ev: &ViewportEvent, window, cx| {
             if let ViewportEvent::ContextMenu { position, .. } = ev {
                 let vp = this.viewport.clone();

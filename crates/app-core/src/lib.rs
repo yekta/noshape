@@ -42,6 +42,7 @@ pub mod os_select;
 pub mod os_ui;
 pub mod overlay_labels;
 pub mod paths;
+pub mod picture_area;
 pub mod properties_dialog;
 pub mod quantity_field;
 pub mod reference_panel;

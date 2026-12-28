@@ -751,6 +751,7 @@ impl AssemblyView {
         // Read before `doc` moves into the view: the document's assembly evaluator (derived parts' sources, DER8).
         let assemblies = doc.read(cx).assemblies.clone();
         let viewport = cx.new(|cx| Viewport::new(gpu.clone(), window, cx));
+        viewport.update(cx, |v, _| v.draw_on_at(gpui_kit::Edges::all(true)));
         let mut subs = Vec::new();
         subs.push(cx.subscribe_in(&viewport, window, Self::on_viewport_event));
         // Typing into a selected BOM cell edits it, before any shortcut sees
@@ -8791,7 +8792,6 @@ impl Render for AssemblyView {
                                     .left_0()
                                     .right(px(dock_w))
                                     .child(self.viewport.clone())
-                                    .children(noshape_ui::view_shade())
                                     .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
                                     .child(self.render_evaluation_tools(cx)),
                             )

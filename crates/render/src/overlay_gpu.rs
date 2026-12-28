@@ -70,6 +70,8 @@ pub(crate) struct LayerTarget<'a> {
     pub frame: &'a wgpu::TextureView,
     /// The frame's size in device pixels.
     pub size: (u32, u32),
+    /// What the frame shows round the view.
+    pub margin: crate::scene::Margin,
 }
 
 pub(crate) struct OverlayGpu {
@@ -236,13 +238,15 @@ impl OverlayGpu {
 
     /// Draw `draw` and composite it over the target's frame.
     pub(crate) fn encode(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, encoder: &mut wgpu::CommandEncoder, target: LayerTarget, draw: &OverlayDraw, shading: TextShading) {
-        let LayerTarget { layer, frame, size: frame_size } = target;
+        let LayerTarget { layer, frame, size: frame_size, margin } = target;
         let Some(b) = draw.bounds else { return };
         // The layer covers the drawing's bounds (+1 px for antialiasing) within the frame.
-        let x0 = (b[0].floor() - 1.0).max(0.0) as u32;
-        let y0 = (b[1].floor() - 1.0).max(0.0) as u32;
-        let x1 = ((b[2].ceil() + 1.0) as u32).min(frame_size.0);
-        let y1 = ((b[3].ceil() + 1.0) as u32).min(frame_size.1);
+        // (`draw` counts from the view's corner, the frame from its picture's.)
+        let (left, top) = (margin.left as f32, margin.top as f32);
+        let x0 = (b[0].floor() - 1.0 + left).max(0.0) as u32;
+        let y0 = (b[1].floor() - 1.0 + top).max(0.0) as u32;
+        let x1 = ((b[2].ceil() + 1.0 + left) as u32).min(frame_size.0);
+        let y1 = ((b[3].ceil() + 1.0 + top) as u32).min(frame_size.1);
         if x1 <= x0 || y1 <= y0 {
             return;
         }
@@ -258,7 +262,7 @@ impl OverlayGpu {
         };
         let shading_v = [if shading.correct { 1.0 } else { 0.0 }, shading.grayscale_enhanced_contrast, w as f32, h as f32];
         let flags = [if shading.clip_path_pixels { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0];
-        queue.write_buffer(&self.layer_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32, y0 as f32], size: [layer_size.0 as f32, layer_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
+        queue.write_buffer(&self.layer_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32 - left, y0 as f32 - top], size: [layer_size.0 as f32, layer_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
         queue.write_buffer(&self.composite_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32, y0 as f32], size: [frame_size.0 as f32, frame_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
         let vertices = (!draw.indices.is_empty()).then(|| self.vertices.write(device, queue, bytemuck::cast_slice(&draw.vertices)).clone());
         let indices = (!draw.indices.is_empty()).then(|| self.indices.write(device, queue, bytemuck::cast_slice(&draw.indices)).clone());

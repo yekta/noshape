@@ -227,6 +227,8 @@ assembly, and what doesn't change between frames is cached.
 
 Floating panels lie over a canvas that fills the window. The **free area** between them is today's graphics area: zoom to
 fit, box selection, the view cube and the recordings' pixel positions refer to it.
+The picture runs on past it, behind the cards and out to the window's edges (`app-core/src/picture_area.rs`), and what
+shows between the cards takes the pointer too.
 
 ## Writing a screen
 
