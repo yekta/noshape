@@ -4578,7 +4578,7 @@ mod cube_pictures {
     /// The new look's view cube in six views (rows), at rest and with the pointer on a face, an edge in each direction, a
     /// corner, an edge along the outline and an arrow (columns), light and dark, at 100 % and 200 %: `<NOSHAPE_TEST_OUT>/cube-<look>[@2x].png`.
     #[test]
-    #[ignore = "T2: writes pictures to look at (NOSHAPE_TEST_OUT)"]
+    #[ignore = "review aid: writes pictures to NOSHAPE_TEST_OUT, run by hand"]
     fn sheets() {
         let out = std::env::var("NOSHAPE_TEST_OUT").expect("NOSHAPE_TEST_OUT: the folder to write to");
         std::fs::create_dir_all(&out).unwrap();
