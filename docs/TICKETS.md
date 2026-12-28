@@ -250,6 +250,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   many features under 2.3 s. By type (one run at load 60, 142 s): 53 fillets 78 s, 122 extrudes 28 s, 12 Booleans 15 s, 6 splits 7 s, 15 mirrors 6 s, 6 Encloses 6 s; by tab: Front shell 78 s,
   Lower shell 33 s, the other six 31 s. So the fillets are core's part, the extrudes' cuts and the Booleans bool's. Work on a copy; time it alone, as the loads here differ.
 
+## lead 12-28: nightly tests
+
+- [ ] P2 **T2-HOLDS-BUILD-SLOT (qa)** `tools/tiers/t2.sh` compiles and runs in one `cargo test`, so on vibe2 it keeps the only build slot for its whole run (18:39 to about 22:40 on 12-28; six builds waited). Compile first with `cargo test --workspace --no-run`, then run the built tests without the slot; same tests, same names.
+
 ## qa 12-28: 0.4.121 against v0.4.120, saved documents
 
 - [ ] P3 **FILLET2-SEGV-PART2-EDGES (bool)** (side: ours; known difference of 0.4.121, accepted by the lead 12-28) tickets/cli-fillet2-segv, Part 2: 30 faces, 71 edges, 44 vertices, 17146.740532 mm3; v0.4.120 has 73 edges, 46 vertices, 17146.740578 mm3. Every feature's status is the same.
