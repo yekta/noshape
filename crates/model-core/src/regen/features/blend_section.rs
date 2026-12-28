@@ -2715,6 +2715,20 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let mut at = faces.iter().enumerate().filter(|(i, f)| !fs.contains(&(*i as u32)) && f.vertices().iter().any(|v| v.vertex_point().is_ok_and(|x| (x - p).length() <= scale * 1e-7))).peekable();
             at.peek().is_some() && at.all(|(_, f)| f.is_planar() && f.normal_at_point(p).is_ok_and(|n| (0.1..1.0 - 1e-9).contains(&n.normalize().dot(out).abs())))
         };
+        // A concave round on a convex one this feature has just made: the ball rolls on round that one's cylinder, below the
+        // face it ends on, until its section is all in the part (and a hair on). The length past the arc's end.
+        let round_a_round = |is_start: bool| -> FResult<Option<f64>> {
+            let k::Curve::Circle { center, radius, .. } = &info.curve else { return Ok(None) };
+            if !spec.over_rounds || !(if is_start { free_start(ci) } else { free_end(ci) }) {
+                return Ok(None);
+            }
+            let mid_prm = (info.first_param + info.last_param) / 2.0;
+            let mid = c.shape.point_at(mid_prm)?;
+            let fr = frame_at(shape, ff, mid, c.shape.tangent_at(mid_prm)?.normalize(), scale)?;
+            let concave = fr.u[0].dot(fr.m[1]) <= 0.0;
+            let outside = (fr.u[0] + fr.u[1]).dot(mid - *center) > 0.0;
+            Ok((concave && outside).then(|| radius * ((radius / (radius + spec.r1.max(spec.r2))).acos() + 0.05)))
+        };
         // How far to run on past a bound: only at the chain's ends, not at partial bounds; and whether that run-on is
         // a concave round's, trimmed where it meets the faces beyond.
         let ext_at = |is_start: bool| -> FResult<(f64, bool)> {
@@ -2728,6 +2742,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 return Ok((0.0, false));
             }
             let (p, out) = if is_start { (c.start, -tangent_dir(c, true)?) } else { (c.end, tangent_dir(c, false)?) };
+            if let Some(ext) = round_a_round(is_start)? {
+                return Ok((ext, false));
+            }
             if let Some(next) = tangent_next(shape, p, out, c.index) {
                 // (Between picked edges only where the part curves away from the section, which then leaves it: live
                 // fillet-face-chain-1223's block with round corners; beside a slot's ends it would run on into the part.)
