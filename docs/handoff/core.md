@@ -2,12 +2,16 @@
 
 (12-28 21:31; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
 
-## Newest (21:31 12-28): sketch Offset (P0, user)
+## Newest (22:13 12-28): sketch Offset (P0, user)
 
-- **Coded:** `crates/sketch/src/offset.rs` on branch core-skoff (WIP, not compiled, not wired in): the true shape of a chain's offset, trimmed where the copies cross or fold.
 - **Found** (generator /root/core-scratch/off on v0.4.120, 633 offsets and 753 edits so far): the solver moves the source to fit the copy (making an offset moved it 42 times, only splines and ellipses); a new distance often gives a wrong shape; a spline isn't trimmed at an inner corner; joined splines and elliptical arcs get no dimension; short sides don't vanish; splines are slow.
 - **Live** (one take): a closed spline that falls into several pieces is refused, "Offset failed. One spline generated multiple offset curves."
-- **Next:** wire the shape into `offset_chain`, take spline copies out of the solver and place them from their source after each solve, tests, generator before and after, slot tests, recordings, then land fault 1 alone.
+- **Fault 1** (a copy folded past a tight bend, its source bent): coded on core-skoff as 9c5d502d52. The copy is cut where it would fold; with nothing left it is refused and the sketch stays as it was. Not proven yet.
+- **Fault 2** (a new distance gives the wrong shape): coded as its own commit on top, c8f9c9dfd7. The copy is rebuilt from its source before and after each solve, not solved for with it.
+- **WIP 558b2322dc** on top corrects fault 1's cuts (nearest point at a tight bend, a curve that crosses itself). It passes `cargo check`; its tests haven't run. It has to be folded into fault 1's commit.
+- **Tests** (crates/sketch/tests/offset_curves.rs, run once, before the WIP): 3 of 5 passed (negative distance, dragging the curve, a saved folded copy put right by a solve). 2 failed: no curve moved in any case, but copies were 0.004 to 0.06 mm off at S 14, wave 3, bezier and ellipse 1, a loop at 40 mm wasn't refused, and an ellipse edited 1 -> 5 -> 1 came back 0.006 mm off.
+- **Ticket 61916 on ymini2 measured nothing:** it stopped on wrongly passed test names (mine). No CLI, no before or after set with the new code yet. The before set on v0.4.120 is complete: 706 offsets, 867 edits.
+- **Next:** rerun those tests here, correct what fails, fold the WIP in, then one ymini2 ticket on fault 1 alone (tests, CLI, before and after sets), slot tests, the recordings with a curve's offset, then land fault 1 alone. Details: /root/core-scratch/p47/STATE.md, 22:14.
 - Behind it: the knife handle (48220dfa09, checks running), the slower picks (f28801d4a9), one open of the clip with main's CLI and the sweep ticket's tick.
 
 ## Before (09:24 12-28)
