@@ -13,22 +13,20 @@ live/REQUESTS.md); `–` doesn't apply. The sketch kinds are skasm's: docs/parit
 | edge, arc/circle | = | = | = | = | = | = | = | = | = |
 | edge, spline | = | = | = | = | = | = | = | = | = |
 | edge, silhouette | = | = | = | = | = | = | = | = | = |
-| vertex | = | = | = | = | = | ✗ | = | = | = |
+| vertex | = | = | = | = | = | = | = | = | = |
 | part | = | = | = | = | = | = | = | = | = |
 | plane | = | = | = | = | = | = | = | = | = |
-| origin | = | = | = | = | = | ✗ | = | – | = |
+| origin | = | = | = | = | = | = | = | – | = |
 | mate connector | = | = | = | = | = | = | = | – | = |
-| sketch region | = | = | = | = | = | ✗ | = | – | = |
+| sketch region | = | = | = | = | = | = | = | – | = |
 
 Score (11-29 07:5x UTC): 111 =, 0 ?, 3 ✗, 0 L of 114 (03:3x: 103 =, 8 L; 11-28 17:37: 1 ?, 2 ✗). "multi" is hovered with another entity selected (live's
 `-hovered-other-selected`). Fixed on 11-28: with anything selected, a hovered cylinder's hidden bottom-circle half showed
 through the part (live shows only selected edges through the part); hover over a part made transparent (Make
-transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). The ✗s: a vertex
-or the origin picked in Plane's field draws red while the Plane errors, live amber (core's faulty-parameter blame,
-TICKETS PLANE-PICKED-VERTEX-RED; the origin on a free-origin studio, psui ps160: hovered #ffc685 and selected #ffa90a as
-live's #f7c082 / #f7a40c, picked red #bd3039); a region picked in Extrude's field, seen from Bottom on Part 1's bottom, takes our warm
-selected tint (crop mean #91acbd → #a5a791) where live darkens it to a flat grey (#93aec0 → #758289; TICKETS
-PS-REGION-FIELD-PICKED-TINT; live region-tint-1129: our Extrude preview's own shading differs by view). The last 8 L
+transparent…, Select transparent geometry unticked) lit it (live: hover passes through it, 0 px). A vertex
+picked in Plane's field stays amber while the Plane errors, as live (c6785d072c, test field_vertex_picked; the origin takes the
+same way through the code, not measured by itself since); a region picked in Extrude's field is tinted by the view (12-03,
+PS-REGION-FIELD-PICKED-TINT: Top #9a9283, Bottom #8c8575, live #9d9584, #8b8271). The last 8 L
 closed from live hover-matrix-1129 (psui ps175, hover_matrix_tests): the spline edge and silhouette of a transparent part
 light and select only with Select transparent geometry ticked (transparent_*); rolled back, the silhouette, origin,
 connector and plane look as at the end of the list (rolled_*), and a region doesn't preselect though a click selects it
