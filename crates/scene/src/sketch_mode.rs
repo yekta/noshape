@@ -20363,6 +20363,162 @@ mod tests {
         assert!((area - expect).abs() < 1e-8, "{area} vs {expect}");
     }
 
+    /// SKETCH-SLOT-FREE-PATH-MOVES (live2 hm1228-sk-slotfree: a lone arc; line, arc, line): with another dimension in the
+    /// sketch, a slotted path with an arc and no size of its own stays where it is at every width typed, then with the width
+    /// set from a variable; its sides stand half of it away.
+    #[test]
+    fn a_slotted_free_path_stays_at_every_width() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        type Piece = (Option<(DVec2, f64)>, DVec2, DVec2);
+        let arc = |c: DVec2, r: f64, a: f64, b: f64| -> Piece {
+            let on = |deg: f64| c + DVec2::from_angle(deg.to_radians()) * r * 1e-3;
+            (Some((c, r * 1e-3)), on(a.min(b)), on(a.max(b)))
+        };
+        let line = |a: DVec2, b: DVec2| -> Piece { (None, a, b) };
+        let o = DVec2::ZERO;
+        let (up, level) = (line(mm(15.0, -20.0), mm(15.0, 0.0)), line(mm(0.0, 15.0), mm(-20.0, 15.0)));
+        let quarter = arc(o, 15.0, 0.0, 90.0);
+        let paths: Vec<(&str, Vec<Piece>)> = vec![
+            ("live's arc", vec![arc(mm(-69.8414, 29.9777), 15.0448, 0.67, 90.39)]),
+            ("half a circle", vec![arc(o, 15.0, 0.0, 180.0)]),
+            ("three quarters", vec![arc(o, 15.0, 0.0, 270.0)]),
+            ("line, arc, line", vec![up, quarter, level]),
+        ];
+        for (name, path) in paths {
+            for (turned, tangent) in [(false, true), (true, true), (false, false), (true, false)] {
+                let (mut ed, mut d) = editor(Tool::Slot);
+                let sized = d.sketch.add_line(mm(0.0, 60.0), mm(40.0, 60.0));
+                d.sketch.add_constraint(ConstraintKind::Length { curve: sized, value: 0.04 }).unwrap();
+                let mut ids = Vec::new();
+                for (i, (round, a, b)) in path.iter().enumerate() {
+                    let back = turned && i == path.len() - 1;
+                    ids.push(match round {
+                        Some((c, _)) => {
+                            let id = d.sketch.add_arc(*c, *a, *b);
+                            d.sketch.set_clockwise(id, back);
+                            id
+                        }
+                        None if back => d.sketch.add_line(*b, *a),
+                        None => d.sketch.add_line(*a, *b),
+                    });
+                }
+                for w in ids.windows(2) {
+                    let (e, f) = (d.sketch.endpoints(w[0]).unwrap(), d.sketch.endpoints(w[1]).unwrap());
+                    let near = |p: EntityId, q: EntityId| d.sketch.point(p).unwrap().distance(d.sketch.point(q).unwrap()) < 1e-9;
+                    let (a, b) = [e.0, e.1].into_iter().flat_map(|p| [(p, f.0), (p, f.1)]).find(|(p, q)| near(*p, *q)).unwrap();
+                    d.sketch.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+                    if tangent {
+                        d.sketch.add_constraint(ConstraintKind::Tangent { a: w[0], b: w[1] }).unwrap();
+                    }
+                }
+                let places = |d: &SketchData| -> Vec<DVec2> { ids.iter().flat_map(|i| d.sketch.entity(*i).unwrap().point_refs()).map(|p| d.sketch.point(p).unwrap()).collect() };
+                let drawn = places(&d);
+                ed.slot_width = 0.02;
+                let made = ed.make_slots_in(&mut d, &ids).unwrap();
+                let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+                let stays = |d: &SketchData, w: f64, how: &str| {
+                    let off = drawn.iter().zip(places(d)).map(|(a, b)| a.distance(b)).fold(0.0, f64::max);
+                    assert!(off < 1e-8, "{name}, turned {turned}, tangent {tangent}, {w} mm {how}: the path moved by {} mm", off * 1e3);
+                    for (round, a, _) in &path {
+                        for h in [-w * 5e-4, w * 5e-4] {
+                            let there = made.iter().filter_map(|m| d.sketch.curve(*m)).any(|c| match (c, round) {
+                                (Curve2::Arc { center, radius, .. }, Some((c, r))) => center.distance(*c) < 1e-8 && (radius - r - h).abs() < 1e-8,
+                                (Curve2::Line { a: s, b: e }, None) => ((e - s).normalize().perp_dot(*a - s).abs() - h.abs()).abs() < 1e-8,
+                                _ => false,
+                            });
+                            assert!(there, "{name}, turned {turned}, tangent {tangent}, {w} mm {how}: no side {h} m off");
+                        }
+                    }
+                };
+                stays(&d, 20.0, "as made");
+                for w in [1.2, 0.3, 4.0, 0.8, 6.0] {
+                    ed.apply_dimension(&mut d, width, &w.to_string(), &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+                    stays(&d, w, "typed");
+                }
+                for w in [1.2, 0.3, 4.0, 0.8] {
+                    d.sketch.set_dimension_value(width, w * 1e-3).unwrap();
+                    assert!(d.sketch.solve().is_solved());
+                    stays(&d, w, "from a variable");
+                }
+            }
+        }
+    }
+
+    /// The user's two arcs, slotted with no size on them, stay at a new width, yet move with what changes them: their own
+    /// radius, a dragged end, a line their end is tied to, the slot's side dragged. The slot goes along each time.
+    #[test]
+    fn a_slotted_path_moves_with_what_changes_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for narrow in [None, Some(0.8)] {
+            for case in ["radius", "end", "tied", "side"] {
+                let what = format!("{case}, narrow {narrow:?}");
+                let (mut ed, mut d) = editor(Tool::Slot);
+                let upper = d.sketch.add_arc(mm(0.0, 0.0), mm(30.0, 0.0), mm(-30.0, 0.0));
+                let low = mm(-2.5, 0.0) + DVec2::from_angle(153f64.to_radians()) * 0.0325;
+                let lower = d.sketch.add_arc(mm(-2.5, 0.0), low, mm(30.0, 0.0));
+                let ((right, free), (_, joint)) = (d.sketch.endpoints(upper).unwrap(), d.sketch.endpoints(lower).unwrap());
+                d.sketch.add_constraint(ConstraintKind::Coincident { a: right, b: joint }).unwrap();
+                let bar = d.sketch.add_line(mm(-60.0, 0.0), mm(-30.0, 0.0));
+                let (far, near) = d.sketch.endpoints(bar).unwrap();
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: far }).unwrap();
+                d.sketch.add_constraint(ConstraintKind::Horizontal { a: bar, b: None }).unwrap();
+                let length = d.sketch.add_constraint(ConstraintKind::Length { curve: bar, value: 0.03 }).unwrap();
+                if case == "tied" {
+                    d.sketch.add_constraint(ConstraintKind::Coincident { a: near, b: free }).unwrap();
+                }
+                let radius = (case == "radius").then(|| d.sketch.add_constraint(ConstraintKind::Radius { curve: upper, value: 0.03 }).unwrap());
+                ed.slot_width = 0.02;
+                let made = ed.make_slots_in(&mut d, &[upper, lower]).unwrap();
+                let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+                let type_in = |ed: &mut SketchEditor, d: &mut SketchData, id, to: f64| {
+                    ed.apply_dimension(d, id, &to.to_string(), &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+                };
+                if let Some(w) = narrow {
+                    type_in(&mut ed, &mut d, width, w);
+                }
+                let half = narrow.unwrap_or(20.0) * 5e-4;
+                let arcs = |d: &SketchData, ids: &[EntityId]| -> Vec<(DVec2, f64)> {
+                    ids.iter().filter_map(|i| d.sketch.curve(*i)).filter_map(|c| if let Curve2::Arc { center, radius, .. } = c { Some((center, radius)) } else { None }).collect()
+                };
+                let follows = |d: &SketchData| {
+                    let round = arcs(d, &made);
+                    let ends = [d.sketch.endpoints(upper).unwrap().1, d.sketch.endpoints(lower).unwrap().0].map(|p| (d.sketch.point(p).unwrap(), half));
+                    let sides = arcs(d, &[upper, lower]).into_iter().flat_map(|(c, r)| [(c, r - half), (c, r + half)]);
+                    for (c, r) in sides.chain(ends) {
+                        assert!(round.iter().any(|(k, q)| k.distance(c) < 1e-7 && (q - r).abs() < 1e-7), "{what}: no slot curve of r {r} round {c}: {round:?}");
+                    }
+                };
+                follows(&d);
+                let place = |d: &SketchData, p| d.sketch.point(p).unwrap();
+                match case {
+                    "radius" => {
+                        type_in(&mut ed, &mut d, radius.unwrap(), 33.0);
+                        assert!((arcs(&d, &[upper])[0].1 - 0.033).abs() < 1e-9, "{what}");
+                    }
+                    "end" => {
+                        d.sketch.drag(&[(DragHandle::Point(free), mm(-34.0, 6.0))]);
+                        assert!(place(&d, free).distance(mm(-34.0, 6.0)) < 1e-5, "{what}: {}", place(&d, free));
+                    }
+                    "tied" => {
+                        type_in(&mut ed, &mut d, length, 35.0);
+                        assert!(place(&d, free).distance(mm(-25.0, 0.0)) < 1e-8, "{what}: {}", place(&d, free));
+                    }
+                    _ => {
+                        let side = made.iter().copied().find(|m| arcs(&d, &[*m]).first().is_some_and(|(c, r)| c.length() < 1e-8 && (r - 0.03 - half).abs() < 1e-8)).unwrap();
+                        let on = DVec2::from_angle(1.0);
+                        let at = |i: i32| on * (0.03 + half + 0.004 * f64::from(i) / 16.0);
+                        for i in 0..16 {
+                            d.sketch.drag(&[(DragHandle::Entity { id: side, grab: at(i) }, at(i + 1))]);
+                        }
+                        let (c, r) = arcs(&d, &[side])[0];
+                        assert!((c.distance(on * (0.034 + half)) - r).abs() < 1e-5, "{what}: the side didn't follow, r {r} round {c}");
+                    }
+                }
+                follows(&d);
+            }
+        }
+    }
+
     /// Live2 hm1219-sktools2-slot s162 (t1 = t2): a second slot of the session gets its own Ø dimension, no EQUAL to the
     /// first slot's cap.
     #[test]

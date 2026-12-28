@@ -13,13 +13,13 @@ use std::collections::HashSet;
 /// Two places closer than this (m) are one joint.
 const JOINT: f64 = 1e-7;
 
-/// A slot round a chain of lines and arcs: its caps and corner arcs, and its sides, each with the path's piece it follows.
-struct ChainSlot {
+/// A slot round an arc or a chain of lines and arcs: its caps and corner arcs, and its sides, each with the path's piece it follows.
+struct ArcSlot {
     round: Vec<EntityId>,
     sides: Vec<(EntityId, EntityId)>,
 }
 
-impl ChainSlot {
+impl ArcSlot {
     fn curves(&self) -> impl Iterator<Item = EntityId> + '_ {
         self.round.iter().copied().chain(self.sides.iter().map(|s| s.0))
     }
@@ -40,13 +40,13 @@ fn ends(sk: &Sketch, piece: EntityId) -> Option<[(DVec2, DVec2); 2]> {
 }
 
 impl Sketch {
-    /// The slots round chains with an arc.
-    fn chain_slots(&self) -> Vec<ChainSlot> {
-        let mut slots: Vec<(EntityId, ChainSlot)> = Vec::new();
+    /// The slots round an arc or a chain with one.
+    fn arc_slots(&self) -> Vec<ArcSlot> {
+        let mut slots: Vec<(EntityId, ArcSlot)> = Vec::new();
         for c in self.constraints().filter(|c| c.driving) {
             let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
             let i = slots.iter().position(|s| s.0 == reference).unwrap_or_else(|| {
-                slots.push((reference, ChainSlot { round: vec![reference], sides: Vec::new() }));
+                slots.push((reference, ArcSlot { round: vec![reference], sides: Vec::new() }));
                 slots.len() - 1
             });
             match self.kind(master) {
@@ -56,21 +56,33 @@ impl Sketch {
         }
         let kind = |id: EntityId| self.kind(id);
         slots.into_iter().map(|s| s.1).filter(|s| {
-            s.sides.len() > 2
+            s.sides.len() > 1
                 && s.round.iter().all(|r| kind(*r) == Some(EntityKind::Arc))
                 && s.sides.iter().all(|(side, m)| [side, m].iter().all(|e| matches!(kind(**e), Some(EntityKind::Line | EntityKind::Arc))))
                 && s.sides.iter().any(|(_, m)| kind(*m) == Some(EntityKind::Arc))
         }).collect()
     }
 
+    /// How a slot round a path with an arc, no size on the path, takes a new width on its cap: the path stays where it is,
+    /// sides and caps move (live2 hm1228-sk-slotfree: a lone arc; line, arc, line). A sized path moves (hm1228-sk-slotuser2).
+    pub(crate) fn unsized_path_slot_options(&self, cap: EntityId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+        let slot = self.arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
+        let path: HashSet<EntityId> = slot.sides.iter().flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+        let sizes = |k: &ConstraintKind| k.is_dimension() && k.entities().iter().any(|e| path.contains(e));
+        if self.constraints().any(|c| c.driving && sizes(&c.kind)) {
+            return None;
+        }
+        Some((slot.curves().collect(), path.into_iter().collect()))
+    }
+
     /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.
     pub(crate) fn drag_slotted_path(&mut self, handles: &[(DragHandle, DVec2)]) -> Option<SolveReport> {
         let [(handle, to)] = *handles else { return None };
-        let slots = self.chain_slots();
+        let slots: Vec<ArcSlot> = self.arc_slots().into_iter().filter(|s| s.sides.len() > 2).collect();
         if slots.is_empty() {
             return None;
         }
-        let all: HashSet<EntityId> = slots.iter().flat_map(ChainSlot::curves).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
+        let all: HashSet<EntityId> = slots.iter().flat_map(ArcSlot::curves).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
         let path: HashSet<EntityId> = slots.iter().flat_map(|s| &s.sides).flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
         let own: HashSet<EntityId> = all.difference(&path).copied().collect();
         let handle = match handle {
@@ -110,7 +122,7 @@ impl Sketch {
     }
 
     /// Puts the slot's curves in `to`, where its path has moved, as they lie to the path here.
-    fn carry_slot(&self, slot: &ChainSlot, to: &mut Sketch) -> Option<()> {
+    fn carry_slot(&self, slot: &ArcSlot, to: &mut Sketch) -> Option<()> {
         // Every joint of the outline: where it was, where it goes.
         let mut joints: Vec<(DVec2, DVec2)> = Vec::new();
         let nearest = |all: &[(DVec2, DVec2)], q: DVec2| all.iter().copied().min_by(|a, b| a.0.distance(q).total_cmp(&b.0.distance(q)));

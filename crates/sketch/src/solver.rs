@@ -1853,6 +1853,10 @@ impl Sketch {
         let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = c.kind else { return opts };
         let Some(Geometry::Arc { start, end, .. }) = self.entity(curve).map(|e| &e.geometry) else { return opts };
         let (start, end) = (*start, *end);
+        if let Some((light, still)) = self.unsized_path_slot_options(curve) {
+            (opts.light, opts.still) = (light, still);
+            return opts;
+        }
         let tangent_lines: Vec<EntityId> = self
             .constraints()
             .filter(|t| t.driving)
