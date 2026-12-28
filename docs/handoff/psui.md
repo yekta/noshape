@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 23:59, newest; where it differs from below, this wins)
+## NOW (12-28 00:20, newest; where it differs from below, this wins)
 - **23:58: psui-asmcfg = a1ab4bc76a (parked, checked out in psui-next3, on origin/main, apart from psui-rel)**: DRW-CONFIGURED-ASSEMBLY, P1 (lead: its own fix, lands
   FIRST, without live2's takes): a view of a configured assembly was drawn as stored. Unit psui-r5 on ymini (r5.log, r5run.sh): related, without the fix (two
   reds wanted), clippy, assembly + drawing + ops whole. Green: `drawing-ui`/`assembly-ui`/app are checked by the queue; land from psui-next3. Note: "A
@@ -43,12 +43,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   behind qa and design in spark's slot; ab5 takes branch psui-rel as it is then), results rn5ok/. Then, with the stack on main,
   `git rebase --onto origin/main psui-rel-base psui-rel`, land from psui-next3. Notes: "Inserting a released configuration of a part inserts that
   configuration."; "Replacing a drawing's reference with a part of another document works."; "An edge is as easy to pick over the background as over a face."
-- **psui-solver = aeb7533b72 (parked, psui-bom): one red left**, a_related_drag_lands_as_live…: with the origin 70 mm off the axis the 2:1 gear turns -5.107 deg, live
-  -5.696. The tighter stall (1e-10 in a relation) moved it only from -5.080. The screw's lost turn was its test's start (the first solve flips the part; proved
-  with prints), the test now starts as mated. Not the stay pull (1e-12 in cost, too weak). Suspect, NOT proved: `moved_alone` in solve_dragged_only
-  (1e-9 m at the ORIGIN: a hair of a turn passes at 70 mm, and the step ends with the partner still held). Unit **psui-v3** (v3.log, prints in
-  dbg.out: "ONLY reached/alone/held/moved", "LM it", "SUB") waits for ymini2's slot. After the fix: v2.sh / v2run.sh again (v2no/ holds the controls stall, point,
-  turns: make them again from the new solver.rs), all of parts 1 and 2. asmui and ops were green on ace1f93aa4.
+- **00:20 12-28: psui-solver = 0922225217 (parked, psui-bom): the red's cause found and fixed, tests running** (unit psui-v4 on ymini2, v4.log, v4run.sh, controls in v4no/:
+  reach, stall, point, turns, each red wanted; part 1 assembly + clippy, part 2 assembly-ui + ops). It was NOT `moved_alone` (false throughout) nor the LM: with the partner
+  held the part can't move, and `solve_dragged_only` keeps it there when the whole group would take less than 1e-3 off the pointer's distance (`drag_reach`): 1.8 deg on
+  a far pointer. Now 1e-8 for a group with a relation. Analytic nearest angles: -5.108, -5.488, -5.626, -5.698 (live -5.696). All green: land alone from psui-bom.
 - **DRW-CONFIG-OTHER-SOURCES: psui-cfgsrc = 33ef8783b9 on psui-rel (parked, checked out in psui-next3), WIP, NOT COMPILED, not to land yet.** Found on the way: a drawing view of
   an assembly ignored its configuration altogether. In: views.rs draws and hashes the assembly's configured copy; `inputs_of(content)` in
   model-data assembly/config.rs; `document_of_version(session, id)` in ops drawing.rs; op drawing_change_configuration reads the inputs of the pinned document; an assembly's
