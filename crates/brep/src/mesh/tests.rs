@@ -1051,6 +1051,26 @@ fn a_thin_round_between_splines_is_meshed_as_between_circles() {
 }
 
 #[test]
+fn a_round_thicker_than_its_ring_is_wide_is_meshed() {
+    // Its torus crosses its own axis, the round stays clear of that.
+    let mut wrong = Vec::new();
+    for (radius, wide, round) in [(0.01, 1e-3, 7e-3), (0.01, 4e-4, 9.5e-3), (0.01, 2e-3, 5e-3)] {
+        for (from, span) in [(0.0, TAU), (0.4, 1.3), (-2.0, 5.0)] {
+            wrong.extend(faces_off(&format!("{round} round by {span:.1}"), &turned_rim(Rim::Boss, radius, wide, round, 5e-3, from, span), 150000));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    // One whose only outline goes round the axis covers the place where the torus crosses it: that isn't ours.
+    let (v, e, faces, _) = turned_rim(Rim::Boss, 0.01, 1e-3, 7e-3, 5e-3, 0.0, TAU);
+    let defl = Deflection { linear: 1e-4, angular: TAU / 36.0 };
+    let nodes: Vec<_> = e.iter().map(|e| edge_nodes(&v, e, defl)).collect();
+    let mut round = faces[1].clone();
+    assert!(beside_the_axis(&e, &round, DVec3::ZERO, DVec3::Z, &nodes));
+    round.loops = round.loops.iter().flatten().filter(|u| matches!(e[u.edge as usize].curve, Some(Curve::Circle { normal, .. }) if normal.cross(DVec3::Z).length() < 0.1)).map(|u| vec![*u]).take(1).collect();
+    assert!(!beside_the_axis(&e, &round, DVec3::ZERO, DVec3::Z, &nodes));
+}
+
+#[test]
 fn rounds_of_any_size_beside_any_ring_keep_their_area() {
     let mut seed = 88172645463325252u64;
     let mut at_random = || {
