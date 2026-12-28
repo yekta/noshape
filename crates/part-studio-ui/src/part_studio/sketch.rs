@@ -2435,6 +2435,14 @@ impl PartStudioView {
         self.ui.glyph_through = false;
     }
 
+    /// The letter that lights the whole text of `r`, a letter's outline or a line of the text's box.
+    fn whole_text_of(&self, r: &Reference, cx: &App) -> Option<Vec<u32>> {
+        let ed = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select)?;
+        let Reference::SketchEntity { sketch, entity } = r else { return None };
+        let text = self.sketch_data(cx).filter(|_| *sketch == ed.feature)?.text_of_entity(noshape_sketch::EntityId(*entity))?;
+        Some(vec![0, (noshape_sketch::text::glyph_id_base(text) << 1) | 1])
+    }
+
     fn sketch_hover(&mut self, gpu_id: Option<u32>, vp: &Entity<Viewport>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // A pick from another place ends the hold, its move not seen yet.
         if let Some(at) = self.ui.sketch_hover_held_at.filter(|at| at.distance(vp.read(cx).pointer_position()) <= 0.5) {
@@ -2556,6 +2564,17 @@ impl PartStudioView {
             }
             self.track_acquired(cx);
             self.snap_to_hover(None, cx);
+            return true;
+        }
+        // A right press through a tile's rim lights the whole text, not the outline or box line of it there (live2
+        // hm1217-tcnt-abc-n2, -tcnt-il-n2, -tdel-ab-n2: "Delete 2 sketch entities" within 5 px of the text's tile and no
+        // further).
+        if let Some(letter) = r.as_ref().filter(|_| through).and_then(|r| self.whole_text_of(r, cx)) {
+            if let Some(ed) = &mut self.sketch {
+                (ed.hover, ed.hover_region) = (None, Some(letter.clone()));
+                self.hover = Some(Reference::SketchRegion { sketch: ed.feature, key: letter });
+            }
+            self.refresh_scene(false, cx);
             return true;
         }
         // A spline handle's tip lit stands for its arm (live has no tip entity).

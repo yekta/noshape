@@ -19033,6 +19033,56 @@ fn a_text_lit_whole_counts_the_curve_its_right_click_preselects(cx: &mut TestApp
     assert_eq!(delete_row(cx, mid + DVec2::new(0.0, 3.0 * wpp)), "Delete 2 sketch entities");
 }
 
+/// Live2 hm1217-tcnt-abc-n2, -tcnt-il-n2, -tdel-ab-n2: a right-click on the rim of the text's Horizontal tile (its outer
+/// 5 px and the 5 px round it) lights the whole text and counts the line there too; the tile's middle has the tile's menu.
+#[gpui::test]
+fn a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "sketch-text-tile-rim", Tool::Select);
+    let (cid, bottom) = cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| {
+            data.add_text("ABC", "Open Sans", false, false, DVec2::new(0.005, 0.01), 0.01).unwrap();
+            data.sketch.solve();
+        });
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        let d = v.sketch_data(cx).unwrap();
+        d.sketch.constraints().find_map(|c| match c.kind {
+            noshape_sketch::ConstraintKind::Horizontal { a, b: None } => Some((c.id, a)),
+            _ => None,
+        }).expect("the box's bottom line is level")
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let (tile, line_y) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.ui.glyph_boxes.iter().find(|g| g.0 == cid).expect("the text's Horizontal tile shown");
+        let d = v.sketch_data(cx).unwrap();
+        let a = d.sketch.point(d.sketch.endpoints(bottom).unwrap().0).unwrap();
+        (DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0), on_screen_in(v, a, cx).unwrap().y)
+    });
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let menu = |cx: &mut TestAppContext, p: DVec2| {
+        let position = gpui_kit::point(origin.x + px(p.x as f32), origin.y + px(p.y as f32));
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_move(position, None, Modifiers::default());
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_down(position, gpui_kit::MouseButton::Right, Modifiers::default());
+        vcx.simulate_mouse_up(position, gpui_kit::MouseButton::Right, Modifiers::default());
+        draw(cx, window);
+        let whole = cx.update(|cx| view.read(cx).hover.as_ref().is_some_and(|r| matches!(r, Reference::SketchRegion { .. })));
+        let last = cx.update(|cx| view.read(cx).context_menu.as_ref().and_then(|(_, m, _)| m.read(cx).labels().last().cloned())).unwrap_or_default();
+        cx.update(|cx| view.update(cx, |v, cx| v.close_context_menu(cx)));
+        (whole, last)
+    };
+    // The rim's point nearest the box's bottom line.
+    let rim = DVec2::new(tile.x, tile.y + (line_y - tile.y).signum() * (line_y - tile.y).abs().clamp(8.0, 14.0));
+    assert!((rim.y - line_y).abs() < 5.0, "tile {tile:?}, line at {line_y}");
+    assert_eq!(menu(cx, rim), (true, "Delete 2 sketch entities".to_string()), "the rim at {rim:?}");
+    assert_eq!(menu(cx, tile), (false, "Delete sketch entity".to_string()), "the tile's middle");
+}
+
 /// Live tx186-edit-bold s45, tx186-new-italic s31: a text right-clicked within reach of a letter's outline (the O's
 /// hole 2.5 px off it) has the curve's Curve/surface analysis… instead of Section view… and View normal to through its
 /// plane; 8.9 px off (regular), the hole's region gives those (text23-edit-rclick s22).
