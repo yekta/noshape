@@ -483,15 +483,16 @@ impl PartStudioView {
             RightPanel::SheetMetal => self.render_sheet_metal_panel(window, cx),
             RightPanel::CutList => self.render_cut_list_panel(cx),
         };
-        let title = match panel {
-            RightPanel::Appearance => "Appearances",
-            RightPanel::Variables => "Variable table",
-            RightPanel::Configurations => "Configurations",
-            RightPanel::CustomTables => "Custom tables",
-            RightPanel::HoleTable => "Hole table",
-            RightPanel::Inspection => "Model definitions",
-            RightPanel::SheetMetal => "Sheet metal",
-            RightPanel::CutList => "Cut list",
+        // Its title and its section of the user guide.
+        let (title, section) = match panel {
+            RightPanel::Appearance => ("Appearances", "Appearance"),
+            RightPanel::Variables => ("Variable table", "Variable tables"),
+            RightPanel::Configurations => ("Configurations", "Configurations"),
+            RightPanel::CustomTables => ("Custom tables", "Custom tables"),
+            RightPanel::HoleTable => ("Hole table", "Hole table"),
+            RightPanel::Inspection => ("Model definitions", "Inspection data"),
+            RightPanel::SheetMetal => ("Sheet metal", "Modeling"),
+            RightPanel::CutList => ("Cut list", "Cut list"),
         };
         // Live (qa5/sm-091, dk-973): the Sheet metal table and flat view has
         // no title tab and no footer; its context row starts under the line.
@@ -590,7 +591,7 @@ impl PartStudioView {
                         .border_color(noshape_ui::role::border_field())
                         .map(|d| noshape_ui::tables_foot(d, 6.))
                         .child(div().flex_1().flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
-                        .child(crate::ui::help_mark("Configurations", noshape_ui::role::icon_help_faint())),
+                        .child(crate::ui::help_mark(section, noshape_ui::role::icon_help_faint())),
                 )
                 // Add custom tables flyout over the panel's top right (live 639).
                 .relative()

@@ -52,6 +52,14 @@ The **Configuration panel** (right strip) adds inputs (lists, checkboxes, variab
 
 **Custom tables** (right strip) are tables a Feature Studio defines for a Part Studio: a parts list, a measurement summary, or anything else its FeatureScript computes. Pick one from the panel's table selector.
 
+### Hole table
+
+The **Hole table** panel (right strip) lists the holes of each part: a row for each size, with its tag, drill angle and quantity. It shows when the Part Studio has a Hole feature.
+
+### Cut list
+
+The **Cut list** panel (right strip) lists frame members: a row for equal ones, with their quantity, length and end angles. Each Cut list feature has a table of its own.
+
 ### Inspection data
 
 The Part Studio's **Inspection** panel (right strip) lists the tolerances given to sketch dimensions and feature parameters, and the annotations and dimensions added with its tools, for any part of the Part Studio.

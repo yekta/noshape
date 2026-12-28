@@ -3490,8 +3490,16 @@ fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext
     }
     noshape_app_core::help::set_opener(|section, _| OPENED.lock().push(section.to_string()));
     let l = studio(cx, "help-marks", 1.0);
-    let panels = [(RightPanel::Appearance, "Appearance"), (RightPanel::Configurations, "Configurations"), (RightPanel::CustomTables, "Custom tables")];
+    let panels = [
+        (RightPanel::Appearance, "Appearance"),
+        (RightPanel::Variables, "Variable tables"),
+        (RightPanel::Configurations, "Configurations"),
+        (RightPanel::CustomTables, "Custom tables"),
+        (RightPanel::Inspection, "Inspection data"),
+        (RightPanel::CutList, "Cut list"),
+    ];
     for (panel, section) in panels {
+        assert!(noshape_ops::about::guide_section(section).is_some(), "the guide has no {section}");
         l.view.update(cx, |v, cx| {
             v.right_panel = Some(panel);
             cx.notify();

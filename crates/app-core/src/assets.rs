@@ -256,7 +256,7 @@ fn recolor(svg: &[u8], to: impl Fn(&[u8]) -> Option<Vec<u8>>) -> Vec<u8> {
 /// A full-color app icon at `size` logical pixels. `name` is an icon name
 /// ("extrude") or an asset path from [`icon_path`].
 pub fn icon(name: &str, size: f32, cx: &App) -> gpui_kit::AnyElement {
-    if crate::ui::one_help_mark(name) {
+    if crate::ui::shared_help_icon(name) {
         return crate::ui::glyph("help-dot", size, noshape_ui::role::icon_help()).into_any_element();
     }
     let side = crate::ui::close_mark(name, size);

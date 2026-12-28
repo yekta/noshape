@@ -1358,7 +1358,7 @@ pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
         Some(arrow) if size <= 14. && noshape_ui::floating() => (arrow, noshape_ui::arrow_size()),
         _ => (name, close_mark(name, size)),
     };
-    let color = if one_help_mark(name) { noshape_ui::paint(noshape_ui::t().form.foot.help) } else { color.into() };
+    let color = if shared_help_icon(name) { noshape_ui::paint(noshape_ui::t().form.foot.help) } else { color.into() };
     svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().text_color(color)
 }
 
@@ -1495,7 +1495,7 @@ pub fn help_mark_or(topic: &'static str, own: Div) -> Stateful<Div> {
 }
 
 /// The new look has one help mark for every dialog, panel and bar: one size, one grey.
-pub(crate) fn one_help_mark(name: &str) -> bool {
+pub(crate) fn shared_help_icon(name: &str) -> bool {
     matches!(name, "help-dot" | "help-faint" | "help-filled" | "help-gray") && noshape_ui::floating()
 }
 
@@ -1503,7 +1503,7 @@ pub(crate) fn one_help_mark(name: &str) -> bool {
 /// small ones (under 14) take a line out of a list.
 pub fn close_mark(name: &str, size: f32) -> f32 {
     let cross = matches!(name, "close" | "close-x") && size >= 14. && noshape_ui::floating();
-    if cross || one_help_mark(name) { noshape_ui::t().size.icon_small } else { size }
+    if cross || shared_help_icon(name) { noshape_ui::t().size.icon_small } else { size }
 }
 
 /// The picture of an empty panel, quiet and of one size. Classic draws `classic`.
@@ -2105,13 +2105,13 @@ mod tests {
         for theme in ["light", "dark"] {
             noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
                 assert_eq!(mark(13.3), mark(17.8));
-                assert!(["help-dot", "help-faint", "help-filled", "help-gray"].into_iter().all(one_help_mark));
+                assert!(["help-dot", "help-faint", "help-filled", "help-gray"].into_iter().all(shared_help_icon));
             });
         }
         noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
             assert_ne!(mark(13.3).0, mark(17.8).0);
             assert_eq!(mark(13.3).1, Some(gpui_kit::red()));
-            assert!(!one_help_mark("help-filled"));
+            assert!(!shared_help_icon("help-filled"));
         });
     }
 
