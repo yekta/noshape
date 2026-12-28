@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 17:01)
+# QA handoff (agent qa; current state only, updated 2026-12-28 17:41)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -21,7 +21,9 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   - qa-pub121 (`pubcheck.sh 0.4.121 <sha> 0.4.120`): the commit inside all three apps, Linux an old document and the Documents footer's picture, macOS and Windows qa-os.yml's desktop job (tell the lead only if it fails) -> compat/rel-0.4.121-pub.log.
   - qa-mac121 (`macinst.sh 0.4.121 0.4.118 0.4.120`): ymini2 (back since about 13:40): Gatekeeper, fresh, over both older ones, a document saved by 0.4.120 -> compat/rel-0.4.121-mac.log. What didn't run is "not measured", never a pass.
   Both new scripts are rehearsed on v0.4.120 (units qa-reh-pub, qa-reh-mac, /root/qa-scratch/tmp-reh); if qa-pub121 or qa-mac121 isn't there, start it: `systemd-run --unit=<name> -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/<script> …`.
-**5. Then, for 0.4.122 (lead 12-28):** drawing loop check, picture of sm-u-hm-long, private Shells by hand (vibe2 only, in my slot ticket). Also: Mac mini by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left);
+**4b. Prepared 12-28 17:40, not run yet:** the 0.4.122 checks with their commands: /root/qa-scratch/compat/checks-0.4.122.md (slot over arc chains, paper clip sweep, switch rows, view behind the toolbar, Measure panel, flat icons; all tried on v0.4.120). New against Classic: /root/qa-scratch/newlook/whole/plan.md, first section (start command; 15 h on one host for 80 %, 28 h for all; waits for the lead's host and hours).
+  vibe2 cleared of old apps, takes and CLIs (about 12 GB, 82 % at 17:32); hand-made takes kept here in newlook/handmade.
+**5. Then, for 0.4.122 (lead 12-28):** drawing loop check, picture of sm-u-hm-long, private Shells by hand (vibe2 only, in my slot ticket). Also: Mac mini by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc5fc685e left-c9994a9c.list left` (unit qa-left; c9994a9c's app is gone);
   the New look run (bin/wholego.sh, tickets of at most 40 minutes, asm-standard-content-edit-instance first). tworefs/tworefsb: steps 90 and 105 don't count; picture `two-rows`: live two "Part 1" rows, ours one: same in v0.4.120 = a ticket.
   chain24, rigid-sub, mass-none-drawing, mass-sub-drawing wait for live2's second batch.
 
