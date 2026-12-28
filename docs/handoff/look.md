@@ -1,35 +1,38 @@
-# look: handoff (2026-12-28, 16:10 UTC)
+# look: handoff (2026-12-28, 16:45 UTC)
 
-**16:10 UTC Dec 28, FIRST (wins over everything below):**
+**16:45 UTC Dec 28, FIRST (wins over everything below):**
 - **NOW (lead, 14:50 and 15:22): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1), ready for bool's gate tomorrow (`gate3.sh`, started by hand). "Builds and long
-  profiles belong on spark, vibe2 or ymini2 (this machine stays free)": nothing compiled or profiled here any more, so not `mq.sh`, `cg.sh`, `cg3.sh`, `pball5.sh`. The bodies are private: vibe2 only.**
-- **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), scripts' source `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`; waits in
-  vibe2's build queue, so in the background; a build itself takes under a minute), `vq.sh mr <a> <b>` (12 bodies, ms at 6, 3, 1, "same" or DIFF, 20 s), `vq.sh fa <a> <b> [files]` (triangles and faces past
-  their allowed area; not yet run there).** On vibe2 itself: `cg.sh <name> <q> [bodies]` (instructions, exact, parsing included), `top.sh <name>-<body>-<q>` (functions), `dbg.sh <name> <q> <bodies>` (the area rounds of
-  a build with `ZZD` prints: `zzdbg/`, `dbgpatch.py`), `face.py` (what a face is); `area.py` needs numpy, which vibe2 hasn't. All brep tests: in `zzb/`, `../mq/<name> --test-threads=4` (5 s).
-  Clippy: in `zzb/`, the same target directory (23 s).
-- **Committed on mrest's look-mesh-rest, not pushed (look-late's three.sh takes them at 17:10):** `b68912279a` (first derivatives by knot span, swaps ask angles first): 12 bodies "same", 125 tests, clippy 0.
-  `7ff4c8d9a8` (step raster: no weights, one sweep each way, angles only where they decide): 12 bodies "same", 125 tests; **clippy not run yet**. Instructions at quality 6: b0 2306 -> 1524, b6p1 854 -> 618.
-  The early stop (old part 3) is dropped. Not done for either: runs with the fix taken out.
-- **The hoses' wrong areas are real, large faces (tubes 0.2 m long), and the cause is found:** at quality 6 and 3 triangles that stand up or lie turned over make up for the area others miss, so `off_area` says
-  "right" and the rounds stop; then `folded`/`without` takes nodes out and the area goes 16 to 31 % wrong. The finest mesh is right (face 10 of hose 7: 3050 mm², 3058 at quality 0.24).
-- **The fix, on mrest's local branch `look-mesh-fold` (checked out there; WIP commit, not pushed; `look-mesh-rest` stays at `7ff4c8d9a8` for look-late's 17:10 run).** It replaces `turn1` (dropped), in `mesh_grid_why`:
-  `swap_sides` from blunt corners only; `unfold` takes out nodes that turn triangles over (forced at the end) or stand them up past 60 degrees (`STANDS` 0.5; `nearer`: kept only if the area comes nearer to
-  `area_by_corners`), before the first area look and after each cut; `FOLD_AGAIN` 3 looks at the area; a change of sign counts as progress, and too small an area is cut on; a face still too large after cutting everywhere
-  asks for finer outline steps (`finer`, `Asks` with `before`) and gives up its rounds. Seen in the prints (surf-intro 2, hose 6 at quality 1): at the first look the error sits in a few dozen turned or standing triangles, mostly on the outline.
-- **Builds measured with `fa` (faces past their allowed area over the 12 bodies and 4 qualities, against the first build's own mesh at 0.05; `blunt` = `7ff4c8d9a8` + blunt corners had 15):** `neg` 3 (hose 6 face 8 at
-  quality 3 -3.3 % of 2.28; b6p1 face 11 2.5 % at 3 and 0.5 % at 1, both as before), but knifehandle 0 and surf-intro 2 at quality 1 3837 and 2824 million instructions against step's 1382 and 757. `each` (+ after each cut) 6 misses (hose 6 faces 2, 8, 10 and hose 7 face 8 at quality 3 too); `ask` (asks at the first
-  stop) surf-intro 2 at 578, but hose 7 at 3083 (each 1039, step 1033) and knifehandle 0 at 4775. `ask2` (asks only after cutting everywhere: the branch's code): areas as `each`,
-  surf-intro 2 back to 752, hose 7 1039 (at quality 3 1909), hunting-knife 2 630, **knifehandle 0 still 4346**. Quality 6 is about even (b0 1586 against 1523, hose 7 about 500 against 416).
-- **Next:** (1) `neg`'s areas with `ask2`'s speed: `neg` + ask2's asking, without the clean-up after each cut (on vibe2 `bash fa2.sh neg <new>`, 10 s; `cg.sh <new> 1|3|6`). (2) The new test `a_bent_tube_keeps_its_area_at_every_quality`
-  (end of mesh/tests.rs, `TUBES` made-up sizes) is in build `ask3`, never run yet: `cd zzb; ../mq/ask3 bent_tube`; keep the sizes that fail on step. (3) Bring knifehandle 0 at quality 1 down (faces 7 and 8: four to five
-  rounds of cuts for errors just past 0.5 %), then hunting-knife 2 (each 630, step 354). (4) All brep tests (125 plus one; **none run on any of these builds**), clippy (also for `7ff4c8d9a8`), counter-runs with each part out,
-  `mr`, one clean commit onto look-mesh-rest, push to `agent/look-mesh2` and `agent/look-mesh-rest`, look-mesh-gate there (after look-kmac3b), kmac3 again.
-  Kit's new scripts: `bf.sh <old> <new>` (build + fa2), `bfc.sh` (+ instructions), `pf.py <a> <b> <file part> <q>` (per face), `zd.sh <file part> <q>` (dbg2's rounds, prints by `tmp-dbg3.py`). vibe2 was at load 60 to 90: ms
-  there are noise, count instructions; a build can wait 10 minutes for its turn.
+  profiles belong on spark, vibe2 or ymini2 (this machine stays free)". The bodies are private: vibe2 only.**
+- **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), sources `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`: syncs first, then waits
+  in vibe2's build queue: always in the background, never under a `timeout`; the build itself 30 s), `vq.sh mr <a> <b>`, `bf.sh`, `bfc.sh`.** On vibe2: `fz.py <binary> <variants>` (wrong faces over the 12 bodies
+  and 4 qualities per variant, 20 s; reference `blunt` at 0.05 in `fz-ref.json`), `zv.sh <binary> <file part> <q> <variants>` (instructions), `after.sh <binary> <variants>` (waits for the build, then both),
+  `tubes.sh <binary> <old> <new>` (search for made-up tubes that fail the old way), `cg.sh`, `top.sh`, `pf.py`. All brep tests: `cd zzb; ../mq/<name> --test-threads=4` (6 s). Clippy in `zzb/`, same target (23 s).
+- **Branches in mrest:** `look-mesh-rest` `7ff4c8d9a8` (not pushed; look-late's three.sh takes it at 17:10; **clippy not run**), `look-mesh-fold` `60fb19f576` (checked out, WIP, not pushed). **mrest's working tree
+  holds scratch switches, never commit them:** `git checkout crates/brep/src/mesh/`, then `/root/look-scratch/knob.py` puts them in. `/root/look-scratch/clean.py` (over `60fb19f576`) writes the settled parts cleanly
+  (syntax checked, not compiled): no clean-up after each cut, and the choice of triangles to cut (`OFF_COVERS` 6, twice as many each round, only where a face is too small).
+- **Switches (environment `ZV`, letters):** c no clean-up after each cut; g cut only the worst triangles that cover the excess, 1/3/6 how many times it (1.5, 3, 6), x grows fourfold a round, not twofold; p only where too
+  small; u asks for a finer outline before the second area look; w asks once the triangles have grown fourfold; 4, 5 area looks instead of 3; t prints. Parts taken out: n no unfolding, s only turned ones, i old stop rule,
+  a no asking at the end, o one look, z no "nearer" unfolding; `zoia` = the old order. `ZT="r,long,swing,twist;…"` gives the tube test's sizes.
+- **Measured (kn2):** wrong faces `-` (the branch) 6, **`c` 2, `cgp6` 2, `cgp6x` 2** (b6p1 face 11 at quality 1 +0.5 %, as before; hose 6 face 8 at 3 -3.3 % of 2.28, before the fix -8.6), `cgp` and `cgpx` 5 (start 3 is too few), g and
+  h without growth 8 to 15. Million instructions at quality 1, before the fix | `-` | `c` | `cgp6` | `cgp6x`: knifehandle 0 1382 | 4348 | 3841 | 3605 | 3174; hunting-knife 2 354 | 629 | 272 | 269 | 270.
+  **All 126 brep tests pass with `cgp6`.** Only `cgp6` was tested; no clippy.
+- **Knifehandle 0, cause:** faces 7 and 8 are meshed nine times in all; one pass goes through all looks and cuts up to 32,000 triangles before the face asks for a finer outline and is meshed again (at the end
+  7,600 and 13,900). u and w ask earlier. **Hose 6 face 8, cause:** it runs out of its three looks while still coming nearer: 4 and 5.
+- **The bent-tube test proves nothing yet:** it passes with n, s, i, a and o each out too. `tubes.sh kn3 zoia cgp6` looks for sizes that fail the old way: put those in `TUBES`, else drop the test for another shape.
+- **Build kn3 (u, w, 4, 5, z, ZT) has waited on vibe2 since 16:21** behind core-r3's release build (since 16:19). Two background tasks here measure once it is built: bsmvm7ry5 (`after.sh`: cgp6 cgp6u cgp6w cgp6x cgp6xu
+  cgp6xw cu cw) and baik1pud8 (cgp64 cgp65 cgp6u5 cgp6w5 cgp6uw5 c5, then the tubes; it gives up waiting at about 17:25 and then prints errors only). Gone: run them by hand. Don't start a second build.
+- **Next:** (1) read both, choose u or w and 4 or 5: areas at most `c`'s 2, knifehandle 0 near 1382, hunting-knife 2, surf-intro 2 and hose 7 no worse. (2) `git checkout` the tree, `clean.py`, add the choice by hand, tube sizes.
+  (3) build, `fz.py`, `cg.sh` at 1, 3, 6, all brep tests, clippy, `mr`; the runs with each part out come from the knob build. (4) One clean commit onto look-mesh-rest, push to `agent/look-mesh2` and
+  `agent/look-mesh-rest`, look-mesh-gate there (kmac3b is done, so free), kmac3 again.
+- **`kmac3.finished` (16:11, `eb33e47cd3`) is clean:** 50 kernel and 124 brep tests, clippy 0, 651 bodies: display 6/3/1 -11.8, -5.5, -1.0 %, export 6/3 +1.3, +0.6 %, none over 20 % and 0.1 s, no face out. (The dearest there:
+  hose 14 -> 108 ms at 3, knifehandle 30 -> 100 ms at 1.)
+- **`band5.finished` (16:37), picked outline, medians of 36, main -> new:** 2880 px reach 0.006 7.35 -> 5.85 ms, 0.03 5.85 -> 5.67; 1440 px 0.006 3.88 -> 3.73, **0.03 (a small part) 2.14 -> 3.72**; prev's and new's
+  pixels equal. The Mac's load was 17 to 23 and only wall time was measured, so unit look-band6 (after cuttime4) times each GPU pass on its own (`gpu least/median` of r.gpu_ms, color, hover-mask, outline-front, hover-tiles,
+  hover-outline) -> `band6.finished`. Real work in hover-tiles -> cheaper outline first; only waiting -> delete zz_band.rs and `.y/` in look-faults (untracked there), land look-marks.
+- Ticket for a sketch over dark parts: text in `/root/look-scratch/ticket-sketch-ink.md`, put it into docs/TICKETS.md with the mesh tickets. At 16:24 neither 0.4.121's commits, the round fix nor design's branch was on main.
+- Watchers in the background: anyrun.sh (bbvh7ris5), relaywatch.sh 8601 (b0qmlx1yz: ctxfilter's repeat, DEFAULT-TOLERANCES).
 - **look-ins is CONFIRMED** (live2's repeat, 15:10, agrees with points 1 to 7): land it after look-dead once step6 is green. Seen once only: a click in the 3D view with a part on the pointer
-  places it in the old configuration and leaves the typed field open. relaywatch.sh isn't running (still open: ctxfilter's repeat, DEFAULT-TOLERANCES): start it with 8601.
-- **Ticket to write (lead: "note it in the ticket"):** new look, a sketch shown over 400 dark parts of 9000 triangles costs 3 to 4 ms a frame (`ink_marks` are drawn a second time); it may stay.
+  places it in the old configuration and leaves the typed field open.
 - Disk done (77 %): theme-target and breploc's old targets deleted; mrest, look-dead, look-ins are sparse (without `tests/ui-parity/live`; mrest without `tests/`). Tests need
   `tests/ui-parity/starts.json` to compile: never leave out all of `tests/`. breploc/target is in use again (mq.sh).
 - **Orders (lead, 13:49 to 14:08):** for 0.4.122: my tickets ASM-INSERT-CONFIG-NUMBER-FIXED and DEFAULT-TOLERANCES-SEARCH-DEAD, then points 2, 6, 8, 9 of
@@ -52,12 +55,8 @@
      print the pixels; decide only from them. `cr.sh` group 1 runs the three render tests first.
   Unit look-run3 -> `r2-app`, `r2-cr1`, `r2-cr2`, `r2-cr3` (every line "fails:"), `r2-clippy`. Then r2-scene whole again, then move agent/look-onto + look-strengths.
 - **spark's queue is the lead's:** tickets in `~/.build-q-aside` come back by themselves; don't touch them.
-- **`band4.finished` (14:26): pixels of prev and new equal; with a picked outline the best frame is 0.3 to 1.1 ms slower than main's** (1.38 -> 1.71, 2.76 ->
-  3.86, 3.23 -> 3.88, 2.91 -> 3.45 ms), but the Mac's load was 11 to 23 and the unchanged frames vary by as much, so no verdict. Unit look-band5 (after
-  kmac3b): the same with 12 rounds -> `band5.finished`, compare the smallest times per case. New not slower than old -> delete zz_band.rs and `.y/` in look-faults
-  and land look-marks; slower -> make the outline cheaper first.
 - `cuttime3.finished`: a section's one-pass outline is as fast as the old three passes or faster, but 400 bars at 1440x900 5.7 against 4.2 ms. `6f0fd36a6e` in clone next reads every other pixel;
-  look-cuttime4 (after band5) -> `cuttime4.finished`: old and new by turns, and their pixels. look-kmac3b still measures `eb33e47cd3`; look-late (17:10) runs `three.sh` with mrest's newest commit.
+  look-cuttime4 (after band5) -> `cuttime4.finished`: old and new by turns, and their pixels. look-late (17:10) runs `three.sh` with mrest's newest commit.
 - Pictures coming by themselves: look-sp7pics, look-sp8pics, look-pics2 (sp14, audpics, `cost.finished`): each at 200 %, light and dark, whole windows to the lead.
 - Watcher: `bash /root/look-scratch/anyrun.sh` in the background, started again after each report.
 - **Trial rebase, 13:15: branch `look-on-design` in clone next** = my 57 commits on design's `c08840134e` (two conflicts, both from recorded resolutions; style guard and theme files green, not compiled).
