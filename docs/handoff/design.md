@@ -1,5 +1,10 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## 01:40 UTC, newest of all
+- ymini is OFF LIMITS until 17:40 UTC 28 Dec (user): no ssh, builds, runs, copies. Always NOSHAPE_RB_ONLY=1 with NOSHAPE_RB_HOST=spark or ymini2.
+- App built 01:39 (nxapp.log APP-OK, c8ecb76601). red10 runs on spark; small ticket 2335135 (nxqs.list) waits in the slot; big ticket 2463019 about 04:00, after qa's four and psui's. red9 ended without crate results (EXIT 255): red10 counts.
+- Next: red10.log, then nx25-03/nx25-04 at 200 % light + dark -> next-14, one line per screen; then clippy + full ops tests.
+
 ## State 28 Dec 01:25 UTC (newest)
 
 - Branch `agent/design-typed` is REBASED onto main `333231d662`: tip `dbf8c9ae79` (old tip kept as local branch `design-typed-old`). One conflict (folder row in assembly_behaviors.rs: main's "row keeps its fill while its menu is open" + our arrow). Main's new menu_on fills use the same colour as our hover: nothing to change. Syntax + guard passed; NOT compiled yet.
