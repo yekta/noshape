@@ -356,33 +356,41 @@ impl TangentLinks {
         out
     }
 
-    /// Whether a round of the convex `edges` ends at a slight corner ([`super::blend_section::slight_corner`]).
-    fn ends_at_slight_corner(&self, edges: &[usize]) -> bool {
-        edges.iter().filter_map(|&e| Some((e, self.edges.get(e)?))).any(|(e, x)| {
-            x.vertices().iter().any(|v| {
+    /// Whether `test` holds at an end of the convex edge `e` that none of `edges` goes on from.
+    fn free_end(&self, e: usize, edges: &[usize], test: EndTest) -> bool {
+        let Some(x) = self.edges.get(e) else { return false };
+        self.convexity(e) > 0
+            && x.vertices().iter().any(|v| {
                 let Some(at) = self.shape.index_of(v, ShapeType::Vertex).and_then(|vi| self.vertex_edges.get(vi)) else { return false };
                 let Ok(p) = v.vertex_point() else { return false };
                 let at: Vec<usize> = at.iter().map(|&o| o as usize).collect();
-                at.iter().all(|o| *o == e || !edges.contains(o))
-                    && Self::leaving(x, p).first().is_some_and(|&d| super::blend_section::slight_corner(&self.edges, &at, &self.faces, &self.edge_faces, e, (p, -d)))
-                    && self.convexity(e) > 0
+                at.iter().all(|o| *o == e || !edges.contains(o)) && Self::leaving(x, p).first().is_some_and(|&d| test(&self.edges, &at, &self.faces, &self.edge_faces, e, (p, -d)))
             })
-        })
+    }
+
+    /// Whether a round of the convex `edges` ends at a slight corner ([`super::blend_section::slight_corner`]).
+    fn ends_at_slight_corner(&self, edges: &[usize]) -> bool {
+        edges.iter().any(|&e| self.free_end(e, edges, super::blend_section::slight_corner))
     }
 }
+
+type EndTest = fn(&[k::Shape], &[usize], &[k::Shape], &[Vec<u32>], usize, (glam::DVec3, glam::DVec3)) -> bool;
 
 /// Without tangent propagation Parasolid runs a straight edge's blend out
 /// onto a tangent neighbour, but refuses a curved edge that continues
 /// tangentially into an edge left out on one of its faces (Onshape G7: one
 /// top arc of a filleted corner, alone or with its straight neighbour). A
 /// curved edge whose neighbour lies between other faces runs on (live 2227:
-/// cf-surface-pattern's ellipse between its top and its nose).
+/// cf-surface-pattern's ellipse between its top and its nose), and with `any_convexity` a spline whose neighbour bends
+/// into the part from its end.
 fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool) -> bool {
     let Some(mut links) = TangentLinks::new(shape) else { return false };
     links.any_convexity = any_convexity;
     edges.iter().any(|&e| {
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
-        !straight && links.neighbours(e).iter().any(|&o| !edges.contains(&o) && links.share_a_face(e, o))
+        let left = links.neighbours(e).into_iter().filter(|&o| !edges.contains(&o) && links.share_a_face(e, o)).collect::<Vec<_>>();
+        // (One such neighbour: the end tested is that one's.)
+        !straight && !left.is_empty() && !(any_convexity && left.len() == 1 && links.free_end(e, edges, super::blend_section::spline_leaves_side))
     })
 }
 
