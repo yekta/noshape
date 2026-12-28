@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 03:45 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 03:54 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 03:45 UTC)
+## RESUME HERE (12-28 03:54 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
 00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
@@ -40,63 +40,41 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
      bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on 917f086ebc.
    - Order (lead 12-28 03:03): sealed hollows' gate and landing, then this stack, then the leftover picks, then core's parked/core-corners (one stack, for my gate).
-00a2. THE GOGGLES' MISSED OVERLAPS, DESIGN (lead 12-28; nothing coded). OCCT's common hands out whole pieces of solids: one open edge anywhere in the pieces inside
-   leaves the body unsplit, so the ENTIRE overlap is lost, no error. That fits both known pairs (read in its source; to be shown by the probe).
-   - PROBE FIRST: c2/ovl/why.cpp, unit bool-why (after bool-ss2's small build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
-     w-ca61-t.out: the merged edges by name, dropped crossings, faces whose pieces don't add up, open edges inside, and the pieces sewn at 1 to 50 um.
-     It has not been compiled yet: "WHY NO BUILD" = mend it. bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out).
-   - (1) TELL: where two faces cross at an angle, inside both, the two bodies share material and the crossing is an edge of any right result (two bodies). So
-     a section edge missing from the result = wrong; costs next to nothing and sees thin strips. With it 0055's points per face, for lost crossings.
-   - (2) MEND, each try judged by (1) and by volume: copies with tolerances brought down (finds the first pair, 1,196.13 mm3); then the pieces inside
-     the other, by points, sewn to a closed valid body from the same intersection (only if the probe shows they close). Halving and fuzzy values don't help.
-   - (3) Else Interference names the pair as overlapping, not computed; never "apart". A Cut or Union that would go from Ok to Error: the lead first.
-00a3. THE 52 RIMS (CUT-HOLE-RIM-TWO-EDGES): CAUSE FOUND, FIX CODED, NOT BUILT, NO TEST: parked/bool-rim2 9307ef983f (on main). The hole (9, -4.5) alone, main of 12-27:
-   OCCT starts the rim 3.4 degrees beside the seam and closes with a two-point chord, 0.0013 mm off the wall, at 0.0296 rad to the rim, so join_loop_pieces
-   leaves it. Now chord_on_faces makes the faces' true curve there and the pieces join; saved documents (legacy topology) keep theirs. TO DO: a test
-   (the lofted body of features_c.rs "the_round_rims_of_many_dimples…"; the 8 holes of the ticket: one edge a rim, volume as before; its picks become exactly 13),
-   build, 52 holes: 106 edges as live, then the full gate. Tools: c2/rim2/ex.py, tan.py.
+00a2. THE GOGGLES' MISSED OVERLAPS AND THE 52 RIMS: BOTH CODED, ONE STACK: **parked/bool-outside** (local branch bool-outside2, rebased on main 12-28).
+   NOT BUILT since the rebase; its gate is NOT queued (bool-gouts is gone). It also holds the foil walls and the inside-out solids.
+   - OVERLAPS (boolean.cpp, only an empty common of two solids): share_beside_crossing = a point inside both solids beside a crossing of their faces proves
+     an overlap; then again on copies with tight tolerances (path "occt_tight"); else path "occt_lost", and Interference names the pair as not computed.
+     Test: interference.rs a_pair_hidden_by_wide_corners_is_found (corners known to 1, 2, 4 mm; 40 mm3). Finds the first goggles pair (1,196.13 mm3) by
+     what the notes say; the second (ca6165a9) should be NAMED. Both still to be shown, and the 308 empties: how many are named, and is each one right.
+   - PROBE of the cause: c2/ovl/why.cpp, unit bool-why (after bool-ss2's small build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
+     w-ca61-t.out. Not compiled yet: "WHY NO BUILD" = mend it. If the pieces inside close when sewn, sewing them is the next mend for the second pair.
+     bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out). An overlap missing beside others found isn't looked for yet.
+   - RIMS (CUT-HOLE-RIM-TWO-EDGES): OCCT closes a rim beside the hole's seam with a two-point chord; it now joins as the arc it stands for (chord_joint,
+     rounded_chord, coded 12-27; a second fix of 12-28 was a duplicate and is dropped). New tests: 9 holes in the lofted body, exactly 13 rims.
+     TO DO: the 52 holes give 106 edges as live (c2/rim2/ex.py, tan.py), then the full gate for the whole stack. A Cut or Union going Ok to Error: the lead.
+00a3. CORE'S STACK (parked/core-corners): ITS GATE IS QUEUED behind the sealed hollows' (unit bool-corn, c2/corn/gate.sh -> gate.out "CORN END"): cli-main of
+   that gate against main's tree + the stack (tag bool-corn-gate): every body of 138 documents (walk2.diff, by name), all 3,328 recorded fillet picks
+   (edge.log, face.log), times0-2. Differences go into the relay file for core.
+00a4. THE DOCUMENTS ON VIBE2 (g1225/bnd/docs, 231): 66 had an older -wal beside a newer file, 4 of them unreadable: mended from qa's docs190 on 12-28.
 00b. LINEAR RAIL (-70 0 4.675) 1 mm inward: ITS NEW OK IS RIGHT (Error in 0.4.115-0.4.118 on Macs, Ok since 0.4.119, 3,081.6719 mm3). By
    points: all 19 missing are nearest the rim of the opened hole's floor (r 3, z 3) and lie outside the hole's opened wall (r > 3), where no
    wall belongs; the 8 extra are corners where two offset faces meet.
 00c. DISK: vibe2 ~/agents/bool-lpar/target (6.8 GB) is KEPT: the sealed hollows' gate and 0055's build in it; drop it after GATE55 END.
 00d. THE SEALED HOLLOWS' GATE IS READY (35 slowest made-up Shells, three runs each: at most 1.1 times main's processor time) and starts by itself after qa's VIBE120-DONE (bool-free). Its walk and times parts said "fine" with
    nothing compared; now they end "NOT COMPLETE" unless every document was read (c2/seal/gate/sg.sh, the same on vibe2).
-0. CORE'S SPEED FIX: NOTHING OPEN ON BOOL'S SIDE (lead, after 01:08). Gate green (00:21), queued for main as db897576, release 8a590b2d.
-   SPRINGS (told the lead 01:08): 12 runs each, the same error, 0.4.118 / old main / fix 1,546 / 1,643 / 1,559 s of CPU, peak 5.3 / 5.4 /
-   4.8 GB: no slowdown. Three of the 36 readings ran into a memory pause and read too low.
-   LOFTMIR-LOFT AND MOTOR-MOUNT-JACK (hung on main, Ok with the fix and 0.4.118): right by points, 781 of 782 and 464 of 465.
-   Tool: c2/soon/ef/wallm <part> <removed faces, by commas, from 0> <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier,
-   which `wall` uses, misread 124 points of the loft).
-0a. THE JACK: CLOSED. Five runs each on vibe2, in turn: fcd512dd 73 faces, 8a590b2d 59, the same volume and time, never another answer. Not
-   chance and not the machine: fcd512dd's branch lacks d04b245634, which takes out edges inside faces (SHELL-SPLIT-OUTER-FACES closed).
-   c2-extension-spring out 1 mm (-12.2578 0 1.8298): qa's Mac table has 63 s in 0.4.118 and 49 s in 8a590b2d, Error in both: not slower.
+0. CORE'S SPEED FIX, THE JACK, THE SPRINGS: CLOSED (release 8a590b2d). Tool worth keeping: c2/soon/ef/wallm <part> <removed faces, by commas, from 0>
+   <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier misread 124 points of the loft).
 0b. THE QUEUE ON VIBE2, all by itself, each part after the one before, tickets of 38 minutes at most:
    bool-free waits for qa's alert "vibe2 8a590b2d: VIBE120-DONE" (its wait for "USERDOCS" would never have ended; repaired 01:20), then
    the leftover picks (c2/gate/rep/run2.out "ALL END") and the sealed hollows' programs (c2/seal/gate/build.out "BUILD END 0");
    bool-sealgate (c2/seal/gate/gate.out "GATE END"); bool-isectv (c2/isect/v/go.out "ISECT END");
-   bool-g55e: 0055's gate (c2/o55/gate/go5.out "GATE55 END"); bool-rounds: the rail Shells' count (c2/newton/rounds/go.out "COUNT END").
+   bool-corn (00a3); bool-g55f: 0055's gate (c2/o55/gate/go5.out "GATE55 END"); bool-rounds: the rail Shells' count (c2/newton/rounds/go.out "COUNT END").
    0055 is rebased on the release: parked/bool-lost2 298db63a81 (one conflict, lib.rs's list). ITS CI ISN'T STARTED: start it after the cut.
    The rail work is rebased: parked/bool-newton2 a238dc2847. The count says which recorded Booleans found MORE groups in a later round and
    still ended Ok (GROWS, end Ok): those an early decline would lose. None: decline at the first growth over 50.
 0c. 0056's FOUR MEMORY PICKS HAVE NOT RUN. NOT GREEN. c2/slit/g56/go.sh stopped after its build; its program went with spark's bool-slitp
    (deleted 01:01, tables in c2/slit/pk/spark-last). Library: /root/keep/bool/occt56/spark. Build again after the cut.
-1. CORE'S GATE IS GREEN (told core and the lead 21:06; accepted): f3a10e43c0 against main f087fd214a. core lands it as 7e07346bb6.
-   - Picks: 12 WORSE, all Error in v0.4.111 too; the -9 was pickmatrix.py's own 120 s limit. Again on main and branch in turn, by
-     processor time (c2/gate/pk4: pkrun.py, out1.txt, out2.txt, reader cmp.py): the same error on both, no real difference in time
-     or memory. The 7 old Oks the run never reached: same bodies (ok.txt). Bounds: 231 documents, 924 runs, 8,238 statuses, 0 differ.
-   - THE 202 PICKS (main before core's gate, cli-b-coreg, against f3a10e43c0, cli-n-coreg): 185 have run on both, no Ok became an
-     Error. I ended the run at 22:26 for memory. The ones a pause fell into and the 17 left run after the gate by themselves: unit
-     bool-pkafter2 (g1225/pklate.sh -> pk4-re.out, pk4-all.out; c2/gate/pk4/late.out "LATE END"). Read: copy the file
-     to c2/gate/pk4/part.out, `python3 cmp.py part.out`: DIFF, SLOWER, MEM and ONLY count.
-   - MAYBE WORSE, in work: c2-extension-spring, Shell 1 mm outwards, same error on both, but CPU and peak in one run: (-0.728 0 2)
-     38 -> 97 s, 1.2 -> 2.4 GB; (-0.7919 0.5 2.5) 31 -> 56 s, 1.1 -> 1.7 GB; (10.8019 0 1.8298) 55 -> 178 s, 1.8 -> 5.4 GB;
-     (11.8332 0 4.7423) 143 -> 134 s. Unit bool-pkafter2 runs all four three times, one at a time (g1225/pk4-sp1..3.out; c2/gate/pk4/re.out
-     "RE END"). If it is real (lead): name the commit (first guess: the work counted on every thread, 13eaf8c74a) and send the case
-     with both numbers to core BEFORE 03:30; the lead then decides.
-2. SLIT EDGES: LANDED 21:37 as d04b2456 (7630ca5235). Now picks7's comparison against main as it is, save the tables, then the spark clean-up. picks6 clean. picks7 through: all 16 fail on main and slit alike,
-   at most 15 % more CPU and 4 % more memory (told the lead; table c2/slit/pk/big7-final.jsonl, reader cmp7.sh). None over
-   20 GB. Once LANDED: save the tables, then delete spark ~/agents/bool-slitp and my picks output folders there (lead), but
-   bool-g56 (0056's picks, c2/slit/g56) runs in bool-slitp since 20:41: let it end first.
+1. (core's gate of 12-27 and the slit edges have landed; tables in c2/gate/pk4 and c2/slit/pk.)
 3. ROUND HOLE: NOT in the 05:00 release. The new Oks of the big run belong to it, not to the slit edges: the CLI was both
    changes together. Housing's four are right. c2-config-parts-screws, 1 mm, two socket sides: WRONG (the shank's core
    stays solid). draft-pool-hang 2133 and b184: the right body isn't exported yet (c2/cl/bod/body.py took a 13-face body;
@@ -186,23 +164,15 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
 
 ## WAITING UNITS (start nothing twice)
-- bool-g55e (bool-g55c is dead, never use go4): 0055's gate, see 0b. Script finished 12-28: new parts joined (the join check under 5 % of OCCT-made unions'
-  processor time, g55-joined.py) and times0-7 (feature_times, all documents), and g55-verdict.py ends it with GATE55 GREEN or NOT GREEN by part.
-  Both scripts pass their own planted cases; the parts themselves have not run. Unions still unlike go into the ticket by name; the lead installs.
-- bool-pv: 1,688 picks of the stack on vibe2 after it, c2/pv/go.out "PV END", pv/cmp.txt. No Ok of v0.4.117 lost; the
-  five sprockets stay Ok; loftmir 2 mm stays an error unless live2 confirms it.
-- bool-gouts: bool-outside's gate after 0055's, c2/gate/outs.out. bool-outsm: its Mac tests, c2/outs/mac3.out.
+- bool-g55f: 0055's gate, see 0b. New parts joined (the join check under 5 % of OCCT-made unions' processor time) and times0-7 (all 231 documents);
+  g55-verdict.py ends it with GATE55 GREEN or NOT GREEN by part. The parts themselves have not run. Unions still unlike go into the ticket by name.
 - (bool-newton2 has ended: parked/bool-newton now c7778706ce, clippy repaired but not rerun; the Mac tested 93cb5e9388 only: brep green, CLI
   built. The rail's 32 Shells: same results, NOT faster (510 -> 503 s). The union of 90 slabs wants 5 rounds of merged vertices (1395, 1792, 3994,
   446, 80 groups), then "two edges leave a vertex in one direction"; more rounds are slower. Next: decline where hundreds are found in round 0,
   and why the slabs' vertices are 1e-5 apart. c2/newton/{nm,diag-3,diag-12}.err. Later release.)
-- bool-stk (ymini): all kernel tests + clippy of the stack 6b9c6d4065, c2/stk/mac.out "STK END". It starts after "MDIAG
-  END" in c2/mouth/mac/diag.out; bool-mdiag is withdrawn (its pid 21877 ended by me): if that line is missing, append it.
-- bool-g56 (spark): 0056's memory numbers, c2/slit/g56/go.out "G56 END"; waits for BIG END, 36 GB free per pick.
 - bool-jf ended: the imported jack builds at faces 1 and 6 to 11 where it hit the limit before, none lost. bool-hol ended:
   504 made-up Shells, only what point 6 names is wrong or unlike its twin (c2/hol/res.tsv).
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
-- CI of parked/bool-outside-ci2 starts again by itself after the release's CI.
 
 ## WORKTREES (exactly three)
 - bool-coreg (f3a10e43c0): core's gate; remove when it has ended. Then g55c makes bool-loose, gouts bool-regroup.
@@ -218,9 +188,8 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
     right here (c2/mouth/mv.sh; 7 were wrong before), g++ 13 compiles it; the Mac's tests are still to run.
   - Notes for landing: n1 also becomes an error, draft-pool-hang goes back to today's body. Release-note line: "Shells to
     the outside of a part whose opened face runs smoothly into a rounded edge now go on past the opening, as in Onshape".
-- **parked/bool-outside** 86e605bb21: BOOL-FOIL-LOSES-WALLS (tell psui), CUT-HOLE-RIM-TWO-EDGES (tell core),
-  SOLID-NEGATIVE-VOLUME (STATUS rows of c2/pile/late3.sh on spark decide the script guard; restart it after PK END and
-  G56 END). An Ok that turns into an error needs the lead's word.
+- **parked/bool-outside**: see 00a2; also BOOL-FOIL-LOSES-WALLS (tell psui) and SOLID-NEGATIVE-VOLUME (STATUS rows of c2/pile/late3.sh on spark decide
+  the script guard). An Ok that turns into an error needs the lead's word. (parked/bool-outside-ci2: older, its CI was cancelled.)
 - **parked/bool-newton**: SHELL-RAIL-OUR-FUSE-SLOW and the slabs our Boolean declines. New tests never compiled; needs
   bool's gate (corpus, parity56, knurls at 0 differences) and feature_times.
 - **parked/bool-lost** 63f1f897e6: OCCT patch 0055 (GOGGLES-BOOLEANS, P1), CI green on all three systems. Library in
