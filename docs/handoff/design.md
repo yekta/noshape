@@ -1,13 +1,15 @@
-# design: current state (2026-12-28 18:30 UTC)
+# design: current state (2026-12-28 21:40 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 1. This evening's one landing (branch agent/design-inset, worktree design-next, 05102ecb3f): on main by 02:30 UTC 12-29
+## 1. This evening's one landing (branch agent/design-inset, worktree design-next, tip 7087ae8a90): on main by 02:30 UTC 12-29
 Toolbar set + look pick + text inset + Measure (briefs relay/design-toolsearch-1228.md, design-text-inset-1228.md, design-measure-1228.md).
-- Spark build 3286554 (source ~/agents/lead-toolsearch/src = this branch's tip, log ~/tmp/lead-ts/build2.log), then the test ticket 3388765
-  (~/tmp/one/run-tests.sh, logs ~/tmp/one/tests/*.log, ends ALLTESTS-DONE; stops by itself after a bad build). ymini types the same tree first:
-  /root/design-scratch/one/ymini-check.log. A fix goes into the worktree and is rsynced to that source.
+- dee9dca5c3 = every fix from the first box-test run (one/scale.txt); rerun on ymini: one/scale3.log (ends SCALE-DONE; scale2 broke off when both Macs restarted at 19:50). A field's cross stood 26 px
+  outside: a stiff item with a negative margin counts 0 wide in a shrink-to-fit box (taffy 0.13), so `end_cell` may shrink and has a least width.
+- Spark ticket 3599215 (about 20:20 UTC): ~/tmp/one/land-ticket.sh = build of all tests + app (log ~/tmp/lead-ts/build2.log), then all tests
+  (~/tmp/one/run-tests.log, ~/tmp/one/tests/*.log; ends ALLTESTS-DONE or NO-GOOD-BUILD). Source ~/agents/lead-toolsearch/src = the tip: a fix is
+  rsynced there before the ticket starts, never while it runs. A red build: new ticket, its pid to the lead.
 - Then: docs/THEMES.md (and Cargo.lock) back from spark; `cp ~/agents/lead-toolsearch/target/debug/noshape ~/tmp/one/app`;
   `~/tmp/one/cmp.sh 1|2 <run>` (Classic, against 0.4.121); clippy by land.sh;
   `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` at once when green, no question to the lead.
@@ -15,16 +17,20 @@ Toolbar set + look pick + text inset + Measure (briefs relay/design-toolsearch-1
   Tell look: Measure, section_dialog, isolate, analysis. qa plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED.
 - Never run again: tsl/inset3-15.py, edge1.py, ts16-18.py, help1-5.py, labs1-2.py.
 
-## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3, worktree design-even, on 1's tip; old tip: tag design-icons3-pre2)
-All written, not compiled. After 1 lands: `git rebase --onto origin/main 05102ecb3f` (or 1's last tip before the landing). Spark's ticket 3143455
-(~/tmp/design/icons3b.sh) reads ~/agents/design-even/src = the OLD tree: sync it first. Then tests, `coverage::`, clippy, Classic comparison,
-pictures of each button at 200 %, land, tick.
+## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3, worktree design-even, on 1's tip; old tip: tag design-icons3-pre3)
+Tip 12e2c6f531: every fault of the box run of 21:20 fixed (one/box.log, one/faults.sh; edits one/box-fix9.py, -10.py), not run again yet. On ymini after small.tmp.sh ends:
+`bash box.tmp.sh variable-studio-ui part-studio-ui assembly-ui drawing-ui release-ui` (log one/box.log, ends BOX-DONE), then even.tmp.sh. (The
+message now says the sizes). After 1 lands: `git rebase --onto origin/main 7087ae8a90`. Sync to spark ~/agents/design-even/src before job 3143455 (~/tmp/design/icons3b.sh) starts.
+Then `coverage::`, clippy, Classic comparison, pictures (~/tmp/design/nib/run.sh through slot), land, tick.
+one/arity.py and one/byname.py <tree> find calls that pass a changed function wrongly without a compiler.
 
-## 3. Help and Labs, DEAD-HELP-AND-LABS (0.4.123; branch agent/design-help, worktree design-noclassic, on 2)
-Every "?" opens our guide at its tool, Labs is gone, the guide compared with the code in full, LONG-HELP-OUR-OWN-WORDS done. Not compiled; Cargo.lock
-changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
+## 3. Small tickets and help (0.4.123; worktree design-noclassic: agent/design-small 8302c3ec99, on it agent/design-help 0c5e956872)
+On 2's tip 12e2c6f531 (when 2 moves: `git rebase --onto agent/design-icons3 12e2c6f531 agent/design-small`, then `git rebase --onto agent/design-small 8302c3ec99 agent/design-help`).
+DEFAULT-TOLERANCES-SEARCH-DEAD and the Chinese Draft are done and ticked (new: DEFAULT-TOLERANCES-TABS-EMPTY); every "?" opens our guide at its tool, Labs is gone. Tests: small.tmp.sh on ymini
+(log one/small.log, ends SMALL-DONE). Cargo.lock changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
 - agent/design-noclassic 08bd40622f: never before New is the default.
-- audlook timing: spark ~/tmp/design/audlook.ST6j/{classic,new}: read the medians.
+- New against Classic, UI audit, 3 rounds: first frame median 14.4 / 14.5 ms, UI cpu 7.0 / 7.3 ms; only opening Hole costs over 5 ms more cpu (15.5 to 23.4, same first frame). (One step of the
+  script finds "Boss 5" out of sight in New: its rows are taller.)
 - Parked on spark (the lead's): 214724, 1348523.
 
 ## To tell the lead with the next report
