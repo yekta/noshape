@@ -2698,7 +2698,7 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
 #[test]
 fn a_blocks_edges_with_a_slight_corner_among_them_are_all_rounded() {
     let (r, height) = (1.0f64, 10.0f64);
-    for degrees in [1.0f64, 2.0, 5.0, 7.0, -1.0, -2.0, -5.0, -7.0] {
+    for degrees in [1.0f64, 2.0, 3.0, 5.0, 7.0, -1.0, -2.0, -3.0, -5.0, -7.0] {
         let out = 20.0 * degrees.to_radians().tan();
         let corners = [(0.0, 0.0), (20.0, 0.0), (40.0, out), (40.0, 20.0), (0.0, 20.0)].map(|p| DVec2::new(p.0, p.1));
         for all in [true, false] {
