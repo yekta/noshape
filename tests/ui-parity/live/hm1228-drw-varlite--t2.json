@@ -1,0 +1,2485 @@
+{
+ "scenario": "hm1228-drw-varlite--t2",
+ "recorded": "2026-12-28T14:42:58.448Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "ac67ca67969a4a3205acd44b",
+  "start": "variant-drawing",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 1 <2>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      200,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": {
+   "tab": "start variant Copy 1 Copy 1 Drawing 1",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 293059,
+   "tdown": 293061,
+   "state": null,
+   "quick": true,
+   "t": 293179,
+   "te": 293179
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 293180,
+   "state": null,
+   "quick": true,
+   "t": 294417,
+   "te": 294417
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Insert view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 294417,
+   "tmove": 294768,
+   "moves": 2,
+   "mt": [
+    294768,
+    294789,
+    294809,
+    294824,
+    294847,
+    294873,
+    294894,
+    294929,
+    294976,
+    294998,
+    295013,
+    295037,
+    295057,
+    295070,
+    295087,
+    295111,
+    295144,
+    295157,
+    295179,
+    295212,
+    295247,
+    295280,
+    295312,
+    295338,
+    295366,
+    295385,
+    295405,
+    295426,
+    295469,
+    295499,
+    295627,
+    295789,
+    295806,
+    295821,
+    295882,
+    296022,
+    296040,
+    296136,
+    296163,
+    296196,
+    296215,
+    296250,
+    296272,
+    296286,
+    296338,
+    296360,
+    296401,
+    296439,
+    296474,
+    296508,
+    296526,
+    296987,
+    297013,
+    297584,
+    297678,
+    297732,
+    298411,
+    298500,
+    298538,
+    299130,
+    299224,
+    299245,
+    299853,
+    299896,
+    299971,
+    300046,
+    300138,
+    300176,
+    300210,
+    300243,
+    300285,
+    300310,
+    300344,
+    300373,
+    300401,
+    300437,
+    300460,
+    300490,
+    300529,
+    300559,
+    300588,
+    300617,
+    300896
+   ],
+   "tdown": 300893,
+   "at": [
+    187,
+    59
+   ],
+   "atExact": [
+    187,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 301332,
+   "te": 301332
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 301333,
+   "state": null,
+   "quick": true,
+   "t": 303843,
+   "te": 303843
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Insert"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 303845,
+   "tmove": 304344,
+   "moves": 2,
+   "mt": [
+    304344,
+    304383,
+    304410,
+    304423,
+    304446,
+    304481,
+    304509,
+    304545,
+    304582,
+    304609,
+    304642,
+    304748,
+    304775,
+    304837,
+    304861,
+    304893,
+    304908,
+    304926,
+    304944,
+    304977,
+    305010,
+    305103,
+    305131,
+    305163,
+    305445
+   ],
+   "tdown": 305445,
+   "at": [
+    415,
+    121
+   ],
+   "atExact": [
+    415.4296875,
+    121
+   ],
+   "state": null,
+   "quick": true,
+   "t": 305931,
+   "te": 305931
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 305931,
+   "state": null,
+   "quick": true,
+   "t": 309341,
+   "te": 309341
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Assemblies"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 309342,
+   "tmove": 310569,
+   "moves": 2,
+   "mt": [
+    310569,
+    310609,
+    310624,
+    310685,
+    310738,
+    310759,
+    310795,
+    310845,
+    310883,
+    310912,
+    310928,
+    310977,
+    310992,
+    311342
+   ],
+   "tdown": 311342,
+   "at": [
+    515,
+    192
+   ],
+   "atExact": [
+    515,
+    192
+   ],
+   "state": null,
+   "quick": true,
+   "t": 312464,
+   "te": 312464
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 312464,
+   "state": null,
+   "quick": true,
+   "t": 314483,
+   "te": 314483
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/varins.js",
+    "label": "search",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 314483,
+   "tdown": 315175,
+   "tmove": 315175,
+   "moves": 1,
+   "mt": [
+    315175,
+    315222,
+    315245,
+    315280,
+    315309,
+    315332,
+    315363,
+    315386,
+    315449,
+    315482,
+    315498,
+    315563,
+    315587,
+    315607,
+    315625,
+    315655,
+    315686,
+    315713,
+    315743
+   ],
+   "js": {
+    "n": 1,
+    "asm": "start variant Copy 1",
+    "did": [
+     "typed",
+     [
+      336,
+      227
+     ]
+    ],
+    "top": [],
+    "btns": [
+     [
+      "btn-close select-item-close",
+      [
+       562,
+       79,
+       28,
+       28
+      ]
+     ],
+     [
+      "Create version\u2026",
+      [
+       519,
+       143,
+       30,
+       30
+      ]
+     ],
+     [
+      "Version graph",
+      [
+       555,
+       143,
+       30,
+       30
+      ]
+     ],
+     [
+      "dropdown-toggle os-button os-clear sort-",
+      [
+       559,
+       213,
+       28,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       255,
+       20,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       296,
+       20,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       337,
+       20,
+       28
+      ]
+     ]
+    ],
+    "pop": [],
+    "open": true,
+    "text": "Select a part or assembly Current document Other documents noshape ui parity lane2-1127 Main Part Studios Assemblies start variant start variant Copy 1 start variant Copy 1 Copy 1 Import\u2026",
+    "rows": [
+     "start variant",
+     "start variant Copy 1",
+     "start variant Copy 1 Copy 1"
+    ],
+    "inputs": [
+     [
+      "INPUT",
+      "os-search-box-input os-grow ng-valid ng-touched ng-not-empty",
+      "",
+      "variant",
+      [
+       296,
+       212,
+       258,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       254,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       255,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       255,
+       20,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       295,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       296,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       296,
+       20,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       336,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       337,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       337,
+       20,
+       28
+      ]
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 319787,
+   "te": 319787
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/varins.js",
+    "label": "config opened",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 319787,
+   "tmove": 320344,
+   "moves": 2,
+   "mt": [
+    320344,
+    320375,
+    320407,
+    320420,
+    320438,
+    320497,
+    320534,
+    320585,
+    320625,
+    320676,
+    320706,
+    320756,
+    320804,
+    320882,
+    320946,
+    321045,
+    321081,
+    321127,
+    321372,
+    321428,
+    321484,
+    321557,
+    321679,
+    322147
+   ],
+   "tdown": 322147,
+   "js": {
+    "n": 2,
+    "asm": "start variant Copy 1",
+    "did": [
+     [
+      "set-config-button",
+      [
+       541.5,
+       310,
+       "DIV.set-config-button"
+      ]
+     ]
+    ],
+    "top": [
+     [
+      "DIV.select-item-configuration-selector",
+      "Variant Default",
+      [
+       290,
+       331,
+       300,
+       28
+      ]
+     ]
+    ],
+    "btns": [
+     [
+      "btn-close select-item-close",
+      [
+       562,
+       79,
+       28,
+       28
+      ]
+     ],
+     [
+      "Create version\u2026",
+      [
+       519,
+       143,
+       30,
+       30
+      ]
+     ],
+     [
+      "Version graph",
+      [
+       555,
+       143,
+       30,
+       30
+      ]
+     ],
+     [
+      "dropdown-toggle os-button os-clear sort-",
+      [
+       559,
+       213,
+       28,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       255,
+       20,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       296,
+       20,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       366,
+       20,
+       28
+      ]
+     ]
+    ],
+    "pop": [
+     [
+      "DIV.select-item-configuration-selector",
+      "Variant Default",
+      [
+       290,
+       331,
+       300,
+       28
+      ]
+     ]
+    ],
+    "open": true,
+    "text": "Select a part or assembly Current document Other documents noshape ui parity lane2-1127 Main Part Studios Assemblies start variant start variant Copy 1 Variant Default start variant Copy 1 Copy 1 Import\u2026",
+    "rows": [
+     "start variant",
+     "start variant Copy 1",
+     "start variant Copy 1 Copy 1"
+    ],
+    "inputs": [
+     [
+      "INPUT",
+      "os-search-box-input os-grow ng-valid ng-touched ng-not-empty",
+      "",
+      "variant",
+      [
+       296,
+       212,
+       258,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       254,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       255,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       255,
+       20,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       295,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       296,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       296,
+       20,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "select-item-configuration-selector",
+      "Variant Default",
+      "",
+      [
+       290,
+       331,
+       300,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "osx-select-container os-select-container osx-select-bootstra",
+      "Default",
+      "",
+      [
+       378,
+       331,
+       186,
+       26
+      ]
+     ],
+     [
+      "INPUT",
+      "osx-select-focusser os-select-focusser osx-select-offscreen ",
+      "",
+      "",
+      [
+       378,
+       331,
+       1,
+       1
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       365,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       366,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       366,
+       20,
+       28
+      ]
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 326033,
+   "te": 326033
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/varins.js",
+    "label": "Lite",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 326035,
+   "tmove": 326810,
+   "moves": 4,
+   "mt": [
+    326810,
+    326857,
+    326900,
+    326949,
+    327005,
+    327072,
+    327173,
+    327399,
+    327452,
+    328021,
+    329718,
+    329740,
+    329800,
+    329896,
+    329920,
+    330039,
+    330061,
+    330097,
+    330161,
+    330490
+   ],
+   "tdown": 328021,
+   "js": {
+    "n": 3,
+    "asm": "start variant Copy 1",
+    "did": [
+     [
+      "Default",
+      [
+       463.921875,
+       343.5,
+       "SPAN."
+      ]
+     ],
+     [
+      "Lite",
+      [
+       400.4921875,
+       401.1875,
+       "SPAN.ng-star-inserted"
+      ]
+     ]
+    ],
+    "top": [
+     [
+      "DIV.select-item-configuration-selector",
+      "Variant Lite",
+      [
+       290,
+       331,
+       300,
+       28
+      ]
+     ]
+    ],
+    "btns": [
+     [
+      "btn-close select-item-close",
+      [
+       562,
+       79,
+       28,
+       28
+      ]
+     ],
+     [
+      "Create version\u2026",
+      [
+       519,
+       143,
+       30,
+       30
+      ]
+     ],
+     [
+      "Version graph",
+      [
+       555,
+       143,
+       30,
+       30
+      ]
+     ],
+     [
+      "dropdown-toggle os-button os-clear sort-",
+      [
+       559,
+       213,
+       28,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       255,
+       20,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       296,
+       20,
+       28
+      ]
+     ],
+     [
+      "set-config-dropdown",
+      [
+       559,
+       366,
+       20,
+       28
+      ]
+     ]
+    ],
+    "pop": [
+     [
+      "DIV.select-item-configuration-selector",
+      "Variant Lite",
+      [
+       290,
+       331,
+       300,
+       28
+      ]
+     ]
+    ],
+    "open": true,
+    "text": "Select a part or assembly Current document Other documents noshape ui parity lane2-1127 Main Part Studios Assemblies start variant start variant Copy 1 Variant Lite start variant Copy 1 Copy 1 Import\u2026",
+    "rows": [
+     "start variant",
+     "start variant Copy 1",
+     "start variant Copy 1 Copy 1"
+    ],
+    "inputs": [
+     [
+      "INPUT",
+      "os-search-box-input os-grow ng-valid ng-touched ng-not-empty",
+      "",
+      "variant",
+      [
+       296,
+       212,
+       258,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       254,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       255,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       255,
+       20,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       295,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       296,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       296,
+       20,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "select-item-configuration-selector",
+      "Variant Lite",
+      "",
+      [
+       290,
+       331,
+       300,
+       28
+      ]
+     ],
+     [
+      "DIV",
+      "osx-select-container os-select-container osx-select-bootstra",
+      "Lite",
+      "",
+      [
+       378,
+       331,
+       186,
+       26
+      ]
+     ],
+     [
+      "INPUT",
+      "osx-select-focusser os-select-focusser osx-select-offscreen ",
+      "",
+      "",
+      [
+       378,
+       331,
+       1,
+       1
+      ]
+     ],
+     [
+      "DIV",
+      "set-configuration",
+      "",
+      "",
+      [
+       523,
+       365,
+       57,
+       30
+      ]
+     ],
+     [
+      "DIV",
+      "set-config-button",
+      "",
+      "",
+      [
+       524,
+       366,
+       35,
+       28
+      ]
+     ],
+     [
+      "BUTTON",
+      "set-config-dropdown",
+      "",
+      "",
+      [
+       559,
+       366,
+       20,
+       28
+      ]
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 333166,
+   "te": 333166
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/varins.js",
+    "label": "insert",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 333167,
+   "tmove": 333770,
+   "moves": 2,
+   "mt": [
+    333770,
+    333811,
+    333852,
+    333877,
+    333939,
+    334086,
+    334214,
+    334231,
+    334340,
+    334437,
+    334803
+   ],
+   "tdown": 334802,
+   "js": {
+    "n": 4,
+    "asm": "start variant Copy 1",
+    "did": [
+     [
+      "row",
+      [
+       441.265625,
+       309.9921875,
+       "SPAN.os-select-item-insertable-name"
+      ]
+     ]
+    ],
+    "top": [],
+    "btns": [],
+    "pop": [],
+    "open": false
+   },
+   "state": null,
+   "quick": true,
+   "t": 338431,
+   "te": 338431
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "panel",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 338431,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       247,
+       228
+      ],
+      "text": [
+       "Insert view",
+       "Insert",
+       "start variant Copy 1",
+       "View orientation",
+       "Top",
+       "Left",
+       "Right",
+       "Front",
+       "Back",
+       "Bottom",
+       "Isometric",
+       "Explode/Position",
+       "Default",
+       "Display state",
+       "Show all",
+       "View scale",
+       "View simplification",
+       "None",
+       "Absolute",
+       "Ratio to studio",
+       "Ratio to part",
+       "Auto",
+       "Show sketch appearances"
+      ],
+      "fields": [
+       {
+        "type": "select-one",
+        "val": "start variant Copy 1",
+        "opts": [
+         "start variant Copy 1"
+        ],
+        "dis": false,
+        "near": "Insert\nstart variant Copy 1",
+        "box": [
+         365,
+         68,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Front",
+        "opts": [
+         "Top",
+         "Left",
+         "Right",
+         "Front",
+         "Back",
+         "Bottom",
+         "Isometric"
+        ],
+        "dis": false,
+        "near": "View orientation\nTop\nLeft\nRight\nFront\nBa",
+        "box": [
+         365,
+         96,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Default",
+        "opts": [
+         "Default"
+        ],
+        "dis": false,
+        "near": "Explode/Position\nDefault",
+        "box": [
+         365,
+         124,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Show all",
+        "opts": [
+         "Show all"
+        ],
+        "dis": false,
+        "near": "Display state\nShow all",
+        "box": [
+         365,
+         152,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "text",
+        "val": "2:1",
+        "dis": false,
+        "near": "",
+        "box": [
+         367,
+         180,
+         108,
+         24
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Auto",
+        "opts": [
+         "None",
+         "Absolute",
+         "Ratio to studio",
+         "Ratio to part",
+         "Auto"
+        ],
+        "dis": false,
+        "near": "View simplification\nNone\nAbsolute\nRatio ",
+        "box": [
+         365,
+         208,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show sketch appearances",
+        "box": [
+         259,
+         242,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 338540,
+   "te": 338540
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "shot",
+    "name": "panel"
+   },
+   "ok": true,
+   "ti": 338541,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varlite--t2-panel.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Insert view",
+     "views": [],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 355405,
+   "te": 355405
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sheet_point": [
+      90,
+      110
+     ]
+    },
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 355405,
+   "tmove": 357138,
+   "moves": 1,
+   "mt": [
+    357138,
+    357169,
+    357208,
+    357420,
+    357572,
+    357704,
+    357871,
+    358062,
+    358183,
+    358376,
+    358500,
+    358680,
+    358913,
+    359117,
+    359311,
+    359467,
+    359647,
+    359791,
+    359886,
+    360013,
+    360168,
+    360292,
+    360468,
+    360630,
+    360752,
+    360907,
+    361070,
+    361207,
+    361416,
+    361548,
+    361714,
+    361871,
+    362068,
+    362299,
+    362833,
+    362908,
+    363307,
+    363430,
+    363448,
+    363530,
+    363667
+   ],
+   "at": [
+    784,
+    525
+   ],
+   "atExact": [
+    784.3979957050824,
+    524.6549749463135
+   ],
+   "state": null,
+   "quick": true,
+   "t": 365260,
+   "te": 365260
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      90,
+      110
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 365261,
+   "tmove": 366879,
+   "moves": 2,
+   "mt": [
+    366879,
+    366905,
+    366936,
+    367209
+   ],
+   "tdown": 367209,
+   "at": [
+    784,
+    525
+   ],
+   "atExact": [
+    784.3979957050824,
+    524.6549749463135
+   ],
+   "state": null,
+   "quick": true,
+   "t": 367349,
+   "te": 367349
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 367349,
+   "state": null,
+   "quick": true,
+   "t": 371405,
+   "te": 371405
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 371407,
+   "tdown": 371408,
+   "state": null,
+   "quick": true,
+   "t": 373556,
+   "te": 373556
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 373556,
+   "state": null,
+   "quick": true,
+   "t": 374377,
+   "te": 374377
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 374377,
+   "tdown": 374377,
+   "state": null,
+   "quick": true,
+   "t": 375919,
+   "te": 375919
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 375920,
+   "state": null,
+   "quick": true,
+   "t": 376732,
+   "te": 376732
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 376733,
+   "tdown": 376733,
+   "state": null,
+   "quick": true,
+   "t": 378277,
+   "te": 378277
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 378277,
+   "state": null,
+   "quick": true,
+   "t": 379089,
+   "te": 379089
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "placed"
+   },
+   "ok": true,
+   "ti": 379089,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varlite--t2-placed.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1",
+      "Front"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        89.7,
+        110.2
+       ],
+       "parent": null,
+       "scale": "2:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 398057,
+   "te": 398057
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "BOM table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398057,
+   "tmove": 398355,
+   "moves": 2,
+   "mt": [
+    398355,
+    398399,
+    398425,
+    398686,
+    398892,
+    399072,
+    399235,
+    399454,
+    399678,
+    399908,
+    400154,
+    400433,
+    400661,
+    401006,
+    401359,
+    401702,
+    401916,
+    402186,
+    402339,
+    402524,
+    402737,
+    402898,
+    403556,
+    403648,
+    404146,
+    404203,
+    404341,
+    404370,
+    404621,
+    404976,
+    405220,
+    405433,
+    405681,
+    406060,
+    406335,
+    406684,
+    406937,
+    407196,
+    407445,
+    407825,
+    408039,
+    408231,
+    408496,
+    408940,
+    409143,
+    409285,
+    409510,
+    409675,
+    410100
+   ],
+   "tdown": 410100,
+   "at": [
+    890,
+    59
+   ],
+   "atExact": [
+    890,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 411009,
+   "te": 411009
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 411010,
+   "state": null,
+   "quick": true,
+   "t": 414036,
+   "te": 414036
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "bom-panel",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 414036,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       210,
+       204
+      ],
+      "text": [
+       "BOM table",
+       "Insert",
+       "start variant Copy 1",
+       "Template",
+       "Follow assembly",
+       "Onshape Default BOM",
+       "BOM type",
+       "Flattened",
+       "Structured - Top level",
+       "Structured - Multi level",
+       "Order",
+       "Top to bottom",
+       "Bottom to top",
+       "Select fixed corner"
+      ],
+      "fields": [
+       {
+        "type": "select-one",
+        "val": "start variant Copy 1",
+        "opts": [
+         "start variant Copy 1"
+        ],
+        "dis": false,
+        "near": "Insert\nstart variant Copy 1",
+        "box": [
+         328,
+         68,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Follow assembly",
+        "opts": [
+         "Follow assembly",
+         "Onshape Default BOM"
+        ],
+        "dis": false,
+        "near": "Template\nFollow assembly\nOnshape Default",
+        "box": [
+         328,
+         96,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Flattened",
+        "opts": [
+         "Flattened",
+         "Structured - Top level",
+         "Structured - Multi level"
+        ],
+        "dis": false,
+        "near": "BOM type\nFlattened\nStructured - Top leve",
+        "box": [
+         328,
+         124,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Top to bottom",
+        "opts": [
+         "Top to bottom",
+         "Bottom to top"
+        ],
+        "dis": false,
+        "near": "Order\nTop to bottom\nBottom to top",
+        "box": [
+         328,
+         152,
+         130,
+         26
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 414083,
+   "te": 414083
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      260,
+      200
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 414083,
+   "tmove": 416695,
+   "moves": 2,
+   "mt": [
+    416695,
+    416727,
+    416772,
+    416807,
+    417551,
+    417600,
+    418446,
+    418915,
+    418970,
+    419350,
+    419766,
+    419939,
+    420071,
+    420227,
+    420344,
+    420442,
+    420600,
+    420756,
+    420932,
+    421132,
+    421392,
+    421583,
+    421743,
+    421901,
+    422092,
+    422269,
+    422473,
+    422688,
+    422867,
+    423058,
+    423226,
+    423420,
+    423573,
+    423761,
+    423963,
+    424135,
+    424355,
+    424526,
+    424692,
+    424825,
+    424972,
+    425119,
+    425244,
+    425410,
+    425515,
+    425638,
+    425746,
+    425859,
+    426033,
+    426224,
+    426405,
+    426564,
+    426762,
+    426973,
+    427145,
+    427407,
+    427591,
+    427796,
+    428236
+   ],
+   "tdown": 428236,
+   "at": [
+    1450,
+    172
+   ],
+   "atExact": [
+    1450.0386542591268,
+    172.2569792412312
+   ],
+   "state": null,
+   "quick": true,
+   "t": 428556,
+   "te": 428557
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 428557,
+   "state": null,
+   "quick": true,
+   "t": 432574,
+   "te": 432574
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 432575,
+   "tdown": 432575,
+   "state": null,
+   "quick": true,
+   "t": 434124,
+   "te": 434124
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 434125,
+   "state": null,
+   "quick": true,
+   "t": 434936,
+   "te": 434936
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 434936,
+   "tdown": 434936,
+   "state": null,
+   "quick": true,
+   "t": 436540,
+   "te": 436540
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 436540,
+   "state": null,
+   "quick": true,
+   "t": 437352,
+   "te": 437352
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "shot",
+    "name": "bom"
+   },
+   "ok": true,
+   "ti": 437352,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varlite--t2-bom.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1",
+      "Front",
+      "start variant Copy 1"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        89.7,
+        110.2
+       ],
+       "parent": null,
+       "scale": "2:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 1",
+       "position": null
+      }
+     ],
+     "selection": [
+      {
+       "kind": "TABLE",
+       "owner": "BOM table"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 456477,
+   "te": 456477
+  }
+ ],
+ "t0_epoch_ms": 1798468699229,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

@@ -1,0 +1,3197 @@
+{
+ "scenario": "hm1228-drw-varviews--t1",
+ "recorded": "2026-12-28T02:25:55.611Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "09b55a512890ddc4b4543ffa",
+  "start": "variant-views",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 1 <2>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      200,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": {
+   "tab": "start variant Copy 1 Copy 1 Drawing 1",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:4",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:4",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:4",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:4",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 232429,
+   "tdown": 232430,
+   "state": null,
+   "quick": true,
+   "t": 232456,
+   "te": 232456
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 232457,
+   "state": null,
+   "quick": true,
+   "t": 233663,
+   "te": 233663
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "default-views"
+   },
+   "ok": true,
+   "ti": 233663,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-default-views.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 251665,
+   "te": 251665
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "BOM table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 251665,
+   "tmove": 251765,
+   "moves": 2,
+   "mt": [
+    251765,
+    251777,
+    251808,
+    251827,
+    251844,
+    251861,
+    251877,
+    251906,
+    251931,
+    251947,
+    252017,
+    252038,
+    252377
+   ],
+   "tdown": 252377,
+   "at": [
+    890,
+    59
+   ],
+   "atExact": [
+    890,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 252416,
+   "te": 252416
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 252417,
+   "state": null,
+   "quick": true,
+   "t": 255422,
+   "te": 255422
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "bom-panel",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 255422,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       210,
+       204
+      ],
+      "text": [
+       "BOM table",
+       "Insert",
+       "start variant Copy 1 Copy 1",
+       "Template",
+       "Follow assembly",
+       "Onshape Default BOM",
+       "BOM type",
+       "Flattened",
+       "Structured - Top level",
+       "Structured - Multi level",
+       "Order",
+       "Top to bottom",
+       "Bottom to top",
+       "Select fixed corner"
+      ],
+      "fields": [
+       {
+        "type": "select-one",
+        "val": "start variant Copy 1 Copy 1",
+        "opts": [
+         "start variant Copy 1 Copy 1"
+        ],
+        "dis": false,
+        "near": "Insert\nstart variant Copy 1 Copy 1",
+        "box": [
+         328,
+         68,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Follow assembly",
+        "opts": [
+         "Follow assembly",
+         "Onshape Default BOM"
+        ],
+        "dis": false,
+        "near": "Template\nFollow assembly\nOnshape Default",
+        "box": [
+         328,
+         96,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Flattened",
+        "opts": [
+         "Flattened",
+         "Structured - Top level",
+         "Structured - Multi level"
+        ],
+        "dis": false,
+        "near": "BOM type\nFlattened\nStructured - Top leve",
+        "box": [
+         328,
+         124,
+         130,
+         26
+        ]
+       },
+       {
+        "type": "select-one",
+        "val": "Top to bottom",
+        "opts": [
+         "Top to bottom",
+         "Bottom to top"
+        ],
+        "dis": false,
+        "near": "Order\nTop to bottom\nBottom to top",
+        "box": [
+         328,
+         152,
+         130,
+         26
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 255442,
+   "te": 255442
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      260,
+      200
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 255442,
+   "tmove": 256382,
+   "moves": 2,
+   "mt": [
+    256382,
+    256396,
+    256414,
+    256429,
+    256523,
+    256553,
+    256580,
+    256664,
+    256681,
+    256700,
+    256837,
+    256955,
+    256999,
+    257046,
+    257096,
+    257161,
+    257206,
+    257261,
+    257308,
+    257354,
+    257406,
+    257452,
+    257517,
+    257554,
+    257614,
+    257655,
+    257724,
+    257774,
+    257815,
+    257889,
+    257939,
+    258002,
+    258050,
+    258113,
+    258169,
+    258227,
+    258280,
+    258323,
+    258376,
+    258420,
+    258481,
+    258521,
+    258580,
+    258620,
+    258679,
+    258718,
+    258769,
+    258818,
+    258872,
+    258917,
+    258973,
+    259016,
+    259076,
+    259138,
+    259181,
+    259241,
+    259275,
+    259336,
+    259631
+   ],
+   "tdown": 259631,
+   "at": [
+    1450,
+    172
+   ],
+   "atExact": [
+    1450.0386542591268,
+    172.2569792412312
+   ],
+   "state": null,
+   "quick": true,
+   "t": 259706,
+   "te": 259706
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 259706,
+   "state": null,
+   "quick": true,
+   "t": 263712,
+   "te": 263712
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 263712,
+   "tdown": 263713,
+   "state": null,
+   "quick": true,
+   "t": 265228,
+   "te": 265228
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 265228,
+   "state": null,
+   "quick": true,
+   "t": 266032,
+   "te": 266032
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 266032,
+   "tdown": 266032,
+   "state": null,
+   "quick": true,
+   "t": 267546,
+   "te": 267546
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 267547,
+   "state": null,
+   "quick": true,
+   "t": 268352,
+   "te": 268352
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "shot",
+    "name": "bom"
+   },
+   "ok": true,
+   "ti": 268352,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-bom.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric",
+      "start variant Copy 1 Copy 1"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [
+      {
+       "kind": "TABLE",
+       "owner": "BOM table"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 284245,
+   "te": 284245
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Front"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 284245,
+   "tmove": 285404,
+   "moves": 2,
+   "mt": [
+    285404,
+    285429,
+    285445,
+    285462,
+    285562,
+    285605,
+    285669,
+    285715,
+    285779,
+    285829,
+    285897,
+    285952,
+    286001,
+    286056,
+    286109,
+    286173,
+    286234,
+    286301,
+    286335,
+    286367,
+    286408,
+    286451,
+    286483,
+    286534,
+    286573,
+    286612,
+    286654,
+    286705,
+    286748,
+    286792,
+    286826,
+    286880,
+    286922,
+    286968,
+    287006,
+    287042,
+    287078,
+    287119,
+    287155,
+    287193,
+    287235,
+    287277,
+    287341,
+    287380,
+    287431,
+    287504,
+    287553,
+    287589,
+    287650,
+    287697,
+    287740,
+    287782,
+    287823,
+    287881,
+    287917,
+    287963,
+    288014,
+    288051,
+    288080,
+    288121,
+    288150,
+    288198,
+    288231,
+    288268,
+    288300,
+    288352,
+    288389,
+    288428,
+    288483,
+    288528,
+    288567,
+    288599,
+    288665,
+    288701,
+    288754,
+    288804,
+    288836,
+    288874,
+    288913,
+    288961,
+    289001,
+    289043,
+    289086,
+    289119,
+    289161,
+    289453
+   ],
+   "tdown": 289453,
+   "at": [
+    749,
+    638
+   ],
+   "atExact": [
+    749.26,
+    638.1832
+   ],
+   "state": null,
+   "quick": true,
+   "t": 289486,
+   "te": 289486
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 289486,
+   "state": null,
+   "quick": true,
+   "t": 290691,
+   "te": 290691
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Change configuration..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 290692,
+   "tmove": 290753,
+   "moves": 3,
+   "mt": [
+    290753,
+    290779,
+    290796,
+    290816,
+    290841,
+    290875,
+    290907,
+    290951,
+    290965,
+    290977,
+    290994,
+    291013,
+    291026,
+    291046,
+    291064,
+    291089,
+    291110,
+    291130,
+    291147,
+    291161,
+    291177,
+    291194,
+    291213,
+    291227,
+    291244,
+    291260,
+    291277,
+    291294,
+    291310,
+    291329,
+    291343,
+    291361,
+    291677,
+    291693,
+    291709,
+    291725,
+    292443
+   ],
+   "tdown": 292443,
+   "at": [
+    875,
+    346
+   ],
+   "atExact": [
+    875,
+    345.7421875
+   ],
+   "state": null,
+   "quick": true,
+   "t": 292466,
+   "te": 292466
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 292467,
+   "state": null,
+   "quick": true,
+   "t": 294973,
+   "te": 294973
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "to-lite-panel",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 294973,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 294989,
+   "te": 294989
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Default",
+     "pick": "Lite"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 294989,
+   "tmove": 295125,
+   "moves": 4,
+   "mt": [
+    295125,
+    295146,
+    295162,
+    295181,
+    295222,
+    295259,
+    295310,
+    295359,
+    295402,
+    295437,
+    295472,
+    295514,
+    295551,
+    295609,
+    295658,
+    295702,
+    295754,
+    295825,
+    295864,
+    295898,
+    295949,
+    295984,
+    296017,
+    296051,
+    296100,
+    296136,
+    296179,
+    296215,
+    296253,
+    296283,
+    296337,
+    296393,
+    296426,
+    296458,
+    296499,
+    296539,
+    296565,
+    296576,
+    296593,
+    296623,
+    296686,
+    296738,
+    296762,
+    297030,
+    298284,
+    298293,
+    298322,
+    298345,
+    298368,
+    298390,
+    298659
+   ],
+   "tdown": 297030,
+   "at": [
+    471,
+    203
+   ],
+   "atExact": [
+    470.921875,
+    203
+   ],
+   "state": null,
+   "quick": true,
+   "t": 298748,
+   "te": 298748
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 298748,
+   "state": null,
+   "quick": true,
+   "t": 300253,
+   "te": 300253
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "to-lite-picked",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 300254,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 300271,
+   "te": 300271
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 300271,
+   "tmove": 301298,
+   "moves": 2,
+   "mt": [
+    301298,
+    301309,
+    301326,
+    301343,
+    301360,
+    301407,
+    301474,
+    301495,
+    301526,
+    301567,
+    301634,
+    301658,
+    301688,
+    301722,
+    301751,
+    301774,
+    301794,
+    301814,
+    301843,
+    302123
+   ],
+   "tdown": 302123,
+   "at": [
+    548,
+    92
+   ],
+   "atExact": [
+    548,
+    91.953125
+   ],
+   "state": null,
+   "quick": true,
+   "t": 302245,
+   "te": 302245
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 6000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 302245,
+   "state": null,
+   "quick": true,
+   "t": 308250,
+   "te": 308250
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "to-lite"
+   },
+   "ok": true,
+   "ti": 308251,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-to-lite.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "start variant Copy 1 Copy 1"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        56,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        180.7,
+        171
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        56,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 324756,
+   "te": 324756
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "key",
+    "key": "ctrl+z",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 324756,
+   "tdown": 324757,
+   "state": null,
+   "quick": true,
+   "t": 324804,
+   "te": 324804
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 5000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 324804,
+   "state": null,
+   "quick": true,
+   "t": 329810,
+   "te": 329810
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "shot",
+    "name": "undone"
+   },
+   "ok": true,
+   "ti": 329811,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-undone.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 346578,
+   "te": 346578
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Front"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 346579,
+   "tmove": 347679,
+   "moves": 2,
+   "mt": [
+    347679,
+    347695,
+    347715,
+    347770,
+    347807,
+    347843,
+    347899,
+    347918,
+    347953,
+    348012,
+    348244,
+    348263,
+    348307,
+    348357,
+    348394,
+    348430,
+    348465,
+    348529,
+    348561,
+    348618,
+    348663,
+    348703,
+    348734,
+    348768,
+    348809,
+    348896,
+    348989,
+    349070,
+    349094,
+    349140,
+    349163,
+    349211,
+    349256,
+    349302,
+    349353,
+    349388,
+    349452,
+    349543,
+    349588,
+    349647,
+    349703,
+    349766,
+    349841,
+    349879,
+    349936,
+    349979,
+    350042,
+    350091,
+    350146,
+    350202,
+    350241,
+    350291,
+    350332,
+    350384,
+    350431,
+    350482,
+    350538,
+    350581,
+    350625,
+    350925
+   ],
+   "tdown": 350925,
+   "at": [
+    749,
+    638
+   ],
+   "atExact": [
+    749.26,
+    638.1832
+   ],
+   "state": null,
+   "quick": true,
+   "t": 350962,
+   "te": 350962
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 350962,
+   "state": null,
+   "quick": true,
+   "t": 352170,
+   "te": 352170
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Change configuration..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 352171,
+   "tmove": 352267,
+   "moves": 3,
+   "mt": [
+    352267,
+    352294,
+    352312,
+    352332,
+    352367,
+    352433,
+    352478,
+    352536,
+    352561,
+    352576,
+    352593,
+    352618,
+    352643,
+    352664,
+    352683,
+    352701,
+    352732,
+    352752,
+    352784,
+    352814,
+    352870,
+    352898,
+    352910,
+    352953,
+    352978,
+    352994,
+    353010,
+    353032,
+    353054,
+    353079,
+    353094,
+    353111,
+    353448,
+    353461,
+    353477,
+    353493,
+    354208
+   ],
+   "tdown": 354208,
+   "at": [
+    875,
+    346
+   ],
+   "atExact": [
+    875,
+    345.7421875
+   ],
+   "state": null,
+   "quick": true,
+   "t": 354241,
+   "te": 354241
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 354241,
+   "state": null,
+   "quick": true,
+   "t": 356746,
+   "te": 356746
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "lite-again-panel",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 356747,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 356766,
+   "te": 356766
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Default",
+     "pick": "Lite"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 356766,
+   "tmove": 356976,
+   "moves": 4,
+   "mt": [
+    356976,
+    356994,
+    357013,
+    357031,
+    357067,
+    357121,
+    357167,
+    357225,
+    357296,
+    357343,
+    357390,
+    357430,
+    357484,
+    357520,
+    357557,
+    357598,
+    357633,
+    357689,
+    357757,
+    357813,
+    357851,
+    357898,
+    357949,
+    358007,
+    358049,
+    358096,
+    358148,
+    358191,
+    358245,
+    358286,
+    358352,
+    358425,
+    358477,
+    358529,
+    358571,
+    358606,
+    358626,
+    358646,
+    358657,
+    358691,
+    358748,
+    358810,
+    358820,
+    359095,
+    360359,
+    360374,
+    360407,
+    360441,
+    360465,
+    360488,
+    360765
+   ],
+   "tdown": 359095,
+   "at": [
+    471,
+    203
+   ],
+   "atExact": [
+    470.921875,
+    203
+   ],
+   "state": null,
+   "quick": true,
+   "t": 360860,
+   "te": 360860
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 360860,
+   "state": null,
+   "quick": true,
+   "t": 362370,
+   "te": 362370
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "lite-again-picked",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 362370,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 362393,
+   "te": 362393
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 362393,
+   "tmove": 363650,
+   "moves": 2,
+   "mt": [
+    363650,
+    363675,
+    363690,
+    363712,
+    363724,
+    363782,
+    363873,
+    363903,
+    363972,
+    364006,
+    364066,
+    364092,
+    364118,
+    364151,
+    364201,
+    364236,
+    364264,
+    364290,
+    364322,
+    364594
+   ],
+   "tdown": 364594,
+   "at": [
+    548,
+    92
+   ],
+   "atExact": [
+    548,
+    91.953125
+   ],
+   "state": null,
+   "quick": true,
+   "t": 364724,
+   "te": 364724
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 6000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 364724,
+   "state": null,
+   "quick": true,
+   "t": 370730,
+   "te": 370730
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "shot",
+    "name": "lite-again"
+   },
+   "ok": true,
+   "ti": 370730,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-lite-again.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "start variant Copy 1 Copy 1"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        56,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        180.7,
+        171
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        56,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 387602,
+   "te": 387602
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "key",
+    "key": "ctrl+q",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 387603,
+   "tdown": 387603,
+   "state": null,
+   "quick": true,
+   "t": 387627,
+   "te": 387627
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 6000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 387627,
+   "state": null,
+   "quick": true,
+   "t": 393633,
+   "te": 393633
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "shot",
+    "name": "lite-updated"
+   },
+   "ok": true,
+   "ti": 393633,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-lite-updated.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "start variant Copy 1 Copy 1"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        56,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        180.7,
+        171
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        56,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 410419,
+   "te": 410419
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Front"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 410419,
+   "tmove": 411558,
+   "moves": 2,
+   "mt": [
+    411558,
+    411575,
+    411592,
+    411613,
+    411646,
+    411688,
+    411746,
+    411795,
+    411866,
+    411986,
+    412086,
+    412165,
+    412245,
+    412293,
+    412331,
+    412387,
+    412424,
+    412481,
+    412526,
+    412557,
+    412617,
+    412664,
+    412722,
+    412754,
+    412829,
+    412905,
+    413187,
+    413290,
+    413375,
+    413450,
+    413489,
+    413568,
+    413654,
+    413684,
+    413768,
+    413815,
+    413879,
+    413971,
+    414016,
+    414097,
+    414178,
+    414251,
+    414303,
+    414360,
+    414436,
+    414511,
+    414565,
+    414622,
+    414708,
+    414784,
+    414845,
+    414900,
+    414966,
+    415055,
+    415119,
+    415183,
+    415503
+   ],
+   "tdown": 415503,
+   "at": [
+    651,
+    638
+   ],
+   "atExact": [
+    651.3716678596993,
+    638.1832
+   ],
+   "state": null,
+   "quick": true,
+   "t": 415539,
+   "te": 415539
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 415539,
+   "state": null,
+   "quick": true,
+   "t": 416744,
+   "te": 416744
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Change configuration..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 416744,
+   "tmove": 416810,
+   "moves": 3,
+   "mt": [
+    416810,
+    416823,
+    416844,
+    416859,
+    416918,
+    416944,
+    416960,
+    416998,
+    417048,
+    417092,
+    417109,
+    417124,
+    417147,
+    417164,
+    417182,
+    417213,
+    417254,
+    417285,
+    417316,
+    417342,
+    417394,
+    417408,
+    417443,
+    417456,
+    417476,
+    417490,
+    417509,
+    417527,
+    417550,
+    417573,
+    417591,
+    417607,
+    417954,
+    417974,
+    417988,
+    418006,
+    418726
+   ],
+   "tdown": 418726,
+   "at": [
+    777,
+    346
+   ],
+   "atExact": [
+    777,
+    345.7421875
+   ],
+   "state": null,
+   "quick": true,
+   "t": 418744,
+   "te": 418744
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 418744,
+   "state": null,
+   "quick": true,
+   "t": 421250,
+   "te": 421250
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "back-default-panel",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 421251,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 421269,
+   "te": 421269
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Lite",
+     "pick": "Default"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 421269,
+   "tmove": 421401,
+   "moves": 4,
+   "mt": [
+    421401,
+    421424,
+    421441,
+    421462,
+    421483,
+    421526,
+    421576,
+    421646,
+    421699,
+    421761,
+    421796,
+    421850,
+    421909,
+    421953,
+    421999,
+    422058,
+    422115,
+    422167,
+    422218,
+    422253,
+    422312,
+    422377,
+    422431,
+    422459,
+    422490,
+    422535,
+    422575,
+    422589,
+    422605,
+    422623,
+    422638,
+    422691,
+    422772,
+    422803,
+    423099,
+    424383,
+    424406,
+    424435,
+    424475,
+    424741
+   ],
+   "tdown": 423099,
+   "at": [
+    471,
+    203
+   ],
+   "atExact": [
+    470.921875,
+    203
+   ],
+   "state": null,
+   "quick": true,
+   "t": 424838,
+   "te": 424838
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 424838,
+   "state": null,
+   "quick": true,
+   "t": 426344,
+   "te": 426344
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "back-default-picked",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 426345,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 426363,
+   "te": 426363
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 426363,
+   "tmove": 427678,
+   "moves": 2,
+   "mt": [
+    427678,
+    427690,
+    427737,
+    427812,
+    427892,
+    427918,
+    428015,
+    428124,
+    428181,
+    428215,
+    428288,
+    428347,
+    428406,
+    428465,
+    428491,
+    428531,
+    428575,
+    428843
+   ],
+   "tdown": 428843,
+   "at": [
+    548,
+    92
+   ],
+   "atExact": [
+    548,
+    91.953125
+   ],
+   "state": null,
+   "quick": true,
+   "t": 428951,
+   "te": 428951
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 6000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 428951,
+   "state": null,
+   "quick": true,
+   "t": 434958,
+   "te": 434958
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "shot",
+    "name": "back-default"
+   },
+   "ok": true,
+   "ti": 434958,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-back-default.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 452168,
+   "te": 452168
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "key",
+    "key": "ctrl+q",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 452169,
+   "tdown": 452169,
+   "state": null,
+   "quick": true,
+   "t": 452193,
+   "te": 452193
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 6000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 452193,
+   "state": null,
+   "quick": true,
+   "t": 458199,
+   "te": 458199
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "shot",
+    "name": "default-updated"
+   },
+   "ok": true,
+   "ti": 458199,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-varviews--t1-default-updated.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start variant Copy 1 Copy 1",
+      "start variant Copy 1 Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start variant Copy 1 Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:4",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 2",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 474565,
+   "te": 474565
+  }
+ ],
+ "t0_epoch_ms": 1798424539354,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

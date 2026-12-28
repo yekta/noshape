@@ -1,0 +1,2194 @@
+{
+ "scenario": "hm1228-asm-varbom--t2",
+ "recorded": "2026-12-28T15:21:57.104Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "ce4d858a28520d89f5032768",
+  "start": "variant-asm",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start variant Copy 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 1 <2>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 1 <2>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      200,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    101.289,
+    47.409,
+    -16.606
+   ],
+   "eye_mm": [
+    182.893,
+    -93.933,
+    77.622
+   ],
+   "width_mm": 233.988,
+   "height_mm": 123.917,
+   "mmPerPixel": 0.139862,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 59730,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 233.988,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63141,
+   "te": 63141
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "BOM Table"
+    }
+   },
+   "ok": true,
+   "ti": 63142,
+   "tmove": 63381,
+   "moves": 2,
+   "mt": [
+    63381,
+    63400,
+    63426,
+    63456,
+    63489,
+    63553,
+    63592,
+    63636,
+    63782,
+    63878,
+    63936,
+    64053,
+    64145,
+    64210,
+    64276,
+    64330,
+    64455,
+    64540,
+    64561,
+    64582,
+    64616,
+    64654,
+    64678,
+    64693,
+    64715,
+    64738,
+    64763,
+    64782,
+    64807,
+    64825,
+    64858,
+    64884,
+    64902,
+    64938,
+    64978,
+    65012,
+    65036,
+    65053,
+    65068,
+    65088,
+    65135,
+    65152,
+    65172,
+    65191,
+    65205,
+    65221,
+    65242,
+    65262,
+    65277,
+    65298,
+    65313,
+    65331,
+    65359,
+    65384,
+    65414,
+    65430,
+    65448,
+    65478,
+    65531,
+    65559,
+    65582,
+    65599,
+    65622,
+    65651,
+    65694,
+    65714,
+    65738,
+    65754,
+    65775,
+    65814,
+    65838,
+    65875,
+    65903,
+    65947,
+    65988,
+    66018,
+    66053,
+    66067,
+    66091,
+    66108,
+    66131,
+    66156,
+    66175,
+    66198,
+    66223,
+    66271,
+    66295,
+    66336,
+    66372,
+    66394,
+    66432,
+    66465,
+    66490,
+    66509,
+    66538,
+    66559,
+    66579,
+    66605,
+    66646,
+    66680,
+    66994
+   ],
+   "tdown": 66994,
+   "at": [
+    1904,
+    428
+   ],
+   "atExact": [
+    1903.5,
+    428
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 2 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 70605,
+   "te": 70605,
+   "shot": "hm1228-asm-varbom--t2-s02.png"
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 71388,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 2 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 76888,
+   "te": 76888
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "shot",
+    "name": "bom-default"
+   },
+   "ok": true,
+   "ti": 76889,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-varbom--t2-bom-default.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 2 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 79512,
+   "te": 79512
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "config_param": "Variant",
+     "pick": "Lite"
+    }
+   },
+   "ok": true,
+   "ti": 79512,
+   "tmove": 79635,
+   "moves": 4,
+   "mt": [
+    79635,
+    79649,
+    79673,
+    79693,
+    79713,
+    79736,
+    79755,
+    79771,
+    79783,
+    79794,
+    79806,
+    79826,
+    79852,
+    79862,
+    79873,
+    79890,
+    79907,
+    79925,
+    79944,
+    79963,
+    79981,
+    79993,
+    80005,
+    80030,
+    80049,
+    80066,
+    80081,
+    80094,
+    80108,
+    80128,
+    80149,
+    80163,
+    80175,
+    80191,
+    80208,
+    80225,
+    80242,
+    80258,
+    80274,
+    80289,
+    80307,
+    80330,
+    80350,
+    80364,
+    80376,
+    80388,
+    80408,
+    80428,
+    80464,
+    80480,
+    80494,
+    80509,
+    80534,
+    80551,
+    80566,
+    80579,
+    80591,
+    80607,
+    80627,
+    80646,
+    80665,
+    80681,
+    80699,
+    80721,
+    80745,
+    80777,
+    80789,
+    80806,
+    80837,
+    80860,
+    80871,
+    80907,
+    80984,
+    80998,
+    81014,
+    81031,
+    81050,
+    81072,
+    81086,
+    81105,
+    81120,
+    81140,
+    81175,
+    81194,
+    81210,
+    81227,
+    81256,
+    81274,
+    81292,
+    81316,
+    81350,
+    81364,
+    81386,
+    81419,
+    81497,
+    81514,
+    81528,
+    81547,
+    81568,
+    81586,
+    81604,
+    81626,
+    81650,
+    81667,
+    81685,
+    81705,
+    81721,
+    81737,
+    81751,
+    81767,
+    81785,
+    81799,
+    81817,
+    81835,
+    81862,
+    81890,
+    81911,
+    81931,
+    81957,
+    81980,
+    82010,
+    82040,
+    82067,
+    82091,
+    82104,
+    82119,
+    82145,
+    82168,
+    82192,
+    82228,
+    82266,
+    82287,
+    82320,
+    82343,
+    82364,
+    82391,
+    82427,
+    82454,
+    82474,
+    82488,
+    82501,
+    82521,
+    82542,
+    82573,
+    82589,
+    82611,
+    82629,
+    82646,
+    82667,
+    82683,
+    82700,
+    82718,
+    82739,
+    82762,
+    82783,
+    82795,
+    82810,
+    82832,
+    82848,
+    82869,
+    82883,
+    82894,
+    82906,
+    82926,
+    82947,
+    82969,
+    82993,
+    83009,
+    83026,
+    83062,
+    83136,
+    83291,
+    83365,
+    83405,
+    83440,
+    83478,
+    83509,
+    83798,
+    85150,
+    85187,
+    85226,
+    85260,
+    85301,
+    85338,
+    85608
+   ],
+   "tdown": 83798,
+   "at": [
+    162,
+    125
+   ],
+   "atExact": [
+    162.421875,
+    125
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1 Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      114.498,
+      24.53,
+      -1.354
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 88234,
+   "te": 88234,
+   "shot": "hm1228-asm-varbom--t2-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000
+   },
+   "ok": true,
+   "ti": 88856,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1 Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      114.498,
+      24.53,
+      -1.354
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 95090,
+   "te": 95090
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "bom-lite"
+   },
+   "ok": true,
+   "ti": 95091,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-varbom--t2-bom-lite.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1 Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      114.498,
+      24.53,
+      -1.354
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 97594,
+   "te": 97594
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "click",
+    "on": {
+     "config_param": "Variant",
+     "pick": "Default"
+    }
+   },
+   "ok": true,
+   "ti": 97594,
+   "tmove": 97668,
+   "moves": 4,
+   "mt": [
+    97668,
+    97683,
+    97715,
+    97761,
+    97823,
+    97915,
+    98251,
+    99583,
+    99633,
+    99692,
+    99768,
+    100033
+   ],
+   "tdown": 98251,
+   "at": [
+    162,
+    125
+   ],
+   "atExact": [
+    162.421875,
+    125
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 2 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 102729,
+   "te": 102729,
+   "shot": "hm1228-asm-varbom--t2-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000
+   },
+   "ok": true,
+   "ti": 103271,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 2 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 109490,
+   "te": 109490
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "shot",
+    "name": "bom-default-again"
+   },
+   "ok": true,
+   "ti": 109490,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-varbom--t2-bom-default-again.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start variant Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        200,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      101.289,
+      47.409,
+      -16.606
+     ],
+     "eye_mm": [
+      182.893,
+      -93.933,
+      77.622
+     ],
+     "width_mm": 133.568,
+     "height_mm": 123.917,
+     "mmPerPixel": 0.139862,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 2 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 111961,
+   "te": 111961
+  }
+ ],
+ "t0_epoch_ms": 1798471258167,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

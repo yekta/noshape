@@ -1,0 +1,61 @@
+{
+ "name": "hm1228-asm-varbom--t2",
+ "about": "assembly BOM panel while the configuration goes Default, Lite (second block suppressed), Default (psui 12-28 00:50)",
+ "area": "assembly",
+ "source": "live2: psui's request",
+ "start": "variant-asm",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "bom-default"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Variant",
+    "pick": "Lite"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "shot",
+   "name": "bom-lite"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Variant",
+    "pick": "Default"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "shot",
+   "name": "bom-default-again"
+  }
+ ]
+}
