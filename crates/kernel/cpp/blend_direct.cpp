@@ -2114,7 +2114,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     int    j;
     size_t k;
     bool   ok = false;
-    std::vector<Cut> on_a, on_b;
+    std::vector<Cut> on_a{}, on_b{};
   };
   std::vector<Pair>                pairs;
   std::set<std::pair<int, size_t>> paired;
