@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 23:20 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 23:37 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 23:20 UTC)
+## RESUME HERE (12-28 23:37 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:52): ffd19f4525 = parked/bool-stackmend7 (d5b27e08de -> 969ca0634c ->
    ff14f2e80e -> a T1 test, C++ the same as ff14f2e80e). Gate copy on main eeb583e973e921f843e3361893eb263e859b61bd (tag bool-stack-gate3, c2/ss6/gate3.sha).
@@ -20,10 +20,12 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    cone-side-m-7-0-2 and -p-7-0-2: name them in the ticket as "no answer after 120 s, before and after" (lead).
    DONE: ymini at ffd19f4525 (821 passed, 0 failed); x86 with GCC 15 829 passed, 0 failed (22:41). spark: no result, the build ran out of time twice. The final
    program is vibe2 trim/cli-stack = five/cli-mend (label eeb583e973). The whole short check with it (R7 END 21:17, repeats 21:37): no built pick lost.
-   bool-okr39, bool-long13, bool-p308 (next stack's rows and others) stay FROZEN while this machine is overloaded: heavy runs only on vibe2 (lead).
-   TWO RULINGS ASKED OF THE LEAD, NEEDED BEFORE LANDING: (a) the slower refusals below; (b) cli-delete-crash: its Shell 1 (face 0, 2 mm in) goes Error -> Ok
-   23,606.5014 (mesh 23,603.71, closed, right by points but for the flat rim), so its Shell 2 gets another part and goes Ok -> Error; main's builder refuses that
-   same part too (58.5 s, ours 44.6). Files five/dmp-dcm, dmp-dcs, dcj*.log.
+   bool-long13, bool-p308 stay FROZEN (bool-okr39 thawed 23:21) while this machine is overloaded: heavy runs only on vibe2 (lead).
+   BOTH RULINGS ARE MADE (DECISIONS 77faf6932f): (a) six named refusals may be slower in 0.4.123 (suppress-stall, britatap, crash979, neg972, screws, f197); time them
+   in turns on a quiet host: unit bool-six starts by itself after "STACK GATE END" (c2/six/run.out "SIX END", six1..3.out, processor times); both times go into
+   ticket SHELL-REFUSAL-SOONER (P2). Any other refusal 20 % and 0.1 s slower: its name to the lead first. (b) cli-delete-crash Shell 2 may go Ok -> Error, this case
+   only; Shell 1 is built now (23,606.5014, mesh 23,603.71). Both are written into c2/ss6/landtk.txt (still to fill: @GATE@, @MORE@).
+   bool-stg5 IS FROZEN BY ME so that the stack's gate doesn't get in between: `systemctl thaw bool-stg5` as soon as 0057 is judged.
    EVERY PICK THAT GOES FROM ERROR TO BUILT (lead): own volume against its mesh's, mesh closed, right by points, named in the ticket (c2/ovl/mvol <deflection mm> <brep>;
    five/judge4.sh <n> with j<n>.list). JUDGED, all closed, mesh within 0.03 %: linear-rail 2 mm in at (-50, 3.6302, 4.0805) 4,489.767, RIGHT (main Error even with
    189 s; ours 9 s); motor-mount-jack 2 mm in at (0, 0, -3) 12,299.526, RIGHT by live 1752's flat rim (part less the opened ring 1 mm deep; main refuses in 0.3 s "the
@@ -48,11 +50,17 @@ A0b. SKASM'S OCCT PATCH 0057, ITS GATE GOES FIRST (0.4.122 only if the WHOLE gat
    sha1 47440038a0423ce433aad13ff752163500bd6db3 (skasm lands it). Everything in c2/p57, on vibe2 ~/tmp/bool/p57; cli-old, cli-new, cli-trace, kbin-new of main 956de9bee1.
    ROUND 1 GREEN (22:33): 36 documents with a pipe (99 states: 54 sweeps, 4 lofts, 2 fillets, 4 hoses, a beam, a gear), before = after = after with the malloc checker,
    0 differ; x86 kernel suite 805 passed, 0 failed; pipe tests with the checker 66 passed. skasm: bead test, valgrind, the user's clip at 27 widths, all clean.
-   ROUND 2 RUNNING (gate3.sh, unit bool-p57h, gate.out, "P57 GATE END rc"; its rc is 1 even when green: judge by diff.last.out, two lines "... 0 differ or not
-   measured", and FAILED lines in part.*.out): reach since 23:11, then old, new, check. dji-goggles-integra-ref takes up to 2100 s in each.
-   THREE ASSEMBLIES COULDN'T BE SAVED WHOLE (time, memory): asm-infento-subs (27 sweeps, 2 lofts, a helix), asm-isaac-ball, asm-scissor-lift. mkm.py makes each of
-   their 104 Part Studios a model of its own (p57/m, m.lst), save4.sh saves and walks them (unit bool-p57s, run4.out "SAVE4 END", part.save4.out), queued before old.
-   If old/new/check ran without some of them, run part.sh old, new, check and pw.py diff again: they go on where they stopped. Not green without infento's sweeps.
+   DEADLINE (lead 23:2x): in 0.4.122 only if all green AND QUEUED by 01:15 UTC (skasm lands it), else 0.4.123. Install nothing. Result at once to the lead and skasm.
+   ROUND 2, STATE 23:37. reach is done: 290 documents; the goggles model (804 s) has one pipe, feature 172 "Strap brackets and clips". LEFT:
+   (1) save4.sh (unit bool-p57s, c2/p57/run4.out "SAVE4 END", part.save4.out), on the slot since 23:24, 38 minutes a go, goes on where it stopped: the 104 Part
+   Studios of asm-infento-subs (27 sweeps, 2 lofts, a helix), asm-isaac-ball and asm-scissor-lift, which couldn't be saved whole, each a model of its own (mkm.py, vibe2
+   p57/m, m.lst, those with a pipe-like feature first), saved to docs/ and walked to reach/asm-*__*.json. 5 walked so far; infento__1dc32b51 (26 of the sweeps) is
+   nearly saved. "NOT SAVED" / "NO REACH" lines name what is missing. Not green without infento's sweeps.
+   (2) pair5.sh (unit bool-p57q, run5.out "PAIR5 END", part.pair5.out): old and new side by side for all that isn't measured (goggles + (1)), then the checker.
+   (3) gate3.sh (unit bool-p57h, gate.out "P57 GATE END rc"): old, new, check, then diff.last.out. Its rc is 1 even when green: judge by its two lines "... 0 differ
+   or not measured" and the FAILED lines in part.*.out. If it ran before (1) was complete: on vibe2 run part.sh old, new, check again in the slot, then
+   `cd ~/tmp/bool/p57; python3 pw.py diff reach old new; python3 pw.py diff reach new check`. RESULTS: vibe2 ~/tmp/bool/p57/{old,new,check}/<doc>.json.
+   look's mesh gate has a ticket before (2); I asked look at 23:22 to queue again behind mine, no answer yet.
    No data at all (live skipped them): cf-full-round-fillet, cf-linear-pattern, cf-pocket-holes-2.
    My own patch is 0058: parked/bool-planar 8635c1f60c. bool-corpus-judged (parked/bool-judged 4a0c5c5d2b) is NOT TESTED and lands with the stack.
 A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out answer; for 0.4.123): eede31362b READ, all my points fixed; b2358cf7d9 = that + a
@@ -60,6 +68,10 @@ A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out a
 A0d. GOGGLES-BOOLEANS-SLOW (P1, mine, right after the stack, before new Shell cases): for the slowest calls, Rear chamfer's 3 splits of 14 s first, which bodies
    go to OCCT and why ours doesn't take them. Then Goggles shells, Frame and foam, Shell creases, Grille pods, Top vents, Notch, Battery pack, Strap brackets,
    Antennas, Lenses. The file is private: vibe2 ~/lead-private/goggles-1227 and this machine's /root/keep/lead only.
+   SO FAR: /root/tmp/bool/gog/spl holds the split inputs of features 161-163 (dmp/split-0..21; Rear chamfer's are 19-21) and the profile (err). Rear chamfer: 3 splits
+   63 s, of it 45 s in split.ours, of the feature's 107 s 68.5 s in our own brep (31 of it sections_ahead); two splits were ours, one went to OCCT. The tools are free-form
+   sheets (bsurf), so ours makes a half-space of each and runs a whole common AND a whole cut. Running: d2.py (unit bool-gspl2, out2 "END", err2) with
+   NOSHAPE_BOOL_DEBUG for the reason the third is declined. No driver has our Rust Boolean in it: use the CLI. perf wasn't started (the sed missed).
 A. CORE'S FILLET CHANGE: 4ee11193c5 and 7894548644 ARE DEAD (nothing of either was measured). The new one is 6be893c3ae (parked/core-all9; core 18:20): NOT compiled or
    tested yet, DON'T START until core gives the go with its pick lists (relay file core-to-bool-1228.md; no waiter runs on it now). Lead: core sends it by ~21:00 UTC
    12-28, its gate goes BEFORE everything else of mine; TELL THE LEAD WHEN ITS TICKETS ARE IN, they are put first then. As no results of 4ee11193c5 exist the gate
