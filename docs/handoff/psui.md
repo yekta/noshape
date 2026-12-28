@@ -30,7 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 04:19 UTC)
+## Newest (12-28 04:28 UTC)
+- **CONFIGURED-MATERIAL-MASS ticked**; its rest is P1 **ASM-MASS-FIELD-AND-PROPERTIES**: title block (psui-cfgmass 260d47411b, parked until live2's two takes) and an instance's Properties… (assembly_props.rs:42, :105; waits for live2, relay 04:19).
+- **psui-masstests = b12eaad76d** (parked, from main): BOM and drawing tests of what is on main; lands on its own once green. psui-cfgmass sits on it.
+- **psui-mixapp = parked/psui-mixapp** (from main, ROW-MENU-APPEARANCE-MIXED): "Add appearance to 2 selections…" takes the selected faces and the feature into one appearance; ops too. Needs AGENT_API.md from spark ~/tmp/psui/ma2/AGENT_API.md before landing. Chips' order asked (relay 04:24). Note: "Add appearance on a feature's row also colours the faces selected in the model."
+- **Their runs on spark**, one ticket of at most 20 min at a time, behind the replays: user units psui-ma (~/tmp/psui/ma/ma.sh, 8 stages) then psui-ma2 (ma2.sh, 4 stages); log ma/run.log, here ma.log (unit psui-ma, "END mix tests"). A stage says "done" when it is ok or red as wanted, "error" otherwise.
+- **psui-rel's app compiles** (spark 04:22, 128 s); its 94 replays are playing (rn4.log, results rn5ok).
+- **psui-nested = edc41abe99**: Update all now covers the open document's own version too (live2 04:16, one take, t2 pending: land only after it). The inner documents get their versions first, its own references move in the open session (`Moves::of_own`, `version_of`). Merged into psui-merge5 (psui-bom) for v0; n1 takes it by itself, four reds wanted (n1no/nested_updates.rs renewed). The older note "makes no version of the document it runs in" is void.
+- Next: the runs' results; then the next open psui ticket, P2 before P3 (grep `^- \[ \] P2 .*psui` in TICKETS.md; ASM-DRAG-MANY-LINKS-SLOW is P1, line ~2300).
+
+## 04:19
 - **CONFIGURED-MATERIAL-MASS** (lead: P1): its fix is on main since 433293940b (all four places, linked parts, both set: Mass wins, live2 12-27 12:05). Rest on **psui-cfgmass** (parked, from main, NOT compiled): title block's Mass of an assembly as its BOM (was a partial sum), BOM and drawing tests. To do: compile, see tests fail without the fix; an instance's Properties… in an assembly shows the part's own Material/Mass, not its configuration's (assembly_props.rs:42, :105; model: menus.rs open_part_meta; waits for live2, relay 12-28); tick the ticket. Then ROW-MENU-APPEARANCE-MIXED.
 - **spark** (back 04:03): ~/tmp/psui/rn4/rn4q.sh, one ticket at a time: builds psui-rel b682761c84 (its compile check), plays the 94, then the 119. Watcher unit psui-rn4c, rn4.log, results in rn5ok, rn4ok.
 - **psui-v0 (vibe2, v0.log)** is the compile check of all five (psui-bom = psui-merge5, re-merged 04:12): waits for the lead's ~/land/hold to go, qa's apps to end and 14 GB; gives up after 6 h.
@@ -61,12 +70,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## NOW (12-28 01:22, newest; where it differs from below, this wins)
 - **Lead 01:03:** solver may land; ASM-DRAG-MANY-LINKS-SLOW (P1) right after DRW-PANELS-STACK. **Cause proven, fix coded: psui-links = 546fdf68b6** (on psui-solver, parked/psui-links, checked out nowhere). The drag's own steps take 0.05 to 0.19 s (already block-sparse); 98 % was `least_change` in the solve AFTER the drag: a dense 552x552 symmetric eigendecomposition (0.1 to 0.2 s) x 12 rounds x 4 substeps; the mates hold after round 3, the other nine chase finite-difference noise (stop limit 1e-8 of the change, noise 1e-5). Fix: over 8 free bodies the same step through `BlockCholesky` of JtJ + mu (`least_change_step`), stop when the pull no longer halves. 92 links, one pointer move of 4 substeps, 1 m off: 5.3 s -> 0.06 to 0.12 s; within reach about 20 ms; 1 km up to 0.23 s; ends equal to 1e-4 mm. The older 10.3 s was the test's own: `zigzag_linkage` had opposed axes, so everything was solved twice (now flip_primary).
 - live2 01:04 (one take): Line / Corner rectangle over a picked Hatch region make the hatch too; 00:54, 01:08: Change configuration from any view (Right too) changes all views of that reference that hang together, one Undo; a view inserted on its own still open.
-
-## 00:50
-- **psui-cfgsrc (branch psui-cfg2, on psui-asmcfg, parked as parked/psui-cfgsrc; not compiled yet):** Change configuration... for assemblies and other documents' parts: ops, panel, row menu, card; two new tests. Unit psui-c1 (ymini2 after v8, c1.log): related, control (two reds wanted), clippy, then drawing-ui, ops, model-data whole. Lands after live2's repeat of cfgasm2 (relay 00:27, one take). Left: a view's own right-click menu has it too in live, View properties' "Configurations / Flag: False" line, which views change (cfgasm3).
-- landst.sh takes the worktree and the branch: `systemd-run -q --unit psui-land1 … bash /root/psui-scratch/landst.sh <worktree> <branch>`. rn4 and ab5 still wait on spark (after qa's seven, about 03:20).
-- live2 00:27 (one take): an exploded view keeps the starting position it was made with; Reset starting position moves the step along the edge's new direction. No change before the repeat.
-
 
 ## 00:15 to 00:45
 - **v4, 00:28: the gear's cause is proven** (fixed: 31 solver tests green; only the limit back: -5.107 deg, red). `point` red too (screw 4.111 mm). **`stall` stayed GREEN: nothing shows the 1e-10 stall limit is needed, and it makes solves longer. **`turns` stayed GREEN too (00:31): `count_on` inside the solve isn't shown to be needed: find a drag that needs it (one solve past half a turn; e.g. the screw without substeps) or take it out as well.** Stall: take it out of the branch (back to 1e-6 for all, its comment and v4no/stall.* too), then run solver tests, controls, timing, assembly, assembly-ui, ops again before landing.**
@@ -240,11 +243,8 @@ eb207c2581). "CY-DONE" and "ONE-DONE" below mean RP-DONE; spark's ~/agents/psui-
 6. PICKS-1223 (userflow6), DIALOG-FIELDS-1223, TAKES-1225-SELECT (pointpick): the takes my 1200 s limit stopped are played again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2. ASM-SELECT-OTHER-POPUP (TICKETS ~3121, asm is parked): check on main.
 
 **Read to a cause, don't trace again:**
-- qa's "x Close" (hm1225-levelpull s81): the runner's, not the app's: it cut the close button's text only off the last of two notices. Mended in 47fde21a (on main), with a rule for live's lost clicks on a plane (its s83, hm1226-tieend s93). The take's next difference is s367, LEVEL-TIED-END-SLIDES (skasm).
 - hm1226-mcclick t1: how near a click picks a mate connector agrees with ours at all eight points (by calculation from our tested reach, 22 px across and 15 down).
 - ASM-SELECT-OTHER-POPUP: test written (9c45127a22), not run yet; tick when it is green and landed; its take is in cy.lst.
-- hm1224-drw-viewdrag s34: one view is dragged in both; live's reader goes by the orange lines in a view's old box.
 - hm1219-boxhist (n0, p7, n2 t2, pp*): live loses the click after a box of 2436 ms or more and takes it up to 2415 ms: our long press rule at its limit, the replay draws the box in 1.3 s.
-- hm1219-patseed-d3 t2 s53: one take of three, ours agrees with t1 and t3.
 
 **Waits for live2:** notesel3 t2 (and the two odd tolerance drags), rp517-chip-x's two short takes (which number a Replicate copy keeps; names are given in `Assembly::apply_generated`), mcdrag t2, second takes of datumdrag, orddrag3, raddrag2, projnext.
