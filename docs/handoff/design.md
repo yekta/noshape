@@ -1,8 +1,8 @@
-# design: current state (2026-12-28 05:56 UTC)
+# design: current state (2026-12-28 05:48 UTC)
 
 
 
-## 05:56 UTC 28 Dec (newest)
+## 05:48 UTC 28 Dec (newest)
 
 - Branch `agent/design-p1` tip `74201b2050`, four pieces, base `eb18df7234`; refit done, tree clean. All four land together after red17 and the Classic comparison.
 - red17 (ymini2, red17.log) runs on the tip BEFORE this refit: clippy whole branch 0, theme 0, ui 0; then every UI crate's tests, then clippy pieces 3, 2, 1.
