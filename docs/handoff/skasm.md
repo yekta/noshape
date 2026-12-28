@@ -1,9 +1,9 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 06:58 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 08:22 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 
-## Now (12-28 07:16): the two mate P1s for v0.4.121
+## Now (12-28 08:22): the two mate P1s for v0.4.121
 
 - **ASM-FASTENED-SPLINE-SIDE: coded** on agent/skasm-cs (its tip, one commit, not compiled yet). Cause: over a face's first
   move `choose` (crates/assembly/src/assembly/inference.rs) shows the face's own centre; a B-spline side has none, so ours
@@ -13,39 +13,15 @@ Updated 2026-12-28 06:58 UTC. Read docs/DECISIONS.md first; history (all states 
   asm-spline-fastened-{flip-on,block-to}-spline-face-ok, asm-import-step-fastened-top-to-spline-face-ok,
   asm-spline-{revolute-pin-to,slider-block-on}-spline-face-ok, hm1227-asm-mc-spline-*, hm1227-ps-mc-*.
   MATE-FLIP-STARTS-CHECKED and ASM-FASTENED-SPLINE-FACE-BOX should go with it.
-- **ASM-TANGENT-OTHER-PLACE: the whole rule is known (12-28 07:50), 782fe8cfca must be changed to it.** From live2's hm1228-asm-tangent-{picks,raised,
-  tilted,tilted2} (raw: /root/live2-scratch/l24/rt/out, read with `python3 c434/tangrd.py NAME`; h2 and h180 were still being recorded), every number to 0.001 mm:
-  - n = the plane's normal, a0 = the pin's axis, e = its seam direction (the kernel's Cylinder x_dir), P = centre + (half length) a0 + r e (the seam's end on
-    the +axis side: 15 a0 + 5 e there). The place, height, picks, their order and points don't matter.
-  - Pin not parallel to the plane: turn T takes a0 the shortest way into the plane; square to it: +90 degrees about W projected into the plane. P keeps its place
-    in the plane (that is the slide). The pin then always lies INSIDE (behind the face), whatever its height at the start (raised 40 mm too).
-  - Then a half turn S about the pin's own new axis (the centre stays) when (T e)·n is not below 0: tilted 20 and -25 about x (0) and turned 20 about z (+0.152)
-    get it, the plain one (-0.195) doesn't. Flip: the other side of the face, and the half turn the other way round; centre else the same.
-  - Pin already parallel: no turn, moves along n only; it stays on its side (one take, asm-tangent-mate-pin-side, outside at the +X wall). Inside starts are a guess:
-    ask live2 for the pin on the block's -X and +Y walls.
-  - To do: `tangent_starts_inside` true whenever the axis isn't parallel to the plane, else by the centre's side as now; `lay_square_tangents` -> all non-parallel
-    full convex cylinders, with P's seam and end from the face (new field in TangentPair, filled in eval.rs `tangent_pair`), the distance set exactly so that the solve
-    has nothing left to move; holes and part cylinders as on main; solver test on the numbers of picks, tilted, tilted2; ops test in mate_flip.rs still fits (parallel start).
-  - spark's waiting ticket (asmtree) holds 782fe8cfca: copy the new crates/assembly there if it hasn't started (rsync -rlp --checksum), else run again.
-- **Disk errand open (lead 07:50; local disk 82 %):** /root/tmp/skasm is 4.7 GB: delete by exact full name what no waiting run reads (looked at first: cli 768 MB, sk2 486 MB,
-  rp, st1o, headsrc, hj, fs1tree, cstree, cs, bothtree, br2, pedl). Still read: sk2/{trace.py,out,tree}, sk2.sh, br2.sh, asm1*, whole4.sh, st1-run.txt, inf4, last.json. Drop
-  worktrees whose work has landed (keep skasm-next, skasm-perp, skasm-handoff).
-- **Side and turn as first coded (782fe8cfca)** (agent/skasm-cs 782fe8cfca, not compiled: `Mate::starts_inside`, `tangent_starts_inside`, `lay_square_tangents`; only for a part free against a fixed one with no other mate): replaced by the rule above. asm41-tangent, pin Ø10 x 30 upright at (60, 0), its centre at z 15; block top z 20.
-  (1) Side: live keeps the side of the plane the pin's centre starts on (axis at z 15, in the block; the flip gives 25). Beside
-  the block's +X wall it starts outside and stays outside (asm-tangent-mate-pin-side, x 25). Ours always takes the outside
-  (`tangent_residuals`, sgn by flip_primary alone). Plan: for a new Tangent of a plane with a cylinder (or sphere) set
-  flip_primary when the centre starts behind the plane, in one function in crates/ops/src/assembly.rs beside
-  `default_flip_primary`, used by assembly_view.rs ~3750 and ops/assembly.rs ~922; the flip icon is live's unflipped one there
-  (`flip_icon_on` in assembly_mate_dialog.rs: against the starting side). ops test mate_flip.rs
-  `a_tangent_mate_lays_a_pin_on_the_face_unless_flipped` starts its pin with the axis at z 0, under the top at z 10: its
-  "by default z 15" comes from asm-cov-tangent, whose start isn't known; it changes unless live2 says otherwise.
-  (2) Turn: a pin square to the plane falls 90 degrees about `HALF_TURN_W`'s part in the plane, normalised:
-  (0.98075, 0.19528, 0), live's to 6 digits. Same constant as the exact half-turns. Put it in the solver beside
-  `orient_axial_mates`, for a pair with one part free and no other mates on it.
-  (3) Slide: the pin's centre also goes 14.02358 mm back along its new axis (-14.02358 * (0.195284, -0.980747, 0)); rule open. The
-  whole motion is one 90 degree turn about a line at 7.01179 mm behind the pin's axis, z 22.01179. Same slide when flipped.
-  Ours turns about the assembly's origin and throws the pin 78 mm off. Until known: turn about the pin's centre.
-  Asked live2 (REQUESTS.md 12-28 07:20, cases a to i).
+- **ASM-TANGENT-OTHER-PLACE: coded** on agent/skasm-cs (782fe8cfca reworked by the commit after it). Live's rule, from hm1228-asm-tangent-{picks,raised,tilted,
+  tilted2} to 0.001 mm: a pin not along the face falls the short way (square to it, either way up: its axis goes to W x n), the end of its seam on the +axis side
+  keeps its place over the face, it always ends behind the face, and turns half round its axis when the seam looks out of the face; the flip changes the side and
+  that half turn. `lay_tangent_pins` (solver.rs), `cylinder_seam` and `tangent_lies_inside` (eval.rs), `Mate::starts_inside`; only a whole outer cylinder with no
+  other mate on a fixed part. Along the face already, holes, half round parts, other mates: as on main; asked of live2 (REQUESTS.md 12-28 07:52).
+  Tests: `a_tangent_lays_a_pin_as_live`, mate_flip.rs. Running: skasm-tan9b on vibe2 (tan9b.txt: ASM, FLIP, CLIPPY; tan9.txt says nothing, its pipe cut the runs off);
+  spark's waiting asm1 ticket has the new tree, live2's four takes and one play each of hm1223-feel-hook, hm1224-rare-drag, hm1226-tie-perpthird.
+- **SKETCH-ARC-PROFILE-DRAG's trace** also runs on vibe2 (skasm-arc: arc.txt, ARC.log; PROBE lines), so sk2's ARC step isn't needed for it.
+- Disk errand done 07:55 (/root/tmp/skasm 4.7 -> 2.2 GB; the merged trees come back with `git merge-tree --write-tree` and `git archive`).
 - Next after these: SKETCH-CENTRE-ON-CIRCLE-FOLDS and SKETCH-ARC-PROFILE-DRAG (both coded, waiting for skasm-sk2), the chamfer drag's
   trace first as soon as sk2 ends. sk2's tree has neither of the mate commits.
 - Local scripts: /root/tmp/skasm/asmt.py TAKE… (each part's places per step in live), run from a worktree root.
