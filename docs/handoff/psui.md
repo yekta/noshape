@@ -30,7 +30,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 15:23 UTC)
+## Newest (12-28 15:45 UTC)
+- **50de5c8b is on main (15:25:53), with design's new-look commits (ea3d351776, ec2c396a04).** They clashed with asmlook (Custom colors' "+") and notecust (both color rows); mended by hand, every branch restacked: asmlook 75a6ee0f84, lk2 47ca7acd53, notecust 5219d089bb, heldlook d55387de5c, chooserwait 793102255a, testfix fdf9be0f47 (`<branch>-old` = before). Not compiled on the new main by me: the landing's clippy does it first.
+- **Queued:** asmlook 75a6ee0f (15:32), lk2 344312dc (15:37), notecust 028e30fe (15:42), clippy clean on the new main. The two follow units take frameline (with winplace) and hatchorder once their base is on main. heldlook, chooserwait, testfix need a restack onto the landed notecust; testfix is folded in when tri2's drawing tests are green.
+- live2 15:39: a new Gear's first drag stands still at ratio 1 (one take; a typed ratio moved at once): wait for the repeat. np135-drag-then-add: the old recording stands.
+- frameline, hatchorder, entry, repnum merge cleanly with the new stack (merge-tree, 15:27).
+- live2 15:21-15:23: varviews, varbom, notecustom2a/2b confirmed by second takes; ours does the same (e2df2eafc6). Nothing to code.
+- psui-tri waits in the lead's order on ymini2 (slotq.aside), tri2 after it. The tests' tree is from the old main, kept as branch psui-trimerge.
+## Before that (12-28 15:23 UTC)
 - **Green on the Mac (15:17):** psui-winplace, psui-frameline, psui-hatchorder. **psui-entry was red** (the hover's moves were forgotten before its event reached the studio): fixed in 2f9309389d, parked, runs again now.
 - **New branch psui-repnum** (dd858e960f, parked, one commit on main, ticket REPLICATE-COPY-NUMBER-KEPT in it): in Match individual faces a copy keeps the number its face got at its first pick (live2 04:53). Not compiled before the run below.
 - **Landings queue themselves:** psui-autoland (three branches, as below), then units psui-follow-psui-frameline (carries winplace; from psui-bom once asmlook is on main) and psui-follow-psui-hatchorder (from psui-next3 once lk2 is). Logs follow-<branch>.log, "FOLLOW-DONE" or "STOP". Keep the three worktrees clean. By hand after them: psui-entry, psui-repnum, each alone.
@@ -65,14 +72,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Next on spark (psui-pl, waits behind skasm-next, then core-rimseam):** al.sh again (al/done, held, wp, nowp markers removed; overlay al/lk/fx) runs held, wp, nowp; the ticket after it builds one app of the whole stack (stack.sha 842f676d5a, pl/src2) and plays 25 takes (pl/lst, takes2) ten a ticket: play2n's five, five drw431 frame takes, nine for asmlook's tickets, rn6's six. If "PLAY-DONE not finished": start psui-pl again. Then tick per take, land psui-play2n, tell qa.
 - **When 50de5c8b is on main:** `bash /root/psui-scratch/restack.sh` in psui-bom rebases asmlook, lk2, notecust, heldlook, chooserwait and prints the new commits; then `git branch -f`, park, land psui-asmlook from psui-bom.
 - rn6 failed 08:53 only because it waited 8.3 h for rn5's app; its takes are in the 25. rn4, rn5, rn6 need no restart.
-## Before that (12-28 14:04 UTC)
-- **On main:** 7438964a as 7e87407b32 (the player's empty click; ticked, qa told; no release note). 1eb4f297 and 50de5c8b were in the landing check from 13:59; the lead says if one fails. After 50de5c8b: `ticks.py docs/TICKETS.md pin <sha>`, rebase psui-asmlook, style_guard, land it from psui-bom.
-- **spark, old round done 13:58:** part-studio-ui 1517 ok, drawing-ui 288 ok, scene, app-core ok; every test without its fix is red as wanted. The next round (al/done removed, waits in the slot) runs asg, lkp, noheld, nonc, nocw, held, wp (psui-winplace green) and nowp (red); then pl's own work.
-- **psui-lk2 is now only PROPERTIES-MASS-UNIT:** its player commit was dropped (7e87407b32 does the same), a wrong path in the app crate mended. heldlook, notecust and chooserwait restacked on it, all parked: psui-asmlook < psui-lk2 < psui-heldlook < psui-notecust < psui-chooserwait.
-- **psui-notecust may land** (live2 13:55: one shared list, confirmed by two takes); look asks that I land it myself. It stands on heldlook, which waits for hm1228-drw-heldlook t2: move notecust under it (`rebase --onto psui-lk2`) if t2 isn't in.
-- **New, parked psui-winplace 190cf7d56a (on main, not on the stack):** after an update's restart every document's window comes back where it was (crates/app/src/window_place.rs; reopen.json has path + window; the old list is still read). Ticket MAC-WINDOW-TALLER-AFTER-RESTART. Note: "After an update, each document's window comes back at the size and place it had." To see in the app on Linux: start it with `--reopen <list>`. For the lead: windows opened otherwise still start at the default size; should the last size be kept there too?
-- **ASM-GEAR-REVERSED-DRAG:** asked live2 14:01 (hm1228-asm-gear-firstdrag): the first drag after a new Gear with ratio 1 stands still in live, in two takes. Nothing to code before the answer.
-- Nothing else marked (psui) can be coded without live2; the parity lists have no open rows of mine (14:02).
 ## Before that (12-28 13:54 UTC)
 - **dblclk's drawing-ui run on vibe2 is green (289 passed); the lead knows.** 1eb4f2974d and 50de5c8b12 are queued to land; the lead says if one fails. Nothing of mine runs on vibe2.
 - **Moved to look (lead 13:5x):** INSERT-RESULTS-AS-LIST-DEAD (look lands parked/psui-hslist after live2's ctxfilter repeat; don't touch it), ASM-INSERT-CONFIG-NUMBER-FIXED (pass live2's cfgvar answer on to look), APPEARANCE-CUSTOM-COLOR-DEAD (coded in ba90b94dda in psui-asmlook, lands with it unless look says otherwise).
