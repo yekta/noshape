@@ -15265,7 +15265,7 @@ ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const st
 // Whether an outward Shell's cut `c` of its slabs' union left out the wall over a kept face: the point half a wall over
 // the face, in the union, outside the solid and before the openings' planes `ends`.
 bool cut_lost_wall(const TopoDS_Shape& c, const TopoDS_Shape& all, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed,
-                   const std::vector<std::pair<gp_Pnt, gp_Dir>>& ends, double t)
+                   const std::vector<std::pair<gp_Pnt, gp_Dir>>& ends, double t, gp_Pnt* where = nullptr)
 {
   if (volume_of(c) > 0.999 * volume_of(all))
     return false;
@@ -15289,7 +15289,11 @@ bool cut_lost_wall(const TopoDS_Shape& c, const TopoDS_Shape& all, const TopoDS_
     if (!in_all)
       in_all.emplace(all), in_part.emplace(solid);
     if ((*in_all)(q) && !(*in_part)(q))
+    {
+      if (where != nullptr)
+        *where = q;
       return true;
+    }
   }
   return false;
 }
@@ -16787,13 +16791,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // (OCCT can take the wall's shell for a hollow where a ray of its passes a cone's tip, and drop it: a box with a cone
       // on its side, opened there, 2 mm outward, kept the disc over the cone's top alone, 226 of 8,784 mm3. A turned
       // frame's rays pass it.)
-      if (cut && cut_lost_wall(cu_out, union_, solid, removed, ends, t))
+      // (Where the wall lies in what is cut off no turn brings it back.)
+      gp_Pnt lost;
+      if (cut && cut_lost_wall(cu_out, union_, solid, removed, ends, t, &lost))
       {
+        const bool cut_off = std::any_of(tls.begin(), tls.end(), [&](const TopoDS_Shape& x) { return !x.IsSame(solid) && InSolids(x)(lost); });
         if (dbg)
-          std::fprintf(stderr, "slabs: the cut lost a wall: again in a turned frame\n");
+          std::fprintf(stderr, "slabs: the cut lost a wall%s\n", cut_off ? " behind an opening's plane" : ": again in a turned frame");
         cut = false;
-        for (const double turn : {0.1, 0.2, 0.3})
+        // (A small turn first: the faces' boxes stay thin. What is lost again to the same volume isn't a ray's chance.)
+        double left = volume_of(cu_out);
+        for (const double turn : {0.01, 0.1, 0.2})
         {
+          if (cut_off)
+            break;
           ScaledInputs turned(1);
           turned.S.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(1, 2, 3)), turn);
           turned.Sinv = turned.S.Inverted();
@@ -16812,8 +16823,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           turned.hist->Merge(cu_hist);
           cu_hist = turned.hist;
           cut     = !cut_lost_wall(cu_out, union_, solid, removed, ends, t);
-          if (cut)
+          const double now = volume_of(cu_out);
+          if (dbg)
+            std::fprintf(stderr, "slabs: turned by %g: %.4f mm3, before %.4f%s\n", turn, now * 1e9, left * 1e9, cut ? "" : ", a wall lost");
+          if (cut || std::abs(now - left) < 1e-6 * std::abs(volume_of(union_)))
             break;
+          left = now;
         }
       }
       if (!cut)

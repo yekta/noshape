@@ -6872,13 +6872,14 @@ bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& r
   ShapeIMap rm;
   for (const TopoDS_Shape& f : removed)
     rm.Add(f);
-  // (Free-form walls' offsets meet slowly, a second a pair: seven of them 25 s, more than all the other ways take.)
+  // (Free-form walls' offsets meet slowly, a second a pair: seven of them 25 s, more than all the other ways take. A
+  // spring's 18 extruded curves took 7 s to no body.)
   int free = 0;
   for (TopExp_Explorer x(part, TopAbs_FACE); x.More(); x.Next())
     if (!rm.Contains(x.Current()))
     {
       const GeomAbs_SurfaceType k = BRepAdaptor_Surface(TopoDS::Face(x.Current()), false).GetType();
-      free += k == GeomAbs_BezierSurface || k == GeomAbs_BSplineSurface || k == GeomAbs_OffsetSurface;
+      free += k == GeomAbs_BezierSurface || k == GeomAbs_BSplineSurface || k == GeomAbs_OffsetSurface || k == GeomAbs_SurfaceOfExtrusion;
     }
   if (free > 2)
     return false;
