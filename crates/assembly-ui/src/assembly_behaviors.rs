@@ -293,6 +293,15 @@ pub struct CancelledEdit {
     pub assembly: Assembly,
 }
 
+/// What an Esc in the Insert dialog took back, for that dialog's Redo.
+#[derive(Clone)]
+pub struct DroppedInsert {
+    pub ids: Vec<InstanceId>,
+    /// The assembly with the parts where their row inserted them, and without them.
+    pub before: Assembly,
+    pub after: Assembly,
+}
+
 /// The instance-list row whose right-click menu is open: it stays filled, and what it lights stays lit.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum MenuRow {
@@ -483,6 +492,9 @@ pub struct AsmUi {
     /// The Redo the Insert dialog's Esc left (its dropped instance's step): closing the dialog drops it (live
     /// asm-insert-esc-pending).
     pub insert_redo: Option<noshape_store::MicroversionId>,
+    /// What the Insert dialog's Esc took back while other inserted parts stayed: Redo's in that dialog (live
+    /// hm1228-asm-insert-redo).
+    pub insert_dropped: Option<Box<DroppedInsert>>,
     pub insert_collapsed: HashSet<TabId>,
     /// Triad handle clicked (selected): right-clicking it opens its menu.
     pub manip_selected: Option<ManipHandle>,
@@ -3550,6 +3562,7 @@ impl AssemblyView {
             self.ui.insert_picked.clear();
             self.ui.insert_clicked = false;
             self.ui.insert_redo = None;
+            self.ui.insert_dropped = None;
             // Standard content opens on the user's last picks (another tab may have changed them).
             if self.ui.std.editing.is_none() {
                 self.ui.std.spec = None;
@@ -3628,10 +3641,30 @@ impl AssemblyView {
             self.doc.update(cx, |d, cx| d.undo(cx));
             self.ui.insert_redo = self.doc.read(cx).session.undo_tops().1;
         } else {
-            self.edit_insert(noshape_ops::assembly::DELETE_INSTANCES, cx, |a| noshape_ops::assembly::delete_instances(a, &ids));
+            let states = self.edit_insert(noshape_ops::assembly::DELETE_INSTANCES, cx, |a| {
+                let before = a.clone();
+                noshape_ops::assembly::delete_instances(a, &ids);
+                (before, a.clone())
+            });
+            self.ui.insert_dropped = states.map(|(before, after)| Box::new(DroppedInsert { ids, before, after }));
         }
         self.schedule_eval(window, cx);
         cx.notify();
+    }
+
+    /// Redo in the Insert dialog after its Esc: the part it took back is where its row inserted it, not on the pointer
+    /// and not selected (live hm1228-asm-insert-redo). False when there is none, or something else changed since.
+    pub(super) fn redo_dropped_insert(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(dropped) = self.ui.insert_dropped.take() else { return false };
+        let DroppedInsert { ids, before, after } = *dropped;
+        if !self.insert_open || self.assembly(cx) != Some(&after) {
+            return false;
+        }
+        self.edit_insert("Redo insert", cx, |a| *a = before);
+        self.ui.insert_inserted.extend(ids);
+        self.schedule_eval(window, cx);
+        cx.notify();
+        true
     }
 
     /// Close the Insert dialog (checkmark, the toolbar's Insert): an instance still following the cursor is committed
@@ -3659,6 +3692,7 @@ impl AssemblyView {
             self.refresh_scene(false, cx);
         }
         self.insert_open = false;
+        self.ui.insert_dropped = None;
         self.end_insert_step(cx);
         if let Some(step) = self.ui.insert_redo.take() {
             self.doc.update(cx, |d, cx| d.forget_redo_of(step, cx));
