@@ -1,5 +1,13 @@
 # design: current state (2026-12-28 06:12 UTC)
 
+## 06:20 UTC 28 Dec
+- design-even tip `d870326280` (5 commits on switch): new `1` size tests also open everything at 900 x 560 (`Ruler::measure_small`, heading
+  "cut off in a window of 900 × 560" in a failure), `2` file viewers keep 12 px, an image's white ground ends with it
+  (test `a_file_keeps_its_room_on_the_sheet`).
+- red18 (waits behind look's Mac slot) got this tip as its even patch and four more crates (start, preferences, history, feature studio).
+  A "cut off" fault there is a new find, not a fault of the older commits: fix the dialog.
+- apps3: B OK 06:15:23, A building. Step 5: 10a and 8d added; bridge colours by script (`/root/design-scratch/bridge_eq.py`) when Classic goes.
+
 ## 06:12 UTC 28 Dec: newest; it wins over the section below
 
 - Tip to land: `agent/design-p1` `16465612cf` (four pieces, base `eb18df7234`). `agent/design-switch` `c199b8dc4e`, `agent/design-even` `32c0d4063d` on it.
