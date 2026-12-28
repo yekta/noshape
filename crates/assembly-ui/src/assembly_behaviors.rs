@@ -1886,9 +1886,12 @@ impl AssemblyView {
         if !multi && !matches!(inst.source, InstanceSource::MirroredPart { .. } | InstanceSource::Sketch { .. }) && !self.source_configuration(&inst.source, cx).0.is_empty() {
             // Live (assembly/1381): the blue configuration-table icon.
             m.push(icon_item("Change configuration…", "configuration-table", move |t, w, cx| t.open_config(top, w, cx)));
-            // Live qa5 CA2: both selections follow Change configuration….
-            m.push(item("Select instances with same configuration", move |t, _, cx| t.select_same_configuration(top, false, cx)));
-            m.push(item("Select instances with same part and same configuration", move |t, _, cx| t.select_same_configuration(top, true, cx)));
+            // Live qa5 CA2: both selections follow Change configuration…, only for one part (hm1227-asm-rigid-more: neither a
+            // subassembly nor a whole Part Studio has them).
+            if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::External { body: Some(_), .. }) {
+                m.push(item("Select instances with same configuration", move |t, _, cx| t.select_same_configuration(top, false, cx)));
+                m.push(item("Select instances with same part and same configuration", move |t, _, cx| t.select_same_configuration(top, true, cx)));
+            }
         }
         m
     }

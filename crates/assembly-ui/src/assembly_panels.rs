@@ -467,7 +467,7 @@ fn filter_bar() -> Div {
 /// A type filter's button (Parts, Sketches, Surfaces) in a dialog that inserts or edits instances.
 pub(super) fn type_filter(id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App) -> Stateful<Div> {
     let pal = p();
-    div()
+    let button = div()
         .id(id)
         .debug_selector(move || id.into())
         .size(noshape_ui::item_height(30.))
@@ -480,7 +480,8 @@ pub(super) fn type_filter(id: &'static str, icon: &'static str, tip: &'static st
         .map(|d| noshape_ui::page_toggle(d, on))
         .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
         .child(crate::assets::icon(&icon_path(icon), 20., cx))
-        .tooltip(crate::ui::tooltip(tip))
+        .tooltip(crate::ui::tooltip(tip));
+    crate::ui_script::mark(button, || format!("button:{tip}"))
 }
 
 pub struct ConfigSession {
