@@ -29,7 +29,7 @@ impl DrawingEditor {
     pub fn reference_edge_picks(&self, id: u64) -> Vec<u32> {
         let Some(b) = &self.built else { return Vec::new() };
         let Some(a) = b.resolved.annotations.iter().find(|a| a.id == id) else { return Vec::new() };
-        // A weld or finish symbol lights the edge it stands on (live hm1227-drw-symdrag2).
+        // A weld or finish symbol and a datum light the edge they stand on (live hm1227-drw-symdrag2, hm1228-drw-heldlook).
         if let Some((v, edges)) = self.pk().symbol_edges(a) {
             let on = |t: &PickTarget| matches!(t, PickTarget::Edge { view, edge } if *view == v && edges.contains(&(*edge as usize)));
             return b.picks.iter().enumerate().filter(|(_, t)| on(t)).map(|(i, _)| i as u32).collect();
