@@ -3320,6 +3320,54 @@ fn an_assemblys_and_another_documents_reference_change_their_configuration(cx: &
     }
 }
 
+/// Live hm1228-drw-tworefs and -tworefsb: the Sheets panel's newest reference is on top. One whose configuration changes
+/// goes there too, and stays when that is undone.
+#[gpui::test]
+fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    SETUP.set(Some(|ctx, dw| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+        call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "position": [150, 90] }));
+    }));
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "refs-order");
+    real_sheet(cx, window, &editor);
+    let (base, studio, part) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let assembly = e.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Assembly 1").unwrap().id;
+        let bases: Vec<_> = e.current_sheet().views.iter().filter_map(|v| match &v.kind {
+            ViewKind::Base { source, part, .. } => Some((v.id, *source, part.clone())),
+            _ => None,
+        })
+        .collect();
+        let of = |asm: bool| bases.iter().find(|b| (b.1 == assembly) == asm).expect("a view of each").clone();
+        ((of(false).0, of(true).0), of(false).1, of(false).2)
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    let part_on_top = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let mut y = |v: noshape_model::drawing::ViewId| vcx.debug_bounds(Box::leak(format!("sheets-hover:dr-view-0-{}", v.0).into_boxed_str())).expect("the view's row").top();
+        y(base.0) < y(base.1)
+    };
+    let part_first = cx.update(|cx| editor.read(cx).current_sheet().views.iter().position(|v| v.id == base.0) < editor.read(cx).current_sheet().views.iter().position(|v| v.id == base.1));
+    assert!(part_first, "the assembly's view came in later");
+    assert!(!part_on_top(cx), "the newest reference is on top");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part, None, w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "change-config-dd-0", "Large");
+    press(cx, window, "change-config-ok");
+    assert!(part_on_top(cx), "the changed one goes to the top");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    cx.run_until_parked();
+    let config = cx.update(|cx| editor.read(cx).current_sheet().view(base.0).map(|v| matches!(&v.kind, ViewKind::Base { config, .. } if config.0.is_empty())));
+    assert_eq!(config, Some(true), "undone");
+    assert!(part_on_top(cx), "and stays there when it's undone");
+}
+
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).
 #[gpui::test]
 fn a_text_of_several_lines_is_as_wide_as_its_widest(cx: &mut TestAppContext) {
