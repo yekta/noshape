@@ -737,6 +737,22 @@ fn round_off(radius: f64, round: f64, mesh: &dyn Fn(&Shape) -> Tessellation) -> 
     most
 }
 
+/// A round's seam is one place, though one end comes back at y 0 and the other at radius * sin 2π: a mesh that differs
+/// only there is closed, so a pin off the origin keeps BRepMesh's even rim and fan caps in an export.
+#[test]
+fn a_seams_two_ends_are_one_place() {
+    let radius = 1.0 * MM;
+    let end = |angle: f64| [(radius * angle.cos()) as f32, (radius * angle.sin()) as f32, 0.0];
+    assert_ne!(end(0.0), end(TAU));
+    let tip = [0.0, 0.0, radius as f32];
+    let t = Tessellation {
+        positions: vec![end(0.0), end(TAU), end(TAU / 4.0), tip, [0.0; 3]],
+        indices: vec![0, 2, 3, 1, 3, 4, 1, 4, 2, 2, 4, 3],
+        ..Default::default()
+    };
+    assert_eq!((open_sides(&t), t.welded_positions().0.len()), (0, 4));
+}
+
 /// A thin round's STL keeps to the chord tolerance asked for (MESH-THIN-TORUS-COARSE: BRepMesh spanned a 0.4 mm round
 /// from rim to rim, 0.1 mm off at 0.006 mm), at each preset and at finer ones of one's own.
 #[test]

@@ -93,12 +93,12 @@ impl Tessellation {
     pub fn welded_positions(&self) -> (Vec<[f32; 3]>, Vec<u32>) {
         let mut at: std::collections::HashMap<[u32; 3], u32> = std::collections::HashMap::new();
         let mut positions = Vec::new();
+        let noise = self.noise();
         let remap = self
             .positions
             .iter()
             .map(|p| {
-                // +0.0 makes -0.0 and 0.0 one key.
-                let key = p.map(|c| (c + 0.0).to_bits());
+                let key = p.map(|c| if c.abs() <= noise { 0 } else { c.to_bits() });
                 *at.entry(key).or_insert_with(|| {
                     positions.push(*p);
                     positions.len() as u32 - 1
@@ -106,6 +106,11 @@ impl Tessellation {
             })
             .collect();
         (positions, remap)
+    }
+
+    /// A coordinate up to this is 0: a round's end comes back at radius * sin(2 pi), beside its start at 0.
+    pub(crate) fn noise(&self) -> f32 {
+        self.positions.iter().flatten().fold(0f32, |m, c| m.max(c.abs())) * f32::EPSILON
     }
 
     /// The triangles over [`Self::welded_positions`]'s vertices, those that

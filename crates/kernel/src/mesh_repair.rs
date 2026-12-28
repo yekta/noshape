@@ -200,11 +200,12 @@ pub fn drop_cancelling_pairs(t: &mut Tessellation) -> usize {
 /// Each vertex's first vertex at the same position (the faces' meshes share their edges' points, not indices).
 fn weld(t: &Tessellation) -> Vec<u32> {
     let mut id: HashMap<[u32; 3], u32, Fast> = HashMap::with_capacity_and_hasher(t.positions.len(), Fast::default());
+    let noise = t.noise();
     t.positions
         .iter()
         .map(|p| {
             let n = id.len() as u32;
-            *id.entry(p.map(f32::to_bits)).or_insert(n)
+            *id.entry(p.map(|c| if c.abs() <= noise { 0 } else { c.to_bits() })).or_insert(n)
         })
         .collect()
 }
