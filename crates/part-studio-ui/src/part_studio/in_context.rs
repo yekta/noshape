@@ -44,14 +44,14 @@ type HiddenEdit = Rc<dyn Fn(&mut HashSet<InstanceId>)>;
 /// A Part Studio menu action.
 type StudioAct = Rc<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
 
-/// A picked context face's fill and a context reference's outline (live
+/// Round a face of the context the feature uses (live
 /// assembly/504, 506).
-const CONTEXT_REF_FILL: u32 = 0xc573e4;
-const CONTEXT_REF_OUTLINE: [u8; 4] = crate::theme::rgb8(0xdc62f7);
+fn context_ref_outline() -> [u8; 4] {
+    noshape_ui::t().part_studio.context_ref_line.rgb8()
+}
 /// A selected context face outside a dialog: amber at 80 % over the
 /// see-through face (live assembly/706: rgb(226,191,123) over 704's
 /// rgb(200,210,217)).
-const CONTEXT_SELECTED_FILL: u32 = 0xe8ba64;
 const CONTEXT_SELECTED_ALPHA: f32 = 0.8;
 
 /// The boundary polylines of face `fi`: the mesh edges whose points all
@@ -168,17 +168,17 @@ impl PartStudioView {
         if let Some(f) = self.ui.context_arrow_hover.and_then(|id| self.studio(cx)?.features.iter().find(|f| f.id == id)) {
             for r in noshape_model::in_context::context_refs(&f.params) {
                 if let Some((b, fi)) = face(&r) {
-                    outline_face(b, fi, CONTEXT_REF_OUTLINE, &mut lines);
+                    outline_face(b, fi, context_ref_outline(), &mut lines);
                 } else if let Some((b, ei)) = bodies.iter().filter(|b| !b.hidden).find_map(|b| b.edge_refs.iter().position(|e| *e == r).map(|i| (b, i)))
                     && let Some(pl) = b.mesh.edges.get(ei)
                 {
-                    lines.push_polyline(pl, CONTEXT_REF_OUTLINE, 0, 2.0, noshape_render::LineSegment::ON_TOP);
+                    lines.push_polyline(pl, context_ref_outline(), 0, 2.0, noshape_render::LineSegment::ON_TOP);
                 }
             }
         }
         let up = self.gpu.uploader();
-        let mut out: Vec<noshape_render::Instance> = fills.iter().map(|m| noshape_render::Instance::new(Drawable::Mesh(up.upload_mesh(m))).with_color(crate::theme::lin(CONTEXT_REF_FILL)).unlit().unpickable().layer(8)).collect();
-        let [r, g, b, _] = noshape_scene::view_look::mark_line(crate::theme::lin(CONTEXT_SELECTED_FILL), crate::theme::view().highlight.selected_fill);
+        let mut out: Vec<noshape_render::Instance> = fills.iter().map(|m| noshape_render::Instance::new(Drawable::Mesh(up.upload_mesh(m))).with_color(crate::theme::linear(noshape_ui::t().part_studio.context_ref)).unlit().unpickable().layer(8)).collect();
+        let [r, g, b, _] = noshape_scene::view_look::mark_line(crate::theme::linear(noshape_ui::t().part_studio.context_selected), crate::theme::view().highlight.selected_fill);
         out.extend(selected.iter().map(|m| noshape_render::Instance::new(Drawable::Mesh(up.upload_mesh(m))).with_color([r, g, b, CONTEXT_SELECTED_ALPHA]).unlit().unpickable().layer(8)));
         if !lines.segments.is_empty() {
             out.push(noshape_render::Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(12));
@@ -273,7 +273,7 @@ impl PartStudioView {
                 .id(id)
                 .h(noshape_ui::md(22.))
                 .pl(noshape_ui::spaced(14.))
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::check_gap(4.))
                 .cursor_pointer()
                 .child(
                     div()
@@ -313,7 +313,7 @@ impl PartStudioView {
             .id("ctx-banner")
             // Over the graphics: its clicks never reach the view under it (a press on ▾ selected the plane behind).
             .occlude()
-            .w(px(if amber.is_some() { 420. } else { 490. }))
+            .w(noshape_ui::text_width(if amber.is_some() { 420. } else { 490. }))
             .bg(if amber.is_some() { noshape_ui::role::border_editing() } else { noshape_ui::role::border_pane() })
             .child(
                 h_flex()
@@ -411,7 +411,7 @@ impl PartStudioView {
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Exit context"))
                             // Bootstrap `btn-close` (live 551: an 11 px ✕).
-                            .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000))))
+                            .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., noshape_ui::role::text_strong())))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx)))
                             .map(|d| crate::ui_script::mark(d, || "button:Exit context".to_string())),
                     )),
@@ -444,17 +444,17 @@ impl PartStudioView {
                     .child(
                         div()
                             .relative()
-                            .h(px(10.))
+                            .h(noshape_ui::length::glyph_xs())
                             .w_full()
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                            .child(noshape_ui::page_track(div().absolute().top(noshape_ui::spaced(4.)).left_0().right_0().h(noshape_ui::hairline()).bg(rgb(0x888888)), slider, 5.))
+                            .child(noshape_ui::page_track(div().absolute().top(noshape_ui::spaced(4.)).left_0().right_0().h(noshape_ui::hairline()).bg(noshape_ui::role::text_quiet()), slider, 5.))
                             .child(noshape_ui::page_knob(
                                 div()
                                     .absolute()
                                     .top(noshape_ui::hairline())
                                     .left(relative(slider))
                                     .ml(noshape_ui::spaced(-5.5))
-                                    .size(px(11.))
+                                    .size(noshape_ui::glyph_step(11.))
                                     .rounded(noshape_ui::round())
                                     .border_1()
                                     .border_color(noshape_ui::role::text_quiet())
@@ -590,17 +590,17 @@ impl PartStudioView {
             .border_color(noshape_ui::role::accent_fill())
             .bg(noshape_ui::role::accent_soft())
             .text_color(noshape_ui::role::text_label())
-            .map(|d| noshape_ui::pane_picks(d, true));
+            .map(|d| noshape_ui::pane_group(d, true));
         if items.is_empty() {
-            field = field.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(12.)).child("Select parts/surfaces/sketches"));
+            field = field.child(div().h(noshape_ui::md(24.)).px(px(noshape_ui::padded_side(6., 11.))).flex().items_center().text_size(noshape_ui::text_step(12.)).child("Select parts/surfaces/sketches"));
         } else {
-            field = field.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(10.)).child("Select parts/surfaces/sketches"));
+            field = field.child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(10.)).child("Select parts/surfaces/sketches"));
             for (i, r) in items.into_iter().enumerate() {
                 let label = name(&r);
                 field = field.child(
                     h_flex()
                         .h(noshape_ui::md(24.))
-                        .pl(noshape_ui::spaced(6.))
+                        .pl(px(noshape_ui::padded_side(6., 11.)))
                         .pr(noshape_ui::spaced(5.))
                         .text_size(noshape_ui::text_step(13.33))
                         .child(div().flex_1().truncate().child(label.clone()))
@@ -626,7 +626,7 @@ impl PartStudioView {
                 );
             }
         }
-        let help = crate::ui::help_mark(crate::theme::help_dot(0x888888));
+        let help = crate::ui::help_mark(noshape_ui::role::icon_help_strong());
         Some(
             v_flex()
                 .id("insert-go")
@@ -751,7 +751,7 @@ impl PartStudioView {
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .w(noshape_ui::length::popup())
-                .h(px(379. + noshape_ui::drawing_bar_more(28.)))
+                .h(noshape_ui::text_line(379.) + px(noshape_ui::drawing_bar_more(28.)))
                 .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
                 .child(
@@ -759,7 +759,7 @@ impl PartStudioView {
                         .h(noshape_ui::md(28.))
                         .flex_none()
                         .pl(noshape_ui::spaced(6.))
-                        .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
+                        .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Hide/show context instances"))
                         .child(div().id("hs-close").size(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -775,8 +775,12 @@ impl PartStudioView {
                         .flex_none()
                         .px(px(noshape_ui::side_room(6.)))
                         .gap(noshape_ui::spaced(6.))
-                        .child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text)))
-                        .child(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.))))
+                        .map(noshape_ui::filter_line)
+                        .when(!noshape_ui::floating(), |d| d.child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text))))
+                        .child(div().id("hs-filter").flex_1().when(noshape_ui::floating(), |d| d.tooltip(crate::ui::tooltip("Filter assembly contents"))).child({
+                            let own = div().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.)));
+                            crate::os_ui::filter_field(&filter, true, own, cx)
+                        }))
                         .child(div().id("hs-list-btn").tooltip(crate::ui::tooltip("Show search results as list")).child(crate::assets::icon("list", 18., cx))),
                 )
                 .child(tree)
@@ -986,7 +990,7 @@ impl PartStudioView {
             .text_color(noshape_ui::role::text_primary())
             .when(!editing, |d| d.cursor_pointer())
             .child(label)
-            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., rgb(if editing { 0xcccccc } else { 0x333333 })))
+            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if editing { noshape_ui::role::border_field() } else { noshape_ui::role::text_primary() }))
             .on_click(move |e: &ClickEvent, window, cx| {
                 if editing {
                     return;
@@ -1076,7 +1080,7 @@ impl PartStudioView {
                         .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
                         .child("Assembly contexts")
-                        .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(rgb(0x769fcc)).tooltip(crate::ui::tooltip("Update available for a context.")))),
+                        .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(noshape_ui::role::part_studio_stale()).tooltip(crate::ui::tooltip("Update available for a context.")))),
                 )
                 .child(h_flex().h(noshape_ui::md(32.)).pl(noshape_ui::spaced(3.)).pr(noshape_ui::spaced(9.)).child(dropdown).children(more))
                 .into_any_element(),
@@ -1191,7 +1195,7 @@ fn small_button(id: &'static str, label: &'static str) -> Stateful<Div> {
         .id(id)
         // The ui-parity driver's `{"button": label}`.
         .map(|d| if label.is_empty() { d } else { crate::ui_script::mark(d, move || format!("button:{label}")) })
-        .h(px(22.))
+        .h(noshape_ui::text_line(22.))
         .px(noshape_ui::spaced(10.))
         .flex()
         .items_center()
@@ -1202,7 +1206,7 @@ fn small_button(id: &'static str, label: &'static str) -> Stateful<Div> {
         .text_size(noshape_ui::text_step(13.))
         .text_color(noshape_ui::role::text_primary())
         .cursor_pointer()
-        .map(noshape_ui::pane_button)
+        .map(|d| noshape_ui::pane_push(d, true))
         .child(label)
 }
 

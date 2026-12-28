@@ -686,8 +686,8 @@ impl PartStudioView {
         // The drawn box takes the click.
         Some(
             at.id("section-offset-hit")
-                .bg(gpui_kit::rgba(0x00000000))
-                .border_color(gpui_kit::rgba(0x00000000))
+                .bg(gpui_kit::transparent_black())
+                .border_color(gpui_kit::transparent_black())
                 .cursor(CursorStyle::IBeam)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                     cx.stop_propagation();

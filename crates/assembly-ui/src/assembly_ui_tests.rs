@@ -7948,9 +7948,88 @@ fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
     draw(cx, window);
+    let origin = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-origin-row").expect("the Origin's row");
+    ruler.list(Some(origin));
+    ruler.list_tool(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-filter-flat").expect("the button beside the filter"));
     ruler.measure_hovered(cx, window, "the window", draw);
+    ruler.list(None);
     ruler.measure_tools(cx, window, draw);
     ruler.measure_menus(cx, window, draw);
+    ruler.assert_on_scale();
+}
+
+/// The same of the dialogs that no tool opens, each in a window of its own.
+#[gpui::test]
+fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    type Open = fn(&mut AssemblyView, InstanceId, noshape_model::assembly::MateId, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
+    let dialogs: [(&str, Open); 14] = [
+        ("Insert", |v, _, _, w, cx| v.toggle_insert(w, cx)),
+        ("Named position's mates", |v, _, m, _, cx| {
+            v.open_np_driver(m, cx);
+            v.toggle_np_driver(m, 0, cx);
+        }),
+        ("Interference", |v, _, _, _, cx| v.open_interference_whole(cx)),
+        ("Environment", |v, _, _, w, cx| v.open_reflection(w, cx)),
+        ("Instance's metadata", |v, i, _, w, cx| v.open_instance_metadata(i, w, cx)),
+        ("Assembly's properties", |v, _, _, w, cx| v.open_assembly_properties(v.tab, w, cx)),
+        ("Instance's properties", |v, i, _, w, cx| v.open_instance_properties(i, w, cx)),
+        ("Dynamic suppression", |v, i, _, w, cx| v.open_dynamic_suppression(super::props::DynTarget::Instance(i), w, cx)),
+        ("Reference manager", |v, _, _, _, cx| v.open_reference_manager(None, cx)),
+        ("Part Studio in context", |v, _, _, _, cx| v.open_ps_in_context(true, cx)),
+        ("Group", |v, i, _, _, cx| v.open_group(None, vec![i], Vec::new(), cx)),
+        ("Isolate", |v, i, _, _, cx| v.isolate_cmd(false, vec![i], cx)),
+        ("Animate", |v, _, _, w, cx| v.start_animation(w, cx)),
+        ("Mass properties", |v, _, _, w, cx| v.toggle_mass(w, cx)),
+    ];
+    cx.update(gpui_kit::init);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    for (k, (what, open)) in dialogs.into_iter().enumerate() {
+        let path = pattern_document(cx, &format!("menu-dialog-{k}"));
+        let (window, view) = open_assembly_with_front(cx, &path);
+        cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.start_mate(MateType::Revolute, w, cx);
+                let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+                v.deliver_connector(a, w, cx);
+                v.deliver_connector(b, w, cx);
+                v.accept_mate(w, cx);
+            })
+        })
+        .unwrap();
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+        draw(cx, window);
+        let areas = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).pointer_areas();
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                v.selected = vec![instance(v, "Part 1 <1>", cx)];
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        let before = areas(cx);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let part = instance(v, "Part 1 <1>", cx);
+                let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+                open(v, part, mate, w, cx);
+                cx.notify();
+            })
+        })
+        .unwrap();
+        cx.run_until_parked();
+        draw(cx, window);
+        assert!(areas(cx).iter().any(|area| !before.contains(area)), "{what} opens");
+        ruler.measure(cx, window, what);
+        ruler.measure_hovered(cx, window, &format!("{what}, hovered"), draw);
+        if what == "Insert" {
+            ruler.measure_sources(cx, window, what, draw);
+        }
+    }
     ruler.assert_on_scale();
 }
 
@@ -7981,6 +8060,33 @@ fn the_insert_dialogs_search_shows_its_text(cx: &mut TestAppContext) {
     let open = cx.update(|cx| view.read(cx).insert_open);
     let text = text.unwrap_or_else(|| panic!("the search field isn't drawn (dialog open: {open})"));
     assert!(f32::from(text.size.width) > 150., "the text has no room: {text:?}");
+}
+
+/// A mate's dialog in a window too low for it: it ends above the tabs.
+#[gpui::test]
+fn a_mate_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_mate_dialog_ends_above_the_tab_bar", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-low-mate");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Revolute, w, cx))).unwrap();
+    let end = |cx: &mut TestAppContext, height: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1280.), px(height)));
+        // The dialog opens once the assembly is worked out.
+        (0..200)
+            .find_map(|_| {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+                draw(cx, window);
+                draw(cx, window);
+                gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-left-dialogs")
+            })
+            .expect("the mate's dialog")
+            .bottom()
+    };
+    let whole = end(cx, 1400.);
+    let room = whole - px(40.);
+    assert_eq!(end(cx, f32::from(room) + noshape_ui::t().shell.tabs).round(), room.round(), "a window 40 px too low for the dialog");
 }
 
 /// docs/DESIGN.md "Tooltips" over twelve instance rows.

@@ -1402,7 +1402,9 @@ impl PartStudioView {
                 }
                 for (k, (n, a, b)) in failed.iter().enumerate() {
                     let label = noshape_ops::assembly::not_computed_label(&format!("{a} and {b}"));
-                    list.push(row(SharedString::from(format!("at-intf-failed-{k}")), label).text_color(p().error).tooltip(crate::ui::tooltip(n.reason.clone())).into_any_element());
+                    let id = SharedString::from(format!("at-intf-failed-{k}"));
+                    let line = if floating { crate::os_ui::result_note(id, label) } else { row(id, label) };
+                    list.push(line.text_color(p().error).tooltip(crate::ui::tooltip(n.reason.clone())).into_any_element());
                 }
                 body = body.child(if floating {
                     crate::os_ui::result_box("at-intf", "Interferences", false, list).cursor_default().into_any_element()
@@ -1581,7 +1583,7 @@ impl PartStudioView {
         // Live (Dihedral, 10-27): "Scale" on its own row over the slider.
         if kind == ToolKind::Dihedral {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
-            let help = crate::ui::help_mark(crate::theme::help_dot(0xa0a0a0));
+            let help = crate::ui::help_mark(noshape_ui::role::icon_help_soft());
             body = if floating {
                 body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Scale").child(div().flex_1().child(Slider::new(&t.slider))).child(help))
             } else {
@@ -1690,7 +1692,7 @@ impl PartStudioView {
                         )
                     })
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark(crate::theme::help_dot(0xa0a0a0))),
+                    .child(crate::ui::help_mark(noshape_ui::role::icon_help_soft())),
             ))
             .into_any_element();
         let mut out = vec![dialog];
@@ -1704,7 +1706,7 @@ impl PartStudioView {
                 let mid = (a + b) * 0.5;
                 if let Some(sp) = vp.project(mid) {
                     let off = 10.0 + 120.0 * o.scale;
-                    out.push(div().absolute().left(px(sp.x as f32 + off)).top(px(sp.y as f32 - 10.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(color)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(format!("{label}: {}", fmt_len(d))).into_any_element());
+                    out.push(div().absolute().left(px(sp.x as f32 + off)).top(px(sp.y as f32 - 10.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(color)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).map(noshape_ui::pointer_note).child(format!("{label}: {}", fmt_len(d))).into_any_element());
                 }
             }
         }
@@ -1715,7 +1717,7 @@ impl PartStudioView {
             && let Some((r, at)) = t.result.as_ref().and_then(|r| r.min_radius)
             && let Some(s) = self.viewport.read(cx).project(at)
         {
-            out.push(div().absolute().left(px(s.x as f32 + 8.)).top(px(s.y as f32 - 8.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(0xd228c8)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(format!("R {}", fmt_len(r))).into_any_element());
+            out.push(div().absolute().left(px(s.x as f32 + 8.)).top(px(s.y as f32 - 8.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(0xd228c8)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).map(noshape_ui::pointer_note).child(format!("R {}", fmt_len(r))).into_any_element());
         }
         // Details (live 18 (c)): over a selected spline, a table 15 px
         // right of and 12 px below the pointer: Deg. / CP / Spans, with U and

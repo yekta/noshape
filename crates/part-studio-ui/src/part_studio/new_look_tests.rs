@@ -378,6 +378,31 @@ fn a_tall_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
     assert!(moved <= room + px(3.5), "dragged aside it is as tall: to {moved:?} of {room:?}");
 }
 
+/// Regeneration times in a window too low for all its rows: they scroll, and it ends above the tabs.
+#[gpui::test]
+fn the_regeneration_times_end_above_the_tab_bar(cx: &mut TestAppContext) {
+    if !in_theme("the_regeneration_times_end_above_the_tab_bar") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-regen-times");
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.show_regen_times = true;
+            cx.notify();
+        })
+    })
+    .unwrap();
+    let end = |cx: &mut TestAppContext, height: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1280.), px(height)));
+        draw(cx, window);
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("regen-times").expect("the regeneration times").bottom()
+    };
+    let whole = end(cx, 1400.);
+    let room = whole - px(20.);
+    assert_eq!(end(cx, f32::from(room) + noshape_ui::t().shell.tabs).round(), room.round(), "a window 20 px too low for the rows");
+}
+
 /// In a low window the camera menu fits neither under nor over its button: it stands beside it, whole, with no row lit.
 #[gpui::test]
 fn a_menu_never_covers_the_button_that_opened_it(cx: &mut TestAppContext) {
@@ -420,7 +445,11 @@ fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     });
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
     draw(cx, window);
+    // Search field, rows, divider and rollback bar begin and end together.
+    let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
+    ruler.list(Some(list));
     ruler.measure_hovered(cx, window, "the window", draw);
+    ruler.list(None);
     for ty in noshape_model::features::all().filter(|f| f.id != "sketch") {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty.id, w, cx))).unwrap();
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
@@ -455,6 +484,53 @@ fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the sketch", draw);
     ruler.measure_tools(cx, window, draw);
+    ruler.assert_on_scale();
+}
+
+#[gpui::test]
+fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_the_document_pickers_stands_on_the_scale") {
+        return;
+    }
+    type Open = fn(&mut PartStudioView, &mut gpui_kit::Window, &mut gpui_kit::Context<PartStudioView>);
+    let pickers: [(&str, Open); 3] = [
+        ("Add custom features", |v, w, cx| v.open_add_custom_features(w, cx)),
+        ("Add custom tables", |v, w, cx| {
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::CustomTables);
+            v.open_add_tables(w, cx);
+        }),
+        ("Select image", |v, w, cx| {
+            v.toggle_analysis_tool(crate::part_studio::analysis_tools::ToolKind::Reflection, w, cx);
+            v.open_env_picker(w, cx);
+        }),
+    ];
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    for (k, (what, open)) in pickers.into_iter().enumerate() {
+        let (window, view, _, _) = block_part(cx, &format!("new-look-picker-{k}"));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
+        draw(cx, window);
+        ruler.measure_sources(cx, window, what, draw);
+    }
+    ruler.assert_on_scale();
+}
+
+#[gpui::test]
+fn every_box_of_export_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_export_stands_on_the_scale") {
+        return;
+    }
+    let (window, _, _, _) = block_part(cx, "new-look-export-scale");
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    for (what, assembly) in [("Export", false), ("An assembly's Export", true)] {
+        let run: crate::part_studio::export::RunExport = std::rc::Rc::new(|_, _, _, _| {});
+        cx.update_window(window, |_, w, cx| {
+            gpui_kit::component::WindowExt::close_all_dialogs(w, cx);
+            crate::part_studio::export::open_export_modal(what.into(), assembly, run, w, cx);
+        })
+        .unwrap();
+        draw(cx, window);
+        ruler.measure_hovered(cx, window, what, draw);
+    }
     ruler.assert_on_scale();
 }
 
@@ -599,5 +675,26 @@ fn a_dropdowns_list_stands_4_px_from_its_field(cx: &mut TestAppContext) {
         assert_eq!(list.left(), f.left(), "{id}");
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
+    }
+}
+
+/// The ⋯ of the empty Inspection panel is the small round-cornered button of the other panels, also while it is open.
+#[gpui::test]
+fn the_empty_inspection_panels_more_is_a_small_button(cx: &mut TestAppContext) {
+    if !in_theme("the_empty_inspection_panels_more_is_a_small_button") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "new-look-inspection-more");
+    let small = px(noshape_ui::t().size.sm.height);
+    for open in [false, true] {
+        m.view.update(cx, |v, cx| {
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Inspection);
+            v.ui.inspection_more = open;
+            cx.notify();
+        });
+        m.pointer.settle(cx, &m.view);
+        let at = VisualTestContext::from_window(m.window, cx).debug_bounds("insp-more").expect("the panel's more");
+        assert_eq!((at.size.width, at.size.height), (small, small), "open {open}");
     }
 }

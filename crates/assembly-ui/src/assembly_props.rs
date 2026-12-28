@@ -15,7 +15,7 @@ use noshape_ops::studio::{apply_part_values, set_part_properties, PartPropertyVa
 
 /// The dialogs' gray "?" help button (14 px, `#888`).
 pub(super) fn help_dot() -> Div {
-    crate::ui::help_mark(crate::theme::help_dot(0x888888))
+    crate::ui::help_mark(noshape_ui::role::icon_help_strong())
 }
 
 use crate::properties_dialog::parse_mass;
@@ -366,7 +366,7 @@ impl AssemblyView {
         Some(
             v_flex()
                 .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::narrow_form(d, 220.))
+                .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .text_color(pal.text)
                 // Esc from the expression (unedited: its field passes it on) closes the panel as anywhere else (live
                 // asm-menu-dynamic-suppression-edit-expression).
@@ -397,9 +397,9 @@ impl AssemblyView {
                 .child(
                     h_flex()
                         .w(noshape_ui::row_width(194.))
-                        .h(noshape_ui::md(26.))
-                        .child(div().w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
-                        .child(div().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).child(field)),
+                        .h(px(noshape_ui::setting_row(26.)))
+                        .child(div().w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field)),
                 )
                 .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
                 .into_any_element(),
@@ -1235,8 +1235,8 @@ impl AssemblyView {
                             .border_1()
                             .border_color(noshape_ui::role::accent_fill())
                             .bg(noshape_ui::role::accent_soft())
-                            .map(|d| noshape_ui::pane_picks(d, true))
-                            .child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Select origin/mate connector"))
+                            .map(|d| noshape_ui::pane_group(d, true))
+                            .child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Select origin/mate connector"))
                             .children(chip),
                     ),
                 )

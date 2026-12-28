@@ -171,6 +171,7 @@ impl AssemblyView {
                         .border_1()
                         .border_color(if picking { pal.accent } else { noshape_ui::role::border_subtle() })
                         .when(picking, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_soft())))
+                        .map(noshape_ui::line_box)
                         .cursor_pointer()
                         .child(crate::assets::icon("image", 16., cx))
                         .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.33)).text_color(if s.image.is_some() { noshape_ui::role::text_label() } else { noshape_ui::role::text_hint() }).child(s.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
@@ -186,7 +187,8 @@ impl AssemblyView {
                             .id("arefl-opposite")
                             .map(|d| noshape_ui::field_button(d, 3.))
                             .cursor_pointer()
-                            .when(s.opposite, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_band())))
+                            .when(!noshape_ui::floating() && s.opposite, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_band())))
+                            .map(|d| noshape_ui::pane_flip(d, s.opposite))
                             .tooltip(crate::ui::tooltip("Opposite direction"))
                             .child(crate::assets::icon("flip-circular-opposite", 20., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -252,18 +254,18 @@ impl AssemblyView {
         let row = |label: &'static str, value: String| {
             h_flex()
                 .h(noshape_ui::item_height(28.))
-                .gap_2()
+                .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(13.))
                 .child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
-        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(noshape_ui::text_step(13.)).child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(
                     div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(
                         Button::new("arefl-image")
                             .ghost()
@@ -289,14 +291,14 @@ impl AssemblyView {
                 );
                 body = body.child(row("Library", "Noshape images".into())).child(row("Type", "Environment maps".into())).child(image_row);
                 if let Some(preview) = self.env_preview(choice) {
-                    body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img(ImageSource::Render(preview)).w(px(240.)).h(px(120.))));
+                    body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img(ImageSource::Render(preview)).w(noshape_ui::spaced(240.)).h(noshape_ui::spaced(120.))));
                 }
                 body = body.child(div().flex_1()).child(h_flex().justify_center().pb(noshape_ui::spaced(6.)).child(button("arefl-select", "Select").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_environment(EnvImageRef::Library(choice), true, cx)))));
             }
             0 => {
                 let images: Vec<EnvImageRef> = self.document_images(cx).into_iter().filter(|i| query.is_empty() || i.name().to_lowercase().contains(&query)).collect();
                 if images.is_empty() {
-                    body = body.child(noshape_ui::empty_line(div().py_2().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in this document"));
+                    body = body.child(noshape_ui::empty_line(div().py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in this document"));
                 }
                 for (i, image) in images.into_iter().enumerate() {
                     body = body.child(
@@ -304,7 +306,7 @@ impl AssemblyView {
                             .id(SharedString::from(format!("arefl-doc-{i}")))
                             .h(noshape_ui::md(26.))
                             .px(noshape_ui::spaced(6.))
-                            .gap_2()
+                            .gap(noshape_ui::room(7.))
                             .text_size(noshape_ui::text_step(13.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
@@ -316,7 +318,7 @@ impl AssemblyView {
                 }
             }
             _ => {
-                body = body.child(noshape_ui::empty_line(div().py_2().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in other documents"));
+                body = body.child(noshape_ui::empty_line(div().py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in other documents"));
             }
         }
         Some(
@@ -324,7 +326,7 @@ impl AssemblyView {
                 .id("arefl-picker")
                 .occlude()
                 .w(noshape_ui::length::pane())
-                .h(px(558.))
+                .h(noshape_ui::text_line(558.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .child(
@@ -343,7 +345,7 @@ impl AssemblyView {
                                 .opacity(noshape_ui::whole(0.5))
                                 .cursor_pointer()
                                 .map(noshape_ui::page_cancel_box)
-                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000))))
+                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., noshape_ui::role::text_strong())))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(d) = &mut this.ui.reflection_dialog {
                                         d.picker = None;
@@ -352,7 +354,7 @@ impl AssemblyView {
                                 })),
                         ),
                 )
-                .child(h_flex().map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
+                .child(h_flex().map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body)
                 .into_any_element(),
         )

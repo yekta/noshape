@@ -7,6 +7,9 @@ use noshape_render::Projection;
 
 pub use noshape_app_core::view_cube::*;
 
+/// The camera menu's top below the cube's.
+const MENU_BELOW: f32 = 156.;
+
 impl PartStudioView {
     /// Animate to a cube cell's view (remembered for Previous view).
     pub(super) fn cube_click(&mut self, cell: CubeCell, cx: &mut Context<Self>) {
@@ -115,7 +118,7 @@ impl PartStudioView {
                 // corner, from the widget's painted origin.
                 // Live (part-studio/53): the menu's right border at the
                 // widget's right edge + 1.
-                let at = this.ui.cube_origin.map(|o| point(o.x + px(WIDGET_PX + 1.), o.y + px(156.))).unwrap_or_default();
+                let at = this.ui.cube_origin.map(|o| point(o.x + px(WIDGET_PX + 1.), o.y + px(MENU_BELOW))).unwrap_or_default();
                 let view = view.clone();
                 // One Esc closes the menu and an open Isolate / Make transparent with it (live2 hm1218-transp-c).
                 let panel = view.downgrade();

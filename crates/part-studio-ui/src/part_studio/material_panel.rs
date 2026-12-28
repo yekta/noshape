@@ -435,7 +435,7 @@ impl PartStudioView {
             h_flex().px(noshape_ui::spaced(5.)).h(px(noshape_ui::setting_row(26.))).gap(px(noshape_ui::row_gap(0.))).child(name).child(div().flex().flex_none().w(px(noshape_ui::t().dimension.left)).child(field))
         };
         // Live (assign-material-05): the name left, the numbers right-aligned.
-        let ro_value = |v: String, right: bool| div().flex_1().h(noshape_ui::md(26.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(3.)).flex().when(right, |d| d.justify_end()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(v);
+        let ro_value = |v: String, right: bool| div().flex_1().h(noshape_ui::md(26.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(3.)).flex().when(right, |d| d.justify_end()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).border_b_1().border_color(noshape_ui::seam(noshape_ui::role::border_subtle())).child(v);
         // 0 Library, 1 Custom, 2 Variable (live: 93 x 32 each).
         let tab = |id: &'static str, on: bool, which: u8, cx: &mut Context<Self>| {
             let name = ["Library", "Custom", "Variable"][usize::from(which)];
@@ -485,12 +485,12 @@ impl PartStudioView {
             let lib_items = libraries.iter().enumerate().map(|(i, n)| {
                 div()
                     .id(SharedString::from(format!("matlib-{i}")))
-                    .px(noshape_ui::spaced(6.))
+                    .px(noshape_ui::field_side(6.))
                     .py(noshape_ui::spaced(2.))
                     .text_size(noshape_ui::text_step(13.33))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
-                    .map(|d| noshape_ui::page_option(d, false, gpui_kit::rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff)))
+                    .map(|d| noshape_ui::page_option(d, false, noshape_ui::role::part_studio_criterion(), noshape_ui::role::text_on_accent()))
                     .child(n.clone())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(m) = &mut this.ui.material_panel {
@@ -545,7 +545,7 @@ impl PartStudioView {
                             .border_color(noshape_ui::role::border_control())
                             .cursor_pointer()
                             // Live (dom/dialog-assign-material): svg-icon-add-button, a 12 px "+" (2 px, #333).
-                            .map(noshape_ui::pane_button)
+                            .map(|d| noshape_ui::pane_push(d, true))
                             .child(crate::assets::icon("add-button", 20., cx))
                             .tooltip(crate::ui::tooltip("Add material library…"))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_add_material_library(window, cx))),
@@ -601,7 +601,7 @@ impl PartStudioView {
                             div()
                                 .id("mat-search-clear")
                                 .cursor_pointer()
-                                .map(|d| if noshape_ui::floating() { noshape_ui::take_out(d) } else { d.child(crate::ui::glyph("close", 12., pal.accent)) })
+                                .map(|d| if noshape_ui::floating() { crate::os_ui::query_x(d) } else { d.child(crate::ui::glyph("close", 12., pal.accent)) })
                                 .on_mouse_down(MouseButton::Left, cx.listener(move |_, _: &MouseDownEvent, window, cx| {
                                     s2.update(cx, |s, cx| s.set_value("", window, cx));
                                     cx.stop_propagation();
@@ -697,7 +697,7 @@ impl PartStudioView {
                     })
                     .collect();
                 // The list fits its rows, up to 200 px (live assign-material-04); in the new look it ends over the help sign.
-                let h = (n as f32 * f32::from(noshape_ui::lg(44.)) + 8.).min(noshape_ui::padded_side(200., 4.5 * f32::from(noshape_ui::lg(44.)) + 8.));
+                let h = (n as f32 * f32::from(noshape_ui::lg(44.)) + noshape_ui::padded_side(8., 10.)).min(noshape_ui::padded_side(200., 4.5 * f32::from(noshape_ui::lg(44.)) + 8.));
                 body = body.child(div().px(px(noshape_ui::padded_side(3., 5.))).child(div().id("mat-list").h(px(h)).py(noshape_ui::spaced(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::page_frame).bg(noshape_ui::role::surface_panel()).overflow_y_scroll().children(rows)));
             }
             match &picked {
@@ -724,7 +724,7 @@ impl PartStudioView {
                 .absolute()
                 // Live (dom/dialog-assign-material*.txt): 280x368 in every
                 // state, flush with the bottom of the graphics area.
-                .left(px(40.))
+                .left(noshape_ui::spaced(40.))
                 .bottom_0()
                 .map(|d| noshape_ui::padded(d, 280., 5.))
                 .h(noshape_ui::form_height(339.))
@@ -759,7 +759,7 @@ impl PartStudioView {
                 .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, 5.)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
-                .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::side_room(4.))).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))
+                .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::side_room(4.))).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_faint())))
                 .into_any_element(),
         )
     }

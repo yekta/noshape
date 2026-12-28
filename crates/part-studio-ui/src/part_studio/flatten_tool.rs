@@ -21,11 +21,6 @@ use std::sync::Arc;
 /// Export formats offered by "Show export controls".
 pub const EXPORT_FORMATS: [&str; 4] = ["PARASOLID", "STL", "DXF", "SVG"];
 
-/// Flattened sheet color (Onshape's green) and distortion colors.
-const SHEET: u32 = 0x6cc06c;
-const COMPRESSION: u32 = 0xe0201c;
-const TENSION: u32 = 0x2a5ce0;
-
 pub struct FlattenState {
     /// Active field: 0 faces, 1 rip edges, 2 origin, 3 flattened position.
     pub active: u8,
@@ -197,15 +192,16 @@ impl PartStudioView {
             let m = |s: u32| (ch(a, s) * (1.0 - t) + ch(b, s) * t).round() as u32;
             (m(16) << 16) | (m(8) << 8) | m(0)
         };
+        let look = &noshape_ui::t().part_studio;
         let sheet_colors: Vec<[u8; 4]> = (0..f.positions.len())
             .map(|i| {
-                let mut c = SHEET;
+                let mut c = look.sheet.hex();
                 if s.show_checker {
-                    c = if checker(f.flat[i]) { 0x202020 } else { 0xf4f4f4 };
+                    c = if checker(f.flat[i]) { look.checker_dark } else { look.checker_light }.hex();
                 }
                 if s.show_distortion {
                     let e = (f.strain[i] * 10.0 * s.distortion_scale).clamp(-1.0, 1.0);
-                    c = mix(c, if e < 0.0 { COMPRESSION } else { TENSION }, e.abs());
+                    c = mix(c, if e < 0.0 { look.compression } else { look.tension }.hex(), e.abs());
                 }
                 rgba(c)
             })
@@ -236,7 +232,7 @@ impl PartStudioView {
                 }
             }
             let pos: Vec<[f32; 3]> = f.positions.iter().zip(&vn).map(|(p, n)| f32v(*p + n.normalize_or_zero() * lift)).collect();
-            let colors: Vec<[u8; 4]> = f.flat.iter().map(|q| rgba(if checker(*q) { 0x202020 } else { 0xf4f4f4 })).collect();
+            let colors: Vec<[u8; 4]> = f.flat.iter().map(|q| rgba(if checker(*q) { look.checker_dark } else { look.checker_light }.hex())).collect();
             let normals3: Vec<[f32; 3]> = vn.iter().map(|n| f32v(n.normalize_or_zero())).collect();
             let mesh = up.upload_mesh_colored(&pos, &normals3, &vec![0; pos.len()], &colors, &f.indices);
             out.push(Instance::new(Drawable::Mesh(mesh)).per_primitive_color().with_color([1.0, 1.0, 1.0, 1.0]).unpickable().layer(7));
@@ -401,7 +397,7 @@ impl PartStudioView {
             });
             super::analysis_tools::panel_box(id, label, on, click)
         };
-        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
+        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
         let inputs: Vec<Entity<QuantityInput>> = s.inputs.iter().map(|(st, _)| st.clone()).collect();
         let (faces, rips) = (s.faces.clone(), s.rips.clone());
         let origin: Vec<Reference> = s.origin.iter().cloned().collect();
@@ -412,8 +408,8 @@ impl PartStudioView {
             .p(noshape_ui::spaced(4.))
             .gap(noshape_ui::spaced(6.))
             .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
-            .child(h_flex().gap_1().items_start().child(field(0, "Faces to flatten", faces, cx)).child(cs_button(0, cx)))
-            .child(h_flex().gap_1().items_start().child(field(1, "Rip edges", rips, cx)).child(cs_button(1, cx)))
+            .child(h_flex().gap(noshape_ui::room(3.5)).items_start().child(field(0, "Faces to flatten", faces, cx)).child(cs_button(0, cx)))
+            .child(h_flex().gap(noshape_ui::room(3.5)).items_start().child(field(1, "Rip edges", rips, cx)).child(cs_button(1, cx)))
             .child(check("fl-facets", "Show facets", facets, |s, v| s.show_facets = v, cx))
             .child(check("fl-edges", "Show edges", edges, |s, v| s.show_edges = v, cx))
             .child(check("fl-checker", "Show checkerboard", checker, |s, v| s.show_checker = v, cx));
@@ -435,7 +431,7 @@ impl PartStudioView {
             let v = view.clone();
             body = body
                 .child(
-                    h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))), move |mut m, _, _| {
+                    h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))).map(noshape_ui::choice_value).map(noshape_ui::line_box), move |mut m, _, _| {
                         for (i, name) in EXPORT_FORMATS.iter().enumerate() {
                             let v = v.clone();
                             m = m.item(OsMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {
@@ -457,7 +453,7 @@ impl PartStudioView {
             h_flex()
                 .pt(noshape_ui::spaced(2.))
                 .joined()
-                .gap_2()
+                .gap(noshape_ui::room(7.))
                 .child(Button::new("fl-run").label("Flatten").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run_flatten(cx))))
                 .when(export, |d| d.child(Button::new("fl-export-btn").label("Export").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.export_flattened(window, cx))))),
         );

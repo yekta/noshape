@@ -120,7 +120,7 @@ impl PartStudioView {
                     set(&mut st.borrow_mut(), i);
                     w.refresh();
                 });
-                div().mt(noshape_ui::spaced(4.)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(div().relative().mt(noshape_ui::spaced(5.)).child(field), || format!("field:{label}")))
+                div().mt(noshape_ui::spaced(4.)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(div().relative().mt(noshape_ui::under_label(5.)).child(field), || format!("field:{label}")))
             };
             let check = |k: usize, on: bool, set: fn(&mut Settings, bool)| {
                 let (st, keys) = (st.clone(), body_focus.clone());
@@ -136,7 +136,7 @@ impl PartStudioView {
                 .gap(px(0.))
                 .child(h_flex().gap(noshape_ui::spaced(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
                 // Live's runner names the File name by its label row, the rules link's text with it (s7).
-                .child(crate::ui_script::mark(div().relative().mt(noshape_ui::spaced(2.)).debug_selector(|| "fx-file".into()).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))), || "field:File name View export rules".into()))
+                .child(crate::ui_script::mark(div().relative().mt(noshape_ui::under_label(2.)).debug_selector(|| "fx-file".into()).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))), || "field:File name View export rules".into()))
                 .child(select("fx-format", "Format", strs(&FORMATS), s.dwg as usize, |s, i| {
                     s.dwg = i == 1;
                     s.version = if s.dwg { DEFAULT_DWG } else { DEFAULT_DXF };
@@ -166,7 +166,7 @@ impl PartStudioView {
                     // label holds both; Chrome hands a disabled select's click to the label): no list opens (live
                     // fields-exp377-face-dxf-3 s14).
                     .when(s.workspace_units, |d| {
-                        d.child(div().id("fx-units-off").absolute().inset_0().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgba(0x00000011)).occlude().on_click(move |_, w, cx| {
+                        d.child(div().id("fx-units-off").absolute().inset_0().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::part_studio_field_veil()).occlude().on_click(move |_, w, cx| {
                             off.borrow_mut().workspace_units = false;
                             w.focus(&keys, cx);
                             w.refresh();
@@ -180,7 +180,13 @@ impl PartStudioView {
             // A sketch or face has the first two (live sketch-row-menu-export-dxf).
             let shown = if flat { CHECKS.len() } else { 2 };
             for (k, set) in setters.into_iter().enumerate().take(shown) {
-                body = body.child(div().mt(px(if k == 0 { 9. } else { 12. })).child(check(k, s.checks[k], set)));
+                // The new look's rows have their own room between their boxes.
+                let above = match (k, noshape_ui::floating()) {
+                    (0, _) => 9.,
+                    (_, true) => 0.,
+                    (_, false) => 12.,
+                };
+                body = body.child(div().mt(noshape_ui::spaced(above)).child(check(k, s.checks[k], set)));
             }
             crate::ui_script::note_dialog(|| {
                 use serde_json::json;

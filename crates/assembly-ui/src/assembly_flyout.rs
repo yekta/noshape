@@ -39,8 +39,9 @@ pub struct MateFlyout {
 
 impl MateFlyout {
     /// The flyout's height: the header (`head_lines` lines) and the body's rows.
-    fn height(&self, head_lines: usize) -> f32 {
-        HEAD_H + HEAD_LINE * head_lines.saturating_sub(1) as f32 + if self.rows.is_empty() { 0. } else { self.rows.len() as f32 * ROW_H + 2. * PAD }
+    fn height(&self, head_lines: usize) -> Pixels {
+        let body = if self.rows.is_empty() { px(0.) } else { noshape_ui::item_height(ROW_H) * self.rows.len() as f32 + noshape_ui::spaced(PAD) * 2. };
+        noshape_ui::item_height(HEAD_H) + noshape_ui::text_line(HEAD_LINE) * head_lines.saturating_sub(1) as f32 + body
     }
 }
 
@@ -53,12 +54,12 @@ impl Render for MateFlyout {
         crate::ui_script::note_tooltip(&self.note);
         let ink = noshape_ui::role::text_primary();
         let check = |on: bool| {
-            div().size(px(13.)).flex_none().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_panel()).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).bg(gpui_kit::rgb(0x555555)))).map(|d| noshape_ui::check_read(d, on))
+            div().size(noshape_ui::glyph_step(13.)).flex_none().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_panel()).flex().items_center().justify_center().when(on, |d| d.child(div().size(noshape_ui::dot(7.)).bg(noshape_ui::role::assembly_dot()))).map(|d| noshape_ui::check_read(d, on))
         };
         let body = (!self.rows.is_empty()).then(|| {
-            div().py(px(PAD)).pl(px(BODY_X)).pr(px(PAD)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::tip_under).flex().flex_col().children(self.rows.iter().map(|r| match r {
+            div().py(noshape_ui::spaced(PAD)).pl(noshape_ui::tip_side(BODY_X)).pr(noshape_ui::tip_side(PAD)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::tip_under).flex().flex_col().children(self.rows.iter().map(|r| match r {
                 FlyRow::Text(t) => div()
-                    .h(px(ROW_H))
+                    .h(noshape_ui::item_height(ROW_H))
                     .w(px(FIELD_W))
                     .flex()
                     .items_center()
@@ -69,7 +70,7 @@ impl Render for MateFlyout {
                     .child(crate::ui::user_text(t.clone()))
                     .into_any_element(),
                 FlyRow::Value(name, value) => div()
-                    .h(px(ROW_H))
+                    .h(noshape_ui::item_height(ROW_H))
                     .w(px(FIELD_W))
                     .flex()
                     .items_center()
@@ -87,7 +88,7 @@ impl Render for MateFlyout {
                             .child(crate::ui::user_text(value.clone())),
                     )
                     .into_any_element(),
-                FlyRow::Check(t, on) => div().h(px(ROW_H)).flex().items_center().gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(14.)).child(check(*on)).child(t.clone()).into_any_element(),
+                FlyRow::Check(t, on) => div().h(noshape_ui::item_height(ROW_H)).flex().items_center().gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(14.)).child(check(*on)).child(t.clone()).into_any_element(),
             }))
         });
         // A name-only tip (an instance row's) is as wide as its text (live2 13:05: "Part 1 <1>" 63 wide).
@@ -103,12 +104,12 @@ impl Render for MateFlyout {
             .text_color(ink)
             .shadow(noshape_ui::control_shadow(1., 2., 0.2))
             .map(noshape_ui::tip_edge)
-            .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(noshape_ui::role::border_pane()).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
+            .child(div().min_h(noshape_ui::item_height(HEAD_H)).py((noshape_ui::item_height(HEAD_H) - noshape_ui::text_line(HEAD_LINE)) / 2.).px(noshape_ui::tip_side(PAD)).flex().items_center().whitespace_normal().bg(noshape_ui::role::border_pane()).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(noshape_ui::text_line(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
             .children(body);
         // (Bold runs ~6 % wider than the regular face text_width measures.)
         let head_lines = (crate::ui::text_width(window, &self.head, 12.) * 1.06 / (MAX_W - 2. * PAD)).ceil().max(1.) as usize;
         let a = self.anchor;
-        let at = point(a.right() + px(3.), a.center().y - px(self.height(head_lines) / 2.));
+        let at = point(a.right() + noshape_ui::spaced(3.), a.center().y - self.height(head_lines) / 2.);
         div().child(anchored().position(at).snap_to_window().child(content))
     }
 }

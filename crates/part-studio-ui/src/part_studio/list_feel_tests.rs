@@ -3348,3 +3348,24 @@ fn nothing_lights_behind_an_open_right_click_menu(cx: &mut TestAppContext) {
     }
     assert_eq!(wrong, Vec::<String>::new());
 }
+
+/// The fields of Properties begin and end with their labels.
+#[gpui::test]
+fn in_the_new_look_properties_fields_are_as_wide_as_their_labels(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_properties_fields_are_as_wide_as_their_labels", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let l = studio(cx, "props-fields", 1.0);
+    l.right_click(cx, "part:Part 1");
+    let at = l.bounds(cx, "menu:Properties…").expect("Properties… in the menu").center();
+    l.press(cx, at, MouseButton::Left, NONE, 1);
+    draw(cx, l.window);
+    let label = l.bounds(cx, "meta-label").expect("a label");
+    let fields = noshape_ui_test_support::ruler::fields(cx, l.window, noshape_ui::typed_sides());
+    let fields: Vec<_> = fields.iter().filter(|f| (f.frame.left() - label.left()).abs() < px(16.)).collect();
+    assert!(fields.len() > 2, "{fields:?}");
+    for f in &fields {
+        assert_eq!(f.frame.left(), label.left(), "{f:?}, the label at {label:?}");
+    }
+    assert!(fields.iter().any(|f| f.frame.right() == label.right()), "{fields:?}, the label at {label:?}");
+}

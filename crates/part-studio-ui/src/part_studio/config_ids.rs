@@ -70,7 +70,7 @@ impl PartStudioView {
         // The keyboard moves into the dialog (not a panel cell behind it).
         id.update(cx, |s, cx| s.focus(window, cx));
         let dialog = cx.new(|_| FsIdsDialog { studio_name, input_name: inp.name.clone(), input_id: inp.id.clone(), default_display, others, id, options, on_confirm });
-        window.open_dialog(cx, move |d, _, _| d.w(noshape_ui::text_width(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
+        window.open_dialog(cx, move |d, _, _| d.w(noshape_ui::text_width(598.)).margin_top(noshape_ui::modal_from_top(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
     }
 
     /// Apply new ids: the configuration and the chosen values follow.
@@ -117,8 +117,8 @@ impl Render for FsIdsDialog {
         let errors = id_error(&new_id).is_some() || self.options.iter().any(|(_, _, st)| id_error(&st.read(cx).value()).is_some());
         // A duplicate only disables the button (live 10-20 n: no message).
         let can_confirm = self.duplicate(cx).is_none() && (id_change || option_change) && !errors;
-        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().when(noshape_ui::floating() && w > 200., |d| d.flex_grow(1.)).px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).map(noshape_ui::column_title).font_weight(noshape_ui::bold()).child(t.to_string());
         // An id cell: editable; while invalid only its tooltip says why (live
         // 10-20 n: no red text or border).
         // The focused cell has a blue outline (live 524).
@@ -128,14 +128,14 @@ impl Render for FsIdsDialog {
             let focused = st.read(cx).focus_handle(cx).is_focused(window);
             cell(300.)
                 .when(focused, |d| d.border_1().border_color(pal.accent))
-                .child(div().id(SharedString::from(format!("fsid-{}", st.entity_id()))).flex_1().when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e))).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33))))
+                .child(div().id(SharedString::from(format!("fsid-{}", st.entity_id()))).flex_1().when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e))).child(Input::new(st).appearance(false).when(noshape_ui::floating(), |field| field.px(px(0.))).text_size(noshape_ui::text_step(13.33))))
         };
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {
             let mut t = v_flex().border_l_1().border_t_1().border_color(grid).child(h_flex().child(head(200., name_head)).child(head(300., "Internal FeatureScript ID")));
             for (name, editor) in rows {
                 t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).child(crate::ui::user_text(name))).child(editor));
             }
-            v_flex().gap(noshape_ui::spaced(4.)).when(multiple, |d| d.child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).child(title.to_string()))).child(t)
+            v_flex().gap(noshape_ui::spaced(4.)).when(multiple, |d| d.child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::page_title).child(title.to_string()))).child(t)
         };
         let id_rows = vec![(self.input_name.clone(), id_cell(&self.id, cx).into_any_element())];
         let option_rows: Vec<(String, AnyElement)> = self.options.iter().map(|(_, name, st)| (name.clone(), id_cell(st, cx).into_any_element())).collect();
@@ -188,6 +188,7 @@ impl Render for FsIdsDialog {
                 v_flex()
                     .px(noshape_ui::spaced(16.))
                     .py(noshape_ui::spaced(12.))
+                    .joined()
                     .gap(noshape_ui::spaced(8.))
                     .border_t_1()
                     .border_color(os::modal_rule())

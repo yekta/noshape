@@ -151,7 +151,7 @@ impl PartStudioView {
             div()
                 .id(SharedString::from(format!("envp-tab-{i}")))
                 .flex_1()
-                .h(px(44.))
+                .h(noshape_ui::text_line(44.))
                 .px(noshape_ui::spaced(8.))
                 .flex()
                 .items_center()
@@ -174,17 +174,17 @@ impl PartStudioView {
         let row = |label: &'static str, value: String| {
             h_flex()
                 .h(noshape_ui::item_height(28.))
-                .gap_2()
+                .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(13.))
                 .child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
-        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(noshape_ui::text_step(13.)).child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))), move |mut m, _, _| {
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))).map(noshape_ui::choice_value).map(noshape_ui::line_box), move |mut m, _, _| {
                     for n in names.clone() {
                         let v = view.clone();
                         m = m.item(OsMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {
@@ -201,7 +201,7 @@ impl PartStudioView {
                 })));
                 body = body.child(row("Library", "Noshape images".into())).child(row("Type", "Environment maps".into())).child(image_row);
                 if let Some(img) = self.env_preview(choice) {
-                    body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img_source(img).w(noshape_ui::text_width(240.)).h(px(120.))));
+                    body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img_source(img).w(noshape_ui::text_width(240.)).h(noshape_ui::text_line(120.))));
                 }
                 body = body.child(div().flex_1()).child(
                     h_flex().justify_center().pb(noshape_ui::spaced(6.)).child(
@@ -212,10 +212,11 @@ impl PartStudioView {
                             .border_1()
                             .border_color(noshape_ui::role::border_picked())
                             .rounded(px(noshape_ui::t().radius.small))
+                            .when(noshape_ui::floating(), |d| d.flex().items_center().h(px(noshape_ui::t().size.control)).py_0())
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(13.))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
+                            .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
                             .child("Select")
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.choose_environment(EnvImageRef::Library(choice), cx))),
                     ),
@@ -224,7 +225,7 @@ impl PartStudioView {
             0 => {
                 let images: Vec<EnvImageRef> = self.document_images(cx).into_iter().filter(|i| query.is_empty() || i.name().to_lowercase().contains(&query)).collect();
                 if images.is_empty() {
-                    body = body.child(noshape_ui::empty_line(div().py_2().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in this document"));
+                    body = body.child(noshape_ui::empty_line(div().py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in this document"));
                 }
                 for (i, img) in images.into_iter().enumerate() {
                     body = body.child(
@@ -232,7 +233,7 @@ impl PartStudioView {
                             .id(SharedString::from(format!("envp-doc-{i}")))
                             .h(noshape_ui::md(26.))
                             .px(noshape_ui::spaced(6.))
-                            .gap_2()
+                            .gap(noshape_ui::room(7.))
                             .text_size(noshape_ui::text_step(13.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
@@ -251,17 +252,18 @@ impl PartStudioView {
                             .border_1()
                             .border_color(noshape_ui::role::border_picked())
                             .rounded(px(noshape_ui::t().radius.small))
+                            .when(noshape_ui::floating(), |d| d.flex().items_center().h(px(noshape_ui::t().size.control)).py_0())
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(13.))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
+                            .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
                             .child("Upload")
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.upload_environment(window, cx))),
                     ),
                 );
             }
             _ => {
-                body = body.child(noshape_ui::empty_line(div().py_2().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in other documents"));
+                body = body.child(noshape_ui::empty_line(div().py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("No images in other documents"));
             }
         }
         Some(
@@ -270,9 +272,9 @@ impl PartStudioView {
                 .occlude()
                 .absolute()
                 .top(px(0.))
-                .left(px(226.))
+                .left(noshape_ui::spaced(226.))
                 .w(noshape_ui::length::pane())
-                .h(px(558.))
+                .h(noshape_ui::text_line(558.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .child(
@@ -299,7 +301,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
+                .child(h_flex().map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body)
                 .into_any_element(),
         )

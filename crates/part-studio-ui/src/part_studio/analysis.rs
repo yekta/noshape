@@ -106,8 +106,8 @@ pub fn curvature_colors(bodies: &[BodyDisplay], (kind, palette, bounds): Curvatu
                 .map(|v| match v {
                     // Alpha 0: the part's own color.
                     None => [0, 0, 0, 0],
-                    Some(v) if bounds[0].is_some() && v < blo => rgba(0xcc5fc0),
-                    Some(v) if bounds[1].is_some() && v > bhi => rgba(0x6b3a14),
+                    Some(v) if bounds[0].is_some() && v < blo => rgba(super::thickness::BELOW),
+                    Some(v) if bounds[1].is_some() && v > bhi => rgba(super::thickness::ABOVE),
                     Some(v) => rgba(palette_color_in(&CURVATURE_PALETTES, palette, if bhi > blo { (v - blo) / (bhi - blo) } else { 0.5 })),
                 })
                 .collect();

@@ -120,6 +120,17 @@ struct Rows<'a> {
     query: &'a str,
 }
 
+/// A studio or variable of the list: 40 px high in Classic, from edge to edge.
+fn list_line<E: Styled>(row: E) -> E {
+    if noshape_ui::floating() { row.h(noshape_ui::md(32.)).mx(px(noshape_ui::t().row.side)) } else { row.h(noshape_ui::lg(40.)) }
+}
+
+/// Its fill, from `left` on in Classic.
+fn list_fill(left: f32) -> Div {
+    let place = div().absolute();
+    if noshape_ui::floating() { noshape_ui::row_fill(place) } else { place.left(noshape_ui::spaced(left)).top_0().bottom_0().right_0() }
+}
+
 fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars::ExternalStudio>, cx: &App, rows: &mut Vec<AnyElement>) {
     let Rows { doc, target, state, current, query } = *ctx;
     let pal = p();
@@ -173,12 +184,12 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                 // Live (dom/dialog-insert-variable-studio): 40 px rows; the
                 // expander at x 4, the 50x30 studio icon at x 30, the name
                 // (13.33 px, weight 300) at x 96.
-                .h(noshape_ui::lg(40.))
+                .map(list_line)
                 .flex_none()
-                .pl(noshape_ui::spaced(4.))
+                .pl(noshape_ui::tree_side(4., 0))
                 .pr(noshape_ui::spaced(4.))
                 .text_size(noshape_ui::text_step(13.33))
-                .font_weight(FontWeight::LIGHT)
+                .font_weight(noshape_ui::light())
                 .text_color(pal.text)
                 .cursor_pointer()
                 .relative()
@@ -192,24 +203,20 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                 // Live 159: the picked studio light blue from x 18 (not under
                 // the expander), no check mark.
                 .child(
-                    div()
-                        .absolute()
-                        .left(noshape_ui::spaced(18.))
-                        .top_0()
-                        .bottom_0()
-                        .right_0()
+                    list_fill(18.)
                         .when(whole, |d| d.bg(pal.accent_soft))
                         .when(!whole, |d| d.group_hover(SharedString::from(format!("ivs-row-{id}")), |d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))),
                 )
                 .child(
                     div()
                         .id(SharedString::from(format!("ivs-caret-{id}")))
-                        .w(px(10.))
+                        .w(noshape_ui::length::glyph_xs())
                         .h(noshape_ui::sm(22.))
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))
+                        .map(noshape_ui::tree_sign)
+                        .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
                         .on_click(move |_, window, cx| {
                             cx.stop_propagation();
                             let mut s = st.borrow_mut();
@@ -219,8 +226,8 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                             window.refresh();
                         }),
                 )
-                .child(div().ml(noshape_ui::spaced(16.)).w(noshape_ui::text_width(50.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("variable-studio", 30., cx)))
-                .child(div().ml(noshape_ui::spaced(16.)).flex_1().min_w_0().truncate().child(crate::ui::user_text(name)))
+                .child(div().ml(noshape_ui::spaced(16.)).w(noshape_ui::text_width(50.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().map(noshape_ui::tree_sign).child(crate::assets::icon("variable-studio", if noshape_ui::floating() { 20. } else { 30. }, cx)))
+                .child(div().ml(noshape_ui::tree_gap(16.)).flex_1().min_w_0().truncate().child(crate::ui::user_text(name)))
                 // A configured studio: [▦ ▾] opens its configuration box.
                 .when(!cfg.is_empty(), |d| {
                     let (st, key) = (state.clone(), cfg_key.clone());
@@ -300,30 +307,25 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                     h_flex()
                         .id(SharedString::from(format!("ivs-{id}-{n}")))
                         // Live: 40 px, the 20 px variable icon at x 80, the name at x 114.
-                        .h(noshape_ui::lg(40.))
+                        .map(list_line)
                         .flex_none()
-                        .pl(noshape_ui::spaced(80.))
+                        .pl(noshape_ui::tree_side(80., 2) + noshape_ui::tree_gap(0.))
                         .pr(noshape_ui::spaced(4.))
                         .text_size(noshape_ui::text_step(13.33))
-                        .font_weight(FontWeight::LIGHT)
+                        .font_weight(noshape_ui::light())
                         .text_color(pal.text)
                         .cursor_pointer()
                         .relative()
                         .group(SharedString::from(format!("ivs-var-{id}-{n}")))
                         // Live: the item (and its highlight) starts at x 40.
                         .child(
-                            div()
-                                .absolute()
-                                .left(px(40.))
-                                .top_0()
-                                .bottom_0()
-                                .right_0()
+                            list_fill(40.)
                                 .when(picked, |d| d.bg(pal.accent_soft))
                                 .when(!picked, |d| d.group_hover(SharedString::from(format!("ivs-var-{id}-{n}")), |d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))),
                         )
                         // Live (part-studio/158, dom/dialog-insert-variable-studio):
                         // "(x) width", the 20 px variable icon 14 px before the name.
-                        .child(div().flex_none().mr(noshape_ui::spaced(14.)).child(crate::assets::icon("variable", 20., cx)))
+                        .child(div().flex_none().mr(noshape_ui::tree_gap(14.)).child(crate::assets::icon("variable", 20., cx)))
                         .child(div().flex_1().truncate().child(n.clone()))
                         .on_click(move |_, window, cx| {
                             // Toggle one variable; over a whole-table pick it
@@ -392,7 +394,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                     .child(
                         h_flex()
                             .flex_1()
-                            .h(noshape_ui::item_height(26.))
+                            .h(noshape_ui::md(26.))
                             .border_b_1()
                             .border_color(noshape_ui::role::border_field())
                             .map(noshape_ui::input_box)
@@ -448,7 +450,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                 .border_color(noshape_ui::role::border_control())
                 .bg(crate::theme::p().panel)
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
                 .text_size(noshape_ui::text_step(14.))
                 .map(noshape_ui::pane_button)
                 .child("Generate")
@@ -667,6 +669,8 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                             .gap(noshape_ui::spaced(4.))
                             .text_size(noshape_ui::text_step(14.))
                             .font_weight(noshape_ui::medium())
+                            .map(noshape_ui::quiet_box)
+                            .map(noshape_ui::list_item)
                             .cursor_pointer()
                             .child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx))
                             .child(back)
@@ -719,6 +723,8 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                             .gap(noshape_ui::spaced(4.))
                             .text_size(noshape_ui::text_step(14.))
                             .font_weight(noshape_ui::medium())
+                            .map(noshape_ui::quiet_box)
+                            .map(noshape_ui::list_item)
                             .cursor_pointer()
                             .child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx))
                             .child(crate::ui::user_text(name))
@@ -753,7 +759,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     } else {
                         let chosen_mv = state.borrow().version.clone().unwrap_or_else(|| versions[0].microversion.to_string());
                         let label = versions.iter().find(|v| v.microversion.to_string() == chosen_mv).map(|v| v.label.clone()).unwrap_or_default();
-                        let mut vrow = h_flex().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).flex_wrap().text_size(noshape_ui::text_step(13.)).child(div().text_color(pal.text_muted).child("Version:"));
+                        let mut vrow = h_flex().joined().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).flex_wrap().text_size(noshape_ui::text_step(13.)).child(div().text_color(pal.text_muted).child("Version:"));
                         for v in &versions {
                             let (st, mv) = (state.clone(), v.microversion.to_string());
                             let on = mv == chosen_mv;
@@ -812,10 +818,10 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .pr(px(noshape_ui::side_room(5.)))
             .joined()
             .gap(noshape_ui::spaced(6.))
-            .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
+            .map(|d| noshape_ui::document_row_over_line(d, noshape_ui::side_room(0.), noshape_ui::role::surface_well()))
             // Drilled into a studio: ‹ back to the list (live 4-step4).
             .when(drilled, |d| {
-                d.child(div().id("ivs-drill-back").map(|d| crate::ui_script::mark(d, || "button:Back".into())).flex_none().cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(move |_, window, _| {
+                d.child(div().id("ivs-drill-back").map(noshape_ui::quiet_icon).map(|d| crate::ui_script::mark(d, || "button:Back".into())).flex_none().cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(move |_, window, _| {
                     st_back.borrow_mut().drilled = None;
                     window.refresh();
                 }))
@@ -825,7 +831,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     .flex_1()
                     .min_w_0()
                     .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(doc_name))
-                    .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(own_label)),
+                    .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(own_label)),
             )
             .child(square("ivs-create-version", "version", "Create version…", false).map(|d| crate::ui_script::mark(d, || "button:Create version…".into())).on_click(move |_, window, cx| crate::variable_hooks::create_version(doc_v.clone(), window, cx)))
             .child(square("ivs-version-graph", "version-graph", "Version graph", graph).map(|d| crate::ui_script::mark(d, || "button:Version graph".into())).on_click(move |_, window, _| {
@@ -838,7 +844,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .h(noshape_ui::lg(28.))
             .flex_none()
             .bg(crate::theme::p().panel)
-            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
+            .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()))
             .map(noshape_ui::list_header)
             .child(
                 // Red until a studio is picked (live: "… did not regenerate properly").
@@ -888,26 +894,26 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     }),
             );
         // Live: a 42 px search container (6 px above and below the box).
-        let search_row = div().flex_none().py(noshape_ui::spaced(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search Variable Studios".into())).child(
-            h_flex()
+        let search_row = div().flex_none().py(noshape_ui::line_room(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search Variable Studios".into())).child(
+            crate::os_ui::search_field(&search, h_flex()
                 .h(noshape_ui::item_height(30.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
                 .bg(crate::theme::p().panel)
                 .map(noshape_ui::input_box)
-                .child(gpui_kit::component::input::Input::new(&search).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(5.))),
+                .child(gpui_kit::component::input::Input::new(&search).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::typed_side(5.))), cx),
         );
-        let url_row = div().flex_none().py(noshape_ui::spaced(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
-            h_flex()
+        let url_row = div().flex_none().py(noshape_ui::line_room(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
+            crate::os_ui::search_field(&url, h_flex()
                 .h(noshape_ui::item_height(30.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
                 .bg(crate::theme::p().panel)
                 .map(noshape_ui::input_box)
-                .child(gpui_kit::component::input::Input::new(&url).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(5.)))
-                .child(div().px(noshape_ui::spaced(6.)).child(os::page_icon(os::GLYPH_SEARCH, 14., crate::theme::p().text_muted, cx))),
+                .child(gpui_kit::component::input::Input::new(&url).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::typed_side(5.)))
+                .child(div().px(noshape_ui::spaced(6.)).child(os::page_icon(os::GLYPH_SEARCH, 14., crate::theme::p().text_muted, cx))), cx),
         );
         let (doc_e, before_e) = (doc_c.clone(), before_c.clone());
         // The studios' rows (noted as they were built) after the search box, as `state.dialog`.
@@ -922,8 +928,8 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
         });
         dialog
             .w(noshape_ui::length::pane())
-            .margin_left(px(246.))
-            .margin_top(px(79.))
+            .margin_left(noshape_ui::form_place_in_window().x)
+            .margin_top(noshape_ui::form_place_in_window().y)
             .overlay(false)
             .close_button(false)
             .p_0()
@@ -941,9 +947,9 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             })
             .child(
                 v_flex()
-                    .h(px(581.))
+                    .h(noshape_ui::text_line(581.))
                     .child(header)
-                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
+                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
                     .when(!other, |d| d.child(document_row).child(search_row))
                     .when(other && state.borrow().document.is_none(), |d| d.child(url_row))
                     .child(
@@ -958,7 +964,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     )
                     // Live: a 22 px footer under a #eaeaea rule with the ? at the right.
                     .child(
-                        h_flex().h(px(22.)).flex_none().border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).justify_end().pr(px(noshape_ui::side_room(4.))).child(
+                        h_flex().h(noshape_ui::text_line(22.)).flex_none().border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).justify_end().pr(px(noshape_ui::side_room(4.))).child(
                             // Live: opens help "Variable Studios" (same from every tab).
                             div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                         ),
@@ -1067,7 +1073,7 @@ pub fn create_studio(doc: &Entity<DocModel>, element: TabId, cx: &mut App) {
 pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyElement {
     use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
     let pal = p();
-    let variant = ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(pal.panel_active.into()).shadow(false);
+    let variant = ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(pal.text.into()).hover(noshape_ui::button_pointed(pal.panel_hover)).active(noshape_ui::button_pointed(pal.panel_active)).shadow(false);
     let d1 = doc.clone();
     let any_studio = doc.read(cx).session.doc.tabs.iter().any(|t| matches!(t.content, TabContent::VariableStudio(_)));
     let (icon, label) = if any_studio { ("insert-variable", "Insert Variable Studio") } else { ("create-variable", "Create Variable Studio") };
@@ -1091,7 +1097,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .map(|d| crate::ui_script::mark(d, move || format!("caret:{label}")))
                 .custom(variant)
                 .h(noshape_ui::md(35.))
-                .w(px(26.))
+                .w(noshape_ui::length::caret_lg())
                 .rounded_r(noshape_ui::corner(5.25))
                 .rounded_l(gpui_kit::px(0.))
                 .border_1()
@@ -1107,7 +1113,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                             .item(crate::os_menu::OsMenuItem::new("Insert Variable Studio").icon_name("insert-variable").on_click(move |_, window, cx| open(d3.clone(), InsertTarget::Element(element), window, cx)))
                             .item(crate::os_menu::OsMenuItem::new("Create Variable Studio").icon_name("create-variable").on_click(move |_, _, cx| create_studio(&d2, element, cx)))
                     });
-                    crate::os_menu::open_anchored(point(e.position().x + px(13.), e.position().y - px(18.)), Anchor::BottomRight, menu, window, cx);
+                    crate::os_menu::open_over_pointer(e.position(), menu, window, cx);
                 }),
         )
         .into_any_element()
@@ -1191,7 +1197,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             let m = if k + 1 < n { m.item(crate::os_menu::OsMenuItem::new("Move down").on_click(move |_, _, cx| move_ref(&d2, target, studio_id, true, cx))) } else { m };
             m.item(crate::os_menu::OsMenuItem::new("Remove reference").on_click(move |_, _, cx| set_ref(&d3, target, studio_id, None, cx)))
         });
-            crate::os_menu::open_anchored(point(e.position().x + px(12.), e.position().y + px(12.)), Anchor::TopRight, menu, window, cx);
+            crate::os_menu::open_under_pointer(e.position(), menu, window, cx);
         });
     Some(
         v_flex()

@@ -46,24 +46,18 @@ pub(super) const LABEL_ASC_PX: f64 = 16.0 * 1.069;
 pub(super) const DIGIT_H: f64 = 0.714 / 1.069;
 /// The dimension line's gap on each side of its label.
 const LABEL_GAP_PX: f64 = 4.0;
-/// Hovered: the lines gold, the label on a tan box (live part-studio/41:
-/// lines (148,128,55), box (170,156,133), the text stays black).
-const HOVER_INK: u32 = 0x94803a;
-const HOVER_BOX: u32 = 0xaa9c85;
-
 /// A dimension's lines, its label's text and the box behind that.
 fn colors(hovered: bool) -> (u32, u32, u32) {
     use noshape_scene::palette;
-    if !view_look::new_look() {
-        let black = 0x000000;
-        return (if hovered { HOVER_INK } else { black }, black, HOVER_BOX);
+    let look = &palette::view().dimension;
+    let ink = look.shown.hex();
+    if !hovered {
+        return (ink, ink, look.shown_box.hex());
     }
-    if hovered {
-        let tile = view_look::tile(false, false, false, true);
-        return (palette::view().dimension.hover.hex(), tile.ink, tile.fill);
-    }
-    let ink = palette::view().dimension.driving.hex();
-    (ink, ink, HOVER_BOX)
+    // Classic (live part-studio/41): the lines gold, the label on a tan box, its text as before.
+    let tile = view_look::tile(false, false, false, true);
+    let (value, fill) = if view_look::new_look() { (tile.ink, tile.fill) } else { (ink, look.shown_box.hex()) };
+    (look.shown_hover.hex(), value, fill)
 }
 
 impl PartStudioView {

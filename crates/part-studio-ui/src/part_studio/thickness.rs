@@ -34,9 +34,11 @@ pub const PALETTES: [(&str, &[u32]); 8] = [
 
 /// Values below / above user bounds, and in-range values with "Dim color
 /// scale" (Onshape's legend).
-const BELOW: u32 = 0xcc5fc0;
-const ABOVE: u32 = 0x6b3a14;
+pub const BELOW: u32 = 0xcc5fc0;
+pub const ABOVE: u32 = 0x6b3a14;
 const DIMMED: u32 = 0xe3e3e3;
+/// A face without a value.
+const UNKNOWN: u32 = 0x9a9a9a;
 
 /// The curvature color map's Colors menu (Onshape help).
 pub const CURVATURE_PALETTES: [(&str, &[u32]); 4] = [
@@ -233,7 +235,7 @@ impl PartStudioView {
         let user = [t.bar.bounds[0].is_some(), t.bar.bounds[1].is_some()];
         let color = |v: Option<f64>| -> [u8; 4] {
             let c = match v {
-                None => 0x9a9a9a,
+                None => UNKNOWN,
                 Some(v) => {
                     let v = v * k;
                     if user[0] && v < lo {
@@ -332,7 +334,7 @@ impl PartStudioView {
                     palette_color_in(palettes(bar), b.palette, if hi > lo { (v - lo) / (hi - lo) } else { 0.5 })
                 }
             }
-            _ => 0x9a9a9a,
+            _ => UNKNOWN,
         };
         [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]
     }
@@ -398,7 +400,7 @@ impl PartStudioView {
         } else {
             Icon::new(IconName::Loader).with_size(noshape_ui::glyph_step(14.)).text_color(pal.accent).into_any_element()
         };
-        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap_2().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
+        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(7.)).px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
         Some(noshape_ui::progress_note(note).child(turning).child(msg).into_any_element())
     }
 
@@ -420,13 +422,13 @@ impl PartStudioView {
             Bar::Curvature => false,
         };
         let table = palettes(bar);
-        const BAR: f32 = 600.;
+        let look = &noshape_ui::t().color_scale;
         let view = cx.entity();
         type Items = Vec<(String, bool, Box<dyn Fn(&mut PartStudioView, &mut Context<PartStudioView>)>)>;
         let menu = |id: &'static str, label: String, items: Items| {
             let view = view.clone();
             let items: std::rc::Rc<Items> = std::rc::Rc::new(items);
-            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().child(h_flex().gap_2().child(label).child(Icon::new(IconName::ChevronDown).with_size(noshape_ui::glyph_step(10.)))), move |mut m, _, _| {
+            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().child(h_flex().gap(noshape_ui::spaced(7.)).child(label).child(Icon::new(IconName::ChevronDown).with_size(noshape_ui::glyph_step(10.)))), move |mut m, _, _| {
                 for k in 0..items.len() {
                     let (v, items2) = (view.clone(), items.clone());
                     m = m.item(OsMenuItem::new(items[k].0.clone()).checked(items[k].1).on_click(move |_, _, cx| v.update(cx, |this, cx| (items2[k].2)(this, cx))));
@@ -439,7 +441,7 @@ impl PartStudioView {
             table[palette.min(table.len() - 1)].0.to_string(),
             table.iter().enumerate().map(|(i, (name, _))| (name.to_string(), i == palette, Box::new(move |this: &mut Self, cx: &mut Context<Self>| this.set_bar(bar, cx, |b| b.palette = i)) as Box<dyn Fn(&mut Self, &mut Context<Self>)>)).collect(),
         );
-        let mut controls = h_flex().joined().gap(noshape_ui::spaced(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap_1().child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
+        let mut controls = h_flex().joined().gap(noshape_ui::spaced(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
         match bar {
             Bar::Thickness => {
                 let method = self.ui.thickness.as_ref().map_or(ThicknessMethod::RollingBall, |t| t.method);
@@ -464,7 +466,7 @@ impl PartStudioView {
                         let v = *v;
                         this.set_thickness(cx, |t| t.dim = v);
                     })))
-                    .child(h_flex().gap_1().child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
+                    .child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
             }
             Bar::Curvature => {
                 let kind = self.ui.curvature_map.as_ref().map_or(CurvatureKind::Gaussian, |c| c.kind);
@@ -484,7 +486,7 @@ impl PartStudioView {
                         })
                         .collect(),
                 );
-                controls = controls.child(h_flex().gap_1().child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
+                controls = controls.child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
             }
             Bar::Deviation => {
                 controls = controls.child(Checkbox::new("cb-dim").label("Dim color scale").checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -498,13 +500,13 @@ impl PartStudioView {
         let rgb_of = |c: u32| gpui_kit::rgb(c);
         // The gradient (or the dimmed bar) between the bounds.
         let segments: Vec<AnyElement> = (0..120).map(|i| div().flex_1().h_full().bg(rgb_of(if dim { DIMMED } else { palette_color_in(table, palette, (i as f64 + 0.5) / 120.0) })).into_any_element()).collect();
-        let per_px = (hi - lo) / BAR as f64;
+        let per_px = (hi - lo) / look.map as f64;
         let tick = |i: usize, cx: &mut Context<Self>| {
             div()
                 .id(SharedString::from(format!("cb-tick-{i}")))
-                .w(px(3.))
+                .w(px(look.tick))
                 .h(noshape_ui::md(30.))
-                .bg(gpui_kit::rgb(0x333333))
+                .bg(noshape_ui::role::color_scale_tick_ink())
                 .cursor(CursorStyle::ResizeLeftRight)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
                     cx.stop_propagation();
@@ -515,7 +517,7 @@ impl PartStudioView {
         };
         // Swatches for values beyond user bounds, labeled with the data extremes.
         let outside = |show: bool, color: u32, value: f64| {
-            div().when(show, |d| d.child(h_flex().gap_1().child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(8.)).h(noshape_ui::text_line(22.)).bg(rgb_of(color)))))
+            div().when(show, |d| d.child(h_flex().gap(noshape_ui::spaced(3.5)).child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(look.outside)).h(noshape_ui::text_line(22.)).bg(rgb_of(color)))))
         };
         let strip = h_flex()
             .items_end()
@@ -524,7 +526,7 @@ impl PartStudioView {
             .child(
                 h_flex()
                     .id(SharedString::from(format!("cb-map-{bar:?}")))
-                    .w(px(BAR))
+                    .w(px(look.map))
                     .h(noshape_ui::md(22.))
                     .children(segments)
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -543,11 +545,11 @@ impl PartStudioView {
             }
             h_flex()
                 .joined()
-                .gap_1()
+                .gap(noshape_ui::spaced(3.5))
                 .child(
                     div()
                         .id(SharedString::from(format!("cb-bound-{i}")))
-                        .text_color(gpui_kit::rgb(0x2b6cd4))
+                        .text_color(noshape_ui::role::color_scale_bound())
                         .underline()
                         .cursor_pointer()
                         .child(format!("{}{}", fmt_value(value), if user[i] { "*" } else { "" }))
@@ -557,15 +559,16 @@ impl PartStudioView {
                     d.child(
                         div()
                             .id(SharedString::from(format!("cb-reset-{i}")))
+                            .map(noshape_ui::line_icon)
                             .cursor_pointer()
                             .text_color(pal.text_muted)
-                            .child("↻")
+                            .child(crate::ui::written_sign("↻", pal.text_muted))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_bar(bar, cx, |b| b.bounds[i] = None))),
                     )
                 })
                 .into_any_element()
         };
-        let mut labels = h_flex().w(px(BAR + 6.)).justify_between().text_size(noshape_ui::text_step(12.)).font_family(noshape_ui::mono("monospace")).text_color(pal.text).child(label(0, lo, cx));
+        let mut labels = h_flex().w(px(look.map + 2. * look.tick)).justify_between().text_size(noshape_ui::text_step(12.)).font_family(noshape_ui::mono("monospace")).text_color(pal.text).child(label(0, lo, cx));
         for k in 1..5 {
             labels = labels.child(div().child(fmt_value(lo + (hi - lo) * k as f64 / 5.0)));
         }
@@ -574,7 +577,7 @@ impl PartStudioView {
         Some(
             div()
                 .absolute()
-                .top(px(8.) + offset.y)
+                .top(px(look.top) + offset.y)
                 .left_0()
                 .right_0()
                 .flex()
@@ -589,7 +592,7 @@ impl PartStudioView {
                         .px(noshape_ui::spaced(10.))
                         .py(noshape_ui::spaced(6.))
                         .rounded(px(noshape_ui::t().radius.small))
-                        .hover(|d| d.bg(hsla(0., 0., 1., 0.85)))
+                        .hover(|d| d.bg(noshape_ui::role::color_scale_hover()))
                         // Onshape's legend: grab, grabbing while it is moved.
                         .cursor(if moving { CursorStyle::ClosedHand } else { CursorStyle::OpenHand })
                         .child(controls)

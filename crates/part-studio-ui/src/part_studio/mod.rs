@@ -5006,10 +5006,10 @@ impl PartStudioView {
             return Vec::new();
         }
         let text = if self.edit.is_some() { "Select parameters to configure" } else { "Select sketches or features to configure" };
-        let veil = div().id("cfg-mode-veil").absolute().top_0().left_0().size_full().bg(noshape_ui::veil(gpui_kit::rgba(0xffffffbf))).occlude();
+        let veil = div().id("cfg-mode-veil").absolute().top_0().left_0().size_full().bg(noshape_ui::role::surface_veil()).occlude();
         let done = div()
             .id("cfg-mode-done")
-            .h(px(22.))
+            .h(noshape_ui::text_line(22.))
             .w(noshape_ui::text_width(52.))
             .flex()
             .items_center()
@@ -5021,7 +5021,7 @@ impl PartStudioView {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.))
             .text_color(p().text)
-            .map(noshape_ui::pane_button)
+            .map(|d| noshape_ui::pane_push(d, true))
             .child("Done")
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 // Done leaves the mode and closes the feature dialog.
@@ -5212,7 +5212,7 @@ impl PartStudioView {
             .border_color(noshape_ui::role::border_control())
             .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
-            .hover(|d| d.bg(pal.row_hover))
+            .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
             .text_size(noshape_ui::text_step(13.))
             .map(noshape_ui::pane_button)
             .child(crate::assets::icon("add-custom-features", 18., cx))
@@ -5245,7 +5245,7 @@ impl PartStudioView {
                 .border_color(noshape_ui::role::border_control())
                 .bg(noshape_ui::role::surface_panel())
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.row_hover))
+                .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
                 .text_size(noshape_ui::text_step(12.))
                 .map(noshape_ui::pane_button)
                 .child(format!("Restore to {branch}"))
@@ -5353,7 +5353,7 @@ impl PartStudioView {
                 let chain = studio.folder_chain(f.folder);
                 let depth = open_folder.iter().zip(&chain).take_while(|(a, b)| a == b).count();
                 let open = chain[..depth].iter().all(|c| studio.folder(*c).is_some_and(|fd| !self.folder_collapsed(fd)));
-                items.push(ListItem::Rollback(i, if open && filtered.is_none() { FOLDER_INDENT * depth as f32 } else { 0. }));
+                items.push(ListItem::Rollback(i, if open && filtered.is_none() { folder_indent(depth) } else { 0. }));
             }
             if filtered.as_ref().is_some_and(|set| !set.contains(&f.id)) {
                 if !std::mem::replace(&mut in_hidden_run, true) {
@@ -5369,12 +5369,12 @@ impl PartStudioView {
             for (depth, fid) in chain.iter().enumerate().skip(common) {
                 let ancestors_open = chain[..depth].iter().all(|a| studio.folder(*a).is_some_and(|fd| !self.folder_collapsed(fd)));
                 if let (Some(fd), true) = (studio.folder(*fid), ancestors_open || filtered.is_some()) {
-                    items.push(ListItem::Folder(FOLDER_INDENT * depth as f32, fd.clone()));
+                    items.push(ListItem::Folder(folder_indent(depth), fd.clone()));
                     if prompt_folder == Some(fd.id) {
                         items.push(ListItem::Prompt);
                     }
                     if i == bar_at && bar_in_folder == Some(fd.id) {
-                        items.push(ListItem::Rollback(i, FOLDER_INDENT * (depth + 1) as f32));
+                        items.push(ListItem::Rollback(i, folder_indent(depth + 1)));
                         bar_in_folder = None;
                     }
                 }
@@ -5384,17 +5384,17 @@ impl PartStudioView {
             if collapsed && editing_id != Some(f.id) && filtered.is_none() {
                 continue;
             }
-            items.push(ListItem::Feature(FOLDER_INDENT * chain.len() as f32, f.id));
+            items.push(ListItem::Feature(folder_indent(chain.len()), f.id));
             // Live (qa5 derived, part-studio/1582): an open Derived row lists
             // the sketches it brought in.
             if self.ui.derived_open.contains(&f.id) {
                 // Live (ui 10-22 b): one row per location's copy ("Sketch 1" twice).
                 for (k, (_, sk)) in self.display.derived_sketches.iter().filter(|(d, _)| *d == f.id).enumerate() {
-                    items.push(ListItem::DerivedSketch(FOLDER_INDENT * chain.len() as f32, *sk, k));
+                    items.push(ListItem::DerivedSketch(folder_indent(chain.len()), *sk, k));
                 }
                 // Live 11-02: a FeatureScript feature's planes ("Plane 1", "Plane 2").
                 for pl in self.display.planes.iter().filter(|p| matches!(p.reference, Reference::ConstructionPlane { feature, .. } if feature == f.id)) {
-                    items.push(ListItem::ConstructionPlane(FOLDER_INDENT * chain.len() as f32, pl.reference.clone()));
+                    items.push(ListItem::ConstructionPlane(folder_indent(chain.len()), pl.reference.clone()));
                 }
             }
             if prompt_anchor == Some(Some(f.id)) {
@@ -5497,7 +5497,7 @@ impl PartStudioView {
         // Default geometry. Filtered, the rows the query keeps stay and each
         // run of the others is one "..." row (live 10-27: ":hidden" lists
         // Top, Front and Right).
-        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::spaced(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
+        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_side(23., 1)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
         let mut dg_gap = false;
         for (label, r) in DEFAULT_GEOMETRY {
             let hidden = hidden_defaults.contains(&r);
@@ -5532,7 +5532,7 @@ impl PartStudioView {
                 row
                     .when((lit || self.ui.menu_ref.as_ref() == Some(&r)) && !selected, |d| d.bg(pal.row_hover))
                     .mr(px(noshape_ui::list_end()))
-                    .pl(noshape_ui::spaced(23.))
+                    .pl(noshape_ui::tree_side(23., 1))
                     // Live: the eye's center 19 px from the row's end.
                     .pr(noshape_ui::spaced(11.))
                     .group("dg-row")
@@ -5549,6 +5549,7 @@ impl PartStudioView {
                         let (v_eye, r_eye) = (view.clone(), r.clone());
                         let eye = div()
                             .id(SharedString::from(format!("dg-eye-{label}")))
+                            .map(|d| noshape_ui::row_icon(d, 16., 0.))
                             .cursor_pointer()
                             .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
                             .on_click(move |_, _, cx| {
@@ -5663,14 +5664,14 @@ impl PartStudioView {
                         .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).bottom(noshape_ui::spaced(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
                         .map(|d| self.rollback_line(d, true, |l| l.at_edge(), cx))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
-                        .child(div().absolute().left(noshape_ui::spaced(9.)).top(noshape_ui::spaced(2.)).bottom(noshape_ui::hairline()).w(noshape_ui::hairline()).bg(pal.border))
-                        .child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(5.)).bottom(noshape_ui::hairline()).w(px(9.)).h(noshape_ui::hairline()).bg(pal.border)))
+                        .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(9.)).top(noshape_ui::spaced(2.)).bottom(noshape_ui::hairline()).w(noshape_ui::hairline()).bg(pal.border)))
+                        .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(5.)).bottom(noshape_ui::hairline()).w(noshape_ui::spaced(9.)).h(noshape_ui::hairline()).bg(pal.border)))
                         .into_any_element(),
                 );
             }
         }
 
-        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::spaced(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
+        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_title(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
         // Live (qa4 r5 s8 (6), ui 10-25 c): rows in a folder are indented
         // 19 px per level, with a 1 px #d7d7d7 guide under each enclosing
         // folder's chevron (9 px in from its row).
@@ -5679,9 +5680,9 @@ impl PartStudioView {
             if indent <= 0. {
                 return row;
             }
-            let levels = (indent / FOLDER_INDENT).round() as usize;
-            let guides = (0..levels).map(|k| div().absolute().top_0().bottom_0().left(px(9. + FOLDER_INDENT * k as f32)).w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()));
-            let tick = last.then(|| noshape_ui::group_tick(div().absolute().bottom_0().left(px(5. + FOLDER_INDENT * (levels - 1) as f32)).w(px(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())));
+            let levels = (indent / folder_indent(1)).round() as usize;
+            let guides = (0..levels).map(|k| noshape_ui::list_guide(div().absolute().top_0().bottom_0().left(noshape_ui::spaced(9.) + px(folder_indent(k))).w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())));
+            let tick = last.then(|| noshape_ui::list_guide(div().absolute().bottom_0().left(noshape_ui::spaced(5.) + px(folder_indent(levels - 1))).w(noshape_ui::spaced(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())));
             div().relative().pl(px(indent)).child(row).children(guides).children(tick).into_any_element()
         };
         // Whether each item is the last of its folder: the next row (feature, folder, bar or "...") sits less deep.
@@ -5822,7 +5823,7 @@ impl PartStudioView {
                 for b in &bodies {
                     if noshape_model::interaction::filter_row(&self.ui.filter_query, &b.name, b.hidden) == Some(false) {
                         if !std::mem::replace(&mut gap, true) {
-                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::spaced(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("…").into_any_element());
+                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_side(23., 1)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("…").into_any_element());
                         }
                         continue;
                     }
@@ -5854,10 +5855,11 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("{key}-eye")))
+                                .map(|d| noshape_ui::row_icon(d, noshape_ui::glyph_step(12.25), 0.))
                                 .opacity(0.)
                                 .group_hover("section-head", |d| d.opacity(1.))
                                 .cursor_pointer()
-                                .child(svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size_3p5().text_color(pal.text_faint))
+                                .child(svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::glyph_step(12.25)).text_color(pal.text_faint))
                                 .tooltip(crate::ui::tooltip(format!("{} all {}", if all_hidden { "Show" } else { "Hide" }, title.to_lowercase())))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
@@ -5942,13 +5944,8 @@ impl PartStudioView {
                 .id(id)
                 .w(noshape_ui::text_width(30.))
                 .h(noshape_ui::md(26.))
-                .flex()
-                .items_center()
-                .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .cursor_pointer()
-                .when(on, |d| d.bg(pal.panel_active))
-                .hover(|d| d.bg(pal.panel_hover))
+                .map(|d| noshape_ui::icon_tool(d, true, on, [pal.panel_active, pal.panel_hover]))
                 .child(crate::assets::icon(icon, 20., cx))
         };
         let mut head: Vec<AnyElement> = config_box.into_iter().chain(contexts_section).collect();
@@ -5967,7 +5964,7 @@ impl PartStudioView {
                             // The input draws its italic placeholder itself, so the caret
                             // starts on it. Live (dom/caret-inputs.json): border 1 + padding 5,
                             // the caret 6 px from the box's outer edge (1 + 1 + 4 here).
-                            .child(gpui_kit::component::input::Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(4.)))
+                            .child(gpui_kit::component::input::Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::search_text(noshape_ui::spaced(4.))))
                             // A grey ⊗ clears the filter (live 564).
                             .when(!empty, |d| {
                                 d.child(
@@ -5997,7 +5994,7 @@ impl PartStudioView {
             h_flex()
                 .h(noshape_ui::md(30.))
                 .flex_none()
-                .pl(noshape_ui::spaced(4.))
+                .pl(noshape_ui::tree_title(4.))
                 .pr(noshape_ui::spaced(15.))
                 // Live (part-studio/94, 570): with failed features a red
                 // icon comes first (click: show only them) and the title
@@ -6010,12 +6007,14 @@ impl PartStudioView {
                         div()
                             .id("feature-errors")
                             .debug_selector(|| "feature-errors".into())
-                            .size(px(17.))
+                            .size(noshape_ui::glyph_step(17.))
                             .ml(noshape_ui::spaced(1.))
                             .mr(noshape_ui::spaced(9.))
                             .flex_none()
+                            // Its middle and the title in the rows' columns.
+                            .when(noshape_ui::floating(), |d| d.ml(px(-noshape_ui::t().space.xxs)).mr(px(noshape_ui::t().space.xs + noshape_ui::t().space.xxs)))
                             .cursor_pointer()
-                            .child(crate::assets::icon("regen-error", 17., cx))
+                            .child(crate::assets::icon("regen-error", f32::from(noshape_ui::glyph_step(17.)), cx))
                             .tip(crate::i18n::template("__errorCount__ feature(s) failed to regenerate", &[("errorCount", &errors.to_string())]), crate::ui::TipSide::Right)
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 let next = if this.ui.filter_query.trim() == ":errors" { "" } else { ":errors " };
@@ -6033,7 +6032,7 @@ impl PartStudioView {
                     let title = match &filtered_count {
                         // (Other languages: the translated title, truncated where it
                         // meets the icons, live "フィーチ…".)
-                        _ if errors > 0 && crate::ui::left_panel_w(self.tab) < crate::ui::left_panel_min_w() + 10. && crate::i18n::current() == crate::i18n::DEFAULT => "Features …".to_string(),
+                        _ if errors > 0 && !noshape_ui::floating() && crate::ui::left_panel_w(self.tab) < crate::ui::left_panel_min_w() + 10. && crate::i18n::current() == crate::i18n::DEFAULT => "Features …".to_string(),
                         Some(k) => format!("Features ({k} of {n_features})"),
                         None => format!("Features ({n_features})"),
                     };
@@ -6330,7 +6329,7 @@ impl PartStudioView {
                 let name = b.name.clone();
                 move || format!("part-band:{name}")
             })
-            .pl(noshape_ui::spaced(23.))
+            .pl(noshape_ui::tree_side(23., 1))
             .mr(px(noshape_ui::list_end()))
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
@@ -6385,11 +6384,11 @@ impl PartStudioView {
             // the revision in parentheses (if set), each ellipsised on its own; the eye stays at the right end.
             .when(show_props, |d| {
                 let props = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).cloned().unwrap_or_default();
-                let pill = |text: String, bg: u32, h: f32| {
-                    div().ml(noshape_ui::spaced(4.)).h(px(h)).pl(noshape_ui::spaced(4.)).pr(px(if bg == 0xeeeeee { 3. } else { 4. })).min_w_0().flex_shrink(1.).flex().items_center().rounded(noshape_ui::corner(3.)).bg(gpui_kit::rgb(bg)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::tag).child(div().truncate().child(crate::ui::user_text(text)))
+                let pill = |text: String, fill: Rgba, right: f32, h: f32| {
+                    div().ml(noshape_ui::spaced(4.)).h(px(h)).pl(noshape_ui::spaced(4.)).pr(noshape_ui::spaced(right)).min_w_0().flex_shrink(1.).flex().items_center().rounded(noshape_ui::corner(3.)).bg(fill).text_color(noshape_ui::role::text_primary()).map(noshape_ui::tag).child(div().truncate().child(crate::ui::user_text(text)))
                 };
-                d.when_some(props.part_number.filter(|t| !t.is_empty()), |d, t| d.child(pill(t, 0xd7d7d7, 20.)))
-                    .child(pill(props.meta.state.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| "In progress".into()), 0xeeeeee, 20.).debug_selector({
+                d.when_some(props.part_number.filter(|t| !t.is_empty()), |d, t| d.child(pill(t, noshape_ui::role::row_number(), 4., 20.)))
+                    .child(pill(props.meta.state.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| "In progress".into()), noshape_ui::role::surface_well(), 3., 20.).debug_selector({
                         let id = b.id.clone();
                         move || format!("part-state-{id}")
                     }))
@@ -6404,7 +6403,7 @@ impl PartStudioView {
                         move || format!("part-eye-{id}")
                     })
                     .map(|d| crate::ui_script::mark(d, || format!("button:eye-part:{}", b.name)))
-                    .mr(noshape_ui::spaced(9.))
+                    .map(|d| noshape_ui::row_icon(d, 16., noshape_ui::spaced(9.)))
                     .when(renaming, |d| d.hidden())
                     .when(!hidden, |d| crate::ui::hover_reveal(d, "part-row"))
                     .cursor_pointer()
@@ -6718,7 +6717,7 @@ impl PartStudioView {
     fn render_folder_prompt(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let Some(popup) = self.name_prompt(cx) else { return div().into_any_element() };
         // A zero-height box under the anchor row; the popup rises beside it.
-        div().relative().w_full().h_0().child(div().absolute().left_full().top(px(-26.)).size_0().child(deferred(anchored().snap_to_window().child(popup)).with_priority(5))).into_any_element()
+        div().relative().w_full().h_0().child(div().absolute().left_full().top(px(-crate::ui::row_h())).size_0().child(deferred(anchored().snap_to_window().child(popup)).with_priority(5))).into_any_element()
     }
 
     /// The popup itself: "Folder name", or "Rename" for a part.
@@ -6752,7 +6751,7 @@ impl PartStudioView {
                         cx.notify();
                     }))),
             )
-            .child(div().my(noshape_ui::spaced(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(6.))));
+            .child(div().my(noshape_ui::spaced(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(pal.accent).map(noshape_ui::input_box).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(6.))));
         Some(popup)
     }
 
@@ -6764,7 +6763,7 @@ impl PartStudioView {
         let selected = self.selection.contains(&r);
         crate::ui::tree_row(SharedString::from(format!("dsk-{id}-{copy}")), selected)
             // Live 1582: the sketch icon at x 66, the name at 86.
-            .pl(noshape_ui::spaced(23.))
+            .pl(noshape_ui::tree_side(23., 1))
             .mr(px(noshape_ui::list_end()))
             .pr(noshape_ui::spaced(11.))
             .child(div().flex_none().child(crate::ui::tree_icon(&feature_icon("sketch"), sk.hidden, cx)))
@@ -6803,9 +6802,9 @@ impl PartStudioView {
             .gap(noshape_ui::spaced(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(pal.text)
-            .bg(if selected { pal.accent_soft } else { gpui_kit::rgb(0xf0f0f0) });
+            .bg(if selected { pal.accent_soft } else { noshape_ui::role::row_plane() });
         crate::ui::with_list_row_tooltip(row, tip)
-            .pl(noshape_ui::spaced(23.))
+            .pl(noshape_ui::tree_side(23., 1))
             .mr(px(noshape_ui::list_end()))
             .pr(noshape_ui::spaced(11.))
             .group("cpl-row")
@@ -6816,6 +6815,7 @@ impl PartStudioView {
                 let v = view.clone();
                 let eye = div()
                     .id(SharedString::from(format!("cpl-eye-{key}")))
+                    .map(|d| noshape_ui::row_icon(d, 16., 0.))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(eye_tip))
                     .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
@@ -7138,7 +7138,8 @@ impl PartStudioView {
                         this.toggle_folder(id, cx);
                     })),
             )
-            .child(crate::ui::tree_icon("folder", suppressed || rolled_back, cx))
+            // Elsewhere its arrow is its sign, as Default geometry's: its name stands under the features'.
+            .when(!noshape_ui::floating(), |d| d.child(crate::ui::tree_icon("folder", suppressed || rolled_back, cx)))
             .child(match self.folder_renaming.as_ref().filter(|(fid, _, _)| *fid == id) {
                 Some((_, st, _)) => div().flex_1().child(gpui_kit::component::input::Input::new(st).xsmall().text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element(),
                 // Live 587, 590: "New folder (0)" — the name and its feature count;
@@ -7146,7 +7147,7 @@ impl PartStudioView {
                 // Live (ui 10-25 c): the name 20 px after the folder glyph.
                 None => div()
                     .flex_1()
-                    .ml(noshape_ui::spaced(-2.))
+                    .when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(-2.)))
                     .truncate()
                     .when(suppressed, |d| d.italic().line_through().text_color(p().text_faint))
                     .when(rolled_back, |d| d.italic().text_color(p().text_rolled_back))
@@ -7193,10 +7194,10 @@ impl PartStudioView {
                 move |s, d: &FeatureDrag, _, _| match drop.get() {
                     _ if dragged_along && d.folder.is_none() => s,
                     // A folder that can't go in: a red line on the row's top edge, no box (live2 11-14).
-                    Some((f, 1)) if f == id && d.refused.contains(&id) => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(gpui_kit::rgb(0xd32f2f))),
+                    Some((f, 1)) if f == id && d.refused.contains(&id) => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(noshape_ui::role::row_refused())),
                     Some((f, 0)) if f == id => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(p().accent)),
                     Some((f, 2)) if f == id => noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent)),
-                    _ => noshape_ui::drop_into(s, |s| s.bg(gpui_kit::rgb(0xe0f0fb)).border_1().border_color(p().accent)),
+                    _ => noshape_ui::drop_into(s, |s| s.bg(noshape_ui::role::row_drop()).border_1().border_color(p().accent)),
                 }
             })
             .when_some(self.ui.folder_line.get().filter(|(f, ..)| *f == id && cx.has_active_drag() && noshape_ui::floating() && self.ui.feature_drop_x.get().is_some()), |d, (_, after, refused)| {
@@ -7500,8 +7501,6 @@ impl PartStudioView {
         // A new sketch's row has the badge and tooltip from its first free line on (live2 hm1221-userflow4 s16).
         let underdefined = self.edit.as_ref().is_some_and(|e| self.display.feature_state(e.dialog.read(cx).feature.id).is_some_and(|s| s.underdefined));
         let row = crate::ui::tree_row("editing-placeholder", true)
-            // Where the features' own rows start.
-            .when(noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(4.)))
             .debug_selector(|| "feature:new".into())
             .mr(px(noshape_ui::list_end()))
             .bg(pal.accent_soft)
@@ -7541,8 +7540,8 @@ impl PartStudioView {
             .h(px(crate::ui::row_h()))
             // Live (menus/rmb-ps-rollback-bar): x 45-234, `#c8d9e2` on hover,
             // tooltip "Rollback bar".
-            .pl(noshape_ui::spaced(5.))
-            .pr(noshape_ui::spaced(10.))
+            .pl(noshape_ui::list_room(5.))
+            .pr(noshape_ui::list_room(10.))
             .flex()
             .flex_none()
             .items_center()
@@ -7805,9 +7804,28 @@ impl PartStudioView {
         let swatch = self.sketch_swatch(id, cx);
         let has_plane = is_sketch || rc.planes.contains(&id);
         let plane_feature = f.type_id == "cPlane";
-        // Live (part-studio/495): the icon's ink starts at x 46, the name at 67.
+        // Live (qa5 derived, 1580–1582): a Derived feature that brought sketches has a ▸ before its icon; it lists them.
+        let fold = (self.display.derived_sketches.iter().any(|(d, _)| *d == f.id) || self.display.planes.iter().any(|p| matches!(p.reference, Reference::ConstructionPlane { feature, .. } if feature == f.id))).then(|| {
+        let open = self.ui.derived_open.contains(&f.id);
+        let fid = f.id;
+            div()
+                .id(SharedString::from(format!("feat-exp-{fid}")))
+                .flex_none()
+                // Live 1582: caret ink at x 44, icon at 66.
+                .w(noshape_ui::spaced(17.))
+                .map(noshape_ui::tree_fold)
+                .child(crate::ui::caret(open))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    cx.stop_propagation();
+                    if !this.ui.derived_open.remove(&fid) {
+                        this.ui.derived_open.insert(fid);
+                    }
+                    cx.notify();
+                }))
+        });
         let row = crate::ui::tree_row(SharedString::from(format!("feat-{}", f.id)), selected || editing)
-            .pl(noshape_ui::spaced(4.))
+            // Live (part-studio/495): the icon's ink starts at x 46, the name at 67.
+            .pl(noshape_ui::tree_side(4., 0))
             .mr(px(noshape_ui::list_end()))
             .pr(noshape_ui::spaced(11.))
             .when(self.row_hover_filled(id, cx) && !(selected || editing), |d| d.bg(pal.row_hover))
@@ -7816,7 +7834,7 @@ impl PartStudioView {
             // Rollback drop line (live part-studio/30): a small hollow blue
             // circle at its left end, shown while the bar is dragged over
             // (only built during a drag: its start redraws every row).
-            .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).top(px(-2.) + crate::ui::band_edge()).group_drag_over::<RollbackDrag>("feature-row", |s| s.visible())))
+            .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).top(noshape_ui::spaced(-2.) + crate::ui::band_edge()).group_drag_over::<RollbackDrag>("feature-row", |s| s.visible())))
             .map(|d| self.rollback_line(d, self.ui.feature_drop.get() == Some((i, true)), |l| l, cx))
             // The same dot on a feature drag's line, top or bottom edge (F33).
             .when(cx.has_active_drag() && !noshape_ui::floating(), |d| {
@@ -7825,11 +7843,11 @@ impl PartStudioView {
                     div()
                         .absolute()
                         .left(px(0.))
-                        .when(after, |d| d.bottom(px(-3.) + crate::ui::band_edge()))
-                        .when(!after, |d| d.top(px(-2.) + crate::ui::band_edge()))
-                        .size(px(6.))
+                        .when(after, |d| d.bottom(noshape_ui::spaced(-3.) + crate::ui::band_edge()))
+                        .when(!after, |d| d.top(noshape_ui::spaced(-2.) + crate::ui::band_edge()))
+                        .size(noshape_ui::dot(6.))
                         .rounded(noshape_ui::round())
-                        .border_2()
+                        .border(noshape_ui::strong_line())
                         .border_color(pal.accent)
                         // Live featurelist-gaps: rgb(202, 216, 237) inside the ring.
                         .bg(noshape_ui::role::surface_drop())
@@ -7844,27 +7862,7 @@ impl PartStudioView {
             .when(editing, |d| d.font_weight(crate::ui::edited_weight()))
             // Live 10-27 (`pending-regen`): edited while regeneration is paused.
             .when(self.row_ctx.pending.contains(&f.id), |d| d.font_weight(noshape_ui::bold()).italic())
-            // Live (qa5 derived, 1580–1582): a Derived feature that brought
-            // sketches has a ▸ before its icon; it lists them.
-            .when(self.display.derived_sketches.iter().any(|(d, _)| *d == f.id) || self.display.planes.iter().any(|p| matches!(p.reference, Reference::ConstructionPlane { feature, .. } if feature == f.id)), |d| {
-                let open = self.ui.derived_open.contains(&f.id);
-                let fid = f.id;
-                d.child(
-                    div()
-                        .id(SharedString::from(format!("feat-exp-{fid}")))
-                        .flex_none()
-                        // Live 1582: caret ink at x 44, icon at 66.
-                        .w(px(17.))
-                        .child(crate::ui::caret(open))
-                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                            cx.stop_propagation();
-                            if !this.ui.derived_open.remove(&fid) {
-                                this.ui.derived_open.insert(fid);
-                            }
-                            cx.notify();
-                        })),
-                )
-            })
+            .children(fold)
             .child(
                 div()
                     .relative()
@@ -7944,6 +7942,7 @@ impl PartStudioView {
                         .debug_selector(move || format!("feat-update-{id:?}"))
                         .map(|d| crate::ui_script::mark(d, || "button:Change version of linked document".into()))
                         .flex_none()
+                        .map(|d| noshape_ui::row_icon(d, 16., 0.))
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip("Change version of linked document"))
                         .child(crate::assets::icon("inserted-version-update", 16., cx))
@@ -7977,6 +7976,7 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id(SharedString::from(format!("feat-eye-{}", f.id)))
+                        .map(|d| noshape_ui::row_icon(d, 16., 0.))
                         .debug_selector({
                             let id = f.id;
                             move || format!("feat-eye-{id:?}")
@@ -8213,7 +8213,7 @@ impl PartStudioView {
                     cx.notify();
                 }
             }))
-            .drag_over::<FeatureDrag>(|s, _, _, _| s.bg(gpui_kit::rgb(0xe0f0fb)))
+            .drag_over::<FeatureDrag>(|s, _, _, _| s.bg(noshape_ui::role::row_drop()))
             // The drop line stays at its last spot while the pointer is off the list (live featurelist.json
             // drag_ghost_outside_list), so it follows the drop slot rather than the row under the pointer.
             .when(cx.has_active_drag() && self.ui.feature_drop_x.get().is_some() && self.ui.feature_drop.get().is_some_and(|(r, _)| r == i), |d| {
@@ -9005,7 +9005,7 @@ impl Render for SeparatorDrag {
 
 /// The rollback drop line's hollow dot at its left end (live part-studio/30), hidden until its row is dragged over.
 fn rollback_drop_dot(accent: gpui_kit::Rgba) -> gpui_kit::Div {
-    div().absolute().left(px(0.)).size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).border_2().border_color(accent).bg(noshape_ui::role::surface_panel()).invisible()
+    div().absolute().left(px(0.)).size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).border(noshape_ui::strong_line()).border_color(accent).bg(noshape_ui::role::surface_panel()).invisible()
 }
 
 #[derive(Clone)]
@@ -9022,7 +9022,7 @@ impl Render for RollbackDragPill {
         // (Over Default geometry the line is under the whole block: the new look's pill is above the pointer there.)
         let above = noshape_ui::floating() && self.1.upgrade().is_some_and(|v| v.read(cx).ui.rollback_drop_dg.is_some());
         let y = noshape_ui::pill_below(6.);
-        div().child(drag_pill(self.0 + point(px(10.), if above { -y - px(noshape_ui::t().size.control_small) } else { y })).child("Rollback bar"))
+        div().child(drag_pill(self.0 + point(PILL_BESIDE, if above { -y - px(noshape_ui::t().size.control_small) } else { y })).child("Rollback bar"))
     }
 }
 
@@ -9042,7 +9042,7 @@ struct FeatureDragPill(Point<Pixels>, SharedString);
 impl Render for FeatureDragPill {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         // Live (featurelist-1125): the rollback bar's pill with the name, at the pointer + (10, 5).
-        div().child(drag_pill(self.0 + point(px(10.), noshape_ui::pill_below(5.))).child(crate::ui::user_text(self.1.clone())))
+        div().child(drag_pill(self.0 + point(PILL_BESIDE, noshape_ui::pill_below(5.))).child(crate::ui::user_text(self.1.clone())))
     }
 }
 
@@ -9298,7 +9298,18 @@ pub(super) fn plane_text(text: &str) -> std::rc::Rc<PlaneText> {
 }
 
 /// A feature list level's indent (live qa4 r5 s8 (6): 19 px).
-const FOLDER_INDENT: f32 = 19.;
+fn folder_indent(levels: usize) -> f32 {
+    noshape_ui::tree_level(19. * levels as f32, levels)
+}
+
+/// How far beside the pointer a dragged row's name stands.
+const PILL_BESIDE: Pixels = px(10.);
+
+/// The Section view dialog's corner from the feature dialogs'.
+const SECTION_FROM_DIALOG: Point<Pixels> = Point { x: px(150.), y: px(100.) };
+
+/// How high the strip is that a drag of the line above the Parts list takes hold of.
+const PARTS_GRIP: Pixels = px(5.);
 
 /// A list item's indent (feature and folder rows in folders).
 fn item_indent(item: &ListItem) -> f32 {
@@ -9532,7 +9543,7 @@ impl PartStudioView {
         overlay.extend(self.render_flat_select_other(cx));
         // Live (10-27, 11-18 section-1118): the Section view dialog opens at (396, 179), 150 px right of and 100 px below
         // the feature dialogs' spot, not docked there.
-        let section_at = behaviors::feature_dialog_pos() + point(px(150.), px(100.));
+        let section_at = behaviors::feature_dialog_pos() + SECTION_FROM_DIALOG;
         overlay.extend(self.render_section_panel(cx).map(|e| div().absolute().left(section_at.x).top(section_at.y).size_full().debug_selector(|| "section-dialog-place".into()).child(crate::ui::moved_panel(e, self.ui.panels.get("ps-section"))).into_any_element()));
         // Value boxes at model points are drawn in the 3D frame
         // (NOSHAPE_GPUI_LABELS: as GPUI elements, for comparing).
@@ -10107,14 +10118,14 @@ impl Render for PartStudioView {
                                     // 200 px (5 px short of the panel border), the "Parts (N)" row
                                     // right under it; the drag target is 5 px around it.
                                     .child(
-                                        div().h(noshape_ui::hairline()).mr(px(noshape_ui::list_end())).flex_none().relative().bg(pal.border).child(
+                                        noshape_ui::list_split(div().mr(px(noshape_ui::list_end())).flex_none(), pal.border).child(
                                             div()
                                                 .id("parts-separator")
                                                 .absolute()
                                                 .left_0()
                                                 .right_0()
                                                 .top(noshape_ui::spaced(-2.))
-                                                .h(px(5.))
+                                                .h(PARTS_GRIP)
                                                 // Live: `div.os-splitter` is row-resize.
                                                 .cursor(CursorStyle::ResizeRow)
                                                 .on_drag(SeparatorDrag, |_, _, _, cx| cx.new(|_| SeparatorDrag)),
@@ -10142,7 +10153,7 @@ impl Render for PartStudioView {
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::feature_dialog::DialogResize>, _, cx| {
                                 let origin = behaviors::feature_dialog_pos();
                                 let p = e.event.position - e.bounds.origin - origin;
-                                let width = p.x.max(px(220.)).round();
+                                let width = p.x.max(px(noshape_ui::t().form.width)).round();
                                 let changed = this.ui.dialog_width != Some(width);
                                 this.ui.dialog_width = Some(width);
                                 if let Some(ed) = &this.edit {
