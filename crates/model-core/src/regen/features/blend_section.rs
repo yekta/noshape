@@ -1963,6 +1963,28 @@ fn concave_run_faces(shape: &Shape, faces: &[Shape], ef: &[Vec<u32>], edges: &[u
     Ok(None)
 }
 
+/// Whether a stretch of a round of size `r` is missing from `after`: an edge ends short of its corner by a tenth of the
+/// round, and the part gained or lost another volume than its mesh did. OCCT's checker lets such a body by
+/// (c2-surf-workshop-knifehandle's face at 1 mm: the round of a 26 degree edge missing over 104 of its 246 mm, one
+/// vertex's tolerance 85 mm). A loose corner alone is no fault (c2-duct-multipart, crash979-before-shell).
+pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> bool {
+    let gap = after.largest_end_gap();
+    if gap <= 0.1 * r || gap <= 2.0 * before.map_or(0.0, |b| b.largest_end_gap()) || after.count(ShapeType::Solid) == 0 {
+        return false;
+    }
+    let grown = |of: &dyn Fn(&Shape) -> Option<f64>| Some(of(after)? - before.map_or(Some(0.0), of)?);
+    let meshed = |part: f64| grown(&|s| Some(k::tessellate_closed(s, 0.05 * r * part, 0.2 * part).ok()?.volume()));
+    let (Some(own), Ok(area)) = (grown(&|s| s.volume().ok()), k::area_estimate(after)) else { return false };
+    let least = (1e-4 * r * area).max(if before.is_some() { 0.05 * own.abs() } else { 0.0 });
+    let Some(rough) = meshed(1.0).map(|m| (own - m).abs()).filter(|&off| off > least) else { return false };
+    // A mesh's own error shrinks with its deflection, a missing stretch doesn't.
+    let missing = meshed(0.25).map(|m| (own - m).abs()).is_some_and(|fine| fine > least && fine > 0.5 * rough);
+    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+        eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, volume off by {:.6} mm³ (at most {:.6}), missing {missing}", r * 1e3, gap * 1e3, rough * 1e9, least * 1e9);
+    }
+    missing
+}
+
 /// `f`, a Boolean of a round's tools, given up past the steps of work [`with_tools_work`] leaves it: lofted tools along a
 /// thread's or a loft's wall touch it all the way, and OCCT's cut took minutes to come out bad (c2-config-parts-screws,
 /// c2-loft-paths-guides). Without a bound it isn't counted: counted work runs on one thread, 3 times as long
@@ -3615,8 +3637,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if !shape.is_valid() || (sheet && shape.count(ShapeType::Shell) != 1) || (!sheet && shape.count(ShapeType::Solid) != 1) {
         return Err(fail("the result is not one valid solid"));
     }
-    let gap = shape.largest_end_gap();
-    if gap > 0.1 * spec.r1.max(spec.r2) && gap > 2.0 * body.shape.largest_end_gap() {
+    if stretch_missing(Some(&body.shape), &shape, spec.r1.max(spec.r2)) {
         return Err(fail("an edge of the round ends short of its corner"));
     }
     if !sheet && let Some((split, cuts, round)) = split_at_support_seams(&shape, &names, feature, scale)? {
