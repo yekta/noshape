@@ -375,10 +375,10 @@ impl DrawingEditor {
                 .relative()
                 .cursor_pointer()
                 .border_1()
-                .border_color(if on { pal.accent } else { gpui_kit::rgb(0xb0b0b0) })
-                .when(on, |e| e.bg(gpui_kit::rgb(0xe3f0fb)))
+                .border_color(if on { pal.accent } else { noshape_ui::role::drawing_anchor_line() })
+                .when(on, |e| e.bg(noshape_ui::role::drawing_anchor_on()))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .child(div().absolute().size(px(6.)).bg(if on { pal.accent } else { gpui_kit::rgb(0x808080) }).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
+                .child(div().absolute().size(noshape_ui::dot(6.)).bg(if on { pal.accent } else { noshape_ui::role::drawing_anchor_dot() }).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.revision_dlg {
                         d.corner = k;

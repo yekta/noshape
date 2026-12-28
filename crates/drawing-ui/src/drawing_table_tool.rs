@@ -31,7 +31,7 @@ pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: boo
         .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(p().accent)))
         .map(|e| noshape_ui::page_tile(e, on))
         .child(crate::ui::glyph("table", 20., ink))
-        .child(div().absolute().size(px(4.)).rounded(noshape_ui::round()).bg(ink).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
+        .child(noshape_ui::corner_dot(top, left, noshape_ui::spaced(2.)).bg(ink))
 }
 
 /// The open Table dialog.
@@ -143,10 +143,10 @@ impl DrawingEditor {
         // fields on a `#ddd` underline from x 77.
         let row = |label: &'static str, input: &Entity<InputState>| {
             h_flex()
-                .h(noshape_ui::item_height(28.))
+                .h(px(noshape_ui::line_row(28.)))
                 .pl(px(noshape_ui::padded_side(10., 6.)))
                 .child(div().w(noshape_ui::text_width(67.)).text_size(noshape_ui::text_step(12.)).child(label))
-                .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::item_height(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
+                .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::md(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                 .into_any_element()
         };
         let (title_row, header_row) = (d.title_row, d.header_row);
@@ -199,7 +199,7 @@ impl DrawingEditor {
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(noshape_ui::spaced(4.)).h(noshape_ui::sm(24.)).text_size(noshape_ui::text_step(12.)).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(noshape_ui::spaced(4.)).h(noshape_ui::sm(24.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
                 .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
                 .into_any_element(),
         )

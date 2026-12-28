@@ -168,7 +168,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(join(c)))
                 .map(|d| noshape_ui::page_swatch(d, join(c)))
                 .cursor_pointer()
-                .when(c == color, |d| d.child(crate::ui::glyph("check", 12., if dark { gpui_kit::white() } else { Hsla::from(gpui_kit::rgb(0x000000)) })))
+                .when(c == color, |d| d.child(crate::ui::glyph("check", 12., if dark { noshape_ui::role::text_on_accent() } else { noshape_ui::role::drawing_swatch_black() })))
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_note_color(c, w, cx)))
         };
         let group = |cells: &[u32], key: &str, cx: &mut Context<Self>| {
@@ -225,7 +225,7 @@ impl DrawingEditor {
             h_flex()
                 .gap(noshape_ui::spaced(2.))
                 .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child(label))
-                .child(div().w(px(w)).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))))
+                .child(div().w(px(w)).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::drawing_field_ink()))))
         };
         body = body
             .child(div().mt(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
@@ -236,7 +236,7 @@ impl DrawingEditor {
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("nc-custom-{i}")), c, cx));
         }
-        custom_row = custom_row.child(div().id("nc-add").size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("nc-add").size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);
@@ -244,15 +244,15 @@ impl DrawingEditor {
             });
         })));
         body = body.child(div().mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).child("Custom colors")).child(custom_row);
-        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))));
+        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help()))));
         Some(
             v_flex()
                 .id("dr-note-color")
                 .absolute()
                 // Over the colour button (B I U S: 4 × 32 px in; live drw-note-swatch-twice s14: 46 px under the
                 // Note panel's top, so a second click on the button lands in it).
-                .left(px(132.))
-                .top(px(46.))
+                .left(noshape_ui::spaced(132.))
+                .top(noshape_ui::spaced(46.))
                 .track_focus(&d.focus)
                 // (Before a field's own press: a press off the fields leaves the keyboard with the panel.)
                 .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| {

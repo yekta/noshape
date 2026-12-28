@@ -155,23 +155,23 @@ impl DrawingEditor {
         // #808080 inside the ruler's grey bar, the grey tail past it.
         let band_w = px_of(w).min(px(ruler_w));
         let mut ruler = div().id("note-ruler").relative().w(px(ruler_w)).h(noshape_ui::xs(20.)).bg(BAR).overflow_hidden();
-        ruler = ruler.child(div().absolute().top_0().left_0().h(noshape_ui::xs(20.)).w(band_w).border_1().border_color(noshape_ui::role::border_ruler()).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(noshape_ui::role::surface_panel())));
+        ruler = ruler.child(div().absolute().top_0().left_0().h(noshape_ui::xs(20.)).w(band_w).border_1().border_color(noshape_ui::role::border_ruler()).child(div().size_full().border_1().border_color(noshape_ui::role::drawing_ruler_line()).bg(noshape_ui::role::surface_panel())));
         // Ticks every 1/8 in, 4 px, and every 1/2 in, 10 px, centred, whatever the drawing's units (live2
         // recheck-1119: 13 / 53 px apart on a mm drawing).
         let step = 25.4 / 8.0;
         let mut n = 1;
-        while px_of(n as f64 * step) < band_w - px(2.) {
+        while px_of(n as f64 * step) < band_w - noshape_ui::spaced(2.) {
             let tall = n % 4 == 0;
             if tall || step as f32 * k >= 4.0 {
                 let h = if tall { 10. } else { 4. };
-                ruler = ruler.child(div().absolute().left(px_of(n as f64 * step)).top(px((20. - h) / 2.)).w(noshape_ui::hairline()).h(px(h)).bg(gpui_kit::rgb(0x404040)));
+                ruler = ruler.child(div().absolute().left(px_of(n as f64 * step)).top(px((20. - h) / 2.)).w(noshape_ui::hairline()).h(px(h)).bg(noshape_ui::role::drawing_ruler_tick()));
             }
             n += 1;
         }
         // Indents: first line (top), left and right (bottom); the box width.
         let marker = |x: Pixels, top: bool, glyph: &'static str| {
             // Kept inside the ruler: at an indent of 0 the markers sit at the band's ends (live2 recheck-1119).
-            let d = div().absolute().left((x - px(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(px(9.)).h(px(10.)).flex().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::border_ruler()).child(glyph);
+            let d = div().absolute().left((x - noshape_ui::spaced(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(noshape_ui::spaced(9.)).h(noshape_ui::text_line(10.)).flex().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::border_ruler()).child(glyph);
             if top { d.top(-noshape_ui::hairline()) } else { d.bottom(-noshape_ui::hairline()) }
         };
         ruler = ruler
@@ -186,26 +186,26 @@ impl DrawingEditor {
                 let at = |x: f32, y: f32| point(b.origin.x + px(x), b.origin.y + px(y));
                 for [tip, base] in [[0.5, 5.5], [13.5, 8.5]] {
                     for stroke in [false, true] {
-                        let mut pb = if stroke { PathBuilder::stroke(px(1.)) } else { PathBuilder::fill() };
+                        let mut pb = if stroke { PathBuilder::stroke(noshape_ui::hairline()) } else { PathBuilder::fill() };
                         pb.move_to(at(base, 0.5));
                         pb.line_to(at(tip, 4.));
                         pb.line_to(at(base, 7.5));
                         pb.close();
                         if let Ok(path) = pb.build() {
-                            window.paint_path(path, gpui_kit::rgb(if stroke { 0x2b2b2b } else { 0x808080 }));
+                            window.paint_path(path, if stroke { noshape_ui::role::drawing_ruler_grip() } else { noshape_ui::role::drawing_ruler_line() });
                         }
                     }
                 }
             },
         )
-        .w(px(14.))
-        .h(px(8.));
-        ruler = ruler.child(div().absolute().left(px_of(w) + px(4.)).top_0().bottom_0().flex().items_center().child(div().debug_selector(|| "note-width-handle".into()).child(handle)));
+        .w(noshape_ui::spaced(14.))
+        .h(noshape_ui::spaced(8.));
+        ruler = ruler.child(div().absolute().left(px_of(w) + noshape_ui::spaced(4.)).top_0().bottom_0().flex().items_center().child(div().debug_selector(|| "note-width-handle".into()).child(handle)));
         for (i, t) in st.tabs.iter().enumerate() {
             if dragging_off && dragged == Some(i) {
                 continue;
             }
-            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(noshape_ui::spaced(5.)).w(px(9.)).flex().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
+            ruler = ruler.child(div().absolute().left(px_of(t.pos) - noshape_ui::spaced(4.)).top(noshape_ui::spaced(5.)).w(noshape_ui::spaced(9.)).flex().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
         }
         // Bounds, and the drag's mouse moves / release anywhere in the window.
         let bounds = self.ruler.bounds.clone();

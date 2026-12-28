@@ -74,9 +74,6 @@ pub fn paste_entry(_cx: &App) -> Option<MenuEntry> {
 /// A View properties dropdown choice.
 type PropsAct = std::rc::Rc<dyn Fn(&mut ViewProps)>;
 
-/// A focused select's underline (live drawing/1047: 2 px rgb(27, 95, 170)).
-pub(crate) const FIRST_FIELD_LIT: u32 = 0x1b5faa;
-
 /// View properties dialog state.
 pub struct ViewProps {
     pub view: ViewId,
@@ -549,14 +546,14 @@ impl DrawingEditor {
         let (_, vertical) = self.rotate_to_edge?;
         let p = self.sheet_to_local(self.cursor);
         let (x, y) = (p[0] as f32, p[1] as f32);
-        let guide = gpui_kit::rgba(0xff00ff1f);
+        let guide = noshape_ui::role::drawing_guide();
         let line = if vertical { div().absolute().top_0().bottom_0().left(px(x)).w(noshape_ui::hairline()) } else { div().absolute().left_0().right_0().top(px(y)).h(noshape_ui::hairline()) };
         Some(
             div()
                 .absolute()
                 .size_full()
                 .child(line.bg(guide))
-                .child(div().absolute().left(px(x - 6.)).top(px(y - 8.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xff3f3f)).child("✕"))
+                .child(div().absolute().left(px(x - 6.)).top(px(y - 8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::drawing_banned()).child("✕"))
                 .into_any_element(),
         )
     }
@@ -671,7 +668,7 @@ impl DrawingEditor {
         if !self.first_lit {
             return b;
         }
-        b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT))
+        b.border_b_2().border_color(noshape_ui::role::drawing_focus())
     }
 
     /// View properties of several selected views (live drw2 10-21 j): the
@@ -939,8 +936,8 @@ impl DrawingEditor {
             let view = view.clone();
             let shown = current.clone();
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
-            let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(noshape_ui::item_height(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
-            let b = if lit && id == "vp-orient" { b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT)) } else { b };
+            let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(noshape_ui::md(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
+            let b = if lit && id == "vp-orient" { b.border_b_2().border_color(noshape_ui::role::drawing_focus()) } else { b };
             let b = noshape_ui::input_box(b);
             if !enabled {
                 return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
@@ -968,15 +965,15 @@ impl DrawingEditor {
             .map(|b| crate::ui_script::mark(b, move || format!("dropdown:{shown}")))
             .into_any_element()
         };
-        let field = |input: &Entity<InputState>| h_flex().h(noshape_ui::item_height(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).into_any_element();
+        let field = |input: &Entity<InputState>| h_flex().h(noshape_ui::md(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)))).into_any_element();
         // Multi-line (Enter starts a new line): a view label's Prefix / Suffix.
         // Prefix / Suffix: a boxed field three lines high (live workflows-1123 08 s16).
-        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
+        let area_field = |input: &Entity<TextareaState>| noshape_ui::tab_leaves(div()).min_h(noshape_ui::text_line(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
         // Reference block.
         let reference = h_flex()
             .gap(noshape_ui::spaced(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
-            .child(div().id("vp-ref-link").text_color(gpui_kit::rgb(0x0088cc)).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
+            .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
                 if let Some(tab) = source_tab {
                     crate::actions::request_activate_tab(tab, w, cx);
                 }
@@ -991,7 +988,7 @@ impl DrawingEditor {
         if self.out_of_date && self.doc.read(cx).session.viewing.is_some() {
             workspace.push_str(" (Drawing needed update when version was created)");
         }
-        let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_related()).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::drawing_badge).child(badge_text.clone());
+        let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_related()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::drawing_field_ink()).map(noshape_ui::page_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
             vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child("Multiple views selected.").into_any_element()]
         } else {
@@ -1007,10 +1004,10 @@ impl DrawingEditor {
         };
         // A named view's base view: its name, read-only (live drawing/1104).
         if let Some(n) = v.named_view.as_ref().filter(|_| multi.is_none()) {
-            rows.push(div().h(px(4.)).into_any_element());
+            rows.push(div().h(noshape_ui::spaced(4.)).into_any_element());
             rows.push(info_row("Named view", text(n.clone())));
         }
-        rows.push(div().h(px(6.)).into_any_element());
+        rows.push(div().h(noshape_ui::spaced(6.)).into_any_element());
         // View orientation (base views choose it; derived views show theirs).
         if let Some(cur) = props.orientation.filter(|_| multi.is_none()) {
             let cur_named = props.named.clone();
@@ -1089,7 +1086,7 @@ impl DrawingEditor {
                     None => "Follow parent".into(),
                 };
                 let field = select("vp-display", ds_label, ds_items, !follows);
-                rows.push(row("Display state", if missing { div().bg(noshape_ui::wrong(gpui_kit::rgb(0xfde8e1))).child(field).into_any_element() } else { field }));
+                rows.push(row("Display state", if missing { div().bg(noshape_ui::wrong(noshape_ui::role::drawing_missing())).child(field).into_any_element() } else { field }));
             }
         }
         // Scale: one combo ("1:1 (Sheet)" / "(Parent)" or a scale): type N:N
@@ -1139,7 +1136,7 @@ impl DrawingEditor {
                 menu
             })
         };
-        rows.push(row("Scale", h_flex().h(noshape_ui::item_height(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
+        rows.push(row("Scale", h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
         let check = |id: &'static str, t: &'static str, on: bool, f: fn(&mut ViewProps, bool), cx: &mut Context<Self>| {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);
@@ -1178,8 +1175,8 @@ impl DrawingEditor {
                     .justify_center()
                     .border_1()
                     .border_color(noshape_ui::role::border_frame())
-                    .map(noshape_ui::pane_button)
-                    .when(rev, |d| d.bg(gpui_kit::rgb(0xd4e8f8)))
+                    .map(|d| noshape_ui::pane_push(d, can_rotate && !rev))
+                    .when(rev, |d| d.bg(noshape_ui::role::drawing_turned()))
                     .when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5)))
                     .child(crate::assets::icon("rotation-reverse", 20., cx))
                     .when(can_rotate, |d| {

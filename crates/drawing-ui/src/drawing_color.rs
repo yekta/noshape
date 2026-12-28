@@ -195,21 +195,21 @@ impl DrawingEditor {
                     .gap(noshape_ui::spaced(6.))
                     .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(noshape_ui::role::border_strong()).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("Hex"))
-                    .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.))))
+                    .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.)).map(noshape_ui::kit_field)))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("R"))
-                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[0]).xsmall()))
+                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[0]).xsmall().map(noshape_ui::kit_number)))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("G"))
-                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[1]).xsmall()))
+                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[1]).xsmall().map(noshape_ui::kit_number)))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("B"))
-                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[2]).xsmall())),
+                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[2]).xsmall().map(noshape_ui::kit_number))),
             );
         // Custom colors, "+" saves the current one.
         let customs = self.drawing.props.custom_colors.clone();
         let mut custom_row = h_flex().joined().gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(12.)).mr(noshape_ui::spaced(4.)).child("Custom colors"));
         for (i, c) in customs.into_iter().enumerate() {
-            custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, 18., cx));
+            custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, f32::from(noshape_ui::xs(18.)), cx));
         }
-        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("cd-add").size(noshape_ui::xs(18.)).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);
@@ -244,11 +244,11 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .joined()
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::foot_gap(6.))
                                 .p(px(noshape_ui::side_room(10.)))
                                 .justify_end()
-                                .child(Button::new("cd-cancel").label("Cancel").ghost().small().h(noshape_ui::md(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(false, cx))))
-                                .child(Button::new("cd-ok").label("OK").primary().small().h(noshape_ui::md(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(true, cx)))),
+                                .child(Button::new("cd-cancel").label("Cancel").ghost().small().h(noshape_ui::md(21.)).map(noshape_ui::tall_button).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(false, cx))))
+                                .child(Button::new("cd-ok").label("OK").primary().small().h(noshape_ui::md(21.)).map(noshape_ui::tall_button).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(true, cx)))),
                         ),
                 )
                 .into_any_element(),

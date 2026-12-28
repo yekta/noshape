@@ -170,7 +170,7 @@ impl DrawingEditor {
             m.item(crate::os_menu::OsMenuItem::new("Export to CSV").on_click(move |_, w, cx| e.update(cx, |t, cx| t.export_inspection_list(false, w, cx))))
         });
         let ink = noshape_ui::role::text_primary();
-        let rule = gpui_kit::hsla(0., 0., 0., 0.1);
+        let rule = noshape_ui::role::drawing_grid_line();
         let section = |id: &'static str, label: &'static str, closed: bool, cx: &mut Context<Self>| {
             h_flex()
                 .id(id)
@@ -180,9 +180,11 @@ impl DrawingEditor {
                 .bg(noshape_ui::role::surface_bar())
                 .border_y_1()
                 .border_color(rule)
+                .text_size(noshape_ui::text_step(16.))
+                .map(noshape_ui::pane_fold)
                 .cursor_pointer()
-                .child(crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 12., ink))
-                .child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::bold()).text_color(ink).child(label))
+                .child(crate::ui::fold_arrow(!closed, crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 12., ink)))
+                .child(div().font_weight(noshape_ui::bold()).text_color(ink).child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if id == "it-datums" {
                         this.insp_table.datums_closed = !this.insp_table.datums_closed;
@@ -193,7 +195,7 @@ impl DrawingEditor {
                 }))
         };
         const COLS: [(&str, f32); 8] = [("Item", 87.), ("Sheet", 147.), ("Type", 147.), ("Units", 147.), ("Nominal value", 147.), ("Tolerance", 147.), ("Upper limit", 147.), ("Lower limit", 147.)];
-        let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(gpui_kit::rgb(0xf6f6f6))).child(text);
+        let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(noshape_ui::role::drawing_shape_off())).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
             let mut header = h_flex().h(noshape_ui::md(34.)).bg(noshape_ui::role::surface_bar()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink);
@@ -251,7 +253,7 @@ impl DrawingEditor {
                         .id((if key == "it-d" { "it-drow" } else { "it-crow" }, i))
                         .border_t_1()
                         .border_color(rule)
-                        .map(|d| noshape_ui::pane_line(d, on, noshape_ui::floating(), [gpui_kit::rgb(0xdbe9fb); 2]))
+                        .map(|d| noshape_ui::pane_line(d, on, noshape_ui::floating(), [noshape_ui::role::drawing_row_on(); 2]))
                     .when(on, |d| d.text_color(pal.accent))
                         // Cross-highlight: the row and its item on the sheet.
                         .on_hover(cx.listener(move |this, hovered: &bool, _, cx| {
@@ -272,7 +274,7 @@ impl DrawingEditor {
                 );
             }
             let width: f32 = COLS.iter().map(|c| c.1).sum();
-            div().id(key).mx(noshape_ui::spaced(1.)).overflow_x_scroll().border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).child(v_flex().min_w(px(width)).child(header).child(list)).into_any_element()
+            div().id(key).mx(px(noshape_ui::side_room(1.))).overflow_x_scroll().border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).child(v_flex().min_w(px(width)).child(header).child(list)).into_any_element()
         };
         let info = v_flex()
             .m(noshape_ui::spaced(5.))
@@ -282,10 +284,10 @@ impl DrawingEditor {
             .bg(noshape_ui::role::surface_info())
             .border_1()
             .border_color(noshape_ui::role::border_info())
-            .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(20.))
             .text_color(noshape_ui::role::text_info())
+            .map(noshape_ui::side_note)
             .child(div().font_weight(noshape_ui::bold()).child(DATUMS_EMPTY.0))
             .child(div().child(DATUMS_EMPTY.1));
         let chars_info = v_flex()
@@ -296,10 +298,10 @@ impl DrawingEditor {
             .bg(noshape_ui::role::surface_info())
             .border_1()
             .border_color(noshape_ui::role::border_info())
-            .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(20.))
             .text_color(noshape_ui::role::text_info())
+            .map(noshape_ui::side_note)
             .child(div().font_weight(noshape_ui::bold()).child(CHARS_EMPTY.0))
             .child(div().child(CHARS_EMPTY.1));
         let (dc, cc) = (self.insp_table.datums_closed, self.insp_table.chars_closed);
@@ -338,7 +340,7 @@ impl DrawingEditor {
         let chars_body = if chars.is_empty() { chars_info.into_any_element() } else { table(&chars, "it-c", cx) };
         v_flex()
             .size_full()
-            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(7.)).gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
+            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
             .child(
                 v_flex()
                     .id("it-scroll")
@@ -366,9 +368,11 @@ impl DrawingEditor {
                 .gap(noshape_ui::spaced(2.))
                 .bg(noshape_ui::role::surface_bar())
                 .border_y_1()
-                .border_color(gpui_kit::hsla(0., 0., 0., 0.1))
+                .border_color(noshape_ui::role::drawing_grid_line())
+                .text_size(noshape_ui::text_step(16.))
+                .map(noshape_ui::pane_fold)
                 .child(crate::ui::glyph("expander-down", 12., noshape_ui::role::text_primary()))
-                .child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(label))
+                .child(div().font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(label))
         };
         let mut models: Vec<String> = vec!["Current sheet".into(), "All models".into()];
         // The source tab behind each entry after the two fixed ones.
@@ -410,8 +414,8 @@ impl DrawingEditor {
         // Missing datums in Datums (Name), missing dimensions in
         // Characteristics (Type, Nominal Value, Tolerance, Upper / Lower
         // Limit; live request 1721), each grey with right-click › Show.
-        let mut datums = v_flex().child(header(&["Name"]));
-        let mut chars = v_flex().child(header(&["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"]));
+        let mut datums = v_flex().map(|d| noshape_ui::pane_tables(d, 0.)).child(header(&["Name"]));
+        let mut chars = v_flex().map(|d| noshape_ui::pane_tables(d, 0.)).child(header(&["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"]));
         // Their texts for the ui-parity runner: (datums', characteristics').
         let mut texts: (Vec<String>, Vec<String>) = Default::default();
         for r in &missing {
@@ -474,7 +478,7 @@ impl DrawingEditor {
         });
         v_flex()
             .size_full()
-            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(7.)).gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Model:")).child(model))
+            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Model:")).child(model))
             .child(section("Datums").mt(noshape_ui::spaced(5.)))
             .when(!rows.is_empty(), |d| d.child(datums))
             .child(section("Characteristics").mt(noshape_ui::spaced(5.)))
@@ -488,10 +492,10 @@ impl DrawingEditor {
                     .bg(noshape_ui::role::surface_info())
                     .border_1()
                     .border_color(noshape_ui::role::border_info())
-                    .map(noshape_ui::page_notice)
                     .text_size(noshape_ui::text_step(14.))
                     .line_height(noshape_ui::text_line(20.))
                     .text_color(noshape_ui::role::text_info())
+                    .map(noshape_ui::side_note)
                     .child(div().font_weight(noshape_ui::bold()).child(headline))
                     .children(message.1.map(|t| div().child(t))),
             )
@@ -535,10 +539,10 @@ impl DrawingEditor {
                     h_flex()
                         .h(noshape_ui::lg(39.))
                         .flex_none()
-                        .border_b(px(2.))
+                        .border_b(noshape_ui::strong_line())
                         .border_color(noshape_ui::role::border_pane_active())
                         .map(noshape_ui::page_title)
-                        .child(div().flex_1().text_center().text_size(noshape_ui::text_step(18.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::border_pane_active()).map(noshape_ui::centred_title).child(title)),
+                        .child(div().flex_1().px(noshape_ui::panel_side(0.)).text_center().text_size(noshape_ui::text_step(18.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::border_pane_active()).map(noshape_ui::centred_title).child(title)),
                 )
                 .child(div().flex_1().min_h_0().child(body))
                 .into_any_element(),

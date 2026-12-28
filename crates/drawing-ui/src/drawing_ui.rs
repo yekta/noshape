@@ -86,7 +86,7 @@ impl DrawingEditor {
                 "Title block (fields like {part.name}, {sheet.scale} allowed)",
                 inputs
                     .iter()
-                    .map(|(k, st)| h_flex().gap_2().child(div().w(noshape_ui::text_width(90.)).text_xs().text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide())).into_any_element())
+                    .map(|(k, st)| h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::text_width(90.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide()).map(noshape_ui::kit_field)).into_any_element())
                     .collect(),
             ),
         };
@@ -115,15 +115,16 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .p_3()
-                .gap_2()
+                .p(noshape_ui::room(10.5))
+                .joined()
+                .gap(noshape_ui::room(7.))
                 .bg(pal.panel_raised)
                 .border_1()
                 .border_color(pal.border_strong)
-                .rounded_md()
+                .rounded(noshape_ui::corner(5.25))
                 .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
-                .text_sm()
+                .text_size(noshape_ui::text_step(12.25))
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
@@ -131,7 +132,7 @@ impl DrawingEditor {
                 .child(
                     h_flex()
                         .joined()
-                        .gap_1()
+                        .gap(noshape_ui::room(3.5))
                         .map(|d| noshape_ui::inner_header(d, 12.))
                         .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold())).child(title))
                         .when(checkmark, |h| {
@@ -143,10 +144,10 @@ impl DrawingEditor {
                 .when(!checkmark, |v| v.child(
                     h_flex()
                         .joined()
-                        .gap_2()
+                        .gap(noshape_ui::foot_gap(7.))
                         .justify_end()
-                        .child(Button::new("dr-panel-cancel").label("Cancel").ghost().small().h(noshape_ui::md(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))
-                        .child(Button::new("dr-panel-ok").label("OK").primary().small().h(noshape_ui::md(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx)))),
+                        .child(Button::new("dr-panel-cancel").label("Cancel").ghost().small().h(noshape_ui::md(21.)).map(noshape_ui::tall_button).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))
+                        .child(Button::new("dr-panel-ok").label("OK").primary().small().h(noshape_ui::md(21.)).map(noshape_ui::tall_button).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx)))),
                 ))
                 .into_any_element(),
         )

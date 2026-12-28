@@ -38,6 +38,18 @@ const LABEL_RIGHT: f32 = 250.;
 const ROW_LEFT: f32 = 152.;
 const BOX: f32 = 50.;
 const ROW: f32 = 35.;
+/// Where the joint's picker stands in its row of fields; in the new look every single field stands under it.
+const PICKER: f32 = ROW_LEFT + 2. * (BOX + 2.);
+
+/// A row of fields, with room between it and the next.
+fn row_height() -> Pixels {
+    if noshape_ui::floating() { px(noshape_ui::t().size.control + noshape_ui::t().space.xs) } else { noshape_ui::md(ROW) }
+}
+
+/// The first of two settings in a line, as wide as it takes for the second to stand where the fields begin.
+fn first_width(inset: f32, own: f32) -> Pixels {
+    if noshape_ui::floating() { px(ROW_LEFT) - noshape_ui::spaced(inset) } else { noshape_ui::text_width(own) }
+}
 
 /// Weld dialog state.
 pub struct WeldDlg {
@@ -244,6 +256,22 @@ impl DrawingEditor {
         let check = |id: &'static str, label: &'static str, on: bool, enabled: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
             div().when(!enabled, |d| d.opacity(noshape_ui::greyed(0.45))).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
         };
+        // One of Stagger's two sides; the new look's mark stands before its name, as a checkbox's does.
+        let side = |id: &'static str, name: &'static str, on: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
+            let pick = set(std::rc::Rc::new(f), cx);
+            if !noshape_ui::floating() {
+                return v_flex().items_center().child(Radio::new(id).checked(on).on_click(pick)).child(name).into_any_element();
+            }
+            h_flex()
+                .id(id)
+                .h(noshape_ui::item_height(20.))
+                .gap(noshape_ui::check_gap(9.))
+                .cursor_pointer()
+                .child(noshape_ui::page_radio(on, div))
+                .child(name)
+                .on_click(move |_, w, cx| pick(&true, w, cx))
+                .into_any_element()
+        };
         // A 50 × 30 dropdown showing an icon (joints, spacers) or a name.
         let dropdown = |id: SharedString, icon: Option<String>, label: String, items: Vec<(Option<String>, String, bool, SetSpec)>| {
             let ed = ed.clone();
@@ -251,7 +279,7 @@ impl DrawingEditor {
             let btn = match icon {
                 // Live (icons2, weld-joint-*-raw): the icon 10 px from the box's
                 // left and the caret at +34 (10 px in from both sides).
-                Some(i) => btn.px(noshape_ui::spaced(10.)).child(crate::ui::glyph(&i, 20., ink)),
+                Some(i) => btn.px(if noshape_ui::floating() { px(noshape_ui::t().space.xs) } else { noshape_ui::spaced(10.) }).child(crate::ui::glyph(&i, 20., ink)),
                 None => btn.label(label),
             };
             btn.os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
@@ -275,9 +303,9 @@ impl DrawingEditor {
                 m
             })
         };
-        let boxed = |i: usize| div().w(px(BOX)).h(noshape_ui::md(30.)).child(Input::new(&inputs[i]).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small());
+        let boxed = |i: usize| div().w(px(BOX)).h(noshape_ui::md(30.)).child(Input::new(&inputs[i]).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field));
         // A labelled row: the label right-aligned before the control.
-        let row = |l: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(ROW)).child(div().w(px(LABEL_RIGHT)).pr(noshape_ui::spaced(8.)).flex().justify_end().text_size(noshape_ui::text_step(12.)).child(l)).child(body).into_any_element();
+        let row = |l: &'static str, body: AnyElement| h_flex().h(row_height()).child(div().w(px(if noshape_ui::floating() { PICKER } else { LABEL_RIGHT })).pr(noshape_ui::spaced(8.)).flex().justify_end().text_size(noshape_ui::text_step(12.)).child(l)).child(body).into_any_element();
         let no_spacer = s.spacer == JointSpacer::None;
         // One side's rows; `other`: above the line (listed outermost first).
         let side_rows = |other: bool| -> Vec<AnyElement> {
@@ -304,9 +332,9 @@ impl DrawingEditor {
                 div().w(px(BOX)).h(noshape_ui::md(30.)).flex().items_center().justify_center().children(picker_icon(joint).map(|i| crate::ui::glyph(&i, 20., noshape_ui::role::text_hint()))).into_any_element()
             };
             if joint == WeldJoint::None {
-                return vec![h_flex().h(noshape_ui::md(ROW)).pl(px(ROW_LEFT + 2. * (BOX + 2.))).child(picker).into_any_element()];
+                return vec![h_flex().h(row_height()).pl(px(PICKER)).child(picker).into_any_element()];
             }
-            let main = h_flex().h(noshape_ui::md(ROW)).pl(px(ROW_LEFT)).gap(noshape_ui::spaced(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
+            let main = h_flex().h(row_height()).pl(px(ROW_LEFT)).gap(noshape_ui::spaced(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
             let contours: Vec<(Option<String>, String, bool, SetSpec)> = WeldContour::ALL.iter().map(|&c| (None, c.name().to_string(), c == side.contour, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.contour = c } else { s.arrow.contour = c }) as SetSpec)).collect();
             let finishes: Vec<(Option<String>, String, bool, SetSpec)> = FINISHES.iter().map(|&(f, n)| (None, n.to_string(), side.finish == f, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.finish = f.into() } else { s.arrow.finish = f.into() }) as SetSpec)).collect();
             let c_label = if side.contour == WeldContour::None { String::new() } else { side.contour.name().to_string() };
@@ -335,6 +363,7 @@ impl DrawingEditor {
                 .justify_center()
                 .cursor_pointer()
                 .rounded(px(noshape_ui::t().radius.small))
+                .map(noshape_ui::quiet_icon)
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .tooltip(crate::ui::tooltip(if f == WeldFlag::Up { "Upper flag symbol" } else { "Lower flag symbol" }))
                 .child(crate::ui::glyph(if f == WeldFlag::Up { "weld-flag-up" } else { "weld-flag-down" }, 16., ink))
@@ -360,17 +389,17 @@ impl DrawingEditor {
         let middle = div()
             .relative()
             .w(px(WIDTH))
-            .h(px(84.))
-            .child(div().absolute().left(noshape_ui::spaced(11.)).top(px(0.)).w(noshape_ui::length::field_md()).h(px(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(px(60.))))
-            .child(div().absolute().left(noshape_ui::spaced(11.)).top(px(66.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
-            .child(div().absolute().left(px(153.)).top(px(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
-            .when(iso && !s.symmetric, |m| m.child(div().absolute().left(px(153.)).top(px(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
-            .child(div().absolute().left(px(405.)).top(px(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
+            .h(noshape_ui::spaced(66.) + noshape_ui::text_line(18.))
+            .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.))))
+            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
+            .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
+            .when(iso && !s.symmetric, |m| m.child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
+            .child(div().absolute().left(noshape_ui::spaced(405.)).top(noshape_ui::spaced(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
             .child(glyph_at(joint_icon(up_joint, false), 270. + st))
             .child(glyph_at(joint_icon(down_joint, true), 270. - st))
-            .child(div().absolute().left(px(453.)).top(noshape_ui::spaced(9.)).child(flag("weld-flag-up", WeldFlag::Up, cx)))
-            .child(div().absolute().left(px(451.)).top(px(34.)).child(check("weld-all", "All around", s.all_around, true, |s| s.all_around = !s.all_around, cx)))
-            .child(div().absolute().left(px(453.)).top(px(60.)).child(flag("weld-flag-down", WeldFlag::Down, cx)));
+            .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(9.)).child(flag("weld-flag-up", WeldFlag::Up, cx)))
+            .child(div().absolute().left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)).child(check("weld-all", "All around", s.all_around, true, |s| s.all_around = !s.all_around, cx)))
+            .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(60.)).child(flag("weld-flag-down", WeldFlag::Down, cx)));
         let upper = side_rows(true);
         let lower = side_rows(false);
         let flip_ok = !s.symmetric;
@@ -424,25 +453,25 @@ impl DrawingEditor {
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .pl(noshape_ui::spaced(6.))
-                                .child(div().w(noshape_ui::text_width(145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
+                                .child(div().w(first_width(6., 145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
                                 .when(iso, |r| r.child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx)))
-                                .when(!iso, |r| r.child(div().pr(noshape_ui::spaced(6.)).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
+                                .when(!iso, |r| r.child(div().pr(noshape_ui::spaced(6.)).when(noshape_ui::floating(), |d| d.w(px(PICKER - ROW_LEFT))).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
                         )
                         .child(
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .pl(noshape_ui::spaced(6.))
-                                .child(div().w(noshape_ui::text_width(149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
-                                .child(div().pt(noshape_ui::spaced(6.)).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
+                                .child(div().w(first_width(6., 149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
+                                .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.))).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
                         )
                         .when(s.stagger, |v| {
                             v.child(
                                 h_flex()
                                     .h(noshape_ui::lg(44.))
                                     .px(noshape_ui::spaced(20.))
-                                    .child(v_flex().items_center().child(Radio::new("weld-stagger-l").checked(!s.stagger_right).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.stagger_right = false), cx))).child("Left"))
-                                    .child(div().flex_1())
-                                    .child(v_flex().items_center().child(Radio::new("weld-stagger-r").checked(s.stagger_right).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.stagger_right = true), cx))).child("Right")),
+                                    .child(div().when(noshape_ui::floating(), |d| d.w(first_width(20., 0.))).child(side("weld-stagger-l", "Left", !s.stagger_right, |s| s.stagger_right = false, cx)))
+                                    .when(!noshape_ui::floating(), |d| d.child(div().flex_1()))
+                                    .child(side("weld-stagger-r", "Right", s.stagger_right, |s| s.stagger_right = true, cx)),
                             )
                         })
                         .children(upper)

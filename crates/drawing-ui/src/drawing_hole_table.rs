@@ -320,7 +320,7 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (The ui-parity runner's `{"dropdown": "<shown>"}`.)
             let mark = format!("dropdown:{label}");
-            let button = Button::new(id).accessibility_label(label.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(label)).ghost().xsmall().w(px(w)).h(noshape_ui::item_height(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            let button = Button::new(id).accessibility_label(label.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(label)).ghost().xsmall().w(px(w)).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -338,7 +338,7 @@ impl DrawingEditor {
         };
         // "Location precision" on one line (it wrapped at 70 px, walk 10-28).
         // Live drw-hole-table-properties: the label at 8 px, its field from 47 (Order) or right-aligned (precision, 85 px).
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::sm(28.)).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(28.))).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let precisions: Vec<(String, bool, Set)> = PRECISIONS.iter().map(|&(l, p)| (l.to_string(), d.precision == p, std::rc::Rc::new(move |d: &mut HoleTableDlg| d.precision = p) as Set)).collect();
         let precision_label = PRECISIONS.iter().find(|(_, p)| *p == d.precision).map(|(l, _)| l.to_string()).unwrap_or_default();
         // Sheet ▾ (live drawing-hole-table-dialog): a placed table moves to
@@ -357,7 +357,7 @@ impl DrawingEditor {
                 .ghost()
                 .xsmall()
                 .w(noshape_ui::text_width(148.))
-                .h(noshape_ui::item_height(25.))
+                .h(noshape_ui::md(25.))
                 .dropdown_caret(true)
                 .border_b_1()
                 .border_color(noshape_ui::role::border_divider())
@@ -508,7 +508,7 @@ impl DrawingEditor {
                 .child(views_box)
                 .child(row("Sheet", sheet_select))
                 .child(row("Order", select("hole-table-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, 148., orders).into_any_element()))
-                .child(div().px(px(noshape_ui::padded_side(9., 4.))).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).child("Select fixed corner"))
+                .child(div().px(px(noshape_ui::padded_side(9., 4.))).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
                 .child(h_flex().pl(px(noshape_ui::padded_side(12., 4.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
                 .into_any_element(),
         )
@@ -520,7 +520,7 @@ impl DrawingEditor {
     fn hole_views_box(&self, view_name: Option<String>, more: Vec<(ViewId, String, bool)>, first_origin: bool, editing: bool, cx: &mut Context<Self>) -> AnyElement {
         let Some(d) = self.hole_dlg.as_ref() else { return div().into_any_element() };
         let pal = p();
-        let (ink, muted, faint, line, blue_bg) = (noshape_ui::role::text_primary(), noshape_ui::role::text_label(), noshape_ui::role::border_control(), noshape_ui::role::border_frame(), gpui_kit::rgb(0xdbf1fa));
+        let (ink, muted, faint, line, blue_bg) = (noshape_ui::role::text_primary(), noshape_ui::role::text_label(), noshape_ui::role::border_control(), noshape_ui::role::border_frame(), noshape_ui::role::drawing_picks_fill());
         let tip = "Select views of a common singular part";
         let Some(name) = view_name else {
             return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(noshape_ui::spaced(4.)).my(noshape_ui::spaced(2.)).px(noshape_ui::spaced(8.)).h(noshape_ui::sm(26.)).flex().items_center().border_1().border_color(pal.accent).bg(blue_bg).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(13.)).text_color(muted).child("Views").into_any_element();
@@ -547,7 +547,7 @@ impl DrawingEditor {
                 .when_some(caption, |e, c| e.child(div().pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child(c)))
                 .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_out))))
         };
-        let chevron = crate::ui::glyph(if editing { "chevron-right" } else { "chevron-down" }, 14., ink);
+        let chevron = crate::ui::fold_arrow(!editing, crate::ui::glyph(if editing { "chevron-right" } else { "chevron-down" }, 14., ink));
         let view_row = h_flex()
             .id("hole-table-views")
             .tooltip(crate::ui::tooltip(tip))
@@ -586,7 +586,7 @@ impl DrawingEditor {
             .border_1()
             .border_color(pal.accent)
             .when(editing || d.adding_view, |e| e.bg(blue_bg))
-            .map(|e| noshape_ui::pane_picks(e, editing || d.adding_view))
+            .map(|e| noshape_ui::pane_group(e, editing || d.adding_view))
             .child(div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child("Views"))
             .child(view_row);
         if !editing {
@@ -642,7 +642,7 @@ impl DrawingEditor {
                             .justify_center()
                             .border_1()
                             .border_color(line)
-                            .map(noshape_ui::pane_button)
+                            .map(|d| noshape_ui::pane_push(d, !on))
                             .when(on, |e| e.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                             .cursor_pointer()
                             .child(crate::assets::icon("flip-direction", 18., cx))

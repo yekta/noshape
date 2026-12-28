@@ -341,13 +341,13 @@ impl DrawingEditor {
         h_flex()
             .pl(px(noshape_ui::side_room(6.)))
             .pr(px(noshape_ui::side_room(2.)))
-            .pt(noshape_ui::spaced(6.))
+            .pt(noshape_ui::line_room(6.))
             .joined()
             .gap(noshape_ui::spaced(5.))
-            .child(div().flex_1().min_w_0().child(Input::new(search).small().h(noshape_ui::md(30.)).text_size(noshape_ui::text_step(13.33)).focus_bordered(false).when(self.chooser.search_focused, |i| i.border_color(gpui_kit::rgb(0x3e94ff)))))
+            .child(div().flex_1().min_w_0().child(crate::os_ui::search_field(search, Input::new(search).small().h(noshape_ui::md(30.)).text_size(noshape_ui::text_step(13.33)).focus_bordered(false).when(self.chooser.search_focused, |i| i.border_color(noshape_ui::role::drawing_chooser_focus())).map(noshape_ui::kit_field), cx)))
             .child(
                 div().debug_selector(|| "dr-ch-sort".into()).map(|d| crate::ui_script::mark(d, || "button:Sort".into())).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(
-                    Button::new("dr-ch-sort").ghost().w(noshape_ui::text_width(30.)).h(noshape_ui::md(28.)).child(crate::assets::icon("tm-sort", 20., cx)).os_dropdown_menu("dr-ch-sort-dd", true, move |menu, _, _| {
+                    Button::new("dr-ch-sort").ghost().w(noshape_ui::text_width(30.)).h(noshape_ui::md(28.)).when(noshape_ui::floating(), |b| b.w(noshape_ui::md(28.))).map(noshape_ui::tall_button).child(crate::assets::icon("tm-sort", 20., cx)).os_dropdown_menu("dr-ch-sort-dd", true, move |menu, _, _| {
                         let (e1, e2) = (ed.clone(), ed.clone());
                         let pick = |e: Entity<Self>, desc: bool| {
                             move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
@@ -370,7 +370,7 @@ impl DrawingEditor {
         div()
             .id(SharedString::from(format!("dr-ch-cfg-exp-{id}")))
             .debug_selector(move || format!("dr-ch-cfg-exp-{id}"))
-            .w(px(14.))
+            .w(noshape_ui::spaced(14.))
             .h_full()
             .flex()
             .flex_none()
@@ -804,7 +804,7 @@ impl DrawingEditor {
             (false, Some(c)) => OTHER_SOURCES.get(c).map(|s| s.0).unwrap_or("Back"),
             _ => "Search results",
         };
-        let nav = |id: &'static str, icon: &'static str, tip: &'static str| div().id(id).size(noshape_ui::sm(22.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).cursor_pointer().hover(|d| d.bg(pal.row_hover)).child(crate::ui::glyph(icon, 14., pal.text)).tooltip(crate::ui::tooltip(tip));
+        let nav = |id: &'static str, icon: &'static str, tip: &'static str| noshape_ui::icon_tool(div().id(id).size(noshape_ui::sm(22.)).rounded(px(noshape_ui::t().radius.small)), true, false, [pal.row_hover; 2]).child(crate::ui::glyph(icon, 14., pal.text)).tooltip(crate::ui::tooltip(tip));
         h_flex()
             .px(px(noshape_ui::side_room(6.)))
             .py(noshape_ui::spaced(4.))
@@ -880,7 +880,7 @@ impl DrawingEditor {
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
-                    .child(div().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child("▲"))
+                    .child(div().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child(crate::ui::written_sign("▲", pal.text)))
                     .child(v_flex().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(r.name.clone()))).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_hint()).child(second)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.choose_external(key.clone(), tab, part.clone(), config.clone(), label.clone(), cx))),
             );
@@ -930,9 +930,10 @@ impl DrawingEditor {
         col = col.child(
             h_flex()
                 .m(noshape_ui::spaced(6.))
+                .mt(noshape_ui::line_room(6.))
                 .mx(px(noshape_ui::side_room(6.)))
-                .child(div().flex_1().children(self.chooser.url.as_ref().map(|s| Input::new(s).small())))
-                .child(div().id("dr-ch-other-search").w(noshape_ui::text_width(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
+                .child(div().flex_1().children(self.chooser.url.as_ref().map(|s| Input::new(s).small().map(noshape_ui::kit_field))))
+                .child(div().id("dr-ch-other-search").w(noshape_ui::text_width(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
         );
         let listing = self.chooser.other_query.clone().map(|q| (None, Some(q))).or_else(|| self.chooser.other_cat.map(|c| (Some(c), None)));
         let Some((cat, query)) = listing else {
@@ -950,8 +951,8 @@ impl DrawingEditor {
                 .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::side_room(6.)))
                 .gap(noshape_ui::spaced(4.))
-                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
-                .child(div().id("dr-ch-cat-back").cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .map(|d| noshape_ui::document_row_over_line(d, noshape_ui::side_room(0.), noshape_ui::role::surface_well()))
+                .child(div().id("dr-ch-cat-back").map(noshape_ui::quiet_icon).cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.chooser.other_cat = None;
                     this.chooser.other_query = None;
                     cx.notify();
@@ -1012,13 +1013,13 @@ impl DrawingEditor {
                     h_flex()
                         .flex_1()
                         .h(noshape_ui::text_line(22.))
-                        .px(noshape_ui::spaced(4.))
+                        .px(noshape_ui::field_side(4.))
                         .map(|d| if focused { d.border_b_2().border_color(noshape_ui::role::accent_fill()) } else { d.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())) })
                         .text_size(noshape_ui::text_step(12.))
                         .map(noshape_ui::line_box)
                         .text_color(noshape_ui::role::border_control())
                         .child(div().flex_1().child(value))
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(if focused { 0x555555 } else { 0xaaaaaa }))),
+                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if focused { noshape_ui::role::drawing_caret_on() } else { noshape_ui::role::drawing_caret() })),
                 )
         };
         v_flex()
@@ -1038,7 +1039,7 @@ impl DrawingEditor {
                     }))),
             )
             .child(
-                div().px(px(noshape_ui::side_room(4.))).py(noshape_ui::spaced(2.)).child(
+                div().px(px(noshape_ui::side_room(4.))).py(px(noshape_ui::row_gap(4.) / 2.)).child(
                     h_flex()
                         .id("die-insert")
                         .h(noshape_ui::md(26.))
@@ -1059,7 +1060,7 @@ impl DrawingEditor {
             .child(row("View orientation", "Front", false))
             .child(row("View scale", "", true))
             .child(row("View simplification", "Auto", false))
-            .child(h_flex().h(noshape_ui::md(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).child(noshape_ui::check_frame(div().size(px(12.)).border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(2.)), false)).child("Show sketch appearances"))
+            .child(h_flex().h(noshape_ui::md(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(noshape_ui::check_gap(6.)).text_size(noshape_ui::text_step(12.)).child(noshape_ui::check_frame(div().size(noshape_ui::glyph_step(12.)).border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(2.)), false)).child("Show sketch appearances"))
             .into_any_element()
     }
 
@@ -1213,7 +1214,7 @@ impl DrawingEditor {
                             .map(noshape_ui::list_item)
                             .hover(|d| d.bg(pal.row_hover))
                             .text_size(noshape_ui::text_step(13.33))
-                            .font_weight(FontWeight::LIGHT)
+                            .font_weight(noshape_ui::light())
                             .when(!inputs.is_empty(), |d| d.child(self.config_expander(id, open, cx)))
                             .child(thumb_sized(pic, 70., 40.))
                             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
@@ -1315,12 +1316,12 @@ impl DrawingEditor {
         }
         // A filter or search with no match leaves the list empty.
         if !any && !has_tabs {
-            list = list.child(div().p_2().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(if tab == 0 { "No Part Studios in this document." } else { "No assemblies in this document." }));
+            list = list.child(div().p(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(if tab == 0 { "No Part Studios in this document." } else { "No assemblies in this document." }));
         }
         // A search that matches nothing (live2 errors-1119-asmdrw: bold 12 px #333).
         let searched = self.chooser.search.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         if !any && has_tabs && tab == 0 && searched {
-            list = list.child(div().id("dr-ch-no-match").debug_selector(|| "dr-ch-no-match".into()).p_2().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(NO_SEARCH_MATCH));
+            list = list.child(div().id("dr-ch-no-match").debug_selector(|| "dr-ch-no-match".into()).p(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(NO_SEARCH_MATCH));
         }
         // Only the kinds the document has (live: Part Studios and Parts always).
         let mut present = F_STUDIOS | F_PARTS;
@@ -1344,7 +1345,7 @@ impl DrawingEditor {
         // Live (drawing/1394, dom/d2-picker-current): 30 px `os-button os-clear`
         // toggles 35 px apart; on = `os-active` (#eaeaea pressed in under a
         // #b6b6b6 top edge, as the assembly list's ≡).
-        let mut filters = h_flex().h(px(noshape_ui::setting_row(34.))).pl(px(noshape_ui::side_room(7.))).pr(px(noshape_ui::side_room(6.))).joined().gap(noshape_ui::spaced(5.));
+        let mut filters = h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::tools_side(px(noshape_ui::side_room(7.)))).pr(px(noshape_ui::side_room(6.))).joined().gap(noshape_ui::spaced(5.));
         for (i, (tip, icon)) in FILTERS.iter().enumerate() {
             if present & (1 << i) == 0 {
                 continue;
@@ -1362,7 +1363,7 @@ impl DrawingEditor {
                     .rounded(noshape_ui::corner(2.))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_tool(d, on, noshape_ui::role::surface_band()))
-                    .when(on && !noshape_ui::floating(), |d| d.border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(noshape_ui::hairline()).bg(gpui_kit::rgb(0xb6b6b6))))
+                    .when(on && !noshape_ui::floating(), |d| d.border_l_1().border_r_1().border_color(noshape_ui::rule(noshape_ui::role::drawing_bar())).child(div().absolute().top_0().left_0().right_0().h(noshape_ui::hairline()).bg(noshape_ui::role::drawing_tab_top())))
                     .child(crate::assets::icon(icon, 20., cx))
                     .tooltip(crate::ui::tooltip(*tip))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1393,7 +1394,7 @@ impl DrawingEditor {
                 }
             }))
             .w(noshape_ui::length::pane())
-            .max_h(px(582.))
+            .max_h(noshape_ui::text_line(582.))
             .flex_none()
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
@@ -1412,7 +1413,7 @@ impl DrawingEditor {
             )
             .child(
                 h_flex()
-                    .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.chooser.other = false;
                         this.ensure_sources(false, cx);
                         cx.notify();
@@ -1505,7 +1506,7 @@ impl DrawingEditor {
                 .py(noshape_ui::spaced(4.))
                 .joined()
                 .gap(noshape_ui::spaced(4.))
-                .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(px(12.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(place)))
+                .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(noshape_ui::text_line(12.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(place)))
                 // The drawing holds the keyboard under the modal: Esc gives it back to the drawing, not the search box (live
                 // ver-insert-create-version-esc).
                 .child(chooser_square("dr-ch-version", "version", "Create version…", false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -1599,9 +1600,9 @@ impl DrawingEditor {
         // (Select a Part Studio: 40 px right of the 210 px Custom table dialog, live dom 262.)
         let offset = match (&left, composite) {
             (Some(_), _) => 0.,
-            (None, true) if self.chooser.studio => 250.,
-            (None, true) => 214.,
-            (None, false) => crate::drawing_insert::insert_view_width() + 4.,
+            (None, true) if self.chooser.studio => 210. + f32::from(noshape_ui::card_gap(40.)),
+            (None, true) => noshape_ui::roomy_width(210., 4.) + f32::from(noshape_ui::card_gap(4.)),
+            (None, false) => crate::drawing_insert::insert_view_width() + f32::from(noshape_ui::card_gap(4.)),
         };
         Some(
             h_flex()
@@ -1610,7 +1611,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left() + offset))
                 .items_start()
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::card_gap(4.))
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
@@ -1629,7 +1630,7 @@ pub(crate) const NO_SEARCH_MATCH: &str = "No parts or sketches match current sea
 /// A studio row's expander (live iv-4, ch-5): a thin dark › or ⌄.
 fn chooser_chevron(open: bool) -> Div {
     let (name, size) = if open { ("ui-chevron-down", 10.) } else { ("ui-chevron-right", 14.) };
-    div().size(noshape_ui::length::glyph_md()).flex_none().flex().items_center().justify_center().child(crate::ui::glyph(name, size, noshape_ui::role::text_primary()))
+    div().size(noshape_ui::length::glyph_md()).flex_none().flex().items_center().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(name, size, noshape_ui::role::text_primary())))
 }
 
 fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App) -> Stateful<Div> {
@@ -1642,7 +1643,7 @@ fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: b
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(noshape_ui::role::border_divider())
-        .map(noshape_ui::pane_button)
+        .map(|d| noshape_ui::pane_push(d, !on))
         .cursor_pointer()
         .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
         .child(crate::assets::icon(icon, 20., cx))

@@ -57,13 +57,10 @@ fn split(name: SharedString, main: Button, caret: Button) -> Div {
     crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(noshape_ui::spaced(1.)).mr(noshape_ui::spaced(2.))
 }
 
-/// The running drawing tool's button (live drawing/20–22, 127: `#d1dde6`,
-/// hovered or not; the Part Studio's is `#eaeaea`).
-const ACTIVE_BG: Rgba = crate::theme::rgb_const(0xd1dde6);
-
-/// Classic only: the new look's running tools have one fill everywhere.
+/// The running drawing tool's button has a fill of its own in Classic, hovered or not (live drawing/20–22, 127); the new
+/// look's running tools have one everywhere.
 fn active_fill(button: Button, active: bool) -> Button {
-    if active && !noshape_ui::floating() { button.bg(ACTIVE_BG) } else { button }
+    if active && !noshape_ui::floating() { button.bg(noshape_ui::role::drawing_tool_on()) } else { button }
 }
 
 fn tb(id: &'static str, icon: &'static str, tip: &'static str, active: bool, run: impl Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>) + 'static) -> TbTool {
@@ -342,7 +339,7 @@ impl DrawingEditor {
                 div().id("tbh-dr-update").flex_none().on_hover(cx.listener(|this, on: &bool, window, cx| this.tool_hover("Update from this workspace (ctrl+q)", *on, window, cx))).child(crate::ui::tool_button("dr-update", "drawing-update", false, cx)
                     .w(cell())
                     .h(cell())
-                    .when(out_of_date, |b| b.bg(noshape_ui::role::border_warning()).border_2().border_color(noshape_ui::role::border_editing()))
+                    .when(out_of_date, |b| b.bg(noshape_ui::role::border_warning()).border(noshape_ui::strong_line()).border_color(noshape_ui::role::border_editing()))
                     .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::tip_delay()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

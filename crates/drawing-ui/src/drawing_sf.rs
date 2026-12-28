@@ -104,24 +104,24 @@ impl DrawingEditor {
         };
         let ed2 = ed.clone();
         let mut top = h_flex()
-            .gap_2()
+            .gap(noshape_ui::room(7.))
             .items_center()
-            .child(div().text_xs().text_color(pal.text_muted).child("Type"))
+            .child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Type"))
             .child(Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx)));
         // Live: no All around for the ISO types.
         if !kind.iso() {
             top = top.child(check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
         }
         top = top.child(check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx));
-        let cell = |e: &Entity<InputState>| Input::new(e).text_size(noshape_ui::text_step(13.33)).xsmall().w(noshape_ui::length::field_sm()).into_any_element();
+        let cell = |e: &Entity<InputState>| Input::new(e).text_size(noshape_ui::text_step(13.33)).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field).into_any_element();
         let cells = h_flex()
-            .gap_2()
+            .gap(noshape_ui::room(7.))
             .items_center()
-            .child(v_flex().gap_1().children(left.iter().map(cell)))
+            .child(v_flex().gap(noshape_ui::room(3.5)).children(left.iter().map(cell)))
             .child(div().text_size(noshape_ui::text_step(40.)).text_color(pal.text).child("√"))
-            .child(v_flex().gap_1().child(cell(input)).children(right.iter().map(cell)));
+            .child(v_flex().gap(noshape_ui::room(3.5)).child(cell(input)).children(right.iter().map(cell)));
         let bottom = h_flex()
-            .gap_2()
+            .gap(noshape_ui::room(7.))
             .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().map(noshape_ui::outlined).dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
             .child(Button::new("dr-sf-add").label("+").small().map(noshape_ui::outlined).tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let e = this.input("", window, cx);

@@ -59,7 +59,7 @@ impl DrawingEditor {
                 shown.borrow_mut().push(serde_json::json!({ "label": label, "kind": "checkbox", "value": on }));
                 let st = st.clone();
                 // Live 1358-dk-export-default: Chrome's own 13 px box at the fields' left edge, 7 px from its 14 px #333 label.
-                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(noshape_ui::spaced(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label));
+                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(noshape_ui::check_gap(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label));
                 crate::ui_script::mark(row, || format!("checkbox:{label}")).on_click(move |_, w, _| {
                     set(&mut st.borrow_mut(), !on);
                     w.refresh();
@@ -129,7 +129,7 @@ impl DrawingEditor {
                 body = body.child(check("ex-z", "Set z-height to zero and normals to positive", s.z_zero, |s, v| s.z_zero = v));
             }
             if !f.csv() {
-                body = body.child(div().pt(noshape_ui::spaced(8.)).child(check("ex-hide-insp", "Hide inspection items", s.hide_inspection, |s, v| s.hide_inspection = v)));
+                body = body.child(div().pt(noshape_ui::inset(8.)).child(check("ex-hide-insp", "Hide inspection items", s.hide_inspection, |s, v| s.hide_inspection = v)));
             }
             if f.cad() {
                 body = body.child(check("ex-offsheet", "Exclude off-sheet content", s.exclude_off_sheet, |s, v| s.exclude_off_sheet = v));

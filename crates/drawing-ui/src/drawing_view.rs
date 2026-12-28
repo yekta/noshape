@@ -33,7 +33,7 @@ use noshape_model::drawing::*;
 use noshape_model::regen::Regenerator;
 use noshape_render::renderer::Uploader;
 use noshape_render::worker::RenderJob;
-use noshape_render::{Camera, Drawable, Instance, LinesHandle, MeshHandle, PointsHandle, Projection as CamProjection, Scene, Style, state};
+use noshape_render::{Camera, Desk, Drawable, Instance, LinesHandle, MeshHandle, PointsHandle, Projection as CamProjection, Scene, Style, state};
 use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -127,6 +127,8 @@ pub(crate) fn sheet_marks() -> &'static crate::theme::SheetMarks {
 }
 /// A highlighted line's width, px: live's 2 px solid with an antialiased pixel each side.
 pub(crate) const LIT_LINE_PX: f32 = 3.0;
+/// The linear grey under which the ground round the paper counts as dark ([`dark_desk`]).
+const DARK_DESK: f32 = 0.1;
 
 /// The Note panel of a general table cell edited in place: its style (font,
 /// bold, italic, underline, strikethrough, alignments) and text height.
@@ -179,7 +181,7 @@ pub fn open_tool_menu(entries: &[MenuEntry], ed: &Entity<DrawingEditor>, e: &Cli
         let group = Bounds { origin: point(b.left() - tool, b.top()), size: size(b.size.width + tool, b.size.height) };
         return crate::os_menu::open_under(group, 0., false, menu, window, cx);
     }
-    let x = e.position().x - px(34.);
+    let x = e.position().x - noshape_ui::spaced(34.);
     crate::os_menu::open_anchored(point(x, px(crate::ui::navbar_h() + 36.)), Anchor::TopLeft, menu, window, cx);
 }
 
@@ -196,7 +198,7 @@ fn hover_after_menu(window: &mut Window) {
 
 /// Open a drawing panel's or list's right-click `menu` (its top edge 2 px under the pointer: dx 2442 (7)).
 pub fn open_drawing_menu(position: Point<Pixels>, menu: Entity<crate::os_menu::OsMenu>, window: &mut Window, cx: &mut App) {
-    crate::os_menu::open(position + point(px(0.), px(2.)), menu, window, cx);
+    crate::os_menu::open(position + point(px(0.), noshape_ui::spaced(2.)), menu, window, cx);
 }
 
 /// The sheet's right-click menu: its top 35 px above the pointer and its left edge 1 px right of it, so the pointer is
@@ -204,11 +206,11 @@ pub fn open_drawing_menu(position: Point<Pixels>, menu: Entity<crate::os_menu::O
 /// Where it fits there, its second row shows hovered, the pointer resting on it; a menu moved up to fit the window
 /// has none (live2 11-15 takes: eight menus at the pointer with row 2 lit, three moved with none).
 pub fn open_canvas_menu(position: Point<Pixels>, menu: Entity<crate::os_menu::OsMenu>, window: &mut Window, cx: &mut App) {
-    let at = position + point(px(1.), px(-35.));
+    let at = position + point(noshape_ui::hairline(), noshape_ui::spaced(-35.));
     // (Room down to the tab bar's top: live wf40 s57, a view's menu low in the sheet moved up, no row lit.)
     let fits = f32::from(at.y) + menu.read(cx).content_height() <= f32::from(crate::os_menu::menu_floor(window, position.y, cx));
     if fits {
-        menu.update(cx, |m, _| m.hover_at(px(35.)));
+        menu.update(cx, |m, _| m.hover_at(noshape_ui::spaced(35.)));
     }
     crate::os_menu::open(at, menu, window, cx);
 }
@@ -757,7 +759,7 @@ impl DrawingEditor {
                 cx.notify();
             });
         };
-        Some(div().absolute().top(px(8.)).left_0().right_0().flex().justify_center().child(crate::os_ui::message_bubble("dr-toast", self.toast_kind, text, close, cx)).into_any_element())
+        Some(div().absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(crate::os_ui::message_bubble("dr-toast", self.toast_kind, text, close, cx)).into_any_element())
     }
 
     pub fn new(doc: Entity<DocModel>, tab: TabId, gpu: Gpu, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -1486,7 +1488,7 @@ impl DrawingEditor {
         // ink (ACI 7) draws white, other colours stay.
         let model = d.sheets.get(si).and_then(|s| s.imported.as_ref()).is_some_and(|i| i.model);
         let dark = model && !crate::drawing_hooks::light_model_space();
-        self.model_bg = model.then_some(if dark { 0x000000 } else { 0xffffff });
+        self.model_bg = model.then_some(if dark { noshape_ui::t().drawing.model_space_dark } else { noshape_ui::t().drawing.model_space }.hex());
         // A model space has no paper and no watermark.
         self.watermark = if model { None } else { crate::drawing_watermark::text(self.doc.read(cx), self.tab) };
         if dark {
@@ -1805,6 +1807,7 @@ impl DrawingEditor {
         if let Some((_shadow, paper, _)) = self.paper.as_ref().filter(|_| self.model_bg.is_none()) {
             scene.instances.push(Instance::new(Drawable::Mesh(paper.clone())).with_color([1.0, 1.0, 1.0, 1.0]).unlit().unpickable().layer(-5));
         }
+        scene.desk = self.paper.as_ref().filter(|_| self.model_bg.is_none()).and_then(|(_, _, size)| dark_desk(*size));
         // Inserted images and backdrops, under the sheet geometry.
         scene.instances.extend(self.image_instances());
         scene.instances.extend(self.shaded_instances());
@@ -1812,7 +1815,9 @@ impl DrawingEditor {
             scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color(*color).unlit().unpickable().layer(-1));
         }
         if let Some(f) = &self.fills {
-            scene.instances.push(Instance::new(Drawable::Mesh(f.clone())).with_color(drawing_scene::FILL_COLOR).unpickable());
+            let ink = Instance::new(Drawable::Mesh(f.clone())).with_color(drawing_scene::FILL_COLOR).unpickable();
+            // (Unlit, the ink beside the paper of a dark desk is light: `Scene::desk`.)
+            scene.instances.push(if scene.desk.is_some() { ink.unlit() } else { ink });
         }
         if let Some(l) = &self.lines {
             scene.instances.push(Instance::new(Drawable::Lines(l.clone())).per_primitive_color());
@@ -1832,7 +1837,7 @@ impl DrawingEditor {
         }
         // The release watermark, translucent over the sheet's content (live).
         if let Some(m) = self.watermark_mesh.as_ref().filter(|_| self.paper.is_some() && self.model_bg.is_none()) {
-            let [r, g, b, _] = crate::theme::lin(crate::drawing_watermark::EDITOR_COLOR);
+            let [r, g, b, _] = crate::theme::lin(noshape_ui::t().drawing.watermark.hex());
             scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color([r, g, b, crate::drawing_watermark::EDITOR_ALPHA]).unlit().unpickable().over_lines());
         }
         if let Some((l, pts)) = &self.overlay_handles {
@@ -2393,9 +2398,10 @@ impl DrawingEditor {
             }
         }
         let up = self.gpu.uploader();
-        for (m, rgb) in [(rows, 0xf1f1f1), (header, 0xebebeb), (lit, 0xe2e2e2)] {
+        let look = &noshape_ui::t().drawing;
+        for (m, colour) in [(rows, look.table_rows), (header, look.table_header), (lit, look.table_lit)] {
             if !m.indices.is_empty() {
-                scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color(crate::theme::lin(rgb)).unlit().unpickable().layer(-1));
+                scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color(crate::theme::lin(colour.hex())).unlit().unpickable().layer(-1));
             }
         }
         scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&frame))).per_primitive_color().unpickable().layer(18));
@@ -2710,9 +2716,20 @@ fn light_editor<R>(build: impl FnOnce() -> R) -> R {
     if noshape_ui::floating() { build() } else { gpui_kit::with_light_colors(build) }
 }
 
+/// The paper on a desk so dark that ink beside it couldn't be read (docs/DESIGN.md): the ink there is the text's.
+pub(crate) fn dark_desk(size: [f64; 2]) -> Option<Desk> {
+    let [ground, ink] = [crate::theme::view().sheet_surround.hex(), noshape_ui::t().text.primary.hex()].map(|c| crate::theme::lin(c)[1]);
+    (ground < DARK_DESK).then(|| Desk { paper: size.map(|side| side as f32), ink })
+}
+
 /// What `build` lays on the paper, light in every theme.
-fn on_paper<E: IntoIterator<Item = AnyElement>>(build: impl FnOnce() -> E) -> Vec<LightScope> {
-    gpui_kit::with_light_colors(|| build().into_iter().map(LightScope).collect())
+fn on_paper<E: IntoIterator<Item = AnyElement>>(build: impl FnOnce() -> E) -> Vec<AnyElement> {
+    gpui_kit::with_light_colors(|| build().into_iter().map(|el| in_view(LightScope(el))).collect())
+}
+
+/// `el` cut off at the view's edge.
+fn in_view(el: impl IntoElement) -> AnyElement {
+    if noshape_ui::floating() { div().absolute().inset_0().overflow_hidden().child(el).into_any_element() } else { el.into_any_element() }
 }
 
 /// The ground of a field or a head typed as white into a drawing's panels.
@@ -2863,7 +2880,8 @@ impl DrawingEditor {
             .flex_1()
             .min_h_0()
             .relative()
-            .overflow_hidden()
+            // The cards' shadows reach past the view.
+            .when(!noshape_ui::floating(), |d| d.overflow_hidden())
             .child(noshape_ui::behind(div().absolute().inset_0().bg(rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex())))))
             // Live (dom/cursors.txt): no tool `auto`; the tools Onshape's
             // DrawingCrosshair-01.cur, Centermark DrawingCrosshairBox3-01.cur.
@@ -2889,10 +2907,10 @@ impl DrawingEditor {
             // shows at once, feel coverage 11-20 D3).
             .children(image.map(|img| {
                 let el = gpui_kit::img(img).absolute();
-                noshape_ui::behind(match self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px())) {
+                noshape_ui::behind(in_view(match self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px())) {
                     Some([x, y, w, h]) => el.left(px(x as f32)).top(px(y as f32)).w(px(w as f32)).h(px(h as f32)),
                     None => el.top_0().left_0().size_full(),
-                })
+                }))
             }))
             .children(noshape_ui::view_shade())
             .child(self.sheets_toggle(0., cx))

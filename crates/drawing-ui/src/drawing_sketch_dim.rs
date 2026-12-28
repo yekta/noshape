@@ -108,13 +108,13 @@ impl DrawingEditor {
                         cx.notify();
                     }
                 }))
-                .child(div().w(noshape_ui::length::field_sm()).h(px(22.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x000000)).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong())))
+                .child(div().w(noshape_ui::length::field_sm()).h(noshape_ui::text_line(22.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::drawing_field_ink()).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong())))
                 // The "± 0.1" button (tolerance / precision): the dimension palette.
                 .child(
                     div()
                         .id("sk-dim-tol")
                         .absolute()
-                        .left(px(84.))
+                        .left(noshape_ui::spaced(84.))
                         .top(-(noshape_ui::xs(18.) + noshape_ui::spaced(2.)))
                         .px(noshape_ui::spaced(4.))
                         .h(noshape_ui::xs(18.))
@@ -126,7 +126,7 @@ impl DrawingEditor {
                         .text_size(noshape_ui::text_step(11.))
                         .text_color(noshape_ui::role::text_primary())
                         .cursor_pointer()
-                        .map(noshape_ui::pane_button)
+                        .map(|d| noshape_ui::pane_push(d, true))
                         .child("± 0.1")
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             this.sketch_dim_edit = None;

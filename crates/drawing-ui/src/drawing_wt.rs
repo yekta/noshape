@@ -11,8 +11,6 @@
 //!   ↑ / ↓ and the spin arrows step by the field's step (0.05 in; mm:
 //!   Stack gap 0.05, Text gap 0.1), clamped at 0.
 
-/// Live's invalid spinbox background (rgba(221, 82, 40, 0.1)).
-pub const INVALID_BG: u32 = 0xdd52281a;
 /// The invalid spinbox's hover text.
 pub const INVALID_TIP: &str = "Must be a number";
 

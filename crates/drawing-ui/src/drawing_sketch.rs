@@ -507,7 +507,7 @@ impl DrawingEditor {
             r.conflicting().iter().chain(&r.invalid).copied().collect()
         };
         let marks = crate::drawing_view::sheet_marks();
-        let lit = |own: u32, mark: Hsla, alpha: f32| -> Hsla { if noshape_ui::floating() { mark.opacity(alpha) } else { gpui_kit::rgb(own).into() } };
+        const SIGN: f32 = 17.0;
         let mut out = Vec::new();
         for (e, glyphs) in by_entity {
             let Some(a) = self.glyph_anchor(e) else { continue };
@@ -516,26 +516,26 @@ impl DrawingEditor {
                 let on = self.glyph_hover == Some(cid.0);
                 let picked = self.glyph_selected.is_some_and(|(c, _)| c == cid.0);
                 let bg = if on {
-                    lit(0xfff27a, noshape_ui::paint(marks.hover), 0.25)
+                    marks.sign_hover
                 } else if picked {
-                    lit(0xf5b65c, noshape_ui::paint(marks.selected), 0.35)
+                    marks.sign_selected
                 } else if bad.contains(&cid) {
-                    lit(0xf28b82, noshape_ui::paint(marks.error), 0.3)
+                    marks.sign_error
                 } else {
-                    gpui_kit::rgba(0xffffffcc).into()
+                    marks.sign
                 };
                 out.push(
                     div()
                         .id(SharedString::from(format!("sk-glyph-{}-{}", cid.0, e.0)))
                         .absolute()
-                        .left(px((base[0] + 8.0 + k as f64 * 19.0) as f32))
+                        .left(px((base[0] + 8.0 + k as f64 * (SIGN as f64 + 2.0)) as f32))
                         .top(px((base[1] + 6.0) as f32))
-                        .size(px(17.))
+                        .size(px(SIGN))
                         .flex()
                         .items_center()
                         .justify_center()
                         .rounded(px(noshape_ui::t().radius.small))
-                        .bg(bg)
+                        .bg(noshape_ui::paint(bg))
                         .child(crate::assets::icon(icon, 15., cx))
                         .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                             this.glyph_hover = if *h { Some(cid.0) } else if this.glyph_hover == Some(cid.0) { None } else { this.glyph_hover };

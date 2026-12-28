@@ -445,7 +445,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .when(d.placed.is_none(), |e| e.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("ds-vert", "Vertical", 0, cx)).child(tab("ds-horiz", "Horizontal", 1, cx)).child(tab("ds-ang", "Angular", 2, cx))))
                         // Live drawing/20: focused, a 2 px blue underline 2 px higher.
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::item_height(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::md(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                             // The focused label field still lets Esc close the tool.
                             if e.keystroke.key == "escape" {
                                 cx.stop_propagation();
@@ -467,7 +467,7 @@ impl DrawingEditor {
                                         .rounded(px(noshape_ui::t().radius.small))
                                         .border_1()
                                         .border_color(noshape_ui::role::border_switched())
-                                        .map(noshape_ui::pane_button)
+                                        .map(|d| noshape_ui::pane_push(d, line_done))
                                         .when(!line_done, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip("Edit cutting line"))
@@ -489,7 +489,7 @@ impl DrawingEditor {
                                         .border_color(noshape_ui::role::border_frame())
                                         .when(flip, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
-                                        .map(noshape_ui::pane_button)
+                                        .map(|d| noshape_ui::pane_push(d, !flip))
                                         .tooltip(crate::ui::tooltip("Opposite direction"))
                                         .child(crate::assets::icon("section-flip", 20., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -535,7 +535,7 @@ impl DrawingEditor {
                                                 cx.stop_propagation();
                                                 window.focus(&this.focus, cx);
                                             }
-                                        })).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()))
+                                        })).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)))
                                         .child(
                                             div()
                                                 .id("ds-opposite")
@@ -547,7 +547,7 @@ impl DrawingEditor {
                                                 .border_color(noshape_ui::role::border_frame())
                                                 .when(opp, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                                 .cursor_pointer()
-                                                .map(noshape_ui::pane_button)
+                                                .map(|d| noshape_ui::pane_push(d, !opp))
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                     if let Some(d) = &mut this.section_dlg {
@@ -582,7 +582,7 @@ impl DrawingEditor {
                                     Button::new("ds-end-type")
                                         .ghost()
                                         .w_full()
-                                        .h(noshape_ui::item_height(26.))
+                                        .h(noshape_ui::md(26.))
                                         .border_1()
                                         .border_color(noshape_ui::role::border_field())
                                         .rounded(noshape_ui::corner(4.))
@@ -610,7 +610,7 @@ impl DrawingEditor {
                                 ),
                             )
                         })
-                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()))))
+                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)))))
                         .when(d.depth.is_some() && d.up_to, |e| {
                             // Live: the field reads "Depth of section cut", a pick a "Point" chip.
                             let label = if d.depth_ref.is_some() { "Point" } else { "Depth of section cut" };
@@ -649,7 +649,7 @@ impl DrawingEditor {
                                     .gap(noshape_ui::spaced(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-offset").label("Offset").checked(d.offset.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_offset(*v, w, cx))))
                                     .when_some(d.offset.as_ref().map(|x| x.0.clone()), |e, st| {
-                                        e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small())).child(
+                                        e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field))).child(
                                             div()
                                                 .id("ds-offset-flip")
                                                 .size(noshape_ui::item_height(24.))
@@ -660,7 +660,7 @@ impl DrawingEditor {
                                                 .border_color(noshape_ui::role::border_frame())
                                                 .when(flip, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                                 .cursor_pointer()
-                                                .map(noshape_ui::pane_button)
+                                                .map(|d| noshape_ui::pane_push(d, !flip))
                                                 .tooltip(crate::ui::tooltip("Opposite direction"))
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

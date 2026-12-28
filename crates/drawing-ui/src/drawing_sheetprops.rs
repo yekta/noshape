@@ -233,10 +233,10 @@ impl DrawingEditor {
         };
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
-                .h(noshape_ui::md(28.))
+                .h(px(noshape_ui::line_row(28.)))
                 .child(div().w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
-                .child(div().w(noshape_ui::md(26.)).ml(noshape_ui::spaced(2.)).flex_none().children(extra))
+                .child(div().w(noshape_ui::md(26.)).ml(px(noshape_ui::padded_side(2., noshape_ui::t().space.xs))).flex_none().children(extra))
         };
         // Scale: the typed text, plus Onshape's list.
         let scale_items: Vec<(String, bool, Act)> = noshape_model::drawing::sheet::SCALE_LIST
@@ -255,14 +255,14 @@ impl DrawingEditor {
             })
             .collect();
         let ed2 = ed.clone();
-        let scale_menu = Button::new("sp-scale-list").ghost().small().w(noshape_ui::length::slot_sm()).h(noshape_ui::sm(21.)).p_0().dropdown_caret(true).os_dropdown_menu("sp-scale-list-dd", false, move |mut menu, _, _| {
+        let scale_menu = Button::new("sp-scale-list").ghost().small().w(noshape_ui::length::slot_sm()).h(noshape_ui::sm(21.)).p_0().when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs))).dropdown_caret(true).os_dropdown_menu("sp-scale-list-dd", false, move |mut menu, _, _| {
             for (label, checked, f) in &scale_items {
                 let (e, f) = (ed2.clone(), f.clone());
                 menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| e.update(cx, |this, cx| f(this, w, cx))));
             }
             menu
         });
-        let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&st.scale).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small())).child(scale_menu).into_any_element();
+        let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::combo_box).map(noshape_ui::line_height).child(div().flex_1().child(Input::new(&st.scale).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small())).child(scale_menu).into_any_element();
         // Format: "Custom" (DWTs come from the picker button); a picked DWT
         // lists {the DWT, Custom} and Custom detaches it (live z2, 2084).
         let noop: Act = std::rc::Rc::new(|_: &mut DrawingEditor, _: &mut Window, _: &mut Context<DrawingEditor>| {});
@@ -392,11 +392,12 @@ impl DrawingEditor {
         ref_items.push(("Unassigned".into(), unassigned, set_ref(true)));
         let link = Some(match reference {
             None => div()
-                .size(noshape_ui::sm(26.))
+                .size(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
                 .bg(noshape_ui::role::surface_group())
+                .map(noshape_ui::pane_button)
                 .opacity(noshape_ui::faded(0.5))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .into_any_element(),
@@ -404,6 +405,7 @@ impl DrawingEditor {
                 .ghost()
                 .small()
                 .p_0()
+                .map(noshape_ui::pane_button)
                 .map(|b| noshape_ui::field_tool(b, 26.))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .tooltip("Switch to reference")

@@ -30,9 +30,6 @@ fn hatch_preview() -> [u8; 3] {
     [r, g, b]
 }
 
-/// Dialog ink and the field rules.
-const INK: u32 = 0x333333;
-const RULE: u32 = 0xc9c9c9;
 
 /// Hatch region dialog state.
 pub struct HatchDlg {
@@ -363,7 +360,7 @@ impl DrawingEditor {
         let d = self.hatch_dlg.as_ref()?;
         let pal = p();
         let ed = cx.entity();
-        let ink = gpui_kit::rgb(INK);
+        let ink = noshape_ui::role::text_primary();
         let (standard, pattern, drawing_color) = (d.standard, d.pattern, d.drawing_color);
         let general = standard == 2;
         // Edit hatch section... (live asbv-36/37): "Edit hatch", no profile
@@ -450,7 +447,7 @@ impl DrawingEditor {
                         .id(("hd-section", i))
                         .h(noshape_ui::xs(20.))
                         .text_size(noshape_ui::text_step(13.))
-                        .child(div().flex_1().child(name.clone()))
+                        .child(noshape_ui::long_name(div().flex_1()).child(name.clone()))
                         .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.set_hatch(
                                 |d| {
@@ -480,7 +477,7 @@ impl DrawingEditor {
             .when(noshape_ui::floating(), |d| d.justify_center())
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
-            .border_color(gpui_kit::rgb(0x5da7dd))
+            .border_color(noshape_ui::role::drawing_picks_line())
             .bg(noshape_ui::role::surface_next())
             .map(noshape_ui::input_box)
             // With profiles listed, its caption keeps the tooltip (live2 drw-hatch-panel-tips s9).
@@ -533,7 +530,7 @@ impl DrawingEditor {
                 .w(noshape_ui::text_width(188.))
                 .rounded_none()
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
+                .border_color(noshape_ui::rule(noshape_ui::role::drawing_rule()))
                 .dropdown_caret(true)
                 .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).child(pat))
                 // In line with Scale and Angle under it.
@@ -574,10 +571,10 @@ impl DrawingEditor {
                 .map(|d| if noshape_ui::floating() { d.w_full().h(noshape_ui::md(28.)) } else { d.w(noshape_ui::text_width(188.)) })
                 .relative()
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
+                .border_color(noshape_ui::rule(noshape_ui::role::drawing_rule()))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .map(noshape_ui::input_box)
-                .child(div().flex_1().child(Input::new(input).text_size(noshape_ui::typed_size(13.33)).text_color(noshape_ui::role::text_primary()).appearance(false).xsmall()))
+                .child(div().flex_1().child(Input::new(input).text_size(noshape_ui::typed_size(13.33)).text_color(noshape_ui::role::text_primary()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))))
                 .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).on_click(move |_, window, cx| {
                     if was_open.take() {
                         return;
@@ -595,7 +592,7 @@ impl DrawingEditor {
                         m
                     });
                     crate::os_ui::remember_dropdown(id, &menu);
-                    crate::os_menu::open_anchored(point(b.origin.x - px(1.), b.origin.y + b.size.height + px(1.)), Anchor::TopLeft, menu, window, cx);
+                    crate::os_menu::open_anchored(point(b.origin.x - noshape_ui::hairline(), b.origin.y + b.size.height + noshape_ui::hairline()), Anchor::TopLeft, menu, window, cx);
                 })).into_any_element(), move || format!("dropdown:{name}")))
                 .into_any_element()
         };
@@ -607,7 +604,7 @@ impl DrawingEditor {
         let swatch = {
             let ed = ed.clone();
             let current = d.color;
-            div().id("hd-color").size(noshape_ui::sm(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
+            div().id("hd-color").size(noshape_ui::sm(22.)).bg(if drawing_color { noshape_ui::role::drawing_swatch_black() } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
                 e.cursor_pointer().on_click(move |ev, window, cx| {
                     let ed = ed.clone();
                     let entries: Vec<MenuEntry> = crate::drawing_drawprops::COLORS
@@ -631,12 +628,12 @@ impl DrawingEditor {
         // The preview box (live: 150 × 100 canvas, the pattern in a framed box).
         let preview = {
             let (scale, angle) = (d.scale_value(cx), d.angle_value(cx));
-            let col = if drawing_color { Hsla::black() } else { swatch_color.into() };
+            let col = if drawing_color { noshape_ui::paint(noshape_ui::t().drawing.swatch_black) } else { swatch_color.into() };
             canvas(
                 |_, _, _| (),
                 move |b, _, window, _| {
                     let (w, h) = (126.0f64, 62.0f64);
-                    let o = b.origin + point(px(12.), px(19.));
+                    let o = b.origin + point(noshape_ui::spaced(12.), noshape_ui::spaced(19.));
                     // Pattern units: 3.2 px per mm.
                     let k = 3.2;
                     let rect = [[0.0, 0.0], [w / k, 0.0], [w / k, h / k], [0.0, h / k]];
@@ -646,7 +643,7 @@ impl DrawingEditor {
                             window.paint_quad(fill(Bounds::new(o, size(px(w as f32), px(h as f32))), col));
                         }
                         for l in hatch_pat::lines(p, &rect, &[], scale, angle) {
-                            let mut pb = PathBuilder::stroke(px(1.));
+                            let mut pb = PathBuilder::stroke(noshape_ui::hairline());
                             pb.move_to(to(l[0]));
                             pb.line_to(to(l[1]));
                             if let Ok(path) = pb.build() {
@@ -654,11 +651,11 @@ impl DrawingEditor {
                             }
                         }
                     }
-                    window.paint_quad(outline(Bounds::new(o, size(px(w as f32), px(h as f32))), Hsla::black(), BorderStyle::default()));
+                    window.paint_quad(outline(Bounds::new(o, size(px(w as f32), px(h as f32))), noshape_ui::paint(noshape_ui::t().drawing.swatch_black), BorderStyle::default()));
                 },
             )
             .w(noshape_ui::text_width(150.))
-            .h(px(100.))
+            .h(noshape_ui::text_line(100.))
             .ml(px(noshape_ui::padded_side(45., 59.)))
         };
         let ok_disabled = if section_mode { !picked } else { d.profiles.is_empty() };
