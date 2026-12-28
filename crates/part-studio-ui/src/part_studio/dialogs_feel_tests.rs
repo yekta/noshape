@@ -5222,3 +5222,54 @@ fn lofts_thin_tab_after_surface_leaves_no_field_focused(cx: &mut TestAppContext)
     start(cx);
     assert_eq!(tab(cx, "tab:bodyType:THIN"), "Profiles", "Thin straight from Solid");
 }
+
+/// Live hm1228-custcolor t1, -custcolor2 t1 and t2: "+" keeps the dialog's colour, also one it has already; the swatches
+/// stand there for another part too; right-click › Delete takes one away with the dialog left open.
+#[gpui::test]
+fn custom_colors_are_kept_for_every_part(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_alone(module_path!(), "custom_colors_are_kept_for_every_part", None) {
+        return;
+    }
+    let (window, view) = block(cx, "appearance-custom-colors");
+    let b = cx.update(|cx| view.read(cx).display.bodies.first().map(|b| b.id.clone()).unwrap());
+    let open = |cx: &mut TestAppContext| {
+        let target = crate::part_studio::appearance::EditTarget::Parts(vec![b.clone()]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(target, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let paint = |cx: &mut TestAppContext, c: [u8; 3]| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_edit_color(c, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let press = |cx: &mut TestAppContext, name: &'static str, button: gpui_kit::MouseButton| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(name).unwrap_or_else(|| panic!("no {name}")).center();
+        vcx.simulate_mouse_move(at, None, Modifiers::default());
+        vcx.simulate_mouse_down(at, button, Modifiers::default());
+        vcx.simulate_mouse_up(at, button, Modifiers::default());
+        draw(cx, window);
+    };
+    let (left, right) = (gpui_kit::MouseButton::Left, gpui_kit::MouseButton::Right);
+    let (green, red) = ([0x3a, 0x7b, 0x11], [0xcc, 0x10, 0x20]);
+    open(cx);
+    paint(cx, green);
+    press(cx, "ap-own-add", left);
+    press(cx, "ap-own-add", left);
+    assert_eq!(crate::custom_colors::current(), vec![green, green], "added again though it is there");
+    paint(cx, red);
+    press(cx, "ap-own-add", left);
+    press(cx, "ap-own-0", right);
+    press(cx, "menu:Delete", left);
+    assert_eq!(crate::custom_colors::current(), vec![green, red], "one swatch gone");
+    let colour = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.appearance_edit.as_ref().map(|e| e.rgb));
+    assert_eq!(colour(cx), Some(red), "the dialog stays open");
+    press(cx, "ap-own-0", left);
+    assert_eq!(colour(cx), Some(green), "a swatch gives its colour");
+    cx.update(|cx| view.update(cx, |v, cx| v.accept_appearance(cx)));
+    draw(cx, window);
+    open(cx);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    assert!(vcx.debug_bounds("ap-own-1").is_some() && vcx.debug_bounds("ap-own-2").is_none(), "both there when it opens again");
+    let saved = std::fs::read_to_string(crate::paths::config_dir().join("custom-colors.json")).unwrap();
+    assert_eq!(saved, "[[58,123,17],[204,16,32]]", "in the user's settings");
+}
