@@ -3,7 +3,7 @@
 //! as one microversion with the matching description.
 
 use noshape_model::configuration::ConfigValues;
-use noshape_model::partstudio::{Feature, PartStudio};
+use noshape_model::partstudio::{Feature, PartProperties, PartStudio};
 use noshape_model::reference::{BodyId, FeatureId, Reference, TopoName};
 
 /// "Insert feature : Extrude 1".
@@ -346,8 +346,12 @@ pub fn properties_save_is_undo_step(ps: &PartStudio, body: &BodyId, v: &PartProp
 /// 1"…"Title 3") keep the part's own value; empty texts clear.
 pub fn set_part_properties(ps: &mut PartStudio, body: &BodyId, v: &PartPropertyValues, configured: &[&str], pieces: &[(BodyId, BodyId)]) {
     ps.keep_pieces_look(body, pieces);
+    apply_part_values(ps.part_properties.entry(body.clone()).or_default(), v, configured);
+}
+
+/// `v` in a part's own properties `p`, but for its `configured` fields.
+pub fn apply_part_values(p: &mut PartProperties, v: &PartPropertyValues, configured: &[&str]) {
     let has = |f: &str| configured.contains(&f);
-    let p = ps.part_properties.entry(body.clone()).or_default();
     let old = p.meta.clone();
     if !has("Name") {
         p.name = Some(v.name.clone());
