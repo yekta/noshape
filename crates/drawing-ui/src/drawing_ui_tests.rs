@@ -580,8 +580,40 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
     press(cx, window, "dr-ch-rel-0");
     let (new, _, config, pin) = own(cx);
     assert_ne!(new, source);
-    assert_eq!((config, pin.map(|p| p.id.starts_with("ext:"))), (released, Some(true)));
+    assert_eq!((config, pin.map(|p| p.id.starts_with("ext:"))), (released.clone(), Some(true)));
     assert!(cx.update(|cx| editor.read(cx).insert.pinned.is_none()), "the next view inserted is this document's");
+
+    // The other document's configured studio has its inputs above its parts too, at the default (live hm1227-drw-replace-other2).
+    let (size, large) = released.0.into_iter().next().expect("Size");
+    let replace = |cx: &mut TestAppContext, pick_large: bool| {
+        let (old, old_part, ..) = own(cx);
+        cx.update(|cx| editor.update(cx, |e, cx| {
+            e.chooser.other_released = false;
+            e.open_replace_chooser(old, Some(old_part), false, cx);
+            if !e.chooser.open.contains(&new) {
+                e.chooser.open.push(new);
+            }
+        }));
+        let part = format!("dr-ch-c-{new}-0");
+        for _ in 0..1500 {
+            draw(cx, window);
+            if gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(part.clone().into_boxed_str())).is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        }
+        if pick_large {
+            pick(cx, window, &format!("dr-ch-cfg-{new}-{size}"), "Large");
+        }
+        press(cx, window, &part);
+        cx.run_until_parked();
+        let (tab, _, config, pin) = own(cx);
+        assert_eq!((tab, pin.map(|p| p.id.starts_with("ext:"))), (new, Some(true)));
+        config
+    };
+    assert!(replace(cx, false).0.is_empty(), "nothing picked: the default, not the released Large");
+    assert_eq!(replace(cx, true).0.get(&size), Some(&large));
 }
 
 /// Replace…'s chooser left without a pick (its ✕, Escape on the sheet, another tool): the source picked next is Insert
