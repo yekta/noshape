@@ -60,7 +60,7 @@ fn every_ui_command_is_listed() {
 }
 
 /// The menu item labels of the app's sources, by area (see
-/// `coverage::MENUS`): `item("…")`, `icon_item("…")`, `OsMenuItem::new("…")`.
+/// `coverage::MENUS`): `item("…")`, `icon_item("…")`, `footer_menu_row("…")`, `OsMenuItem::new("…")`.
 fn menu_labels() -> BTreeSet<String> {
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/src");
     let core = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app-core/src");
@@ -127,7 +127,7 @@ fn menu_labels() -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for (area, path) in files {
         let text = std::fs::read_to_string(&path).expect("read source");
-        for pat in ["item(\"", "OsMenuItem::new(\""] {
+        for pat in ["item(\"", "footer_menu_row(\"", "OsMenuItem::new(\""] {
             let mut from = 0;
             while let Some(k) = text[from..].find(pat) {
                 let at = from + k;
@@ -150,7 +150,7 @@ fn menu_labels() -> BTreeSet<String> {
                 let rest = &text[from..];
                 let end = literal(rest);
                 // A local `item(id, label, …)`: the label is the second string (an `icon_item(label, icon, …)`'s is the first).
-                let local = pat.starts_with("item") && !text[..at].ends_with("icon_");
+                let local = pat.starts_with("footer_") || pat.starts_with("item") && !text[..at].ends_with("icon_");
                 let label = match rest[end + 1..].strip_prefix(", \"").filter(|_| local) {
                     Some(next) => &next[..literal(next)],
                     None => &rest[..end],
