@@ -6416,8 +6416,8 @@ impl AssemblyView {
         let own = self.doc.read(cx).session.path.clone();
         for key in keys {
             self.ext_checking.insert(key.clone());
+            let (k2, own) = (key.clone(), own.clone());
             cx.spawn(async move |this, cx| {
-                let (k2, own) = (key.clone(), own.clone());
                 let newer = cx.background_spawn(async move { crate::derived::ExternalRef::parse(&k2).and_then(|r| noshape_ops::nested_updates::newer(&r, &own)) }).await;
                 let _ = this.update(cx, |this: &mut Self, cx| {
                     this.ext_checking.remove(&key);
