@@ -3986,7 +3986,8 @@ TopoDS_Shape revolved_band(const TopoDS_Face& f, const ShapeAncMap& ef, const Sh
   else
     return TopoDS_Shape();
   std::vector<TopoDS_Edge> arcs;
-  int                      lines = 0;
+  int                      lines   = 0;
+  bool                     against = false; // an arc about the axis the other way
   for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
   {
     const TopoDS_Edge& e = TopoDS::Edge(x.Current());
@@ -3994,7 +3995,10 @@ TopoDS_Shape revolved_band(const TopoDS_Face& f, const ShapeAncMap& ef, const Sh
       return TopoDS_Shape();
     BRepAdaptor_Curve c(e);
     if (c.GetType() == GeomAbs_Circle && on_one_axis(c.Circle().Axis(), axis, 1e-9 * (1 + c.Circle().Radius())))
+    {
       arcs.push_back(e);
+      against = against || !c.Circle().Axis().IsCoaxial(axis, 1e-9, 1e-9 * (1 + c.Circle().Radius()));
+    }
     else if (c.GetType() == GeomAbs_Line)
       ++lines;
     else
@@ -4040,6 +4044,9 @@ TopoDS_Shape revolved_band(const TopoDS_Face& f, const ShapeAncMap& ef, const Sh
   const gp_Ax1 about = ci.Axis();
   const bool straight = (gs.GetType() == GeomAbs_Plane && gs.Plane().Axis().IsParallel(about, 1e-9)) ||
                         (gs.GetType() == GeomAbs_Cone && on_one_axis(gs.Cone().Axis(), about, 1e-9 * (1 + ci.Radius())));
+  // (By a hole's rounded rim the whole round slab breaks OCCT's fuse: its halves.)
+  if (against && !straight)
+    return TopoDS_Shape();
   if (un > 1e-9 || (un < -1e-9 && straight))
     ext = std::min(std::max(0.0, -d * n1.Dot(ng) / un), 20 * std::abs(d));
   // (Outward, back from a convex edge the removed face leans over, while some of the wall is left.)

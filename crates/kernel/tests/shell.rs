@@ -1061,6 +1061,22 @@ fn an_end_tighter_than_the_wall_is_hollowed_as_far_as_the_wall_leaves_room() {
     assert_eq!(r.faces().len(), 12);
 }
 
+/// A flat boss over a block's rounded side leaves a crack below it: the hollow reaches up into the boss, and the offset
+/// sheets, none of which bounds it by the crack's tip, leave it to the other ways (cli-72L-died's: left solid there).
+#[test]
+fn a_boss_over_a_rounded_side_is_hollowed_too() {
+    let block = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let round = fillet(&block, &edges_where(&block, |i| i.start.x.abs() + i.end.x.abs() < 1e-9 && i.start.z > 0.019 && i.end.z > 0.019), 0.008).unwrap().shape;
+    let boss = make_cylinder(&Plane::from_normal(DVec3::new(0.018, 0.02, 0.02), DVec3::Z), 0.012, 0.001, std::f64::consts::TAU).unwrap();
+    let part = boolean(BooleanOp::Fuse, &[round], &[boss], &BooleanOptions::default()).unwrap().shape;
+    let bottom: Vec<Shape> = part.faces().into_iter().filter(|f| f.centroid().is_ok_and(|c| c.z.abs() < 1e-9)).collect();
+    assert_eq!(bottom.len(), 1);
+    assert!(shell_solid(&part, &bottom, 0.001, ShellSide::Inside, ShellMethod::Sheets).is_err());
+    let r = shell_solid(&part, &bottom, 0.001, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    assert_eq!(r.classify_point(DVec3::new(0.018, 0.02, 0.0195), 1e-7).unwrap(), PointClass::Outside);
+}
+
 /// A tray opened by the inside of one wall, by its offset faces: that wall is hollow, and the floor's own ends flat in the
 /// opened face's plane (draft-pool-hang-2133's: taken for a wall too thin, refused).
 #[test]

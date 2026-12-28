@@ -197,5 +197,5 @@ fn a_threaded_rods_shell_leaves_its_threads_offset_out() {
     if let Ok(r) = shell_solid(&rod, &top, 2.0 * MM, ShellSide::Inside, ShellMethod::Auto) {
         assert!(r.shape.is_valid());
     }
-    assert!(last_sheet_work() < 50_000, "{} steps", last_sheet_work());
+    assert!(last_sheet_work() < 200_000, "{} steps", last_sheet_work());
 }

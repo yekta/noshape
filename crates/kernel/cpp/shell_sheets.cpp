@@ -2662,6 +2662,30 @@ void normals_apart(const TopoDS_Edge& e, const TopoDS_Face& A, const TopoDS_Face
   }
 }
 
+// Whether A and B leave a crack of no width by their edge, the part all round its tip.
+bool crack_between(const TopoDS_Edge& e, const TopoDS_Face& A, const TopoDS_Face& B, const TopoDS_Shape& solid, double t)
+{
+  double lo, hi;
+  normals_apart(e, A, B, lo, hi);
+  if (lo < 179.9)
+    return false;
+  for (TopExp_Explorer x(A, TopAbs_EDGE); x.More(); x.Next())
+    if (x.Current().IsSame(e))
+    {
+      double a, b;
+      BRep_Tool::Range(e, a, b);
+      const BRepAdaptor_Curve c(e);
+      gp_Pnt                  p;
+      gp_Vec                  along;
+      c.D1(0.5 * (a + b), p, along);
+      if (along.Magnitude() < 1e-20)
+        return false;
+      const gp_Vec into = gp_Vec(outward_at(e, A, 0.5 * (a + b))).Crossed(along.Normalized()) * (x.Current().Orientation() == TopAbs_REVERSED ? -1 : 1);
+      return BRepClass3d_SolidClassifier(solid, p.Translated(into * (-0.1 * t)), 1e-7).State() == TopAbs_IN;
+    }
+  return false;
+}
+
 bool smooth_somewhere(const TopoDS_Edge& e, const TopoDS_Face& A, const TopoDS_Face& B, double within)
 {
   double lo, hi;
@@ -3837,15 +3861,22 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       if (!fa.into(w, na) || !fb.into(w, nb) || na.Dot(nb) < -0.99)
         continue;
       const gp_Pnt p = c.Value(first + (last - first) * w);
-      for (int m = 0; m <= 8; ++m)
+      for (int m = 1; m <= 7; ++m)
         if (const gp_Pnt r = p.Translated((na * (8 - m) + nb * m).Normalized() * t); !faces.any(r))
           mitres[(size_t)i].push_back(r);
     }
   });
-  std::vector<Off> clear; // (the points in no wall)
-  for (const auto& ps : mitres)
-    for (const gp_Pnt& p : ps)
-      clear.push_back({kept.size(), p, p});
+  // (Both faces of a mitre the cavity goes round bound it there, run on: one no higher than the wall has no other point.)
+  std::vector<std::array<size_t, 2>> beside_mitre((size_t)by_edge.Extent());
+  for (int i = 1; i <= by_edge.Extent(); ++i)
+  {
+    const auto at = [&](const TopoDS_Shape& f) { return (size_t)(std::find_if(kept.begin(), kept.end(), [&](const Kept& K) { return K.face.IsSame(f); }) - kept.begin()); };
+    beside_mitre[(size_t)i - 1] = {at(by_edge.FindFromIndex(i).First()), at(by_edge.FindFromIndex(i).Last())};
+  }
+  std::vector<Off> clear; // (the points in no wall; a mitre's after the faces)
+  for (size_t i = 0; i < mitres.size(); ++i)
+    for (const gp_Pnt& p : mitres[i])
+      clear.push_back({kept.size() + 1 + i, p, p});
   lap("mitres");
   // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.
   // Where a quarter of the points reaches every face, the others can't unreach one.)
@@ -3882,8 +3913,10 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       {
         const size_t i = (size_t)next.back();
         next.pop_back();
-        if (const size_t k = clear[i].face; k < kept.size() && kept[k].dead)
-          kept[k].dead = false, --dead;
+        const size_t k = clear[i].face;
+        for (const size_t f : k < kept.size() ? std::array<size_t, 2>{k, k} : beside_mitre[k - kept.size() - 1])
+          if (f < kept.size() && kept[f].dead)
+            kept[f].dead = false, --dead;
         sides.move_near((int)i, next);
       }
     };
@@ -5305,6 +5338,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (!opening_sheets(solid, f, run, sheets))
       return tried.settled = true, why = "a removed face not run on", false;
   }
+  // (Round the tip of a crack the hollow keeps a wall's length away, and no face's offset is there: a boss over a rounded side.)
+  for (int i = 1; i <= sharp.Extent(); ++i)
+    if (const ShapeList& of = sharp(i); of.Extent() == 2 && !of.First().IsSame(of.Last()) && !rm.Contains(of.First()) && !rm.Contains(of.Last())
+        && !BRep_Tool::Degenerated(TopoDS::Edge(sharp.FindKey(i)))
+        && crack_between(TopoDS::Edge(sharp.FindKey(i)), TopoDS::Face(of.First()), TopoDS::Face(of.Last()), solid, t) && !space_around_walls(faces_kept, removed, t))
+      return tried.settled = true, why = "a crack in the part", false;
   if (less)
   {
     if (tried.dead.empty())
@@ -5536,14 +5575,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   const bool plain = std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
     return K.folds || ((K.closed[0] || K.closed[1] || K.opened >= 0) && BRepAdaptor_Surface(K.face, false).GetType() > GeomAbs_Torus);
   });
-  if (folding && plain)
-    return tried.settled = tried.waits = true, why = "no face's offset folds, none is a free-form tube", false;
-  // (All of a chain link's 82 sheets cut by one another took 70 s, the 10 that bound its cavity 2; a screw's thread by its
-  // other faces' 37 sheets three minutes.)
   tried.costly = std::any_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
     const auto b = occ::down_cast<Geom_BSplineSurface>(K.base);
     return !b.IsNull() && std::max(b->NbUPoles(), b->NbVPoles()) > 100;
   });
+  if (folding && plain)
+    return tried.settled = tried.waits = true, why = "no face's offset folds, none is a free-form tube", false;
+  // (All of a chain link's 82 sheets cut by one another took 70 s, the 10 that bound its cavity 2; a screw's thread by its
+  // other faces' 37 sheets three minutes.)
   if (folding && !less && !tried.large && (tried.costly || faces_kept.size() >= 40))
   {
     // (Opened at a face that isn't flat it is left to the other ways: a valve's 11 sheets by its conical seat had OCCT walk
@@ -6265,7 +6304,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   // corner), and a point just off each of its faces, inside it, is inside the part and further than the wall from every
   // kept face (but at the opening's edges, where the wall ends).
   const double                eps = 1e-3 * t;
-  std::vector<TopoDS_Shape>   cavity;
+  std::vector<TopoDS_Shape>   cavity, partly;
   const bool                  any_folds = std::any_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.folds; });
   const bool                  outside   = space_around_walls(faces_kept, removed, t);
   int                         cells = 0, mixed = 0;
@@ -6291,7 +6330,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   for (const TopoDS_Shape& cell : cells_of(mv.Shape()))
   {
     int beyond = 0, within = 0, out = 0, behind = 0, past = 0;
-    for (TopExp_Explorer x(cell, TopAbs_FACE); x.More() && (dbg || within + out + behind == 0); x.Next())
+    for (TopExp_Explorer x(cell, TopAbs_FACE); x.More() && (dbg || !outside || within + out + behind == 0); x.Next())
     {
       gp_Pnt p;
       gp_Dir n;
@@ -6358,8 +6397,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     const bool most = outside && within > 0 && out + behind == 0 && (beyond > 10 * within || (beyond > 2 * within && volume_of(cell) < t * t * t));
     if (beyond > 0 && (within + out + behind == 0 || most) && !crumb)
       cavity.push_back(cell);
-    else
-      mixed += beyond > 0 && within + out > 0;
+    else if (beyond > 0 && within + out > 0)
+    {
+      ++mixed;
+      if (beyond > within + out && !outside && !crumb)
+        partly.push_back(cell);
+    }
     ++cells;
   }
   lap("told");
@@ -6372,6 +6415,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   }
   if (cavity.empty())
     return why = "no cavity", false;
+  // (A boss over a rounded side of the part, a crack below it: by its tip no face's offset bounds the hollow.)
+  if (std::any_of(partly.begin(), partly.end(), [&](const TopoDS_Shape& c) { return has_room(c, faces_kept, t); }))
+    return why = "a hollow the sheets don't bound all round", false;
   Spreads spread;
   for (const Kept& K : faces_kept)
     spread.push_back(std::make_unique<Spread>(K.face));
@@ -6845,7 +6891,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       left.large = true;
       return false;
     }
-    left = {tried.waits, tried.waits || !tried.settled, {}};
+    left       = {tried.waits, tried.waits || !tried.settled, {}};
+    left.large = tried.costly;
     if (tried.waits || tried.settled)
       return false;
   }
