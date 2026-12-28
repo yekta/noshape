@@ -220,7 +220,7 @@ impl DrawingEditor {
     /// right of and 10 px below the cursor). Pressing `s` again keeps it;
     /// Esc, a click elsewhere or picking a tool closes it.
     pub fn toggle_shortcut_toolbar(&mut self, cx: &mut Context<Self>) {
-        if self.shortcut_toolbar.is_some() {
+        if self.shortcut_toolbar.is_some() || self.view_only(cx) {
             return;
         }
         let s = self.size_px();

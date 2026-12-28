@@ -984,7 +984,13 @@ impl DrawingEditor {
             .into_any_element();
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
-        let workspace = if self.out_of_date && self.doc.read(cx).session.viewing.is_some() { "Main (Drawing needed update when version was created)" } else { "Main" };
+        // (Opened in a version: the row says "Version" and its name, live hm1228-drw-panelctl.)
+        let version = self.doc.read(cx).session.viewing_version();
+        let state = if version.is_some() { "Version" } else { "Workspace" };
+        let mut workspace = version.unwrap_or_else(|| "Main".into());
+        if self.out_of_date && self.doc.read(cx).session.viewing.is_some() {
+            workspace.push_str(" (Drawing needed update when version was created)");
+        }
         let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_related()).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::drawing_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
             vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child("Multiple views selected.").into_any_element()]
@@ -993,7 +999,7 @@ impl DrawingEditor {
                 info_row("Document", text(doc_name.clone())),
                 // Live (dom asb-d-view-properties): a version of a drawing that
                 // was out of date when the version was made says so.
-                info_row("Workspace", text(workspace.into())),
+                info_row(state, text(workspace.clone())),
                 info_row("Type", text(if is_asm { "Assembly".into() } else { "Part".into() })),
                 info_row("Reference", reference),
                 h_flex().child(badge).into_any_element(),
@@ -1302,7 +1308,7 @@ impl DrawingEditor {
         if multi.is_none() {
             crate::ui_script::note_dialog(|| {
                 let mut t = crate::drawing_panels::PanelText::default();
-                t.texts(["View properties", "Document", doc_name.as_str(), "Workspace", workspace, "Type", if is_asm { "Assembly" } else { "Part" }, "Reference", source_name.as_str(), badge_text.as_str()]);
+                t.texts(["View properties", "Document", doc_name.as_str(), state, workspace.as_str(), "Type", if is_asm { "Assembly" } else { "Part" }, "Reference", source_name.as_str(), badge_text.as_str()]);
                 if let Some(n) = &v.named_view {
                     t.texts(["Named view".to_string(), n.clone()]);
                 }
@@ -1420,7 +1426,7 @@ impl DrawingEditor {
                             this.redraw(cx);
                         }))),
                 )
-                .child(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows))
+                .child(self.view_only_fields(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows), cx))
                 .into_any_element(),
         )
     }
