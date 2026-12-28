@@ -259,7 +259,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   core 12-27, cause: the same corner face on leaning walls. With square walls the Rust core builds it (roll_corner); with a draft it falls to OCCT, which fails. Live builds it (core/lean-corner-1227, 80 x 50 x 30 mm, 10° wider upwards, corner-bottom radius):
   4-9 138547.9382, 6-9 138099.4946, 4-4 140794.7026, 9-9 137088.7207 mm³, all 18 faces, 36 edges. Ours: 4-9 an Error, 4-4 140792.2465, 9-9 137044.644: too small where it builds, too.
 - [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: thin skins of
-- [ ] P1 **GOGGLES-BOOLEANS-SLOW (bool)** the 176-feature goggles model: ten features are nearly all of its time, and most of that is Booleans (psui 12-28: 0.4.120's release CLI, every feature computed once, `NOSHAPE_KERNEL_PROFILE=1`, on a machine under heavy load: only the order counts, not the seconds; the file is private, vibe2 only). Per feature, seconds (calls):
+- [ ] P1 **GOGGLES-BOOLEANS-SLOW (bool)** the 176-feature goggles model: fourteen features are nearly all of its time, and most of that is Booleans (psui 12-28: 0.4.120's release CLI, every feature computed once, `NOSHAPE_KERNEL_PROFILE=1`, on a machine under heavy load: only the order counts, not the seconds; the file is private, vibe2 only). Per feature, seconds (calls):
   - Frame and foam 178: op_boolean 76.1 (7; boolean.build 40.1 in 4, rounded_copies 18.8 in 1), op_split 54.9 (18)
   - LEDs, USB-C and text 173: op_boolean 137.0 (41; nearly all rust.brep 89.0 and sections_ahead 16.9)
   - Shell creases 148: op_boolean 76.3 (10; boolean.build 39.6 in 4), min_distance 17.6 (261), op_split 13.8 (9), op_section 12.4 (5)
@@ -269,6 +269,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   - Rear chamfer and notch 71: op_split 42.2 (3; split.ours 34.5), op_boolean 15.2 (3)
   - Grille pods 60: op_boolean 44.7 (12; boolean.tree 16.1 in 1, boolean.build 11.3 in 3), line_crossings 12.3 (573)
   - DJI logo 55: op_boolean 33.1 (6), volume_change_within 7.6 (16)
+  - Battery pack 171: op_boolean 75.8 (216; boolean.rust 41.1 in 215, boolean.build 30.1 in 18)
+  - Strap brackets and clips 117: op_boolean 61.2 (15; boolean.build 20.9 in 2, boolean.rust 13.0 in 15), line_crossings 9.6 (574)
+  - Antennas and hinges 66: op_boolean 29.1 (20; boolean.build 11.1 in 7), line_crossings 9.7 (911)
+  - Lenses and face plate details 60: op_boolean 42.6 (45; nearly all rust.brep 39.7, of it sections_ahead 33.7)
   - IPD sliders and front screws 41: op_boolean 20.3 (8); Notch and handle 37: op_boolean 27.0 (15)
   - Not in it: the volume measured again after each cut and the two inside-out checks (psui, VOLUME-AFTER-EVERY-CUT and INSIDE-OUT-ASKED-TWICE).
   the shell behind the pods' slots, about 0.26 mm thick, are gone where OCCT's cut has no faces left (bool 12-27 01:43; how many slots is
