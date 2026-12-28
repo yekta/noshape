@@ -30,6 +30,7 @@
 #include <IntPolyh_StartPoint.hxx>
 #include <IntPolyh_Triangle.hxx>
 #include <mutex>
+#include <chrono>
 #include <thread>
 #include <map>
 #include <fstream>
@@ -4184,12 +4185,20 @@ void set_bop_parallel(bool on)
 
 void set_occt_threads(int32_t n)
 {
-  // Once, before any parallel work (the pool can't be resized under load).
+  // Once. (OCCT throws where another thread has the pool at that moment: waited for, 10 s at most, the pool then as it was.)
   static std::once_flag once;
   const LockedSection locked_section_1897;
   std::call_once(once, [n] {
-    if (n > 0)
-      OSD_ThreadPool::DefaultPool()->Init(n);
+    for (int i = 0; n > 0 && i < 10000; ++i)
+      try
+      {
+        OSD_ThreadPool::DefaultPool()->Init(n);
+        return;
+      }
+      catch (const Standard_ProgramError&)
+      {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      }
   });
 }
 
