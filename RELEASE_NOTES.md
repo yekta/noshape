@@ -11,10 +11,12 @@
 - A Shell no longer leaves loose edges inside its faces.
 - A sized round corner relief in sheet metal builds at every size, and a flange stands on every piece of an edge that a later cut splits.
 - A Split by a round sheet cuts with the whole cylinder unless you turn on the option to trim it to the face, and a flat free-form sheet ends where it ends, as in Onshape.
+- Sheet metal: Finish flex PCB model unfolds the part, and a corner break fillet set to Curvature flows smoothly into its edges. Both now give Onshape's shape, so parts you saved with them change slightly.
 - Pointing at a Fillet in the feature list outlines its whole face.
 - A configured variable shows the value of the active configuration in lists and fields.
-- A fillet that is close to the limit of what we can compute gives the same result every time, however busy the computer is, and one that fails stops sooner.
+- A fillet that is close to the limit of what we can compute gives the same result every time, however busy the computer is, and most that fail stop sooner.
 - Rounding the rims of many small dimples together works.
+- Enclose with sheets that cross each other in a narrow strip gives parts you can export whole. The strip between them is a part of its own, as in Onshape. Such an Enclose takes a few seconds longer.
 
 ## Custom features
 - A custom feature with a lot of work no longer stops after a minute just because the computer is slow or busy, so large models built with custom features open without errors.
@@ -77,3 +79,9 @@
 ## Known faults
 - A few Shells of parts with many curved faces can use more than 5 GB of memory before they end in an error. 0.4.118 has this too.
 - A pattern of a rib can lose the rib's rounds, and a pattern of a groove can leave out the copies, without saying so. 0.4.118 has this too.
+- A Shell leaves a block solid where it hangs on a bar thinner than the walls; Onshape hollows it. 0.4.118 has this too.
+- In a sketch, a point dragged straight above or below the origin and let go very quickly gets a Vertical constraint more often than in Onshape.
+- While you drag the arrow of a callout in a drawing, its text shows "----". It's right again once you let go.
+- A few fillets that can't be built take longer to say so than in 0.4.118.
+- Enclose around foam-like bodies takes longer than in 0.4.118, up to about 9 seconds instead of 3. The part it makes is now closed; before, it had holes.
+- Interference detection can take about a second longer on parts with cut lettering.
