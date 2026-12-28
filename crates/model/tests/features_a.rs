@@ -2786,6 +2786,47 @@ fn a_round_inside_a_thin_wall_stays_inside_it() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// The upright edge at a ledge's inner end rounded wider than the ledge, a 0.3 mm rib standing at its other end: the
+/// rib's inner face ends the round, whether or not the plate carries on behind it (live/core/ledge-rib-1227).
+#[test]
+fn a_round_wider_than_its_ledge_ends_at_a_thin_rib() {
+    // (The rib's height, the plate's end, overflow, live's faces, edges and what the round adds in mm³.)
+    let cases = [
+        (1.0, 20.0, true, 12, 30, 56.2469),
+        (1.0, 7.3, true, 10, 24, 56.2469),
+        (5.0, 7.3, true, 10, 24, 56.2469),
+        (1.0, 20.0, false, 12, 30, 45.9525),
+        (1.0, 7.3, false, 10, 24, 45.9525),
+    ];
+    let mut wrong = Vec::new();
+    for (h, end, overflow, faces, edges, more) in cases {
+        let mut p = vec![(0.0, 0.0), (end, 0.0)];
+        if end > 7.3 {
+            p.extend([(end, 10.0), (7.3, 10.0)]);
+        }
+        p.extend([(7.3, 10.0 + h), (7.0, 10.0 + h), (7.0, 10.0), (5.0, 10.0), (5.0, 20.0), (0.0, 20.0)]);
+        let mut sk = noshape_sketch::Sketch::new();
+        let corners: Vec<_> = p.iter().map(|(x, y)| DVec2::new(*x, *y) * 1e-3).collect();
+        for i in 0..corners.len() {
+            sk.add_line(corners[i], corners[(i + 1) % corners.len()]);
+        }
+        let mut t = T::new();
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = t.regions(id)[0].clone();
+        t.extrude(region, "30 mm", "NEW");
+        let before = t.ok().context.bodies[0].clone();
+        let edge = edge_near(&before, DVec3::new(0.005, 0.01, 0.015));
+        t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("3 mm")), ("allowEdgeOverflow", b(overflow))]);
+        let res = t.ok();
+        let shape = &res.context.bodies[0].shape;
+        let ours = (shape.faces().len(), shape.edges().len(), (shape.volume().unwrap() - before.shape.volume().unwrap()) * 1e9);
+        if !shape.is_valid() || (ours.0, ours.1) != (faces, edges) || (ours.2 - more).abs() > 1e-3 {
+            wrong.push(format!("rib {h} mm, plate to {end}, overflow {overflow}: {ours:?}, live {:?}", (faces, edges, more)));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A chamfered cylinder's circle rounded wider than its chamfer (live's round-wider-chamfer-1225): with overflow on the
 /// ball stays on the cylinder and on the chamfer carried on, the chamfer is gone and the end face cut further in; off, it
 /// rolls on the end face's circle. The chamfer's other circle is the same the other way round.
