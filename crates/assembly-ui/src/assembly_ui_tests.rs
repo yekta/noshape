@@ -2138,6 +2138,59 @@ fn assembly_mass_properties_dont_hold_up_the_frame(cx: &mut TestAppContext) {
     assert_eq!((d["fields"][3]["label"].as_str(), d["fields"][3]["state"].as_str(), d["ok"].as_str()), (Some("Mass"), Some("disabled"), Some("disabled")), "{d}");
 }
 
+/// ASM-MASS-FIELD-AND-PROPERTIES: Properties… of an instance shows the values of the instance's own configuration, and
+/// its Save leaves the configured fields to their table.
+#[gpui::test]
+fn an_instances_properties_are_its_configurations(cx: &mut TestAppContext) {
+    let tab = "Part Studio 1";
+    let path = two_parts_document(cx, "instance-props-config", |ctx| {
+        call(ctx, "config_add_input", json!({ "tab": tab, "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": tab, "input": "Size", "name": "Large" }));
+        let parts = call(ctx, "query_parts", json!({ "tab": tab }));
+        let part = parts["parts"].as_array().unwrap().iter().find(|p| p["name"] == "Part 2").unwrap()["id"].clone();
+        for (property, value) in [("Description", "The large one"), ("Material", "Steel"), ("Mass", "0.5 kg")] {
+            call(ctx, "part_configured_properties", json!({ "tab": tab, "part": part, "action": "configure_property", "property": property }));
+            call(ctx, "part_configured_properties", json!({ "tab": tab, "part": part, "action": "set", "property": property, "configuration": { "Size": "Large" }, "value": value }));
+        }
+        call(ctx, "assembly_insert", json!({ "source": tab, "part": "Part 2", "configuration": { "Size": "Large" } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let open = |cx: &mut TestAppContext, name: &str| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_instance_metadata(instance(v, name, cx), w, cx))).unwrap();
+        draw(cx, window);
+        crate::properties_dialog::open_form().expect("Properties…")
+    };
+    let read = |cx: &mut TestAppContext, name: &str| {
+        let form = open(cx, name);
+        let fields = cx.update(|cx| form.read(cx).embedded_fields(cx));
+        cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::close_dialog(w, cx)).unwrap();
+        draw(cx, window);
+        ["Description", "Material", "Mass"].map(|label| fields.iter().find(|f| f["label"] == label).and_then(|f| f["value"].as_str()).unwrap_or_default().to_string())
+    };
+    let large = read(cx, "Part 2 <2>");
+    assert_eq!((large[0].as_str(), large[1].as_str()), ("The large one", "Steel"));
+    assert!(large[2].starts_with("0.5"), "{large:?}");
+    let small = read(cx, "Part 2 <1>");
+    assert!(small[0] != "The large one" && small[1] != "Steel" && !small[2].starts_with("0.5"), "{small:?}");
+    // The part number edited on Large: the part's own description and mass stay unset.
+    let form = open(cx, "Part 2 <2>");
+    cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.focus_field("Part number", w, cx))).unwrap();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Q7");
+    cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.press_save(true, w, cx))).unwrap();
+    draw(cx, window);
+    let own = cx.update(|cx| {
+        let doc = &view.read(cx).doc.read(cx).session.doc;
+        doc.tabs.iter().find_map(|t| match &t.content {
+            noshape_model::TabContent::PartStudio(ps) => ps.part_properties.values().find(|p| p.part_number.as_deref() == Some("Q7")).cloned(),
+            _ => None,
+        })
+    });
+    let own = own.expect("the part number saved");
+    assert_eq!((own.description, own.mass_override), (None, None));
+    assert_eq!(read(cx, "Part 2 <2>"), large);
+    assert_eq!(read(cx, "Part 2 <1>"), small);
+}
+
 /// Live asm-menu-switch-to-part-studio: an instance's Switch to Part Studio opens that Part Studio with its part
 /// selected (the event carries the part).
 #[gpui::test]
