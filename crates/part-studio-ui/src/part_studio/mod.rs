@@ -626,6 +626,8 @@ pub struct PartStudioView {
     perf_script: Option<perf_script::Script>,
     /// When the last regeneration was asked for: a burst (typing) waits a little to coalesce (`schedule_regen`).
     last_regen_request: Option<std::time::Instant>,
+    /// Since when one background regeneration or another runs.
+    regen_busy_since: Option<std::time::Instant>,
     _subs: Vec<Subscription>,
 }
 
@@ -799,6 +801,7 @@ impl PartStudioView {
             ui: behaviors::UiState::new(cx),
             perf_script: perf_script::from_env(),
             last_regen_request: None,
+            regen_busy_since: None,
             _subs: subs,
         };
         // Graphics preferences apply live (camera and render options dialog).
@@ -954,6 +957,9 @@ impl PartStudioView {
         // finishes its features into the cache when this one only extends it.
         let studio = Arc::new(studio);
         let cancel = noshape_model::regen::RegenCancel::default();
+        if self.regen_runs.running() == 0 {
+            self.regen_busy_since = Some(cx.background_executor().now());
+        }
         self.regen_runs.start(noshape_model::regen::runs::Run { cancel: cancel.clone(), studio: studio.clone(), upto, config: config.clone(), doc_vars: doc_vars.clone(), editing_sketch });
         // Whether a run this one needs (it extends its features) still holds the Regenerator: wait for it then.
         let waits = self.regen_runs.newest_waits_for_another();

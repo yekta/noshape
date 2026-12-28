@@ -935,7 +935,7 @@ impl PartStudioView {
             ed.draft_solved = true;
         }
         // A slow sketch (fuzz fz211: its regeneration ~0.4 s) regenerates off the UI thread.
-        if self.sketch_solves_slowly(cx) {
+        if self.sketch_solves_slowly(cx) || self.model_still_computes(cx) {
             self.schedule_regen(window, cx);
             return;
         }
@@ -4459,6 +4459,13 @@ impl PartStudioView {
         return self.ui.slow_sketch && self.sketch.is_some();
         #[cfg(not(test))]
         self.sketch.as_ref().is_some_and(|ed| self.display.feature_state(ed.feature).is_some_and(|s| s.time_ms >= 50.0))
+    }
+
+    /// The model computes in the background and isn't done in a moment (a sketch opened while a large document still
+    /// loads): the UI thread never waits for it.
+    fn model_still_computes(&self, cx: &App) -> bool {
+        let now = cx.background_executor().now();
+        self.regen_runs.running() > 0 && self.regen_busy_since.is_some_and(|t| now.saturating_duration_since(t) >= std::time::Duration::from_millis(50))
     }
 
     /// A solve off the UI thread owns the sketch: a typed dimension's, a drop's, or a released drag's last step.

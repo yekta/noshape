@@ -1065,3 +1065,31 @@ fn sketch_on_top(cx: &mut TestAppContext) -> (AnyWindowHandle, Entity<PartStudio
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
     (window, view)
 }
+
+/// A sketch edited while the model still computes in the background (a large document being opened, its fine meshes):
+/// the UI thread never waits for it, and the edit is in once the model is.
+#[gpui::test]
+fn a_sketch_edit_never_waits_for_the_model_computing(cx: &mut TestAppContext) {
+    let (window, view) = sketch_on_top(cx);
+    let regen = cx.update(|cx| view.read(cx).regen.clone());
+    let (held, holding) = std::sync::mpsc::channel();
+    let (done, finished) = std::sync::mpsc::channel::<()>();
+    let computing = std::thread::spawn(move || {
+        let _busy = regen.lock();
+        held.send(()).unwrap();
+        finished.recv_timeout(Duration::from_secs(4)).is_ok()
+    });
+    holding.recv().unwrap();
+    let circle = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.schedule_regen(w, cx);
+        v.regen_busy_since = Some(cx.background_executor().now() - Duration::from_millis(60));
+        let circle = v.with_sketch(cx, |_, data| data.sketch.add_circle(DVec2::ZERO, 0.05)).unwrap();
+        v.regen_sync(w, cx);
+        circle
+    }))
+    .unwrap();
+    let _ = done.send(());
+    assert!(computing.join().unwrap(), "the edit is taken before the model is computed");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).display.sketches.iter().flat_map(|s| &s.curves).any(|c| c.entity == circle.0)));
+}
