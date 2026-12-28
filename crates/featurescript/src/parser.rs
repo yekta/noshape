@@ -47,14 +47,21 @@ const TOP_EXPECT_IMPORTS: &str = "{<EOF>, 'annotation', 'export', 'enum', 'type'
 
 pub fn parse(src: &str) -> PResult<Module> {
     let toks = lex(src)?;
-    let mut p = Parser { toks, i: 0, src };
+    let mut p = Parser { toks, i: 0, src, keep_code: false };
+    p.module()
+}
+
+/// [`parse`], each item with its own [`Code`](crate::code::Code).
+pub fn parse_with_code(src: &str) -> PResult<Module> {
+    let toks = lex(src)?;
+    let mut p = Parser { toks, i: 0, src, keep_code: true };
     p.module()
 }
 
 /// Parse a single expression (used for tests and tooling).
 pub fn parse_expr(src: &str) -> PResult<Expr> {
     let toks = lex(src)?;
-    let mut p = Parser { toks, i: 0, src };
+    let mut p = Parser { toks, i: 0, src, keep_code: false };
     let e = p.expr()?;
     p.expect_eof()?;
     Ok(e)
@@ -64,10 +71,16 @@ struct Parser<'a> {
     toks: Vec<Token>,
     i: usize,
     src: &'a str,
+    keep_code: bool,
 }
 
 impl<'a> Parser<'a> {
     // ------------------------------------------------------------ helpers
+
+    /// The code from token `start` up to here.
+    fn code_from(&self, start: usize) -> Option<crate::code::Code> {
+        self.keep_code.then(|| crate::code::Code::of(&self.toks[start..self.i])).flatten()
+    }
 
     fn peek(&self) -> &Tok {
         &self.toks[self.i].tok
@@ -216,7 +229,7 @@ impl<'a> Parser<'a> {
             if matches!(self.peek(), Tok::Eof) {
                 break;
             }
-            let pos = self.pos();
+            let (pos, start) = (self.pos(), self.i);
             // Imports: `import(...)`, `export import(...)`, `NS::import(...)`.
             let ns_import = matches!(self.peek(), Tok::Ident(_)) && matches!(self.peek_at(1), Tok::Op(Op::Scope)) && (matches!(self.peek_at(2), Tok::Kw(Kw::Import)) || (matches!(self.peek_at(2), Tok::Kw(Kw::Export)) && matches!(self.peek_at(3), Tok::Kw(Kw::Import))));
             let export_import = self.is_kw(Kw::Export) && matches!(self.peek_at(1), Tok::Kw(Kw::Import));
@@ -249,7 +262,7 @@ impl<'a> Parser<'a> {
                 let version = self.expect_str()?;
                 self.expect_op(Op::RParen)?;
                 self.expect_top_semi()?;
-                items.push(TopLevel { pos, name_pos: pos, export, annotation: None, kind: TopKind::Import { namespace, path, version } });
+                items.push(TopLevel { pos, name_pos: pos, export, annotation: None, kind: TopKind::Import { namespace, path, version }, code: self.code_from(start) });
                 continue;
             }
             let expect = if imports_done { TOP_EXPECT } else { TOP_EXPECT_IMPORTS };
@@ -348,7 +361,7 @@ impl<'a> Parser<'a> {
                     return self.err(format!("extraneous input {} expecting {expect}", self.peek().describe()));
                 }
             };
-            items.push(TopLevel { pos, name_pos, export, annotation, kind });
+            items.push(TopLevel { pos, name_pos, export, annotation, kind, code: self.code_from(start) });
         }
         Ok(Module { version, items, recovered })
     }
