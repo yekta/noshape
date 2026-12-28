@@ -1668,8 +1668,11 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // OCCT's round of an edge in several faces (a tip's pinched at its apex, a corner's split where it runs past the
         // chain's end): rolling balls, one face per edge as live's (c2-hunting-knife's Fillet 3).
         // (Not where a ball rolls over an edge on its way round: several faces in live too.)
-        let res = if !width && !over_edge && split_blends(&res) {
-            match super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, made.take()) {
+        // (Nor one capped at the end of an edge beside a cone where the ball rolls on: live RAIL-EDGE-FILLET-SMALL.)
+        let split = split_blends(&res);
+        let res = if !width && !over_edge && (split || capped_beside_cone(&body.shape, &edges, &res)) {
+            let rolled = if split { super::blend_section::rolling_ball_blend } else { super::blend_section::rolled_off_blend };
+            match rolled(ev, bi, &edges, radius, made.take()) {
                 Ok(()) => continue,
                 Err(e) => {
                     if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
@@ -1784,6 +1787,23 @@ fn split_blends(res: &k::OpResult) -> bool {
         *made.entry(r.input_index).or_default() += 1;
     }
     made.values().any(|n| *n > 1)
+}
+
+/// Whether OCCT's fillet ended the round of an edge beside a cone in a face of its own at the edge's free end.
+fn capped_beside_cone(shape: &k::Shape, edges: &[usize], res: &k::OpResult) -> bool {
+    let made = res.history.records.iter().filter(|r| r.relation == k::Relation::Generated && r.input_kind == ShapeType::Vertex && r.output_kind == ShapeType::Face);
+    let caps: Vec<DVec3> = made.filter_map(|r| shape.sub_shape(ShapeType::Vertex, r.input_index as usize).ok()?.vertex_point().ok()).collect();
+    if caps.is_empty() {
+        return false;
+    }
+    let (Ok(ef), faces) = (shape.edge_faces(), shape.faces()) else { return false };
+    let ends: Vec<(usize, [DVec3; 2])> = edges.iter().filter_map(|&e| shape.sub_shape(ShapeType::Edge, e).ok()?.edge_info().ok().map(|i| (e, [i.start, i.end]))).collect();
+    let near = |a: DVec3, b: DVec3| (a - b).length() < 1e-9;
+    let beside_cone = |e: usize| ef.get(e).is_some_and(|fs| fs.iter().any(|&f| faces.get(f as usize).is_some_and(|f| matches!(f.face_surface(), Ok(k::Surface::Cone { .. })))));
+    caps.iter().any(|&p| {
+        let mut at = ends.iter().filter(|(_, q)| near(q[0], p) != near(q[1], p));
+        matches!((at.next(), at.next()), (Some(&(e, _)), None) if beside_cone(e))
+    })
 }
 
 /// Whether every edge is a straight line.
