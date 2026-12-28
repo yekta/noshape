@@ -662,12 +662,12 @@ fn a_rib_round_a_thin_walls_top_joins_the_wall() {
 }
 
 /// Live errors-1123 sweep tight-bend: a sweep refused round a bend tighter than its profile draws the body it couldn't
-/// make dark red (the tube folding through itself): G1 SW's R2 bend, the profile scaled, or locked to a direction.
+/// make dark red (the tube folding through itself): G1 SW's R2 bend, the profile twisted, or locked to a direction.
 #[test]
 fn a_sweep_round_too_tight_a_bend_draws_its_body_red() {
-    let scaled = vec![("hasScale", ParamValue::Bool(true)), ("scaleFactor", e("0.9"))];
+    let twisted = vec![("hasTwist", ParamValue::Bool(true)), ("turns", e("0.1"))];
     let locked = vec![("profileControl", en("LOCK_DIRECTION")), ("lockDirectionQuery", q(vec![Reference::Plane(DatumPlane::Top)]))];
-    for (what, more) in [("scaled", scaled), ("locked", locked)] {
+    for (what, more) in [("twisted", twisted), ("locked", locked)] {
         let mut t = T::new();
         let mut prof = noshape_sketch::Sketch::new();
         prof.add_circle(DVec2::ZERO, 0.003);
