@@ -62,6 +62,7 @@
 #include <BRepAlgoAPI_Common.hxx>
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepAlgoAPI_Fuse.hxx>
+#include <BRepAlgoAPI_Section.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepClass3d.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
@@ -4970,18 +4971,73 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
       h->AddModified(f, r);
     }
   }
-  shell.Closed(true);
-  TopoDS_Solid wall;
-  bld.MakeSolid(wall);
-  bld.Add(wall, shell.Oriented(old_shell.Orientation()));
-  if (!BRepCheck_Analyzer(wall).IsValid())
-    return no("the wall is invalid");
-  // (A sanity check: the exact integrals were 180 of a hose's 235 ms, OCCT's plain ones 51.)
-  const double vw = rough_volume_of(wall), vs = rough_volume_of(so);
+  // (Faces that touch nowhere leave a wall each: a pipe's outside one, its bore another.)
+  std::vector<TopoDS_Shape> left, walls, inner;
+  for (TopoDS_Iterator it(shell, false); it.More(); it.Next())
+    left.push_back(it.Value());
+  double vw = 0;
+  while (!left.empty())
+  {
+    TopoDS_Shell    piece;
+    TopoDS_Compound offsets;
+    ShapeIMap       edges;
+    bld.MakeShell(piece);
+    bld.MakeCompound(offsets);
+    TopExp::MapShapes(left.front(), TopAbs_EDGE, edges);
+    for (bool more = true; more;)
+    {
+      more = false;
+      for (size_t k = 0; k < left.size();)
+      {
+        TopExp_Explorer e(left[k], TopAbs_EDGE);
+        while (e.More() && !edges.Contains(e.Current()))
+          e.Next();
+        if (!e.More())
+        {
+          ++k;
+          continue;
+        }
+        TopExp::MapShapes(left[k], TopAbs_EDGE, edges);
+        bld.Add(piece, left[k]);
+        if (sources.IsBound(left[k]))
+          bld.Add(offsets, left[k]);
+        left.erase(left.begin() + (long)k), more = true;
+      }
+    }
+    piece.Closed(true);
+    TopoDS_Solid w;
+    bld.MakeSolid(w);
+    bld.Add(w, piece.Oriented(old_shell.Orientation()));
+    if (!BRepCheck_Analyzer(w).IsValid())
+      return no("the wall is invalid");
+    // (A sanity check: the exact integrals were 180 of a hose's 235 ms, OCCT's plain ones 51.)
+    const double v = rough_volume_of(w);
+    if (!(v > 0))
+      return no("the wall's volume is off");
+    vw += v;
+    walls.push_back(w), inner.push_back(offsets);
+  }
+  const double vs = rough_volume_of(so);
   if (dbg)
-    std::fprintf(stderr, "smooth: wall volume %.17g solid %.17g\n", vw, vs);
-  if (!(vw > 0) || !(vw <= vs * (1 + 1e-3)))
+    std::fprintf(stderr, "smooth: %zu walls, volume %.17g solid %.17g\n", walls.size(), vw, vs);
+  if (walls.empty() || !(vw <= vs * (walls.size() > 1 ? 1 - 1e-3 : 1 + 1e-3)))
     return no("the wall's volume is off");
+  for (size_t i = 0; i < walls.size(); ++i)
+    for (size_t k = i + 1; k < walls.size(); ++k)
+    {
+      BRepAlgoAPI_Section crossing(inner[i], inner[k]);
+      if (!crossing.IsDone() || crossing.HasErrors() || TopExp_Explorer(crossing.Shape(), TopAbs_VERTEX).More())
+        return no("two walls run into each other");
+    }
+  TopoDS_Shape wall = walls.front();
+  if (walls.size() > 1)
+  {
+    TopoDS_Compound c;
+    bld.MakeCompound(c);
+    for (const TopoDS_Shape& w : walls)
+      bld.Add(c, w);
+    wall = c;
+  }
   out.result  = wall;
   out.history = shell_history(solid, wall, {h}, {}, sources, removed);
   return true;
