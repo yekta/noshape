@@ -8361,12 +8361,13 @@ impl PartStudioView {
             };
             // Faces selected in the graphics count with the row (live cm375-row-face-sel: the top face and Extrude 1's
             // row, "Add appearance to 2 selections…").
-            let faces_selected = view.read(cx).selection.iter().filter(|r| matches!(r, Reference::Face(_))).count();
+            let faces_selected: Vec<Reference> = view.read(cx).selection.iter().filter(|r| matches!(r, Reference::Face(_))).cloned().collect();
             let appearance = |m: crate::os_menu::OsMenu| {
                 if is_sketch || failed_sketch {
                     m.item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).swatch(swatch))
-                } else if makes_faces && faces_selected > 0 {
-                    m.item(item(&format!("Add appearance to {} selections…", faces_selected + 1), Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).icon_name("add-appearance"))
+                } else if makes_faces && !faces_selected.is_empty() {
+                    let both: Vec<Reference> = faces_selected.iter().cloned().chain([Reference::Feature(id)]).collect();
+                    m.item(item(&format!("Add appearance to {} selections…", both.len()), Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Faces(both.clone(), None), w, cx))).icon_name("add-appearance"))
                 } else if makes_faces {
                     // Live (menus/rmb-ps-featurelist-fillet): with its icon, as Delete.
                     m.item(item(if has_appearance { "Edit feature appearance…" } else { "Add appearance to feature…" }, Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).icon_name("add-appearance"))
