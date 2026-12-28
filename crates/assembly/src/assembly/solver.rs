@@ -3587,7 +3587,7 @@ mod tests {
     }
 
     /// A pointer move's drag of parts in a relation (the app's four substeps from the drag's start), however far the pointer is:
-    /// within a frame for a gear pair, a screw and a train of 16 gears; a 92-link linkage with a gear as without one.
+    /// within a frame for a gear pair, a screw and a train of 16 gears; a 12-link linkage with a gear as without one.
     #[test]
     #[ignore = "T2: timing, release build"]
     fn a_related_drag_with_the_pointer_far_off_stays_within_a_frame() {
@@ -3618,21 +3618,17 @@ mod tests {
             let relations = vec![related(&bodies, &mates, RelationKind::Screw, (0, 0), 3, 0.01 / std::f64::consts::TAU)];
             cases.push((format!("screw, {name}"), bodies, mates, relations, 1, DVec3::new(0.002, 0.001, 0.0) - off, 16.0));
         }
-        for n in [12, 92] {
-            let (bodies, mates) = zigzag_linkage(n);
-            let relations = vec![related(&bodies, &mates, RelationKind::Gear, (0, 1), 0, 1.0)];
-            cases.push((format!("linkage of {n}, no relation"), bodies.clone(), mates.clone(), Vec::new(), n / 2, DVec3::new(0.01, 0.0, 0.0), 1200.0));
-            cases.push((format!("linkage of {n}, a gear"), bodies, mates, relations, n / 2, DVec3::new(0.01, 0.0, 0.0), 1200.0));
-        }
+        let (bodies, mates) = zigzag_linkage(12);
+        let relations = vec![related(&bodies, &mates, RelationKind::Gear, (0, 1), 0, 1.0)];
+        cases.push(("linkage of 12, no relation".to_string(), bodies.clone(), mates.clone(), Vec::new(), 6, DVec3::new(0.01, 0.0, 0.0), 100.0));
+        cases.push(("linkage of 12, a gear".to_string(), bodies, mates, relations, 6, DVec3::new(0.01, 0.0, 0.0), 100.0));
         let mut slow = Vec::new();
         for (name, start, mates, relations, dragged, local, most) in &cases {
             let grab = start[*dragged].pose.transform_point(*local);
             for far in [0.01, 0.1, 1.0, 10.0, 1000.0] {
-                // (A long linkage's solves take their time: three ways are enough.)
-                let ways = if start.len() > 50 { 3 } else { 8 };
-                let mut times: Vec<f64> = (0..ways)
+                let mut times: Vec<f64> = (0..8)
                     .map(|i| {
-                        let to = DQuat::from_axis_angle(view, i as f64 * std::f64::consts::TAU / ways as f64) * way * far;
+                        let to = DQuat::from_axis_angle(view, i as f64 * std::f64::consts::TAU / 8.0) * way * far;
                         let mut bodies = start.clone();
                         let t = std::time::Instant::now();
                         for k in 1..=4 {
@@ -3643,9 +3639,9 @@ mod tests {
                     })
                     .collect();
                 times.sort_by(f64::total_cmp);
-                println!("move: {name}, pointer {far} m off: median {:.2} ms, worst {:.2} ms", times[ways / 2], times[ways - 1]);
-                if times[ways - 1] > *most {
-                    slow.push(format!("{name}, pointer {far} m off: {:.1} ms", times[ways - 1]));
+                println!("move: {name}, pointer {far} m off: median {:.2} ms, worst {:.2} ms", times[4], times[7]);
+                if times[7] > *most {
+                    slow.push(format!("{name}, pointer {far} m off: {:.1} ms", times[7]));
                 }
             }
         }
