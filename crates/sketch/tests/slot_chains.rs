@@ -390,7 +390,7 @@ fn a_slotted_arc_dragged_longer_keeps_its_caps_outside() {
 
 /// Live2 hm1228-sk-slotdrag and -slotuser3: both radii dimensioned, the second arc's end pulled straight across the inside
 /// of its circle in 30 moves and let go on the way: it comes to the circle's point towards the pointer, the rest stays.
-/// The path alone and slotted, and the same end jumped to in one move.
+/// The path alone, slotted, and with a slot on that arc only (-slotone2), and the same end jumped to in one move.
 #[test]
 fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
     let c = v(-2.5, 0.0);
@@ -400,8 +400,8 @@ fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
         (v(-22.806, 3.064), v(-34.6032, 5.0628)),
         (v(-31.458, 14.755), v(-31.3412, 14.9812)),
     ];
-    for (k, (to, live)) in releases.into_iter().cycle().take(24).enumerate() {
-        let (moves, width) = ([30, 1][k / 4 % 2], [0.0, 0.8, 4.0][k / 8]);
+    for (k, (to, live)) in releases.into_iter().cycle().take(32).enumerate() {
+        let (moves, (width, first)) = ([30, 1][k / 4 % 2], [(0.0, 0), (0.8, 0), (4.0, 0), (0.8, 1)][k / 8]);
         let [upper, _] = two_arcs(false, true);
         let lower = Piece::Arc { centre: c, a: at(c, 32.5, -80.018), b: v(30.0, 0.0), clockwise: true };
         let (mut sk, ids) = draw(&[upper, lower], true);
@@ -409,7 +409,7 @@ fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
         sk.add_constraint(ConstraintKind::Radius { curve: ids[1], value: 32.5 * MM }).unwrap();
         let mut curves = Vec::new();
         if width > 0.0 {
-            let (made, caps) = sk.slot_chains(&ids, width * MM).unwrap();
+            let (made, caps) = sk.slot_chains(&ids[first..], width * MM).unwrap();
             curves = made;
             sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: width * MM }).unwrap();
         }
@@ -419,14 +419,14 @@ fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
         for i in 1..=moves {
             sk.drag(&[(DragHandle::Point(free), from.lerp(to * MM, f64::from(i) / f64::from(moves)))]);
         }
-        let what = format!("{width} mm in {moves} moves to {to}");
+        let what = format!("{width} mm on {} arcs in {moves} moves to {to}", 2 - first);
         let end = sk.point(free).unwrap() / MM;
         // (Live's pointer is on whole pixels.)
         assert!(end.distance(c + (to - c).normalize() * 32.5) < 1e-4 && end.distance(live) < 0.45 && sk.solve().is_solved(), "{what}: the end at {end}");
         let centre = sk.point(sk.entity(ids[1]).unwrap().center().unwrap()).unwrap();
         assert!(centre.distance(c * MM) < 1e-8, "{what}: the centre at {}", centre / MM);
         if width > 0.0 {
-            check(&sk, &ids, &curves, width * MM, 0.0, &what);
+            check(&sk, &ids[first..], &curves, width * MM, 0.0, &what);
         }
     }
 }
