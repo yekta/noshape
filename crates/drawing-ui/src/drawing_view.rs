@@ -1131,16 +1131,19 @@ impl DrawingEditor {
         if !self.out_of_date && self.old_state.is_none() {
             new.sources_at = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
         }
-        self.drawing = new.clone();
         self.preview = None;
-        let tab = self.tab;
-        self.doc.update(cx, |d, cx| {
+        let (tab, shown) = (self.tab, new.clone());
+        let taken = self.doc.update(cx, |d, cx| {
             d.edit_tab(tab, description, cx, |c| {
                 if let TabContent::Drawing(dr) = c {
                     *dr = new;
                 }
-            });
+            })
         });
+        // (A version is view only: the document refuses, and the sheet stays as it is.)
+        if taken.is_some() {
+            self.drawing = shown;
+        }
         self.refresh(cx);
     }
 
