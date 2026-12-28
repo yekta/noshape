@@ -1,40 +1,33 @@
-# design: current state (2026-12-28 17:20 UTC)
+# design: current state (2026-12-28 18:30 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 1. The user's own fixes (branch agent/design-toolsearch, worktree lead-toolsearch, tip 79605c2e06): first
-Brief /root/lead-scratch/relay/design-toolsearch-1228.md. Must be queued to land for the 05:00 UTC cut on 12-29.
-- Built on spark, green. `chain.sh` runs once there (log /root/lead-scratch/toolsearch/r/chain.log, then r/run.log): pictures (spark
-  ~/tmp/lead-ts/shots/<theme>/<scene>) and tests (~/tmp/lead-ts/tests). Never start a second one. If red: fix, rsync, build.sh + chain.sh in the
-  background, the new pid to the lead at once.
-- The split is ready: tag design-ts-split `9bb56654d8` (seven commits, same tree as the tip; made by tsl/split.py). When the tests are green:
-  `git reset --hard design-ts-split` in the worktree, then land.
-- Then: pictures to /root/lead-scratch/design/next-16, looked at at 200 %, the lead told at once (the user waits for them);
-  ops `coverage::`; `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`.
+## 1. This evening's one landing (branch agent/design-inset, worktree design-next, 05102ecb3f): on main by 02:30 UTC 12-29
+Toolbar set + look pick + text inset + Measure (briefs relay/design-toolsearch-1228.md, design-text-inset-1228.md, design-measure-1228.md).
+- Spark build 3286554 (source ~/agents/lead-toolsearch/src = this branch's tip, log ~/tmp/lead-ts/build2.log), then the test ticket 3388765
+  (~/tmp/one/run-tests.sh, logs ~/tmp/one/tests/*.log, ends ALLTESTS-DONE; stops by itself after a bad build). ymini types the same tree first:
+  /root/design-scratch/one/ymini-check.log. A fix goes into the worktree and is rsynced to that source.
+- Then: docs/THEMES.md (and Cargo.lock) back from spark; `cp ~/agents/lead-toolsearch/target/debug/noshape ~/tmp/one/app`;
+  `~/tmp/one/cmp.sh 1|2 <run>` (Classic, against 0.4.121); clippy by land.sh;
+  `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` at once when green, no question to the lead.
+- Then `~/tmp/one/pics.sh` (slot): whole windows, light and dark, to /root/lead-scratch/design/next-16, looked at at 200 % first; at most 8 to the lead.
+  Tell look: Measure, section_dialog, isolate, analysis. qa plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED.
+- Never run again: tsl/inset3-15.py, edge1.py, ts16-18.py, help1-5.py, labs1-2.py.
 
-## 2. Text inset + the Measure panel (branch agent/design-inset, worktree design-next, on 1's tip)
-Briefs relay/design-text-inset-1228.md and relay/design-measure-1228.md (Measure first; the user complained). All written, nothing compiled:
-the shared parts (`text_inset`, `toggle`, `fold_row`, `measure_*`, `help_mark`/`help_square`/`help_foot`, `menu_side`), every screen's own rows,
-DESIGN.md "Text and shapes", tests in crates/ui/src/inset_tests.rs, and `Ruler::measure_edges` (every screen's ruler test now notes what stands
-closer to its card's side than 4 for a shape, 12 for a text; gpui got `Window::painted_in_order` for it).
-- Next: compile (spark ticket or ymini2), read what `measure_edges` finds in each app crate's ruler test and fix the screens (the numbers stay),
-  Classic comparison, pictures of both orders to next-16 (list in the briefs), land, tell look (section_dialog, isolate, analysis, Measure).
-- Check at compile: `px` imported in assembly_bom/config/positions, unused imports, `.when` in scope.
-- Still to ask live: how far a check box's label takes the click (behaviours.md:19501); tell the lead if it is narrower than the row.
-- /root/design-scratch/tsl/inset3-15.py and edge1.py are applied: never run them again.
+## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3, worktree design-even, on 1's tip; old tip: tag design-icons3-pre2)
+All written, not compiled. After 1 lands: `git rebase --onto origin/main 05102ecb3f` (or 1's last tip before the landing). Spark's ticket 3143455
+(~/tmp/design/icons3b.sh) reads ~/agents/design-even/src = the OLD tree: sync it first. Then tests, `coverage::`, clippy, Classic comparison,
+pictures of each button at 200 %, land, tick.
 
-## 3. Icons and even sizes (branch agent/design-icons2, worktree design-even, fa6d95b41d on 1's old tip 427102fcc5)
-Rebase on 1 after its split (`spaced` -> `between` clashes with 2 in the measure rows). Not compiled. ymini2's parked ticket 1798465397.8211 is
-released by the lead at 17:40. Then clippy, tests, Classic comparison, pictures, land.
-- agent/design-even 1af9bff902: spark's size run (evd-size2.log) waits for EVD2-DONE: nothing synced to spark's design-icons before.
+## 3. Help and Labs, DEAD-HELP-AND-LABS (0.4.123; branch agent/design-help, worktree design-noclassic, on 2)
+Every "?" opens our guide at its tool, Labs is gone, the guide compared with the code in full, LONG-HELP-OUR-OWN-WORDS done. Not compiled; Cargo.lock
+changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 - audlook timing: spark ~/tmp/design/audlook.ST6j/{classic,new}: read the medians.
-- Parked on spark (the lead's): 214724, 1348523, 2508263: pictures for next-15.
+- Parked on spark (the lead's): 214724, 1348523.
 
 ## To tell the lead with the next report
-- Preferences > Labs "FeatureScript Co-complete" (and the Feature Studio's button) does nothing: remove it or keep it?
-- The "?" of most panels only shows a mark; it now lights up under the pointer: what should a click open?
 - The drawing's help texts (`drawing_help.rs`) aren't translated.
 
 ## To prove, then tick in docs/TICKETS.md
