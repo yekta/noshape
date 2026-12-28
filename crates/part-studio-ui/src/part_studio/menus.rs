@@ -1559,7 +1559,7 @@ impl PartStudioView {
                         h_flex()
                             .ml(noshape_ui::spaced(if i == 0 { 6. } else { 12. }))
                             .child(div().text_size(noshape_ui::text_step(15.)).text_color(noshape_ui::role::text_hint()).child(name))
-                            .child(div().ml(noshape_ui::spaced(-1.)).child(crate::ui::glyph(arrow, 14., color)))
+                            .child(div().ml(noshape_ui::measure_axis_gap(-1.)).child(crate::ui::glyph(arrow, 14., color)))
                             .child(div().ml(noshape_ui::spaced(2.)).child(value(l(v))))
                     };
                     item.child(axis(0, pt.x)).child(axis(1, pt.y)).child(axis(2, pt.z))
@@ -1676,6 +1676,7 @@ impl PartStudioView {
         };
         h_flex()
             .id("eval-tools")
+            .debug_selector(|| "eval-tools".into())
             .occlude()
             .map(noshape_ui::corner_tools)
             .children(readout)
@@ -2161,16 +2162,17 @@ impl PartStudioView {
         let field_view = cx.entity();
         let field = |label: &str, items: Vec<String>, active: bool, invalid: bool, removable: bool| {
             noshape_ui::measure_picks(active)
+                .debug_selector(|| "measure-picks".into())
                 // Live (dom/dialog-mass-properties.txt): 26 px empty, 42 with one
                 // chip (16 px label strip + 24 px chip rows) with the border.
-                .child(noshape_ui::measure_picks_name(items.is_empty()).child(label.to_string()))
+                .child(noshape_ui::measure_picks_name(items.is_empty()).child(div().child(label.to_string()).debug_selector(|| "measure-picks-name".into())))
                 // Live (part-studio/82): a 20 x 24 × cell (5 px left pad, 7 px of
                 // `#666` ink, red on hover) 5 px from the border; every second
                 // row 35 % lighter (woolsthorpe.css, as in the feature dialogs).
                 .children(items.into_iter().enumerate().map(|(i, t)| {
                     noshape_ui::measure_pick(div().id(SharedString::from(format!("{label}-chip-{i}"))), i)
                         .when(invalid, |d| d.text_color(pal.text_invalid))
-                        .child(div().flex_1().truncate().child(t))
+                        .child(div().flex_1().truncate().child(t).debug_selector(|| "measure-pick-name".into()))
                         .child(div().id("x").group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable && label == "Select entities to measure", |d| crate::ui_script::mark(d, || format!("button:x:measure:{i}"))).when(removable, |d| {
                             let view = field_view.clone();
                             let reference = label == "Mate connector for reference frame";
@@ -2255,7 +2257,7 @@ impl PartStudioView {
             // Live (part-studio/121): the letter in #999, a coloured arrow glyph.
             let axis = |i: usize| {
                 let (letter, color) = noshape_ui::measure_axis(i);
-                h_flex().w(noshape_ui::measure_text_side(6.) + noshape_ui::room(24.)).pl(noshape_ui::measure_text_side(6.)).child(letter).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i], 14., color))
+                h_flex().gap(noshape_ui::measure_axis_gap(0.)).w(noshape_ui::measure_text_side(6.) + noshape_ui::room(24.) + noshape_ui::measure_axis_gap(0.)).pl(noshape_ui::measure_text_side(6.)).child(letter).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i], 14., color))
             };
             let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("mass-tab-part", "Part", false, cx), tab("mass-tab-face", "Face", true, cx)]).mb(noshape_ui::spaced(2.)));
             // The Face tab: ✓ only when it cleared the parts the dialog opened with (live mass-properties-two-faces;
@@ -2655,7 +2657,7 @@ impl PartStudioView {
                         Some(i) => {
                             let ((name, color), arrow) = (noshape_ui::measure_axis(i), ["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i]);
                             let glyph = if parent.starts_with("Min") { crate::ui::glyph("measure-min-dist", 16., color) } else if parent.starts_with("Max") { crate::ui::glyph("measure-max-dist", 16., color) } else { crate::ui::glyph(arrow, 14., color) };
-                            row.child(h_flex().child(name).child(glyph)).child(value)
+                            row.child(h_flex().gap(noshape_ui::measure_axis_gap(0.)).child(name.debug_selector(move || format!("measure-letter-{n}"))).child(div().child(glyph).debug_selector(move || format!("measure-arrow-{n}")))).child(value)
                         }
                         None => row.child(div().child(format!("{k}:"))).child(value),
                     };
@@ -2676,7 +2678,8 @@ impl PartStudioView {
                     row.child(div().flex_1()).children(var.map(|var| {
                         div()
                             .id(SharedString::from(format!("measure-var-{n}")))
-                            .map(|d| noshape_ui::row_icon(d, 14., 0.))
+                            .debug_selector(move || format!("measure-var-{n}"))
+                            .map(noshape_ui::measure_button)
                             .cursor_pointer()
                             .child(crate::assets::icon("variable", 14., cx))
                             .tooltip(crate::ui::tooltip("Add variable for this measurement"))
@@ -2686,7 +2689,7 @@ impl PartStudioView {
                 // Live (feel/measure/meas-panel.png): 4 px below the last row a 1 px `#d7d7d7` line over a 21 px
                 // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
                 .child(div().h(noshape_ui::spaced(4.)))
-                .child(noshape_ui::measure_foot(4.).child(help())),
+                .child(noshape_ui::measure_foot(4.).child(help().debug_selector(|| "measure-help".into()))),
             self.ui.panels.get("ps-measure"),
         )]
     }

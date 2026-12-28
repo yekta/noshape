@@ -1405,3 +1405,34 @@ fn a_mass_tab_click_enables_ok_till_the_next_pick(cx: &mut TestAppContext) {
     got.push(ok(cx));
     assert_eq!(got, ["disabled", "disabled", "enabled", "disabled", "enabled"].map(String::from).to_vec(), "✓ (opened, Face tab, Face tab after Part 1, a face picked, Part tab)");
 }
+
+/// The new look's Measure panel: text as far from its box as in the lists below it, room between an axis and its arrow,
+/// the buttons at the right under each other, and no strip of the bar under it.
+#[gpui::test]
+fn the_measure_panel_keeps_its_room_and_covers_the_bar(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_measure_panel_keeps_its_room_and_covers_the_bar", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let b = Bench::open(cx, "measure-room", 1.0);
+    b.panel(cx, true);
+    let mut empty = gpui_kit::VisualTestContext::from_window(b.window, cx);
+    let starts = |cx: &mut gpui_kit::VisualTestContext, name: &'static str| (cx.debug_bounds(name).expect(name).left() - cx.debug_bounds("measure-picks").expect("the field").left()).round();
+    assert_eq!(starts(&mut empty, "measure-picks-name"), px(12.), "the empty field's name");
+    b.readout(cx, &[V40, V60_TOP], &[]).expect("a distance");
+    wait_until(cx, b.window, |cx| !b.view.read(cx).ui_busy());
+    draw(cx, b.window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(b.window, cx);
+    assert_eq!(starts(&mut cx, "measure-picks-name"), px(12.), "the field's name");
+    assert_eq!(starts(&mut cx, "measure-pick-name"), px(12.), "a pick's name");
+    let mut at = |name: &'static str| cx.debug_bounds(name).expect(name);
+    for (letter, arrow) in [("measure-letter-1", "measure-arrow-1"), ("measure-letter-2", "measure-arrow-2"), ("measure-letter-3", "measure-arrow-3")] {
+        // The arrow stands 2 px inside its own box.
+        assert!(at(arrow).left() + px(noshape_ui::t().tool.icon_room) - at(letter).right() >= px(5.99), "{letter} touches its arrow");
+    }
+    let line = at("measure-close").center().x;
+    for button in ["measure-var-0", "measure-var-1", "measure-help"] {
+        assert!((at(button).center().x - line).abs() < px(0.51), "{button} at {:?}, the header's cross at {line:?}", at(button).center().x);
+    }
+    let (panel, bar) = (at("measure-panel"), at("eval-tools"));
+    assert!(panel.contains(&bar.origin) && panel.right() == bar.right() && panel.bottom() == bar.bottom(), "{bar:?} shows beside {panel:?}");
+}

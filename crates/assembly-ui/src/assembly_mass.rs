@@ -286,7 +286,7 @@ impl AssemblyView {
                 .mt(noshape_ui::spaced(5.))
                 .mb(px(0.))
                 .child(noshape_ui::measure_picks_name(empty).when(!noshape_ui::floating(), |d| d.h_auto()).when(empty && !noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(noshape_ui::text_line(13.33))).child(label.to_string()))
-                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(noshape_ui::spaced(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_out))))
+                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).when(!noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(6.))).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_out))))
         };
         let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
         let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).pr(noshape_ui::spaced(5.)).child(label)).child(value(v));
@@ -310,11 +310,11 @@ impl AssemblyView {
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
         let axis = |k: usize, l: &'static str, c: Rgba, glyph: &'static str| {
-            let cell = h_flex().gap(noshape_ui::spaced(1.));
+            let cell = h_flex().gap(noshape_ui::measure_axis_gap(1.));
             if noshape_ui::floating() {
                 let (name, color) = noshape_ui::measure_axis(k);
                 let start = noshape_ui::measure_text_side(5.);
-                return cell.w(start + noshape_ui::text_width(25.)).pl(start).child(name).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][k], 14., color));
+                return cell.w(start + noshape_ui::text_width(25.) + noshape_ui::measure_axis_gap(1.)).pl(start).child(name).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][k], 14., color));
             }
             cell.w(noshape_ui::text_width(30.)).pl(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(l)).child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(c).child(glyph))
         };

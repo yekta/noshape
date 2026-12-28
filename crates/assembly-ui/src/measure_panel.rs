@@ -249,7 +249,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                     } else {
                         crate::ui::glyph(arrow, 14., color)
                     };
-                    row.child(h_flex().child(name).child(glyph)).child(value)
+                    row.child(h_flex().gap(noshape_ui::measure_axis_gap(0.)).child(name).child(glyph)).child(value)
                 }
                 None => row.child(div().child(format!("{}:", r.label))).child(value),
             }

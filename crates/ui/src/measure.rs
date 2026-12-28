@@ -111,6 +111,21 @@ pub fn measure_axis(axis: usize) -> (Div, Hsla) {
     (div().text_size(px(m.axis)).text_color(paint(m.axis_ink)).child(letter), paint(color))
 }
 
+/// The room between a [`measure_axis`]'s letter and its arrow, as between a tool's icon and its name.
+pub fn measure_axis_gap(own: f32) -> Pixels {
+    if floating() { px(crate::icon_gap(0.)) } else { crate::spaced(own) }
+}
+
+/// The button at a result's end, under the header's cross.
+pub fn measure_button(button: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let step = &t().size.sm;
+    let hover = paint(t().state.hover);
+    button.flex().flex_none().items_center().justify_center().size(px(step.height)).rounded(px(step.radius)).hover(move |d| d.bg(hover))
+}
+
 /// Mass and section properties' tabs.
 pub fn measure_tabs(tabs: [Stateful<Div>; 2]) -> Div {
     match t().form.tabs {
@@ -171,6 +186,11 @@ fn measure_empty() -> f32 {
     if m().row > 0. { m().row - 2. * (t().size.border + picks_end()) } else { 25. }
 }
 
+/// Before the text in the field, as in the lists under it.
+fn picks_text() -> f32 {
+    if floating() { t().select.left } else { 6. }
+}
+
 /// The field's name, small once something is picked.
 pub fn measure_picks_name(empty: bool) -> Div {
     let look = &m().picks;
@@ -179,13 +199,13 @@ pub fn measure_picks_name(empty: bool) -> Div {
         false if floating() => (t().size.control_small, look.name_empty),
         false => (16., look.name),
     };
-    div().px(px(6.)).flex().items_center().h(px(height)).pt(px(2.)).text_size(px(text)).text_color(paint(look.ink))
+    div().px(px(picks_text())).flex().items_center().h(px(height)).pt(px(2.)).text_size(px(text)).text_color(paint(look.ink))
 }
 
 /// A pick's row, the `n`th.
 pub fn measure_pick<E: Styled>(row: E, n: usize) -> E {
     let look = &m().picks;
-    let row = row.flex().items_center().h(px(m().cell)).pl(px(6.)).pr(px(5.)).text_size(px(look.text)).text_color(paint(look.ink));
+    let row = row.flex().items_center().h(px(m().cell)).pl(px(picks_text())).pr(px(5.)).text_size(px(look.text)).text_color(paint(look.ink));
     if n % 2 == 1 { row.bg(paint(look.stripe)) } else { row }
 }
 
