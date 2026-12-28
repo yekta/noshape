@@ -5600,3 +5600,122 @@ fn edges_run_as_lives_do() {
     let revolved = against.iter().filter(|(tag, _)| *tag == "d").count();
     assert!(slot <= 4 && revolved <= 2 && against.len() == slot + revolved, "{against:?}");
 }
+
+/// A slot's outline (mm): six arcs `[centre, start, end]`, counter-clockwise.
+type SlotOutline = [[(f64, f64); 3]; 6];
+
+/// Outlines `w` wide on two arcs whose caps meet their sides at a slight kink, as solved at 0.45, 0.5 and 0.55 mm.
+const KINKED_SLOTS: [(f64, SlotOutline); 4] = [
+    (0.45, [
+        [(-15.0, 0.0), (-15.225, 4.577e-6), (-14.775034835, -0.003959083)],
+        [(0.0, 0.0), (14.775035362, -0.000234171), (-14.775034833, -0.003959083)],
+        [(-1.395897055, 0.0), (-16.425, 5.968678243), (14.775035362, -0.000234171)],
+        [(-16.635562032, 6.047979137), (-16.425, 5.968678243), (-16.844745021, 6.130849386)],
+        [(-1.395897055, 0.0), (-16.844745056, 6.1308494), (15.225, 0.0)],
+        [(0.0, 0.0), (15.225, 0.0), (-15.225, 4.577e-6)],
+    ]),
+    (0.5, [
+        [(-15.0, 0.0), (-15.25, 4.151e-6), (-14.750025078, -0.003540971)],
+        [(0.0, 0.0), (14.750025501, -0.000227042), (-14.750025077, -0.003540971)],
+        [(-1.418887792, 0.0), (-16.45, 5.958139215), (14.750025501, -0.000227042)],
+        [(-16.683709495, 6.046907863), (-16.45, 5.958139215), (-16.91618219, 6.138866805)],
+        [(-1.418887792, 0.0), (-16.916182215, 6.138866815), (15.25, 0.0)],
+        [(0.0, 0.0), (15.25, 0.0), (-15.25, 4.151e-6)],
+    ]),
+    (0.55, [
+        [(-15.0, 0.0), (-15.275, 2.783e-6), (-14.725016501, -0.003012528)],
+        [(0.0, 0.0), (14.725016805, -0.00023502), (-14.725016499, -0.003012528)],
+        [(-1.441885727, 0.0), (-16.475, 5.947622449), (14.725016805, -0.00023502)],
+        [(-16.731826418, 6.045934165), (-16.475, 5.947622449), (-16.987636911, 6.146859852)],
+        [(-1.441885727, 0.0), (-16.987636981, 6.14685988), (15.275, 0.0)],
+        [(0.0, 0.0), (15.275, 0.0), (-15.275, 2.783e-6)],
+    ]),
+    (0.55, [
+        [(-15.0, 0.0), (-15.275, 1.972e-6), (-14.725041509, -0.004777907)],
+        [(0.0, 0.0), (14.72504228, -0.000237489), (-14.725041507, -0.004777907)],
+        [(-1.442084462, 0.0), (-16.475, 5.948734119), (14.72504228, -0.000237489)],
+        [(-16.732456736, 6.045383132), (-16.475, 5.948734119), (-16.988275229, 6.146288539)],
+        [(-1.442084462, 0.0), (-16.988275307, 6.146288569), (15.275, 0.0)],
+        [(0.0, 0.0), (15.275, 0.0), (-15.275, 1.972e-6)],
+    ]),
+];
+
+/// The same outline at any width, its caps' ends `off` mm aside of their diameters.
+fn kinked_slot(w: f64, off: f64) -> SlotOutline {
+    let h = w / 2.0;
+    let near = DVec2::new((h * h - off * off).sqrt() - 15.0, -off);
+    let right = DVec2::new((near.length_squared() - 2.3e-4_f64.powi(2)).sqrt(), -2.3e-4);
+    let centre = DVec2::new(-1.395897055 - 0.46 * (w - 0.45), 0.0);
+    let (inner, outer) = (right.distance(centre), 15.0 + h - centre.x);
+    let x = -(16.2 + h);
+    let far = DVec2::new(x, (inner * inner - (x - centre.x).powi(2)).sqrt());
+    let far_out = centre + (far - centre).normalize() * outer;
+    let cap = (far + far_out) / 2.0 + (far_out - far).normalize().perp() * off / 2.0;
+    let (left, end) = (DVec2::new(-15.0 - h, 0.0), DVec2::new(15.0 + h, 0.0));
+    let arcs = [
+        [DVec2::new(-15.0, 0.0), left, near],
+        [DVec2::ZERO, right, near],
+        [centre, far, right],
+        [cap, far, far_out],
+        [centre, far_out, end],
+        [DVec2::ZERO, end, left],
+    ];
+    arcs.map(|arc| arc.map(|p| (p.x, p.y)))
+}
+
+/// The slot extruded 20.4 mm and a Ø1.2 circle swept round its outline 9.6 mm up, added to it: the sweep's state, and the
+/// volumes of the body and of its mesh (mm³).
+fn bead_round_a_slot(arcs: &SlotOutline) -> (FeatureStatus, String, f64, f64) {
+    let mm = |p: (f64, f64)| DVec2::new(p.0 * 1e-3, p.1 * 1e-3);
+    let mut t = T::new();
+    let sketch_on = |t: &mut T, plane: Reference, sk: noshape_sketch::Sketch| {
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let regions = &r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions;
+        let key = regions.iter().min_by(|a, b| a.area.total_cmp(&b.area)).map(|g| g.key.clone());
+        (s, key.map(|key| Reference::SketchRegion { sketch: s, key }))
+    };
+    // Each arc on its own points, as an outline taken by Use.
+    let outline = |sk: &mut noshape_sketch::Sketch| -> Vec<u32> {
+        arcs.iter()
+            .map(|arc| {
+                let [c, a, b] = arc.map(|p| sk.add_point(mm(p)));
+                sk.add_arc_between(c, a, b).unwrap().0
+            })
+            .collect()
+    };
+    let mut base = noshape_sketch::Sketch::new();
+    outline(&mut base);
+    let (_, region) = sketch_on(&mut t, Reference::Plane(DatumPlane::Top), base);
+    t.add("extrude", &[("entities", q(vec![region.expect("the slot's region")])), ("depth", e("20.4 mm")), ("operationType", en("NEW"))]);
+    let level = Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("9.6 mm"))]));
+    let mut path = noshape_sketch::Sketch::new();
+    let edges = outline(&mut path);
+    let (ps, _) = sketch_on(&mut t, level, path);
+    let mut profile = noshape_sketch::Sketch::new();
+    profile.add_circle(mm((arcs[0][2].0, 9.6)), 0.6e-3);
+    let (_, circle) = sketch_on(&mut t, Reference::Plane(DatumPlane::Front), profile);
+    let path = edges.iter().map(|&entity| Reference::SketchEntity { sketch: ps, entity }).collect();
+    t.add("sweep", &[("profiles", q(vec![circle.unwrap()])), ("path", q(path)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.regen();
+    let s = r.display.features.last().unwrap();
+    assert_eq!(r.display.features[..r.display.features.len() - 1].iter().filter(|f| f.status != FeatureStatus::Ok).count(), 0);
+    let shape = &r.context.bodies[0].shape;
+    let m = noshape_kernel::tessellate_closed(shape, 2e-6, 0.05).unwrap();
+    let p = |i: u32| DVec3::from(m.positions[i as usize].map(f64::from));
+    let meshed: f64 = m.indices.chunks(3).map(|t| p(t[0]).dot(p(t[1]).cross(p(t[2]))) / 6.0).sum();
+    (s.status, s.message.clone().unwrap_or_default(), volume(&r), meshed / MM3)
+}
+
+/// SWEEP-CORNER-TRIM-CRASH: a bead swept round a slot whose caps meet its sides at a kink of a degree. Where two walls
+/// were trimmed at such a corner OCCT wrote past the end of an array (patch 0057), and the app crashed at some widths.
+#[test]
+fn a_bead_round_a_kinked_slot_is_a_body_or_an_error() {
+    // (Off 0: caps tangent to their sides.)
+    let steps = [0.004, 0.0].into_iter().flat_map(|off| (0..=26).map(move |i| 0.3 + 0.05 * f64::from(i)).map(move |w| (w, kinked_slot(w, off))));
+    for (w, arcs) in KINKED_SLOTS.into_iter().chain(steps) {
+        let (status, message, exact, meshed) = bead_round_a_slot(&arcs);
+        println!("BEAD {w:.2} {status:?} {message:?} {exact:.4} {meshed:.4}");
+        assert!((exact - meshed).abs() < 2e-3 * exact, "{w} mm: {exact} mm³, its mesh {meshed}");
+    }
+}
