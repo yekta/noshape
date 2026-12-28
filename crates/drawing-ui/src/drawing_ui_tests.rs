@@ -634,6 +634,8 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.chooser.other_released = false;
             e.open_replace_chooser(old, Some(old_part), false, cx);
+            assert!(!e.chooser.other, "at the current document, whatever was picked last");
+            e.chooser.other = true;
             if !e.chooser.open.contains(&new) {
                 e.chooser.open.push(new);
             }
