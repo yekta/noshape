@@ -781,8 +781,33 @@ public:
   const GProp_GProps& volume_props(F&& compute) const
   {
     const LockedSection locked_section_423;
-    std::call_once(myVolumeFlag, [&] { myVolume = compute(); });
+    std::call_once(myVolumeFlag, [&] {
+      myVolume = compute();
+      myVolumeReady.store(true, std::memory_order_release);
+    });
     return myVolume;
+  }
+  // Those volume properties if they are made already, else null.
+  const GProp_GProps* made_volume_props() const
+  {
+    return myVolumeReady.load(std::memory_order_acquire) ? &myVolume : nullptr;
+  }
+
+  // The volume properties shown (props_volume_precise), kept once made: seconds on dense B-spline faces. Made outside
+  // the lock: a cancel stops them.
+  template <class F>
+  const GProp_GProps& shown_volume_props(F&& compute) const
+  {
+    if (!myShownVolumeReady.load(std::memory_order_acquire))
+    {
+      const GProp_GProps  made = compute();
+      const LockedSection locked_section_437;
+      std::call_once(myShownVolumeFlag, [&] {
+        myShownVolume = made;
+        myShownVolumeReady.store(true, std::memory_order_release);
+      });
+    }
+    return myShownVolume;
   }
 
   // Surface (area) properties, computed once like the volume.
@@ -860,7 +885,11 @@ private:
   mutable std::once_flag myFevFlag;
   mutable ShapeIMap      myMaps[TopAbs_SHAPE + 1];
   mutable std::once_flag myVolumeFlag;
+  mutable std::atomic<bool> myVolumeReady{false};
   mutable GProp_GProps   myVolume;
+  mutable std::once_flag myShownVolumeFlag;
+  mutable std::atomic<bool> myShownVolumeReady{false};
+  mutable GProp_GProps   myShownVolume;
   mutable std::once_flag mySurfaceFlag;
   mutable GProp_GProps   mySurface;
   mutable std::once_flag       myBoxesFlag;
@@ -1032,6 +1061,7 @@ uint64_t                 set_section_work(uint64_t steps);
 void                     work_begin(uint64_t steps);
 uint64_t                 work_end();
 uint64_t                 last_section_work();
+uint64_t                 volume_integrals();
 double                   set_blend_budget(double seconds);
 PropsF                   props_volume_precise(const OcShape& s);
 P3                       props_volume_centre_estimate(const OcShape& s);

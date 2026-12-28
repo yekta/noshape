@@ -71,7 +71,7 @@ pub fn volume_change_estimate(a: &Shape, b: &Shape) -> Result<f64> {
 }
 
 /// [`volume_properties`] with the centre of mass and inertia integrated
-/// tighter (the mass properties shown; slower, not cached).
+/// tighter (the mass properties shown; slower), once a shape.
 pub fn mass_properties(shape: &Shape) -> Result<MassProperties> {
     Ok(conv(ck(ffi::props_volume_precise(shape.raw()))?))
 }

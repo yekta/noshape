@@ -2689,8 +2689,12 @@ double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o
   return v;
 }
 
+static thread_local uint64_t t_volume_integrals = 0;
+uint64_t volume_integrals() { return t_volume_integrals; }
+
 GProp_GProps volume_props(const TopoDS_Shape& s)
 {
+  ++t_volume_integrals;
   // A sheet's open shells and loose faces enclose nothing (OCCT's OnlyClosed), whichever integral is taken below:
   // only solids and closed shells count.
   bool open = false;
@@ -2767,12 +2771,13 @@ GProp_GProps volume_props(const TopoDS_Shape& s)
 // 1e-7 a revolved tube's Ixy read -870 mm⁵ for 0 and its Ixx / Iyy differed
 // by 1.7e-5 (qa MASS-INERTIA-APPROX); at 1e-12 they are exact to 1e-10. Not
 // for every volume: 1e-12 costs ~0.85 ms more a face (1e-10 on big parts).
-GProp_GProps volume_props_precise(const TopoDS_Shape& s)
+GProp_GProps volume_props_precise(const TopoDS_Shape& s, const GProp_GProps* made)
 {
   TopoDS_Compound          rest;
   std::vector<TopoDS_Face> wrapping;
   if (has_mesh_faces(s) || split_wrapping(s, rest, wrapping) || !analytic_only(s))
-    return volume_props(s);
+    return made ? *made : volume_props(s);
+  ++t_volume_integrals;
   int faces = 0;
   for (TopExp_Explorer e(s, TopAbs_FACE); e.More(); e.Next())
     ++faces;

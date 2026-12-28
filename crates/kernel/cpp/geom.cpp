@@ -2113,7 +2113,7 @@ rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, doubl
 PropsF props_volume_precise(const OcShape& s)
 {
   require_non_null(s.shape, "shape");
-  return to_props(volume_props_precise(s.shape));
+  return to_props(s.shown_volume_props([&] { return volume_props_precise(s.shape, s.made_volume_props()); }));
 }
 
 PropsF props_surface(const OcShape& s)
@@ -2226,12 +2226,11 @@ PropsF props_bounds(const OcShape& s, uint8_t kind)
   }
   else
   {
-    auto run = [&] { return to_props(kind == 0 ? volume_props_precise(s.shape) : surface_props(s.shape)); };
-    fine           = run();
+    fine           = kind == 0 ? props_volume_precise(s) : props_surface(s);
     t_props_coarse = true;
     try
     {
-      coarse = run();
+      coarse = to_props(kind == 0 ? volume_props_precise(s.shape) : surface_props(s.shape));
     }
     catch (...)
     {
