@@ -9216,6 +9216,10 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
       return false;
     out  = b->Shape();
     hist = b->History();
+    // (A Shell's walls and its part, whose overlap OCCT lost: a chamfered tube with two oval holes.)
+    if (op == 2 && sargs.Extent() == 1 && stools.Extent() == 1 && !TopExp_Explorer(out, TopAbs_SOLID).More()
+        && common_found_again(*b, sargs.First(), stools.First(), sc ? working_scale() : 1, parallel, out, hist))
+      path = "direct_again";
     if (sc)
     {
       out                                    = sc->unscale(out, hist);

@@ -10630,8 +10630,8 @@ bool no_interaction(uint8_t op, const std::vector<TopoDS_Shape>& a, const std::v
 
 // Whether two solids share material beside a crossing of their faces: where two faces cross at an angle, the insides of
 // both solids meet. Told by points inside both, so a crossing they only touch along, or a sliver, doesn't count. Where
-// `found` has solids, only material outside them counts.
-bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& found)
+// `found` has solids, only material outside them counts. `unit`: a metre in the shapes' scale.
+bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& found, double unit = 1)
 {
   constexpr size_t most_curves = 64;
   constexpr int    most_points = 7;
@@ -10694,7 +10694,7 @@ bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Sha
   for (const Crossing& x : crossings)
   {
     fail_if_cancelled();
-    const double depth = std::max({5e-6, 3e-5 * size, 2 * x.tolerance});
+    const double depth = std::max({5e-6 * unit, 3e-5 * size, 2 * x.tolerance});
     for (int i = 0; i < most_points; ++i)
     {
       const gp_Pnt p = x.curve->Value(x.from + (x.to - x.from) * (i + 0.5) / most_points);
@@ -10737,19 +10737,25 @@ bool share_beside_crossing(BOPDS_DS& ds, const TopoDS_Shape& a, const TopoDS_Sha
   return false;
 }
 
-// A copy with every tolerance as small as its curves and surfaces allow. (The copy's sub-shapes come in the same order.)
-TopoDS_Shape tight_copy(const TopoDS_Shape& s)
+// Every tolerance of `c` as small as its curves and surfaces allow.
+void tighten(const TopoDS_Shape& c)
 {
-  const TopoDS_Shape c = BRepBuilderAPI_Copy(s).Shape();
   ShapeFix_ShapeTolerance().SetTolerance(c, Precision::Confusion());
   BRepLib::SameParameter(c, Precision::Confusion(), true);
   BRepLib::UpdateTolerances(c, true);
+}
+
+// (The copy's sub-shapes come in the same order.)
+TopoDS_Shape tight_copy(const TopoDS_Shape& s)
+{
+  const TopoDS_Shape c = BRepBuilderAPI_Copy(s).Shape();
+  tighten(c);
   return c;
 }
 
 // The body two solids share, sewn from the pieces of their faces that lie inside the other: OCCT hands out whole bodies
 // only, so one open edge among the pieces loses them all. Null unless they close, the body is valid and points agree.
-TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shape& a, const TopoDS_Shape& t, HHist& hist)
+TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shape& a, const TopoDS_Shape& t, HHist& hist, double unit = 1)
 {
   if (!b.Builder())
     return {};
@@ -10767,7 +10773,7 @@ TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shap
     in[k].Perform(p, Precision::Confusion());
     return in[k].State();
   };
-  const double depth = std::max(1e-6, 1e-6 * std::sqrt(std::min(box[0].SquareExtent(), box[1].SquareExtent())));
+  const double depth = std::max(1e-6 * unit, 1e-6 * std::sqrt(std::min(box[0].SquareExtent(), box[1].SquareExtent())));
   std::vector<std::pair<TopoDS_Shape, TopoDS_Face>> pieces;
   for (int k = 0; k < 2; ++k)
     for (TopExp_Explorer x(side[k], TopAbs_FACE); x.More(); x.Next())
@@ -10839,7 +10845,7 @@ TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shap
         x1 = std::min(hi[0][0], hi[1][0]), y1 = std::min(hi[0][1], hi[1][1]), z1 = std::min(hi[0][2], hi[1][2]);
       }
       const gp_Pnt p(x0 + (x1 - x0) * fraction(i, 2), y0 + (y1 - y0) * fraction(i, 3), z0 + (z1 - z0) * fraction(i, 5));
-      in_r.Perform(p, 1e-5);
+      in_r.Perform(p, 1e-5 * unit);
       const TopAbs_State sa = where(0, p), st = where(1, p);
       if (in_r.State() == TopAbs_ON || sa == TopAbs_ON || st == TopAbs_ON)
         continue;
@@ -10851,7 +10857,7 @@ TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shap
   };
   for (const double tol : {1e-6, 1e-5})
   {
-    BRepBuilderAPI_Sewing sew(tol);
+    BRepBuilderAPI_Sewing sew(tol * unit);
     for (const auto& x : pieces)
       sew.Add(x.second);
     sew.Perform();
@@ -10932,6 +10938,48 @@ TopoDS_Shape common_of_pieces(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shap
   }
   return {};
 }
+} // namespace
+
+bool common_found_again(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shape& a, const TopoDS_Shape& t, double unit, bool parallel, TopoDS_Shape& out,
+                        occ::handle<BRepTools_History>& hist)
+{
+  if (b.DSFiller() == nullptr || !share_beside_crossing(*b.DSFiller()->PDS(), a, t, out, unit))
+    return false;
+  HHist        whole = new BRepTools_History();
+  TopoDS_Shape tight[2];
+  for (int k = 0; k < 2; ++k)
+  {
+    const TopoDS_Shape& s = k == 0 ? a : t;
+    BRepBuilderAPI_Copy copy(s);
+    tight[k] = copy.Shape();
+    whole->Merge(new BRepTools_History(to_list(std::vector<TopoDS_Shape>{s}), copy));
+    tighten(tight[k]);
+  }
+  BRepAlgoAPI_Common again;
+  again.SetArguments(to_list(std::vector<TopoDS_Shape>{tight[0]}));
+  again.SetTools(to_list(std::vector<TopoDS_Shape>{tight[1]}));
+  again.SetRunParallel(parallel);
+  again.Build(new_cancel_indicator()->Start());
+  fail_if_cancelled();
+  if (again.HasErrors() || !again.IsDone())
+    return false;
+  TopoDS_Shape r = again.Shape();
+  HHist        h;
+  if (volume_of(r) > 0 && BRepCheck_Analyzer(r).IsValid() && volume_possible(2, {tight[0]}, {tight[1]}, r)
+      && !share_beside_crossing(*again.DSFiller()->PDS(), tight[0], tight[1], r, unit))
+    h = again.History();
+  else
+    r = common_of_pieces(again, tight[0], tight[1], h, unit);
+  if (r.IsNull())
+    return false;
+  whole->Merge(h);
+  out  = r;
+  hist = whole;
+  return true;
+}
+
+namespace
+{
 
 // Whether some solid of `t` reaches into one of `a`: a point just inside a
 // face of a tool (at its middle) inside an argument.
