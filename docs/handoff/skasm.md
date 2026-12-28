@@ -21,6 +21,9 @@ Not committed: SKETCH-ARC-PROFILE-DRAG (solver.rs `drag_weights`, test a_mirrore
 dimensioned: the rim's drag is right in all 8 variants; (b) an arc's end lying on a line the drag doesn't take is held: for the bottom's drag, whose second pass starts from the half circle's
 singular end and slides 10 mm a step. (b) is in skasm-sk1's run.
 
+Not committed either (02:40): `carry_concentric` (crates/scene/src/sketch_mode.rs, two tests): a circle's or arc's centre made Coincident with another circle, arc or ellipse landed on that one's centre and the circle shrank to radius 0, even
+when it already lay on the rim (ticket SKETCH-CENTRE-ON-CIRCLE-FOLDS; 1dc32b's Sketch 1). And in the translator a negative angle to a model edge (`live_line`, f0eedd's Sketch 7, -13 deg). Neither compiled yet; both are in spark's src for skasm-inf5.
+Found by satis.py (/root/tmp/skasm, local CLI, 390 constraints that already hold: only this kind moved anything) and dimsat.py (499 dimensions typed at their own size: none moved).
 Not committed either: the parity translator (crates/ops/src/parity.rs, tests/parity.rs), three of 1dc32b's sketches lost their constraints: a flipped distance (-5 mm) to a circle was measured
 with its sign (centres for near sides); arcs one inside the other are measured from one's near to the other's far side (near_far); a Concentric of two points becomes their Coincident.
 Only those three sketches of the corpus change their measure (/root/tmp/skasm/negd.py).
@@ -32,7 +35,7 @@ Only those three sketches of the corpus change their measure (/root/tmp/skasm/ne
 - **skasm-gap2** (spark's build queue): the pedal's faces, edges and volume after Chamfer 3 and Fillet 3 (gap2.txt). spark's copy of the worktree holds probe sources
   (kernel_robustness.rs, cli/tests/zz_pedal.rs and its mod line): sync it before any other run there.
 - **skasm-inf5** (spark, inf5.txt): the translator's tests, then Infento's three studios against live, logs inf4/asm-infento-subs-*.main.diff.log; read with chg.py (put `main` for `side`). Commit the
-  translator if its tests are green and no studio has more differences than before (334, 173, 144). Open: 1dc32b's Sketch 1 loses its constraints too, alone it doesn't move (rep1.py): read its trace.
+  translator if its tests are green and no studio has more differences than before (334, 173, 144). All four sketches that lost their constraints (1dc32b three and Sketch 1, f0eedd Sketch 7) should keep them now: grep "taken back". whole2-host.tmp.sh (second ymini2 ticket) runs solver, scene, ops parity::, clippy, takes, UI.
 - **skasm-br** (spark, br.txt): hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH
   (qa plays dimown-diameter t2 and dimown-radius t2). vperp2 s109 in the take player is the player's, not ours.
 
