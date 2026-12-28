@@ -68,6 +68,21 @@ pub fn ops() -> Vec<Op> {
         },
         Op {
             group: "ui",
+            verb: "custom_colors",
+            summary: "The user's Custom colors in the color dialogs (Appearance; + and a swatch's Update color / Delete)",
+            description: "The colors saved with + under Custom colors, per user, for every part and document, in the order they were added. `add` puts one at the end, `update` gives the one at that index another `color`, `delete` takes one away. Without arguments: reads them.",
+            fields: vec![
+                opt("add", s(), "A color to save (#rrggbb), also when it is already there."),
+                opt("update", json!({ "type": "integer", "minimum": 0 }), "The index of the color to change (with `color`)."),
+                opt("color", s(), "With `update`: its new color (#rrggbb)."),
+                opt("delete", json!({ "type": "integer", "minimum": 0 }), "The index of the color to take away."),
+            ],
+            mutates: false,
+            destructive: false,
+            run: custom_colors,
+        },
+        Op {
+            group: "ui",
             verb: "search_tools",
             summary: "Search tools… (Alt+C): the tools a text finds, in Onshape's order",
             description: "The toolbar's Search tools box: in a Part Studio the tools (features, custom features included; with `sketch`, in a sketch: the sketch toolbar's tools by their plain names) whose names hold the typed letters in order, ranked by where the first letter matches, then how tightly the letters sit; in an Assembly the toolbar tools whose names start with the text, then contain it, then hold its letters in order (shorter names first; at most 10). Each with its id (feature_add `type` / the assembly tool's icon) and key. Start one with feature_add or the assembly ops.",
@@ -421,6 +436,37 @@ fn reload_toolbars(ctx: &mut Ctx, a: &Args) -> Result<(), OpError> {
         show(ctx, a.opt_str("doc")?, UiRequest::ReloadToolbars)?;
     }
     Ok(())
+}
+
+fn custom_colors(_: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    use crate::custom_colors as saved;
+    let color = |name: &str| a.opt_str(name)?.map(|t| crate::appearance::parse_hex(t).ok_or_else(|| OpError::param(name, "a color as #rrggbb"))).transpose();
+    let index = |name: &str| {
+        let Some(i) = a.opt_u64(name)? else { return Ok(None) };
+        let count = saved::current().len();
+        if i >= count as u64 {
+            return Err(OpError::param(name, &format!("there are {count} custom colors (the first is 0)")));
+        }
+        Ok(Some(i as usize))
+    };
+    let (add, new, update, delete) = (color("add")?, color("color")?, index("update")?, index("delete")?);
+    if [add.is_some(), update.is_some(), delete.is_some()].into_iter().filter(|x| *x).count() > 1 {
+        return Err(OpError::param("add", "one of add, update or delete at a time"));
+    }
+    match (update, new) {
+        (Some(i), Some(c)) => saved::update(i, c),
+        (Some(_), None) => return Err(OpError::param("color", "the new color of the one to update (#rrggbb)")),
+        (None, Some(_)) => return Err(OpError::param("update", "the index of the color to change")),
+        (None, None) => {}
+    }
+    if let Some(c) = add {
+        saved::add(c);
+    }
+    if let Some(i) = delete {
+        saved::remove(i);
+    }
+    let colors: Vec<String> = saved::current().iter().map(|c| format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2])).collect();
+    Ok(json!({ "custom_colors": colors }).into())
 }
 
 /// ui_toolbar on an Assembly: its toolbar's tool sets and the S toolbar.
