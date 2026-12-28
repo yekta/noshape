@@ -2,6 +2,21 @@
 
 
 
+## 04:26 UTC 28 Dec (newest)
+
+- Tip `b87d44993d` (branch `agent/design-typed`), not compiled yet; syntax and guard pass. Pictures' tree merged and synced to spark, code synced to ymini2.
+- **App build** (unit design-app, `nxapp.log`): first in spark's build queue (ticket 147359), starts after psui's replays, about 05:00. Its
+  `timeout` was taken off on purpose, so its own log ends with APP-RED even when it is good; unit `design-appok` then stages `ringnx` and writes
+  APP-OK, then STAGE-DONE. Red: fix, commit, `mrgsync.sh`, `systemd-run ... nxappm.sh` and appok.sh again (nxapp-host.sh is right again:
+  no timer, only errors in the log). Stop a build that compiles for more than 12 minutes.
+- **`back2.sh`** (unit design-back, `back.log`) waits for STAGE-DONE: app tests (red14.log), small pictures (nx25-03/04), big ticket (nx27-01 the
+  five new scenes first, then nx23-1/2/3-c), Classic comparison, third and fourth list. After a red build it has ended: start it again.
+- **ymini2**: red13, then design-gal (pictures in gal/), then design-red15 (theme, ui, app-core, drawing-ui, feature-studio-ui, release-ui); all wait for its slot.
+- Done since: every "?" is one mark (`one_help_mark`), one cross empties every search field (`os_ui::query_x`), hovers on the last bare icon
+  buttons, `noshape_ui::cell_icon` for a pencil in a table's cell, sliders on the gallery's Details page.
+- To the lead: at most 8 finished pictures at a time, checked at 200 %, light and dark: tab manager, Weld, Variable Studio, the five new scenes. If
+  spark goes away again: no fallback to vibe2, go on writing.
+
 ## Now (04:15 UTC 28 Dec), read this first
 - Spark is off until the lead says so; then start design-back. red13 and design-gal still wait for ymini2's slot (they sync the tree when they start).
 - New commits, only syntax and guard checked: the gallery's page count (7 stood for 8 pages: its build would have failed), its new page "Details"; no dead space in agent setup, Where used, PDF pages, GD&T signs, Variable Studio versions; tab manager's and side panels' header buttons (`bare_toggle`, `toggle_gap`, `quiet_icon`, `close_box` + `header_end`).
