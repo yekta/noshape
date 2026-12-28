@@ -5541,7 +5541,13 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     return !b.IsNull() && std::max(b->NbUPoles(), b->NbVPoles()) > 100;
   });
   if (folding && !less && !tried.large && (tried.costly || faces_kept.size() >= 40))
+  {
+    // (Opened at a face that isn't flat it is left to the other ways: a valve's 11 sheets by its conical seat had OCCT walk
+    // one curve for minutes, where no step is counted.)
+    if (std::any_of(removed.begin(), removed.end(), [](const TopoDS_Shape& f) { return BRepAdaptor_Surface(TopoDS::Face(f), false).GetType() != GeomAbs_Plane; }))
+      return tried.settled = true, why = "a large part opened at a face that isn't flat", false;
     return tried.large = true, false;
+  }
   for (Kept& K : faces_kept)
     if (!K.dead)
       end_at_corners(K, run, [&](const TopoDS_Edge& e) {
