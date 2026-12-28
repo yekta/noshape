@@ -13,6 +13,7 @@ use smallvec::SmallVec;
 #[cfg(test)]
 use smallvec::smallvec;
 use std::cell::Cell;
+use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 use std::sync::Arc;
 
@@ -1375,7 +1376,114 @@ fn l4(a: [u32; 2], b: [u32; 2]) -> [u32; 4] {
 pub(crate) struct Builder<'a, L: Lookup> {
     pub sk: &'a Sketch,
     pub lk: &'a L,
+    pub slots: &'a SlotJoints,
     pub out: &'a mut Vec<Eq>,
+}
+
+/// The ends of the sides of a slot round a chain that their neighbour holds: a cap or a corner's arc tangent there, or
+/// the side the chain runs on into smoothly. On both circles there such an end is held twice across them and not along:
+/// a drag didn't converge, and a width typed far smaller moved the path (SKETCH-SLOT-CAP-FOLDS-IN).
+#[derive(Default)]
+pub(crate) struct SlotJoints {
+    held: HashSet<(EntityId, EntityId)>,
+    /// By an arc's OFFSET: the sides it runs on into, each with the arc's end there.
+    laps: HashMap<ConstraintId, Vec<(EntityId, EntityId)>>,
+    /// The ends on a cap or a corner's arc: that arc, the path's piece the side goes with, the points at the end.
+    round: Vec<(EntityId, EntityId, Vec<EntityId>)>,
+}
+
+/// An offset of a slot: its constraint, its curve and the curve it runs along.
+type SlotOffset = (ConstraintId, EntityId, EntityId);
+
+impl SlotJoints {
+    fn held(&self, side: EntityId, end: EntityId) -> bool {
+        self.held.contains(&(side, end))
+    }
+
+    /// Each end on a cap or a corner's arc, across the path there: the arc's centre, and the end's place from it.
+    fn across(sk: &Sketch, (round, master, end): &(EntityId, EntityId, Vec<EntityId>)) -> Option<(glam::DVec2, glam::DVec2, f64)> {
+        let at = sk.point(sk.entity(*round)?.center()?)?;
+        let out = match sk.curve(*master)? {
+            crate::Curve2::Line { a, b } => (b - a).perp(),
+            crate::Curve2::Arc { center, .. } => at - center,
+            _ => return None,
+        }.normalize_or_zero();
+        Some((at, out, (sk.point(*end.first()?)? - at).dot(out)))
+    }
+
+    /// The side of the path each of those ends is on.
+    pub fn sides(&self, sk: &Sketch) -> Vec<f64> {
+        self.round.iter().map(|r| Self::across(sk, r).map_or(0.0, |(.., x)| x)).collect()
+    }
+
+    /// An end that came out across the path (a cap a pointer left far behind, both its ends then at one place) goes back
+    /// to its own side: its cap and its side hold it as well there.
+    pub fn keep_sides(&self, sk: &mut Sketch, before: &[f64]) {
+        for (r, was) in self.round.iter().zip(before) {
+            let Some((at, out, now)) = Self::across(sk, r).filter(|(.., now)| now * was < 0.0) else { continue };
+            for p in &r.2 {
+                let _ = sk.set_point(*p, at - out * now);
+            }
+        }
+    }
+
+    pub fn of(sk: &Sketch, lk: &impl Lookup, excluded: &HashSet<ConstraintId>) -> SlotJoints {
+        let mut out = SlotJoints::default();
+        let live = || sk.constraints().filter(|c| c.driving && !excluded.contains(&c.id));
+        let mut slots: Vec<(EntityId, Vec<SlotOffset>)> = Vec::new();
+        for c in live() {
+            let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
+            match slots.iter_mut().find(|s| s.0 == reference) {
+                Some(s) => s.1.push((c.id, curve, master)),
+                None => slots.push((reference, vec![(c.id, curve, master)])),
+            }
+        }
+        // (A slot round one curve: its two sides and the other cap.)
+        slots.retain(|s| s.1.len() > 3);
+        if slots.is_empty() {
+            return out;
+        }
+        let tangent: HashSet<(EntityId, EntityId)> = live().filter_map(|c| match c.kind {
+            ConstraintKind::Tangent { a, b } => Some((a.min(b), a.max(b))),
+            _ => None,
+        }).collect();
+        let fixed: HashSet<EntityId> = live().filter_map(|c| match c.kind {
+            ConstraintKind::Fix { entity } => Some(entity),
+            _ => None,
+        }).collect();
+        let touch = |a: EntityId, b: EntityId| tangent.contains(&(a.min(b), a.max(b)));
+        let still = |e: EntityId| fixed.contains(&e) || sk.entity(e).is_some_and(|e| e.external);
+        for (reference, offsets) in slots {
+            let round: Vec<EntityId> = offsets.iter().filter(|o| sk.kind(o.2) == Some(EntityKind::Point)).map(|o| o.1).chain([reference]).collect();
+            let sides: Vec<_> = offsets.iter().filter(|o| matches!(sk.kind(o.1), Some(EntityKind::Line | EntityKind::Arc)) && sk.kind(o.2) != Some(EntityKind::Point)).collect();
+            for &&(cid, side, master) in &sides {
+                let Some((a, b)) = sk.endpoints(side) else { continue };
+                for q in [a, b] {
+                    let on = |e: EntityId| sk.endpoints(e).is_some_and(|(s, e)| lk.same(s, q) || lk.same(e, q));
+                    if let Some(r) = round.iter().find(|r| touch(side, **r) && on(**r)) {
+                        out.held.insert((side, q));
+                        out.round.push((*r, master, sk.entities().filter(|e| e.kind() == EntityKind::Point && lk.same(e.id, q)).map(|e| e.id).collect()));
+                        continue;
+                    }
+                    let Some(crate::Curve2::Arc { center, radius, .. }) = sk.curve(side) else { continue };
+                    let Some(&&(_, other, beside)) = sides.iter().find(|o| o.1 != side && on(o.1)) else { continue };
+                    // Smooth as the path is there, which has to stay so; of two arcs the later one gives way.
+                    let near = if touch(master, beside) { 1e-3 } else if still(master) && still(beside) { 1e-7 } else { continue };
+                    let Some(out_of) = sk.point(q).map(|q| (q - center) / radius) else { continue };
+                    let smooth = match sk.curve(other) {
+                        Some(crate::Curve2::Line { a, b }) => (b - a).normalize_or_zero().dot(out_of).abs() < near,
+                        Some(crate::Curve2::Arc { center: c, .. }) if other < side => sk.point(q).is_some_and(|q| (q - c).normalize_or_zero().perp_dot(out_of).abs() < near),
+                        _ => false,
+                    };
+                    if smooth {
+                        out.held.insert((side, q));
+                        out.laps.entry(cid).or_default().push((other, q));
+                    }
+                }
+            }
+        }
+        out
+    }
 }
 
 impl<'a, L: Lookup> Builder<'a, L> {
@@ -1758,25 +1866,19 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
     }
 
-    /// The joints between a slot's sides, once per slot (at its first OFFSET, `c`).
-    fn slot_joints(&mut self, reference: EntityId, c: ConstraintId) -> R {
-        let mut group = self.sk.constraints().filter_map(|o| match o.kind {
-            ConstraintKind::Offset { reference: r, curve, .. } if r == reference => Some((o.id, curve)),
-            _ => None,
-        }).peekable();
-        if group.peek().is_none_or(|first| first.0 != c) {
-            return Ok(());
+    /// Where the arc `curve`'s own OFFSET leaves its end to the side it runs on into, that joint is smooth instead.
+    fn slot_laps(&mut self, c: ConstraintId, curve: EntityId) -> R {
+        for &(other, q) in self.slots.laps.get(&c).into_iter().flatten() {
+            let (cc, qq) = (self.center(curve)?, self.lk.point(q));
+            if self.kind(other)? == EntityKind::Line {
+                let l = self.dir_line(other)?;
+                self.push(EqKind::Perpendicular, cat(&[&cc, &qq, &l]));
+            } else {
+                let co = self.center(other)?;
+                self.push(EqKind::Parallel, cat(&[&cc, &qq, &co, &qq]));
+            }
         }
-        let sides: Vec<EntityId> = group.map(|g| g.1).collect();
-        // (A slot round one curve: its two sides and the other cap, tangent already.)
-        if sides.len() < 4 {
-            return Ok(());
-        }
-        let tangent: Vec<(EntityId, EntityId)> = self.sk.constraints().filter_map(|o| match o.kind {
-            ConstraintKind::Tangent { a, b } if sides.contains(&a) && sides.contains(&b) => Some((a, b)),
-            _ => None,
-        }).collect();
-        self.offset_joints(sides, &tangent)
+        Ok(())
     }
 
     /// Onshape's OFFSET: `curve` at the radius of `reference` from `master`.
@@ -1793,7 +1895,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 };
                 let ends = self.sk.endpoints(curve);
                 for (p, end) in [([lc[0], lc[1]], ends.map(|e| e.0)), ([lc[2], lc[3]], ends.map(|e| e.1))] {
-                    if end.is_some_and(|q| on_cap(self, q)) {
+                    if end.is_some_and(|q| on_cap(self, q) || self.slots.held(curve, q)) {
                         continue;
                     }
                     self.lin(Lin::new().pld(side, p, lm).rad(-1.0, &d));
@@ -1813,8 +1915,17 @@ impl<'a, L: Lookup> Builder<'a, L> {
             }
             // An arc's offset (live's slot on an arc: its sides): concentric, its radius `side` times d from the master's.
             (kc, km) if kc.is_circular() && km.is_circular() => {
-                let (rc, rm) = (self.radius(curve)?, self.radius(master)?);
-                self.lin(Lin::new().rad(side, &rc).rad(-side, &rm).rad(-1.0, &d));
+                // An end its neighbour holds is on the arc by that already: the radius is taken at the other.
+                let rc = match self.geom(curve)? {
+                    Geometry::Arc { center, start, end } if self.slots.held(curve, *start) => {
+                        (!self.slots.held(curve, *end)).then(|| Rad::Dist(self.lk.point(*center), self.lk.point(*end)))
+                    }
+                    _ => Some(self.radius(curve)?),
+                };
+                let rm = self.radius(master)?;
+                if let Some(rc) = rc {
+                    self.lin(Lin::new().rad(side, &rc).rad(-side, &rm).rad(-1.0, &d));
+                }
                 let centre = |id: EntityId| self.sk.entity(id).and_then(|e| e.center()).ok_or_else(|| format!("{id} has no center"));
                 if !self.lk.same(centre(curve)?, centre(master)?) {
                     let (cc, cm) = (self.center(curve)?, self.center(master)?);
@@ -1945,11 +2056,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
             self.lin(Lin::new().pld(1.0, [lc[2], lc[3]], ls).pld(-1.0, [lc[0], lc[1]], ls));
         }
         if first == Some(c.id) {
-            let copies: Vec<EntityId> = self.sk.constraints().filter_map(|o| match o.kind {
-                ConstraintKind::OffsetPair { copy, master_source: s, master_copy: m, .. } if s == master_source && m == master_copy => Some(copy),
-                _ => None,
-            }).chain([master_copy]).collect();
-            self.offset_joints(copies, &[])?;
+            self.offset_joints(master_source, master_copy)?;
         }
         if (source, copy) == (master_source, master_copy) {
             return Ok(());
@@ -1978,11 +2085,15 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
     }
 
-    /// One OFFSET group's `copies` joined where one is an arc, tangent there (a filleted outline's offset, a slot's sides
-    /// round tangent arcs): each joint held along the tangent too. On the line and the circle alone it is fixed only to
-    /// second order, and the rank analysis left it free (user 12-07: a filleted plate's face offset was 8 degrees under
-    /// defined). Not the pairs `tangent` holds already.
-    fn offset_joints(&mut self, mut copies: Vec<EntityId>, tangent: &[(EntityId, EntityId)]) -> R {
+    /// An OFFSET's copies (`master_source` / `master_copy`'s group) joined where one is an arc, tangent there (a
+    /// filleted outline's offset): each joint held along the tangent too. On the line and the circle alone it is fixed
+    /// only to second order, and the rank analysis left it free (user 12-07: a filleted plate's face offset was 8
+    /// degrees under defined).
+    fn offset_joints(&mut self, master_source: EntityId, master_copy: EntityId) -> R {
+        let mut copies: Vec<EntityId> = self.sk.constraints().filter_map(|o| match o.kind {
+            ConstraintKind::OffsetPair { copy, master_source: s, master_copy: m, .. } if s == master_source && m == master_copy => Some(copy),
+            _ => None,
+        }).chain([master_copy]).collect();
         copies.sort_unstable();
         copies.dedup();
         for &arc in &copies {
@@ -1991,7 +2102,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 let Some(qp) = self.sk.point(q) else { continue };
                 let r = (qp - c).length();
                 for &o in &copies {
-                    if o == arc || !self.sk.endpoints(o).is_some_and(|(a, b)| self.lk.same(a, q) || self.lk.same(b, q)) || tangent.contains(&(arc, o)) || tangent.contains(&(o, arc)) {
+                    if o == arc || !self.sk.endpoints(o).is_some_and(|(a, b)| self.lk.same(a, q) || self.lk.same(b, q)) {
                         continue;
                     }
                     let qq = self.lk.point(q);
@@ -2222,7 +2333,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
             }
             K::Tangent { a, b } => self.tangent(*a, *b, c),
             K::Offset { reference, curve, master, side, by_param, .. } => {
-                self.slot_joints(*reference, c.id)?;
+                self.slot_laps(c.id, *curve)?;
                 self.offset(*reference, *curve, *master, *side, *by_param)
             }
             K::OffsetPair { source, copy, master_source, master_copy, side } => self.offset_pair(*source, *copy, *master_source, *master_copy, *side, c),
@@ -2561,6 +2672,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 }
             }
             Geometry::Arc { center, start, end } => {
+                if self.slots.held(id, *start) || self.slots.held(id, *end) {
+                    return;
+                }
                 let (c, s, en) = (self.lk.point(*center), self.lk.point(*start), self.lk.point(*end));
                 self.lin(Lin::new().dist(1.0, c, en).dist(-1.0, c, s));
             }
@@ -2603,7 +2717,7 @@ impl Lookup for DummyLookup {
 pub(crate) fn validate(sk: &Sketch, c: &Constraint) -> Result<(), String> {
     let lk = DummyLookup { max_aux: Cell::new(0) };
     let mut out = Vec::new();
-    let mut b = Builder { sk, lk: &lk, out: &mut out };
+    let mut b = Builder { sk, lk: &lk, slots: &SlotJoints::default(), out: &mut out };
     b.constraint(c)?;
     if lk.max_aux.get() > c.aux.len() {
         return Err("could not initialize auxiliary unknowns".into());

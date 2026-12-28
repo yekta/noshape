@@ -369,6 +369,35 @@ fn a_slotted_arc_dragged_longer_keeps_its_caps_outside() {
     assert_eq!(sk.constraints().count(), count);
 }
 
+/// Live2 hm1228-sk-slotuser3's drag: both radii dimensioned, the second arc's end pulled straight across the inside of
+/// its circle in 30 moves, let go at (-31.458, 14.755): it comes to (-31.3412, 14.9812), centre and radius as they were.
+/// (Released within a pixel, 0.26 mm, of that end.) The same end jumped to in one move.
+#[test]
+fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
+    let c = v(-2.5, 0.0);
+    for (moves, width) in [(30, 0.8), (1, 0.8), (30, 4.0), (1, 4.0)] {
+        let [upper, _] = two_arcs(false, true);
+        let lower = Piece::Arc { centre: c, a: v(3.1337, -32.008), b: v(30.0, 0.0), clockwise: true };
+        let (mut sk, ids) = draw(&[upper, lower], true);
+        sk.add_constraint(ConstraintKind::Fix { entity: ids[0] }).unwrap();
+        sk.add_constraint(ConstraintKind::Radius { curve: ids[1], value: 32.5 * MM }).unwrap();
+        let (curves, caps) = sk.slot_chains(&ids, width * MM).unwrap();
+        sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: width * MM }).unwrap();
+        assert!(sk.solve().is_solved());
+        let free = sk.endpoints(ids[1]).unwrap().0;
+        let (from, to) = (sk.point(free).unwrap(), v(-31.458, 14.755) * MM);
+        for k in 1..=moves {
+            sk.drag(&[(DragHandle::Point(free), from.lerp(to, f64::from(k) / f64::from(moves)))]);
+        }
+        let what = format!("{width} mm in {moves} moves");
+        let end = sk.point(free).unwrap() / MM;
+        assert!((end.distance(c) - 32.5).abs() < 1e-6 && end.distance(v(-31.3412, 14.9812)) < 0.26 && sk.solve().is_solved(), "{what}: the end at {end}");
+        let centre = sk.point(sk.entity(ids[1]).unwrap().center().unwrap()).unwrap();
+        assert!(centre.distance(c * MM) < 1e-8, "{what}: the centre at {}", centre / MM);
+        check(&sk, &ids, &curves, width * MM, 0.0, &what);
+    }
+}
+
 #[test]
 fn a_slot_wider_than_its_arc_is_refused() {
     let (mut sk, ids) = draw(&[Piece::Line(v(-40.0, 0.0), v(0.0, 0.0)), Piece::Arc { centre: v(0.0, 5.0), a: v(0.0, 0.0), b: v(5.0, 5.0), clockwise: false }], true);

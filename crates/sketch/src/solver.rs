@@ -18,7 +18,7 @@ use crate::constraints::ConstraintKind;
 use crate::drag_hold::LevelMiddle;
 use crate::dof::{analyze_component, SparseRow};
 use crate::entities::{Entity, EntityKind, Geometry};
-use crate::equations::{Builder, Eq, EqKind, Lookup};
+use crate::equations::{Builder, Eq, EqKind, Lookup, SlotJoints};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::EnvelopeSolver;
@@ -361,6 +361,7 @@ pub(crate) struct System {
     parallels: HashSet<u32>,
     /// Drag targets per representative parameter.
     drag_target: HashMap<u32, f64>,
+    slots: SlotJoints,
 }
 
 /// Weight of the parameters outside `SolveOptions::light` (at 100 an arc's held end slid 1 % of the way: live2
@@ -488,6 +489,7 @@ impl System {
             parallels: HashSet::new(),
             invalid: Vec::new(),
             drag_target: HashMap::new(),
+            slots: SlotJoints::default(),
         };
         // Turning a zero-length line's kept direction moves nothing drawn: it costs (almost) nothing.
         for (w, o) in sys.weight.iter_mut().zip(&sys.p.owner) {
@@ -537,13 +539,14 @@ impl System {
         // an end: one copy of each reflection, not redundant rows the drag's step can't converge with
         // (sk36-mirror-rect-then-drag s54, s57).
         let mut reflections: HashSet<(bool, SmallVec<[u32; 8]>)> = HashSet::new();
+        sys.slots = SlotJoints::of(sk, &Lk { p: &sys.p, cid: None, uf: &sys.uf, on_curve: &on_curve }, excluded);
         for c in sk.constraints() {
             if !c.driving || excluded.contains(&c.id) || aliased.contains(&c.id) {
                 continue;
             }
             let lk = Lk { p: &sys.p, cid: Some(c.id), uf: &sys.uf, on_curve: &on_curve };
             let before = sys.eqs.len();
-            let res = Builder { sk, lk: &lk, out: &mut sys.eqs }.constraint(c);
+            let res = Builder { sk, lk: &lk, slots: &sys.slots, out: &mut sys.eqs }.constraint(c);
             let reflection = |e: &Eq| match e.kind {
                 EqKind::SymMid => Some((false, e.inputs.clone())),
                 EqKind::SymPerp => Some((true, e.inputs.clone())),
@@ -595,7 +598,7 @@ impl System {
         for e in sk.entities().filter(|e| !midpoint_centred(e)) {
             let lk = Lk { p: &sys.p, cid: None, uf: &sys.uf, on_curve: &on_curve };
             let before = sys.eqs.len();
-            Builder { sk, lk: &lk, out: &mut sys.eqs }.internal(e.id);
+            Builder { sk, lk: &lk, slots: &sys.slots, out: &mut sys.eqs }.internal(e.id);
             for _ in before..sys.eqs.len() {
                 sys.src.push(Src::Internal);
             }
@@ -1017,6 +1020,7 @@ impl System {
     }
 
     fn write_back(&mut self, sk: &mut Sketch) {
+        let sides = self.slots.sides(sk);
         let mut held: HashMap<EntityId, [f64; 2]> = HashMap::new();
         for i in 0..self.p.values.len() {
             let r = find(&mut self.uf, i as u32) as usize;
@@ -1047,6 +1051,7 @@ impl System {
                 e.held_direction = Some(dir.normalize());
             }
         }
+        self.slots.keep_sides(sk, &sides);
     }
 }
 
