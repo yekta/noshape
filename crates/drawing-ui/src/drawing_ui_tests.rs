@@ -3641,6 +3641,8 @@ fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestApp
     let there = |cx: &mut TestAppContext, id: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.into_boxed_str())).is_some();
     let rows = |cx: &mut TestAppContext| (0..4).filter(|i| there(cx, format!("dr-ch-c-{studio}-{i}"))).count();
     let before = rows(cx);
+    let bodies = cx.update(|cx| editor.read(cx).sources.iter().map(|(k, s)| (k.config.0.len(), s.context.bodies.iter().map(|b| b.name.clone()).collect::<Vec<_>>())).collect::<Vec<_>>());
+    assert_eq!(before, 2, "both parts listed: {bodies:?}");
     // Large is still loading.
     cx.update(|cx| editor.update(cx, |e, _| e.regenerating.insert(key.clone())));
     pick(cx, window, &format!("dr-ch-cfg-{studio}-{input}"), "Large");
@@ -3980,7 +3982,9 @@ fn esc_after_a_2_point_centerline_reads_it_lit_but_not_a_line_to_line_dimension(
     });
     draw(cx, window);
     assert!(cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().any(|a| a.id == dim)));
-    assert_eq!(read(cx), json!([]), "a line to line dimension isn't kept");
+    // (As the take's recorder of 11-14 reads it: later ones also count a hovered dimension's lines inside a view.)
+    let then: Vec<Value> = read(cx).as_array().expect("selection").iter().filter(|s| s["since"].is_null()).cloned().collect();
+    assert!(then.is_empty(), "a line to line dimension isn't kept: {then:?}");
     cx.update(|cx| {
         editor.update(cx, |e, cx| {
             let view = e.current_sheet().views[0].id;
