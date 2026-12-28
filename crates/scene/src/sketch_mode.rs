@@ -6658,18 +6658,15 @@ impl SketchEditor {
                 let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: caps[lead], b: *cap });
                 continue;
             }
-            // Live (sketch/1952): "Ø20" straight above the cap's centre at twice
-            // the width, its leader radial (vertical). No value box opens
-            // for a slot (sketch/307–311).
-            // On a chain's start cap it stands as far right as up (live2 hm1228-sk-slotuser2, a line and an arc).
-            let run_start = |id: EntityId| {
+            // Live (sketch/1952): "Ø20" straight above the cap's centre at twice the width, its leader radial (vertical).
+            // No value box opens for a slot (sketch/307–311). A chain's: that far above the first picked piece's end,
+            // whichever cap has the Ø (live2 hm1228-sk-slotends3, -slotends4, -slotuser2).
+            let run_end = |id: EntityId| {
                 let (a, b) = data.sketch.endpoints(id)?;
-                data.sketch.point(if data.sketch.entity(id)?.clockwise { b } else { a })
+                Some(if data.sketch.entity(id)?.clockwise { a } else { b })
             };
-            let label = data.sketch.entity(*cap).and_then(|e| e.center()).and_then(|c| data.sketch.point(c)).map(|c| {
-                let on_start = curves.len() > 1 && curves.iter().filter_map(|id| run_start(*id)).any(|p| p.distance(c) < 1e-8);
-                c + if on_start { DVec2::ONE } else { DVec2::Y } * self.slot_width * 2.0
-            });
+            let below = if curves.len() > 1 { run_end(curves[0]) } else { None }.or_else(|| data.sketch.entity(*cap)?.center());
+            let label = below.and_then(|p| data.sketch.point(p)).map(|p| p + DVec2::Y * self.slot_width * 2.0);
             let _ = add_own_dimension(data, ConstraintKind::Diameter { curve: *cap, value: self.slot_width }, label);
         }
         data.sketch.solve();
@@ -20463,34 +20460,45 @@ mod tests {
         }
     }
 
-    /// Live2 hm1228-sk-slotuser2 (a line, then the arc from its end), -slots (two arcs from their joint): the slot's Ø on
-    /// the first picked piece's free end, straight above an end, right and up of a start.
+    /// The slot's Ø on the first picked piece's free end, its label twice the width above that piece's end (live2
+    /// hm1228-sk-slotuser2, a line and the arc from its end; -slots, two arcs from their joint; -slotends4, an arc and the
+    /// line from its end: labelRatio 6.3113, labelAngle 1.24665).
     #[test]
     fn a_chains_slot_has_its_width_on_the_first_picked_pieces_free_end() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for line_first in [true, false] {
+        let line_and_arc = |d: &mut SketchData| {
+            (d.sketch.add_line(mm(-60.0, 0.0), mm(-20.0, 0.0)), d.sketch.add_arc(mm(-20.0, 20.0), mm(-20.0, 0.0), mm(0.0, 20.0)))
+        };
+        let arc_and_line = |d: &mut SketchData| {
+            (d.sketch.add_arc(mm(60.3825, 44.9417), mm(60.0296, 25.1959), mm(80.1313, 45.0222)), d.sketch.add_line(mm(80.1313, 45.0222), mm(79.9683, 85.0219)))
+        };
+        let (on_line, on_arc) = (mm(-45.0, 0.0), mm(-20.0, 20.0) + DVec2::from_angle(-1.0) * 0.02);
+        let live_picks = [mm(60.3825, 44.9417) + DVec2::from_angle(-0.8) * 0.0197489, mm(80.0498, 65.022)];
+        // What is drawn, the slot's width, the two picks, the Ø's cap and its label.
+        type Case<'a> = (&'a dyn Fn(&mut SketchData) -> (EntityId, EntityId), f64, [DVec2; 2], DVec2, DVec2);
+        let make: [Case; 3] = [
+            (&line_and_arc, 6.0, [on_line, on_arc], mm(-60.0, 0.0), mm(-20.0, 12.0)),
+            (&line_and_arc, 6.0, [on_arc, on_line], mm(0.0, 20.0), mm(0.0, 32.0)),
+            (&arc_and_line, 20.0, live_picks, mm(60.0296, 25.1959), mm(80.1313, 85.0222)),
+        ];
+        for (k, (draw, width, picks, want, label)) in make.into_iter().enumerate() {
             let (mut ed, mut d) = editor(Tool::Slot);
-            ed.slot_width = 0.006;
-            let line = d.sketch.add_line(mm(-60.0, 0.0), mm(-20.0, 0.0));
-            let arc = d.sketch.add_arc(mm(-20.0, 20.0), mm(-20.0, 0.0), mm(0.0, 20.0));
-            let (a, b) = (d.sketch.endpoints(line).unwrap().1, d.sketch.endpoints(arc).unwrap().0);
+            ed.slot_width = width * 1e-3;
+            let (first, second) = draw(&mut d);
+            let (a, b) = (d.sketch.endpoints(first).unwrap().1, d.sketch.endpoints(second).unwrap().0);
             d.sketch.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
-            let mut picks = [mm(-45.0, 0.0), mm(-20.0, 20.0) + DVec2::from_angle(-1.0) * 0.02];
-            if !line_first {
-                picks.reverse();
-            }
+            assert!(d.sketch.solve().is_solved());
             for at in [picks[0], picks[1], mm(-50.0, 30.0)] {
                 click(&mut ed, &mut d, at);
             }
-            let (width, cap) = d.sketch.constraints().find_map(|c| match c.kind {
+            let (diameter, cap) = d.sketch.constraints().find_map(|c| match c.kind {
                 ConstraintKind::Diameter { curve, .. } => Some((c.id, curve)),
                 _ => None,
             }).expect("the slot's width");
             let on = d.sketch.point(d.sketch.entity(cap).unwrap().center().unwrap()).unwrap();
-            let (want, label) = if line_first { (mm(-60.0, 0.0), mm(-48.0, 12.0)) } else { (mm(0.0, 20.0), mm(0.0, 32.0)) };
-            assert!(on.distance(want) < 1e-8, "line first {line_first}: the Ø on the cap at {on}");
-            let l = d.dimension_labels[&width.0];
-            assert!(v(l[0], l[1]).distance(label) < 1e-8, "line first {line_first}: its label at {l:?}");
+            assert!(on.distance(want) < 1e-6, "case {k}: the Ø on the cap at {on}");
+            let l = d.dimension_labels[&diameter.0];
+            assert!(v(l[0], l[1]).distance(label) < 1e-6, "case {k}: its label at {l:?}");
         }
     }
 
