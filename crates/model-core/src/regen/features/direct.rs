@@ -515,6 +515,13 @@ type TweakSteps = Vec<(DVec3, Vec<DVec3>, k::OpResult)>;
 /// deep): the swallowed faces deleted, the ones behind them going on to the moved face (live hm1226-mfoff-cham: 6 faces,
 /// never a wall round the chamfer's place). The part without them, and [`tweak_planes_in_turn`]'s steps on it.
 fn without_swallowed(shape: &Shape, faces: &[usize], dist: f64, by: &Tweaks) -> Option<(k::OpResult, TweakSteps)> {
+    let (healed, moved) = swallowed_healed(shape, faces, dist)?;
+    let steps = tweak_planes_in_turn(&healed.shape, &moved, dist, 1..=usize::MAX, by)?;
+    Some((healed, steps))
+}
+
+/// The part without the neighbours the planes `faces` swallow ([`swallowed`]), and `faces` on it.
+fn swallowed_healed(shape: &Shape, faces: &[usize], dist: f64) -> Option<(k::OpResult, Vec<usize>)> {
     let gone = swallowed(shape, faces, dist)?;
     let all = shape.faces();
     let healed = k::delete_faces(shape, &gone.iter().map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
@@ -522,8 +529,7 @@ fn without_swallowed(shape: &Shape, faces: &[usize], dist: f64, by: &Tweaks) -> 
         return None;
     }
     let moved: Vec<usize> = faces.iter().flat_map(|&f| healed.history.modified(0, ShapeType::Face, f as u32)).map(|f| f as usize).collect();
-    let steps = tweak_planes_in_turn(&healed.shape, &moved, dist, 1..=usize::MAX, by)?;
-    Some((healed, steps))
+    (moved.len() == faces.len()).then_some((healed, moved))
 }
 
 /// The planes `faces` of body `bi`, all facing one way, moved `dist` along their normal as Move face does. An error, the
@@ -914,7 +920,14 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
                     if booleans_first {
                         return err(failed_msg);
                     }
-                    offset_by_booleans(ev, bi, &faces, dist, None).map_err(|e| {
+                    // A slab as wide as the face leaves what lay under a chamfer beside it (a block's top moved through its
+                    // bottom: a 1 mm strip): the slab of the face without the chamfer.
+                    let healed = swallowed_healed(&body.shape, &faces, dist).map(|(h, moved)| {
+                        let names = ev.name_result(&[&body.shape_names()], &h.history, &h.shape, &BTreeMap::new(), None);
+                        ev.replace_body(bi, h.shape, names);
+                        moved
+                    });
+                    offset_by_booleans(ev, bi, healed.as_ref().unwrap_or(&faces), dist, None).map_err(|e| {
                         log::debug!("move face: booleans failed ({})", e.message);
                         fe(failed_msg)
                     })?;
