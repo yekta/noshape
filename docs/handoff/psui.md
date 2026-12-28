@@ -30,7 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 07:15 UTC)
+## Newest (12-28 07:46 UTC)
+- **vibe2 runs my crate tests** (lead: its build slot is free). Unit psui-vt, `vt.log`, logs in `vt/`: psui-tm2 (= main + tk2 + play2n + drwro, checked out in psui-bom) drw, drw0 red, asm, asm0 red (5), evl, core, ps, evl0 red, ps0 red, "VT-DONE". Green: land **psui-drwro** at once (no replay needed), then play2n and tk2 when their replays on spark (pl.log, tk.log) agree. Don't edit psui-bom before "ORD-DONE".
+- Then unit psui-vt2 (same log, swaps psui-bom's checkout): ord1, ord2 red, ord ok (all of drawing-ui) for psui-cfg2c; exf0 red, exf ok (all of assembly-ui) for psui-exfit; "ORD-DONE".
+- **psui-cfg2c = 11d27fa955** (on cfg2b, parked): the Sheets panel has the newest reference on top; a changed one goes there and stays on undo. Lands with cfg2b. Note: "In a drawing's Sheets panel, the reference you added or changed last is on top." Asked live2: order after reopening, another view of a lower row, the by-reference tab.
+- **Replace... opens at Main** already, in every case live has shown. Open: a version picked in the chooser's graph before (`chooser.version` stays set in ours). live2 plays hm1228-drw-replver; change nothing before that.
+- **psui-exfit = 7c153385c7** (on tk2, parked): a double-click on an exploded view's row fits the view, as the menu's Activate. Live: Done and Add exploded view leave the camera. Not measured: a step's double-click or Edit... in a view that isn't active. Note: "Double-clicking an exploded view fits the view to it." qa files the ticket (P2).
+- The P1 connector near a hole's top edge is the player's missing second pointer move: in tk2.
+- psui-merge5's check on vibe2 is clean (07:25). ymini2: c1 (cfg2b) is next in its queue, n1 (nested) follows by itself.
+
+## Before that (12-28 07:15 UTC)
 - **psui-tk2 = ae4346238d** (parked/psui-tk2, on main 9db93af926; NOT compiled yet) replaces psui-tk1 and psui-p3 (both are in it, unchanged) and adds two commits:
   - ff14b6693b, the player: a click on a face in an assembly sends a second pointer move first, as live's runner (ASM-REVOLUTE-OFFSET-FLIP; was in psui-asm6 as d17a1a4ee6, drop it there). Our app already does what live does (first move onto a round wall: axis's middle; next: nearest end), so no app change.
   - feb5f7aa05, ASM-INSERT-FIRST-ZOOM: every fit of an assembly takes in its origin while shown (`AssemblyView::fit_bounds`; 575 live fits, none leaves it out; F too). Test the_view_is_fitted_to_the_parts_and_the_origin.
