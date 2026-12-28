@@ -1021,6 +1021,12 @@ pub fn offset_faces(shape: &Shape, faces: &[Shape], distance: f64) -> Result<OpR
     op(ffi::op_offset_faces(shape.raw(), &l, &[distance]))
 }
 
+/// The part of `face` (0 to 1) that turns over where the face is offset by `distance` along its outward normal: its
+/// curvature's radius there is smaller.
+pub fn offset_folds(face: &Shape, distance: f64) -> Result<f64> {
+    Ok(ffi::offset_folds(face.raw(), distance)?)
+}
+
 /// Like [`offset_faces`] with one distance per face.
 pub fn offset_faces_each(shape: &Shape, faces: &[Shape], distances: &[f64]) -> Result<OpResult> {
     let l = vec_to_list(faces);
