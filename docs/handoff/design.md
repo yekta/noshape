@@ -1,6 +1,16 @@
 # design: current state (2026-12-27 23:18 UTC)
 
-## State 28 Dec 00:58 UTC (newest)
+## State 28 Dec 01:08 UTC (newest)
+Branch agent/design-typed tip 8fff9ac4f7. Tests NOT seen yet for e277004ce7, bf92d998b8, 8fff9ac4f7.
+- bf92d998b8: one arrow for every dropdown and fold (ui/icon.rs ARROW_*, app-core ui.rs one_arrow, os_ui glyph; arrow_size; DESIGN.md says so); Variable Studio: left list's names as wide as their text and cut short (setting_name, form.rs), no sharp outline round an input, table_title head as in a Part Studio.
+- 8fff9ac4f7: folder prompt's field is an input_box; thickness / radius values in the 3D view are pointer_note. NOT in the app being built.
+- red7/red8 stopped by me, replaced by red9 (ymini, unit design-red9, red9.log, RED9-DONE): lib tests of ui, app-core, drawing, release, variable-studio, assembly, part-studio, then the app's tab_manager + box tests. It synced bf92d998b8.
+- design-nxapp5: app on spark from merge c2ef322088 (bf92d998b8 + look's 18e89a96ea) -> ringnx, nxapp.log APP-OK. design-nxsmall2 waits for it, then queues nxqs.list by itself: nx25-03 (own3-tab-manager own3-weld-stagger doc-menu-units), nx25-04 (own3-vs-configurations own3-vs-insert); nxsmall2.log NXS-DONE, fetched to /root/design-scratch/nx25-0*.
+- Then: check at 200 % light + dark (n13/lk.sh), give with give.py (writes next-14 and cuts the black strip at the right edge; workspace-units' two are cut already). doc-menu-units again for the new arrow. Insert Variable Studio panel (nx24-04 own3-vs-insert/10) looked fine at 200 %.
+- sharp.py lists outlines without rounding: read through; what is left is on the sheet, in Classic or a drop mark.
+- nx2nd, nx3rd: the big tickets, parked by the lead until about 04:00; both use ringnx as it is then.
+
+## State 28 Dec 00:58 UTC 
 Branch agent/design-typed tip e277004ce7 (tests NOT seen yet: red7 = drawing-ui, release-ui, ui lib tests; red8 = app tab_manager + box tests; both wait in spark's build queue; logs /root/design-scratch/red7.log, red8.log).
 In it: noshape_ui::needed_name (modal.rs; release dialog's fields and Comment, Preferences' scheme Name), under_line (pane.rs), tab manager's strip (left/right at row_side, gap 2, rows 4 px under the line), Weld (row_height, first_width, PICKER column 256, Reference at the check boxes' left, Symmetric level, Right beside Left, picker's arrow no longer cut), box test measures Drawing's tools alone (measure_tools_alone).
 Pictures nx24-03/nx24-04 (app 00:22, WITHOUT these fixes): workspace-units good, light + dark given to next-14. tab-manager and Weld must be shot again. Variable Studio (own3-vs-configurations/08): fault open: "Configuration" breaks mid-word in the narrow Configurations panel at the left; rest looked at small only, 200 % check still to do (own3-vs-insert/10, own3-vs-configurations/08, light + dark).
