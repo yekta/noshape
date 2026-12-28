@@ -111,6 +111,15 @@ pub fn stamp_sources(session: &crate::session::Session, drawing: &mut Drawing) {
     }
 }
 
+/// The document a pinned view shows: this one at a version, or another document's version (Insert view › Other
+/// documents: an `ext:` key).
+pub fn document_of_version(session: &crate::session::Session, id: &str) -> Option<Document> {
+    match crate::derived::ExternalRef::parse(id) {
+        Some(r) => crate::derived::external_snapshot(&r.path, r.microversion).ok().map(|d| (*d).clone()),
+        None => session.document_at_version(id).ok().flatten(),
+    }
+}
+
 impl SheetModel {
     /// Build sheet `sheet` of drawing `drawing` (the tab's, or an edited
     /// copy) in `doc`: its sources (plus `extra`, e.g. what Insert view
@@ -122,11 +131,7 @@ impl SheetModel {
         od.prime_sources(extra.iter().cloned());
         let session = &od.session;
         let doc = &session.doc;
-        // This document's versions and other documents' (Insert view › Other documents: `ext:` keys).
-        let versions = |id: &str| match crate::derived::ExternalRef::parse(id) {
-            Some(r) => crate::derived::external_snapshot(&r.path, r.microversion).ok().map(|d| (*d).clone()),
-            None => session.document_at_version(id).ok().flatten(),
-        };
+        let versions = |id: &str| document_of_version(session, id);
         let mut sources = cached_sources(doc, &drawing, &versions);
         let mut assemblies = crate::derived::assembly_evaluator(Default::default());
         // Views not updated since a change: their sources as they were made.
