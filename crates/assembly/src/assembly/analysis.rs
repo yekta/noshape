@@ -958,18 +958,10 @@ pub fn subassembly_mass(doc: &crate::document::Document, asm: &Assembly, result:
     None
 }
 
-/// Mass properties of an assembly's parts where they sit (Onshape's Mass
-/// properties tool in an assembly): the parts of the instances `tops` (every
-/// instance when empty), each part's volume properties moved by its
-/// occurrence transform, combined about the joint centre of mass. `density`
-/// gives a part's material density (kg/m³); `mass` is None when a part has
-/// none (Onshape: "One or more parts do not have a material defined"), and
-/// `without_material` lists those occurrences.
 /// Each solid part occurrence's density (kg/m³) for `asm`'s mass properties, as Onshape weighs them: a part's Mass
 /// override is its mass (spread over its volume), else its material's density (None: neither); a subassembly's Mass
 /// override is the total of its parts, each scaled alike (spread by volume when one has no material).
 pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &AssemblyResult) -> std::collections::HashMap<(InstancePath, BodyId), Option<f64>> {
-    use crate::document::TabContent;
     use std::collections::HashMap;
     let volume = |o: &PartOccurrence| o.context.bodies.iter().find(|b| b.id == o.body).and_then(|b| k::mass_properties(&b.shape).ok()).map_or(0.0, |p| p.mass);
     let own = |o: &PartOccurrence, v: f64| -> Option<f64> {
@@ -1009,6 +1001,13 @@ pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &
     out
 }
 
+/// Mass properties of an assembly's parts where they sit (Onshape's Mass
+/// properties tool in an assembly): the parts of the instances `tops` (every
+/// instance when empty), each part's volume properties moved by its
+/// occurrence transform, combined about the joint centre of mass. `density`
+/// gives a part's material density (kg/m³); `mass` is None when a part has
+/// none (Onshape: "One or more parts do not have a material defined"), and
+/// `without_material` lists those occurrences.
 pub fn assembly_mass_properties(result: &AssemblyResult, tops: &[InstanceId], density: &dyn Fn(&PartOccurrence) -> Option<f64>) -> Option<AssemblyMass> {
     assembly_mass_properties_with(result, tops, density, &|_| (None, None))
 }
