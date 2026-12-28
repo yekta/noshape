@@ -1237,7 +1237,7 @@ fn a_gear_relations_ok_is_on_with_its_first_mate(cx: &mut TestAppContext) {
     assert_eq!(related(cx), ["Part 1 <1>", "Part 2 <1>", "Mate features (2)"], "a new relation's mate relates its parts");
     // Live asm42-gear-reverse-edit s62, asm42-rack-drag-slider-reverse s67, asm42-screw-edit-reverse s37.
     cx.update(|cx| view.update(cx, |v, _| v.relation.as_mut().expect("the dialog").editing = Some(id)));
-    assert_eq!(related(cx), ["Mate features (2)"], "an opened relation's mates relate no parts");
+    assert_eq!(related(cx), ["Mate features (1)"], "an opened relation's mates relate no parts, and it adds no row of its own");
 }
 
 /// Interaction-feel "Mate row hover": a hovered mate row lights both its parts and shows its glyph after live's delay;
