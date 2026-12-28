@@ -2873,6 +2873,7 @@ std::unique_ptr<OcShape> loft_guided_multi(const OcShapeList& profiles, const Oc
   BRepAlgoAPI_Splitter sp;
   sp.SetArguments(args);
   sp.SetTools(tools);
+  sp.SetNonDestructive(true);
   sp.Build();
   if (!sp.HasErrors())
     for (TopExp_Explorer x(sp.Shape(), TopAbs_FACE); x.More(); x.Next())

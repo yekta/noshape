@@ -7656,7 +7656,11 @@ TopoDS_Shape without_necks(const TopoDS_Shape& s, double width, HHist& h)
       pieces.push_back(f);
       continue;
     }
-    BRepAlgoAPI_Cut cut(f, cutter);
+    BRepAlgoAPI_Cut cut; // (not the two-shape constructor: it builds at once)
+    cut.SetArguments(single(f));
+    cut.SetTools(single(cutter));
+    cut.SetNonDestructive(true);
+    cut.Build();
     if (!cut.IsDone() || cut.HasErrors())
     {
       pieces.push_back(f);
