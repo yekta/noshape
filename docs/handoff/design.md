@@ -1,6 +1,16 @@
 # design: current state (2026-12-27 23:18 UTC)
 
 
+
+## 28 Dec 02:56: the red tooltip test
+- `a_pick_or_a_row_click_leaves_no_tooltip` failed every time on my branch (spark, old test binary run alone; psui-handoff's from main passes). Cause: after a pick in a
+  dialog field's list (`OsSelect`), Mirror plane's field moves under the still pointer, and GPUI's patch 665f3ac49b (an element that comes under a resting pointer shows its
+  tooltip) schedules its tooltip. Live shows none. Main's passes as its field's place in the test already held the pointer (why it differs: not measured; likely my
+  `room(…)` sizes, made for a 14 px rem, tests have 16).
+- Fix `5d464bfac9`: `Window::wait_for_pointer_move` (vendor/gpui-pre), called in `OsSelect::pick`. Not compiled or run yet: it's in the waiting app build and red11's copy must be synced again.
+- One test can be run from a built binary in seconds, with gdb breakpoints by address: `tip4.sh`.
+- Checked: both picture tickets use `ringnx`, which build 3733078 replaces; spark's source is current.
+
 ## 28 Dec 02:43 UTC, newest: branch `agent/design-typed` tip `c55f27333d`
 - Four commits not compiled yet (syntax and guard passed): `3de498496a` one fold arrow, `b1af29ed79` PDF bar + drag label, `0260486c2e` one search field (`os_ui::search_field`, `search_field_cleared`, `filter_field`), one filter row in the three Configurations panels and Hide/show (`noshape_ui::filter_line`, `filter_toggle`), one `ui::sort_mark`; `c55f27333d` notifications' signs as icons.
 - Pictures' tree `/root/design-scratch/mrg/design-next` at `15fceca085` (look fc8dd491b1 + all of these). Its app build waits on spark in `~/.build-q-aside` (lead lets it go about 03:50): unit `design-nxapp6`, log `nxapp.log` (APP-OK / APP-RED). It replaces `ringnx`, which all waiting picture tickets and the Classic comparison (`design-cr` copies it to ringnx-cr) use. To change the tree while it waits: `bash /root/design-scratch/mrgsync.sh`. If APP-RED: fix, merge, start nxappm.sh again at once.
