@@ -1972,13 +1972,31 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     if gap <= 0.1 * r || gap <= 2.0 * before.map_or(0.0, |b| b.largest_end_gap()) || after.count(ShapeType::Solid) == 0 {
         return false;
     }
-    let grown = |of: &dyn Fn(&Shape) -> Option<f64>| Some(of(after)? - before.map_or(Some(0.0), of)?);
-    let meshed = |part: f64| grown(&|s| Some(k::tessellate_closed(s, 0.05 * r * part, 0.2 * part).ok()?.volume()));
-    let (Some(own), Ok(area)) = (grown(&|s| s.volume().ok()), k::area_estimate(after)) else { return false };
+    // Of the faces that changed alone: the others' meshes are off by more than a round takes (a part of a user's, 25 mm³
+    // of 24,000), and take their time (11 s).
+    let (own, parts): (_, Vec<(f64, Shape)>) = match before {
+        Some(b) => {
+            let [gone, made] = changed_faces(b, after);
+            (k::volume_change(b, after), [(-1.0, gone), (1.0, made)].into_iter().filter(|(_, fs)| !fs.is_empty()).map(|(sign, fs)| (sign, Shape::compound(&fs))).collect())
+        }
+        None => (after.volume(), vec![(1.0, after.clone())]),
+    };
+    let (Ok(own), Ok(area), Ok(at)) = (own, k::area_estimate(after), after.bounding_box(false)) else { return false };
+    let o = 0.5 * (at.min + at.max);
+    let off = |mesh: &dyn Fn(&Shape) -> k::Result<k::Tessellation>| -> Option<f64> {
+        Some((own - parts.iter().map(|(sign, s)| Some(sign * mesh(s).ok()?.volume_about(o))).sum::<Option<f64>>()?).abs())
+    };
     let least = (1e-4 * r * area).max(if before.is_some() { 0.05 * own.abs() } else { 0.0 });
-    let Some(rough) = meshed(1.0).map(|m| (own - m).abs()).filter(|&off| off > least) else { return false };
-    // A mesh's own error shrinks with its deflection, a missing stretch doesn't.
-    let missing = meshed(0.25).map(|m| (own - m).abs()).is_some_and(|fine| fine > least && fine > 0.5 * rough);
+    // (The display's mesh first: repairing one takes three times as long as making it, cf-o-ring-generator.)
+    if off(&|s| k::tessellate(s, 0.05 * r, 0.2, true)).is_some_and(|off| off <= least) {
+        return false;
+    }
+    let closed = |part: f64| off(&|s| k::tessellate_closed(s, 0.05 * r * part, 0.2 * part));
+    let Some(rough) = closed(1.0).filter(|&off| off > least) else { return false };
+    // A mesh's own error shrinks with its deflection, a missing stretch doesn't. (Once more where little is missing: a
+    // round's right body, 4.75 mm³ off, then 1.26, where 0.98 are allowed.)
+    let stays = |part: f64, was: f64| closed(part).filter(|&off| off > least && off > 0.5 * was);
+    let missing = stays(0.25, rough).is_some_and(|fine| fine > 10.0 * least || stays(0.0625, fine).is_some());
     if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
         eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, volume off by {:.6} mm³ (at most {:.6}), missing {missing}", r * 1e3, gap * 1e3, rough * 1e9, least * 1e9);
     }
