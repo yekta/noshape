@@ -1,5 +1,6 @@
 //! Tessellation into flat GPU-friendly buffers.
 
+use glam::DVec3;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{KernelError, Result};
@@ -63,6 +64,13 @@ pub struct Tessellation {
 }
 
 impl Tessellation {
+    /// The volume its triangles enclose, about their middle.
+    pub fn volume(&self) -> f64 {
+        let at = |i: u32| DVec3::from(self.positions[i as usize].map(f64::from));
+        let middle = self.indices.iter().map(|&i| at(i)).sum::<DVec3>() / self.indices.len().max(1) as f64;
+        self.indices.as_chunks::<3>().0.iter().map(|t| { let [a, b, c] = t.map(|i| at(i) - middle); a.dot(b.cross(c)) }).sum::<f64>() / 6.0
+    }
+
     /// Total number of triangles.
     pub fn triangle_count(&self) -> usize {
         self.indices.len() / 3
