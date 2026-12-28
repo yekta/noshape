@@ -1,5 +1,63 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+
+
+## 28 Dec 04:00 UTC, newest of all
+- Tip `60faf405b1` (agent/design-typed), all committed; syntax + 2 guard tests pass. Since `26e4b0fad9`: `4f5ec89eb5` ten fields 32 high; `8f89e34e1f` `ui::field_arrow` (one pair of arrows for number fields: drawing_styles, drawing_drawprops), Default tolerances' button; `2add2dc10e` mate dialog's Solve md; `60faf405b1` gallery page "Dialogs".
+- GREEN on `c72ca71229` (red12, ymini2): Part Studio 808, assembly 357, drawing 274. Skipped for space: feature-studio-ui, app-core.
+- red13 (unit design-red13, red13.log, RED13-DONE) waits for ymini2's slot: cargo check of part-studio/assembly/variable-studio-ui, then their tests on the tree as it was when it started. Then design-gal (gal.log, GAL-DONE): builds the gallery, pictures to /root/design-scratch/gal/*.png (look at dialogs.png, light and dark). If check is red: fix, commit, mrgsync.sh.
+- spark went down 03:58 (UPS installation, announced on its console). All my spark tickets are gone: app build 3733078, small 2335135, big 2463019, app tests; new numbers when queued again (tell the lead).
+- STOPPED on the lead's word (they say when spark is back; nothing on vibe2 before ~05:20): start it only then: `systemd-run -q --unit=design-back -E HOME=/root -E PATH=$PATH bash /root/design-scratch/back.sh` (back.log, BACK-DONE). It runs app build (nxappm.sh) + app's tab_manager tests (red14.log), then small, big, Classic comparison (cr), 3rd, 4th, one ticket at a time. It builds the merge tree mrg/design-next: run mrgsync.sh after every commit before that (its sync part fails while spark is down; the merge is what counts).
+- origin/main (94 commits on) merges without conflicts; it added no new UI in assembly-ui/drawing-ui.
+- HUD of a mate (assembly_view 6716) stays 28 on purpose: its whole line is 28.
+- Delete later by exact name in the worktree: ps-rest.tmp.txt, red12-host.tmp.sh, red13-host.tmp.sh, gal-host.tmp.sh, dbg-start.tmp.sh, ty6-first.tmp.sh.
+- Next: red13's result, gallery pictures, icons page of the gallery (icons/flat, inked by app-core's icon_roles: look's), then pictures at 200 %.
+
+## 28 Dec 03:52 UTC, newest of all
+- Tip `26e4b0fad9` (agent/design-typed, worktree noshape-wt/design-next), all committed, merged and synced under spark's waiting app build (unit design-nxapp6, ticket 3733078). Passed syntax + 2 guard tests only.
+- Commits since Standard content (`c37219e7dc`, `c72ca71229`): `41e05ff879` variable_import.rs (CSV variable's dialog as a feature dialog, settings scroll; pencil marked "button:Edit import"); `80e9e34629` feature_dialog.rs Create variable popup (setting_row + setting_box, input_popup); `7c21e37f02` Dynamic suppression field (behaviors.rs, assembly_props.rs); `26e4b0fad9` Replace's component, Mirror's assembly, fs_reference.rs source field: md() instead of item_height().
+- NOT compiled: these four. First compile = spark's app build. If APP-RED: fix, merge (mrgsync.sh), nxappm.sh at once, tell the lead the new ticket number.
+- red12 (ymini2, design-red12, red12.log, ends RED12-DONE) runs the 809 Part Studio tests on `c72ca71229`, before the four: 715 ok, no failure at this time; then --lib of assembly-ui, drawing-ui, feature-studio-ui, app-core. Waiter bv6x04jxe. After it: tests again for part-studio-ui, assembly-ui, variable-studio-ui on the new tip (variable_feel_tests "Import variable", fields_feel_tests create_variable*, var popups).
+- Pictures: five scenes in nx27-01 (third ticket). Added to nx28-04 (fourth): own5-vs-import (new, nq7 + spark sv200), var45-create-from-field. Every listed scene exists in sv200.
+- Read and fine: fs_import, fs_search, fs_notices, feature_studio bars, version_properties, variable_config, variable_studio, rename boxes, calendar arrows. Left at 28 px on purpose (rows of 32): variable_insert 400, select_item 1449, where_used 141, default_tolerances 363, cp-add-property, mate HUD; annotations_ui 381 (datum) has no height of its own, look at its picture.
+- Next: remaining dialogs of step 4 (docs/DESIGN.md order), then the pictures at 200 % once the app is built: small ticket 2335135 (nx25-03/04), big 2463019, then nx3rd, nx4th; Classic comparison design-cr.
+- No ticket cancelled or queued again. Delete later by exact name: ps-rest.tmp.txt, red12-host.tmp.sh (after red12), dbg-start.tmp.sh, ty6-first.tmp.sh, design-scratch/h_new.txt.
+
+## 03:12 UTC, newest of all
+- Tip `a2577114be` (agent/design-typed), syntax + guard only; NOT compiled: the five commits before, `5d464bfac9` (tooltip fix), `cf9a263e8a` (BOM column names named for the UI scripts: `{"button": "BOM Name"}`), `a2577114be` (last typed signs are icons: `ui::written_sign` takes `impl Into<Hsla>` and knows × ↗ ↻ ▲; release_dialog `back_mark`).
+- Synced with the tip: spark's waiting app build 3733078 (03:07) and ymini2's ticket 74656 (03:11, before it started). Ticket numbers unchanged. ymini2's run (red11) therefore also tests the two newest commits.
+- Five missing scenes written (`nq7/own5-*.json`, on spark in sv200): own5-pdf, own5-bom-sorted, own5-select-image, own5-import-steps, own5-hide-show = folder nx27-01, first line of nxq3.list (unit design-nx3rd). Not run yet: own5-select-image clicks at px [434,189] (at-env), check that its panel opened.
+- New unit `design-nx4th` (after nx3rd; one ticket; nx4th.log, NX4-DONE; list nq7/nxq5.list): 40 scenes of step 4 never pictured: nx28-01/02 assemblies, 03 releases, 04 Variable Studio, 05 Feature Studio, 06 start page and drawing dialogs.
+- Left as characters: where_used.rs:226 "↳" (no icon of it; look), release_workflow.rs:466 "✕" (look), drawing's "+" "≡" "↙" (psui).
+- Typed-in values in step 4's crates: only zeros, tests and benches are left.
+- Next: read assembly_positions.rs, assembly_standard.rs (not begun) against the user's rules, or wait for nx28's pictures and fix what they show.
+
+## 28 Dec 02:56: the red tooltip test
+- `a_pick_or_a_row_click_leaves_no_tooltip` failed every time on my branch (spark, old test binary run alone; psui-handoff's from main passes). Cause: after a pick in a
+  dialog field's list (`OsSelect`), Mirror plane's field moves under the still pointer, and GPUI's patch 665f3ac49b (an element that comes under a resting pointer shows its
+  tooltip) schedules its tooltip. Live shows none. Main's passes as its field's place in the test already held the pointer (why it differs: not measured; likely my
+  `room(…)` sizes, made for a 14 px rem, tests have 16).
+- Fix `5d464bfac9`: `Window::wait_for_pointer_move` (vendor/gpui-pre), called in `OsSelect::pick`. Not compiled or run yet: it's in the waiting app build and red11's copy must be synced again.
+- One test can be run from a built binary in seconds, with gdb breakpoints by address: `tip4.sh`.
+- Checked: both picture tickets use `ringnx`, which build 3733078 replaces; spark's source is current.
+
+## 28 Dec 02:43 UTC, newest: branch `agent/design-typed` tip `c55f27333d`
+- Four commits not compiled yet (syntax and guard passed): `3de498496a` one fold arrow, `b1af29ed79` PDF bar + drag label, `0260486c2e` one search field (`os_ui::search_field`, `search_field_cleared`, `filter_field`), one filter row in the three Configurations panels and Hide/show (`noshape_ui::filter_line`, `filter_toggle`), one `ui::sort_mark`; `c55f27333d` notifications' signs as icons.
+- Pictures' tree `/root/design-scratch/mrg/design-next` at `15fceca085` (look fc8dd491b1 + all of these). Its app build waits on spark in `~/.build-q-aside` (lead lets it go about 03:50): unit `design-nxapp6`, log `nxapp.log` (APP-OK / APP-RED). It replaces `ringnx`, which all waiting picture tickets and the Classic comparison (`design-cr` copies it to ringnx-cr) use. To change the tree while it waits: `bash /root/design-scratch/mrgsync.sh`. If APP-RED: fix, merge, start nxappm.sh again at once.
+- Also there: red10's second part (app's tab_manager + stands_on_the_scale, before my build in the queue).
+- Changed since next-14 and their scenes. Small ticket (nxqs.list): tab-manager, weld-stagger, units, vs-configurations, vs-insert. Third ticket (nxq3.list) starts with nx26-01: config-input-more-menu, n-reflect, fs-tables-panel, q-insert-view, own4-regen, n-matlib; BOM nx24-11; Assembly configurations nx24-02; q-chooser nx23-2; notices, explode bar nx23-1. (nx3rd.sh fetches by the LOCAL nq7/nxq3.list: add the nx26-01 line there too, done.) No scene yet: PDF viewer, a sorted bill of materials, Reflection's Select image, a notification with steps, Hide/show context instances.
+- Left for others: history/start version history search, release_workflow's ✕ (note to look). Dead button seen: "Show search results as list" in Hide/show context instances (in_context.rs ~779) has no click handler, in Classic too.
+- Next: PDF/BOM scenes; DESIGN.md step 4's remaining screens; the red tooltip test (red11 on ymini2, not started).
+
+## 02:36 UTC, newest of all
+- Tip `b1af29ed79` (agent/design-typed), syntax + guard passed, NOT compiled: `3de498496a` every group and section folds with the one arrow and grey (`crate::ui::fold_arrow`; `fold_ink` where it also shows an error or off; `os_ui::glyph` maps GLYPH_EXPANDED/COLLAPSED too); `b1af29ed79` PDF viewer's bar has icons (`written_sign`) and radius.control, Explode's dragged rollback bar uses `drag_pill`. The app built 01:39 lacks both: the pictures' tree needs a merge and a build for them.
+- Variable Studio's breaking "Configuration" label is fixed since `f089edc988` (`setting_name`: one line, cut short); proof comes with the small ticket (own3-vs-configurations).
+- Red tooltip test: `ui_script::shown_tooltip` is per thread, so no other test disturbs it; cause still open, wait for red11.log.
+- Next in code, found by search, not begun:
+  1. Search fields not yet `os_ui::search_field`: reflection.rs:182, assembly_reflection.rs:262, custom_tables.rs:737, variable_insert.rs:~901, drawing_chooser.rs:345, fs_notices.rs:459.
+  2. "Filter inputs" rows differ in three Configurations panels (config_panel.rs:1505, assembly_config.rs:1088, variable_config.rs:722: a kit field of 26 px, own toggles); in_context.rs:778 the same. One row: the assembly list's `search_line` + `search_box` with the funnel inside + `search_toggle`.
+  3. Sorted columns are marked three ways: sort-asc/desc icon (behaviors.rs:3113, doc_panels.rs:367), an up/down pair (start_window.rs:3839), a caret (material_library_view.rs:200). Plan: one `ui::sort_mark(sorted, own)`, the sort-asc/desc icon at icon_small, secondary when sorted, faint when it only can be.
+
 ## 02:03 UTC, newest of all
 - red10 on spark was stopped by the lead at 02:00: app-core 140, assembly 357, drawing 274 passed, 0 failed; Part Studio 809 of 1526 done, one red: `dialogs::a_pick_or_a_row_click_leaves_no_tooltip` (dialogs_feel_tests.rs:5148; green in earlier runs; its message was lost with the stop).
 - `design-red11` on ymini2 (red11.log, RED11-DONE; behind qa): first that test alone, then the 717 Part Studio tests left (ps-rest.txt), then theme, ui, release-ui, variable-studio-ui. *.tmp.* files in the worktree belong to it.

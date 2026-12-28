@@ -237,10 +237,15 @@ pub(crate) fn fit_box(asm: &Assembly, r: &AssemblyResult) -> Option<(glam::DVec3
     asm.instances.iter().filter(|i| !i.hidden).filter_map(|i| r.instance_bounds(i.id)).fold(None, |acc, (l, h)| Some(acc.map_or((l, h), |(x, y): (glam::DVec3, glam::DVec3)| (x.min(l), y.max(h)))))
 }
 
+/// Assembly `tab` in its chosen configuration.
+fn configured_assembly(od: &OpenDoc, tab: TabId) -> Result<Assembly, OpError> {
+    let a = assembly(od, tab)?;
+    Ok(sa::effective(a, &super::configuration::asm::values(od, tab, a)))
+}
+
 /// Solve the assembly in its default configuration.
 fn solve(od: &mut OpenDoc, tab: TabId, opts: &SolveOptions) -> Result<AssemblyResult, OpError> {
-    let a = assembly(od, tab)?;
-    let asm = sa::effective(a, &super::configuration::asm::values(od, tab, a));
+    let asm = configured_assembly(od, tab)?;
     Ok(od.evaluate_assembly(&asm, opts))
 }
 

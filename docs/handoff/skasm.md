@@ -1,40 +1,36 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 02:20 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 04:12 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
-## Orders in force (the lead, 12-28 00:06 and 00:24)
-- For the 05:00 cut nothing more that touches the sketch solver or FeatureScript is queued. The hem, the dropped points and the pedal's chamfer are one branch and one Mac ticket.
-- **No ymini until 17:40 UTC** (the user's). ymini2 (behind qa until 04:00) and spark, NOSHAPE_RB_ONLY=1. Builds on spark take turns through its build queue.
-- qa plays the midpoint and arc takes on v0.4.120: tick from its results. Never wait for a go-ahead; reports only for a landing or a failure. Turns end at 180k.
+## FIRST: the hem fix lands again
+Failed at 03:38 with two part-studio-ui tests (`a_flange_on_a_joint_edge_draws_the_edge_red`, `…_draws_red_pixels`); model's regen.rs:298 was an old entry of the same log. Cause mine: an edge std marks as the error
+switched off the picked edge's red. Repaired in 2dd5fdf2a7 (custom run.rs `run_feature`; cases "lone" and "pick" in custom_features.rs). Live shows it so: errors-1123 fl-joint2 and u-hm-joint2 both draw one red line, 91 px wide.
+**agent/skasm-hem** = four commits up to 2dd5fdf2a7. Hem and joint-edge tests green on ymini2 04:07; the UI crate, the slow set, model, custom and clippy run there now (skasm-whole3, whole3.txt). Green: in worktree skasm-next
+`git checkout agent/skasm-hem`, land by the unit script /root/tmp/skasm/landhem.sh (vibe2's queue is on hold until qa's verdict, about 05:35; queue it all the same). Then tick ERR-SM-HEM-LONG, a line to qa.
+
+## Orders in force (the lead)
+- **No ymini until 17:40 UTC** (the user's). ymini2: one ticket at a time, each under 40 min, five agents share it. NOSHAPE_RB_ONLY=1.
+- spark is off since 03:58 (its owner's side); when it is back qa's recordings may go first; my runs only through the slot.
+- Right after the hem: SKETCH-CENTRE-ON-CIRCLE-FOLDS and Infento's constraints as one landing. Never wait for a go-ahead; reports only for a landing or a failure. Turns end at 180k.
 
 ## Landed
 - 74f9093e, the two dialog fixes, as 713a6bcd00 and 333231d662 (after v0.4.120; tickets ticked).
-- 0b624969 as 69eb6c3fe8, in v0.4.120. Tick only what qa's takes show: SKETCH-DROP-LEVEL-NEEDS-REST, -TANGENT-TILE-ON-LINE, -MIDDLE-BACK-EDGE, -MIDPOINT-SNAP-8PX,
+- 0b624969 as 69eb6c3fe8, in v0.4.120. Tick only what qa's takes show: SKETCH-DROP-LEVEL-NEEDS-REST, -TANGENT-TILE-ON-LINE, -MIDPOINT-SNAP-8PX,
   -POINT-ONTO-CIRCLE-TOP, -ARC-CENTRE-DRAG, -SPLIT-PERPENDICULAR-AGAIN, -TEXT-END-WIDTH, MEASURE-ARCS-MIN-MAX, CONSTRAINED-SURFACE-NORMAL-EDGE; play only what qa doesn't cover.
 
-## agent/skasm-after, worktree skasm-perp: queued after the 05:00 cut, once everything is green
-Committed: 5fa6a30dd3 a second length is driven (SKETCH-SECOND-LENGTH-AFTER-ENTER); f05c1c2f12 the trim's Coincident tile (SKETCH-TRIM-CLICK-BY-TILE); f1b4802c48 a dropped point rests 65 ms;
-d866148486 the failed hem in red (ERR-SM-HEM-LONG, P0); 9b70f8fa8b addAuxiliaryEntities.
-325b781a0c the sheet metal tests name live's volumes; 4d5e679c04 the pedal's Chamfer 3 (its tests and the 40 chamfer cells pass on spark). Live: Chamfer 3 24 faces, 66 edges,
-87,057.04 mm3; Fillet 3 80/182, 86,652.962. Result to core (relay file) and the lead.
-Not committed: SKETCH-ARC-PROFILE-DRAG (solver.rs `drag_weights`, test a_mirrored_profiles_pulls_are_lives in onshape_ux.rs): (a) an arc Equal to a dimensioned one counts as
-dimensioned: the rim's drag is right in all 8 variants; (b) an arc's end lying on a line the drag doesn't take is held: for the bottom's drag, whose second pass starts from the half circle's
-singular end and slides 10 mm a step. (b) is in skasm-sk1's run.
+## agent/skasm-after (worktree skasm-perp): the landing after the hem, all committed
+A second length is driven; the trim's Coincident tile; 65 ms of rest; the four hem commits (drop them once landed); the pedal's Chamfer 3 (4d5e679c04); a circle's centre on another circle (a5229b6e1e);
+an edge's middle a tool took read in the model (5feff3ac5d: SKETCH-MIDDLE-BACK-EDGE, no hidden edge; probably SKETCH-EDGE-BEHIND-EDGE too; left, not fitted: hm1226-edgetop s662 against edgeback s790);
+the translator: negative angles to a model edge (0fb3db922f), two points' Concentric and nested arcs (128b9b915a); the nightly check of stored sketches (63e47f37dc).
+**Judged by skasm-whole4** (ymini2, starts by itself after whole3; whole4.txt): 3745 sketch takes (whole4-run.txt against st1-run.txt, no take worse), then Infento's 1dc32b, 74d3d6, f0eedd against live
+(inf4/asm-infento-subs-*.main.diff.log, read with chgm.py; good: no more than 334, 173, 144 differences and no "taken back"). The pedal's faces come from skasm-gap2.
+**agent/skasm-arcdrag** (left out): SKETCH-ARC-PROFILE-DRAG, 773f15a1cb. The recorded case is right; the test's variant without Equal and without Vertical goes 10 mm off. whole4 ends with a probe of it (arcprobe.log).
 
-Not committed either: the parity translator (crates/ops/src/parity.rs, tests/parity.rs), three of 1dc32b's sketches lost their constraints: a flipped distance (-5 mm) to a circle was measured
-with its sign (centres for near sides); arcs one inside the other are measured from one's near to the other's far side (near_far); a Concentric of two points becomes their Coincident.
-Only those three sketches of the corpus change their measure (/root/tmp/skasm/negd.py).
-
-## Running (each has a systemd unit here and a waiter wt.sh UNIT FILE REGEX; spark's wait until 03:45, the lead)
-- **skasm-whole** (ymini2, whole.txt, first in the queue behind qa): now the hem fix alone first, then the slow set, model and custom, clippy (at most 40 min, committed sources only). The solver,
-  scene, takes and UI part is whole2-host.tmp.sh there and in the worktree: a second ticket once the solver change is in.
-- **skasm-sk1** (spark's build queue): the solver's tests with (a) and (b); log ~/agents/skasm-perp/sk1.log there. Green: commit, copy the changed files to ymini2, start whole2.
-- **skasm-gap2** (spark's build queue): the pedal's faces, edges and volume after Chamfer 3 and Fillet 3 (gap2.txt). spark's copy of the worktree holds probe sources
-  (kernel_robustness.rs, cli/tests/zz_pedal.rs and its mod line): sync it before any other run there.
-- **skasm-inf5** (spark, inf5.txt): the translator's tests, then Infento's three studios against live, logs inf4/asm-infento-subs-*.main.diff.log; read with chg.py (put `main` for `side`). Commit the
-  translator if its tests are green and no studio has more differences than before (334, 173, 144). Open: 1dc32b's Sketch 1 loses its constraints too, alone it doesn't move (rep1.py): read its trace.
-- **skasm-br** (spark, br.txt): hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH
-  (qa plays dimown-diameter t2 and dimown-radius t2). vperp2 s109 in the take player is the player's, not ours.
+## Waiting for spark (unit skasm-spq, spq.txt: starts them one after another once spark has answered for 10 minutes)
+- **gap2**: the pedal: live Chamfer 3 24 faces, 66 edges, 87,057.04 mm3; Fillet 3 80/182, 86,652.962. Result to core (relay file) and the lead.
+- **inf5**: the same three studios as whole4: drop it if whole4 has them. **lone**: every stored sketch alone, each `LOST` line a possible bug.
+- **br**: hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH.
+- **fs1**: FS-DEFAULT-PLANES-ARE-SHEETS, cc44435162 on agent/skasm-fs, never compiled; green: land alone.
 
 ## Waiting for live2
 hm1227-offset-reach-start and -fine (SKETCH-OFFSET-DISTANCE-FROM-CLICK: a second click within about 7 to 9 px of the curve makes no copy; change nothing until read), another tool

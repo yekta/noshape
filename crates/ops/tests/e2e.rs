@@ -12814,6 +12814,23 @@ fn the_bom_follows_configurations() {
     let bom = call(&mut ctx, "assembly_bom", json!({ "tab": "Top", "type": "structured", "columns": ["Item", "Quantity"] }));
     let rows: Vec<(u64, String, u64)> = bom["rows"].as_array().unwrap().iter().map(|r| (r["depth"].as_u64().unwrap(), r["name"].as_str().unwrap().to_string(), r["quantity"].as_u64().unwrap())).collect();
     assert_eq!(rows, vec![(0, "Sub".to_string(), 1), (1, "Part 1".to_string(), 2), (0, "Sub".to_string(), 1), (1, "Part 1".to_string(), 1)], "{bom}");
+
+    // An assembly's own chosen configuration: its second part, stored suppressed, is shown by "All" only.
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Kit" }));
+    for _ in 0..2 {
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Kit", "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    call(&mut ctx, "assembly_set_state", json!({ "tab": "Kit", "instances": ["Part 1 <2>"], "suppressed": true }));
+    call(&mut ctx, "config_add_input", json!({ "tab": "Kit", "kind": "list", "name": "Variant" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Kit", "input": "Variant", "name": "All" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Kit", "instance": "Part 1 <2>", "param": "suppressed", "input": "Variant" }));
+    call(&mut ctx, "config_set_value", json!({ "tab": "Kit", "instance": "Part 1 <2>", "param": "suppressed", "configuration": "All", "value": false }));
+    for (option, parts) in [("Default", 1), ("All", 2), ("Default", 1)] {
+        call(&mut ctx, "config_activate", json!({ "tab": "Kit", "values": { "Variant": option } }));
+        let bom = call(&mut ctx, "assembly_bom", json!({ "tab": "Kit", "type": "flattened", "columns": ["Item", "Quantity"] }));
+        let counts: Vec<u64> = bom["rows"].as_array().unwrap().iter().map(|r| r["quantity"].as_u64().unwrap()).collect();
+        assert_eq!(counts, vec![parts], "{option}: {bom}");
+    }
 }
 
 /// Live 2458: a configuration variable's `#` is its FeatureScript id, not its shown name. Rename changes only the name

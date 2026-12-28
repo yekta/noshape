@@ -1,4 +1,4 @@
-# look: handoff (2026-12-27, 23:25 UTC)
+# look: handoff (2026-12-28, 04:02 UTC)
 ## 0000. 23:00 UTC (wins over everything below)
 **23:20:** kmac green (44 mesh tests, brep clippy; only bool's gate is left for 9addee6312). Glyph ticket dropped (lead): psui's b7a04217fd did
 it; worktree look-glyphs and its branch are removed, the ticket is ticked. mk2's pictures (`win/mk2/`), both themes at 200 %: mk-thin (sharp tip, thin sheet), ds-extrude,
@@ -10,10 +10,28 @@ Two faults found and fixed on look-last (`736cccd184`, `f57d66f7bc`), tests writ
   didn't. In the new look a line with `pick_plane` follows its plane's depth. The arrow test now asks for the rim on both sides.
 - the section view's handle ended in a lump (two filled rings round one point): now one ball, the lit ring over it (`640cb8b618`, assembly and
   Part Studio). Scene mk-ball. Scenes an-curve, an-dev, lit-states corrected (they picked too little).
-Open, small: a cut face's outline (section_caps.wgsl, a pixel pass) steps in whole pixels in both looks; not started. Tried in `/root/look-scratch/cap5.py`: the share of
-  same-coloured pixels in 7 x 7 (sigma 1.2), its distance to one half over its gradient, gives a clean line (new look only, no blur passes).
-Running: `look-sp5` (spark: render tests + clippy of look-last -> sp5.finished), `look-mk5` (ymini2: part-studio-ui tests, app, pictures ->
-mk5.finished, `win/mk5/`), look-bandtime, then look-cof (needs look-mesh-gate on agent/look-coarse).
+**28 Dec 04:02, newest (wins over everything): the check of assemblies' and drawings' 3D views is written and committed, not compiled.**
+  spark was powered off at 03:58 (UPS installation): jobs there are gone, the lead says when it is back. My units use ymini2 only.
+  `agent/look-asm` `a21079ca89` = one commit on look-last `c80cfd30b4`. Only the theme tests ran (24 passed); syntax checked with rustfmt.
+  - Assemblies: exploded paths, snap dots, axes, limit and dragged values come in both inks (asm_scene.rs `in_both_inks`); their texts and the axes' letters take one ink each by the part
+    under their middle (assembly_value_ink.rs `in_other_ink`, kept while the view turns, a part is dragged or an animation runs). Token `view3d.mate.value`; `assembly.manipulator` is gone.
+  - Drawings: all marks were in `[view3d.sheet]` already, tested against white. Fixed: a grip's size hung on Classic's blue (drawing_view.rs); a shaded view's picture had the new look's part colours
+    although a drawing prints alike in every theme: `SceneOptions::file_colors`. A picked shaded view's orange edges have 1.0 to 1.4:1 on dark blue and dark grey parts (live's 2.2 and 1.5); its frame shows it: left.
+  - Tests: asm_scene `a_sketch_and_the_marks_follow_what_lies_behind_them`, silhouettes `a_part_keeps_the_files_colour_where_asked`, assembly_feel_tests `a_mates_texts_take_the_ink_that_reads_on_the_part_behind_them`, under.rs.
+  - `mk8.sh` first does `git merge --ff-only agent/look-asm` in look-sketch, then tests and clippies it (scene, assembly-ui, drawing-ui, model-data). If look-last gets a fix commit before that: rebase look-asm on it first.
+  **Rebase tried: `agent/look-onto` `b1ee9680c9`** = my 31 commits on design's newest `agent/design-typed` (`2add2dc10e`, not landed). look-last lies on 16 OLD copies of design's commits (up to `87940d0b42`), so never merge or
+  rebase it whole (47 files clash): `git rebase --onto <design's tip or main once landed> 87940d0b42`. One hunk by hand; rerere in the clone has it. Do it in the clone: `rbgo.sh` goes on with the rebase, merging hunks word by word
+  (`tokmerge.py`) and printing what is left, `setside.py` puts a text in a hunk. Theme tests on it: 24 passed; nothing else compiled. On main two hunks clash too: assembly_behaviors.rs (folder row: main's `.when(menu_on…)` plus our
+  tree_fold/tree_sign) and builder.rs (silhouette_segments with our `view_look::lit_line(2.6)`).
+  The clone `/root/look-scratch/next` (branches look-asm, look-onto) stays until look-last has landed.
+**28 Dec 03:40 (lead 03:35: commit all, compile and test on the next ymini2 ticket, then the pictures: sketches on light and dark parts, the hole callout in dark).**
+  agent/look-last (worktree look-sketch) is COMMITTED, tip `c80cfd30b4`, seven commits since `18e89a96ea`; only `.y/` is untracked (never commit). Not compiled yet: look-mk6's ticket (1798426818.25899) got the tip's sources at 03:39, so mk6 tests all of it.
+  Units, one ticket after the other: look-mk6 -> look-mk7 (`mk7gate.sh`: starts `mk7.sh`, app + 22 pictures + GPU timings, only if mk6 is green; its verdict in `mk7gate.out`; if not green: fix, then start mk7.sh by hand) -> look-cof -> look-bandtime2 -> look-mk8 (only what mk6 leaves out: assembly-ui, model-data, hover matrix, counter-runs of the finished sketch and the callout).
+  mk6 has three counter-runs which must fail; mk7 one (a rim that sinks into its face); mk7's CT lines: cut outline and ink marks not slower (limit 1 ms).
+  84074 and 44288 are withdrawn (processes ended); their empty ticket files are still in `slotq.aside`.
+  Differences from DESIGN found, fixes written in look-sketch, committed, not compiled: 1. a finished sketch had one mid grey on every part (1.1 to 1.6:1 on the mid-tone ones): both inks now, greys
+  #5c5c62 / #a8a8b0 (builder.rs, themes, contrast.rs); 2. the same for a sketch in an assembly (asm_scene.rs); 3. a hole's callout was light text with a dark rim on a light part in dark (hole_callout.rs,
+  value_ink.rs `Callout`); 4. callout, a drawn line's length and the value box lying in the plane were in the drawings' font (`view_look::label_fill/label_width`, font.rs `text_fill_laid`).
 Local waiters may be gone after a compaction: look for `/root/look-scratch/{sp5,mk5,bandtime,cof}.finished` first; restart nothing that is still active
 (`systemctl is-active look-sp5 look-mk5 look-bandtime look-cof`). Neither the fixes nor the new pictures are proven until sp5 and mk5 are green.
 In mk5 look first at mk-asmsel, dim-short, dim-over-lines (rim on both sides of a tilted line), mk-ball (rest, lit), lit-states, an-curve, an-dev, mk-asmsect.
