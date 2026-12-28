@@ -1478,13 +1478,16 @@ def script_places(live, ours):
 
 
 def places_as_live(pairs):
-    """Every instance's place against live's (README "Comparison"): 0.01 mm and 0.01 degrees at rest. A part a drag or a
-    click in the view placed keeps the pointer's limits (0.5 mm, 0.002 in a rotation entry) until the two sides agree at
-    rest again; where the view itself was another, the view is the difference, not each part placed through it."""
-    by_pointer, before, moved, view = set(), {}, False, None
+    """Every instance's place against live's (README "Comparison"): 0.01 mm and 0.01 degrees at rest. A part a drag, a
+    click in the view or the triad's menu (which turns about the picked point) placed keeps the pointer's limits (0.5 mm,
+    0.002 in a rotation entry) until the two sides agree at rest again; where the view itself was another, the view is the
+    difference, not each part placed through it."""
+    by_pointer, before, moved, view, triad_menu = set(), {}, False, None, False
     for _, a, b, failed, _, do in pairs:
         do = do if isinstance(do, dict) else {}
         on = do.get("on") if isinstance(do.get("on"), dict) else {}
+        moved = moved or triad_menu and do.get("do") == "click" and "menu" in on
+        triad_menu = do.get("do") == "rclick" and "triad" in on
         if do.get("do") in ("drag", "move", "release") or do.get("do") == "click" and any(k in on for k in VIEW_CLICKS):
             moved = True
         lists = [((s or {}).get("assembly") or {}).get("instances") if isinstance(s, dict) else None for s in (a, b)]

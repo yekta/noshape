@@ -514,3 +514,14 @@ for _ours, _turns, _same in ((_turned(0), _free, True), (_turned(-170), _free, T
     run.turned_as_live(a, _ours, _turns)
     run.places_as_live([(None, a["steps"][0]["state"], _ours["steps"][0]["state"], None, None, None)])
     assert (a == _ours) == _same, (_ours, _same)
+
+# The triad stands where the pointer picked: its menu's turn has the pointer's limits, any other menu's the resting ones.
+def _placed(x):
+    return {"assembly": {"instances": [{"name": "Part 2 <1>", "transform": [0, 0, 1, x, 0, 1, 0, 0, -1, 0, 0, 79.9, 0, 0, 0, 1]}]}}
+
+
+for _on, _x, _same in (({"triad": "ring-z"}, 59.927, True), ({"triad": "ring-z"}, 59.4, False), ({"tree": "Part 2 <1>"}, 59.927, False)):
+    a, b = _placed(60.004), _placed(_x)
+    _start = lambda: _placed(0.0)
+    run.places_as_live([(2, _start(), _start(), None, None, {"do": "rclick", "on": _on}), (3, a, b, None, None, {"do": "click", "on": {"menu": "Rotate 90 deg"}})])
+    assert (a == b) == _same, (_on, _x, b)
