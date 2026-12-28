@@ -3593,6 +3593,33 @@ fn a_concentric_between_two_points_takes_the_arc_whose_centre_it_names() {
     assert!(g["constraints"].as_array().is_some_and(|c| c.iter().any(|c| c["type"] == "Concentric")), "{g}");
 }
 
+/// asm-infento-subs 1dc32b's Sketch 4: two lines' ends made Concentric are one point, and an offset's flipped distance
+/// (-5 mm between two arcs round one centre) is their gap: the sketch stays where live solved it, with both.
+#[test]
+fn two_line_ends_made_concentric_and_a_flipped_offset_distance_keep_the_sketch() {
+    let (mut features, _, refs) = block_model();
+    let q = std::f64::consts::FRAC_PI_2;
+    let arc = |id: &str, r: f64| json!({ "btType": "BTMSketchCurveSegment-155", "entityId": id, "isConstruction": false, "startParam": 0.0, "endParam": q,
+        "geometry": { "btType": "BTCurveGeometryCircle-115", "radius": r, "xCenter": 0.0, "yCenter": 0.0, "xDir": 1.0, "yDir": 0.0, "clockwise": false } });
+    let line = |id: &str, d: [f64; 2]| json!({ "btType": "BTMSketchCurveSegment-155", "entityId": id, "isConstruction": false, "startParam": 0.0, "endParam": 0.02,
+        "geometry": { "btType": "BTCurveGeometryLine-117", "pntX": -0.03, "pntY": -0.03, "dirX": d[0], "dirY": d[1] } });
+    let s = |id: &str, v: &str| json!({ "btType": "BTMParameterString-149", "parameterId": id, "value": v });
+    let sketch = &mut features["features"][0];
+    sketch["entities"] = json!([arc("a", 0.0858766), arc("b", 0.0808766), line("l", [1.0, 0.0]), line("m", [0.0, -1.0])]);
+    sketch["constraints"] = json!([
+        { "btType": "BTMSketchConstraint-2", "constraintType": "CONCENTRIC", "entityId": "c0", "parameters": [s("localFirst", "l.start"), s("localSecond", "m.start")] },
+        { "btType": "BTMSketchConstraint-2", "constraintType": "DISTANCE", "entityId": "d0", "parameters": [s("localFirst", "a"), s("localSecond", "b"), s("direction", "MINIMUM"),
+            { "btType": "BTMParameterQuantity-147", "parameterId": "length", "expression": "-5.0 mm" }] }]);
+    let mut ctx = Ctx::new();
+    let mut t = Translator::open(&mut ctx, &scratch("concentric-ends-offset.noshape"), &features, parse_refs(&refs)).unwrap();
+    let step = t.step(0);
+    assert!(!step.problems.iter().any(|p| p.contains("CONCENTRIC") || p.contains("taken back")), "{:?}", step.problems);
+    let g = t.call("sketch_get", json!({ "sketch": step.ours.unwrap() })).unwrap();
+    let ends: Vec<&Value> = g["entities"].as_array().into_iter().flatten().filter(|e| e["type"] == "line").map(|e| &e["start_point"]).collect();
+    assert!(ends.len() == 2 && ends[0].is_string() && ends[0] == ends[1], "the lines share their end: {g}");
+    assert!(g["constraints"].as_array().into_iter().flatten().any(|c| c["type"] == "Distance"), "{g}");
+}
+
 /// A rectangle's side two sketch fillets used up (live keeps it, zero long: c2-fan-blade-sweep's Sketch 2): the
 /// rectangle's width, a DISTANCE to that side, holds as a distance to the point it is.
 #[test]

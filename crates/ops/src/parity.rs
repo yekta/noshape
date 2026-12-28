@@ -7092,7 +7092,7 @@ impl<'a> Translator<'a> {
                 *missed.entry(format!("{ty} to external geometry")).or_default() += 1;
                 continue;
             }
-            if ours == "coincident" && entities.len() == 2 && entities[0] == entities[1] {
+            if matches!(ours, "coincident" | "concentric") && entities.len() == 2 && entities[0] == entities[1] {
                 continue;
             }
             if ours == "quadrant" {
@@ -7123,6 +7123,9 @@ impl<'a> Translator<'a> {
                         }
                         self.call("sketch_constrain", json!({ "sketch": id, "constraint": ours, "entities": with_faces }))
                     }
+                    // Two points and no circle (asm-infento-subs 1dc32b's Sketch 4, two lines' ends; its Part grid, the origin
+                    // and one): they lie on each other.
+                    Err(_) if points_only && (param("externalFirst").or(param("externalSecond")).is_none() || entities.iter().any(|e| e == "origin")) => self.call("sketch_constrain", json!({ "sketch": id, "constraint": "coincident", "entities": entities })),
                     r => r,
                 };
                 if let Err(e) = &r
@@ -7425,7 +7428,7 @@ impl<'a> Translator<'a> {
         if r + t < 1e-12 {
             return None;
         }
-        circle_distances(d, r, t).into_iter().min_by(|x, y| (x.1 - want).abs().total_cmp(&(y.1 - want).abs())).map(|m| m.0)
+        circle_distance_mode(d, r, t, want)
     }
 
     /// A circular model edge's centre (in sketch `oid`'s plane, m) and radius (m), when its axis is along the
@@ -7593,7 +7596,12 @@ impl<'a> Translator<'a> {
             if kind == "distance"
                 && let Some(mode) = self.circle_mode(oid, c, value.as_deref(), external_circle)
             {
-                args["mode"] = json!(mode);
+                if mode == "far_near"
+                    && let Some(e) = args["entities"].as_array_mut()
+                {
+                    e.reverse();
+                }
+                args["mode"] = json!(if mode == "far_near" { "near_far" } else { mode });
             }
             if matches!(ty, "MAJOR_DIAMETER" | "MINOR_DIAMETER")
                 && let Some([cx, cy, xd, yd, a, b]) = par0("localFirst").and_then(|e| self.ellipses.get(&(oid.to_string(), e)).copied())
@@ -7877,6 +7885,15 @@ fn top_level_items(rest: &str) -> Option<Vec<String>> {
 fn circle_distances(d: f64, r: f64, t: f64) -> [(&'static str, f64); 3] {
     let near = if d < (r - t).abs() { (r - t).abs() - d } else { (d - r - t).abs() };
     [("center", d), ("minimum", near), ("maximum", d + r + t)]
+}
+
+/// How live measured a distance of `want` (negative when flipped) to circles as in [`circle_distances`]; two circles also
+/// from the first's near side to the second's far one, or the other way round ("far_near"), where that alone fits.
+fn circle_distance_mode(d: f64, r: f64, t: f64, want: f64) -> Option<&'static str> {
+    let off = |x: f64| (x - want.abs()).abs();
+    let near = circle_distances(d, r, t).into_iter().min_by(|x, y| off(x.1).total_cmp(&off(y.1)))?;
+    let across = [("near_far", d - r + t), ("far_near", d + r - t)].into_iter().min_by(|x, y| off(x.1).total_cmp(&off(y.1)))?;
+    Some(if r > 0.0 && t > 0.0 && off(near.1) > 1e-6 && off(across.1) <= 1e-7 { across.0 } else { near.0 })
 }
 
 /// Whether our face `id` is an extrude's start cap (`Some(true)`) or end cap (`Some(false)`), through any split of it;
@@ -12211,6 +12228,21 @@ mod tests {
         assert!((near(0.05, 0.01, 0.02) - 0.02).abs() < 1e-12);
         assert!((near(0.003, 0.0, 0.01) - 0.007).abs() < 1e-12);
         assert!((super::circle_distances(0.0, 0.025, 0.1)[2].1 - 0.125).abs() < 1e-12);
+    }
+
+    /// A flipped distance's minus sign is its side, not its size (asm-infento-subs 1dc32b's Sketch 4: -5 mm between two
+    /// arcs round one centre is their gap), and arcs one inside the other, not quite round one centre, are measured
+    /// across their centres (its Pin bearing: 0.5 mm between R22.746 and R23.2246, 0.02138 mm apart).
+    #[test]
+    fn a_distance_between_nested_arcs_is_measured_as_live_solved_it() {
+        let mode = |d: f64, r: f64, t: f64, want: f64| super::circle_distance_mode(d * 1e-3, r * 1e-3, t * 1e-3, want * 1e-3);
+        assert_eq!(mode(0.0, 85.8766, 80.8766, -5.0), Some("minimum"));
+        assert_eq!(mode(0.0, 80.8766, 85.8766, 5.0), Some("minimum"));
+        assert_eq!(mode(0.02138, 22.746, 23.2246, 0.49998), Some("near_far"));
+        assert_eq!(mode(0.02138, 23.2246, 22.746, 0.49998), Some("far_near"));
+        assert_eq!(mode(50.0, 10.0, 20.0, 50.0), Some("center"));
+        assert_eq!(mode(50.0, 10.0, 0.0, -40.0), Some("minimum"));
+        assert_eq!(mode(50.0, 10.0, 20.0, 80.0), Some("maximum"));
     }
 
     /// A mirror's plane filter (live's: a plane or a mate connector) takes planes only; a Plane feature's entities
