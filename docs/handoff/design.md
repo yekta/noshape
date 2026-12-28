@@ -1,5 +1,14 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## 28 Dec, 00:15 (newest)
+- Pictures' app is new (ringnx, APP-OK 00:06; without `865db9fa76`). Pictures (nx2nd, nx3rd) still wait for spark's slot (psui's ticket before them).
+- red4 on `865db9fa76`: start-ui and preferences-ui green; drawing: NO line touches a card. Only the 10 px field is left.
+- The probe named it: the HATCH panel and the INSPECTION ITEM panel are open at the same time, one over the other (probe2.log). The text (28,185, 50 wide) is most
+  likely Inspection's Text height, the box (18,189, 80.5 x 28) one of Hatch's buttons over it: then the field itself is right and the ruler pairs it wrongly.
+  Not a spacing fault. First: does the app leave Hatch open when Inspection item is clicked (drawing_hatch.rs:93, drawing_inspection.rs:120-150; Escape: drawing_tools.rs:261),
+  and what does live do? If live closes the first panel, that is a behaviour bug for psui/live2 and fixes the test. Never widen the rule.
+- Probe test removed from the tree. red6.log (unit design-red6): tab manager's tests; red4/red5 had the wrong package or target (`-p noshape --bins` is right).
+
 ## 27 Dec, 23:55 (newest)
 - Tip `865db9fa76`: second run (red3.log) had two reds, both real: lines that reach their card in "Add material library" (foot, side list) and on the Documents page (rail, Versions panel's head; the folder chooser's head by reading). Now drawn by the shared short lines. The ruler reports every kind of fault at once, lines first.
 - red4.log (unit design-red4, after nxapp3 and probe1): start, preferences, drawing box tests, the probe, tab manager. Then remove the probe test from drawing_ui_tests.rs (uncommitted, never commit).
