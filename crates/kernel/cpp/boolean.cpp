@@ -10753,7 +10753,8 @@ TopoDS_Shape tight_copy(const TopoDS_Shape& s)
   return c;
 }
 
-// Whether `r` is what two solids share, by points spread over its box and over all the two could share.
+// Whether `r` is what two solids share: on both sides of the middle of each of its faces (small pieces show there only), and
+// by points spread over its box and over all the two could share.
 bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& r, double unit = 1)
 {
   constexpr int               most_points = 512;
@@ -10783,7 +10784,26 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
       v += (f /= base) * (i % base);
     return 1.1 * v - 0.05;
   };
-  int inside = 0;
+  const occ::handle<IntTools_Context> ctx = new IntTools_Context;
+  for (TopExp_Explorer f(r, TopAbs_FACE); f.More(); f.Next())
+  {
+    fail_if_cancelled();
+    gp_Pnt   p, q;
+    gp_Pnt2d uv;
+    gp_Vec   out;
+    if (BOPTools_AlgoTools3D::PointInFace(TopoDS::Face(f.Current()), p, uv, ctx) != 0)
+      return false;
+    BRepGProp_Face(TopoDS::Face(f.Current())).Normal(uv.X(), uv.Y(), q, out);
+    if (out.Magnitude() < 1e-12)
+      return false;
+    for (const double side : {-1.0, 1.0})
+    {
+      const gp_Pnt       x  = p.Translated(out.Normalized() * (side * 5e-6 * unit));
+      const TopAbs_State sa = where(0, x), st = where(1, x);
+      if (sa != TopAbs_ON && st != TopAbs_ON && (sa == TopAbs_IN && st == TopAbs_IN) != (side < 0))
+        return false;
+    }
+  }
   for (int i = 1; i <= 2 * most_points; ++i)
   {
     fail_if_cancelled();
@@ -10801,9 +10821,8 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
       continue;
     if ((sr == TopAbs_IN) != (sa == TopAbs_IN && st == TopAbs_IN))
       return false;
-    inside += sr == TopAbs_IN;
   }
-  return inside > 0;
+  return true;
 }
 
 // The body two solids share, sewn from the pieces of their faces that lie inside the other: OCCT hands out whole bodies
