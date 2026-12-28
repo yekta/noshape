@@ -1,23 +1,35 @@
-# look: handoff (2026-12-28, 05:46 UTC)
-## 0000000. 28 Dec 05:46 UTC (wins over everything below where they differ)
-- **The commit to build is `df4a1d4e82`** (agent/look-onto = agent/look-strengths; look-sketch detached there): the 38 commits rebased unchanged on
-  design's `5ce2722bd7` (the old base `60faf405b1` missed an import in crates/ui). The app builds on spark (05:35). Next rebase:
-  `git rebase --onto <design tip or main> 5ce2722bd7 look-onto`.
-- **look-coarse is queued as `8f2726d6`** (05:43; was 3c7a8d80, withdrawn by the lead until the corpus was timed). Mesh time old against new in turns on
-  ymini2, 143 public documents, 651 bodies, 3 rounds: 0 documents over 20 % and 0.1 s; display 6 0.68 -> 0.70 s, display 3 0.88 -> 0.86, display 1
-  1.65 -> 1.65, export 6 1.83 -> 1.89, export 3 1.89 -> 1.90; faces left out 14 / 2 / 0 / 10 / 2 -> 0 everywhere. Largest: c2-gamma-imported export 6
-  41 -> 78 ms, c2-parting-line-draft export 3 16 -> 51 ms (faces that were missing are meshed now). The first run (05:21) had opened 17 documents only
-  (qa's originals are read-only, so were the copies): don't use it.
-- Scripts kept for the mesh stack: `/root/look-scratch/meshtime/` (corp.sh builds, corp2.sh bodies and times, mt.py, zz_meshtime.rs); bodies on ymini2
-  `~/noshape-host/look-corpus/brep`.
-- Running, one ticket at a time per host: ymini2 look-bandtime3 (the outline -> `bandtime.finished`), then look-cuttime (the cut's outline and ink
-  marks, limit 1 ms -> `cuttime.finished`); spark look-sp6 (tests and clippy -> `sp6.finished`, runs with each fix taken out -> `sp6-cr.finished`),
-  look-sp6pics, look-sp6b, look-sp7 (one: six must fail, two: one, three: two), look-sp7pics.
-- Look at every picture at 200 % in light and dark before the lead gets any; tell design when dark is good.
-- Only seen in pictures, no test: the width of a dialog's previewed edges (behaviors.rs).
-- Left typed in on purpose: analysis scales, appearance palettes, environment maps, the drawing's paper, ink and white gaps, guide lines at rest,
-  `DIMS_SHOWN_AMBIENT`, a picked face's shading shares in shaders.wgsl, debug geometry, the picture's white ground.
-- Changed for every preview: it is lit like the part it becomes (docs/VIEW3D-LOOK.md); show one.
+# look: handoff (2026-12-28, 06:02 UTC)
+## 0000000. 28 Dec 06:02 UTC (wins over everything below where they differ)
+**Orders (lead, 05:55):** 8f2726d6 lands within the hour; if it fails, fixing it comes first. 0.4.120 is tagged, spark's pause is over. While spark works
+through its line, go on: the mesh stack for bool's gate (kernel tests first), then look-marks and look-last, then open tickets. My spark tickets are in
+`~/lead/order1227.txt` there (picture slot 2035421 third, build 2032596 second): nothing to ask. Send the 3D pictures once checked at 200 %, light and dark.
+No other reply needed.
+- **look-coarse is queued as `8f2726d6`** (two commits). Corpus old against new in turns, 143 public documents, 651 bodies, 3 rounds: 0 over 20 % and 0.1 s;
+  faces left out 14 / 2 / 0 / 10 / 2 -> 0. (The 05:21 run opened 17 documents only, the copies were read-only: not valid.)
+- **Mesh stack = `agent/look-mesh2` `0d802a1454`**: the three commits of agent/look-mesh (9addee6312) rebased unchanged onto 8f2726d6; look-mesh-gate is
+  detached there (untracked `.y/`: kmac2.sh, mt.py, zz_meshtime.rs; never commit; don't check anything else out there while kmac2 or the gate waits).
+  - look-kmac2 (ymini2, after bandtime): kernel mesh tests, brep --lib, clippy of both, then times over the public bodies against 8f2726d6's kernel
+    -> `kmac2.finished`.
+  - look-gate2 (vibe2): starts `tools/bool/gate.sh agent/look-mesh2 --host vibe2` only if every part of kmac2 is green and SLOW is 0 -> `gate-stack.finished`
+    ("not started: …" says what was missing). cr19.sh, cr20.sh, aftergate.sh name the old commit: don't use them.
+  - After a PASS: cr13b.sh (all 873 bodies, private, vibe2 only; check which binary cr13run.sh uses first) gives `ordloc/ar-cr12o.out`, which tickgen.py
+    and tickland.py need; then the tickets (tickets-mesh.diff; COARSE_SHA = 8f2726d6's sha on main; MESH-OPEN-242A83FE is closed), land, sha to lead and psui.
+- **The commit to build is `91fac241cf`** (agent/look-onto = agent/look-strengths; look-sketch detached there): 38 commits rebased unchanged on design's
+  `5ce2722bd7` (the older base missed an import in crates/ui) plus a test of the width of a dialog's picks and of the context's lines
+  (`a_dialogs_picks_and_the_contexts_are_the_themes_lit_lines`, `behaviors::picked_edge_lines`, `in_context::context_ref_line`); the lit width tests set a
+  width of 4.25 first, as the theme's 3 was also the number typed in before. App built green at `df4a1d4e82` (05:31), the last commit isn't compiled yet;
+  its source is on spark under the waiting tests. Next rebase: `git rebase --onto <design tip or main> 5ce2722bd7 look-onto`.
+- spark: look-sp6pics (22 pictures -> `win/sp6/`), look-sp6b (`win/sp6b/`), look-sp6 (tests and clippy -> `sp6.finished`, fixes taken out -> `sp6-cr.finished`),
+  look-sp7 (one: six must fail, two: one, three: THREE now -> `sp7.finished`), look-sp7pics (`win/sp7/`). The app binary of df4a1d4e82 is right for the pictures.
+- ymini2, one ticket at a time: look-bandtime3 (the outline -> `bandtime.finished`; its ticket was first at 06:00), look-kmac2, look-cuttime2 (starts cuttime.sh:
+  cut outline and ink marks, limit 1 ms -> `cuttime.finished`).
+- **look-marks** (`fc8dd491b1`, worktree look-faults): rebases onto today's main without a conflict (tried in the clone, 9 of 9 unchanged). When bandtime says not
+  slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, `landv.sh look-faults`.
+- look-last lands after design's branch. Then: scenes and pictures of combined states on parts in context, a wire body, phantom edges.
+- Scripts kept: `/root/look-scratch/meshtime/` (corp.sh builds, corp2.sh bodies and times); public bodies on ymini2 `~/noshape-host/look-corpus/brep`.
+- No test, on purpose: the removed face's outline (mod.rs `lit_line(2.0)` into `silhouette_data`). Left typed in on purpose: analysis scales, appearance
+  palettes, environment maps, the drawing's paper, ink and white gaps, guide lines at rest, `DIMS_SHOWN_AMBIENT`, a picked face's shading shares in
+  shaders.wgsl, debug geometry, the picture's white ground. Changed for every preview: it is lit like the part it becomes; show one.
 ## 00000. 28 Dec 04:32 UTC (wins over everything below; mk6, mk7 and mk8 are gone, replaced by sp6 on spark)
 **Orders since 04:15 (lead):** spark is back since 04:03 (all old tickets dead). Tests of look-asm and look-onto run there
 (NOSHAPE_RB_HOST=spark NOSHAPE_RB_ONLY=1, goes of at most 20 minutes, behind design, core and bool). Coarse-mesh tests stay on ymini2; the
@@ -236,8 +248,3 @@ Deletes: full literal paths only (NO-APPROVAL-PROMPTS). 40 lines at 160 characte
   outer edge; design goes through its own fields once `TextBoxLook` is on main: don't change any in its files. `pane_switch` and `take_out` come with `948c13cc`.
 - qa: smoother sketch curves in Classic are no fault; points that look different in Classic are one.
 
-## How to run
-- Guard: `bash /root/look-scratch/guard.sh <worktree>`; theme test local with `CARGO_TARGET_DIR=/root/look-scratch/theme-target CARGO_BUILD_JOBS=3 nice -n 15`.
-- Land: unit `look-land` running `/root/look-scratch/landv.sh <worktree name>` -> `land-<name>.log`; queue host vibe2.
-- Pictures: scenes `v3/sc/*.json`, jobs `v3/jobs-<run>.txt`; ymini2 `pgm.sh`, `ink3.sh`. WGSL: `/root/look-scratch/wgpu-venv/bin/python -I /root/look-scratch/v3d/vals.py`.
-- rb.sh copies the code when it starts, not when its ticket comes up, and keeps file times: `touch -c` edited files. One run per tree and host at a time.
