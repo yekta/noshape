@@ -977,6 +977,51 @@ fn trimmed_run_on(shape: &Shape, (supports, [from, to]): ([usize; 2], [DVec3; 2]
     Ok((kept, refaced))
 }
 
+/// Concave rounds' tools without the pieces of them that `part`'s walls close off from every rounded edge and every other
+/// tool, as the inside of a tube standing in the round (rust-zero-solid-f197's Fillet 1).
+fn reached(part: &Shape, tools: Vec<NamedShape>, chain: &[ChainEdge], scale: f64) -> Vec<NamedShape> {
+    let tol = scale * 1e-7;
+    let ends: Vec<DVec3> = chain.iter().flat_map(|c| c.shape.vertices()).filter_map(|v| v.vertex_point().ok()).collect();
+    let at_ends = |f: &Shape| f.vertices().iter().filter_map(|v| v.vertex_point().ok()).any(|p| ends.iter().any(|q| (p - *q).length() <= tol));
+    let mut away: Option<Vec<k::BoundingBox>> = None;
+    let mut out = tools.clone();
+    for (i, t) in tools.iter().enumerate() {
+        let Ok(tb) = t.shape.bounding_box(true) else { continue };
+        let (lo, hi) = (tb.min + DVec3::splat(tol), tb.max - DVec3::splat(tol));
+        let away = away.get_or_insert_with(|| part.faces().iter().filter(|f| !at_ends(f)).filter_map(|f| f.bounding_box(true).ok()).collect());
+        if !away.iter().any(|b| b.min.cmplt(hi).all() && lo.cmplt(b.max).all()) {
+            continue;
+        }
+        let Ok(rest) = k::cut(&t.shape, part) else { continue };
+        let pieces = rest.shape.solids();
+        if pieces.len() < 2 {
+            continue;
+        }
+        let near = |p: &Shape, s: &Shape| k::distance(p, s).map_or(true, |d| d.distance <= tol);
+        let (kept, closed_off): (Vec<Shape>, Vec<Shape>) = pieces
+            .into_iter()
+            .partition(|p| chain.iter().any(|c| near(p, &c.shape)) || tools.iter().enumerate().any(|(j, o)| j != i && near(p, &o.shape)));
+        if kept.is_empty() || closed_off.is_empty() {
+            continue;
+        }
+        let Ok(less) = closed_off.iter().try_fold(t.shape.clone(), |s, p| k::cut(&s, p).map(|r| r.shape)) else { continue };
+        let faces = t.shape.faces();
+        let names = less
+            .faces()
+            .iter()
+            .map(|f| {
+                let q = super::helpers_a::point_on_face_estimate(f);
+                let own = q.and_then(|q| faces.iter().zip(&t.names.faces).find(|(g, _)| g.contains_point(q, scale * 1e-6).unwrap_or(false)));
+                own.or_else(|| faces.iter().zip(&t.names.faces).next()).map(|(_, n)| n.clone())
+            })
+            .collect::<Option<Vec<Name>>>();
+        if let Some(names) = names {
+            out[i] = NamedShape::new(less, names);
+        }
+    }
+    out
+}
+
 /// A surface's round: its faces less what each tool covers, with the tools' faces off the sheet between them sewn in
 /// (a Boolean can't add a solid tool to a sheet: c2-surf-workshop-mutualtrim's Fillet 1, the round of the edge where
 /// its two trimmed surfaces meet, live's 3/6/4 sheet).
@@ -2223,7 +2268,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         }
         let edges = shape.edges();
         let (wall, reach) = side_carried_back(&edges, &edges_ending_at(&edges, p), &faces, &ef, c.index, (p, out), spec.r1.max(spec.r2))?;
-        let convex = || super::cusp_blend::convexity(shape, &faces, &ef[c.index], &edges[c.index], scale * 1e-6) == Some(true);
+        let convex = || super::cusp_blend::convexity(shape, &faces, &ef[c.index], &edges[c.index], (scale * 1e-6).max(1e-6)) == Some(true);
         (reach.is_finite() && (chain.len() == 1 || reach <= c.length) && convex()).then_some(wall)
     };
     // Other curves (live NE: an elliptic boss's foot): sections along the
@@ -3310,6 +3355,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if named.shape.count(ShapeType::Solid) == 0 {
         named = sheet_blend(ev, &named, cuts.into_iter().chain(adds).collect(), &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), scale)?;
     } else {
+        let adds = reached(&named.shape, adds, &chain, scale);
         let on_free_form = || add_edges.iter().any(|&e| ef[e].iter().any(|&f| !plain_face(&faces[f as usize])));
         for (op, tools) in [(k::BooleanOp::Cut, cuts), (k::BooleanOp::Fuse, adds)] {
             if tools.is_empty() {
