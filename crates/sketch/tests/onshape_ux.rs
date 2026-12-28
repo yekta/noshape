@@ -2465,6 +2465,32 @@ fn a_mirrored_profiles_pulls_are_lives() {
     }
 }
 
+/// Live2 hm1224-dimown-radius s486 and s510: an arc with a Radius of its own dragged by its rim goes along whole, and
+/// each end straight onto the moved circle. Ours carried the ends along with the centre, 1.5 mm off.
+#[test]
+fn a_dimensioned_arcs_free_ends_go_straight_onto_its_moved_circle() {
+    let v = |(x, y): (f64, f64)| DVec2::new(x, y) * 1e-3;
+    for (centre, ends, to, live) in [
+        ((-110.7698, 84.0378), [(-129.697, 75.3124), (-91.972, 75.037)], (-111.4372, 87.1608), [(-128.9206, 75.8162), (-93.7464, 76.1422)]),
+        ((-61.1311, 85.4347), [(-82.0588, 77.5153), (-40.2033, 77.5153)], (-61.7416, 88.6153), [(-81.3782, 77.8871), (-41.8516, 78.3647)]),
+    ] {
+        let mut sk = Sketch::new();
+        let arc = sk.add_arc(v(centre), v(ends[0]), v(ends[1]));
+        let r = v(centre).distance(v(ends[0]));
+        sk.add_constraint(ConstraintKind::Radius { curve: arc, value: r }).unwrap();
+        assert!(sk.solve().is_solved());
+        // A press on the rim, pulled so that the centre goes where live's did.
+        let along = v(to) - v(centre);
+        let grab = v(centre) - along.normalize() * r;
+        drag_in(&mut sk, arc, grab, grab + along, 1);
+        let Geometry::Arc { center, start, end } = sk.entity(arc).unwrap().geometry else { panic!("an arc") };
+        for (p, want) in [(center, to), (start, live[0]), (end, live[1])] {
+            let at = sk.point(p).unwrap();
+            assert!(at.distance(v(want)) < 2e-6, "{:.4}, live {want:?}", at * 1e3);
+        }
+    }
+}
+
 fn drag_in(sk: &mut Sketch, id: EntityId, from: DVec2, to: DVec2, steps: u32) {
     let mut last = from;
     sk.begin_drag(&[(DragHandle::Entity { id, grab: from }, from)]);

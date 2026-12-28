@@ -4090,8 +4090,14 @@ impl Sketch {
                                 if sized {
                                     push_pt(&mut out, *center, to);
                                 }
-                                push_pt(&mut out, *start, to + (s - c).normalize_or(DVec2::X) * r);
-                                push_pt(&mut out, *end, to + (en - c).normalize_or(DVec2::X) * r);
+                                // Its free ends go straight onto the moved circle (live2 hm1224-dimown-radius s486, s510, s534).
+                                let free = |p: EntityId| {
+                                    !self.entities().any(|o| o.id != id && o.point_refs().contains(&p)) && !self.constraints().any(|k| k.driving && k.kind.entities().contains(&p))
+                                };
+                                for (p, at) in [(*start, s), (*end, en)] {
+                                    let from = if sized && free(p) { to } else { c };
+                                    push_pt(&mut out, p, to + (at - from).normalize_or(DVec2::X) * r);
+                                }
                             }
                         }
                         _ => {
