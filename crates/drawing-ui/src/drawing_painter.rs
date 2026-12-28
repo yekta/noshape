@@ -20,7 +20,9 @@ pub struct PainterState {
 
 impl DrawingEditor {
     pub fn toggle_format_painter(&mut self, cx: &mut Context<Self>) {
-        self.painter = if self.painter.is_some() { None } else { Some(PainterState::default()) };
+        let again = self.painter.is_some();
+        self.leave_panels(cx);
+        self.painter = (!again).then(PainterState::default);
         self.tool = Tool::Select;
         self.status = self.painter.map(|_| "Format painter: select the dimension or annotation to copy from".into());
         cx.notify();

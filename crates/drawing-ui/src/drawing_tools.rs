@@ -78,9 +78,10 @@ impl DrawingEditor {
         {
             return;
         }
-        // Live (request 1566, qa DWG-PANEL-ESC-STACK): starting a tool closes
-        // View properties first, its pending edits discarded.
-        if !matches!(tool, Tool::Select) {
+        // (Hatch region's own profile tools leave its panel open.)
+        if !matches!(tool, Tool::Select | Tool::Sketch { .. } | Tool::Constrain { .. }) {
+            self.leave_panels(cx);
+        } else if !matches!(tool, Tool::Select) {
             self.drop_view_props(cx);
         }
         // A table just placed, kept selected through Esc, is let go by the next tool (live dr454-balloon-after-bom s11:
@@ -144,6 +145,25 @@ impl DrawingEditor {
         self.ensure_sources(false, cx);
         self.update_preview(cx);
         cx.notify();
+    }
+
+    /// A tool starts: the panels of the one before go, so there are never two (live hm1227-drw-panelchain, seventeen tools
+    /// one after the other). A hatch with a region picked is made, as by its tick; a text not placed, as View properties'
+    /// pending edits (live request 1566), is dropped. The panels tied to `self.tool` go with it.
+    pub(crate) fn leave_panels(&mut self, cx: &mut Context<Self>) {
+        self.drop_view_props(cx);
+        if self.hatch_dlg.as_ref().is_some_and(|d| d.edit.is_none() && !d.profiles.is_empty()) {
+            self.accept_hatch(cx);
+        }
+        self.cancel_hatch(cx);
+        self.cancel_inspection(cx);
+        self.painter = None;
+        self.insert.panel = false;
+        self.insert.chooser = None;
+        if matches!((&self.tool, &self.panel), (Tool::Note, Some(Panel::Note { .. })) | (Tool::SurfaceFinish, Some(Panel::SurfaceFinish { edit: None, .. }))) {
+            self.panel = None;
+            self.note_leader = None;
+        }
     }
 
     /// The sheet's border frame line under the sheet point `c` (sheet mm), its ends.

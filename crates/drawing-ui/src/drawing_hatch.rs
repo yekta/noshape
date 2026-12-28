@@ -94,8 +94,9 @@ impl HatchDlg {
 impl DrawingEditor {
     /// Toolbar Hatch region / context menu "Edit hatch".
     pub fn open_hatch_dialog(&mut self, edit: Option<u64>, window: &mut Window, cx: &mut Context<Self>) {
-        if self.hatch_dlg.is_some() && edit.is_none() {
-            self.hatch_dlg = None;
+        let again = self.hatch_dlg.is_some() && edit.is_none();
+        self.leave_panels(cx);
+        if again {
             self.set_preview(None, cx);
             return;
         }
@@ -282,7 +283,7 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    fn accept_hatch(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn accept_hatch(&mut self, cx: &mut Context<Self>) {
         // Edit hatch section...: the picked regions take the style.
         if let Some(dr) = self.section_hatched(false, cx) {
             let picked = self.hatch_dlg.take().and_then(|d| d.sections).is_some_and(|l| !l.is_empty());
