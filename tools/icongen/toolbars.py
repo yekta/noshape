@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The app's toolbars drawn with the two-tone icons at their real size, and how far apart neighbours are.
+"""The app's toolbars drawn with the new look's icons at their real size, and how far apart neighbours are.
 
     tools/icongen/toolbars.py folder
 

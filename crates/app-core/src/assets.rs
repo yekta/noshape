@@ -271,17 +271,22 @@ mod tests {
         assert!(leaks.is_empty(), "see-through inside: {leaks:?}");
     }
 
-    /// The new look's icons name roles, never colours, replace an icon of the same name (`page-*` replace glyphs of the Documents page), and draw something in both tones.
+    /// The new look's icons name roles, never colours, replace an icon of the same name (`page-*` replace glyphs of the Documents page), and draw something. Only those that show a solid (`solid.txt`) have a pale tone.
     #[test]
     fn flat_icons_hold_roles_only() {
         use gpui_kit::{DevicePixels, SvgRenderer, SvgSize, size};
         let renderer = SvgRenderer::new(std::sync::Arc::new(super::AppAssets));
+        let solid: std::collections::HashSet<&str> = include_str!("../../../tools/icongen/solid.txt").split_whitespace().collect();
         let mut wrong = Vec::new();
         let mut checked = 0;
         for file in super::AppIcons::iter().filter(|f| f.starts_with("icons/flat/")) {
             let svg = String::from_utf8(super::AppIcons::get(&file).unwrap().data.into_owned()).unwrap();
             if !file.starts_with("icons/flat/page-") && super::AppIcons::get(&file.replace("flat/", "")).is_none() {
                 wrong.push(format!("{file}: no icon has this name"));
+            }
+            let name = file.trim_start_matches("icons/flat/").trim_end_matches(".svg");
+            if svg.contains("var(--secondary") != solid.contains(name) {
+                wrong.push(format!("{file}: a solid has two tones and is in tools/icongen/solid.txt, anything flat has one"));
             }
             for paint in ["fill=\"", "stroke=\""] {
                 wrong.extend(svg.split(paint).skip(1).map(|v| v.split('"').next().unwrap()).filter(|v| *v != "none" && !v.starts_with("var(--")).map(|v| format!("{file}: {paint}{v}\" is not a role")));

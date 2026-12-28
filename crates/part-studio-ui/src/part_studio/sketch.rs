@@ -536,7 +536,7 @@ fn pattern_value_dim(h: crate::sketch_mode::PatternHandle) -> Option<Dim> {
     }
 }
 
-/// A constraint tile's icon: in the new look the toolbar's own, in its two tones, and in the tile's ink where that is lit
+/// A constraint tile's icon: in the new look the toolbar's own, and in the tile's ink where that is lit
 /// or in conflict.
 fn tile_icon(name: &str, look: &view_look::TileLook, plain: bool, cx: &App) -> AnyElement {
     if !view_look::new_look() {

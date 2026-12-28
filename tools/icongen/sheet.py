@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contact sheet of the two-tone icons (docs/DESIGN.md "Icons"), to judge them at real size.
+"""Contact sheet of the new look's icons (docs/DESIGN.md "Icons"), to judge them at real size.
 
     tools/icongen/sheet.py [--from folder] out.png [name ...]
 

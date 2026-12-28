@@ -1,4 +1,4 @@
-//! The two-tone icons of the new look (`icons/flat/*.svg`, docs/DESIGN.md "Icons"): their files name roles
+//! The icons of the new look (`icons/flat/*.svg`, docs/DESIGN.md "Icons"): their files name roles
 //! (`var(--primary)`), which get a theme's colours here. Classic keeps its own art.
 
 use noshape_theme::{Color, Icon};

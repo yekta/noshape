@@ -2,7 +2,7 @@
 
 **Behaves like Onshape, looks like Noshape.** Clicks, menus, shortcuts, focus, wording, dialog order, snapping and reach
 stay exactly as they are. Shapes, colours, type, icons, spacing, shadows and the 3D view's look are ours: modern, calm,
-soft floating surfaces, two-tone icons, light and dark. Everything about the look is data in a theme, never typed into a screen.
+soft floating surfaces, flat icons for flat things and two-tone ones for solids, light and dark. Everything about the look is data in a theme, never typed into a screen.
 
 The user's two mockups (`/root/lead-scratch/design/mockup-light.png`, `mockup-dark.png`; 1600 x 1000 points at 2x) set the
 direction, not the pixels. The user says they are rough: the view cube is bad and some icons are odd. What a mockup leaves
@@ -155,6 +155,29 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 
 ## Icons
 
+There are two kinds, and what an icon shows decides which one it is.
+
+- **What is flat is drawn flat, in one tone** (user, 12-28: "sketch and other icons doing 2d stuff doesn't need to be 2 tone … they don't
+  need to be 3d as well since they are literally 2d. For example for sketch just pen is enough"): sketch tools and constraints,
+  curves made of lines alone, drawings, dimensions, sheets, pages, tables, text, signs, arrows and every plain action. Rules: "Flat icons".
+- **What shows a body or its faces is a solid in two tones**: the features, sheet metal, mates, planes, hole diagrams, view cubes. Rules:
+  "Solid icons". Their names are in `tools/icongen/solid.txt`; a test lets no other icon use the pale tone.
+
+### Flat icons
+
+- **One tone:** everything is primary. Only a state keeps its colour (an error's red mark, a check's green, the blue bar of a stack).
+- **One line:** 2 units wide with round ends and joins, in every icon. Lines that belong together are parallel, and lines that meet share a point.
+- **One corner:** a box is a line round 4 to 20 with corners of 2 on the middle of the line. A page, a table and a sheet have the same frame everywhere.
+- **One dot:** a point one clicks is a filled dot of 2.25 radius, its middle on the line's middle.
+- **One size:** the ink fills 3 to 21; round things may reach 2 to 22, a sign at a table's corner 22, a file type's letters 2 to 22.
+- **1.5 of nothing** at least between two pieces that don't touch. A line cut open for a sign ends on a straight, never just round a corner.
+- **A sign says the action:** plus, x, pen, arrow, eye or clock at the bottom right, the thing behind it cut open round it.
+- Filled only where a shape is the thing itself (a drawing view, a triangle of a release, a bell) or a line would clot at 16 points.
+- An icon says one thing in one sentence, and two tools with different meanings never have the same drawing; the same meaning has the same one.
+- `tools/icongen/flat.py` draws them all from `flat_art.py`. Change the drawing there, never the file.
+
+### Solid icons
+
 - **The model is the fillet, chamfer and draft icon of the user's mockup** (user, 12-23): the block is one big, pale, solid
   shape that fills the icon, with soft corners; the changed part is one bold dark shape laid over it, with an even thin gap in the
   background's colour around it. Every feature icon (Part Studio, sheet metal, assembly) is built that way: big pale body, one bold
@@ -168,7 +191,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   round (by their angle, see below), and the gap is 1 unit all the way round.
 - **A hole lies inside its face** (user, 12-25): the dark bore fills the round opening in the block's front face with an even gap and never
   runs over the block's top or side. Every edge of the depth we would see is drawn. Shell opens at the top, its depth up and to the left like every block; its back wall is a pale strip along the top.
-- **Two tones, never a third** (user, 12-25): dark and pale. An axis or a mirror plane is a pale dashed line. Pieces that stand alone are
+- **Two tones, never a third** (user, 12-25; for solids only since 12-28): dark and pale. An axis or a mirror plane is a pale dashed line. Pieces that stand alone are
   round at every corner; a piece never looks cut off where nothing cuts it.
 - **Edges line up:** the block's front face starts at 6.6, its depth is 3.6 (its cut corners lie on that line), so the kink of every cut, wall
   and slab stands at 6.6, right above the block's own edge.
@@ -193,20 +216,20 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - **One view, the fillet icon's:** the block's front faces us, its depth runs up and to the left (2 to 2.5 units), so all sit beside Fillet,
   Chamfer and Draft, which stay as they are. Round bodies on a standing axis are seen slightly from above. Not the isometric
   hexagons of Shapr3D: other apps' icons are read for their idea, never for their shapes.
-- Our own drawings on a 24-unit grid, shown at 16 to 24 points. Solid, simple silhouettes, one corner radius and one weight
-  across the set, readable at 16.
 - Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
   Thin pale lines have the same tone as pale blocks (**secondary-line** is Classic's stronger one only).
+- Its tones are fills, never shading. The secondary tone is pale and needs no 3:1; as a one-colour mask it keeps the
+  same distance from the primary as on a panel.
+
+### Both kinds
+
+- Our own drawings on a 24-unit grid, shown at 16 to 24 points: simple silhouettes, readable at 16.
 - Files hold roles (primary, secondary, secondary-line, accent, danger, warning, success, the three axes), never colours. A test enforces it.
 - **Drawing one.** Main edges lie 3, 6, 9, 12, 15, 18 or 21 units in: whole pixels at 16 points. Bodies fill 3 to 21; circles
   and points may reach 2 to 22. Corners are 1.5 to 3 units round outside, 1 or less inside. Tones never touch: 1 unit of
-  nothing between them. Things and features are filled shapes; actions and plain glyphs (undo, search, eye) are lines 2 units
-  wide with round ends. A cube is a part, a rhombus lying below it the sketch or plane it stands on.
+  nothing between them. A cube is a part, a rhombus lying below it the sketch or plane it stands on.
 - **Features** show the body in secondary and, in place on it, the face or shape they make in primary: a fillet is a block
   with one round corner. Deleting is an x beside the thing. Two tools that are neighbours must differ in silhouette at 16 points, not in a detail.
-- **Sketch tools** are wires: what is drawn is a primary line, the points one clicks dots on it, what it refers to secondary.
-- Its tones are fills, never shading. The secondary tone is pale and needs no 3:1; as a one-colour mask it keeps the
-  same distance from the primary as on a panel.
 - New art goes to `icons/flat/<name>.svg` (`fill="var(--primary)"`) and shows only in the new look; what isn't drawn yet shows
   Classic's. Check it with `tools/icongen/sheet.py out.png [name …]`, at 1x too; `tools/icongen/toolbars.py folder` draws the real
   toolbars at 1x and 2x and names the neighbours that look most alike.
