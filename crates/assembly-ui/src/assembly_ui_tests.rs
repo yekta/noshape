@@ -3645,6 +3645,50 @@ fn zoom_to_fit_with_the_insert_dialog_open_uses_the_whole_graphics_area(cx: &mut
     .unwrap();
 }
 
+/// Live hm1227-asm-insert-rows-again4 s23: the first part of an assembly, away from its origin, is framed together with
+/// the origin; with the origin hidden, alone.
+#[gpui::test]
+fn the_view_is_fitted_to_the_parts_and_the_origin(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-fit-origin");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("asm.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[60, 0], [80, 20]] }] }));
+        let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": "35 mm", "operationType": "NEW" } }));
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    let framed = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let vp = view.read(cx).viewport.read(cx);
+            let (lo, hi) = vp.fit_bounds.unwrap();
+            let (a, b) = vp.fit_box_px().unwrap();
+            let off = (a + b) * 0.5 - vp.size() * 0.5;
+            (lo.to_array().map(|v| (v * 1e3).round()), hi.to_array().map(|v| (v * 1e3).round()), off.length() < 1.0)
+        })
+    };
+    assert_eq!(framed(cx), ([0.0; 3], [80.0, 20.0, 35.0], true), "the first view");
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.origin_hidden = true;
+            v.refresh_scene(true, cx);
+            v.viewport.update(cx, |vp, cx| vp.zoom_to_fit(false, cx));
+        })
+    })
+    .unwrap();
+    assert_eq!(framed(cx), ([60.0, 0.0, 0.0], [80.0, 20.0, 35.0], true), "the origin hidden");
+}
+
 /// Live asm-insert-esc-pending: Esc drops the instance on the pointer (Redo offered, the dialog stays); a second Esc
 /// closes the dialog and leaves no Redo.
 #[gpui::test]

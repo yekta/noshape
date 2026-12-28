@@ -1313,7 +1313,7 @@ impl AssemblyView {
         } else {
             self.rebuild_scene_in_background(cx);
         }
-        if !self.fitted_once && let Some(bounds) = self.result.bounds() {
+        if !self.fitted_once && let Some(bounds) = self.fit_bounds() {
             self.fitted_once = true;
             let inset = self.fit_inset();
             self.viewport.update(cx, |vp, cx| {
@@ -2128,9 +2128,9 @@ impl AssemblyView {
         // connector (Onshape: alignSnapData with target data shows it,
         // clearTargetSnapData removes it).
         let (count, snapping, fixed_drag) = (self.selected.len(), self.snap_drag.as_ref().is_some_and(|s| s.target.is_some()), self.ui.fixed_drag.is_some());
-        // Zoom to fit: the visible instances (the scene's bounds lag a new
+        // Zoom to fit: the instances' own bounds (the scene's lag a new
         // insert: qa5 A1 cropped the first part), clear of the dialog.
-        let (fit_bounds, fit_inset) = (self.result.bounds(), self.fit_inset());
+        let (fit_bounds, fit_inset) = (self.fit_bounds(), self.fit_inset());
         let camera_geometry: Vec<std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>> = marks.into_iter().chain(connector_glyphs).chain(first_pick).chain(mate_glyphs).chain(screen_triads).chain(ground).collect();
         #[cfg(test)]
         {
@@ -5088,6 +5088,13 @@ impl AssemblyView {
             });
         })
         .detach();
+    }
+
+    /// What zoom to fit frames: the visible instances and, while it's shown, the assembly's origin (live
+    /// hm1227-asm-insert-rows-again4 s23: the first part inserted away from it; none of 575 live fits leaves it out).
+    fn fit_bounds(&self) -> Option<(DVec3, DVec3)> {
+        let (lo, hi) = self.result.bounds()?;
+        Some(if self.ui.origin_hidden { (lo, hi) } else { (lo.min(DVec3::ZERO), hi.max(DVec3::ZERO)) })
     }
 
     /// What zoom to fit leaves out at the view's left: a 220 px feature dialog, not the Insert dialog (live fits the first
