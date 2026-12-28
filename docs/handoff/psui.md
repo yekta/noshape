@@ -30,9 +30,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 11:52 UTC)
-- **Queued:** psui-handoff 20e51e6b; the player's empty click d9689358 (psui-emptypx). **In its precheck:** the stack psui-verdrw (psui-next3, unit psui-land1). **Tests on ymini2:** psui-asm7 (psui-asx, asmix.log).
-- **New: psui-custcol = 0ab2029a48** (on psui-asm7, in psui-bom): APPEARANCE-CUSTOM-COLOR-DEAD, coded as live's two takes, not compiled; `app-core/src/custom_colors.rs`. Two questions at live2 (Update color, more than one row); hm1228-custclean says what Cancel does.
+## Newest (12-28 12:00 UTC)
+- **All three landings QUEUED:** psui-handoff 20e51e6b, the player's empty click d9689358, the stack b8629322 (psui-verdrw, psui-next3: free now). As each lands: ticks, notes to the lead, qa for the player fix.
+- **psui-asm7 (Pin slot):** unit psui-asx on ymini2 (asmix.log), part 1 green: 201 and 366 passed. Its "r 1" is only `-p noshape-assembly-ui --doc`: rustdoc found no built crates (E0463); it runs again as part 3 of psui-cust. Parts 2 to 4 wait for the Mac's place. Green: compare out/AGENT_API-asm.md, style_guard, land from psui-next3 (`landst.sh psui-next3 psui-asm7`). For 0.4.121, main closes about 15:00.
+- **New: psui-asmlook = 02ca7267cf** (parked, in psui-bom, three commits on psui-asm7; not compiled yet; for after 0.4.121 unless green early). Unit **psui-cust** runs it after psui-asx (custmix.log; part 1 tests, 2 without the fixes: overlays d and e must be FAILED, 3 doc, coverage, clippy).
+  - 0ab2029a48 APPEARANCE-CUSTOM-COLOR-DEAD (`app-core/src/custom_colors.rs`; custom-colors.json in the config dir). At live2 (relay 11:5x): what "Update color" takes, a second row; hm1228-custclean: what Cancel does. Note: "Custom colors in the Appearance dialog can be saved with +, and are there for every part and document."
+  - 6b6c17596c ASM-ZOOM-SELECTION-LOOSE, ASM-EMPTY-VIEW-SIZE (live fits a 2 m cube about the origin), ASM-ROW-RCLICK-MENU-OPEN (a right click ON the open menu only closes it, live2 12-27 17:27; the menu's left edge counts as beside), ASM-ORIGIN-ROW-TOOLTIP, ASM-TANGENT-PICK-ROW.
+  - 02ca7267cf PLAYER-INTERFERENCES-FIELD, PLAYER-FLIP-ICON-BY-PIXEL (`ours_on`).
+- Next: ASM-GEAR-REVERSED-DRAG (asm42-gear-reverse-edit s55), MATE-FLIP-STARTS-CHECKED; the drawing's color dialogs keep their custom colors in the drawing: ask live2 whether live's are the account's there too.
 
 ## Before that (12-28 11:47 UTC)
 - **psui-rel QUEUED as 20e51e6b** (11:29, worktree psui-handoff's branch psui-rel): coverage 12 passed on the rebased tip, AGENT_API.md identical.
