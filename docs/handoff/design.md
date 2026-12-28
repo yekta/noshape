@@ -1,9 +1,32 @@
-# design: current state (2026-12-28 15:09 UTC)
+# design: current state (2026-12-28 15:28 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 15:09 (read this first)
+## Newest state, 28 Dec 15:28 (read this first)
+- **Lead's order (15:1x)**: while spark's build waits, the whole-look check of every screen in New, light and dark, against DESIGN.md (sizes, rounding,
+  gaps, dividers, hover shapes); fix in the shared component. The × that empties a text field is the lead's (`field_x`, `os_ui::cleared`, branch
+  lead-toolsearch): don't edit those lines or the kit's input.rs suffix.
+- **How**: every picture has a `.shapes` file (boxes, shadows, items with the file:line that makes them). `/root/design-scratch/lk/nb.py <folders>` finds
+  neighbours that touch, differ in size or stand off the line; `lk/hv.py` finds dead space and hover shapes nearer than 2 px (its "dead 2.0" and "4.0" are
+  mostly drawn gaps whose hit areas meet through `joined()`: check in the code first). Shapes of all spark's sets: lk/sh (nx40 is the newest app).
+- **Done on design-even, tip 8cdd6decf8** (syntax and guard green, NOT compiled; synced to spark while the ticket was parked):
+  04e575f070 the ruler's `measure_neighbours` (logic tried with stubs in nbt/); 8cdd6decf8 `noshape_ui::between(own)`: 526 `.gap(spaced(n))` in 117 files
+  now take the scale's step in New (251 of them stood off it: 3, 5, 7, 10, 13 …; 6 stays the icon's room), Classic unchanged; Custom tables' "…" is 8
+  from its list. **If the rebase conflicts there: drop that commit and run `lk/apart.py` again** (it writes the function and changes the places).
+  Look for rows that got too wide or narrow in the next pictures. Not done: about 130 margins and paddings with `spaced(off-scale)`, and a guard rule.
+- **Still to look at, from nb.py/hv.py (nx40's app, check the code of design-even first)**: in-context bar: "Insert and go to assembly" is 28 high beside
+  the 32 px exit button (in_context.rs small_button); drawing's Sheet properties: dropdowns 28 beside 32 px buttons (sp-format-dd, sp-ref-dd; os_ui.rs
+  dropdown); weld symbol's fields touch above each other (weld-contour/finish/…-dd, 0 px); Configuration's "…" menu: 562 px wide field 0-3 px beside a 28 px one
+  (config-input-more-menu/02); pause-regen and regen-times buttons 0 px apart (mod.rs header_btn: is the fill inset?); Tab manager's picked row 1 px under
+  the search field; release add source's rows 1 px apart (add-ps/add-part); left rail 4 px between buttons, right rail 2.
+- **Pictures of main's app on this machine**: unit design-lk1 → /root/design-scratch/lk/a1 (light|dark/<scene>/NN.png + .shapes, log a1.log, ends with
+  LK-DONE; it has neither the pieces nor design-even). Run nb.py and hv.py on lk/a1, then look at one picture per screen. Four scenes aren't in sv200:
+  feature-menu-add-appearance, camera-menu-graphics-preferences, analysis-thickness-edit, in-context-context-none (on spark in tests/ui-parity).
+- **spark**: the lead parked my app ticket 1602329 (~/.build-q-aside); evdet.sh goes on by itself when it is let go. ymini2's ticket is parked too and has
+  an older tree. The pieces (687a467cd7) weren't on main at 15:20.
+
+## State at 15:09
 - **The five tickets the lead named (15:0x)**: RELEASE-NAME-BORDER-CLASSIC and CLASSIC-BRANCH-NAME-CREAM are fixed in the pieces (687a467cd7, the lead
   lands them); IMPORT-CARD-TEXT-AT-EDGE is 6d81a8de71 and NEW-LOOK-REPAIR-MENU-LIT is fixed with a test, both on design-even (the second is ticked after a
   replay with the new app); DEFAULT-TOLERANCES-SEARCH-DEAD is look's: its search is coded (8d8d61fd1e), the two other tabs wait for live2's capture
@@ -135,3 +158,4 @@ leaves Description, random ids in a configuration's settings, 3D scenes that dif
 - Insert shows a configuration's number but can't take a typed one (assembly_behaviors.rs `render_insert_config`); Change configuration can.
 - psui: INSERT-RESULTS-AS-LIST-DEAD (P2), APPEARANCE-CUSTOM-COLOR-DEAD (P3), PLAYER-EMPTY-PIXEL-NEW-LOOK. look: the magenta line at
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
+
