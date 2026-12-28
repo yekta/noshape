@@ -2175,7 +2175,7 @@ fn drawing_context_menus_are_lives(cx: &mut TestAppContext) {
         editor.update(cx, |e, cx| {
             let view = e.built.as_ref()?.placements.first()?.id;
             let id = e.current_sheet().next_table_id();
-            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None };
+            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None, config: None };
             e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [300.0, 120.0])));
             Some(id)
         })
@@ -3393,6 +3393,64 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
     assert!(large.0.contains_key(&input), "Large as set in the row: {large:?}");
     let untouched = replace(cx, None);
     assert!(untouched.0.is_empty(), "the default, not the old views' Large: {untouched:?}");
+}
+
+/// Live hm1228-drw-varlite: a configured assembly's row in Insert view's chooser has the configuration buttons; the left
+/// one shows its inputs under the row, and the name puts the assembly in at what they are set to, scaled by its size there.
+#[gpui::test]
+fn insert_view_takes_an_assembly_at_the_configuration_set_in_its_row(cx: &mut TestAppContext) {
+    SUGGESTED.set(false);
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+        let b = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+        call(ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
+        call(ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Variant" }));
+        call(ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Lite" }));
+        call(ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "input": "Variant" }));
+        call(ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": "Lite", "value": true }));
+    }));
+    let (window, editor) = drawing(cx, "iv-assembly-config");
+    let (assembly, input, lite) = cx.update(|cx| {
+        let doc = &editor.read(cx).doc.read(cx).session.doc;
+        let tab = doc.tabs.iter().find(|t| t.name == "Assembly 1").unwrap();
+        let input = &noshape_model::assembly::config::inputs_of(&tab.content).inputs[0];
+        let noshape_model::configuration::ConfigInputKind::List { options, .. } = &input.kind else { panic!("{input:?}") };
+        (tab.id, input.id.clone(), options.iter().find(|o| o.name == "Lite").unwrap().id.clone())
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.open_insert_chooser(cx);
+        e.insert.chooser = Some(1);
+    }));
+    draw(cx, window);
+    let list = format!("dr-ch-cfg-{assembly}-{input}");
+    let shown = |cx: &mut TestAppContext, id: &str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.to_string().into_boxed_str())).is_some();
+    assert!(!shown(cx, &list), "its inputs folded");
+    press(cx, window, &format!("dr-ch-cfg-last-{assembly}"));
+    draw(cx, window);
+    assert!(shown(cx, &list), "the button shows them");
+    pick(cx, window, &list, "Lite");
+    press(cx, window, &format!("dr-ch-asm-{assembly}"));
+    assert!(cx.update(|cx| editor.read(cx).insert.chooser.is_none()), "the name picks it");
+    let key = |config: &noshape_model::configuration::ConfigValues| noshape_model::drawing::views::SourceKey { config: config.clone(), ..noshape_model::drawing::views::SourceKey::studio(assembly) };
+    let config = cx.update(|cx| editor.read(cx).insert.config.clone());
+    assert_eq!(config.0.get(&input), Some(&lite), "at Lite");
+    for _ in 0..1500 {
+        if cx.update(|cx| editor.read(cx).insert.scale.is_some()) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    click_sheet(cx, window, &editor, [150.0, 110.0]);
+    cx.update(|cx| {
+        let e = editor.read(cx);
+        let v = e.current_sheet().views.first().expect("placed");
+        assert!(matches!(&v.kind, noshape_model::drawing::ViewKind::Base { config: c, .. } if *c == config), "{:?}", v.kind);
+        let fits = noshape_model::drawing::views::front_extent(&e.sources, &key(&config), None).expect("its size at Lite");
+        assert!(fits[0] < 100.0, "one block: {fits:?}");
+        assert_eq!(v.scale, Some(noshape_model::drawing::create::first_view_scale(e.current_sheet().size, fits)), "scaled by that");
+    });
 }
 
 /// Live drw-datum-target-hide-dim s4–s5: a placed target's Origin field is active; picking a point keeps it active

@@ -6089,6 +6089,49 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     }
 }
 
+/// Insert view of an assembly at a configuration: scaled by what is left in it, centred on that where it was put. A BOM
+/// table keeps the configuration it was made at when its views go to another (live hm1228-drw-varlite, -varviews).
+#[test]
+fn a_configured_assembly_goes_into_a_drawing_as_configured() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_insert_config.noshape");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let b = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+    call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
+    call(&mut ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Variant" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Lite" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "input": "Variant" }));
+    call(&mut ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": "Lite", "value": true }));
+    // A drawing with one view at the configuration, and its BOM table: the view's width in the model, its scale and the
+    // table's quantity.
+    let insert = |ctx: &mut Ctx, config: Value| {
+        let tab = call(ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+        let view = call(ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Assembly 1", "orientation": "front", "position": [150, 110], "configuration": config }))["view"].clone();
+        call(ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "bom", "view": view, "position": [400, 280] }));
+        (tab, view)
+    };
+    let read = |ctx: &mut Ctx, tab: &Value| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let (v, t) = (g["views"][0].clone(), g["tables"][0].clone());
+        let side = |k: &str, i: usize| num(&v["bounds"][k][i]);
+        let middle = [0, 1].map(|i| ((side("min", i) + side("max", i)) * 50.0).round() / 100.0);
+        (((side("max", 0) - side("min", 0)) / num(&v["scale"])).round(), num(&v["scale"]), middle, t["rows"][0][1].clone())
+    };
+    let (both, both_view) = insert(&mut ctx, json!({}));
+    let (lite, lite_view) = insert(&mut ctx, json!({ "Variant": "Lite" }));
+    let (whole, one) = (read(&mut ctx, &both), read(&mut ctx, &lite));
+    assert_eq!((whole.0, whole.2, &whole.3), (280.0, [150.0, 110.0], &json!("2")), "both blocks");
+    assert_eq!((one.0, one.2, &one.3), (80.0, [150.0, 110.0], &json!("1")), "the one that is left, in the middle");
+    assert!(one.1 > 2.0 * whole.1, "scaled by its own size: {} beside {}", one.1, whole.1);
+    for (tab, view, to, width, quantity) in [(&both, &both_view, "Lite", 80.0, "2"), (&lite, &lite_view, "Default", 280.0, "1")] {
+        call(&mut ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": view, "configuration": { "Variant": to } }));
+        let now = read(&mut ctx, tab);
+        assert_eq!((now.0, &now.3), (width, &json!(quantity)), "the views at {to}, the table as it was made");
+    }
+    let e = try_call(&mut ctx, "drawing_insert_view", json!({ "drawing": both, "source": "Assembly 1", "position": [150, 110], "configuration": { "Variant": "Huge" } })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+}
+
 /// The Note panel on a new and an edited note (Edit note…), and the editor's drags (drawing_move).
 #[test]
 fn drawing_note_panel_edit_and_drags() {
