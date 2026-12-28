@@ -2,6 +2,16 @@
 
 
 
+## 28 Dec 03:52 UTC, newest of all
+- Tip `26e4b0fad9` (agent/design-typed, worktree noshape-wt/design-next), all committed, merged and synced under spark's waiting app build (unit design-nxapp6, ticket 3733078). Passed syntax + 2 guard tests only.
+- Commits since Standard content (`c37219e7dc`, `c72ca71229`): `41e05ff879` variable_import.rs (CSV variable's dialog as a feature dialog, settings scroll; pencil marked "button:Edit import"); `80e9e34629` feature_dialog.rs Create variable popup (setting_row + setting_box, input_popup); `7c21e37f02` Dynamic suppression field (behaviors.rs, assembly_props.rs); `26e4b0fad9` Replace's component, Mirror's assembly, fs_reference.rs source field: md() instead of item_height().
+- NOT compiled: these four. First compile = spark's app build. If APP-RED: fix, merge (mrgsync.sh), nxappm.sh at once, tell the lead the new ticket number.
+- red12 (ymini2, design-red12, red12.log, ends RED12-DONE) runs the 809 Part Studio tests on `c72ca71229`, before the four: 715 ok, no failure at this time; then --lib of assembly-ui, drawing-ui, feature-studio-ui, app-core. Waiter bv6x04jxe. After it: tests again for part-studio-ui, assembly-ui, variable-studio-ui on the new tip (variable_feel_tests "Import variable", fields_feel_tests create_variable*, var popups).
+- Pictures: five scenes in nx27-01 (third ticket). Added to nx28-04 (fourth): own5-vs-import (new, nq7 + spark sv200), var45-create-from-field. Every listed scene exists in sv200.
+- Read and fine: fs_import, fs_search, fs_notices, feature_studio bars, version_properties, variable_config, variable_studio, rename boxes, calendar arrows. Left at 28 px on purpose (rows of 32): variable_insert 400, select_item 1449, where_used 141, default_tolerances 363, cp-add-property, mate HUD; annotations_ui 381 (datum) has no height of its own, look at its picture.
+- Next: remaining dialogs of step 4 (docs/DESIGN.md order), then the pictures at 200 % once the app is built: small ticket 2335135 (nx25-03/04), big 2463019, then nx3rd, nx4th; Classic comparison design-cr.
+- No ticket cancelled or queued again. Delete later by exact name: ps-rest.tmp.txt, red12-host.tmp.sh (after red12), dbg-start.tmp.sh, ty6-first.tmp.sh, design-scratch/h_new.txt.
+
 ## 03:12 UTC, newest of all
 - Tip `a2577114be` (agent/design-typed), syntax + guard only; NOT compiled: the five commits before, `5d464bfac9` (tooltip fix), `cf9a263e8a` (BOM column names named for the UI scripts: `{"button": "BOM Name"}`), `a2577114be` (last typed signs are icons: `ui::written_sign` takes `impl Into<Hsla>` and knows × ↗ ↻ ▲; release_dialog `back_mark`).
 - Synced with the tip: spark's waiting app build 3733078 (03:07) and ymini2's ticket 74656 (03:11, before it started). Ticket numbers unchanged. ymini2's run (red11) therefore also tests the two newest commits.
