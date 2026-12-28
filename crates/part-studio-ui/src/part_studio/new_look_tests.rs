@@ -858,7 +858,7 @@ fn a_feature_dialogs_body_holds_its_fields(cx: &mut TestAppContext) {
     in_theme("a_feature_dialogs_body_holds_its_fields");
     let (window, view, _, _) = block_part(cx, "new-look-dialog-body");
     let least = px(if noshape_ui::floating() { 28. } else { 14. });
-    for (ty, count) in [("sketch", 3), ("extrude", 4), ("fillet", 3), ("hole", 5)] {
+    for (ty, count) in [("sketch", 4), ("extrude", 8), ("fillet", 6), ("hole", 10)] {
         cx.update_window(window, |_, w, cx| {
             view.update(cx, |v, cx| {
                 let placed = v.studio(cx).unwrap().features.iter().find(|f| f.type_id == ty).map(|f| f.id);
@@ -878,7 +878,7 @@ fn a_feature_dialogs_body_holds_its_fields(cx: &mut TestAppContext) {
         };
         let at = |cx: &mut TestAppContext, name: String| VisualTestContext::from_window(window, cx).debug_bounds(name.leak());
         let fields = |cx: &mut TestAppContext| -> Vec<(String, Bounds<Pixels>)> {
-            let names = ids.iter().flat_map(|id| ["numf-", "q-", "cbr-"].map(|kind| format!("{kind}{id}")));
+            let names = ids.iter().flat_map(|id| ["row-", "numf-", "q-", "cbr-"].map(|kind| format!("{kind}{id}")));
             names.filter_map(|name| Some((name.clone(), at(cx, name)?))).collect()
         };
         resize(cx, 1400.);

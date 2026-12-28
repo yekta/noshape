@@ -266,7 +266,7 @@ impl Ruler {
                 PaintedItem::Text { text, bounds, seen } => (*bounds, *seen, TEXT_ROOM, None, format!("{text:?}")),
             };
             let middle = bounds.center();
-            let tooltip = |(n, b): &(String, Bounds<Pixels>)| matches!(n.as_str(), "placed-tooltip" | "kit-tip") && b.contains(&middle);
+            let tooltip = |(n, b): &(String, Bounds<Pixels>)| matches!(n.as_str(), "placed-tooltip" | "kit-tip" | "tip-text") && b.contains(&middle);
             if !seen.contains(&middle) || areas.iter().any(tooltip) {
                 continue;
             }
