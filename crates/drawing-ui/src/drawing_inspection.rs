@@ -40,9 +40,11 @@ pub struct InspectionDlg {
 
 impl DrawingEditor {
     pub fn open_inspection(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.inspection = match self.inspection {
-            Some(_) => None,
-            None => {
+        let again = self.inspection.is_some();
+        self.leave_panels(cx);
+        self.inspection = match again {
+            true => None,
+            false => {
                 let next = self.drawing.next_inspection_number().to_string();
                 let number = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).default_value(next));
                 let height = Some(self.inspection_height_field(None, window, cx));

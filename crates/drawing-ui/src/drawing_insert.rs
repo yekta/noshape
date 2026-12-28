@@ -106,6 +106,8 @@ impl DrawingEditor {
     /// (live drawing/122).
     pub fn open_insert_panel(&mut self, cx: &mut Context<Self>) {
         if self.insert.chooser.is_none() && !matches!(self.tool, Tool::InsertView { .. }) {
+            self.leave_panels(cx);
+            self.tool = Tool::Select;
             self.insert.panel = true;
         }
         cx.notify();

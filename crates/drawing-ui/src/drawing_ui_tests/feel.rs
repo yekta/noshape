@@ -4,6 +4,7 @@
 use super::*;
 use gpui_kit::{Focusable as _, MouseButton, VisualTestContext};
 use noshape_scene::drawing_tools::{Sel, Tool};
+use crate::drawing_view::Panel;
 
 /// The window point of sheet point `s` (mm).
 fn at_window(cx: &mut TestAppContext, editor: &Entity<DrawingEditor>, s: [f64; 2]) -> Point<gpui_kit::Pixels> {
@@ -1461,6 +1462,139 @@ fn esc_in_hatch_region_ends_its_profile_tool_first_then_closes_the_panel(cx: &mu
     assert_eq!(state(cx), (true, false), "the first Esc ends the tool, the panel stays");
     cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
     assert_eq!(state(cx), (false, false), "the second closes the panel");
+}
+
+/// Live hm1227-drw-panelchain (seventeen tools one after the other, two takes): each click leaves exactly one panel, the
+/// clicked tool's; here each tool after each other one. Hm1227-drw-panelown: the running tool's own button closes its panel
+/// and leaves no tool.
+#[gpui::test]
+fn a_tool_started_over_anothers_panel_leaves_only_its_own(cx: &mut TestAppContext) {
+    let (window, editor) = drawing(cx, "feel-panel-chain");
+    const TOOLS: [(&str, &str); 18] = [
+        ("Hatch region", "hatch"),
+        ("Datum", "datum"),
+        ("Geometric tolerance", "gdt"),
+        ("Surface finish symbol", "finish"),
+        ("Weld symbol", "weld"),
+        ("Section view", "section"),
+        ("Detail view", "detail"),
+        ("Insert view", "insert"),
+        ("Table", "table grid"),
+        ("Hole table", "hole table"),
+        ("Insert BOM", "table"),
+        ("Custom table", "custom table"),
+        ("Crop view", "crop"),
+        ("Break view", "break"),
+        ("Format painter", "painter"),
+        ("Callout", "callout"),
+        ("Inspection item", "inspection"),
+        // (No panel before it is placed.)
+        ("Note", ""),
+    ];
+    let start = |cx: &mut TestAppContext, tool: &str| {
+        let run = crate::drawing_keys::SHORTCUT_CATALOGUE.iter().find(|t| t.0 == tool).unwrap_or_else(|| panic!("no {tool}")).2;
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| run(e, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let panels = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let all = [
+                ("hatch", e.hatch_dlg.is_some()),
+                ("datum", e.datum_dlg.is_some()),
+                ("gdt", e.gdt_dlg.is_some()),
+                ("finish", matches!(e.panel, Some(Panel::SurfaceFinish { .. }))),
+                ("note", matches!(e.panel, Some(Panel::Note { .. }))),
+                ("weld", e.weld_dlg.is_some()),
+                ("section", e.section_dlg.is_some()),
+                ("detail", e.detail_dlg.is_some()),
+                ("insert", e.insert.panel),
+                ("table grid", e.table_tool.is_some()),
+                ("hole table", e.hole_dlg.is_some()),
+                ("table", e.table_dlg.is_some()),
+                ("custom table", e.custom_tables.dlg.is_some()),
+                ("crop", e.crop_dlg.is_some()),
+                ("break", e.break_dlg.is_some()),
+                ("painter", e.painter.is_some()),
+                ("callout", e.callout_dlg.is_some()),
+                ("inspection", e.inspection.is_some()),
+            ];
+            all.into_iter().filter(|p| p.1).map(|p| p.0).collect::<Vec<_>>().join(" + ")
+        })
+    };
+    let mut wrong = Vec::new();
+    for (first, _) in TOOLS {
+        for (second, own) in TOOLS.into_iter().filter(|t| t.0 != first) {
+            start(cx, first);
+            start(cx, second);
+            let open = panels(cx);
+            if open != own {
+                wrong.push(format!("{second} after {first}: {open:?}"));
+            }
+            cx.update(|cx| (0..4).for_each(|_| editor.update(cx, |e, cx| e.cancel(cx))));
+            draw(cx, window);
+            assert_eq!(panels(cx), "", "{second} left with Escape");
+        }
+    }
+    assert!(wrong.is_empty(), "{} of {} pairs: {wrong:#?}", wrong.len(), TOOLS.len() * (TOOLS.len() - 1));
+    for (tool, _) in TOOLS.into_iter().filter(|t| ["Hatch region", "Callout", "Note", "Table", "Section view", "Datum"].contains(&t.0)) {
+        start(cx, tool);
+        start(cx, tool);
+        assert_eq!(panels(cx), "", "{tool}'s own button again");
+        assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::Select)), "{tool}'s own button again leaves no tool");
+    }
+}
+
+/// Live hm1227-drw-panelchain's rule for what the tool before had begun: a hatch with a region picked is made (Escape
+/// drops it), a note typed but not placed is dropped.
+#[gpui::test]
+fn a_tool_started_over_another_makes_its_picked_hatch_and_drops_its_typed_note(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        call(ctx, "drawing_sketch", json!({ "drawing": dw, "tool": "corner_rectangle", "picks": [[100, 240], [140, 270]] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-panel-leave");
+    let hatches = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().sketch.hatches.len());
+    let pick_region = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            editor.update(cx, |e, cx| {
+                e.open_hatch_dialog(None, w, cx);
+                e.cursor = [120.0, 255.0];
+                e.hatch_click(w, cx);
+                assert_eq!(e.hatch_dlg.as_ref().map(|d| d.profiles.len()), Some(1), "the rectangle picked");
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    pick_region(cx);
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+    assert_eq!(hatches(cx), 0, "Escape drops it");
+    pick_region(cx);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Balloon { anchor: None }, cx)));
+    draw(cx, window);
+    assert_eq!(hatches(cx), 1, "Callout makes it");
+    assert!(cx.update(|cx| editor.read(cx).hatch_dlg.is_none() && editor.read(cx).callout_dlg.is_some()), "only Callout's panel");
+    pick_region(cx);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(hatches(cx), 2, "its own button makes it too");
+    assert!(cx.update(|cx| editor.read(cx).hatch_dlg.is_none() && matches!(editor.read(cx).tool, Tool::Select)), "and closes the panel");
+
+    let before = cx.update(|cx| editor.read(cx).current_sheet().annotations.len());
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.set_tool(Tool::Note, cx);
+            e.open_note_panel(None, [60.0, 40.0], w, cx);
+            let Some(Panel::Note { input, .. }) = &e.panel else { panic!("no note editor") };
+            input.clone().update(cx, |i, cx| i.set_value("MATRIX", w, cx));
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
+    draw(cx, window);
+    let left = cx.update(|cx| (editor.read(cx).panel.is_some(), editor.read(cx).hatch_dlg.is_some(), editor.read(cx).current_sheet().annotations.len()));
+    assert_eq!(left, (false, true, before), "the note's editor and text gone, Hatch region's panel open");
 }
 
 /// Live2 hatch-list-1118: the Pattern list opens 1 px under its field, 2 px wider, 30 px rows, as tall as its rows up to
