@@ -279,7 +279,15 @@ impl Ruler {
             }
             let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
             let around = areas.iter().filter(|(n, b)| !n.starts_with("typed-") && b.contains(&middle));
-            let around = around.min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
+            let around = around.min_by(|a, b| room(&a.1).total_cmp(&room(&b.1)));
+            // A table wider than its card is cut at the card's side, wherever that is in a column: the text's own cell or row goes on.
+            let goes_on = |(_, b): &&(String, Bounds<Pixels>)| {
+                if after < before { seen.right() <= card.right() + px(0.6) && b.right() > bounds.right() + px(need) && b.right() > card.right() + px(0.6) } else { seen.left() >= card.left() - px(0.6) && b.left() < bounds.left() - px(need) && b.left() < card.left() - px(0.6) }
+            };
+            if fill.is_none() && around.as_ref().is_some_and(goes_on) {
+                continue;
+            }
+            let around = around.map_or("nothing named", |(n, _)| n.as_str());
             let place = format!(": {name} {before:.1} and {after:.1} from the sides of a card {:.0} wide, in {around}", f32::from(card.size.width));
             if !self.edges.iter().any(|l| l.ends_with(&place)) {
                 self.edges.insert(format!("{what}{place}"));

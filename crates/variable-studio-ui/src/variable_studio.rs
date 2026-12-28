@@ -1739,7 +1739,7 @@ impl VariableStudioView {
                         .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                         .map(noshape_ui::table_top)
                         .map(noshape_ui::wide_row)
-                        .bg(pal.table_header)
+                        .when(!noshape_ui::floating(), |d| d.bg(pal.table_header))
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
