@@ -67,11 +67,10 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 
 ## C. The mesher
 - **Coarse faces landed 06:44**: `3ea84b5e02`, `e975ab98df` (COARSE_SHA for the tickets). `agent/look-coarse` can go.
-- **NEWER STILL (11:45): the slow B-spline faces.** Clone mrest, on top of `4825c1fe19` **`8b588f1cab`** (124 mesher tests pass; clippy and the two counter-runs were still running at 11:47: `pball.clippy`, `pb4.log`, or `bash pball5.sh` again, about 6 min on a busy machine): 40 to 45 % less CPU on c2-surf-intro-examples 2,
+- **NEWER STILL (11:45): the slow B-spline faces.** Clone mrest, on top of `4825c1fe19` **`8b588f1cab`** (124 mesher tests pass; clippy 0; counter-run "a side left in" never ends, as it must; "rows for columns" not reported yet: `pb4.log`): 40 to 45 % less CPU on c2-surf-intro-examples 2,
   triangles and areas the same to the last digit. The search samples of a face made once as a grid (`Samples`, 50 -> 5 ms a round), first derivatives alone (`basis_slopes`, to the bit),
   numbered sides instead of hash maps (`Sides`, `Directed`), the area check's two lists at once (`Off`), triangles' middles kept over a swap, blocks before cells near the outline.
-  NOT in `agent/look-mesh2` yet: once clippy is 0, `git fetch /root/look-scratch/mrest`, move `agent/look-mesh2`, `agent/look-mesh-rest` and the detached worktree look-mesh-gate to it (look-kmac3 reads
-  the branch only when it starts, after `cuttime.finished`; check it hasn't), `touch -c` the changed files, and renew look-three's rest.tar only if its build hasn't begun.
+  Clippy 0 at 11:49; `agent/look-mesh2` = `agent/look-mesh-rest` = look-mesh-gate are on it, so look-kmac3 and the gate run it. look-three's rest.tar is still `4825c1fe19`'s (same meshes).
   Local timing without a kernel: `brepconv.py` (.brep -> text), `zz_file.rs`, `zzsync.sh`, `pz.sh`, stage timers `zzstage.py`; tests, clippy, counter-runs `pball5.sh`. What is left there: the
   whole first pass is wasted when the finished face then asks for finer edge steps (`coarse_steps` after, not before); stopping earlier would change meshes, so only after the gate.
 - **NEWEST (28 Dec 11:05), wins over what follows:** kmac2 (10:50) refused the stack `0d802a1454`: clippy (`chunks_exact` in mesh_repair.rs) and 6 slow bodies (display
