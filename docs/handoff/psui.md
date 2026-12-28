@@ -30,7 +30,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 10:33 UTC)
+## Newest (12-28 11:52 UTC)
+- **Queued:** psui-handoff 20e51e6b; the player's empty click d9689358 (psui-emptypx). **In its precheck:** the stack psui-verdrw (psui-next3, unit psui-land1). **Tests on ymini2:** psui-asm7 (psui-asx, asmix.log).
+- **New: psui-custcol = 0ab2029a48** (on psui-asm7, in psui-bom): APPEARANCE-CUSTOM-COLOR-DEAD, coded as live's two takes, not compiled; `app-core/src/custom_colors.rs`. Two questions at live2 (Update color, more than one row); hm1228-custclean says what Cancel does.
+
+## Before that (12-28 11:47 UTC)
+- **psui-rel QUEUED as 20e51e6b** (11:29, worktree psui-handoff's branch psui-rel): coverage 12 passed on the rebased tip, AGENT_API.md identical.
+- **psui-emptypx** (d968935881, worktree psui-bom): c409a3fb failed style_guard::typed_in_looks_only_become_fewer (three px(number) in empty_above); now plain numbers, the guard passes on it and on psui-rel, psui-verdrw and psui-asm7 (its own app-core test not run again; the queue runs it). Landing by unit psui-land2 from psui-bom (landst2.log); leave psui-bom on that branch until QUEUED. On main: tick PLAYER-EMPTY-PIXEL-NEW-LOOK, tell qa.
+- **Stack psui-verdrw** (b8629322b6, 41 commits on 20e51e6b): all green on ymini2 (every crate, clippy of the workspace, AGENT_API.md identical); landing by unit psui-land1 from psui-next3 (landst.log, in its precheck). New in it: Sheet properties disabled in a version (live2 11:02). Then ticks, notes and a report to the lead.
+- **psui-asm7** (94e00f3c03 on the stack, parked, no worktree now): solver test of live's eight Pin slot drags (hm1228-asm-turnpin2). Unit psui-asx runs asmix.sh 1 2 3 4 (asmix.log, already synced): 1 assembly, assembly-ui, model-data; 2 coverage → out/AGENT_API-asm.md, ops, model; 3 without fixes: a_part_on_a_pin_slot…, x_and_y_run_along… and an_assemblys_mass_field (overlay c) must be FAILED; 4 clippy. Green: check out in psui-bom, compare AGENT_API-asm.md with docs/, landst2.sh psui-bom psui-asm7; closes ASM-TURN-DRAG-ENDS-ELSEWHERE; the replays on spark then only confirm.
+- All of it on main by about 15:00 for 0.4.121. Run style_guard before each landing: it reads source only; compile a file holding `mod style_guard;` with `rustc +1.98.1 --test` (CARGO_MANIFEST_DIR = crates/app).
+- live2 11:09: Update all's toast and list confirmed twice; Hide/show filter: a "..." row while filtering, the list button moves the hit to the row's start (psui-hslist; repeat queued).
+
+## Before that (12-28 10:50 UTC)
+- **Landing again: psui-rel = d0a404bfd0** (rebased on main, AGENT_API.md regenerated on ymini2: only configuration, document, version of
+  drawing_replace_reference). Unit psui-land1, landst.log: read "QUEUED"/"END rc". Needed on main by ~15:00 for 0.4.121.
+- **psui-emptypx** (PLAYER-EMPTY-PIXEL-NEW-LOOK) lands alone from psui-bom: unit psui-land2, landst2.log. On main: tick, tell qa.
+- **The stack's tip is psui-verdrw** (contains psui-mix, psui-mass and the view-only drawing), checked out in psui-next3. Fixed since the red run:
+  Edit section left unchanged rewrote the cutting line's last digits (by reading; feel.rs now names the panel that fails); assembly-ui's
+  activate_explode_from_menu -> activate_explode_and_fit; unused import; a needless borrow in drawing's tests.rs (clippy).
+- 10:58: rel queued 6a0aecd5, emptypx queued c409a3fb, clippy of the stack clean, mix part 1 (docs, drawing-ui, ops) green.
+- (clip-1.log is the older clippy; psui-clip2 runs it again on the fixed code.) 10:52: two test compile errors fixed (feel.rs mouse events; ui_script.rs tests import), clip, mix and land2 started again.
+- **Runs:** unit psui-mix (mix.sh, all five parts, now packed from psui-next3; mix.log, "done part N, r X", "END rc"), without-fixes overlay made anew
+  (b has a_drawing_in_a_version_is_read too). Unit psui-clip (clippy of six crates on vibe2, clip.log, "CLIP-DONE").
+- **When green:** AGENT_API-mix.md from ymini2 into docs/, commit, rebase psui-verdrw on psui-rel (or main), landst.sh, tick, tell the lead.
+- Cylindrical drags: live2 confirmed (two takes) that only the end counts; ours does so already. Pin slot's path: takes playing.
+
+## Before that (12-28 10:33 UTC)
+- **10:40, part 1 of the stack: 285 drawing-ui tests green, 1 red:** a_tool_started_over_an_edit_panel… (feel.rs:1720 "nothing changed: nothing to
+  undo"; psui-cfgedit's f5013e2fe1): with nothing changed, `leave_hatch` (regions != opened) or the section's `changed` still commits.
+  Find which of the two, fix the app code. **psui-clip red:** an unused `use crate::document::TabContent` in
+  crates/assembly/src/assembly/analysis.rs (from cfgmass): remove it, then clip.sh again.
 - **On main:** psui-nested (c75e85e4). **In the land queue:** psui-tk2 (24c1e822) and psui-rel (7a0c0b55, running with tk2 in it).
 - **First chain (vt.log) read:** drawing-ui red only in an_edit_in_a_version (fixed by drwro); assembly-ui 360 green; asm0, evl0, ro0 red as
   wanted. evl, core, ps, drw0, ps0 never ran: they waited 20 min for vibe2's one build slot (8 waiting). So vt2-vt7, x1 and n3 are
@@ -201,47 +231,3 @@ docs/DECISIONS.md (read first; it wins over anything here).
   pick the rest."; "Finish and weld symbols stay on their edge when dragged."
 - psui-solver's note: "Dragging a part on a screw, rack or gear relation takes it all the way to the pointer."
 - UI-GLYPHS-IN-NO-FONT is look's (ticked). psui-turns is on main (9149c59fcf): update ASM-MATE-DRAG-433 for its s28.
-
-## 12-27 22:33
-- **ASM-TRIAD-RING-ANGLE solved (replay tool, not the app):** canvas 1673 x 886 centred at (1082.5, 519), pointer at whole pixels + half a pixel right and
-  up: triad5 s59 72.696 on paper, live 72.699 (as aimed 72.473); triaddrag s72 18.25 and triad2 s44 18.31, both snapped to 20 as live. In psui-dragpx
-  **8c9c84eace** (parked; `live_held_px` for instance and triad drags). Add hm1224-asm-triaddrag t1, triad2 t1, triad5 t1 to rp.lst; tick once replayed.
-- **Cylindrical past its limit, closed (live2 22:24: the turn is chance, the height isn't): psui-turns cec2d2e5d9 queued 22:31** (parked): new scenario field
-  `free_turns` (README): ours is turned to live's angle, height, tilt and axis compared. The three takes match fully on the stored replays (50, 37, 42 states).
-- Insert drop: live2's insdrop-thrice / -late takes aren't on main yet (22:32), so `live_defects` can't be added there; live2 has the text (relay 6839).
-
-## 12-27 22:21
-- **Order from the lead:** land each as it turns green, for the release AFTER 05:00: spline, cfgsel + blame, next4, then the solver. New runs go to ymini2 (ymini has five waiting); ymini2 is at its 150 GB limit: no new folders there.
-- **psui-stack** (parked, main + 15 commits, WITHOUT asm6) = **psui-land4** (next4 + cfgsel + blame, 8 commits) + **psui-land-spl** (spline, 7 commits); all rebased cleanly. Its checks run on ymini in s1's place (s1.log, "STARTED part 3 of the stack"): clippy green, then app-core, scene, assembly, model-core, model-data, ops, assembly-ui, drawing-ui; part 4 model, part-studio-ui. s1's END is rc 1 whatever happens (part 1's old clippy error): read "done part 3 / 4, r 0".
-- Both parts green: land psui-land-spl and psui-land4 from psui-next3 (land.sh as a unit), then tick PS-CONNECTOR-CURVED-SIDE-TURNS, PLANE-PICKED-VERTEX-RED (matrix cells to "="), DRW-SYMBOL-DRAG and MENU-ROW-MATE-MARK once rn4's replays are read.
-- n4 (next4) is green: its only red was ops' agent_api_reference_is_current, my source copy without docs/AGENT_API.md; all controls red as wanted, "left" green as wanted. The stack's copy has the file.
-- **psui-solver = 5cccc96030** (parked, on main): the solver's first step was never wrong. The TEST was: its mates lacked flip_primary, so the solver turned the part over before the first drag. Paper check da/ck.py: a part turned over about X gives all four traced misses (4.13, 49.03, 23.08, 18.38 px) exactly. Test fixed; dx1 and dx2 stopped. Its run is unit psui-v1 on ymini2 (v3.sh, v3run.sh, v1.log), in the folder psui-next4 there: solver tests, without point / turns (both must be red), assembly, clippy, assembly-ui, ops. Green: land from psui-bom.
-- psui-d1 is stopped: psui-dragpx is rebased without its solver commits once psui-solver is on main, then tested on ymini2.
-- Release notes of nx3b/key went to the lead with the 21:57 report.
-
-## Before (12-27 21:52)
-- **On main (40d5ce3b): psui-nx3b and psui-key**, so in the 05:00 release. Tickets ticked. vibe2's ~/agents/psui-bom deleted. The local worktree
-  psui-bom now has **psui-solver** checked out (next4 is only a branch, parked).
-- **psui-dragpx = 45003a8b99** (parked; in psui-next3; on asm6): the replay's press at live's pixel, the four lost commits of psui-replay, held hovers, and the
-  solver commits (drop them once psui-solver is on main). psui-d1 (d1.log) tests it on ymini after s1; then an app on spark, takes of rp.lst.
-  Close ASM-DRAG-ANGLE with it. Still open: drags past a slide limit (asm41-cylindrical, asm433-cyl-limits-*): live2 asked for second takes.
-- **Decided by the lead:** a box on a just-inserted part's first press after a mate's tick is live's fault; ours moves the part. live2 is asked (relay) to add
-  "live_defects" (from_step 30 / 31) to hm1227-asm-insdrop-thrice / -late; check it is there.
-- FILLET-RUNS-ON-AT-A-CORNER is core's. TAKE-BREAK-LINE-INDEX: replay hm1225-drw-breakdrag. skasm (relay 20:3x): if live places drw431-dim-frame-edge's
-  dimension only at Escape, that is ours to fix; live2 takes it again.
-
-## Before (12-27 20:08)
-- **psui-key = 95e8a6ede9** (reworked, parked): its test showed a second bug: from the view straight onto a part's or default
-  plane's row, the row stayed dark (the view's own "left" came after the row's enter). `hover_from_row` + `ui.row_hover`
-  (behaviors.rs). Unit psui-k2 (ymini2, k2.log) tests it, psui-landkey2 (landkey2.log) lands it from psui-bom by itself. Slot not
-  free by 21:15: send the lead the ticket's pid. k1 (ymini) still runs the old one's full suite: its one red is the known test.
-- **Stack rebased on it, all parked:** asm6 864e2d0bb7, spline 66bf81bb14, next4 98bf9b35b0, cfgsel 8a3b1dce0f, blame 231c915bba.
-  n4src and m6src hold the change. psui-n4 now starts after k2 (no longer after spark); psui-m6 after k1.
-- **rn4 (spark):** its folder had no step files, now 119 takes with steps and starts (incl. ring-plate, and the takes that waited
-  for psui-nx: cfg29, balloondrag, bomrows4, cfg-mass4, explode-missing, insert-esc, corner-cha …); 3 tickets, waits for ab5's app.
-- **Interference:** done for psui (16890cadab); green misses both overlaps; the lead checks 0.4.118 against the candidate.
-- **cfgsel:** live2's first repeat is void (empty assembly), the next runs; the old take: selected 1 until right after the tick, then 0.
-- **psui-key's real run (k2, ymini2) started 20:11**; the old key's suite ended: 1504 passed, 1 failed, the known new test.
-- **Lead 20:09:** leave vibe2 alone until bool's gate is through (about 21:00).
-- **Matrix:** PS-REGION-FIELD-PICKED-TINT is fixed since 12-03: set the region cell "field picked" to "=" with blame's two.
-- Assembly rows don't have psui-key's second bug (they light after a delay). Feature and instance rows and keys: asked, relay 19:33.
