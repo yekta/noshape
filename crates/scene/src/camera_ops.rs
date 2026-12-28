@@ -280,12 +280,11 @@ pub fn drawing_to_sheet(zoom: f64, center: [f64; 2], size: [f64; 2], local: [f64
     [center[0] + (local[0] - size[0] / 2.0) / zoom, center[1] - (local[1] - size[1] / 2.0) / zoom]
 }
 
-/// An assembly's Zoom to selection: the instances' box `lo..hi` framed as
-/// its bounding sphere in a `size` view.
+/// An assembly's Zoom to selection: the instances' box `lo..hi` as seen fills a `size` view, as Zoom to fit does (live
+/// asm-menu-zoom-to-selection s2).
 pub fn fit_instances(camera: &Camera, lo: DVec3, hi: DVec3, size: DVec2) -> Camera {
-    let aspect = if size.y > 0.0 { size.x / size.y } else { 1.0 };
     let mut to = *camera;
-    to.fit_sphere((lo + hi) * 0.5, ((hi - lo).length() * 0.5).max(1e-4), aspect);
+    fit_camera_to_box(&mut to, lo, hi, size, 0.0);
     to
 }
 
@@ -409,5 +408,20 @@ mod tests {
             assert!((top - 85.0).abs() <= 2.0 && (bottom - 1039.0).abs() <= 2.0, "{sheet_size:?}: frame {top}..{bottom}");
             assert!(((x0 + x1) / 2.0 - center[0]).abs() < 1e-9);
         }
+    }
+}
+
+#[cfg(test)]
+mod fit_instances_tests {
+    use super::*;
+
+    /// Live asm-menu-zoom-to-selection s2: a 20 x 20 x 10 mm part in the Trimetric view fills it 23.437 mm high.
+    #[test]
+    fn a_part_fills_the_view_as_seen() {
+        let (lo, hi) = (DVec3::new(0.01, 0.0, 0.0), DVec3::new(0.03, 0.02, 0.01));
+        let to = fit_instances(&Camera::default(), lo, hi, DVec2::new(1673.0, 886.0));
+        let height = 2e3 * to.distance * (to.fov_y * 0.5).tan();
+        assert!((height - 23.437).abs() < 0.001, "{height} mm");
+        assert!(to.target.distance((lo + hi) * 0.5) < 1e-9, "centred on it: {:?}", to.target);
     }
 }
