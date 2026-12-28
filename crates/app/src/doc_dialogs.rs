@@ -366,6 +366,8 @@ impl Render for WorkspaceUnits {
         use noshape_units::{AngleUnit, LENGTH_UNITS_SHOWN, OTHER_UNITS, OTHER_UNITS_SHOWN};
         let pal = p();
         let d = self.draft;
+        // New's larger "Display decimals" ends inside its own field.
+        let (unit_w, decimals_w) = if noshape_ui::floating() { (200., 110.) } else { (210., 100.) };
         // Live: each quantity has its own Display decimals list (Length 6
         // options, Linear acceleration / Angle / Angular velocity 7, Mass and
         // Moment 8, the rest 9).
@@ -380,16 +382,16 @@ impl Render for WorkspaceUnits {
             if g == 0 {
                 let lu = LENGTH_UNITS_SHOWN.iter().position(|u| *u == d.length).unwrap_or(0);
                 let (dl, dc) = dec(d.length_precision, d.length.display_decimals());
-                let unit = self.select("Length default unit".into(), 210., LENGTH_UNITS_SHOWN.iter().map(|u| u.name().to_string()).collect(), lu, |p, i| p.length = LENGTH_UNITS_SHOWN[i], cx);
-                let decimals = self.select("Length display decimals".into(), 100., dl, dc, |p, i| p.length_precision = i as u8, cx);
+                let unit = self.select("Length default unit".into(), unit_w, LENGTH_UNITS_SHOWN.iter().map(|u| u.name().to_string()).collect(), lu, |p, i| p.length = LENGTH_UNITS_SHOWN[i], cx);
+                let decimals = self.select("Length display decimals".into(), decimals_w, dl, dc, |p, i| p.length_precision = i as u8, cx);
                 groups[0].push(self.row("wu-row-length", "Length default unit".into(), unit, decimals));
                 labels[0].push("Length default unit".into());
             }
             if g == 1 {
                 let au = AngleUnit::ALL.iter().position(|u| *u == d.angle).unwrap_or(0);
                 let (al, ac) = dec(d.angle_precision, 7);
-                let unit = self.select("Angle default unit".into(), 210., AngleUnit::ALL.iter().map(|u| u.name().to_string()).collect(), au, |p, i| p.angle = AngleUnit::ALL[i], cx);
-                let decimals = self.select("Angle display decimals".into(), 100., al, ac, |p, i| p.angle_precision = i as u8, cx);
+                let unit = self.select("Angle default unit".into(), unit_w, AngleUnit::ALL.iter().map(|u| u.name().to_string()).collect(), au, |p, i| p.angle = AngleUnit::ALL[i], cx);
+                let decimals = self.select("Angle display decimals".into(), decimals_w, al, ac, |p, i| p.angle_precision = i as u8, cx);
                 groups[1].push(self.row("wu-row-angle", "Angle default unit".into(), unit, decimals));
                 labels[1].push("Angle default unit".into());
             }
@@ -397,8 +399,8 @@ impl Render for WorkspaceUnits {
                 let (dl, dc) = dec(d.other[k].1, OTHER_DECIMALS[k]);
                 let shown = OTHER_UNITS_SHOWN[k];
                 let at = shown.iter().position(|&i| i == d.other[k].0).unwrap_or(0);
-                let unit = self.select(format!("{label} default unit"), 210., shown.iter().map(|&i| names[i as usize].to_string()).collect(), at, move |p, i| p.other[k].0 = shown[i], cx);
-                let decimals = self.select(format!("{label} display decimals"), 100., dl, dc, move |p, i| p.other[k].1 = i as u8, cx);
+                let unit = self.select(format!("{label} default unit"), unit_w, shown.iter().map(|&i| names[i as usize].to_string()).collect(), at, move |p, i| p.other[k].0 = shown[i], cx);
+                let decimals = self.select(format!("{label} display decimals"), decimals_w, dl, dc, move |p, i| p.other[k].1 = i as u8, cx);
                 let key: &'static str = ["wu-r0", "wu-r1", "wu-r2", "wu-r3", "wu-r4", "wu-r5", "wu-r6", "wu-r7", "wu-r8"][k];
                 groups[*group as usize].push(self.row(key, format!("{label} default unit"), unit, decimals));
                 labels[*group as usize].push(format!("{label} default unit"));
