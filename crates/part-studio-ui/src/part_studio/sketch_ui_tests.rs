@@ -17744,6 +17744,56 @@ fn a_click_on_a_splines_end_takes_it_over_its_handles_tip(cx: &mut TestAppContex
     }
 }
 
+/// Live2 hm1218-armdrag2-e5 s31, -f5: a five-point spline clicked 8 px beside its start handle, on the curve, takes the
+/// handle, after a hover there too.
+#[gpui::test]
+fn a_click_beside_a_five_point_splines_handle_takes_the_handle(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "spline-five", Tool::Spline);
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let live = |x: f64, y: f64| (DVec2::new(x, y) - DVec2::new(30.0, 25.0)) * (wpp / 0.276);
+    for q in [live(10.0, 20.0), live(20.0, 30.0), live(30.0, 20.0), live(40.0, 30.0), live(50.0, 20.0)] {
+        let p = on_screen(cx, &view, q);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["enter", "escape", "escape"]);
+    draw(cx, window);
+    let start = live(10.0, 20.0);
+    let (arm, tip) = cx.update(|cx| {
+        let sk = &view.read(cx).sketch_data(cx).unwrap().sketch;
+        let from_start = |a: noshape_sketch::EntityId| sk.endpoints(a).and_then(|(s, _)| sk.point(s)).map_or(f64::MAX, |s| (s - start).length());
+        let arms = sk.entities().filter(|e| sk.is_spline_arm(e.id)).map(|e| e.id);
+        let arm = arms.min_by(|a, b| from_start(*a).total_cmp(&from_start(*b))).expect("the start arm");
+        (arm, sk.point(sk.endpoints(arm).unwrap().1).unwrap())
+    });
+    assert!((tip - live(13.499, 25.9)).length() < 2.0 * wpp, "the tip at {tip}, live's {}", live(13.499, 25.9));
+    let at = on_screen(cx, &view, live(15.0, 27.679));
+    let spline_pick = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let spline = v.sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::FitSpline).map(|e| e.id).expect("the spline");
+        v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: spline.0 }).first().copied()
+    });
+    for hover in [false, true] {
+        if hover {
+            cx.update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    let vp = v.viewport.clone();
+                    vp.update(cx, |vp, _| vp.place_pointer(at));
+                    v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+                    v.on_viewport_event(&vp, &ViewportEvent::Hover(spline_pick), w, cx);
+                });
+            })
+            .unwrap();
+            draw(cx, window);
+        }
+        click(cx, window, &view, (at.x, at.y));
+        let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+        assert_eq!(selected, vec![arm], "hovered first {hover}");
+        keys(cx, window, &["escape"]);
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection.clear()));
+    }
+}
+
 /// Live2 jj3/jj4 (ev1214-session-sketch-2 s96): live has no tip entity: a click at a spline's end handle tip, or up to
 /// 10 px left of it, takes the arm over the curve beside it; 13 px left, the spline.
 #[gpui::test]
