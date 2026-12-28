@@ -2,38 +2,42 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 12:20 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 12:42 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 12:20 UTC)
+## RESUME HERE (12-28 12:42 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-A. FIRST: CORE'S FILLET CHANGE b8c64f538f (parked/core-all3, not split; core's handover by 13:00, relay) ON MAIN, WITHOUT THE STACK; on main by ~15:00 for
-   0.4.121, else tell the lead at once and it goes into 0.4.122 (never shorten the gate). Gate copy aae7c293a2 (tag bool-main3-gate) = main 09129003a6 + b8c64f538f.
-   Units: bool-mcb builds cli-mc (that) and cli-mb (main 09129003a6) on vibe2 -> c2/mc/build.out "MCB END"; bool-mc (c2/mc/gate.sh, remote trim/mc.sh) then
-   queues a ticket a part: walk (242 documents), edge, face, cham (820 picks), times0-2 -> c2/mc/gate.out "MC END", c2/mc/<part>.log. The FIRST TICKET'S pid is
-   written to c2/mc/tickets ("TICKET walk pid n"; the file in ~/.slot-q ends in that number); not queued yet when this was written: at 12:20 cli-mc was still building. Differences go
-   into the relay file for core, land when all is green. cli-all3 / c2/all3 (on the stack) and bool-corn are stopped and replaced.
-A2. THE SHELL STACK GOES INTO 0.4.122 (the lead 12:18). Branch bool-stackland = parked/bool-stackland ee033c8868 (gate code was 66397e57b9). Its Rust tests on ymini2
-   (c2/stk/mg/{shell,kernel}.1.log): brep green, clippy clean, kernel 812 passed, 3 FAILED, to mend first:
-   a) a_cup_with_a_hose_too_bent_for_its_wall_shells, a_cup_with_a_bent_hose_has_lives_faces (fold-hose-fillet at 2.5 mm: 5,814.7069 mm3 and 40 faces for 5,846.355 and
-      30; x86 the same, c2/stk/red/d25.txt, 188 s on core 15). CAUSE FOUND: 517d3d5ab1 (shell_sheets.cpp by_a_fold, near "with room"): sealed-off cells no curling face
-      bounds are kept without asking has_room: cells of 24.387 and 7.197 mm3 stay hollow. Live takes out only the 7.197 one. MEND to try: that exemption
-      only for a part none of whose faces curls (K.curls), or a better rule; the pockets it was written for must stay (test
-      a_plate_open_at_a_round_notch_keeps_its_shallow_pockets_hollow, 38,649.7768). Not built yet. Don't change expected numbers: they are live's.
-   b) a_bent_pipe_open_at_both_ends_has_a_wall_along_each_side: "shell failed" (test and mend 325d802f92 are the stack's). Cause open, x86 not checked.
-   THEN, in this order: the full kernel suite green on x86 AND the Mac, only then the stack's gate again (c2/ss2/gate; cli-stack is deleted on vibe2: build
-   anew, st-build.sh), with the two hose cups and the bent pipe open at both ends ADDED to the walk. Answer the lead: is 517d3d5ab1 what makes Shell hollow
-   the block behind the thin bar (release note moved to 0.4.122), or is that on main already without the stack?
-   Old gate's results: walk 0 lost, cli-draft-hang2 Shell 1 right, cli-delete-gpf Shell 5 improved (159,347.07 -> 157,783.15); pout stopped at 1,184 of 1,576
-   (vibe2 trim/pp-stpout-part.jsonl), pin and times never ran. All three tickets are withdrawn.
-   SLOWER SHELLS (DECISIONS 178a790388, 83d44a4a7e: every made-up inward one where the new builder gives up and the old builds the same right body, at most 1 s
-   and 50 %; a real document, another body or cause holds the landing): the ticket's nine, and to ADD to SHELL-GIVE-UP-SOONER, in turns: neck_03_i1 1.90 -> 2.21,
-   neck_11_i1 1.74 -> 2.09, neck_11_i2 1.97 -> 2.40, neck_09_i2 2.25 -> 2.71 (this one gives up with "no cavity at the opening"). go4 -> ss2/rule4.tsv "GO4 END";
-   `python3 c2/ss2/slowrow.py` lists the rest. After landing send qa all the names, tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes;
-   SHELL-INWARD-WALL-STOPS-SHORT by name for qa; neck-to-a-folding-block 0, 2, 5; documents whose volume changes. Then delete /root/tmp/bool/{cli-stack,wk}.
-A3. SHELL-GIVE-UP-SOONER, started: local branch bool-sooner a716ff33a9 (thin walls looked for before thick ones) and, uncommitted, c2/ss2/soon/crates/kernel/cpp (too_thin
-   stops at its first point); driver vb/ws.soon. Same bodies on 4 rows; the sheets give up in 0.27-0.44 s for 0.55-0.78. neck_09_i2 gains nothing. For 0.4.122.
-   bool-coreg stands detached on 8ff7df4a1f: spark's bool-lsp copies the worktree when it tries again; leave it there until "LSP END".
+A. LEAD'S PLAN (12:28): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first; if only one fits, core's.
+   CORE'S GATE, armed, NOTHING QUEUED: core's final sha comes ~15:30 in the relay file core-to-bool-1228.md, with an environment variable that prints a line where
+   the changed place runs. Not b8c64f538f, not 1902c847ff. Then ONE command: bash c2/mc/again.sh <sha> (merges it onto main 09129003a6 in bool-newton, which must
+   be clean; prints how many of main's own commits it brings along: 0 wanted). It starts bool-mcb2 (vibe2 program, c2/mc/build.out "MCB END"), bool-mc
+   (c2/mc/gate.sh: tickets pair1 = 242 documents + own chamfer picks, pair2 = own edge + face picks, times0-2 alone; gate.out "MC END"; ticket pids in
+   c2/mc/tickets) and bool-macg (ymini2: the public picks, 400 chamfer, 800 edge, 804 face; c2/mc/mac/gate.out "MACG END"). None of it has run yet, only bash -n.
+   Send the lead pair1's ticket pid as soon as it is queued. After 17:40 ymini may take a part of the Mac's picks (both sides on one machine).
+   Baselines building now: vibe2 unit bool-mcb -> c2/mc/base.out "BASE END" (holds vibe2's build slot since 12:35; then leave the slot free, design's 0.4.121
+   check); ymini2 unit bool-macb -> c2/mc/mac/mb.out "PUT END mb <sha> 0". gate.sh needs cli-mb of 09129003a6 in trim/binaries.
+   core's changed place + dock's "USB Pencere R" (253 ms in v0.4.120) and "Kapak Alt R" (156 ms) by name in the times. Tell core keepvert goes with bool-sewn's gate.
+A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = afa63d60e0. THE THREE RED TESTS ARE MENDED in the drivers, Rust tests still to come:
+   (1) hose cups: 517d3d5ab1's exemption was too wide; now shallow sealed cells are hollowed only where no kept offset runs back over itself IN PART (Folds with
+   strips); one that folds as a whole (0 strips) doesn't count. fold-hose-fillet: 2.5 mm 30 faces, 5,846.2908 mm3 (142 s on core 15); 1.4 mm 41 faces (with the
+   first form of the rule). Private b64c8b4edacba88f keeps its two pockets, 43,184.7206 mm3 (exempting only parts without any curling face lost them).
+   (2) bent pipe: MAIN FAILS TOO (0.07 s); 325d802f92 never worked: the two walls touch nowhere and were put in one shell, which OCCT calls invalid. by_smooth now
+   makes a solid of each connected piece, refuses walls that cross (section of their offsets) or fill the part: half the pipe's volume, path smooth, 0.5 s; an
+   off-centre bore (0.5 mm) builds, one whose walls overlap (1.2 mm) is refused (then the slabs run on, over 12 s; not timed to the end).
+   RUNNING from bool-soon (detached at afa63d60e0, leave it): bool-x86 -> c2/stk/x86/all.out "X86 END" (vibe2, waits for the build slot), bool-mact ->
+   c2/stk/mg/all.out "MACT END" (ymini2, behind core's). Both must be green BEFORE any gate step. Checks on core 15: bool-hosec -> c2/stk/red/hosec.out
+   "HOSEC END" (wanted 30, any, 41, 33 faces), bool-corp -> c2/stk/red/corp.out "CORP END" (211 private Shells with vb/ws.redc; parts with sealed cells or
+   several walls are followed by the old stack st6 and main gg: any difference is to be judged by points). Empty rows there are errors, compare with main.
+   THEN the gate straight behind core's (c2/ss2/gate; cli-stack anew with st-build.sh, stg.sh compares with cli-seal), with the two hose cups and the bent pipe
+   ADDED to the walk; clippy; rebase; land. After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes;
+   SHELL-INWARD-WALL-STOPS-SHORT by name for qa; neck-to-a-folding-block 0, 2, 5; the slower ones by name; documents whose volume changes; send qa the slow cases.
+   Thin bar: answered, it is on main since 8211f56214; the lead has the note back in 0.4.121.
+A3. SLOW MADE-UP SHELLS (GO4 END: 1,232 rows, c2/ss2/slowrow.py). Same body, over 20 % and 0.1 s: the nine and neck_03_i1, neck_09_i2 (ruled, DECISIONS 178a790388,
+   83d44a4a7e; also neck_11_i1/_i2) and NEW: three-blocks_09/16/21_i2 (inward: ruling if under 1 s and 50 %), plate-with-rounded-hole_00_i2 (0.05 s in turns: fine)
+   and OUTWARD three-blocks_02/05/26/27_o2, NOT COVERED: 02_o2 in turns 3.98 -> 5.74 s, same body. Unit bool-turns -> c2/ss2/tb.out "TURNS END" times all eight
+   with main (gg), the mended stack (redc) and "give up sooner" (soon), two rounds. Find what the outward ones spend, mend it or tell the lead the numbers.
+   Idea: put bool-sooner (a716ff33a9 + uncommitted c2/ss2/soon/crates/kernel/cpp/shell_sheets.cpp, driver vb/ws.soon, two small changes) into the stack
+   before its gate starts, so one gate does both. All names go into SHELL-GIVE-UP-SOONER, the slower formerly wrong bodies too.
 B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
    sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
    main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).

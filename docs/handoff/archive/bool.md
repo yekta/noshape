@@ -8260,3 +8260,31 @@ A2. CORE'S FILLET CHANGE b8c64f538f (parked/core-all3, not split; core's handove
    gate.out "ALL3 END", <part>.log. Gate copy 8ca61144a7 (tag bool-all3-gate) = 66397e57b9 + core's; builds cli-all3 after CLIP END, queues once the Shell
    gate's times runs. Parts: walk (all 231 documents and the private ones), edge, face, cham (820 chamfer picks), times0-2, against cli-stack. No corpora: its
    boolean.cpp part is only Enclose and fused_once. Differences go into the relay file for core. bool-corn (core-corners) is stopped: core-all3 holds it whole.
+## Taken out of the handoff 12-28 12:42 UTC (finished or replaced)
+A. FIRST: CORE'S FILLET CHANGE b8c64f538f (parked/core-all3, not split; core's handover by 13:00, relay) ON MAIN, WITHOUT THE STACK; on main by ~15:00 for
+   0.4.121, else tell the lead at once and it goes into 0.4.122 (never shorten the gate). Gate copy aae7c293a2 (tag bool-main3-gate) = main 09129003a6 + b8c64f538f.
+   Units: bool-mcb builds cli-mc (that) and cli-mb (main 09129003a6) on vibe2 -> c2/mc/build.out "MCB END"; bool-mc (c2/mc/gate.sh, remote trim/mc.sh) then
+   queues a ticket a part: walk (242 documents), edge, face, cham (820 picks), times0-2 -> c2/mc/gate.out "MC END", c2/mc/<part>.log. The FIRST TICKET'S pid is
+   written to c2/mc/tickets ("TICKET walk pid n"; the file in ~/.slot-q ends in that number); not queued yet when this was written: at 12:20 cli-mc was still building. Differences go
+   into the relay file for core, land when all is green. cli-all3 / c2/all3 (on the stack) and bool-corn are stopped and replaced.
+A2. THE SHELL STACK GOES INTO 0.4.122 (the lead 12:18). Branch bool-stackland = parked/bool-stackland ee033c8868 (gate code was 66397e57b9). Its Rust tests on ymini2
+   (c2/stk/mg/{shell,kernel}.1.log): brep green, clippy clean, kernel 812 passed, 3 FAILED, to mend first:
+   a) a_cup_with_a_hose_too_bent_for_its_wall_shells, a_cup_with_a_bent_hose_has_lives_faces (fold-hose-fillet at 2.5 mm: 5,814.7069 mm3 and 40 faces for 5,846.355 and
+      30; x86 the same, c2/stk/red/d25.txt, 188 s on core 15). CAUSE FOUND: 517d3d5ab1 (shell_sheets.cpp by_a_fold, near "with room"): sealed-off cells no curling face
+      bounds are kept without asking has_room: cells of 24.387 and 7.197 mm3 stay hollow. Live takes out only the 7.197 one. MEND to try: that exemption
+      only for a part none of whose faces curls (K.curls), or a better rule; the pockets it was written for must stay (test
+      a_plate_open_at_a_round_notch_keeps_its_shallow_pockets_hollow, 38,649.7768). Not built yet. Don't change expected numbers: they are live's.
+   b) a_bent_pipe_open_at_both_ends_has_a_wall_along_each_side: "shell failed" (test and mend 325d802f92 are the stack's). Cause open, x86 not checked.
+   THEN, in this order: the full kernel suite green on x86 AND the Mac, only then the stack's gate again (c2/ss2/gate; cli-stack is deleted on vibe2: build
+   anew, st-build.sh), with the two hose cups and the bent pipe open at both ends ADDED to the walk. Answer the lead: is 517d3d5ab1 what makes Shell hollow
+   the block behind the thin bar (release note moved to 0.4.122), or is that on main already without the stack?
+   Old gate's results: walk 0 lost, cli-draft-hang2 Shell 1 right, cli-delete-gpf Shell 5 improved (159,347.07 -> 157,783.15); pout stopped at 1,184 of 1,576
+   (vibe2 trim/pp-stpout-part.jsonl), pin and times never ran. All three tickets are withdrawn.
+   SLOWER SHELLS (DECISIONS 178a790388, 83d44a4a7e: every made-up inward one where the new builder gives up and the old builds the same right body, at most 1 s
+   and 50 %; a real document, another body or cause holds the landing): the ticket's nine, and to ADD to SHELL-GIVE-UP-SOONER, in turns: neck_03_i1 1.90 -> 2.21,
+   neck_11_i1 1.74 -> 2.09, neck_11_i2 1.97 -> 2.40, neck_09_i2 2.25 -> 2.71 (this one gives up with "no cavity at the opening"). go4 -> ss2/rule4.tsv "GO4 END";
+   `python3 c2/ss2/slowrow.py` lists the rest. After landing send qa all the names, tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes;
+   SHELL-INWARD-WALL-STOPS-SHORT by name for qa; neck-to-a-folding-block 0, 2, 5; documents whose volume changes. Then delete /root/tmp/bool/{cli-stack,wk}.
+A3. SHELL-GIVE-UP-SOONER, started: local branch bool-sooner a716ff33a9 (thin walls looked for before thick ones) and, uncommitted, c2/ss2/soon/crates/kernel/cpp (too_thin
+   stops at its first point); driver vb/ws.soon. Same bodies on 4 rows; the sheets give up in 0.27-0.44 s for 0.55-0.78. neck_09_i2 gains nothing. For 0.4.122.
+   bool-coreg stands detached on 8ff7df4a1f: spark's bool-lsp copies the worktree when it tries again; leave it there until "LSP END".
