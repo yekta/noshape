@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 00:26)
+# QA handoff (agent qa; current state only, updated 2026-12-28 01:42)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,22 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-28 00:26 UTC)
+## RESUME HERE (2026-12-28 01:42 UTC)
 
-**No HOLD line any more** (out at 00:23, 73e9ebdc64: bool's gate green, dock and AppleWatchDock bodies as 5aeafcf4's). Not a GO: that is the verdict, to the lead by 04:00; release at 05:00.
-1. **v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06**, CI run 52191046776. Anything that could hold goes to the lead at once with recording and step: a fix after 03:00 misses 05:00.
-   **State to the lead at 02:00** (green, red, left; an alert comes 01:57). A recording's miss counts only if live and v0.4.118 agree and v0.4.120 doesn't.
-2. **Running, as local units; results are alerts in /tmp/lead/qa-alerts** (bin/nextalert.sh waits for the next one, place in compat/alert.pos):
-   - qa-takes120b, spark: 7 tickets, app main8a590b2d there; order a (2), b (3), unpl (2), end about 03:20; suites/main1224/8a590b2d-n120-{a,b,unpl}.txt, misses on main4a5f765c in ...-vs4a5f.txt.
-     New tickets for misses: numbers to the lead, who lets tickets in (~/.slot-aside-first). The two unplayed parts may stay "not measured".
-   - qa-pre0500b-old3, spark, after those: the 18 of bcc8848a's 159 recordings that miss live (suites/main1224/bcc8848a-pre0500b.txt), on the held build.
-   - qa-vibe120, vibe2, since 00:20: app and CLI (compat/on0500.log), private times light and heavy in turns with v0.4.118 (processor time where close), xtpass.sh, recordings arcs + rest.
-     bool repeats c2-extension-spring there, one ticket at a time behind mine.
-   - qa-macli120: macOS CLI, ticket 1798415796.80454 on ymini, waits behind core-rimseam. Then qa-maca120 (ymini: features of 253 documents, fillet picks, timing rows) and
-     qa-macb120 (ymini2: 844 Shell picks Ok before, shapes, knurls, then the 820 that fail in both, 33-minute tickets until 03:45; macpicks/n120-{ok,rest}.txt).
-   Not started: sparkpicks.sh, cand1225.sh. sparktakes.sh copies against takes-bcc8848a-pre0500b/src on spark: keep that folder. Never edit a script in place while it runs (write a new file, mv).
-3. Shapes compare with shapes/0.4.118-h (6f548acc's walks, same part-making code). Splits by a round face may cut further than in v0.4.118 (skasm 78642c30e6): a changed document
-   goes to skasm and the lead with feature and both volumes; Ok -> Error or a lost part holds.
+**v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06.** Verdict (GO/HOLD) to the lead by 04:00, release 05:00. Nothing holds it now. Draft: /root/qa-scratch/compat/verdict-0500-draft.md (all results so far are in it).
+**ymini IS CLOSED UNTIL 17:40 UTC (user, 01:38): no ssh, runs, copies, messages there; its tunnel is shut. Everything for a Mac goes to ymini2, also the install and update test.** Before 15:45: cut-auto.sh's timers
+(qa-cut-1545, -1650) start cand1223.sh, whose line 41 (featspeed.sh) uses ymini: point it to ymini2 or stop the two timers.
+1. **Green:** features of 253 public documents, 18,168 bodies, 42 single fillets, 2,471 fillet and Shell picks (0 lost; 3 shape changes looked at by facediff), 1,664 Shell picks (1 Error -> Ok, none slower), knurls 7 of 7, split names,
+   191 saved assemblies, drawing loop, real pointer, light private documents (times and parts), timing rows 5 of 12 on ymini before it closed (hunting-knife, impeller-loft, extension-spring, britatap, workshop-loft: ratios 0.94-1.00).
+   Expected difference: private folded_foam's Enclose (DECISIONS 01:19). If another private Enclose gains a part or gets slower: export the body from both versions first; a hold only if the old export was closed with the right volume.
+2. **Running (local units, results in /tmp/lead/qa-alerts; bin/nextalert.sh waits for the next, place in compat/alert.pos):**
+   - qa-vibe120c, vibe2: heavy private times (compat/priv0500-8a590b2d-heavy.txt), then recordings on0500.ord; ends VIBE120-DONE. qa-privbodies: parts of the heavy private documents after them (compat/privbodies-8a590b2d-heavy.txt).
+   - qa-pickagain3, ymini2, ticket 1798422048.54419: the 7 rows left, core's loft pick, the 17 slower fillet picks, the spring's Shell at -12.2578, faces of the changed shapes; by processor time -> compat/mac3-8a590b2d.txt/.sum.
+     For "wall only" nothing to do; SLOWER on processor time twice -> the lead.
+   - qa-takes120c, spark: group a's 32 misses on the held build (ticket 2041175) -> suites/main1224/8a590b2d-n120-a-vs4a5f.txt; group b in 3 parts (6657, 7002, 9041), each part's misses at once on the held build: the alert names the
+     new ticket's number, send it to the lead, who puts it first; -> 8a590b2d-n120-b{1,2,3}-vs4a5f.txt, TAKES120-AB-DONE. Then the unplayed 67 (25988, 27514; after the verdict, for tickets; a crash, lost data or a wrong result at once) and the 18 of pre0500b.
+     WORSE there (live and the held build agree, the candidate doesn't) -> play again; worse twice -> the lead at once with recording and step. Not sorted by 04:00 = open, named to the lead, who would rather cut an hour later than guess.
+   - bool: c2-extension-spring (even so far) and motor-mount-jack (73 faces also in v0.4.118: no hold). CI: only Windows Test 1 was left at 01:22.
+3. **By hand:** letting go of a dragged corner on a Mac (within 20 % or 0.1 s; not on ymini). After the release: tickets for the misses of group a that both versions have (none of them is in TICKETS but sk550-trim-b-top, dd458-redundant-dup, us201-tangent-circle, hm1224-ses-arcprofile).
 4. **Real pointer:** vibe2 `~/keep/qa/xt/xtpass.sh <app under ~/keep/qa/apps>` as a user unit (5 min; rows, draw, toolslow against v0.4.118 and the held build; tried 22:56). Draft verdict compat/verdict-0500-draft.md.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
    no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
