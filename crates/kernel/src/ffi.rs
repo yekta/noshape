@@ -623,6 +623,8 @@ pub(crate) mod ffi {
         ) -> Result<UniquePtr<OcShape>>;
         fn make_face_from_wire(wire: &OcShape, only_plane: bool) -> Result<UniquePtr<OcShape>>;
         fn make_face_on(on: &OcShape, wire: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn faces_wound_right(s: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn hole_wires_restarted(s: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn edge_on_face(edge: &OcShape, face: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn make_edge_on(on: &OcShape, pts: &[f64]) -> Result<UniquePtr<OcShape>>;
         fn face_with_edge_replaced(on: &OcShape, old: &OcShape, edges: &OcShapeList) -> Result<UniquePtr<OcShape>>;
