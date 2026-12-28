@@ -639,11 +639,13 @@
    "do": "click",
    "on": {
     "tool": "Fillet"
-   }
+   },
+   "quick": true
   },
   {
    "do": "wait",
-   "until": "dialog"
+   "until": "dialog",
+   "quick": true
   },
   {
    "do": "wait",
@@ -655,7 +657,8 @@
    "do": "click",
    "on": {
     "field": "Radius"
-   }
+   },
+   "quick": true
   },
   {
    "do": "wait",
@@ -665,7 +668,8 @@
   },
   {
    "do": "key",
-   "key": "mod+a"
+   "key": "mod+a",
+   "quick": true
   },
   {
    "do": "wait",
