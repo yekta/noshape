@@ -3767,7 +3767,7 @@ fn a_callouts_number_changes_when_its_arrow_is_let_go(cx: &mut TestAppContext) {
     cx.update(|cx| editor.update(cx, |e, cx| {
         let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
         let view = e.view_named("Front").expect("a Front view");
-        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None, config: None };
         e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [200.0, 190.0])));
         e.selection.clear();
         e.set_tool(Tool::Balloon { anchor: None }, cx);

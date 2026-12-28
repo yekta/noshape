@@ -7554,6 +7554,7 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
             for (flip, z) in [(true, -0.03), (false, 0.03), (true, -0.03)] {
                 v.step_edit.as_mut().unwrap().flip = flip;
                 assert!((v.step_from_edit(cx).unwrap().translation[2] - z).abs() < 1e-12, "flip {flip}");
+                assert!(v.step_arrow_dir(cx).unwrap().abs_diff_eq(glam::DVec3::Z * z.signum(), 1e-9), "the arrow along the move, flip {flip}");
             }
             v.accept_step_edit(cx);
             let stored = v.assembly(cx).unwrap().exploded_views[0].steps[0].clone();
