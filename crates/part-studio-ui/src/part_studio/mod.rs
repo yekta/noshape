@@ -9608,6 +9608,9 @@ impl Render for PartStudioView {
         } else {
             self.repair_view = None;
         }
+        // The Repair panel's graphics stand at its right side.
+        let right = self.repair_view.is_none();
+        self.viewport.update(cx, |v, _| v.draw_on_at(Edges { right, ..Edges::all(true) }));
         // What GPUI still draws that follows the camera (perf: otherwise camera
         // moves are only presented): the sketch's boxes, glyphs and counts
         // (not its dimension labels at rest or its name), shown dimensions,
@@ -10187,12 +10190,11 @@ impl Render for PartStudioView {
                                 None => this.ui.rollback_held.set(false),
                             }))
                             .child(self.viewport.clone())
-                            .children(noshape_ui::view_shade())
                             // Under the dialogs and the list toggle, as live.
                             .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
                             .map(|d| {
                                 let marks = slices.underlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full());
-                                if noshape_ui::floating() { d.child(div().absolute().inset_0().overflow_hidden().child(marks)) } else { d.child(marks) }
+                                if noshape_ui::floating() { d.child(noshape_ui::view_marks(marks)) } else { d.child(marks) }
                             })
                             .children(self.render_dialog_layer())
                             // Text fields stay out of the cached slices (qa4). Over the view cube and the right strip

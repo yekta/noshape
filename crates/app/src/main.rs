@@ -45,6 +45,8 @@ mod notification_job_tests;
 #[cfg(test)]
 mod tab_manager_tests;
 #[cfg(test)]
+mod view_under_bar_tests;
+#[cfg(test)]
 mod workspace_tests;
 mod cli_mode;
 mod live_server;

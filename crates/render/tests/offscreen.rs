@@ -3321,3 +3321,54 @@ fn black_ink_is_light_beside_the_paper_of_a_dark_desk() {
     let red = colour(&scene, -0.005, 0.007);
     assert!(red[0] > 200 && red[1] < 40, "a colour of its own stays: {red:?}");
 }
+
+/// A margin (`Style::margin`) only draws more round the view: the view's pixels and picks stay as they are without one,
+/// and a part that runs over the view's edge goes on in it (user 12-28: a part cut off below the toolbar).
+#[test]
+fn a_margin_draws_on_round_the_view_and_leaves_the_view_as_it_is() {
+    use noshape_render::overlay::{Overlay, WorldFill};
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let mut scene = Scene::default();
+    let (lo, hi) = ([-0.05, -0.03, -0.03], [0.05, 0.03, 0.03]);
+    scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh(lo, hi, 1)))).with_color([0.45, 0.6, 0.75, 1.0]));
+    scene.instances.push(Instance::new(Drawable::Lines(r.upload_lines(&primitives::box_edges(lo, hi, 10, 1.5)))).with_color([0.02, 0.02, 0.03, 1.0]));
+    scene.set_state(2, state::SELECTED);
+    scene.set_state(12, state::HOVER);
+    scene.clip = Some(ClipPlane::new(glam::Vec3::X, 0.02));
+    let square = [[0.0, -0.02], [0.05, -0.02], [0.05, 0.02], [0.0, 0.02]].map(|[y, z]| glam::DVec3::new(0.03, y, z)).to_vec();
+    let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None };
+    let (w, h) = (400u32, 300u32);
+    let margin = Margin { left: 38, top: 50, right: 6, bottom: 20 };
+    let (pw, ph) = margin.picture(w, h);
+    let paper = [0.9, 0.9, 0.9, 1.0];
+    let plain = Style { background_top: paper, background_bottom: paper, ambient_occlusion: 0.4, ..Style::default() };
+    let bare = r.render(RenderParams { scene: &Scene::default(), camera: &Camera::default(), width: 8, height: 8, device_pixel_ratio: 1.0, style: &Style { ambient_occlusion: 0.0, ..plain }, pick: false }).unwrap().bgra;
+    r.set_overlay(noshape_render::renderer::SYNC_TARGET, Some(std::sync::Arc::new(overlay)));
+    for projection in [Projection::Orthographic, Projection::Perspective] {
+        let mut cam = Camera { projection, rotation: Camera::look_rotation(glam::DVec3::new(-1.0, 0.4, -0.5).normalize(), glam::DVec3::Z), ..Default::default() };
+        // Close: the block runs over all four of the picture's edges.
+        cam.fit_sphere(glam::DVec3::ZERO, 0.015, f64::from(w) / f64::from(h));
+        let mut shot = |style: &Style| r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style, pick: true }).unwrap();
+        let (before, after) = (shot(&plain), shot(&Style { margin, ..plain }));
+        assert_eq!((after.width, after.height), (pw, ph), "{projection:?}: the picture's size");
+        let (was, now) = (before.pick.unwrap(), after.pick.unwrap());
+        // Near the view's edge the shading and the outlines now see what goes on beyond it.
+        let (mut off, mut rim, mut picks) = (0, 0, 0);
+        for y in 0..h {
+            for x in 0..w {
+                let (a, b) = ((y * w + x) as usize, ((y + margin.top) * pw + x + margin.left) as usize);
+                let d = (0..3).map(|k| before.bgra[4 * a + k].abs_diff(after.bgra[4 * b + k])).max().unwrap();
+                if x.min(y).min(w - 1 - x).min(h - 1 - y) < 8 { rim += usize::from(d > 20) } else { off += usize::from(d > 2) }
+                picks += usize::from(was.ids[a] != now.ids[b]);
+            }
+        }
+        assert!(off <= 20 && rim <= 60 && picks <= 20, "{projection:?}: {off} pixels of the view differ, {rim} at its edge, {picks} picks");
+        // By its colour: the cut face has no side's id.
+        let part = |x: u32, y: u32| (0..3).any(|k| after.bgra[4 * (y * pw + x) as usize + k].abs_diff(bare[k]) > 20);
+        let (mx, my) = (margin.left + w / 2, margin.top + h / 2);
+        for (side, x, y) in [("left", 2, my), ("top", mx, 2), ("right", pw - 2, my), ("bottom", mx, ph - 2)] {
+            assert!((0..60).any(|d| if side == "left" || side == "right" { part(x, y - 30 + d) } else { part(x - 30 + d, y) }), "{projection:?}: nothing of the block at the picture's {side} edge");
+        }
+    }
+}

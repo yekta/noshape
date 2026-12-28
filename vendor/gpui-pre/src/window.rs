@@ -840,6 +840,8 @@ pub struct Hitbox {
     pub content_mask: ContentMask<Pixels>,
     /// Flags that specify hitbox behavior.
     pub behavior: HitboxBehavior,
+    /// NOSHAPE PATCH (agent psui): the element's own place, where the hitbox reaches past it ([`Window::reach_over`]).
+    pub own: Option<Bounds<Pixels>>,
     /// NOSHAPE PATCH (agent design): the item a press here goes to, in debug builds, for the UI script's list of shapes.
     #[cfg(debug_assertions)]
     pub item: Option<PressedItem>,
@@ -1260,12 +1262,25 @@ impl Frame {
             .into_inner()
     }
 
+    /// NOSHAPE PATCH (agent psui): whether `hitbox` is at `position`: past its own place only where no other item lies.
+    fn hits(&self, hitbox: &Hitbox, position: Point<Pixels>) -> bool {
+        let shown = |h: &Hitbox| h.bounds.intersect(&h.content_mask.bounds);
+        if !shown(hitbox).contains(&position) {
+            return false;
+        }
+        let Some(own) = hitbox.own.filter(|own| !own.contains(&position)) else { return true };
+        !self.hitboxes.iter().any(|other| {
+            let place = other.own.unwrap_or_else(|| shown(other));
+            // What holds the whole of it is around it, not on it.
+            place.contains(&position) && place.intersect(&own) != own
+        })
+    }
+
     pub(crate) fn hit_test(&self, position: Point<Pixels>) -> HitTest {
         let mut set_hover_hitbox_count = false;
         let mut hit_test = HitTest::default();
         for hitbox in self.hitboxes.iter().rev() {
-            let bounds = hitbox.bounds.intersect(&hitbox.content_mask.bounds);
-            if bounds.contains(&position) {
+            if self.hits(hitbox, position) {
                 hit_test.ids.push(hitbox.id);
                 if !set_hover_hitbox_count
                     && hitbox.behavior == HitboxBehavior::BlockMouseExceptScroll
@@ -4864,6 +4879,14 @@ impl Window {
         result
     }
 
+    /// NOSHAPE PATCH (agent psui): [`Self::paint_behind`] over the whole of `area`, past the masks of the elements around.
+    pub fn paint_behind_over<R>(&mut self, area: Bounds<Pixels>, f: impl FnOnce(&mut Self) -> R) -> R {
+        self.content_mask_stack.push(ContentMask { bounds: area });
+        let result = self.paint_behind(f);
+        self.content_mask_stack.pop();
+        result
+    }
+
     /// Paint the drop (non-inset) shadows from `shadows` into the scene at the current
     /// z-index. Inset shadows are skipped; paint those with [`Self::paint_inset_shadows`]
     /// after the element's background so they layer on top of the fill.
@@ -5714,11 +5737,31 @@ impl Window {
             bounds,
             content_mask,
             behavior,
+            own: None,
             #[cfg(debug_assertions)]
             item: None,
         };
         self.next_frame.hitboxes.push(hitbox.clone());
         hitbox
+    }
+
+    /// NOSHAPE PATCH (agent psui): the hitbox inserted last, and those of the elements around it that are as large, also
+    /// take the pointer over the rest of `area`, but for the places of other items: a view whose picture runs on behind
+    /// the cards around it.
+    pub fn reach_over(&mut self, area: Bounds<Pixels>) {
+        self.invalidator.debug_assert_prepaint();
+        let Some(bounds) = self.next_frame.hitboxes.last().map(|h| h.bounds) else { return };
+        for hitbox in self.next_frame.hitboxes.iter_mut().rev().take_while(|h| h.bounds == bounds) {
+            hitbox.own = Some(hitbox.bounds.intersect(&hitbox.content_mask.bounds));
+            hitbox.bounds = area.union(&bounds);
+            hitbox.content_mask = ContentMask { bounds: hitbox.bounds };
+        }
+    }
+
+    /// NOSHAPE PATCH (agent psui): whether `hitbox` of the frame shown is at `position`, also under what blocks it.
+    pub fn hitbox_at(&self, hitbox: HitboxId, position: Point<Pixels>) -> bool {
+        let frame = &self.rendered_frame;
+        frame.hitboxes.iter().find(|h| h.id == hitbox).is_some_and(|h| frame.hits(h, position))
     }
 
     /// NOSHAPE PATCH (agent design): names the item of the hitbox inserted last.

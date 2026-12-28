@@ -77,6 +77,15 @@ pub fn side_keys<E: Styled>(footer: E) -> E {
     footer.border_t(px(0.)).h(px(step.height) + room + px(t.space.sm)).pt(px(t.space.sm)).pb(room).px(room)
 }
 
+/// What a studio draws over its view, sized as the view: cut off where the cards round the view begin, as its picture shows
+/// up to there.
+pub fn view_marks(marks: impl IntoElement) -> Div {
+    let t = t();
+    let (top, left) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap)) } else { (px(0.), px(0.)) };
+    let view = div().absolute().top(top).left(left).right_0().bottom_0().child(marks);
+    div().absolute().top(-top).left(-left).right_0().bottom_0().overflow_hidden().child(view)
+}
+
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
 pub fn compare_pane<E: Styled>(pane: E) -> E {
     if !floating() {
@@ -427,22 +436,6 @@ pub fn list_room(own: f32) -> gpui_kit::Pixels {
 /// The line between two lists of the [`list_panel`], as wide as their rows.
 pub fn list_split(bar: Div, own: impl Into<gpui_kit::Hsla>) -> Div {
     bar.relative().h(crate::hairline()).bg(if floating() { paint(t().border.subtle) } else { own.into() })
-}
-
-/// The shadows of the cards around the 3D view, laid over the view, which covers them: at its left the list or the
-/// [`rail`], over it the toolbar.
-pub fn view_shade() -> Option<Div> {
-    let t = t();
-    let reach = 4. * t.radius.panel;
-    let card = || div().absolute().rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel));
-    floating().then(|| {
-        div()
-            .absolute()
-            .inset_0()
-            .overflow_hidden()
-            .child(card().top_0().bottom_0().left(px(-reach)).w(px(reach)))
-            .child(card().left(px(-reach)).right(px(t.shell.side)).top(px(-t.shell.gap - reach)).h(px(reach)))
-    })
 }
 
 /// The document's tabs under the 3D view.

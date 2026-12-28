@@ -928,6 +928,46 @@ pub struct Style {
     pub software: bool,
     /// The theme's look.
     pub look: crate::look::Look,
+    /// How far the picture runs on round the view.
+    pub margin: Margin,
+}
+
+/// Device px drawn round a view, on its left, top, right and bottom: its picture runs on behind the panels that float
+/// round it. The camera and the view's size are the view's own, so what the view shows stays where it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Margin {
+    pub left: u32,
+    pub top: u32,
+    pub right: u32,
+    pub bottom: u32,
+}
+
+impl Margin {
+    /// The picture's size round a view of `width` x `height`.
+    pub fn picture(&self, width: u32, height: u32) -> (u32, u32) {
+        (width + self.left + self.right, height + self.top + self.bottom)
+    }
+
+    /// The size of the view in a picture of `width` x `height`.
+    pub fn view(&self, width: u32, height: u32) -> (u32, u32) {
+        (width.saturating_sub(self.left + self.right).max(1), height.saturating_sub(self.top + self.bottom).max(1))
+    }
+
+    /// Where the view's middle lies in the picture's clip space (x right, y up; per unit of w).
+    pub(crate) fn middle(&self, width: u32, height: u32) -> [f64; 2] {
+        let (w, h) = self.picture(width, height);
+        let share = |before: u32, after: u32, whole: u32| (f64::from(before) - f64::from(after)) / f64::from(whole.max(1));
+        [share(self.left, self.right, w), share(self.bottom, self.top, h)]
+    }
+
+    /// From the clip space of a view of `width` x `height` to its picture's.
+    pub(crate) fn to_picture(self, width: u32, height: u32) -> glam::DMat4 {
+        let (w, h) = self.picture(width, height);
+        let scale = glam::DVec3::new(f64::from(width) / f64::from(w.max(1)), f64::from(height) / f64::from(h.max(1)), 1.0);
+        let [x, y] = self.middle(width, height);
+        // The shift goes with w: the same in perspective and in parallel views.
+        glam::DMat4 { w_axis: glam::DVec4::new(x, y, 0.0, 1.0), ..glam::DMat4::from_scale(scale) }
+    }
 }
 
 /// Graphics Onshape drops while the camera moves too slowly (webgl
@@ -1088,6 +1128,7 @@ impl Default for Style {
             lit_line_px: 0.0,
             software: false,
             look: Default::default(),
+            margin: Margin::default(),
         }
     }
 }

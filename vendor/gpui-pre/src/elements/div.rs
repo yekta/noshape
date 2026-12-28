@@ -2556,6 +2556,9 @@ impl Interactivity {
             // style never showed: the feature list's rollback drop marker).
             || !self.group_drag_over_styles.is_empty()
             || self.tooltip_builder.is_some()
+            // NOSHAPE PATCH (agent psui): a card is there for the pointer, also where a view's picture runs on behind it
+            // (`Window::reach_over`).
+            || style.box_shadow.iter().any(|s| !s.inset)
             || window.is_inspector_picking(cx)
     }
 
