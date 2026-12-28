@@ -2609,6 +2609,8 @@ impl PartStudioView {
         });
         let Some(table) = table else {
             // Live 600: the empty state.
+            const HINT: &str = "Properties which are different in different configurations should be set here. Properties shared by all configurations should be set by right-clicking the part and assigning properties, material, or appearance.";
+            let title = format!("{part_name} has no configured part properties.");
             return v_flex()
                 .mx(noshape_ui::spaced(-5.))
                 .map(|d| noshape_ui::pane_tables(d, 6.))
@@ -2616,6 +2618,8 @@ impl PartStudioView {
                 .child(header)
                 .child(
                     v_flex()
+                        .relative()
+                        .map(|d| crate::ui_script::mark_note(d, || format!("{title} {HINT}")))
                         .mt(noshape_ui::spaced(6.))
                         .px(noshape_ui::spaced(14.))
                         .py(noshape_ui::spaced(12.))
@@ -2626,8 +2630,8 @@ impl PartStudioView {
                         .border_color(pal.info_outline)
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.info_text)
-                        .child(div().font_weight(noshape_ui::bold()).child(format!("{part_name} has no configured part properties.")))
-                        .child("Properties which are different in different configurations should be set here. Properties shared by all configurations should be set by right-clicking the part and assigning properties, material, or appearance."),
+                        .child(div().font_weight(noshape_ui::bold()).child(title))
+                        .child(HINT),
                 )
                 .into_any_element();
         };
