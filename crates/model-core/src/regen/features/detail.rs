@@ -1639,6 +1639,14 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if !width && super::blend_section::left_sharp(&body.shape, &res.shape, &sharp_edges(&body.shape, &edges)) {
             return err("Failed to fillet selections.");
         }
+        // (Through a thin wall into the hollow behind it: cut, so the hollow opens.)
+        if super::thin_wall::reaches_through(&body.shape, &res, &edges, sizes.iter().copied().fold(radius, f64::max))? {
+            if sizes.iter().any(|r| (r - sizes[0]).abs() > 1e-9) {
+                return err("Failed to fillet selections.");
+            }
+            super::blend_section::section_blend(ev, bi, &edges, &unpropagated(sizes[0])).map_err(|e| blend_failed("Failed to fillet selections.", e.message))?;
+            continue;
+        }
         let t1 = std::time::Instant::now();
         let names = body.shape_names();
         let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&blend_role));
@@ -2445,6 +2453,11 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             && res.shape.volume()? < body.shape.volume()?
             && super::blend_section::planar_concave_chamfer(ev, bi, &edges, spec, &reference).unwrap_or(false)
         {
+            continue;
+        }
+        // (Through a thin wall into the hollow behind it: cut, so the hollow opens.)
+        if super::thin_wall::reaches_through(&body.shape, &res, &edges, r1.max(r2))? {
+            super::blend_section::section_blend(ev, bi, &edges, &sections).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
             continue;
         }
         let names = body.shape_names();
