@@ -2578,27 +2578,29 @@ fn feature_pattern_of_a_boolean_subtraction() {
     assert!(near(removed, 3.0 * pocket, 1e-3), "{removed}");
 }
 
+/// A `w` x `h` mm rectangle round the origin, its corners rounded by `r`.
+fn rounded_outline(sk: &mut noshape_sketch::Sketch, w: f64, h: f64, r: f64) {
+    let (x, y) = (w / 2.0, h / 2.0);
+    let ends = [(r - x, -y), (x - r, -y), (x, r - y), (x, y - r), (x - r, y), (r - x, y), (-x, y - r), (-x, r - y)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+    let centers = [(x - r, r - y), (x - r, y - r), (r - x, y - r), (r - x, r - y)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+    for i in 0..4 {
+        sk.add_line(ends[2 * i], ends[2 * i + 1]);
+        sk.add_arc(centers[i], ends[2 * i + 1], ends[(2 * i + 2) % 8]);
+    }
+}
+
 /// A rib or a groove all round a post (or a rib all round a bore), with its foot rounded, patterned: each copy adds or
 /// removes as much as the first, with Reapply features or without (a rib's copies came without their rounds, a groove's
 /// not at all).
 #[test]
 fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
-    let outline = |sk: &mut noshape_sketch::Sketch, w: f64, h: f64, r: f64| {
-        let (x, y) = (w / 2.0, h / 2.0);
-        let ends = [(r - x, -y), (x - r, -y), (x, r - y), (x, y - r), (x - r, y), (r - x, y), (-x, y - r), (-x, r - y)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
-        let centers = [(x - r, r - y), (x - r, y - r), (r - x, y - r), (r - x, r - y)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
-        for i in 0..4 {
-            sk.add_line(ends[2 * i], ends[2 * i + 1]);
-            sk.add_arc(centers[i], ends[2 * i + 1], ends[(2 * i + 2) % 8]);
-        }
-    };
     // The post's outline (or the bore's, in a round shaft), the ring's other one, the ring's foot on the front.
     let post = (40.0, 16.0, 2.5);
     for (op, ring, foot, bored) in [("ADD", (41.4, 17.4, 3.2), 8.0, false), ("REMOVE", (38.6, 14.6, 1.8), 7.3, false), ("ADD", (38.6, 14.6, 1.8), 8.0, true)] {
         for reapply in [true, false] {
             let mut t = T::new();
             let mut sk = noshape_sketch::Sketch::new();
-            outline(&mut sk, post.0, post.1, post.2);
+            rounded_outline(&mut sk, post.0, post.1, post.2);
             if bored {
                 sk.add_circle(DVec2::ZERO, 30e-3);
             }
@@ -2608,8 +2610,8 @@ fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
             let plain = t.ok().context.bodies[0].shape.volume().unwrap();
             let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e("5 mm"))]);
             let mut sk = noshape_sketch::Sketch::new();
-            outline(&mut sk, post.0, post.1, post.2);
-            outline(&mut sk, ring.0, ring.1, ring.2);
+            rounded_outline(&mut sk, post.0, post.1, post.2);
+            rounded_outline(&mut sk, ring.0, ring.1, ring.2);
             let id = t.sketch(Reference::FeaturePlane(level), sk);
             let region = t.regions(id).pop().unwrap();
             let ring = t.extrude(region, "1.6 mm", op);
@@ -2637,6 +2639,65 @@ fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
             assert!((all - 5.0 * first).abs() < 1e-4 * first.abs(), "{op}, bored {bored}, reapply {reapply}: {} mm3 for five of {}", all * 1e9, first * 1e9);
         }
     }
+}
+
+/// A groove all round a post with its foot rounded, patterned past a pocket in the post's back: the copies that run into
+/// the pocket stop there, each as if made alone.
+#[test]
+fn copies_of_a_groove_stop_at_a_pocket_others_miss() {
+    let groove = |t: &mut T, at: f64| {
+        let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e(&format!("{at} mm")))]);
+        let mut sk = noshape_sketch::Sketch::new();
+        rounded_outline(&mut sk, 40.0, 16.0, 2.5);
+        rounded_outline(&mut sk, 38.6, 14.6, 1.8);
+        let id = t.sketch(Reference::FeaturePlane(level), sk);
+        let region = t.regions(id).pop().unwrap();
+        let ring = t.extrude(region, "1.6 mm", "REMOVE");
+        let feet = [at, at + 1.6].map(|z| edge_near(&t.ok().context.bodies[0], DVec3::new(0.0, -7.3, z) * 1e-3));
+        let round = t.add("fillet", &[("entities", q(feet.to_vec())), ("radius", e("0.4 mm")), ("tangentPropagation", b(true)), ("allowEdgeOverflow", b(true))]);
+        [ring, round]
+    };
+    let post = || {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        rounded_outline(&mut sk, 40.0, 16.0, 2.5);
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let body = t.regions(id).remove(0);
+        t.extrude(body, "40 mm", "NEW");
+        let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e("18 mm"))]);
+        let mut sk = noshape_sketch::Sketch::new();
+        let c = [(-6.0, 5.0), (6.0, 5.0), (6.0, 12.0), (-6.0, 12.0)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        for i in 0..4 {
+            sk.add_line(c[i], c[(i + 1) % 4]);
+        }
+        let id = t.sketch(Reference::FeaturePlane(level), sk);
+        let region = t.regions(id).remove(0);
+        t.extrude(region, "10 mm", "REMOVE");
+        t
+    };
+    let mut alone = post();
+    for at in [5.0, 10.0, 15.0, 20.0, 25.0, 30.0] {
+        groove(&mut alone, at);
+    }
+    let want = alone.ok().context.bodies[0].clone();
+    let mut t = post();
+    let seeds = groove(&mut t, 5.0);
+    t.add(
+        "linearPattern",
+        &[
+            ("patternType", en("FEATURE")),
+            ("instanceFunction", q(seeds.map(Reference::Feature).to_vec())),
+            ("directionOne", q(vec![Reference::Plane(DatumPlane::Top)])),
+            ("distance", e("5 mm")),
+            ("instanceCount", e("6")),
+            ("fullFeaturePattern", b(true)),
+        ],
+    );
+    let got = t.ok().context.bodies[0].clone();
+    assert!(got.shape.is_valid());
+    assert_eq!(got.faces.len(), want.faces.len());
+    let (got, want) = (got.shape.volume().unwrap(), want.shape.volume().unwrap());
+    assert!((got - want).abs() * 1e9 < 1e-3, "{} mm3, made one by one {}", got * 1e9, want * 1e9);
 }
 
 /// A round (or a chamfer) of one edge, the next side turned 1.5 to 7 degrees away: with tangent propagation or without it runs
