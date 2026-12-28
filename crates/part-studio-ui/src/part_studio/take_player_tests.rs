@@ -254,6 +254,40 @@ impl Player {
         .unwrap()
     }
 
+    /// What each of the sketch's constraints ties, in the words live's `constraintRefs` come down to: the Origin, the
+    /// model's, a curve's end or centre, or an item (a curve or a point of its own).
+    fn ties(&self, cx: &mut TestAppContext) -> Value {
+        use noshape_sketch::{ConstraintKind as K, EntityKind};
+        let Some(data) = self.view.read_with(cx, |v, cx| v.sketch_data(cx)) else { return Value::Null };
+        let sk = &data.sketch;
+        let part = |id: noshape_sketch::EntityId| {
+            let end_of = |e: &noshape_sketch::Entity| e.endpoints().is_some_and(|(a, b)| a == id || b == id);
+            match sk.entity(id) {
+                _ if crate::sketch_mode::is_origin(sk, id) => "origin",
+                Some(e) if e.external => "model",
+                Some(e) if e.kind() == EntityKind::Point && sk.entities().any(end_of) => "end",
+                Some(e) if e.kind() == EntityKind::Point && sk.entities().any(|c| c.point_refs().contains(&id)) => "centre",
+                _ => "item",
+            }
+        };
+        let ties = sk.constraints().filter_map(|c| {
+            let name = match c.kind {
+                K::Coincident { .. } => "COINCIDENT",
+                K::Horizontal { .. } => "HORIZONTAL",
+                K::Vertical { .. } => "VERTICAL",
+                K::Midpoint { .. } => "MIDPOINT",
+                K::Tangent { .. } => "TANGENT",
+                K::Perpendicular { .. } => "PERPENDICULAR",
+                K::Parallel { .. } => "PARALLEL",
+                _ => return None,
+            };
+            let mut parts: Vec<&str> = c.kind.entities().iter().map(|e| part(*e)).collect();
+            parts.sort_unstable();
+            Some(json!([name, parts]))
+        });
+        ties.collect()
+    }
+
     /// One step; what it can't play is the error.
     fn step(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Result<(), String> {
         let what = s["do"].as_str().unwrap_or_default();
@@ -850,7 +884,8 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
             p.look(cx, c);
         }
         let state = if command && plane.is_some() { p.state(cx) } else { Value::Null };
-        out.push(json!({ "step": i + 1, "do": s, "ok": true, "state": state }));
+        let ties = if state.is_null() { Value::Null } else { p.ties(cx) };
+        out.push(json!({ "step": i + 1, "do": s, "ok": true, "state": state, "ties": ties }));
     }
     close_windows(cx);
     json!({ "steps": out, "left_out": left, "stopped": stopped })
