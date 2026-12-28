@@ -1581,7 +1581,7 @@ impl FeatureDialog {
             .flex_none()
             .items_center()
             .justify_center()
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .cursor(CursorStyle::ResizeUpDown)
             .child(line())
             .child(line())
@@ -3753,7 +3753,7 @@ impl FeatureDialog {
                     button(c, cpath, cx)
                 });
                 let first = button(s, path.to_string(), cx);
-                h_flex().w_full().px(noshape_ui::spaced(1.)).py(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(6.)).child(first).children(second).into_any_element()
+                h_flex().w_full().px(noshape_ui::spaced(1.)).py(noshape_ui::spaced(3.)).gap(noshape_ui::between(6.)).child(first).children(second).into_any_element()
             }
             ParamKind::Bool { .. } if s.hints.has(Hints::GROUP_LABEL) => {
                 // A plain collapsible group title (live variable.fs "Axis
@@ -3812,7 +3812,7 @@ impl FeatureDialog {
                         .flex()
                         .justify_center()
                         .cursor_pointer()
-                        .child(crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { pal.error.into() } else if on { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { pal.border.into() }))
+                        .map(|d| noshape_ui::row_fold(d, crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { pal.error.into() } else if on { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { pal.border.into() })))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if !this.collapsed_groups.remove(&path_c) {
@@ -4083,6 +4083,7 @@ impl FeatureDialog {
                 let expander = tolerant.then(|| {
                     let enabled = tol.is_some();
                     let key = tol_key.clone();
+                    let sign = crate::ui::glyph(if tol_shown { "expander-down" } else { "expander-right" }, 14., if enabled { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { pal.border.into() });
                     div()
                         .id(SharedString::from(format!("tolexp-{path}")))
                         .w(noshape_ui::length::slot_sm())
@@ -4092,7 +4093,7 @@ impl FeatureDialog {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(crate::ui::glyph(if tol_shown { "expander-down" } else { "expander-right" }, 14., if enabled { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { pal.border.into() }))
+                        .map(|d| if enabled { noshape_ui::name_fold(d, sign) } else { d.child(sign) })
                         .when(enabled, |d| {
                             d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if !this.tol_open.remove(&key) {
@@ -4211,13 +4212,11 @@ impl FeatureDialog {
                                 div()
                                     .id(SharedString::from(format!("chipmc-{path}-{row}")))
                                     .map(|d| crate::ui_script::mark(d, || format!("button:mc:{}:{row}", crate::i18n::spec(s.label))))
-                                    .w(noshape_ui::length::slot_sm())
-                                    .h(noshape_ui::sm(24.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
+                                    .map(|d| {
+                                        let sign = crate::assets::icon("mc-select", 14., cx);
+                                        if noshape_ui::floating() { noshape_ui::pick_x(d, px(0.), sign) } else { d.w(noshape_ui::length::slot_sm()).h(noshape_ui::sm(24.)).flex().items_center().justify_center().child(sign) }
+                                    })
                                     .cursor_pointer()
-                                    .child(crate::assets::icon("mc-select", 14., cx))
                                     .tooltip(crate::ui::tooltip("Mate connector (Click to edit)"))
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| cx.emit(DialogEvent::EditSubFeature(sub)))),
                             ))
@@ -4227,29 +4226,35 @@ impl FeatureDialog {
                                     .debug_selector(|| format!("chipx-{path}-{row}"))
                                     .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{row}", crate::i18n::spec(s.label))))
                                     .tooltip(crate::ui::user_tooltip(x_tip))
-                                    // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
-                                    // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
-                                    // the field's border (extrude-03, sketch/01).
-                                    .w(noshape_ui::length::slot_sm())
-                                    .h(noshape_ui::sm(24.))
-                                    .mr(noshape_ui::spaced(1.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    // Live (dialogs/extrude-13, fillet-02): the × is always shown.
-                                    .group("field-x")
-                                    .cursor_pointer()
-                                    // Live (fillet-04, extrude-03): centred in a 24 px box
-                                    // (ink 12–19 px in from the row's right end), 1 px
-                                    // under the row's middle.
-                                    .w(noshape_ui::length::slot_md())
-                                    .pl(noshape_ui::spaced(2.))
-                                    .flex()
-                                    .justify_center()
-                                    .relative()
-                                    .top(noshape_ui::hairline())
-                                    // Live (dialogs/extrude-03): Onshape's × glyph, 8 x 7 px ink, #666.
-                                    .child(crate::ui::glyph("ui-clear", 8., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
+                                    .map(|d| {
+                                        if noshape_ui::floating() {
+                                            return crate::os_ui::chip_x(d, px(0.));
+                                        }
+                                        d
+                                            // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
+                                            // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
+                                            // the field's border (extrude-03, sketch/01).
+                                            .w(noshape_ui::length::slot_sm())
+                                            .h(noshape_ui::sm(24.))
+                                            .mr(noshape_ui::spaced(1.))
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            // Live (dialogs/extrude-13, fillet-02): the × is always shown.
+                                            .group("field-x")
+                                            .cursor_pointer()
+                                            // Live (fillet-04, extrude-03): centred in a 24 px box
+                                            // (ink 12–19 px in from the row's right end), 1 px
+                                            // under the row's middle.
+                                            .w(noshape_ui::length::slot_md())
+                                            .pl(noshape_ui::spaced(2.))
+                                            .flex()
+                                            .justify_center()
+                                            .relative()
+                                            .top(noshape_ui::hairline())
+                                            // Live (dialogs/extrude-03): Onshape's × glyph, 8 x 7 px ink, #666.
+                                            .child(crate::ui::glyph("ui-clear", 8., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
+                                    })
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                         cx.stop_propagation();
                                         cx.emit(DialogEvent::HoverRef(None));
@@ -4564,13 +4569,7 @@ impl FeatureDialog {
                             div()
                                 .id(SharedString::from(format!("dqe-{path}-{k}")))
                                 .debug_selector(|| format!("dqe-{path}-{k}"))
-                                .size(noshape_ui::xs(20.))
-                                .flex_none()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .cursor_pointer()
-                                .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., noshape_ui::role::text_label())))
+                                .map(|d| noshape_ui::entry_fold(d, 20., noshape_ui::spaced(6.), crate::ui::fold_arrow(open, crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., noshape_ui::role::text_label()))))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     if rows {
@@ -4639,26 +4638,32 @@ impl FeatureDialog {
                                         .id(SharedString::from(format!("dqx-{path}-{k}")))
                                         // `{"button": "x", "field": <the array>, "index": k}`, as a chip's × (live bs101-remove: U profiles).
                                         .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{k}", crate::i18n::spec(s.label))))
-                                    // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
-                                    // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
-                                    // the field's border (extrude-03, sketch/01).
-                                    .w(noshape_ui::length::slot_sm())
-                                    .h(noshape_ui::sm(24.))
-                                    .mr(noshape_ui::spaced(1.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                        .cursor_pointer()
-                                        .group("field-x")
-                                        // As a selection row's × (fillet-04).
-                                        .w(noshape_ui::length::slot_md())
-                                        .pl(noshape_ui::spaced(2.))
-                                        .flex()
-                                        .justify_center()
-                                        .relative()
-                                        .top(noshape_ui::hairline())
-                                        // Live (dialogs/extrude-03): Onshape's × glyph, 8 x 7 px ink, #666.
-                                        .child(crate::ui::glyph("ui-clear", 8., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
+                                    .map(|d| {
+                                        if noshape_ui::floating() {
+                                            return crate::os_ui::chip_x(d, noshape_ui::spaced(4.));
+                                        }
+                                        d
+                                            // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
+                                            // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
+                                            // the field's border (extrude-03, sketch/01).
+                                            .w(noshape_ui::length::slot_sm())
+                                            .h(noshape_ui::sm(24.))
+                                            .mr(noshape_ui::spaced(1.))
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                                .cursor_pointer()
+                                                .group("field-x")
+                                                // As a selection row's × (fillet-04).
+                                                .w(noshape_ui::length::slot_md())
+                                                .pl(noshape_ui::spaced(2.))
+                                                .flex()
+                                                .justify_center()
+                                                .relative()
+                                                .top(noshape_ui::hairline())
+                                                // Live (dialogs/extrude-03): Onshape's × glyph, 8 x 7 px ink, #666.
+                                                .child(crate::ui::glyph("ui-clear", 8., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
+                                    })
                                         .on_click(cx.listener(remove(k))),
                                 )
                             });
@@ -4742,7 +4747,7 @@ impl FeatureDialog {
                                 cx.notify();
                             }))
                     });
-                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(noshape_ui::spaced(2.)).px(noshape_ui::spaced(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
+                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(noshape_ui::between(2.)).px(noshape_ui::spaced(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
                 }
                 // Live (dialogs/fillet-12): a bordered box captioned with the
                 // array's name, its items, and a full-width "Add <item>" button.
@@ -4754,7 +4759,7 @@ impl FeatureDialog {
                     .mt(noshape_ui::spaced(5.))
                     .mb(noshape_ui::spaced(5.))
                     .p(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .map(|d| noshape_ui::group_box(d, false, false, blamed))
                     .child(
                         h_flex()
@@ -4811,7 +4816,7 @@ impl FeatureDialog {
                                     .child(
                                         h_flex()
                                             .id(SharedString::from(format!("fold-{path}-{k}")))
-                                            .gap(noshape_ui::spaced(4.))
+                                            .gap(noshape_ui::between(4.))
                                             .cursor_pointer()
                                             .tooltip(crate::ui::tooltip(format!("{title} (click to {})", if closed { "expand" } else { "collapse" })))
                                             .child(crate::ui::fold_arrow(!closed, crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 10., pal.text)))
@@ -4832,7 +4837,7 @@ impl FeatureDialog {
                                             .cursor_pointer()
                                             .group("field-x")
                                             // Live (dialogs/extrude-03): Onshape's × glyph, 7 px ink, #666.
-                                            .child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
+                                            .map(|d| if noshape_ui::floating() { crate::os_ui::chip_x(d, px(0.)) } else { d.child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error))) })
                                             // The entry taking its place has its selection field active (live cl100-delete-row s20: Frames).
                                             .on_click({
                                                 let rm = remove(k);
@@ -5673,7 +5678,7 @@ impl Render for FeatureDialog {
                             .text_color(title_color)
                             .truncate()
                             .map(|d| match &self.title_edit {
-                                Some((st, _)) => d.child(div().debug_selector(|| "dialog-title-edit".into()).child(Input::new(st).small())),
+                                Some((st, _)) => d.child(div().debug_selector(|| "dialog-title-edit".into()).child(Input::new(st).small().map(noshape_ui::name_field))),
                                 None => d.child(crate::ui::user_text(name)),
                             })
                             .when_some(title_tip, crate::ui::with_dialog_title_tooltip)

@@ -175,6 +175,8 @@ const SELECT_OTHER_MAX: usize = 20;
 /// Where the S key's tools open until the toolbar has been drawn once.
 const PALETTE_TOP: Pixels = px(76.);
 pub(super) const SELECT_OTHER_SIZE: (f32, f32) = (220., 149.);
+/// What stands over and under its rows in the new look: the title, the list's frame and the help mark's row.
+const SELECT_OTHER_AROUND: f32 = 88.;
 /// Select other's height with nothing found ("(No selections found)", live 83 px).
 pub(super) const SELECT_OTHER_EMPTY_H: f32 = 83.;
 
@@ -3132,14 +3134,15 @@ impl PartStudioView {
         });
         let grid = noshape_ui::role::border_control();
         let line = noshape_ui::rule(grid);
-        const COLS: [f32; 3] = [49., 199., 99.];
+        // The lines of a card end with its texts, a margin before its edges.
+        let (inset, cols) = if noshape_ui::floating() { (px(noshape_ui::t().form.pad), [37., 187., 99.]) } else { (px(0.), [49., 199., 99.]) };
         let edge = |i: usize| if i == 2 { noshape_ui::seam(grid) } else { line };
-        let side = |i: usize| px(if i == 0 { noshape_ui::side_room(6.) } else { 6. });
+        let side = |i: usize| px(if i == 0 { noshape_ui::padded_side(6., 0.) } else { 6. });
         let head = |i: u8, label: &'static str, cx: &mut Context<Self>| {
             let icon = (col == i).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()
                 .id(SharedString::from(format!("rt-th-{i}")))
-                .w(px(COLS[i as usize] + 1.))
+                .w(px(cols[i as usize] + 1.))
                 .h_full()
                 .border_r_1()
                 .border_color(edge(i as usize))
@@ -3158,8 +3161,8 @@ impl PartStudioView {
             .enumerate()
             .map(|(k, (n, f, t, failed))| {
                 let id = f.id;
-                let cell = |i: usize| div().w(px(COLS[i] + 1.)).h_full().flex().items_center().pl(side(i)).pr(noshape_ui::spaced(6.)).border_r_1().border_color(edge(i));
-                let bar = if total > 0.0 { t / total * COLS[2] } else { 0.0 };
+                let cell = |i: usize| div().w(px(cols[i] + 1.)).h_full().flex().items_center().pl(side(i)).pr(noshape_ui::spaced(6.)).border_r_1().border_color(edge(i));
+                let bar = if total > 0.0 { t / total * cols[2] } else { 0.0 };
                 h_flex()
                     .id(SharedString::from(format!("rt-{id}")))
                     .h(noshape_ui::sm(25.6))
@@ -3170,7 +3173,7 @@ impl PartStudioView {
                     .child(
                         cell(1)
                             .pl(noshape_ui::spaced(5.))
-                            .gap(noshape_ui::spaced(10.))
+                            .gap(noshape_ui::between(10.))
                             .when(failed, |d| d.text_color(pal.text_invalid))
                             .child(div().flex_none().opacity(noshape_ui::whole(0.8)).child(crate::assets::icon(&feature_icon(&f.type_id), 16., cx)))
                             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(f.name.clone()))),
@@ -3211,8 +3214,8 @@ impl PartStudioView {
                             })),
                     ),
             )
-            .child(h_flex().flex_none().h(noshape_ui::md(35.)).bg(noshape_ui::table_head(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
-            .child(div().id("rt-rows").max_h(noshape_ui::text_line(640.)).overflow_y_scroll().children(body))
+            .child(h_flex().flex_none().mx(inset).h(noshape_ui::md(35.)).bg(noshape_ui::table_head(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
+            .child(div().id("rt-rows").mx(inset).max_h(noshape_ui::text_line(640.)).overflow_y_scroll().children(body))
             .child(
                 h_flex()
                     .flex_none()
@@ -4558,8 +4561,10 @@ impl PartStudioView {
         // Nothing found: the list is one row and the dialog 83 px tall (live feel/chrome.json "select_other").
         let empty = so.hits.is_empty();
         let (rows_h, height) = if empty { (f32::from(noshape_ui::md(24.)), SELECT_OTHER_EMPTY_H) } else { (noshape_ui::padded_side(90., 96.), SELECT_OTHER_SIZE.1) };
-        let left = (so.at.x as f32 + SELECT_OTHER_OFFSET.0).min(size.x as f32 - SELECT_OTHER_SIZE.0).max(0.);
-        let top = (so.at.y as f32 + SELECT_OTHER_OFFSET.1).min(size.y as f32 - height).max(0.);
+        // The new look's rows and lines are higher, and the tab bar stands over the area's foot.
+        let height = if noshape_ui::floating() { rows_h + SELECT_OTHER_AROUND } else { height };
+        let left = (so.at.x as f32 + SELECT_OTHER_OFFSET.0).min(size.x as f32 - f32::from(noshape_ui::card_gap(0.)) - SELECT_OTHER_SIZE.0).max(0.);
+        let top = (so.at.y as f32 + SELECT_OTHER_OFFSET.1).min(size.y as f32 - f32::from(noshape_ui::form_end()) - height).max(0.);
         // The runner's `{"select_other_row": text, "index": n}`: the nth row with that text (live 08:01).
         let mut seen: std::collections::HashMap<String, usize> = Default::default();
         let mut rows: Vec<AnyElement> = so

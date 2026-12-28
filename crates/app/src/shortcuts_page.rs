@@ -63,7 +63,7 @@ pub fn show(opener: Option<Size<Pixels>>, cx: &mut App) {
 /// A row's key chips (alternatives split by "/"), as in the shortcut map.
 fn keys(r: &SheetRow) -> Div {
     let pal = p();
-    let mut row = h_flex().gap(noshape_ui::spaced(4.)).justify_end();
+    let mut row = h_flex().gap(noshape_ui::between(4.)).justify_end();
     for (i, group) in r.keys.iter().enumerate() {
         if i > 0 {
             row = row.child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).text_color(pal.text).child("/"));
@@ -81,7 +81,7 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
         h_flex()
             .h(noshape_ui::lg(39.))
             .flex_none()
-            .gap(noshape_ui::spaced(14.))
+            .gap(noshape_ui::between(14.))
             .child(div().w(relative(0.396)).flex_none().child(keys(&r)))
             .child(
                 h_flex()
@@ -89,16 +89,14 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .child(r.name)
-                    // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
-                    .when(r.locked, |d| d.child(crate::assets::icon("lock", 20., cx)))
-                    .when(r.conflict, |d| d.child(div().ml(noshape_ui::room(3.5)).child(crate::assets::icon("shortcut-conflict", 16., cx)))),
+                    .children(noshape_app_core::shortcut_sheet::name_mark(&r, cx)),
             )
     });
     v_flex()
         .pt(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 2. }))
         .pb(noshape_ui::spaced(16.))
         // Live: the title over the actions' column, blue, 16 px, 34 px above the first row.
-        .child(h_flex().h(noshape_ui::item_height(30.)).gap(noshape_ui::spaced(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
+        .child(h_flex().h(noshape_ui::item_height(30.)).gap(noshape_ui::between(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
         .children(rows)
 }
 

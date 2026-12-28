@@ -552,6 +552,7 @@ fn the_menus_stay_in_the_smallest_window(cx: &mut TestAppContext) {
     }
     let (w, view) = page(cx, "narrow");
     let least = noshape_ui::length::least_window();
+    assert_eq!(least, noshape_ui_test_support::ruler::SMALLEST);
     VisualTestContext::from_window(w, cx).simulate_resize(least);
     draw(cx, w);
     let menus = bounds(cx, w, "start-menus");

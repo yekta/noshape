@@ -648,7 +648,7 @@ impl DrawingEditor {
                         .child(row(
                             ref_label,
                             h_flex()
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::between(6.))
                                 .child(crate::assets::icon(if bom { "tab-assembly" } else { "composite-part" }, 18., cx))
                                 .child(
                                     value()
@@ -667,14 +667,14 @@ impl DrawingEditor {
                 .when(!editing && !bom, |v| {
                     let picked = d.cut_source.is_some().then(|| source_label.clone());
                     v.child(
-                        h_flex().joined().px(px(noshape_ui::side_room(4.))).pt(noshape_ui::spaced(2.)).gap(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().form.gap))).child(
+                        h_flex().joined().px(px(noshape_ui::side_room(4.))).pt(noshape_ui::spaced(2.)).gap(noshape_ui::between(4.)).when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().form.gap))).child(
                             h_flex()
                                 .id("table-dlg-insert-composite")
                                 .flex_1()
                                 .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
                                 .h(noshape_ui::md(26.))
                                 .justify_center()
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::between(6.))
                                 .border_1()
                                 .border_color(noshape_ui::role::border_subtle())
                                 .rounded(px(noshape_ui::t().radius.small))
@@ -712,7 +712,7 @@ impl DrawingEditor {
                         h_flex()
                             .px(px(noshape_ui::side_room(4.)))
                             .pt(noshape_ui::spaced(2.))
-                            .gap(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::between(4.))
                             .when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().form.gap)))
                             .child(
                                 h_flex()
@@ -722,7 +722,7 @@ impl DrawingEditor {
                                     .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
                                     .h(noshape_ui::md(26.))
                                     .justify_center()
-                                    .gap(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::between(6.))
                                     .border_1()
                                     .border_color(noshape_ui::role::border_subtle())
                                     .rounded(px(noshape_ui::t().radius.small))

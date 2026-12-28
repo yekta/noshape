@@ -507,7 +507,7 @@ impl DrawingEditor {
                 .when(full, |b| b.flex_1())
                 .when(!full, |b| b.w(noshape_ui::text_width(69.)).flex_none())
                 .justify_center()
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .bg(crate::drawing_view::panel_ground())
@@ -599,12 +599,12 @@ impl DrawingEditor {
             }
             crate::drawing_panels::panel_text(j, text.0)
         });
-        let add_row = h_flex().joined().px(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
+        let add_row = h_flex().joined().px(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
         let insert_row = h_flex()
             .joined()
             .px(noshape_ui::spaced(4.))
             .pt(noshape_ui::spaced(2.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .child(action("ct-insert", "table-insert", "Insert", d.studio.is_some(), d.chosen.is_none(), cx))
             .when_some(d.chosen.as_ref().map(|t| t.display.clone()), |r, n| r.child(div().flex_1().child(select("ct-table", n, table_items))));
         let close = |id: &'static str, cx: &mut Context<Self>| {
@@ -638,7 +638,7 @@ impl DrawingEditor {
             let link = |id: &'static str, icon: &'static str, text: String, tab: Option<TabId>, tip: String| {
                 h_flex()
                     .id(id)
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .child(crate::assets::icon(icon, 18., cx))
                     .child(value().truncate().text_color(noshape_ui::role::accent_fill()).child(text))
                     .when_some(tab, |l, tab| l.cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab: {tip}"))).on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)))
@@ -655,7 +655,7 @@ impl DrawingEditor {
                 // A configured studio's values as text (live cfgtbl-1121 c2-props: "Configurations  Size: Large").
                 .when(!config_text.is_empty(), |v| v.child(row("Configurations", value().child(config_text.clone()).into_any_element())))
                 .child(row("Feature Studio:", link("ct-props-fs", "feature-studio", chosen.as_ref().map(|t| t.fs_name.clone()).unwrap_or_default(), fs_tab, tab_name(fs_tab))))
-                .when_some(chosen.and_then(|t| t.version_label), |v, label| v.child(row("", h_flex().gap(noshape_ui::spaced(4.)).child(crate::ui::glyph("version", 14., ink)).child(value().child(label)).into_any_element())))
+                .when_some(chosen.and_then(|t| t.version_label), |v, label| v.child(row("", h_flex().gap(noshape_ui::between(4.)).child(crate::ui::glyph("version", 14., ink)).child(value().child(label)).into_any_element())))
                 .child(row("Sheet", value().child(self.current_sheet().name.clone()).into_any_element()));
         } else {
             dlg = dlg.child(add_row).child(insert_row);
@@ -666,7 +666,7 @@ impl DrawingEditor {
                     .mt(noshape_ui::spaced(4.)),
             )
             .child(div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).map(noshape_ui::corner_title).child("Select fixed corner"))
-            .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(26.)).children(corners));
+            .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(noshape_ui::spaced(5.)).gap(noshape_ui::between(26.)).children(corners));
         // The pickers sit beside the dialog.
         let picker = d.picker.clone().filter(|pk| *pk != Picker::Studio).map(|pk| self.render_custom_picker(pk, &mine, &ws, cx));
         Some(div().absolute().top_0().left_0().child(dlg).children(picker).into_any_element())
@@ -679,7 +679,7 @@ impl DrawingEditor {
         let pal = p();
         let ink = noshape_ui::role::text_primary();
         let title = if pk == Picker::Studio { "Select a Part Studio" } else { "Select a custom table" };
-        let mut body = v_flex().joined().p(px(noshape_ui::side_room(6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.));
+        let mut body = v_flex().joined().p(px(noshape_ui::side_room(6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.));
         match pk {
             // (The chooser draws it.)
             Picker::Studio => {}
@@ -694,7 +694,7 @@ impl DrawingEditor {
                         })
                         .h(noshape_ui::item_height(32.))
                         .px(noshape_ui::spaced(6.))
-                        .gap(noshape_ui::spaced(5.))
+                        .gap(noshape_ui::between(5.))
                         .rounded(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_color(noshape_ui::role::border_control())

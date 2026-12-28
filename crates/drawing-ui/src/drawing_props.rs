@@ -971,7 +971,7 @@ impl DrawingEditor {
         let area_field = |input: &Entity<TextareaState>| noshape_ui::tab_leaves(div()).min_h(noshape_ui::text_line(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
         // Reference block.
         let reference = h_flex()
-            .gap(noshape_ui::spaced(3.))
+            .gap(noshape_ui::between(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
             .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
                 if let Some(tab) = source_tab {
@@ -1141,7 +1141,7 @@ impl DrawingEditor {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);
             div()
-                .pl(noshape_ui::spaced(5.))
+                .pl(noshape_ui::inset(5.))
                 .py(noshape_ui::spaced(4.))
                 .child(crate::drawing_chrome::DrCheckbox::new(id).label(t).checked(on).disabled(locked).on_click(cx.listener(move |this, on: &bool, _, cx| {
                     if let Some(p) = &mut this.view_props {
@@ -1163,7 +1163,7 @@ impl DrawingEditor {
         let can_rotate = self.view_rotation_editable(props);
         let rev = props.rot_reverse;
         let rotation = h_flex()
-            .gap(noshape_ui::spaced(6.))
+            .gap(noshape_ui::between(6.))
             .child(crate::ui_script::mark(div().w(noshape_ui::length::field_lg()).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
@@ -1237,7 +1237,7 @@ impl DrawingEditor {
             // Live (dom asb-d-view-properties): "Threshold" and its tooltip.
             // (Its unit beside it, as Insert view's: live2 drw-view-properties-simplification-absolute s4 "Threshold", "in".)
             let unit = crate::drawing_insert::simplification_text(eff, self.drawing.units_mm).split_once(' ').map(|(_, u)| u.to_string()).unwrap_or_default();
-            rows.push(row("Threshold", h_flex().id("vp-simp-threshold").gap(noshape_ui::spaced(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(field(&props.simp_value))).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element()));
+            rows.push(row("Threshold", h_flex().id("vp-simp-threshold").gap(noshape_ui::between(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(field(&props.simp_value))).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element()));
         }
         // The panel's texts as live's recorder reads them (dom asbv-view-properties-right-projected: labels and each
         // list's options).

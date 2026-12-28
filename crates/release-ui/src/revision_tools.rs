@@ -67,7 +67,7 @@ impl RevisionToolsView {
                 .child(
                     os::modal_body()
                         .child(crate::ui::alert(crate::ui::AlertKind::Warning).py(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).child(crate::assets::icon("warning", 18., cx)).child("This action cannot be undone."))
-                        .child(div().map(noshape_ui::bare_text).pt(noshape_ui::room(6.)).text_color(pal.text).child("Resetting the part number type of a releasable object will mark all previous revisions as obsolete and re-releasable. Revision history will still be visible for any previous revisions.")),
+                        .child(div().map(noshape_ui::bare_text).pt(noshape_ui::room(6.)).text_color(pal.text).child("All earlier revisions become obsolete and can be released again. You can still see their history.")),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reset part number type", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, _, cx| {
@@ -159,9 +159,9 @@ impl Render for RevisionToolsView {
                         .pl(noshape_ui::room(15.))
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
-                        .child(div().pt(noshape_ui::room(10.)).child("Part numbers are tied to the type of released object. Resetting the released object type of a part number will:"))
-                        .child(bullet("Obsolete all previous revisions related to the previous object type and part number"))
-                        .child(bullet("Allow the part number to be released again with a new object type"))
+                        .child(div().pt(noshape_ui::room(10.)).child("A part number belongs to one type of object. Resetting that type:"))
+                        .child(bullet("Makes all earlier revisions with the old type obsolete"))
+                        .child(bullet("Lets you release the part number again with another type"))
                         .child(label("Part number:"))
                         .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_field()).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.part_number).appearance(false).px(noshape_ui::typed_side(9.)))))
                         .child(label("Object type:"))

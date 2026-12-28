@@ -406,7 +406,7 @@ impl PartStudioView {
         let view = cx.entity();
         let mut body = v_flex()
             .p(noshape_ui::spaced(4.))
-            .gap(noshape_ui::spaced(6.))
+            .gap(noshape_ui::between(6.))
             .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
             .child(h_flex().gap(noshape_ui::room(3.5)).items_start().child(field(0, "Faces to flatten", faces, cx)).child(cs_button(0, cx)))
             .child(h_flex().gap(noshape_ui::room(3.5)).items_start().child(field(1, "Rip edges", rips, cx)).child(cs_button(1, cx)))

@@ -32,6 +32,9 @@ pub enum ToolKind {
     Draft,
 }
 
+/// What the Interference panel needs below its top: its title, its box and its answer.
+const INTERFERENCE_ROOM: f32 = 200.;
+
 impl ToolKind {
     /// Tools whose preselection stays selected while they are open and (but Zebra / Reflection's) clears when they close (live's recordings
     /// analysis-connection / -dihedral / -interference / -deviation / -flatten / -zebra / -reflection,
@@ -1250,7 +1253,7 @@ impl PartStudioView {
         // Live 10-27 (dom/psui-dihedral-panel.json): Dihedral's rows touch, the field 5 px under the header, Units 5 px
         // under the field; the panel 226 high when empty.
         let dihedral = kind == ToolKind::Dihedral;
-        let mut body = if dihedral { v_flex().px(noshape_ui::spaced(3.)).pt(noshape_ui::spaced(5.)).pb(noshape_ui::spaced(5.)) } else { v_flex().p(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(6.)) }.map(noshape_ui::pane_form);
+        let mut body = if dihedral { v_flex().px(noshape_ui::spaced(3.)).pt(noshape_ui::spaced(5.)).pb(noshape_ui::spaced(5.)) } else { v_flex().p(noshape_ui::spaced(4.)).gap(noshape_ui::between(6.)) }.map(noshape_ui::pane_form);
         if kind == ToolKind::Deviation {
             // Curve | Surface tabs.
             let tab = |label: &'static str, surface: bool, on: bool, cx: &mut Context<Self>| {
@@ -1442,7 +1445,7 @@ impl PartStudioView {
                     }
                     let mut row = h_flex()
                         .h(noshape_ui::md(26.))
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .text_size(noshape_ui::text_step(12.))
                         .child(gpui_kit::component::checkbox::Checkbox::new(SharedString::from(format!("at-class-{i}"))).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                             if let Some(t) = &mut this.ui.analysis_tool {
@@ -1499,7 +1502,7 @@ impl PartStudioView {
                         .id("at-env")
                         .h(noshape_ui::pane_row(28.))
                         .px(noshape_ui::spaced(6.))
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .border_1()
                         .rounded(px(noshape_ui::t().radius.small))
                         .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
@@ -1570,7 +1573,7 @@ impl PartStudioView {
                         body = body.child(
                             h_flex()
                                 .h(noshape_ui::pane_row(36.))
-                                .gap(noshape_ui::spaced(5.))
+                                .gap(noshape_ui::between(5.))
                                 .text_size(noshape_ui::pane_text(12.))
                                 .child(crate::assets::icon(icon, 26., cx))
                                 .child(div().flex_1().text_color(muted).child(label))
@@ -1605,6 +1608,8 @@ impl PartStudioView {
         let (left, top) = if kind == ToolKind::Interference {
             let size = self.viewport.read(cx).size();
             let top = t.anchor_top.unwrap_or(((size.y as f32) - 401.).max(0.));
+            // The new look keeps it in sight when the window gets smaller.
+            let top = if floating { top.min(size.y as f32 - f32::from(noshape_ui::form_end()) - INTERFERENCE_ROOM) } else { top };
             (((size.x as f32) - 600.).max(0.), top)
         } else if kind == ToolKind::Draft {
             // Live (part-studio/spec-an-21, 22): Draft analysis opens at the
@@ -1617,13 +1622,17 @@ impl PartStudioView {
             let at = noshape_ui::form_place();
             (f32::from(at.x), f32::from(at.y))
         };
+        // Where the feature dialogs open it ends above the tabs as they do, and its settings scroll.
+        let held = floating && !matches!(kind, ToolKind::Draft | ToolKind::Interference);
         let dialog = v_flex()
             .id("analysis-tool")
             .debug_selector(|| "analysis-tool".into())
             .occlude()
-            .absolute()
-            .map(|d| if floating && kind == ToolKind::Draft { d.bottom(px(noshape_ui::t().space.sm)) } else { d.top(px(top)) })
-            .left(px(left))
+            .map(|d| match (held, floating && kind == ToolKind::Draft) {
+                (true, _) => d,
+                (_, true) => d.absolute().left(px(left)).bottom(px(noshape_ui::t().space.sm)),
+                _ => d.absolute().left(px(left)).top(px(top)),
+            })
             .w(noshape_ui::dialog_width(220.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
@@ -1661,7 +1670,7 @@ impl PartStudioView {
                             })),
                     ),
             )
-            .child(body)
+            .child(if floating { div().id("at-settings").min_h_0().overflow_y_scroll().child(body).into_any_element() } else { body.into_any_element() })
             // The help row every analysis dialog but Dihedral ends with: 22 px, a 14 px
             // `?` 4 px in from the right (dialog-help-container).
             // Interference detection, model changed while open (live psb 10-19 i):
@@ -1671,6 +1680,7 @@ impl PartStudioView {
             .when(!dihedral, |d| d.child(
                 h_flex()
                     .h(px(if stale { 26. } else { 22. }))
+                    .flex_none()
                     .pl(noshape_ui::spaced(3.))
                     .pr(noshape_ui::spaced(4.))
                     .when(stale, |d| {
@@ -1696,6 +1706,7 @@ impl PartStudioView {
                     .child(crate::ui::help_mark(noshape_ui::role::icon_help_soft())),
             ))
             .into_any_element();
+        let dialog = if held { noshape_ui::form_layer().child(noshape_ui::form_held(div().child(dialog), px(left), px(top))).into_any_element() } else { dialog };
         let mut out = vec![dialog];
         // "Min: …" / "Max: …" beside the deviation lines; the scale slider
         // moves them away from the curves (Onshape). Drawn in the 3D frame

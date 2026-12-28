@@ -430,7 +430,7 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(2.));
+        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::between(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // Live dom drawing-detail-dialog: 30 px buttons, radius 2; the active
             // one `#cfdbe5` with a 1 px `#9aa5af` border.
@@ -484,9 +484,9 @@ impl DrawingEditor {
         // Live dom drawing-detail-dialog: 26 px rows, the 12 px label 5 px in,
         // white fields with a `#ddd` underline at the right edge.
         let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(26.))).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
-        let field = |w: f32| div().w(px(w)).h(noshape_ui::md(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(noshape_ui::text_width(w)).h(noshape_ui::md(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box);
         let check = |id: &'static str, label: &'static str, on: bool, off: bool, f: fn(&mut DetailDlg, bool), cx: &mut Context<Self>| {
-            div().h(noshape_ui::md(26.)).flex().items_center().pl(noshape_ui::spaced(7.)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(noshape_ui::md(26.)).flex().items_center().pl(noshape_ui::inset(7.)).when(noshape_ui::floating(), |d| d.px(noshape_ui::spaced(3.))).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.detail_dlg {
                     f(d, *v);
                 }
@@ -620,7 +620,7 @@ impl DrawingEditor {
                         }),
                 )
                 .child(div().px(noshape_ui::spaced(3.)).child(row("View scale", field(106.).child(scale_btn).into_any_element())))
-                .child(div().px(noshape_ui::spaced(3.)).child(row("View label", gpui_kit::base::input::input_frame(field(110.).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()).into_any_element()).into_any_element())))
+                .child(div().px(noshape_ui::spaced(3.)).child(row("View label", gpui_kit::base::input::input_frame(field(110.).when(noshape_ui::floating(), |f| f.flex().items_center()).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()).into_any_element()).into_any_element())))
                 .child(div().px(noshape_ui::spaced(3.)).child(row("Profile style", field(117.).child(style_btn).into_any_element())))
                 // Live drawing/127: the checkbox rows start 3 px into the last field row.
                 // Connected: both greyed, the profile shown (live qa wf23-09 steps 22-25).

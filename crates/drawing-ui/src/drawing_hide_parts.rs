@@ -80,7 +80,7 @@ impl DrawingEditor {
     pub fn render_hide_parts(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.hide_parts.as_ref()?;
         let pal = p();
-        let mut field = v_flex().mx(noshape_ui::spaced(8.)).my(noshape_ui::spaced(6.)).min_h(noshape_ui::md(28.)).p(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(2.)).border_1().border_color(pal.accent).bg(noshape_ui::role::surface_picking()).map(|d| noshape_ui::pane_picks(d, true));
+        let mut field = v_flex().mx(noshape_ui::spaced(8.)).my(noshape_ui::spaced(6.)).min_h(noshape_ui::md(28.)).p(noshape_ui::spaced(4.)).gap(noshape_ui::between(2.)).border_1().border_color(pal.accent).bg(noshape_ui::role::surface_picking()).map(|d| noshape_ui::pane_picks(d, true));
         if d.parts.is_empty() {
             field = field.child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Hidden parts"));
         }
@@ -91,7 +91,7 @@ impl DrawingEditor {
                     .text_size(noshape_ui::text_step(12.))
                     .map(noshape_ui::pane_pick)
                     .child(div().flex_1().child(crate::ui::user_text(name.clone())))
-                    .child(div().id(("hp-remove", i)).cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::take_out(d) } else { d.child(crate::ui::glyph("close", 10., pal.text_muted)) }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .child(div().id(("hp-remove", i)).cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::take_out(d, px(noshape_ui::t().space.xs)) } else { d.child(crate::ui::glyph("close", 10., pal.text_muted)) }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.hide_parts
                             && i < d.parts.len()
                         {

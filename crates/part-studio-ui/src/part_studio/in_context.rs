@@ -272,7 +272,7 @@ impl PartStudioView {
             h_flex()
                 .id(id)
                 .h(noshape_ui::md(22.))
-                .pl(noshape_ui::spaced(14.))
+                .pl(noshape_ui::bar_side(14.))
                 .gap(noshape_ui::check_gap(4.))
                 .cursor_pointer()
                 .child(
@@ -313,15 +313,15 @@ impl PartStudioView {
             .id("ctx-banner")
             // Over the graphics: its clicks never reach the view under it (a press on ▾ selected the plane behind).
             .occlude()
-            .w(noshape_ui::text_width(if amber.is_some() { 420. } else { 490. }))
             .bg(if amber.is_some() { noshape_ui::role::border_editing() } else { noshape_ui::role::border_pane() })
+            .map(|d| noshape_ui::scene_bar(d, if amber.is_some() { 420. } else { 490. }, amber.is_some()))
             .child(
                 h_flex()
                     .h(noshape_ui::md(28.))
-                    .pl(noshape_ui::spaced(10.))
-                    .pr(noshape_ui::spaced(3.))
-                    .pt(noshape_ui::spaced(3.))
-                    .child(div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(match &amber {
+                    .pl(noshape_ui::bar_side(10.))
+                    .pr(noshape_ui::bar_side(3.))
+                    .pt(noshape_ui::bar_side(3.))
+                    .child(div().when(noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(8.))).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(match &amber {
                         Some((_, name)) => format!("{name} of {}", c.ctx.assembly_name),
                         None => format!("{} displayed", c.ctx.assembly_name),
                     }))
@@ -378,7 +378,7 @@ impl PartStudioView {
                         d.child(div().w(noshape_ui::spaced(10.)))
                         // Done: leave the context, stay in the Part Studio (it persists).
                         .child(small_button("ctx-done", "Done").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx))))
-                        .child(div().w(noshape_ui::spaced(10.)))
+                        .child(div().w(noshape_ui::bar_side(10.)))
                     })
                     .when(amber.is_none(), |d| d.child(match c.ctx.insert_at {
                         // A Part Studio created in context (live assembly/551):
@@ -405,7 +405,7 @@ impl PartStudioView {
                         div()
                             .id("ctx-exit")
                             .ml(noshape_ui::spaced(7.5))
-                            .mr(noshape_ui::spaced(4.5))
+                            .mr(noshape_ui::bar_side(4.5))
                             .size(noshape_ui::xs(20.))
                             .opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box)
                             .cursor_pointer()
@@ -439,7 +439,7 @@ impl PartStudioView {
                     .id("ctx-slider")
                     .h(noshape_ui::md(25.))
                     .px(noshape_ui::spaced(11.))
-                    .pt(noshape_ui::spaced(4.))
+                    .pt(noshape_ui::bar_side(4.))
                     .tooltip(crate::ui::tooltip("Context transparency"))
                     .child(
                         div()
@@ -694,7 +694,7 @@ impl PartStudioView {
                 .h(noshape_ui::md(26.))
                 .flex_none()
                 .pl(px(indent - 6. + noshape_ui::side_room(6.)))
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(if hidden { noshape_ui::role::text_hint() } else { noshape_ui::role::text_primary() })
                 .when(selected, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
@@ -774,11 +774,11 @@ impl PartStudioView {
                         .h(noshape_ui::lg(38.))
                         .flex_none()
                         .px(px(noshape_ui::side_room(6.)))
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .map(noshape_ui::filter_line)
                         .when(!noshape_ui::floating(), |d| d.child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text))))
                         .child(div().id("hs-filter").flex_1().when(noshape_ui::floating(), |d| d.tooltip(crate::ui::tooltip("Filter assembly contents"))).child({
-                            let own = div().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&filter, "Filter by name", cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.)));
+                            let own = div().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&filter, "Filter by name", cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::typed_side(5.)));
                             crate::os_ui::filter_field(&filter, true, own, cx)
                         }))
                         .child(div().id("hs-list-btn").tooltip(crate::ui::tooltip("Show search results as list")).child(crate::assets::icon("list", 18., cx))),
@@ -959,11 +959,11 @@ impl PartStudioView {
         let renaming = self.ui.context_rename.clone();
         let current = active.and_then(|id| contexts.iter().find(|c| c.0 == id).cloned());
         let label: AnyElement = match (&renaming, &current) {
-            (Some((rid, st, _)), Some(c)) if *rid == c.0 => div().flex_1().child(gpui_kit::component::input::Input::new(st).xsmall()).into_any_element(),
+            (Some((rid, st, _)), Some(c)) if *rid == c.0 => div().flex_1().child(gpui_kit::component::input::Input::new(st).xsmall().appearance(!noshape_ui::floating())).into_any_element(),
             (_, Some((_, name, asm))) => h_flex()
                 .flex_1()
                 .min_w_0()
-                .gap(noshape_ui::spaced(10.))
+                .gap(noshape_ui::between(10.))
                 .child(div().truncate().when(editing, |d| d.text_color(noshape_ui::role::border_control())).child(crate::ui::user_text(name.clone())))
                 .child(div().italic().text_color(if editing { noshape_ui::role::border_field() } else { noshape_ui::role::text_hint() }).truncate().child(asm.clone()))
                 .into_any_element(),
@@ -1075,7 +1075,7 @@ impl PartStudioView {
                     h_flex()
                         .h(noshape_ui::md(24.))
                         .pl(noshape_ui::spaced(4.))
-                        .gap(noshape_ui::spaced(5.))
+                        .gap(noshape_ui::between(5.))
                         .text_size(noshape_ui::text_step(13.))
                         .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
@@ -1195,7 +1195,7 @@ fn small_button(id: &'static str, label: &'static str) -> Stateful<Div> {
         .id(id)
         // The ui-parity driver's `{"button": label}`.
         .map(|d| if label.is_empty() { d } else { crate::ui_script::mark(d, move || format!("button:{label}")) })
-        .h(noshape_ui::text_line(22.))
+        .h(noshape_ui::md(22.))
         .px(noshape_ui::spaced(10.))
         .flex()
         .items_center()

@@ -131,7 +131,7 @@ impl AssemblyView {
                     .h(noshape_ui::pane_row(34.))
                     .flex_none()
                     .px(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_line(d, row == sel, true, [pal.accent_soft, pal.row_hover]))
@@ -156,9 +156,9 @@ impl AssemblyView {
                 .min_w_0()
                 .pl(noshape_ui::spaced(12.))
                 .pt(noshape_ui::spaced(4.))
-                .gap(noshape_ui::spaced(10.))
+                .gap(noshape_ui::between(10.))
                 .map(noshape_ui::finder_detail)
-                .child(h_flex().gap(noshape_ui::spaced(6.)).child(crate::assets::icon(&icon_path(t.0), 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.1)))
+                .child(h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon(&icon_path(t.0), 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.1)))
                 .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(pal.text).child(crate::ui::tool_description(crate::tool_text::assembly_description(t.1).unwrap_or_default())))
         });
         let n = items.len();
@@ -172,7 +172,7 @@ impl AssemblyView {
                 .pt(noshape_ui::spaced(10.))
                 // Live menus/tool-search-export.png: 24 px down to the results.
                 .pb(noshape_ui::spaced(24.))
-                .gap(noshape_ui::spaced(10.))
+                .gap(noshape_ui::between(10.))
                 .map(noshape_ui::finder_guesses)
                 .child(div().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Did you mean:"))
                 .children(suggested.into_iter().enumerate().map(|(i, name)| {
@@ -231,7 +231,7 @@ impl AssemblyView {
                             .border_color(pal.focus)
                             .map(noshape_ui::field_step)
                             .map(noshape_ui::input_box)
-                            .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, "Search tools", cx)).appearance(false).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::spaced(5.))),
+                            .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, "Search tools", cx)).appearance(false).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::typed_side(5.))),
                     ),
                 )
                 .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools")))
@@ -246,7 +246,7 @@ impl AssemblyView {
                             .px(noshape_ui::spaced(10.))
                             .py(noshape_ui::spaced(14.))
                             .map(noshape_ui::finder_body)
-                            .child(v_flex().w(noshape_ui::length::finder_list()).flex_none().when(!noshape_ui::floating(), |d| d.gap(noshape_ui::spaced(2.))).children(rows))
+                            .child(v_flex().w(noshape_ui::length::finder_list()).flex_none().when(!noshape_ui::floating(), |d| d.gap(noshape_ui::between(2.))).children(rows))
                             .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(noshape_ui::text_line(142.)).bg(noshape_ui::role::border_field())))
                             .children(detail),
                     )

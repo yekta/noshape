@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 type Counts = BTreeMap<String, usize>;
 
-const KINDS: [(&str, &str); 10] = [
+const KINDS: [(&str, &str); 11] = [
     ("ring", "noshape_ui::focus_ring, or cell_frame in a table"),
     ("colour", "a role of the theme, e.g. noshape_theme::current().text.muted, or theme::p() on a screen that still has the old look"),
     ("size", "noshape_theme::current().size, .space or .font.size"),
@@ -16,6 +16,7 @@ const KINDS: [(&str, &str); 10] = [
     ("opacity", "noshape_theme::current().opacity, or a role that already has the right strength"),
     ("font", "noshape_theme::current().font"),
     ("dead-space", ".joined() beside the gap, or a group of noshape_ui: no room between two things to click may be dead"),
+    ("tiny-button", "a button of noshape_ui that fills the end or the start of its row or field: row_end, field_x, pick_x, title_fold, row_fold (user 12-28: no tiny icon button without room around it)"),
     ("animation", "nothing, for a state: hover, pressed, selected, focused and disabled switch at once. Only what opens, closes or moves may take noshape_theme::current().motion"),
 ];
 
@@ -131,6 +132,25 @@ fn dead_space(lines: &[&str], at: usize) -> bool {
     clicks > 1
 }
 
+/// The signs that stand in small buttons at the end or the start of a row or field.
+const BUTTON_SIGNS: [&str; 8] = ["\"ui-clear\"", "\"close\"", "\"expander-", "\"ui-chevron-right\"", "\"ui-caret-right\"", "\"chevron-right\"", "GLYPH_COLLAPSED", "GLYPH_CLOSE"];
+
+/// Whether `lines[at]` draws such a sign bare in an element that takes a click for itself: one without a shared button
+/// around the sign, words beside it or a branch of its own for the new look.
+fn tiny_button(lines: &[&str], at: usize) -> bool {
+    let line = lines[at].trim_start();
+    if !line.starts_with(".child(") || !BUTTON_SIGNS.iter().any(|sign| line.contains(sign)) || !(line.contains("glyph(") || line.contains("icon(")) {
+        return false;
+    }
+    let depth = indent(lines[at]);
+    let beside = |l: &&&str| l.trim().is_empty() || indent(l) >= depth;
+    let mut own: Vec<&str> = lines[..at].iter().rev().take_while(beside).copied().collect();
+    own.extend(lines[at + 1..].iter().take_while(beside));
+    let calls: Vec<&str> = own.into_iter().filter(|l| indent(l) == depth).map(str::trim_start).collect();
+    let alone = !calls.iter().any(|call| call.starts_with(".child") || call.starts_with(".when_some("));
+    alone && calls.iter().any(|call| call.starts_with(".on_click(")) && !calls.iter().any(|call| call.contains("noshape_ui::floating()") || call.contains(".map(noshape_ui::"))
+}
+
 /// Whether `line` starts an animation, whatever it moves: a new one has to be allowed by hand.
 fn animated(line: &str) -> bool {
     [".with_animation(", ".with_animations(", "transition(", "transition_with_status(", "spring(", "animate_keyframes("].iter().any(|call| {
@@ -157,6 +177,9 @@ fn count(source: &str, counts: &mut Counts) {
         }
         if dead_space(&all, at) {
             *counts.entry("dead-space".into()).or_default() += 1;
+        }
+        if tiny_button(&all, at) {
+            *counts.entry("tiny-button".into()).or_default() += 1;
         }
     }
 }
@@ -343,6 +366,13 @@ fn it_sees_what_is_typed_in() {
         let mut counts = Counts::new();
         count(&source, &mut counts);
         assert_eq!(counts.get("dead-space").copied().unwrap_or(0), dead, "{source}");
+    }
+    let cross = "div()\n    .id(\"x\")\n    .child(crate::ui::glyph(\"ui-clear\", 8., ink))\n    .on_click(f)\n";
+    for (source, tiny) in [(cross.to_string(), 1), (cross.replace(".id(\"x\")", ".map(noshape_ui::close_box)"), 0), (cross.replace("    .on_click(f)\n", ""), 0),
+        (cross.replace(".on_click(f)", ".child(name)\n    .on_click(f)"), 0), (cross.replace(".child(crate::ui::glyph(\"ui-clear\", 8., ink))", ".map(|d| noshape_ui::pick_x(d, room, sign))"), 0)] {
+        let mut counts = Counts::new();
+        count(&source, &mut counts);
+        assert_eq!(counts.get("tiny-button").copied().unwrap_or(0), tiny, "{source}");
     }
     for (line, found) in [("d.with_animation(\"fade\", a, f)", true), ("let o = gpui_base::spring(id, 1., p, window, cx);", true), ("self.start_transition(1)", false), ("d.hover(|d| d.bg(fill))", false)] {
         assert_eq!(animated(line), found, "{line}");

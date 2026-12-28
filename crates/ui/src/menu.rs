@@ -52,6 +52,12 @@ pub fn menu_columns(icon: f32, icons: bool) -> (f32, f32) {
     (side + (MENU_ICON - icon) / 2., if icons { column } else { side })
 }
 
+/// How wide a right-click menu gets. A longer label goes on in a second line in Classic, as live's; the new look's rows are
+/// all one line high, so its menus follow their labels further.
+pub fn menu_widest() -> Pixels {
+    if floating() { crate::length::panel() } else { crate::length::popup() }
+}
+
 /// The height a [`menu_frame`] adds to its rows, its lines included.
 pub fn menu_frame_ends() -> f32 {
     2. * (t().menu.inset - f32::from(apart(0.)))
@@ -161,7 +167,7 @@ fn key_cap(key: &str) -> Div {
         .text_size(px(t.font.size.caption));
     let key = match t.keys.style {
         KeyStyle::Outlined => key.px(px(t.space.xxs)).border(px(t.size.border)).border_color(paint(t.border.control)).text_color(paint(t.text.primary)),
-        KeyStyle::Filled => key.px(px(t.space.xs)).bg(paint(t.state.pressed)).text_color(paint(t.text.secondary)),
+        KeyStyle::Filled => key.flex_none().px(px(t.space.xs)).bg(paint(t.state.pressed)).text_color(paint(t.text.secondary)),
     };
     key.child(name)
 }
@@ -178,5 +184,5 @@ pub fn menu_keys(keys: &[SharedString]) -> Div {
 /// The fill of a key drawn by its caller, in themes that fill keys.
 pub fn key_fill<E: Styled>(key: E) -> E {
     let t = t();
-    key.rounded(px(t.radius.xs)).bg(paint(t.state.pressed))
+    key.flex_none().rounded(px(t.radius.xs)).bg(paint(t.state.pressed))
 }

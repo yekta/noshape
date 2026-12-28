@@ -338,6 +338,14 @@ impl PartStudioView {
                 .when(d.editing.is_none(), |c| c.child(row("vi-name", "Name", &d.name, name_missing.then_some(""))))
                 .child(kinds)
                 .when_some(checkbox, |c, on| {
+                    if noshape_ui::switches() {
+                        return c.child(div().px(noshape_ui::inset(5.)).child(crate::ui::os_checkbox("vi-checkbox-default", "Default", on).on_click(cx.listener(move |this, _: &gpui_kit::ClickEvent, _, cx| {
+                            if let Some(d) = &mut this.ui.var_input {
+                                d.checkbox = Some(!on);
+                            }
+                            cx.notify();
+                        }))));
+                    }
                     c.child(div().h(px(noshape_ui::setting_row(28.))).px(noshape_ui::inset(5.)).flex().items_center().child(gpui_kit::component::checkbox::Checkbox::new("vi-checkbox-default").label("Default").checked(on).on_click(cx.listener(|this, v: &bool, _, cx| {
                         if let Some(d) = &mut this.ui.var_input {
                             d.checkbox = Some(*v);

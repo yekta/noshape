@@ -211,7 +211,7 @@ impl DrawingEditor {
         let d = self.crop_dlg.as_ref()?;
         let pal = p();
         let (shape, pending) = (d.shape, d.pending.is_some());
-        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(2.));
+        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::between(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // As the Detail view dialog: 30 px buttons, the pressed one
             // `#cfdbe5` with a 1 px `#9aa5af` border.

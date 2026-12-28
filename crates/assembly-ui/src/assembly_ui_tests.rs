@@ -8573,7 +8573,9 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         return;
     }
     type Open = fn(&mut AssemblyView, InstanceId, noshape_model::assembly::MateId, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
-    let dialogs: [(&str, Open); 14] = [
+    let dialogs: [(&str, Open); 32] = [
+        ("Instance's name", |v, i, _, w, cx| v.start_row_rename(super::behaviors::RenameRow::Instance(i), w, cx)),
+        ("Mate's name", |v, _, m, w, cx| v.start_row_rename(super::behaviors::RenameRow::Feature(m), w, cx)),
         ("Insert", |v, _, _, w, cx| v.toggle_insert(w, cx)),
         ("Named position's mates", |v, _, m, _, cx| {
             v.open_np_driver(m, cx);
@@ -8591,6 +8593,57 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         ("Isolate", |v, i, _, _, cx| v.isolate_cmd(false, vec![i], cx)),
         ("Animate", |v, _, _, w, cx| v.start_animation(w, cx)),
         ("Mass properties", |v, _, _, w, cx| v.toggle_mass(w, cx)),
+        ("Select other", |v, i, _, _, _| {
+            let row = super::behaviors::SelectOtherRow::Instance(i);
+            v.ui.select_other = Some((vec![row.clone(), row], 0, glam::dvec2(500., 300.)));
+        }),
+        ("Mirror strategy", |v, i, _, w, cx| {
+            v.open_pattern(super::panels::PatternDialogKind::Mirror, w, cx);
+            let mirror = v.pattern.as_mut().expect("Mirror is open");
+            (mirror.seeds, mirror.strategy_open) = (vec![i], true);
+        }),
+        ("The bar of a mate being made", |v, _, _, w, cx| {
+            v.start_mate(MateType::Slider, w, cx);
+            for (part, up) in [("Part 2 <1>", false), ("Part 1 <1>", true)] {
+                let connector = face_connector(v, part, up, cx);
+                v.deliver_connector(connector, w, cx);
+            }
+            v.mate.as_mut().expect("the mate's dialog is open").hud = Some(glam::dvec2(300., 200.));
+        }),
+        ("Edit standard content", |v, i, _, _, _| {
+            use noshape_model::assembly::standard::{CATALOGUE, StandardSpec};
+            v.ui.std.spec = Some(StandardSpec::new(CATALOGUE.iter().find(|c| c.name == "Hex head bolt grade A & B ISO 4014").unwrap()));
+            v.ui.std.editing = Some(vec![i]);
+        }),
+        ("Bill of materials", |v, _, _, _, _| v.panel = Some(super::SidePanel::Bom)),
+        ("Configurations", |v, _, _, _, _| v.panel = Some(super::SidePanel::Configurations)),
+        ("Variable table", |v, _, _, _, _| v.panel = Some(super::SidePanel::Variables)),
+        ("Exploded view's step", |v, i, _, w, cx| {
+            v.panel = Some(super::SidePanel::Explode);
+            v.add_exploded_view(cx);
+            let step = serde_json::from_value(json!({ "instances": [i], "translation": [0.0, 0.0, 0.006], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
+            v.push_explode_step(step, cx);
+            v.open_step_edit(0, true, w, cx);
+        }),
+        ("Named position", |v, _, _, _, cx| v.add_named_position_row(None, cx)),
+        ("Zebra stripes", |v, _, _, w, cx| v.open_zebra(w, cx)),
+        ("Customize toolbar", |v, _, _, w, cx| v.start_toolbar_customize(w, cx)),
+        ("Replace instance", |v, i, _, _, cx| v.open_replace(i, cx)),
+        ("Shortcut toolbar", |v, _, _, _, cx| v.toggle_mini_toolbar(cx)),
+        ("Derived mirror", |v, i, _, _, _| {
+            v.ui.derived_mirror = Some(super::panels::DerivedMirrorDialog { node: i, source: v.tab, rows: Default::default(), strategy_open: false });
+        }),
+        ("Derived mirror's strategy", |v, i, _, _, _| {
+            v.ui.derived_mirror = Some(super::panels::DerivedMirrorDialog { node: i, source: v.tab, rows: Default::default(), strategy_open: true });
+        }),
+        ("A section's value", |v, _, m, w, cx| {
+            v.selected_mate = Some(m);
+            v.toggle_section(w, cx);
+            let plane0 = v.ui.section.as_ref().expect("Section view is open").planes[0].clone();
+            let handle = crate::assembly_scene::SectionHandle::Arrow;
+            let drag = super::behaviors::SectionDrag { handle, plane0, s0: 0., v0: Default::default(), grab0: Default::default(), value: 0.002, moved: true, snap: None };
+            v.open_section_value(&drag, w, cx);
+        }),
     ];
     cx.update(gpui_kit::init);
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
@@ -8638,6 +8691,53 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
             ruler.measure_sources(cx, window, what, draw);
         }
     }
+    ruler.assert_on_scale();
+}
+
+/// The same of the settings Insert asks for of a configured Part Studio: a list, a switch and a number.
+#[gpui::test]
+fn every_box_of_a_configuration_in_insert_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_configuration_in_insert_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = two_parts_document(cx, "insert-config-scale", |ctx| {
+        for (kind, name) in [("list", "Size"), ("checkbox", "Holes")] {
+            call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": kind, "name": name }));
+        }
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "name": "d", "value": "10 mm", "range": ["1 mm", "100 mm"] }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+        })
+    })
+    .unwrap();
+    let named = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).named_areas().iter().any(|(name, _)| name.starts_with("inscfg-"));
+    for _ in 0..200 {
+        draw(cx, window);
+        if named(cx) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(named(cx), "the configuration's switch");
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    ruler.measure(cx, window, "a configuration in Insert");
+    ruler.measure_hovered(cx, window, "a configuration in Insert, hovered", draw);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.toggle_insert(w, cx);
+            let top = v.assembly(cx).unwrap().instances[0].id;
+            v.open_config(top, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).config_panel.is_some()), "an instance's configuration is open");
+    ruler.measure_hovered(cx, window, "an instance's configuration", draw);
     ruler.assert_on_scale();
 }
 

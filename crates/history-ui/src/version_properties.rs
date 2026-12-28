@@ -339,7 +339,7 @@ impl ItemProperties {
             .child(div().id("chev").w(noshape_ui::length::slot_xs()).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
                 d.cursor_pointer()
                     .map(|d| crate::ui_script::mark(d, || "button:Expand".into()))
-                    .child(crate::ui::fold_arrow(open, crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 12., noshape_ui::role::text_primary())))
+                    .map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(open, crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 12., noshape_ui::role::text_primary()))))
                     .on_click(move |e, window, cx| {
                         cx.stop_propagation();
                         toggle(e, window, cx)

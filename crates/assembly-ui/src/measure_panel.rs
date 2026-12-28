@@ -208,15 +208,15 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                 .child(
                     div()
                         .id("x")
-                        .group("measure-x")
-                        .w(noshape_ui::length::slot_sm())
-                        .h_full()
-                        .pl(noshape_ui::spaced(5.))
-                        .flex()
-                        .items_center()
                         .cursor_pointer()
                         .map(|d| crate::ui_script::mark(d, move || format!("button:x:measure:{i}")))
-                        .child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).group_hover("measure-x", |s| s.text_color(pal.error)))
+                        .map(|d| {
+                            if noshape_ui::floating() {
+                                return crate::os_ui::chip_x(d, px(5.));
+                            }
+                            let sign = crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).group_hover("measure-x", |s| s.text_color(pal.error));
+                            d.group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(sign)
+                        })
                         .on_click(move |_, _, cx| {
                             cx.stop_propagation();
                             remove(i, cx);
@@ -234,7 +234,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             }
             // "12.5 in" -> monospace number on an underline and the unit.
             let (num, unit) = r.value.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((r.value.clone(), String::new()));
-            let value = h_flex().gap(noshape_ui::spaced(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(noshape_ui::text_step(12.)).child(unit));
+            let value = h_flex().gap(noshape_ui::between(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(noshape_ui::text_step(12.)).child(unit));
             // Live (part-studio/82): labels, values and units all `#666`.
             let row = noshape_ui::measure_row(r.axis.is_some(), false).debug_selector(move || format!("measure-result-{i}"));
             match r.axis {

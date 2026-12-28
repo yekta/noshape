@@ -249,17 +249,16 @@ impl Render for TemplateEditor {
                 .debug_selector(move || format!("rt-col-{i}"))
                 .cursor_move()
                 .child(column_box(c, caps).when(removable, |d| {
-                    let hover = noshape_ui::paint(noshape_ui::t().state.hover);
+                    let sign = crate::ui::glyph("close", 10., noshape_ui::role::text_primary());
                     d.child(
                         div()
                             .id(("rt-col-x", i))
                             .debug_selector(move || format!("rt-col-x-{i}"))
                             .map(|x| match noshape_ui::floating() {
-                                true => x.flex_none().flex().items_center().justify_center().size(px(noshape_ui::t().size.xs.height)).rounded(px(noshape_ui::t().size.xs.radius)).hover(move |d| d.bg(hover)),
-                                false => x.absolute().top(noshape_ui::spaced(2.)).right(noshape_ui::spaced(2.)).opacity(noshape_ui::muted(0.5)).hover(|d| d.opacity(noshape_ui::whole(0.3))),
+                                true => noshape_ui::end_button(x, noshape_ui::t().size.control - 2. * noshape_ui::t().size.border, noshape_ui::t().radius.control - noshape_ui::t().size.border, px(noshape_ui::t().space.sm), sign),
+                                false => x.absolute().top(noshape_ui::spaced(2.)).right(noshape_ui::spaced(2.)).opacity(noshape_ui::muted(0.5)).hover(|d| d.opacity(noshape_ui::whole(0.3))).child(sign),
                             })
                             .cursor_pointer()
-                            .child(crate::ui::glyph("close", 10., noshape_ui::role::text_primary()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if i < this.columns.len() {

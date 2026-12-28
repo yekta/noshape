@@ -376,7 +376,7 @@ impl VarCompletion {
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{}", names.get(i).map_or("", String::as_str))))
                 .h(noshape_ui::item_height(31.))
                 .p(noshape_ui::spaced(4.))
-                .gap(noshape_ui::spaced(5.))
+                .gap(noshape_ui::between(5.))
                 .when(i == 0, |d| d.rounded_t(px(MENU_RADIUS - 1.)))
                 .when(i == last, |d| d.rounded_b(px(MENU_RADIUS - 1.)))
                 .when(Some(i) == highlighted, |d| d.bg(active))

@@ -122,7 +122,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             h_flex()
                 .h(noshape_ui::lg(40.))
                 .px(noshape_ui::spaced(5.))
-                .gap(noshape_ui::spaced(5.))
+                .gap(noshape_ui::between(5.))
                 // Live: a focused 2 px blue underline (1 px + inset), italic
                 // placeholder, text 6 px down; the field's top at 115, 1 px
                 // under the centred position.
@@ -131,13 +131,13 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .relative()
                         .top(noshape_ui::hairline())
                         .w(noshape_ui::length::field_wide())
-                        .h(noshape_ui::item_height(27.))
+                        .h(noshape_ui::item_height(if floating { 30. } else { 27. }))
                         .pt(noshape_ui::spaced(3.))
                         .border_b_1()
                         .border_color(pal.accent)
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
-                        .when(floating, |d| d.top_0().h(noshape_ui::item_height(30.)).pt_0().flex().flex_col().justify_center())
+                        .when(floating, |d| d.top_0().pt_0().flex().flex_col().justify_center())
                         .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(noshape_ui::typed_size(13.33)).pl(noshape_ui::typed_side(3.)))
                         .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.accent))),
                 )
@@ -149,7 +149,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                 h_flex()
                     .h(noshape_ui::lg(40.))
                     .px(noshape_ui::spaced(5.))
-                    .gap(noshape_ui::spaced(5.))
+                    .gap(noshape_ui::between(5.))
                     .child(div().w(noshape_ui::length::field_wide()).child(select))
                     // Live psb/nv-911 / nv-915: a solid #333 ⊗ in an #aaa border once a
                     // view is picked, 40 % in a #ddd border before.

@@ -322,7 +322,7 @@ impl FileTabView {
             .h(noshape_ui::text_line(56.))
             .flex_none()
             .px(noshape_ui::spaced(16.))
-            .gap(noshape_ui::spaced(10.))
+            .gap(noshape_ui::between(10.))
             .bg(bar_fill)
             .text_color(ink)
             .text_size(noshape_ui::text_step(14.))
@@ -347,12 +347,13 @@ impl FileTabView {
                 .overflow_y_scroll()
                 .border_r_1()
                 .border_color(noshape_ui::role::preview_side())
-                .child(v_flex().joined().items_center().gap(noshape_ui::spaced(16.)).py(noshape_ui::spaced(18.)).children(pdf.pages.iter().enumerate().map(|(k, (i, s))| {
+                .map(noshape_ui::viewer_list)
+                .child(v_flex().joined().items_center().gap(noshape_ui::between(16.)).py(noshape_ui::spaced(18.)).children(pdf.pages.iter().enumerate().map(|(k, (i, s))| {
                     let y = tops[k];
                     v_flex()
                         .id(("pdf-thumbnail", k))
                         .items_center()
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(13.))
                         .text_color(ink)
@@ -385,7 +386,7 @@ impl FileTabView {
                     .children(pdf.pages.iter().map(|(i, s)| img(i.clone()).flex_none().w(px(s[0] * px_per_pt)).h(px(s[1] * px_per_pt))))
                     .when(pdf.total > pdf.pages.len(), |d| d.child(div().text_size(noshape_ui::text_step(13.)).text_color(ink).child(format!("… {} more pages (Download for the whole file)", pdf.total - pdf.pages.len())))),
             );
-        v_flex().size_full().child(bar).child(body().flex().children(thumbnails).child(list)).into_any_element()
+        v_flex().size_full().when(noshape_ui::floating(), |d| d.bg(ground)).child(noshape_ui::viewer_bar(bar)).child(body().flex().children(thumbnails).child(list)).into_any_element()
     }
 
     fn file(&self, cx: &App) -> Option<FileTab> {
@@ -480,12 +481,16 @@ impl Render for FileTabView {
             // Update… are in the tab's menu).
             let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(noshape_ui::role::preview_paper())).font_family(noshape_ui::mono("Inconsolata")).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::preview_ink());
             let page = match &*preview {
-                // At its size from the top left, on white (live).
-                Preview::Image(image) => div().id("file-image").size_full().overflow_scroll().bg(noshape_ui::role::preview_paper()).child(img(image.clone()).flex_none()).into_any_element(),
+                // At its size from the top left, on white (live): only what shows through it in the new look.
+                Preview::Image(image) => {
+                    let paper = noshape_ui::role::preview_paper();
+                    let picture = div().flex_none().when(noshape_ui::floating(), |d| d.bg(paper)).debug_selector(|| "file-picture".into()).child(img(image.clone()).flex_none());
+                    div().id("file-image").debug_selector(|| "file-image".into()).size_full().overflow_scroll().bg(noshape_ui::sheet(paper)).p(noshape_ui::file_side(0.)).flex().items_start().child(picture).into_any_element()
+                }
                 Preview::Pages(pages) => return self.pdf_view(&f, pages, cx),
                 // The browser's plain-text view (live, Markdown too): monospace, wrapped.
                 Preview::Text(text) => mono(div().id("file-text"))
-                    .p(noshape_ui::spaced(8.))
+                    .p(noshape_ui::file_side(8.))
                     .whitespace_normal()
                     .children(text.lines().take(LINE_LIMIT).map(|l| div().min_h(noshape_ui::text_line(16.)).child(crate::ui::user_text(l.to_string()))))
                     .when(text.lines().count() > LINE_LIMIT, |d| d.child(div().pt(noshape_ui::spaced(8.)).text_color(pal.text_muted).child(format!("… {} more lines (Download for the whole file)", text.lines().count() - LINE_LIMIT))))
@@ -516,11 +521,14 @@ impl Render for FileTabView {
                     let cell = |w: f32| div().w(px(w)).flex_none().h(noshape_ui::text_line(22.)).px(noshape_ui::spaced(5.)).flex().items_center().border_r_1().border_b_1().border_color(border).truncate();
                     div()
                         .id("file-table")
+                        .debug_selector(|| "file-table".into())
                         .size_full()
                         .overflow_scroll()
                         .bg(noshape_ui::sheet(noshape_ui::role::preview_paper()))
+                        .p(noshape_ui::file_side(0.))
                         .child(
                             v_flex()
+                                .debug_selector(|| "file-grid".into())
                                 .w(px(num_w + widths.iter().sum::<f32>() + 1.))
                                 .border_l_1()
                                 .border_t_1()
@@ -552,7 +560,7 @@ impl Render for FileTabView {
                     .py(noshape_ui::spaced(36.))
                     .px(noshape_ui::spaced(20.))
                     .joined()
-                    .gap(noshape_ui::spaced(10.))
+                    .gap(noshape_ui::between(10.))
                     .items_center()
                     .bg(crate::theme::p().panel)
                     .rounded(noshape_ui::corner(5.))
@@ -568,7 +576,7 @@ impl Render for FileTabView {
                     .child(
                         gpui_kit::component::h_flex()
                             .joined()
-                            .gap(noshape_ui::spaced(10.))
+                            .gap(noshape_ui::between(10.))
                             .child(Button::new("file-update").label("Update…").map(noshape_ui::outlined).small().on_click(move |_, w, cx| update(&doc, tab, w, cx)))
                             .child(Button::new("file-download").label("Download").map(noshape_ui::outlined).small().on_click(move |_, w, cx| download(&doc2, tab, w, cx))),
                     ),
@@ -686,7 +694,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         };
         let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
         let mut list = v_flex().id("pick-file-list").flex_1().min_h_0().overflow_y_scroll();
-        let row = |id: SharedString| h_flex().id(id).h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())));
+        let row = |id: SharedString| h_flex().id(id).h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(8.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())));
         let files: Vec<(TabId, String, FileTab)> = if other {
             match &st.opened {
                 // An opened other document: ‹ back, then its files.
@@ -768,7 +776,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     .h(noshape_ui::lg(40.))
                     .flex_none()
                     .px(noshape_ui::spaced(6.))
-                    .gap(noshape_ui::spaced(10.))
+                    .gap(noshape_ui::between(10.))
                     .text_size(noshape_ui::text_step(13.))
                     .text_color(pal.text)
                     .cursor_pointer()
@@ -846,7 +854,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .h(noshape_ui::sm(24.))
                             .flex_none()
                             .px(px(noshape_ui::side_room(6.)))
-                            .gap(noshape_ui::spaced(6.))
+                            .gap(noshape_ui::between(6.))
                             .border_t_1()
                             .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
                             .text_size(noshape_ui::text_step(13.))

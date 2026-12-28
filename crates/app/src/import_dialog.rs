@@ -173,7 +173,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{title}")))
                 .h(noshape_ui::text_line(230.))
                 // In the new look the tiles fill the row, which ends where the buttons under it do.
-                .map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(180.)).flex_none() })
+                .map(|d| if noshape_ui::floating() { d.flex_1().min_w_0().h_auto().min_h(noshape_ui::text_line(230.)).pb(px(noshape_ui::t().space.md)) } else { d.w(noshape_ui::text_width(180.)).flex_none() })
                 .rounded(noshape_ui::corner(5.))
                 .border(noshape_ui::strong_line())
                 .border_color(if selected { noshape_ui::role::accent_outline() } else { noshape_ui::role::border_field() })
@@ -182,7 +182,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .cursor_pointer()
                 .child(picture)
                 .child(div().px(noshape_ui::spaced(4.)).text_center().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(title))
-                .children(note.map(|n| div().text_center().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child(n)))
+                .children(note.map(|n| div().debug_selector(move || format!("{id}-note")).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.md))).text_center().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child(n)))
                 .on_click(move |_, window, _| {
                     choice.set(Choice { combine, split, ..choice.get() });
                     window.refresh();
@@ -268,7 +268,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 os::modal_body()
                     .pt(noshape_ui::spaced(4.))
                     .pb(noshape_ui::spaced(16.))
-                    .gap(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::between(8.))
                     .when(bare, |d| {
                         d.child(
                             // Live: help (cshid=importfiles).
@@ -276,7 +276,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         )
                         .child(
                             v_flex()
-                                .gap(noshape_ui::spaced(13.))
+                                .gap(noshape_ui::between(13.))
                                 .child(check("imp-upload", "Upload only", None, "", c.upload_only, |c, v| c.upload_only = v, choice.clone()))
                                 .when(density, |d| d.child(check("imp-dens", "Import material density", None, "Material density defined on models will be imported.", c.density, |c, v| c.density = v, choice.clone()))),
                         )
@@ -284,21 +284,21 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                     .when(!bare && !native && !stl, |d| {
                         d.child(
                             h_flex()
-                                .gap(noshape_ui::spaced(14.))
-                                .when(noshape_ui::floating(), |row| row.w_full().gap(px(noshape_ui::t().space.md)))
+                                .gap(noshape_ui::between(14.))
+                                .when(noshape_ui::floating(), |row| row.w_full().items_stretch().gap(px(noshape_ui::t().space.md)))
                                 .child(tile("imp-single", !c.combine && !c.split, if page { "Import to a single document" } else { "Import to this document" }, None, "import-tile-single", (false, false), choice.clone()))
                                 .when(page, |d| d.child(tile("imp-multi", c.split, "Split into multiple documents", Some("Groups subassemblies with their parts in the same document"), "import-tile-multi", (false, true), choice.clone())))
                                 .child(tile("imp-flatten", c.combine, "Combine to a single Part Studio", Some("Use with small assemblies"), "import-tile-combine", (true, false), choice.clone())),
                         )
                     })
                     // Live document/77: the checkbox rows are 34 px apart.
-                    .when(!bare, |d| d.child(v_flex().gap(noshape_ui::spaced(13.)).when(!stl, |d| d.child(check("imp-app", "Import appearances", None, "Appearances defined on models will be imported.", c.appearances, |c, v| c.appearances = v, choice.clone())))
+                    .when(!bare, |d| d.child(v_flex().gap(noshape_ui::between(13.)).when(!stl, |d| d.child(check("imp-app", "Import appearances", None, "Appearances defined on models will be imported.", c.appearances, |c, v| c.appearances = v, choice.clone())))
                     .when(density, |d| d.child(check("imp-dens", "Import material density", None, "Material density defined on models will be imported.", c.density, |c, v| c.density = v, choice.clone())))
-                    .child(check("imp-yup", "Orient imported models with Y Axis Up", None, "Models built in an environment with Y-axis up, such as SOLIDWORKS, Creo, or Inventor, will keep their original orientation upon import.", c.y_up, |c, v| c.y_up = v, choice.clone()))
+                    .child(check("imp-yup", "Orient imported models with Y Axis Up", None, "Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.", c.y_up, |c, v| c.y_up = v, choice.clone()))
                     // The cards swap the list (live2 2403): Split has one document per part or assembly in the composite
                     // part's place, Combine to a single Part Studio neither (live G41).
-                    .when(c.split, |d| d.child(check("imp-per-part", "Create one document per part or assembly", Some("(not recommended)"), "Each part and assembly is given its own document. For large assemblies, this option can create a large number of documents that can be difficult to manage.", c.per_part, |c, v| c.per_part = v, choice.clone())))
-                    .when(!c.combine && !c.split, |d| d.child(check("imp-comp", "Create a composite part when importing multiple or non-solid bodies", None, "Parts within a single Part Studio will become a composite part upon import", c.composite, |c, v| c.composite = v, choice.clone())))
+                    .when(c.split, |d| d.child(check("imp-per-part", "Create one document per part or assembly", Some("(not recommended)"), "Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.", c.per_part, |c, v| c.per_part = v, choice.clone())))
+                    .when(!c.combine && !c.split, |d| d.child(check("imp-comp", "Create a composite part when importing multiple or non-solid bodies", None, "Puts the parts of each Part Studio into one composite part.", c.composite, |c, v| c.composite = v, choice.clone())))
                     .when(!mesh && join, |d| d.child(check("imp-join", "Join adjacent surfaces", None, "Adjacent surfaces with overlapping edges will be joined upon import.", c.join, |c, v| c.join = v, choice.clone())))
                     .when(iges, |d| d.child(check("imp-iges", "IGES postprocessing", None, "Repairs the translation of linear edges (slower).", c.iges_post, |c, v| c.iges_post = v, choice.clone())))))
                     // Live dom/dialog-import-stl.txt: "Units" (14 px / 600) over a 212 px select.
@@ -306,7 +306,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         let ch = choice.clone();
                         os::note_modal_select("Units", MESH_UNITS.get(c.unit).map_or("", |(n, _)| n));
                         d.child(
-                            v_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(noshape_ui::text_width(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
+                            v_flex().gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(noshape_ui::text_width(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
                                 "imp-units",
                                 MESH_UNITS.iter().map(|(n, _)| n.to_string()).collect(),
                                 c.unit,

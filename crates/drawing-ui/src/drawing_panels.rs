@@ -70,9 +70,14 @@ impl DrawingEditor {
         self.redraw(cx);
     }
 
+    /// How wide the open panel at the right is.
+    pub(crate) fn right_panel_width(&self) -> f32 {
+        if self.drawing_props.open || self.right_panel.is_some() { PANEL_W } else { 0. }
+    }
+
     pub fn render_panel_strip(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let open = self.drawing_props.open || self.right_panel.is_some();
+        let open = self.right_panel_width() > 0.;
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: Option<RightPanel>, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
@@ -105,7 +110,7 @@ impl DrawingEditor {
             .top(relative(0.5))
             .mt(noshape_ui::spaced(-66.))
             .right(px(if open { PANEL_W - 1. } else { -1. }))
-            .map(|d| noshape_ui::edge_strip(d, 4, if open { PANEL_W } else { 0. }))
+            .map(|d| noshape_ui::edge_strip(d, 4, self.right_panel_width()))
             .id("dr-panel-strip")
             .occlude()
             // Live order (drawing/09).
@@ -142,8 +147,8 @@ impl DrawingEditor {
     /// since; the item bold, "--" when unnumbered, the other cells read-only grey), scrolling sideways.
     fn render_inspection_table(&mut self, cx: &mut Context<Self>) -> AnyElement {
         // Live's empty sections (live2 drw-inspection-table-export-csv).
-        const DATUMS_EMPTY: (&str, &str) = ("Add datums or datum targets to build an inspection table", "An inspection table reveals all the datums and datum targets within the drawing. Add datums or datum targets to see the table by the datums name.");
-        const CHARS_EMPTY: (&str, &str) = ("Add drawing annotations and dimensions to build an inspection table", "An inspection table reveals all the dimensions and annotations within the drawing. Add inspection items to see the table by the inspection item number.");
+        const DATUMS_EMPTY: (&str, &str) = ("Add datums or datum targets to build an inspection table", "The table lists every datum and datum target in the drawing by name.");
+        const CHARS_EMPTY: (&str, &str) = ("Add drawing annotations and dimensions to build an inspection table", "The table lists the dimensions and annotations you mark as inspection items, by their numbers.");
         let pal = p();
         let only = self.insp_table.current_sheet_only;
         let sheet = self.sheet + 1;
@@ -176,7 +181,7 @@ impl DrawingEditor {
                 .id(id)
                 .h(noshape_ui::md(28.))
                 .px(noshape_ui::spaced(6.))
-                .gap(noshape_ui::spaced(2.))
+                .gap(noshape_ui::between(2.))
                 .bg(noshape_ui::role::surface_bar())
                 .border_y_1()
                 .border_color(rule)
@@ -212,7 +217,7 @@ impl DrawingEditor {
                 let on = hl == Some(rk);
                 let number = r.number.clone();
                 let item: AnyElement = match &editing {
-                    Some((eid, st)) if *eid == rk => div().w(px(COLS[0].1)).flex_none().child(Input::new(st).xsmall()).into_any_element(),
+                    Some((eid, st)) if *eid == rk => div().w(px(COLS[0].1)).flex_none().child(Input::new(st).xsmall().map(noshape_ui::name_field)).into_any_element(),
                     _ => {
                         let empty = number.is_empty();
                         let n2 = number.clone();
@@ -279,7 +284,7 @@ impl DrawingEditor {
         let info = v_flex()
             .m(noshape_ui::spaced(5.))
             .p(noshape_ui::spaced(15.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .rounded(noshape_ui::corner(4.))
             .bg(noshape_ui::role::surface_info())
             .border_1()
@@ -293,7 +298,7 @@ impl DrawingEditor {
         let chars_info = v_flex()
             .m(noshape_ui::spaced(5.))
             .p(noshape_ui::spaced(15.))
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .rounded(noshape_ui::corner(4.))
             .bg(noshape_ui::role::surface_info())
             .border_1()
@@ -340,7 +345,7 @@ impl DrawingEditor {
         let chars_body = if chars.is_empty() { chars_info.into_any_element() } else { table(&chars, "it-c", cx) };
         v_flex()
             .size_full()
-            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
+            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
             .child(
                 v_flex()
                     .id("it-scroll")
@@ -365,7 +370,7 @@ impl DrawingEditor {
             h_flex()
                 .h(noshape_ui::md(28.))
                 .px(noshape_ui::spaced(6.))
-                .gap(noshape_ui::spaced(2.))
+                .gap(noshape_ui::between(2.))
                 .bg(noshape_ui::role::surface_bar())
                 .border_y_1()
                 .border_color(noshape_ui::role::drawing_grid_line())
@@ -449,7 +454,7 @@ impl DrawingEditor {
             }
         }
         let message: (&str, Option<&str>) = if rows.is_empty() {
-            ("Add dimensions and annotations to build an MBD status table.", Some("An MBD status table reveals all the MBD requirements within the document."))
+            ("Add dimensions and annotations to build an MBD status table.", Some("The table shows which of the document's MBD requirements are in the drawing."))
         } else if missing.is_empty() {
             ("All MBD requirements are visible in the drawing.", None)
         } else {
@@ -478,7 +483,7 @@ impl DrawingEditor {
         });
         v_flex()
             .size_full()
-            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Model:")).child(model))
+            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Model:")).child(model))
             .child(section("Datums").mt(noshape_ui::spaced(5.)))
             .when(!rows.is_empty(), |d| d.child(datums))
             .child(section("Characteristics").mt(noshape_ui::spaced(5.)))
@@ -487,7 +492,7 @@ impl DrawingEditor {
                 v_flex()
                     .m(noshape_ui::spaced(5.))
                     .p(noshape_ui::spaced(15.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .rounded(noshape_ui::corner(4.))
                     .bg(noshape_ui::role::surface_info())
                     .border_1()

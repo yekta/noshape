@@ -950,8 +950,8 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .cursor_pointer()
         .child(os::checkbox("publish-fs-box", "", checked))
         .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
-        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text).child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
-        .child(div().id("publish-fs-help").size(noshape_ui::length::glyph_lg()).flex_none().tooltip(crate::ui::tooltip("Published custom features and tables can be found with the advanced search's Published FeatureScript criterion")).child(crate::assets::icon("help-faint", 16., cx)))
+        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text).child("Let searches for published FeatureScript find this version's custom features and tables."))
+        .child(div().id("publish-fs-help").size(noshape_ui::length::glyph_lg()).flex_none().tooltip(crate::ui::tooltip("To find them, use Published FeatureScript in the advanced search.")).child(crate::assets::icon("help-faint", 16., cx)))
         .on_click(move |_, window, _| {
             on.set(!on.get());
             window.refresh();
@@ -991,7 +991,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
                     .text_size(noshape_ui::text_step(14.))
                     .line_height(noshape_ui::text_line(21.))
                     .text_color(pal.text)
-                    .child(div().child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
+                    .child(div().child("Let searches for published FeatureScript find this version's custom features and tables."))
                     .child(v_flex().mt(noshape_ui::room(9.)).pl(noshape_ui::room(7.)).child(div().h(noshape_ui::text_line(22.)).pl(noshape_ui::room(3.)).font_weight(noshape_ui::bold()).child("Requirements to publish:")).children(rows)),
             )
             .footer(

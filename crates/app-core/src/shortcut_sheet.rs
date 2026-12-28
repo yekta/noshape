@@ -44,10 +44,29 @@ fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
     }
 }
 
+/// Between a mark that has `blank` px of its own around it and the text beside it; `own` in Classic.
+fn mark_gap(blank: f32, own: f32) -> Pixels {
+    px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap - blank } else { own })
+}
+
+/// The mark after an action's name: Noshape's own key, or a key in conflict.
+pub fn name_mark(row: &SheetRow, cx: &App) -> Option<Div> {
+    // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
+    let (blank, own, icon, size) = if row.locked {
+        (4., 0., "lock", 20.)
+    } else if row.conflict {
+        (0., 3.5, "shortcut-conflict", 16.)
+    } else {
+        return None;
+    };
+    Some(div().ml(mark_gap(blank, own)).child(crate::assets::icon(icon, size, cx)))
+}
+
 /// What the marks beside the keys mean (the sheet's and the shortcuts page's last line).
 pub fn legend(cx: &App) -> Div {
     let floating = noshape_ui::floating();
     let entry = |mark: AnyElement, meaning: &'static str| h_flex().flex_none().gap(noshape_ui::room(5.)).child(mark).child(meaning);
+    let marked = |name, size, blank| h_flex().flex_none().gap(mark_gap(blank, 5.)).child(crate::assets::icon(name, size, cx));
     let chip = |style| key_chip("example", style).into_any_element();
     h_flex()
         .debug_selector(|| "shortcut-legend".into())
@@ -62,8 +81,8 @@ pub fn legend(cx: &App) -> Div {
         .child(entry(chip(KeyStyle::Customized), "Customized"))
         .child(entry(chip(KeyStyle::Default), "Noshape default"))
         .child(entry(chip(KeyStyle::Disabled), "Disabled"))
-        .child(entry(crate::assets::icon("lock", 16., cx).into_any_element(), "Noshape controlled"))
-        .child(entry(crate::assets::icon("shortcut-conflict", 18., cx).into_any_element(), "Has conflict"))
+        .child(marked("lock", 16., 3.).child("Noshape controlled"))
+        .child(marked("shortcut-conflict", 18., 0.).child("Has conflict"))
         .child(div().flex_none().child("* applies in drawing sketches"))
 }
 
@@ -150,9 +169,7 @@ impl Render for ShortcutSheet {
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .child(r.name)
-                        // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
-                        .when(r.locked, |d| d.child(crate::assets::icon("lock", 20., cx)))
-                        .when(r.conflict, |d| d.child(div().ml(noshape_ui::room(3.5)).child(crate::assets::icon("shortcut-conflict", 16., cx)))),
+                        .children(name_mark(&r, cx)),
                 )
         });
         let tabs = Tab::SHEET.iter().enumerate().map(|(i, t)| {

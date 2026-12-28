@@ -88,8 +88,8 @@ fn extending_a_missing_theme_or_in_a_circle() {
 #[test]
 fn themes_can_be_read() {
     let known: [(&str, &[&str]); 2] = [
-        ("classic-light", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel", "dimension.configured on view3d.background"]),
-        ("classic-dark", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.hover", "danger.text on danger.soft"]),
+        ("classic-light", &["text.secondary on state.selected", "text.faint on state.hover", "text.faint on state.selected", "text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel", "dimension.configured on view3d.background", "typing.comment on surface.panel", "typing.variable on surface.panel"]),
+        ("classic-dark", &["text.secondary on state.hover", "text.faint on state.hover", "text.faint on state.selected", "text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.hover", "danger.text on danger.soft", "typing.string on surface.panel", "typing.digits on surface.panel", "typing.variable on surface.panel"]),
     ];
     let mut bad = Vec::new();
     for (name, _) in SHIPPED {

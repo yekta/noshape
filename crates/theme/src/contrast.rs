@@ -43,6 +43,10 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         check("text.primary", t.text.primary, on, fill.over(panel), TEXT);
         check("icon.primary", t.icon.primary, on, fill.over(panel), GRAPHIC);
     }
+    for (on, fill) in [("state.hover", t.state.hover), ("state.selected", t.state.selected)] {
+        check("text.secondary", t.text.secondary, on, fill.over(panel), TEXT);
+        check("text.faint", t.text.faint, on, fill.over(panel), TEXT);
+    }
     check("text.selected", t.text.selected, "state.selected", t.state.selected.over(panel), TEXT);
     for (on, fill) in [("action.fill", t.action.fill), ("action.hover", t.action.hover), ("action.pressed", t.action.pressed)] {
         check("action.text", t.action.text, on, fill.over(panel), TEXT);
@@ -56,6 +60,10 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     let graph = &t.version_graph;
     for (on, lane) in [("lane-1", graph.lane_1), ("lane-2", graph.lane_2), ("lane-3", graph.lane_3), ("lane-4", graph.lane_4), ("lane-5", graph.lane_5), ("lane-6", graph.lane_6)] {
         check("text.primary", t.text.primary, &format!("version-graph.{on}"), lane.with_alpha(t.opacity.soft).over(panel), TEXT);
+    }
+    let code = &t.typing;
+    for (name, ink) in [("comment", code.comment), ("operator", code.operator), ("string", code.string), ("digits", code.digits), ("keyword", code.keyword), ("variable", code.variable)] {
+        check(&format!("typing.{name}"), ink, "surface.panel", panel, TEXT);
     }
     let foot = &t.form.foot;
     check("form.foot.track-on", foot.track_on, "surface.panel", panel, GRAPHIC);

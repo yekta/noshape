@@ -457,7 +457,7 @@ impl DrawingEditor {
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
-                                .gap(noshape_ui::spaced(4.))
+                                .gap(noshape_ui::between(4.))
                                 .map(|d| noshape_ui::line_inside(d, noshape_ui::role::surface_band()))
                                 .child(crate::assets::icon("inserted-version-update", 20., cx))
                                 .child(div().text_size(noshape_ui::text_step(12.)).child(info)),

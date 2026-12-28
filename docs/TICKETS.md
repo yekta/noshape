@@ -466,7 +466,7 @@ Values are live's / ours. t1 and t2 agree unless one is named. "First" = a click
 - [x] P3 **CLASSIC-BRANCH-NAME-CREAM (design)** (side: ours, Classic dark only; v0.4.118 the same; qa 12-27) In the version list and in "Workspace protections" the name of
   a workspace other than Main is white on cream, not readable (ver-vrow-releases.dark 04). history_panel.rs:1686 and app/src/workspace_protection.rs:43 paint a typed-in
   0xfff4d6 under the theme's text. The new look has its own fill (`lane_name`), so it isn't affected (from the code).
-- [ ] P3 **IMPORT-CARD-TEXT-AT-EDGE (design)** (side: ours, new look, light and dark; qa 12-27, 4a5f765cbc, takes docs-import-single and
+- [x] P3 **IMPORT-CARD-TEXT-AT-EDGE (design)** (design 12-28: the cards grow with their text and keep 12 px round it) (side: ours, new look, light and dark; qa 12-27, 4a5f765cbc, takes docs-import-single and
   docs-import-split) In "Import to Noshape" on the Documents page the small text of the card "Split into multiple documents" ("Groups
   subassemblies with their parts in the same document") ends about 3 px above the card's lower edge and about 5 px from its sides; the
   picture above it has 9 px. Nothing is cut off. The rest of the question dialogs, Import windows and messages is right at corner 12.

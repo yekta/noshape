@@ -134,7 +134,7 @@ impl PartStudioView {
                 .right_0()
                 .flex()
                 .justify_center()
-                .child(h_flex().gap(noshape_ui::spaced(28.)).child(swatch(DRAFT_STEEP, "Steep")).child(swatch(DRAFT_UNDERCUT, "Undercut")).child(swatch(DRAFT_SIDE1, "Side 1")).child(swatch(DRAFT_SIDE2, "Side 2")))
+                .child(h_flex().gap(noshape_ui::between(28.)).child(swatch(DRAFT_STEEP, "Steep")).child(swatch(DRAFT_UNDERCUT, "Undercut")).child(swatch(DRAFT_SIDE1, "Side 1")).child(swatch(DRAFT_SIDE2, "Side 2")))
                 .into_any_element(),
         )
     }
@@ -261,7 +261,7 @@ impl PartStudioView {
             v_flex()
                 .p(noshape_ui::spaced(4.))
                 .joined()
-                .gap(noshape_ui::spaced(6.))
+                .gap(noshape_ui::between(6.))
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
                 .child(
                     h_flex()

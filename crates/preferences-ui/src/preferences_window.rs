@@ -1173,7 +1173,7 @@ const MENU_KEY: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 /// their names listed under it.
 fn conflict_text(name: &str) -> String {
     if name.is_empty() {
-        "This combination is already in use by multiple shortcuts. Confirming the changes will disable the shortcuts.".into()
+        "Other shortcuts already use this combination. If you confirm, they stop working.".into()
     } else {
         format!("This combination is already in use by {name}. Confirming the changes will disable the shortcut {name}.")
     }

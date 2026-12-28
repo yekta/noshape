@@ -175,5 +175,5 @@ pub fn mixer<V: 'static>(st: &MixerState, field: Field<V>, on_color: OnColor<V>,
     let strip = area(Part::Strip, strip, cx).w(noshape_ui::text_width(50.)).child(bands).when(st.hue_used, |d| {
         d.child(div().absolute().left_0().top(px(st.h / 360. * SIDE - BAND / 2.)).w(noshape_ui::text_width(50.)).h(px(BAND)).rounded(px(noshape_ui::t().radius.popup)).bg(noshape_ui::role::surface_panel()).border_4().border_color(noshape_ui::role::picture_band()).opacity(noshape_ui::faded(0.7)))
     });
-    h_flex().gap(noshape_ui::spaced(6.)).child(square).child(strip).into_any_element()
+    h_flex().gap(noshape_ui::between(6.)).child(square).child(strip).into_any_element()
 }

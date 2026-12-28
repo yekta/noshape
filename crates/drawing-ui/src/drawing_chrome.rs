@@ -27,6 +27,7 @@ type CheckHandler = std::rc::Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 /// after it. [`DrCheckbox::native`] in the Drawing properties and styles
 /// panels (live drawing/240: Chrome's own): 13 px, `#767676` / `#0075ff`,
 /// the label 6 px after it. The same calls as the kit's `Checkbox`.
+/// Where settings are switches, the switch every dialog has.
 #[derive(IntoElement)]
 pub struct DrCheckbox {
     id: ElementId,
@@ -36,6 +37,8 @@ pub struct DrCheckbox {
     native: bool,
     checked: bool,
     disabled: bool,
+    /// Beside other things in its line, not alone in it.
+    inline: bool,
     /// The label's size and colour (default 12 px, the theme's text).
     label_style: Option<(f32, Rgba)>,
     tooltip: Option<SharedString>,
@@ -44,7 +47,7 @@ pub struct DrCheckbox {
 
 impl DrCheckbox {
     pub fn new(id: impl Into<ElementId>) -> Self {
-        Self { id: id.into(), label: None, user: false, native: false, checked: false, disabled: false, label_style: None, tooltip: None, on_click: None }
+        Self { id: id.into(), label: None, user: false, native: false, checked: false, disabled: false, inline: false, label_style: None, tooltip: None, on_click: None }
     }
 
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
@@ -66,6 +69,12 @@ impl DrCheckbox {
     /// The label is user content.
     pub fn user(mut self) -> Self {
         self.user = true;
+        self
+    }
+
+    /// It stands beside other things: where settings are switches, only as wide as its name and the switch.
+    pub fn inline(mut self) -> Self {
+        self.inline = true;
         self
     }
 
@@ -97,6 +106,19 @@ impl DrCheckbox {
     }
 }
 
+/// The [`DrCheckbox`] of a [`check_line`] whose items share the gaps between them: its switch ends with their fills.
+pub fn line_check(check: DrCheckbox) -> gpui_kit::AnyElement {
+    if !noshape_ui::switches() {
+        return check.into_any_element();
+    }
+    div().w_full().px(noshape_ui::apart(0.)).child(check).into_any_element()
+}
+
+/// A line of a [`DrCheckbox`] and what it opens: where settings are switches, that stands in a line of its own under it.
+pub fn check_line(line: Div) -> Div {
+    if noshape_ui::switches() { line.flex_wrap().h_auto().gap_y(px(noshape_ui::t().space.xs)) } else { line }
+}
+
 impl RenderOnce for DrCheckbox {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let pal = crate::theme::p();
@@ -105,6 +127,23 @@ impl RenderOnce for DrCheckbox {
         // The ui-parity runner's target ("checkbox:<label>").
         let mark = self.label.clone().filter(|_| !self.user);
         let label = self.label.map(|l| if self.user { crate::ui::user_text(l).into_any_element() } else { l.into_any_element() });
+        let label = match label {
+            // Without a name it picks a row of a list.
+            Some(label) if noshape_ui::switches() => {
+                let state = if self.disabled { noshape_ui::State::Disabled } else { noshape_ui::State::Idle };
+                let row = noshape_ui::toggle(self.id, label, checked, false, state);
+                let row = if self.inline { noshape_ui::toggle_inline(row) } else { row };
+                return row
+                    .map(|d| match mark {
+                        Some(m) => crate::ui_script::mark(d, move || format!("checkbox:{m}")),
+                        None => d,
+                    })
+                    .when(handler.is_some(), |d| d.cursor_pointer())
+                    .when_some(self.tooltip, |d, t| d.tooltip(crate::ui::tooltip(t)))
+                    .when_some(handler, |d, f| d.on_click(move |_, w, cx| f(&!checked, w, cx)));
+            }
+            label => label,
+        };
         let custom_box = || {
             div()
                 .relative()
