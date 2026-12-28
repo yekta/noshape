@@ -1440,8 +1440,8 @@ impl Sketch {
                 curves.extend(s.curves);
                 continue;
             }
-            if !closed && items.iter().all(|(id, _)| self.kind(*id) == Some(EntityKind::Line)) {
-                let (made, end_cap) = self.line_chain_slot(&items, h)?;
+            if !closed && items.iter().all(|(id, _)| matches!(self.kind(*id), Some(EntityKind::Line | EntityKind::Arc))) {
+                let (made, end_cap) = self.line_arc_chain_slot(items, ids, h)?;
                 caps.push(end_cap);
                 curves.extend(made);
                 continue;
@@ -1482,15 +1482,12 @@ impl Sketch {
                         continue;
                     }
                     let (p, q) = (ends[0].1, ends[1].1);
-                    // Cap bulges away from the chain: CCW from the right side to the left side at the end.
-                    let tangent = {
+                    // Cap bulges away from the chain.
+                    let run = {
                         let (id, fwd) = if at_start { items[0] } else { items[items.len() - 1] };
-                        let cv = self.curve(id).unwrap();
-                        let (a, b) = cv.domain();
-                        let t = if at_start == fwd { cv.tangent(a) } else { -cv.tangent(b) };
-                        if at_start { t } else { -t }
+                        self.run_direction(id, fwd, !at_start)
                     };
-                    let out_dir = -tangent.normalize_or_zero();
+                    let out_dir = if at_start { -run } else { run };
                     let (pp, qq) = (self.point(p).unwrap(), self.point(q).unwrap());
                     let mid_ccw = {
                         let a0 = (pp - c).to_angle();
@@ -1498,6 +1495,13 @@ impl Sketch {
                         DVec2::from_angle(a0 + sw * 0.5)
                     };
                     let cap = if mid_ccw.dot(out_dir) >= 0.0 { self.add_arc_between(centre, p, q)? } else { self.add_arc_between(centre, q, p)? };
+                    // A line's or arc's side ends where the cap runs into it; a spline's is held by its offset.
+                    for side in made.clone() {
+                        let joined = self.endpoints(side).is_some_and(|(a, b)| [a, b].iter().any(|e| *e == p || *e == q));
+                        if joined && matches!(self.kind(side), Some(EntityKind::Line | EntityKind::Arc)) && !caps.contains(&side) {
+                            let _ = self.add_constraint(ConstraintKind::Tangent { a: cap, b: side });
+                        }
+                    }
                     made.push(cap);
                     caps.push(cap);
                 }
@@ -1573,11 +1577,33 @@ impl Sketch {
         out
     }
 
-    /// A slot round an open chain of lines, built as one round a line (live2 hm1219-sktools2-slot s193, two lines: +10
-    /// COINCIDENT +6 TANGENT +6 OFFSET): each curve on its own points, its joints COINCIDENT, the inner sides meeting
-    /// where they cross, an arc round each outer corner, the sides, the corner arcs and the start cap OFFSET from the
-    /// chain by the end cap's radius. Returns the curves and the end cap.
-    fn line_chain_slot(&mut self, items: &[(EntityId, bool)], h: f64) -> Result<(Vec<EntityId>, EntityId)> {
+    /// The direction a chain running along `id` (from its start when `fwd`) has at the piece's end (`at_end`) or start.
+    fn run_direction(&self, id: EntityId, fwd: bool, at_end: bool) -> DVec2 {
+        let Some(c) = self.curve(id) else { return DVec2::ZERO };
+        let (lo, hi) = c.domain();
+        let d = c.tangent(if at_end == fwd { hi } else { lo });
+        (if fwd { d } else { -d }).normalize_or_zero()
+    }
+
+    /// A slot round an open chain of lines and arcs, built piece by piece in the order `picked` (live2
+    /// hm1219-sktools2-slot s193, two lines: +10 COINCIDENT +6 TANGENT +6 OFFSET; hm1228-sk-slots, two tangent arcs: +8,
+    /// +4, +5): each curve on its own points, its joints COINCIDENT, the inner sides meeting where they cross, an arc
+    /// round each outer corner, the sides, the corner arcs and the other cap OFFSET from the chain by the end cap's
+    /// radius. The end cap, which takes the width, is the one on the first picked piece that ends free (none: that
+    /// starts free). Returns the curves and the end cap.
+    fn line_arc_chain_slot(&mut self, mut items: Vec<(EntityId, bool)>, picked: &[EntityId], h: f64) -> Result<(Vec<EntityId>, EntityId)> {
+        let n = items.len();
+        let place = |id: EntityId| picked.iter().position(|p| *p == id);
+        // A clockwise arc runs from its stored end to its start.
+        let along = |sk: &Self, (id, fwd): (EntityId, bool)| fwd != sk.entity(id).is_some_and(|e| e.clockwise);
+        let (first, last) = (items[0], items[n - 1]);
+        if (along(self, first), place(first.0)) < (!along(self, last), place(last.0)) {
+            items = items.into_iter().rev().map(|(id, fwd)| (id, !fwd)).collect();
+        }
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by_key(|k| place(items[*k].0));
+        // The side of the run that is each piece's own left.
+        let own_left: Vec<usize> = items.iter().map(|i| if along(self, *i) { 0 } else { 1 }).collect();
         // The chain's points in traversal order.
         let mut pts: Vec<EntityId> = Vec::new();
         for (k, &(id, fwd)) in items.iter().enumerate() {
@@ -1589,98 +1615,145 @@ impl Sketch {
             pts.push(e);
         }
         let at = |sk: &Self, p: EntityId| sk.point(p).unwrap_or_default();
-        let n = items.len();
-        let dirs: Vec<DVec2> = (0..n).map(|k| (at(self, pts[k + 1]) - at(self, pts[k])).normalize_or_zero()).collect();
-        if dirs.contains(&DVec2::ZERO) {
+        // The run's direction at each piece's start and end.
+        let dirs: Vec<(DVec2, DVec2)> = items.iter().map(|&(id, fwd)| (self.run_direction(id, fwd, false), self.run_direction(id, fwd, true))).collect();
+        if dirs.iter().any(|(a, b)| *a == DVec2::ZERO || *b == DVec2::ZERO) {
             return Err(SketchError::InvalidGeometry("degenerate slot centerline".into()));
         }
-        // Each side's line ends (0 left of the chain, 1 right); the inner side of a corner trimmed where its lines cross.
-        let mut sides: [Vec<(DVec2, DVec2)>; 2] = [Vec::new(), Vec::new()];
-        for k in 0..n {
-            let off = dirs[k].perp() * h;
+        // Each side's curves along the run (0 left of the chain, 1 right).
+        let mut sides: [Vec<SlotSide>; 2] = [Vec::new(), Vec::new()];
+        for (k, &(id, fwd)) in items.iter().enumerate() {
             let (a, b) = (at(self, pts[k]), at(self, pts[k + 1]));
-            sides[0].push((a + off, b + off));
-            sides[1].push((a - off, b - off));
+            for (s, side) in sides.iter_mut().enumerate() {
+                let left = if s == 0 { h } else { -h };
+                let arc = match self.curve(id) {
+                    Some(Curve2::Arc { center, radius, .. }) => {
+                        // Left of a counter-clockwise run is towards its centre.
+                        let r = if fwd { radius - left } else { radius + left };
+                        if r <= self.tool_tol() {
+                            return Err(SketchError::InvalidGeometry("slot is wider than the arc".into()));
+                        }
+                        Some((center, r))
+                    }
+                    _ => None,
+                };
+                side.push(SlotSide { a: a + dirs[k].0.perp() * left, b: b + dirs[k].1.perp() * left, arc, ccw: fwd });
+            }
         }
+        // The inner side of a corner trimmed where its curves cross.
         let mut outer_at: Vec<Option<usize>> = vec![None; n];
         for k in 1..n {
-            let turn = dirs[k - 1].perp_dot(dirs[k]);
-            if turn.abs() < 1e-9 {
+            let (d0, d1) = (dirs[k - 1].1, dirs[k].0);
+            let turn = d0.perp_dot(d1);
+            let straight = sides[0][k - 1].arc.is_none() && sides[0][k].arc.is_none();
+            if turn.abs() < if straight { 1e-9 } else { 1e-6 } && (straight || d0.dot(d1) > 0.0) {
                 continue;
             }
             let inner = if turn > 0.0 { 0 } else { 1 };
-            let ((p1, q1), (p2, q2)) = (sides[inner][k - 1], sides[inner][k]);
-            let (d1, d2) = (q1 - p1, q2 - p2);
-            let x = p1 + d1 * ((p2 - p1).perp_dot(d2) / d1.perp_dot(d2));
-            sides[inner][k - 1].1 = x;
-            sides[inner][k].0 = x;
+            let x = sides[inner][k - 1].crossing(&sides[inner][k], at(self, pts[k]));
+            let x = x.ok_or_else(|| SketchError::InvalidGeometry("slot is too wide for a corner of its centerline".into()))?;
+            sides[inner][k - 1].b = x;
+            sides[inner][k].a = x;
             outer_at[k] = Some(1 - inner);
         }
+        // Caps run counter-clockwise round the chain's ends, stored clockwise (as live, as round a line).
+        let cap = |sk: &mut Self, centre: EntityId, a: DVec2, b: DVec2| -> Result<SlotCap> {
+            let c = sk.add_point(at(sk, centre));
+            let (a, b) = (sk.add_point(a), sk.add_point(b));
+            let id = sk.add_arc_between(c, a, b)?;
+            sk.set_clockwise(id, true);
+            Ok(SlotCap { id, centre: c, start: b, end: a })
+        };
+        let (start_vertex, end_vertex) = (pts[0], pts[n]);
         let mut curves = Vec::new();
+        let mut caps: [Option<SlotCap>; 2] = [None, None];
+        // Per piece and side: the curve and its points along the run.
+        let mut made = vec![[(end_vertex, end_vertex, end_vertex); 2]; n];
+        for &k in &order {
+            if k == 0 {
+                let c = cap(self, start_vertex, sides[0][0].a, sides[1][0].a)?;
+                curves.push(c.id);
+                caps[0] = Some(c);
+            }
+            if k == n - 1 {
+                let c = cap(self, end_vertex, sides[1][k].b, sides[0][k].b)?;
+                curves.push(c.id);
+                caps[1] = Some(c);
+            }
+            for s in [own_left[k], 1 - own_left[k]] {
+                let piece = &sides[s][k];
+                let (pa, pb) = (self.add_point(piece.a), self.add_point(piece.b));
+                let c = match piece.arc {
+                    None if own_left[k] == 0 => self.add_line_between(pa, pb)?,
+                    None => self.add_line_between(pb, pa)?,
+                    Some((center, _)) => {
+                        let c = self.add_point(center);
+                        let arc = if piece.ccw { self.add_arc_between(c, pa, pb)? } else { self.add_arc_between(c, pb, pa)? };
+                        // The sides run as the arc does, as round one arc.
+                        let clockwise = self.entity(items[k].0).is_some_and(|e| e.clockwise);
+                        self.set_clockwise(arc, clockwise);
+                        arc
+                    }
+                };
+                made[k][s] = (c, pa, pb);
+                curves.push(c);
+            }
+        }
+        let [Some(start_cap), Some(end_cap)] = caps else { return Err(SketchError::InvalidGeometry("degenerate slot centerline".into())) };
         let mut cons = Vec::new();
-        let mut line: [Vec<(EntityId, EntityId, EntityId)>; 2] = [Vec::new(), Vec::new()];
-        for (s, side) in sides.iter().enumerate() {
-            for &(a, b) in side {
-                let (pa, pb) = (self.add_point(a), self.add_point(b));
-                let l = self.add_line_between(pa, pb)?;
-                line[s].push((l, pa, pb));
-                curves.push(l);
+        for &k in &order {
+            for (c, vertex, on) in [(&start_cap, start_vertex, 0), (&end_cap, end_vertex, n - 1)].into_iter().filter(|c| c.2 == k) {
+                cons.push(ConstraintKind::Coincident { a: c.centre, b: vertex });
+                let ends = if k == 0 { [made[on][1].1, made[on][0].1] } else { [made[on][0].2, made[on][1].2] };
+                cons.push(ConstraintKind::Coincident { a: c.start, b: ends[0] });
+                cons.push(ConstraintKind::Coincident { a: c.end, b: ends[1] });
+                for s in [own_left[k], 1 - own_left[k]] {
+                    cons.push(ConstraintKind::Tangent { a: c.id, b: made[k][s].0 });
+                }
             }
         }
         let mut corners = Vec::new();
         for k in 1..n {
             let Some(outer) = outer_at[k] else {
-                for side in &line {
-                    cons.push(ConstraintKind::Coincident { a: side[k - 1].2, b: side[k].1 });
-                }
+                // The piece drawn first names its left side's joint first.
+                let (x, y) = if items[k - 1].0 < items[k].0 { (k - 1, k) } else { (k, k - 1) };
+                let side = own_left[x];
+                let joint = |j: usize, s: usize| if j == k { made[j][s].1 } else { made[j][s].2 };
+                cons.push(ConstraintKind::Coincident { a: joint(x, side), b: joint(y, side) });
+                let (a, b) = if own_left[y] == side { (x, y) } else { (y, x) };
+                cons.push(ConstraintKind::Coincident { a: joint(a, 1 - side), b: joint(b, 1 - side) });
                 continue;
             };
             let inner = 1 - outer;
-            cons.push(ConstraintKind::Coincident { a: line[inner][k - 1].2, b: line[inner][k].1 });
+            cons.push(ConstraintKind::Coincident { a: made[k - 1][inner].2, b: made[k][inner].1 });
             // Round the vertex, counter-clockwise: from the right side's end to its next start at a left turn.
             let c = self.add_point(at(self, pts[k]));
-            let (from, to) = (self.add_point(sides[outer][k - 1].1), self.add_point(sides[outer][k].0));
+            let (from, to) = (self.add_point(sides[outer][k - 1].b), self.add_point(sides[outer][k].a));
             let arc = if outer == 1 { self.add_arc_between(c, from, to)? } else { self.add_arc_between(c, to, from)? };
             // Stored clockwise, as the caps (live2 hm1219-sktools2-slot s193: listed from the next line's start).
             self.set_clockwise(arc, true);
             curves.push(arc);
             corners.push((arc, pts[k]));
             cons.push(ConstraintKind::Coincident { a: c, b: pts[k] });
-            cons.push(ConstraintKind::Coincident { a: from, b: line[outer][k - 1].2 });
-            cons.push(ConstraintKind::Coincident { a: to, b: line[outer][k].1 });
-            cons.push(ConstraintKind::Tangent { a: arc, b: line[outer][k - 1].0 });
-            cons.push(ConstraintKind::Tangent { a: arc, b: line[outer][k].0 });
+            cons.push(ConstraintKind::Coincident { a: from, b: made[k - 1][outer].2 });
+            cons.push(ConstraintKind::Coincident { a: to, b: made[k][outer].1 });
+            cons.push(ConstraintKind::Tangent { a: arc, b: made[k - 1][outer].0 });
+            cons.push(ConstraintKind::Tangent { a: arc, b: made[k][outer].0 });
         }
-        // Caps run CCW: the start cap from the left side round the back (stored clockwise, as live), as round a line.
-        let (p0, pn) = (pts[0], pts[n]);
-        let (c0, c1) = (self.add_point(at(self, p0)), self.add_point(at(self, pn)));
-        let (sa, sb) = (self.add_point(sides[0][0].0), self.add_point(sides[1][0].0));
-        let (eb, ea) = (self.add_point(sides[1][n - 1].1), self.add_point(sides[0][n - 1].1));
-        let start_cap = self.add_arc_between(c0, sa, sb)?;
-        let end_cap = self.add_arc_between(c1, eb, ea)?;
-        self.set_clockwise(start_cap, true);
-        self.set_clockwise(end_cap, true);
-        curves.push(end_cap);
-        curves.push(start_cap);
-        for (a, b) in [(c0, p0), (c1, pn), (sa, line[0][0].1), (sb, line[1][0].1), (eb, line[1][n - 1].2), (ea, line[0][n - 1].2)] {
-            cons.push(ConstraintKind::Coincident { a, b });
-        }
-        for (cap, k) in [(start_cap, 0), (end_cap, n - 1)] {
-            for side in &line {
-                cons.push(ConstraintKind::Tangent { a: cap, b: side[k].0 });
+        let end_cap = end_cap.id;
+        let round = |arc: EntityId, v: EntityId| ConstraintKind::Offset { reference: end_cap, curve: arc, master_ref: end_vertex, master: v, side: 1.0, by_param: false };
+        for &k in &order {
+            if k == 0 {
+                cons.push(round(start_cap.id, start_vertex));
+            }
+            for s in [own_left[k], 1 - own_left[k]] {
+                // Left of the chain is left of a line run forward and inside an arc run counter-clockwise.
+                let left = if items[k].1 == (s == 0) { 1.0 } else { -1.0 };
+                let side = if sides[s][k].arc.is_some() { -left } else { left };
+                cons.push(ConstraintKind::Offset { reference: end_cap, curve: made[k][s].0, master_ref: end_vertex, master: items[k].0, side, by_param: false });
             }
         }
-        for (s, side) in line.iter().enumerate() {
-            for (k, &(l, ..)) in side.iter().enumerate() {
-                // Left of the chain is left of a line run forward.
-                let left = if items[k].1 { 1.0 } else { -1.0 };
-                let side = if s == 0 { left } else { -left };
-                cons.push(ConstraintKind::Offset { reference: end_cap, curve: l, master_ref: pn, master: items[k].0, side, by_param: false });
-            }
-        }
-        for (arc, v) in corners.into_iter().chain([(start_cap, p0)]) {
-            cons.push(ConstraintKind::Offset { reference: end_cap, curve: arc, master_ref: pn, master: v, side: 1.0, by_param: false });
-        }
+        cons.extend(corners.into_iter().map(|(arc, v)| round(arc, v)));
         for c in cons {
             let _ = self.add_constraint(c);
         }
@@ -1689,14 +1762,7 @@ impl Sketch {
 
     /// The chain turns from `a` into `b` toward the side `d` offsets to (an inner corner).
     fn turns_toward(&self, a: (EntityId, bool), b: (EntityId, bool), d: f64) -> bool {
-        let tan = |(id, fwd): (EntityId, bool), at_end: bool| -> DVec2 {
-            let Some(c) = self.curve(id) else { return DVec2::ZERO };
-            let (lo, hi) = c.domain();
-            let t = if at_end == fwd { hi } else { lo };
-            let d1 = c.tangent(t);
-            (if fwd { d1 } else { -d1 }).normalize_or_zero()
-        };
-        tan(a, true).perp_dot(tan(b, false)) * d > 1e-12
+        self.run_direction(a.0, a.1, true).perp_dot(self.run_direction(b.0, b.1, false)) * d > 1e-12
     }
 
     fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, tol: f64, round: bool, res: &mut EditResult) -> Result<()> {
@@ -2123,6 +2189,57 @@ impl Sketch {
         ids.iter().filter_map(|i| self.entity_bbox(*i)).fold(BBox::EMPTY, |a, b| a.union(&b))
     }
 
+}
+
+/// A slot's cap: its arc and its own points, `start` and `end` as it is stored (clockwise).
+struct SlotCap {
+    id: EntityId,
+    centre: EntityId,
+    start: EntityId,
+    end: EntityId,
+}
+
+/// One curve of a slot's side along the run: from `a` to `b`, round `arc`'s centre at its radius (`ccw` or not) or
+/// straight.
+struct SlotSide {
+    a: DVec2,
+    b: DVec2,
+    arc: Option<(DVec2, f64)>,
+    ccw: bool,
+}
+
+impl SlotSide {
+    /// Where this curve, run on past its end, crosses `next` run back, nearest `near`; none when a crossing would leave
+    /// an arc less than nothing.
+    fn crossing(&self, next: &SlotSide, near: DVec2) -> Option<DVec2> {
+        let on_line = |l: &SlotSide, (c, r): (DVec2, f64)| -> Vec<DVec2> {
+            let d = (l.b - l.a).normalize_or_zero();
+            let foot = l.a + d * (c - l.a).dot(d);
+            let q = r * r - (c - foot).length_squared();
+            if q < 0.0 { Vec::new() } else { vec![foot + d * q.sqrt(), foot - d * q.sqrt()] }
+        };
+        let all = match (self.arc, next.arc) {
+            (None, None) => {
+                let (d1, d2) = (self.b - self.a, next.b - next.a);
+                vec![self.a + d1 * ((next.a - self.a).perp_dot(d2) / d1.perp_dot(d2))]
+            }
+            (None, Some(c)) => on_line(self, c),
+            (Some(c), None) => on_line(next, c),
+            (Some((c1, r1)), Some((c2, r2))) => {
+                let (d, l) = ((c2 - c1).normalize_or_zero(), (c2 - c1).length());
+                let x = (l * l + r1 * r1 - r2 * r2) / (2.0 * l);
+                let q = r1 * r1 - x * x;
+                if l < 1e-12 || q < 0.0 { Vec::new() } else { vec![c1 + d * x + d.perp() * q.sqrt(), c1 + d * x - d.perp() * q.sqrt()] }
+            }
+        };
+        let x = all.into_iter().min_by(|p, q| (*p - near).length_squared().total_cmp(&(*q - near).length_squared()))?;
+        let left = |s: &SlotSide, a: DVec2, b: DVec2| {
+            let Some((c, _)) = s.arc else { return 0.0 };
+            let (a, b) = ((a - c).to_angle(), (b - c).to_angle());
+            if s.ccw { ccw_sweep(a, b) } else { ccw_sweep(b, a) }
+        };
+        (left(self, self.a, x) <= left(self, self.a, self.b) && left(next, x, next.b) <= left(next, next.a, next.b)).then_some(x)
+    }
 }
 
 /// Offset of a conic approximated by a conic: the ends move along their

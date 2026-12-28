@@ -5,7 +5,7 @@
 use crate::constraints::{dist_rank, fix_items, tangent_rank, Constraint, ConstraintKind, DistanceMode, FixItem};
 use crate::dual::{Dual, Num, V2};
 use crate::entities::{EntityKind, Geometry};
-use crate::ids::EntityId;
+use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::BandLu;
 use crate::nurbs::{fit_params, handle_ends, span_weight, FitSystem, Nurbs, Seam};
 use crate::sketch::Sketch;
@@ -1758,6 +1758,27 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
     }
 
+    /// The joints between a slot's sides, once per slot (at its first OFFSET, `c`).
+    fn slot_joints(&mut self, reference: EntityId, c: ConstraintId) -> R {
+        let mut group = self.sk.constraints().filter_map(|o| match o.kind {
+            ConstraintKind::Offset { reference: r, curve, .. } if r == reference => Some((o.id, curve)),
+            _ => None,
+        }).peekable();
+        if group.peek().is_none_or(|first| first.0 != c) {
+            return Ok(());
+        }
+        let sides: Vec<EntityId> = group.map(|g| g.1).collect();
+        // (A slot round one curve: its two sides and the other cap, tangent already.)
+        if sides.len() < 4 {
+            return Ok(());
+        }
+        let tangent: Vec<(EntityId, EntityId)> = self.sk.constraints().filter_map(|o| match o.kind {
+            ConstraintKind::Tangent { a, b } if sides.contains(&a) && sides.contains(&b) => Some((a, b)),
+            _ => None,
+        }).collect();
+        self.offset_joints(sides, &tangent)
+    }
+
     /// Onshape's OFFSET: `curve` at the radius of `reference` from `master`.
     fn offset(&mut self, reference: EntityId, curve: EntityId, master: EntityId, side: f64, by_param: bool) -> R {
         let d = self.radius(reference)?;
@@ -1924,7 +1945,11 @@ impl<'a, L: Lookup> Builder<'a, L> {
             self.lin(Lin::new().pld(1.0, [lc[2], lc[3]], ls).pld(-1.0, [lc[0], lc[1]], ls));
         }
         if first == Some(c.id) {
-            self.offset_joints(master_source, master_copy)?;
+            let copies: Vec<EntityId> = self.sk.constraints().filter_map(|o| match o.kind {
+                ConstraintKind::OffsetPair { copy, master_source: s, master_copy: m, .. } if s == master_source && m == master_copy => Some(copy),
+                _ => None,
+            }).chain([master_copy]).collect();
+            self.offset_joints(copies, &[])?;
         }
         if (source, copy) == (master_source, master_copy) {
             return Ok(());
@@ -1953,15 +1978,11 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
     }
 
-    /// An OFFSET's copies (`master_source` / `master_copy`'s group) joined where one is an arc, tangent there (a
-    /// filleted outline's offset): each joint held along the tangent too. On the line and the circle alone it is fixed
-    /// only to second order, and the rank analysis left it free (user 12-07: a filleted plate's face offset was 8
-    /// degrees under defined).
-    fn offset_joints(&mut self, master_source: EntityId, master_copy: EntityId) -> R {
-        let mut copies: Vec<EntityId> = self.sk.constraints().filter_map(|o| match o.kind {
-            ConstraintKind::OffsetPair { copy, master_source: s, master_copy: m, .. } if s == master_source && m == master_copy => Some(copy),
-            _ => None,
-        }).chain([master_copy]).collect();
+    /// One OFFSET group's `copies` joined where one is an arc, tangent there (a filleted outline's offset, a slot's sides
+    /// round tangent arcs): each joint held along the tangent too. On the line and the circle alone it is fixed only to
+    /// second order, and the rank analysis left it free (user 12-07: a filleted plate's face offset was 8 degrees under
+    /// defined). Not the pairs `tangent` holds already.
+    fn offset_joints(&mut self, mut copies: Vec<EntityId>, tangent: &[(EntityId, EntityId)]) -> R {
         copies.sort_unstable();
         copies.dedup();
         for &arc in &copies {
@@ -1970,7 +1991,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 let Some(qp) = self.sk.point(q) else { continue };
                 let r = (qp - c).length();
                 for &o in &copies {
-                    if o == arc || !self.sk.endpoints(o).is_some_and(|(a, b)| self.lk.same(a, q) || self.lk.same(b, q)) {
+                    if o == arc || !self.sk.endpoints(o).is_some_and(|(a, b)| self.lk.same(a, q) || self.lk.same(b, q)) || tangent.contains(&(arc, o)) || tangent.contains(&(o, arc)) {
                         continue;
                     }
                     let qq = self.lk.point(q);
@@ -2200,7 +2221,10 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 }
             }
             K::Tangent { a, b } => self.tangent(*a, *b, c),
-            K::Offset { reference, curve, master, side, by_param, .. } => self.offset(*reference, *curve, *master, *side, *by_param),
+            K::Offset { reference, curve, master, side, by_param, .. } => {
+                self.slot_joints(*reference, c.id)?;
+                self.offset(*reference, *curve, *master, *side, *by_param)
+            }
             K::OffsetPair { source, copy, master_source, master_copy, side } => self.offset_pair(*source, *copy, *master_source, *master_copy, *side, c),
             K::Equal { a, b } => {
                 let (ka, kb) = (self.kind(*a)?, self.kind(*b)?);

@@ -2553,6 +2553,174 @@ fn a_length_variable_valued_in_degrees_fails_as_live() {
     assert_eq!((last.status, last.message.clone().unwrap_or_default()), (FeatureStatus::Error, "Variable not found, is suppressed, or has not been set.".to_string()));
 }
 
+/// The user's path of 2026-12-28, scaled: an upper arc of exactly 180° and a lower one of 207°, tangent at the right.
+/// Returns the arcs (lower, upper) and the path's length.
+fn two_arc_path(sk: &mut noshape_sketch::Sketch) -> (noshape_sketch::EntityId, noshape_sketch::EntityId, f64) {
+    let (c, r, joint) = (DVec2::new(mm(-2.5), 0.0), mm(32.5), DVec2::new(mm(30.0), 0.0));
+    let turned = 207f64.to_radians();
+    let lower = sk.add_arc(c, c + DVec2::from_angle(-turned) * r, joint);
+    let upper = sk.add_arc(DVec2::ZERO, joint, -joint);
+    for id in [lower, upper] {
+        sk.set_clockwise(id, true);
+        sk.set_construction(id, true).unwrap();
+    }
+    let (a, b) = (sk.endpoints(lower).unwrap().1, sk.endpoints(upper).unwrap().0);
+    sk.add_constraint(noshape_sketch::ConstraintKind::Coincident { a, b }).unwrap();
+    sk.add_constraint(noshape_sketch::ConstraintKind::Tangent { a: lower, b: upper }).unwrap();
+    for id in [lower, upper] {
+        sk.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: id }).unwrap();
+    }
+    (lower, upper, r * turned + mm(30.0) * PI)
+}
+
+/// SKETCH-SLOT-CAP-FOLDS-IN: a slot round two tangent arcs, its width a variable, keeps both ends round outwards at every
+/// value the variable takes.
+#[test]
+fn a_slot_round_two_arcs_follows_its_width_variable() {
+    let mut s = Studio::new();
+    let var = s.add("assignVariable", |p| {
+        p.set("name", ParamValue::Text("w".into()));
+        p.set("variableType", en("LENGTH"));
+        p.set("lengthValue", expr("0.8 mm"));
+    });
+    let mut sk = noshape_sketch::Sketch::new();
+    let (lower, upper, length) = two_arc_path(&mut sk);
+    let (_, caps) = sk.slot_chains(&[upper, lower], mm(0.8)).unwrap();
+    let width = sk.add_constraint(noshape_sketch::ConstraintKind::Diameter { curve: caps[0], value: mm(0.8) }).unwrap();
+    let mut data = SketchData { sketch: sk, ..Default::default() };
+    data.dimension_exprs.insert(width.0, ExprValue::new("#w"));
+    let sketch = s.add("sketch", |p| {
+        p.set("sketchPlane", q(Reference::Plane(DatumPlane::Top)));
+        p.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    });
+    let region = s.region(sketch);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("5 mm"));
+    });
+    for w in [0.8, 3.0, 0.4, 4.0, 1.2, 0.8] {
+        let i = s.ps.features.iter().position(|f| f.id == var).unwrap();
+        s.ps.features[i].params.set("lengthValue", expr(&format!("{w} mm")));
+        let r = s.ok();
+        let want = (length * mm(w) + PI * mm(w).powi(2) / 4.0) * mm(5.0);
+        assert!(near(volume(&r, 0), want, want * 1e-5), "#w = {w}: {} mm³, not {}", volume(&r, 0) * 1e9, want * 1e9);
+    }
+}
+
+/// A slot saved with both caps outside, round two arcs, one arc or a line, with a circle drawn on its end: it opens as it was
+/// saved, to the curves' order, and the part's sides keep their names.
+#[test]
+fn a_saved_slot_with_its_caps_outside_opens_as_it_was() {
+    use noshape_model::reference::{Role, TopoName};
+    for path in ["two arcs", "one arc", "a line"] {
+        let mut sk = noshape_sketch::Sketch::new();
+        let ids = match path {
+            "two arcs" => {
+                let (lower, upper, _) = two_arc_path(&mut sk);
+                vec![lower, upper]
+            }
+            "one arc" => vec![sk.add_arc(DVec2::ZERO, DVec2::new(mm(30.0), 0.0), DVec2::new(mm(-30.0), 0.0))],
+            _ => vec![sk.add_line(DVec2::ZERO, DVec2::new(mm(30.0), mm(5.0)))],
+        };
+        let (_, caps) = sk.slot_chains(&ids, mm(0.8)).unwrap();
+        sk.add_constraint(noshape_sketch::ConstraintKind::Diameter { curve: caps[0], value: mm(0.8) }).unwrap();
+        for cap in caps {
+            let end = sk.entity(cap).unwrap().center().unwrap();
+            let disc = sk.add_circle(sk.point(end).unwrap(), mm(0.4));
+            let centre = sk.entity(disc).unwrap().center().unwrap();
+            sk.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: centre, b: end }).unwrap();
+        }
+        sk.solve();
+        let mut s = Studio::new();
+        let sketch = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let shown = s.regen();
+        let picked: Vec<Reference> = shown.display.sketches.iter().find(|x| x.feature == sketch).unwrap().regions.iter().map(|r| Reference::SketchRegion { sketch, key: r.key.clone() }).collect();
+        s.add("extrude", move |p| {
+            p.set("entities", ParamValue::Query(picked));
+            p.set("depth", expr("5 mm"));
+        });
+        let named = |r: &RegenResult| {
+            let side = |n: &TopoName| matches!(n, TopoName::Face { role: Role::Side(_), .. });
+            r.context.bodies[0].faces.iter().filter(|n| side(n)).map(|n| format!("{n:?}")).collect::<std::collections::BTreeSet<_>>()
+        };
+        let (before, saved) = (named(&s.ok()), serde_json::to_string(&s.ps).unwrap());
+        s.ps = serde_json::from_str(&saved).unwrap();
+        s.reg = Regenerator::new();
+        assert_eq!(serde_json::to_string(&s.ps).unwrap(), saved, "{path}: as it was saved");
+        assert_eq!(named(&s.ok()), before, "{path}: the part's sides keep their names");
+    }
+}
+
+/// The same slot as saved until 0.4.121, its end cap folded in, with the circle the user drew on that end and both regions
+/// extruded: opened now the cap is outside and the part is as it was. Without the circle the part gets its round end.
+#[test]
+fn a_saved_slot_with_a_folded_cap_opens_with_its_part() {
+    use noshape_sketch::{ConstraintKind, EntityId, EntityKind, Geometry, Sketch};
+    for circle in [true, false] {
+        let mut sk = Sketch::new();
+        let (lower, upper, length) = two_arc_path(&mut sk);
+        let sides = [0.4, -0.4].map(|d| {
+            let made = sk.offset(&[lower, upper], mm(d)).unwrap();
+            for c in &made.constraints_added {
+                if sk.constraint(*c).is_some_and(|k| matches!(k.kind, ConstraintKind::Distance { .. })) {
+                    sk.remove_constraint(*c).unwrap();
+                }
+            }
+            [lower, upper].map(|source| {
+                let centre = |sk: &Sketch, id: EntityId| sk.point(sk.entity(id).unwrap().center().unwrap()).unwrap();
+                made.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Arc) && (centre(&sk, *e) - centre(&sk, source)).length() < 1e-9).unwrap()
+            })
+        });
+        let ends = |sk: &Sketch, id: EntityId| sk.endpoints(id).unwrap();
+        let free = ends(&sk, lower).0;
+        let (a, b) = (ends(&sk, sides[0][0]).0, ends(&sk, sides[1][0]).0);
+        let start_cap = sk.add_arc_between(free, a, b).unwrap();
+        let end = ends(&sk, upper).1;
+        let (a, b) = (ends(&sk, sides[0][1]).1, ends(&sk, sides[1][1]).1);
+        let end_cap = sk.add_arc_between(end, a, b).unwrap();
+        sk.add_constraint(ConstraintKind::Equal { a: start_cap, b: end_cap }).unwrap();
+        sk.add_constraint(ConstraintKind::Equal { a: end_cap, b: start_cap }).unwrap();
+        sk.add_constraint(ConstraintKind::Diameter { curve: end_cap, value: mm(0.8) }).unwrap();
+        if circle {
+            let disc = sk.add_circle(sk.point(end).unwrap(), mm(0.4));
+            let centre = sk.entity(disc).unwrap().center().unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a: centre, b: end }).unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a, b: disc }).unwrap();
+        }
+        let mut s = Studio::new();
+        let sketch = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let shown = s.regen();
+        let regions = &shown.display.sketches.iter().find(|x| x.feature == sketch).unwrap().regions;
+        assert_eq!(regions.len(), if circle { 2 } else { 1 }, "circle {circle}");
+        // The slot, short of its end by the folded half, and the disc that fills it.
+        let picked: Vec<Reference> = regions.iter().map(|r| Reference::SketchRegion { sketch, key: r.key.clone() }).collect();
+        s.add("extrude", move |p| {
+            p.set("entities", ParamValue::Query(picked));
+            p.set("depth", expr("5 mm"));
+        });
+        let round = (length * mm(0.8) + PI * mm(0.4).powi(2)) * mm(5.0);
+        let before = s.ok();
+        let want = if circle { round } else { round - PI * mm(0.4).powi(2) * mm(5.0) };
+        assert!(near(volume(&before, 0), want, want * 1e-5), "circle {circle}, as saved: {} mm³, not {}", volume(&before, 0) * 1e9, want * 1e9);
+        // What sketches on the part refer to: the user's used the edge of the round end, the circle's.
+        let named = |r: &RegenResult| {
+            let side = |n: &noshape_model::reference::TopoName| matches!(n, noshape_model::reference::TopoName::Face { role: noshape_model::reference::Role::Side(_), .. });
+            r.context.bodies[0].faces.iter().filter(|n| side(n)).map(|n| format!("{n:?}")).collect::<std::collections::BTreeSet<_>>()
+        };
+        for opening in 1..3 {
+            s.ps = serde_json::from_str(&serde_json::to_string(&s.ps).unwrap()).unwrap();
+            s.reg = Regenerator::new();
+            let ParamValue::Sketch(opened) = s.ps.features[0].params.get("sketch").unwrap() else { panic!("a sketch") };
+            let Some(Geometry::Arc { start, .. }) = opened.sketch.entity(end_cap).map(|e| e.geometry.clone()) else { panic!("the cap") };
+            assert_eq!(start, b, "the cap turned round");
+            let after = s.ok();
+            assert_eq!(after.context.bodies.len(), 1, "circle {circle}: one part");
+            assert!(near(volume(&after, 0), round, round * 1e-5), "circle {circle}, opened: {} mm³, not {}", volume(&after, 0) * 1e9, round * 1e9);
+            assert_eq!(named(&after), named(&before), "circle {circle}, opening {opening}: the part's sides keep their names");
+        }
+    }
+}
+
 /// Live (vt469-type-select): an Extrude whose Depth is `#width` after width turned into an angle (0 deg) names the
 /// value: "Cannot use 0 deg (angle) as length.".
 #[test]

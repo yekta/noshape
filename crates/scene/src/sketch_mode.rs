@@ -20406,6 +20406,55 @@ mod tests {
         assert!(report.is_solved() && !report.redundant.contains(&width), "the slot solves, its width drives: {:?}", report.redundant);
     }
 
+    /// SKETCH-SLOT-CAP-FOLDS-IN (the user's document of 2026-12-28): Slot over two tangent arcs, the upper one of exactly
+    /// 180°, rounds both ends outwards, and so it stays with its width typed small and large.
+    #[test]
+    fn a_slot_over_two_tangent_arcs_rounds_both_ends_outwards() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let on = |c: DVec2, r: f64, deg: f64| c + DVec2::from_angle(deg.to_radians()) * r * 1e-3;
+        for upper_first in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Slot);
+            ed.slot_width = 0.0008;
+            let c = mm(-2.5, 0.0);
+            let upper = d.sketch.add_arc(DVec2::ZERO, mm(30.0, 0.0), mm(-30.0, 0.0));
+            let lower = d.sketch.add_arc(c, on(c, 32.5, 153.0), mm(30.0, 0.0));
+            for a in [upper, lower] {
+                d.sketch.set_clockwise(a, true);
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: a }).unwrap();
+            }
+            let (a, b) = (d.sketch.endpoints(upper).unwrap().0, d.sketch.endpoints(lower).unwrap().1);
+            d.sketch.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+            d.sketch.add_constraint(ConstraintKind::Tangent { a: upper, b: lower }).unwrap();
+            let mut picks = [on(DVec2::ZERO, 30.0, 80.0), on(c, 32.5, 260.0)];
+            if !upper_first {
+                picks.reverse();
+            }
+            for at in [picks[0], picks[1], mm(0.0, 5.0)] {
+                click(&mut ed, &mut d, at);
+            }
+            assert_eq!(count(&d, EntityKind::Arc), 8, "two arcs, four sides, two caps");
+            let width: Vec<ConstraintId> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).map(|c| c.id).collect();
+            assert_eq!(width.len(), 1);
+            let tips = |d: &SketchData, w: f64| {
+                // The upper arc ends running down, the lower one's free end at 153° running back on itself.
+                for (at, out) in [(mm(-30.0, 0.0), v(0.0, -1.0)), (on(c, 32.5, 153.0), DVec2::from_angle(63f64.to_radians()))] {
+                    let tip = d.sketch.entities().filter(|e| e.kind() == EntityKind::Arc).filter_map(|e| d.sketch.curve(e.id)).find_map(|k| match k {
+                        Curve2::Arc { center, .. } if center.distance(at) < 1e-8 => Some(k.point((k.domain().0 + k.domain().1) / 2.0)),
+                        _ => None,
+                    });
+                    assert!(tip.is_some_and(|t| t.distance(at + out * w * 0.5e-3) < 1e-7), "upper first {upper_first}, {w} mm: the cap on {at} has its tip at {tip:?}");
+                }
+            };
+            tips(&d, 0.8);
+            for w in [3.0, 0.4, 4.0, 0.8] {
+                ed.apply_dimension(&mut d, width[0], &w.to_string(), &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+                let report = d.sketch.solve();
+                assert!(report.is_solved() && !report.redundant.contains(&width[0]), "{w} mm: {:?}", report.redundant);
+                tips(&d, w);
+            }
+        }
+    }
+
     /// Live sketch-slot-on-spline s12: a second click on the picked curve commits its slot, nothing left selected and
     /// no new preview.
     #[test]

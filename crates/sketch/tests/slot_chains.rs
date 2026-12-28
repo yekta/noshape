@@ -1,0 +1,371 @@
+//! Slots round chains with arcs in them (SKETCH-SLOT-CAP-FOLDS-IN, the user's document of 2026-12-28).
+
+use noshape_sketch::{ConstraintKind, DVec2, DragHandle, EntityId, EntityKind, Geometry, Sketch};
+use std::f64::consts::PI;
+
+fn v(x: f64, y: f64) -> DVec2 {
+    DVec2::new(x, y)
+}
+
+const MM: f64 = 0.001;
+
+/// A piece of the centerline, drawn from `a` to `b` (counter-clockwise round `centre` for an arc).
+#[derive(Clone, Copy)]
+enum Piece {
+    Line(DVec2, DVec2),
+    Arc { centre: DVec2, a: DVec2, b: DVec2, clockwise: bool },
+}
+
+/// The pieces with their joints Coincident, and Tangent where `tangent`; the first held.
+fn draw(pieces: &[Piece], tangent: bool) -> (Sketch, Vec<EntityId>) {
+    let mut sk = Sketch::new();
+    let ids: Vec<EntityId> = pieces
+        .iter()
+        .map(|p| match *p {
+            Piece::Line(a, b) => sk.add_line(a * MM, b * MM),
+            Piece::Arc { centre, a, b, clockwise } => {
+                let id = sk.add_arc(centre * MM, a * MM, b * MM);
+                sk.set_clockwise(id, clockwise);
+                id
+            }
+        })
+        .collect();
+    let ends = |sk: &Sketch, id: EntityId| <[EntityId; 2]>::from(sk.endpoints(id).unwrap());
+    for i in 0..ids.len() {
+        for j in i + 1..ids.len() {
+            for a in ends(&sk, ids[i]) {
+                for b in ends(&sk, ids[j]) {
+                    if (sk.point(a).unwrap() - sk.point(b).unwrap()).length() < 1e-9 {
+                        sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+                        if tangent {
+                            sk.add_constraint(ConstraintKind::Tangent { a: ids[i], b: ids[j] }).unwrap();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (sk, ids)
+}
+
+/// The centerline's length and its two open ends, each with the direction out of the chain there.
+fn path(sk: &Sketch, ids: &[EntityId]) -> (f64, Vec<(DVec2, DVec2)>) {
+    let mut ends: Vec<(DVec2, DVec2)> = Vec::new();
+    let mut length = 0.0;
+    for id in ids {
+        let c = sk.curve(*id).unwrap();
+        let (lo, hi) = c.domain();
+        length += c.length();
+        ends.push((c.point(lo), -c.tangent(lo).normalize()));
+        ends.push((c.point(hi), c.tangent(hi).normalize()));
+    }
+    let open = ends.iter().filter(|e| ends.iter().filter(|f| (f.0 - e.0).length() < 1e-7).count() == 1).copied().collect();
+    (length, open)
+}
+
+/// Both caps are the outer half circles on the chain's ends, and the slot is one closed outline of `length * width` and
+/// a circle (`corner`: what a corner in the chain adds to that).
+fn check(sk: &Sketch, ids: &[EntityId], curves: &[EntityId], width: f64, corner: f64, what: &str) {
+    let (length, ends) = path(sk, ids);
+    assert_eq!(ends.len(), 2, "{what}: an open chain");
+    let h = width / 2.0;
+    for (at, out) in ends {
+        let cap = curves.iter().find_map(|c| match sk.entity(*c)?.geometry {
+            Geometry::Arc { center, .. } if (sk.point(center)? - at).length() < 1e-8 => sk.curve(*c),
+            _ => None,
+        });
+        let cap = cap.unwrap_or_else(|| panic!("{what}: no cap on {at}"));
+        let (lo, hi) = cap.domain();
+        let tip = cap.point((lo + hi) / 2.0);
+        assert!((tip - (at + out * h)).length() < width * 1e-4, "{what}: the cap on {at} has its tip at {tip}, not {} (out {out})", at + out * h);
+        for (t, side) in [(lo, -1.0), (hi, 1.0)] {
+            let e = cap.point(t);
+            assert!((e - (at + out.perp() * h * side)).length() < width * 1e-4, "{what}: a cap end at {e}, not beside {at}");
+        }
+    }
+    let regions = sk.regions();
+    assert_eq!(regions.len(), 1, "{what}: one closed outline");
+    let (area, want) = (regions[0].area(), length * width + PI * h * h + corner);
+    assert!((area - want).abs() < want * 1e-5, "{what}: area {area}, not {want}");
+}
+
+/// Slot, then its Ø small to large and back, twice.
+fn slot_and_resize(sk: &mut Sketch, ids: &[EntityId], widths: &[f64], corner: impl Fn(f64) -> f64, what: &str) {
+    let (curves, caps) = sk.slot_chains(ids, widths[0] * MM).unwrap_or_else(|e| panic!("{what}: {e}"));
+    assert_eq!(caps.len(), 1, "{what}: only the end cap takes the width");
+    check(sk, ids, &curves, widths[0] * MM, corner(widths[0] * MM), &format!("{what}, as made"));
+    let d = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: widths[0] * MM }).unwrap();
+    for w in widths.iter().chain(widths) {
+        sk.set_dimension_value(d, w * MM).unwrap();
+        assert!(sk.solve().is_solved(), "{what} at {w}");
+        check(sk, ids, &curves, w * MM, corner(w * MM), &format!("{what} at {w}"));
+    }
+}
+
+fn at(centre: DVec2, r: f64, deg: f64) -> DVec2 {
+    centre + DVec2::from_angle(deg.to_radians()) * r
+}
+
+/// The user's path: an upper arc of exactly 180° and a lower one of 207°, tangent at the right.
+fn two_arcs(cw_upper: bool, cw_lower: bool) -> [Piece; 2] {
+    let o = v(0.0, 0.0);
+    let c = v(-2.5, 0.0);
+    [
+        Piece::Arc { centre: o, a: v(30.0, 0.0), b: v(-30.0, 0.0), clockwise: cw_upper },
+        Piece::Arc { centre: c, a: at(c, 32.5, 153.0), b: v(30.0, 0.0), clockwise: cw_lower },
+    ]
+}
+
+#[test]
+fn two_tangent_arcs_get_both_caps_outside() {
+    for k in 0..8 {
+        let (mut pieces, back) = (two_arcs(k & 1 != 0, k & 2 != 0).to_vec(), k & 4 != 0);
+        if back {
+            pieces.reverse();
+        }
+        let (mut sk, ids) = draw(&pieces, true);
+        slot_and_resize(&mut sk, &ids, &[0.8, 0.4, 3.0, 4.0, 1.2], |_| 0.0, &format!("two arcs, case {k}"));
+    }
+}
+
+/// Live2 hm1228-sk-slots (two tangent arcs that both start at their joint, picked either way round): 8 COINCIDENT, 4
+/// TANGENT (none between the sides), 5 OFFSET by the first picked arc's cap, which takes the Ø; the sides run as their
+/// arc does, the caps are stored clockwise; the sketch is as free as its path is.
+#[test]
+fn two_tangent_arcs_are_held_as_live() {
+    let (c1, c2, joint) = (v(-54.5373, 65.8948), v(-13.4357, 83.3643), v(-34.9714, 74.2109));
+    let r = |c: DVec2, p: DVec2| c + (p - c).normalize() * (joint - c).length();
+    for pick in [[0, 1], [1, 0]] {
+        let arc = |c: DVec2, to: DVec2| Piece::Arc { centre: c, a: joint, b: r(c, to), clockwise: false };
+        // (Tangent at the joint: the second centre on the line through the first and the joint.)
+        let c2 = joint + (joint - c1).normalize() * (c2 - joint).length();
+        let (mut sk, ids) = draw(&[arc(c1, v(-74.8993, 72.008)), arc(c2, v(5.2319, 69.2543))], true);
+        let free = sk.solve().dof;
+        let before = sk.constraints().count();
+        let picked = pick.map(|i| ids[i]);
+        let (curves, caps) = sk.slot_chains(&picked, 20.0 * MM).unwrap();
+        let added: Vec<ConstraintKind> = sk.constraints().skip(before).map(|c| c.kind.clone()).collect();
+        let n = |f: fn(&ConstraintKind) -> bool| added.iter().filter(|k| f(k)).count();
+        let counts = [n(|k| matches!(k, ConstraintKind::Coincident { .. })), n(|k| matches!(k, ConstraintKind::Tangent { .. })), n(|k| matches!(k, ConstraintKind::Offset { .. }))];
+        assert_eq!((counts, added.len()), ([8, 4, 5], 17), "picked {pick:?}");
+        let end = sk.endpoints(picked[0]).unwrap().1;
+        assert!(added.iter().all(|k| !matches!(k, ConstraintKind::Offset { reference, master_ref, .. } if *reference != caps[0] || *master_ref != end)), "picked {pick:?}: all by the first arc's cap");
+        let centre = |id: EntityId| sk.point(sk.entity(id).unwrap().center().unwrap()).unwrap();
+        assert!((centre(caps[0]) - sk.point(end).unwrap()).length() < 1e-9, "picked {pick:?}: the Ø's cap on the first arc's end");
+        // Cap, left, right of each arc in the order picked.
+        let clockwise: Vec<bool> = curves.iter().map(|c| sk.entity(*c).unwrap().clockwise).collect();
+        assert_eq!(clockwise, [true, false, false, true, false, false], "picked {pick:?}");
+        let radius = |id: EntityId| (centre(id) - sk.point(sk.endpoints(id).unwrap().0).unwrap()).length() / MM;
+        let own = (centre(picked[0]) - sk.point(end).unwrap()).length() / MM;
+        assert!((radius(curves[1]) - (own - 10.0)).abs() < 1e-6 && (radius(curves[2]) - (own + 10.0)).abs() < 1e-6, "left, then right");
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        let report = sk.solve();
+        assert!(report.is_solved() && !report.redundant.contains(&width), "picked {pick:?}: {:?}", report.redundant);
+        assert_eq!(report.dof, free, "picked {pick:?}: the slot adds no freedom");
+    }
+}
+
+/// The Slot tool's selection in either order is one slot.
+#[test]
+fn a_chain_picked_out_of_order_is_one_slot() {
+    let c = v(20.0, 20.0);
+    let pieces = [Piece::Line(v(-40.0, 0.0), v(20.0, 0.0)), Piece::Arc { centre: c, a: v(20.0, 0.0), b: v(40.0, 20.0), clockwise: false }, Piece::Line(v(40.0, 60.0), v(40.0, 20.0))];
+    for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+        let (mut sk, ids) = draw(&pieces, true);
+        let picked: Vec<EntityId> = order.iter().map(|i| ids[*i]).collect();
+        slot_and_resize(&mut sk, &picked, &[6.0, 1.0, 16.0], |_| 0.0, &format!("picked {order:?}"));
+    }
+}
+
+#[test]
+fn one_arc_under_at_and_over_half_a_turn() {
+    for sweep in [40.0, 90.0, 179.999, 180.0, 180.001, 207.0, 300.0] {
+        for clockwise in [false, true] {
+            for from in [0.0, 153.0] {
+                let o = v(3.0, -2.0);
+                let (mut sk, ids) = draw(&[Piece::Arc { centre: o, a: at(o, 30.0, from), b: at(o, 30.0, from + sweep), clockwise }], false);
+                slot_and_resize(&mut sk, &ids, &[0.8, 3.0, 12.0], |_| 0.0, &format!("{sweep}° from {from}, clockwise {clockwise}"));
+            }
+        }
+    }
+}
+
+/// A line and an arc, tangent, each drawn either way and picked first or last, the arc turning left or right.
+#[test]
+fn a_line_and_an_arc_get_both_caps_outside() {
+    for k in 0..16 {
+        let (turn, back, first, clockwise) = (k & 1 != 0, k & 2 != 0, k & 4 != 0, k & 8 != 0);
+        let (p, q) = (v(-40.0, 0.0), v(0.0, 0.0));
+        let line = if back { Piece::Line(q, p) } else { Piece::Line(p, q) };
+        let arc = if turn {
+            Piece::Arc { centre: v(0.0, 20.0), a: q, b: v(20.0, 20.0), clockwise }
+        } else {
+            Piece::Arc { centre: v(0.0, -20.0), a: v(20.0, -20.0), b: q, clockwise }
+        };
+        let (mut sk, ids) = draw(&if first { [arc, line] } else { [line, arc] }, true);
+        slot_and_resize(&mut sk, &ids, &[6.0, 0.5, 16.0], |_| 0.0, &format!("line and arc, case {k}"));
+    }
+}
+
+/// A line meeting an arc at a corner: the outer side rounded round the vertex, the inner one trimmed where it crosses.
+#[test]
+fn a_corner_with_an_arc_is_rounded_outside_and_trimmed_inside() {
+    let c = v(20.0, 0.0);
+    for (line, arc) in [
+        (Piece::Line(v(-40.0, 0.0), v(0.0, 0.0)), Piece::Arc { centre: c, a: v(20.0, 20.0), b: v(0.0, 0.0), clockwise: true }),
+        (Piece::Line(v(0.0, 0.0), v(-40.0, 0.0)), Piece::Arc { centre: c, a: v(0.0, 0.0), b: v(20.0, -20.0), clockwise: false }),
+    ] {
+        let (mut sk, ids) = draw(&[line, arc], false);
+        for id in &ids {
+            sk.add_constraint(ConstraintKind::Fix { entity: *id }).unwrap();
+        }
+        // The quarter disc round the vertex more, the part both bands cover on the inner side less.
+        let corner = |w: f64| {
+            let (h, r, n) = (w / 2.0, 20.0 * MM, 2000);
+            let covered_twice: f64 = (0..n).map(|i| h * (i as f64 + 0.5) / n as f64).map(|y| (((r + h).powi(2) - y * y).sqrt() - r) * h / n as f64).sum();
+            PI * h * h / 4.0 - covered_twice
+        };
+        slot_and_resize(&mut sk, &ids, &[6.0, 1.0, 10.0], corner, "a corner");
+    }
+}
+
+/// A closed path makes no caps: two loops round it.
+#[test]
+fn a_closed_path_with_arcs_has_no_caps() {
+    let pieces = [
+        Piece::Line(v(-20.0, -10.0), v(20.0, -10.0)),
+        Piece::Arc { centre: v(20.0, 0.0), a: v(20.0, -10.0), b: v(20.0, 10.0), clockwise: true },
+        Piece::Line(v(-20.0, 10.0), v(20.0, 10.0)),
+        Piece::Arc { centre: v(-20.0, 0.0), a: v(-20.0, 10.0), b: v(-20.0, -10.0), clockwise: false },
+    ];
+    let (mut sk, ids) = draw(&pieces, true);
+    let (curves, caps) = sk.slot_chains(&ids, 4.0 * MM).unwrap();
+    assert!(caps.is_empty());
+    assert_eq!(curves.len(), 8);
+    assert!(sk.solve().is_solved());
+    for id in &ids {
+        sk.set_construction(*id, true).unwrap();
+    }
+    let area: f64 = sk.regions().iter().map(|r| r.area()).fold(f64::INFINITY, f64::min);
+    let length = path(&sk, &ids).0;
+    assert!((area - length * 4.0 * MM).abs() < 1e-9, "the band round the path {area}");
+}
+
+/// The path pulled about: the caps follow its ends.
+#[test]
+fn a_dragged_path_keeps_its_caps_outside() {
+    let (mut sk, ids) = draw(&two_arcs(true, true), true);
+    sk.add_constraint(ConstraintKind::Fix { entity: ids[0] }).unwrap();
+    let (curves, caps) = sk.slot_chains(&ids, 0.8 * MM).unwrap();
+    sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 0.8 * MM }).unwrap();
+    assert!(sk.solve().is_solved());
+    let Geometry::Arc { start: free, .. } = sk.entity(ids[1]).unwrap().geometry else { panic!() };
+    for (x, y) in [(-34.0, 8.0), (-28.0, 20.0), (-36.0, -4.0), (-31.0, 14.0)] {
+        sk.drag(&[(DragHandle::Point(free), v(x, y) * MM)]);
+        assert!(sk.solve().is_solved() && (sk.point(free).unwrap() - v(x, y) * MM).length() < 1e-6);
+        check(&sk, &ids, &curves, 0.8 * MM, 0.0, &format!("dragged to {x}, {y}"));
+    }
+}
+
+#[test]
+fn a_slot_wider_than_its_arc_is_refused() {
+    let (mut sk, ids) = draw(&[Piece::Line(v(-40.0, 0.0), v(0.0, 0.0)), Piece::Arc { centre: v(0.0, 5.0), a: v(0.0, 0.0), b: v(5.0, 5.0), clockwise: false }], true);
+    assert!(sk.slot_chains(&ids, 12.0 * MM).is_err());
+}
+
+/// A chain with a spline: its end cap too bulges outwards, whichever way the pieces run.
+#[test]
+fn a_chain_with_a_spline_gets_both_caps_outside() {
+    for k in 0..4 {
+        let mut through = [v(0.0, 0.0), v(15.0, 0.0), v(30.0, 12.0), v(45.0, 12.0)].map(|p| p * MM);
+        if k & 1 != 0 {
+            through.reverse();
+        }
+        let mut sk = Sketch::new();
+        let (p, q) = (v(-30.0, 0.0) * MM, v(0.0, 0.0));
+        let line = if k & 2 != 0 { sk.add_line(q, p) } else { sk.add_line(p, q) };
+        let spline = sk.add_fit_spline(&through).unwrap();
+        let ids = [line, spline];
+        let (curves, _) = sk.slot_chains(&ids, 2.0 * MM).unwrap();
+        for (at, out) in path(&sk, &ids).1 {
+            let tip = curves.iter().filter(|c| sk.kind(**c) == Some(EntityKind::Arc)).filter_map(|c| sk.curve(*c)).find(|c| (c.point(c.domain().0) - at).length() < 1.01 * MM).map(|c| c.point((c.domain().0 + c.domain().1) / 2.0));
+            assert!(tip.is_some_and(|t| (t - at).dot(out) > 0.99 * MM), "case {k}: the cap on {at} has its tip at {tip:?}");
+        }
+    }
+}
+
+/// The sketch as the Slot tool saved it until 0.4.121: offsets held in pairs, both caps EQUAL to each other, the end cap
+/// the inner half circle.
+fn saved_folded() -> (Sketch, [EntityId; 2]) {
+    let (mut sk, ids) = draw(&two_arcs(true, true), true);
+    let (upper, lower) = (ids[0], ids[1]);
+    let sides: Vec<[EntityId; 2]> = [0.4, -0.4]
+        .iter()
+        .map(|d| {
+            let made = sk.offset(&[lower, upper], d * MM).unwrap();
+            for c in &made.constraints_added {
+                if sk.constraint(*c).is_some_and(|k| matches!(k.kind, ConstraintKind::Distance { .. })) {
+                    sk.remove_constraint(*c).unwrap();
+                }
+            }
+            [lower, upper].map(|source| {
+                let centre = sk.entity(source).unwrap().center().unwrap();
+                made.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Arc) && sk.entity(*e).unwrap().center().is_some_and(|c| (sk.point(c).unwrap() - sk.point(centre).unwrap()).length() < 1e-9)).unwrap()
+            })
+        })
+        .collect();
+    let of = |sk: &Sketch, id: EntityId| match sk.entity(id).unwrap().geometry {
+        Geometry::Arc { start, end, .. } => (start, end),
+        _ => unreachable!(),
+    };
+    // (Counter-clockwise: the lower arc starts at its free end, the upper one ends there.)
+    let (free, end) = (of(&sk, lower).0, of(&sk, upper).1);
+    let (inner, outer) = (sides[0], sides[1]);
+    let start_cap = sk.add_arc_between(free, of(&sk, inner[0]).0, of(&sk, outer[0]).0).unwrap();
+    let end_cap = sk.add_arc_between(end, of(&sk, inner[1]).1, of(&sk, outer[1]).1).unwrap();
+    sk.add_constraint(ConstraintKind::Equal { a: start_cap, b: end_cap }).unwrap();
+    sk.add_constraint(ConstraintKind::Equal { a: end_cap, b: start_cap }).unwrap();
+    sk.add_constraint(ConstraintKind::Diameter { curve: end_cap, value: 0.8 * MM }).unwrap();
+    (sk, [start_cap, end_cap])
+}
+
+fn tip(sk: &Sketch, cap: EntityId) -> DVec2 {
+    let c = sk.curve(cap).unwrap();
+    c.point((c.domain().0 + c.domain().1) / 2.0)
+}
+
+fn reopened(sk: &Sketch) -> Sketch {
+    serde_json::from_str(&serde_json::to_string(sk).unwrap()).unwrap()
+}
+
+#[test]
+fn a_saved_folded_cap_is_put_right_on_opening() {
+    let (sk, [start_cap, end_cap]) = saved_folded();
+    assert!((tip(&sk, end_cap) - v(-30.0, 0.4) * MM).length() < 1e-7, "saved folded: {}", tip(&sk, end_cap) / MM);
+    let start_tip = tip(&sk, start_cap);
+    let mut open = reopened(&sk);
+    assert!((tip(&open, end_cap) - v(-30.0, -0.4) * MM).length() < 1e-7, "outside: {}", tip(&open, end_cap) / MM);
+    assert!((tip(&open, start_cap) - start_tip).length() < 1e-12, "the good cap as it was");
+    assert!(open.solve().is_solved());
+    assert!((tip(&open, end_cap) - v(-30.0, -0.4) * MM).length() < 1e-7, "still outside once solved");
+    // The region picked before is found again, now with the rounded end.
+    let (before, after) = (sk.regions(), open.regions());
+    assert_eq!((before.len(), after.len()), (1, 1));
+    let found = open.find_region(&before[0].id).unwrap();
+    assert!((found.area() - before[0].area() - PI * (0.4 * MM).powi(2)).abs() < 1e-10);
+    // Opened again nothing turns back.
+    assert!((tip(&reopened(&open), end_cap) - v(-30.0, -0.4) * MM).length() < 1e-7);
+}
+
+/// A half circle the user drew inwards on purpose stays.
+#[test]
+fn a_cap_of_the_users_own_is_left_alone() {
+    let (sk, [start_cap, end_cap]) = saved_folded();
+    let one_way: Vec<_> = sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::Equal { a, .. } if a == end_cap)).map(|c| c.id).collect();
+    let mut own = sk.clone();
+    for c in one_way {
+        own.remove_constraint(c).unwrap();
+    }
+    assert!((tip(&reopened(&own), end_cap) - tip(&sk, end_cap)).length() < 1e-12);
+    assert!((tip(&reopened(&own), start_cap) - tip(&sk, start_cap)).length() < 1e-12);
+}

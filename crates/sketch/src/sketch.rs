@@ -66,6 +66,7 @@ impl Clone for SpareParallels {
 
 /// A 2D sketch: entities + constraints.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(from = "SavedSketch")]
 pub struct Sketch {
     entities: IndexMap<EntityId, Entity, crate::ids::IdState>,
     constraints: IndexMap<ConstraintId, Constraint, crate::ids::IdState>,
@@ -73,6 +74,23 @@ pub struct Sketch {
     next_constraint: u32,
     #[serde(skip)]
     pub(crate) cache: Cache,
+}
+
+/// A sketch as it is saved.
+#[derive(Deserialize)]
+struct SavedSketch {
+    entities: IndexMap<EntityId, Entity, crate::ids::IdState>,
+    constraints: IndexMap<ConstraintId, Constraint, crate::ids::IdState>,
+    next_entity: u32,
+    next_constraint: u32,
+}
+
+impl From<SavedSketch> for Sketch {
+    fn from(s: SavedSketch) -> Self {
+        let mut sketch = Self { entities: s.entities, constraints: s.constraints, next_entity: s.next_entity, next_constraint: s.next_constraint, cache: Cache::default() };
+        sketch.unfold_slot_caps();
+        sketch
+    }
 }
 
 impl Sketch {
@@ -794,6 +812,59 @@ impl Sketch {
         let e = self.entities.get(&id)?;
         let (Geometry::Line { start, end }, Some(dir)) = (&e.geometry, e.held_direction) else { return None };
         ((self.point(*end)? - self.point(*start)?).length() < crate::entities::HELD_LENGTH).then_some((*start, dir))
+    }
+
+    /// Turns the folded cap of a slot saved before 2026-12-29 outwards: over a chain with an arc in it the Slot tool built
+    /// its end cap as the inner half circle. Only a cap as that tool left it: centred on an end of the chain itself, both
+    /// its ends on the two offsets of the chain's last curve, EQUAL to the other cap both ways.
+    fn unfold_slot_caps(&mut self) {
+        let equals: std::collections::HashSet<(EntityId, EntityId)> =
+            self.constraints.values().filter_map(|c| if let ConstraintKind::Equal { a, b } = c.kind { Some((a, b)) } else { None }).collect();
+        let pairs: Vec<(EntityId, EntityId)> = equals.iter().copied().filter(|(a, b)| a < b && equals.contains(&(*b, *a))).collect();
+        for (a, b) in pairs {
+            let (Some(fa), Some(fb)) = (self.slot_cap_folds_in(a), self.slot_cap_folds_in(b)) else { continue };
+            for cap in [(a, fa), (b, fb)].into_iter().filter(|x| x.1).map(|x| x.0) {
+                let Some(mut e) = self.entities.shift_remove(&cap) else { continue };
+                if let Geometry::Arc { start, end, .. } = &mut e.geometry {
+                    std::mem::swap(start, end);
+                }
+                // Last: of curves on each other the first names a region's edge, and a circle the user drew on the open end
+                // has named the part's round end so far.
+                self.entities.insert(cap, e);
+            }
+        }
+    }
+
+    /// Whether the slot cap `cap` bulges into its chain; none for any other curve.
+    fn slot_cap_folds_in(&self, cap: EntityId) -> Option<bool> {
+        let Geometry::Arc { center, start, end } = self.entity(cap)?.geometry else { return None };
+        // (The chain's first curve is only its offsets' master.)
+        let source_at = |p: EntityId| {
+            self.constraints.values().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } => {
+                    [(source, copy), (master_source, master_copy)].into_iter().find(|(_, copy)| self.endpoints(*copy).is_some_and(|(a, b)| a == p || b == p)).map(|(source, _)| source)
+                }
+                _ => None,
+            })
+        };
+        let source = source_at(start)?;
+        if source_at(end)? != source {
+            return None;
+        }
+        let (first, last) = self.endpoints(source)?;
+        let curve = self.curve(source)?;
+        let (lo, hi) = curve.domain();
+        let out = match center {
+            c if c == last => curve.tangent(hi),
+            c if c == first => -curve.tangent(lo),
+            _ => return None,
+        }
+        .try_normalize()?;
+        let c = self.point(center)?;
+        let (s, e) = (self.point(start)? - c, self.point(end)? - c);
+        // A half circle, bulging along the chain's end one way or the other.
+        let bulge = s.perp().try_normalize()?.dot(out);
+        ((s + e).length() < s.length() * 0.01 && bulge.abs() > 0.99).then_some(bulge < 0.0)
     }
 
     /// Marks an entity (and its defining points) as construction geometry.
