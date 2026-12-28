@@ -6055,6 +6055,15 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
     let whole = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Assembly 1", "orientation": "front", "scale": "1:2", "position": [110, 220] }))["view"].clone();
     let part = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "document": lib, "version": "V1", "source": "Part Studio 1", "orientation": "front", "scale": "1:1", "position": [250, 100] }))["view"].clone();
+    let top = call(&mut ctx, "drawing_projected_view", json!({ "drawing": tab, "parent": whole, "position": [110, 160] }))["view"].clone();
+    let side = call(&mut ctx, "drawing_projected_view", json!({ "drawing": tab, "parent": whole, "position": [220, 220] }))["view"].clone();
+    // The views' positions, and the left edge of the assembly's, on the sheet.
+    let places = |ctx: &mut Ctx| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let of = |id: &Value| g["views"].as_array().unwrap().iter().find(|v| v["id"] == *id).unwrap().clone();
+        let at = |id: &Value| [0, 1].map(|i| (num(&of(id)["position"][i]) * 100.0).round() / 100.0);
+        ([at(&whole), at(&top), at(&side)], (num(&of(&whole)["bounds"]["min"][0]) * 100.0).round() / 100.0)
+    };
     // A view's width and height in the model, mm.
     let size = |ctx: &mut Ctx, view: &Value| {
         let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
@@ -6063,12 +6072,17 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     };
     let change = |ctx: &mut Ctx, view: &Value, config: Value| try_call(ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": view, "configuration": config }));
     assert_eq!((size(&mut ctx, &whole)[0], size(&mut ctx, &part)), (280.0, [80.0, 20.0]), "both as inserted");
+    let (start, left) = places(&mut ctx);
+    assert_eq!(start, [[110.0, 220.0], [110.0, 160.0], [220.0, 220.0]]);
     change(&mut ctx, &whole, json!({ "Variant": "Lite" })).unwrap();
+    // The block that stays doesn't move on the sheet: the views' centres go to it (live2 hm1228-drw-varviews).
+    assert_eq!(places(&mut ctx), ([[60.0, 220.0], [60.0, 160.0], [220.0, 220.0]], left));
     assert_eq!((size(&mut ctx, &whole)[0], size(&mut ctx, &part)), (80.0, [80.0, 20.0]), "the assembly without its second instance");
     change(&mut ctx, &part, json!({ "Size": "Large" })).unwrap();
     assert_eq!((size(&mut ctx, &whole)[0], size(&mut ctx, &part)), (80.0, [80.0, 100.0]), "the other document's part at Large");
     change(&mut ctx, &whole, json!({ "Variant": "Default" })).unwrap();
     assert_eq!(size(&mut ctx, &whole)[0], 280.0, "both instances again");
+    assert_eq!(places(&mut ctx), (start, left), "and the views back at their first places");
     for (view, config) in [(&whole, json!({ "Variant": "Huge" })), (&part, json!({ "Size": "Huge" }))] {
         let e = change(&mut ctx, view, config).unwrap_err();
         assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
