@@ -30,7 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 13:54 UTC)
+## Newest (12-28 14:04 UTC)
+- **On main:** 7438964a as 7e87407b32 (the player's empty click; ticked, qa told; no release note). 1eb4f297 and 50de5c8b were in the landing check from 13:59; the lead says if one fails. After 50de5c8b: `ticks.py docs/TICKETS.md pin <sha>`, rebase psui-asmlook, style_guard, land it from psui-bom.
+- **spark, old round done 13:58:** part-studio-ui 1517 ok, drawing-ui 288 ok, scene, app-core ok; every test without its fix is red as wanted. The next round (al/done removed, waits in the slot) runs asg, lkp, noheld, nonc, nocw, held, wp (psui-winplace green) and nowp (red); then pl's own work.
+- **psui-lk2 is now only PROPERTIES-MASS-UNIT:** its player commit was dropped (7e87407b32 does the same), a wrong path in the app crate mended. heldlook, notecust and chooserwait restacked on it, all parked: psui-asmlook < psui-lk2 < psui-heldlook < psui-notecust < psui-chooserwait.
+- **psui-notecust may land** (live2 13:55: one shared list, confirmed by two takes); look asks that I land it myself. It stands on heldlook, which waits for hm1228-drw-heldlook t2: move notecust under it (`rebase --onto psui-lk2`) if t2 isn't in.
+- **New, parked psui-winplace 190cf7d56a (on main, not on the stack):** after an update's restart every document's window comes back where it was (crates/app/src/window_place.rs; reopen.json has path + window; the old list is still read). Ticket MAC-WINDOW-TALLER-AFTER-RESTART. Note: "After an update, each document's window comes back at the size and place it had." To see in the app on Linux: start it with `--reopen <list>`. For the lead: windows opened otherwise still start at the default size; should the last size be kept there too?
+- **ASM-GEAR-REVERSED-DRAG:** asked live2 14:01 (hm1228-asm-gear-firstdrag): the first drag after a new Gear with ratio 1 stands still in live, in two takes. Nothing to code before the answer.
+- Nothing else marked (psui) can be coded without live2; the parity lists have no open rows of mine (14:02).
+## Before that (12-28 13:54 UTC)
 - **dblclk's drawing-ui run on vibe2 is green (289 passed); the lead knows.** 1eb4f2974d and 50de5c8b12 are queued to land; the lead says if one fails. Nothing of mine runs on vibe2.
 - **Moved to look (lead 13:5x):** INSERT-RESULTS-AS-LIST-DEAD (look lands parked/psui-hslist after live2's ctxfilter repeat; don't touch it), ASM-INSERT-CONFIG-NUMBER-FIXED (pass live2's cfgvar answer on to look), APPEARANCE-CUSTOM-COLOR-DEAD (coded in ba90b94dda in psui-asmlook, lands with it unless look says otherwise).
 - **Restacked on psui-asmlook 6e9da625b6, all parked, psui-next3 has psui-chooserwait checked out, clean:** psui-lk2 eb79166bd3 (2 commits) < psui-heldlook 2dc8f8d66c (2) < psui-notecust 12da3c623a (1) < psui-chooserwait (1). style_guard not run on the last three; none compiled.
@@ -74,15 +82,6 @@ All for 0.4.121 is QUEUED, nothing of it left to code. A failure comes first; as
 - **psui-asmlook** (in psui-bom, rebased on psui-asm7, parked): + the finish symbol's lit edge named in the state; + two gear takes noted (live_defects) and ASM-GEAR-REVERSED-DRAG, MATE-FLIP-STARTS-CHECKED closed; + ticket DRW-OUT-OF-DATE-OTHER-TAB. Unit **psui-cust** (custmix.log, ymini2, started 12:17): 1 lib tests with drawing-ui, 2 without fixes (all must be FAILED, the_surface_finish_symbol_follows too), 3 doc, e2e, clippy. Green: style_guard, land from psui-bom.
 - live2: custom colours added with + or deleted stay so after Cancel (custclean t1): check ours does the same. hm1228-custupd (Update color, wrapping) is coming. Asked at the relay file's end: datum letter held, angle hovered (colours), a view in an out-of-date drawing, Redo after Escape in Insert.
 - Spark: psui-ma3 as wanted (its reds are the runs without the fixes); psui-plw and psui-asw wait for the slot (PLAY-DONE, AS-DONE). TAKE-BREAK-LINE-INDEX, UIP-ASM-SKETCH-POINT, TOOLTIP-AGAIN-AFTER-CLICK are coded: only their replays are missing.
-
-## Before that (12-28 12:00 UTC)
-- **All three landings QUEUED:** psui-handoff 20e51e6b, the player's empty click d9689358, the stack b8629322 (psui-verdrw, psui-next3: free now). As each lands: ticks, notes to the lead, qa for the player fix.
-- **psui-asm7 (Pin slot):** unit psui-asx on ymini2 (asmix.log), part 1 green: 201 and 366 passed. Its "r 1" is only `-p noshape-assembly-ui --doc`: rustdoc found no built crates (E0463); it runs again as part 3 of psui-cust. Parts 2 to 4 wait for the Mac's place. Green: compare out/AGENT_API-asm.md, style_guard, land from psui-next3 (`landst.sh psui-next3 psui-asm7`). For 0.4.121, main closes about 15:00.
-- **New: psui-asmlook = 02ca7267cf** (parked, in psui-bom, three commits on psui-asm7; not compiled yet; for after 0.4.121 unless green early). Unit **psui-cust** runs it after psui-asx (custmix.log; part 1 tests, 2 without the fixes: overlays d and e must be FAILED, 3 doc, coverage, clippy).
-  - 0ab2029a48 APPEARANCE-CUSTOM-COLOR-DEAD (`app-core/src/custom_colors.rs`; custom-colors.json in the config dir). At live2 (relay 11:5x): what "Update color" takes, a second row; hm1228-custclean: what Cancel does. Note: "Custom colors in the Appearance dialog can be saved with +, and are there for every part and document."
-  - 6b6c17596c ASM-ZOOM-SELECTION-LOOSE, ASM-EMPTY-VIEW-SIZE (live fits a 2 m cube about the origin), ASM-ROW-RCLICK-MENU-OPEN (a right click ON the open menu only closes it, live2 12-27 17:27; the menu's left edge counts as beside), ASM-ORIGIN-ROW-TOOLTIP, ASM-TANGENT-PICK-ROW.
-  - 02ca7267cf PLAYER-INTERFERENCES-FIELD, PLAYER-FLIP-ICON-BY-PIXEL (`ours_on`).
-- Next: ASM-GEAR-REVERSED-DRAG (asm42-gear-reverse-edit s55), MATE-FLIP-STARTS-CHECKED; the drawing's color dialogs keep their custom colors in the drawing: ask live2 whether live's are the account's there too.
 
 ## Before that (12-28 11:47 UTC)
 - **psui-rel QUEUED as 20e51e6b** (11:29, worktree psui-handoff's branch psui-rel): coverage 12 passed on the rebased tip, AGENT_API.md identical.
