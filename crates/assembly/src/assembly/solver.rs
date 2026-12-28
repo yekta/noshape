@@ -3180,6 +3180,30 @@ mod tests {
         assert!((p.transform_point(DVec3::new(0.01, 0.0, 0.0)) - DVec3::new(0.0, 0.0, 0.01)).length() < 1e-3);
     }
 
+    /// Live's drags of a part held by a Pin slot mate (hm1228-asm-turnpin2, eight drags to four places, two takes): the
+    /// pressed ray's point at the depth of the part's centre comes under the pointer by turn and slide together.
+    #[test]
+    fn a_part_on_a_pin_slot_turns_and_slides_to_the_pointer() {
+        let on = |x: f64, y: f64, z: f64| Frame::new(DVec3::new(x, y, z) * 1e-3, DQuat::IDENTITY);
+        let slot = mate(MateType::PinSlot, 0, on(60.0, 0.0, 30.0), 1, on(0.0, 0.0, 20.0));
+        let start = Frame::from_axes(DVec3::new(0.06, 0.0, 0.05), DVec3::NEG_Z, DVec3::X);
+        let (look, up) = (DVec3::new(-0.433013, 0.75, -0.5), DVec3::new(-0.25, 0.433013, 0.866025));
+        let (right, pixel) = (look.cross(up), 0.0765e-3);
+        let pressed = DVec3::new(0.08, 0.0, 0.04);
+        let held = pressed + look * (DVec3::new(0.06, 0.0, 0.04) - pressed).dot(look);
+        let local_point = start.rotation.inverse() * (held - start.origin);
+        for ([x, y], [turn, slide]) in [([60.0, -30.0], [18.30, 4.80]), ([-120.0, 80.0], [-53.92, -0.76]), ([-120.0, 0.0], [-37.02, -10.80]), ([0.0, -80.0], [40.28, 2.57])] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false)];
+            bodies[1].pose = start;
+            let target = held + (right * x - up * y) * pixel;
+            solve(&mut bodies, std::slice::from_ref(&slot), &[], &[DragTarget { body: 1, local_point, target, along: Some(look) }]);
+            let along = bodies[1].pose.rotation * DVec3::X;
+            let turned = along.y.atan2(along.x).to_degrees();
+            let slid = (bodies[1].pose.origin - start.origin).dot(along) * 1e3;
+            assert!((turned - turn).abs() < 0.3 && (slid - slide).abs() < 0.1, "{x}, {y} px: {turned:.2} deg {slid:.2} mm (live {turn} deg, {slide} mm)");
+        }
+    }
+
     /// Qa MATE-GEAR-DRAG-TURNS-NOTHING (live workflows-1122 25 s32): a geared Revolute part pressed on its axis (the
     /// lever a pixel's rounding) and dragged away turns toward the pointer, and its gear with it, as live's.
     #[test]
