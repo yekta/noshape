@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 05:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 05:39 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 ## FIRST: the hem fix is queued (6ab8c3da, 04:30)
 Four commits, all green on ymini2 (UI crate 1506, model 915, slow set 306, clippy). It starts when vibe2's hold ends after qa's verdict (about 06:00). Landed: tick ERR-SM-HEM-LONG, a line to qa
@@ -26,11 +26,19 @@ the translator: negative angles to a model edge (6b317bbce1), two points' Concen
 **agent/skasm-arcdrag** (left out): SKETCH-ARC-PROFILE-DRAG, 773f15a1cb. The recorded case is right; the test's variant without Equal and without Vertical goes 10 mm off in 20 steps (path-dependent: the weights are the same). Its trace comes from spark (arccs.txt, arcprobe-spark.log) or from whole4's end (arcprobe.log).
 **agent/skasm-cs** (from main, 9961590c46, not compiled yet; arccs.txt): a constrained surface lies along its points' longest side, 5 tolerances wider all round, as live's areas and boxes show (three corners 1207.41 mm2, ours about 1290). The shown deviation itself waits for live2 (REQUESTS 04:55, cs-bspline-bent-1228): live's smoothing can't be told from what we have.
 
-## Waiting for spark (unit skasm-spq, spq.txt: starts them one after another once spark has answered for 10 minutes)
-- **gap2**: the pedal: live Chamfer 3 24 faces, 66 edges, 87,057.04 mm3; Fillet 3 80/182, 86,652.962. Result to core (relay file) and the lead.
-- **arccs** (runs in inf5's place, inf5.sh): the arc's trace, then agent/skasm-cs's kernel and model tests. **lone** needs a test program built first (says NOBIN): every stored sketch alone, each `LOST` line a possible bug.
-- **br**: hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH.
-- **fs1**: FS-DEFAULT-PLANES-ARE-SHEETS, cc44435162 on agent/skasm-fs, never compiled; green: land alone.
+## Waiting for spark (slot tickets, 20 min each at most)
+- **skasm-both** (both.txt, both-host.sh; slot ticket 1798435746345928950.1995908): agent/skasm-cs with agent/skasm-fs (merged tree 200942fe8f) and skasm-next's uncommitted chamfer test. In order: TEXTEND
+  (scene: the chamfer drag of rare-edit s115, text end, level points, a plane measured with an arc), CSKERNEL, MODELONE, UNDO, ARC (the mirrored arc's trace, arcprobe-spark.log), FS1ALL. NOT in it, needed before landing: clippy on the
+  touched crates, the model crate's full and slow sheet metal / FeatureScript tests (gap/fs1-host.sh), the UI crate's full tests.
+- **skasm-br2** (br2.txt; the lead set it aside at 05:3x): 80 sketch takes that no app run covers, each cut just past its first difference, in v0.4.120's app. It says which of the headless differences are real.
+- Not started again: lone (stored sketches alone), br (hm1218-bracket, vperp2, dimown-radius in the app).
+- **gap2 is done and judges nothing**: the stored inf.noshape's Chamfer 3 has no `asVersion`, and the fix (b2a2dde369) only acts below V2211. 25 faces, 87,303.827 mm3 there, as before. whole4 builds Infento
+  anew with the translator and judges it (live 24 faces, 66 edges, 87,057.04; Fillet 3 80 / 182, 86,652.962).
+
+## Sorted, not tickets
+- sk39-polygon-count-*: a polygon's count changed on its label moves live's centre by 0.131 mm (44 to 6) and 0.037 (44 to 8), the corner radius kept; ours keeps the centre. Rule not found, not fitted.
+- om400-circle-on-line: live makes no circle with its centre on a line's midpoint (one take): its own failure. te150g-p2 s21: a line started 6 px from the Origin, level with it, is VERTICAL with it in live, HORIZONTAL here (one take).
+- rim590, sk36, sketch-fully-defined and other old takes probably differ only in when the recorder read the state (a guess): br2 decides.
 
 ## Waiting for live2
 hm1227-offset-reach-start and -fine (SKETCH-OFFSET-DISTANCE-FROM-CLICK: a second click within about 7 to 9 px of the curve makes no copy; change nothing until read), another tool
