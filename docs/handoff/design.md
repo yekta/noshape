@@ -2,21 +2,19 @@
 
 ## 28 Dec 07:40 UTC, newest first (wins over what stands below)
 - design-next's tip is `7b8630dd60` (pieces b92bbb9180, ef88e24689, ce96f3ed9d, 7b8630dd60); switch and even restacked on it. `restack.sh 8` now also runs `piecefix.py` (each piece compiles its own tests).
-- 07:55 UTC 28 Dec: red22 is green (part-studio-ui in full too) and was ended early. red23 waits on ymini2 behind psui's and core's. A short run of the
-  assembly's sizes, app-core, assembly-ui waits on vibe2 (unit design-v2, v2.log, V2-DONE).
-- Classic comparison: part 2 clean, part 3 clean to 109 of 132 scenes. New expected differences: a branch's name readable in dark, Tab leaves a Description.
+- 08:20 UTC 28 Dec. design-next tip `34c8b1b8c0`: all tests so far green on ymini2 (red23: assembly-ui and app too; part-studio-ui in full and the pieces'
+  clippy running). `design-red24` repeats what failed before the last fix; `design-red25` follows it (red25.log: RUN25-DONE, RUN26-DONE, RED25-DONE) with
+  design-even on top (even.tmp.patch: clippy, sizes, all ten app crates). vibe2's run is redundant (its EXIT 124 was queue time).
 - Landing the four pieces: `bash /root/design-scratch/landprep.sh` (ticks both Classic tickets, message, rebase), then the design-land0 unit.
-- Step 5 goes on on agent/design-even: tip `b16becf032` = one row for a configuration's inputs in six dialogs (os_ui `config_row`, `config_typed`,
-  ui `config_column`), numbers at the field's start in mate limits and the relation's ratio. chk.sh green, NOT compiled. Next there: `git grep text_right`
-  (graphics_prefs 273, sketch.rs 7585/8327/8622 beside `value_side`, menus.rs 2362/2437), variable_config.rs 1076 (its box still sets the number right),
-  the kit Checkbox in config_var_dialog.rs:341. Then compile and size tests for the new rows (Insert with a configured Part Studio has no test that opens it).
-- Decision needed (lead): the drawing's dialogs show tick boxes (DrCheckbox, 54 places) where every other dialog has a switch. Same switch there too?
+- Classic comparison: parts 2 and 3 clean but for the expected differences; 4 and 5 wait for spark's slot since 07:53, then 6 (cr3.log), then 1 (cr3b.log).
+- agent/design-even: tip `b1e8cc6920`, 13 commits (`restack.sh 13`), chk.sh green, none compiled since `1b8c59487e`. New: the drawing dialogs' switches
+  (lead's decision, docs/DECISIONS.md), a size test rule that a card's switches end where its fields do (`Ruler::measure_switches`), a size test of Insert
+  with a configured Part Studio, Insert's shown number in `read_field`, numbers at the field's start in Graphics preferences and Variable Studio's
+  configurations. Values written on the model (`value_side`) and in the mass table stay at the right on purpose.
+- For the lead: Insert shows a configuration's number but can't take a typed one, and a text input not at all (assembly_behaviors.rs
+  `render_insert_config`); Change configuration can. Behaviour, not mine.
+- `design-nx9` after nx6: 31 scenes of dialogs no picture has shown yet (nx32-01..04). The timing still waits for its ticket.
 - /root/design-scratch/mrg/design-next has no tests/ui-parity now (skip-worktree, to save disk); mrgsync.sh puts it back before a sync.
-- red22 (old tip): green but the assembly's menu dialogs' size test. Fixed since, New only, not compiled yet: number fields under a name rounded 8, Animate's playback, Mass properties' fields (measure.rs), Description 64 high (`two_fields`), Insert's foot line (`form_foot`), Isolate's Component controls 4 px over its select.
-- `design-red23` on ymini2 waits for RED22-DONE: sizes, clippy, every app crate, TIP6-DONE, each piece's clippy, RED23-DONE (red23.log; waiter w23.sh).
-- Classic comparison: part 2 clean, part 3 clean so far (`ssh spark python3 -I - <k> < earlyk.py` lists a part's differences); 4, 5, 6 and 1 to come.
-- `design-nx9` after nx6: 31 scenes of dialogs no picture has shown yet (nx32-01..04).
-- design-even's theme test on spark ran out of time in the build queue (EXIT 124): run it again, on ymini2. The timing still waits for its ticket.
 
 Older sections: `git log -p -- docs/handoff/design.md`. Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt,
 docs/DESIGN.md. Scripts and logs: /root/design-scratch.
@@ -25,7 +23,7 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
 - **agent/design-p1**, worktree noshape-wt/design-next, tip `cf4f98014e`: four pieces that land together: shared parts; drawings;
   Part Studio, assembly, Variable Studio; the rest. A trial merge with main has no conflicts.
 - **agent/design-switch** (one commit: Move to document and the Release dialog get the shared document switch), lands second, alone.
-- **agent/design-even**, worktree design-even (eight more commits: the first points of the step 5 list), lands third.
+- **agent/design-even**, worktree design-even (13 more commits: the first points of the step 5 list), lands third.
 - `restack.sh 8` puts design-next's uncommitted changes into the pieces and rebases the other two. Not while a run copies the tree.
 
 ## Tests
@@ -55,6 +53,3 @@ docs/DESIGN.md. Scripts and logs: /root/design-scratch.
 - `form_foot` was defined twice in crates/ui (the tip did not compile): the one in pane.rs is `settings_foot` now. The pieces were
   restacked (tip `34c8b1b8c0`, switch `d417f47ea5`, 9 commits of even up to `1b8c59487e`); the fixed files and the pieces' patches
   were copied into the running red23 (ymini2) and v2 (vibe2). `design-red24` (ymini2, red24.log) repeats what failed before it.
-- design-even has a tenth commit: the drawing dialogs' switch (`DrCheckbox` where `noshape_ui::switches()`; `.inline()` beside
-  other things; `check_line` puts what a switch opens in a line under it; without a name it stays a list's tick box). Not compiled.
-  Next: a rule in ruler.rs that a dialog's switches end where its fields do; its size test; restack.sh takes 10 from now on.
