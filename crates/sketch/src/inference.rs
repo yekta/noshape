@@ -294,10 +294,10 @@ pub fn wakes_middle(v: DVec2, along: DVec2, r: f64) -> bool {
     let t = along.normalize_or_zero();
     v.dot(t).abs() < r && v.perp_dot(t).abs() < r * ACROSS && left_within(-v, r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX)
 }
-/// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
-/// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike. At 5.5 px it still
-/// does (live2 sk1216-inf-mid-origin s85, 5 takes).
-pub const ORIGIN_SCREEN_REACH: f64 = 5.75 / 7.5;
+/// On screen the Origin takes a point 6 px off, not 6.5, from its pixel's centre, in the default view and normal to the
+/// sketch alike (live2 sk1216-inf-mid-origin, 5 takes: 6 px right of it, a line's middle 8 px the other way;
+/// hm1219-snapk2: 6.5 px above it isn't taken; te152-origin: 6 px right is, 7 is Vertical or Horizontal with it).
+pub const ORIGIN_SCREEN_REACH: f64 = 6.25 / 7.5;
 /// Horizontal and vertical (with the line's start or a point): live's inference lines are 15 px wide, ±7.5 px at the
 /// pointer, as a curve's (live/feel/sketch-snaps.json "pickShapes"; measured 7–8 px each side).
 pub const HORIZONTAL_REACH: f64 = 1.0;
@@ -1694,16 +1694,21 @@ mod tests {
         assert_eq!(r[0].constraints, vec![AutoConstraint::OnCurve(c), AutoConstraint::TangentTo(c)], "{r:?}");
     }
 
-    /// Live te152-origin (normal to): a Line start 5 px right of the Origin lands on it, 6 px right is horizontal with it;
-    /// 5.5 px right lands on it (live2 sk1216-inf-mid-origin).
+    /// Live te152-origin and live2 sk1216-inf-mid-origin (normal to): a Line start 6 px right of the Origin lands on it, a
+    /// line's middle 8 px past the pointer or not; 7 px right is horizontal with it.
     #[test]
-    fn the_origin_takes_a_point_within_5_px_on_screen() {
-        let sk = Sketch::new();
+    fn the_origin_takes_a_point_within_6_px_on_screen() {
+        let mut sk = Sketch::new();
         let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: true, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
-        let got = |x: f64| infer(&sk, v(x, 0.0), &ctx).first().map(|i| i.constraints.clone());
-        assert_eq!(got(5.0), Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]));
-        assert_eq!(got(5.5), Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]));
-        assert_eq!(got(6.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
+        let got = |sk: &Sketch, x: f64, y: f64| infer(sk, v(x, y), &ctx).first().map(|i| i.constraints.clone());
+        let on_it = Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]);
+        assert_eq!(got(&sk, 5.0, 0.0), on_it);
+        assert_eq!(got(&sk, 6.0, 0.0), on_it);
+        assert_ne!(got(&sk, 6.0, 6.5), on_it);
+        assert_eq!(got(&sk, 7.0, 0.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
+        let upright = sk.add_line(v(14.0, 30.0), v(14.0, -30.0));
+        assert_eq!(got(&sk, 6.0, 0.0), on_it);
+        assert_eq!(got(&sk, 8.0, 0.0), Some(vec![AutoConstraint::MidpointOf(upright)]));
     }
 
     /// Live2 sk1216-inf-isect-end: a Line started on two lines' crossing is on both.
