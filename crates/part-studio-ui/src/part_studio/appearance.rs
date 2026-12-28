@@ -169,6 +169,15 @@ fn hex_field(rgb: [u8; 3]) -> String {
     format!("{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2])
 }
 
+/// How a row of `selection_appearance_rows` looks in a menu.
+pub(super) fn menu_row(row: crate::os_menu::OsMenuItem, label: &str, swatch: Option<Hsla>) -> crate::os_menu::OsMenuItem {
+    match swatch {
+        Some(c) => row.swatch(c),
+        None if label.starts_with("Edit appearance of") => row,
+        None => row.icon_name("add-appearance"),
+    }
+}
+
 impl PartStudioView {
     /// The swatch of a sketch's "Edit sketch appearance…" menu item: its
     /// appearance color, else #999 (live menus/rmb-ps-featurelist-sketch).
@@ -692,6 +701,41 @@ impl PartStudioView {
             *f = sel;
             cx.notify();
         }
+    }
+
+    /// A Union or Intersect Boolean owns no faces of its own in live: its row offers no appearance; a Subtract's does
+    /// (live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo).
+    pub(super) fn makes_own_faces(&self, f: &noshape_model::partstudio::Feature) -> bool {
+        self.row_ctx.makes_faces.contains(&f.id) && (f.type_id != "booleanBodies" || f.params.enum_("operationType") == "SUBTRACTION")
+    }
+
+    /// A selection's appearance rows (label, what they edit, a sketch's swatch): its sketches first, then its faces and
+    /// the features that make faces, counted together (live2 hm1228-appsel, -appsel3: two extrudes, the sketch between
+    /// them and a face give "Edit sketch appearance…" and "Add appearance to 3 selections…", on a row and on the face).
+    pub(super) fn selection_appearance_rows(&self, sketches: &[FeatureId], makers: &[FeatureId], faces: &[Reference], cx: &App) -> Vec<(String, EditTarget, Option<Hsla>)> {
+        let mut rows = Vec::new();
+        match sketches {
+            [] => {}
+            [one] => rows.push(("Edit sketch appearance…".to_string(), EditTarget::Feature(*one, None), Some(self.sketch_swatch(*one, cx)))),
+            all => rows.push((format!("Edit appearance of {} sketches…", all.len()), EditTarget::Features(all.to_vec()), None)),
+        }
+        let of_faces = || EditTarget::Faces(faces.to_vec(), None);
+        match (makers, faces) {
+            ([], []) => {}
+            // A face already in a face appearance edits it (live fa113-reopen-menus s18: "Edit face appearance…").
+            ([], [face]) => rows.push(match self.face_appearance_of(face, cx) {
+                Some(own) => ("Edit face appearance…".to_string(), own, None),
+                None => ("Add appearance to face…".to_string(), of_faces(), None),
+            }),
+            ([], _) => rows.push((format!("Add appearance to {} faces…", faces.len()), of_faces(), None)),
+            ([one], []) => rows.push(("Add appearance to feature…".to_string(), EditTarget::Feature(*one, None), None)),
+            (_, []) => rows.push((format!("Add appearance to {} features…", makers.len()), EditTarget::Features(makers.to_vec()), None)),
+            _ => {
+                let both: Vec<Reference> = faces.iter().cloned().chain(makers.iter().map(|f| Reference::Feature(*f))).collect();
+                rows.push((format!("Add appearance to {} selections…", both.len()), EditTarget::Faces(both, None), None));
+            }
+        }
+        rows
     }
 
     pub(super) fn selected_faces(&self) -> Vec<Reference> {
