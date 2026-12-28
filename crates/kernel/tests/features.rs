@@ -1783,6 +1783,16 @@ fn healing_leaves_the_shape_it_is_given_as_it_was() {
     assert!(s.to_brep_bytes().unwrap() == was, "the shape itself was changed");
 }
 
+/// A box with one corner's vertex 3 mm down its edge and a tolerance to match: OCCT's checker lets it by, the gap
+/// between the edges' ends and their corner is there to see.
+#[test]
+fn a_corner_that_covers_a_missing_stretch_shows_as_a_gap() {
+    let off = Shape::from_brep_bytes(include_bytes!("data/fix/box-corner-off.brep")).unwrap();
+    assert!(off.is_valid() && off.open_edges().unwrap() == 0);
+    assert!((off.largest_end_gap() - 0.003).abs() < 1e-9, "{}", off.largest_end_gap());
+    assert!(make_box(&Plane::xy(), 0.02, 0.01, 0.005).unwrap().largest_end_gap() < 1e-9);
+}
+
 /// cf-lighten's Lighten offsets its pocket tool's sides (a prism: two caps, planes and cylinders along y, its corners
 /// rounded 0.01 mm) by 2.54 mm: the 0.79 mm strip between two of its rounds keeps its ends on the caps (live: 0.8 mm
 /// edges), where OCCT's offset put both of the strip's corners at one point of its tangent faces' offsets.

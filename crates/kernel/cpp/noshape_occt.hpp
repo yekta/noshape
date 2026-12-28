@@ -1043,6 +1043,7 @@ double                   volume_change(const OcShape& a, const OcShape& b);
 double                   volume_change_estimate(const OcShape& a, const OcShape& b);
 rust::Vec<double>        volume_change_within(const OcShape& a, const OcShape& b, double eps, size_t most);
 double                   max_edge_tolerance(const OcShape& s);
+double                   largest_end_gap(const OcShape& s);
 double                   vertex_tolerance_growth(const OcShape& out, const OcShapeList& inputs);
 PropsF                   props_surface(const OcShape& s);
 double                   area_fast(const OcShape& s);

@@ -3615,6 +3615,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if !shape.is_valid() || (sheet && shape.count(ShapeType::Shell) != 1) || (!sheet && shape.count(ShapeType::Solid) != 1) {
         return Err(fail("the result is not one valid solid"));
     }
+    let gap = shape.largest_end_gap();
+    if gap > 0.1 * spec.r1.max(spec.r2) && gap > 2.0 * body.shape.largest_end_gap() {
+        return Err(fail("an edge of the round ends short of its corner"));
+    }
     if !sheet && let Some((split, cuts, round)) = split_at_support_seams(&shape, &names, feature, scale)? {
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
             eprintln!("section blend: round split at {} support seams: valid {}", cuts.len(), split.shape.is_valid());

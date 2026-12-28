@@ -1105,7 +1105,7 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     let before = ev.ctx.clone();
     let once = |ev: &mut EvalCtx, how: FilletTry| {
         let mut did = FilletDid::default();
-        let done = fillet_in(ev, how, &mut did);
+        let done = fillet_in(ev, how, &mut did).and_then(|()| closes_up(ev, &before));
         super::blend_section::forget_loop_tools();
         (in_onshape_words(done, "Failed to fillet selections."), did)
     };
@@ -1164,6 +1164,38 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     r
 }
 
+/// The size of the fillet's round: its radius, or what stands for it.
+fn round_size(ev: &EvalCtx) -> Option<f64> {
+    let r = match () {
+        _ if ev.is("blendControlType", "WIDTH") => ev.length("width").map(|w| w / std::f64::consts::SQRT_2),
+        _ if ev.is("crossSection", "CONIC") || ev.is("crossSection", "CURVATURE") => ev.length("nonCircularRadius"),
+        _ => ev.length("radius"),
+    };
+    r.ok().filter(|&r| r > 0.0)
+}
+
+/// Fails where a body the fillet changed has an edge that ends short of its corner by a tenth of the round: a stretch
+/// of it is missing, though OCCT's checker lets it by (c2-surf-workshop-knifehandle's face at 1 mm: the round of a 26
+/// degree edge missing over 104 of its 246 mm, one vertex's tolerance 85 mm).
+fn closes_up(ev: &EvalCtx, before: &crate::regen::context::Context) -> FResult<()> {
+    let Some(r) = round_size(ev) else { return Ok(()) };
+    for (i, body) in ev.ctx.bodies.iter().enumerate() {
+        let was = before.bodies.get(i).map(|b| &b.shape);
+        if was.is_some_and(|w| w.is_same(&body.shape)) {
+            continue;
+        }
+        let gap = body.shape.largest_end_gap();
+        let loose = gap > 0.1 * r && gap > 2.0 * was.map_or(0.0, |w| w.largest_end_gap());
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+            eprintln!("fillet: an edge ends {:.6} mm from its corner (radius {:.4} mm), loose {loose}", gap * 1e3, r * 1e3);
+        }
+        if loose {
+            return Err(blend_failed("Failed to fillet selections.", "an edge of the round ends short of its corner"));
+        }
+    }
+    Ok(())
+}
+
 /// The edges to round in pick order ([`crate::regen::context::Context::rounded_edges`]).
 fn picked_edges(ev: &EvalCtx) -> Vec<(crate::reference::FeatureId, Name)> {
     let of = |r| ev.resolve_edges(std::slice::from_ref(r)).into_iter().filter_map(|(bi, ei)| Some((ev.feature, ev.ctx.bodies.get(bi)?.edges.get(ei)?.clone())));
@@ -1184,12 +1216,7 @@ fn attempted_round(ev: &mut EvalCtx) {
     use rayon::prelude::*;
     const MAGENTA: [u8; 3] = [255, 0, 255];
     const ARC: usize = 12;
-    let r = match () {
-        _ if ev.is("blendControlType", "WIDTH") => ev.length("width").map(|w| w / std::f64::consts::SQRT_2),
-        _ if ev.is("crossSection", "CONIC") || ev.is("crossSection", "CURVATURE") => ev.length("nonCircularRadius"),
-        _ => ev.length("radius"),
-    };
-    let Some(r) = r.ok().filter(|&r| r > 0.0) else { return };
+    let Some(r) = round_size(ev) else { return };
     let refs = ev.query("entities");
     let mut mesh = crate::display::MeshBuffers::default();
     let legacy = k::kernel_legacy();
