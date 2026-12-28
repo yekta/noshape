@@ -1811,6 +1811,8 @@ export const {name} = defineFeature(function(context is Context, id is Id, defin
         ("subOnly", format!("{sub} {fail}"), false),
         ("handedOn", format!(r#"{sub} processSubfeatureStatus(context, id, {{ "subfeatureId" : id + "sub", "propagateErrorDisplay" : true }}); {fail}"#), true),
         ("fine", r#"setErrorEntities(context, id, { "entities" : cube });"#.to_string(), false),
+        ("lone", format!(r#"setErrorEntities(context, id, {{ "entities" : qOwnedByBody(cube, EntityType.EDGE) }}); {fail}"#), true),
+        ("pick", r#"setErrorEntities(context, id, { "entities" : qOwnedByBody(cube, EntityType.EDGE) }); throw regenError("Too big", ["size"]);"#.to_string(), false),
     ];
     let fx = Fixture::new(&studio(&cases.iter().map(|(n, b, _)| feature(n, b)).collect::<String>()));
     for (name, _, drawn) in &cases {
@@ -1821,7 +1823,7 @@ export const {name} = defineFeature(function(context is Context, id is Id, defin
         let r = fx.regen(&mut Regenerator::new(), &ps);
         let st = r.display.feature_state(fid).expect("state");
         assert_eq!(st.status == FeatureStatus::Ok, *name == "fine", "{name}: {:?}", st.message);
-        let size = st.error_mesh.as_ref().map(|m| m.positions.iter().map(|p| p[0]).fold(0.0, f32::max));
+        let size = st.error_mesh.as_ref().map(|m| m.positions.iter().chain(m.edges.iter().flatten()).map(|p| p[0]).fold(0.0, f32::max));
         assert_eq!(size.map(|x| (x * 1000.0).round()), drawn.then_some(20.0), "{name}");
     }
 }

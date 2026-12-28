@@ -408,7 +408,12 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
         eprintln!("[fs] {} failed: {t}; status {status:?}", ev.name);
     }
     let debug = std::mem::take(&mut st.debug_entities);
-    ev.error_shapes.extend(st.error_entities.remove(&top).unwrap_or_default());
+    // Edges and points alone are the faulty parameters' own picks, reddened in place (live errors-1123 fl-joint2).
+    let marked = st.error_entities.remove(&top).unwrap_or_default();
+    let blames = status.as_ref().is_some_and(|s| matches!(s.get("faultyParameters"), Value::Array(a, _) if !a.is_empty()));
+    if !blames || marked.iter().any(|s| s.count(noshape_kernel::ShapeType::Face) > 0) {
+        ev.error_shapes.extend(marked);
+    }
     // std's addManipulators (Flange's length, custom features' handles).
     ev.manipulators = std::mem::take(&mut st.manipulators);
     // std's setFeatureComputedParameter values (Jog's bend angle).
