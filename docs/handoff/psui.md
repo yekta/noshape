@@ -35,7 +35,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
-  - Tests green on ymini (kernel, ui, model tag/frame/form, clippy; the red runs fail). Parked b9c452682e, sent to bool for review 21:13; bool gets the V3 result too.
+  - bool's review of b9c452682e (21:20) asked for changes, made in eede31362b (parked): dead faces leave the mesh cache and the kept volume shares together (they held each other's); the quick answer
+    refuses a face without edges, skips internal faces, needs its half-point sum above zero. Found on the way: the full check read a body with an edgeless ball backwards (OCCT skips a shell without edges).
+    Mac: tag/run6.log 803 passed, the edgeless ball's test is fixed since (tag/run7.log, "TAG7-DONE"). Next: V3's result, then the new sha and the result to bool; land only after bool's OK.
   - Proof and times: unit psui-v3 (fsk/v3.sh, fsk/v3.log, "V3-DONE"), on vibe2 from 22:45 UTC when its slot is idle: before / after x3, profiled, results kept, then every
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
