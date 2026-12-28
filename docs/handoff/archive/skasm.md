@@ -6904,3 +6904,82 @@ Everything for 05:00 is in the land queue by 22:00. Midpoint and arcs only if al
 - After skasm-rs (starts by timer 23:00 on ymini: the translator's tests with PARITY-CIRCLE-SIDE, keeps pk/bin-side; then recount 1dc32b): ymini agents/skasm-next (48 GB), skasm-keep pk, pk-m.sh, pk.diff, sci, mqw, inf. After b13: ymini2 agents/skasm-next.
 - After b13's full run: vibe2 ~/tmp/skasm/p1/{e9,ec}, ks, bk, b13a, spd. spark ~/tmp/skasm/{p1x, pp, appr, mb17, mdq, dqs}, agents/skasm-exact.
 - Tags skasm-b11-pre*, skasm-b8-pre, skasm-pre-trimdrop, skasm-b13-wip, skasm-b13-pre, skasm-b13-pre2.
+
+
+## Moved 12-28 12:10 (state notes of 09:18 to 10:40)
+**12-28 10:40, newest: spark's sk2 ticket reported (sk2.txt; states in /root/tmp/skasm/sk2new, traces in /root/tmp/skasm/trc). The mates come first still:** skasm-tan10
+(vibe2) and skasm-asm1b (spark) had not started at 10:40; what to do with them is in the next section, unchanged. agent/skasm-mates merges with main cleanly.
+End turns with "compact me" at 180k.
+sk2: scene's whole lib 740 green, clippy green, no take worse than st1-run. The solver: 1 test red (`a_mirrored_profiles_pulls_are_lives`). UIFULL was at 681 tests, all ok, when last seen;
+its ticket is cut at 10:47:52 (20 min cap), so the rest of the UI crate's tests (about 850) still has to run: UIFULL.log on spark says which ran.
+Matching now: sk1216-inf-mid-origin, both slottiles2, arccentre5, offset-reach-fine and -n, par3g. Not ours to fix: sh419 s29 (the recording's pointer jumps), editlate s61 (the app matches it),
+arccentre7 s229 (live's arc collapses to a point), planeedge2 s88 (the player has no graphics; the UI test with the GPU is green), offset-reach-start s20 (probably the player's half pixel: the
+formula computed on live's pixels gives all of that take's clicks), dimown-radius s59 (the player's preview).
+- **SKETCH-ARC-PROFILE-DRAG, 10eb0ca896 is wrong: don't land it as it is** (it is on agent/skasm-sk too: take it out of there, 136b2311d8 lies on it). It makes the rim pull 0.7 mm off, right without it
+  (20 steps), and the bottom pull 8 to 11 mm off instead of 160. In the player at s170 nothing moves at all, with it or without: perhaps the press takes a tile, not traced. Switchable variants (NV bits)
+  ran on spark (/root/tmp/skasm/trc/arc.log, sources /root/tmp/skasm/arcv.py): bit 32, a dragged curve's mirrored copy counts as dragged too, puts the rim right with 20 steps;
+  bit 1, the axis not held, brings the bottom to within 5.4 mm at the arc's top end, its centre right. No variant passes whole. The second experiment waits in **skasm-arc2** on vibe2
+  (arcv2.py; bit 128: the far end of an arc a dragged line touches stays, bit 256: copies only for a rim pull; ARC.log, lines NV, OFF, suite, PROBES). Tell the numbers with 20 steps.
+- **SKETCH-CHAMFER-LINE-DRAG, cause found:** with Show constraints on, our press takes a constraint's tile, not the chamfer's line, so the tile is dragged (trc/p0.log line 717). The corner has five
+  Coincidents in both apps; ours draws them in three rows (18: 2, 1: 2, 20: 1), and the lone tile of row 20 stands 7 to 27 px up-left of the corner, over the press 10 px left and 8 up of it.
+  Live takes the line there, so its rows are divided otherwise; which way isn't known (live2's pictures of the take are gone). Ask live2 for the tiles' places round a chamfer's corner, Show constraints on.
+  hm1226-chadrag, tiles off, drags right.
+- **feel-hook s240** (SKETCH-DIM-CURVE-OWN-POINT) still differs in the player though the scene test is green: at s237 two entities are picked in both, then ours makes no dimension. Suspect, not checked:
+  `sketch_reach_pick` (part-studio-ui sketch.rs) hands a held point over to `free_point_over_fixed`, which can swap the line's end for the arc's own at the same place.
+  s325's Offset: one copied line runs the other way round and ours has one Coincident more; not looked into.
+- **agent/skasm-after2** (fff4cc08be): agent/skasm-after's six commits not on main yet, on main of 10:29; merges cleanly with mates, sk and fs. Use it instead of skasm-after when whole4 is green.
+- Filed: ASM-TANGENT-PICK-ROW (psui), landed 7e171d9740.
+- Waiters (restart while the unit is active): tan10, asm1b, spl, arc2, joint, offr, whole4. joint and offr test commits that sk2's scene and clippy runs already cover in part.
+
+**12-28 10:28: THE TANGENT WAS WRONG IN THE APP, corrected, not tested yet; don't land the mates before it is.** Spark's asm1 ticket (br2.txt, 10:03 to 10:23): the
+spline takes match (ASM-FASTENED-SPLINE-SIDE is right: 9 of 11 whole; hm1227-asm-mc-spline-far s56 is the known focus kind), 200 assembly and 34 flip tests green, but
+asm41-tangent, -raised and -tilted put the pin mirrored (z 3.28, live 26.72). Cause: OCCT keeps an extruded cylinder's axis against the extrusion (v from -h to 0), so
+`cylinder_seam` took the near end; the solver tests had built the pin by hand with its axis up. Now the end away from the surface's origin is taken, and
+`lay_tangent_pins` points the axis to it. Commit 92efe48d7c (agent/skasm-cs's tip), 5a5c9b4123 on **agent/skasm-mates** (its tip). Test with a real extruded pin:
+`a_tangent_lays_an_extruded_pin_where_live_does` (ops mate_flip). The walls takes match but for the row.
+Running: vibe2 **skasm-tan10** (tan10.txt, TAN10END; T10A/T10F/T10C.log) and spark **skasm-asm1b** (asm1b.txt, ASM1BEND: the Tangent takes, rare-drag, tie-perpthird, the
+assembly UI's tests, clippy). Compare the takes with `/root/tmp/skasm/tancmp.py` (copy asm1out/*tangent*.json to tanout first; it pairs parts by name).
+Both green and asm41-tangent's numbers as live: land agent/skasm-mates at once, alone, before 15:00 (v0.4.121), from another worktree than skasm-next.
+If the Tangent still isn't right by about 13:00, land ASM-FASTENED-SPLINE-SIDE alone (its one commit efd78ebdbf on agent/skasm-mates).
+**For a ticket (psui):** with a Tangent's dialog open, a face picked: live fills the row of the face's part ("Part 1 <1>" selected, asm41-tangent s5, all Tangent takes), ours doesn't.
+Spark's sk2 ticket and agent/skasm-sk hold Offset's reach and the arc's centre; they don't hold the Tangent's correction (sk2 doesn't test mates).
+
+**12-28 10:02:** the two mate P1s are green on vibe2 (skasm-tan9b: 200 assembly tests, 34 flip tests, clippy). They land from **agent/skasm-mates**
+(merges with main cleanly) once spark's asm1 ticket is green too (br2.txt: takes, assembly-ui tests). Then tick both tickets, a line to qa.
+**SKETCH-DIM-CURVE-OWN-POINT coded**, 6091ad5302 on agent/skasm-cs (its tip) and on agent/skasm-sk (b57302ce31): of joined points the first drawn is
+picked, not the one a rounding error nearer; live's s237 is the line's end, not the arc's. In 11,172 recordings the first drawn wins 51 times; the 20
+others look like curves or model vertices picked first (four of the recordings read). Tests `of_joined_points_the_first_drawn_is_picked`,
+`an_arc_and_the_end_of_the_line_joined_to_it_take_a_dimension_of_0`; not compiled yet: vibe2's **skasm-joint** (joint.txt, JOINTEND; after skasm-spl
+and skasm-arc2). Spark's sk2 ticket got the new tree at 09:47 (hashes checked) and plays hm1223-feel-hook t1 and t2.
+**SKETCH-OFFSET-DISTANCE-FROM-CLICK coded** (9c2e2e32cc on agent/skasm-cs): Offset takes a curve in the Dimension tool's square, 5.76 px round the point
+half a pixel right of the pointer's pixel and a quarter above; beyond it a second click makes the copy. All of live2's reach takes fit (lets go up to 5.66 px, copies from
+5.96); sketch-offset-open-chain s12 is on the arrow (flips), not a pick. Test `offsets_second_click_lets_go_of_the_circle_in_a_square_round_the_pointer`: vibe2's
+**skasm-offr** (offr.txt, OFFREND; logs OFR, OCL), after skasm-joint.
+**An arc's centre let go on the Origin's level** (fe66947560, agent/skasm-cs's tip): the loose end lies on the ray from the level, not from the pointer (hm1227-arccentre5 and
+7, were 0.13 to 0.37 mm off). Test `a_free_arcs_centre_dropped_on_the_origins_level_takes_its_end_along_from_there`: skasm-joint runs scene's whole lib now.
+Spark's sk2 ticket has both (tree sent 10:05) and plays the offset and arccentre takes. Both are on agent/skasm-sk (4a4d81cbfd).
+Mates: land them from another worktree than skasm-next while vibe2 still runs its jobs (their sources are synced from there).
+
+**12-28 09:18:** lead: Tangent and ASM-FASTENED-SPLINE-SIDE land first, on their own. Two branches on main, made with
+`/root/tmp/skasm/pickonto.sh BASE COMMIT...`: **agent/skasm-mates** (1836bc78bc, 782fe8cfca, 5ef98cd87d, 83e17b99fa; its files equal agent/skasm-cs's) and
+**agent/skasm-sk** (the other 15, without the spline handle's test). Together they equal agent/skasm-cs merged with main. Mates land when skasm-tan9b
+(assembly, ops mate tests, clippy) and spark's asm1 ticket (br2.txt: takes, assembly-ui tests) are green; skasm-sk after sk2.
+The lead puts tan9b next in vibe2's slot; on spark asm1 is third, sk2 fifth. Both spark trees checked: they hold 83e17b99fa and 1836bc78bc.
+asm1 also plays -walls, -walls3 and -tilted2 (t1). Clippy with tests is green on sketch and assembly; scene, ops and the UI crates: vibe2 skasm-next/CL2.log.
+
+**12-28 09:11:** agent/skasm-cs is at 83e17b99fa: a pin already along the face (live2's -walls and -walls3 takes) slides straight
+to it from the front; from behind it comes out in front, turned half about its own axis. Test `a_tangent_turns_an_upright_pin_that_changes_sides`;
+flipped, it's taken the same way (changing sides = half a turn), which no take shows. Not run yet: vibe2's skasm-tan9b (still waiting for the build
+slot) and spark's asm1 and sk2 tickets hold it. Half round pins: live2's take comes 12-29.
+
+**12-28 08:38:** agent/skasm-cs at cd654bf6c7: the Origin takes a line's start 6 px off (SKETCH-ORIGIN-REACH-6PX,
+`ORIGIN_SCREEN_REACH` 6.25 px; live's sketch point is the pointer's pixel centre, so old te152 numbers were half a pixel off).
+Nothing on the branch has run yet. The waiting sk2 ticket holds this tip with skasm-fs, and traces sk1216-inf-mid-origin--t1
+and sh419-construction-mode-draw (s29: one constraint more than live, cause unknown) beside the chamfer takes. skasm-arc was
+cut off waiting for vibe2's build slot; skasm-arc2 runs it again after skasm-spl (arc2.txt). The app-only misses of this
+morning all have closed tickets. The player's 50 differences without a ticket are read: only the two traced takes are open;
+el466 (ruling), polygon count (live's 0.1 mm) and hm1220-sk3r-label2 (half a pixel, the player's) are no targets.
+
+Updated 2026-12-28 08:28 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+
+
