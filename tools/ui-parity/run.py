@@ -2687,7 +2687,7 @@ def held_drawing_positions(steps, ours_steps):
             continue
         before = before or now
         o = ours_steps.get(s.get("step")) or {}
-        if not now or now != before or places(o.get("state")).keys() != now.keys():
+        if not now or now != before or not places(o.get("state")).keys() >= now.keys():  # (a table has no place in live's)
             continue
         for (k, i, _), at in now.items():
             o["state"]["drawing"][k][i]["position"] = at
