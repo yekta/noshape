@@ -13264,6 +13264,38 @@ fn update_references_goes_through_a_linked_assembly() {
     assert_eq!((versions(&mut ctx, &a), versions(&mut ctx, &b)), (of_a, of_b), "no new version of either");
 }
 
+/// Live hm1228-asm-updowndoc: A holds its own document's Sub at V1, Sub holds C at V1, C has a V2. Update all in A makes
+/// the document's V2 with Sub on C's V2, as Sub now is in the workspace, and A holds that; V1 stays as it was.
+#[test]
+fn update_references_goes_through_the_documents_own_version() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "own-update-c.noshape");
+    let c = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join("own-update-c.noshape").to_str().unwrap().to_string();
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let d = scratch("own-update-d.noshape").to_str().unwrap().to_string();
+    call(&mut ctx, "document_create", json!({ "path": d }));
+    call(&mut ctx, "assembly_insert", json!({ "doc": d, "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 2", "document": c, "version": "V1" }));
+    call(&mut ctx, "history_create_version", json!({ "doc": d, "name": "V1" }));
+    call(&mut ctx, "tab_create", json!({ "doc": d, "kind": "assembly", "name": "Top" }));
+    call(&mut ctx, "assembly_insert", json!({ "doc": d, "tab": "Top", "source": "Assembly 1", "document": d, "version": "V1" }));
+    let used = |ctx: &mut Ctx, tab: &str| call(ctx, "assembly_list", json!({ "doc": d, "tab": tab }))["instances"][0]["source"]["version_of"]["microversion"].clone();
+    let versions = |ctx: &mut Ctx| -> Vec<String> { call(ctx, "history_list", json!({ "doc": d }))["versions"].as_array().unwrap().iter().map(|v| v["name"].as_str().unwrap().to_string()).collect() };
+    let update = |ctx: &mut Ctx| call(ctx, "assembly_update_references", json!({ "doc": d, "tab": "Top" }));
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(0), &Value::Null), "nothing newer: {u}");
+
+    call(&mut ctx, "sketch_create", json!({ "doc": c, "plane": "plane:front", "name": "Later" }));
+    call(&mut ctx, "history_create_version", json!({ "doc": c, "name": "V2" }));
+    let (top, sub, n) = (used(&mut ctx, "Top"), used(&mut ctx, "Assembly 1"), versions(&mut ctx).len());
+    assert!(!top.is_null() && !sub.is_null(), "{top} {sub}");
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(1), &json!([{ "document": "own-update-d", "version": "V2" }])), "{u}");
+    assert!(used(&mut ctx, "Top") != top && used(&mut ctx, "Assembly 1") != sub, "both moved");
+    assert_eq!(versions(&mut ctx).len(), n + 1, "one new version");
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(0), &Value::Null), "all up to date: {u}");
+}
+
 /// ASM-STD-AUTOSIZE-HOLE (live 2204): Auto-size into a tapped Hole sizes by its thread: M6 coarse (Ø5 tap drill)
 /// gives M6, not M5; a fine M6x0.75 finds no size of the coarse-only ISO 4762, with live's message.
 #[test]

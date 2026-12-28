@@ -1200,6 +1200,68 @@ fn update_all_makes_a_new_version_of_an_assembly_out_of_date_inside(cx: &mut Tes
     assert!(v2.to_string().contains("Updated out of date external references from top · Assembly 1"), "{v2}");
 }
 
+/// Live hm1228-asm-updowndoc: A holds its own document's Sub at V1, Sub holds C at V1, C has a V2. The button is lit and
+/// both are listed; Update all makes this document's V2 with Sub on C's V2, in the open document too, and A holds it.
+#[gpui::test]
+fn update_all_makes_a_new_version_of_the_open_document(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-own-update");
+    std::fs::create_dir_all(&dir).unwrap();
+    let [inner, own] = ["inner", "own"].map(|n| dir.join(format!("{n}.noshape")));
+    for p in [&inner, &own] {
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", p.display()));
+        }
+    }
+    {
+        let mut ctx = Ctx::new();
+        let [c, d] = [&inner, &own].map(|p| p.to_str().unwrap());
+        call(&mut ctx, "document_create", json!({ "path": c }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let drawn = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [drawn["regions"][0]["id"].clone()], "depth": "10 mm", "operationType": "NEW" } }));
+        call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+        call(&mut ctx, "document_create", json!({ "path": d }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1", "document": c, "version": "V1" }));
+        call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+        call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Top" }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Top", "source": "Assembly 1", "document": d, "version": "V1" }));
+        call(&mut ctx, "sketch_create", json!({ "doc": c, "plane": "plane:front" }));
+        call(&mut ctx, "history_create_version", json!({ "doc": c, "name": "V2" }));
+    }
+    let (window, view) = open_tab_with_front(cx, &own, "Top");
+    cx.run_until_parked();
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            assert!(v.has_newer_references(cx), "Update all is lit");
+            v.open_reference_manager(None, cx);
+        })
+    });
+    draw(cx, window);
+    let rows = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.ref_manager.as_ref().unwrap().panel(&own)).rows.into_iter().map(|r| (r.name, r.current, r.to)).collect::<Vec<_>>();
+    let row = |n: &str, from: &str, to: &str| (n.to_string(), from.to_string(), to.to_string());
+    assert_eq!(rows(cx), [row("own", "V1", "new version"), row("inner", "V1", "V2")]);
+    cx.update(|cx| view.update(cx, |v, cx| v.apply_reference_manager(cx)));
+    cx.run_until_parked();
+    draw(cx, window);
+    assert_eq!(rows(cx), []);
+    // What each assembly of the open document holds, by the version's name.
+    let held = |cx: &mut TestAppContext, tab: &str| cx.update(|cx| {
+        let v = view.read(cx);
+        let Some(noshape_model::TabContent::Assembly(a)) = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == tab).map(|t| &t.content) else { panic!("no {tab}") };
+        let r = a.instances[0].source.external_key().and_then(crate::derived::ExternalRef::parse).expect("another version");
+        let store = noshape_store::Document::open_read_only(&r.path).unwrap();
+        store.list_versions().unwrap().into_iter().find(|v| v.microversion == r.microversion).expect("its version").name
+    });
+    assert_eq!([held(cx, "Top"), held(cx, "Assembly 1")], ["V2", "V2"]);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert_eq!(v.message.as_ref().map(|m| m.1.as_str()), Some("Versions of 2 instances updated."));
+        assert!(!v.has_newer_references(cx), "Update all is greyed");
+    });
+}
+
 /// Live asm-pattern-field-configure: in a configured assembly, a right-click on a new Linear pattern's Instance count
 /// opens only Configure (not the text field's Cut / Copy / Paste menu, which kept the next clicks), and Configure says
 /// "Linear pattern 1 Instance count added to Configuration" and closes the menu.
