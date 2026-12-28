@@ -30,7 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 06:58 UTC)
+## Newest (12-28 07:15 UTC)
+- **psui-tk2 = ae4346238d** (parked/psui-tk2, on main 9db93af926; NOT compiled yet) replaces psui-tk1 and psui-p3 (both are in it, unchanged) and adds two commits:
+  - ff14b6693b, the player: a click on a face in an assembly sends a second pointer move first, as live's runner (ASM-REVOLUTE-OFFSET-FLIP; was in psui-asm6 as d17a1a4ee6, drop it there). Our app already does what live does (first move onto a round wall: axis's middle; next: nearest end), so no app change.
+  - feb5f7aa05, ASM-INSERT-FIRST-ZOOM: every fit of an assembly takes in its origin while shown (`AssemblyView::fit_bounds`; 575 live fits, none leaves it out; F too). Test the_view_is_fitted_to_the_parts_and_the_origin.
+- **Spark ticket psui-tk now runs psui-tk2** (swapped in while it waited; tk.log). Wanted: evl0, ps0, asm0 (FIVE reds: escape_drops_only_…, a_mated_part_…, the_view_is_fitted…, a_click_that_picks_nothing…, enter_on_the_same_limit…), drw0 red; ps0 = the Ctrl-click row, the two Tag rows, a_plane_features_row_menu…; evl, ps, core, asm, drw ok; probes as many matches as probes0; 66 replays; "TK-DONE".
+  Green: `landst.sh psui-handoff psui-tk2` (or in psui-next3). A bad part comes out by its commit: turn drag be7b42ea6f. New replays: the twelve that click the hole's wall (asm-revolute-*, asm-cylindrical-limits-values-ok, asm26-fastened-hover-states, asm371-*), asm41-ball (was 9 of 43), insert-rows-again4 t1/t2, -again3 t1, psui-p3's nine.
+- Notes: "After the first Insert into an empty assembly, and with Zoom to fit, the view takes in the assembly's origin too, as in Onshape." and tk1's and p3's. Ticks: theirs plus ASM-REVOLUTE-OFFSET-FLIP, ASM-INSERT-FIRST-ZOOM.
+- Everything else still waits for its slot (pl, c1, v0). live2 writes to psui directly about "Pin reference" at two versions (cfg2b). Next while waiting: SPLIT-TOOL-SURFACE-NAME, FACE-BLEND-SIDE-OWNER, SPLIT-PART-RELATED-ROWS.
+## Before that (12-28 06:58 UTC)
 - **Landed:** psui-masstests (b0f20cd5f9), psui-play1 (ab96fcbced). Every other run still waits for its slot (pl, tk on spark; c1 on ymini2; v0 on vibe2 since 06:45). No P2 ticket is left without code except DRW-CONFIG-OTHER-SOURCES (waits for live's answer, relay 23:01).
 - **psui-nested = fc0bc6e42a** (parked): vibe2's compile fix is in now. Lead: land it as soon as vibe2's check is clean and its tests (n1) are green.
 - **psui-tk1:** lead: if its replays don't confirm the angles, take psui-turndrag out and land the rest.
@@ -192,55 +200,3 @@ docs/DECISIONS.md (read first; it wins over anything here).
   (steps in docs/TICKETS.md; qa's runs of these takes in /root/psui-scratch/ad, pr.py prints transforms).
 - ASM-REVOLUTE-OFFSET-FLIP = 940a2cc0fd (runner): replay asm-revolute-flip-offset-ok and the eleven takes that click the hole's
   wall at z 18. ASM-BALL-LIMITS-FLIP = ae3741cece (in psui-nx2); askew faces asked of live2.
-
-### Older, still open (12:52 and before)
-
-**rp on spark (from 08:47):** ~/tmp/psui/rp: rp.sh, rp.lst 339 takes, results ok/<take>, app from branch psui-replay = eb207c2581, source
-~/agents/psui-uf3/src (don't sync there until RP-DONE). Local unit psui-rpwait writes "END …" to rpwait.log. A take that differs is played with
-qa's newest main app (main1729fc2c) before it counts. Clean = the cylinder drag and the edge reach land (69fbd1f537, 3e82dd0087, 0c6cea409b,
-eb207c2581). "CY-DONE" and "ONE-DONE" below mean RP-DONE; spark's ~/agents/psui-undo isn't needed any more.
-
-**05:53 12-27:**
-- **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
-  sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
-  triangles of one torus face turned the wrong way (GAPS 3/3/44/25). look's new mesher (05:27) doesn't fix b0, and on s48 it brings
-  new faults (torus face 3: 11606 gaps, 461 ms for 13). Inferred, not shown by a ray count: that these very faces make the red pixels.
-  Outputs /root/psui-scratch/gg/prm (main) and pr (new). **When look sends a sha:** render the section again; then delete vibe2
-  ~/tmp/psui/gg and /root/psui-scratch/gg by exact name (look copies from there, so not before). Put the cause in the ticket (no names).
-
-**D. SECTION-HATCH-GOGGLES:** see 05:44 above.
-
-**spark:** at 01:51 its load was 80 from the user's own builds (ssh took up to 10 s); I started nothing there. psui-opchk and -opchk2 stopped and their four waiting commands ended (the Mac compiled the same code).
-
-**Next without a machine:** OP-MASS-FACE-SECTION's Part Studio side (query_mass_properties has no `faces`; the sums are in assembly/analysis.rs face_section_properties and part-studio-ui menus.rs face_area_moments), low: CLI only.
-**Landed:** the small ones 0fecf9446d (21:40), the BOM c4a82547 (22:14, drawing and scene suites green too). Notes sent to the lead, qa told what of the BOM isn't settled with live. No BOM ticket is left but BOM-ITEM-CLICK-SORT (next cut).
-**Cylinder drag: psui-land2 = c05272e4d7**, rebased on main 6c936c4ddd without conflicts, for the next cut once CY-DONE is clean. **psui-cut2 = cff17a6f00** (worktree psui-bom) = psui-thin3 + the cylinder drag, synced to spark's psui-undo/src: the cy ticket builds that one app and plays cy.lst, now 121 takes: 26 thin-face, region and BOM takes first, then the 95 (two tickets if one is too short). The lead set spark's tickets aside at 22:48 (~/.slot-aside-first): leave them, they keep their place.
-
-**A plain click on a thin face (hm1226-strip-faceoff t1, one take, read):** with no dialog the face is taken at 20.5 px, from 10.3 px down an edge: the front one down to 4.08 px, the upper one at 3.05 px; the hover always names the same. Ticket PICK-THIN-FACE has both limits; the new test a_plain_click_on_a_thin_step_takes_its_edge (in commit 5) puts the pointer as far from the step's middle as live's.
-
-**Asked of live2 (relay file's end, 16:5x):** hm1226-explode-reset (where an exploded view starts after its parts were moved; Reset starting position does nothing in ours) and hm1226-lock-deleted. Still open there: asm-bomrows, strip-face2, menukeys, menukeys-cam, menubehind.
-
-**mustB's misses and live2's takes of today are all read;** what is left of them is skasm's. ASM-AUDIT-P2: custom property columns left alone on purpose (a company setting, hardly met by single users). Looked up again 19:22 for the lead's "mustB's own takes": nothing of mine is open there; the next thing is the thin faces' four red tests.
-
-**Branches:** psui-land2 (above). psui-reach: the edge reach (9cde6d784d, 06ffb9d45d, 4b2ddb3644 only), rebase after ONE-DONE. The 15 old ones were deleted 12-26 20:49, each commit checked on main or in a branch above.
-
-**Second look, read:** menu colours are all theme tokens, contrast 4.2 or more on rows in both themes (/root/psui-scratch/menucon.py). Place, flip, submenus (a crossed row closes one, submenu-diag-1119) and Escape (menu and submenu together) are as recorded. Undo in a sketch keeps or drops the hover as live. Selected and hovered together: hover_matrix_tests has it for edges, faces, corners, connectors, sketch lines. Waiting for live2 (12:35 in the relay): menu keys, rows under an open menu; ours has no Home / End.
-
-**Running:** the units above; unit **psui-sparkwait** writes "CY-DONE" and "ONE-DONE" with the time into /root/psui-scratch/sparkwait.log, no waiter needs restarting. spark: cy (95 takes, results ~/tmp/psui/cy/ok/v-<take>; don't sync ~/agents/psui-undo/src there before), a2 (193 takes, one/ok, one/diff; no sync of ~/agents/psui-uf3/src before), sf (the symbol font's picture). Probably after midnight.
-
-**The replays of psui-land1's takes** (hm1224-thinmass t2, hm1218-thinreach-rb t1/t2, hm1218-thinreach t1/t2, hm1226-strip-region, b33-reg-*, session-1118, hm1226-mfoff t1, hm1225-holecall-topface t1, both asm433 animate takes, asm-mcdrag, drw-notesel3) are still to be played, with qa's next main app.
-
-**Next:**
-1. The BOM and the small fixes as above. Then the next cut's check: read next2.log, mend what is red.
-2. CY-DONE: a take that differs is played with qa's main app too; clean = psui-land2 rebased on main, land for 05:00, tell skasm in the relay which takes of ASM-MATE-DRAG-433 match; tick drag16-asm-cylindrical and np135 in ASM-TAKES-1223.
-3. From the same list: FEEL-DRW-DIM-FRAME-LINE when the other four drw431 frame takes match (drw431-dim-edge-frame did on 12-24). DRW-ESC-ENDS-TOOL, DRW-RADIAL-INSIDE-TEXT-X and DRW-INSERT-VIEW-PLACED-VIEW-SELECTED are ticked from qa's run of 12-22 (/root/qa-scratch/suites/parity-1222/drwout).
-4. sf's picture isn't made yet (its spark job has waited since the morning): look once (one crop), then tick GDT-SYMBOL-FONT (on main since 9bfb63e89f).
-5. ONE-DONE: psui-reach (edge reach, FLANGE-EDIT-HISTORY-ERROR) lands if nothing that matches now stops matching; rebase first.
-6. PICKS-1223 (userflow6), DIALOG-FIELDS-1223, TAKES-1225-SELECT (pointpick): the takes my 1200 s limit stopped are played again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2. ASM-SELECT-OTHER-POPUP (TICKETS ~3121, asm is parked): check on main.
-
-**Read to a cause, don't trace again:**
-- hm1226-mcclick t1: how near a click picks a mate connector agrees with ours at all eight points (by calculation from our tested reach, 22 px across and 15 down).
-- ASM-SELECT-OTHER-POPUP: test written (9c45127a22), not run yet; tick when it is green and landed; its take is in cy.lst.
-- hm1219-boxhist (n0, p7, n2 t2, pp*): live loses the click after a box of 2436 ms or more and takes it up to 2415 ms: our long press rule at its limit, the replay draws the box in 1.3 s.
-
-**Waits for live2:** notesel3 t2 (and the two odd tolerance drags), rp517-chip-x's two short takes (which number a Replicate copy keeps; names are given in `Assembly::apply_generated`), mcdrag t2, second takes of datumdrag, orddrag3, raddrag2, projnext.
