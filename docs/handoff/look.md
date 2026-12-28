@@ -1,10 +1,14 @@
-# look: handoff (2026-12-28, 10:45 UTC)
+# look: handoff (2026-12-28, 11:48 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
 ## Orders in force (lead)
 - Waiting for runs: one background `bash /root/look-scratch/anyrun.sh` reports whichever `*.finished` comes next (since `anyrun.seen`); start it again after each report and
   after 2 h. No wait per run any more. Four branches merge cleanly onto main (09:47).
+- **28 Dec 11:08 (lead): for 0.4.121 only the fix for round edges under an open dialog is needed, on main by about 15:00.** It is alone on main in
+  `agent/look-round` (`140d70d0b5`, worktree look-mesh; that tree's old probes are in the local branch `look-mesh-probes`). Its test `a_round_part_stays_round_under_an_open_dialog`
+  runs in look-sp13's waiting job (`build:423535` on spark; NOT in sp6b, which is pictures only) -> read `sp12.finished`: part-studio-ui line exit 0 -> `bash landv.sh look-mesh`, sha to the
+  lead. If sp13 is still waiting at 13:15, land anyway: the land queue runs the same test. The run with the fix out is in sp14, later. The mesh stack isn't needed for 0.4.121.
 - 28 Dec 07:15: round edges must look round at every zoom, no slower opening or orbiting (fixed, see A). Leave the Thickness analysis with a part
   picked until live2's recording THICKNESS-PICKED-PART is in. Then **whole windows**, light and dark: finished sketch, draft arrow, hidden edges, flat
   pattern, parts in context. sp6-a and sp6-b are approved (callout, dimensions, arrows, section; a short dimension's arrows stay as live has them).
@@ -53,6 +57,7 @@ fault. At 09:09 look-sp6b's pictures were third on it, look-sp13's part-studio-u
 Pictures with the older app: look-sp6b (dashes, hidden edges) -> `win/sp6b`; look-sp7pics (flat pattern, preview) -> `win/sp7`; look-sp8pics (parts in
 context, curve body, phantom edges) -> `win/sp8`. Sheets: `sheet.sh`, `crop.sh` in /root/look-scratch; every step of a scene has a numbered picture at 2x.
 
+sp6b (11:08): `mk-dashes` checked at 200 % in both themes, good. `mk-hidden` pressed a wrong button (hidden edges never came on); scene fixed and added to sp7pics' jobs -> `win/sp7`.
 To mention with the pictures: a very dark part's light edges in light are a new choice. To look at too: a dialog's previewed edges.
 No test on purpose: the removed face's outline. Left typed in on purpose: analysis scales, appearance palettes, environment maps, the drawing's paper.
 
@@ -62,6 +67,22 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 
 ## C. The mesher
 - **Coarse faces landed 06:44**: `3ea84b5e02`, `e975ab98df` (COARSE_SHA for the tickets). `agent/look-coarse` can go.
+- **NEWER STILL (11:45): the slow B-spline faces.** Clone mrest, on top of `4825c1fe19` **`8b588f1cab`** (124 mesher tests pass; clippy and the two counter-runs were still running at 11:47: `pball.clippy`, `pb4.log`, or `bash pball5.sh` again, about 6 min on a busy machine): 40 to 45 % less CPU on c2-surf-intro-examples 2,
+  triangles and areas the same to the last digit. The search samples of a face made once as a grid (`Samples`, 50 -> 5 ms a round), first derivatives alone (`basis_slopes`, to the bit),
+  numbered sides instead of hash maps (`Sides`, `Directed`), the area check's two lists at once (`Off`), triangles' middles kept over a swap, blocks before cells near the outline.
+  NOT in `agent/look-mesh2` yet: once clippy is 0, `git fetch /root/look-scratch/mrest`, move `agent/look-mesh2`, `agent/look-mesh-rest` and the detached worktree look-mesh-gate to it (look-kmac3 reads
+  the branch only when it starts, after `cuttime.finished`; check it hasn't), `touch -c` the changed files, and renew look-three's rest.tar only if its build hasn't begun.
+  Local timing without a kernel: `brepconv.py` (.brep -> text), `zz_file.rs`, `zzsync.sh`, `pz.sh`, stage timers `zzstage.py`; tests, clippy, counter-runs `pball5.sh`. What is left there: the
+  whole first pass is wasted when the finished face then asks for finer edge steps (`coarse_steps` after, not before); stopping earlier would change meshes, so only after the gate.
+- **NEWEST (28 Dec 11:05), wins over what follows:** kmac2 (10:50) refused the stack `0d802a1454`: clippy (`chunks_exact` in mesh_repair.rs) and 6 slow bodies (display
+  35 to 52 % slower in all: cf-o-ring-generator 3 -> 175 ms, c2-surf-intro-simple, cf-hose-routing). Cause: rings with an OVAL section (a revolution closed both ways) crossed themselves in
+  their parameters and were tried a dozen times over. `agent/look-mesh2` = `agent/look-mesh-rest` = **`4825c1fe19`** now: one stack, one gate, one landing. On top of `11e24d93fc`: `4d652846df`
+  walls beside a surface of revolution and Bezier edges meshed here; `4825c1fe19` oval rings meshed here (`Revolution.closed`, `foot`), a folded outline goes to BRepMesh at once, a face
+  meshed again keeps its raster (`Steps::serves` up to 1/32 of the box), clippy. Local: 121 brep tests, clippy, counter-runs (`pball4.sh`). Units: look-kmac3 (after cuttime) -> `kmac3.finished` ->
+  look-gate3 -> `gate-stack.finished`; look-band4 after kmac3. Still over the 10 % bar perhaps at quality 1 (surf-intro-examples 2 16 -> 86 ms, knifehandle 0, hunting-knife 3, hose 7): kmac3
+  leaves `~/noshape-host/look-corpus/stack/dbg-*.log` (rounds and rasters) for them. look-three's rest.tar is `4825c1fe19`'s since 11:02 (swapped before its build).
+- **Outline timing (bandtime, 10:44): look-marks was NOT as fast as main** (2880x1800: 9.7 against 8.0 ms). `da0a858077` in look-faults, cherry-picked into clone next: tiles that know what lies
+  near them, a third of the reads, same pixels. look-band4 (after kmac3) measures main, before and after, and compares the pixels' sums -> `band4.finished`; land look-marks only when new <= old.
 - **Mesh stack `agent/look-mesh2` `0d802a1454`**, worktree look-mesh-gate detached there (untracked `.y/`: kmac2.sh, mt.py, zz_meshtime.rs: delete after, never
   commit; check nothing else out there meanwhile). look-kmac2 (ymini2, after bandtime): kernel mesh tests, brep --lib, clippy, times -> `kmac2.finished`.
   look-gate2 starts `tools/bool/gate.sh agent/look-mesh2 --host vibe2` only when all of that is green and SLOW is 0 -> `gate-stack.finished`.
