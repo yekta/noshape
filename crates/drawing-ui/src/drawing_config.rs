@@ -25,6 +25,9 @@ pub struct ChangeConfigDlg {
     /// Cut list table › Change configuration...: the table configured (only
     /// it changes; live request 1638 (b)); None: the reference's views.
     pub table: Option<u64>,
+    /// A view's menu › Change configuration...: the view (its sheet), whose family alone changes; None: every view of
+    /// the reference.
+    pub view: Option<(usize, noshape_model::drawing::ViewId)>,
     /// Variable / text inputs: (input id, field).
     fields: Vec<(String, Entity<InputState>)>,
 }
@@ -107,10 +110,26 @@ impl DrawingEditor {
         };
         self.open_change_config(tab, part, version, window, cx);
         if let Some(d) = &mut self.change_config {
-            d.values = config;
             d.table = Some(table);
         }
-        // The variable / text fields show the table's values.
+        self.show_change_config(config, window, cx);
+    }
+
+    /// A view's menu › Change configuration...: the panel at the view's own configuration.
+    pub fn open_view_change_config(&mut self, view: noshape_model::drawing::ViewId, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((key, part)) = noshape_model::drawing::views::view_source(self.current_sheet(), view) else { return };
+        self.open_change_config(key.tab, part, key.version, window, cx);
+        if let Some(d) = &mut self.change_config {
+            d.view = Some((self.sheet, view));
+        }
+        self.show_change_config(key.config, window, cx);
+    }
+
+    /// The open panel shows `values`, its variable and text fields too.
+    fn show_change_config(&mut self, values: ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(d) = &mut self.change_config {
+            d.values = values;
+        }
         if let Some(d) = &self.change_config {
             let fields: Vec<(String, Entity<InputState>)> = d.fields.clone();
             let values = d.values.clone();
@@ -134,7 +153,7 @@ impl DrawingEditor {
             let st = cx.new(|cx| InputState::new(window, cx).default_value(shown));
             fields.push((input.id.clone(), st));
         }
-        self.change_config = Some(ChangeConfigDlg { tab, part, version, values, table: None, fields });
+        self.change_config = Some(ChangeConfigDlg { tab, part, version, values, table: None, view: None, fields });
         cx.notify();
     }
 
@@ -148,7 +167,7 @@ impl DrawingEditor {
                     values.0.insert(id.clone(), t);
                 }
             }
-            let (tab, part, version) = (d.tab, d.part, d.version);
+            let (tab, part, version, view) = (d.tab, d.part, d.version, d.view);
             match d.table {
                 // Only the table changes; the views keep theirs (live 1638 (b)).
                 Some(id) => {
@@ -163,7 +182,16 @@ impl DrawingEditor {
                     let defaults = self.reference_inputs(tab, version.as_deref(), cx).defaults();
                     let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources);
                     let mut dr = self.drawing.clone();
-                    noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, tab, &part, &values, &defaults);
+                    match view {
+                        Some((sheet, v)) => {
+                            if let Some(s) = dr.sheets.get_mut(sheet) {
+                                noshape_scene::drawing_tools::view_edit::change_family_configuration(s, v, &values, &defaults);
+                            }
+                        }
+                        None => {
+                            noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, tab, &part, &values, &defaults);
+                        }
+                    }
                     held.settle(&mut dr, &self.sources);
                     self.commit_as("Change configuration", dr, !held.is_empty(), cx);
                     self.held = held;

@@ -93,8 +93,8 @@ pub fn ops() -> Vec<Op> {
             group: "drawing",
             verb: "change_configuration",
             summary: "Show another configuration in every view of a view's reference",
-            description: "Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio and part), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. One edit \"Change configuration\".",
-            fields: with(common(), vec![req("view", json!({ "type": "integer" }), "A view of the reference."), req("configuration", json!({ "type": "object" }), "{input id or name: value} (list option id or name, true/false, an expression).")]),
+            description: "Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio and part), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. With `family`, as in a view's own menu, only the views hanging from the same base view change. One edit \"Change configuration\".",
+            fields: with(common(), vec![req("view", json!({ "type": "integer" }), "A view of the reference."), opt("family", json!({ "type": "boolean", "default": false }), "Only `view`'s family: its base view and the views derived from it. Default: every view of the reference."), req("configuration", json!({ "type": "object" }), "{input id or name: value} (list option id or name, true/false, an expression).")]),
             mutates: true,
             destructive: false,
             run: change_configuration,
@@ -408,7 +408,11 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     config.0.extend(super::source_config_in(source, key.tab, a)?.0);
     let versions = |v: &str| crate::drawing::document_of_version(&od.session, v);
     let mut held = noshape_model::drawing::HeldViews::of(&t.d, &crate::drawing::cached_sources(od.doc(), &t.d, &versions));
-    ve::change_configuration(&mut t.d, key.tab, &part, &config, &defaults);
+    if a.bool_or("family", false)? {
+        ve::change_family_configuration(&mut t.d.sheets[sheet], v, &config, &defaults);
+    } else {
+        ve::change_configuration(&mut t.d, key.tab, &part, &config, &defaults);
+    }
     let sources = crate::drawing::cached_sources(od.doc(), &t.d, &versions);
     held.settle(&mut t.d, &sources);
     let tab = t.tab;
