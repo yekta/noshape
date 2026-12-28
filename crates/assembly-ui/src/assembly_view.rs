@@ -4235,7 +4235,6 @@ impl AssemblyView {
                 // A part of a flexible subassembly is dragged on its own (Onshape).
                 let nested = (2..=t.path.len()).rev().map(|n| t.path[..n].to_vec()).find(|p| self.result.prepared.is_flexible_child(p));
                 let (origin, dir) = self.viewport.read(cx).ray(*position);
-                let hit = self.ray_hit(*position, |path| path[0] == top && nested.as_ref().is_none_or(|k| path.starts_with(k)), cx);
                 let center = match &nested {
                     Some(k) => self.result.occurrences.iter().filter(|o| o.path.starts_with(k)).filter_map(|o| o.world_bounds()).fold(None, |acc: Option<(DVec3, DVec3)>, (a, b)| Some(acc.map(|(x, y)| (x.min(a), y.max(b))).unwrap_or((a, b)))),
                     None => self.result.instance_bounds(top),
@@ -4248,7 +4247,7 @@ impl AssemblyView {
                 // surface (`ball_drag`).
                 let ball = nested.is_none() && self.assembly(cx).is_some_and(|a| a.mates.iter().any(|m| m.mate_type == MateType::Ball && (m.a.instance == top || m.b.instance == top)));
                 let at_centre = origin + dir * (center - origin).dot(dir);
-                let grab = if ball { hit.unwrap_or(at_centre) } else { at_centre };
+                let grab = ball.then(|| self.ray_hit(*position, |path| path[0] == top, cx)).flatten().unwrap_or(at_centre);
                 let pose = match &nested {
                     Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),
                     None => self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default(),

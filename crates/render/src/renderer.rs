@@ -5205,7 +5205,7 @@ mod tests {
 
     /// Live hm1218-thinreach: over its face an edge with its line known is taken while that line comes within `far_exact`
     /// of the pick square, whatever its pixels' distance (a rim 7.4 px off along the diagonal, 0.43 px past the square),
-    /// and not from 0.91 px past it; over another part's face only within the radius.
+    /// and not from 0.91 px past it; over another part's face and the background too.
     #[test]
     fn an_edge_reaches_past_the_square_by_far_exact() {
         let (w, h) = (21u32, 21u32);
