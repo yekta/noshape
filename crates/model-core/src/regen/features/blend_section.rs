@@ -3288,7 +3288,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if apart && std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: {} rounds fused apart (open {open}, {} solids), on a free-form wall {}", tools.len(), s.count(ShapeType::Solid), on_free_form());
             }
-            if tools.len() > 1 && (!kept || apart && on_free_form()) {
+            // (A bounded try ends where nothing at all is left: no round fused apart after that has come out.)
+            let gone = bounded_work() && s.count(ShapeType::Solid) == 0;
+            if tools.len() > 1 && !gone && (!kept || apart && on_free_form()) {
                 let mut acc = named.clone();
                 let mut all_kept = true;
                 for t in &tools {
@@ -3304,7 +3306,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     (open, kept) = (false, true);
                 }
             }
-            if !open && !kept {
+            if gone || !open && !kept {
                 return Err(fail("the rounds' Booleans lost the part"));
             }
             // (OCCT's fuse can give the part back as it was, valid, the picked edge still sharp: FILLET-OK-UNCHANGED. The
