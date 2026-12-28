@@ -7127,6 +7127,7 @@ impl AssemblyView {
                             v_flex()
                                 .flex_1()
                                 .min_w_0()
+                                .pl(noshape_ui::text_inset())
                                 .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(doc_name)))
                                 .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
                         )
@@ -7254,7 +7255,7 @@ impl AssemblyView {
             .flex_none()
             // Live 610–611: no count on Other documents' category list (612:
             // shown again once a document is open).
-            .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(if noshape_ui::floating() { 28. } else { 22. })).pr(px(noshape_ui::side_room(4.))).justify_end().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child(format!("Inserted: {inserted}"))))
+            .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(if noshape_ui::floating() { 28. } else { 22. })).pr(px(noshape_ui::text_side(4.))).justify_end().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child(format!("Inserted: {inserted}"))))
             .when(self.ui.insert_source == 1 && self.ui.insert_other_doc.is_none(), |d| d.child(div().h(noshape_ui::spaced(22.))))
             .child(
                 h_flex()

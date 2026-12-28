@@ -462,7 +462,7 @@ impl AssemblyView {
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
         let row = |name: &str, h: f32, field: AnyElement| {
             let mark = format!("field:{name}");
-            h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
+            h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
         };
         // The new look's rows have their own room, its lines half a gap to both sides.
         let room = |own: f32| if newer { px(0.) } else { noshape_ui::spaced(own) };

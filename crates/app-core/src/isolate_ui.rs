@@ -138,7 +138,8 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         .into_any_element();
     let mut boxes = internal.into_iter().chain([transparent]);
     let transparency: Vec<AnyElement> = match floating {
-        true => [v_flex().gap(px(noshape_ui::t().space.xs)).child(section("Transparency controls")).children(boxes.next()).into_any_element()].into_iter().chain(boxes).collect(),
+        // The checkbox's lit row begins half an item's gap inside its own.
+        true => [v_flex().gap(px(noshape_ui::t().space.xs - noshape_ui::t().size.item_gap / 2.)).child(h_flex().child(section("Transparency controls"))).children(boxes.next()).into_any_element()].into_iter().chain(boxes).collect(),
         false => [section("Transparency controls").into_any_element()].into_iter().chain(boxes).collect(),
     };
     let body = v_flex()

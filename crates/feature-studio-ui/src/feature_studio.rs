@@ -1131,8 +1131,7 @@ impl FeatureStudioView {
                 .child(div().absolute().top_0().left_0().right_0().flex().justify_center().child(banner))
                 .child(div().flex_1())
                 .child(self.render_nav(cx))
-                .border_b_1()
-                .border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle()))
+                .map(noshape_ui::bar_line)
                 .into_any_element();
         }
         let branch = {
@@ -1177,8 +1176,7 @@ impl FeatureStudioView {
                     .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(text))
                     .child(back),
             )
-            .border_b_1()
-            .border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle()))
+            .map(noshape_ui::bar_line)
             .into_any_element()
     }
 
@@ -2346,7 +2344,7 @@ impl FeatureStudioView {
             )
             .child(div().w(noshape_ui::spaced(if self.tb.icons_only.is_some() { 2. } else { 18. })))
             .child(self.render_nav(cx));
-        toolbar.border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).into_any_element()
+        toolbar.map(noshape_ui::bar_line).into_any_element()
     }
 }
 

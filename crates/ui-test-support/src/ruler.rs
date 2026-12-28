@@ -121,7 +121,12 @@ impl Ruler {
             // A tooltip lies over the settings and belongs to none.
             let tooltip = |q: &&Quad| {
                 let place = q.bounds.map(|v| px(v.0 / scale));
-                areas.iter().any(|(n, tip)| n == "kit-tip" && tip.contains(&place.center()) && tip.size.width >= place.size.width || n == "placed-tooltip" && (tip.origin.x - place.origin.x).abs() < px(0.6) && (tip.origin.y - place.origin.y).abs() < px(0.6) && (tip.size.width - place.size.width).abs() < px(0.6))
+                // (A plain one is named at its text, in the middle of its box.)
+                let around = |text: &Bounds<Pixels>| {
+                    let (off, room) = (text.center() - place.center(), place.size.width - text.size.width);
+                    off.x.abs() < px(0.6) && off.y.abs() < px(0.6) && room >= px(0.) && room < px(20.)
+                };
+                areas.iter().any(|(n, tip)| n == "tip-text" && around(tip) || n == "kit-tip" && tip.contains(&place.center()) && tip.size.width >= place.size.width || n == "placed-tooltip" && (tip.origin.x - place.origin.x).abs() < px(0.6) && (tip.origin.y - place.origin.y).abs() < px(0.6) && (tip.size.width - place.size.width).abs() < px(0.6))
             };
             // The card it stands on: a page's boxes behind a dialog, or under its end, are no fields of its.
             // A dialog's (60 px and more) may end right under the name, where the rest is scrolled away.

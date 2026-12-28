@@ -412,6 +412,11 @@ pub fn bar_edge(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }
 }
 
+/// A bar with Classic's line along its bottom, which takes a pixel of it; the new look's bar has none.
+pub fn bar_line<E: Styled>(bar: E) -> E {
+    if floating() { bar } else { bar.border_b_1().border_color(role::border_subtle()) }
+}
+
 /// The ground around a card in the middle of a screen.
 pub fn around_card(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }

@@ -619,7 +619,7 @@ impl DrawingEditor {
             .h(px(noshape_ui::setting_row(34.)))
             .pl(noshape_ui::inset(5.))
             .gap(noshape_ui::spaced(8.))
-            .child(div().flex_none().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
+            .child(div().flex_none().pl(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
             .child(swatch)
             .child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
                 let v = *v;
