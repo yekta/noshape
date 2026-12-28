@@ -303,6 +303,7 @@ struct Rim {
     span: f64,
     radius: f64,
     center: DVec3,
+    axis: DVec3,
     /// Where it starts, the way round the axis: how far from `zero`.
     from: f64,
     /// Whether its own way is against the axis's.
@@ -322,7 +323,7 @@ impl Rim {
                 let ends = e.v.map(|v| vertices[v as usize] - center);
                 let turned = normal.dot(axis) < 0.0;
                 let from = turn_between(zero, if turned { ends[1] } else { ends[0] }, axis);
-                Some(Rim { edge, span: e.t1 - e.t0, radius, center, from, turned, spline: None })
+                Some(Rim { edge, span: e.t1 - e.t0, radius, center, axis, from, turned, spline: None })
             }
             Some(Curve::Nurbs { .. }) => {
                 let points = &nodes.get(edge as usize)?.as_ref()?.points;
@@ -341,7 +342,7 @@ impl Rim {
                 let turned = at < 0.0;
                 along.iter_mut().for_each(|t| *t = t.abs());
                 let from = turn_between(zero, if turned { points[points.len() - 1] } else { points[0] } - center, axis);
-                along.windows(2).all(|w| w[1] > w[0]).then_some(Rim { edge, span: at.abs(), radius, center, from, turned, spline: Some(along) })
+                along.windows(2).all(|w| w[1] > w[0]).then_some(Rim { edge, span: at.abs(), radius, center, axis, from, turned, spline: Some(along) })
             }
             _ => None,
         }
@@ -357,7 +358,7 @@ impl Rim {
     }
 
     /// Its nodes at these turns instead.
-    fn split(&self, vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurbs, axis: DVec3, along: &[f64], span: f64) -> Option<EdgeNodes> {
+    fn split(&self, vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurbs, along: &[f64], span: f64) -> Option<EdgeNodes> {
         let along: Vec<f64> = if self.turned { along.iter().rev().map(|t| span - t).collect() } else { along.to_vec() };
         let edge = &edges[self.edge as usize];
         let Some(own) = &self.spline else { return circle_nodes(vertices, edge, &along) };
@@ -375,7 +376,7 @@ impl Rim {
                 for _ in 0..40 {
                     t = t0 - off0 * (t1 - t0) / (off1 - off0);
                     p = on_curve(edge, nurbs, t)?;
-                    let off = own[k] + turn_between(old.points[k] - self.center, p - self.center, axis).abs() - want;
+                    let off = own[k] + turn_between(old.points[k] - self.center, p - self.center, self.axis).abs() - want;
                     if off.abs() <= SAME_TURN {
                         break;
                     }
@@ -397,10 +398,9 @@ impl Rim {
     }
 }
 
-/// Two rims (each with its axis) that turn the same from the same place: the nodes of those that are to have others, for
+/// Two rims that turn the same from the same place: the nodes of those that are to have others, for
 /// both to have them at the same turns.
-fn alike(vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurbs, rims: [(&Rim, DVec3); 2]) -> Vec<(u32, EdgeNodes)> {
-    let [(a, _), (b, _)] = rims;
+fn alike(vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurbs, [a, b]: [&Rim; 2]) -> Vec<(u32, EdgeNodes)> {
     let near = if a.spline.is_none() && b.spline.is_none() { 1e-9 } else { (10.0 * RIM_OFF / a.radius.min(b.radius)).min(1e-3) };
     let apart = a.from - b.from;
     if a.edge == b.edge || (a.span - b.span).abs() > near || (apart - (apart / TAU).round() * TAU).abs() > near {
@@ -413,7 +413,7 @@ fn alike(vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nu
     }
     let both = finer_steps(&of_a, &of_b);
     let own = [of_a, of_b];
-    rims.iter().zip(&own).filter(|(_, ts)| **ts != both).filter_map(|((r, axis), _)| Some((r.edge, r.split(vertices, edges, nodes, nurbs, *axis, &both, span)?))).collect()
+    [a, b].into_iter().zip(&own).filter(|(_, ts)| **ts != both).filter_map(|(r, _)| Some((r.edge, r.split(vertices, edges, nodes, nurbs, &both, span)?))).collect()
 }
 
 /// How far `b` is turned from `a` round `axis`, half a turn at most.
@@ -456,16 +456,15 @@ fn rims_alike(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], nurbs:
             if sag <= NARROW * apart {
                 continue;
             }
-            let mut split = alike(vertices, edges, nodes, nurbs, [(a, axis), (b, axis)]);
+            let mut split = alike(vertices, edges, nodes, nurbs, [a, b]);
             // (A fillet's two ends as well, where one is a spline: its rows run from one's nodes to the other's.)
             if let (&[c, d], MeshSurface::Torus { radius, .. }) = (&sides[..], &f.surface) && [c, d].iter().any(|&e| matches!(edges[e as usize].curve, Some(Curve::Nurbs { .. }))) {
                 let end = |e: u32| {
                     let out = (nodes.get(e as usize)?.as_ref()?.points[0] - origin).reject_from_normalized(axis).try_normalize()?;
-                    let round = out.cross(axis);
-                    Some((Rim::new(vertices, edges, nodes, e, origin + *radius * out, round, out)?, round))
+                    Rim::new(vertices, edges, nodes, e, origin + *radius * out, out.cross(axis), out)
                 };
-                if let (Some((c, round_c)), Some((d, round_d))) = (end(c), end(d)) {
-                    split.extend(alike(vertices, edges, nodes, nurbs, [(&c, round_c), (&d, round_d)]));
+                if let (Some(c), Some(d)) = (end(c), end(d)) {
+                    split.extend(alike(vertices, edges, nodes, nurbs, [&c, &d]));
                 }
             }
             for (e, n) in split {
