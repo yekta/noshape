@@ -2326,6 +2326,7 @@ impl AssemblyView {
     /// their placing are one undo step (live undoes a whole Insert session
     /// at once), committed by [`Self::end_insert_step`] or the next edit.
     pub(super) fn edit_insert<R>(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly) -> R) -> Option<R> {
+        self.ui.insert_dropped = None;
         let result = &self.result;
         let tab = self.tab;
         self.doc.update(cx, |doc, cx| {
@@ -3152,7 +3153,7 @@ impl AssemblyView {
             None if self.drag.as_ref().is_some_and(|d| d.started && d.handle != Some(ManipHandle::Center) && !d.explode) && self.ui.fixed_drag.is_none() => (false, false),
             None => {
                 let d = self.doc.read(cx);
-                (d.can_undo(), d.can_redo())
+                (d.can_undo(), d.can_redo() || self.insert_open && self.ui.insert_dropped.is_some())
             }
         }
     }
@@ -8696,7 +8697,7 @@ impl AssemblyView {
                 }
             }))
             .on_action(cx.listener(|this, _: &Redo, window, cx| {
-                if !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
+                if !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && !this.redo_dropped_insert(window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))

@@ -3020,6 +3020,26 @@ fn escape_drops_only_the_last_row_picked(cx: &mut TestAppContext) {
         assert!(DVec3::from(a.instance(first).unwrap().placement.translation).length() < 1e-9, "the first is where its row inserted it");
         assert!(v.insert_open && v.placing.is_none() && v.selected.is_empty(), "the dialog open, nothing on the pointer or selected");
         assert_eq!(v.inserted_count(cx), 1);
+        assert!(v.history_state(cx).1, "Redo is on");
+    });
+    // Redo (live hm1228-asm-insert-redo): the part is back at its place, not on the pointer or selected; Redo off again.
+    assert!(cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.redo_dropped_insert(w, cx))).unwrap());
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let back = v.assembly(cx).unwrap().instance(last).expect("the part is back");
+        assert!(DVec3::from(back.placement.translation).length() < 1e-9, "where its row inserted it");
+        assert!(v.insert_open && v.placing.is_none() && v.selected.is_empty(), "nothing on the pointer or selected");
+        assert_eq!((v.inserted_count(cx), v.history_state(cx).1), (2, false));
+    });
+    let third = pick(cx, 1);
+    settle(cx, window, &view);
+    escape(cx);
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.assembly(cx).unwrap().instance(third).is_none() && v.inserted_count(cx) == 2, "only the part on the pointer goes");
+        assert!(v.history_state(cx).1);
     });
     escape(cx);
     settle(cx, window, &view);
@@ -3027,6 +3047,22 @@ fn escape_drops_only_the_last_row_picked(cx: &mut TestAppContext) {
         let v = view.read(cx);
         assert!(!v.insert_open && v.assembly(cx).unwrap().instances.len() == 1, "the next Escape takes everything back");
         assert_eq!(v.ui.cancelled.as_ref().map(|c| c.message), Some("Assembly insertion has been cancelled."));
+    });
+    // ✓ after an Escape: Redo is off, and the assembly keeps what stayed.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    let kept = pick(cx, 0);
+    let dropped = pick(cx, 1);
+    settle(cx, window, &view);
+    escape(cx);
+    settle(cx, window, &view);
+    assert!(cx.update(|cx| view.read(cx).history_state(cx).1), "Redo is on until the dialog's ✓");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_insert(w, cx))).unwrap();
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let a = v.assembly(cx).unwrap();
+        assert!(a.instance(kept).is_some() && a.instance(dropped).is_none());
+        assert!(!v.history_state(cx).1, "nothing to redo after ✓");
     });
 }
 
