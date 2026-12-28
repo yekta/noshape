@@ -650,6 +650,8 @@ pub struct AsmUi {
     /// Insert dialog: configuration list selects per (Part Studio, input).
     pub insert_cfg_selects: HashMap<(TabId, String), Entity<crate::os_select::OsSelect>>,
     pub insert_cfg_subs: Vec<Subscription>,
+    /// Its number and text fields, per configured row.
+    pub insert_typed: HashMap<TabId, super::insert_typed::InsertTyped>,
     /// The configured row whose split button is under the pointer (its row stays untinted).
     pub insert_cfg_btn_hover: Option<TabId>,
     /// The "Folder name" dialog of Add selection to folder….
@@ -3517,6 +3519,7 @@ impl AssemblyView {
             // The session is one step of its own (✕ / Esc revert just it).
             self.end_insert_step(cx);
             self.insert_open = true;
+            self.ui.insert_typed.clear();
             // Its list's sort, as last picked.
             self.insert_memory();
             self.ui.insert_inserted.clear();
@@ -4925,7 +4928,7 @@ impl AssemblyView {
     }
 
     /// The configuration inputs of a configured Part Studio or assembly.
-    fn insert_config_inputs(&self, studio: TabId, cx: &App) -> Vec<noshape_model::configuration::ConfigInput> {
+    pub(super) fn insert_config_inputs(&self, studio: TabId, cx: &App) -> Vec<noshape_model::configuration::ConfigInput> {
         if let Some(c) = self.insert_other_configured(studio) {
             return c.inputs.clone();
         }
@@ -4950,8 +4953,9 @@ impl AssemblyView {
             let mut v = noshape_model::configuration::Configuration { inputs, configured: Vec::new() }.defaults();
             if changing {
                 v.0.extend(this.config_panel_values(cx).0);
-            } else if let Some(picked) = this.ui.insert_config.get(&studio) {
-                v.0.extend(picked.0.clone());
+            } else {
+                v.0.extend(this.insert_config_of(studio).0);
+                v.0.extend(this.insert_typed_values(studio, cx).0);
             }
             v
         };
@@ -4966,6 +4970,7 @@ impl AssemblyView {
                         this.set_config_panel_values(&v, window, cx);
                     } else {
                         this.ui.insert_config.insert(studio, v);
+                        this.ui.insert_typed.remove(&studio);
                     }
                     // (Live workflows-1123 07 s20.)
                     this.show_cfg_toast("Configuration parameters matched to last viewed value.".into(), true, cx);
@@ -5049,6 +5054,7 @@ impl AssemblyView {
                                                 this.set_config_panel_values(&defaults, window, cx);
                                             } else {
                                                 this.ui.insert_config.remove(&studio);
+                                                this.ui.insert_typed.remove(&studio);
                                             }
                                             this.show_cfg_toast("Configuration parameters matched to default value.".into(), true, cx);
                                             cx.notify();
@@ -5096,7 +5102,7 @@ impl AssemblyView {
     /// Configuration inputs of a configured Part Studio (shown when the
     /// row is expanded, live 595: "Size [Default ▾]" above the parts) or
     /// assembly: the values apply to the next insert.
-    pub(super) fn render_insert_config(&mut self, studio: TabId, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn render_insert_config(&mut self, studio: TabId, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         use noshape_model::configuration::ConfigInputKind;
         let inputs = self.insert_config_inputs(studio, cx);
         if inputs.is_empty() {
@@ -5151,13 +5157,15 @@ impl AssemblyView {
                         cx.notify();
                     })));
                 }
-                ConfigInputKind::Variable { default, .. } => {
-                    col = col.child(h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(label(inp.name.clone())).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(effective.0.get(&inp.id).cloned().unwrap_or_else(|| default.text.clone()))));
+                ConfigInputKind::Variable { default: ExprValue { text: default, .. }, .. } | ConfigInputKind::Text { default } => {
+                    let value = values.0.get(&inp.id).unwrap_or(default);
+                    let field = self.insert_field(studio, inp, value, window, cx);
+                    col = col.child(h_flex().min_h(noshape_ui::md(26.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(6.)).child(label(inp.name.clone())).child(field));
                 }
-                ConfigInputKind::Text { .. } => {}
             }
         }
-        Some(col.into_any_element())
+        let shown: Vec<_> = inputs.iter().zip(&shown).filter(|(_, v)| v.visible).map(|(i, _)| i).collect();
+        Some(col.children(self.insert_generate(studio, &shown, cx)).into_any_element())
     }
 }
 

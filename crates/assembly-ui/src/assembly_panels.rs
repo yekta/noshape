@@ -435,6 +435,30 @@ struct ConfigRow {
     of: Option<(TabId, BodyId)>,
 }
 
+/// Generate, under a configured row's inputs: grey until something typed there waits for it.
+pub(super) fn generate_button(id: SharedString, on: bool) -> Stateful<Div> {
+    let pal = p();
+    let name = id.clone();
+    div()
+        .id(id)
+        .debug_selector(move || name.to_string())
+        // Live: a white button.
+        .bg(noshape_ui::role::surface_panel())
+        .w(noshape_ui::text_width(80.))
+        .h(noshape_ui::item_height(28.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(noshape_ui::t().radius.small))
+        .border_1()
+        .border_color(pal.border)
+        .map(noshape_ui::pane_button)
+        .text_size(noshape_ui::text_step(13.33))
+        .text_color(if on { pal.text } else { pal.text_faint })
+        .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover))))
+        .child("Generate")
+}
+
 /// The bar of a dialog's type filters.
 fn filter_bar() -> Div {
     h_flex().h(noshape_ui::lg(42.)).p(noshape_ui::spaced(6.)).joined().gap(noshape_ui::spaced(6.)).map(|d| noshape_ui::line_below(d, p().border))
@@ -4098,32 +4122,12 @@ impl AssemblyView {
             );
         }
         let generate = generate_shown.then(|| {
-            div().pl(px(noshape_ui::side_room(4.) + 44.)).py(noshape_ui::spaced(4.)).child(
-                div()
-                    .id("cfg-generate")
-                    .debug_selector(|| "cfg-generate".into())
-                    // Live: a white button.
-                    .bg(noshape_ui::role::surface_panel())
-                    .w(noshape_ui::text_width(80.))
-                    .h(noshape_ui::item_height(28.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(px(noshape_ui::t().radius.small))
-                    .border_1()
-                    .border_color(pal.border)
-                    .map(noshape_ui::pane_button)
-                    .text_size(noshape_ui::text_step(13.33))
-                    .text_color(if generate_on { pal.text } else { pal.text_faint })
-                    .when(generate_on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover))))
-                    .child("Generate")
-                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        if let Some(s) = &mut this.config_panel {
-                            s.generate = false;
-                        }
-                        this.preview_part_studio(cx);
-                    })),
-            )
+            div().pl(px(noshape_ui::side_room(4.) + 44.)).py(noshape_ui::spaced(4.)).child(generate_button("cfg-generate".into(), generate_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                if let Some(s) = &mut this.config_panel {
+                    s.generate = false;
+                }
+                this.preview_part_studio(cx);
+            })))
         });
         if !collapsed {
             list = list.child(div().pl(px(noshape_ui::side_room(4.) + 36.)).pr(px(noshape_ui::side_room(8.))).child(body)).children(generate);
@@ -5757,7 +5761,7 @@ impl AssemblyView {
     /// the categories, a category's documents, search results, or the opened
     /// document (version header, Part Studios | Assemblies, its tree or the
     /// Version graph).
-    pub(super) fn render_insert_other(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn render_insert_other(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let blue = noshape_ui::role::accent_fill();
         // The last location, as remembered across closing the app (live insert-sort-1118: Other documents reopens where
@@ -6037,7 +6041,7 @@ impl AssemblyView {
                             this.insert_external_assembly(k, config.clone(), n2.clone(), cx);
                         }
                     })).children(cfg_button.map(|b| h_flex().flex_none().pr(noshape_ui::spaced(3.5)).child(b))));
-                    if let Some(el) = slot.and_then(|s| self.render_insert_config(s, cx)) {
+                    if let Some(el) = slot.and_then(|s| self.render_insert_config(s, window, cx)) {
                         col = col.child(div().pl(noshape_ui::spaced(50.)).pr(noshape_ui::spaced(7.)).child(el));
                     }
                     continue;
@@ -6064,10 +6068,10 @@ impl AssemblyView {
                     }
                 })).children(cfg_button.map(|b| h_flex().flex_none().pr(noshape_ui::spaced(3.5)).child(b))));
                 // (Live hm1227-asm-insert-otherdoc-config: as in the current document, above the parts.)
-                if open && let Some(el) = slot.and_then(|s| self.render_insert_config(s, cx)) {
+                if open && let Some(el) = slot.and_then(|s| self.render_insert_config(s, window, cx)) {
                     col = col.child(div().pl(noshape_ui::spaced(50.)).pr(noshape_ui::room(7.)).child(el));
                 }
-                if open && show_parts {
+                if open && show_parts && !slot.is_some_and(|s| self.insert_waits(s)) {
                     for (i, (b, pname)) in d.parts.get(&(t.clone(), config.clone())).cloned().unwrap_or_default().into_iter().enumerate() {
                         let k3 = key.clone();
                         let n3 = pname.clone();

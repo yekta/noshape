@@ -222,6 +222,8 @@ pub use props::StaleContexts;
 mod standard_content;
 #[path = "assembly_thumbs.rs"]
 mod thumbs;
+#[path = "assembly_insert_typed.rs"]
+mod insert_typed;
 #[path = "assembly_interference.rs"]
 mod interference;
 #[path = "assembly_props.rs"]
@@ -6895,7 +6897,7 @@ impl AssemblyView {
     }
 
     /// The Insert panel's catalog tree (see `AsmSlices::insert_body`).
-    fn render_insert_body(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    fn render_insert_body(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let query = self.ui.insert_query.trim().to_lowercase();
         let desc = self.ui.insert_memory.as_ref().is_some_and(|m| m.current_desc);
@@ -6932,7 +6934,7 @@ impl AssemblyView {
         if source == 2 {
             body = body.child(div().pt(noshape_ui::spaced(1.)).child(self.render_standard_content(false, cx)));
         } else if source == 1 {
-            body = body.child(self.render_insert_other(cx));
+            body = body.child(self.render_insert_other(window, cx));
         } else if tab == 0 {
             let mut any = false;
             for s in sort_by_name(self.catalog.studios.clone(), |s| &s.name, desc) {
@@ -6978,10 +6980,10 @@ impl AssemblyView {
                 });
                 let cfg_button = self.insert_config_button(s.tab, false, cx);
                 body = body.child(item_row(SharedString::from(format!("ins-ps-{}", s.tab)), 0., expander, "part-studio", self.insert_dialog_thumb(s.tab, None), s.name.clone(), cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(noshape_ui::spaced(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_studio_parts(s2.clone(), cx))));
-                if open && let Some(el) = self.render_insert_config(s.tab, cx) {
+                if open && let Some(el) = self.render_insert_config(s.tab, window, cx) {
                     body = body.child(div().pl(noshape_ui::spaced(50.)).pr(noshape_ui::room(7.)).child(el));
                 }
-                if open {
+                if open && !self.insert_waits(s.tab) {
                     for part in parts {
                         let part2 = part.clone();
                         let tab = s.tab;
@@ -7015,7 +7017,7 @@ impl AssemblyView {
                 let cfg_button = self.insert_config_button(tab, false, cx);
                 body = body.child(item_row(SharedString::from(format!("ins-asm-{tab}")), 0., None, "assembly", None, name, cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(noshape_ui::spaced(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_assembly(tab, n2.clone(), cx))));
                 // A configured assembly: its configuration inputs before inserting.
-                if let Some(el) = self.render_insert_config(tab, cx) {
+                if let Some(el) = self.render_insert_config(tab, window, cx) {
                     body = body.child(div().pl(noshape_ui::spaced(40.)).pr(noshape_ui::room(7.)).child(el));
                 }
             }
@@ -8266,7 +8268,7 @@ impl AssemblyView {
         );
         let overlay = Slice::new(&me, |this, window, cx| this.render_overlay_slice(window, cx), cx);
         let under = Slice::new(&me, |this, _, cx| this.render_under_slice(cx), cx);
-        let insert_body = Slice::new(&me, |this, _, cx| this.render_insert_body(cx), cx);
+        let insert_body = Slice::new(&me, |this, window, cx| this.render_insert_body(window, cx), cx);
         let insert_top = Slice::new(&me, |this, _, cx| this.render_insert_part(InsertPart::Top, cx), cx);
         let insert_filters = Slice::new(&me, |this, _, cx| this.render_insert_part(InsertPart::Filters, cx), cx);
         let insert_footer = Slice::new(&me, |this, _, cx| this.render_insert_part(InsertPart::Footer, cx), cx);

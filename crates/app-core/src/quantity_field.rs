@@ -228,6 +228,12 @@ impl QuantitySpec {
         self
     }
 
+    /// A wrong value is only red: nothing says why (live hm1228-asm-insert-cfgvar).
+    pub fn no_invalid_tip(mut self) -> Self {
+        self.invalid_tip = Some("");
+        self
+    }
+
     pub fn text_px(mut self, px: f32) -> Self {
         self.text_px = px;
         self
@@ -546,7 +552,7 @@ impl gpui_kit::Render for QuantityInput {
                 .relative()
                 .bg(pal.error_fill)
                 .when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.error)))
-                .tooltip(crate::ui::tooltip(tip)),
+                .when(!tip.is_empty(), |d| d.tooltip(crate::ui::tooltip(tip))),
             None => field.when_some(tip, |d, t| d.debug_selector(|| format!("value {t}")).tooltip(crate::ui::tooltip(t))),
         };
         // The canvas box: the field framed on all sides instead of underlined.

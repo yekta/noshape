@@ -4614,7 +4614,7 @@ fn other_documents_sort_by_their_menu_and_remember_it(cx: &mut TestAppContext) {
             v.ui.insert_other_cat = Some(2);
             v.ui.insert_other_docs = Some(docs.clone());
             v.ui.insert_sort_menu = Some(1);
-            let _ = v.render_insert_other(cx);
+            let _ = v.render_insert_other(w, cx);
             v.pick_insert_sort(1, 0);
             assert_eq!(v.ui.insert_sort_menu, None, "a pick closes the menu");
             assert_eq!(v.insert_memory().documents, DocumentSort::NameAsc);
@@ -5812,6 +5812,83 @@ fn an_other_documents_studios_sort_by_name_as_the_current_documents(cx: &mut Tes
     }));
     draw(cx, window);
     assert_eq!(first(cx), "Part Studio 1", "Z → A");
+}
+
+/// Live hm1228-asm-insert-cfgvar: a configured Part Studio's number and text inputs are fields under its row. A value
+/// left changed takes the parts' rows away until Generate, which shows it in the workspace's unit and applies it to the
+/// next insert; one outside its limits can't be generated.
+#[gpui::test]
+fn inserts_number_and_text_inputs_apply_with_generate(cx: &mut TestAppContext) {
+    let (mut len, mut mark) = (String::new(), String::new());
+    let path = two_parts_document(cx, "ins-cfg-typed", |ctx| {
+        let mut add = |name: &str, more: Value| {
+            let mut args = json!({ "tab": "Part Studio 1", "kind": "variable", "name": name });
+            args.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            call(ctx, "config_add_input", args)["input"].as_str().unwrap().to_string()
+        };
+        len = add("len", json!({ "value": "20 mm", "range": ["5 mm", "50 mm"] }));
+        mark = add("mark", json!({ "variable_kind": "TEXT", "value": "A" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        w.activate_window();
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let studio = cx.update(|cx| view.read(cx).catalog.studios.iter().find(|s| s.name == "Part Studio 1").unwrap().tab);
+    let generate: &'static str = format!("ins-generate-{studio}").leak();
+    let field = |id: &str| -> &'static str { format!("ins-field {id}").leak() };
+    let (len_at, mark_at) = (field(&len), field(&mark));
+    let click = |cx: &mut TestAppContext, at: &'static str| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(at).unwrap_or_else(|| panic!("{at} shows")).center();
+        vcx.simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let keys = |cx: &mut TestAppContext, typed: &str, then: &str| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_keystrokes("secondary-a");
+        vcx.simulate_input(typed);
+        vcx.simulate_keystrokes(then);
+        draw(cx, window);
+    };
+    let rows = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ins-row Part 1").is_some();
+    let typed = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).insert_typed_values(studio, cx).0);
+    let applied = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).insert_config_of(studio).0);
+
+    assert_eq!((typed(cx)[&len].as_str(), rows(cx)), ("20 mm", true));
+    click(cx, len_at);
+    keys(cx, "35", "tab");
+    assert_eq!((typed(cx)[&len].as_str(), rows(cx), applied(cx).is_empty()), ("35 mm", false, true), "left: its unit, no rows, not applied");
+    click(cx, generate);
+    assert_eq!((applied(cx)[&len].as_str(), rows(cx)), ("35 mm", true));
+
+    click(cx, len_at);
+    keys(cx, "1 in", "enter");
+    assert_eq!((typed(cx)[&len].as_str(), rows(cx)), ("1 in", false), "Enter keeps the text and the dialog");
+    click(cx, generate);
+    assert_eq!((typed(cx)[&len].as_str(), applied(cx)[&len].as_str()), ("25.4 mm", "25.4 mm"));
+
+    for outside in ["60", "2"] {
+        click(cx, len_at);
+        keys(cx, outside, "tab");
+        click(cx, generate);
+        assert_eq!((applied(cx)[&len].as_str(), rows(cx)), ("25.4 mm", false), "{outside} mm: outside its limits");
+    }
+    click(cx, len_at);
+    keys(cx, "40", "tab");
+    click(cx, mark_at);
+    keys(cx, "HELLO", "tab");
+    click(cx, generate);
+    assert_eq!((applied(cx)[&len].as_str(), applied(cx)[&mark].as_str(), rows(cx)), ("40 mm", "HELLO", true));
+
+    click(cx, "ins-row Part 1");
+    let new = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.last().map(|i| i.source.clone()));
+    assert!(matches!(&new, Some(noshape_model::assembly::InstanceSource::Part { config, .. }) if config.0[&len] == "40 mm" && config.0[&mark] == "HELLO"), "{new:?}");
 }
 
 /// Live hm1227-asm-insert-otherdoc-config: a configured Part Studio of another document shows its inputs under its row and

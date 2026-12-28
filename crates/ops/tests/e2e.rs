@@ -10995,6 +10995,32 @@ fn insert_configuration_menu_and_variable_table_copy() {
     }
     let e = try_call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2", "configuration": "nope" })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+    // A number outside its input's limits, of a Part Studio or an assembly, is refused, as the dialog's Generate does.
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": "Part 1" }));
+    for (source, at) in [("Part Studio 1", json!({ "source": "Part Studio 1", "part": "Part 2" })), ("Sub", json!({ "source": "Sub" }))] {
+        call(&mut ctx, "config_add_input", json!({ "tab": source, "kind": "variable", "name": "len", "value": "20 mm" }));
+        // Only a file can bring limits for an assembly's variable: its table has no range to set.
+        let od = ctx.doc(None).unwrap();
+        let tab = noshape_ops::doc::find_tab(&od.session.doc, source).unwrap();
+        let inputs = match od.session.doc.tab_mut(tab).map(|t| &mut t.content) {
+            Some(noshape_model::TabContent::Assembly(asm)) => &mut asm.configuration.inputs,
+            Some(noshape_model::TabContent::PartStudio(ps)) => &mut ps.configuration.inputs,
+            _ => panic!("{source}"),
+        };
+        let Some(noshape_model::configuration::ConfigInputKind::Variable { min, max, .. }) = inputs.last_mut().map(|i| &mut i.kind) else { panic!("a variable") };
+        (*min, *max) = (Some(noshape_units::ExprValue::new("5 mm")), Some(noshape_units::ExprValue::new("50 mm")));
+        for (len, taken) in [("35 mm", true), ("60 mm", false), ("2 mm", false)] {
+            let mut args = at.clone();
+            args["tab"] = json!("Assembly 1");
+            args["configuration"] = json!({ "len": len });
+            match try_call(&mut ctx, "assembly_insert", args) {
+                Ok(r) => assert!(taken, "{source} {len}: {r}"),
+                Err(e) => assert!(!taken && e.param.as_deref().is_some_and(|p| p.starts_with("configuration")) && e.to_string().contains("between 5 and 50"), "{source} {len}: {e:?}"),
+            }
+        }
+    }
+    call(&mut ctx, "tab_activate", json!({ "tab": "Part Studio 1" }));
     call(&mut ctx, "variable_create", json!({ "name": "w", "value": "20 mm", "description": "Width" }));
     let v = call(&mut ctx, "variable_list", json!({ "copy": true }));
     let text = v["copied"].as_str().unwrap();
