@@ -8,9 +8,10 @@ Brief /root/lead-scratch/relay/design-toolsearch-1228.md. Must be queued to land
 - Built on spark, green. `chain.sh` runs once there (log /root/lead-scratch/toolsearch/r/chain.log, then r/run.log): pictures (spark
   ~/tmp/lead-ts/shots/<theme>/<scene>) and tests (~/tmp/lead-ts/tests). Never start a second one. If red: fix, rsync, build.sh + chain.sh in the
   background, the new pid to the lead at once.
-- Then: pictures to /root/lead-scratch/design/next-16, looked at at 200 %, the lead told at once (the user waits for them); split the WIP
-  commits by topic with /root/design-scratch/tsl/hunks.py + show.py (bar, badge, words, x, eye, table; `25d76d1dfd` stays its own; the final
-  tree must equal the tip); ops `coverage::`; `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`.
+- The split is ready: tag design-ts-split `9bb56654d8` (seven commits, same tree as the tip; made by tsl/split.py). When the tests are green:
+  `git reset --hard design-ts-split` in the worktree, then land.
+- Then: pictures to /root/lead-scratch/design/next-16, looked at at 200 %, the lead told at once (the user waits for them);
+  ops `coverage::`; `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`.
 
 ## 2. Text inset + the Measure panel (branch agent/design-inset, worktree design-next, on 1's tip)
 Briefs relay/design-text-inset-1228.md and relay/design-measure-1228.md (Measure first; the user complained). All written, nothing compiled:
