@@ -1024,21 +1024,7 @@ impl AssemblyView {
         }
         // Reference manager (live assembly/111–112): its two tabs.
         if let Some(r) = &self.ui.ref_manager {
-            // As live's recorder reads it (ver-linked-selective-update): the tabs, the line, each document's
-            // "current ⇨ chosen" (a checkbox on Selective update), the button's label and state.
-            let n = r.docs.iter().filter(|d| d.newer).count();
-            let mut fields = vec![json!({ "label": format!("Newer versions available for {n} document{}", if n == 1 { "" } else { "s" }), "kind": "text", "text": "" })];
-            for (i, d) in r.docs.iter().enumerate() {
-                let chosen = r.chosen.get(&i).copied().unwrap_or(0);
-                let text = format!("{} ⇨ {}", d.current, d.pick_label(chosen));
-                fields.push(if r.tab == 1 { json!({ "label": d.name, "kind": "boolean", "checked": r.checked.contains(&i), "text": text }) } else { json!({ "label": d.name, "kind": "string", "text": text }) });
-            }
-            // The open Version graph's header: the document over "⎇ <picked>" (live ver-linked-selective-update).
-            if let Some(d) = r.picking.and_then(|i| r.docs.get(i).map(|d| (i, d))).map(|(i, d)| (d, r.chosen.get(&i).copied().unwrap_or(0))) {
-                fields.push(json!({ "label": d.0.name, "kind": "string", "text": d.0.pick_label(d.1) }));
-            }
-            let enabled = if r.tab == 0 { n > 0 } else { !r.checked.is_empty() };
-            out.push(json!({ "title": "Reference manager", "kind": "feature", "tabs": [{ "label": "Update to latest", "selected": r.tab == 0 }, { "label": "Selective update", "selected": r.tab == 1 }], "fields": fields, "error": null, "ok": if enabled { "enabled" } else { "disabled" }, "okLabel": if r.tab == 0 { "Update all" } else { "Update selected" } }));
+            out.push(r.panel(&self.doc.read(cx).session.path).state());
         }
         if let Some(p) = self.section_props(cx) {
             out.push(crate::section_dialog::state(&p));
