@@ -3155,20 +3155,36 @@ fn steps_over(s: &impl GridSurface, lo: DVec2, hi: DVec2, defl: Deflection) -> R
     // How far the normal turns across each raster cell, each way (a twist turns it too, where the second derivatives
     // along the rows don't see it): the steps that turn it by the angular deflection.
     // (Each raster side's turn once: two cells share it.)
-    let angle = |a: DVec3, b: DVec3| if a == DVec3::ZERO || b == DVec3::ZERO { 0.0 } else { a.angle_between(b) };
-    let along_u: Vec<f64> = (0..=nv).flat_map(|j| (0..nu).map(move |i| (j, i))).map(|(j, i)| angle(normal[j * (nu + 1) + i], normal[j * (nu + 1) + i + 1])).collect();
-    let along_v: Vec<f64> = (0..nv).flat_map(|j| (0..=nu).map(move |i| (j, i))).map(|(j, i)| angle(normal[j * (nu + 1) + i], normal[(j + 1) * (nu + 1) + i])).collect();
-    let turned: Vec<(f64, f64)> = (0..nu * nv)
-        .map(|c| {
-            let (i, j) = (c % nu, c / nu);
-            let (tu, tv) = (along_u[j * nu + i].max(along_u[(j + 1) * nu + i]), along_v[j * (nu + 1) + i].max(along_v[j * (nu + 1) + i + 1]));
-            let step = |size: f64, turn: f64| if turn > 0.0 { size * defl.angular / turn } else { f64::MAX };
-            (step(cw, tu), step(ch, tv))
-        })
-        .collect();
+    // (Each raster side's once, as the cosine: two cells share it. Its angle only where that could be the step.)
+    let turn = |a: DVec3, b: DVec3| if a == DVec3::ZERO || b == DVec3::ZERO { 1.0 } else { a.dot(b) };
+    let mut turned = vec![(1.0f64, 1.0f64); nu * nv];
+    for j in 0..=nv {
+        for i in 0..=nu {
+            let n = normal[j * (nu + 1) + i];
+            if i < nu {
+                let t = turn(n, normal[j * (nu + 1) + i + 1]);
+                for jj in j.saturating_sub(1)..(j + 1).min(nv) {
+                    let c = &mut turned[jj * nu + i].0;
+                    *c = c.min(t);
+                }
+            }
+            if j < nv {
+                let t = turn(n, normal[(j + 1) * (nu + 1) + i]);
+                for ii in i.saturating_sub(1)..(i + 1).min(nu) {
+                    let c = &mut turned[j * nu + ii].1;
+                    *c = c.min(t);
+                }
+            }
+        }
+    }
+    let within = |most: f64, size: f64, cos: f64| {
+        // (An angle is at most its chord's quarter turn, π / 2 of it.)
+        let chord = (2.0 * (1.0 - cos)).max(0.0).sqrt();
+        if size * defl.angular >= most * chord * std::f64::consts::FRAC_PI_2 { most } else { most.min(size * defl.angular / cos.clamp(-1.0, 1.0).acos()) }
+    };
     // (Its own corners and cells and its neighbours': a peak between samples.)
     let (near_allowed, near_turned) = (window_min(&allowed, nu + 1, nv + 1, nu, nv), window_min(&turned, nu, nv, nu, nv));
-    let mut field: Vec<(f64, f64)> = near_allowed.iter().zip(&near_turned).map(|(a, t)| (w.min(a.0).min(t.0).max(least), h.min(a.1).min(t.1).max(least))).collect();
+    let mut field: Vec<(f64, f64)> = near_allowed.iter().zip(&near_turned).map(|(a, t)| (within(w.min(a.0), cw, t.0).max(least), within(h.min(a.1), ch, t.1).max(least))).collect();
     // The face's typical cell shape (a long bend's: a sliver along its flat length, as BRepMesh's), the plane it is
     // triangulated on stretched so that one is square; a cell no more than ten times longer either way than that (a
     // boundary node amid cells far longer fanned triangles across several: a wavy tube's seam, 11° of turn).
@@ -3187,31 +3203,21 @@ fn steps_over(s: &impl GridSurface, lo: DVec2, hi: DVec2, defl: Deflection) -> R
     for f in &mut field {
         *f = (f.0.min(10.0 * f.1 / typical), f.1.min(10.0 * typical * f.0));
     }
-    for _ in 0..4 {
-        let mut changed = false;
-        for pass in 0..4 {
-            for jj in 0..nv {
-                for ii in 0..nu {
-                    let (i, j) = (if pass % 2 == 0 { ii } else { nu - 1 - ii }, if pass < 2 { jj } else { nv - 1 - jj });
-                    let mut f = field[j * nu + i];
-                    for (di, dj, d) in [(-1i64, 0i64, cw), (1, 0, cw), (0, -1, ch), (0, 1, ch)] {
-                        let (a, b) = (i as i64 + di, j as i64 + dj);
-                        if a < 0 || b < 0 || a >= nu as i64 || b >= nv as i64 {
-                            continue;
-                        }
-                        let g = field[b as usize * nu + a as usize];
-                        f = (f.0.min(g.0 + 0.5 * d), f.1.min(g.1 + 0.5 * d));
-                    }
-                    if f != field[j * nu + i] {
-                        field[j * nu + i] = f;
-                        changed = true;
-                    }
-                }
-            }
+    // (Along the rows and back, then up the columns and back: a way round is no shorter.)
+    let grown = |f: (f64, f64), g: (f64, f64), d: f64| (f.0.min(g.0 + 0.5 * d), f.1.min(g.1 + 0.5 * d));
+    for row in field.chunks_mut(nu) {
+        for i in 1..nu {
+            row[i] = grown(row[i], row[i - 1], cw);
         }
-        if !changed {
-            break;
+        for i in (1..nu).rev() {
+            row[i - 1] = grown(row[i - 1], row[i], cw);
         }
+    }
+    for c in nu..nu * nv {
+        field[c] = grown(field[c], field[c - nu], ch);
+    }
+    for c in (nu..nu * nv).rev() {
+        field[c - nu] = grown(field[c - nu], field[c], ch);
     }
     // The cells: the box cut into as many as each part's steps ask (its raster cells' least), until none asks more.
     // Past the limit, no more cuts: a mesh coarser than the deflections ask rather than BRepMesh's (half an hour on a

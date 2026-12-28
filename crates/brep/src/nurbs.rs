@@ -852,6 +852,27 @@ impl NurbsSurface {
             .collect();
         let mut out = Vec::with_capacity(us.len() * vs.len());
         let used = columns.iter().fold((usize::MAX, 0), |(a, b), c| (a.min(c.0 - p), b.max(c.0)));
+        if self.weights.is_empty() {
+            let mut row = vec![[DVec3::ZERO; 3]; self.nu];
+            for &v in vs {
+                let sv = span(&self.vknots, q, self.nv, v);
+                let bv = basis_derivs(&self.vknots, sv, v, q, 2);
+                for (i, sums) in row.iter_mut().enumerate().take(used.1 + 1).skip(used.0) {
+                    let poles = &self.poles[i * self.nv + sv - q..][..q + 1];
+                    *sums = bv.map(|rv| poles.iter().zip(rv).fold(DVec3::ZERO, |p, (pole, nb)| p + *pole * nb));
+                }
+                out.extend(columns.iter().map(|(su, [b0, b1, b2])| {
+                    let mut d = [DVec3::ZERO; 6];
+                    for (a, [r0, r1, r2]) in row[su - p..=*su].iter().enumerate() {
+                        for (d, (r, b)) in d.iter_mut().zip([(r0, b0), (r0, b1), (r1, b0), (r0, b2), (r1, b1), (r2, b0)]) {
+                            *d += *r * b[a];
+                        }
+                    }
+                    d
+                }));
+            }
+            return out;
+        }
         let mut row = vec![[(DVec3::ZERO, 0.0); 3]; self.nu];
         for &v in vs {
             let sv = span(&self.vknots, q, self.nv, v);
@@ -860,7 +881,7 @@ impl NurbsSurface {
                 let first = i * self.nv + sv - q;
                 *sums = bv.map(|rv| {
                     rv.iter().take(q + 1).enumerate().fold((DVec3::ZERO, 0.0), |(p, w), (b, &nb)| {
-                        let f = nb * self.weights.get(first + b).copied().unwrap_or(1.0);
+                        let f = nb * self.weights[first + b];
                         (p + self.poles[first + b] * f, w + f)
                     })
                 });
