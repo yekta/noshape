@@ -7888,13 +7888,15 @@ impl SketchEditor {
                     // can leave the box nowhere to go (user 12-08, agent API: a text on a rectangle's corner, or above
                     // another on the Origin, Vertical with the Origin): left out when the sketch then can't solve.
                     let was = (k > 0 && !kinds.is_empty() && data.sketch.solve().is_solved()).then(|| data.sketch.clone());
+                    let stays = |sk: &Sketch, p: EntityId| !sk.constraints_on(p).is_empty() || sk.users_of_point(p).len() > 1;
+                    let mut held = false;
                     for kind in kinds {
                         // A free point comes to the corner; the text isn't stretched out to it (live sketch-hover-plane s49).
                         // A text wider than the drawn box slides back to a lone point instead (live2 hm1227-text-end4).
                         if let ConstraintKind::Coincident { a, b } = kind
                             && k > 0
                             && data.sketch.entity(b).is_some_and(|e| !e.external)
-                            && data.sketch.constraints_on(b).is_empty()
+                            && !stays(&data.sketch, b)
                             && let Some(corner) = data.sketch.point(a)
                             && let Some(at) = data.sketch.point(b)
                         {
@@ -7909,7 +7911,16 @@ impl SketchEditor {
                                 bring_free_end(&mut data.sketch, b, corner);
                             }
                         }
+                        held |= k > 0 && matches!(kind, ConstraintKind::Coincident { b, .. } if stays(&data.sketch, b));
                         let _ = data.sketch.add_constraint(kind);
+                    }
+                    // A point something else holds stays, the text's size gives (a rectangle's corner: live2 hm1226-text-end3 s444).
+                    if held {
+                        let mut trial = data.sketch.clone();
+                        let light = data.texts.iter().find(|t| t.id == id).into_iter().flat_map(|t| &t.box_points).map(|q| EntityId(*q)).collect();
+                        if trial.solve_with(&noshape_sketch::SolveOptions { light, ..Default::default() }).is_solved() {
+                            data.sketch = trial;
+                        }
                     }
                     if let Some(was) = was
                         && !data.sketch.solve().is_solved()
@@ -17278,6 +17289,30 @@ mod tests {
             assert!(at.distance(end) < 1e-3, "{text}: the point {at:?} is at the text's end {end:?}");
             let (fixed, live) = if slides { (at, b * 1e3) } else { (start, a * 1e3) };
             assert!(fixed.distance(live) < 0.01, "{text}, a line's end {line}: {fixed:?} stays at {live:?}; the box {own:?}");
+        }
+    }
+
+    /// Live2 hm1226-text-end3 s444 (two takes): a text from (8, 8) to the free corner of a rectangle on the Origin: the
+    /// rectangle stays, the text's end is on its corner and the text's size gives. Ours grew the rectangle by 1.5 mm.
+    #[test]
+    fn a_rectangles_corner_stays_under_a_texts_end() {
+        for text in ["H", "HH", "HHHH"] {
+            let (mut ed, mut d) = editor(Tool::CornerRect);
+            let far = v(0.0300148, 0.0202393);
+            d.sketch.corner_rectangle(DVec2::ZERO, far);
+            let point = |d: &SketchData, at: DVec2| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).map(|e| e.id).find(|p| d.sketch.point(*p).unwrap().distance(at) < 1e-9).unwrap();
+            let (origin, corner) = (point(&d, DVec2::ZERO), point(&d, far));
+            d.sketch.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+            ed.set_tool(Tool::Text);
+            ed.place(&mut d, Click { pos: v(0.008, 0.008), inference: None }, false);
+            let on = Inference { kind: InferenceKind::Endpoint, position: far, entity: Some(corner), reference: None, constraints: vec![AutoConstraint::CoincidentPoint(corner)], distance: 0.0, priority: 0 };
+            ed.place(&mut d, Click { pos: far, inference: Some(on) }, false);
+            ed.text_string = text.into();
+            assert!(ed.accept_text(&mut d).changed);
+            let at = d.sketch.point(corner).unwrap();
+            assert!(at.distance(far) < 1e-6, "{text}: the corner at {at:?}");
+            let end = d.sketch.point(EntityId(d.texts[0].box_points[2])).unwrap();
+            assert!(end.distance(far) < 1e-6, "{text}: the text's end at {end:?}");
         }
     }
 
