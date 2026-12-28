@@ -8929,3 +8929,28 @@ fn a_new_result_keeps_the_connector_under_a_resting_pointer(cx: &mut TestAppCont
     })
     .unwrap();
 }
+
+/// Insert and go to assembly puts the parts in while the assembly it opens is still being evaluated: the click never
+/// waits for that.
+#[gpui::test]
+fn parts_from_a_studio_in_context_go_in_while_the_assembly_is_evaluated(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "insert-go-busy", |_| {});
+    let (_window, view) = open_assembly_with_front(cx, &path);
+    let (evaluator, studio, body) = cx.update(|cx| {
+        let v = view.read(cx);
+        let noshape_model::assembly::InstanceSource::Part { studio, body, .. } = &v.assembly(cx).unwrap().instances[0].source else { panic!("a part") };
+        (v.evaluator.clone(), *studio, body.clone())
+    });
+    let (held, holding) = std::sync::mpsc::channel();
+    let (done, finished) = std::sync::mpsc::channel::<()>();
+    let evaluation = std::thread::spawn(move || {
+        let _busy = evaluator.lock();
+        held.send(()).unwrap();
+        finished.recv_timeout(std::time::Duration::from_secs(4)).is_ok()
+    });
+    holding.recv().unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| v.insert_from_context(studio, vec![(body, "Lid".into())], Vec::new(), Default::default(), cx)));
+    let _ = done.send(());
+    assert!(evaluation.join().unwrap(), "the parts go in before the evaluation ends");
+    cx.update(|cx| assert_eq!(view.read(cx).assembly(cx).unwrap().instances.last().unwrap().name, "Lid <1>"));
+}
