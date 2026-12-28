@@ -1403,8 +1403,18 @@ fn a_node_beyond_the_outlines_chord_is_taken_out() {
     let up = |x: f64, y: f64| [DVec3::new(x, y, 0.0) * 1e-3, DVec3::X, DVec3::Y];
     let d1 = [up(0.0, 0.0), up(10.0, 0.0), up(5.0, 8.0), up(5.0, -0.3), up(5.0, 3.0)];
     let points: Vec<DVec3> = d1[..3].iter().map(|d| d[0]).collect();
-    assert_eq!(folded(&points, &d1, &normals_of(&d1), &[[0, 1, 3], [1, 4, 3], [4, 0, 3], [1, 2, 4], [2, 0, 4]]), [3]);
-    assert_eq!(folded(&points, &d1, &normals_of(&d1), &[[0, 1, 4], [1, 2, 4], [2, 0, 4]]), [0u32; 0]);
+    assert_eq!(folded(&points, &d1, &normals_of(&d1), &[[0, 1, 3], [1, 4, 3], [4, 0, 3], [1, 2, 4], [2, 0, 4]], 0.0), [3]);
+    assert_eq!(folded(&points, &d1, &normals_of(&d1), &[[0, 1, 4], [1, 2, 4], [2, 0, 4]], 0.0), [0u32; 0]);
+}
+
+#[test]
+fn a_node_that_stands_a_triangle_up_is_taken_out_only_when_asked() {
+    let up = |x: f64, y: f64, z: f64| [DVec3::new(x, y, z) * 1e-3, DVec3::X, DVec3::Y];
+    let d1 = [up(0.0, 0.0, 0.0), up(10.0, 0.0, 0.0), up(5.0, 8.0, 0.0), up(5.0, 0.3, 2.0), up(5.0, 3.0, 0.0)];
+    let points: Vec<DVec3> = d1[..3].iter().map(|d| d[0]).collect();
+    let triangles = [[0, 1, 3], [1, 4, 3], [4, 0, 3], [1, 2, 4], [2, 0, 4]];
+    assert_eq!(folded(&points, &d1, &normals_of(&d1), &triangles, 0.0), [0u32; 0]);
+    assert_eq!(folded(&points, &d1, &normals_of(&d1), &triangles, STANDS), [3]);
 }
 
 #[test]
