@@ -384,12 +384,13 @@ impl DrawingEditor {
         let (kind, name) = match d.kind {
             TableTool::Bom => {
                 let view = if d.bom_source.is_some() { ViewId(0) } else { d.view? };
-                (TableKind::Bom { view, structured: d.structured, top_level: d.top_level, bottom_to_top: d.bottom_to_top, overrides: Vec::new(), default_template: d.default_template, source: d.bom_source.clone() }, "BOM table")
+                (TableKind::Bom { view, structured: d.structured, top_level: d.top_level, bottom_to_top: d.bottom_to_top, overrides: Vec::new(), default_template: d.default_template, source: d.bom_source.clone(), config: None }, "BOM table")
             }
             // Nothing to place until Insert picks a composite part (live2 2278: a click places nothing).
             _ => (TableKind::CutList { view: ViewId(0), bottom_to_top: d.bottom_to_top, config: None, source: Some(d.cut_source.clone()?) }, "Cut list table"),
         };
         let mut t = noshape_model::drawing::Table::new(id, kind, at);
+        noshape_scene::drawing_tools::keep_bom_config(&mut t, self.current_sheet());
         t.corner = d.corner;
         Some((t, name))
     }

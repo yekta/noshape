@@ -231,6 +231,19 @@ pub fn replace_reference(d: &mut Drawing, old: noshape_model::document::TabId, o
             new.show_in(v, true);
         }
     }
+    d.sheets.iter_mut().for_each(|s| forget_bom_config(s, new));
+}
+
+/// A replaced source's BOM tables show the new one as its views do, not at the old one's configuration.
+fn forget_bom_config(s: &mut Sheet, new: noshape_model::document::TabId) {
+    let of_new: Vec<ViewId> = s.views.iter().filter(|v| views::view_source(s, v.id).is_some_and(|(k, _)| k.tab == new)).map(|v| v.id).collect();
+    for t in &mut s.tables {
+        if let TableKind::Bom { view, config, .. } = &mut t.kind
+            && of_new.contains(view)
+        {
+            *config = None;
+        }
+    }
 }
 
 /// Reference › Change configuration… (sheets panel): on every sheet, the
@@ -266,4 +279,5 @@ pub fn replace_sheet_source(s: &mut Sheet, old: noshape_model::document::TabId, 
             new.show_in(v, false);
         }
     }
+    forget_bom_config(s, new);
 }

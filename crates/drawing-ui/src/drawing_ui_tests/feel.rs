@@ -1128,7 +1128,7 @@ fn a_hovered_bom_header_shades_like_a_row(cx: &mut TestAppContext) {
         editor.update(cx, |e, cx| {
             let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
             let view = e.current_sheet().views[0].id;
-            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None, config: None };
             e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [60.0, 200.0])));
             id
         })
@@ -1226,7 +1226,7 @@ fn a_click_on_a_bom_cell_opens_the_cell_panel_and_a_double_click_adds_nothing(cx
         editor.update(cx, |e, cx| {
             let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
             let view = e.current_sheet().views[0].id;
-            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None, config: None };
             e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [60.0, 200.0])));
             id
         })
@@ -1282,7 +1282,7 @@ fn a_hovered_table_shows_its_grips(cx: &mut TestAppContext) {
     let id = cx.update(|cx| editor.update(cx, |e, cx| {
         let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
         let view = e.current_sheet().views[0].id;
-        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None, config: None };
         e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [60.0, 200.0])));
         e.selection.clear();
         id
@@ -3723,7 +3723,7 @@ fn a_callout_on_the_pins_edge_shows_its_item(cx: &mut TestAppContext) {
     cx.update(|cx| editor.update(cx, |e, cx| {
         let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
         let view = e.view_named("Front").expect("a Front view");
-        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None, config: None };
         e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [200.0, 190.0])));
         e.selection.clear();
         e.set_tool(Tool::Balloon { anchor: None }, cx);
@@ -5042,7 +5042,7 @@ fn table_properties_ok_clears_the_selection(cx: &mut TestAppContext) {
         editor.update(cx, |e, cx| {
             let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
             let view = e.current_sheet().views[0].id;
-            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+            let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None, config: None };
             e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [60.0, 200.0])));
             id
         })
