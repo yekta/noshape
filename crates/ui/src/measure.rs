@@ -76,7 +76,7 @@ pub fn measure_name<E: Styled>(name: E) -> E {
 }
 
 /// A result on its line, at its row's end.
-pub fn measure_result<E: Styled>(cell: E) -> E {
+pub fn measure_result<E: Styled + FluentBuilder>(cell: E) -> E {
     let m = m();
     cell.h(px(m.cell)).when(floating(), |d| d.pr(text_inset())).flex().items_center().justify_end().border_b(px(t().size.border)).border_color(paint(m.line)).text_size(measure_text())
 }

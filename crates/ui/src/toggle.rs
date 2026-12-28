@@ -1,6 +1,6 @@
 use crate::{Glyph, State, apart_down, floating, focus::ring_around, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled, div, px};
+use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, StatefulInteractiveElement as _, Styled, div, px};
 use noshape_theme::BooleanStyle;
 
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.

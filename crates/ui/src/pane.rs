@@ -845,7 +845,7 @@ pub fn pane_tables<E: Styled>(tables: E, left: f32) -> E {
 /// A part of a side panel that Classic draws over the room beside it, `own` px, up to the panel's edge: in the new look
 /// the panel's [`pane_tables`] room is beside everything in it.
 pub fn pane_flush<E: Styled>(part: E, own: f32) -> E {
-    if floating() { part } else { part.mx(spaced(-own)) }
+    if floating() { part } else { part.mx(crate::spaced(-own)) }
 }
 
 /// [`page_foot`] of a side panel, `left` px from its edge already: its line and its buttons end where the tables do.

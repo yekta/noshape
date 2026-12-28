@@ -1114,8 +1114,15 @@ pub(crate) struct Frame {
 pub enum PaintedItem {
     /// A rectangle, in scaled pixels.
     Quad(Quad),
-    /// A text with its place and what of the window it could show in, in window pixels.
-    Text { text: String, bounds: Bounds<Pixels>, seen: Bounds<Pixels> },
+    /// A text, in window pixels.
+    Text {
+        /// What it says.
+        text: String,
+        /// Its place.
+        bounds: Bounds<Pixels>,
+        /// What of the window it could show in.
+        seen: Bounds<Pixels>,
+    },
 }
 
 #[derive(Clone, Default)]
