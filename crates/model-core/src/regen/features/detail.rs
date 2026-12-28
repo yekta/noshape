@@ -1435,7 +1435,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             continue;
         }
         // (OCCT runs on round a slight corner too, where live runs the round straight on, with Tangent propagation as well.)
+        // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail.)
         if !width
+            && chain.len() <= super::blend_section::MANY_LOFTS
             && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&chain, radius))
             && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok()
         {
@@ -2384,6 +2386,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         use super::blend_section::{BlendSpec, ChamferRef, Section};
         // (At a slight corner as well, as a round.)
         if let k::ChamferSpec::Equal(d) = spec
+            && edges.len() <= super::blend_section::MANY_LOFTS
             && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&edges, d))
         {
             let spec = BlendSpec { section: Section::Chamfer, r1: d, r2: d, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
