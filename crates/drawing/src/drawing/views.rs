@@ -187,6 +187,16 @@ pub fn studio_hash(studio: &PartStudio, config: &ConfigValues) -> u64 {
     h.finish()
 }
 
+/// A Part Studio's parts in the order their features were made (live dx hatch5-1122 B6: a section's hatch angles stay
+/// when a feature moves in the list).
+fn parts_as_made(studio: Option<&PartStudio>, bodies: &[Arc<Body>]) -> Vec<BodyId> {
+    let mut ids: Vec<BodyId> = bodies.iter().filter(|b| b.kind == BodyKind::Solid).map(|b| b.id.clone()).collect();
+    if let Some(ps) = studio.filter(|ps| !ps.made_order.is_empty()) {
+        ids.sort_by_cached_key(|id| ps.made_rank(id.feature));
+    }
+    ids
+}
+
 /// The Part Studio and Assembly tabs an assembly's instances come from,
 /// through its sub-assemblies.
 pub fn assembly_source_tabs(doc: &Document, assembly: TabId) -> std::collections::BTreeSet<TabId> {
@@ -423,7 +433,7 @@ fn studio_model(ps: &PartStudio, name: &str, hash: u64, context: Arc<Context>) -
             _ => None,
         })
         .collect();
-    let part_order = context.bodies.iter().filter(|b| b.kind == BodyKind::Solid).enumerate().map(|(i, b)| (b.id.clone(), (0, i))).collect();
+    let part_order = parts_as_made(Some(ps), &context.bodies).into_iter().enumerate().map(|(i, id)| (id, (0, i))).collect();
     SourceModel { hash, context, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order }
 }
 
@@ -571,7 +581,7 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
         info.body = Some(id.clone());
         info.within = crate::assembly::analysis::subassembly_mass(doc, asm, result, &o.path).map(|(n, m)| (o.path[..n].to_vec(), m));
         parts.push(info);
-        let place = o.context.bodies.iter().filter(|x| x.kind == BodyKind::Solid).position(|x| x.id == b.id).unwrap_or(usize::MAX);
+        let place = parts_as_made(studio_of(doc, o.studio), &o.context.bodies).iter().position(|x| *x == b.id).unwrap_or(usize::MAX);
         part_order.insert(id.clone(), (o.studio.0, place));
         if let Some(d) = o.path.first().and_then(|top| designator_of(doc, *top)) {
             designators.insert(id.clone(), d);

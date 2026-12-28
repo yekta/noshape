@@ -6355,3 +6355,41 @@ fn a_custom_tables_written_or_formatted_cell_sizes_its_row_and_column() {
     near(size("", Some(25.4)), 48.8, 52.2);
     near(size("", Some(76.2)), 99.6, 137.0);
 }
+
+/// Live dx hatch5-1122 B6: a part's sketch and extrude moved to the top of the feature list leave a section's hatch
+/// angles as they were: the parts count in the order they were made.
+#[test]
+fn a_feature_moved_in_the_list_leaves_the_parts_order_for_the_hatches() {
+    let (mut doc, _) = demo();
+    let asm = assembly_tab(&doc);
+    let tab = studio_tab(&doc);
+    let mut ps = crate::demo::pin_studio();
+    let pin = ps.features.clone();
+    for _ in 0..2 {
+        ps.paste_features(&pin, ps.features.len());
+    }
+    let made: Vec<_> = ps.features.iter().map(|f| f.id).collect();
+    if let TabContent::Assembly(a) = &mut doc.tab_mut(asm).unwrap().content {
+        a.mates.clear();
+        a.instances.truncate(1);
+        a.instances[0].source = crate::assembly::InstanceSource::PartStudio { studio: tab, config: Default::default() };
+    }
+    let order = |doc: &mut crate::Document, ps: &crate::partstudio::PartStudio, source: TabId| {
+        doc.tab_mut(tab).unwrap().content = TabContent::PartStudio(ps.clone());
+        let mut drawing = Drawing::default();
+        drawing.sheets[0].views.push(base_view(1, source, ViewOrientation::Top, [150.0, 200.0]));
+        let sources = regenerate_sources(doc, &drawing);
+        let mut places: Vec<_> = sources.values().next().unwrap().part_order.iter().map(|(b, (_, place))| (*place, b.feature)).collect();
+        places.sort();
+        places
+    };
+    let want = vec![(0, made[1]), (1, made[3]), (2, made[5])];
+    for source in [tab, asm] {
+        assert_eq!(order(&mut doc, &ps, source), want, "as made");
+    }
+    let moved: Vec<_> = [4, 5, 0, 1, 2, 3].map(|i| made[i]).to_vec();
+    crate::interaction::apply_order(&mut ps, &moved);
+    for source in [tab, asm] {
+        assert_eq!(order(&mut doc, &ps, source), want, "the third pin moved to the top");
+    }
+}

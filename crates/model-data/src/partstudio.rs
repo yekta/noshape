@@ -437,6 +437,10 @@ impl FaceAppearance {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct PartStudio {
     pub features: Vec<Feature>,
+    /// The features in the order they were made, kept once the list's order says otherwise (one moved, or made at a
+    /// rollback bar inside the list); those not in it were made later, in the list's order. Live numbers its parts so.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub made_order: Vec<FeatureId>,
     /// A copy of Onshape's standard content (the parity translator's of live's Standard Library studios): the part
     /// properties its features set (the content's setProperty) don't fill the BOM, as live's standard content rows
     /// show none (asm-config-assembly's hex nuts: Description empty).
@@ -893,6 +897,9 @@ impl PartStudio {
     /// advance the bar past it.
     pub fn insert_at_rollback(&mut self, f: Feature) -> usize {
         let at = self.rollback_index();
+        if at < self.features.len() {
+            self.keep_made_order();
+        }
         self.features.insert(at, f);
         if self.rollback.is_some() {
             self.rollback = Some(at + 1);
@@ -910,17 +917,45 @@ impl PartStudio {
         {
             self.rollback = Some(r - 1);
         }
-        Some(self.features.remove(i))
+        let f = self.features.remove(i);
+        self.tidy_made_order();
+        Some(f)
+    }
+
+    /// To call before the list's order changes or a feature goes in before others: from then on `made_order` holds
+    /// every feature there is now.
+    pub fn keep_made_order(&mut self) {
+        let new: Vec<FeatureId> = self.features.iter().map(|f| f.id).filter(|id| !self.made_order.contains(id)).collect();
+        self.made_order.extend(new);
+    }
+
+    /// Drops `made_order` once the list says the same again.
+    pub fn tidy_made_order(&mut self) {
+        if self.made_order.is_empty() {
+            return;
+        }
+        let ranks: Vec<usize> = self.features.iter().map(|f| self.made_rank(f.id)).collect();
+        if ranks.is_sorted() {
+            self.made_order.clear();
+        }
+    }
+
+    /// Where a feature comes in the order they were made.
+    pub fn made_rank(&self, id: FeatureId) -> usize {
+        let later = || self.made_order.len() + self.index_of(id).unwrap_or(self.features.len());
+        self.made_order.iter().position(|m| *m == id).unwrap_or_else(later)
     }
 
     /// Move a feature to a new index; returns false if invalid.
     pub fn reorder(&mut self, id: FeatureId, to: usize) -> bool {
         let Some(from) = self.index_of(id) else { return false };
         let to = to.min(self.features.len() - 1);
+        self.keep_made_order();
         let mut f = self.features.remove(from);
         // Joining the folder of the feature it is dropped onto keeps folders contiguous.
         f.folder = self.features.get(to).and_then(|n| n.folder);
         self.features.insert(to, f);
+        self.tidy_made_order();
         true
     }
 
@@ -931,6 +966,9 @@ impl PartStudio {
     pub fn paste_features(&mut self, features: &[Feature], at: usize) -> Vec<FeatureId> {
         let map: std::collections::HashMap<u64, u64> = features.iter().map(|f| (f.id.0, FeatureId::new_random().0)).collect();
         let at = at.min(self.features.len());
+        if at < self.features.len() {
+            self.keep_made_order();
+        }
         let mut out = Vec::new();
         for f in features {
             let mut v = match serde_json::to_value(f) {
@@ -1222,5 +1260,37 @@ mod folder_tests {
         suppress(&mut ps, &ids[..1]);
         ps.dissolve_folder(folder);
         assert_eq!(off(&ps), ids[..1].to_vec(), "only part of it suppressed");
+    }
+
+    /// Features made at a rollback bar inside the list, or moved in it, keep their place in the order they were made;
+    /// a list back in that order keeps nothing extra.
+    #[test]
+    fn the_order_features_were_made_in_outlives_the_lists() {
+        let units = UnitPrefs::default();
+        let mut ps = PartStudio::default();
+        let add = |ps: &mut PartStudio| {
+            let f = ps.new_feature("assignVariable", &units).expect("a feature");
+            let id = f.id;
+            ps.insert_at_rollback(f);
+            id
+        };
+        let made = |ps: &PartStudio| {
+            let mut ids: Vec<FeatureId> = ps.features.iter().map(|f| f.id).collect();
+            ids.sort_by_key(|id| ps.made_rank(*id));
+            ids
+        };
+        let (a, b) = (add(&mut ps), add(&mut ps));
+        assert!(ps.made_order.is_empty(), "nothing kept while the list says it");
+        ps.rollback = Some(1);
+        let c = add(&mut ps);
+        ps.rollback = None;
+        let d = add(&mut ps);
+        assert_eq!(ps.features.iter().map(|f| f.id).collect::<Vec<_>>(), [a, c, b, d]);
+        assert_eq!(made(&ps), [a, b, c, d]);
+        assert!(ps.reorder(d, 0));
+        assert_eq!(made(&ps), [a, b, c, d], "one moved to the top");
+        assert!(ps.reorder(d, 3));
+        ps.remove(c);
+        assert!(ps.made_order.is_empty(), "{:?}", ps.made_order);
     }
 }

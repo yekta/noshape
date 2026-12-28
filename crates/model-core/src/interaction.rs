@@ -203,6 +203,7 @@ pub fn reordered_at(features: &[Feature], moving: &[FeatureId], to: usize, after
 /// dropped next to (a moved feature joins the folder of its new upper
 /// neighbor only if its lower neighbor is in the same folder).
 pub fn apply_order(ps: &mut PartStudio, order: &[FeatureId]) {
+    ps.keep_made_order();
     let mut old = std::mem::take(&mut ps.features);
     let moved: HashSet<FeatureId> = old.iter().enumerate().filter(|(i, f)| order.get(*i) != Some(&f.id)).map(|(_, f)| f.id).collect();
     for id in order {
@@ -211,6 +212,7 @@ pub fn apply_order(ps: &mut PartStudio, order: &[FeatureId]) {
         }
     }
     ps.features.append(&mut old);
+    ps.tidy_made_order();
     for i in 0..ps.features.len() {
         if !moved.contains(&ps.features[i].id) {
             continue;

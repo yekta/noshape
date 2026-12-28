@@ -894,7 +894,7 @@ pub fn auto_hatch_spacing(segments: &[[[f64; 2]; 2]], poles: &[[f64; 2]]) -> f64
 
 /// Each part's hatch in a section through several, given its part (`part_order`; None: a part of its own): whether its
 /// lines turn 90 degrees (135 instead of 45), and its spacing factor. Live dx hatch-1122: the angles follow the set of
-/// parts, not the insert order, the instances or the sheet: the last part in Part Studio order turned, then not / turned
+/// parts, not the insert order, the instances or the sheet: the part made last in its Part Studio turned, then not / turned
 /// going back through the order; a part's copies alternate from not turned, the turned ones at 0.7 x the spacing (dx
 /// hatch5-1122 B4; a section with copies of several parts gives other angles, B3 / B5, not modelled).
 pub fn section_part_hatches(parts: &[Option<(u64, usize)>]) -> Vec<(bool, f64)> {

@@ -4323,11 +4323,11 @@ feature (lead 11-20 22:4x), so each is P1 even where counts match live. Repro: t
   edge by orientation (interior side) doesn't work: their in / out sides don't alternate round the edges (54 of 112
   pairings not mutual), so the file doesn't say which triangles make which body. Ours kept. Repro: exchange suite,
   option STL-FINE (live-opt-fine.stl).
-- [ ] P3 DRW-HATCH-CREATION-ORDER (dx 11-22; live/dx/hatch5-1122 B6) A section through several parts hatches each part by
-  its place in the parts' creation order (live B6: P2's sketch and extrude moved to the top of the feature list, angles
-  unchanged, 90 0 90 0 90). Ours ranks by the Part Studio's body order (views.rs part_order), which follows the feature
-  order, so after a feature reorder the angles change. Feature ids are random and carry no insertion stamp: a creation key
-  needs a stored counter (model-data). Also open there: B3 / B5 (copies of several parts: 145, 100, 10) fit no rule yet.
+- [x] P3 DRW-HATCH-CREATION-ORDER (dx 11-22; live/dx/hatch5-1122 B6; coded by psui 12-28) A section through several
+  parts hatches each part by its place in the order the parts were made (live B6: P2's sketch and extrude moved to the
+  top of the feature list, angles unchanged, 90 0 90 0 90). A Part Studio now keeps that order (`made_order`) from the
+  first feature moved, or made at a rollback bar inside the list; studios whose features were moved before have only
+  their list's order. Still no rule for sections with copies of several parts (B3 / B5: 145, 100, 10).
 - [ ] P3 DRW-DXF-DRAFT-EDGE-POLYLINE (dx 11-22; live/dx/dxf-line-curves-1122 P1-P3) c2-housing-draft's four draft-corner
   edges (13.048 mm, procedural curves, bowing 0.30 mm in the Front projection) export from live's "performance" views
   (Front / Right / Top, and turned 45 deg) as LINEs: one in Front, a 4-LINE chain in Right (chords ~0.05 mm), 2.37 / 1.60
