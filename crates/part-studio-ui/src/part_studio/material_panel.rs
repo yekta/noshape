@@ -703,7 +703,7 @@ impl PartStudioView {
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.
                 None if list_open => {}
-                None => body = body.child(div().h(noshape_ui::text_line(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("No material assigned")),
+                None => body = body.child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("No material assigned")),
                 Some(e) => {
                     for (i, v) in units.values(e).into_iter().enumerate() {
                         // (Clicked as fields by live material-library-property-fields.)

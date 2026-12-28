@@ -2989,7 +2989,7 @@ impl PartStudioView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(px(noshape_ui::setting_row(26.)))
-                        .child(div().w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
                         .child(div().relative().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field).children(completion)),
                 )
                 .child(noshape_ui::help_foot(4., true).child(help))
@@ -3137,7 +3137,7 @@ impl PartStudioView {
         // The lines of a card end with its texts, a margin before its edges.
         let (inset, cols) = if noshape_ui::floating() { (px(noshape_ui::t().form.pad), [37., 187., 99.]) } else { (px(0.), [49., 199., 99.]) };
         let edge = |i: usize| if i == 2 { noshape_ui::seam(grid) } else { line };
-        let side = |i: usize| px(if i == 0 { noshape_ui::padded_side(6., 0.) } else { 6. });
+        let side = |i: usize| px(if i == 0 { noshape_ui::padded_side(6., noshape_ui::t().form.text_inset) } else { 6. });
         let head = |i: u8, label: &'static str, cx: &mut Context<Self>| {
             let icon = (col == i).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()
@@ -3220,7 +3220,7 @@ impl PartStudioView {
                 h_flex()
                     .flex_none()
                     .h(noshape_ui::md(31.))
-                    .px(px(noshape_ui::side_room(6.)))
+                    .px(px(noshape_ui::text_side(6.)))
                     .bg(noshape_ui::role::surface_well())
                     .map(noshape_ui::page_foot)
                     .text_size(noshape_ui::text_step(11.))

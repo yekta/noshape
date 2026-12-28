@@ -490,7 +490,7 @@ impl DrawingEditor {
                 }))
                 .into_any_element()
         }));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.)).child(div().w(noshape_ui::text_width(72.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(72.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         type Act = std::rc::Rc<dyn Fn(&mut DatumDlg)>;
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {

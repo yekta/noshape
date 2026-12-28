@@ -1098,11 +1098,11 @@ impl PartStudioView {
                         .child(field("A", &a_in, noshape_ui::appearance_alpha_width(30.), f_a)),
                 )
                 .child(noshape_ui::appearance_code_row(h_flex().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], noshape_ui::appearance_channel_width(30.), f_ch[0])).child(field("G", &ch[1], noshape_ui::appearance_channel_width(30.), f_ch[1])).child(field("B", &ch[2], noshape_ui::appearance_channel_width(30.), f_ch[2])))
-                .child(noshape_ui::appearance_label(div().h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
+                .child(noshape_ui::appearance_label(div().ml(noshape_ui::text_inset()).h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
                 .child(h_flex().min_h(noshape_ui::md(26.)).flex_none().flex_wrap().pl(noshape_ui::spaced(6.)).children(own_swatches).child(add_own))
                 .when(is_part, |d| {
-                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
-                        .child(div().h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
+                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
+                        .child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
                 .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())))

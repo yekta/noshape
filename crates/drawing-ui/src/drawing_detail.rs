@@ -483,7 +483,7 @@ impl DrawingEditor {
         }
         // Live dom drawing-detail-dialog: 26 px rows, the 12 px label 5 px in,
         // white fields with a `#ddd` underline at the right edge.
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(26.))).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(26.))).pl(noshape_ui::inset(5.)).child(div().ml(noshape_ui::text_inset()).flex_1().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let field = |w: f32| div().w(noshape_ui::text_width(w)).h(noshape_ui::md(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box);
         let check = |id: &'static str, label: &'static str, on: bool, off: bool, f: fn(&mut DetailDlg, bool), cx: &mut Context<Self>| {
             div().h(noshape_ui::md(26.)).flex().items_center().pl(noshape_ui::inset(7.)).when(noshape_ui::floating(), |d| d.px(noshape_ui::spaced(3.))).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {

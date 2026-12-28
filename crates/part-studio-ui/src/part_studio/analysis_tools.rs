@@ -1181,7 +1181,7 @@ impl PartStudioView {
             h_flex()
                 .gap_1()
                 .text_size(noshape_ui::pane_text(12.))
-                .child(div().flex_1().text_color(pal.text_muted).child(label))
+                .child(div().ml(noshape_ui::text_inset()).flex_1().text_color(pal.text_muted).child(label))
                 .child(btn(format!("{id}-m"), "−", -1, cx))
                 .child(div().min_w(noshape_ui::text_width(40.)).flex().justify_center().text_color(pal.text).child(value))
                 .child(btn(format!("{id}-p"), "+", 1, cx))
@@ -1247,7 +1247,7 @@ impl PartStudioView {
         };
         // The new look: a measured value at the end of its name's line, and a number field after its name.
         let value_line = |label: &'static str, value: String| {
-            let line = h_flex().h(px(noshape_ui::t().size.row)).gap(px(noshape_ui::t().space.sm)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text);
+            let line = h_flex().px(noshape_ui::text_inset()).h(px(noshape_ui::t().size.row)).gap(px(noshape_ui::t().space.sm)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text);
             line.child(div().flex_1().text_color(pal.text_muted).child(label)).child(value)
         };
         // Live 10-27 (dom/psui-dihedral-panel.json): Dihedral's rows touch, the field 5 px under the header, Units 5 px
@@ -1564,7 +1564,7 @@ impl PartStudioView {
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
+                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
                 }
                 body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().when(!floating, |d| d.h(noshape_ui::md(27.))).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx).when(floating, |d| d.w_full())));
                 if o.threshold {
@@ -1589,7 +1589,7 @@ impl PartStudioView {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
             let help = crate::ui::help_mark(noshape_ui::role::icon_help_soft());
             body = if floating {
-                body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Scale").child(div().flex_1().child(Slider::new(&t.slider))).child(help))
+                body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(div().ml(noshape_ui::text_inset()).child("Scale")).child(div().flex_1().child(Slider::new(&t.slider))).child(help))
             } else {
                 body.child(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::text_line(23.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Scale"))
                     .child(h_flex().mt(noshape_ui::spaced(7.)).h(noshape_ui::text_line(18.)).pl(noshape_ui::spaced(2.)).child(div().w(noshape_ui::text_width(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help))
@@ -1597,7 +1597,7 @@ impl PartStudioView {
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".
             let label = if kind == ToolKind::CurveSurface { "Comb size" } else { "Scale" };
-            body = body.child(h_flex().gap(px(if floating { noshape_ui::t().space.md } else { 8. })).when(floating, |d| d.h(px(noshape_ui::t().size.row))).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(label).child(div().flex_1().child(Slider::new(&t.slider))));
+            body = body.child(h_flex().gap(px(if floating { noshape_ui::t().space.md } else { 8. })).when(floating, |d| d.h(px(noshape_ui::t().size.row))).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(div().ml(noshape_ui::text_inset()).child(label)).child(div().flex_1().child(Slider::new(&t.slider))));
         }
         // Live (psb 10-19 i): Interference detection's panel is a 600 × 80
         // rect snapped to the viewport's right edge, left = W − 600, top =
