@@ -799,10 +799,10 @@ fn linked_doc(path: std::path::PathBuf, keys: Vec<String>, mv: noshape_store::Mi
 
 impl AssemblyView {
     /// What another document's reference can be brought up to (looked up in the background when the assembly opened).
-    fn newer_reference(&self, key: &str) -> Option<noshape_ops::nested_updates::Newer> {
+    fn newer_reference(&self, key: &str, own: &std::path::Path) -> Option<noshape_ops::nested_updates::Newer> {
         match self.ext_updates.get(key) {
             Some(n) => n.clone(),
-            None => crate::derived::ExternalRef::parse(key).and_then(|r| noshape_ops::nested_updates::newer(&r)),
+            None => crate::derived::ExternalRef::parse(key).and_then(|r| noshape_ops::nested_updates::newer(&r, own)),
         }
     }
 
@@ -843,7 +843,8 @@ impl AssemblyView {
             }
         }
         // Update all goes through a linked assembly that is out of date inside (live hm1227-asm-updnest2).
-        let nested: Vec<Vec<noshape_ops::nested_updates::Newer>> = by_path.iter().map(|(_, keys, _)| if scope.is_some() { Vec::new() } else { keys.iter().filter_map(|k| self.newer_reference(k)).filter(|n| n.version.is_none()).collect() }).collect();
+        let own = self.doc.read(cx).session.path.clone();
+        let nested: Vec<Vec<noshape_ops::nested_updates::Newer>> = by_path.iter().map(|(_, keys, _)| if scope.is_some() { Vec::new() } else { keys.iter().filter_map(|k| self.newer_reference(k, &own)).filter(|n| n.version.is_none()).collect() }).collect();
         let mut inner = Vec::new();
         nested.iter().flatten().for_each(|n| inner_documents(n, &mut inner));
         inner.retain(|i| !by_path.iter().any(|(p, _, mv)| *p == i.path && *mv == i.from));
@@ -915,16 +916,16 @@ impl AssemblyView {
         if make.is_empty() {
             return self.finish_reference_update(m, &VersionsMade::new(), cx);
         }
-        let from = {
+        let (from, own) = {
             let session = &self.doc.read(cx).session;
-            format!("{} · {}", session.name(), session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default())
+            (format!("{} · {}", session.name(), session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default()), session.path.clone())
         };
         if let Some(m) = &mut self.ui.ref_manager {
             m.updating = true;
         }
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let made = cx.background_spawn(async move { make.into_iter().map(|(i, path, tabs)| (i, noshape_ops::nested_updates::make_version(&path, &tabs, &from))).collect::<Vec<_>>() }).await;
+            let made = cx.background_spawn(async move { make.into_iter().map(|(i, path, tabs)| (i, noshape_ops::nested_updates::make_version(&path, &tabs, &from, &own))).collect::<Vec<_>>() }).await;
             let _ = this.update(cx, |this: &mut Self, cx| {
                 let mut done = VersionsMade::new();
                 let mut failed = None;

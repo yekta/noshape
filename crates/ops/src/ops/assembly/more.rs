@@ -1097,6 +1097,7 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let refs: Vec<(String, ExternalRef)> = keys.into_iter().filter_map(|k| ExternalRef::parse(&k).filter(|r| named(&r.path)).map(|r| (k, r))).collect();
     let mut made: Vec<(ExternalRef, String, crate::derived::VersionChoice)> = Vec::new();
     let from = format!("{} · {}", od.session.name(), od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_default());
+    let own = od.session.path.clone();
     for (k, r) in refs.clone() {
         let Ok(info) = crate::derived::external_doc_info(&r.path) else { continue };
         let versions: Vec<_> = info.versions.iter().filter(|v| v.label != "Current state").collect();
@@ -1115,9 +1116,9 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         };
         let together = |x: &ExternalRef| x.path == r.path && x.microversion == r.microversion;
         // A linked assembly out of date inside: a new version of its document.
-        if version.is_none() && !made.iter().any(|(x, ..)| together(x)) && refs.iter().any(|(_, x)| together(x) && crate::nested_updates::newer(x).is_some_and(|n| n.version.is_none())) {
+        if version.is_none() && !made.iter().any(|(x, ..)| together(x)) && refs.iter().any(|(_, x)| together(x) && crate::nested_updates::newer(x, &own).is_some_and(|n| n.version.is_none())) {
             let tabs: Vec<String> = refs.iter().filter(|(_, x)| together(x)).map(|(_, x)| x.tab.clone()).collect();
-            let v = crate::nested_updates::make_version(&r.path, &tabs, &from).map_err(|e| OpError::invalid(format!("{} could not be updated: {e:#}", info.name)))?;
+            let v = crate::nested_updates::make_version(&r.path, &tabs, &from, &own).map_err(|e| OpError::invalid(format!("{} could not be updated: {e:#}", info.name)))?;
             made.push((r.clone(), info.name.clone(), v));
         }
         let to = made.iter().find(|(x, ..)| together(x)).map_or(to, |(_, _, v)| v);

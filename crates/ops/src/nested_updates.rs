@@ -31,9 +31,10 @@ pub struct Inside {
     pub newer: Newer,
 }
 
-/// What reference `r` can be brought up to, if it is out of date.
-pub fn newer(r: &ExternalRef) -> Option<Newer> {
-    newer_in(r, &mut Vec::new())
+/// What reference `r` of the document at `own` can be brought up to, if it is out of date. No version is made of `own`
+/// itself: its versions, used by it or by a linked document, have only their newer ones.
+pub fn newer(r: &ExternalRef, own: &Path) -> Option<Newer> {
+    newer_in(r, &mut vec![own.to_path_buf()])
 }
 
 fn newer_in(r: &ExternalRef, trail: &mut Vec<PathBuf>) -> Option<Newer> {
@@ -114,9 +115,9 @@ fn outdated_in(doc: &Document, tab: &str, trail: &mut Vec<PathBuf>) -> Vec<Insid
 
 /// Brings the references of the assemblies `tabs` of the document at `path` up to date in its workspace, and makes a
 /// version of it that says so, `from` being the assembly the update was asked in. The version holds the workspace as it
-/// stands, a change that was in no version too (live hm1228-asm-updown).
-pub fn make_version(path: &Path, tabs: &[String], from: &str) -> anyhow::Result<VersionChoice> {
-    make_in(path, tabs, from, &mut Vec::new())
+/// stands, a change that was in no version too (live hm1228-asm-updown). `own` is the asking document's file.
+pub fn make_version(path: &Path, tabs: &[String], from: &str, own: &Path) -> anyhow::Result<VersionChoice> {
+    make_in(path, tabs, from, &mut vec![own.to_path_buf()])
 }
 
 fn make_in(path: &Path, tabs: &[String], from: &str, trail: &mut Vec<PathBuf>) -> anyhow::Result<VersionChoice> {
