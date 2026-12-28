@@ -140,9 +140,9 @@ impl DrawingEditor {
         // Other documents: the opened document's Part Studios at its version.
         if self.chooser.other {
             let Some(d) = &self.chooser.other_doc else { return Vec::new() };
-            return d.tabs.iter().filter(|t| !t.2).filter_map(|t| Some(SourceKey { version: Some(d.key(t.0)?.0), ..SourceKey::studio(t.0) })).collect();
+            return d.tabs.iter().filter(|t| !t.2 && d.key(t.0).is_some()).map(|t| self.chooser_key(t.0)).collect();
         }
-        self.doc.read(cx).session.doc.ordered_tabs().into_iter().filter(|t| matches!(t.content, TabContent::PartStudio(_))).map(|t| SourceKey::studio(t.id)).collect()
+        self.doc.read(cx).session.doc.ordered_tabs().into_iter().filter(|t| matches!(t.content, TabContent::PartStudio(_))).map(|t| self.chooser_key(t.id)).collect()
     }
 
     /// Other documents: a Part Studio (or one of its parts) or an assembly

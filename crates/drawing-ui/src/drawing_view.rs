@@ -364,7 +364,7 @@ pub struct DrawingEditor {
     pub(crate) regenerating: HashSet<SourceKey>,
     /// Sources that couldn't be resolved (a deleted display state): retried
     /// only on Update.
-    failed_sources: HashSet<SourceKey>,
+    pub(crate) failed_sources: HashSet<SourceKey>,
     /// Change configuration…: the views that keep their model's place once its new geometry is in.
     pub(crate) held: noshape_model::drawing::HeldViews,
     /// The current sheet is an imported DWG / DXF's model space: its
