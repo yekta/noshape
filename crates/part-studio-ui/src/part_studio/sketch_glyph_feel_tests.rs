@@ -985,6 +985,54 @@ fn show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out(cx: &mu
     assert!((centre - want).length() <= 1.5, "the arc's row centred 20 px out from its middle: {centre:?}, want {want:?} ({row:?})");
 }
 
+/// Live2 hm1225-slottiles2 (Show constraints on): a slot's Tangents and Offsets stand inside its caps, the row of two 30 px
+/// in from the cap's middle on a level slot, the row of five 60 px.
+#[gpui::test]
+fn a_slots_tiles_stand_inside_its_caps(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-slot-caps", Tool::Line);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (800., 300.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Slot, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (600., 300.));
+    click(cx, window, &view, (600., 260.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let ed = v.sketch.as_mut().expect("sketch mode");
+            ed.set_show_constraints(true);
+            ed.selection.clear();
+            ed.cursor = None;
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let mut rows: Vec<(usize, f64, f64)> = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let data = v.sketch_data(cx).unwrap();
+        let on_screen = |p: DVec2| v.viewport.read(cx).project(ed.frame.to_world(p)).unwrap();
+        data.sketch
+            .entities()
+            .filter_map(|e| {
+                let noshape_sketch::Curve2::Arc { center, radius, start_angle, end_angle } = data.sketch.curve(e.id)? else { return None };
+                let middle = on_screen(center + DVec2::from_angle((start_angle + end_angle) / 2.0) * radius);
+                let inwards = (on_screen(center) - middle).normalize();
+                let row: Vec<DVec2> = v.ui.glyph_boxes.iter().filter(|b| b.1 == e.id).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0)).collect();
+                let centre = row.iter().copied().sum::<DVec2>() / row.len() as f64 - middle;
+                Some((row.len(), centre.dot(inwards), centre.perp_dot(inwards)))
+            })
+            .collect()
+    });
+    rows.sort_by_key(|r| r.0);
+    assert_eq!(rows.iter().map(|r| r.0).collect::<Vec<_>>(), [2, 5], "two Tangents, and two with the three Offsets: {rows:?}");
+    assert!((rows[0].1 - 30.0).abs() <= 1.5 && (rows[1].1 - 60.0).abs() <= 1.5 && rows.iter().all(|r| r.2.abs() <= 1.5), "inside the caps: {rows:?}");
+}
+
 /// Live2 sc183-arc-hover-1211 (Show constraints off): a hovered arc's row sits ~39 px above the pointer where
 /// the hover began, clear of the arc, so a press 5 px from its middle drags the arc (live sc183-fillet-drag-arc s37).
 #[gpui::test]

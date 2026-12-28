@@ -8016,6 +8016,13 @@ impl PartStudioView {
             let len = (dx * dx + dy * dy).sqrt();
             (len >= 1e-3).then(|| (-dy / len, dx / len))
         };
+        // (A slot's cap is the first of two Tangents, to its sides.)
+        let mut cap_tangents: HashMap<noshape_sketch::EntityId, usize> = HashMap::new();
+        for c in data.sketch.constraints().filter(|_| show_all) {
+            if let noshape_sketch::ConstraintKind::Tangent { a, .. } = c.kind {
+                *cap_tangents.entry(a).or_default() += 1;
+            }
+        }
         let mut per_entity: HashMap<u32, usize> = HashMap::new();
         let mut boxes = Vec::new();
         // Selected points' rows in the order they were picked: a later one whose spot is taken moves (below).
@@ -8139,7 +8146,10 @@ impl PartStudioView {
                         let Some((ox, oy)) = project(center) else { continue };
                         let (ux, uy) = (x - ox, y - oy);
                         let len = (ux * ux + uy * uy).sqrt().max(1e-3);
-                        (x + ux / len * 20.0, y + uy / len * 20.0, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
+                        // A slot's cap has its row on the inside, a longer one further in where it runs along the radius
+                        // (live2 hm1225-slottiles2: 28.6 to 60.9 px).
+                        let off = if cap_tangents.get(&g.entity) == Some(&2) { -(10.0 + 10.0 * n * (ux / len).abs() + 10.0 * (uy / len).abs()) } else { 20.0 };
+                        (x + ux / len * off, y + uy / len * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
                     } else {
                         (x, y, 6.0 + 22.0 * kf, 6.0)
                     }
