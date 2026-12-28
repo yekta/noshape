@@ -1132,6 +1132,19 @@ fn a_spline_tighter_than_the_wall_shells() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 11349.74).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
+/// The same arch turned a quarter: its extrusion runs along X but for rounding (6e-17), where OCCT took the wall's endless
+/// surface for a plane and joined it with the flat wall beside it (patches/occt/0058).
+#[test]
+fn a_quarter_turned_spline_shells_the_same() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let turned = read_brep(&dir.join("smooth-spline-arch.brep")).unwrap().transformed(&Transform::Rotate { origin: DVec3::ZERO, axis: DVec3::Y, angle: std::f64::consts::FRAC_PI_2 }).unwrap();
+    let foot = faces_where(&turned, |c| c.y.abs() < 1e-9);
+    for (wall, volume) in [(2e-3, 11349.74), (3e-3, 16168.42)] {
+        let r = shell_solid(&turned, &foot, wall, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid() && (vol(&r) * 1e9 - volume).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+    }
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right;

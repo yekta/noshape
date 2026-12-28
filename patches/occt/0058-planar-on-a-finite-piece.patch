@@ -1,0 +1,30 @@
+noshape (patch 0058): whether an endless surface is a plane is asked on a finite piece of it. The offset of an extruded
+curve has no ends along the extrusion; its points at 2e100 gave a plane at 1e80 where the direction is off an axis by
+rounding only (a quarter turn's 6e-17), so faces that aren't flat were joined (SHELL-QUARTER-TURNED-SPLINE).
+--- a/src/ModelingData/TKGeomBase/GeomLib/GeomLib_IsPlanarSurface.cxx
++++ b/src/ModelingData/TKGeomBase/GeomLib/GeomLib_IsPlanarSurface.cxx
+@@ -29,6 +29,7 @@
+ #include <gp_Pnt.hxx>
+ #include <NCollection_Array1.hxx>
+ #include <NCollection_HArray1.hxx>
++#include <Precision.hxx>
+ 
+ static bool Controle(const NCollection_Array1<gp_Pnt>& Poles,
+                      const double                      Tol,
+@@ -253,6 +254,16 @@
+       NbV = 8 + 3 * AS.NbVIntervals(GeomAbs_CN);
+       double Umin, Umax, Vmin, Vmax, du, dv, U, V;
+       S->Bounds(Umin, Umax, Vmin, Vmax);
++      // An endless surface (the offset of an extruded curve) is asked on a finite piece: points at 2e100 tell nothing.
++      const auto aFinite = [](double& theFirst, double& theLast) {
++        const bool isNoStart = Precision::IsInfinite(theFirst), isNoEnd = Precision::IsInfinite(theLast);
++        if (isNoStart)
++          theFirst = isNoEnd ? -1. : theLast - 2.;
++        if (isNoEnd)
++          theLast = theFirst + 2.;
++      };
++      aFinite(Umin, Umax);
++      aFinite(Vmin, Vmax);
+       du = (Umax - Umin) / (NbU - 1);
+       dv = (Vmax - Vmin) / (NbV - 1);
+       NCollection_Array1<gp_Pnt> Pnts(1, NbU * NbV);
