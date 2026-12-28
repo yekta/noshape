@@ -1090,11 +1090,11 @@ fn a_shell_from_its_faces_sheets_has_no_edge_inside_a_face() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 10391.57).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
-/// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate; tests/data/shell/hollows), each opened
+/// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right.
 #[test]
-#[ignore = "T2: some 500 Shells"]
+#[ignore = "T2: some 1,000 Shells"]
 fn made_up_shells_keep_their_hollows() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
     let table = std::fs::read_to_string(dir.join("expected.tsv")).unwrap_or_default();
@@ -1135,7 +1135,7 @@ fn made_up_shells_keep_their_hollows() {
     });
     let wrong = wrong.into_inner().unwrap();
     println!("HOLLOWS {} Shells, {wrong} not as expected", cases.len());
-    assert!(cases.len() >= 500 && expected.len() == cases.len() && wrong == 0);
+    assert!(cases.len() >= 1000 && expected.len() == cases.len() && wrong == 0);
 }
 
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
