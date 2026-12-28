@@ -1243,6 +1243,31 @@ fn a_midpoint_clicked_with_a_face_selected_joins_it(cx: &mut TestAppContext) {
     assert_eq!(rows.last().copied(), Some("Add appearance to face…"), "{rows:?}");
 }
 
+// Live hm1228-appsel s48: Extrude 1 selected in the list, a face right-clicked: "Add appearance to 2 selections…"; with a
+// sketch selected too (-appsel3 s15-18) its own row comes before.
+#[gpui::test]
+fn a_faces_appearance_row_counts_the_selected_features(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "ps-face-with-features");
+    let p = m.screen(cx, FACE);
+    let id = |cx: &mut TestAppContext, name: &str| cx.update(|cx| m.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == name).map(|f| f.id))).unwrap();
+    let (sketch, extrude) = (id(cx, "Sketch 2"), id(cx, "Extrude 1"));
+    let mut seen = Vec::new();
+    for features in [vec![], vec![extrude], vec![sketch, extrude]] {
+        m.view.update(cx, |v, _| v.selected_features = features);
+        approach(cx, &m, p);
+        m.pointer.right_click(cx, &m.view, p);
+        let rows = cx.update(|cx| m.view.read(cx).context_menu.as_ref().map(|(_, menu, _)| menu.read(cx).labels()).unwrap_or_default());
+        seen.push(rows.into_iter().filter(|r| r.contains("appearance")).collect::<Vec<_>>());
+        m.view.update(cx, |v, cx| v.close_context_menu(cx));
+    }
+    assert_eq!(seen, [
+        vec!["Edit appearance for Part 1…", "Add appearance to face…"],
+        vec!["Edit appearance for Part 1…", "Add appearance to 2 selections…"],
+        vec!["Edit appearance for Part 1…", "Edit sketch appearance…", "Add appearance to 2 selections…"],
+    ]);
+}
+
 // Sketch 2 (on Top) edited, a right-click on Top's square where nothing else is (live qa walk 5 b-rclick-75-40,
 // ctx-menus-1117 sk-empty and sk-tool-line-active, Add comment left out; qa MENU-SK-SKETCH-PLANE): unlit at rest, it
 // gives the Top plane's menu and is lit while that is open; with the Line tool, Escape line first.
