@@ -644,7 +644,7 @@ fn slow_event(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<Pa
     .unwrap();
 }
 
-fn on_view<R>(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, f: impl FnOnce(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>) -> R) -> R {
+fn on_view<R>(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, f: impl FnOnce(&mut PartStudioView, &mut Window, &mut gpui_kit::Context<PartStudioView>) -> R) -> R {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| f(v, w, cx))).unwrap()
 }
 
