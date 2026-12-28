@@ -300,13 +300,19 @@ pub struct DraftHistory {
     dragging: bool,
     /// The next change is editing logic following the last step (live: part of it, not a step of its own).
     absorb: bool,
+    /// Edits of the document made among the steps (planes hidden in a sketch): how many steps were before each, and
+    /// for those undone how many were left to redo.
+    doc_steps: Vec<usize>,
+    doc_undone: Vec<usize>,
+    /// Such an edit is being undone or redone: the document's reload keeps the dialog.
+    reloading: bool,
 }
 
 impl DraftHistory {
     const LIMIT: usize = 200;
 
     pub fn new(f: &Feature) -> Self {
-        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false }
+        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false, doc_steps: Vec::new(), doc_undone: Vec::new(), reloading: false }
     }
 
     /// `f` as the state the history starts from (not a step: a spline from before handle arms given them on entry).
@@ -322,11 +328,43 @@ impl DraftHistory {
         if *current != self.last {
             return;
         }
-        self.undo.push(current.clone());
+        self.push_step(current.clone());
+    }
+
+    /// `prev` as the newest step to undo.
+    fn push_step(&mut self, prev: Feature) {
+        self.undo.push(prev);
         if self.undo.len() > Self::LIMIT {
             self.undo.remove(0);
+            self.doc_steps.iter_mut().for_each(|n| *n = n.saturating_sub(1));
         }
         self.redo.clear();
+        self.doc_undone.clear();
+    }
+
+    /// The document was edited beside the draft: a step in its place among the draft's (live2 hm1226-ptvert2 s42, s64:
+    /// the planes hidden with P in a sketch turn Redo off, and the next Undo shows them again, the sketch untouched).
+    pub fn doc_step(&mut self, current: &Feature) {
+        self.checkpoint(current);
+        self.doc_steps.push(self.undo.len());
+        self.redo.clear();
+        self.doc_undone.clear();
+    }
+
+    /// Whether the next Undo (or Redo) is the document's edit; it counts as done.
+    fn take_doc_step(&mut self, redo: bool, current: &Feature) -> bool {
+        if !redo && !self.doc_steps.is_empty() {
+            self.checkpoint(current);
+        }
+        let (from, to, left, other) = match redo {
+            true => (&mut self.doc_undone, &mut self.doc_steps, self.redo.len(), self.undo.len()),
+            false => (&mut self.doc_steps, &mut self.doc_undone, self.undo.len(), self.redo.len()),
+        };
+        let taken = from.pop_if(|n| *n == left).is_some();
+        if taken {
+            to.push(other);
+        }
+        taken
     }
 
     /// The last step becomes two: the first undo takes it back and Undo stays on, the second changes nothing (live
@@ -364,11 +402,7 @@ impl DraftHistory {
             return false;
         }
         let prev = std::mem::replace(&mut self.last, current.clone());
-        self.undo.push(prev);
-        if self.undo.len() > Self::LIMIT {
-            self.undo.remove(0);
-        }
-        self.redo.clear();
+        self.push_step(prev);
         true
     }
 
@@ -400,7 +434,7 @@ impl DraftHistory {
     /// (Undo, Redo) would do something; a held drag turns Undo on only at its release (live
     /// sk37-fillet-free-rect-then-drag s49).
     pub fn can(&self) -> (bool, bool) {
-        (!self.undo.is_empty(), !self.redo.is_empty())
+        (!self.undo.is_empty() || !self.doc_steps.is_empty(), !self.redo.is_empty() || !self.doc_undone.is_empty())
     }
 }
 
@@ -699,7 +733,9 @@ impl PartStudioView {
                     this.schedule_regen(window, cx)
                 }
                 DocEvent::Reloaded => {
-                    this.cancel_edit(window, cx);
+                    if !this.edit.as_mut().is_some_and(|e| std::mem::take(&mut e.history.reloading)) {
+                        this.cancel_edit(window, cx);
+                    }
                     this.store_undone_changes(cx);
                     this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
@@ -3204,6 +3240,15 @@ impl PartStudioView {
     /// Ctrl+Z / Ctrl+Y while a feature dialog (or sketch) is open.
     fn draft_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.end_sketch_solve(window, cx);
+        if let Some(e) = &mut self.edit
+            && e.history.take_doc_step(redo, &e.dialog.read(cx).feature)
+        {
+            let tops = self.doc.read(cx).session.undo_tops();
+            self.doc.update(cx, |d, cx| if redo { d.redo(cx) } else { d.undo(cx) });
+            e.history.reloading = self.doc.read(cx).session.undo_tops() != tops;
+            cx.notify();
+            return;
+        }
         // Nothing of the draft's own to undo, but a Configure since the dialog opened: that comes off.
         if !redo && !self.draft_history_state().0 && self.doc_edited_in_dialog(cx) {
             self.doc.update(cx, |d, cx| d.undo(cx));

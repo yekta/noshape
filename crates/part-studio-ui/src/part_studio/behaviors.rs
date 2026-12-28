@@ -3397,9 +3397,16 @@ impl PartStudioView {
         if t.is_empty() {
             return;
         }
+        let undo_top = self.doc.read(cx).session.undo_tops().0;
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, noshape_ops::studio::visibility_description(hidden), cx, |ps| noshape_ops::studio::set_visibility(ps, &t, hidden));
         });
+        if self.sketch.is_some()
+            && self.doc.read(cx).session.undo_tops().0 != undo_top
+            && let Some(e) = &mut self.edit
+        {
+            e.history.doc_step(&e.dialog.read(cx).feature);
+        }
         // Hidden parts leave the selection (live hide-two-parts-selected: none selected after Hide).
         if hidden {
             let kept: Vec<bool> = self.selection.iter().map(|r| self.body_of(r).is_none_or(|b| !t.bodies.contains(&b))).collect();

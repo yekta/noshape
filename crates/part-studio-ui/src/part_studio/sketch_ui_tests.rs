@@ -410,6 +410,42 @@ fn sketch_undo_and_redo_follow_its_history(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (true, false));
 }
 
+/// Live2 hm1226-ptvert2 s42 and s64: the planes hidden with P in a sketch are a step in its undo order: Redo goes off, the
+/// next Undo shows them again and leaves the drawing, the one after takes back the line.
+#[gpui::test]
+fn planes_hidden_in_a_sketch_are_a_step_of_its_undo(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-undo-planes", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    keys(cx, window, &["escape", "escape"]);
+    let state = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let lines = v.sketch_data(cx).map(|d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count());
+            let stored = v.studio(cx).map(|s| s.hidden_defaults.len());
+            (lines, stored, v.display.planes.iter().filter(|p| p.hidden).count(), v.draft_history_state())
+        })
+    };
+    let step = |cx: &mut TestAppContext, redo: bool| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(redo, w, cx))).unwrap();
+    step(cx, false);
+    step(cx, true);
+    step(cx, false);
+    assert_eq!(state(cx), (Some(0), Some(0), 0, (false, true)), "the line undone");
+    step(cx, true);
+    cx.update(|cx| view.update(cx, |v, cx| v.toggle_default_planes(cx)));
+    let hidden = (Some(1), Some(3), 3, (true, false));
+    assert_eq!(state(cx), hidden, "the planes hidden");
+    step(cx, false);
+    assert_eq!(state(cx), (Some(1), Some(0), 0, (true, true)), "the first Undo shows the planes, the line stays");
+    step(cx, true);
+    assert_eq!(state(cx), hidden, "Redo hides them");
+    step(cx, false);
+    step(cx, false);
+    assert_eq!(state(cx), (Some(0), Some(0), 0, (false, true)), "the second Undo takes the line");
+}
+
 /// Live2 hm1219-hooksnap s608-s617: three selected read no length; once Undo takes a step back under them, their curves'
 /// total.
 #[gpui::test]
