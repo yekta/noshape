@@ -984,6 +984,61 @@ fn a_chamfers_end_has_two_tiles(cx: &mut TestAppContext) {
     assert!(tiles.len() == 2 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
 }
 
+/// `build`'s sketch with Show constraints on, no tool and the pointer away: the middle of the row of tiles on the curve
+/// `build` returns, from the curve's middle in px, how many tiles it has, and whether a press at that middle is a tile's.
+fn row_by_a_curve(cx: &mut TestAppContext, name: &str, build: impl FnOnce(&mut noshape_sketch::Sketch) -> noshape_sketch::EntityId) -> (DVec2, usize, bool) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, name, Tool::Select);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| vp.camera.set_view(noshape_render::StandardView::Top));
+    let curve = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| build(&mut data.sketch)))).expect("in a sketch");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().unwrap();
+        ed.set_show_constraints(true);
+        ed.cursor = None;
+        cx.notify();
+    }));
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let middle = match data.sketch.curve(curve).unwrap() {
+            noshape_sketch::Curve2::Line { a, b } => (a + b) / 2.0,
+            noshape_sketch::Curve2::Arc { center, radius, start_angle, end_angle } => center + DVec2::from_angle((start_angle + end_angle) / 2.0) * radius,
+            other => panic!("a line or an arc: {other:?}"),
+        };
+        let at = v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.to_world(middle)).unwrap();
+        let tiles: Vec<DVec2> = v.ui.glyph_boxes.iter().filter(|b| b.1 == curve).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect();
+        let row = tiles.iter().copied().sum::<DVec2>() / tiles.len() as f64;
+        (row, tiles.len(), v.glyph_margin_under(at, None).is_some())
+    })
+}
+
+/// Live2 hm1224-ses-arcprofile s170 (both takes, Show constraints on): an arc's rim pressed at its middle, where it faces
+/// right with two tiles, is the arc's: the row stands clear of it, as live's rows on a slot's caps do (hm1225-slottiles2). A
+/// lone tile by a slanted arc is 24 px off (constraint-glyphs-1209, its Tangent at (17, -17)).
+#[gpui::test]
+fn an_arcs_row_of_tiles_leaves_its_rim_to_a_press(cx: &mut TestAppContext) {
+    let arc = |angle: f64, two: bool| {
+        move |sk: &mut noshape_sketch::Sketch| {
+            let on = |turn: f64| DVec2::from_angle(angle + turn) * 0.02;
+            let arc = sk.add_arc(DVec2::ZERO, on(-1.0), on(1.0));
+            sk.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: arc }).unwrap();
+            if two {
+                let circle = sk.add_circle(DVec2::new(-0.03, 0.0), 0.02);
+                sk.add_constraint(noshape_sketch::ConstraintKind::Equal { a: arc, b: circle }).unwrap();
+            }
+            arc
+        }
+    };
+    let quarter = std::f64::consts::FRAC_PI_4;
+    for (name, angle, two, want) in [("right", 0.0, true, DVec2::new(30.0, 0.0)), ("up", 2.0 * quarter, true, DVec2::new(0.0, -20.0)), ("slanted", quarter, false, DVec2::new(17.0, -17.0))] {
+        let (row, tiles, on_rim) = row_by_a_curve(cx, &format!("glyph-arc-row-{name}"), arc(angle, two));
+        assert_eq!(tiles, 1 + usize::from(two), "{name}");
+        assert!((row - want).length() < 1.5, "{name}: the row's middle {row:?}, want {want:?}");
+        assert!(!on_rim, "{name}: the rim's middle is the arc's");
+    }
+}
+
 /// Live2 hm1225-rare-edit s115 (both takes, Show constraints on), hm1228-sk-chamfertiles: a sketch chamfer's corner is
 /// three points tied by Coincidents, one strip of five tiles; a press on the chamfer line 10 px left of and 8 px above it takes the line.
 #[gpui::test]

@@ -373,6 +373,12 @@ fn constraint_glyph_colors(conflict: bool, external: bool, selected: bool, hover
     (look.fill, look.ink)
 }
 
+/// How far the middle of a curve's row of `n` constraint tiles stands from the curve, `(nx, ny)` the way there: at least
+/// 10 px between them at any count (live constraint-glyphs-1209, live2 hm1225-slottiles2: 23.5 to 60.9 px, to 0.1).
+fn row_off(n: f32, nx: f32, ny: f32) -> f32 {
+    10.0 + 10.0 * n * nx.abs() + 10.0 * ny.abs()
+}
+
 /// The box of a constraint's tile.
 fn tile_box<T: Styled>(tile: T, look: &view_look::TileLook) -> T {
     let tile = tile.bg(gpui_kit::rgb_static(look.fill)).rounded(px(look.radius));
@@ -8121,9 +8127,8 @@ impl PartStudioView {
                         // on the other side, above a horizontal line (live 1938).
                         // (A row shown for its hovered line keeps its place when one of its glyphs is selected.)
                         let hover_only = !show_all && (!ed.selection.contains(&g.entity) || line_or_arc(g.entity)) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
-                        // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
-                        // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
-                        let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
+                        // (Live te150h-c7-glyphs still, te151-trim-end-hover trim.)
+                        let off = if hover_only { -39.0 } else { row_off(1.0, nx, ny) };
                         // Walked onto, a level or upright line's row goes beside the pointer's last move: down onto it
                         // left, up right, along it above (live2 hm1222-glyphrow; an upright one hm1217-recttile2-r s45;
                         // a slanted one's and a jump's aren't settled).
@@ -8165,15 +8170,14 @@ impl PartStudioView {
                         side_leader = kf == 0.0;
                         (x, y, -29.0 - 22.0 * (*slots - 1.0) + 22.0 * kf, -9.0)
                     } else if let (true, Some(noshape_sketch::Curve2::Arc { center, .. })) = (show_all, data.sketch.curve(g.entity)) {
-                        // Show constraints on, an arc's row is centred 20 px out from its middle along the radius
-                        // (live constraint-glyphs-1209).
+                        // Show constraints on, an arc's row stands out from its middle along the radius.
                         let Some((ox, oy)) = project(center) else { continue };
                         let (ux, uy) = (x - ox, y - oy);
                         let len = (ux * ux + uy * uy).sqrt().max(1e-3);
-                        // A slot's cap has its row on the inside, a longer one further in where it runs along the radius
-                        // (live2 hm1225-slottiles2: 28.6 to 60.9 px).
-                        let off = if cap_tangents.get(&g.entity) == Some(&2) { -(10.0 + 10.0 * n * (ux / len).abs() + 10.0 * (uy / len).abs()) } else { 20.0 };
-                        (x + ux / len * off, y + uy / len * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
+                        // (A slot's cap has its row on the inside: live2 hm1225-slottiles2.)
+                        let (ux, uy) = (ux / len, uy / len);
+                        let off = if cap_tangents.get(&g.entity) == Some(&2) { -row_off(n, ux, uy) } else { row_off(n, ux, uy) };
+                        (x + ux * off, y + uy * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
                     } else {
                         (x, y, 6.0 + 22.0 * kf, 6.0)
                     }
