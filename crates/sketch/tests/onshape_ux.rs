@@ -2484,6 +2484,27 @@ fn a_mirrored_profiles_pulls_are_lives() {
     }
 }
 
+/// Live2 hm1224-ses-arcprofile s175 (two takes): the mirrored profile's bottom pulled by its plain end: its fillet goes
+/// along, the upper one stays, which puts the free arc between them. Ours kept the lower fillet's x and swung the arc 10 mm.
+#[test]
+fn a_profiles_bottom_pulled_by_its_end_takes_its_fillet_along() {
+    let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for (what, (mut sk, [_, _, b, ..])) in [("plain", arc_closed_profile(false)), ("mirrored", mirrored_arc_closed_profile())] {
+        let centre = |sk: &Sketch, near: DVec2| sk.entities().filter_map(|e| if let Geometry::Arc { center, .. } = e.geometry { Some(center) } else { None })
+            .min_by(|p, q| sk.point(*p).unwrap().distance(near).total_cmp(&sk.point(*q).unwrap().distance(near))).unwrap();
+        let on = [v(-88.5181, -34.8107), v(-88.5181, 5.0712), v(-76.8614, -14.8697)].map(|at| centre(&sk, at));
+        let (from, to) = (sk.point(b).unwrap(), v(-13.7683, -45.8483));
+        assert!(sk.begin_drag(&[(DragHandle::Point(b), from)]));
+        for i in 1..=20 {
+            assert!(sk.drag(&[(DragHandle::Point(b), from.lerp(to, f64::from(i) / 20.0))]).drag_solved, "{what}: step {i}");
+        }
+        for (p, live) in on.into_iter().chain([b]).zip([v(-83.0654, -40.8483), v(-88.5181, 5.0712), v(-75.7909, -16.7010), to]) {
+            let at = sk.point(p).unwrap();
+            assert!(at.distance(live) < 5e-5, "{what}: {:.4}, live {:.4}", at * 1e3, live * 1e3);
+        }
+    }
+}
+
 /// Live2 hm1224-dimown-radius s486 and s510: an arc with a Radius of its own dragged by its rim goes along whole, and
 /// each end straight onto the moved circle. Ours carried the ends along with the centre, 1.5 mm off.
 #[test]

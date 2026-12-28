@@ -152,6 +152,8 @@ pub struct SolveOptions {
     pub constructive: bool,
     /// Constraints left out of the solve: a drag's in a component its shape doesn't hold ([`Sketch::drag`]).
     pub unheld: Vec<ConstraintId>,
+    /// Single equations left out: the n-th of a constraint's, the others staying.
+    pub spare: Vec<(ConstraintId, u32)>,
     /// The solution nearest the start (in the weighted metric), not the first the steps reach: a drag's held points.
     pub least_change: bool,
     /// Widths of slots round paths with an arc: new values that don't solve in one go are walked to.
@@ -160,7 +162,7 @@ pub struct SolveOptions {
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), least_change: false, widths: Vec::new() }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new() }
     }
 }
 
@@ -175,12 +177,40 @@ pub enum DragHandle {
     Entity { id: EntityId, grab: DVec2 },
 }
 
+/// What a drag's solves leave out ([`SolveOptions::unheld`], [`SolveOptions::spare`]).
+#[derive(Clone, Debug, Default)]
+struct LeftOut {
+    unheld: Vec<ConstraintId>,
+    spare: Vec<(ConstraintId, u32)>,
+}
+
+impl LeftOut {
+    fn of(opts: &SolveOptions) -> LeftOut {
+        LeftOut { unheld: opts.unheld.clone(), spare: opts.spare.clone() }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.unheld.is_empty() && self.spare.is_empty()
+    }
+
+    fn names(&self, c: &ConstraintId) -> bool {
+        self.unheld.contains(c) || self.spare.iter().any(|(s, _)| s == c)
+    }
+
+    /// A drag step's solve without them.
+    fn options(&self) -> SolveOptions {
+        SolveOptions { analyze: false, max_iterations: 8, unheld: self.unheld.clone(), spare: self.spare.clone(), ..SolveOptions::default() }
+    }
+}
+
 /// Cached result of a DOF analysis.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Analysis {
     pub dof: usize,
     pub states: IndexMap<EntityId, ConstraintState>,
     pub redundant: Vec<ConstraintId>,
+    /// Where only some equations of a redundant constraint follow from the rest: those ones.
+    pub spare: Vec<(ConstraintId, u32)>,
     /// The solve's over-defining constraints when it was analysed (a redundant driving dimension's set): a later solve
     /// that reuses this analysis reports them too (live2 ev1214-session-sketch-over-constrained s84: a drag of an
     /// over-defined sketch keeps "Sketch could not be solved.").
@@ -482,7 +512,7 @@ fn alias_pair(sk: &Sketch, kind: &ConstraintKind) -> Option<(EntityId, EntityId)
 }
 
 impl System {
-    fn build(sk: &Sketch, excluded: &HashSet<ConstraintId>, drag: &[DragTarget]) -> System {
+    fn build(sk: &Sketch, excluded: &HashSet<ConstraintId>, spare: &[(ConstraintId, u32)], drag: &[DragTarget]) -> System {
         let p = Params::build(sk);
         let n = p.values.len();
         let mut sys = System {
@@ -563,7 +593,7 @@ impl System {
             if res.is_ok() {
                 let mut rows = sys.eqs.split_off(before);
                 rows.retain(|e| reflection(e).is_none_or(|k| reflections.insert(k)));
-                sys.eqs.extend(rows);
+                sys.eqs.extend(rows.into_iter().enumerate().filter(|(n, _)| !spare.contains(&(c.id, *n as u32))).map(|(_, e)| e));
             }
             match res {
                 Ok(()) => {
@@ -1213,7 +1243,7 @@ fn dedup_sorted(mut v: Vec<ConstraintId>) -> Vec<ConstraintId> {
 /// Moves only `opts.light` (with its points, less `opts.still`), every
 /// other parameter held; true (and written back) when that solves.
 pub(crate) fn solve_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) -> bool {
-    let mut sys = System::build(sk, &opts.unheld.iter().copied().collect(), drag);
+    let mut sys = System::build(sk, &opts.unheld.iter().copied().collect(), &opts.spare, drag);
     for i in sys.still_reps(sk, opts) {
         sys.p.fixed[i] = true;
     }
@@ -1279,7 +1309,7 @@ fn run_weighted(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget], allow
     let mut conflicting: Vec<ConstraintId> = Vec::new();
     let mut attempt = 0;
     loop {
-        let mut sys = System::build(sk, &excluded, drag);
+        let mut sys = System::build(sk, &excluded, &opts.spare, drag);
         if !opts.light.is_empty() {
             sys.weigh_still(sk, opts);
         }
@@ -1571,6 +1601,7 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
     let mut dof = 0usize;
     let mut redundant: Vec<ConstraintId> = sys.alias_redundant.clone();
     redundant.extend(out.const_redundant.iter().copied());
+    let mut spare_eqs: HashSet<u32> = HashSet::new();
     let mut collapsed: Option<bool> = None;
     // Live (behaviours "sketch snapping and hover" and live2's colours, 11-13): a line or an arc is coloured by its own
     // geometry (the infinite line; the arc's circle), its points apart: one whose free ends only slide along it is fully
@@ -1624,9 +1655,11 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
         for ri in a.redundant_rows {
             if let Src::Constraint(c) = sys.src[eqs[ri] as usize] {
                 redundant.push(c);
+                spare_eqs.insert(eqs[ri]);
             }
         }
     }
+    let spare = partly_spare(sys, out, spare_eqs);
     // unconstrained free parameters
     let mut param_free = vec![false; np];
     for (i, pf) in param_free.iter_mut().enumerate() {
@@ -1679,7 +1712,23 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
         states.insert(e.id, st);
     }
     sk.copies_take_states(&mut states);
-    Analysis { dof, states, redundant: dedup_sorted(redundant), over: Vec::new() }
+    Analysis { dof, states, redundant: dedup_sorted(redundant), spare, over: Vec::new() }
+}
+
+/// The spare equations of the constraints that hold something by their others (a mirrored arc's centre: its ends' images
+/// leave it one way to go). `spare`: those that follow from the rest; the ones without an unknown do too.
+fn partly_spare(sys: &System, out: &Outcome, mut spare: HashSet<u32>) -> Vec<(ConstraintId, u32)> {
+    let solved: HashSet<u32> = out.comps.iter().flat_map(|c| c.eqs.iter().copied()).collect();
+    spare.extend((0..sys.eqs.len() as u32).filter(|e| !solved.contains(e)));
+    let mut of: IndexMap<ConstraintId, Vec<bool>> = IndexMap::new();
+    for (e, src) in sys.src.iter().enumerate() {
+        if let Src::Constraint(c) = src {
+            of.entry(*c).or_default().push(spare.contains(&(e as u32)));
+        }
+    }
+    of.into_iter().filter(|(_, rows)| rows.contains(&false))
+        .flat_map(|(c, rows)| rows.into_iter().enumerate().filter(|(_, s)| *s).map(move |(n, _)| (c, n as u32)))
+        .collect()
 }
 
 /// Per component: (curve, a query of a motion that moves it).
@@ -1786,7 +1835,7 @@ impl Sketch {
     }
 
     pub(crate) fn unheld_constraints(&self, tol: f64) -> HashSet<ConstraintId> {
-        let sys = System::build(self, &HashSet::new(), &[]);
+        let sys = System::build(self, &HashSet::new(), &[], &[]);
         let mut out = HashSet::new();
         let mut buf: SmallVec<[f64; 16]> = SmallVec::new();
         for (i, eq) in sys.eqs.iter().enumerate() {
@@ -3060,18 +3109,21 @@ impl Sketch {
     fn drag_unplaced(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         // The relations the others imply (a slot's side Offsets beside its Tangents) agree with them only on the
         // solution: held, the drag's steps crawl (live sk38-slot-line-end-drag s48). Left out where they still hold.
-        let implied: Vec<ConstraintId> = self.cache.analysis.as_ref().filter(|(rev, _)| *rev == self.cache.revision).map(|(_, a)| {
-            a.redundant.iter().copied().filter(|c| self.constraint(*c).is_some_and(|k| !k.kind.is_dimension())).collect()
+        let relation = |c: &ConstraintId| self.constraint(*c).is_some_and(|k| !k.kind.is_dimension());
+        let implied = self.cache.analysis.as_ref().filter(|(rev, _)| *rev == self.cache.revision).map(|(_, a)| {
+            let spare: Vec<(ConstraintId, u32)> = a.spare.iter().copied().filter(|(c, _)| relation(c)).collect();
+            let unheld: Vec<ConstraintId> = a.redundant.iter().copied().filter(|c| relation(c) && !spare.iter().any(|(s, _)| s == c)).collect();
+            LeftOut { unheld, spare }
         }).unwrap_or_default();
         if !implied.is_empty() {
             let mut trial = self.clone();
             let r = trial.drag_implied(handles, &implied);
-            if r.drag_solved && trial.unheld_constraints(1e-9).iter().all(|c| !implied.contains(c)) {
+            if r.drag_solved && trial.unheld_constraints(1e-9).iter().all(|c| !implied.names(c)) {
                 *self = trial;
                 return r;
             }
         }
-        let report = self.drag_leaving(handles, Vec::new());
+        let report = self.drag_leaving(handles, &LeftOut::default());
         if report.drag_solved || !matches!(report.status, SolveStatus::Failed { .. }) {
             return report;
         }
@@ -3091,7 +3143,7 @@ impl Sketch {
             return report;
         }
         let mut retry = self.clone();
-        let r = retry.drag_leaving(handles, unheld);
+        let r = retry.drag_leaving(handles, &LeftOut { unheld, spare: Vec::new() });
         if !r.drag_solved {
             return report;
         }
@@ -3108,7 +3160,7 @@ impl Sketch {
         let held: Vec<[DragTarget; 2]> = order.iter().filter_map(|q| self.point(*q).map(|at| (q, at))).map(|(q, at)| {
             [DragTarget::Coord { point: *q, comp: 0, value: at.x }, DragTarget::Coord { point: *q, comp: 1, value: at.y }]
         }).collect();
-        let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), least_change: true, ..SolveOptions::default() };
+        let plain = SolveOptions { least_change: true, ..LeftOut::of(opts).options() };
         (0..held.len()).find_map(|k| {
             let t: Vec<DragTarget> = targets.iter().copied().chain(held[k..].iter().flatten().copied()).collect();
             let mut s = self.clone();
@@ -3129,12 +3181,15 @@ impl Sketch {
         if dragged.is_empty() || !self.targets_met(targets) {
             return None;
         }
+        // (Not one on a dimensioned fillet, which goes along: live2 hm1224-ses-arcprofile s175.)
+        let sized = start.sized_curves();
+        let on_fillet = |q: EntityId| start.entities().any(|e| e.kind() == EntityKind::Arc && sized.contains(&e.id) && e.point_refs().iter().any(|p| *p == q || start.coincident_with(q).contains(p)));
         let far: Vec<EntityId> = start
             .entities()
             .filter(|e| e.kind() == EntityKind::Line)
             .filter_map(|e| start.endpoints(e.id))
             .filter_map(|(a, b)| if dragged.contains(&a) { Some(b) } else if dragged.contains(&b) { Some(a) } else { None })
-            .filter(|q| !dragged.contains(q))
+            .filter(|q| !dragged.contains(q) && !on_fillet(*q))
             .collect();
         let moved: Vec<(EntityId, u8, f64)> = far
             .iter()
@@ -3169,7 +3224,7 @@ impl Sketch {
     /// [`Self::drag_leaving`] the implied relations, a small component's far jump in short steps: one solve that
     /// far lands on any shape the freed relations allow (live sk38-slot-line-end-drag s48: each step solved from the
     /// drag's start swung the slot's free end off).
-    fn drag_implied(&mut self, handles: &[(DragHandle, DVec2)], implied: &[ConstraintId]) -> SolveReport {
+    fn drag_implied(&mut self, handles: &[(DragHandle, DVec2)], implied: &LeftOut) -> SolveReport {
         let from: Option<Vec<DVec2>> = handles.iter().map(|(h, _)| match *h {
             DragHandle::Point(id) => self.point(id),
             DragHandle::Entity { .. } => None,
@@ -3180,12 +3235,12 @@ impl Sketch {
         };
         let far = from.as_ref().map(|f| handles.iter().zip(f).map(|((_, t), q)| (*t - *q).length()).fold(0.0, f64::max)).unwrap_or(0.0);
         let steps = if size > 0.0 && self.drag_graph().dragged(handles).is_some() { (far * IMPLIED_STEPS_PER_SIZE / size).ceil().clamp(1.0, IMPLIED_STEPS_PER_SIZE) as usize } else { 1 };
-        let (Some(from), true) = (from, steps > 1) else { return self.drag_leaving(handles, implied.to_vec()) };
+        let (Some(from), true) = (from, steps > 1) else { return self.drag_leaving(handles, implied) };
         let mut k = 1;
         loop {
             let f = k as f64 / steps as f64;
             let sub: Vec<(DragHandle, DVec2)> = handles.iter().zip(&from).map(|((h, t), q)| (*h, q.lerp(*t, f))).collect();
-            let report = self.drag_leaving(&sub, implied.to_vec());
+            let report = self.drag_leaving(&sub, implied);
             if !report.drag_solved || k == steps {
                 return report;
             }
@@ -3193,18 +3248,18 @@ impl Sketch {
         }
     }
 
-    fn drag_leaving(&mut self, handles: &[(DragHandle, DVec2)], unheld: Vec<ConstraintId>) -> SolveReport {
-        self.drag_leaving_axis(handles, unheld, true)
+    fn drag_leaving(&mut self, handles: &[(DragHandle, DVec2)], left: &LeftOut) -> SolveReport {
+        self.drag_leaving_axis(handles, left, true)
     }
 
     /// [`Self::drag_leaving`]; `axis`: a target the drag can't meet may be followed along one axis
     /// ([`Self::follow_one_axis`]).
-    fn drag_leaving_axis(&mut self, handles: &[(DragHandle, DVec2)], unheld: Vec<ConstraintId>, axis: bool) -> SolveReport {
+    fn drag_leaving_axis(&mut self, handles: &[(DragHandle, DVec2)], left: &LeftOut, axis: bool) -> SolveReport {
         let lives = self.lives_drag(handles);
         let handles = lives.as_deref().unwrap_or(handles);
         // Well-posed drag steps converge in a few iterations; a step that
         // doesn't converge soon sits at a limit of the constraints.
-        let mut opts = SolveOptions { analyze: false, max_iterations: 8, unheld, ..SolveOptions::default() };
+        let mut opts = left.options();
         let (light, still) = self.drag_weights(handles);
         opts.light = light;
         opts.still = still;
@@ -3290,7 +3345,7 @@ impl Sketch {
         // slides sideways with its dragged corner, its bottom at its height).
         // Only for a small dragged component (`MAX_UNITS`): each kept coordinate is another solve.
         if !opts.still.is_empty() && self.drag_graph().dragged(handles).is_some() {
-            let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), ..SolveOptions::default() };
+            let plain = LeftOut::of(&opts).options();
             let solve = |t: &[DragTarget]| {
                 let mut s = start.clone();
                 let r = run(&mut s, &plain, t);
@@ -3365,7 +3420,7 @@ impl Sketch {
     /// pointer). From `start`, the nearer to the pointer of the two.
     fn follow_one_axis(start: &Sketch, handles: &[(DragHandle, DVec2)], opts: &SolveOptions) -> Option<(Sketch, SolveReport)> {
         let [(DragHandle::Point(p), t)] = handles else { return None };
-        let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), ..SolveOptions::default() };
+        let plain = LeftOut::of(opts).options();
         let solve = |target: &[DragTarget]| {
             let mut s = start.clone();
             let r = run(&mut s, &plain, target);
@@ -3395,7 +3450,7 @@ impl Sketch {
         let moved = |m: &Sketch| start.entities().filter_map(|e| Some((m.point(e.id)? - start.point(e.id)?).length_squared())).sum::<f64>();
         let projected = [DVec2::new(t.x, from.y), DVec2::new(from.x, t.y)].into_iter().filter_map(|q| {
             let mut s = start.clone();
-            let r = s.drag_leaving_axis(&[(DragHandle::Point(*p), q)], opts.unheld.clone(), false);
+            let r = s.drag_leaving_axis(&[(DragHandle::Point(*p), q)], &LeftOut::of(opts), false);
             let at = s.point(*p).filter(|a| r.drag_solved && (*a - q).length() < 1e-9)?;
             Some((s, r, (at - *t).length()))
         });
@@ -3951,6 +4006,23 @@ impl Sketch {
         Some(refs.into_iter().zip(out).collect())
     }
 
+    /// The curves with a size of their own: a driving length, radius or diameter, or Equal to an arc with one.
+    fn sized_curves(&self) -> HashSet<EntityId> {
+        let mut sized: HashSet<EntityId> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
+            ConstraintKind::Length { curve, .. } | ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => Some(curve),
+            _ => None,
+        }).collect();
+        // So is an arc made Equal to one (a sketch fillet's second corner: live2 hm1224-ses-arcprofile s174).
+        let equal: Vec<(EntityId, EntityId)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Equal { a, b } if self.kind(a) == Some(EntityKind::Arc) && self.kind(b) == Some(EntityKind::Arc) => Some((a, b)),
+            _ => None,
+        }).collect();
+        while let Some(&(a, b)) = equal.iter().find(|(a, b)| sized.contains(a) != sized.contains(b)) {
+            sized.extend([a, b]);
+        }
+        sized
+    }
+
     /// A drag's `light` / `still`: dimensioned curves (a Length, Radius or
     /// Diameter of their own) hold their points, the rest takes the move
     /// (live fuzz s3: a dimensioned line stays put while the arc and the
@@ -3986,18 +4058,7 @@ impl Sketch {
             _ => None,
         }).collect();
         dragged.extend(copies);
-        let mut sized: HashSet<EntityId> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
-            ConstraintKind::Length { curve, .. } | ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => Some(curve),
-            _ => None,
-        }).collect();
-        // So is an arc made Equal to one (a sketch fillet's second corner: live2 hm1224-ses-arcprofile s174).
-        let equal: Vec<(EntityId, EntityId)> = self.constraints().filter_map(|c| match c.kind {
-            ConstraintKind::Equal { a, b } if self.kind(a) == Some(EntityKind::Arc) && self.kind(b) == Some(EntityKind::Arc) => Some((a, b)),
-            _ => None,
-        }).collect();
-        while let Some(&(a, b)) = equal.iter().find(|(a, b)| sized.contains(a) != sized.contains(b)) {
-            sized.extend([a, b]);
-        }
+        let sized = self.sized_curves();
         // A circular pattern's centre stays: the pattern turns and grows about it (live sk28-circular-pattern-drag-after
         // s27: the seed dragged 20 -> 30 mm, the centre kept at the Origin).
         let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
@@ -4039,9 +4100,14 @@ impl Sketch {
         let dimensioned = |e: EntityId| sized.contains(&e);
         // A dimensioned fillet at a dragged line's end goes along with the line (live2 hm1224-ses-arcprofile s174: the
         // profile's bottom pulled down, its lower R5 follows and the top stays).
-        let line_ends: HashSet<EntityId> = handles.iter().filter_map(|(h, _)| match *h {
-            DragHandle::Entity { id, .. } => self.endpoints(id),
-            DragHandle::Point(_) => None,
+        // (Also one at the far end of a level or upright line pulled by its other end: the same take's s175.)
+        let levels = || self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => self.endpoints(a),
+            _ => None,
+        });
+        let line_ends: HashSet<EntityId> = handles.iter().flat_map(|(h, _)| match *h {
+            DragHandle::Entity { id, .. } => self.endpoints(id).into_iter().collect::<Vec<_>>(),
+            DragHandle::Point(p) => levels().filter(|(s, e)| [s, e].into_iter().any(|q| *q == p || self.coincident_class(p).contains(q))).collect(),
         }).flat_map(|(s, e)| [s, e]).flat_map(|p| self.coincident_class(p).into_iter().chain([p])).collect();
         let follows = |e: &Entity| e.kind() == EntityKind::Arc && e.point_refs().iter().any(|p| line_ends.contains(p));
         let (mut light, mut still) = (Vec::new(), Vec::new());
@@ -4247,7 +4313,7 @@ mod state_tests {
                 sk.add_constraint(ConstraintKind::Perpendicular { a: l[3], b: l[0] }).unwrap();
             }
             sk.add_constraint(ConstraintKind::Distance { a: l[1], b: l[3], value: 40.0, mode: DistanceMode::Minimum }).unwrap();
-            let sys = super::System::build(&sk, &Default::default(), &[]);
+            let sys = super::System::build(&sk, &Default::default(), &[], &[]);
             assert_eq!((sys.parallels.len(), sys.eqs.len()), (if upright { 0 } else { 1 }, sys.src.len()), "{upright}");
             let r = sk.solve();
             assert_eq!((r.is_solved(), r.redundant.len(), r.dof), (true, 0, Some(3)), "{upright}: {r:?}");
