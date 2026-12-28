@@ -127,10 +127,14 @@ impl DrawingEditor {
         let width = cx.new(|cx| InputState::new(window, cx).revert_on_escape(false).default_value(sheet_len(w, inches)));
         let height = cx.new(|cx| InputState::new(window, cx).revert_on_escape(false).default_value(sheet_len(h, inches)));
         // Opened, the scale is all selected: typed text replaces it (live2 drw-sheet-properties-scale: "1:2").
-        scale.update(cx, |st, cx| {
-            st.focus(window, cx);
-            st.select_all(window, cx);
-        });
+        if self.view_only(cx) {
+            window.focus(&self.focus, cx);
+        } else {
+            scale.update(cx, |st, cx| {
+                st.focus(window, cx);
+                st.select_all(window, cx);
+            });
+        }
         let lens = [&width, &height].map(|f| std::rc::Rc::new(std::cell::RefCell::new(f.read(cx).value().to_string())));
         let commit = |field: &Entity<InputState>, last: std::rc::Rc<std::cell::RefCell<String>>, window: &mut Window, cx: &mut Context<Self>| {
             cx.subscribe_in(field, window, move |_, st, ev: &InputEvent, window, cx| {
@@ -486,8 +490,8 @@ impl DrawingEditor {
                 .when(sheet.imported.as_ref().is_some_and(|m| m.model), |d| {
                     d.child(v_flex().p(noshape_ui::spaced(3.)).child(row("Size", div().opacity(noshape_ui::muted(0.5)).px(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).child("Letter (8.50 x 11.00 Inches)").into_any_element(), None)))
                 })
-                .when(!sheet.imported.as_ref().is_some_and(|m| m.model), |d| d.child(
-                    v_flex()
+                .when(!sheet.imported.as_ref().is_some_and(|m| m.model), |d| {
+                    let fields = v_flex()
                         .p(noshape_ui::spaced(3.))
                         .child(row("Scale", scale_field, None))
                         // (Live2 drw-sheet-properties-custom-zones s4: the Format list's tooltip.)
@@ -495,8 +499,9 @@ impl DrawingEditor {
                         // A DWT fixes the size (live z2 (1)): no Size row.
                         .when(sheet.dwt.is_none(), |d| d.child(row("Size", dropdown("sp-size", size_label, size_items).into_any_element(), None)))
                         .children(custom_rows)
-                        .child(row("Reference", div().when(unassigned, |d| d.text_color(noshape_ui::role::border_control())).child(dropdown("sp-ref", ref_label, ref_items)).into_any_element(), link)),
-                ))
+                        .child(row("Reference", div().when(unassigned, |d| d.text_color(noshape_ui::role::border_control())).child(dropdown("sp-ref", ref_label, ref_items)).into_any_element(), link));
+                    d.child(self.view_only_fields(fields, cx))
+                })
                 .into_any_element(),
         )
     }
