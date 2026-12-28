@@ -428,7 +428,7 @@ fn a_revolved_dome_whose_loop_starts_at_its_pole_is_meshed() {
         MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: r }), v: [1, 1], t0: 0.0, t1: TAU },
     ];
     let face = MeshFace {
-        surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z },
+        surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z, by: 0.0 },
         loops: vec![vec![Use { edge: 0, reversed: false }, Use { edge: 1, reversed: false }, Use { edge: 2, reversed: false }, Use { edge: 1, reversed: true }]],
     };
     let defl = Deflection { linear: 1e-5, angular: 0.3 };
@@ -465,7 +465,7 @@ fn a_dome_keeps_its_area_at_every_quality() {
             MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: r }), v: [1, 1], t0: 0.0, t1: TAU },
         ];
         let uses = [(0, false), (1, false), (2, false), (1, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
-        let face = MeshFace { surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z }, loops: vec![uses] };
+        let face = MeshFace { surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z, by: 0.0 }, loops: vec![uses] };
         for (q, most) in [(6.0, 400), (3.0, 1000), (1.0, 6000), (0.24, 60000)] {
             let defl = Deflection { linear: 2.0 * r * q, angular: TAU / 36.0 * q };
             let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, ..Default::default() });
@@ -515,7 +515,7 @@ fn a_revolved_band_with_a_hole_past_half_a_turn_is_meshed() {
         hole.push(Use { edge: e.len() as u32 - 1, reversed: false });
     }
     let face = MeshFace {
-        surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z },
+        surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z, by: 0.0 },
         loops: vec![vec![Use { edge: 0, reversed: false }, Use { edge: 1, reversed: false }, Use { edge: 2, reversed: true }, Use { edge: 1, reversed: true }], hole],
     };
     let defl = Deflection { linear: 1e-5, angular: 0.3 };
@@ -1643,6 +1643,67 @@ fn a_wall_beside_a_round_keeps_its_area_at_every_quality() {
             let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("by {by}, quality {q}: not meshed"));
             let has: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
             assert!((has / want - 1.0).abs() <= 1.05 * area_off(defl), "by {by}, quality {q}: {:+.4} of {:.4}", has / want - 1.0, area_off(defl));
+            assert!(m.normals.iter().zip(&m.points).all(|(n, p)| n.dot(p.with_z(0.0)) > 0.0), "by {by}: normals outward");
+        }
+    }
+}
+
+/// The wall beside a revolved spline (a Shell's inner side): its own slopes, its points' parameters found again, and
+/// its area kept at every quality, facing the way the spline's does.
+#[test]
+fn a_wall_beside_a_revolved_spline_is_meshed() {
+    use std::f64::consts::PI;
+    use crate::nurbs::NurbsCurve;
+    // A vase: a wide foot, a narrow neck, the walls 1.5 mm in and out of it.
+    let mm = |x: f64, z: f64| DVec3::new(x, 0.0, z) * 1e-3;
+    let poles = vec![mm(10.0, 0.0), mm(17.0, 8.0), mm(3.0, 20.0), mm(12.0, 30.0)];
+    let vase = NurbsCurve { degree: 3, knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], poles, weights: Vec::new(), spans: Default::default() };
+    for by in [-1.5e-3, 1.5e-3] {
+        let s = Revolution::new(&vase, DVec3::ZERO, DVec3::Z, by).unwrap();
+        let h = 1e-5;
+        for k in 0..64 {
+            let (u, v) = (0.7 * (k % 8) as f64, 0.05 + 0.9 * (k / 8) as f64 / 7.0);
+            let [p, su, sv, suu, suv, svv] = GridSurface::derivs(&s, u, v);
+            let normal = su.cross(sv).normalize();
+            let slope = |a: DVec3, b: DVec3| (a - b) / (2.0 * h);
+            let d1 = |u: f64, v: f64| GridSurface::derivs(&s, u, v);
+            let off = [
+                (p - GridSurface::at(&s, u, v)).length(),
+                (su - slope(d1(u + h, v)[0], d1(u - h, v)[0])).length(),
+                (sv - slope(d1(u, v + h)[0], d1(u, v - h)[0])).length(),
+                (suu - slope(d1(u + h, v)[1], d1(u - h, v)[1])).length(),
+                (suv - slope(d1(u, v + h)[1], d1(u, v - h)[1])).length(),
+                normal.dot(svv - slope(d1(u, v + h)[2], d1(u, v - h)[2])).abs(),
+            ];
+            assert!(off.iter().all(|&o| o < 1e-7), "at {u:.2}, {v:.2} by {by}: {off:?}");
+            let (uv, far) = GridSurface::param_of(&s, p, Some(DVec2::new(u - 0.1, v)));
+            assert!((uv - DVec2::new(u, v)).length() < 1e-6 && far < 1e-9, "at {u:.2}, {v:.2} by {by}: {uv}, {far} off");
+        }
+        // Half a turn of it, between its two rims and two splines through the wall's own points.
+        let steps = 4000;
+        let line: Vec<DVec3> = (0..=steps).map(|k| s.line(k as f64 / steps as f64)[0]).collect();
+        let whole: f64 = line.windows(2).map(|w| 0.5 * PI * (w[0].x + w[1].x) * w[0].distance(w[1])).sum();
+        let turned = |p: DVec3| DVec3::new(-p.x, 0.0, p.z);
+        let side = |f: &dyn Fn(DVec3) -> DVec3| {
+            let n = 400;
+            let poles: Vec<DVec3> = (0..=n).map(|k| f(line[k * steps / n])).collect();
+            let knots = std::iter::once(0).chain(0..=n).chain(std::iter::once(n)).map(|k| k as f64 / n as f64).collect();
+            NurbsCurve { degree: 1, knots, poles, weights: Vec::new(), spans: Default::default() }
+        };
+        let curves = [vase.clone(), side(&|p| p), side(&turned)];
+        let (a, b) = (line[0], line[steps]);
+        let v = vec![a, b, turned(b), turned(a)];
+        let spline = |index: u32, a: u32, b: u32| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 };
+        let rim = |p: DVec3, a: u32, b: u32| MeshEdge { curve: Some(Curve::Circle { center: DVec3::Z * p.z, normal: DVec3::Z, xdir: DVec3::X, radius: p.x }), v: [a, b], t0: 0.0, t1: PI };
+        let e = vec![rim(a, 0, 3), spline(2, 3, 2), rim(b, 1, 2), spline(1, 0, 1)];
+        let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+        let face = MeshFace { surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z, by }, loops: vec![uses] };
+        for q in [6.0, 3.0, 1.0, 0.24] {
+            let defl = Deflection { linear: 3e-5 * q, angular: TAU / 36.0 * q };
+            let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, ..Default::default() });
+            let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("by {by}, quality {q}: not meshed"));
+            let has: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+            assert!((has / whole - 1.0).abs() <= 1.05 * area_off(defl), "by {by}, quality {q}: {:+.4} of {:.4}", has / whole - 1.0, area_off(defl));
             assert!(m.normals.iter().zip(&m.points).all(|(n, p)| n.dot(p.with_z(0.0)) > 0.0), "by {by}: normals outward");
         }
     }

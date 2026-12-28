@@ -55,9 +55,13 @@ occ::handle<Geom_Curve> basis(occ::handle<Geom_Curve> c)
   {
     const occ::handle<Geom_TrimmedCurve> t = occ::down_cast<Geom_TrimmedCurve>(c);
     if (t.IsNull())
-      return c;
+      break;
     c = t->BasisCurve();
   }
+  // (A Bezier curve as the B-spline it is, with its own parameters.)
+  if (const occ::handle<Geom_BezierCurve> b = occ::down_cast<Geom_BezierCurve>(c); !b.IsNull())
+    return GeomConvert::CurveToBSplineCurve(b);
+  return c;
 }
 
 // The input of `brep_mesh` (its slices).
@@ -531,7 +535,12 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     double                                     rtor_major = 0, rtor_minor = 0;
     const bool rtor = !mf && tor.IsNull() && bss.IsNull() && revolution_torus(s, rtor_frame, rtor_major, rtor_minor);
     if (!mf && bss.IsNull() && !rtor)
-      r.revolved = revolved_curve(s, rev_axis);
+    {
+      occ::handle<Geom_Surface> of = off.IsNull() ? s : off->BasisSurface();
+      while (const occ::handle<Geom_RectangularTrimmedSurface> t = occ::down_cast<Geom_RectangularTrimmedSurface>(of))
+        of = t->BasisSurface();
+      r.revolved = revolved_curve(of, rev_axis);
+    }
     bool ok = (!pl.IsNull() || !cyl.IsNull() || !con.IsNull() || !tor.IsNull() || rtor || !sph.IsNull() || ((!bss.IsNull() || !r.revolved.IsNull()) && bspline_faces_on())) && (f.Orientation() == TopAbs_FORWARD || f.Orientation() == TopAbs_REVERSED);
     // Its loops, meshed here or not (a face BRepMesh meshes tells which edges it splits its own way).
     for (TopoDS_Iterator wi(f); wi.More(); wi.Next())
@@ -601,11 +610,14 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     }
     else if (ok && !r.revolved.IsNull())
     {
-      // A surface of revolution: its curve flattened below (sv[1]), the axis' origin and direction.
+      // A surface of revolution: its curve flattened below (sv[1]), the axis' origin and direction, how far beside it.
       const gp_Ax1 a = rev_axis.Transformed(loc.Transformation());
       sv[0]          = 6;
       put3(sv + 2, a.Location().XYZ());
       put3(sv + 5, a.Direction().XYZ());
+      sv[8] = std::abs(r.moved); // (Mirrored, it turns the other way round, and its normal with it.)
+      if (!off.IsNull() && off->Offset() < 0.0)
+        sv[8] = -sv[8];
     }
     else if (ok)
     {
