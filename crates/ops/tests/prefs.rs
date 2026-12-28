@@ -66,6 +66,19 @@ fn graphics_preferences_toolbar_and_shortcuts_read_set_and_kept() {
     let e = call(&mut ctx, "ui_preferences", json!({ "sketch_options": { "show_dims": true } })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("sketch_options.show_dims"), "{e:?}");
 
+    // The color dialogs' Custom colors: kept in the order they were added, the same color twice too.
+    for c in ["#00ff00", "#0000ff", "#00ff00"] {
+        call(&mut ctx, "ui_custom_colors", json!({ "add": c })).unwrap();
+    }
+    call(&mut ctx, "ui_custom_colors", json!({ "update": 1, "color": "#ff0000" })).unwrap();
+    call(&mut ctx, "ui_custom_colors", json!({ "delete": 0 })).unwrap();
+    assert_eq!(call(&mut Ctx::new(), "ui_custom_colors", json!({})).unwrap()["custom_colors"], json!(["#ff0000", "#00ff00"]));
+    let kept: Value = serde_json::from_slice(&std::fs::read(dir.join("custom-colors.json")).unwrap()).unwrap();
+    assert_eq!(kept, json!([[255, 0, 0], [0, 255, 0]]));
+    for (args, param) in [(json!({ "update": 2, "color": "#ff0000" }), "update"), (json!({ "update": 0 }), "color"), (json!({ "add": "red" }), "add"), (json!({ "delete": 2 }), "delete")] {
+        assert_eq!(call(&mut ctx, "ui_custom_colors", args).unwrap_err().param.as_deref(), Some(param));
+    }
+
     // The toolbar: Customize toolbar… and the S shortcut toolbar.
     let t = call(&mut ctx, "ui_toolbar", json!({})).unwrap();
     assert_eq!(t["shortcut_tools"].as_array().unwrap().len(), 10, "Onshape's ten: {t}");
