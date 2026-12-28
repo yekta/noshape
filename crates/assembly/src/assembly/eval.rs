@@ -4280,8 +4280,8 @@ pub fn tangent_geometry(ctx: &Arc<Context>, body: Option<&BodyId>, entity: &Refe
     }
 }
 
-/// The end of a whole outer cylindrical face's seam that its surface's axis points away from (studio coordinates): the far
-/// end of an extruded pin, whose axis the kernel stores against the extrusion.
+/// The point of a whole outer cylindrical face a Tangent keeps in place, as live (studio coordinates): on the end its
+/// surface's axis points away from (the far one of an extruded pin), opposite the surface's x (asm41-tangent).
 fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &UnitPrefs) -> Option<DVec3> {
     let Reference::Face(_) = entity else { return None };
     let params = ParamValues::default();
@@ -4294,9 +4294,8 @@ fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &
     if u1 - u0 < std::f64::consts::TAU - 1e-6 {
         return None;
     }
-    let (axis, x) = (axis.normalize(), x_dir.normalize());
-    let out = x * u0.cos() + axis.cross(x) * u0.sin();
-    let end = origin + axis * v0 + out * radius;
+    let out = -x_dir.normalize();
+    let end = origin + axis.normalize() * v0 + out * radius;
     (face.normal_at_point(end).ok()?.dot(out) > 0.0).then_some(end)
 }
 
