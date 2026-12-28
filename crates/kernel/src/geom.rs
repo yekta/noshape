@@ -298,8 +298,7 @@ impl Shape {
 
     /// Outward normal of a face at the face point closest to `p`.
     pub fn normal_at_point(&self, p: DVec3) -> Result<DVec3> {
-        let pr = self.project_point(p)?;
-        self.normal_at_uv(pr.u, pr.v)
+        Ok(v3(ck(ffi::face_normal_at_point(self.raw(), p3(p)))?))
     }
 
     /// Surface point at parameters (u, v).
