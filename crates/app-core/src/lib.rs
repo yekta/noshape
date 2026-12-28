@@ -16,7 +16,7 @@ pub mod derived;
 pub mod display_cache;
 pub mod dotted;
 pub mod result_store;
-pub mod custom_colors;
+pub use noshape_ops::custom_colors;
 pub mod doc_files;
 pub mod doc_model;
 pub mod export_naming;
