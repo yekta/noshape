@@ -4114,11 +4114,32 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
   return off > 2e-2 * wall; // (some of it hollows sealed off, solid in the end)
 }
 
+// How far a point is under a plane, cylinder or cone run on past its face; 1e300 on another surface or its far side.
+double under_run_on(const TopoDS_Face& f, const gp_Pnt& q)
+{
+  const BRepAdaptor_Surface on(f, false);
+  if (on.GetType() != GeomAbs_Plane && on.GetType() != GeomAbs_Cylinder && on.GetType() != GeomAbs_Cone)
+    return 1e300;
+  double u, v;
+  if (on.GetType() == GeomAbs_Plane)
+    ElSLib::Parameters(on.Plane(), q, u, v);
+  else if (on.GetType() == GeomAbs_Cylinder)
+    ElSLib::Parameters(on.Cylinder(), q, u, v);
+  else
+    ElSLib::Parameters(on.Cone(), q, u, v);
+  gp_Pnt p;
+  gp_Vec du, dv;
+  on.D1(u, v, p, du, dv);
+  const gp_Vec out = f.Orientation() == TopAbs_REVERSED ? dv.Crossed(du) : du.Crossed(dv);
+  return out.Magnitude() < 1e-20 || gp_Vec(p, q).Dot(out) > 0 ? 1e300 : p.Distance(q);
+}
+
 // Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
-// of all to the opening's edge, where the wall ends). By one point a cell first: its others only where a face can come
+// of all to the opening's edge, where the wall ends: at an `angled` one only past the kept face run on, its wall going
+// on to the opened face's own surface). By one point a cell first: its others only where a face can come
 // near them, never for the face the side itself is the offset of. (Not on `ending`, the sides where walls end, nor
 // `within` the cavity.)
-bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, const ShapeIMap& ending, const ShapeIMap& within, double t)
+bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, const ShapeIMap& angled, const ShapeIMap& ending, const ShapeIMap& within, double t)
 {
   std::vector<Bnd_Box> boxes(kept.size());
   for (size_t k = 0; k < kept.size(); ++k)
@@ -4131,7 +4152,9 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
     BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
     if (!dd.IsDone() || dd.NbSolution() == 0 || (dd.Value() < least && !on_its_side(dd, kept[k].face, q, kept[k].beside)))
       return {1e300, false};
-    return {dd.Value(), open_parts.Contains(dd.SupportOnShape2(1))};
+    const TopoDS_Shape& on = dd.SupportOnShape2(1);
+    const double under = dd.Value() < least && angled.Contains(on) ? under_run_on(kept[k].face, q) : 1e300;
+    return {dd.Value(), open_parts.Contains(on) && !(under > 0.02 * t && under < least)};
   };
   const auto thin = [&](const gp_Pnt& q, const std::vector<size_t>& of) {
     double wall = least, end = t;
@@ -6372,7 +6395,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         else if (const int n = seen.Extent(); seen.Add(x.Current()) <= n)
           within.Add(x.Current());
   }
-  if (too_thin(cavity, faces_kept, spread, open_parts, ending, within, t))
+  ShapeIMap angled; // (the opening's edges where the faces meet at an angle; by a tangent one the wall ends flat)
+  for (int i = 1; i <= ef.Extent() && !outside; ++i)
+    if (ef.FindFromIndex(i).Extent() == 2 && open_parts.Contains(ef.FindKey(i)) && !BRep_Tool::Degenerated(TopoDS::Edge(ef.FindKey(i))) &&
+        !smooth_somewhere(TopoDS::Edge(ef.FindKey(i)), TopoDS::Face(ef.FindFromIndex(i).First()), TopoDS::Face(ef.FindFromIndex(i).Last()), 1))
+      angled.Add(ef.FindKey(i));
+  if (too_thin(cavity, faces_kept, spread, open_parts, angled, ending, within, t))
     return why = "a wall thinner than asked", false;
   lap("not thin");
   // The cavity's own faces: those of one cell only.
