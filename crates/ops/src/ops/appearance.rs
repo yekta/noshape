@@ -77,7 +77,7 @@ pub fn ops() -> Vec<Op> {
                 doc_field(),
                 tab_field(),
                 opt("parts", strings(), "Part ids or names."),
-                opt("faces", strings(), "Face ids (`face:…`)."),
+                opt("faces", strings(), "Face ids (`face:…`); also features (`feature:…`), one appearance for them all."),
                 opt("feature", s(), "Feature id or name (its faces; a sketch: its curves)."),
                 opt("features", strings(), "Several features (ids or names): the feature list's Add appearance to N features… / Edit appearance of N sketches…, one feature appearance each."),
                 opt("color", json!({ "type": ["string", "array"] }), "\"#rrggbb\" or [r, g, b] (not given: stays as it is)."),
