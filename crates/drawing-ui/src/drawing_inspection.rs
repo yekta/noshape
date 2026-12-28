@@ -421,7 +421,7 @@ impl DrawingEditor {
             m
         });
         let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
-        let mut body = v_flex().p(noshape_ui::spaced(3.));
+        let mut body = v_flex().p(noshape_ui::spaced(3.)).gap(noshape_ui::card_gap(0.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;
         if let Some(st) = reorder.as_ref() {
@@ -434,7 +434,7 @@ impl DrawingEditor {
                 text.push(v);
             }
         } else {
-            body = body.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
+            body = body.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).when(noshape_ui::floating(), |d| d.mb(px(0.))).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
             text.extend(["Manual".into(), "Automatic".into()]);
             // Number in both modes (live behaviours D6: Automatic adds Scope and Preview), and when editing an item:
             // its value in a small grey box sized to it (live drw-inspection-item 6).

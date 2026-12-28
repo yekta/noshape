@@ -383,7 +383,9 @@ impl Ruler {
                     let joined = square(a, [1, 2]) && square(b, [0, 3]);
                     // A button inside a field stands beside the field's end, not beside the button joined to the field.
                     let held = items.iter().any(|(p, ..)| p != a && inside(*a, *p) && (b[0] - p[2]).abs() < 0.6 && square(p, [1, 2]) && square(b, [0, 3]));
-                    let small = held || a_size.min(*b_size) <= self.steps[0].0 + 0.1;
+                    // Likewise a pick's chip in a field with a button of its own after it: the field and the button are compared.
+                    let chip = |at: &[f32; 4], by: &[f32; 4]| items.iter().any(|(p, ..)| p != at && inside(*at, *p) && !inside(*by, *p) && (p[3] - p[1] - (by[3] - by[1])).abs() < 0.1 && (p[1] - by[1]).abs() < 0.1);
+                    let small = held || chip(a, b) || a_size.min(*b_size) <= self.steps[0].0 + 0.1;
                     let off = (a[1] + a[3] - b[1] - b[3]) / 2.;
                     if joined || small {
                         continue;
