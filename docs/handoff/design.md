@@ -3,7 +3,22 @@
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 14:50 (read this first)
+## Newest state, 28 Dec 14:49 (read this first)
+- **design-noclassic**: second half committed (08bd40622f; syntax and guard green, not compiled; branch only until New is the default). What goes by
+  hand: /root/lead-scratch/design/noclassic-left.md.
+- **design-even 933cf5d488** (syntax and guard green, NOT compiled): Insert DXF (list shrinks over its settings, `form_ended`), Insert image's three tabs (`lg`
+  row, 16 px lines), the Text dialog's preview (`xl`), the colour scale's two lists (`sm`), Select other's place (`SELECT_OTHER_AROUND` 88, worked out
+  from the red picture's 184: check it after the run), the drawing's filled dialogs' test had no views (`SUGGESTED.set(true)`, as the other tests).
+- **Ruler changed, with its proof**: DESIGN.md says a note that wraps has a free height; `note_box` now names itself "note-box" and the ruler skips it
+  only when it is higher than one line and has the scale's corner. That is Variable Studio's and Named position's 58 px. Tell the lead with the result.
+- **Size reds still open**: (1) Appearance panel's colour bar, h 24 r 8 at 899,151 (appearance.rs `swatch` and `face_row`): make it 20 with the xs corner,
+  in the middle of its row; (2) Graphics preferences, h 32 r 6 w 95 at 467,536 and 467,578: not looked at; (3) Input propagation: the table's switches end
+  15 px inside the head's fill (input_propagation.rs:330-372). Fix the dialog (tick boxes in a table?), not the ruler; (4) drawing "tool at 538": a
+  switch in root-layers at y 353 ends 7 instead of 8 px from the card: not looked at.
+- Then: evdet.sh on spark through? (evd-app.log was QUEUED at 14:45) -> sync, sizes again, full tests, clippy; order 3's scenes list; pieces on main ->
+  `git rebase --onto origin/main bde4f3a674`.
+
+## Newest state, 28 Dec 14:50
 - **Lead, 14:3x**: the lead lands design-next's four commits with a fixed coverage test: don't requeue. After renaming any menu row helper run
   `cargo test -p noshape-ops --test all coverage::` before landing. Worktree design-switch and the merge tree are removed (branch agent/design-switch and
   tag design-merge-typed-old keep them); design-even, -next, -noclassic are sparse (no recordings).
