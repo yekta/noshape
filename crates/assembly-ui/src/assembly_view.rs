@@ -3374,10 +3374,11 @@ impl AssemblyView {
         self.reapply_display(cx);
     }
 
-    /// Row menu › Activate <view>: the view jumps to its exploded state and the camera to fit it, in one frame (live
+    /// Row menu › Activate <view>, and a double-click on the row (live2 hm1226-explode-reset, hm1227-explode-missing: each
+    /// one fits, also when all is in view; Done and Add exploded view leave the camera): the view jumps to its exploded state and the camera to fit it, in one frame (live
     /// asm-views2-1118: two changed frames, the view and the parts, no motion between; no player; a plain row click
     /// only selects).
-    fn activate_explode_from_menu(&mut self, i: usize, cx: &mut Context<Self>) {
+    fn activate_explode_and_fit(&mut self, i: usize, cx: &mut Context<Self>) {
         self.ui.explode_sel = Some((i, None));
         self.explode_edit = true;
         self.activate_explode(Some(i), cx);
