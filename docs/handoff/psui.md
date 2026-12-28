@@ -30,7 +30,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 09:12 UTC)
+## Newest (12-28 09:16 UTC)
+- **psui-nested: queued on the land server since 09:09 as 23808e4f** (check origin/main, `land.sh --status`). n2: four reds seen, clippy clean; its icon reds were not tested (the Mac's sed refused the edit): again as psui-n3 after x1 (n3.log, "N3-DONE", two reds wanted).
+- **psui-tk on spark, 22 of 69 in: 8 of the 9 revolute/cylindrical takes match** (values, limits, offset-rotate, cylindrical limits: all differed before). asm-revolute-flip-offset-ok still ends at 29 mm (live 39): the same two clicks as the ones that match, so perhaps the second pointer move was lost on the busy host. Three repeats (`…--r1` to `--r3`) stand at the list's end in tk/lst. All match: land psui-tk2 (`landst.sh psui-handoff psui-tk2`). Still 29: the flip with an offset itself, look there first (P1 for 0.4.121).
+- Others so far, nothing worse: hm1227-asm-ballaskew t1 matches fully (it confirms the turn drag be7b42ea6f), drag16-asm-ball from step 6 to 13 (off by 0.001), insert-esc1/-esc2 pass their old step, then differ in Redo (new P3), calloutbare t1, t2 match with the player fix below, symdrag3 only DRW-EDGE-UNDER-POINTER-TAKES.
+- **psui-tk3 = 8e64855b00** (on psui-tk2, parked): a feature made with a name by the ops keeps it as its first name (closes SPLIT-SKETCH-PICKS-WRONG-SKETCH: the start's sketch was "renamed" from Sketch 2); the Fillet box take ends 2 px clear of a hidden edge (FILLET-BOX-TAKES-TWO: live's box missed that edge by about half a pixel, our reach is 0.5 px, so the take can't tell); the player's held-drag rule also with a table on the sheet. Tests on vibe2: psui-vt6 after vt5 (names0 red, names, namesmd; "VT6-DONE"). To replay: sp490-split-sketch-a, -c, the fillet box. No release note.
+- vibe2: core ran out of its 20 minutes too (rc 124, no result).
+
+## Before that (12-28 09:12 UTC)
 - **psui-rearm is on main (7b117440be)**, ticket ticked: drop b682761c84's part from psui-rel at its rebase.
 - **psui-nested: landing since 09:09** (unit psui-land1, landst.log, worktree psui-next3): full tests green on ymini2 (n1 parts 2 and 3, 08:44-09:07). Its first part had a clippy error (a tuple type) and one test without a view on its sheet, both fixed in b1e5a656a2; n2 repeats that part (the icons' two reds count only from n2).
 - **ymini2's order now:** n2 -> c3 cfg2c -> r1 psui-rel -> x1 explode.
@@ -47,13 +54,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - live2 08:22/08:24 (one take each): a pinned reference isn't counted by Update to latest ("0 documents") but Selective update lists it, unticked; the window opens on Update to latest when that has something, else on Selective update. hm1228-appred (a face with its own appearance) is queued.
 
 ## Before that (12-28 08:19 UTC)
-- **cfg2b/2c's six red tests are fixed; all six were the tests' own faults** (scale given as text, a projected view asked for its configuration, Replace… asked for the reference as it was before the first one, no part view on the sheet). New tips, on origin as parked/: **psui-rel 484a3b732b** (one test commit on top), **psui-cfg2b cb7acd1d03**, **psui-cfg2c f91f5a9221**. ymini2's psui-next4/src and run.sh have them (c2run3.sh: "does not compile" only on a compiler error); c1's part 2 runs "related" and the four no-fix parts, part 3 the full crates. vt2's ord1/ord2/ord take the new psui-cfg2c by name, r1 the new psui-rel.
-- (landed) **psui-rearm**: landing since 08:19 (unit psui-land1, landst.log, worktree psui-next3). Its test passed within cfg2c's run; not seen red without the fix yet. Note: "Closing Replace… in a drawing without a choice no longer makes the next inserted view replace the old ones." Then drop b682761c84's part from psui-rel at the rebase and tick the ticket.
-- **psui-mixapp 51addd9558**: ma2's red (an_appearance_edit_keeps_what_it_is_not_given) was the test: its face already had an appearance of its own, which ours changes in place; now a plain face as in live's take. ma2 goes on with the old source: run that one test again (vibe2, noshape-ops --test all). Asked live2 at 08:19 what live does with such a face.
-- vibe2: drw0 ran out of its 20 minutes waiting for a build slot (no result, run it again); asm runs since 08:12.
-- ASM-REVOLUTE-OFFSET-FLIP: coded in psui-tk2 (the player); its replays (psui-tk) and psui-pl wait in spark's slot behind rn4 and design. Nothing else to do for it before they run.
 - live2 08:04 / 08:13 (one take each, repeats coming): the drawing tab's menu says Update linked document… instead of Change to version… once a reference is at a version; that row stays enabled when pinned; unpinned rows show the update icon when a newer version is out. In a drawing opened in a version a view's menu has only View properties..., Select for replication, Zoom to fit; dragging does nothing; double-click opens View properties.
-- Next: psui-cfgedit's three commits (e3393079aa, 62d646bd7f, 8f81490c9d) onto psui-cfg2c.
 
 ## Before that (12-28 07:56 UTC)
 - **vibe2, one unit after the other, all in `vt.log`** (they swap psui-bom's checkout: don't edit there before INTER-DONE; since 07:52 waiting behind core-sliv6 for the build slot):
