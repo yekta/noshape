@@ -2711,11 +2711,11 @@ fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     assert!(frames(cx).0.angle_between(over) < 1e-6, "back in line, still turned over");
 }
 
-/// Live hinge-drag-anchor-1130 and rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part left only turning about a Revolute
+/// Live hinge-drag-anchor-1130, rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE) and hm1227-asm-limturn (a Pin slot): a mated part
 /// is held where the pointer's ray crosses the screen-parallel plane through the part's centre, pressed off its centre
 /// too, and follows the pointer in the view plane; a free part keeps the view plane.
 #[gpui::test]
-fn a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut TestAppContext) {
+fn a_mated_part_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut TestAppContext) {
     use crate::viewport::ViewportEvent;
     use gpui_kit::Modifiers;
     let (window, view) = pattern_assembly(cx, "rev-drag");
@@ -2771,6 +2771,15 @@ fn a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut 
     assert!(axis.cross(forward).length() > 0.5, "the view isn't along the axis");
     let (n, depth) = press("Part 2 <1>", cx);
     assert!(n.cross(forward).length() < 1e-9 && depth.abs() < 1e-9, "the view plane through the centre's depth: {n:?}, {depth}");
+    for kind in [MateType::PinSlot, MateType::Ball] {
+        cx.update_window(window, |_, _, cx| {
+            view.update(cx, |v, cx| v.edit("Mate type", cx, |a| a.mates.iter_mut().for_each(|m| m.mate_type = kind)));
+        })
+        .unwrap();
+        settle(cx);
+        let (n, depth) = press("Part 2 <1>", cx);
+        assert!(n.cross(forward).length() < 1e-9 && depth.abs() < 1e-9, "{kind:?}: the view plane through the centre's depth: {n:?}, {depth}");
+    }
 }
 
 /// Live mate-keys-1118: Q in an edited Revolute turns the free part a quarter turn about the mate's axis, +90° about the
