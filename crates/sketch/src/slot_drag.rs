@@ -93,7 +93,7 @@ impl Sketch {
     /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.
     pub(crate) fn drag_slotted_path(&mut self, handles: &[(DragHandle, DVec2)]) -> Option<SolveReport> {
         let [(handle, to)] = *handles else { return None };
-        let slots: Vec<ArcSlot> = self.arc_slots().into_iter().filter(|s| s.sides.len() > 2).collect();
+        let slots = self.arc_slots();
         if slots.is_empty() {
             return None;
         }
