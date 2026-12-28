@@ -1,7 +1,7 @@
 use crate::{choice_value, floating, form_tab, form_tabs, help_foot, input_box, medium, paint, t, text_inset};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::component::button::Button;
-use gpui_kit::{AnyElement, Div, FontWeight, Hsla, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{MeasureLook, NumberFace, TabStyle};
 
 fn m() -> &'static MeasureLook {
@@ -51,7 +51,7 @@ pub fn measure_settings(settings: Vec<(&'static str, AnyElement)>) -> Div {
         .px(measure_side(0.))
         .gap(px(t().space.sm))
         .child(div().flex().flex_col().flex_none().gap(gap).pl(text_inset()).children(names.into_iter().map(|label| row().child(name(label)))))
-        .child(div().flex().flex_col().flex_1().min_w_0().gap(gap).children(lists.into_iter().map(|list| row().child(list))))
+        .child(div().flex().flex_col().flex_1().min_w_0().gap(gap).children(lists.into_iter().map(|list| row().child(div().flex_1().min_w_0().child(list)))))
 }
 
 /// A result: its name and its value, `picked` once the value is clicked to be copied. One of an axis (`below`) stands
@@ -202,8 +202,15 @@ pub fn measure_select_fill() -> Hsla {
     paint(m().select.fill)
 }
 
-/// What is chosen, and the arrow at the end.
-pub fn measure_choice(value: impl IntoElement, arrow: impl FnOnce(Hsla) -> gpui_kit::AnyElement) -> Div {
+/// What is chosen in the list `name`, and the arrow at the end.
+pub fn measure_choice(name: &'static str, value: impl IntoElement, arrow: impl FnOnce(Hsla) -> gpui_kit::AnyElement) -> Div {
     let look = &m().select;
-    div().flex().items_center().w_full().child(div().flex_1().text_size(px(look.text)).text_color(paint(look.ink)).child(value)).child(arrow(paint(look.arrow)))
+    let value = div().flex_1().text_size(px(look.text)).text_color(paint(look.ink)).child(value).debug_selector(move || format!("{name}-value"));
+    let arrow = arrow(paint(look.arrow));
+    let row = div().flex().items_center().w_full();
+    if !floating() {
+        return row.child(value).child(arrow);
+    }
+    let arrow = div().flex_none().child(arrow).debug_selector(move || format!("{name}-arrow"));
+    row.gap(px(t().space.xs)).child(value.min_w_0().truncate()).child(arrow)
 }

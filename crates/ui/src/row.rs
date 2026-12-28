@@ -52,7 +52,7 @@ pub fn tree_sign<E: Styled>(cell: E) -> E {
 
 /// The cell of an arrow that stands before an icon: under the names of the level above, with no gap after it.
 pub fn tree_fold<E: Styled>(cell: E) -> E {
-    if floating() { tree_sign(cell).mr(px(-t().space.xs)) } else { cell }
+    if floating() { tree_sign(cell).flex_shrink_1().min_w(px(t().size.xs.height)).mr(px(-t().space.xs)) } else { cell }
 }
 
 /// The line Classic draws down an opened level's rows and its tick at the end: the new look's columns show the level alone.

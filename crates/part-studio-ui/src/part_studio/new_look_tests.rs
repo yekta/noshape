@@ -849,3 +849,80 @@ fn the_variable_tables_lines_are_whole(cx: &mut TestAppContext) {
     let foot = at("tables-foot-line");
     assert_eq!([columns.left(), columns.right()], [foot.left(), foot.right()], "the table stands under the same edges as the line over its buttons");
 }
+
+/// Every setting of a feature dialog can be seen and used, in Classic too: the body is as high as its rows, and a window
+/// too low for them scrolls them instead of squeezing them (user pictures 12-28: a body 4 px high).
+#[gpui::test]
+fn a_feature_dialogs_body_holds_its_fields(cx: &mut TestAppContext) {
+    // Classic too, in this run.
+    in_theme("a_feature_dialogs_body_holds_its_fields");
+    let (window, view, _, _) = block_part(cx, "new-look-dialog-body");
+    let least = px(if noshape_ui::floating() { 28. } else { 14. });
+    for (ty, count) in [("sketch", 3), ("extrude", 4), ("fillet", 3), ("hole", 5)] {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let placed = v.studio(cx).unwrap().features.iter().find(|f| f.type_id == ty).map(|f| f.id);
+                match placed {
+                    Some(id) => v.edit_feature(id, w, cx),
+                    None => v.start_feature(ty, w, cx),
+                }
+            })
+        })
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let ids: Vec<&'static str> = cx.update(|cx| view.read(cx).edit.as_ref().expect(ty).dialog.read(cx).ty.params.iter().map(|s| s.id).collect());
+        let resize = |cx: &mut TestAppContext, height: f32| {
+            VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1280.), px(height)));
+            draw(cx, window);
+            draw(cx, window);
+        };
+        let at = |cx: &mut TestAppContext, name: String| VisualTestContext::from_window(window, cx).debug_bounds(name.leak());
+        let fields = |cx: &mut TestAppContext| -> Vec<(String, Bounds<Pixels>)> {
+            let names = ids.iter().flat_map(|id| ["numf-", "q-", "cbr-"].map(|kind| format!("{kind}{id}")));
+            names.filter_map(|name| Some((name.clone(), at(cx, name)?))).collect()
+        };
+        resize(cx, 1400.);
+        let (dialog, body, tall) = (at(cx, "feature-dialog".into()).unwrap(), at(cx, "dialog-body".into()).unwrap(), fields(cx));
+        assert!(tall.len() >= count, "{ty}: {tall:?}");
+        for (name, field) in &tall {
+            assert!(field.size.height >= least, "{ty}: {name} is {:?} high", field.size.height);
+            assert!(field.top() >= body.top() && field.bottom() <= body.bottom(), "{ty}: {name} {field:?} outside the body {body:?}");
+        }
+        let low = f32::from(dialog.bottom() - body.size.height / 2.) + noshape_ui::t().shell.tabs;
+        resize(cx, low);
+        let (cut, squeezed) = (at(cx, "dialog-body".into()).unwrap(), fields(cx));
+        assert!(cut.size.height >= body.size.height / 2. - px(1.), "{ty}: {cut:?} of {body:?} in a low window");
+        for ((name, tall), (_, low)) in tall.iter().zip(&squeezed) {
+            assert_eq!(low.size.height, tall.size.height, "{ty}: {name} in a low window");
+        }
+        if cut.size.height < body.size.height - px(1.) {
+            let delta = gpui_kit::ScrollDelta::Pixels(point(px(0.), -body.size.height));
+            let wheel = gpui_kit::ScrollWheelEvent { position: cut.center(), delta, ..Default::default() };
+            VisualTestContext::from_window(window, cx).simulate_event(wheel);
+            draw(cx, window);
+            let last = fields(cx).into_iter().max_by(|a, b| a.1.bottom().partial_cmp(&b.1.bottom()).unwrap()).unwrap();
+            assert!(last.1.bottom() <= cut.bottom() + px(0.5), "{ty}: scrolled to its end, {last:?} is still under {cut:?}");
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        draw(cx, window);
+    }
+}
+
+/// Measure's lists are as wide as each other, up to the panel's room, each arrow at the end and off its text.
+#[gpui::test]
+fn measures_lists_end_together_with_their_arrows(cx: &mut TestAppContext) {
+    if !in_theme("measures_lists_end_together_with_their_arrows") {
+        return;
+    }
+    let (m, _) = super::hover_matrix::measure_open_at_mid(cx, "new-look-measure-lists");
+    let mut cx = VisualTestContext::from_window(m.window, cx);
+    let mut at = |name: &'static str| cx.debug_bounds(name).expect(name);
+    let panel = at("measure-panel");
+    let t = noshape_ui::t();
+    let end = panel.right() - px(t.form.pad + t.select.right);
+    for (value, arrow) in [("measure-type-value", "measure-type-arrow"), ("measure-length-unit-value", "measure-length-unit-arrow"), ("measure-angle-unit-value", "measure-angle-unit-arrow")] {
+        let (value, arrow) = (at(value), at(arrow));
+        assert!((arrow.right() - end).abs() < px(1.01), "{arrow:?} ends at {end:?} in {panel:?}");
+        assert!(arrow.left() - value.right() >= px(t.space.xs) - px(0.01), "{arrow:?} touches {value:?}");
+    }
+}

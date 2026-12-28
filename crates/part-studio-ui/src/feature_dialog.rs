@@ -5704,7 +5704,7 @@ impl Render for FeatureDialog {
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(DialogEvent::Cancel))),
                     ),
             )
-            .child(noshape_ui::form_body("dialog-body").overflow_y_scroll().children(rows))
+            .child(noshape_ui::form_body("dialog-body").debug_selector(|| "dialog-body".into()).overflow_y_scroll().children(rows))
             // Live (`osc-resize-handle.osc-x`, dom/cursor-rows.json): a 3 px
             // handle inside the right edge resizes the width only; there is
             // no corner grip.

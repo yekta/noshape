@@ -220,7 +220,8 @@ pub fn form_item(row: AnyElement, gap: f32, after: bool, before: bool) -> AnyEle
         return row;
     }
     let (joined, own) = (px(-gap), -apart(0.));
-    div().w_full().flex_none().mt(if after { joined } else { own }).when(!before, |d| d.mb(own)).child(row).into_any_element()
+    // Not `flex_none`: taffy counts a stiff item with a negative margin as less than nothing in the height of its box.
+    div().w_full().mt(if after { joined } else { own }).when(!before, |d| d.mb(own)).child(row).into_any_element()
 }
 
 /// The room beside the settings of a dialog that has `own` there.

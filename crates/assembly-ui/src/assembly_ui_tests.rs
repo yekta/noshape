@@ -8283,6 +8283,26 @@ fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+/// Measure's lists are as wide as each other, up to the panel's room, each arrow at the end and off its text.
+#[gpui::test]
+fn the_assemblys_measure_lists_end_together_with_their_arrows(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_assemblys_measure_lists_end_together_with_their_arrows", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, view) = pattern_assembly(cx, "new-look-measure-lists");
+    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut at = |name: &'static str| cx.debug_bounds(name).expect(name);
+    let space = px(noshape_ui::t().space.xs);
+    let ends = [("measure-type-value", "measure-type-arrow"), ("measure-length-unit-value", "measure-length-unit-arrow"), ("measure-angle-unit-value", "measure-angle-unit-arrow")].map(|(value, arrow)| {
+        let (value, arrow) = (at(value), at(arrow));
+        assert!(arrow.left() - value.right() >= space - px(0.01), "{arrow:?} touches {value:?}");
+        arrow.right()
+    });
+    assert!(ends.iter().all(|end| *end == ends[0]), "{ends:?}");
+}
+
 /// The same of the dialogs that no tool opens, each in a window of its own.
 #[gpui::test]
 fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {

@@ -5232,7 +5232,7 @@ fn measure_open_hovers_an_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
 }
 
 /// Measure open with `[`, the pointer parked: (the matrix, the midpoint's screen point).
-fn measure_open_at_mid(cx: &mut TestAppContext, name: &str) -> (Matrix, DVec2) {
+pub(super) fn measure_open_at_mid(cx: &mut TestAppContext, name: &str) -> (Matrix, DVec2) {
     let m = matrix_studio(cx, name);
     let focus = cx.update(|cx| m.view.read(cx).focus.clone());
     cx.update_window(m.window, |_, w, cx| w.focus(&focus, cx)).unwrap();

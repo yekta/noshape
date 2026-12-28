@@ -2491,10 +2491,10 @@ impl PartStudioView {
         // Live (part-studio/82, at 1×): a 12 px `#666` label, then the select over the rest of the row: 14 px black text
         // and a 7 px `#777` ▼ 7 px in from the end of its `#d7d7d7` underline (5 px from the panel's edge, 2 px under
         // the row's middle).
-        let select_face = |value: SharedString| noshape_ui::measure_choice(value, |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element());
+        let select_face = |name, value: SharedString| noshape_ui::measure_choice(name, value, |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element());
         let type_menu = crate::os_ui::choice_button(Button::new("measure-type")
             .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false))
-            .child(select_face(current_type.into()))
+            .child(select_face("measure-type", current_type.into()))
             .map(noshape_ui::measure_select)
             .map(|d| crate::ui_script::mark(d, || format!("dropdown:{current_type}"))), move |mut m, _, _| {
                 for t in MEASURE_TYPES {
@@ -2517,7 +2517,7 @@ impl PartStudioView {
             let items = std::rc::Rc::new(items);
             crate::os_ui::choice_button(Button::new(id)
                 .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false))
-                .child(select_face(value.clone().into()))
+                .child(select_face(id, value.clone().into()))
                 .map(noshape_ui::measure_select)
                 .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}"))), move |mut m, _, _| {
                     for (i, (name, _)) in items.iter().enumerate() {
