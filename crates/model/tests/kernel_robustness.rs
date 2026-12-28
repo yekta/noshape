@@ -1081,6 +1081,49 @@ fn a_groove_beginning_at_a_screws_foot_lets_its_round_run_on() {
     assert!(runs_on(&body, &foot, false));
 }
 
+/// A tapered plate 11.5 mm thick, R17 at the origin and `r2` 100 mm on, with an R17 boss standing 15 mm out of its flat side.
+fn boss_plate(r2: f64) -> T {
+    let sn: f64 = (17.0 - r2) / 100.0;
+    let cs = (1.0 - sn * sn).sqrt();
+    let (a, b) = ((17.0 * sn, 17.0 * cs), (100.0 + r2 * sn, r2 * cs));
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[&[a, b, (b.0, -b.1), (a.0, -a.1)]], &[((0.0, 0.0), 17.0), ((100.0, 0.0), r2)]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("11.5 mm")), ("operationType", en("NEW"))]);
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 17.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("15 mm")), ("oppositeDirection", ParamValue::Bool(true)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.ok(boss);
+    assert_eq!((r.context.bodies.len(), r.context.bodies[0].shape.faces().len()), (1, 7), "R{r2}");
+    t
+}
+
+/// The same plate with a slot along its middle whose 3 mm round meets the boss's foot round in one point (x = 23 mm), or
+/// passes it 0.5 mm off: two corners as live's, no slivers of the flat side between them, and the slot's own cut.
+#[test]
+fn a_slot_whose_round_touches_a_boss_foots_round_leaves_no_slivers() {
+    use std::f64::consts::{FRAC_PI_4, PI, TAU};
+    let section = (1.0 - FRAC_PI_4) * 9.0;
+    let slot_cut = (2.0 * 30.0 + TAU * (7.0 + 3.0 * (10.0 - 3.0 * PI) / (12.0 - 3.0 * PI))) * section;
+    let mut bad = Vec::new();
+    for (r2, plain) in [(12.5, -374.286), (25.0, -450.341)] {
+        for x in [30.0, 30.5] {
+            let mut t = boss_plate(r2);
+            let (_, regions) = t.sketch(&[&[(x, -7.0), (x + 30.0, -7.0), (x + 30.0, 7.0), (x, 7.0)]], &[((x, 0.0), 7.0), ((x + 30.0, 0.0), 7.0)]);
+            t.add("extrude", &[("entities", q(regions)), ("endBound", en("THROUGH_ALL")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+            let before = volume(&t.regen());
+            let side = t.faces_where(|p| p.z.abs() < 1e-6 && p.x > 30.0);
+            assert_eq!(side.len(), 1, "R{r2}: the plate's flat side beside the boss");
+            let f = t.fillet(side, "3 mm");
+            let (st, msg, v) = status(&mut t, f);
+            let body = t.regen().context.bodies[0].shape.clone();
+            let faces = body.faces().len();
+            if st != FeatureStatus::Ok || faces != 21 || !body.is_valid() || (v - before - plain + slot_cut).abs() > 0.15 {
+                bad.push(format!("R{r2}, slot from {x}: {st:?} {msg:?} {faces} faces {:.4} mm3, valid {}, not 21 and {:.4}", v - before, body.is_valid(), plain - slot_cut));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Onshape G10: lofts between unlike profiles (defaults: no end conditions,
 /// match connections off), volumes in mm³. Through three sections the loft
 /// follows a natural cubic spline (crates/kernel/cpp/features.cpp natural_loft).
