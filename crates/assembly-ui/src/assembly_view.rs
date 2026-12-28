@@ -2378,7 +2378,9 @@ impl AssemblyView {
         // Everything picked since the last click follows, the last picked's box centre under the pointer.
         let all = if self.insert_open { self.ui.insert_picked.iter().map(|p| p.0).collect() } else { ids.clone() };
         self.follow_pointer(all, cx);
-        self.ui.place_anchor = ids;
+        self.ui.place_anchor = ids.clone();
+        // Only the last picked is selected while they hang there (live hm1227-asm-insert-esc1 s7).
+        self.select_only(ids);
     }
 
     /// Instances following the cursor until a click; a paste places them under the pointer at once, into an empty
