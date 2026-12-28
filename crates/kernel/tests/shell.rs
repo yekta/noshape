@@ -1090,6 +1090,18 @@ fn a_shell_from_its_faces_sheets_has_no_edge_inside_a_face() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 10391.57).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
+/// An extruded spline's wall runs on along the curve's end tangents to its neighbours' walls (it ended with the face, the
+/// block's wall never closed, and the Shell was an error).
+#[test]
+fn an_extruded_splines_wall_runs_on_past_its_ends() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let part = read_brep(&dir.join("neck-to-a-folding-block.brep")).unwrap();
+    let r = shell_solid(&part, &part.faces()[..1], 1e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "sheets");
+    // (Its whole wall is 20,925.82 mm3, the opening's part of it 42 x 31 x 1.)
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 19623.82).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right;
