@@ -214,6 +214,9 @@ pub struct SheetInfo {
     pub revisions: Vec<tables::RevisionRow>,
     /// Evaluated custom tables (from [`tables::evaluate_custom_tables`]).
     pub custom_tables: tables::CustomTables,
+    /// The callout whose arrow is held, as it was before the drag: its texts change on release only (live
+    /// hm1227-drw-calloutbare).
+    pub held_callout: Option<Annotation>,
 }
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -1465,7 +1468,7 @@ pub fn callout_shown_text(drawing: &Drawing, si: usize, sources: &Sources, info:
     let sheet = drawing.sheets.get(si)?;
     let fields = |k: &str| field_value(drawing, si, info, sources, k);
     let (views, used, unresolved) = (HashMap::new(), std::cell::RefCell::new(Vec::new()), std::cell::RefCell::new(Vec::new()));
-    let env = Env { drawing, sheet, placements: &[], views: &views, sources, fields: &fields, revisions: &info.revisions, used: &used, unresolved: &unresolved, auto_marks: &[] };
+    let env = Env { drawing, sheet, placements: &[], views: &views, sources, fields: &fields, revisions: &info.revisions, used: &used, unresolved: &unresolved, auto_marks: &[], held: info.held_callout.as_ref() };
     Some(env.balloon_text(a, text))
 }
 
@@ -1755,6 +1758,7 @@ struct Env<'a> {
     unresolved: &'a std::cell::RefCell<Vec<u64>>,
     /// The automatic centermarks drawn (view, circle key).
     auto_marks: &'a [(ViewId, [i64; 2], std::ops::Range<usize>)],
+    held: Option<&'a Annotation>,
 }
 
 impl AnnotationEnv for Env<'_> {
@@ -1830,6 +1834,7 @@ impl AnnotationEnv for Env<'_> {
         hole_callout_marked(self.drawing, self.sheet, self.sources, a).unwrap_or_else(|| vec!["⌀?".into()])
     }
     fn balloon_text(&self, a: &Annotation, text: &str) -> String {
+        let a = self.held.filter(|h| h.id == a.id).unwrap_or(a);
         let (part, anchor) = if let AnnotationKind::Balloon { callout, view, anchor, .. } = &a.kind { (callout.part.clone(), Some((*view, *anchor))) } else { (None, None) };
         // Callouts made before the part was stored (qa5 D8): the part of the
         // view edge at the anchor.
@@ -1837,6 +1842,7 @@ impl AnnotationEnv for Env<'_> {
         self.callout_text(a, body.as_ref(), text)
     }
     fn stacked_text(&self, a: &Annotation, st: &super::StackedCallout) -> String {
+        let a = self.held.filter(|h| h.id == a.id).unwrap_or(a);
         self.callout_text(a, st.body.as_ref(), &st.text)
     }
 }
@@ -2063,7 +2069,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
     let hatch_clear = if sheet.views.iter().any(|v| views.get(&v.id).is_some_and(|g| !g.section_segments.is_empty())) && sheet.annotations.iter().any(|a| a.kind.is_dimension()) {
         let (resolved, _, _) = resolve_annotations(drawing, sheet, views, sources);
         let (used, unresolved) = (std::cell::RefCell::new(Vec::new()), std::cell::RefCell::new(Vec::new()));
-        let env = Env { drawing, sheet, placements: &placements, views, sources, fields: &fields, revisions: &info.revisions, used: &used, unresolved: &unresolved, auto_marks: &[] };
+        let env = Env { drawing, sheet, placements: &placements, views, sources, fields: &fields, revisions: &info.revisions, used: &used, unresolved: &unresolved, auto_marks: &[], held: info.held_callout.as_ref() };
         HatchClear::of(&resolved, &env, w, h)
     } else {
         HatchClear::default()
@@ -3037,7 +3043,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
     // Note fields are matched only against annotation texts.
     let used_notes = std::cell::RefCell::new(Vec::<String>::new());
     let unresolved = std::cell::RefCell::new(Vec::<u64>::new());
-    let env = Env { drawing, sheet, placements: &placements, views, sources, fields: &fields, revisions: &info.revisions, used: &used_notes, unresolved: &unresolved, auto_marks: &auto_marks };
+    let env = Env { drawing, sheet, placements: &placements, views, sources, fields: &fields, revisions: &info.revisions, used: &used_notes, unresolved: &unresolved, auto_marks: &auto_marks, held: info.held_callout.as_ref() };
     let pens_before = g.pens.len();
     g.add_annotations(&resolved, &env);
     annotation_pens(&mut g, ml, pens_before, &drawing.props);
