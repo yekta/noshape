@@ -1,0 +1,6370 @@
+{
+ "scenario": "hm1227-asm-updnest2--t2",
+ "recorded": "2026-12-28T04:48:55.388Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "e9ce14b712d6893a8cc9e0fe",
+  "start": "upd-nest2",
+  "startElement": "760eb03abe0146bdf2ab7d29",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start upd-nest2 asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Assembly 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Assembly 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    20.039,
+    14.933,
+    5.045
+   ],
+   "eye_mm": [
+    33.248,
+    -7.946,
+    20.297
+   ],
+   "width_mm": 62.753,
+   "height_mm": 33.233,
+   "mmPerPixel": 0.037509,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 44016,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48076,
+   "te": 48077
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "shot",
+    "name": "start"
+   },
+   "ok": true,
+   "ti": 48077,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-start.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50664,
+   "te": 50664
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "instance": "Assembly 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 50665,
+   "tmove": 51107,
+   "moves": 2,
+   "mt": [
+    51107,
+    51121,
+    51144,
+    51161,
+    51174,
+    51190,
+    51203,
+    51220,
+    51244,
+    51261,
+    51307,
+    51342,
+    51389,
+    51415,
+    51561,
+    51685,
+    51750,
+    51832,
+    51892,
+    51955,
+    52022,
+    52097,
+    52166,
+    52233,
+    52299,
+    52324,
+    52395,
+    52486,
+    52605,
+    52633,
+    52665,
+    52687,
+    52703,
+    52720,
+    52735,
+    52749,
+    52768,
+    52787,
+    52807,
+    52820,
+    52840,
+    52857,
+    52885,
+    52899,
+    52913,
+    52930,
+    52943,
+    52956,
+    52971,
+    52985,
+    53001,
+    53018,
+    53036,
+    53050,
+    53068,
+    53084,
+    53102,
+    53117,
+    53135,
+    53152,
+    53169,
+    53185,
+    53203,
+    53221,
+    53236,
+    53251,
+    53267,
+    53284,
+    53305,
+    53323,
+    53336,
+    53353,
+    53376,
+    53400,
+    53420,
+    53448,
+    53469,
+    53530,
+    53574,
+    53604,
+    53655,
+    53677,
+    53702,
+    53723,
+    53767,
+    53834,
+    54168,
+    54305,
+    54353,
+    54389,
+    54448,
+    54490,
+    54553,
+    54868
+   ],
+   "tdown": 54868,
+   "at": [
+    90,
+    209
+   ],
+   "atExact": [
+    90,
+    209
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Properties\u2026",
+      "Instance properties\u2026",
+      "Hide",
+      "Hide other instances",
+      "Hide all instances",
+      "Show center of mass",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Use best available tessellation",
+      "Check interference\u2026",
+      "Add mate connector to instance origin\u2026",
+      "Replace instances\u2026",
+      "Add to named positions\u2026",
+      "Lock/follow position to\u2026",
+      "Copy Assembly 1 <1>",
+      "Move to new subassembly",
+      "Update linked document\u2026",
+      "Open linked document",
+      "Pin reference",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Create Drawing of Assembly 1\u2026",
+      "Add selection to folder\u2026",
+      "Expand",
+      "Collapse",
+      "Create empty subassembly",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance  fake-hover context-menu-active"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 57316,
+   "te": 57316,
+   "shot": "hm1227-asm-updnest2--t2-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 57787,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Properties\u2026",
+      "Instance properties\u2026",
+      "Hide",
+      "Hide other instances",
+      "Hide all instances",
+      "Show center of mass",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Use best available tessellation",
+      "Check interference\u2026",
+      "Add mate connector to instance origin\u2026",
+      "Replace instances\u2026",
+      "Add to named positions\u2026",
+      "Lock/follow position to\u2026",
+      "Copy Assembly 1 <1>",
+      "Move to new subassembly",
+      "Update linked document\u2026",
+      "Open linked document",
+      "Pin reference",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Create Drawing of Assembly 1\u2026",
+      "Add selection to folder\u2026",
+      "Expand",
+      "Collapse",
+      "Create empty subassembly",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance  fake-hover context-menu-active"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60690,
+   "te": 60690
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "shot",
+    "name": "menu"
+   },
+   "ok": true,
+   "ti": 60690,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-menu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Properties\u2026",
+      "Instance properties\u2026",
+      "Hide",
+      "Hide other instances",
+      "Hide all instances",
+      "Show center of mass",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Use best available tessellation",
+      "Check interference\u2026",
+      "Add mate connector to instance origin\u2026",
+      "Replace instances\u2026",
+      "Add to named positions\u2026",
+      "Lock/follow position to\u2026",
+      "Copy Assembly 1 <1>",
+      "Move to new subassembly",
+      "Update linked document\u2026",
+      "Open linked document",
+      "Pin reference",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Create Drawing of Assembly 1\u2026",
+      "Add selection to folder\u2026",
+      "Expand",
+      "Collapse",
+      "Create empty subassembly",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance  fake-hover context-menu-active"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 62954,
+   "te": 62954
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "menu"
+   },
+   "ok": true,
+   "ti": 62954,
+   "js": {
+    "menus": [
+     "Assembly 1 <1>",
+     "Properties\u2026 Instance properties\u2026 Hide Hide other instances Hide all instances Show center of mass Isolate\u2026 Make transparent\u2026 Suppress Dynamic suppression Use best available tessellation Check interference\u2026 Add mate connector to instance origin\u2026 Replace instances\u2026 Add to named positions\u2026 Lock/follow position to\u2026 Copy Assembly 1 <1> Move to new subassembly Update linked document\u2026 Open linked document Pin reference Export\u2026 Where used\u2026 Create task\u2026 Add comment Zoom to selection Create Drawing of Assembly 1\u2026 Add selection to folder\u2026 Expand Collapse Create empty subassembly Delete",
+     "Properties\u2026",
+     "Instance properties\u2026",
+     "Hide",
+     "Hide other instances",
+     "Hide all instances",
+     "Show center of mass",
+     "Isolate\u2026",
+     "Make transparent\u2026",
+     "Suppress",
+     "Dynamic suppression",
+     "Use best available tessellation",
+     "Check interference\u2026",
+     "Add mate connector to instance origin\u2026",
+     "Replace instances\u2026",
+     "Add to named positions\u2026",
+     "Lock/follow position to\u2026",
+     "Copy Assembly 1 <1>",
+     "Move to new subassembly",
+     "Update linked document\u2026",
+     "Open linked document",
+     "Pin reference",
+     "Export\u2026",
+     "Where used\u2026",
+     "Create task\u2026",
+     "Add comment",
+     "Zoom to selection",
+     "Create Drawing of Assembly 1\u2026",
+     "Add selection to folder\u2026",
+     "Expand",
+     "Collapse",
+     "Create empty subassembly",
+     "Delete"
+    ],
+    "dlg": [],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1693,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm Copy 1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2543,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2703,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2864,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3024,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3184,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3344,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       111,
+       643,
+       17,
+       17
+      ],
+      "title": "",
+      "row": "Update linked document\u2026"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": false,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     }
+    ],
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Properties\u2026",
+      "Instance properties\u2026",
+      "Hide",
+      "Hide other instances",
+      "Hide all instances",
+      "Show center of mass",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Use best available tessellation",
+      "Check interference\u2026",
+      "Add mate connector to instance origin\u2026",
+      "Replace instances\u2026",
+      "Add to named positions\u2026",
+      "Lock/follow position to\u2026",
+      "Copy Assembly 1 <1>",
+      "Move to new subassembly",
+      "Update linked document\u2026",
+      "Open linked document",
+      "Pin reference",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Create Drawing of Assembly 1\u2026",
+      "Add selection to folder\u2026",
+      "Expand",
+      "Collapse",
+      "Create empty subassembly",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance  fake-hover context-menu-active"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65423,
+   "te": 65423,
+   "shot": "hm1227-asm-updnest2--t2-s06.png"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 66305,
+   "pointer": {
+    "at": [
+     90,
+     209
+    ],
+    "hover": [
+     {
+      "_serializedByteLength": 0,
+      "path": [
+       "MsHudKFdz9+5u3sL2"
+      ]
+     }
+    ],
+    "element": "div#context-menu-layer"
+   },
+   "tdown": 66315,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 70007,
+   "te": 70007,
+   "shot": "hm1227-asm-updnest2--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 70299,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 73123,
+   "te": 73123
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Update all references to latest versions"
+    }
+   },
+   "ok": true,
+   "ti": 73123,
+   "tmove": 73211,
+   "moves": 2,
+   "mt": [
+    73211,
+    73228,
+    73257,
+    73283,
+    73344,
+    73383,
+    73420,
+    73454,
+    73486,
+    73516,
+    73539,
+    73570,
+    73594,
+    73608,
+    73639,
+    73749,
+    74044
+   ],
+   "tdown": 74044,
+   "at": [
+    130,
+    58
+   ],
+   "atExact": [
+    130,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 76797,
+   "te": 76797,
+   "shot": "hm1227-asm-updnest2--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 77058,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 80178,
+   "te": 80179
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "pressed"
+   },
+   "ok": true,
+   "ti": 80179,
+   "js": {
+    "menus": [],
+    "dlg": [
+     "Reference manager Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Reference manager",
+     "Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Update to latest Selective update",
+     "Update to latest",
+     "Selective update",
+     "Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Newer versions available for 2 documents",
+     "live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2",
+     "live2 upd B2 V1 \u21e8 new version",
+     "live2 upd C2 V1 \u21e8 V2",
+     "Update all"
+    ],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       249,
+       147,
+       20,
+       20
+      ],
+      "title": "",
+      "row": "Newer versions available for 2 documents"
+     },
+     {
+      "icon": "inserted-version-child-new",
+      "box": [
+       546,
+       189,
+       20,
+       20
+      ],
+      "title": "Instances in assembly have newer versions",
+      "row": "live2 upd B2 V1 \u21e8 new version"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       546,
+       233,
+       20,
+       20
+      ],
+      "title": "Versioned reference from other document with newer version",
+      "row": "live2 upd C2 V1 \u21e8 V2"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1693,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm Copy 1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2543,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2703,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2864,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3024,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3184,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3344,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": false,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     },
+     {
+      "t": "Update all",
+      "title": "",
+      "off": false,
+      "box": [
+       485,
+       450,
+       86,
+       34
+      ]
+     }
+    ],
+    "man": "Instances (1) start upd-nest2 Origin Assembly 1 <1> Simulation features (0) Mate features (0) Reference manager Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 82145,
+   "te": 82145,
+   "shot": "hm1227-asm-updnest2--t2-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "shot",
+    "name": "pressed"
+   },
+   "ok": true,
+   "ti": 82386,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-pressed.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 84576,
+   "te": 84576
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 84576,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 89505,
+   "te": 89505
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "pressed4"
+   },
+   "ok": true,
+   "ti": 89505,
+   "js": {
+    "menus": [],
+    "dlg": [
+     "Reference manager Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Reference manager",
+     "Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Update to latest Selective update",
+     "Update to latest",
+     "Selective update",
+     "Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Newer versions available for 2 documents",
+     "live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2",
+     "live2 upd B2 V1 \u21e8 new version",
+     "live2 upd C2 V1 \u21e8 V2",
+     "Update all"
+    ],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       249,
+       147,
+       20,
+       20
+      ],
+      "title": "",
+      "row": "Newer versions available for 2 documents"
+     },
+     {
+      "icon": "inserted-version-child-new",
+      "box": [
+       546,
+       189,
+       20,
+       20
+      ],
+      "title": "Instances in assembly have newer versions",
+      "row": "live2 upd B2 V1 \u21e8 new version"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       546,
+       233,
+       20,
+       20
+      ],
+      "title": "Versioned reference from other document with newer version",
+      "row": "live2 upd C2 V1 \u21e8 V2"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1693,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm Copy 1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2543,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2703,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2864,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3024,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3184,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3344,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": false,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     },
+     {
+      "t": "Update all",
+      "title": "",
+      "off": false,
+      "box": [
+       485,
+       450,
+       86,
+       34
+      ]
+     }
+    ],
+    "man": "Instances (1) start upd-nest2 Origin Assembly 1 <1> Simulation features (0) Mate features (0) Reference manager Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 91459,
+   "te": 91459,
+   "shot": "hm1227-asm-updnest2--t2-s14.png"
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "shot",
+    "name": "pressed4"
+   },
+   "ok": true,
+   "ti": 91698,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-pressed4.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 93815,
+   "te": 93815
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      528,
+      467
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 93816,
+   "tmove": 93867,
+   "moves": 2,
+   "mt": [
+    93867,
+    93880,
+    93929,
+    93961,
+    94000,
+    94031,
+    94051,
+    94064,
+    94104,
+    94122,
+    94138,
+    94155,
+    94207,
+    94240,
+    94273,
+    94300,
+    94364,
+    94411,
+    94475,
+    94508,
+    94521,
+    94531,
+    94548,
+    94591,
+    94651,
+    94749,
+    94769,
+    94854,
+    94876,
+    94901,
+    94920,
+    94929,
+    94939,
+    94949,
+    94964,
+    94982,
+    94999,
+    95014,
+    95031,
+    95047,
+    95064,
+    95080,
+    95098,
+    95114,
+    95129,
+    95147,
+    95164,
+    95181,
+    95198,
+    95213,
+    95231,
+    95246,
+    95263,
+    95279,
+    95296,
+    95326,
+    95348,
+    95365,
+    95643,
+    95656,
+    95664,
+    95679,
+    95696,
+    95712,
+    95729,
+    95746
+   ],
+   "tdown": 95916,
+   "tup": 96023,
+   "at": [
+    528,
+    467
+   ],
+   "atExact": [
+    528,
+    467
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 98340,
+   "te": 98340,
+   "shot": "hm1227-asm-updnest2--t2-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 98750,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 2 documents / live2 upd B2 / V1 / \u21e8 / new version / live2 upd C2 / V1 / \u21e8 / V2 / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      33.248,
+      -7.946,
+      20.297
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 101357,
+   "te": 101357
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "u05"
+   },
+   "ok": true,
+   "ti": 101358,
+   "js": {
+    "menus": [],
+    "dlg": [
+     "Reference manager Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Reference manager",
+     "Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Update to latest Selective update",
+     "Update to latest",
+     "Selective update",
+     "Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+     "Newer versions available for 2 documents",
+     "live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2",
+     "live2 upd B2 V1 \u21e8 new version",
+     "live2 upd C2 V1 \u21e8 V2",
+     "Update all"
+    ],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       249,
+       147,
+       20,
+       20
+      ],
+      "title": "",
+      "row": "Newer versions available for 2 documents"
+     },
+     {
+      "icon": "inserted-version-child-new",
+      "box": [
+       546,
+       189,
+       20,
+       20
+      ],
+      "title": "Instances in assembly have newer versions",
+      "row": "live2 upd B2 V1 \u21e8 new version"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       546,
+       233,
+       20,
+       20
+      ],
+      "title": "Versioned reference from other document with newer version",
+      "row": "live2 upd C2 V1 \u21e8 V2"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       1693,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm Copy 1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2543,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2703,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2864,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3024,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3184,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3344,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": true,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     },
+     {
+      "t": "Update all",
+      "title": "",
+      "off": true,
+      "box": [
+       485,
+       450,
+       86,
+       34
+      ]
+     }
+    ],
+    "man": "Instances (1) start upd-nest2 Origin Assembly 1 <1> Simulation features (0) Mate features (0) Reference manager Update to latest Selective update Newer versions available for 2 documents live2 upd B2 V1 \u21e8 new version live2 upd C2 V1 \u21e8 V2 Update all",
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Versions of 2 instances updated. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 105887,
+   "te": 105888,
+   "shot": "hm1227-asm-updnest2--t2-s18.png"
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "u05"
+   },
+   "ok": true,
+   "ti": 106235,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-u05.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Versions of 2 instances updated. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 108314,
+   "te": 108314
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 108315,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 112244,
+   "te": 112244
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "u2"
+   },
+   "ok": true,
+   "ti": 112244,
+   "js": {
+    "menus": [],
+    "dlg": [
+     "Reference manager Update to latest Selective update Newer versions available for 0 documents Update all",
+     "Reference manager",
+     "Update to latest Selective update Newer versions available for 0 documents Update all",
+     "Update to latest Selective update",
+     "Update to latest",
+     "Selective update",
+     "Newer versions available for 0 documents Update all",
+     "Newer versions available for 0 documents",
+     "Update all"
+    ],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       249,
+       147,
+       20,
+       20
+      ],
+      "title": "",
+      "row": "Newer versions available for 0 documents"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2526,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2686,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2846,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3006,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3167,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3327,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": true,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     },
+     {
+      "t": "Update all",
+      "title": "",
+      "off": true,
+      "box": [
+       485,
+       450,
+       86,
+       34
+      ]
+     }
+    ],
+    "man": "Instances (1) start upd-nest2 Copy 1 Origin Assembly 1 <1> Simulation features (0) Mate features (0) Reference manager Update to latest Selective update Newer versions available for 0 documents Update all",
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 114603,
+   "te": 114603,
+   "shot": "hm1227-asm-updnest2--t2-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 115211,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 120161,
+   "te": 120161
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "u5"
+   },
+   "ok": true,
+   "ti": 120162,
+   "js": {
+    "menus": [],
+    "dlg": [
+     "Reference manager Update to latest Selective update Newer versions available for 0 documents Update all",
+     "Reference manager",
+     "Update to latest Selective update Newer versions available for 0 documents Update all",
+     "Update to latest Selective update",
+     "Update to latest",
+     "Selective update",
+     "Newer versions available for 0 documents Update all",
+     "Newer versions available for 0 documents",
+     "Update all"
+    ],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       249,
+       147,
+       20,
+       20
+      ],
+      "title": "",
+      "row": "Newer versions available for 0 documents"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2526,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2686,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2846,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3006,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3167,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3327,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": true,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     },
+     {
+      "t": "Update all",
+      "title": "",
+      "off": true,
+      "box": [
+       485,
+       450,
+       86,
+       34
+      ]
+     }
+    ],
+    "man": "Instances (1) start upd-nest2 Copy 1 Origin Assembly 1 <1> Simulation features (0) Mate features (0) Reference manager Update to latest Selective update Newer versions available for 0 documents Update all",
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 122244,
+   "te": 122244,
+   "shot": "hm1227-asm-updnest2--t2-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "u5"
+   },
+   "ok": true,
+   "ti": 122533,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-u5.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 124852,
+   "te": 124852
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000
+   },
+   "ok": true,
+   "ti": 124852,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 131107,
+   "te": 131107
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/updrd.js",
+    "label": "u9"
+   },
+   "ok": true,
+   "ti": 131107,
+   "js": {
+    "menus": [],
+    "dlg": [
+     "Reference manager Update to latest Selective update Newer versions available for 0 documents Update all",
+     "Reference manager",
+     "Update to latest Selective update Newer versions available for 0 documents Update all",
+     "Update to latest Selective update",
+     "Update to latest",
+     "Selective update",
+     "Newer versions available for 0 documents Update all",
+     "Newer versions available for 0 documents",
+     "Update all"
+    ],
+    "icons": [
+     {
+      "icon": "document-links",
+      "box": [
+       522,
+       11,
+       20,
+       20
+      ],
+      "title": "Copy document URL at this tab and workspace or version",
+      "row": ""
+     },
+     {
+      "icon": "inserted-version",
+      "box": [
+       622,
+       7,
+       20,
+       22
+      ],
+      "title": "",
+      "row": "0"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       249,
+       147,
+       20,
+       20
+      ],
+      "title": "",
+      "row": "Newer versions available for 0 documents"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1374,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest1"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       1533,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest2 asm"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       2526,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest3"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2686,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest4"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       2846,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest5"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3006,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest6"
+     },
+     {
+      "icon": "inserted-version-update",
+      "box": [
+       3167,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest7"
+     },
+     {
+      "icon": "inside-linked-child-new",
+      "box": [
+       3327,
+       966,
+       20,
+       17
+      ],
+      "title": "Newer versions of linked documents available",
+      "row": "start upd-nest8"
+     }
+    ],
+    "upd": [
+     {
+      "t": "",
+      "title": "Update all references to latest versions",
+      "off": true,
+      "box": [
+       114,
+       42,
+       32,
+       32
+      ]
+     },
+     {
+      "t": "Update all",
+      "title": "",
+      "off": true,
+      "box": [
+       485,
+       450,
+       86,
+       34
+      ]
+     }
+    ],
+    "man": "Instances (1) start upd-nest2 Copy 1 Origin Assembly 1 <1> Simulation features (0) Mate features (0) Reference manager Update to latest Selective update Newer versions available for 0 documents Update all",
+    "toast": [
+     "9+"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 133350,
+   "te": 133350,
+   "shot": "hm1227-asm-updnest2--t2-s26.png"
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "shot",
+    "name": "u9"
+   },
+   "ok": true,
+   "ti": 133812,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-u9.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Update to latest",
+       "selected": true
+      },
+      {
+       "label": "Selective update",
+       "selected": false
+      }
+     ],
+     "fields": [],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "external-reference-update-dialog",
+      "title": "Reference manager",
+      "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / Update all",
+      "inputs": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 136258,
+   "te": 136259
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 136259,
+   "pointer": {
+    "at": [
+     528,
+     467
+    ],
+    "hover": [],
+    "element": "button.btn.btn-primary"
+   },
+   "tdown": 136270,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 140152,
+   "te": 140152,
+   "shot": "hm1227-asm-updnest2--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 140727,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 143770,
+   "te": 143770
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "hover",
+    "on": {
+     "instance": "Assembly 1 <1>"
+    },
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 143771,
+   "tmove": 144143,
+   "moves": 1,
+   "mt": [
+    144143,
+    144168,
+    144189,
+    144210,
+    144242,
+    144256,
+    144280,
+    144298,
+    144316,
+    144349,
+    144370,
+    144382,
+    144404,
+    144421,
+    144434,
+    144449,
+    144476,
+    144502,
+    144518,
+    144539,
+    144561,
+    144586,
+    144627,
+    144646,
+    144666,
+    144690,
+    144711,
+    144736,
+    144766,
+    144784,
+    144800,
+    144815,
+    144837,
+    144873,
+    144911,
+    144926,
+    144942,
+    144963,
+    144986,
+    145035,
+    145068,
+    145122,
+    145134,
+    145164,
+    145205,
+    145230,
+    145255,
+    145276,
+    145287,
+    145333,
+    145382
+   ],
+   "at": [
+    90,
+    209
+   ],
+   "atExact": [
+    90,
+    209
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Assembly 1 <1>",
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 148132,
+   "te": 148132,
+   "shot": "hm1227-asm-updnest2--t2-s30.png"
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 148445,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-asm-updnest2--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start upd-nest2 asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Assembly 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Assembly 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      20.039,
+      14.933,
+      5.045
+     ],
+     "eye_mm": [
+      35.074,
+      -11.108,
+      22.405
+     ],
+     "width_mm": 62.753,
+     "height_mm": 33.233,
+     "mmPerPixel": 0.037509,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 150720,
+   "te": 150720
+  }
+ ],
+ "t0_epoch_ms": 1798433291992,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

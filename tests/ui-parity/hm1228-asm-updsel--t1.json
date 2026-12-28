@@ -80,7 +80,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/updsel.js",
-   "label": "sel:tab"
+   "label": "sel:tab",
+   "ours": {
+    "do": "click",
+    "on": {
+     "button": "Selective update"
+    }
+   }
   },
   {
    "do": "wait",
@@ -99,7 +105,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/updsel.js",
-   "label": "sel:tick"
+   "label": "sel:tick",
+   "ours": {
+    "do": "click",
+    "on": {
+     "checkbox": "live2 upd B4"
+    }
+   }
   },
   {
    "do": "wait",
@@ -118,7 +130,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/updsel.js",
-   "label": "sel:update"
+   "label": "sel:update",
+   "ours": {
+    "do": "click",
+    "on": {
+     "button": "Update selected"
+    }
+   }
   },
   {
    "do": "wait",

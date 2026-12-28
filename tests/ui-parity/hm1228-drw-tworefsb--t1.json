@@ -190,7 +190,13 @@
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/drwtab.js",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "doc_tab": "Part 1 Drawing 1"
+    }
+   }
   },
   {
    "do": "wait",
@@ -293,13 +299,25 @@
    "do": "wait",
    "until": "ms",
    "ms": 1500,
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "button": "Version graph:<document>"
+    }
+   }
   },
   {
    "do": "js",
    "file": "/root/live2-scratch/l24/c434/vergraph.js",
    "label": "graph",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "menu": "VE"
+    }
+   }
   },
   {
    "do": "wait",
@@ -540,7 +558,14 @@
    "do": "js",
    "file": "/root/live2-scratch/l24/b42/js/asmpickL.js",
    "label": "pick",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "config_param": "Configuration",
+     "pick": "Large"
+    }
+   }
   },
   {
    "do": "wait",
@@ -627,7 +652,14 @@
    "do": "js",
    "file": "/root/live2-scratch/l24/b42/js/asmpickL.js",
    "label": "pick",
-   "quick": true
+   "quick": true,
+   "ours": {
+    "do": "click",
+    "on": {
+     "config_param": "Configuration",
+     "pick": "Large"
+    }
+   }
   },
   {
    "do": "wait",
