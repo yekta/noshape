@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 13:04 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 13:08 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 13:04 UTC)
+## RESUME HERE (12-28 13:08 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A. LEAD'S PLAN (12:28): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first; if only one fits, core's.
    CORE'S GATE, armed, NOTHING QUEUED: core's final sha comes ~15:30 in the relay file core-to-bool-1228.md, with an environment variable that prints a line where
@@ -23,7 +23,8 @@ A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2044cab286 (the bo
    right bodies went to the slabs. three-blocks_02/05/26/27_o2 now take 1.4 to 2 s against main's 4 to 5; 02 and 26 the same body, 05 and 27 +181.5 and
    +396.1 mm3: right by points and by hand, main's miss wall past the opening's smooth edge. Test an_outward_walls_corners_are_no_wall_too_thick.
    211 private Shells: two parts use the changed sliver rule, both bodies as main's; none is outward. All made-up outward rows, before against after:
-   unit bool-outrows -> c2/stk/red/outrows/rows "OUT END", read with c2/stk/red/outcmp.py (BODY = another body: judge by points).
+   unit bool-outrows -> c2/stk/red/outrows/rows "OUT END" (80 of 182 at 13:08, no other body so far), read with c2/stk/red/outcmp.py (BODY = another body: judge
+   by points). The denser check costs about 0.1 s: blocks-on-a-web_02_o2 1.15 -> 1.28 s, _13_o2 1.04 -> 1.25: time those against main (vb/ws.gg) in turns.
    RUNNING from bool-soon: bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0" (its brep part is still afa63d60e0's, the kernel part 2044cab286's), bool-mact ->
    c2/stk/mg/all.out "MACT END shell 0 brep 0 kernel 0" (source there is 2044cab286's; the lead's order holds the ticket behind core's).
    GATE, straight behind core's parts: `bash c2/ss2/gate/go3.sh 2044cab286` as a unit (refuses unless both test lines are green; builds the merge onto 09129003a6,
@@ -34,8 +35,11 @@ A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2044cab286 (the bo
 A3. SLOW MADE-UP SHELLS (GO4 END: 1,232 rows, c2/ss2/slowrow.py): covered by the ruling (DECISIONS 178a790388, 83d44a4a7e): the nine, neck_03_i1, neck_09_i2,
    neck_11_i1/_i2, three-blocks_09/16/21_i2 (inward; their walls really are too thin). Name them in SHELL-GIVE-UP-SOONER when landing. The outward four: mended (A2).
    bool-sooner (a716ff33a9, c2/ss2/soon) helps little: not in the stack.
+   parked/bool-housing2's last commit takes about a third to a half of the extra time off them (one round each, c2/ss2/h2t.out), none of it all.
 A4. INTERFERENCE SPEED-UP: parked/bool-isect2 rebased = 4d8e0bc2c3. Its gate has NOT run (the build refused, main had moved): c2/isect/v/go2.sh 4d8e0bc2c3 after core's
    gate, "ISECT2 END 0" and 0 differ, then land.
+B0. REBASED 13:07: parked/bool-housing2 = 71689dfb6b = the long splines and the housing (5 commits) on the stack 2044cab286; it replaces bool-longspline 8ff7df4a1f
+   and bool-housing ee6ab80fed named below. Driver vb/ws.h2. Neither its Rust tests nor its gate have run. bool-planar is still on the old commits.
 B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
    sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
    main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).
