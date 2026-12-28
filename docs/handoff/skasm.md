@@ -2,6 +2,37 @@
 
 Updated 2026-12-28 06:58 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
+
+## Now (12-28 07:16): the two mate P1s for v0.4.121
+
+- **ASM-FASTENED-SPLINE-SIDE: coded** on agent/skasm-cs (its tip, one commit, not compiled yet). Cause: over a face's first
+  move `choose` (crates/assembly/src/assembly/inference.rs) shows the face's own centre; a B-spline side has none, so ours
+  took its first edge's middle (112 px off) where live takes the spline's bottom end 37 px off. Now a face whose first point
+  is an edge's Midpoint takes a point in reach at once. Test in `a_connector_on_a_spline_side_takes_its_first_edge`. The
+  first-edge rule itself is psui's (side.rs, on main, not in v0.4.120). To run: `cargo test -p noshape-assembly`, then the takes
+  asm-spline-fastened-{flip-on,block-to}-spline-face-ok, asm-import-step-fastened-top-to-spline-face-ok,
+  asm-spline-{revolute-pin-to,slider-block-on}-spline-face-ok, hm1227-asm-mc-spline-*, hm1227-ps-mc-*.
+  MATE-FLIP-STARTS-CHECKED and ASM-FASTENED-SPLINE-FACE-BOX should go with it.
+- **ASM-TANGENT-OTHER-PLACE: understood, not coded.** asm41-tangent, pin Ø10 x 30 upright at (60, 0), its centre at z 15; block top z 20.
+  (1) Side: live keeps the side of the plane the pin's centre starts on (axis at z 15, in the block; the flip gives 25). Beside
+  the block's +X wall it starts outside and stays outside (asm-tangent-mate-pin-side, x 25). Ours always takes the outside
+  (`tangent_residuals`, sgn by flip_primary alone). Plan: for a new Tangent of a plane with a cylinder (or sphere) set
+  flip_primary when the centre starts behind the plane, in one function in crates/ops/src/assembly.rs beside
+  `default_flip_primary`, used by assembly_view.rs ~3750 and ops/assembly.rs ~922; the flip icon is live's unflipped one there
+  (`flip_icon_on` in assembly_mate_dialog.rs: against the starting side). ops test mate_flip.rs
+  `a_tangent_mate_lays_a_pin_on_the_face_unless_flipped` starts its pin with the axis at z 0, under the top at z 10: its
+  "by default z 15" comes from asm-cov-tangent, whose start isn't known; it changes unless live2 says otherwise.
+  (2) Turn: a pin square to the plane falls 90 degrees about `HALF_TURN_W`'s part in the plane, normalised:
+  (0.98075, 0.19528, 0), live's to 6 digits. Same constant as the exact half-turns. Put it in the solver beside
+  `orient_axial_mates`, for a pair with one part free and no other mates on it.
+  (3) Slide: the pin's centre also goes 14.02358 mm back along its new axis (-14.02358 * (0.195284, -0.980747, 0)); rule open. The
+  whole motion is one 90 degree turn about a line at 7.01179 mm behind the pin's axis, z 22.01179. Same slide when flipped.
+  Ours turns about the assembly's origin and throws the pin 78 mm off. Until known: turn about the pin's centre.
+  Asked live2 (REQUESTS.md 12-28 07:20, cases a to i).
+- Next after these: SKETCH-CENTRE-ON-CIRCLE-FOLDS and SKETCH-ARC-PROFILE-DRAG (both coded, waiting for skasm-sk2), the chamfer drag's
+  trace first as soon as sk2 ends. sk2's tree has neither of the mate commits.
+- Local scripts: /root/tmp/skasm/asmt.py TAKE… (each part's places per step in live), run from a worktree root.
+
 ## FIRST: the chamfer drag, from the waiting spark ticket's trace
 The hem fix landed (batch 1228-055553), ticked. Lead 06:4x: while the chamfer ticket waits, the five sketch tickets; their state is in TICKETS.md (three are on main and match in the take player, to be played in the app once:
 hm1223-feel-hook, hm1224-rare-drag, hm1226-tie-perpthird). The centre on a circle's rim (07b7347c95) is now on agent/skasm-cs too: drop it, the trim (f05c1c2f12) and the hem's commits when agent/skasm-after is rebased.
