@@ -14,12 +14,15 @@
 #include <chrono>
 #include <exception>
 #include <array>
+#include <mutex>
 #include <optional>
 #include <set>
 
 #include <BOPAlgo_BuilderFace.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
+#include <Bnd_Box2d.hxx>
+#include <BndLib_Add2dCurve.hxx>
 #include <ElCLib.hxx>
 #include <gp_Circ.hxx>
 #include <BOPTools_AlgoTools3D.hxx>
@@ -30,6 +33,8 @@
 #include <Geom_OffsetSurface.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
+#include <Geom_SurfaceOfLinearExtrusion.hxx>
+#include <Geom2dAdaptor_Curve.hxx>
 #include <GeomInt_IntSS.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
@@ -320,11 +325,32 @@ struct SpanBox
     return dx * dx + dy * dy + dz * dz;
   }
 };
-std::vector<SpanBox> span_boxes(occ::handle<Geom_Surface> s)
+std::vector<SpanBox> span_boxes(occ::handle<Geom_Surface> s, double v0, double v1)
 {
   std::vector<SpanBox> out;
   if (const occ::handle<Geom_RectangularTrimmedSurface> tr = occ::down_cast<Geom_RectangularTrimmedSurface>(s))
     s = tr->BasisSurface();
+  // (A wall pulled from a spline: its band over [v0, v1], in the same parameters.)
+  if (const occ::handle<Geom_SurfaceOfLinearExtrusion> ex = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(s))
+  {
+    const occ::handle<Geom_BSplineCurve> c = occ::down_cast<Geom_BSplineCurve>(ex->BasisCurve());
+    if (c.IsNull() || c->IsPeriodic() || !(v1 > v0) || v1 - v0 > 1e3)
+      return out;
+    const gp_Vec                d(ex->Direction());
+    const int                   n = c->NbPoles();
+    NCollection_Array2<gp_Pnt>  poles(1, n, 1, 2);
+    NCollection_Array2<double>  weights(1, n, 1, 2);
+    for (int i = 1; i <= n; ++i)
+      for (const int k : {1, 2})
+      {
+        poles(i, k)   = c->Pole(i).Translated(d * (k == 1 ? v0 : v1));
+        weights(i, k) = c->Weight(i);
+      }
+    NCollection_Array1<double> vk(1, 2);
+    NCollection_Array1<int>    vm(1, 2);
+    vk(1) = v0, vk(2) = v1, vm(1) = vm(2) = 2;
+    s = new Geom_BSplineSurface(poles, weights, c->Knots(), vk, c->Multiplicities(), vm, c->Degree(), 1);
+  }
   occ::handle<Geom_BSplineSurface> b = occ::down_cast<Geom_BSplineSurface>(s);
   if (b.IsNull() || b->IsUPeriodic() || b->IsVPeriodic())
     return out;
@@ -401,6 +427,24 @@ std::optional<gp_Pnt2d> foot_by_boxes(const occ::handle<Geom_Surface>& s, const 
   return std::nullopt;
 }
 
+// A face's surface's span boxes, made when a tool first asks for them and shared by all tools (52 rims on one loft each
+// made the same boxes again, 2 of 9.5 s).
+struct FaceHull
+{
+  std::once_flag       once;
+  std::vector<SpanBox> boxes;
+  const std::vector<SpanBox>& of(const TopoDS_Face& f, const occ::handle<Geom_Surface>& s)
+  {
+    std::call_once(once, [&] {
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      const double margin = 0.1 * (v1 - v0);
+      boxes = span_boxes(s, v0 - margin, v1 + margin);
+    });
+    return boxes;
+  }
+};
+
 // Whether a free-form face (its lies_on_samples `ts`: a lofted tool's side) lies on part face `g` where it covers it: of
 // its sample points over `g` near its surface (within 50 atol: farther ones are other parts of the face), at least three
 // and every one within `atol`, normals within 0.05 rad (a loft's side spans a wall's planes and cylinders, each only
@@ -414,7 +458,7 @@ std::optional<gp_Pnt2d> foot_by_boxes(const occ::handle<Geom_Surface>& s, const 
 // points on `g` added when it lies on it.)
 bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face& g, const Bnd_Box& gbox, double atol, double& dev,
              std::unique_ptr<GeomAPI_ProjectPointOnSurf>& pg, std::unique_ptr<BRepTopAdaptor_FClass2d>& in_g,
-             std::optional<std::vector<SpanBox>>& hull, std::vector<bool>& taken)
+             FaceHull& hull, std::vector<bool>& taken)
 {
   const TopoDS_Face               gf = TopoDS::Face(g.Oriented(TopAbs_FORWARD));
   const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(gf);
@@ -447,7 +491,8 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
   // c2-hunting-knife's Fillet 8, 80 ms to find a side off it. Only what they leave open, and the farthest point on the
   // face, for its distance, are projected.)
   std::vector<size_t>                    open;
-  std::vector<const SpanBox*>            near_q;
+  std::vector<const SpanBox*>            near_t, near_q;
+  bool                                   boxed = false, any_boxes = false;
   std::vector<std::pair<size_t, double>> found;
   double                                 most = 0;
   for (size_t k = 0; k < ts.size(); ++k)
@@ -456,16 +501,32 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
     if (taken[k] || near_g.IsOut(q))
       continue;
     // (An offset surface's points within its offset of the basis'.)
-    if (!hull)
-      hull = span_boxes(base);
     const double reach = 51 * atol + (off ? std::abs(off->Offset()) : 0.0);
+    // (The boxes any of the points can reach, once: a rim's ball meets a few of a loft's thousands.)
+    if (!boxed)
+    {
+      boxed = true;
+      const std::vector<SpanBox>& all = hull.of(gf, base);
+      any_boxes = !all.empty();
+      Bnd_Box pts;
+      for (const auto& [p, n] : ts)
+        pts.Add(p);
+      pts.Enlarge(reach);
+      for (const SpanBox& b : all)
+      {
+        Bnd_Box sb;
+        sb.Update(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1);
+        if (!pts.IsOut(sb))
+          near_t.push_back(&b);
+      }
+    }
     near_q.clear();
-    for (const SpanBox& b : *hull)
-      if (b.distance2(q) <= reach * reach)
-        near_q.push_back(&b);
-    if (!hull->empty() && near_q.empty())
+    for (const SpanBox* b : near_t)
+      if (b->distance2(q) <= reach * reach)
+        near_q.push_back(b);
+    if (any_boxes && near_q.empty())
       continue;
-    const std::optional<gp_Pnt2d> uv = hull->empty() ? std::nullopt : foot_by_boxes(base, near_q, q);
+    const std::optional<gp_Pnt2d> uv = any_boxes ? foot_by_boxes(base, near_q, q) : std::nullopt;
     if (!uv)
     {
       open.push_back(k);
@@ -677,6 +738,12 @@ struct Domain
     for (double sh : shifts)
     {
       const occ::handle<Geom2d_Curve> bb = sh == 0 ? b : occ::down_cast<Geom2d_Curve>(b->Translated(gp_Vec2d(sh, 0)));
+      // (Two curves whose boxes stand apart don't cross: 52 rims' cuts on one face each met every other's, 2 of 9.5 s.)
+      Bnd_Box2d ba, bx;
+      BndLib_Add2dCurve::Add(Geom2dAdaptor_Curve(a, af, al), tol2, ba);
+      BndLib_Add2dCurve::Add(Geom2dAdaptor_Curve(bb, bf, bl), tol2, bx);
+      if (ba.IsOut(bx))
+        continue;
       const occ::handle<Geom2d_TrimmedCurve> ta = new Geom2d_TrimmedCurve(a, af, al), tb = new Geom2d_TrimmedCurve(bb, bf, bl);
       Geom2dAPI_InterCurveCurve ix(ta, tb, tol2);
       // (An overlap is one along most of `a`; a short tangent zone (a run-out meeting an edge at a shallow angle:
@@ -1357,13 +1424,13 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   };
   std::vector<std::vector<std::vector<Lies>>> lies(tools.size());
   std::vector<std::exception_ptr>             lies_failed(tools.size());
+  std::vector<FaceHull>                       hl(pfaces.Extent() + 1);
   OSD_Parallel::For(0, (int)tools.size(), [&](int ti) {
     const size_t i = (size_t)ti;
     try
     {
       std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> pj(pfaces.Extent() + 1);
       std::vector<std::unique_ptr<BRepTopAdaptor_FClass2d>>    cl(pfaces.Extent() + 1);
-      std::vector<std::optional<std::vector<SpanBox>>>       hl(pfaces.Extent() + 1);
       for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next())
       {
         std::vector<Lies>& out = lies[i].emplace_back();
@@ -1398,6 +1465,15 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       lies_failed[i] = std::current_exception();
     }
   });
+  // The tools' curves on the part's faces, in order; those on a face a side only approximates (`within`: how
+  // near it) get their curve on it below, side by side.
+  struct Touch
+  {
+    int    j;
+    Cut    c;
+    double within = 0;
+  };
+  std::vector<Touch> touches;
   // (One projector per part face, made when first needed.)
   std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> projectors(pfaces.Extent() + 1);
   for (size_t i = 0; i < tools.size(); ++i)
@@ -1503,8 +1579,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           c.tol = std::max(BRep_Tool::Tolerance(e), 1.5 * slack);
           if (slack == 0)
           {
-            for (const Cut& p : at_the_seam(c, BRep_Tool::Surface(g), adding))
-              on_part[j].push_back(p);
+            touches.push_back({j, c});
             continue;
           }
           // (On a face the side only approximates: the stretches of the curve near its surface, each projected; a
@@ -1579,24 +1654,38 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
                 part.f = f;
                 part.l = l;
               }
-              part.c2  = GeomProjLib::Curve2d(c.c3, part.f, part.l, sg);
-              if (part.c2.IsNull())
-              {
-                // (Its ends a step past the reach.)
-                const double dt = (c.l - c.f) / M;
-                const double step = std::max(c.c3->Value(part.f).Distance(c.c3->Value(part.f + dt)), c.c3->Value(part.l - dt).Distance(c.c3->Value(part.l)));
-                part.c2 = curve_by_feet(c.c3, part.f, part.l, sg, reach + step);
-              }
-              if (part.c2.IsNull())
-                no("a touch curve with no curve on its face");
-              for (const Cut& p : at_the_seam(part, sg, adding))
-                on_part[j].push_back(p);
+              // (Its ends a step past the reach.)
+              const double dt = (c.l - c.f) / M;
+              touches.push_back({j, part, reach + std::max(c.c3->Value(part.f).Distance(c.c3->Value(part.f + dt)), c.c3->Value(part.l - dt).Distance(c.c3->Value(part.l)))});
             }
             open = close;
           }
         }
       }
     }
+  }
+  OSD_Parallel::For(0, (int)touches.size(), [&](int n) {
+    Touch& t = touches[(size_t)n];
+    if (t.within <= 0)
+      return;
+    try
+    {
+      const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(TopoDS::Face(pfaces(t.j)));
+      t.c.c2 = GeomProjLib::Curve2d(t.c.c3, t.c.f, t.c.l, sg);
+      if (t.c.c2.IsNull())
+        t.c.c2 = curve_by_feet(t.c.c3, t.c.f, t.c.l, sg, t.within);
+    }
+    catch (...)
+    {
+      t.c.c2.Nullify();
+    }
+  });
+  for (const Touch& t : touches)
+  {
+    if (t.c.c2.IsNull())
+      no("a touch curve with no curve on its face");
+    for (const Cut& p : at_the_seam(t.c, BRep_Tool::Surface(TopoDS::Face(pfaces(t.j))), adding))
+      on_part[t.j].push_back(p);
   }
   t_tools.reset();
   // (A side only approximating its faces: its curves' ends and the run-outs' twice as loose.)
@@ -1636,11 +1725,22 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       if (!on_face(t, j, slack))
         continue;
       const TopoDS_Face          g = TopoDS::Face(pfaces(j));
-      GeomAPI_ProjectPointOnSurf pr(q, BRep_Tool::Surface(g));
-      if (pr.NbPoints() == 0 || pr.LowerDistance() > 10 * tol + slack)
-        continue;
       double u, v;
-      pr.LowerDistanceParameters(u, v);
+      // (By the face's span boxes where it has them: a projection searches all of a loft, 9 ms a rim.)
+      const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(g);
+      std::vector<const SpanBox*>     boxes;
+      for (const SpanBox& b : hl[j].of(g, sg))
+        if (b.distance2(q) <= std::pow(10 * tol + slack, 2))
+          boxes.push_back(&b);
+      if (const std::optional<gp_Pnt2d> uv = boxes.empty() ? std::nullopt : foot_by_boxes(sg, boxes, q); uv && q.Distance(sg->Value(uv->X(), uv->Y())) <= 10 * tol + slack)
+        u = uv->X(), v = uv->Y();
+      else
+      {
+        GeomAPI_ProjectPointOnSurf pr(q, sg);
+        if (pr.NbPoints() == 0 || pr.LowerDistance() > 10 * tol + slack)
+          continue;
+        pr.LowerDistanceParameters(u, v);
+      }
       std::unique_ptr<BRepTopAdaptor_FClass2d>& cls = part_cls[j];
       if (!cls)
         cls = std::make_unique<BRepTopAdaptor_FClass2d>(g, 1e-9);
