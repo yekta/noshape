@@ -4327,7 +4327,8 @@ fn leaning_wall_reach(section: &Shape, q: DVec3, out: DVec3, supports: &[u32], f
 
 /// The planar faces a concave edge's supports end at whose plane `tool` crosses near them: a point on each, and the way
 /// off the round. A face the support drops off at (a convex edge) always counts, one that rises from it (a thin wall's
-/// inner side) only where the tool comes out of the part behind it.
+/// inner side) only where the tool comes out of the part behind it. A round that rolls on over a rib's top ends at the
+/// rib's far side; one that is still over the top there is an error (live/core/ledge-rib-1227).
 fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], e: &BallEdge, faces: &[Shape], tool: &Shape, scale: f64) -> FResult<Vec<(DVec3, DVec3)>> {
     let tb = tool.bounding_box(false)?;
     let tol = scale * 1e-7;
@@ -4365,17 +4366,56 @@ fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], e: &BallEdge, faces: &[Shape], to
         if u.dot(n) < -0.05 && crosses(n) {
             walls.push((m, n));
         } else if u.dot(n) > 0.05 && crosses(-n) && comes_out_past(shape, tool, (m, -n), tol) {
-            walls.push((m, -n));
+            let foot = matches!(edges[j].edge_curve(), Ok(k::Curve::Line { .. })).then_some(edges[j].tangent_at(mid)?.normalize());
+            let over = |q: DVec3| foot.filter(|_| e.straight).and_then(|t| passes_over(shape, tool, (q, -n), (m, t), tol));
+            if over(m) != Some(true) {
+                walls.push((m, -n));
+                continue;
+            }
+            let behind = faces.iter().filter(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_)))).filter_map(|f| {
+                let q = f.vertices().first()?.vertex_point().ok()?;
+                (f.normal_at_point(q).ok()?.normalize().dot(n) < -1.0 + 1e-9 && n.dot(m - q) > tol).then_some(q)
+            });
+            let Some(q) = behind.min_by(|p, q| n.dot(m - *p).total_cmp(&n.dot(m - *q))) else { continue };
+            match over(q) {
+                Some(true) => return Err(fail("a concave round that rolls over a rib")),
+                Some(false) => walls.push((q, -n)),
+                None => {}
+            }
         }
     }
     Ok(walls)
 }
 
-/// Whether a corner of `tool` past the wall (a point on it, the way through it) lies outside `shape`.
+/// Whether `tool` past the wall (a point on it, the way through it) comes out of `shape`: a corner of it, or an arc
+/// between two that lie on the floor behind a thin rib.
 fn comes_out_past(shape: &Shape, tool: &Shape, (m, way): (DVec3, DVec3), tol: f64) -> bool {
-    let ends = tool.edges().into_iter().filter_map(|e| e.edge_info().ok()).flat_map(|i| [i.start, i.end]);
-    let past: Vec<DVec3> = ends.filter(|q| way.dot(*q - m) > tol).collect();
-    past.iter().any(|q| shape.classify_point(*q, tol).is_ok_and(|c| c == k::PointClass::Outside))
+    let out = |q: DVec3| way.dot(q - m) > tol && shape.classify_point(q, tol).is_ok_and(|c| c == k::PointClass::Outside);
+    tool.edges().iter().any(|e| {
+        let Ok(i) = e.edge_info() else { return false };
+        (0..=16).any(|j| e.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0).is_ok_and(out))
+    })
+}
+
+/// Whether `tool` goes through the wall's plane over the wall's top: a crossing of its edges there, looked at over the
+/// middle `p` of the wall's straight foot along `t`, lies outside `shape`. None where the tool ends before the plane.
+fn passes_over(shape: &Shape, tool: &Shape, (m, way): (DVec3, DVec3), (p, t): (DVec3, DVec3), tol: f64) -> Option<bool> {
+    let mut over = None;
+    for e in tool.edges() {
+        let Ok(i) = e.edge_info() else { continue };
+        let at = |j: f64| e.point_at(i.first_param + (i.last_param - i.first_param) * j / 16.0).ok();
+        let past = |j: f64| at(j).is_some_and(|q| way.dot(q - m) > tol);
+        for j in (0..16).map(f64::from).filter(|&j| past(j) != past(j + 1.0)) {
+            let (mut lo, mut hi) = (j, j + 1.0);
+            for _ in 0..40 {
+                let c = (lo + hi) / 2.0;
+                if past(c) == past(j) { lo = c } else { hi = c }
+            }
+            let Some(q) = at(lo) else { continue };
+            *over.get_or_insert(false) |= shape.classify_point(q - t * t.dot(q - p), tol).is_ok_and(|c| c == k::PointClass::Outside);
+        }
+    }
+    over
 }
 
 /// A point inside `solid`: just within one of its faces.

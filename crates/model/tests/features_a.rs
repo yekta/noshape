@@ -2625,7 +2625,8 @@ fn a_round_inside_a_thin_wall_stays_inside_it() {
 }
 
 /// The upright edge at a ledge's inner end rounded wider than the ledge, a 0.3 mm rib standing at its other end: the
-/// rib's inner face ends the round, whether or not the plate carries on behind it (live/core/ledge-rib-1227).
+/// rib's inner face ends the round, whether or not the plate carries on behind it; a rib too low for that ends it on its
+/// top, and one the round would roll over is an error (live/core/ledge-rib-1227).
 #[test]
 fn a_round_wider_than_its_ledge_ends_at_a_thin_rib() {
     // (The rib's height, the plate's end, overflow, live's faces, edges and what the round adds in mm³.)
@@ -2635,6 +2636,12 @@ fn a_round_wider_than_its_ledge_ends_at_a_thin_rib() {
         (5.0, 7.3, true, 10, 24, 56.2469),
         (1.0, 20.0, false, 12, 30, 45.9525),
         (1.0, 7.3, false, 10, 24, 45.9525),
+        (0.1, 20.0, true, 11, 27, 56.4839),
+        (0.086, 20.0, true, 11, 27, 56.5927),
+        (0.086, 20.0, false, 12, 30, 45.9525),
+        // (An error in live, the part as it was.)
+        (0.08, 20.0, true, 12, 30, 0.0),
+        (0.05, 20.0, true, 12, 30, 0.0),
     ];
     let mut wrong = Vec::new();
     for (h, end, overflow, faces, edges, more) in cases {
@@ -2655,10 +2662,12 @@ fn a_round_wider_than_its_ledge_ends_at_a_thin_rib() {
         let before = t.ok().context.bodies[0].clone();
         let edge = edge_near(&before, DVec3::new(0.005, 0.01, 0.015));
         t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("3 mm")), ("allowEdgeOverflow", b(overflow))]);
-        let res = t.ok();
+        let failed = more == 0.0;
+        let res = if failed { t.regen() } else { t.ok() };
         let shape = &res.context.bodies[0].shape;
         let ours = (shape.faces().len(), shape.edges().len(), (shape.volume().unwrap() - before.shape.volume().unwrap()) * 1e9);
-        if !shape.is_valid() || (ours.0, ours.1) != (faces, edges) || (ours.2 - more).abs() > 1e-3 {
+        let as_live = !failed || res.display.features.last().unwrap().status == FeatureStatus::Error;
+        if !as_live || !shape.is_valid() || (ours.0, ours.1) != (faces, edges) || (ours.2 - more).abs() > 1e-3 {
             wrong.push(format!("rib {h} mm, plate to {end}, overflow {overflow}: {ours:?}, live {:?}", (faces, edges, more)));
         }
     }
