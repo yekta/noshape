@@ -4,6 +4,8 @@
 
 
 ## Newest (05:26 12-28; counts over the rest)
+
+- **FILLET-LOST-SINCE-113 (12-28):** the antenna is a real loss: a pick turned by less than 5.7 degrees among others is refused since 0aab51da9f. Fix parked/core-shallow 799dffdd13 (on parked/core-copies3), not compiled or tested; its compile check follows core-next's tests on spark. Live asked (shallow-pick-1228). Next: its test, the antenna and the block with that build, then parity and picks. Compiles on this machine one file at a time.
 - Order (lead): open P1s first. FILLET-VARIABLE-CLOSED-LOOP, FILLET-FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS and INFENTO-EXTRUDE-51 are fixed in parked/core-next 61aec4ded2 (compiles green on spark; its tests: unit core-nt, p47/nt.log). PATTERN-RIB / -GROOVE are fixed in parked/core-all a2c2f6bc22 (tests, build, parity: unit core-al4 on ymini2, p47/al.log).
 - Ticks go in with each landing: `core-scratch/p47/ticks.py docs/TICKETS.md all|next`, after the rebase.
 - FILLET-LOST-SINCE-113 is traced (its ticket); left: crash957's face (live asked, 12-29) and the private antenna (unit core-ant2, core-scratch/ant/a8a.txt).
