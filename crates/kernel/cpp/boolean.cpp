@@ -10745,6 +10745,8 @@ void tighten(const TopoDS_Shape& c)
   BRepLib::UpdateTolerances(c, true);
 }
 
+} // namespace
+
 // (The copy's sub-shapes come in the same order.)
 TopoDS_Shape tight_copy(const TopoDS_Shape& s)
 {
@@ -10753,66 +10755,49 @@ TopoDS_Shape tight_copy(const TopoDS_Shape& s)
   return c;
 }
 
-// Whether `r` is what two solids share: on both sides of the middle of each of its faces (small pieces show there only), and
-// along lines over its box and over all the two could share. The point classifier alone puts some points outside a body
-// inside it (1,024 points turned a right body down), so a line counts only where the classifier says so too.
-bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& r, double unit = 1)
+// Whether the solids `r` hold together what two solids share, along lines over their box and over all the two could share.
+// The point classifier alone puts some points outside a body inside it (1,024 points turned a right body down), so a line
+// counts only where the classifier says so too.
+bool lines_agree(const TopoDS_Shape& a, const TopoDS_Shape& t, const std::vector<TopoDS_Shape>& r, double unit)
 {
-  constexpr int               most_lines = 64;
-  const double                least      = 1e-5 * unit;
-  const TopoDS_Shape          of[3]      = {a, t, r};
-  BRepClass3d_SolidClassifier in[3]      = {BRepClass3d_SolidClassifier(a), BRepClass3d_SolidClassifier(t), BRepClass3d_SolidClassifier(r)};
-  Bnd_Box                     box[3];
-  double                      lo[3][3], hi[3][3];
-  for (int k = 0; k < 3; ++k)
+  constexpr int                            most_lines = 64;
+  const double                             least      = 1e-5 * unit;
+  const size_t                             n          = r.size() + 2;
+  std::vector<TopoDS_Shape>                of{a, t};
+  std::vector<BRepClass3d_SolidClassifier> in(n);
+  std::vector<IntCurvesFace_ShapeIntersector> on(n);
+  Bnd_Box                                  box[3];
+  double                                   lo[3][3], hi[3][3];
+  of.insert(of.end(), r.begin(), r.end());
+  for (size_t k = 0; k < n; ++k)
   {
+    in[k].Load(of[k]);
+    on[k].Load(of[k], Precision::Confusion());
     if (k < 2)
       BRepBndLib::Add(of[k], box[k]);
     else
-      BRepBndLib::AddOptimal(of[k], box[k], false, false);
-    if (box[k].IsVoid())
-      return false;
-    box[k].Get(lo[k][0], lo[k][1], lo[k][2], hi[k][0], hi[k][1], hi[k][2]);
+      BRepBndLib::AddOptimal(of[k], box[2], false, false);
   }
-  auto where = [&](int k, const gp_Pnt& p) {
+  const bool some = !box[2].IsVoid();
+  if (box[0].IsVoid() || box[1].IsVoid() || some == r.empty())
+    return false;
+  for (int k = 0; k < (some ? 3 : 2); ++k)
+    box[k].Get(lo[k][0], lo[k][1], lo[k][2], hi[k][0], hi[k][1], hi[k][2]);
+  auto where = [&](size_t k, const gp_Pnt& p) {
     if (k < 2 && box[k].IsOut(p))
       return TopAbs_OUT;
     in[k].Perform(p, Precision::Confusion());
     return in[k].State();
   };
-  const occ::handle<IntTools_Context> ctx = new IntTools_Context;
-  for (TopExp_Explorer f(r, TopAbs_FACE); f.More(); f.Next())
-  {
-    fail_if_cancelled();
-    gp_Pnt   p, q;
-    gp_Pnt2d uv;
-    gp_Vec   out;
-    if (BOPTools_AlgoTools3D::PointInFace(TopoDS::Face(f.Current()), p, uv, ctx) != 0)
-      return false;
-    BRepGProp_Face(TopoDS::Face(f.Current())).Normal(uv.X(), uv.Y(), q, out);
-    if (out.Magnitude() < 1e-12)
-      return false;
-    for (const double side : {-1.0, 1.0})
-    {
-      const gp_Pnt       x  = p.Translated(out.Normalized() * (side * 5e-6 * unit));
-      const TopAbs_State sa = where(0, x), st = where(1, x);
-      if (sa != TopAbs_ON && st != TopAbs_ON && (sa == TopAbs_IN && st == TopAbs_IN) != (side < 0))
-        return false;
-    }
-  }
-  IntCurvesFace_ShapeIntersector on[3];
-  for (int k = 0; k < 3; ++k)
-    on[k].Load(of[k], Precision::Confusion());
   using Stretches = std::vector<std::pair<double, double>>;
-  // Where a line is inside a body; nothing where it only touches one of its faces.
-  auto inside = [&](int k, const gp_Lin& line, double length, Stretches& is) {
+  // Where a line is inside a body, added to `is`; nothing where it only touches one of its faces.
+  auto inside = [&](size_t k, const gp_Lin& line, double length, Stretches& is) {
     on[k].Perform(line, 0, length);
     std::vector<double> at;
     for (int i = 1; on[k].IsDone() && i <= on[k].NbPnt(); ++i)
       at.push_back(on[k].WParameter(i));
     std::sort(at.begin(), at.end());
     at.erase(std::unique(at.begin(), at.end(), [](double x, double y) { return y - x < Precision::Confusion(); }), at.end());
-    is.clear();
     for (size_t i = 0; i + 1 < at.size(); i += 2)
       is.emplace_back(at[i], at[i + 1]);
     return on[k].IsDone() && at.size() % 2 == 0;
@@ -10825,7 +10810,7 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
   };
   int lines = 0, read = 0;
   for (int d = 0; d < 3; ++d)
-    for (int i = 1; i <= 2 * most_lines; ++i)
+    for (int i = some ? 1 : most_lines + 1; i <= 2 * most_lines; ++i)
     {
       fail_if_cancelled();
       // (Over all the solids could share too, for a piece left out.)
@@ -10836,12 +10821,17 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
         const double from = own ? lo[2][e] : std::max(lo[0][e], lo[1][e]), to = own ? hi[2][e] : std::min(hi[0][e], hi[1][e]);
         x[e] = from + (to - from) * fraction(i, e == (d + 1) % 3 ? 2 : 3);
       }
-      const double from = std::min({lo[0][d], lo[1][d], lo[2][d]}) - 1e-3 * unit, to = std::max({hi[0][d], hi[1][d], hi[2][d]}) + 1e-3 * unit;
+      const double from = std::min(lo[0][d], lo[1][d]) - 1e-3 * unit, to = std::max(hi[0][d], hi[1][d]) + 1e-3 * unit;
       x[d]              = from;
       const gp_Lin line(gp_Pnt(x[0], x[1], x[2]), gp_Dir(d == 0, d == 1, d == 2));
       ++lines;
       Stretches of_a, of_t, of_r, both;
-      if (!inside(0, line, to - from, of_a) || (!of_a.empty() && !inside(1, line, to - from, of_t)) || !inside(2, line, to - from, of_r))
+      if (!inside(0, line, to - from, of_a) || (!of_a.empty() && !inside(1, line, to - from, of_t)))
+        continue;
+      bool crossed = true;
+      for (size_t k = 2; crossed && k < n; ++k)
+        crossed = inside(k, line, to - from, of_r);
+      if (!crossed)
         continue;
       ++read;
       for (const auto& p : of_a)
@@ -10860,13 +10850,64 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
         if (cuts[c + 1] - cuts[c] < least || holds(both, mid) == holds(of_r, mid))
           continue;
         const gp_Pnt       p  = line.Location().Translated(gp_Vec(line.Direction()) * mid);
-        const TopAbs_State sa = where(0, p), st = where(1, p), sr = where(2, p);
+        const TopAbs_State sa = where(0, p), st = where(1, p);
+        TopAbs_State       sr = TopAbs_OUT;
+        for (size_t k = 2; k < n && sr == TopAbs_OUT; ++k)
+          sr = where(k, p);
         if (sa != TopAbs_ON && st != TopAbs_ON && sr != TopAbs_ON && (sr == TopAbs_IN) != (sa == TopAbs_IN && st == TopAbs_IN))
           return false;
       }
     }
   return 2 * read > lines;
 }
+
+// Whether `r` is what two solids share: on both sides of the middle of each of its faces (small pieces show there only),
+// and along lines.
+bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& r, double unit)
+{
+  constexpr double            steps[] = {5e-6, 1e-6, 3e-7};
+  const TopoDS_Shape          of[2]   = {a, t};
+  BRepClass3d_SolidClassifier in[2]   = {BRepClass3d_SolidClassifier(a), BRepClass3d_SolidClassifier(t)};
+  Bnd_Box                     box[2];
+  for (int k = 0; k < 2; ++k)
+    BRepBndLib::Add(of[k], box[k]);
+  auto where = [&](int k, const gp_Pnt& p) {
+    if (box[k].IsOut(p))
+      return TopAbs_OUT;
+    in[k].Perform(p, Precision::Confusion());
+    return in[k].State();
+  };
+  const occ::handle<IntTools_Context> ctx = new IntTools_Context;
+  for (TopExp_Explorer f(r, TopAbs_FACE); f.More(); f.Next())
+  {
+    fail_if_cancelled();
+    gp_Pnt   p, q;
+    gp_Pnt2d uv;
+    gp_Vec   out;
+    if (BOPTools_AlgoTools3D::PointInFace(TopoDS::Face(f.Current()), p, uv, ctx) != 0)
+      return false;
+    BRepGProp_Face(TopoDS::Face(f.Current())).Normal(uv.X(), uv.Y(), q, out);
+    if (out.Magnitude() < 1e-12)
+      return false;
+    for (const double side : {-1.0, 1.0})
+    {
+      // (Nearer too: a sliver may be thinner than the first step.)
+      const bool right = std::any_of(std::begin(steps), std::end(steps), [&](double step) {
+        const gp_Pnt       x  = p.Translated(out.Normalized() * (side * step * unit));
+        const TopAbs_State sa = where(0, x), st = where(1, x);
+        if (sa == TopAbs_ON || st == TopAbs_ON)
+          return step == steps[0];
+        return (sa == TopAbs_IN && st == TopAbs_IN) == (side < 0);
+      });
+      if (!right)
+        return false;
+    }
+  }
+  return lines_agree(a, t, {r}, unit);
+}
+
+namespace
+{
 
 // The body two solids share, sewn from the pieces of their faces that lie inside the other: OCCT hands out whole bodies
 // only, so one open edge among the pieces loses them all. Null unless they close, the body is valid and points agree.

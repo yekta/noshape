@@ -36,7 +36,7 @@ pub struct Checked {
 
 /// Every pair of `shapes` whose solids overlap by more than a sliver, and every pair that can't be told.
 pub fn interferences(shapes: &[Shape]) -> Checked {
-    interferences_by(shapes, |a, b| noshape_kernel::common_sure(a, b).map(|c| c.shape))
+    interferences_by(shapes, noshape_kernel::common_sure)
 }
 
 fn interferences_by(shapes: &[Shape], common: impl Fn(&Shape, &Shape) -> noshape_kernel::Result<Shape>) -> Checked {
