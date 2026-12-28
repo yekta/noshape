@@ -202,7 +202,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **MESH-FILLET-PINCH (look, with STL-OPEN-BIG-FACE)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
   fillet faces meet (x 11, y -63.5, z 12.7), in the STL too (reported 0.47 mm off, the exact part right: 4.0 mm either side); high quality
   leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
-- [ ] P3 **SHELL-CONE-PICK-OPENED (live2: a capture; bool)** (qa 12-28 12:15; not a regression, the new Shell stack looks right) tickets/cli-delete-gpf, Shell 5
+- [ ] P3 **SHELL-CONE-PICK-OPENED (live2: a capture; bool)** (qa 12-28 12:15; for v0.4.122, where the Shell stack goes; not a regression, the stack looks right) tickets/cli-delete-gpf, Shell 5
   (8 mm inwards on a 120 x 80 x 20 mm plate, one face removed: the 45 degree cone of the hole at (20, -20), radius 18 at z 0 to 6 at z 12, an 8 mm fillet above it): v0.4.120
   leaves the picked cone whole (1279.55 mm2) with a closed void behind it, 159,347.07 mm3; the Shell stack (66397e57) opens the cone between z 8 and 12 (995.21 mm2 left),
   157,783.15 mm3, 30 faces. An opened pick is what a Shell must give. Open: live's wall beside the fillet, whose offset shrinks to a circle there (ours ends in an edge without thickness at
