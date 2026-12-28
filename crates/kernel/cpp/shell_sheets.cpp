@@ -53,7 +53,7 @@
 #include <BRepLib.hxx>
 #include <BRepClass_FaceClassifier.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
-#include <IntCurvesFace_ShapeIntersector.hxx>
+#include <IntCurvesFace_Intersector.hxx>
 #include <gp_Lin.hxx>
 #include <gp.hxx>
 #include <Extrema_ExtCC.hxx>
@@ -4244,12 +4244,13 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
     BRepBndLib::Add(kept[k].face, boxes[k]);
   std::vector<std::pair<double, size_t>> by(kept.size());
   // (An even grid of points; those on one line are in a solid between where the line goes in and comes out.)
-  std::vector<std::unique_ptr<IntCurvesFace_ShapeIntersector>> through;
-  std::vector<std::vector<double>>                             ends(cavity.size() + 1);
+  std::vector<std::vector<std::unique_ptr<IntCurvesFace_Intersector>>> through(cavity.size() + 1);
+  std::vector<std::vector<double>>                                     ends(cavity.size() + 1);
   for (size_t s = 0; s < ends.size(); ++s)
   {
-    through.push_back(std::make_unique<IntCurvesFace_ShapeIntersector>());
-    through.back()->Load(s == 0 ? solid : cavity[s - 1], 1e-9);
+    // (By the faces' bounds alone: with their tolerances OCCT reads a face anew for each line that passes it by.)
+    for (TopExp_Explorer f(s == 0 ? solid : cavity[s - 1], TopAbs_FACE); f.More(); f.Next())
+      through[s].push_back(std::make_unique<IntCurvesFace_Intersector>(TopoDS::Face(f.Current()), 1e-9)), through[s].back()->SetUseBoundToler(false);
   }
   Bnd_Box b;
   double  x0, y0, z0, x1, y1, z1;
@@ -4282,9 +4283,12 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         ends[s].clear();
         if (s > 0 && ends[0].empty())
           continue;
-        through[s]->Perform(gp_Lin(gp_Pnt(from, y, z), gp::DX()), -step, to - from + step);
-        for (int k = 1; through[s]->IsDone() && k <= through[s]->NbPnt(); ++k)
-          ends[s].push_back(through[s]->WParameter(k));
+        for (const auto& f : through[s])
+        {
+          f->Perform(gp_Lin(gp_Pnt(from, y, z), gp::DX()), -step, to - from + step);
+          for (int k = 1; f->IsDone() && k <= f->NbPnt(); ++k)
+            ends[s].push_back(f->WParameter(k));
+        }
         std::sort(ends[s].begin(), ends[s].end());
         ends[s].erase(std::unique(ends[s].begin(), ends[s].end(), [](double a, double b) { return b - a < 1e-8; }), ends[s].end());
       }
@@ -5125,6 +5129,7 @@ struct Tried
   bool                     settled = false, waits = false;
   std::vector<TopoDS_Face> fault;
   std::vector<char>        dead;
+  bool                     nothing = false; // (all the sheets there, and every cell they cut the wall's)
 };
 
 // A flat side of the cavity level with an outer face it meets is one face with it, as live has them (a cavity that opens
@@ -6582,7 +6587,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     std::fprintf(stderr, " mm3), %d with both\n", mixed);
   }
   if (cavity.empty())
-    return why = "no cavity", false;
+    return tried.nothing = !less && !outside && mixed == 0 && !too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t), why = "no cavity", false;
   if ((any_folds || outside) && too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t))
     return why = "a wall thicker than asked", false;
   // (Where faces fold, slivers they leave sealed off from the opening stay solid, as in live: its hose at 2.5 mm. A hollow
@@ -7033,8 +7038,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   {
     if (by(false))
       return true;
-    left = {tried.waits, tried.waits || !tried.settled, {}};
-    if (tried.waits || tried.settled)
+    left = {tried.waits, tried.waits || !tried.settled, {}, tried.nothing};
+    if (tried.waits || tried.settled || tried.nothing || which == SheetTry::Early)
       return false;
   }
   tried.dead = left.dead;
