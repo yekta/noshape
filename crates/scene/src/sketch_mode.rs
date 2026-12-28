@@ -10480,7 +10480,11 @@ impl SketchEditor {
             if matches!(c.kind, ConstraintKind::Midpoint { .. }) && c.kind.entities().iter().all(|e| text_box.contains(&e.0)) {
                 continue;
             }
-            for (i, e) in glyph_entities(sk, &c.kind).into_iter().enumerate() {
+            let shown_on = match c.kind {
+                ConstraintKind::Coincident { b, .. } if c.hints.on_cutter && !is_point(sk, b) => vec![b],
+                _ => glyph_entities(sk, &c.kind),
+            };
+            for (i, e) in shown_on.into_iter().enumerate() {
                 let anchor = match c.kind {
                     ConstraintKind::Flow { a, b } if a == e => flow_anchor(sk, a, b),
                     _ => glyph_anchor(sk, e),
@@ -30363,6 +30367,36 @@ mod tests {
         let dia = d.sketch.add_constraint(ConstraintKind::Diameter { curve: arc, value: 0.02 }).unwrap();
         assert_eq!(second_size(&d.sketch, &ConstraintKind::Diameter { curve: arc, value: 0.02 }), Some(dia));
         assert_eq!(second_size(&d.sketch, &ConstraintKind::Radius { curve: arc, value: 0.01 }), None);
+    }
+
+    /// Live2 sk550-trim-crossing-left and hm1227-coinc-tile: a line trimmed at a line or a circle has its Coincident's tile
+    /// in the cutter's row, after what is there, none at the new end; a circle trimmed by a line has one by each new end.
+    #[test]
+    fn a_trimmed_lines_coincident_shows_on_what_cut_it() {
+        let (ed, mut d) = editor(Tool::Select);
+        let level = d.sketch.add_line(v(-0.03, 0.0), v(0.03, 0.0));
+        let upright = d.sketch.add_line(v(0.0, -0.02), v(0.0, 0.02));
+        let vertical = d.sketch.add_constraint(ConstraintKind::Vertical { a: upright, b: None }).unwrap();
+        let cut = d.sketch.trim(level, v(0.02, 0.0)).unwrap().constraints_added[0];
+        let on = |d: &SketchData, e: EntityId| ed.constraint_glyphs(d).iter().filter(|g| g.entity == e).map(|g| g.constraint).collect::<Vec<_>>();
+        assert_eq!(on(&d, upright), vec![vertical, cut], "after the cutter's Vertical");
+        assert!(on(&d, d.sketch.endpoints(level).unwrap().1).is_empty(), "none by the new end");
+
+        let mut d = SketchData::default();
+        let centre = d.sketch.add_point(v(0.0, 0.0));
+        let circle = d.sketch.add_circle_at(centre, 0.01).unwrap();
+        let line = d.sketch.add_line(v(-0.03, 0.0), v(0.03, 0.0));
+        let right = d.sketch.trim(line, v(0.02, 0.0)).unwrap().constraints_added[0];
+        assert_eq!(on(&d, circle), vec![right], "in the circle's own row");
+
+        let mut d = SketchData::default();
+        let centre = d.sketch.add_point(v(0.0, 0.0));
+        let circle = d.sketch.add_circle_at(centre, 0.01).unwrap();
+        let line = d.sketch.add_line(v(-0.03, 0.004), v(0.03, 0.004));
+        let made = d.sketch.trim(circle, v(0.0, 0.01)).unwrap().constraints_added;
+        assert!(on(&d, line).is_empty(), "none on the line that cut a circle");
+        let shown = ed.constraint_glyphs(&d);
+        assert_eq!(shown.iter().filter(|g| g.on_point && made.contains(&g.constraint)).count(), 2, "one by each new end");
     }
 
     /// Live2 hm1217-dm455re (dm455-pt-line-below's own steps, 2 takes): a point 10 mm above a line on the x axis, then

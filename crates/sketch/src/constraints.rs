@@ -439,6 +439,10 @@ pub struct Hints {
     /// pieces already.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub offset_cut: Vec<(f64, f64)>,
+    /// Trim's Coincident at a line's new end: its tile is in the row of the curve that cut it, not by the end (live2
+    /// hm1227-coinc-tile, a line at a circle; sk550-trim-crossing-left, a line at a line).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub on_cutter: bool,
 }
 
 impl Default for Hints {
@@ -460,6 +464,7 @@ impl Default for Hints {
             offset_chain: Vec::new(),
             offset_mark: None,
             offset_cut: Vec::new(),
+            on_cutter: false,
         }
     }
 }

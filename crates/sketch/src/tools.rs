@@ -194,6 +194,17 @@ impl Sketch {
         }
     }
 
+    /// Marks the Coincident [`Self::point_at_cut`] gave a line's new end `p` as [`crate::constraints::Hints::on_cutter`].
+    fn mark_on_cutter(&mut self, id: EntityId, p: EntityId, cut: &Cut, res: &EditResult) {
+        if cut.at_point.is_some() || self.kind(id) != Some(EntityKind::Line) {
+            return;
+        }
+        let made = res.constraints_added.iter().copied().find(|c| self.constraint(*c).is_some_and(|c| c.kind == ConstraintKind::Coincident { a: p, b: cut.other }));
+        if let Some(c) = made.and_then(|c| self.constraint_mut_silent(c)) {
+            c.hints.on_cutter = true;
+        }
+    }
+
     /// Removes constraints that no longer make sense after an entity was
     /// shortened/extended.
     fn drop_shape_constraints(&mut self, id: EntityId, res: &mut EditResult) {
@@ -520,11 +531,13 @@ impl Sketch {
                 let p = self.point_at_cut(&h, &mut res);
                 self.apply_interval(id, h.t, b, p, e, &mut res)?;
                 self.mark_trim_snap(id, p, &h, &res);
+                self.mark_on_cutter(id, p, &h, &res);
             }
             (Some(l), None) => {
                 let p = self.point_at_cut(&l, &mut res);
                 self.apply_interval(id, a, l.t, s, p, &mut res)?;
                 self.mark_trim_snap(id, p, &l, &res);
+                self.mark_on_cutter(id, p, &l, &res);
             }
             (Some(l), Some(h)) => {
                 let pl = self.point_at_cut(&l, &mut res);
@@ -532,6 +545,8 @@ impl Sketch {
                 let nid = self.new_piece(id, h.t, b, ph, e, &mut res)?;
                 self.apply_interval(id, a, l.t, s, pl, &mut res)?;
                 self.relate_pieces(id, nid, &mut res);
+                self.mark_on_cutter(id, pl, &l, &res);
+                self.mark_on_cutter(id, ph, &h, &res);
             }
         }
         self.drop_own_end_coincidents(id, &mut res);
