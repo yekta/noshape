@@ -17,6 +17,7 @@ struct U {
 @group(0) @binding(2) var tiles: texture_2d<f32>;
 // What is drawn over the outline (its alpha): handles, a sketch being edited. One empty pixel where there is none.
 @group(0) @binding(3) var front: texture_2d<f32>;
+@group(0) @binding(4) var smooth_: sampler;
 
 @vertex
 fn vs_hover_outline(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f32> {
@@ -26,52 +27,57 @@ fn vs_hover_outline(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f
 
 const TILE: i32 = 8;
 
-/// A tile of the mask: its most (r) and its least (g) covered pixel, so that a part thinner than a pixel is seen too.
+/// How far (px) a pixel of the band may lie from the nearest one across the boundary.
+fn band_reach() -> i32 {
+    return i32(ceil(u.p.z + max(u.p.w, 0.5) + 0.5));
+}
+
+/// A tile of the mask: 1 where the band may cross it, so where neither all nor none of what its pixels reach is covered
+/// (a part thinner than a pixel too). Read four pixels at a time, at the corner they share.
 @fragment
 fn fs_tiles(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
-    let from_px = vec2<i32>(pos.xy) * TILE;
-    let to_px = min(from_px + TILE, vec2<i32>(u.p.xy));
+    let from_px = vec2<i32>(pos.xy) * TILE - band_reach();
+    let to_px = from_px + TILE + 2 * band_reach();
     var most = 0.0;
     var least = 1.0;
-    for (var y = from_px.y; y < to_px.y; y++) {
-        for (var x = from_px.x; x < to_px.x; x++) {
-            let covered = textureLoad(mask, vec2(x, y), 0).r;
+    for (var y = from_px.y; y < to_px.y; y += 2) {
+        for (var x = from_px.x; x < to_px.x; x += 2) {
+            let covered = textureSampleLevel(mask, smooth_, vec2<f32>(vec2(x, y) + 1) / u.p.xy, 0.0).r;
             most = max(most, covered);
             least = min(least, covered);
         }
     }
-    return vec4(most, least, 0.0, 1.0);
+    return vec4(select(0.0, 1.0, most > 0.0 && least < 1.0), 0.0, 0.0, 1.0);
 }
 
 // The band where it is smooth: how far a pixel is from the nearest one across the boundary, by how much of that one is
 // covered. So it runs round every corner, however sharp, and round a part thinner than a pixel.
 fn smooth_band(p: vec2<i32>) -> vec4<f32> {
-    let reach = i32(ceil(u.p.z + 2.0));
-    let first = max(p - reach, vec2(0));
-    let last = min(p + reach, vec2<i32>(u.p.xy) - 1);
-    var most = 0.0;
-    var least = 1.0;
-    for (var y = first.y / TILE; y <= last.y / TILE; y++) {
-        for (var x = first.x / TILE; x <= last.x / TILE; x++) {
-            let tile = textureLoad(tiles, vec2(x, y), 0);
-            most = max(most, tile.r);
-            least = min(least, tile.g);
-        }
-    }
-    if (most == 0.0 || least == 1.0) { return vec4(0.0); }
+    if (textureLoad(tiles, p / TILE, 0).r == 0.0) { return vec4(0.0); }
+    let end = vec2<i32>(u.p.xy) - 1;
     let own = textureLoad(mask, p, 0);
-    var marks = own;
+    let wide = u.p.z + select(0.5, u.p.w, own.g > 0.0);
+    let first = max(p - band_reach(), vec2(0));
+    let last = min(p + band_reach(), end);
     var away = 1e6;
     for (var y = first.y; y <= last.y; y++) {
         for (var x = first.x; x <= last.x; x++) {
-            let m = textureLoad(mask, vec2(x, y), 0);
-            let d = length(vec2<f32>(vec2(x, y) - p));
-            let across = select(1.0 - m.r, m.r, own.r < 0.5);
-            if (across > 0.0) { away = min(away, d + 0.5 - across); }
-            if (d <= u.p.z + 0.7) { marks = max(marks, m); }
+            let covered = textureLoad(mask, vec2(x, y), 0).r;
+            let across = select(1.0 - covered, covered, own.r < 0.5);
+            if (across > 0.0) { away = min(away, length(vec2<f32>(vec2(x, y) - p)) + 0.5 - across); }
         }
     }
-    let shown = clamp(u.p.z + select(0.5, u.p.w, own.g > 0.0) - away, 0.0, 1.0);
+    let shown = clamp(wide - away, 0.0, 1.0);
+    if (shown == 0.0) { return vec4(0.0); }
+    var marks = own;
+    let beside = u.p.z + 0.7;
+    let from_px = max(p - i32(beside), vec2(0));
+    let to_px = min(p + i32(beside), end);
+    for (var y = from_px.y; y <= to_px.y; y++) {
+        for (var x = from_px.x; x <= to_px.x; x++) {
+            if (length(vec2<f32>(vec2(x, y) - p)) <= beside) { marks = max(marks, textureLoad(mask, vec2(x, y), 0)); }
+        }
+    }
     let instance = marks.b > 0.0;
     if (marks.g > 0.0 && !instance) { return vec4(0.0); }
     let color = select(select(select(u.color, u.picked, marks.a > 0.0), u.instance, instance), u.face, marks.g > 0.0);

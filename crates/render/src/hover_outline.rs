@@ -25,7 +25,7 @@ pub(crate) struct HoverMask {
     /// The color pass's sample count > 1: drawn into this, resolved into `resolved`.
     pub msaa: Option<wgpu::TextureView>,
     pub resolved: wgpu::TextureView,
-    /// How much of the mask each 8 x 8 pixels cover, the most and the least (the smooth band's).
+    /// Which 8 x 8 pixels the smooth band may cross.
     tiles: wgpu::TextureView,
     /// What the smooth band runs behind, in the color pass's format; one empty pixel where there is none.
     pub front: wgpu::TextureView,
@@ -34,7 +34,7 @@ pub(crate) struct HoverMask {
 
 /// `TILE` in hover_outline.wgsl.
 const TILE: u32 = 8;
-const TILES_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rg8Unorm;
+const TILES_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
 
 pub(crate) struct HoverOutline {
     layout: wgpu::BindGroupLayout,
@@ -42,15 +42,16 @@ pub(crate) struct HoverOutline {
     tiles_layout: wgpu::BindGroupLayout,
     tiles_pipeline: wgpu::RenderPipeline,
     uniform: wgpu::Buffer,
+    smooth: wgpu::Sampler,
 }
 
 impl HoverOutline {
     pub fn new(device: &wgpu::Device, color_format: wgpu::TextureFormat) -> Self {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("hover-outline"), source: wgpu::ShaderSource::Wgsl(include_str!("hover_outline.wgsl").into()) });
-        let texture = |binding| wgpu::BindGroupLayoutEntry {
+        let texture = |binding, filterable| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: false }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+            ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
             count: None,
         };
         let params = wgpu::BindGroupLayoutEntry {
@@ -59,8 +60,9 @@ impl HoverOutline {
             ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None },
             count: None,
         };
-        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-outline"), entries: &[params, texture(1), texture(2), texture(3)] });
-        let tiles_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-tiles"), entries: &[params, texture(1)] });
+        let smooth = wgpu::BindGroupLayoutEntry { binding: 4, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None };
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-outline"), entries: &[params, texture(1, false), texture(2, false), texture(3, false)] });
+        let tiles_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-tiles"), entries: &[params, texture(1, true), smooth] });
         let pipeline = |label, layout, entry_point, format, blend| {
             let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some(label), bind_group_layouts: &[Some(layout)], immediate_size: 0 });
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -83,7 +85,8 @@ impl HoverOutline {
         let tiles_pipeline = pipeline("hover-tiles", &tiles_layout, "fs_tiles", TILES_FORMAT, None);
         let pipeline = pipeline("hover-outline", &layout, "fs_hover_outline", color_format, Some(wgpu::BlendState::ALPHA_BLENDING));
         let uniform = device.create_buffer(&wgpu::BufferDescriptor { label: Some("hover-outline"), size: std::mem::size_of::<BandUniform>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
-        Self { layout, pipeline, tiles_layout, tiles_pipeline, uniform }
+        let smooth = device.create_sampler(&wgpu::SamplerDescriptor { label: Some("hover-tiles"), mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, ..Default::default() });
+        Self { layout, pipeline, tiles_layout, tiles_pipeline, uniform, smooth }
     }
 
     /// The mask textures for a `width` × `height` target with `msaa` samples (`prev` when it still fits). `front`: something is drawn over the
@@ -139,7 +142,7 @@ impl HoverOutline {
             pass.draw(0..3, 0..1);
         };
         if soft > 0.0 {
-            draw("hover-tiles", &mask.tiles, wgpu::LoadOp::Clear(wgpu::Color::BLACK), &self.tiles_pipeline, &self.tiles_layout, &[params.clone(), covered.clone()]);
+            draw("hover-tiles", &mask.tiles, wgpu::LoadOp::Clear(wgpu::Color::BLACK), &self.tiles_pipeline, &self.tiles_layout, &[params.clone(), covered.clone(), entry(4, wgpu::BindingResource::Sampler(&self.smooth))]);
         }
         draw("hover-outline", target, wgpu::LoadOp::Load, &self.pipeline, &self.layout, &[params, covered, entry(2, wgpu::BindingResource::TextureView(&mask.tiles)), entry(3, wgpu::BindingResource::TextureView(&mask.front))]);
     }
