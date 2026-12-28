@@ -603,6 +603,7 @@ pub(crate) mod ffi {
         fn props_bounds(s: &OcShape, kind: u8) -> Result<PropsF>;
         fn min_distance(a: &OcShape, b: &OcShape) -> Result<DistanceF>;
         fn point_distances(s: &OcShape, xyz: &[f64]) -> Result<Vec<f64>>;
+        fn face_lies_on(f: &OcShape, on: &OcShape, tol: f64) -> Result<bool>;
         fn part_distance(a: &OcShape, b: &OcShape) -> Result<DistanceF>;
         fn shapes_touch(a: &OcShape, b: &OcShape, tol: f64) -> Result<bool>;
         fn touch_mesh(s: &OcShape, defl: f64) -> Result<UniquePtr<OcShape>>;

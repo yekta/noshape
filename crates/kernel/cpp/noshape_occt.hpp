@@ -1050,6 +1050,7 @@ double                   area_fast(const OcShape& s);
 PropsF                   props_linear(const OcShape& s);
 PropsF                   props_bounds(const OcShape& s, uint8_t kind);
 DistanceF                min_distance(const OcShape& a, const OcShape& b);
+bool                     face_lies_on(const OcShape& f, const OcShape& on, double tol);
 rust::Vec<double>        point_distances(const OcShape& s, rust::Slice<const double> xyz);
 DistanceF                part_distance(const OcShape& a, const OcShape& b);
 bool                     shapes_touch(const OcShape& a, const OcShape& b, double tol);

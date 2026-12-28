@@ -7330,9 +7330,10 @@ pub(super) fn within_tools(before: &Shape, after: &Shape, op: k::BooleanOp, tool
 }
 
 /// The faces `before` has that `after` hasn't, and the other way round. A free-form part's rebuilt faces (all of them
-/// after a Boolean at the working scale) count as the same where kind of surface, box and length of the outline are, those
-/// it joined again out of pieces too (an import's walls and split edges): their integrals take long (c2-impeller-loft: 0.4
-/// to 2 s a Boolean).
+/// after a Boolean at the working scale) count as the same where kind of surface, box and length of the outline are, and
+/// the face lies on the old ones ([`k::face_lies_on`]: a wall dented inside its outline is a changed one), those it joined
+/// again out of pieces too (an import's walls and split edges): their integrals take long (c2-impeller-loft: 0.4 to 2 s a
+/// Boolean).
 fn changed_faces(before: &Shape, after: &Shape) -> [Vec<Shape>; 2] {
     let only = |a: &Shape, b: &Shape| -> Vec<Shape> { a.faces().into_iter().filter(|f| b.index_of(f, ShapeType::Face).is_none()).collect() };
     let (gone, made) = (only(before, after), only(after, before));
@@ -7368,6 +7369,9 @@ fn changed_faces(before: &Shape, after: &Shape) -> [Vec<Shape>; 2] {
                 (all.len() > 1 && fills(min, max) && same(&all)).then_some(all)
             });
             let Some(mut of) = of else { return true };
+            if !k::face_lies_on(f, &Shape::compound(&of.iter().map(|&i| gone[i].1.clone()).collect::<Vec<_>>()), tol).unwrap_or(false) {
+                return true;
+            }
             of.sort_unstable();
             for i in of.into_iter().rev() {
                 gone.swap_remove(i);
@@ -12025,6 +12029,46 @@ mod tests {
         assert!(!near(&foot), "the foot alone");
         let tool = NamedShape::new(tool, Vec::new());
         assert!(!within_tools(&part, &foot, k::BooleanOp::Cut, std::slice::from_ref(&tool)), "a cut leaving the foot");
+    }
+
+    /// A free-form top pressed in between its walls, box and outline as they were: a changed face, and no cut of a corner.
+    #[test]
+    fn a_wall_dented_inside_its_outline_is_a_changed_face() {
+        let block = |lo: DVec3, hi: DVec3| k::make_box_corners(lo, hi).unwrap();
+        let cut = |a: &Shape, b: &Shape| k::boolean(k::BooleanOp::Cut, std::slice::from_ref(a), std::slice::from_ref(b), &k::BooleanOptions::default()).unwrap().shape;
+        // Knots 5 apart from -5 to 25: the middle pole moves the top inside the block's 20 by 20 alone.
+        let block_under = |middle: f64| {
+            let knots: Vec<f64> = [-5.0; 3].into_iter().chain((-1..=5).map(|i| f64::from(i) * 5.0)).chain([25.0; 3]).collect();
+            let along = |i: usize| knots[i + 1..i + 4].iter().sum::<f64>() / 3.0;
+            let height = |i: usize, j: usize| match (i, j) {
+                (2, 2) => 22.0,
+                (4, 4) => middle,
+                (6, 6) => 18.0,
+                _ => 20.0,
+            };
+            let poles = (0..81).map(|n| (n / 9, n % 9)).map(|(i, j)| DVec3::new(along(i), along(j), height(i, j))).collect();
+            let top = k::BSplineSurfaceData { poles, nu: 9, nv: 9, weights: None, u_knots: knots.clone(), v_knots: knots.clone(), u_degree: 3, v_degree: 3, u_periodic: false, v_periodic: false };
+            let above = k::extrude(&k::make_bspline_surface(&top, &[], false).unwrap(), DVec3::Z * 30.0).unwrap().shape;
+            cut(&block(DVec3::ZERO, DVec3::new(20.0, 20.0, 30.0)), &above)
+        };
+        let part = block_under(20.0);
+        let tool = NamedShape::new(block(DVec3::splat(-1.0), DVec3::splat(2.0)), Vec::new());
+        let looks = |s: &Shape| {
+            let top = s.faces().into_iter().find(|f| !super::plain_face(f)).unwrap();
+            let b = top.bounding_box(false).unwrap();
+            (b.min, b.max, top.edges().iter().map(|e| e.length().unwrap()).sum::<f64>())
+        };
+        for (middle, right) in [(20.0, true), (19.99, false), (19.0, false), (21.0, false)] {
+            let after = cut(&block_under(middle), &tool.shape);
+            let (was, is) = (looks(&part), looks(&after));
+            assert!((was.0 - is.0).length() + (was.1 - is.1).length() + (was.2 - is.2).abs() < 1e-6, "{middle}: the top's box and outline stay, {was:?} {is:?}");
+            let [gone, made] = changed_faces(&part, &after);
+            assert_eq!(gone.iter().chain(&made).all(super::plain_face), right, "{middle}: {} faces gone, {} made", gone.len(), made.len());
+            if (middle - 20.0_f64).abs() >= 1.0 {
+                assert!(!within_tools(&part, &after, k::BooleanOp::Cut, std::slice::from_ref(&tool)), "{middle}: a cut of the corner that moves the top too");
+            }
+        }
+        assert!(within_tools(&part, &cut(&part, &tool.shape), k::BooleanOp::Cut, std::slice::from_ref(&tool)), "the corner cut alone");
     }
 
     #[test]

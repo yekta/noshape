@@ -2334,6 +2334,173 @@ DistanceF min_distance(const OcShape& a, const OcShape& b)
 // Distances from points (x, y, z each) to a shape, as min_distance's from a vertex: its faces', edges' and vertices'
 // extrema built once for all the points (c2-surf-workshop-manualblend's Split 1: a sheet piece's side by its points
 // farthest from the tool, 0.7 ms a point measured alone).
+// Whether two faces lie on the same B-spline: degrees, knots and weights alike, no pole further apart than `tol`.
+static bool same_bspline(const TopoDS_Face& a, const TopoDS_Face& b, double tol)
+{
+  const occ::handle<Geom_BSplineSurface> s = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(a));
+  const occ::handle<Geom_BSplineSurface> t = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(b));
+  if (s.IsNull() || t.IsNull())
+    return false;
+  if (s->UDegree() != t->UDegree() || s->VDegree() != t->VDegree() || s->NbUPoles() != t->NbUPoles() || s->NbVPoles() != t->NbVPoles()
+      || s->NbUKnots() != t->NbUKnots() || s->NbVKnots() != t->NbVKnots() || s->IsUPeriodic() != t->IsUPeriodic() || s->IsVPeriodic() != t->IsVPeriodic())
+    return false;
+  const double du = 1e-9 * (s->UKnot(s->NbUKnots()) - s->UKnot(1)), dv = 1e-9 * (s->VKnot(s->NbVKnots()) - s->VKnot(1));
+  for (int i = 1; i <= s->NbUKnots(); ++i)
+    if (std::abs(s->UKnot(i) - t->UKnot(i)) > du || s->UMultiplicity(i) != t->UMultiplicity(i))
+      return false;
+  for (int i = 1; i <= s->NbVKnots(); ++i)
+    if (std::abs(s->VKnot(i) - t->VKnot(i)) > dv || s->VMultiplicity(i) != t->VMultiplicity(i))
+      return false;
+  for (int i = 1; i <= s->NbUPoles(); ++i)
+    for (int j = 1; j <= s->NbVPoles(); ++j)
+      if (s->Pole(i, j).Distance(t->Pole(i, j)) > tol || std::abs(s->Weight(i, j) - t->Weight(i, j)) > 1e-9 * s->Weight(i, j))
+        return false;
+  return true;
+}
+
+// The middles of a face's knot spans over its range, at least eight cells a direction; none past 32 spans.
+static std::vector<double> span_middles(const BRepAdaptor_Surface& s, bool along_u, double from, double to)
+{
+  const int n = along_u ? s.NbUIntervals(GeomAbs_CN) : s.NbVIntervals(GeomAbs_CN);
+  if (n > 32 || !(to > from))
+    return {};
+  TColStd_Array1OfReal at(1, n + 1);
+  if (along_u)
+    s.UIntervals(at, GeomAbs_CN);
+  else
+    s.VIntervals(at, GeomAbs_CN);
+  std::vector<double> cuts{from};
+  for (int i = 2; i <= n; ++i)
+    if (at(i) > from + 1e-9 * (to - from) && at(i) < to - 1e-9 * (to - from))
+      cuts.push_back(at(i));
+  cuts.push_back(to);
+  const int           parts = (7 + (int)cuts.size() - 1) / ((int)cuts.size() - 1);
+  std::vector<double> out;
+  for (size_t i = 0; i + 1 < cuts.size(); ++i)
+    for (int k = 0; k < parts; ++k)
+      out.push_back(cuts[i] + (cuts[i + 1] - cuts[i]) * (k + 0.5) / parts);
+  return out;
+}
+
+static bool outline_on(const TopoDS_Face& f, const TopoDS_Shape& of, double tol)
+{
+  TopTools_IndexedMapOfShape own, em;
+  TopExp::MapShapes(f, TopAbs_EDGE, own);
+  TopExp::MapShapes(of, TopAbs_EDGE, em);
+  struct Other
+  {
+    TopoDS_Edge                        e;
+    Bnd_Box                            box;
+    std::unique_ptr<BRepExtrema_ExtPC> ext;
+  };
+  std::vector<Other> others;
+  for (int i = 1; i <= em.Extent(); ++i)
+    if (!BRep_Tool::Degenerated(TopoDS::Edge(em(i))))
+    {
+      others.push_back({TopoDS::Edge(em(i)), Bnd_Box(), nullptr});
+      BRepBndLib::Add(em(i), others.back().box, false);
+      others.back().box.Enlarge(tol);
+    }
+  size_t last = 0;
+  auto   on   = [&](const gp_Pnt& p) {
+    for (size_t k = 0; k < others.size(); ++k)
+    {
+      const size_t i = (last + k) % others.size();
+      Other&       o = others[i];
+      if (o.box.IsOut(p))
+        continue;
+      if (!o.ext)
+      {
+        o.ext = std::make_unique<BRepExtrema_ExtPC>();
+        o.ext->Initialize(o.e);
+      }
+      o.ext->Perform(BRepBuilderAPI_MakeVertex(p));
+      for (int j = 1; o.ext->IsDone() && j <= o.ext->NbExt(); ++j)
+        if (o.ext->SquareDistance(j) <= tol * tol)
+        {
+          last = i;
+          return true;
+        }
+    }
+    return false;
+  };
+  for (int i = 1; i <= own.Extent(); ++i)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(own(i));
+    if (BRep_Tool::Degenerated(e) || em.Contains(e))
+      continue;
+    const BRepAdaptor_Curve c(e);
+    for (int k = 1; k <= 5; ++k)
+      if (!on(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 6.0)))
+        return false;
+  }
+  return true;
+}
+
+bool face_lies_on(const OcShape& fs, const OcShape& of, double tol)
+{
+  const TopoDS_Face        f = as_face(fs.shape, "shape");
+  std::vector<TopoDS_Face> on;
+  for (TopExp_Explorer x(of.shape, TopAbs_FACE); x.More(); x.Next())
+    on.push_back(TopoDS::Face(x.Current()));
+  if (on.empty() || !outline_on(f, of.shape, tol))
+    return false;
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const BRepAdaptor_Surface s(f);
+  const std::vector<double> us = span_middles(s, true, u0, u1), vs = span_middles(s, false, v0, v1);
+  const BRepTopAdaptor_FClass2d inside(f, Precision::PConfusion());
+  if (std::all_of(on.begin(), on.end(), [&](const TopoDS_Face& g) { return g.Orientation() == f.Orientation() && same_bspline(f, g, tol); }))
+    for (double u : us)
+      for (double v : vs)
+        if (inside.Perform(gp_Pnt2d(u, v)) == TopAbs_IN)
+          return std::any_of(on.begin(), on.end(), [&](const TopoDS_Face& g) { return BRepTopAdaptor_FClass2d(g, Precision::PConfusion()).Perform(gp_Pnt2d(u, v)) != TopAbs_OUT; });
+  std::vector<std::unique_ptr<BRepExtrema_ExtPF>> ext;
+  std::vector<BRepAdaptor_Surface>                surfaces;
+  for (const TopoDS_Face& g : on)
+  {
+    ext.push_back(std::make_unique<BRepExtrema_ExtPF>());
+    ext.back()->Initialize(g);
+    surfaces.emplace_back(g);
+  }
+  auto out_of = [](const BRepAdaptor_Surface& a, double u, double v, gp_Pnt& p) {
+    gp_Vec du, dv;
+    a.D1(u, v, p, du, dv);
+    const gp_Vec n = du.Crossed(dv);
+    return a.Face().Orientation() == TopAbs_REVERSED ? -n : n;
+  };
+  size_t last = 0, seen = 0;
+  for (double u : us)
+    for (double v : vs)
+    {
+      if (inside.Perform(gp_Pnt2d(u, v)) != TopAbs_IN)
+        continue;
+      gp_Pnt              p, q;
+      const gp_Vec        n     = out_of(s, u, v, p);
+      const TopoDS_Vertex at    = BRepBuilderAPI_MakeVertex(p);
+      bool                found = false;
+      for (size_t k = 0; k < on.size() && !found; ++k)
+      {
+        const size_t i = (last + k) % on.size();
+        ext[i]->Perform(at, on[i]);
+        for (int j = 1; ext[i]->IsDone() && j <= ext[i]->NbExt() && !found; ++j)
+        {
+          if (ext[i]->SquareDistance(j) > tol * tol)
+            continue;
+          double a, b;
+          ext[i]->Parameter(j, a, b);
+          found = out_of(surfaces[i], a, b, q).Dot(n) > 0;
+        }
+        if (found)
+          last = i;
+      }
+      if (!found)
+        return false;
+      ++seen;
+    }
+  return seen >= 4;
+}
+
 rust::Vec<double> point_distances(const OcShape& s, rust::Slice<const double> xyz)
 {
   require_non_null(s.shape, "shape");
