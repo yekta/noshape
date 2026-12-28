@@ -15,6 +15,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Worse than v0.4.120 and accepted for 0.4.122 (lead 12-28): 8 mm set to 12, 4 and 8 again: 0.22 mm of the copy is missing at its end.
   Cause: the distance holds the line's copy only; nothing ties the spline's copy to it. To do: the chain's distance holds both, its test from live's
   recordings of such corners (hm1228-sk-ofschain and the ones after it).
+  With it, a finer fit at tiny distances: an ellipse 0.12 mm across, offset by 0.001 mm on either side, then 0.0015, 0.0005 and 0.001 (6 edits), has its copy up to
+  0.00005 mm off, inside the fit's 0.000075 mm; in v0.4.120 they came out right (accepted for 0.4.122, lead 12-28).
+- [ ] P1 **SKETCH-OFFSET-CONIC-FIT (core)** (known difference in 0.4.122, in v0.4.120 too; right after SKETCH-OFFSET-MIXED-CORNER) the copy of a conic, a flat ellipse
+  or a part of an ellipse is up to 0.012 mm off its distance. 21 new offsets (mm): the ellipse 60 x 12 at 0.5 on either
+  side; a part of an ellipse 60 long from (20, 10) to (-20, 12) at 8, 14 and 25 on either side; one round an end, (15, -13) to (15, 13), at 0.5 to 25 (8 of
+  them); one from (20, 10) to (-30, 0) on to a line at 0.5 on either side and at 14; the conic (0, 0) (60, 0) with its top at (30, 50) at 0.5 on either side.
+- [ ] P2 **SKETCH-OFFSET-BEAN-TIP (core)** (known difference in 0.4.122; v0.4.120 bent the curve instead) a closed spline through (0, 0), (30, -10), (50, 15), (25, 18),
+  (10, 35), (-10, 20), offset by 25 mm: the copy lacks 0.02 mm at a tip where it is cut, and 0.025 mm at 37.5 mm (made, and two edits).
+- A Bezier that crosses itself, (0, 0) (60, 20) (0, 20) (40, 0): its copy crosses the curve, so it is nearer than its distance there (11 new offsets, 16 edits). Accepted
+  (lead 12-28): the curve now stays put. Live is asked; if it builds something cleaner, that is its own ticket.
 
 ## psui 12-28: the user's word on the New look's 3D view
 - [x] P1 **VIEW-UNDER-BAR (psui)** (user 12-28) In the New look the 3D view's picture stops 8 px under the toolbar, so a part running up there is cut by a straight line. The picture must run on behind the toolbar, the side panels and the tabs bar, out to the window's edges, in Part Studio, sketch, assembly, a version's view and drawings; camera, fit, clicks, marks and overlays stay where they are. Classic unchanged. Done with a test on the drawn rectangle, equal replays, no slower turn of a big part, and whole-window pictures in light and dark.
