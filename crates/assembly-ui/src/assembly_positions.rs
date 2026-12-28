@@ -285,12 +285,7 @@ impl AssemblyView {
     /// The named positions of subassembly instance `id`'s own assembly (a column's Position list): what a lock holds of
     /// each, and its name.
     pub(super) fn sub_named_positions(&self, id: InstanceId, cx: &App) -> Vec<(String, String)> {
-        let Some(InstanceSource::Assembly { assembly, .. }) = self.assembly(cx).and_then(|a| a.instance(id)).map(|i| i.source.clone()) else { return Vec::new() };
-        let list = |a: &Assembly| a.named_positions.iter().map(|n| (n.key().to_string(), n.name.clone())).collect();
-        match self.doc.read(cx).session.doc.tab(assembly).map(|t| &t.content) {
-            Some(TabContent::Assembly(a)) => list(a),
-            _ => self.linked_assembly(id).map(|(_, a)| list(&a)).unwrap_or_default(),
-        }
+        self.assembly(cx).and_then(|a| a.instance(id)).and_then(|i| self.lock_positions(i, cx)).unwrap_or_default()
     }
 
     /// A Position cell: the subassembly's named positions to pick from.

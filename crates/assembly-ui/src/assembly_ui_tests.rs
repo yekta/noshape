@@ -2363,6 +2363,63 @@ fn another_documents_part_pins_its_reference(cx: &mut TestAppContext) {
     cx.update(|cx| assert!(view.read(cx).ui.ref_manager.as_ref().unwrap().docs.is_empty(), "a pinned reference isn't offered an update"));
 }
 
+/// Live hm1227-asm-updnest2, the menu of another document's assembly: no Dissolve, Add to named positions… before
+/// Lock/follow position to…, and a drawing of it, on that version.
+#[gpui::test]
+fn another_documents_assembly_has_a_subassemblys_menu(cx: &mut TestAppContext) {
+    use super::behaviors::MenuEntry;
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-linked-menu");
+    std::fs::create_dir_all(&dir).unwrap();
+    let (src, top) = (dir.join("src.noshape"), dir.join("top.noshape"));
+    for p in [&src, &top] {
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", p.display()));
+        }
+    }
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": src.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"].clone()], "depth": "10 mm", "operationType": "NEW" } }));
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(&mut ctx, "assembly_named_position", json!({ "action": "add", "name": "Open" }));
+        call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+        call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
+        call(&mut ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": src.to_str().unwrap(), "version": "V1" }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &top);
+    let id = cx.update(|cx| instance(view.read(cx), "Assembly 1 <1>", cx));
+    let menu = cx.update(|cx| labels(&view.read(cx).instance_menu(id, false, cx)));
+    let at = |l: &str| menu.iter().position(|x| x == l).unwrap_or_else(|| panic!("{l} in {menu:?}"));
+    assert_eq!(at("Lock/follow position to… ▸"), at("Add to named positions…") + 1, "{menu:?}");
+    assert!(at("Zoom to selection") < at("Create Drawing of Assembly 1…"), "{menu:?}");
+    assert!(!menu.iter().any(|l| l.starts_with("Dissolve")), "{menu:?}");
+    let click = |cx: &mut TestAppContext, row: &str| {
+        let entries = cx.update(|cx| view.read(cx).instance_menu(id, false, cx));
+        let act = entries.into_iter().find_map(|e| match e {
+            MenuEntry::Item { label, act, .. } if label == row => Some(act),
+            _ => None,
+        });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| act.expect(row)(v, w, cx))).unwrap();
+    };
+    click(cx, "Add to named positions…");
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let a = v.assembly(cx).unwrap();
+        assert_eq!((a.position_subs.clone(), a.named_positions.len()), (vec![id], 1));
+        let theirs: Vec<String> = v.sub_named_positions(id, cx).into_iter().map(|(_, n)| n).collect();
+        assert_eq!(theirs, ["Open"], "to pick from in the column");
+    });
+    click(cx, "Create Drawing of Assembly 1…");
+    let asked = crate::drawing_create::take_request().expect("the Create Drawing dialog asked for");
+    assert_eq!(asked.name.as_deref(), Some("Assembly 1"));
+    let external = asked.external.expect("of the other document");
+    assert!(external.part.is_none() && external.label.ends_with(" V1"), "{external:?}");
+}
+
 /// Live2 config.json (tableKeys), the assembly's Configurations table as the Part Studio's: a framed value cell edits
 /// on Enter, and Enter after typing commits it and frames the cell below.
 #[gpui::test]

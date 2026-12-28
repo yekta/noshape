@@ -332,9 +332,8 @@ fn describe(od: &mut OpenDoc, tab: TabId) -> Result<Value, OpError> {
             });
             instance_extras(&mut v, i);
             // A lock by its position's name now (none left of it: what it was).
-            if let (noshape_model::assembly::SubassemblyLock::Named(key), InstanceSource::Assembly { assembly, .. }) = (&i.lock, &i.source)
-                && let Some(TabContent::Assembly(sub)) = od.doc().tab(*assembly).map(|t| &t.content)
-                && let Some(p) = sub.named_position(key)
+            if let noshape_model::assembly::SubassemblyLock::Named(key) = &i.lock
+                && let Some(p) = positions::positions_of(od, a, &r, i.id).into_iter().find(|p| p.key() == key.as_str())
             {
                 v["lock"] = json!(p.name);
             }

@@ -8,7 +8,7 @@ use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, assembly as sa};
 use glam::DVec3;
 use noshape_model::assembly::eval::{AssemblyResult, SolveOptions};
-use noshape_model::assembly::{Assembly, ExplodeStep, ExplodedView, MateConnectorRef, MateId};
+use noshape_model::assembly::{Assembly, ExplodeStep, ExplodedView, InstanceId, InstanceSource, MateConnectorRef, MateId, NamedPosition};
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::drawing::{AssemblyViewList, ListChange};
 use noshape_units::{Dim, EmptyScope, UnitPrefs};
@@ -296,7 +296,7 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 return Err(OpError::param("instance", "not a column of the named positions (assembly_add_to_named_positions first)"));
             }
             let name = a.opt_str("sub_position")?.ok_or_else(|| OpError::param("sub_position", "required"))?.to_string();
-            let theirs = positions_of(od, &asm, inst);
+            let theirs = positions_of(od, &asm, &result, inst);
             let Some(key) = theirs.iter().find(|p| p.name == name).map(|p| p.key().to_string()) else {
                 let names = theirs.iter().map(|p| p.name.as_str()).collect::<Vec<_>>();
                 return Err(OpError::param("sub_position", &format!("not a named position of the subassembly ({})", if names.is_empty() { "it has none".to_string() } else { names.join(", ") })));
@@ -354,12 +354,15 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 }
 
 /// The named positions of subassembly instance `id`'s own assembly (this document's tabs).
-fn positions_of(od: &OpenDoc, asm: &Assembly, id: noshape_model::assembly::InstanceId) -> Vec<noshape_model::assembly::NamedPosition> {
-    let Some(noshape_model::assembly::InstanceSource::Assembly { assembly, .. }) = asm.instance(id).map(|i| &i.source) else { return Vec::new() };
-    match od.doc().tab(*assembly).map(|t| &t.content) {
-        Some(noshape_model::document::TabContent::Assembly(sub)) => sub.named_positions.clone(),
-        _ => Vec::new(),
+/// The named positions of subassembly instance `id`'s own assembly.
+pub(super) fn positions_of(od: &OpenDoc, asm: &Assembly, result: &AssemblyResult, id: InstanceId) -> Vec<NamedPosition> {
+    if let Some(InstanceSource::Assembly { assembly, .. }) = asm.instance(id).map(|i| &i.source)
+        && let Some(TabContent::Assembly(sub)) = od.doc().tab(*assembly).map(|t| &t.content)
+    {
+        return sub.named_positions.clone();
     }
+    // Another document's assembly: its own there.
+    result.node(&[id]).and_then(|n| n.linked.as_ref()).map(|(_, a)| a.named_positions.clone()).unwrap_or_default()
 }
 
 fn add_to_named_positions(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

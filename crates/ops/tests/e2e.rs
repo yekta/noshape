@@ -9265,6 +9265,7 @@ fn assembly_inserts_another_documents_assembly_at_a_version() {
     let mut ctx = Ctx::new();
     two_part_assembly(&mut ctx, "other-doc-asm-lib.noshape");
     let lib = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join("other-doc-asm-lib.noshape");
+    call(&mut ctx, "assembly_named_position", json!({ "action": "add", "name": "Open" }));
     call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
     let top = scratch("other-doc-asm-top.noshape");
     call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
@@ -9277,6 +9278,18 @@ fn assembly_inserts_another_documents_assembly_at_a_version() {
     let sub = r["instances"].as_array().unwrap().iter().find(|i| i["id"] == r["instance"]).unwrap().clone();
     assert_eq!(sub["source"]["version_of"]["document"], "other-doc-asm-lib.noshape", "{sub}");
     assert!(sub["source"]["version_of"]["part"].is_null(), "{sub}");
+    // Its own named positions there: to lock it at, and to pick in this assembly's table (live hm1227-asm-updnest2).
+    let l = call(&mut ctx, "assembly_lock", json!({ "instance": "Assembly 1 <1>", "lock": "Open" }));
+    assert_eq!(l["instances"][0]["lock"], "Open", "{l}");
+    let e = try_call(&mut ctx, "assembly_lock", json!({ "instance": "Assembly 1 <1>", "lock": "Shut" })).unwrap_err();
+    assert!(e.param.as_deref() == Some("lock") && e.message.contains("(Open)"), "{e:?}");
+    call(&mut ctx, "assembly_lock", json!({ "instance": "Assembly 1 <1>", "lock": "flexible" }));
+    let ap = call(&mut ctx, "assembly_add_to_named_positions", json!({ "instance": "Assembly 1 <1>" }));
+    assert_eq!(ap["columns"], json!(["Assembly 1 <1>"]), "{ap}");
+    call(&mut ctx, "assembly_named_position", json!({ "action": "set_sub", "position": "Named position 1", "instance": "Assembly 1 <1>", "sub_position": "Open" }));
+    call(&mut ctx, "assembly_named_position", json!({ "action": "apply", "position": "Named position 1" }));
+    let l = call(&mut ctx, "assembly_list", json!({}));
+    assert_eq!(l["instances"][0]["lock"], "Open", "{l}");
     // The subassembly brings the other document's two parts.
     let bom = call(&mut ctx, "assembly_bom", json!({ "type": "flattened" }));
     let text = bom.to_string();
