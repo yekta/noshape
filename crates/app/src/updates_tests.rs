@@ -101,12 +101,10 @@ fn a_restart_keeps_each_windows_place(cx: &mut TestAppContext) {
         cx.update_window(w, |_, window, _| window.window_bounds().get_bounds()).unwrap()
     };
     assert_eq!(reopened(cx, &place), bounds, "where it was");
-    // Its screen is gone, or no longer reaches the window's top: the size stays, in the middle of the screen.
+    // Its screen is gone: onto one that is there (window_place_tests.rs has the rules).
     let far = Bounds { origin: gpui_kit::point(px(9000.), px(120.)), ..bounds };
-    for lost in [WindowPlace { screen: Some("gone".into()), ..place.clone() }, WindowPlace { bounds: WindowBounds::Windowed(far), ..place }] {
-        let centred = cx.update(|cx| Bounds::centered(None, bounds.size, cx));
-        assert_eq!(reopened(cx, &lost), centred, "{lost:?}");
-    }
+    let lost = WindowPlace { screen: Some("gone".into()), bounds: WindowBounds::Windowed(far) };
+    assert_eq!(reopened(cx, &lost), Bounds { origin: gpui_kit::point(px(1920. - 900.), px(120.)), ..bounds });
 }
 
 /// The settings the UI tests read are their own: another run's or an app's panel widths, columns and preferences on
