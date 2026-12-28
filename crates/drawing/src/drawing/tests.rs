@@ -1535,6 +1535,27 @@ fn cutting_line_ends_as_live() {
     }
 }
 
+/// An end pulled far out stops 19 mm outside the part, on either side of it (live hm1225-drw-sectend, -sectend-vert).
+#[test]
+fn a_cutting_lines_end_stops_near_the_part() {
+    let (doc, drawing) = demo();
+    let sources = regenerate_sources(&doc, &drawing);
+    let built = render_sheet(&drawing, 0, &sources, &ViewCache::new(), false).unwrap();
+    let ViewKind::Section { parent, .. } = drawing.sheets[0].view(ViewId(5)).unwrap().kind else { panic!("demo section") };
+    let ppl = built.placements.iter().find(|p| p.id == parent).unwrap();
+    let mid = [(ppl.min[0] + ppl.max[0]) / 2.0, (ppl.min[1] + ppl.max[1]) / 2.0];
+    for ax in 0..2 {
+        let end_at = |to: f64| {
+            let mut e = mid;
+            e[ax] = to;
+            ppl.to_sheet(build::cut_end_in_reach(ppl, vec![ppl.to_view(mid), ppl.to_view(e)], 1)[1])[ax]
+        };
+        assert!((end_at(ppl.max[ax] + 60.0) - (ppl.max[ax] + 19.05)).abs() < 1e-6);
+        assert!((end_at(ppl.min[ax] - 60.0) - (ppl.min[ax] - 19.05)).abs() < 1e-6);
+        assert!((end_at(ppl.max[ax] + 12.0) - (ppl.max[ax] + 12.0)).abs() < 1e-9, "within reach it goes where it is pulled");
+    }
+}
+
 /// Live's spline crop through (5, 2), (25, 2), (25, 8), (5, 8) mm, closed on the first (live2 crop-spline-trace, 11-15:
 /// a periodic cubic at chord-length parameters): it dips 4.5 mm past the long sides and bulges 0.7 mm past the short.
 #[test]

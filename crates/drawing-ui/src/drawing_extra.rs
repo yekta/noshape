@@ -14,7 +14,7 @@ use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::document::TabContent;
-use noshape_model::drawing::build::PickTarget;
+use noshape_model::drawing::build::{PickTarget, cut_end_in_reach};
 use noshape_model::drawing::format;
 use noshape_model::drawing::views;
 use noshape_model::drawing::*;
@@ -1944,6 +1944,7 @@ impl DrawingEditor {
                 let p = self.snap_at(c).filter(|s| s.view == parent).map(|s| s.p).unwrap_or_else(|| ppl.to_view(c));
                 let ortho = matches!(sheet.view(*view).map(|v| &v.kind), Some(ViewKind::Section { .. }));
                 let moved = views::move_cut_point(orig, *index, p, ortho);
+                let moved = if ortho { cut_end_in_reach(&ppl, moved, *index) } else { moved };
                 let same = ortho && ppl.len_to_sheet(moved.iter().zip(orig).map(|(a, b)| len(sub(*a, *b))).fold(0.0, f64::max)) < self.tol_mm(0.5);
                 // Dragged across, a straight line's end stays, without an undo step (live hm1224-drw-sectiondrag).
                 if same {

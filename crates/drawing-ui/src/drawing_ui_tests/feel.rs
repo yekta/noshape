@@ -3812,11 +3812,11 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     drag_sheet(cx, window, &editor, e, [e[0] + u[1].abs() * 40.0 * px_mm, e[1] + u[0].abs() * 40.0 * px_mm], |cx| held.set(selected(cx)));
     assert_eq!(drawing_now(cx), whole, "dragged across: nothing changes");
     assert_eq!((held.get(), selected(cx)), (0, 0), "nothing selected while the end is held, nor after");
-    drag_sheet(cx, window, &editor, e, [e[0] + u[0] * 40.0 * px_mm, e[1] + u[1] * 40.0 * px_mm], |_| {});
+    drag_sheet(cx, window, &editor, e, [e[0] + u[0] * 30.0 * px_mm, e[1] + u[1] * 30.0 * px_mm], |_| {});
     assert_eq!(selected(cx), 0, "nothing selected after the end moved");
     let m = line(cx);
     let along = (m[0][0] - e[0]) * u[0] + (m[0][1] - e[1]) * u[1];
-    assert!((along - 40.0 * px_mm).abs() < 2.0 * px_mm, "pulled 40 px further out it stays there: {along} mm");
+    assert!((along - 30.0 * px_mm).abs() < 2.0 * px_mm, "pulled 30 px further out it stays there: {along} mm");
     assert!((m[1][0] - o[0]).hypot(m[1][1] - o[1]) < 1e-6, "the other end stays");
     // Live hm1224-drw-sectline2 (two takes alike): a letter dragged moves alone, also while held, and nothing is selected.
     let letters = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).cut_letters(section).iter().map(|l| l.0).collect::<Vec<_>>());
@@ -6512,7 +6512,7 @@ fn a_cutting_line_tied_to_an_edge_is_computed_once_and_stays_where_it_is_dropped
         let len = (e[0] - o[0]).hypot(e[1] - o[1]);
         let u = [(e[0] - o[0]) / len, (e[1] - o[1]) / len];
         let mut dropped = l.clone();
-        dropped[end] = [e[0] + u[0] * 40.0 * px_mm, e[1] + u[1] * 40.0 * px_mm];
+        dropped[end] = [e[0] + u[0] * 30.0 * px_mm, e[1] + u[1] * 30.0 * px_mm];
         drag_sheet(cx, window, &editor, e, dropped[end], |_| {});
         at_rest(cx, window, &editor, "an end dragged");
         let m = line(cx, &editor);
@@ -6526,6 +6526,14 @@ fn a_cutting_line_tied_to_an_edge_is_computed_once_and_stays_where_it_is_dropped
         draw(cx, window);
         at_rest(cx, window, &editor, "the drag undone");
         assert!(off(&line(cx, &editor), &l) < 1e-6, "undone: the line is back");
+        // Pulled far out it stops 3/4 in outside the part (live hm1225-drw-sectend).
+        drag_sheet(cx, window, &editor, e, [e[0] + u[0] * 90.0 * px_mm, e[1] + u[1] * 90.0 * px_mm], |_| {});
+        at_rest(cx, window, &editor, "an end pulled far out");
+        let (far, stop) = (line(cx, &editor)[end][k], if end == low { parent.0[k] - 19.05 } else { parent.1[k] + 19.05 });
+        assert!((far - stop).abs() < 1e-6, "end {end} pulled far out stops at {far}, not {stop}");
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        draw(cx, window);
+        at_rest(cx, window, &editor, "the far pull undone");
         drag_sheet(cx, window, &editor, e, dropped[end], |_| {});
         click_at(cx, window, &editor, [5.0, 5.0], Modifiers::default());
         at_rest(cx, window, &editor, "dragged again, a click elsewhere");
