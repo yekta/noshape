@@ -30,7 +30,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 12:00 UTC)
+## Newest (12-28 12:08 UTC)
+1. **The player fix: squashed and QUEUED as 7438964a** (one commit on main, five files; d9689358 is dead: it contained c409a3fb). Failed: fix it first. Landed: tick PLAYER-EMPTY-PIXEL-NEW-LOOK, tell qa.
+2. **The stack b8629322 (psui-verdrw), QUEUED**, behind psui-handoff 20e51e6b. Ticks and notes to the lead as each lands.
+3. **The Pin slot drag, psui-asm7:** tests on ymini2 (unit psui-asx, asmix.log, parts 2 to 4); green: land it from psui-next3 (`landst.sh psui-next3 psui-asm7`). All three on main by about 15:00 for 0.4.121.
+- psui-bom is free: psui-asmlook goes back there after this.
+
+## Before that (12-28 12:00 UTC)
 - **All three landings QUEUED:** psui-handoff 20e51e6b, the player's empty click d9689358, the stack b8629322 (psui-verdrw, psui-next3: free now). As each lands: ticks, notes to the lead, qa for the player fix.
 - **psui-asm7 (Pin slot):** unit psui-asx on ymini2 (asmix.log), part 1 green: 201 and 366 passed. Its "r 1" is only `-p noshape-assembly-ui --doc`: rustdoc found no built crates (E0463); it runs again as part 3 of psui-cust. Parts 2 to 4 wait for the Mac's place. Green: compare out/AGENT_API-asm.md, style_guard, land from psui-next3 (`landst.sh psui-next3 psui-asm7`). For 0.4.121, main closes about 15:00.
 - **New: psui-asmlook = 02ca7267cf** (parked, in psui-bom, three commits on psui-asm7; not compiled yet; for after 0.4.121 unless green early). Unit **psui-cust** runs it after psui-asx (custmix.log; part 1 tests, 2 without the fixes: overlays d and e must be FAILED, 3 doc, coverage, clippy).
