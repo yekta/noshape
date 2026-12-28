@@ -29,12 +29,14 @@ with its sign (centres for near sides); arcs one inside the other are measured f
 Only those three sketches of the corpus change their measure (/root/tmp/skasm/negd.py).
 
 ## Running (each has a systemd unit here and a waiter wt.sh UNIT FILE REGEX; spark's wait until 03:45, the lead)
+  - Lead 02:55: land the hem fix as soon as skasm-whole is green, not after the cut. It stands alone (three commits) on **agent/skasm-hem** in worktree skasm-next, off main 03:00: land.sh from there as a unit, tick ERR-SM-HEM-LONG. The pedal waits for skasm-gap2's numbers and lands with agent/skasm-after.
 - **skasm-whole** (ymini2, whole.txt, first in the queue behind qa): now the hem fix alone first, then the slow set, model and custom, clippy (at most 40 min, committed sources only). The solver,
   scene, takes and UI part is whole2-host.tmp.sh there and in the worktree: a second ticket once the solver change is in.
 - **skasm-sk1** (spark's build queue): the solver's tests with (a) and (b); log ~/agents/skasm-perp/sk1.log there. Green: commit, copy the changed files to ymini2, start whole2.
 - **skasm-gap2** (spark's build queue): the pedal's faces, edges and volume after Chamfer 3 and Fillet 3 (gap2.txt). spark's copy of the worktree holds probe sources
   (kernel_robustness.rs, cli/tests/zz_pedal.rs and its mod line): sync it before any other run there.
 - **skasm-inf5** (spark, inf5.txt): the translator's tests, then Infento's three studios against live, logs inf4/asm-infento-subs-*.main.diff.log; read with chg.py (put `main` for `side`). Commit the
+  - **skasm-lone** (spark, after inf5, lone.txt/.log): every stored sketch alone, each `LOST` line a possible bug. **skasm-fs1** (spark, after all others, fs1.txt): syncs skasm-perp's crates, then the default planes' test (FS-DEFAULT-PLANES-ARE-SHEETS, uncommitted: custom host query/ops/mod, model-core context `Defaults`, eval, display, measure, implicit, cplane, refgeom, sketch), model, custom, model-core, the slow set, clippy. Red: fix; green: its own commit.
   translator if its tests are green and no studio has more differences than before (334, 173, 144). All four sketches that lost their constraints (1dc32b three and Sketch 1, f0eedd Sketch 7) should keep them now: grep "taken back". whole2-host.tmp.sh (second ymini2 ticket) runs solver, scene, ops parity::, clippy, takes, UI.
 - **skasm-br** (spark, br.txt): hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH
   (qa plays dimown-diameter t2 and dimown-radius t2). vperp2 s109 in the take player is the player's, not ours.
