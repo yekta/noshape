@@ -3866,12 +3866,16 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
           mitres[(size_t)i].push_back(r);
     }
   });
-  // (Both faces of a mitre the cavity goes round bound it there, run on: one no higher than the wall has no other point.)
+  // (Both faces of a mitre the cavity goes round bound it there, run on: one no higher than the wall has no other point.
+  // Not a free-form one: past its edge its offset may fold, and a sheet that can't be made ends the try.)
   std::vector<std::array<size_t, 2>> beside_mitre((size_t)by_edge.Extent());
   for (int i = 1; i <= by_edge.Extent(); ++i)
   {
     const auto at = [&](const TopoDS_Shape& f) { return (size_t)(std::find_if(kept.begin(), kept.end(), [&](const Kept& K) { return K.face.IsSame(f); }) - kept.begin()); };
     beside_mitre[(size_t)i - 1] = {at(by_edge.FindFromIndex(i).First()), at(by_edge.FindFromIndex(i).Last())};
+    for (size_t& k : beside_mitre[(size_t)i - 1])
+      if (k < kept.size() && BRepAdaptor_Surface(kept[k].face, false).GetType() > GeomAbs_Torus)
+        k = kept.size();
   }
   std::vector<Off> clear; // (the points in no wall; a mitre's after the faces)
   for (size_t i = 0; i < mitres.size(); ++i)
