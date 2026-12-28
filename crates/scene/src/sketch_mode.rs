@@ -26090,7 +26090,14 @@ mod tests {
         ed.world_per_px = 2.785e-4;
         let ties = d.sketch.constraints().count();
         let to = v(0.0355221, -0.0744863);
-        drag(&mut ed, &mut d, b, to);
+        ed.pointer_move(&mut d, b, false, false);
+        let h = d.sketch.pick(b, PX * 4.0);
+        ed.hover = h;
+        ed.tool_down(&mut d, b, h, false, false);
+        for k in 1..=15 {
+            ed.tool_drag(&mut d, b.lerp(to, f64::from(k) / 15.0));
+        }
+        ed.tool_up(&mut d, to);
         let points: Vec<DVec2> = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).collect();
         assert_eq!(d.sketch.constraints().count(), ties, "nothing added: {points:?}");
         for p in [to, a, c, v(0.0311523, -0.0701503)] {

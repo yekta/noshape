@@ -993,7 +993,7 @@ fn a_chamfers_corner_has_one_strip_clear_of_its_line(cx: &mut TestAppContext) {
         let corner = sk.endpoints(level).unwrap().1;
         let top = sk.add_point(DVec2::new(0.012, 0.04));
         sk.add_line_between(corner, top).unwrap();
-        sk.chamfer_corner(corner, 0.005, 0.005).unwrap();
+        sk.chamfer_corner(corner, 0.01, 0.01).unwrap();
         corner
     });
     let live: Vec<DVec2> = (0..5).map(|k| DVec2::new(-37.0 - 44.0 + 22.0 * f64::from(k), -37.0)).collect();
