@@ -2983,6 +2983,9 @@ fn a_rows_appearance_takes_the_selected_face_too(cx: &mut TestAppContext) {
     draw(cx, l.window);
     let items = cx.update(|cx| l.view.read(cx).appearance_dialog_state(cx)).expect("the editor")["feature"]["fields"][0]["items"].clone();
     assert_eq!(items, serde_json::json!(["Face of Extrude 2", "Extrude 1"]));
+    let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+    let kinds: Vec<_> = s["selection"]["items"].as_array().unwrap().iter().map(|i| i["kind"].clone()).collect();
+    assert_eq!(kinds, ["FACE", "FEATURE"], "the face first (live hm1228-appsel s12)");
     cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| { v.set_edit_color([255, 0, 0], w, cx); v.accept_appearance(cx) })).unwrap();
     wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
     let extrude = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id))).unwrap();
