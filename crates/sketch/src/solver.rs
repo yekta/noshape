@@ -3894,12 +3894,35 @@ impl Sketch {
         }).collect();
         // A point on the dragged one moves with it (live sk38-slot-line-end-drag s48: a slot's dimensioned end cap,
         // centred on its centre line's dragged end, goes along).
-        let joined: Vec<EntityId> = dragged.iter().flat_map(|p| self.coincident_class(*p)).collect();
-        dragged.extend(joined);
-        let sized: HashSet<EntityId> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
+        // (Through points only: one lying on a line doesn't take the line's others along. A mirrored copy goes along
+        // with its seed: live2 hm1224-ses-arcprofile s169 and s174.)
+        let mut i = 0;
+        while i < dragged.len() {
+            for q in self.coincident_with(dragged[i]) {
+                if self.kind(q) == Some(EntityKind::Point) && !dragged.contains(&q) {
+                    dragged.push(q);
+                }
+            }
+            i += 1;
+        }
+        let copies: Vec<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Symmetric { a, b, .. } if dragged.contains(&a) => Some(b),
+            ConstraintKind::Symmetric { a, b, .. } if dragged.contains(&b) => Some(a),
+            _ => None,
+        }).collect();
+        dragged.extend(copies);
+        let mut sized: HashSet<EntityId> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
             ConstraintKind::Length { curve, .. } | ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => Some(curve),
             _ => None,
         }).collect();
+        // So is an arc made Equal to one (a sketch fillet's second corner: live2 hm1224-ses-arcprofile s174).
+        let equal: Vec<(EntityId, EntityId)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Equal { a, b } if self.kind(a) == Some(EntityKind::Arc) && self.kind(b) == Some(EntityKind::Arc) => Some((a, b)),
+            _ => None,
+        }).collect();
+        while let Some(&(a, b)) = equal.iter().find(|(a, b)| sized.contains(a) != sized.contains(b)) {
+            sized.extend([a, b]);
+        }
         // A circular pattern's centre stays: the pattern turns and grows about it (live sk28-circular-pattern-drag-after
         // s27: the seed dragged 20 -> 30 mm, the centre kept at the Origin).
         let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
@@ -3916,11 +3939,19 @@ impl Sketch {
             on.len() == 2 && on.iter().filter(|e| e.kind() == EntityKind::Line && !dragged.contains(&e.id)).count() == 1
                 && !self.constraints().any(|k| matches!(k.kind, ConstraintKind::Tangent { .. }) && on.iter().all(|e| k.kind.entities().contains(&e.id)))
         };
+        // A line dimensioned to what is dragged goes along (live2 hm1223-feel-bracket s217: the side 30.29 mm from the line).
+        let pulled: HashSet<EntityId> = self.entities().filter(|e| e.point_refs().iter().any(|p| dragged.contains(p))).map(|e| e.id).chain(dragged.iter().copied()).collect();
+        let carried = |l: EntityId| self.constraints().filter(|k| k.driving && k.kind.is_dimension()).map(|k| k.kind.entities()).any(|on| on.contains(&l) && on.iter().any(|e| *e != l && pulled.contains(e)));
         let arc_ends: Vec<EntityId> = self.entities().filter_map(|e| match e.geometry {
             Geometry::Arc { start, end, center } if ![e.id, start, end, center].iter().any(|x| dragged.contains(x)) => Some([start, end]),
             _ => None,
         }).flatten().filter(|p| {
-            (curves_on(*p) == 1 || on_a_line(*p)) && !self.constraints().any(|k| k.driving && k.kind.entities().contains(p) && !matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }))
+            (curves_on(*p) == 1 || on_a_line(*p)) && !self.constraints().any(|k| k.driving && k.kind.entities().contains(p) && !match k.kind {
+                ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. } | ConstraintKind::Symmetric { .. } => true,
+                // (Cut off on a line the drag doesn't take: live2 hm1224-ses-arcprofile s174, its top end stays within 1 mm.)
+                ConstraintKind::Coincident { a, b } => a == *p && self.kind(b) == Some(EntityKind::Line) && !dragged.contains(&b) && !carried(b),
+                _ => false,
+            })
         }).collect();
         // A dragged chamfer corner's two lines keep their far ends (live2 hm1225-rare-edit s115).
         let corner = match handles {
@@ -3953,6 +3984,9 @@ impl Sketch {
         }
         still.extend(centres);
         still.extend(arc_ends);
+        // A mirror's axis stays, the copies follow (live2 hm1224-ses-arcprofile s169 and s174: not moved at all).
+        let axes: HashSet<EntityId> = self.constraints().filter_map(|c| if let ConstraintKind::Symmetric { axis, .. } = c.kind { Some(axis) } else { None }).collect();
+        still.extend(axes.into_iter().filter(|a| !dragged.contains(a)).filter_map(|a| self.endpoints(a)).flat_map(|(s, e)| [s, e]).filter(|p| !dragged.contains(p)));
         still.extend(far_ends);
         if still.is_empty() {
             return (Vec::new(), Vec::new());

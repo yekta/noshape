@@ -2425,6 +2425,46 @@ fn arc_closed_profile(trimmed: bool) -> (Sketch, [EntityId; 6]) {
     (sk, [bottom, right, b, c, m, e])
 }
 
+/// [`arc_closed_profile`] with its lines and half circle mirrored, then its top cut short, as in the take: its fillets
+/// Equal, the mirror's axis Vertical.
+fn mirrored_arc_closed_profile() -> (Sketch, [EntityId; 6]) {
+    let (mut sk, ids) = arc_closed_profile(false);
+    let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let small: Vec<EntityId> = sk.entities().map(|e| e.id).filter(|a| matches!(sk.curve(*a), Some(Curve2::Arc { radius, .. }) if (radius - 0.005).abs() < 1e-6)).collect();
+    let second = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == small[1])).unwrap().id;
+    sk.remove_constraint(second).unwrap();
+    sk.add_constraint(ConstraintKind::Equal { a: small[0], b: small[1] }).unwrap();
+    let top = sk.entities().map(|e| e.id).find(|l| sk.kind(*l) == Some(EntityKind::Line) && *l != ids[0]).unwrap();
+    let axis = sk.add_line(v(20.1, -59.89), v(20.1, 50.25));
+    sk.add_constraint(ConstraintKind::Vertical { a: axis, b: None }).unwrap();
+    sk.mirror(&[top, ids[0], ids[1]], axis).unwrap();
+    let cutter = sk.add_line(v(-69.94, 30.15), v(-69.94, -24.92));
+    sk.trim(cutter, v(-69.94, 20.0)).unwrap();
+    sk.trim(top, v(-60.0, 10.0712)).unwrap();
+    assert!(sk.solve().is_solved());
+    (sk, ids)
+}
+
+/// Both pulls of hm1224-ses-arcprofile on the mirrored profile, in the take's 20 moves. Ours threw the top end 100 to
+/// 200 mm away.
+#[test]
+fn a_mirrored_profiles_pulls_are_lives() {
+    let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (mut rim, [bottom, right, b, c, m, _]) = mirrored_arc_closed_profile();
+    let mut low = rim.clone();
+    drag_in(&mut rim, right, v(5.0, -15.0), v(12.0, -12.0), 20);
+    drag_in(&mut low, bottom, v(-20.0, -40.0), v(-13.968, -46.039), 20);
+    for (what, sk, live) in [
+        ("rim", &rim, [(m, (-19.8, -14.87), 0.02), (b, (-19.8, -46.87), 0.1), (c, (-40.67, 9.39), 1.2)]),
+        ("bottom", &low, [(b, (-13.77, -45.85), 0.01), (c, (-19.17, 10.07), 1.0), (m, (-13.77, -17.63), 0.2)]),
+    ] {
+        for (p, (x, y), within) in live {
+            let at = sk.point(p).unwrap() * 1e3;
+            assert!((at - DVec2::new(x, y)).length() < within, "{what}: {at:.3}, live ({x}, {y})");
+        }
+    }
+}
+
 fn drag_in(sk: &mut Sketch, id: EntityId, from: DVec2, to: DVec2, steps: u32) {
     let mut last = from;
     sk.begin_drag(&[(DragHandle::Entity { id, grab: from }, from)]);

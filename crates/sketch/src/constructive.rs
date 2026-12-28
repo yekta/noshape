@@ -2855,7 +2855,7 @@ impl Sketch {
     }
 
     /// The points a driving Coincident joins to point `p`.
-    fn coincident_with(&self, p: EntityId) -> Vec<EntityId> {
+    pub(crate) fn coincident_with(&self, p: EntityId) -> Vec<EntityId> {
         self.constraints()
             .filter(|c| c.driving)
             .filter_map(|c| match c.kind {
