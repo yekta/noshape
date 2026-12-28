@@ -103,10 +103,11 @@ pub fn old_state(session: &crate::session::Session, drawing: &Drawing) -> Option
 type OldStates = HashMap<(noshape_store::MicroversionId, noshape_store::MicroversionId, Vec<SourceKey>), Option<(Arc<Document>, Vec<SourceKey>)>>;
 static OLD_STATES: std::sync::LazyLock<parking_lot::Mutex<OldStates>> = std::sync::LazyLock::new(Default::default);
 
-/// Before a drawing edit is committed: up-to-date views were made from the
-/// current document state (an out-of-date drawing keeps its `sources_at`).
-pub fn stamp_sources(session: &crate::session::Session, drawing: &mut Drawing) {
-    if old_state(session, drawing).is_none() {
+/// Before an edit of `before` is committed as `drawing`: up-to-date views were made from the current document state (an
+/// out-of-date drawing keeps its `sources_at`). A view the edit adds shows the current state: a source it brings in may
+/// have changed since the drawing was last stamped.
+pub fn stamp_sources(session: &crate::session::Session, before: Option<&Drawing>, drawing: &mut Drawing) {
+    if before.is_some_and(|b| old_state(session, b).is_none()) || old_state(session, drawing).is_none() {
         drawing.sources_at = session.head().ok().map(|m| m.to_string());
     }
 }

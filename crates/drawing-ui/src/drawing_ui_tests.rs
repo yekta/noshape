@@ -613,11 +613,12 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
             e.chooser.other_released = false;
             e.open_replace_chooser(Reference { tab, part, version: pin.map(|p| p.id) }, false, false, cx);
             assert!(!e.chooser.other, "at the current document, whatever was picked last");
-            e.chooser.other = true;
             if !e.chooser.open.contains(&new) {
                 e.chooser.open.push(new);
             }
         }));
+        draw(cx, window);
+        press(cx, window, "dr-ch-other");
         let part = format!("dr-ch-c-{new}-0");
         // (The parts of a configuration are listed once it is regenerated.)
         let listed = |cx: &mut TestAppContext| {

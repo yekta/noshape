@@ -1414,10 +1414,12 @@ impl DrawingEditor {
                 h_flex()
                     .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.chooser.other = false;
+                        this.ensure_sources(false, cx);
                         cx.notify();
                     })))
-                    .child(tab_btn("dr-ch-other", "Other documents", self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(tab_btn("dr-ch-other", "Other documents", self.chooser.other).debug_selector(|| "dr-ch-other".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.chooser.other = true;
+                        this.ensure_sources(false, cx);
                         cx.notify();
                     }))),
             );
