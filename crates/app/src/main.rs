@@ -62,6 +62,7 @@ mod shortcuts;
 mod smoke;
 mod soak;
 mod ui_script;
+mod window_place;
 mod tab_manager;
 mod tab_thumbs;
 mod workspace;
@@ -619,9 +620,9 @@ fn main() {
         if let Some(docs) = reopen.filter(|d| !d.is_empty()) {
             let mut opened = 0;
             for doc in docs {
-                match files::open_document_window(doc.clone(), None, gpu.clone(), cx) {
+                match files::open_document_window_at(doc.path.clone(), None, doc.place, gpu.clone(), cx) {
                     Ok(_) => opened += 1,
-                    Err(e) => log::error!("could not reopen {}: {e:#}", doc.display()),
+                    Err(e) => log::error!("could not reopen {}: {e:#}", doc.path.display()),
                 }
             }
             updates::note(&format!("reopened {opened} document(s)"));
