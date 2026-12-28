@@ -609,12 +609,15 @@ impl DrawingEditor {
             }
             None => (0, self.doc.read(cx).session.doc.clone()),
         };
-        let todo: Vec<(TabId, u64)> = doc
+        let todo: Vec<(TabId, u64, ConfigValues)> = doc
             .ordered_tabs()
             .into_iter()
             .filter(|t| matches!(t.content, TabContent::PartStudio(_)))
-            .filter_map(|t| views::source_hash(&doc, &SourceKey::studio(t.id)).map(|h| (t.id, h)))
-            .filter(|(t, h)| self.chooser.made_for.get(&(tag, *t)) != Some(h))
+            .filter_map(|t| {
+                let key = self.chooser_key(t.id);
+                views::source_hash(&doc, &key).map(|h| (t.id, h, key.config))
+            })
+            .filter(|(t, h, _)| self.chooser.made_for.get(&(tag, *t)) != Some(h))
             .collect();
         if todo.is_empty() {
             return;
@@ -626,9 +629,9 @@ impl DrawingEditor {
                 .background_spawn(async move {
                     let mut regen = noshape_model::regen::Regenerator::default();
                     let mut out: Vec<((TabId, ThumbOf), Arc<RenderImage>)> = Vec::new();
-                    for (tab, _) in &todo {
+                    for (tab, _, config) in &todo {
                         let Some(TabContent::PartStudio(ps)) = doc.tab(*tab).map(|t| &t.content) else { continue };
-                        let result = regen.regenerate(ps, &Default::default(), &doc.settings.units, &Default::default());
+                        let result = regen.regenerate(ps, config, &doc.settings.units, &views::studio_options(&doc, *tab, Default::default()));
                         let display = &result.display;
                         let parts: Vec<Option<BodyId>> = std::iter::once(None).chain(display.bodies.iter().filter(|b| matches!(b.kind, noshape_model::display::BodyKind::Solid | noshape_model::display::BodyKind::Surface) && !b.hidden).map(|b| Some(b.id.clone()))).collect();
                         for part in parts {
@@ -700,7 +703,7 @@ impl DrawingEditor {
             let _ = this.update(cx, |this: &mut Self, cx| {
                 let (todo, out) = made;
                 this.chooser.busy = false;
-                for (tab, h) in todo {
+                for (tab, h, _) in todo {
                     this.chooser.thumbs.retain(|(d, t, _), _| (*d, *t) != (tag, tab));
                     this.chooser.made_for.insert((tag, tab), h);
                 }

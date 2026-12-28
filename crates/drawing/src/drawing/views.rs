@@ -17,7 +17,7 @@ use crate::naming::Name;
 use crate::partstudio::PartStudio;
 use crate::reference::BodyId;
 use crate::regen::context::{Body, Context};
-use crate::regen::Regenerator;
+use crate::regen::{RegenOptions, Regenerator};
 use glam::{DQuat, DVec2, DVec3};
 use noshape_kernel::{Curve, EdgeClass, Plane, Segment2d, Shape, ShapeType, Surface, Visibility};
 use parking_lot::Mutex;
@@ -235,6 +235,16 @@ pub fn assembly_source_tabs(doc: &Document, assembly: TabId) -> std::collections
         }
     }
     seen
+}
+
+/// What a Part Studio needs of its document to regenerate: Feature Studios and file tabs (a Decal's image), and the
+/// Variable Studio tables it shows (#names).
+pub fn studio_options(doc: &Document, tab: TabId, mut opts: RegenOptions) -> RegenOptions {
+    if opts.custom_features.is_none() && doc.tabs.iter().any(|t| matches!(t.content, TabContent::FeatureStudio(_) | TabContent::File(_))) {
+        opts.custom_features = Some(crate::custom::DocumentScripts::from_document(doc) as Arc<dyn crate::custom::CustomFeatureProvider>);
+    }
+    opts.document_variables = crate::variables::element_variables(doc, tab);
+    opts
 }
 
 /// Content hash of a source: the studio, or the assembly with the Part
@@ -517,15 +527,8 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
     match &tab.content {
         TabContent::PartStudio(ps) => {
             // As the Part Studio regenerates: its Derived features' sources
-            // (the evaluator's options, set by the app and the agent API),
-            // Feature Studios and file tabs (a Decal's image), and the
-            // Variable Studio tables it shows (#names; without them a
-            // drawing of a Part Studio using them was empty).
-            let mut opts = assemblies.studio_options_for(doc).unwrap_or_default();
-            if opts.custom_features.is_none() && doc.tabs.iter().any(|t| matches!(t.content, TabContent::FeatureStudio(_) | TabContent::File(_))) {
-                opts.custom_features = Some(crate::custom::DocumentScripts::from_document(doc) as Arc<dyn crate::custom::CustomFeatureProvider>);
-            }
-            opts.document_variables = crate::variables::element_variables(doc, key.tab);
+            // (the evaluator's options, set by the app and the agent API).
+            let opts = studio_options(doc, key.tab, assemblies.studio_options_for(doc).unwrap_or_default());
             let r = regen.regenerate(ps, &key.config, &doc.settings.units, &opts);
             Some(studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, r.context))
         }
