@@ -4883,7 +4883,16 @@ fn into_face(f: &Shape, p: DVec3, tangent: DVec3, step: f64) -> FResult<Option<(
     let dir = m.cross(tangent).normalize();
     // (Both sides on the face: a step within the face's tolerance of its edge, which classifies it on (the scissor's
     // Studio 9cbb0e Fillet 23, a 2 mm edge's 2 µm step): longer ones.)
+    let exact = matches!(f.face_surface()?, k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. });
     for step in [step, step * 10.0, step * 100.0] {
+        // (On an exact surface whether each side is on the face, without its distance to the edges.)
+        let on = |v: DVec3| exact && f.contains_point(p + v * step, step * 1e-2).unwrap_or(false);
+        match (on(dir), on(-dir)) {
+            (true, true) => continue,
+            (true, false) => return Ok(Some((dir, m))),
+            (false, true) => return Ok(Some((-dir, m))),
+            _ => {}
+        }
         let near = |v: DVec3| f.project_point(p + v * step).map(|q| q.distance).unwrap_or(f64::INFINITY);
         let (a, b) = (near(dir), near(-dir));
         // (On a face curving away within the step, its sag there: under a fifth of the step, where the side off the

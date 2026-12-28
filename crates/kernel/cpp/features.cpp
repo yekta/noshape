@@ -10201,6 +10201,31 @@ static std::pair<TopoDS_Shape, HHist> blend_at(double factor, const TopoDS_Shape
   return sc.unscaled(r, h);
 }
 
+// `make`, its first build stopped where it is tight but has more faces than the round it would replace.
+struct UncleanBlend
+{
+};
+static MakeBuild stopped_unclean(const MakeBuild& make, const TopoDS_Shape& loose, const char* what, double size)
+{
+  return [&make, faces = face_kinds(loose).first, what, size](const Scaled& sc) -> BlendBuild {
+    return [&sc, build = make(sc), faces, what, size](double scale, TopoDS_Shape& r, HHist& h) {
+      if (!build(scale, r, h))
+        return false;
+      if (scale != 1.0 || face_kinds(r).first <= faces)
+        return true;
+      TopoDS_Shape done = r;
+      HHist        hd   = h;
+      finish_blend_faces(sc.shape, done, hd);
+      join_split_lines(sc.shape, done, hd);
+      if (face_kinds(done).first <= faces || too_loose(new_tolerance(sc.shape, done), size * sc.factor))
+        return true;
+      if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+        std::fprintf(stderr, "loose %s: tight with %d faces for %d\n", what, face_kinds(done).first, faces);
+      throw UncleanBlend();
+    };
+  };
+}
+
 // The same where it comes out valid and tight, and may replace the loose round `loose` (`unclean`: tight, but it may not).
 static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double factor, const TopoDS_Shape& input, double size, const char* what,
                                                                     const MakeBuild& make, const std::function<bool(bool)>& hopeless,
@@ -10208,7 +10233,7 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double facto
 {
   try
   {
-    auto b = blend_at(factor, input, true, size, what, make, false, hopeless);
+    auto b = blend_at(factor, input, true, size, what, loose.IsNull() ? make : stopped_unclean(make, loose, what, size), false, hopeless);
     if (too_loose(new_tolerance(input, b.first), size))
       return std::nullopt;
     if (!loose.IsNull() && !as_clean(loose, b.first))
@@ -10219,6 +10244,11 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double facto
     }
     if (valid_shape(b.first))
       return b;
+  }
+  catch (const UncleanBlend&)
+  {
+    if (unclean != nullptr)
+      *unclean = true;
   }
   catch (const std::exception& x)
   {
@@ -10302,6 +10332,9 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   const auto result = [&](const std::pair<TopoDS_Shape, HHist>& b) { return make_result({input}, b.first, b.second.get()); };
   if (!loose)
     return result(blend_at(checked ? working_scale() : 1.0, input, checked, size, what, make, checked && as_is_failed, hopeless));
+  // (NOSHAPE_BLEND_DEBUG=1 prints a line wherever a round is built again here.)
+  if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+    std::fprintf(stderr, "loose %s built again: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
   // (Tight with more faces at the working scale: the other scale's has them too, a user's dock's 0.5 mm round.)
   bool unclean = false;
   auto b       = tight_blend_at(working_scale(), input, size, what, make, hopeless, loose->first, &unclean);

@@ -565,6 +565,7 @@ pub(crate) mod ffi {
         fn edge_bspline(edge: &OcShape) -> Result<BSplineF>;
         fn face_bspline(face: &OcShape) -> Result<BSplineSurfF>;
         fn face_normal_at_uv(face: &OcShape, u: f64, v: f64) -> Result<P3>;
+        fn face_normal_at_point(face: &OcShape, p: P3) -> Result<P3>;
         fn face_point_at_uv(face: &OcShape, u: f64, v: f64) -> Result<P3>;
         fn face_project_point(face: &OcShape, p: P3) -> Result<ProjPoint>;
         fn face_project_point_near(face: &OcShape, p: P3, u0: f64, v0: f64) -> Result<ProjPoint>;
