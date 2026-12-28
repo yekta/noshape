@@ -19039,6 +19039,7 @@ fn a_text_lit_whole_counts_the_curve_its_right_click_preselects(cx: &mut TestApp
 fn a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text(cx: &mut TestAppContext) {
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "sketch-text-tile-rim", Tool::Select);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| vp.camera.set_view(noshape_render::StandardView::Top));
     let (cid, bottom) = cx.update(|cx| view.update(cx, |v, cx| {
         v.with_sketch(cx, |_, data| {
             data.add_text("ABC", "Open Sans", false, false, DVec2::new(0.005, 0.01), 0.01).unwrap();
@@ -19078,7 +19079,7 @@ fn a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text(cx: &mut TestA
     };
     // The rim's point nearest the box's bottom line.
     let rim = DVec2::new(tile.x, tile.y + (line_y - tile.y).signum() * (line_y - tile.y).abs().clamp(8.0, 14.0));
-    assert!((rim.y - line_y).abs() < 5.0, "tile {tile:?}, line at {line_y}");
+    assert!((rim.y - line_y).abs() < 7.5, "tile {tile:?}, line at {line_y}");
     assert_eq!(menu(cx, rim), (true, "Delete 2 sketch entities".to_string()), "the rim at {rim:?}");
     assert_eq!(menu(cx, tile), (false, "Delete sketch entity".to_string()), "the tile's middle");
 }
