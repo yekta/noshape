@@ -6633,10 +6633,8 @@ impl<'a> Translator<'a> {
             }
             name.push(c);
         }
-        // The box's height is Onshape's `ascent` (0.72 of the font size).
-        // Its baseline vector is the advances plus ~40 font units (39-40 of
-        // 2048 in cf-fix-pcb's and cf-straight-spline's Open Sans), so only
-        // without an ascent is the height what lays the text out that wide.
+        // The box's height is Onshape's `ascent` (0.72 of the font size);
+        // without one, the height that lays the text out as wide as live's.
         // A text converted to an expression is a quantity parameter with its expression (c2-valve-config's
         // `toString(roundToPrecision(#espesor_material/mm, 0))`).
         let expression = t["parameters"].as_array().into_iter().flatten().find(|p| p["parameterId"] == "text").and_then(|p| p["expression"].as_str()).filter(|x| !x.trim().is_empty()).map(str::to_string);

@@ -224,7 +224,7 @@ fn sketch_fonts_name_their_families() {
 
 /// SKETCH-TEXT-BOX-HEIGHT: a sketch text box's height is Onshape's `ascent`, 0.72 of the font size (live 1922:
 /// cf-fix-pcb's "Embossed Letters" in a 9.1444 mm box: a 12.70 mm Open Sans, its E 9.067 mm tall, the box 105.95 mm
-/// long, the advances plus ~40 font units).
+/// long).
 #[test]
 fn a_text_box_is_the_fonts_ascent_as_onshapes() {
     let h = 9.1444;
@@ -232,9 +232,29 @@ fn a_text_box_is_the_fonts_ascent_as_onshapes() {
     let top = e.polylines(8).iter().flatten().map(|p| p.y).fold(f64::MIN, f64::max) * h;
     assert!((top - 9.067).abs() < 0.01, "E {top} mm tall");
     let run = noshape_sketch::text::layout_sketch_text("Embossed Letters", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false);
-    let em = h / noshape_sketch::text::ASCENT_PER_EM;
-    let width = run.width * h + 40.0 / 2048.0 * em;
-    assert!((width - 105.95).abs() < 0.05, "the run {width} mm");
+    assert!((run.width * h - 105.95).abs() < 0.01, "the run {} mm", run.width * h);
+}
+
+/// A sketch text's width in live (its baseline's length over the font size, from recorded models; "HH" and "HHHH" live2
+/// hm1227-text-end4): the last letter's right edge and a quarter of the font's space, a space at the end left out.
+#[test]
+fn a_sketch_texts_width_ends_a_quarter_space_past_its_last_letter() {
+    for (text, font, bold, live) in [
+        ("click", "Open Sans", false, 2.0372),
+        ("KC", "Open Sans", false, 1.2797),
+        ("Text", "Open Sans", false, 2.0352),
+        ("Instructions", "Open Sans", false, 5.5403),
+        ("SKhynix 50 PCs ", "Open Sans", false, 7.0630),
+        ("INSTRUCTIONS", "Open Sans", true, 7.4223),
+        ("WJP 50 PCs", "Open Sans", true, 5.3762),
+        ("H", "Poppins", true, 0.7230),
+        ("L", "Poppins", true, 0.5100),
+        ("L", "Allerta", false, 0.6080),
+        ("Isocline Curve", "Noto Sans", false, 6.6094),
+    ] {
+        let width = noshape_sketch::text::layout_sketch_text(text, font, bold, false).width * noshape_sketch::text::ASCENT_PER_EM;
+        assert!((width - live).abs() < 0.0012, "{text} in {font}: {width:.4}, live {live}");
+    }
 }
 
 /// SKT-TEXT-KEYS: a line break leaves the box as the first line's; later lines hang below it at the same left x,
