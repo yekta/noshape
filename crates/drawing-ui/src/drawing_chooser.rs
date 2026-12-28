@@ -973,9 +973,9 @@ impl DrawingEditor {
                 .m(noshape_ui::spaced(6.))
                 .mt(noshape_ui::line_room(6.))
                 .mx(px(noshape_ui::side_room(6.)))
-                .when(noshape_ui::floating(), |d| d.gap(noshape_ui::between(0.)))
+                .when(noshape_ui::floating(), |d| d.gap(noshape_ui::between(4.)))
                 .child(div().flex_1().children(self.chooser.url.as_ref().map(|s| Input::new(s).small().map(noshape_ui::kit_field))))
-                .child(div().id("dr-ch-other-search").w(noshape_ui::text_width(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
+                .child(div().id("dr-ch-other-search").w(noshape_ui::text_width(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::quiet_box(d).w(noshape_ui::md(0.)) } else { noshape_ui::quiet_icon(d) }).child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
         );
         let listing = self.chooser.other_query.clone().map(|q| (None, Some(q))).or_else(|| self.chooser.other_cat.map(|c| (Some(c), None)));
         let Some((cat, query)) = listing else {

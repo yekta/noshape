@@ -4330,6 +4330,7 @@ impl AssemblyView {
             .child(
                 // Live: ▶ at the dialog's left edge, ■ 29 px on (26 px buttons).
                 h_flex()
+                    .mt(px(noshape_ui::row_gap(0.)))
                     .h(noshape_ui::md(30.))
                     .ml(noshape_ui::inset(-3.))
                     .joined()
@@ -4890,7 +4891,7 @@ impl AssemblyView {
         }
         let list_h = noshape_ui::framed_height((rows.len() as f32 * f32::from(noshape_ui::md(24.))).min(noshape_ui::padded_side(90., 96.)));
         let size = self.viewport.read(cx).size();
-        let (w, h) = (220., 29. + list_h + 28.);
+        let (w, h) = (220., noshape_ui::list_card_height(list_h));
         let left = (at.x as f32 + 100.).min(size.x as f32 - w).max(0.);
         let top = (at.y as f32 + 51.).min(size.y as f32 - h).max(0.);
         let close = cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -6207,7 +6208,7 @@ impl AssemblyView {
             return Some(noshape_ui::handle_box(at).px(noshape_ui::spaced(3.)).flex().items_center().justify_end().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(text).into_any_element());
         }
         let sv = self.ui.section_value.as_ref()?;
-        Some(at.w(noshape_ui::text_width(75.)).h(noshape_ui::md(26.)).id("asm-section-value").occlude().child(sv.input.clone()).into_any_element())
+        Some(at.w(noshape_ui::text_width(75.)).h(noshape_ui::sm(26.)).id("asm-section-value").occlude().child(sv.input.clone()).into_any_element())
     }
 
     /// The open Section view dialog's contents.

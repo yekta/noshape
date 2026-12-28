@@ -216,7 +216,7 @@ impl PartStudioView {
             div()
                 .id(SharedString::from(format!("vi-kind-{i}")))
                 .map(|d| crate::ui_script::mark(d, move || format!("tab:{label}")))
-                .map(|d| if noshape_ui::floating() { d.flex_auto() } else { d.flex_1() })
+                .flex_1()
                 .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
@@ -226,6 +226,7 @@ impl PartStudioView {
                 .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
+                .when(noshape_ui::floating(), |d| d.flex_auto())
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let units = this.doc.read(cx).session.doc.settings.units;

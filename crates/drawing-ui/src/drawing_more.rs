@@ -823,7 +823,7 @@ impl DrawingEditor {
             )
             .children(self.broken_out_profile_rows(false, cx))
             .child(Self::broken_out_mode(up, true, cx))
-            .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::line_check(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false))))
+            .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::field_check(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false))))
             // Blind: its Depth box, filled once the profile closes.
             .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(10.5)).border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()

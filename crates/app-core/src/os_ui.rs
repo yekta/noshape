@@ -426,7 +426,7 @@ pub fn info_box(text: impl Into<SharedString>) -> Div {
     let text: SharedString = text.into();
     let said = text.to_string();
     // Live's recorder reads every alert as the page's `message`.
-    crate::ui_script::mark_message(div().debug_selector(|| "note-box".into()).px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
 }
 
 /// [`info_box`] whose text ends in a bold, underlined link right after its last word (live upload-only-1118: "…to process
@@ -439,7 +439,7 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
     let styled = StyledText::new(full.clone()).with_highlights([(at.clone(), style)]);
     let said = full.clone();
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
-    crate::ui_script::mark_message(div().debug_selector(|| "note-box".into()).px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
 }
 
 /// A dialog's checkbox, or switch. Add `.on_click`.

@@ -273,7 +273,7 @@ impl PartStudioView {
                                 .cursor_pointer()
                                 .rounded(noshape_ui::corner(2.))
                                 .when(flipped, |d| d.bg(noshape_ui::role::accent_soft()))
-                                .map(|d| noshape_ui::pane_flip(d, flipped))
+                                .map(|d| noshape_ui::beside_picks(noshape_ui::pane_flip(d, flipped)))
                                 .child(crate::assets::icon("flip-direction-opposite", 20., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(d) = &mut this.ui.draft {

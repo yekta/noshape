@@ -141,6 +141,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .child(div().map(|d| if noshape_ui::floating() { d.min_w(px(cols_w)) } else { d.w(px(cols_w)) }).overflow_hidden().child(columns_strip(t)))
         .child(
             Button::new("rt-template-edit")
+                .when(noshape_ui::floating(), |b| b.ml(px(noshape_ui::t().space.sm)))
                 // (By its text, as live's runner finds it: rel-revtable-template.)
                 .map(|d| crate::ui_script::mark(d, || "button:Edit".into()))
                 .primary()

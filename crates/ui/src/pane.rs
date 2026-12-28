@@ -5,6 +5,7 @@ use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_b
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
 pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
@@ -574,6 +575,12 @@ pub fn page_notice<E: Styled>(mut note: E) -> E {
     if note.style().padding.left.is_none() { note.px(px(t.space.sm)) } else { note }.rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black())
 }
 
+/// A name of its own for each note, so that two on a page are told apart.
+fn note_name() -> String {
+    static DRAWN: AtomicUsize = AtomicUsize::new(0);
+    format!("note-box-{}", DRAWN.fetch_add(1, Ordering::Relaxed))
+}
+
 /// A [`page_notice`] of whole sentences in a panel, dialog or page: one room and text for all of them. Called after its own.
 pub fn note_box<E: Styled + InteractiveElement>(note: E) -> E {
     if !floating() {
@@ -582,7 +589,7 @@ pub fn note_box<E: Styled + InteractiveElement>(note: E) -> E {
     let t = t();
     // One line of it is a large item's height.
     let over = ((t.size.lg.height - t.font.size.body * t.font.line.normal) / 2. - t.size.border).round();
-    page_notice(note.debug_selector(|| "note-box".into()).px(px(t.space.md)).py(px(over))).text_size(px(t.font.size.body)).line_height(relative(t.font.line.normal))
+    page_notice(note.debug_selector(note_name).px(px(t.space.md)).py(px(over))).text_size(px(t.font.size.body)).line_height(relative(t.font.line.normal))
 }
 
 /// [`note_box`] in a side panel: as far from both edges as its tables.

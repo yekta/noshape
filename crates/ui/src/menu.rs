@@ -103,6 +103,12 @@ pub fn select_box(field: Stateful<Div>, flat: bool) -> Stateful<Div> {
     field.bg(paint(fill)).when(s.hover.a > 0., |d| d.hover(move |d| d.bg(hover)))
 }
 
+/// A [`select_box`] that fills a table's cell: the cell's lines are its own.
+pub fn cell_select(field: Stateful<Div>) -> Stateful<Div> {
+    let field = field.size_full();
+    if floating() { field.rounded(px(0.)).border_color(gpui_kit::transparent_black()) } else { field }
+}
+
 /// The keyboard's ring around a [`select_box`].
 pub fn select_focus(style: StyleRefinement) -> StyleRefinement {
     let s = &t().select;

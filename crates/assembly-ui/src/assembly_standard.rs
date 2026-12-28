@@ -776,6 +776,7 @@ impl AssemblyView {
             .child(div().id("std-edit-close").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
         v_flex()
             .id("std-edit-panel")
+            .when(noshape_ui::floating(), |d| d.min_h_0())
             .occlude()
             .w(noshape_ui::length::pane())
             .bg(pal.dialog_bg)

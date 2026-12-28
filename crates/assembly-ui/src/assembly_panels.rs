@@ -2834,7 +2834,7 @@ impl AssemblyView {
                         .py(noshape_ui::spaced(3.))
                         .px(noshape_ui::inset(3.))
                         .gap(noshape_ui::between(5.))
-                        .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
+                        .child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
                         .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(noshape_ui::text_step(13.33)).truncate().child(source)))
                         .child(
                             h_flex()
@@ -2905,7 +2905,7 @@ impl AssemblyView {
                     });
                 }
             })
-            .size_full()
+            .map(noshape_ui::cell_select)
             .into_any_element()
         };
         let chevron = open.map(|o| {
@@ -2949,7 +2949,7 @@ impl AssemblyView {
                     .child(crate::assets::icon(if sym { "mirror-symmetric" } else { "asymmetric" }, 20., cx))
             })
             // Live 66: the select fills its cell.
-            .child(cell(3, false).px_0().child(div().size_full().child(action.size_full())))
+            .child(cell(3, false).px_0().child(div().size_full().child(noshape_ui::cell_select(action))))
             .child(cell(4, true).px(noshape_ui::field_side(6.)).child(reference))
             .child(cell(5, !row.derived).when(!row.derived, |d| d.bg(noshape_ui::sheet(noshape_ui::role::surface_panel())).px_0()).child(div().size_full().child(placement)))
             .into_any_element()
@@ -3132,7 +3132,7 @@ impl AssemblyView {
                         .h(noshape_ui::xl(45.))
                         .px(px(noshape_ui::side_room(6.)))
                         .text_size(noshape_ui::text_step(13.33))
-                        .child(div().flex_1().child(status))
+                        .child(div().ml(noshape_ui::text_inset()).flex_1().child(status))
                         .child(
                             div()
                                 .id("ms-update")
@@ -4377,7 +4377,7 @@ impl AssemblyView {
             )
             .child(div().mx(noshape_ui::inset(3.)).mt(noshape_ui::spaced(5.)).mb(noshape_ui::spaced(4.)).child(crate::os_ui::query_box("rep-instances", "Instances to replace", !picking, entries)))
             .child(field)
-            .child(crate::os_ui::checkbox("rep-all", "Replace all instances", all).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(crate::os_ui::checkbox("rep-all", "Replace all instances", all).mt(px(noshape_ui::row_gap(0.))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.replace_panel {
                     s.all = !s.all;
                     this.ui.eval_requested |= s.replacement.is_some();
