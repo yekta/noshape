@@ -650,6 +650,44 @@ fn sections_between_faces_with_no_seam_keep_their_vertices() {
     assert_eq!((s.faces().len(), t.edge_count(), t.vertex_count()), (13, 34, 24));
 }
 
+/// Round holes in a lofted face (live rims52-1227's part): OCCT's walk of a rim starts beside the hole's seam and closes
+/// with a straight piece 0.02 to 0.18 mm long; each rim is one edge on both faces, no vertex shown, as live's 52.
+/// (CUT-HOLE-RIM-TWO-EDGES.)
+#[test]
+fn round_holes_in_a_lofted_face_have_rims_of_one_edge() {
+    let ring = |&(x, a, b): &(f64, f64, f64)| -> Vec<DVec3> {
+        let on = |v: f64, r: f64| r * v.abs().powf(2.0 / 2.4).copysign(v);
+        (0..80).map(|i| PI + 2.0 * PI * i as f64 / 80.0).map(|t| DVec3::new(x, on(t.cos(), a), on(t.sin(), b)) * 1e-3).collect()
+    };
+    let rings: Vec<Vec<DVec3>> = [(-70.0, 34.0, 22.0), (-25.0, 40.0, 27.0), (25.0, 39.0, 26.0), (70.0, 32.0, 20.0)].iter().map(ring).collect();
+    let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+    let wires: Vec<Shape> = rings.iter().map(|r| make_wire(&[make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+    let mut part = loft_tool(&wires, false, &starts, true).unwrap().shape;
+    let before = part.shown_topology().unwrap();
+    let (n0, e0, v0) = (part.faces().len(), before.edge_count(), before.vertex_count());
+    let holes = [(0.0, 4.5), (-9.0, 4.5), (0.0, -13.5), (0.0, -4.5), (9.0, -4.5), (18.0, -4.5), (18.0, 4.5), (36.0, 4.5), (54.0, -13.5)];
+    for (i, &(x, y)) in holes.iter().enumerate() {
+        let foot = DVec3::new(x, y, 17.0) * 1e-3;
+        let pin = make_cylinder(&Plane::new(foot, DVec3::Z, DVec3::NEG_X), 3e-3, 23e-3, 2.0 * PI).unwrap();
+        let taken = common(&part, &pin).unwrap().shape.volume().unwrap();
+        let cut = cut(&part, &pin).unwrap().shape;
+        let lost = part.volume().unwrap() - cut.volume().unwrap();
+        assert!((lost - taken).abs() < 1e-13, "hole {i}: {lost} m3 gone, {taken} in the pin");
+        let t = cut.shown_topology().unwrap();
+        assert_eq!((cut.faces().len(), t.edge_count(), t.vertex_count()), (n0 + 2 * i + 2, e0 + 2 * i + 2, v0), "hole {i}");
+        assert!(cut.is_valid() && cut.open_edges().unwrap() == 0, "hole {i}");
+        let near = |p: DVec3| ((p.x - foot.x).hypot(p.y - foot.y) - 3e-3).abs();
+        let rim = |e: &Shape| e.bounding_box(true).is_ok_and(|b| b.min.z > 17.5e-3 && near(DVec3::new(b.max.x, foot.y, 0.0)) < 1e-5);
+        let rims: Vec<Shape> = cut.edges().into_iter().filter(|e| rim(e)).collect();
+        assert_eq!(rims.len(), 1, "hole {i}");
+        let info = rims[0].edge_info().unwrap();
+        let at = |k: i32| info.first_param + (info.last_param - info.first_param) * k as f64 / 4000.0;
+        let off = (0..=4000).map(|k| near(rims[0].point_at(at(k)).unwrap())).fold(0.0, f64::max);
+        assert!(off < 1e-8, "hole {i}: the rim {off} m off its wall");
+        part = cut;
+    }
+}
+
 /// c2-impeller-loft's Loft Gehäuse: its end's sketch circle split into three arcs, one curve, between the loft's side and
 /// the end's plane with no seam: three edges and their vertices, as live (4/10/8).
 #[test]
@@ -711,7 +749,7 @@ fn a_foils_walls_and_a_narrow_slots_floor_stay() {
         assert!(foil.is_valid() && (foil.volume().unwrap() - v).abs() < 1e-3 * v, "foil {um} um: {} of {v}", foil.volume().unwrap());
     }
     for um in [5.0, 10.0, 50.0] {
-        let cut = boolean(BooleanOp::Cut, &[block.clone()], &[b([-1.0, 20.0, 10.0], [41.0, 20.0 + um * 1e-3, 21.0])], &BooleanOptions::default()).unwrap().shape;
+        let cut = boolean(BooleanOp::Cut, std::slice::from_ref(&block), &[b([-1.0, 20.0, 10.0], [41.0, 20.0 + um * 1e-3, 21.0])], &BooleanOptions::default()).unwrap().shape;
         assert_eq!(counts(&cut), (10, 24, 16), "slot {um} um");
         assert!(cut.is_valid(), "slot {um} um");
     }
