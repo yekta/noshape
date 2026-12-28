@@ -16687,20 +16687,23 @@ OpOut op_enclose(const OcShapeList& shapes)
   const TopoDS_Shape res = volumes_between(shapes.items, 1.0, hist, why);
   if (res.IsNull())
     fail_op(why);
+  if (BRepCheck_Analyzer(res).IsValid() && meshes_whole(res))
+    return make_result(shapes.items, res, hist.get());
   // Two sheets that cross in a small loop over a third shape meet it twice within a hair, and in metres both places
-  // become one vertex: at ten times the size they stay two.
-  if (!BRepCheck_Analyzer(res).IsValid() || !meshes_whole(res))
+  // become one vertex: at a hundred times the size they stay two, 4 um apart too. Ten times for what fails there.
+  GProp_GProps before;
+  BRepGProp::VolumeProperties(res, before, 1e-4);
+  for (const double scale : {100.0, 10.0})
   {
     HHist              larger_hist;
-    const TopoDS_Shape larger = volumes_between(shapes.items, 10.0, larger_hist, why);
-    if (!larger.IsNull() && BRepCheck_Analyzer(larger).IsValid() && meshes_whole(larger))
-    {
-      GProp_GProps before, after;
-      BRepGProp::VolumeProperties(res, before, 1e-4);
-      BRepGProp::VolumeProperties(larger, after, 1e-4);
-      if (std::abs(after.Mass() - before.Mass()) <= 1e-3 * std::abs(before.Mass()))
-        return make_result(shapes.items, larger, larger_hist.get());
-    }
+    std::string        none;
+    const TopoDS_Shape larger = volumes_between(shapes.items, scale, larger_hist, none);
+    if (larger.IsNull() || !BRepCheck_Analyzer(larger).IsValid() || !meshes_whole(larger))
+      continue;
+    GProp_GProps after;
+    BRepGProp::VolumeProperties(larger, after, 1e-4);
+    if (std::abs(after.Mass() - before.Mass()) <= 1e-3 * std::abs(before.Mass()))
+      return make_result(shapes.items, larger, larger_hist.get());
   }
   return make_result(shapes.items, res, hist.get());
 }
