@@ -264,7 +264,8 @@ fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
 /// sharp again beside the others. (OCCT's round first: past one cut by its section the others went by it as if it were
 /// still sharp, a slit of 0.03 to 0.1 mm at the turn.)
 fn shallow_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], shallow: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<Option<Vec<usize>>> {
-    let ways: [fn(&mut EvalCtx, usize, &[usize], &super::blend_section::BlendSpec) -> FResult<()>; 3] = [
+    type Way = fn(&mut EvalCtx, usize, &[usize], &super::blend_section::BlendSpec) -> FResult<()>;
+    let ways: [Way; 3] = [
         |ev, bi, edges, spec| rounds_with_mitres(ev, bi, edges, spec.r1),
         |ev, bi, edges, spec| super::blend_section::rolling_ball_blend_any(ev, bi, edges, spec.r1, None),
         super::blend_section::section_blend,
@@ -464,9 +465,14 @@ impl TangentLinks {
             let p = v.vertex_point().ok()?;
             let at: Vec<usize> = at.iter().map(|&o| o as usize).collect();
             let free = at.iter().all(|o| *o == e || !edges.contains(o));
-            Some((at, (p, -*Self::leaving(x, p).first()?))).filter(|_| free)
+            let out = -*Self::leaving(x, p).first()?;
+            free.then_some((at, (p, out)))
         };
         x.vertices().iter().filter_map(end).collect()
+    }
+
+    fn line_or_circle(&self, e: usize) -> bool {
+        self.edges[e].edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. }))
     }
 
     /// Whether a round of `r` along the convex `edges` ends at a slight corner: it runs straight on past one turned into the
@@ -474,13 +480,12 @@ impl TangentLinks {
     /// ([`super::blend_section::side_carried_back`]; not where that side reaches past the edge into the round's next piece).
     fn ends_at_slight_corner(&self, edges: &[usize], r: f64) -> bool {
         use super::blend_section::{side_carried_back, slight_corner};
-        let bounded = |e: usize| self.edges[e].edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. }));
         let mut found = false;
         for &e in edges {
             for (at, end) in self.free_ends(e, edges) {
                 if let Some((_, reach)) = side_carried_back(&self.edges, &at, &self.faces, &self.edge_faces, e, end, r) {
                     let whole = || edges.len() == 1 || self.edges[e].length().is_ok_and(|l| reach <= l);
-                    if !(reach.is_finite() && whole() && edges.iter().all(|&o| bounded(o))) {
+                    if !(reach.is_finite() && whole() && edges.iter().all(|&o| self.line_or_circle(o))) {
                         return false;
                     }
                     found = true;
@@ -1543,12 +1548,12 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             continue;
         }
         // (OCCT runs on round a slight corner too, where live runs the round straight on, with Tangent propagation as well.)
-        // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail.)
-        if !width
-            && chain.len() <= super::blend_section::MANY_LOFTS
-            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&chain, radius))
-            && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok()
-        {
+        // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail. Along a spline only once OCCT's
+        // round is made: its two splines took 1 s more to fail.)
+        let links = TangentLinks::new(&body.shape).filter(|_| !width && chain.len() <= super::blend_section::MANY_LOFTS);
+        let runs_on = links.as_ref().is_some_and(|l| l.ends_at_slight_corner(&chain, radius));
+        let along_spline = runs_on && links.is_some_and(|l| !chain.iter().all(|&e| l.line_or_circle(e)));
+        if runs_on && !along_spline && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
             continue;
         }
         let edges = chain;
@@ -1785,6 +1790,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if k::fillet_deferred_overflows() => return Err(fillet_failed(k::KernelError::OperationFailed("fillet failed: unfilleted edge overlapped by fillet".into()))),
             Err(e) => return Err(fillet_failed(e)),
         };
+        if along_spline && super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok() {
+            continue;
+        }
         // OCCT's round of an edge in several faces (a tip's pinched at its apex, a corner's split where it runs past the
         // chain's end): rolling balls, one face per edge as live's (c2-hunting-knife's Fillet 3).
         // (Not where a ball rolls over an edge on its way round: several faces in live too.)
