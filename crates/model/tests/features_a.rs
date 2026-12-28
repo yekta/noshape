@@ -2773,6 +2773,35 @@ fn pattern_instance_references_survive_upstream_edit() {
     assert!(near(res.context.bodies[0].shape.volume().unwrap(), 0.015 * 0.01 * 0.01, 1e-6));
 }
 
+/// The inner edge along the chamfer of a box with 0.5 mm walls, rounded wider than the chamfer: the wall's inner face
+/// ends the round, which doesn't come out again on the wall's outer side (live/core/fin-thin-wall-1227).
+#[test]
+fn a_round_inside_a_thin_wall_stays_inside_it() {
+    // (Radius in mm, overflow, live's faces and what the round adds in mm³.)
+    let cases = [(3.0, true, 13, 4.4753), (3.0, false, 13, 1.5397), (1.0, true, 13, 0.6160), (0.4, true, 14, 0.0998)];
+    let mut wrong = Vec::new();
+    for (r, overflow, faces, more) in cases {
+        let mut t = T::new();
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), rect(0.0, -0.015, 0.04, 0.015));
+        let region = t.regions(id)[0].clone();
+        t.extrude(region, "20 mm", "NEW");
+        let top = edge_near(&t.ok().context.bodies[0].clone(), DVec3::new(0.04, 0.0, 0.02));
+        t.add("chamfer", &[("entities", q(vec![top])), ("width", e("0.5 mm"))]);
+        let bottom = face_with_normal(&t.ok().context.bodies[0].clone(), -DVec3::Z);
+        t.add("shell", &[("entities", q(vec![bottom])), ("thickness", e("0.5 mm"))]);
+        let shell = t.ok().context.bodies[0].clone();
+        let inner = edge_near(&shell, DVec3::new(0.04 - 0.0005 * 2f64.sqrt(), 0.0, 0.0195));
+        t.add("fillet", &[("entities", q(vec![inner])), ("radius", e(&format!("{r} mm"))), ("allowEdgeOverflow", b(overflow))]);
+        let res = t.ok();
+        let shape = &res.context.bodies[0].shape;
+        let ours = (shape.faces().len(), (shape.volume().unwrap() - shell.shape.volume().unwrap()) * 1e9);
+        if !shape.is_valid() || ours.0 != faces || (ours.1 - more).abs() > 1e-3 {
+            wrong.push(format!("{r} mm, overflow {overflow}: {ours:?}, live {:?}", (faces, more)));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A chamfered cylinder's circle rounded wider than its chamfer (live's round-wider-chamfer-1225): with overflow on the
 /// ball stays on the cylinder and on the chamfer carried on, the chamfer is gone and the end face cut further in; off, it
 /// rolls on the end face's circle. The chamfer's other circle is the same the other way round.
