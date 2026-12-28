@@ -30,7 +30,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 14:04 UTC)
+## Newest (12-28 14:12 UTC)
+- **Lead's ruling (14:06), coded on psui-winplace 7f72cd45c3 (2 commits on main, parked, not compiled yet), for 0.4.122, after asmlook, lk2 and notecust:** a new document window opens at the last one's size and place (config folder's document_window.json), also without an update; a second one a title bar's height down and right of the open ones, never on top; no saved size: today's default; a place on no screen: moved onto one, no larger than it; after an update each window at its own place, maximized or full screen as it was. Rules and tests: crates/app/src/window_place.rs, window_place_tests.rs. My two choices to report: a second window beside a maximized one opens as a normal window (else it would lie exactly on it), and a new window after a full screen one opens as that window was before. Scripted runs (ui_script) keep the default size. Start (Documents) window and Preferences unchanged.
+- **Order changed: psui-asmlook 6e9da625b6 < psui-lk2 c87ad16286 < psui-notecust 0a916a2a1c < psui-heldlook fc2e19eaf2 < psui-chooserwait 0dd6cfa4de**, all parked, same files as before. notecust can now land without heldlook (which waits for its t2).
+- **spark:** the round (psui-pl, al.sh) still waits behind core-r3 and has the new window code (pieces wp, nowp). ssh to spark timed out 14:09-14:12, then came back by itself.
+- 1eb4f297 and 50de5c8b still in the landing check at 14:11.
+- live2 14:09, first take, Pin slot past its reach: live doesn't stop at the nearest place and no rule fits; code nothing (ASM-DRAG-LIMITS). live2 14:11: Insert with configuration inputs, first take, for look.
+## Before that (12-28 14:04 UTC)
 - **On main:** 7438964a as 7e87407b32 (the player's empty click; ticked, qa told; no release note). 1eb4f297 and 50de5c8b were in the landing check from 13:59; the lead says if one fails. After 50de5c8b: `ticks.py docs/TICKETS.md pin <sha>`, rebase psui-asmlook, style_guard, land it from psui-bom.
 - **spark, old round done 13:58:** part-studio-ui 1517 ok, drawing-ui 288 ok, scene, app-core ok; every test without its fix is red as wanted. The next round (al/done removed, waits in the slot) runs asg, lkp, noheld, nonc, nocw, held, wp (psui-winplace green) and nowp (red); then pl's own work.
 - **psui-lk2 is now only PROPERTIES-MASS-UNIT:** its player commit was dropped (7e87407b32 does the same), a wrong path in the app crate mended. heldlook, notecust and chooserwait restacked on it, all parked: psui-asmlook < psui-lk2 < psui-heldlook < psui-notecust < psui-chooserwait.
