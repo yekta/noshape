@@ -4323,8 +4323,9 @@ fn leaning_wall_reach(section: &Shape, q: DVec3, out: DVec3, supports: &[u32], f
     Ok(if walls.is_empty() || reach < tol { 0.0 } else { 1.05 * reach })
 }
 
-/// The planar faces a concave edge's supports drop off at (convex edges) whose plane `tool` crosses near them: a point
-/// on each, its outward normal.
+/// The planar faces a concave edge's supports end at whose plane `tool` crosses near them: a point on each, and the way
+/// off the round. A face the support drops off at (a convex edge) always counts, one that rises from it (a thin wall's
+/// inner side) only where the tool comes out of the part behind it.
 fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], e: &BallEdge, faces: &[Shape], tool: &Shape, scale: f64) -> FResult<Vec<(DVec3, DVec3)>> {
     let tb = tool.bounding_box(false)?;
     let tol = scale * 1e-7;
@@ -4354,15 +4355,25 @@ fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], e: &BallEdge, faces: &[Shape], to
         let mid = (info.first_param + info.last_param) / 2.0;
         let m = edges[j].point_at(mid)?;
         let n = wall.normal_at_point(m)?.normalize();
-        if !corners.iter().any(|&q| n.dot(q - m) > tol) || walls.iter().any(|(q, o)| o.dot(n) > 1.0 - 1e-9 && o.dot(m - *q).abs() < tol) {
+        let crosses = |n: DVec3| corners.iter().any(|&q| n.dot(q - m) > tol) && !walls.iter().any(|(q, o)| o.dot(n) > 1.0 - 1e-9 && o.dot(m - *q).abs() < tol);
+        if !crosses(n) && !crosses(-n) {
             continue;
         }
         let Some((u, _)) = into_face(&faces[s], m, edges[j].tangent_at(mid)?.normalize(), scale * 1e-5)? else { continue };
-        if u.dot(n) < -0.05 {
+        if u.dot(n) < -0.05 && crosses(n) {
             walls.push((m, n));
+        } else if u.dot(n) > 0.05 && crosses(-n) && comes_out_past(shape, tool, (m, -n), tol) {
+            walls.push((m, -n));
         }
     }
     Ok(walls)
+}
+
+/// Whether a corner of `tool` past the wall (a point on it, the way through it) lies outside `shape`.
+fn comes_out_past(shape: &Shape, tool: &Shape, (m, way): (DVec3, DVec3), tol: f64) -> bool {
+    let ends = tool.edges().into_iter().filter_map(|e| e.edge_info().ok()).flat_map(|i| [i.start, i.end]);
+    let past: Vec<DVec3> = ends.filter(|q| way.dot(*q - m) > tol).collect();
+    past.iter().any(|q| shape.classify_point(*q, tol).is_ok_and(|c| c == k::PointClass::Outside))
 }
 
 /// A point inside `solid`: just within one of its faces.
