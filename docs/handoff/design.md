@@ -1,9 +1,34 @@
-# design: current state (2026-12-28 15:53 UTC)
+# design: current state (2026-12-28 16:10 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 15:53 (read this first)
+## Newest state, 28 Dec 16:10 (read this first)
+- **Worktree design-even now stands on the new branch `agent/design-icons`, tip 4dfeb29df6.** Syntax and guard green, NOT compiled, not synced.
+  It is: design-even's 41 commits rebased onto lead-toolsearch's HEAD 9a9d8d8a29 (which holds my four pieces), then 253f21dd04 "TEMP" (the lead's
+  uncommitted field_x / row_end as of 16:00), then the icon buttons. `agent/design-even` itself is unchanged at 1af9bff902; spark's copy is that one,
+  its ticket 1602329 still parked at 16:08. Don't sync design-icons to spark before that run is through (EVD2-DONE).
+- **Once lead-toolsearch is on main**: `git rebase --onto origin/main 9a9d8d8a29` on agent/design-icons and drop 253f21dd04 (interactive isn't possible:
+  first `git rebase --onto origin/main 9a9d8d8a29 f4e3dfef5e` on a new branch, then cherry-pick 4dfeb29df6). Conflicts are the search fields: take the
+  lead's `os_ui::cleared(…)` with my `.pl(noshape_ui::typed_side(n))`; `python3 /root/design-scratch/lk/res.py` in the worktree does that for conflicts
+  where "theirs" is the lead's side only (in this rebase the sides are swapped: look first). rerere holds the earlier ones.
+- **NO-TINY-ICON-BUTTONS, coded (4dfeb29df6)**, New look only by the code. crates/ui/src/form.rs: `end_button` (any height), `pick_x(cell, room, sign)`, `cell_icon`,
+  `line_icon`, `take_out(cell, room)`, `head_button`, `field_button` beside the lead's `row_end` / `field_x`; `row_icon` is gone; os_ui: `chip_x`, `query_x`.
+  Done: chips of all pickers and feature dialogs, measured picks, hidden parts, drawing picks, mate swap, the lock, "fx", newer-version mark, measure's (x),
+  custom table's …, configurations' three (also Variable Studio's two), the calendar, import's pencil, release template's ×, Show code's ×.
+  In the ticket's list `row_icon` in in_context.rs and assembly_props.rs only matched `context_arrow_icon`, which takes no click.
+- **Left of it**: (1) a guard rule in crates/app/tests/style_guard.rs: `glyph("ui-clear"` or `glyph("close"` in a screen crate needs one of the shared helpers
+  or `floating()` within a few lines; (2) a box test for `pick_x` and `head_button` like the lead's `the_eye_of_a_row_fills_the_rows_end` (selector
+  `end-button-lit`); (3) fold arrows in front of rows (feature_dialog `dqe-`, config_panel `cfg-fold-`) are 14 to 20 px without a hover shape: the user's rule
+  names arrows, so they need it too; (4) pictures of each at 200 %; (5) compile, clippy, box tests, Classic comparison.
+- **LONG-HELP-OUR-OWN-WORDS, texts written, not in the code**: /root/design-scratch/lk/words.tsv, 53 rows, English and the eight languages (option names as in
+  the app's tables). Each English row replaces the text at the place in the list below and in /root/keep/lead/long-texts-1228.tsv; facts checked in the
+  code. To do: put them in (texts that stand twice: both), append the rows to own-<code>.tsv, take the old rows out of the main tables, and keep the
+  comparison with live honest: tools/ui-parity/run.py needs live's paragraph swapped for ours beside ("Onshape Labs", "Noshape Labs") ~line 1064, as live's
+  recordings hold them (Configurations' note about 800 times). Errors stay, also trash's question and the protected workspace's bar.
+  The Labs terms wait for the lead's answer: "decision needed" sent at 15:55.
+
+## State at 15:53
 - **design-even tip 1af9bff902**, synced to spark while ticket 1602329 was parked (its run takes it). Syntax and guard green, still NOT compiled.
   New: Add items to release: a part starts further in than its Part Studio, whose row answers the pointer; Tabs panel: a folder's arrow stands inside its
   row's fill, compact rows start behind it. New look only by the code.
