@@ -194,11 +194,10 @@ pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model:
 /// A document window with its loading state, before the document is read.
 fn open_document_frame(title: &str, place: Option<&crate::window_place::WindowPlace>, cx: &mut App) -> anyhow::Result<(AnyWindowHandle, Entity<DocLoading>)> {
     let title = format!("{title} — Noshape");
-    let mut options = document_window_options(cx);
-    if let Some(place) = place {
-        place.apply(&mut options, cx);
-    }
+    let options = document_window_options(place, cx);
+    let opened = options.window_bounds;
     crate::os_menu::open_window(options, cx, move |window, cx| {
+        crate::window_place::follow(opened, window, cx);
         noshape_render::perf::milestone("window: created");
         window.set_window_title(&title);
         cx.new(|cx| DocLoading {
@@ -325,16 +324,11 @@ pub fn open_branch_window(path: PathBuf, branch: noshape_store::BranchId, gpu: G
 /// (Onshape's second browser tab on the workspace; both show every edit),
 /// with `tab` active. The document stays registered to its first window.
 pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::document::TabId, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
-    let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::document_window(), cx))),
-        window_min_size: Some(noshape_ui::length::least_window()),
-        #[cfg(target_os = "linux")]
-        window_decorations: Some(WindowDecorations::Client),
-        app_id: Some("dev.noshape.noshape".into()),
-        ..noshape_ui::window_options()
-    };
+    let options = document_window_options(None, cx);
+    let opened = options.window_bounds;
     let title = format!("{} — Noshape", doc.read(cx).session.name());
     crate::os_menu::open_window(options, cx, move |window, cx| {
+        crate::window_place::follow(opened, window, cx);
         window.set_window_title(&title);
         let ws = cx.new(|cx| workspace::Workspace::new(doc, gpu, window, cx));
         ws.update(cx, |w, cx| w.activate(tab, window, cx));
@@ -343,20 +337,29 @@ pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::doc
     Ok(())
 }
 
-fn document_window_options(cx: &App) -> WindowOptions {
-    WindowOptions {
+/// A document window's options: at `place` (where it was before a restart), else where a new one opens.
+fn document_window_options(place: Option<&crate::window_place::WindowPlace>, cx: &App) -> WindowOptions {
+    let mut options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::document_window(), cx))),
         window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
         ..noshape_ui::window_options()
+    };
+    match place {
+        Some(place) => place.apply(&mut options, cx),
+        None => crate::window_place::place_new(&mut options, cx),
     }
+    options
 }
 
 pub(crate) fn open_session_window(session: session::Session, gpu: Gpu, cx: &mut App) -> anyhow::Result<(AnyWindowHandle, Entity<workspace::Workspace>)> {
     noshape_render::perf::milestone("window: opening");
-    let (handle, ws) = crate::os_menu::open_window(document_window_options(cx), cx, move |window, cx| {
+    let options = document_window_options(None, cx);
+    let opened = options.window_bounds;
+    let (handle, ws) = crate::os_menu::open_window(options, cx, move |window, cx| {
+        crate::window_place::follow(opened, window, cx);
         noshape_render::perf::milestone("window: created");
         build_workspace(session, gpu, window, cx)
     })?;
