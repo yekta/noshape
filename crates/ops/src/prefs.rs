@@ -28,7 +28,10 @@ pub fn theming() -> (Look, Shade) {
     let m = general_prefs();
     let text = |key: &str| m.get(key).and_then(Value::as_str).map(str::to_string);
     let dark = m.get("darkMode").and_then(Value::as_bool).unwrap_or(false);
-    (text("look").map(Look::from).unwrap_or_default(), shade(text("mode").map(Shade::from), dark))
+    // As `ListPrefs`: a Classic without its mark was never picked.
+    let picked = m.get("lookPicked").and_then(Value::as_bool).unwrap_or(false);
+    let look = text("look").map(Look::from).filter(|look| picked || *look != Look::Classic);
+    (look.unwrap_or_default(), shade(text("mode").map(Shade::from), dark))
 }
 
 /// Save dark mode on or off (the account menu's View in dark mode beta).

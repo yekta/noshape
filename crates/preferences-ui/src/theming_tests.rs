@@ -214,6 +214,7 @@ fn a_classic_saved_without_the_mark_was_never_picked(_: &mut TestAppContext) {
     write_settings(r#"{ "look": "classic", "darkMode": false }"#);
     assert_eq!(ListPrefs::load().theming_picked(), (None, Shade::Light));
     assert_eq!(ListPrefs::load().theming().0, Look::default(), "the look that shows by itself");
+    assert_eq!(noshape_ops::prefs::theming().0, Look::default(), "and the agent API says the same");
     assert_eq!(look_after_another_setting(), [None, None]);
 }
 
