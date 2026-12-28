@@ -4,7 +4,7 @@
 //! [`super::custom_features::evaluate_std`].
 
 use crate::regen::custom_features::evaluate_std;
-use crate::regen::eval::{EvalCtx, FResult};
+use crate::regen::eval::{EvalCtx, FResult, FeatureError};
 use crate::regen::features::EvalFn;
 use std::sync::LazyLock;
 
@@ -412,6 +412,21 @@ fn finish_pcb(ev: &mut EvalCtx) -> FResult<()> {
     done
 }
 
+/// std's Tag. Live also reddens the empty fields of an error whose fields std doesn't name: a Frame's sketch, both of a
+/// Form's parts (hm1228-ps-tag-emptyred).
+fn tag_reddening_empty_parts(ev: &mut EvalCtx) -> FResult<()> {
+    let done = tag(ev);
+    let fields: &[&'static str] = match ev.enum_("tagPurpose") {
+        "FRAME" => &["sketch"],
+        "FORM" => &["positivePart", "negativePart"],
+        _ => return done,
+    };
+    if fields.iter().any(|f| !ev.query(f).is_empty()) {
+        return done;
+    }
+    done.map_err(|e| FeatureError { faulty: fields.to_vec(), faulty_items: Vec::new(), ..e })
+}
+
 /// std's pcbEnd, then our Unfold on the model data the part had before std finished it.
 fn finish_then_unfold(ev: &mut EvalCtx, part: usize) -> FResult<()> {
     let id = ev.ctx.bodies[part].id.clone();
@@ -472,6 +487,9 @@ macro_rules! std_features {
             }
             if type_id == "pcbEnd" {
                 return Some(finish_pcb);
+            }
+            if type_id == "tag" {
+                return Some(tag_reddening_empty_parts);
             }
             Some(match type_id {
                 $($name => $f,)*
