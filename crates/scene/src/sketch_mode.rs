@@ -8220,7 +8220,10 @@ impl SketchEditor {
                     None => DragHandle::Entity { id: entity, grab: start },
                 };
                 self.drag_held = match handle {
-                    DragHandle::Point(id) => sk.point(id).map_or(Vec::new(), |q| sk.entities().filter(|e| e.id != id && sk.curve(e.id).is_some_and(|c| c.distance(q) < 1e-9)).map(|e| e.id).collect()),
+                    // (Nor on the fillet's arc or the chamfer's line of a dragged corner: live2 hm1226-chafree s252.)
+                    DragHandle::Point(id) => sk.point(id).map_or(Vec::new(), |q| {
+                        sk.entities().filter(|e| e.id != id && (sk.curve(e.id).is_some_and(|c| c.distance(q) < 1e-9) || sk.chamfer_corner_of(e.id) == Some(id))).map(|e| e.id).collect()
+                    }),
                     DragHandle::Entity { .. } => Vec::new(),
                 };
                 self.drag_with = self.selection_dragged_along(sk, entity, handle, start);
@@ -26058,6 +26061,38 @@ mod tests {
         assert!(middle(&d).distance(before) > 1e-3, "the arc comes along");
         assert_eq!(d.sketch.constraints().count(), kinds, "nothing added");
         assert!(d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).any(|p| p.distance(to) < 2e-4), "the corner is at the pointer");
+    }
+
+    /// Live2 hm1226-chafree s252 (two takes): the filleted corner of two free lines pulled in, let go 4 px from its own arc:
+    /// under the pointer, tied to nothing new, the lines' far ends as they were.
+    #[test]
+    fn a_free_filleted_corner_dragged_in_takes_nothing_from_its_own_arc() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        let (a, b, c) = (v(0.0011015, -0.0802689), v(0.0410294, -0.0802689), v(0.0410294, -0.0400656));
+        for p in [a, b, c] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.cancel();
+        ed.cancel();
+        for id in d.sketch.constraints().filter(|c| !matches!(c.kind, ConstraintKind::Coincident { .. })).map(|c| c.id).collect::<Vec<_>>() {
+            let _ = d.sketch.remove_constraint(id);
+        }
+        ed.set_tool(Tool::Fillet);
+        click(&mut ed, &mut d, b);
+        assert!(ed.commit_corner(&mut d).changed);
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        ed.world_per_px = 2.785e-4;
+        let ties = d.sketch.constraints().count();
+        let to = v(0.0355221, -0.0744863);
+        drag(&mut ed, &mut d, b, to);
+        let points: Vec<DVec2> = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).collect();
+        assert_eq!(d.sketch.constraints().count(), ties, "nothing added: {points:?}");
+        for p in [to, a, c, v(0.0311523, -0.0701503)] {
+            assert!(points.iter().any(|q| q.distance(p) < 1e-5), "live has a point at {p}: {points:?}");
+        }
     }
 
     /// Live sketch-tools-1123 chamfer.md: the first box opens 15 mm off distance A's edge and 7.5 mm past its middle
