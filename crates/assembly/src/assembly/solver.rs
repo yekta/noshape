@@ -2569,10 +2569,9 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
             if c2 < cost {
                 // Following a drag, the soft target may be out of reach
                 // (Gauss-Newton then converges only linearly): stop once a
-                // step gains less than 1e-6 of the cost (of a part in a relation less than 1e-10: a pointer 13 mm off a
-                // gear held 2 mm from its axis left it 0.6 deg short, asm42-gear-typed).
+                // step gains less than 1e-6 of the cost.
                 let (c0, c1) = (core(&r), core(&r2));
-                stalled = dragged && c0 - c1 < if related { 1e-10 } else { 1e-6 } * c0;
+                stalled = dragged && c0 - c1 < 1e-6 * c0;
                 *poses = trial;
                 std::mem::swap(&mut r, &mut r2);
                 cost = c2;
@@ -3556,6 +3555,101 @@ mod tests {
                 assert!(off_live(turned[0], live) < 0.1 && off_live(turned[1], -ratio * live) < 0.2, "origin {off}: the gear turned {:.3} deg, live {live}; its partner {:.3}", turned[0], turned[1]);
             }
         }
+    }
+
+    /// A long drag up a screw (600 px, over three turns) lands as high in one solve or the app's four steps from its
+    /// start as in forty short ones: each takes the part past half a turn.
+    #[test]
+    fn a_long_drag_up_a_screw_lands_as_many_short_ones_do() {
+        let view = DVec3::new(-0.433013, 0.75, -0.5).normalize();
+        let up = DVec3::new(-0.25, 0.433013, 0.866025).normalize();
+        let z = |o: DVec3| Frame::from_axes(o, DVec3::Z, DVec3::X);
+        for off in [DVec3::ZERO, DVec3::new(-0.07, 0.01, 0.01)] {
+            let mates = [SolverMate { flip_primary: true, ..mate(MateType::Cylindrical, 0, z(DVec3::ZERO), 1, z(-off)) }];
+            let v = mate_values(&[Frame::default(), Frame::new(off, DQuat::IDENTITY)], &mates[0]);
+            let screw = SolverRelation { kind: RelationKind::Screw, mate_a: 0, mate_b: 0, ratio: 0.01 / std::f64::consts::TAU, reverse: false, base_a: v[0], base_b: v[3], value_a: 0, value_b: 3, a_start: v[0], turns: 0.0 };
+            let held = DVec3::new(0.0002, 0.0001, 0.0);
+            let rise = |steps: usize| {
+                let mut bodies = vec![body(DVec3::ZERO, true), body(off, false)];
+                for k in 1..=steps {
+                    let target = held + up * 0.03885 * (k as f64 / steps as f64);
+                    solve(&mut bodies, &mates, std::slice::from_ref(&screw), &[DragTarget { body: 1, local_point: held - off, target, along: Some(view) }]);
+                }
+                bodies[1].pose.transform_point(-off).z * 1e3
+            };
+            let short = rise(40);
+            assert!(short > 40.0, "origin {off}: forty steps rose {short:.3} mm");
+            for steps in [1, 4] {
+                let long = rise(steps);
+                assert!((long - short).abs() < 0.005, "origin {off}: {steps} steps rose {long:.3} mm, forty {short:.3}");
+            }
+        }
+    }
+
+    /// A pointer move's drag of parts in a relation (the app's four substeps from the drag's start), however far the pointer is:
+    /// within a frame for a gear pair, a screw and a train of 16 gears; a 92-link linkage with a gear as without one.
+    #[test]
+    #[ignore = "T2: timing, release build"]
+    fn a_related_drag_with_the_pointer_far_off_stays_within_a_frame() {
+        let view = DVec3::new(-0.433013, 0.75, -0.5).normalize();
+        let way = view.cross(DVec3::new(-0.25, 0.433013, 0.866025)).normalize();
+        let z = |o: DVec3| Frame::from_axes(o, DVec3::Z, DVec3::X);
+        let related = |bodies: &[SolverBody], mates: &[SolverMate], kind, (mate_a, mate_b): (usize, usize), value_b: usize, ratio: f64| {
+            let poses: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
+            let (a, b) = (mate_values(&poses, &mates[mate_a])[0], mate_values(&poses, &mates[mate_b])[value_b]);
+            SolverRelation { kind, mate_a, mate_b, ratio, reverse: false, base_a: a, base_b: b, value_a: 0, value_b, a_start: a, turns: 0.0 }
+        };
+        let train = |n: usize, off: DVec3| {
+            let at = |i: usize| DVec3::X * 0.02 * i as f64;
+            let mut bodies = vec![body(DVec3::ZERO, true)];
+            bodies.extend((0..n).map(|i| body(at(i) + off, false)));
+            let mates: Vec<SolverMate> = (0..n).map(|i| SolverMate { flip_primary: true, ..mate(MateType::Revolute, 0, z(at(i)), i + 1, z(-off)) }).collect();
+            let relations: Vec<SolverRelation> = (1..n).map(|i| related(&bodies, &mates, RelationKind::Gear, (i - 1, i), 0, 1.0)).collect();
+            (bodies, mates, relations)
+        };
+        let mut cases = Vec::new();
+        for (name, off) in [("origin on the axis", DVec3::ZERO), ("origin 360 mm off", DVec3::new(-0.35, 0.05, 0.05))] {
+            for n in [2, 8, 16] {
+                let (bodies, mates, relations) = train(n, off);
+                cases.push((format!("{n} gears, {name}"), bodies, mates, relations, 1, DVec3::new(0.002, 0.001, 0.0) - off, 16.0));
+            }
+            let bodies = vec![body(DVec3::ZERO, true), body(off, false)];
+            let mates = vec![SolverMate { flip_primary: true, ..mate(MateType::Cylindrical, 0, z(DVec3::ZERO), 1, z(-off)) }];
+            let relations = vec![related(&bodies, &mates, RelationKind::Screw, (0, 0), 3, 0.01 / std::f64::consts::TAU)];
+            cases.push((format!("screw, {name}"), bodies, mates, relations, 1, DVec3::new(0.002, 0.001, 0.0) - off, 16.0));
+        }
+        for n in [12, 92] {
+            let (bodies, mates) = zigzag_linkage(n);
+            let relations = vec![related(&bodies, &mates, RelationKind::Gear, (0, 1), 0, 1.0)];
+            cases.push((format!("linkage of {n}, no relation"), bodies.clone(), mates.clone(), Vec::new(), n / 2, DVec3::new(0.01, 0.0, 0.0), 1200.0));
+            cases.push((format!("linkage of {n}, a gear"), bodies, mates, relations, n / 2, DVec3::new(0.01, 0.0, 0.0), 1200.0));
+        }
+        let mut slow = Vec::new();
+        for (name, start, mates, relations, dragged, local, most) in &cases {
+            let grab = start[*dragged].pose.transform_point(*local);
+            for far in [0.01, 0.1, 1.0, 10.0, 1000.0] {
+                // (A long linkage's solves take their time: three ways are enough.)
+                let ways = if start.len() > 50 { 3 } else { 8 };
+                let mut times: Vec<f64> = (0..ways)
+                    .map(|i| {
+                        let to = DQuat::from_axis_angle(view, i as f64 * std::f64::consts::TAU / ways as f64) * way * far;
+                        let mut bodies = start.clone();
+                        let t = std::time::Instant::now();
+                        for k in 1..=4 {
+                            let target = grab + to * (k as f64 / 4.0);
+                            solve_with(&mut bodies, mates, relations, &[DragTarget { body: *dragged, local_point: *local, target, along: Some(view) }], false);
+                        }
+                        t.elapsed().as_secs_f64() * 1e3
+                    })
+                    .collect();
+                times.sort_by(f64::total_cmp);
+                println!("move: {name}, pointer {far} m off: median {:.2} ms, worst {:.2} ms", times[ways / 2], times[ways - 1]);
+                if times[ways - 1] > *most {
+                    slow.push(format!("{name}, pointer {far} m off: {:.1} ms", times[ways - 1]));
+                }
+            }
+        }
+        assert!(slow.is_empty(), "{slow:#?}");
     }
 
     /// A 1:2 gear (ratio 0.5) driven most of a turn has turned half as far, not back to where it started.
