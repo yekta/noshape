@@ -1,5 +1,13 @@
 # design: current state (2026-12-28 07:15 UTC)
 
+## 28 Dec 07:40 UTC, newest first (wins over what stands below)
+- design-next's tip is `7b8630dd60` (pieces b92bbb9180, ef88e24689, ce96f3ed9d, 7b8630dd60); switch and even restacked on it. `restack.sh 8` now also runs `piecefix.py` (each piece compiles its own tests).
+- red22 (old tip): green but the assembly's menu dialogs' size test. Fixed since, New only, not compiled yet: number fields under a name rounded 8, Animate's playback, Mass properties' fields (measure.rs), Description 64 high (`two_fields`), Insert's foot line (`form_foot`), Isolate's Component controls 4 px over its select.
+- `design-red23` on ymini2 waits for RED22-DONE: sizes, clippy, every app crate, TIP6-DONE, each piece's clippy, RED23-DONE (red23.log; waiter w23.sh).
+- Classic comparison: part 2 clean, part 3 clean so far (`ssh spark python3 -I - <k> < earlyk.py` lists a part's differences); 4, 5, 6 and 1 to come.
+- `design-nx9` after nx6: 31 scenes of dialogs no picture has shown yet (nx32-01..04).
+- design-even's theme test on spark ran out of time in the build queue (EXIT 124): run it again, on ymini2. The timing still waits for its ticket.
+
 Older sections: `git log -p -- docs/handoff/design.md`. Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt,
 docs/DESIGN.md. Scripts and logs: /root/design-scratch.
 
