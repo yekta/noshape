@@ -2056,7 +2056,7 @@ impl AssemblyView {
                     Some(ManipHandle::Ring(_)) => Some((d.plane_normal, true)),
                     _ => None,
                 },
-                (_, Some(se)) => Some((se.base_dir, se.rotation)),
+                (_, Some(se)) => Some((self.step_arrow_dir(cx).unwrap_or(se.base_dir), se.rotation)),
                 _ => None,
             };
             if let Some((dir, rotation)) = arrow
