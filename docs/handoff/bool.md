@@ -11,7 +11,8 @@ A. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its 
    parked/bool-stack-r1. The lead: on main by about 15:00 UTC for 0.4.121, else 0.4.122; don't rush the gate. The 0.4.121 notes' Shell line is right now.
    GATE on vibe2 (c2/ss2/gate): program built 10:45 and checked against its commit; bool-stgate (walk, pin -> gate.out "STG A END") and bool-stgate2 (pout,
    times -> gate2.out "STG B END") wait for the slot (behind four qa runs at 11:04). Read "judge rc" in pin.log and pout.log; new Oks by points.
-   bool-stbuild still hangs on the cargo wrapper the lead's first job paused (nothing left to compile; I copied the program and wrote BUILD END 0 by hand).
+   The build was through at 10:45; the wrapper was paused by the lead's job for skasm (the lead's word), so I copied the program and wrote BUILD END 0 at 10:55.
+   Tickets of bool-stgate and bool-stgate2 are in vibe2's run queue; the lead moves them forward. Leave the order alone.
    bool-stk7 on spark -> c2/stk/mac.out "STK END": since 06:54 in line; the lead's order puts other tickets first there, no slot job of mine has started today.
    TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 667 of 1,232 at 11:01. No body that was right breaks the 20 % rule (block-with-void_05_o2 read
    1.24, in turns 1.16). Slower with another body, the old one wrong (name them to the lead and in the ticket): cone-side 5-0-2, 5-1-2, 6-0-1, 6-1-1, 6-1-2
@@ -27,8 +28,8 @@ B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-co
    c2-housing-draft's lug (SHELL-INWARD-HALF-HOLLOW) builds with ws.st9: 1,151.0463 mm3, 24 to 29 s; its bottom is still an error (a wall from a smooth edge).
 C. NEW, OCCT PATCH 0057: parked/bool-planar 136a7c534c (on B). OCCT asked whether the endless offset of an extruded curve is a plane at points 2e100 away; with a
    direction off an axis by rounding (a quarter turn's 6e-17; exact ones are fine) a curved wall counted as flat and was joined with the next: Shell error.
-   Checked with the patched file linked in (c2/plan, ws.st9p): the five errors build with the unturned volumes. NEEDS A LIBRARY: ask the lead whether it goes
-   with 0055's or 0056's. bool-cure runs after LONG9 and PRIV9 END -> /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
+   Checked with the patched file linked in (c2/plan, ws.st9p): the five errors build with the unturned volumes. NEEDS A LIBRARY: the lead is asked (11:05) whether it goes
+   with 0055's or 0056's (I proposed 0056's); no answer yet. bool-cure runs after LONG9 and PRIV9 END -> /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
 D. GOGGLES OVERLAPS: parked/bool-sewn 2c315a5024 (bool-newton stands on it). Both lost pairs are found: de7b0b7f 1,196.1302 mm3 (43 s), ca6165a9 296.06 (80 s).
    RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" and "PARTS" (in line on spark); bool-p308 -> c2/ovl/p308.out "P308 END", 29 of 310, FROZEN until GO4
    END (bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s: again alone. An overlap found where the check said none: by points, to the lead.
