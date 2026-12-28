@@ -14,7 +14,7 @@
 pub mod cdt;
 
 use crate::fxhash::{HashMap, HashSet};
-use crate::nurbs::{NurbsCurve, NurbsSurface};
+use crate::nurbs::{NurbsCurve, NurbsSurface, Samples};
 use crate::{Curve, Use};
 use glam::{DVec2, DVec3};
 use std::f64::consts::{FRAC_PI_2, TAU};
@@ -1526,11 +1526,11 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], d
         MeshSurface::Nurbs { index } => {
             let s = nurbs.surfaces.get(index as usize)?;
             let pc = pcurves.map(|p| (p, nurbs.curves));
-            mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs { closed: s.closed_in_u(), s }, nodes, defl, pc, outline))
+            mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs::new(s, s.closed_in_u()), nodes, defl, pc, outline))
         }
         MeshSurface::Offset { index, by } => {
             let s = nurbs.surfaces.get(index as usize)?;
-            let base = GridNurbs { closed: s.closed_in_u(), s };
+            let base = GridNurbs::new(s, s.closed_in_u());
             mesh_grid(edges, face, &GridOffset { base, by }, nodes, defl, pcurves.map(|p| (p, nurbs.curves)), outline)
         }
         MeshSurface::Plane { origin, normal, xdir } => mesh_plane(edges, face, origin, normal, xdir, nodes, outline),
@@ -1715,7 +1715,7 @@ fn mesh_ruled(edges: &[MeshEdge], face: &MeshFace, s: &NurbsSurface, nodes: &[Op
     }
     let (points, per_use) = loop_nodes(edges, &face.loops[0], nodes)?;
     let edge_nodes: Vec<Vec<Vec<u32>>> = vec![per_use.iter().map(|idx| idx.iter().map(|&i| i as u32).collect()).collect()];
-    let uv = uv_from_curves(face, &edge_nodes, nodes, pcurves?, &GridNurbs { closed: s.closed_in_u(), s }, &points).filter(|c| c.1)?.0;
+    let uv = uv_from_curves(face, &edge_nodes, nodes, pcurves?, &GridNurbs::new(s, s.closed_in_u()), &points).filter(|c| c.1)?.0;
     let ((u0, u1), (v0, v1)) = s.range();
     let (tu, tv) = (1e-9 * (u1 - u0).abs().max(1.0), 1e-9 * (v1 - v0).abs().max(1.0));
     // Rims by their v, each its nodes by u; the sides straight (their two ends only).
@@ -2318,17 +2318,120 @@ fn too_flat(d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angula
     lost > BEND_OFF * flat * (1.0 - half.sin() / half)
 }
 
+/// Triangles' sides as they run round them, by the node each starts at: a node's first (three to a triangle, `NONE` past the
+/// last), and for each the next from its node and the node it ends at.
+struct Directed {
+    first: Vec<u32>,
+    next: Vec<u32>,
+    to: Vec<u32>,
+}
+
+const NONE: u32 = u32::MAX;
+
+impl Directed {
+    fn of(triangles: &[[u32; 3]], nodes: usize) -> Directed {
+        let mut d = Directed { first: vec![NONE; nodes], next: vec![NONE; 3 * triangles.len()], to: vec![NONE; 3 * triangles.len()] };
+        for (i, t) in triangles.iter().enumerate() {
+            d.add(i, *t);
+        }
+        d
+    }
+
+    /// The triangle with the side from `a` to `b`.
+    fn triangle(&self, a: u32, b: u32) -> Option<usize> {
+        let mut side = self.first[a as usize];
+        while side != NONE {
+            if self.to[side as usize] == b {
+                return Some(side as usize / 3);
+            }
+            side = self.next[side as usize];
+        }
+        None
+    }
+
+    fn add(&mut self, i: usize, t: [u32; 3]) {
+        for k in 0..3 {
+            let (side, from) = (3 * i + k, t[k] as usize);
+            self.to[side] = t[(k + 1) % 3];
+            self.next[side] = std::mem::replace(&mut self.first[from], side as u32);
+        }
+    }
+
+    /// Takes triangle `i` (`t`, as it was added) out.
+    fn drop(&mut self, i: usize, t: [u32; 3]) {
+        for (k, from) in t.into_iter().enumerate() {
+            let side = (3 * i + k) as u32;
+            let after = self.next[side as usize];
+            let mut at = self.first[from as usize];
+            if at == side {
+                self.first[from as usize] = after;
+                continue;
+            }
+            while at != NONE {
+                let next = self.next[at as usize];
+                if next == side {
+                    self.next[at as usize] = after;
+                    break;
+                }
+                at = next;
+            }
+        }
+    }
+}
+
+/// Triangles' sides, each once with its lower node first, in order; each triangle's; on how many triangles each is.
+struct Sides {
+    all: Vec<(u32, u32)>,
+    of: Vec<[u32; 3]>,
+    on: Vec<u32>,
+}
+
+impl Sides {
+    fn of(triangles: &[[u32; 3]], nodes: usize) -> Sides {
+        // The triangles' sides in runs by their lower node, each run (a few) by its other.
+        let ends = |t: &[u32; 3], k: usize| (t[k].min(t[(k + 1) % 3]), t[k].max(t[(k + 1) % 3]));
+        let mut start = vec![0u32; nodes + 1];
+        for t in triangles {
+            for k in 0..3 {
+                start[ends(t, k).0 as usize + 1] += 1;
+            }
+        }
+        for n in 0..nodes {
+            start[n + 1] += start[n];
+        }
+        let mut run = vec![(0u32, 0u32); 3 * triangles.len()];
+        let mut free = start.clone();
+        for (i, t) in triangles.iter().enumerate() {
+            for k in 0..3 {
+                let (a, b) = ends(t, k);
+                run[free[a as usize] as usize] = (b, (3 * i + k) as u32);
+                free[a as usize] += 1;
+            }
+        }
+        let mut sides = Sides { all: Vec::with_capacity(run.len() / 2 + 1), of: vec![[0; 3]; triangles.len()], on: Vec::with_capacity(run.len() / 2 + 1) };
+        for a in 0..nodes {
+            let run = &mut run[start[a] as usize..start[a + 1] as usize];
+            run.sort_unstable();
+            for &(b, slot) in &*run {
+                if sides.all.last() != Some(&(a as u32, b)) {
+                    sides.all.push((a as u32, b));
+                    sides.on.push(0);
+                }
+                let id = sides.all.len() - 1;
+                sides.on[id] += 1;
+                sides.of[slot as usize / 3][slot as usize % 3] = id as u32;
+            }
+        }
+        sides
+    }
+}
+
 /// Two triangles' common side swapped for the one between their other corners where the angles opposite it, as they are on
 /// the surface, are more than half a turn: the triangulation's plane is stretched or sheared against the surface, and long
 /// triangles across a bend stand up from it however fine they are (Schwarz's lantern). `at`: where a node is; only the
 /// sides of the triangles with a node `from` or later, and what their swaps reach.
 fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: &mut [[u32; 3]]) {
-    let mut on: HashMap<(u32, u32), usize> = Default::default();
-    for (i, t) in triangles.iter().enumerate() {
-        for k in 0..3 {
-            on.insert((t[k], t[(k + 1) % 3]), i);
-        }
-    }
+    let mut on = Directed::of(triangles, nodes.len());
     let cot = |a: u32, b: u32, c: u32| {
         let (p, q) = (at(a) - at(c), at(b) - at(c));
         p.dot(q) / p.cross(q).length()
@@ -2338,10 +2441,10 @@ fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: 
     // (On chords, not along the surface, two swaps can undo each other: a few each.)
     let mut left = 8 * todo.len();
     while let Some((a, b)) = todo.pop() {
-        let (Some(&i), Some(&j)) = (on.get(&(a, b)), on.get(&(b, a))) else { continue };
+        let (Some(i), Some(j)) = (on.triangle(a, b), on.triangle(b, a)) else { continue };
         let third = |t: [u32; 3]| t.into_iter().find(|&k| k != a && k != b);
         let (Some(c), Some(d)) = (third(triangles[i]), third(triangles[j])) else { continue };
-        if left == 0 || c == d || on.contains_key(&(c, d)) || on.contains_key(&(d, c)) || cot(a, b, c) + cot(a, b, d) >= -1e-6 {
+        if left == 0 || c == d || on.triangle(c, d).is_some() || on.triangle(d, c).is_some() || cot(a, b, c) + cot(a, b, d) >= -1e-6 {
             continue;
         }
         let (way, one, two) = (turn(a, b, c), turn(a, d, c), turn(d, b, c));
@@ -2349,14 +2452,11 @@ fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: 
             continue;
         }
         left -= 1;
-        on.remove(&(a, b));
-        on.remove(&(b, a));
+        on.drop(i, triangles[i]);
+        on.drop(j, triangles[j]);
         (triangles[i], triangles[j]) = ([a, d, c], [d, b, c]);
-        for (t, k) in [([a, d, c], i), ([d, b, c], j)] {
-            for n in 0..3 {
-                on.insert((t[n], t[(n + 1) % 3]), k);
-            }
-        }
+        on.add(i, triangles[i]);
+        on.add(j, triangles[j]);
         todo.extend([(a, d), (d, b), (b, c), (c, a)].map(|(p, q)| (p.min(q), p.max(q))));
     }
 }
@@ -2367,8 +2467,33 @@ const OFF_ROUNDS: usize = 5;
 /// What a round has to bring a face's missed area down to for another.
 const OFF_FALLS: f64 = 0.7;
 
-/// The surface at the middles of sides, by their nodes (the lower first).
-type Middles = HashMap<(u32, u32), [DVec3; 3]>;
+/// The surface at the middles of sides, by their nodes (the lower first), in order; and how large it is at the middles of
+/// the triangles last asked for, by their place.
+#[derive(Default)]
+struct Middles(Vec<((u32, u32), [DVec3; 3])>, Vec<([u32; 3], f64)>);
+
+impl Middles {
+    fn get(&self, side: &(u32, u32)) -> Option<[DVec3; 3]> {
+        self.0.binary_search_by_key(side, |m| m.0).ok().map(|k| self.0[k].1)
+    }
+
+    /// Those of `sides` (in order): the ones it has, the others made.
+    fn take(&mut self, s: &impl GridSurface, nodes: &[DVec2], sides: &[(u32, u32)]) {
+        let mut had = std::mem::take(&mut self.0).into_iter().peekable();
+        let mut new: Vec<usize> = Vec::new();
+        self.0 = Vec::with_capacity(sides.len());
+        for (k, side) in sides.iter().enumerate() {
+            while had.next_if(|m| m.0 < *side).is_some() {}
+            self.0.push(had.next_if(|m| m.0 == *side).unwrap_or_else(|| {
+                new.push(k);
+                (*side, [DVec3::ZERO; 3])
+            }));
+        }
+        for (k, d) in in_parallel(new.len(), 4096, |k| middle(s, nodes, sides[new[k]])) {
+            self.0[new[k]].1 = d;
+        }
+    }
+}
 
 fn middle(s: &impl GridSurface, nodes: &[DVec2], (a, b): (u32, u32)) -> [DVec3; 3] {
     let q = 0.5 * (nodes[a as usize] + nodes[b as usize]);
@@ -2388,33 +2513,35 @@ fn flat_area(d1: &[[DVec3; 3]], triangles: &[[u32; 3]]) -> f64 {
     triangles.iter().map(|t| flat(d1, t)).sum()
 }
 
-/// The longest sides (inside the face) of the triangles that make a face's area wrong by more than the
-/// part `most`: they stand up from it, or pass over a bend their corners don't show. Its area from its nodes'
-/// derivatives, and where that comes near `most`, from its sides' middles', its triangles' middles agreeing
-/// (else the surface's parameters bunch up more than these show). With how much too large the triangles are.
-/// `everywhere`: of a face whose triangles stand up, every side that sags as far too. (Rows cut finer stand up against
-/// the coarser ones beside them in their turn, so a narrow face's cut row by row stay as wrong.)
-fn off_area(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles: &[[u32; 3]], most: f64, everywhere: bool, middles: &mut Middles) -> Option<(f64, Vec<(u32, u32)>)> {
+/// How much too large a face's triangles are, and the sides to cut: the longest (inside the face) of those that make it so;
+/// `everywhere`: of a face whose triangles stand up, every side that sags as far too. (Rows cut finer stand up against the
+/// coarser ones beside them in their turn, so a narrow face's cut row by row stay as wrong.)
+struct Off {
+    by: f64,
+    sides: Vec<(u32, u32)>,
+    everywhere: Vec<(u32, u32)>,
+}
+
+/// Whether a face's triangles make its area wrong by more than the part `most`: they stand up from it, or pass over a bend
+/// their corners don't show. Its area from its nodes' derivatives, and where that comes near `most`, from its sides'
+/// middles', its triangles' middles agreeing (else the surface's parameters bunch up more than these show).
+fn off_area(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles: &[[u32; 3]], most: f64, middles: &mut Middles) -> Option<Off> {
     let scale = |d: &[DVec3; 3]| d[1].cross(d[2]).length();
     let wide = |t: &[u32; 3]| {
         let [a, b, c] = t.map(|k| nodes[k as usize]);
         (b - a).perp_dot(c - a).abs() / 6.0
     };
-    let key = |a: u32, b: u32| (a.min(b), a.max(b));
-    let of = |t: &[u32; 3]| [key(t[0], t[1]), key(t[1], t[2]), key(t[2], t[0])];
     let area = flat_area(d1, triangles);
     let rough: f64 = triangles.iter().map(|t| wide(t) * t.map(|k| scale(&d1[k as usize])).iter().sum::<f64>()).sum();
     // (The corners alone miss about half as much of a dome as its triangles do.)
     if (area - rough).abs() <= 0.5 * most * area {
         return None;
     }
-    let mut new: Vec<(u32, u32)> = triangles.iter().flat_map(of).filter(|side| !middles.contains_key(side)).collect();
-    new.sort_unstable();
-    new.dedup();
-    for (k, d) in in_parallel(new.len(), 4096, |k| middle(s, nodes, new[k])) {
-        middles.insert(new[k], d);
-    }
-    let more: Vec<f64> = triangles.iter().map(|t| flat(d1, t) - wide(t) * of(t).iter().map(|side| scale(&middles[side])).sum::<f64>()).collect();
+    let sides = Sides::of(triangles, nodes.len());
+    middles.take(s, nodes, &sides.all);
+    let Middles(mids, inners) = middles;
+    let mid = |side: u32| &mids[side as usize].1;
+    let more: Vec<f64> = triangles.iter().zip(&sides.of).map(|(t, of)| flat(d1, t) - wide(t) * of.iter().map(|&side| scale(mid(side))).sum::<f64>()).collect();
     let off: f64 = more.iter().sum();
     if off.is_nan() || off.abs() <= most * area {
         return None;
@@ -2424,7 +2551,10 @@ fn off_area(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles:
         let q = t.iter().map(|&k| nodes[k as usize]).sum::<DVec2>() / 3.0;
         scale(&s.d1(q.x, q.y))
     };
-    let cubic = 0.15 * rough + 0.4 * (area - off) + 1.35 * triangles.iter().map(|t| wide(t) * inner(t)).sum::<f64>();
+    // (Most triangles are the last call's: a swap leaves them in their places.)
+    let had = std::mem::take(inners);
+    *inners = triangles.iter().enumerate().map(|(i, t)| had.get(i).filter(|h| h.0 == *t).copied().unwrap_or_else(|| (*t, inner(t)))).collect();
+    let cubic = 0.15 * rough + 0.4 * (area - off) + 1.35 * triangles.iter().zip(&*inners).map(|(t, h)| wide(t) * h.1).sum::<f64>();
     // (Far apart, but both that far off the same way: a few triangles over a whole dome.)
     let other = area - cubic;
     if (off - other).abs() > 0.25 * off.abs() && (other * off <= 0.0 || other.abs() <= 1.5 * most * area) {
@@ -2432,25 +2562,32 @@ fn off_area(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles:
     }
     let worst = more.iter().map(|m| m * off.signum()).fold(0.0, f64::max);
     let share = (0.5 * most * area / more.len() as f64).min(0.25 * worst);
-    let mut on: HashMap<(u32, u32), u8> = Default::default();
-    for side in triangles.iter().flat_map(of) {
-        *on.entry(side).or_default() += 1;
-    }
-    let long = |&(a, b): &(u32, u32)| d1[a as usize][0].distance_squared(d1[b as usize][0]);
-    let mut sides: Vec<(u32, u32)> = Vec::new();
-    for (t, m) in triangles.iter().zip(&more) {
+    let long = |side: u32| {
+        let (a, b) = sides.all[side as usize];
+        d1[a as usize][0].distance_squared(d1[b as usize][0])
+    };
+    let inside = |side: &u32| sides.on[*side as usize] == 2;
+    let mut cut: Vec<u32> = Vec::new();
+    for (of, m) in sides.of.iter().zip(&more) {
         if m * off.signum() >= share {
-            sides.extend(of(t).into_iter().filter(|side| on[side] == 2).max_by(|a, b| long(a).total_cmp(&long(b))));
+            cut.extend(of.iter().copied().filter(inside).max_by(|a, b| long(*a).total_cmp(&long(*b))));
         }
     }
-    if everywhere && off > 0.0 {
-        let sag = |side: &(u32, u32)| middles[side][0].distance_squared(0.5 * (d1[side.0 as usize][0] + d1[side.1 as usize][0]));
-        let most = sides.iter().map(&sag).fold(0.0, f64::max);
-        sides.extend(on.iter().filter(|(side, n)| **n == 2 && sag(side) >= 0.25 * most).map(|(side, _)| *side));
+    let named = |mut of: Vec<u32>| -> Vec<(u32, u32)> {
+        of.sort_unstable();
+        of.dedup();
+        of.into_iter().map(|side| sides.all[side as usize]).collect()
+    };
+    let mut every = cut.clone();
+    if off > 0.0 {
+        let sag = |side: &u32| {
+            let (a, b) = sides.all[*side as usize];
+            mid(*side)[0].distance_squared(0.5 * (d1[a as usize][0] + d1[b as usize][0]))
+        };
+        let most = cut.iter().map(sag).fold(0.0, f64::max);
+        every.extend((0..sides.all.len() as u32).filter(|side| inside(side) && sag(side) >= 0.25 * most));
     }
-    sides.sort_unstable();
-    sides.dedup();
-    Some((off, sides))
+    Some(Off { by: off, sides: named(cut), everywhere: named(every) })
 }
 
 /// The triangles with `sides` (each its lower node first, in order) cut at their middles, nodes `first` and on.
@@ -2597,9 +2734,15 @@ trait GridSurface: Sync {
 struct GridNurbs<'a> {
     s: &'a NurbsSurface,
     closed: bool,
+    /// Where the searches for a node's parameters start (an imported edge's nodes, a hair off the surface, each take one).
+    samples: Samples,
 }
 
-impl GridNurbs<'_> {
+impl<'a> GridNurbs<'a> {
+    fn new(s: &'a NurbsSurface, closed: bool) -> GridNurbs<'a> {
+        GridNurbs { s, closed, samples: Samples::default() }
+    }
+
     /// Closed round u: u past the seam, on the next turn, is the same place on the surface's own.
     fn on_surface(&self, u: f64) -> f64 {
         let ((u0, u1), _) = self.s.range();
@@ -2618,7 +2761,10 @@ impl GridNurbs<'_> {
     /// [`NurbsSurface::param_of`] for a point `by` along the normal from the surface: the surface's nearest to it has its
     /// parameters, except past a bend tighter than that, whose own nearest sample starts the iteration then.
     fn moved_param(&self, by: f64, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
-        let r = self.s.param_of(p, seed);
+        let r = match seed {
+            Some(_) => self.s.param_of(p, seed),
+            None => self.s.param_among(p, &self.samples),
+        };
         if by == 0.0 {
             return r;
         }
@@ -3453,9 +3599,14 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
             l.dedup();
         }
     }
+    // (Most nodes are far from it: blocks of 8 x 8 cells first.)
+    let blocks: HashSet<(i64, i64)> = cells.keys().map(|&(x, y)| (x >> 3, y >> 3)).collect();
     let close = |q: DVec2, r: f64| -> bool {
         let (cx, cy) = ((q.x / cell).floor() as i64, (q.y / cell).floor() as i64);
         let reach = 2 + (r / cell).ceil().min(64.0) as i64;
+        if !((cx - reach) >> 3..=(cx + reach) >> 3).any(|x| ((cy - reach) >> 3..=(cy + reach) >> 3).any(|y| blocks.contains(&(x, y)))) {
+            return false;
+        }
         (cx - reach..=cx + reach).any(|x| {
             (cy - reach..=cy + reach).any(|y| {
                 cells.get(&(x, y)).is_some_and(|l| {
@@ -3535,7 +3686,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     let cut = |nodes: &mut Vec<DVec2>, d1: &mut Vec<[DVec3; 3]>, normals: &mut Vec<DVec3>, triangles: &mut Vec<[u32; 3]>, sides: &[(u32, u32)], middles: &Middles| {
         let first = nodes.len() as u32;
         nodes.extend(sides.iter().map(|&(a, b)| 0.5 * (nodes[a as usize] + nodes[b as usize])).collect::<Vec<_>>());
-        d1.extend(sides.iter().map(|side| middles.get(side).copied().unwrap_or_else(|| middle(s, nodes, *side))));
+        d1.extend(sides.iter().map(|side| middles.get(side).unwrap_or_else(|| middle(s, nodes, *side))));
         normals.extend(d1[first as usize..].iter().map(normal_of));
         *triangles = cut_sides(triangles, sides, first);
         first
@@ -3550,7 +3701,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         swap_sides(&nodes, |k| flat(nodes[k as usize]).extend(0.0), first, &mut triangles);
     }
     let (mut missed, mut all, mut middles) = (f64::INFINITY, false, Middles::default());
-    let mut first = if whole_face { off_area(s, &nodes, &d1, &triangles, area_off(defl), all, &mut middles) } else { None };
+    let mut first = if whole_face { off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles) } else { None };
     if let (Some(_), Some(asks)) = (&first, outline.asks) {
         let points = points.iter().copied().chain(d1[nb..].iter().map(|d| d[0])).collect();
         outline.asked = asks(&FaceMesh { points, normals: normals.clone(), triangles: triangles.iter().copied().filter(real).collect(), edge_nodes: edge_nodes.clone() });
@@ -3560,36 +3711,35 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     }
     let rounds = if first.is_some() { OFF_ROUNDS } else { 0 };
     for _ in 0..if refine { rounds } else { 0 } {
-        let Some((mut off, mut sides)) = first.take().or_else(|| off_area(s, &nodes, &d1, &triangles, area_off(defl), all, &mut middles)) else { break };
+        let Some(mut off) = first.take().or_else(|| off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles)) else { break };
         let mut swapped = triangles.clone();
         swap_sides(&nodes, |k| d1[k as usize][0], 0, &mut swapped);
-        if (off + flat_area(&d1, &swapped) - flat_area(&d1, &triangles)).abs() < off.abs() {
+        if (off.by + flat_area(&d1, &swapped) - flat_area(&d1, &triangles)).abs() < off.by.abs() {
             triangles = swapped;
-            let Some(left) = off_area(s, &nodes, &d1, &triangles, area_off(defl), all, &mut middles) else { break };
-            (off, sides) = left;
+            let Some(left) = off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles) else { break };
+            off = left;
         }
-        if off.abs() > OFF_FALLS * std::mem::replace(&mut missed, off.abs()) {
-            if all || off < 0.0 {
+        if off.by.abs() > OFF_FALLS * std::mem::replace(&mut missed, off.by.abs()) {
+            if all || off.by < 0.0 {
                 break;
             }
             all = true;
-            let Some(everywhere) = off_area(s, &nodes, &d1, &triangles, area_off(defl), all, &mut middles) else { break };
-            sides = everywhere.1;
         }
+        let sides = if all { off.everywhere } else { off.sides };
         cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &sides, &middles);
     }
     // (With a pole, whose nodes are one point: only a dome too flat is cut, and only as long as it comes nearer.)
     let mut before = None;
     for _ in 0..if has_pole { rounds } else { 0 } {
-        let Some((off, sides)) = first.take().or_else(|| off_area(s, &nodes, &d1, &triangles, area_off(defl), false, &mut middles)) else { break };
-        if off > 0.0 || off.abs() > OFF_FALLS * std::mem::replace(&mut missed, off.abs()) {
+        let Some(off) = first.take().or_else(|| off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles)) else { break };
+        if off.by > 0.0 || off.by.abs() > OFF_FALLS * std::mem::replace(&mut missed, off.by.abs()) {
             if let Some(coarser) = before {
                 (nodes, d1, normals, triangles) = coarser;
             }
             break;
         }
         before = Some((nodes.clone(), d1.clone(), normals.clone(), triangles.clone()));
-        cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &sides, &middles);
+        cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &off.sides, &middles);
     }
     triangles.retain(real);
     for _ in 0..if refine { FOLD_ROUNDS } else { 0 } {

@@ -1117,7 +1117,7 @@ fn quarter_round() -> crate::nurbs::NurbsSurface {
 #[test]
 fn a_side_that_spans_a_bend_is_cut_in_its_middle() {
     let s = quarter_round();
-    let g = GridNurbs { closed: false, s: &s };
+    let g = GridNurbs::new(&s, false);
     let nodes = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(|(u, v)| DVec2::new(u, v));
     let d1 = nodes.map(|q| g.d1(q.x, q.y));
     let cut = |angular: f64| too_bent(&g, &nodes, &d1, &normals_of(&d1), &[[0, 1, 2], [0, 2, 3]], angular);
@@ -1130,7 +1130,7 @@ fn a_side_that_spans_a_bend_is_cut_in_its_middle() {
 fn a_face_that_loses_more_to_its_bend_than_a_round_is_too_flat() {
     // Two triangles over a quarter turn: a sixth's or less loses less than half of that.
     let s = quarter_round();
-    let g = GridNurbs { closed: false, s: &s };
+    let g = GridNurbs::new(&s, false);
     let d1 = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(|(u, v)| g.d1(u, v));
     let flat = |angular: f64| too_flat(&d1, &normals_of(&d1), &[[0, 1, 2], [0, 2, 3]], angular);
     assert!(flat(TAU / 6.0) && flat(TAU / 12.0) && !flat(TAU / 4.0));
@@ -1443,7 +1443,7 @@ fn a_node_far_from_the_last_is_found_on_a_bent_bspline() {
         poles: row.iter().flat_map(|&(x, y)| [0.0, 60.0].map(|z| DVec3::new(x, y, z) * 1e-3)).collect(),
         weights: Vec::new(),
     };
-    let g = GridNurbs { closed: false, s: &s };
+    let g = GridNurbs::new(&s, false);
     for i in 0..=10 {
         for (j, seed) in [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0), (0.5, 0.0)].into_iter().flat_map(|q| [(0, q), (1, q)]) {
             let p = s.at(i as f64 / 10.0, j as f64);
@@ -1479,16 +1479,16 @@ fn lantern(s: &impl GridSurface) -> (Vec<DVec2>, Vec<[DVec3; 3]>, Vec<[u32; 3]>)
 #[test]
 fn triangles_that_stand_up_from_a_bend_are_laid_along_it() {
     let s = quarter_round();
-    let g = GridNurbs { closed: false, s: &s };
+    let g = GridNurbs::new(&s, false);
     let (nodes, d1, mut triangles) = lantern(&g);
-    let (off, _) = off_area(&g, &nodes, &d1, &triangles, 0.024, false, &mut Default::default()).expect("a lantern's area is wrong");
+    let off = off_area(&g, &nodes, &d1, &triangles, 0.024, &mut Default::default()).expect("a lantern's area is wrong").by;
     let round = 2e-3 * std::f64::consts::FRAC_PI_2 * 2e-3;
     assert!(off > 0.05 * round && (flat_area(&d1, &triangles) - off - round).abs() < 1e-3 * round, "{:.4} of the face", off / round);
     let count = triangles.len();
     swap_sides(&nodes, |k| d1[k as usize][0], 0, &mut triangles);
     assert_eq!(triangles.len(), count);
     assert!((flat_area(&d1, &triangles) - round).abs() < 0.012 * round);
-    assert!(off_area(&g, &nodes, &d1, &triangles, 0.024, false, &mut Default::default()).is_none());
+    assert!(off_area(&g, &nodes, &d1, &triangles, 0.024, &mut Default::default()).is_none());
     let wide: f64 = triangles.iter().map(|t| t.map(|k| nodes[k as usize])).map(|[a, b, c]| (b - a).perp_dot(c - a)).inspect(|w| assert!(*w > 0.0)).sum();
     assert!((wide / 2.0 - 0.1).abs() < 1e-12);
 }
@@ -1496,7 +1496,7 @@ fn triangles_that_stand_up_from_a_bend_are_laid_along_it() {
 #[test]
 fn sides_cut_in_their_middles_leave_no_gap() {
     let s = quarter_round();
-    let (mut nodes, _, triangles) = lantern(&GridNurbs { closed: false, s: &s });
+    let (mut nodes, _, triangles) = lantern(&GridNurbs::new(&s, false));
     let of = |t: &[u32; 3]| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])];
     let mut sides: Vec<(u32, u32)> = triangles.iter().flat_map(of).filter(|(a, b)| a < b && triangles.iter().flat_map(of).any(|s| s == (*b, *a))).collect();
     sides.sort_unstable();
@@ -1541,7 +1541,7 @@ fn nodes_taken_out_leave_no_hole() {
 #[test]
 fn a_boxs_steps_serve_one_a_little_larger() {
     let s = quarter_round();
-    let g = GridNurbs { closed: false, s: &s };
+    let g = GridNurbs::new(&s, false);
     let k = steps_over(&g, DVec2::ZERO, DVec2::new(0.5, 0.5), Deflection { linear: 1e-3, angular: TAU / 12.0 }).expect("its steps");
     assert!(k.serves(DVec2::ZERO, DVec2::new(0.51, 0.5)));
     assert!(!k.serves(DVec2::ZERO, DVec2::new(0.6, 0.5)) && !k.serves(DVec2::splat(1.0), DVec2::splat(1.5)));
@@ -1596,7 +1596,7 @@ fn bump() -> crate::nurbs::NurbsSurface {
 fn a_surface_beside_another_has_its_own_slopes_and_parameters() {
     let s = bump();
     for by in [-2e-3, 0.5e-3, 2e-3] {
-        let g = GridOffset { base: GridNurbs { closed: false, s: &s }, by };
+        let g = GridOffset { base: GridNurbs::new(&s, false), by };
         let h = 1e-5;
         for k in 0..64 {
             let (u, v) = (0.05 + 0.9 * (k % 8) as f64 / 7.0, 0.05 + 0.9 * (k / 8) as f64 / 7.0);
@@ -1863,5 +1863,45 @@ fn a_flat_side_under_a_chamfers_cone_is_meshed() {
         let bends = Bends { edges: &edges, nurbs: MeshNurbs::default(), kept: vec![Default::default()] };
         let cut = bends.of(0, (t0, p(t0)), (t1, p(t1))).unwrap().cut;
         assert!(cut.distance(sum) < 1e-6 * sum.length(), "cut {cut} of {sum}");
+    }
+}
+
+/// A grid of 4 × 3 squares, each in two triangles: its sides once each in order, a triangle's own, how many it is on; and
+/// the directed ones as triangles come and go.
+#[test]
+fn triangles_sides_are_numbered_once_each() {
+    let at = |i: u32, j: u32| i * 4 + j;
+    let mut triangles: Vec<[u32; 3]> = (0..4).flat_map(|i| (0..3).flat_map(move |j| [[at(i, j), at(i + 1, j), at(i + 1, j + 1)], [at(i, j), at(i + 1, j + 1), at(i, j + 1)]])).collect();
+    let sides = Sides::of(&triangles, 20);
+    let mut want: Vec<(u32, u32)> = triangles.iter().flat_map(|t| (0..3).map(|k| (t[k].min(t[(k + 1) % 3]), t[k].max(t[(k + 1) % 3])))).collect();
+    want.sort_unstable();
+    let on: Vec<u32> = want.chunk_by(|a, b| a == b).map(|c| c.len() as u32).collect();
+    want.dedup();
+    assert_eq!((&sides.all, &sides.on), (&want, &on));
+    for (t, of) in triangles.iter().zip(&sides.of) {
+        for k in 0..3 {
+            let (a, b) = (t[k], t[(k + 1) % 3]);
+            assert_eq!(sides.all[of[k] as usize], (a.min(b), a.max(b)));
+        }
+    }
+    let mut on = Directed::of(&triangles, 20);
+    let every = |on: &Directed, triangles: &[[u32; 3]]| {
+        for a in 0..20 {
+            for b in 0..20 {
+                let i = triangles.iter().position(|t| (0..3).any(|k| (t[k], t[(k + 1) % 3]) == (a, b)));
+                assert_eq!(on.triangle(a, b), i, "{a} to {b}");
+            }
+        }
+    };
+    every(&on, &triangles);
+    // Each square's diagonal the other way.
+    for i in (0..triangles.len()).step_by(2) {
+        let ([a, b, c], [_, _, d]) = (triangles[i], triangles[i + 1]);
+        on.drop(i, triangles[i]);
+        on.drop(i + 1, triangles[i + 1]);
+        (triangles[i], triangles[i + 1]) = ([a, b, d], [b, c, d]);
+        on.add(i, triangles[i]);
+        on.add(i + 1, triangles[i + 1]);
+        every(&on, &triangles);
     }
 }
