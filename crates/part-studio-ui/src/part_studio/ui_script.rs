@@ -866,13 +866,16 @@ impl PartStudioView {
             })
             .flatten()
             .collect();
-        // Nor an offset arc's (om155-offset-arc: COINCIDENT, HORIZONTAL, OFFSET).
+        // Nor an offset arc's (om155-offset-arc: COINCIDENT, HORIZONTAL, OFFSET), a chain's first too, which has the
+        // distance (live2 hm1223-feel-hook s325).
         let offset_arcs: Vec<_> = sk
             .constraints()
             .filter_map(|c| match c.kind {
-                K::OffsetPair { copy, .. } if sk.kind(copy) == Some(EntityKind::Arc) => Some(copy),
+                K::OffsetPair { copy, master_copy, .. } => Some([copy, master_copy]),
                 _ => None,
             })
+            .flatten()
+            .filter(|e| sk.kind(*e) == Some(EntityKind::Arc))
             .collect();
         let mut users: std::collections::HashMap<_, usize> = std::collections::HashMap::new();
         for e in sk.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.handle_of.is_none() && !text_box.contains(&e.id) && !offset_circles.contains(&e.id)) {

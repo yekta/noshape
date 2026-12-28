@@ -405,6 +405,26 @@ fn fillet_lines() {
     assert!(sk.solve().is_solved());
 }
 
+/// Live2 hm1223-feel-hook s325 (two takes): an arc, the line drawn on from its end and an arc after it, offset together:
+/// the copied line runs the way the drawn one does, whichever way the chain is walked.
+#[test]
+fn an_offset_chains_lines_run_as_their_own() {
+    for turned in [false, true] {
+        let mut sk = Sketch::new();
+        let arc = sk.add_arc(DVec2::new(45.0, 45.0), DVec2::new(45.0, 90.0), DVec2::new(0.0, 45.0));
+        let (a, b) = (DVec2::new(45.0, 90.0), DVec2::new(75.0, 90.0));
+        let line = if turned { sk.add_line(b, a) } else { sk.add_line(a, b) };
+        let far = sk.add_arc(DVec2::new(75.0, 50.0), DVec2::new(115.0, 50.0), DVec2::new(75.0, 90.0));
+        for (ids, d) in [([arc, line, far], 5.0), ([far, line, arc], 5.0), ([line, arc, far], -5.0)] {
+            let mut sk = sk.clone();
+            let res = sk.offset(&ids, d).unwrap();
+            let copy = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line)).expect("the line's copy");
+            let run = |id| { let Some(Curve2::Line { a, b }) = sk.curve(id) else { panic!("a line") }; (b - a).normalize() };
+            assert!(run(copy).dot(run(line)) > 0.999, "turned {turned}, {ids:?}: {:?}", run(copy));
+        }
+    }
+}
+
 #[test]
 fn offset_rectangle_outward_and_inward() {
     let mut sk = Sketch::new();

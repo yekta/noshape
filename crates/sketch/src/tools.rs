@@ -1987,7 +1987,9 @@ impl Sketch {
             let off = offs[k].1.clone();
             let id = match off {
                 Off::Line { .. } => {
-                    let id = self.add_line_between(sp, ep)?;
+                    // (Offset's copy runs the way its line does: live2 hm1223-feel-hook s325, 73 copied lines of 73.)
+                    let (a, b) = if items[k].1 || round { (sp, ep) } else { (ep, sp) };
+                    let id = self.add_line_between(a, b)?;
                     res.created.push(id);
                     id
                 }
