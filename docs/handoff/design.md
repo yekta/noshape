@@ -1,9 +1,34 @@
-# design: current state (2026-12-28 15:28 UTC)
+# design: current state (2026-12-28 15:43 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 15:28 (read this first)
+## Newest state, 28 Dec 15:43 (read this first)
+- **New user rule (12-28, from the lead)**: no small icon button without room around it anywhere in the New look. Show/hide eye, ×, pin, arrow and so on:
+  a square target as high as its row or field, at the very end, with a hover shape 2 px inside it whose corners follow the row's. The lead does the × and
+  the row eyes now (`noshape_ui::field_x`, `noshape_ui::row_end` in crates/ui/src/form.rs, worktree lead-toolsearch): don't build another. **I take the
+  rest after they land** (ticket NO-TINY-ICON-BUTTONS comes).
+- **New ticket for me, P2 LONG-HELP-OUR-OWN-WORDS** (docs/TICKETS.md): about 40 explanations are still Onshape's paragraphs word for word; rewrite them
+  short and clear by DESIGN.md "Words", which comes with lead-toolsearch: start once that is on main.
+- **design-even tip 20c3b3048e** (syntax and guard green, NOT compiled, NOT yet synced to spark: spark's tree is 8cdd6decf8. Sync only while my ticket is
+  still parked in ~/.build-q-aside, then its run takes the tip). New in it, all New only by the code, Classic's numbers as before:
+  right-click menus grow to 360 px (`menu_widest`) so no row breaks in two (a_long_row_of_an_instance_menu_wraps… asks for two lines in Classic only,
+  because DESIGN.md gives a menu item one height); the BOM's bar has no line and 8 px to its table (`table_bar`, `table_top`), its label under the pane's
+  title, its dropdown and Add column 32; `choice_value` buttons (drawing dialogs' dropdowns) are 32 unless they set a height, which was Sheet properties'
+  28 beside 32; in-context bar's buttons 32; the feature list's header buttons and the left rail's 2 px apart.
+  Rows with such dropdowns may have grown: look at weld, callout, datum, GD&T, revision and styles in the next pictures and sizes.
+- **Whole-look check so far**: lk/a1 is done (main's app, 16 scenes). Looked at, light or dark: Standard content, Animate, mate and part menus, BOM table properties,
+  Drawing properties, Release candidate, Revision history, Trash, Send to trash, Preferences, Model definitions, Configurations, Import, Instance
+  properties, BOM panel, Variable Studio. Standard content's touching fields, Drawing properties' small fields and old arrows, Revision history's Close
+  and Variable Studio's Name cell are already right in design-even's code. Make sheets with `lk/sh2.py out.png cols width l:scene/NN@x0,y0,x1,y1 d:…`.
+- **Still to check in the code**: Instance properties' line under the part's name seemed to reach the card's edges (properties_dialog.rs:~1813,
+  `line_below`); weld symbol's fields touch above each other; Configuration's "…" menu 562 px field beside a 28 px one (config-input-more-menu/02);
+  Custom tables' "…" (changed in 8cdd6decf8); Tab manager's picked row 1 px under the search field; release add source's rows 1 px apart. Insert into all
+  and its "?" at 0 px are one split button: fine. Not looked at: measure-two-faces-angle, and most dark pictures. Then about 130 off-scale margins and
+  paddings and a guard rule for gaps.
+- **main at 15:39**: the pieces (687a467cd7) and lead-toolsearch weren't on it. The Mac waiter ended by its time limit; its ticket is parked, not restarted.
+
+## State at 15:28
 - **Lead's order (15:1x)**: while spark's build waits, the whole-look check of every screen in New, light and dark, against DESIGN.md (sizes, rounding,
   gaps, dividers, hover shapes); fix in the shared component. The × that empties a text field is the lead's (`field_x`, `os_ui::cleared`, branch
   lead-toolsearch): don't edit those lines or the kit's input.rs suffix.
