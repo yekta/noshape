@@ -259,6 +259,18 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   core 12-27, cause: the same corner face on leaning walls. With square walls the Rust core builds it (roll_corner); with a draft it falls to OCCT, which fails. Live builds it (core/lean-corner-1227, 80 x 50 x 30 mm, 10° wider upwards, corner-bottom radius):
   4-9 138547.9382, 6-9 138099.4946, 4-4 140794.7026, 9-9 137088.7207 mm³, all 18 faces, 36 edges. Ours: 4-9 an Error, 4-4 140792.2465, 9-9 137044.644: too small where it builds, too.
 - [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: thin skins of
+- [ ] P1 **GOGGLES-BOOLEANS-SLOW (bool)** the 176-feature goggles model: ten features are nearly all of its time, and most of that is Booleans (psui 12-28: 0.4.120's release CLI, every feature computed once, `NOSHAPE_KERNEL_PROFILE=1`, on a machine under heavy load: only the order counts, not the seconds; the file is private, vibe2 only). Per feature, seconds (calls):
+  - Frame and foam 178: op_boolean 76.1 (7; boolean.build 40.1 in 4, rounded_copies 18.8 in 1), op_split 54.9 (18)
+  - LEDs, USB-C and text 173: op_boolean 137.0 (41; nearly all rust.brep 89.0 and sections_ahead 16.9)
+  - Shell creases 148: op_boolean 76.3 (10; boolean.build 39.6 in 4), min_distance 17.6 (261), op_split 13.8 (9), op_section 12.4 (5)
+  - Buttons and joystick 107: op_boolean 48.9 (14; boolean.build 30.8 in 7), op_unify 22.9 (14), line_crossings 18.2 (1,269)
+  - Top vents 105: op_boolean 40.4 (26; boolean.build 15.1 in 2), line_crossings 11.9 (767)
+  - Goggles shells 89: op_split 73.3 (10; split.ours 33.5)
+  - Rear chamfer and notch 71: op_split 42.2 (3; split.ours 34.5), op_boolean 15.2 (3)
+  - Grille pods 60: op_boolean 44.7 (12; boolean.tree 16.1 in 1, boolean.build 11.3 in 3), line_crossings 12.3 (573)
+  - DJI logo 55: op_boolean 33.1 (6), volume_change_within 7.6 (16)
+  - IPD sliders and front screws 41: op_boolean 20.3 (8); Notch and handle 37: op_boolean 27.0 (15)
+  - Not in it: the volume measured again after each cut and the two inside-out checks (psui, VOLUME-AFTER-EVERY-CUT and INSIDE-OUT-ASKED-TWICE).
   the shell behind the pods' slots, about 0.26 mm thick, are gone where OCCT's cut has no faces left (bool 12-27 01:43; how many slots is
   being counted). b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
   Reported, not reduced: pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
