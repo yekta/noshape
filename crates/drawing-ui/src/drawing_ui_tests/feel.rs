@@ -6912,3 +6912,77 @@ fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppCo
     version(cx, "V2");
     assert_eq!(mark(cx), Some("Versioned reference from current document with newer version"));
 }
+
+/// Live hm1228-drw-panelctl (two takes): a drawing opened in a version is view only. A view is selected but not moved or
+/// deleted, a note isn't even selected, no tool starts, the menus have only what reads, and a double click opens the
+/// view's or the sheet's properties.
+#[gpui::test]
+fn a_drawing_in_a_version_is_read_not_edited(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Annotation, AnnotationKind};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-version");
+    real_sheet(cx, window, &editor);
+    let pl = cx.update(|cx| editor.read(cx).built.as_ref().and_then(|b| b.placements.iter().max_by(|a, b| a.max[1].total_cmp(&b.max[1])).copied())).expect("a view");
+    let x = (pl.min[0] + pl.max[0]) / 2.0;
+    let top = noshape_scene::drawing_tools::view_frame_box(pl.min, pl.max).1[1];
+    let view = [x, (pl.min[1] + pl.max[1]) / 2.0];
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.edit_sheet("Note", cx, |s| s.annotations.push(Annotation { id: 900, kind: AnnotationKind::note("KEEP DRY", 5.0), position: [x, top + 20.0], ..Default::default() }));
+    }));
+    draw(cx, window);
+    let note = (-8..9).map(|i| [x + 3.0, top + 20.0 + f64::from(i)]).find(|p| lit_at(cx, window, &editor, *p) == Some(Sel::Annotation(900))).expect("the note lights in the workspace");
+    cx.update(|cx| {
+        let doc = editor.read(cx).doc.clone();
+        doc.update(cx, |d, cx| {
+            let head = d.session.head().unwrap();
+            d.session.view_microversion(Some(head)).unwrap();
+            d.reloaded(cx);
+        })
+    });
+    draw(cx, window);
+
+    assert_eq!(lit_at(cx, window, &editor, note), None, "a note doesn't light");
+    assert!(click_at(cx, window, &editor, note, Modifiers::default()).is_empty(), "a click on a note selects nothing");
+    assert_eq!(click_at(cx, window, &editor, view, Modifiers::default()), vec![Sel::View(pl.id)], "a view is selected");
+    let before = cx.update(|cx| editor.read(cx).current_sheet().clone());
+    cx.update(|cx| editor.update(cx, |e, cx| e.delete_selection(cx)));
+    let (from, to) = (at_window(cx, &editor, view), at_window(cx, &editor, [view[0] + 25.0, view[1]]));
+    let mut v = VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_down(from, MouseButton::Left, Modifiers::default());
+    v.simulate_mouse_move(from + (to - from) * 0.5, MouseButton::Left, Modifiers::default());
+    v.simulate_mouse_move(to, MouseButton::Left, Modifiers::default());
+    assert!(cx.update(|cx| editor.read(cx).current_sheet() == &before), "nothing follows the drag");
+    VisualTestContext::from_window(window, cx).simulate_mouse_up(to, MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).current_sheet() == &before), "neither Delete nor the drag changed the sheet");
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Note, cx)));
+    assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::Select)), "no tool starts");
+
+    let menu = |cx: &mut TestAppContext, at: [f64; 2]| {
+        lit_at(cx, window, &editor, at);
+        cx.update(|cx| editor.update(cx, |e, cx| e.context_menu_entries(e.hover, cx)))
+            .iter()
+            .filter_map(|e| match e {
+                MenuEntry::Item { label, .. } | MenuEntry::Submenu(label, _) => Some(label.split('\t').next().unwrap_or_default().to_string()),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(menu(cx, view), ["View properties...", "Select for replication", "Zoom to fit"]);
+    let sheets = ["Sheet properties...", "Drawing properties...", "Zoom to fit", "Zoom to window", "Zoom to sheet"];
+    assert_eq!(menu(cx, note), sheets, "a note has the sheet's menu");
+
+    let double_click = |cx: &mut TestAppContext, at: [f64; 2]| {
+        let position = at_window(cx, &editor, at);
+        cx.executor().advance_clock(std::time::Duration::from_millis(600));
+        let mut v = VisualTestContext::from_window(window, cx);
+        for click_count in [1, 2] {
+            v.simulate_event(MouseDownEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count, first_mouse: false });
+            v.simulate_event(MouseUpEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count });
+        }
+        draw(cx, window);
+        cx.update(|cx| editor.update(cx, |e, cx| (e.drop_view_props(cx), e.sheet_props.take().is_some())))
+    };
+    assert_eq!(double_click(cx, view), (true, false), "View properties");
+    assert_eq!(double_click(cx, note), (false, true), "Sheet properties");
+}

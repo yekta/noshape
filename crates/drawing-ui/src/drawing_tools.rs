@@ -65,6 +65,9 @@ impl DrawingEditor {
     pub(crate) fn start_tool(&mut self, tool: Tool, keep_hatch: bool, cx: &mut Context<Self>) {
         self.esc_kept.clear();
         if !matches!(tool, Tool::Select) {
+            if self.view_only(cx) {
+                return;
+            }
             let again = tool.clone();
             if self.wait_for_sheet(Box::new(move |this, cx| this.start_tool(again, keep_hatch, cx)), cx) {
                 return;
@@ -558,6 +561,9 @@ impl DrawingEditor {
     }
 
     pub fn delete_selection(&mut self, cx: &mut Context<Self>) {
+        if self.view_only(cx) {
+            return;
+        }
         // A selected constraint glyph (help SK15: Delete removes it).
         if let Some((cid, _)) = self.glyph_selected.take() {
             self.glyph_hover = None;
@@ -1702,6 +1708,18 @@ impl DrawingEditor {
             cx.stop_propagation();
             return;
         }
+        if e.button == MouseButton::Left && self.view_only(cx) {
+            if !self.measure_click(cx) && !self.zoom_window_down(lp, cx) {
+                self.update_hover(cx);
+                if e.click_count >= 2 && (quick || self.hover.is_none()) {
+                    self.view_only_double_click(window, cx);
+                } else {
+                    self.drag = Drag::Pending { button: Button::Left, start: self.cursor, start_px: lp, pick: self.hover };
+                }
+            }
+            cx.stop_propagation();
+            return;
+        }
         if e.button == MouseButton::Left && self.image_mouse_down(cx) {
             cx.stop_propagation();
             return;
@@ -1816,6 +1834,7 @@ impl DrawingEditor {
                         _ => Drag::None,
                     }
                 }
+                Button::Left if self.view_only(cx) => Drag::None,
                 Button::Left if matches!(self.tool, Tool::Select) => {
                     // Alt+drag copies: a duplicate stays, the dragged one moves
                     // (a view label: a Note copy moves, live u-952).
@@ -2918,6 +2937,9 @@ impl DrawingEditor {
 
     fn context_menu_rows(&mut self, pick: Option<u32>, cx: &mut Context<Self>) -> Vec<MenuEntry> {
         self.placed_table = None;
+        if self.view_only(cx) {
+            return self.view_only_entries(pick, cx);
+        }
         let mut sel = self.select_target(pick, self.cursor);
         // The empty sheet with one note selected: the note's menu (live2 drw-note-copy-paste s8).
         if sel.is_none()

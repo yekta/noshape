@@ -2599,6 +2599,7 @@ impl DrawingEditor {
         // The table being placed is not lit: it follows the pointer in black lines (live2 place-1118).
         let placing = |t: &PickTarget| matches!(t, PickTarget::Table(id) if self.drawing_sheet().table(*id).is_none());
         let hover = self.pk().hover_at().or_else(|| self.projecting_hover()).filter(|h| !self.pointer_off && !self.built.as_ref().and_then(|b| b.picks.get(*h as usize)).is_some_and(placing));
+        let hover = if self.view_only(cx) { self.view_only_hover(hover) } else { hover };
         if hover != self.hover {
             if hover.and_then(|h| self.sel_of_pick(h)).is_some_and(|s| !self.esc_kept.contains(&s)) {
                 self.esc_kept.clear();
@@ -3037,7 +3038,7 @@ impl DrawingEditor {
             .on_action(cx.listener(|this, _: &RotateUp90, _, cx| this.pan_step(0.0, -1.0, cx)))
             .on_action(cx.listener(|this, _: &RotateDown90, _, cx| this.pan_step(0.0, 1.0, cx)))
             .on_action(cx.listener(|this, _: &ClearSelection, _, cx| this.clear_selection_key(cx)))
-            .on_action(cx.listener(|this, _: &DrawingUpdate, _, cx| this.update_drawing(cx)))
+            .on_action(cx.listener(|this, _: &DrawingUpdate, _, cx| if !this.view_only(cx) { this.update_drawing(cx) }))
             // Onshape drawing letters that collide with Part Studio bindings.
             .on_action(cx.listener(|this, _: &ViewNormal, _, cx| this.set_tool(Tool::Note, cx)))
             .on_action(cx.listener(|this, _: &TogglePlanes, _, cx| this.set_tool(Tool::Projected { parent: None }, cx)))
