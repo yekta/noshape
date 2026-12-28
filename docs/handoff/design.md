@@ -1,9 +1,20 @@
-# design: current state (2026-12-28 15:00 UTC)
+# design: current state (2026-12-28 15:09 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 15:00 (read this first)
+## Newest state, 28 Dec 15:09 (read this first)
+- **The five tickets the lead named (15:0x)**: RELEASE-NAME-BORDER-CLASSIC and CLASSIC-BRANCH-NAME-CREAM are fixed in the pieces (687a467cd7, the lead
+  lands them); IMPORT-CARD-TEXT-AT-EDGE is 6d81a8de71 and NEW-LOOK-REPAIR-MENU-LIT is fixed with a test, both on design-even (the second is ticked after a
+  replay with the new app); DEFAULT-TOLERANCES-SEARCH-DEAD is look's: its search is coded (8d8d61fd1e), the two other tabs wait for live2's capture
+  (REQUESTS.md, look 13:54). When rebasing: look's search touches `tolerances_card` in default_tolerances.rs too.
+- **design-even tip 5d58b5f97d**: the size tests open five more of the assembly's dialogs (Replace instance, shortcut toolbar, Derived mirror and its
+  strategy, a section's value). Syntax and guard green, not compiled. No dialog is known any more that no size test opens.
+- **spark**: evdet.sh's app ticket (1602329) had not begun at 15:09 (the note "compiling since 14:55" below was wrong); it has the tip's tree.
+- **ymini2**: my run (unit design-macsize, ticket 1798465397.8211) was put aside by the lead (slotq.aside): left there, but it now has the tip's tree.
+- The waiter for the pieces on main ended by its time limit: look with `git log origin/main` at the start of a turn.
+
+## State at 15:00
 - **design-even** (tip: `git log -1` on agent/design-even; syntax and guard green, first compile running on spark): the last four size reds are changed.
   (1) Appearance panel: colours are xs bars in the row's middle (`swatch_bar`, `swatch_paint_corner`); (2) Graphics preferences' wells: `field_corner`;
   (3) Input propagation: its table picks cells, so `table_tick` keeps checkboxes in New, as rows without a name do; (4) drawing "tool at 538": taken to be
