@@ -160,16 +160,8 @@ impl AssemblyView {
             _ => "ok",
         };
         let editing = self.mate.as_ref().and_then(|s| s.editing);
-        let mut related = self.related_instances(cx);
-        // The Driving mate selector's mates relate their instances (live asm-mate-menu-edit-driver-mate).
-        for m in self.ui.np_driver.iter().flat_map(|d| d.mates.iter()) {
-            related.extend(self.mate_instances(*m, cx));
-        }
-        // So do an open relation's picked mates (live asm43-gear-ratio1 s42).
-        let relation_picks: Vec<MateId> = self.relation.as_ref().map(|r| [r.a, r.b].into_iter().flatten().collect()).unwrap_or_default();
-        for m in &relation_picks {
-            related.extend(self.mate_instances(*m, cx));
-        }
+        let related = self.related_instances(cx);
+        let relation_picks = self.relation_picks();
         let row = |name: &str, state: &str, selected: bool, editing: bool, related: bool, hidden: bool| json!({ "name": name, "state": state, "selected": selected, "editing": editing, "related": related, "hidden": hidden });
         // As the list draws them: the assembly's own row, the Origin, the
         // top-level instances (a pattern's or a folder's row where its first
