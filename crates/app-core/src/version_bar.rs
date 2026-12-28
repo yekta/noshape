@@ -31,7 +31,7 @@ pub fn bar_button(id: &'static str, label: impl Into<SharedString>) -> Stateful<
         .border_color(noshape_ui::role::border_control())
         .bg(noshape_ui::role::surface_panel())
         .cursor_pointer()
-        .hover(|d| d.bg(pal.row_hover))
+        .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
         .text_size(noshape_ui::text_step(12.))
         .map(noshape_ui::pane_button)
         .child(label)
@@ -79,7 +79,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
             .items_center()
             .justify_center()
             .cursor_pointer()
-            .child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))
+            .child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help()))
             .on_click(|_, _, cx| crate::help::open("Versions and workspaces", cx))
     });
     crate::ui::toolbar()

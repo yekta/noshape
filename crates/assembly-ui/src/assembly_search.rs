@@ -270,7 +270,7 @@ impl AssemblyView {
                             cx.notify();
                         })))
                         // Live tool-search-01: the help mark after the checkbox, as the Part Studio's.
-                        .child(crate::ui::help_mark(0xaaaaaa).ml(noshape_ui::spaced(6.))),
+                        .child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)).ml(noshape_ui::spaced(6.))),
                 )
                 .into_any_element(),
         )

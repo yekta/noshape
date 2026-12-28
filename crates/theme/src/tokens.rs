@@ -79,6 +79,8 @@ tokens! {
         panel: PanelLook,
         boolean: BooleanLook,
         field: FieldLook,
+        typing: TypingLook,
+        preview: PreviewLook,
         segment: SegmentLook,
         shell: ShellLook,
         search: SearchLook,
@@ -101,12 +103,21 @@ tokens! {
         start: StartLook,
         empty: EmptyLook,
         version_graph: VersionGraph,
+        compare: ComparePage,
+        prefs: PrefsLook,
+        color_scale: ColorScaleLook,
+        slide: SlideLook,
+        print: PrintLook,
+        release: ReleaseLook,
         progress: ProgressLook,
         tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
         /// Typed-in colours of screens not migrated yet, by their Classic light value.
         bridge_hex: HexMap,
+        drawing: DrawingLook,
+        assembly: AssemblyLook,
+        part_studio: PartStudioLook,
     }
 }
 
@@ -161,11 +172,113 @@ choices! {
     MarkStyle { Icons = "icons", Plain = "plain" }
 }
 
+tokens! {
+    /// Fields one types in, the code editor and scroll bars, as the widget library draws them.
+    TypingLook {
+        /// The wave under code that fails.
+        error: Color,
+        /// Under code that warns.
+        warning: Color,
+        /// Under code with a hint.
+        note: Color,
+        /// Behind the text selected in a field.
+        picked: Color,
+        /// That text.
+        picked_text: Color,
+        /// Behind the line numbers.
+        gutter: Color,
+        /// A line number.
+        number: Color,
+        /// The number of the line one types in.
+        number_here: Color,
+        /// Over the line one types in.
+        line: Color,
+        /// Over its number.
+        line_number: Color,
+        /// The handle of a scroll bar.
+        thumb: Color,
+        /// The same under the pointer.
+        thumb_hover: Color,
+        /// A comment in FeatureScript.
+        comment: Color,
+        /// Its operators and brackets.
+        operator: Color,
+        /// Its texts in quotes.
+        string: Color,
+        /// Its numbers.
+        digits: Color,
+        /// Its own words.
+        keyword: Color,
+        /// Its variables.
+        variable: Color,
+        /// The frame round a bracket and the one that closes it.
+        bracket: Color,
+        /// A place to fill in a snippet.
+        blank: Color,
+        /// The frame round it.
+        blank_line: Color,
+        /// Selected code.
+        marked: Color,
+        /// What the search found.
+        found: Color,
+        /// The frame of a line's messages.
+        tip_line: Color,
+        /// A line's time while the code has changed since.
+        old_time: Color,
+        /// The chosen notice under the code.
+        notice_on: Color,
+        /// A line's time on its heat, whose colours are one in every theme.
+        time: Color,
+        /// What stands under the whole time there.
+        time_note: Color,
+    }
+}
+
+tokens! {
+    /// An imported file's tab: text, tables, pictures and PDFs.
+    PreviewLook {
+        /// Behind an imported file's picture, text and table.
+        paper: Color,
+        /// The words of a text or table there.
+        ink: Color,
+        /// A name or text of a JSON file.
+        name: Color,
+        /// A number, true, false or null there.
+        value: Color,
+        /// Around the pages of a PDF.
+        ground: Color,
+        /// The bar over them.
+        bar: Color,
+        /// The box of the page's number in it.
+        field: Color,
+        /// The line between two groups of its buttons.
+        line: Color,
+        /// A button of the bar under the pointer.
+        hover: Color,
+        /// Around the small picture of the page in view.
+        picked: Color,
+        /// The bar's words and signs.
+        text: Color,
+        /// The line beside the small pictures.
+        side: Color,
+        /// How wide such a picture is.
+        page: f32,
+    }
+}
+
 tokens! { FieldLook {
         style: FieldStyle,
         label: FieldLabel,
         /// A field of picks taking the next one.
         picking: Color,
+        /// Behind a table's cell whose value fails.
+        wrong_cell: Color,
+        /// Under a field of the history's filter.
+        line: Color,
+        /// Behind the part of a date one types in.
+        part: Color,
+        /// Behind a date that doesn't exist.
+        wrong_part: Color,
     } }
 
 tokens! {
@@ -216,12 +329,60 @@ tokens! {
         more_height: f32,
         tab: ShellTab,
         tabs_fill: Color,
+        /// The app's name beside its mark.
+        wordmark: Color,
+        switcher: TabSwitcher,
+        /// From the edge of the page of shortcuts to the version in its foot.
+        version_left: f32,
+        /// The line over that version.
+        version_line: Color,
+        /// The button under the view cube while its menu is open.
+        camera_open: Color,
+        /// From the edges of the list card beside the rail to its rows, search field, dividers and rollback bar.
+        list_side: f32,
     }
 }
 
 tokens! {
     /// The document's tabs under the 3D view.
-    ShellTab { height: f32, top: f32, radius: f32, gap: f32, fill: Color, on: Color, text: Color, on_text: Color, on_line: Color, shadow: Vec<ShadowLayer>, on_shadow: Vec<ShadowLayer> }
+    ShellTab {
+        height: f32,
+        top: f32,
+        radius: f32,
+        gap: f32,
+        fill: Color,
+        on: Color,
+        text: Color,
+        on_text: Color,
+        on_line: Color,
+        shadow: Vec<ShadowLayer>,
+        on_shadow: Vec<ShadowLayer>,
+        /// The + after the last tab.
+        add: Color,
+        /// The + where no tab can be added.
+        add_off: Color,
+        /// Behind the bar's buttons under the pointer.
+        cell_hover: Color,
+        /// A tab that has nothing to compare.
+        compare_off: Color,
+        /// A folder a dragged tab would go into.
+        drop: Color,
+        /// Under the names of the folders one is in.
+        crumb_shadow: Vec<ShadowLayer>,
+    }
+}
+
+tokens! {
+    /// The card that Ctrl+Tab opens over the view: the tabs last used, with a picture each.
+    TabSwitcher {
+        fill: Color,
+        line: Color,
+        /// Behind the picture of the tab it would open.
+        picked: Color,
+        /// Over the rest of the window.
+        backdrop: Color,
+        shadow: Vec<ShadowLayer>,
+    }
 }
 
 tokens! {
@@ -293,6 +454,8 @@ tokens! {
         accept: Color,
         accept_hover: Color,
         accept_pressed: Color,
+        /// The green ✓ beside a value in the view, hovered.
+        accept_lit: Color,
         accept_mark: Color,
         accept_off: Color,
         /// Of the whole button while OK can't be pressed.
@@ -397,6 +560,52 @@ tokens! {
         check_fill: Color,
         check_line: Color,
         check_on: Color,
+        /// From the window's top edge to a wide one with a table.
+        from_top: f32,
+        /// A tick that is off and only shown.
+        check_off: Color,
+        /// Behind the message about an ID that is there twice.
+        wrong_fill: Color,
+        /// Around it.
+        wrong_line: Color,
+        /// Its words.
+        wrong_text: Color,
+        /// The tick's box in the head of a page's dialog.
+        page_accept: Color,
+        /// The cross beside it.
+        page_cancel: Color,
+        /// The title of the shortcuts.
+        title_quiet: Color,
+        /// The link beside it.
+        link: Color,
+        /// The corner of a property that was changed.
+        edited: Color,
+        /// From the window's left edge to the list of files to pick from.
+        flyout_left: f32,
+        /// From its top edge.
+        flyout_top: f32,
+        /// Over every other row of the properties of a document.
+        stripe: Color,
+        /// A tick of the import dialog.
+        tick: Color,
+        /// Behind a branch's name in a title.
+        branch: Color,
+        /// A branch's name there.
+        branch_text: Color,
+        /// Around the message about a name that is taken.
+        taken_line: Color,
+        /// The shadow of the toolbar's editor and of its groups.
+        cast: Color,
+        /// The words of the About dialog.
+        about_text: Color,
+        /// The app's name there.
+        about_name: Color,
+        /// A link there.
+        about_link: Color,
+        /// From the window's top edge to it.
+        about_top: f32,
+        /// To a dialog of a few rows.
+        top_short: f32,
     }
 }
 
@@ -644,6 +853,12 @@ tokens! {
         /// Laid over `danger.fill`.
         danger_hover: Color,
         danger_pressed: Color,
+        /// A main button with nothing to do.
+        rest: Color,
+        /// The same under the pointer.
+        rest_hover: Color,
+        /// Its arrow part under the pointer.
+        rest_arrow: Color,
     }
 }
 
@@ -685,6 +900,14 @@ tokens! {
         related_line: Color,
         /// The row whose dialog is open.
         edited_weight: f32,
+        /// A row that takes what is dragged over it.
+        drop: Color,
+        /// The edge of a row that can't take it.
+        refused: Color,
+        /// Behind a part number beside a name.
+        number: Color,
+        /// The row of a feature's plane.
+        plane: Color,
     }
 }
 
@@ -716,6 +939,14 @@ tokens! {
         select: MenuOn,
         /// The lists of the preferences and the dialogs outside the document.
         native: MenuOn,
+        /// Around a right-click menu in Classic; the new look has `border.subtle` round every menu.
+        edge: Color,
+        /// Around a button's menu in Classic.
+        list_edge: Color,
+        /// Around the lists of the preferences and the dialogs outside the document.
+        native_edge: Color,
+        /// Outside the ring round the field whose list is open, in Classic in the dark.
+        ring_outside: Color,
     }
 }
 
@@ -750,6 +981,36 @@ tokens! {
         tile: StartTile,
         switch: StartSwitch,
         panel: StartPanel,
+        /// How wide the list of places at the left is.
+        side_width: f32,
+        /// The room at the right of the search field, for the menus.
+        menus: f32,
+        /// The band with the path of the open folder.
+        crumbs: f32,
+        /// The strip of panel buttons at the right: how wide.
+        rail: f32,
+        /// The room over its first button.
+        rail_top: f32,
+        /// A folder that a dragged document would go into.
+        drop: Color,
+        /// The row of a folder that is being named.
+        choice: Color,
+        /// The chip of a label in its field.
+        label: Color,
+        /// The chip with a version's state.
+        state: Color,
+        /// How far left of the pointer a dragged document's pill begins.
+        ghost_left: f32,
+        /// How far above it.
+        ghost_top: f32,
+        /// The list of folders in the Move dialog: how high.
+        places: f32,
+        /// The least room for typing beside the chips of labels.
+        typing: f32,
+        /// How wide the words are when a search finds nothing.
+        nothing: f32,
+        /// The notifications' distance to the window's right edge.
+        notes_right: f32,
     }
 }
 
@@ -793,6 +1054,10 @@ tokens! {
         focus: Color,
         focus_line: f32,
         hover: Color,
+        /// A field of the advanced search: how wide.
+        field: f32,
+        /// The names before the fields.
+        names: f32,
     }
 }
 
@@ -816,6 +1081,16 @@ tokens! {
         sort_other: Color,
         /// The arrow of a column under the pointer that isn't sorted by.
         sort_idle: Color,
+        /// A folder's name: how wide.
+        name: f32,
+        /// Every other column.
+        column: f32,
+        /// How far left of its column a workspace's name begins.
+        branch_pull: f32,
+        /// The list of columns to show: how wide.
+        columns_menu: f32,
+        /// Its search field.
+        columns_search: f32,
     }
 }
 
@@ -832,6 +1107,26 @@ tokens! {
         /// The ground behind a document's picture.
         picture: Color,
         shadow: Vec<ShadowLayer>,
+        /// How wide a tile is.
+        width: f32,
+        /// How high a folder's is.
+        folder_row: f32,
+        /// How high a recent document's is.
+        recent: f32,
+        /// The one row of them.
+        recent_band: f32,
+        /// A recent document's picture: how wide.
+        thumb_width: f32,
+        /// How high.
+        thumb_high: f32,
+        /// The bigger picture shown over a document's small one: how wide.
+        peek_width: f32,
+        /// How high.
+        peek_high: f32,
+        /// Its tip.
+        peek_tip: f32,
+        /// The least room between it and the window's edge.
+        peek_room: f32,
     }
 }
 
@@ -855,6 +1150,28 @@ tokens! {
         title_side: f32,
         gap: f32,
         box_line: Color,
+        /// How wide the panel is.
+        width: f32,
+        /// The fields of Properties: how wide.
+        form: f32,
+        /// The band under them with Apply.
+        actions: f32,
+        /// The document's picture: how wide.
+        picture_width: f32,
+        /// How high.
+        picture_high: f32,
+        /// The drawing of the empty notes.
+        notes_art: f32,
+        /// The drawing shown while nothing is chosen: how wide.
+        art_width: f32,
+        /// How high.
+        art_high: f32,
+        /// The versions' lines and dots beside their names.
+        graph: f32,
+        /// What was done, in the history: how wide.
+        what: f32,
+        /// The longest the account's name gets in the bar.
+        account: f32,
     }
 }
 
@@ -884,6 +1201,8 @@ tokens! {
         focus_ring: Color,
         /// One without a box, on a line.
         flat: SelectFlat,
+        /// The list of what a search in a dialog finds: how tall at most.
+        found: f32,
     }
 }
 
@@ -923,8 +1242,223 @@ tokens! {
         ink: Color,
         /// The widest its text gets before it wraps.
         width: f32,
+        /// The picture of a document without notes.
+        notes: Color,
     }
 }
+tokens! {
+    /// The scale over the part that says what an analysis' colours mean.
+    ColorScaleLook {
+        /// How wide its colours are.
+        map: f32,
+        /// The marks dragged to move an end of the scale.
+        tick: f32,
+        tick_ink: Color,
+        /// The colour of what lies beyond an end.
+        outside: f32,
+        /// How far below the view's top it stands.
+        top: f32,
+        /// The value at an end, which a click changes.
+        bound: Color,
+        hover: Color,
+    }
+}
+tokens! {
+    /// The sliders of Isolate and Make transparent in Classic; elsewhere the line and the knob are the form's.
+    SlideLook {
+        /// The room it answers the pointer in.
+        tall: f32,
+        width: f32,
+        /// The track that shows what the slider does, from clear to solid.
+        band: f32,
+        line: f32,
+        knob: f32,
+        /// Around the knob.
+        rim: Color,
+        /// Where the track starts to show what is clear.
+        clear: Color,
+    }
+}
+tokens! {
+    /// The preferences and the dialogs they open.
+    PrefsLook {
+        /// The user's name in the header: how wide at most.
+        account: f32,
+        /// The band over a page with its name.
+        band: f32,
+        /// The card that explains the marks of the keys.
+        legend: f32,
+        /// The column of the keys before the shortcuts' names.
+        chips: f32,
+        /// The field a new shortcut is pressed in.
+        keys_field: f32,
+        /// A warning in the Edit shortcut popup: how tall at least.
+        warning: f32,
+        /// The Edit shortcut popup's outline.
+        popup_line: Color,
+        /// The list of the shortcut toolbar's tools: how wide.
+        tools: f32,
+        /// And how tall.
+        tools_tall: f32,
+        /// The fields under a list.
+        editor: f32,
+        /// The popup with the keys that can't be used.
+        info: f32,
+        /// From its sign to the popup.
+        info_left: f32,
+        /// How far the popup begins above its sign.
+        info_up: f32,
+        /// A key in it.
+        info_cell: f32,
+        /// The list of languages.
+        language: f32,
+        /// The outline of a list that can't be opened.
+        off_line: Color,
+        /// What is wrong with a name, under its field.
+        invalid: Color,
+        /// A note under a setting.
+        note: Color,
+        /// The outline of an export rule's field.
+        rule_line: Color,
+        /// The list of placeholders that fit: how tall at most.
+        complete: f32,
+        /// The chosen placeholder in it.
+        complete_on: Color,
+        /// A placeholder in an export rule.
+        placeholder: Color,
+        /// The column of a table's buttons.
+        action: f32,
+        /// The line under the head of the table of material libraries.
+        head_line: Color,
+        /// A column of the Add libraries dialog.
+        library_cell: f32,
+        /// The dialog's lists: how tall.
+        library_body: f32,
+        /// The list on its left.
+        library_nav: f32,
+        /// Its table: how tall at most.
+        library_rows: f32,
+        /// Its band with the buttons.
+        library_foot: f32,
+        /// The chosen library.
+        library_on: Color,
+        /// The ring of a choice that is off.
+        radio_line: Color,
+    }
+}
+
+tokens! {
+    /// The panel over the view that sets up a print.
+    PrintLook {
+        /// The Print setup panel.
+        width: f32,
+        /// And how tall.
+        tall: f32,
+    }
+}
+
+tokens! {
+    /// The release settings, the numbering schemes and the workflow.
+    ReleaseLook {
+        /// A watermark's name and its field in the settings.
+        watermark: f32,
+        /// A note under a setting: how wide at most.
+        note: f32,
+        /// The form of a new revision scheme.
+        scheme: f32,
+        /// Its list of revisions: how tall.
+        scheme_preview: f32,
+        /// The list of revision schemes.
+        scheme_list: f32,
+        /// The field of the suffix.
+        suffix: f32,
+        /// The part of a display name before its field.
+        name_label: f32,
+        /// The field of a display name's part.
+        name_field: f32,
+        /// A field of a custom property.
+        property: f32,
+        /// The columns of a revision table's template: how tall at least.
+        columns: f32,
+        /// The drawing that explains a numbering scheme.
+        chart: f32,
+        /// The word over its prefix.
+        chart_prefix: f32,
+        /// The word over its least length.
+        chart_min: f32,
+        /// The word over its next number.
+        chart_next: f32,
+        /// The column of the version graph beside the versions to pick from.
+        version_cell: f32,
+        /// The line in it.
+        version_line: f32,
+        /// From the column's edge to the line.
+        version_line_left: f32,
+        /// From a row's edge to the line's end at the first and the last version.
+        version_line_end: f32,
+        /// The picture beside a document that was found.
+        found: f32,
+        /// The bar beside the chosen page of the company's settings.
+        nav_mark: f32,
+        /// The line beside the pages and around a property's form.
+        nav_line: Color,
+        /// The option under the pointer in a numbering scheme's lists.
+        option_on: Color,
+        /// A custom property under the pointer.
+        row_hover: Color,
+        /// Under the cross that closes the workflow.
+        close: Color,
+        /// The names of a Part Studio's configuration inputs in Add items.
+        config_name: f32,
+        /// Their fields.
+        config_field: f32,
+        /// The arrow that opens a Part Studio in Add items, and the one of an item with drawings.
+        arrow: f32,
+        /// The room of an item's picture in Add items.
+        studio_picture: f32,
+        /// The list to pick from in Add items.
+        picker: f32,
+        /// How tall Add items' two lists are.
+        picker_tall: f32,
+        /// How tall a candidate's comments are.
+        comments_tall: f32,
+        /// Beside an item of the candidate.
+        row_side: f32,
+        /// Beside the drawing of an item.
+        row_child: f32,
+        /// An item's picture.
+        picture: f32,
+        /// An item's Revision field.
+        revision: f32,
+        /// The menu beside Reject.
+        reject_menu: f32,
+        /// An item picked in Add items.
+        picked: Color,
+        /// The chosen draft.
+        chosen: Color,
+        /// The chip of an approver or observer.
+        person: Color,
+        /// A row of the footer's menus under the pointer.
+        menu_hover: Color,
+        /// The text of the footer's menus.
+        menu_text: Color,
+        /// The corner of an item or field that is new in the candidate.
+        new_mark: Color,
+        /// The link in an item's band.
+        link: Color,
+        /// The ? beside the required fields.
+        help: Color,
+        /// The edge of an item's band that stops the release.
+        danger_line: Color,
+        /// The line between Reject and its arrow.
+        reject_line: Color,
+        /// Submit while it can't be clicked.
+        submit_off: Color,
+        /// Reject while it can't be clicked.
+        reject_off: Color,
+    }
+}
+
 tokens! {
     /// What shows that something is loading or how far it is.
     ProgressLook {
@@ -984,6 +1518,8 @@ tokens! {
         bottom: f32,
         /// The widest a tooltip gets before its text wraps.
         width: f32,
+        /// The widest item whose tooltip stands under its middle; a wider one's stands by the pointer (0: all do).
+        owner: f32,
         shadow: Vec<ShadowLayer>,
     }
 }
@@ -1034,6 +1570,10 @@ tokens! {
         stripe: Color,
         /// The fill of a mark that shows where a dragged row goes.
         drop: Color,
+        /// A small toggle that is on.
+        picked: Color,
+        /// Over what can't be used for the moment.
+        veil: Color,
     }
 }
 
@@ -1045,6 +1585,8 @@ tokens! {
         selected: Color,
         /// Belongs to the selected item: the sketch of a selected extrude.
         related: Color,
+        /// The shade inside a button that is pressed in.
+        sunken: Color,
     }
 }
 
@@ -1092,6 +1634,8 @@ tokens! {
         heading: Color,
         /// A unit or a remark beside a value.
         unit: Color,
+        /// A sample of the text a sketch will hold.
+        sample: Color,
     }
 }
 
@@ -1120,6 +1664,14 @@ tokens! {
         axis_y: Color,
         /// The Z axis.
         axis_z: Color,
+        /// The "?" at the foot of a dialog or panel; the new look has one grey for all of them.
+        help: Color,
+        /// The same where Classic has a darker one.
+        help_strong: Color,
+        /// Where Classic has a lighter one.
+        help_soft: Color,
+        /// Where Classic has its lightest.
+        help_faint: Color,
     }
 }
 
@@ -1168,6 +1720,8 @@ tokens! {
         tick_off: Color,
         /// Around the drawing editor's rulers.
         ruler: Color,
+        /// Around the sample of a text.
+        sample: Color,
     }
 }
 
@@ -1177,6 +1731,8 @@ tokens! {
         hover: Color,
         pressed: Color,
         text: Color,
+        /// The card about an update: its main button under the pointer.
+        hover_dark: Color,
     }
 }
 
@@ -1234,6 +1790,8 @@ tokens! {
         title: f32,
         /// A page's heading.
         heading: f32,
+        /// What the widget library counts its own steps from.
+        library: f32,
     }
 }
 
@@ -1290,6 +1848,10 @@ tokens! {
         xl: f32,
         /// Round things.
         full: f32,
+        /// What the widget library rounds by itself.
+        library: f32,
+        /// Its larger corners.
+        library_lg: f32,
         /// Checkboxes, chips, badges.
         small: f32,
         /// Buttons, fields, rows.
@@ -1357,6 +1919,12 @@ tokens! {
         finder_list: f32,
         /// How wide a page of settings grows at most.
         page: f32,
+        /// The arrow's part of a split button in a table's cell.
+        caret_sm: f32,
+        /// The same beside a button of a panel.
+        caret_md: f32,
+        /// The same beside a page's button.
+        caret_lg: f32,
     }
 }
 
@@ -1389,6 +1957,16 @@ tokens! {
         large_width: f32,
         /// The picture of one part or tab in a dialog, how high.
         large_height: f32,
+        /// The picture of a tab in the card Ctrl+Tab opens, how wide.
+        tab_width: f32,
+        /// The picture of a tab in that card, how high.
+        tab_height: f32,
+        /// A part in a list of its configurations, a square.
+        part: f32,
+        /// The ring that marks a colour in the mixer's square.
+        mark: Color,
+        /// The frame that marks a hue in its strip.
+        band: Color,
     }
 }
 
@@ -1409,6 +1987,10 @@ tokens! {
         lg: f32,
         /// An icon by itself: help, calculate, more.
         xl: f32,
+        /// The dot in a table's sign that shows its fixed corner.
+        anchor_dot: f32,
+        /// The ring at the end of the line where a dragged row lands.
+        drop_end: f32,
     }
 }
 
@@ -1444,6 +2026,10 @@ tokens! {
         focus_ring: f32,
         /// Between the hover, pressed and selected shapes of neighbours; only drawn, their hit areas meet.
         item_gap: f32,
+        /// Under the tab in use of a dialog that is a page of its own.
+        border_chosen: f32,
+        /// The line through a colour that is off.
+        border_crossed: f32,
     }
 }
 
@@ -1505,6 +2091,7 @@ tokens! {
         callout: Callout,
         sketch_tool: SketchTool,
         other_ink: OtherInk,
+        sketch_label: SketchLabel,
         sketch_mark: SketchMarks,
         tile: Tiles,
     }
@@ -1526,6 +2113,22 @@ tokens! {
         ghost: Color,
         /// How it lies over a line or a point.
         mark: Mark,
+        /// Over a selected part, and over a selected surface.
+        body: Color,
+        /// Over a selected surface.
+        surface: Color,
+        /// The ring at the middle of the edge under the pointer.
+        edge_middle: Color,
+        /// A corner picked for a mate's dialog.
+        mate_pick: Color,
+        /// The edges of a part whose row is under the pointer.
+        previewed_edge: Color,
+        /// The same, behind other parts.
+        previewed_hidden: Color,
+        /// The edges of a lit part behind other parts.
+        hidden: Color,
+        /// The edges of a part's ghost.
+        ghost_edge: Color,
     }
 }
 
@@ -1553,6 +2156,8 @@ tokens! {
         dark_part_base: Color,
         /// How much of the part's own colour they take there.
         dark_part_share: f32,
+        /// The triangles of a mesh.
+        mesh: Color,
     }
 }
 
@@ -1665,6 +2270,12 @@ tokens! {
         selected: Color,
         /// A hole's callout.
         callout: Color,
+        /// One of a sketch that is only shown.
+        shown: Color,
+        /// The lines of a dimension of a shown sketch, under the pointer.
+        shown_hover: Color,
+        /// The box behind its value then.
+        shown_box: Color,
     }
 }
 
@@ -1676,6 +2287,24 @@ tokens! {
         quiet: Stroke,
         hovered: Stroke,
         dragged: Stroke,
+        /// The move triad with its rings and squares.
+        triad: Stroke,
+        triad_hovered: Stroke,
+        /// Transform's, with arrows and rings alone.
+        transform: Stroke,
+        transform_hovered: Stroke,
+        /// A rotation's ring, and the lines from its axis.
+        turn: Stroke,
+        /// The two-headed one along an edge (a flange's length).
+        tangent: Stroke,
+        tangent_hovered: Stroke,
+        tangent_dragged: Stroke,
+        /// Those that move and turn a section.
+        section: Stroke,
+        section_hovered: Stroke,
+        section_dragged: Stroke,
+        /// The arrow of the direction a draft is pulled in.
+        pull: Stroke,
     }
 }
 
@@ -1700,6 +2329,16 @@ tokens! {
         hover: Color,
         selected: Color,
         hover_on_selected: Color,
+        /// The inside of the points a mate connector can stand on.
+        point_paper: Color,
+        /// The dot of a selected origin.
+        origin: Color,
+        /// Its ring.
+        origin_ring: Color,
+        /// The dot of an origin picked for a mate's dialog.
+        origin_picked: Color,
+        /// Its ring.
+        origin_picked_ring: Color,
     }
 }
 
@@ -1760,6 +2399,14 @@ tokens! {
         error: Color,
         /// An annotation that has lost its reference.
         dangling: Color,
+        /// Behind the sign of a constraint in a drawing's sketch.
+        sign: Color,
+        /// The sign under the pointer.
+        sign_hover: Color,
+        /// The picked one.
+        sign_selected: Color,
+        /// One that can't hold.
+        sign_error: Color,
     }
 }
 
@@ -1779,6 +2426,58 @@ tokens! {
         ghost: Color,
         /// Its part of the result, laid over the shading.
         part: Color,
+        /// What two parts share.
+        overlap: Color,
+    }
+}
+
+tokens! {
+    /// Two versions side by side: the bar over them, the list of what differs and compared code.
+    ComparePage {
+        /// The two names in Classic's bar.
+        name: Color,
+        /// The mark of a feature that differs.
+        changed: Color,
+        /// Of one that only the target has.
+        added: Color,
+        /// The edge of the dot on a tab without differences.
+        dot_line: Color,
+        /// The base's row in lists, and a chosen feature's.
+        base_row: Color,
+        /// The target's row.
+        target_row: Color,
+        /// The units under a side's name.
+        units: Color,
+        /// A value's text.
+        value: Color,
+        /// The scroll bars of compared code.
+        thumb: Color,
+        /// Behind the line numbers of compared code.
+        code_gutter: Color,
+        /// The hatching where the other side has lines.
+        code_gap: Color,
+        /// A line that is taken out.
+        gone: Color,
+        /// The bar before it.
+        gone_bar: Color,
+        /// The part of it that differs.
+        gone_mark: Color,
+        /// A line that is put in.
+        new: Color,
+        /// The bar before it.
+        new_bar: Color,
+        /// The part of it that differs.
+        new_mark: Color,
+        /// The sign on a merge strategy's card: its width, and half its height.
+        strategy: f32,
+        /// The tick at a change the merge keeps.
+        kept: Color,
+        /// The mark at a tab that goes with the merge.
+        lost: Color,
+        /// The sign that says why a tab can't be merged.
+        why: Color,
+        /// The frame of a merge's notice.
+        notice_line: Color,
     }
 }
 
@@ -1801,6 +2500,34 @@ tokens! {
         hole: f32,
         /// The bar under Start: how thick it is.
         bar: f32,
+        /// The first workspace's line and dots.
+        lane_1: Color,
+        /// The second's; after the sixth they start again.
+        lane_2: Color,
+        /// The third's.
+        lane_3: Color,
+        /// The fourth's.
+        lane_4: Color,
+        /// The fifth's.
+        lane_5: Color,
+        /// The sixth's.
+        lane_6: Color,
+        /// The triangle of a release: half its width.
+        release: f32,
+        /// The line down from Start.
+        stem: f32,
+        /// The bar under it: half its width.
+        foot: f32,
+        /// The chosen row.
+        row_on: Color,
+        /// The row under the pointer.
+        row_hover: Color,
+        /// The badge of a release that waits to be approved.
+        pending: Color,
+        /// Of one that is out.
+        released: Color,
+        /// An item of a version's properties under the pointer.
+        item_hover: Color,
     }
 }
 
@@ -1877,6 +2604,8 @@ tokens! {
         seventh: Color,
         /// The eighth part.
         eighth: Color,
+        /// The parts while their overlap is shown.
+        neutral: Color,
     }
 }
 
@@ -1962,6 +2691,44 @@ tokens! {
 }
 
 tokens! {
+    /// The values and small signs a sketch shows in the view.
+    SketchLabel {
+        /// The line from a constraint's tile to what it belongs to.
+        leader: Color,
+        /// The ƒx before a value that is a variable.
+        variable: Color,
+        /// The ƒ before one that is an expression.
+        expression: Color,
+        /// Under a pattern's value at rest.
+        rest: Color,
+        /// A used curve's mark.
+        used_hover: Color,
+        used_selected: Color,
+        /// The sign of the constraint a click would make, by the pointer.
+        snap: Color,
+        snap_ink: Color,
+        /// The same for a point on a curve.
+        badge: Color,
+        /// The bar on both sides of its square.
+        badge_line: Color,
+        /// Its square.
+        badge_edge: Color,
+        /// In the middle of its square.
+        badge_core: Color,
+        /// Around the grip of a conic's slider.
+        slider_edge: Color,
+        /// A polygon's diameter.
+        readout: Tile,
+        /// A dimension's value, and a pattern's.
+        hover: Tile,
+        selected: Tile,
+        conflict: Tile,
+        /// Offset's distance under the pointer.
+        offset: Tile,
+    }
+}
+
+tokens! {
     /// The sizes an open sketch is drawn with, in logical px. Its curves' own width is the user's (Graphics preferences).
     SketchMarks {
         /// Dimensions, guides, the frame.
@@ -2000,6 +2767,310 @@ tokens! { TileStates { idle: Tile, hover: Tile, selected: Tile } }
 tokens! {
     /// `edge` transparent: no border.
     Tile { fill: Color, ink: Color, edge: Color }
+}
+
+tokens! {
+    /// What only a drawing's panels and dialogs have.
+    DrawingLook {
+        /// Between the settings of a hatch.
+        rule: Color,
+        /// Over the foot of the line styles.
+        row_rule: Color,
+        /// Behind the foot of the line styles.
+        foot: Color,
+        /// Around the field that takes what is picked next.
+        picks_line: Color,
+        /// Behind the field that takes a table's views.
+        picks_fill: Color,
+        /// Behind a view that a callout names.
+        picked: Color,
+        /// The line under a panel's first field, and the sheets' own marks.
+        focus: Color,
+        /// The line under a field of the drawing's properties that is typed in.
+        focus_line: Color,
+        /// A link to what a view shows.
+        link: Color,
+        /// Behind a field whose value is gone.
+        missing: Color,
+        /// Behind a button that turns something round, when it has.
+        turned: Color,
+        /// The lines that follow the pointer while a view is placed.
+        guide: Color,
+        /// The cross where a view can't go.
+        banned: Color,
+        /// Around a panel's tool that is in use.
+        tool_line: Color,
+        /// Around a field of the table dialog.
+        field_line: Color,
+        /// A sheet's row that is selected.
+        sheet_selected: Color,
+        /// The same row under the pointer.
+        sheet_selected_hover: Color,
+        /// Any other row under the pointer.
+        sheet_hover: Color,
+        /// The rows of the sheet that is open.
+        sheet_tinted: Color,
+        /// Under each of these rows.
+        sheet_line: Color,
+        /// Behind a sheet's name beside the pointer.
+        sheet_tip: Color,
+        /// Beside the tree of sheets and under its tabs.
+        tree_strip: Color,
+        /// The edge of a panel towards the sheet.
+        edge: Color,
+        /// The button that takes a new name.
+        rename_ok: Color,
+        /// Behind selected text on the sheet.
+        text_selected: Color,
+        /// Behind a value in the text on the sheet.
+        text_value: Color,
+        /// What is typed on the sheet.
+        text_ink: Color,
+        /// Around text that is typed on the sheet.
+        text_line: Color,
+        /// Around an angle that is typed on the sheet.
+        angle_line: Color,
+        /// Behind the name of what a value on the sheet comes from.
+        tip: Color,
+        /// Typed into a field over the sheet.
+        field_ink: Color,
+        /// The drawing's own black, where a colour is picked.
+        swatch_black: Color,
+        /// Around the picture of a table's direction.
+        tile_line: Color,
+        /// Around the chosen one.
+        tile_line_on: Color,
+        /// Around the palette's search field that is typed in.
+        search_focus: Color,
+        /// The glow round that field.
+        search_glow: Vec<ShadowLayer>,
+        /// Around the palette's search field.
+        search_line: Color,
+        /// Behind the letters that a search found.
+        found: Color,
+        /// Behind a symbol's name.
+        symbol_name: Color,
+        /// Under the grip of the palette.
+        grip_rule: Color,
+        /// The sign of a value that fits.
+        all_good: Color,
+        /// The sign of one that doesn't.
+        not_good: Color,
+        /// A button that has nothing to do.
+        go_off: Color,
+        /// Behind a remark over a panel.
+        remark: Color,
+        /// Around that remark.
+        remark_line: Color,
+        /// Behind a small bar of tools, and beside a dialog's tab.
+        bar: Color,
+        /// Around an open list of lines.
+        list_line: Color,
+        /// Around the search of the Create Drawing dialog.
+        chooser_focus: Color,
+        /// The arrow of that dialog's list.
+        caret: Color,
+        /// The same when the list has the keys.
+        caret_on: Color,
+        /// Over the dialog's tab that is open.
+        tab_top: Color,
+        /// Behind a detail's shape that can't be changed, the chosen one.
+        shape_on: Color,
+        /// Around it.
+        shape_on_line: Color,
+        /// Behind the others.
+        shape_off: Color,
+        /// Around the others.
+        shape_off_line: Color,
+        /// A shape under the pointer.
+        shape_hover: Color,
+        /// The name of a tab that can't be opened.
+        tab_off: Color,
+        /// Under a label that is empty.
+        invalid_line: Color,
+        /// What is wrong with a datum target.
+        invalid_text: Color,
+        /// The small icons beside a datum target's settings.
+        icon: Color,
+        /// The ones that can't be used.
+        icon_off: Color,
+        /// Behind the button that turns a pattern round.
+        toggle: Color,
+        /// The same when it is turned.
+        toggle_on: Color,
+        /// The same when it can't be.
+        toggle_off: Color,
+        /// Over the names of a configuration's studio.
+        pair_rule: Color,
+        /// The hint in an empty tolerance field.
+        hint: Color,
+        /// Around the pictures of a thread.
+        thread_line: Color,
+        /// An arrowhead under the pointer.
+        arrow_hover: Color,
+        /// The arrow of the arrowheads' list.
+        arrow_caret: Color,
+        /// Behind the name of a group of properties.
+        heading: Color,
+        /// Between the tabs beside a panel.
+        side_tab_line: Color,
+        /// Behind these tabs.
+        side_tab: Color,
+        /// One of them under the pointer.
+        side_tab_hover: Color,
+        /// Around a picture that can be chosen.
+        choice_line: Color,
+        /// Around the chosen picture.
+        choice_line_on: Color,
+        /// The arrow of a list in the drawing's properties.
+        list_caret: Color,
+        /// Around a tool's help card.
+        help_line: Color,
+        /// Under its title.
+        help_rule: Color,
+        /// Behind a field of the inspection table.
+        number_field: Color,
+        /// Around a corner where a revision table can stand.
+        anchor_line: Color,
+        /// Behind the chosen one.
+        anchor_on: Color,
+        /// The table in it.
+        anchor_dot: Color,
+        /// Around the part of a note's ruler that the note takes, and its grips.
+        ruler_line: Color,
+        /// The marks of the ruler.
+        ruler_tick: Color,
+        /// Around its grips.
+        ruler_grip: Color,
+        /// Between the cells of the inspection items.
+        grid_line: Color,
+        /// An inspection item that is selected.
+        row_on: Color,
+        /// Behind the tool in use.
+        tool_on: Color,
+        /// Behind a number that can't be.
+        invalid: Color,
+        /// What an unreleased sheet says across itself.
+        watermark: Color,
+        /// The ground of an imported model space.
+        model_space: Color,
+        /// The same as other programs show it.
+        model_space_dark: Color,
+        /// The rows of a selected table on the sheet.
+        table_rows: Color,
+        /// Its header.
+        table_header: Color,
+        /// The row or column under the pointer.
+        table_lit: Color,
+        /// The arrow beside a tool of the drawing toolbar that opens its menu.
+        tool_caret: Color,
+    }
+}
+
+tokens! {
+    /// What only a Part Studio's panels, dialogs and tools have.
+    PartStudioLook {
+        /// Round the list of features while they are worked out again.
+        regen_line: Color,
+        /// Behind the box of a configuration's value that is on or off.
+        config_check: Color,
+        /// The part's name over its configurations.
+        config_name: Color,
+        /// The row and the column of the inspected value under the pointer.
+        inspected: Color,
+        /// The chosen way to select in Create selection's list.
+        criterion: Color,
+        /// Its buttons under the pointer.
+        criterion_button: Color,
+        /// Behind a feature in the list of what depends on what.
+        dependency: Color,
+        /// Behind the tools the S key brings to the pointer.
+        quick_fill: Color,
+        /// The version a table is taken from.
+        version_picked: Color,
+        /// Behind the small picture of a part to insert.
+        thumb: Color,
+        /// The dot beside a context that has an update.
+        stale: Color,
+        /// The scroll bar under the table of bends.
+        scroll_thumb: Color,
+        /// Between a list of picks and what stands under it.
+        field_rule: Color,
+        /// CLEAR under a list of picks.
+        clear: Color,
+        /// A kind of tolerance that is shown.
+        tolerance_on: Color,
+        /// Around it.
+        tolerance_on_line: Color,
+        /// The box of an export's choice that can't be used.
+        check_off: Color,
+        /// Around it.
+        check_off_line: Color,
+        /// Around one that can.
+        check_line: Color,
+        /// Over an export's field that can't be used.
+        field_veil: Color,
+        /// A face of the assembly around the part that the feature uses.
+        context_ref: Color,
+        /// Around it.
+        context_ref_line: Color,
+        /// A selected face of the assembly around the part.
+        context_selected: Color,
+        /// Where a part stood that Transform moves.
+        ghost: Color,
+        /// A flattened surface.
+        sheet: Color,
+        /// Where flattening it presses it together.
+        compression: Color,
+        /// Where flattening it stretches it.
+        tension: Color,
+        /// The dark squares over a surface that show how it is stretched.
+        checker_dark: Color,
+        /// The light ones.
+        checker_light: Color,
+        /// Behind the word that marks a release in progress in a list of uses.
+        in_progress: Color,
+        /// The cut end of a part that Edit body shows open.
+        cut_cap: Color,
+        /// A selected bend in the flat view.
+        flat_bend: Color,
+        /// Under the head of the lists of custom tables.
+        custom_line: Color,
+    }
+}
+
+tokens! {
+    /// What only an assembly's panels have.
+    AssemblyLook {
+        /// Behind a part number beside a name.
+        number: Color,
+        /// Behind the small cross that empties a field.
+        clear: Color,
+        /// Behind a value beside the pointer.
+        value_tag: Color,
+        /// Behind every second row of a list.
+        stripe: Color,
+        /// The outline of what a mate's limits reach.
+        manipulator: Color,
+        /// The dot in a small box of the flyout that is on.
+        dot: Color,
+        /// Behind the button that finds a fastener's size, when on.
+        auto_size: Color,
+        /// The arrows of the fasteners' scrollbar.
+        scroll_arrow: Color,
+        /// Its thumb.
+        scroll_thumb: Color,
+        /// The name of a hidden mate that failed.
+        failed_hidden: Color,
+        /// Behind a row that belongs to what is hovered.
+        related: Color,
+        /// X beside a centre of mass.
+        axis_x: Color,
+        /// Y beside it.
+        axis_y: Color,
+        /// Z beside it.
+        axis_z: Color,
+    }
 }
 
 macro_rules! bridge {

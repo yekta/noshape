@@ -43,28 +43,31 @@ pub struct GraphicsPrefs {
     pub construction: [f32; 4],
 }
 
+/// What the preferences start with.
+pub const DEFAULTS: GraphicsPrefs = GraphicsPrefs {
+    ambient_occlusion: 0.375,
+    ground_shadow: 1.0,
+    soft_light: 1.0,
+    fov_deg: 45.0,
+    line_width: 1.0,
+    shininess: 0.03,
+    specular: 0x999999,
+    section_interference: 0xdc0000,
+    phantom_width: 0.5,
+    phantom_color: 0x232323,
+    mesh_line_width: 0.3,
+    sketch_line_width: 2.0,
+    sketch_constrained: 0x000000,
+    sketch_under: 0x0000d0,
+    sketch_under_occluded: 0x4040ff,
+    inactive_line_width: 1.0,
+    inactive_color: 0x999999,
+    construction: [4.0, 6.0, 30.0, 6.0],
+};
+
 impl Default for GraphicsPrefs {
     fn default() -> Self {
-        Self {
-            ambient_occlusion: 0.375,
-            ground_shadow: 1.0,
-            soft_light: 1.0,
-            fov_deg: 45.0,
-            line_width: 1.0,
-            shininess: 0.03,
-            specular: 0x999999,
-            section_interference: 0xdc0000,
-            phantom_width: 0.5,
-            phantom_color: 0x232323,
-            mesh_line_width: 0.3,
-            sketch_line_width: 2.0,
-            sketch_constrained: 0x000000,
-            sketch_under: 0x0000d0,
-            sketch_under_occluded: 0x4040ff,
-            inactive_line_width: 1.0,
-            inactive_color: 0x999999,
-            construction: [4.0, 6.0, 30.0, 6.0],
-        }
+        DEFAULTS
     }
 }
 

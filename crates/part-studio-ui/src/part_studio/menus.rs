@@ -2156,7 +2156,7 @@ impl PartStudioView {
                     cx.notify();
                 }))
         };
-        let help = || crate::ui::help_mark(0xaaaaaa);
+        let help = || crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa));
         // Onshape's selection box: `#def1fb` with a 1 px `#1651b0` border when
         // active, the caption small on top once something is listed.
         // `invalid`: entries in red (live: parts without a material).

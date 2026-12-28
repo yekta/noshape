@@ -34,11 +34,14 @@ fill = \"#e0a03a\"
   name them too, as Sand does.
 - **The whole mood**: the greys of the palette. Panels, lines, texts and icons all refer to them, so eleven lines change every screen.
 - **Corners**: the five steps `radius.xs` to `radius.xl`. A menu around rounded items gets their corner and the room around them.
+  No item is rounder than `radius.md`, however high it is.
 - **Text**: `font.ui`, `font.mono` and the steps of `font.size`.
 - **How roomy it is**: `size.md` is every button, field, menu item and row, `size.sm` the small ones; `space` is the room between them.
 - **The 3D view**: `view3d.background`, `view3d.highlight` (hovered and selected), `view3d.sketch`, `view3d.plane`, `view3d.light`.
-- **One screen only**: the sections further down, such as `menu`, `form` (the dialogs of features), `shell` (toolbar, tabs, side bars),
-  `start` (the Documents page) or `dimension`. Name these last: they refer to the keys above and follow them.
+  A sketch colour someone picked in \"Graphics preferences\" wins over the theme's.
+- **One screen only**: the sections further down, such as `menu`, `form` (the dialogs of features), `modal` (the other dialogs),
+  `shell` (toolbar, tabs, side bars), `start` (the Documents page), `typing` (text fields, the code editor,
+  scroll bars) or `dimension`. Name these last: they refer to the keys above and follow them.
 
 ## How values are written
 

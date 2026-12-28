@@ -279,7 +279,7 @@ pub fn view_cube<V: 'static>(menu: AnyElement, hooks: CubeHooks<V>, viewport: DV
         )
         // Occludes the viewport: its click would take the focus back from the
         // just-opened menu, and Esc would no longer close it.
-        .child(div().absolute().left(px(106.)).top(px(128.)).occlude().child(menu))
+        .child(div().absolute().left(noshape_ui::spaced(106.)).top(noshape_ui::spaced(128.)).occlude().child(menu))
         .into_any_element()
 }
 

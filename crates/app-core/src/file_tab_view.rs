@@ -195,7 +195,8 @@ fn csv_rows(text: &str) -> Vec<Vec<String>> {
 /// A JSON line's colours (Ace's: strings and keys blue, numbers and
 /// true / false / null dark blue).
 fn json_highlights(line: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
-    let colour = |c: u32| HighlightStyle { color: Some(gpui_kit::rgb(c).into()), ..Default::default() };
+    let look = &noshape_ui::t().preview;
+    let colour = |c: noshape_theme::Color| HighlightStyle { color: Some(noshape_ui::paint(c)), ..Default::default() };
     let b = line.as_bytes();
     let (mut out, mut i) = (Vec::new(), 0);
     while i < b.len() {
@@ -207,20 +208,20 @@ fn json_highlights(line: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> 
                     i += if b[i] == b'\\' { 2 } else { 1 };
                 }
                 i = (i + 1).min(b.len());
-                out.push((start..i, colour(0x1a1aa6)));
+                out.push((start..i, colour(look.name)));
             }
             b'-' | b'0'..=b'9' => {
                 while i < b.len() && matches!(b[i], b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9') {
                     i += 1;
                 }
-                out.push((start..i, colour(0x0000cd)));
+                out.push((start..i, colour(look.value)));
             }
             b't' | b'f' | b'n' => {
                 while i < b.len() && b[i].is_ascii_alphabetic() {
                     i += 1;
                 }
                 if matches!(&line[start..i], "true" | "false" | "null") {
-                    out.push((start..i, colour(0x0000cd)));
+                    out.push((start..i, colour(look.value)));
                 }
             }
             _ => i += 1,
@@ -280,12 +281,8 @@ impl FileTabView {
     /// The PDF viewer's page ground, bar, page box, line, hovered button and picked page, and the ink on them: Chrome's,
     /// or the theme's.
     fn pdf_colours() -> [Hsla; 7] {
-        if !noshape_ui::floating() {
-            let [ground, bar, field, line, hovered, picked] = [0x282828, 0x3c3c3c, 0x191919, 0x6b6b6b, 0x505050, 0x8ab4f8].map(|c| gpui_kit::rgb(c).into());
-            return [ground, bar, field, line, hovered, picked, gpui_kit::rgb_static(0xffffff).into()];
-        }
-        let t = noshape_ui::t();
-        [t.surface.app, t.surface.panel, t.surface.control, t.border.subtle, t.state.hover, t.accent.fill, t.text.primary].map(noshape_ui::paint)
+        let look = &noshape_ui::t().preview;
+        [look.ground, look.bar, look.field, look.line, look.hover, look.picked, look.text].map(noshape_ui::paint)
     }
 
     /// A PDF as Chrome's viewer shows it in live's tab (dark theme): a bar
@@ -294,6 +291,7 @@ impl FileTabView {
     /// it); the pages one under the other.
     fn pdf_view(&self, f: &FileTab, pages: &Option<Result<PdfPages, String>>, cx: &mut Context<Self>) -> AnyElement {
         let [ground, bar_fill, box_fill, line, hovered, picked, ink] = Self::pdf_colours();
+        let page_w = noshape_ui::t().preview.page;
         let body = || div().flex_1().min_h_0().bg(ground);
         let note = |t: String| body().flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(ink).child(t).into_any_element();
         let pdf = match pages {
@@ -312,30 +310,30 @@ impl FileTabView {
         let top = -f32::from(self.pdf_scroll.offset().y);
         let current = self.pdf_jump.unwrap_or_else(|| tops.iter().zip(&pdf.pages).position(|(t, (_, s))| t + s[1] * px_per_pt + gap > top + 1.0).unwrap_or(0));
         let title = f.file_name.rsplit_once('.').map_or(f.file_name.clone(), |(t, _)| t.to_string());
-        let round = |id: &'static str| div().id(id).size(noshape_ui::item_height(32.)).flex().items_center().justify_center().rounded(noshape_ui::round()).cursor_pointer().hover(move |d| d.bg(hovered));
+        let round = |id: &'static str| div().id(id).size(noshape_ui::item_height(32.)).flex().items_center().justify_center().rounded(if noshape_ui::floating() { px(noshape_ui::t().radius.control) } else { noshape_ui::round() }).cursor_pointer().hover(move |d| d.bg(hovered));
         let zoom_button = |id: &'static str, label: &'static str, step: isize| {
-            round(id).text_size(noshape_ui::text_step(20.)).child(label).on_click(cx.listener(move |v, _, _, cx| {
+            round(id).text_size(noshape_ui::text_step(20.)).child(crate::ui::written_sign(label, ink)).on_click(cx.listener(move |v, _, _, cx| {
                 v.pdf_zoom = v.pdf_zoom.saturating_add_signed(step).min(PDF_ZOOMS.len() - 1);
                 cx.notify();
             }))
         };
         let field = |t: String| div().px(noshape_ui::spaced(6.)).py(noshape_ui::spaced(2.)).rounded(px(if noshape_ui::floating() { noshape_ui::t().radius.control } else { 0. })).bg(box_fill).child(t);
         let bar = h_flex()
-            .h(px(56.))
+            .h(noshape_ui::text_line(56.))
             .flex_none()
             .px(noshape_ui::spaced(16.))
             .gap(noshape_ui::spaced(10.))
             .bg(bar_fill)
             .text_color(ink)
             .text_size(noshape_ui::text_step(14.))
-            .child(round("pdf-thumbnails").text_size(noshape_ui::text_step(18.)).child("☰").on_click(cx.listener(|v, _, _, cx| {
+            .child(round("pdf-thumbnails").text_size(noshape_ui::text_step(18.)).child(crate::ui::written_sign("☰", ink)).on_click(cx.listener(|v, _, _, cx| {
                 v.pdf_thumbnails = !v.pdf_thumbnails;
                 cx.notify();
             })))
             .child(div().flex_1().min_w_0().truncate().font_weight(noshape_ui::medium()).child(crate::ui::user_text(title)))
             .child(field(format!("{}", current + 1)))
             .child(format!("/  {}", pdf.total))
-            .child(div().w(noshape_ui::hairline()).h(px(24.)).mx(noshape_ui::spaced(6.)).bg(line))
+            .child(div().w(noshape_ui::hairline()).h(noshape_ui::text_line(24.)).mx(noshape_ui::spaced(6.)).bg(line))
             .child(zoom_button("pdf-zoom-out", "−", -1))
             .child(field(format!("{}%", (zoom * 100.0).round())))
             .child(zoom_button("pdf-zoom-in", "+", 1))
@@ -348,8 +346,8 @@ impl FileTabView {
                 .h_full()
                 .overflow_y_scroll()
                 .border_r_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0x5f6368)))
-                .child(v_flex().items_center().gap(noshape_ui::spaced(16.)).py(noshape_ui::spaced(18.)).children(pdf.pages.iter().enumerate().map(|(k, (i, s))| {
+                .border_color(noshape_ui::role::preview_side())
+                .child(v_flex().joined().items_center().gap(noshape_ui::spaced(16.)).py(noshape_ui::spaced(18.)).children(pdf.pages.iter().enumerate().map(|(k, (i, s))| {
                     let y = tops[k];
                     v_flex()
                         .id(("pdf-thumbnail", k))
@@ -358,7 +356,7 @@ impl FileTabView {
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(13.))
                         .text_color(ink)
-                        .child(div().p(noshape_ui::spaced(4.)).when(k == current, |d| d.bg(picked)).child(img(i.clone()).flex_none().w(px(112.)).h(px(112. * s[1] / s[0].max(1.)))))
+                        .child(div().p(noshape_ui::spaced(4.)).when(k == current, |d| d.bg(picked)).child(img(i.clone()).flex_none().w(px(page_w)).h(px(page_w * s[1] / s[0].max(1.)))))
                         .child((k + 1).to_string())
                         .on_click(cx.listener(move |v, _, _, cx| {
                             v.pdf_scroll.set_offset(point(px(0.), px(-(y - gap))));
@@ -480,10 +478,10 @@ impl Render for FileTabView {
         if !matches!(*preview, Preview::Card) {
             // A viewable file fills the tab, no bar (live: Download and
             // Update… are in the tab's menu).
-            let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff))).font_family(noshape_ui::mono("Inconsolata")).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)));
+            let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(noshape_ui::role::preview_paper())).font_family(noshape_ui::mono("Inconsolata")).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::preview_ink());
             let page = match &*preview {
                 // At its size from the top left, on white (live).
-                Preview::Image(image) => div().id("file-image").size_full().overflow_scroll().bg(gpui_kit::rgb_static(0xffffff)).child(img(image.clone()).flex_none()).into_any_element(),
+                Preview::Image(image) => div().id("file-image").size_full().overflow_scroll().bg(noshape_ui::role::preview_paper()).child(img(image.clone()).flex_none()).into_any_element(),
                 Preview::Pages(pages) => return self.pdf_view(&f, pages, cx),
                 // The browser's plain-text view (live, Markdown too): monospace, wrapped.
                 Preview::Text(text) => mono(div().id("file-text"))
@@ -520,7 +518,7 @@ impl Render for FileTabView {
                         .id("file-table")
                         .size_full()
                         .overflow_scroll()
-                        .bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff)))
+                        .bg(noshape_ui::sheet(noshape_ui::role::preview_paper()))
                         .child(
                             v_flex()
                                 .w(px(num_w + widths.iter().sum::<f32>() + 1.))
@@ -528,7 +526,7 @@ impl Render for FileTabView {
                                 .border_t_1()
                                 .border_color(border)
                                 .text_size(noshape_ui::text_step(13.))
-                                .text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)))
+                                .text_color(noshape_ui::role::preview_ink())
                                 .child(h_flex().bg(head).child(cell(num_w)).children(widths.iter().enumerate().map(|(c, w)| cell(*w).justify_center().child((c + 1).to_string()))))
                                 .children(rows.iter().enumerate().map(|(i, r)| {
                                     h_flex().child(cell(num_w).bg(head).justify_center().child((i + 1).to_string())).children(widths.iter().enumerate().map(|(c, w)| cell(*w).child(crate::ui::user_text(r.get(c).cloned().unwrap_or_default()))))
@@ -553,6 +551,7 @@ impl Render for FileTabView {
                     .w(noshape_ui::length::pane())
                     .py(noshape_ui::spaced(36.))
                     .px(noshape_ui::spaced(20.))
+                    .joined()
                     .gap(noshape_ui::spaced(10.))
                     .items_center()
                     .bg(crate::theme::p().panel)
@@ -685,7 +684,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     }
                 })
         };
-        let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
+        let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
         let mut list = v_flex().id("pick-file-list").flex_1().min_h_0().overflow_y_scroll();
         let row = |id: SharedString| h_flex().id(id).h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())));
         let files: Vec<(TabId, String, FileTab)> = if other {
@@ -693,7 +692,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 // An opened other document: ‹ back, then its files.
                 Some((name, files)) => {
                     let (back, search) = (state.clone(), search.clone());
-                    list = list.child(row("pick-back".into()).child(div().child("‹")).child(div().flex_1().truncate().font_weight(noshape_ui::semibold()).child(crate::ui::user_text(name.clone()))).on_click(move |_, window, cx| {
+                    list = list.child(row("pick-back".into()).child(div().child(crate::ui::written_arrow("‹"))).child(div().flex_1().truncate().font_weight(noshape_ui::semibold()).child(crate::ui::user_text(name.clone()))).on_click(move |_, window, cx| {
                         search.update(cx, |s, cx| s.set_value("", window, cx));
                         back.update(cx, |s, cx| {
                             s.opened = None;
@@ -794,7 +793,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .flex_none()
             .pl(noshape_ui::spaced(6.))
             .pr(noshape_ui::spaced(6.))
-            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
+            .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()))
             .map(noshape_ui::list_header)
             .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(pal.text).child(title))
             .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(noshape_ui::length::glyph_md()))))));
@@ -811,18 +810,18 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         if !flyout {
             crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": title, "text": texts }));
         }
-        let document_row = h_flex().h(noshape_ui::lg(40.)).flex_none().px(px(noshape_ui::side_room(6.))).child(
+        let document_row = h_flex().h(noshape_ui::lg(40.)).flex_none().px(px(noshape_ui::side_room(6.))).map(noshape_ui::document_row).child(
             v_flex()
                 .flex_1()
                 .min_w_0()
                 .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
-                .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
+                .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
         );
-        let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(13.)), cx));
+        let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::line_room(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(13.)), cx));
         dialog
             .w(noshape_ui::length::pane())
-            .margin_left(px(290.))
-            .margin_top(px(78.))
+            .margin_left(px(noshape_ui::t().modal.flyout_left))
+            .margin_top(px(noshape_ui::t().modal.flyout_top))
             .overlay(false)
             .close_button(false)
             .p_0()
@@ -834,7 +833,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .map(noshape_ui::page_dialog)
             .child(
                 v_flex()
-                    .h(px(584.))
+                    .h(noshape_ui::text_line(584.))
                     .child(header)
                     .child(tabs)
                     .when(!other, |d| d.child(document_row))
@@ -847,7 +846,8 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .flex_none()
                             .px(px(noshape_ui::side_room(6.)))
                             .gap(noshape_ui::spaced(6.))
-                            .map(|d| noshape_ui::line_above(d, noshape_ui::role::surface_band()))
+                            .border_t_1()
+                            .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
                             .text_size(noshape_ui::text_step(13.))
                             .text_color(pal.text)
                             .cursor_pointer()

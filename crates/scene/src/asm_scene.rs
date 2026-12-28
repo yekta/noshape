@@ -4,7 +4,7 @@
 //! re-uploads geometry. Pick ids map back to (instance path, reference).
 
 use std::hash::{Hash as _, Hasher as _};
-use crate::builder::{PickKind, MESH_LINE_COLOR};
+use crate::builder::PickKind;
 use crate::palette as theme;
 use crate::view_look::{self, Handle};
 use glam::{DMat4, DVec3, Mat4};
@@ -348,7 +348,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         // Isolate's knob at the far left: the others aren't drawn (live asm/isolate-1122 ps-01-off-0).
         let gone = dimmed && !ghost && color[3] <= 0.0;
         let front = opts.front_internal && opts.isolate.is_some() && !dimmed && !sketch;
-        let edge_color = if sketch { theme::linear(theme::view().sketch.inactive) } else if previewed { view_look::hovered_line(theme::lin(0xf7c171)) } else { view_look::edge(color) };
+        let edge_color = if sketch { theme::linear(theme::view().sketch.inactive) } else if previewed { theme::linear(theme::view().highlight.previewed_edge) } else { view_look::edge(color) };
         let mut finest_cached = None;
         for (li, mesh) in levels.iter().enumerate() {
             let is_finest = li + 1 == levels.len();
@@ -405,7 +405,8 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color([e[0], e[1], e[2], 0.08]).with_transform(t).unpickable().hidden_only().layer(1));
             }
             if opts.xray_tops.contains(&o.top()) {
-                let [r, g, b, _] = view_look::hovered(theme::rgb8(if previewed { 0xdcb971 } else { 0xffc04c }));
+                let lit = &theme::view().highlight;
+                let [r, g, b, _] = if previewed { lit.previewed_hidden } else { lit.hidden }.rgb8();
                 let hidden = u32::from_be_bytes([0, r, g, b]);
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color(theme::lin(hidden)).with_transform(t).unpickable().hidden_only().see_through_self().layer(1));
             }
@@ -472,7 +473,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 }
                 // A mesh part's triangle lines, as in the Part Studio (not in plain Shaded).
                 if let Some(lines) = cached.mesh_lines.clone().filter(|_| mode != DisplayMode::Shaded) {
-                    scene.instances.push(Instance::new(Drawable::Lines(lines)).with_color(view_look::mark_line(theme::lin(MESH_LINE_COLOR), theme::view().edge.shaded)).with_transform(t).unpickable().layer(1));
+                    scene.instances.push(Instance::new(Drawable::Lines(lines)).with_color(theme::linear(theme::view().edge.mesh)).with_transform(t).unpickable().layer(1));
                 }
             }
             if levels.len() > 1 {
@@ -863,7 +864,7 @@ pub fn ghost_hidden(scene: &mut Scene, result: &AssemblyResult, top: noshape_mod
         for e in &o.mesh.edges {
             for w in e.windows(2) {
                 let [a, b] = [w[0], w[1]].map(|p| t.transform_point3(glam::Vec3::from(p)).into());
-                lines.segments.push(LineSegment { a, b, color: view_look::lit(theme::rgb8(0xffc04c)), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a, b, color: theme::view().highlight.ghost_edge.rgb8(), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
             }
         }
     }
@@ -1248,15 +1249,13 @@ pub enum OriginLook {
 
 impl OriginLook {
     fn disc_ring(self) -> ([u8; 4], [u8; 4]) {
-        let point = &theme::view().point;
-        let (hover, selected) = (&point.hover, &point.selected);
+        let (hover, mate) = (&theme::view().point.hover, &theme::view().mate);
         let (disc, ring) = match self {
-            OriginLook::Hovered => (hover.disc.hex(), hover.ring.hex()),
-            _ if view_look::new_look() => (selected.disc.hex(), selected.ring.hex()),
-            OriginLook::Selected => (0xffac12, 0xb2780c),
-            OriginLook::Picked => (0xffc417, 0xb2890e),
+            OriginLook::Hovered => (hover.disc, hover.ring),
+            OriginLook::Selected => (mate.origin, mate.origin_ring),
+            OriginLook::Picked => (mate.origin_picked, mate.origin_picked_ring),
         };
-        (theme::rgb8(disc), theme::rgb8(ring))
+        (disc.rgb8(), ring.rgb8())
     }
 }
 
@@ -1270,7 +1269,7 @@ fn push_triad(lines: &mut LineData, f: &Frame, size: f64, width: f32, pick: u32,
 }
 
 pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights, up: &Uploader) -> Scene {
-    let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow };
+    let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow, desk: built.scene.desk };
     for top in &h.accent_tops {
         for &id in built.picks.faces_of(*top) {
             scene.add_flag(id, state::ACCENT);
@@ -1329,7 +1328,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     let sel = theme::linear(theme::view().highlight.selected);
     let hov = theme::linear(theme::view().highlight.hover);
     // A mate dialog's picked corner (live asm-hover-matrix-1128 s3b: #fbc116).
-    let picked = if view_look::new_look() { sel } else { theme::lin(0xfbc116) };
+    let picked = theme::linear(theme::view().highlight.mate_pick);
     let mark = |path: &InstancePath, r: &Reference, flag: u32, scene: &mut Scene, pts: &mut PointData, sel_pts: &mut PointData| {
         for id in built.picks.ids_for(path, r) {
             scene.add_flag(id, flag);
@@ -1530,7 +1529,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     // The interfering material, red, drawn after the see-through parts
     // (its faces are coplanar with theirs; live assembly/736).
     for m in &h.red_meshes {
-        scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color(view_look::mark_line(theme::lin(0xc71010), theme::view().error.line)).over_transparent().unpickable().layer(19));
+        scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color(theme::linear(theme::view().error.overlap)).over_transparent().unpickable().layer(19));
     }
     // Pickable overlays: origin, assembly mate connectors, manipulator.
     let mut ol = LineData::default();

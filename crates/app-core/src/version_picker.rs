@@ -17,7 +17,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
     let on_pick: Pick = std::rc::Rc::new(on_pick);
     let legend = |icon: &str, text: &'static str| h_flex().gap(noshape_ui::spaced(4.)).child(crate::assets::icon(icon, 14., cx)).child(text);
     let header = h_flex()
-        .h(px(44.))
+        .h(noshape_ui::lg(44.))
         .gap(noshape_ui::spaced(6.))
         .px(noshape_ui::spaced(4.))
         .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
@@ -25,15 +25,11 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
             div()
                 .id("rm-picker-back")
                 .size(noshape_ui::item_height(24.))
-                .flex()
-                .items_center()
-                .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well())))
+                .map(|d| noshape_ui::icon_tool(d, true, false, [noshape_ui::role::surface_well(); 2]))
                 .text_size(noshape_ui::text_step(18.))
                 .text_color(pal.text)
-                .child("‹")
+                .child(crate::ui::written_arrow("‹"))
                 .on_click(move |_, window, cx| on_back(window, cx)),
         )
         .child(

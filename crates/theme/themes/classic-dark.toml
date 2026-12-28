@@ -13,6 +13,7 @@ well = "#666666"
 quiet = "#333333"
 tooltip = "#4b5761"
 stripe = "#2c2c2c"
+veil = "#333333 / 74.9%"
 
 [state]
 hover = "#666666"
@@ -33,6 +34,10 @@ mark = "#999999"
 
 [icon]
 primary = "#ffffff"
+help = "#aeaeae"
+help-strong = "#aeaeae"
+help-soft = "#aeaeae"
+help-faint = "#aeaeae"
 
 [border]
 subtle = "#666666"
@@ -105,6 +110,23 @@ driven = "#cccccc"
 hover = "#fcda7f"
 selected = "#dba517"
 
+[shell.tab]
+add = "#cccccc"
+drop = "#134e96"
+
+[shell.switcher]
+fill = "#2b2b2b / 95%"
+line = "#666666"
+picked = "#4b5761"
+
+[view3d.sketch-label]
+expression = "#f5f5f5"
+used-selected = "#dba517"
+rest = "#3d3d3d"
+
+[view3d.sketch-label.conflict]
+fill = "#00000000"
+
 [view3d.tile.idle]
 fill = "#333333"
 
@@ -150,6 +172,7 @@ arrow = "#666666"
 
 [empty]
 art-ink = "#666666"
+notes = "#555555"
 
 [progress]
 page = "#333333"
@@ -162,10 +185,31 @@ waiting = "#d7d7d7"
 
 [row]
 related-line = "#def1fb"
+number = "#666666"
 
 [shell]
 rail-on = "#ffffff / 0%"
 rail-ink = "#90cef1"
+wordmark = "#ffffff"
+version-line = "#555555"
+
+[assembly]
+value-tag = "#333333 / 95%"
+stripe = "#333333 / 34.9%"
+dot = "#f5f5f5"
+related = "#555555"
+axis-x = "#dd979b"
+axis-z = "#90cef1"
+
+[drawing]
+tip = "#ffffff"
+search-line = "#555555"
+grip-rule = "#666666"
+go-off = "#134e96"
+chooser-focus = "#90cef1"
+toggle = "#333333"
+arrow-hover = "#def1fb / 70.2%"
+choice-line = "#666666"
 
 [form.action]
 accept-off = "bridge.accept"
@@ -199,6 +243,7 @@ note = "#d7d7d7"
 badge = "#3e94ff"
 arrow = "#cccccc"
 key-line = "#ffffff"
+native-edge = "#858585"
 
 [menu.select]
 fill = "#3e94ff"
@@ -310,6 +355,10 @@ rule = "#495057"
 page-ink = "#ffffff"
 picks-text = "#f5f5f5"
 check-fill = "#333333"
+title-quiet = "#d7d7d7"
+link = "#b2ddf6"
+taken-line = "#683232"
+about-name = "#ffffff"
 
 [notice.info]
 close = "#90cef1"
@@ -331,6 +380,25 @@ fill = "#0a4780"
 line = "#134e96"
 text = "#def1fb"
 close = "#90cef1"
+
+[field]
+wrong-cell = "#4a2326"
+line = "#666666"
+
+[typing]
+picked = "#0a3ea8"
+gutter = "#232323"
+number = "#e2e2e2"
+number-here = "#e2e2e2"
+line = "#ffffff08"
+line-number = "#ffffff08"
+comment = "#cccccc"
+operator = "#cda869"
+string = "#8f9d6a"
+digits = "#cf6a4c"
+keyword = "#cda869"
+variable = "#7587a6"
+marked = "#ddf0ff33"
 
 [bridge]
 app-bg = "#333333"
@@ -434,3 +502,35 @@ overlay-shadow = "#00000066"
 "#fcda7f" = "#fff8e6"
 "#fff8e6" = "#6a4f06"
 "#ffffff" = "#333333"
+
+[part-studio]
+scroll-thumb = "#9f9f9f"
+
+[compare]
+base-row = "#134e96"
+
+[version-graph]
+lane-1 = "#3e94ff"
+lane-2 = "#dba517"
+lane-5 = "#90cef1"
+row-on = "#092046"
+row-hover = "#666666"
+
+[prefs]
+off-line = "#cccccc"
+invalid = "#ff6b6b"
+note = "#bbbbbb"
+placeholder = "#cda869"
+head-line = "#555555"
+radio-line = "#878787"
+
+[release]
+menu-text = "#3e94ff"
+danger-line = "#683232"
+
+[slide]
+rim = "#cccccc"
+clear = "#90cef1"
+
+[color-scale]
+tick-ink = "#ffffff"

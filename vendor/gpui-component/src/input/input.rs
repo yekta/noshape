@@ -812,9 +812,13 @@ impl RenderOnce for Input {
             .line_height(LINE_HEIGHT)
             .when(!is_multi_line, |this| {
                 // NOSHAPE PATCH: `TextBoxLook`.
-                let bare = cx.try_global::<gpui_base::input::TextBoxLook>().filter(|_| !self.appearance).map(|look| look.bare);
                 let side = self.size.input_px();
-                this.px(bare.map_or(side, |bare| side.min(bare))).input_py(self.size)
+                let side = match cx.try_global::<gpui_base::input::TextBoxLook>() {
+                    Some(look) if self.appearance => look.side,
+                    Some(look) => side.min(look.bare),
+                    None => side,
+                };
+                this.px(side).input_py(self.size)
             })
             .input_h(self.size)
             .input_text_size(self.size)

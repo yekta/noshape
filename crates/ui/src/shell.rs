@@ -45,7 +45,7 @@ pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     }
     PANEL_WIDTH.with(|c| c.set(width));
     let card = side_body(div()).w(px(width)).h_full().overflow_hidden().pl(border).shadow(shadow(|s| &s.panel));
-    div().h_full().flex_none().mr(px(t.shell.side)).pt(px(rail_top())).pb(px(t.shell.tabs)).child(card.child(panel).child(crate::pane::card_side()))
+    div().h_full().flex_none().mr(px(t.shell.gap)).pt(px(rail_top())).pb(px(t.shell.tabs)).child(card.child(panel).child(crate::pane::card_side()))
 }
 
 /// The ground of what stands in a [`side_panel`], round where the panel is.
@@ -95,6 +95,16 @@ pub fn studio_sheet<E: Styled>(sheet: E) -> E {
     sheet.ml(px(left)).mr(px(t.shell.side)).p(px(t.space.xs)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// The [`studio_sheet`] of a code editor, which fills it from side to side: what it shows stands [`code_side`] in.
+pub fn code_sheet<E: Styled>(sheet: E) -> E {
+    if floating() { studio_sheet(sheet).p(px(0.)) } else { sheet }
+}
+
+/// From a [`code_sheet`]'s edge to its code.
+pub fn code_side() -> Pixels {
+    px(if floating() { t().space.xs } else { 0. })
+}
+
 /// A file or another page without a toolbar: on a [`studio_sheet`], `page` filling it.
 pub fn file_sheet(page: AnyElement) -> AnyElement {
     if !floating() {
@@ -142,13 +152,12 @@ pub fn toolbar_slot<E: Styled>(slot: E) -> E {
         return slot.w_full();
     }
     let left = if toolbar_over_rail() {
-        // A panel keeps the window's margin beside itself.
-        let panel = if side_panel_open() { PANEL_WIDTH.with(Cell::get) + t.shell.side } else { 0. };
+        let panel = if side_panel_open() { PANEL_WIDTH.with(Cell::get) + t.shell.gap } else { 0. };
         t.shell.side - t.shell.rail - panel
     } else if side_panel_open() {
         0.
     } else {
-        t.shell.side
+        t.shell.gap
     };
     slot.mr(px(t.shell.side)).ml(px(left))
 }
@@ -160,7 +169,8 @@ pub fn toolbar_room(window: f32) -> f32 {
         return window - t.shell.rail;
     }
     let left = if toolbar_over_rail() { 0. } else if side_panel_open() { t.shell.rail + PANEL_WIDTH.with(Cell::get) } else { t.shell.rail };
-    window - left - 2. * t.shell.side - 2. * t.space.sm
+    let before = if toolbar_over_rail() { t.shell.side } else { t.shell.gap };
+    window - left - before - t.shell.side - 2. * t.space.sm
 }
 
 /// What a set of tools takes beside the tools: the line before it and the room around that.
@@ -248,7 +258,7 @@ pub fn strip(strip: Div) -> Div {
     strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
-/// A studio's own [`strip`], of `cells` buttons centred on the work area, `right` from its edge.
+/// A studio's own [`strip`], of `cells` buttons centred on the work area, beside a side panel `right` wide.
 pub fn edge_strip(strip: Div, cells: usize, right: f32) -> Div {
     if !floating() {
         return strip;
@@ -256,7 +266,8 @@ pub fn edge_strip(strip: Div, cells: usize, right: f32) -> Div {
     let t = t();
     let (pad, gap, n) = (t.space.xs, t.space.xxs, cells as f32);
     let height = n * t.size.control + (n - 1.) * gap + 2. * pad;
-    strip.joined().mt(px(-height / 2.)).right(px(right + t.shell.side)).p(px(pad)).gap(px(gap)).rounded(px(t.size.md.radius + pad)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    let clear = if right > 0. { right + 2. * t.shell.side } else { t.shell.side };
+    strip.joined().mt(px(-height / 2.)).right(px(clear)).p(px(pad)).gap(px(gap)).rounded(px(t.size.md.radius + pad)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// A button of an [`edge_strip`] that has its own size, line and hover.
@@ -292,8 +303,10 @@ pub fn strip_close(cell: Stateful<Div>) -> Stateful<Div> {
     strip_cell(cell, true, true).border_color(paint(t().bridge.border_strong))
 }
 
-/// The width of the floating look's tab for the list.
-const TAB: f32 = 10.;
+/// The width of the floating look's tab for the list: whole beside a dialog, with as much between them as between two items.
+fn tab_width() -> f32 {
+    t().shell.gap - t().size.item_gap
+}
 
 /// The button at the graphics area's left edge that hides or shows the list.
 pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyElement) -> Stateful<Div> {
@@ -301,9 +314,8 @@ pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyE
     let hover = paint(t.shell.list_toggle_hover);
     let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().cursor_pointer();
     if floating() {
-        // As wide as the room between the list and a dialog.
-        let arrow = glyph(if shown { Glyph::ChevronLeft } else { Glyph::ChevronRight }, TAB, paint(t.text.faint));
-        let tab = line(0.).w(px(TAB)).h_full().justify_center().rounded_r(px(t.radius.small)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
+        let arrow = glyph(if shown { Glyph::ChevronLeft } else { Glyph::ChevronRight }, crate::arrow_size(), paint(t.text.faint)).flex_none();
+        let tab = line(0.).w(px(tab_width())).h_full().justify_center().rounded_r(px(t.radius.small)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
         return cell.group("list-toggle").child(tab.group_hover("list-toggle", move |d| d.bg(hover)).child(arrow));
     }
     let border = px(t.size.border);
@@ -313,7 +325,7 @@ pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyE
 
 /// How much further from the list a row's tooltip opens: past [`list_toggle`]'s tab.
 pub fn list_tip_gap() -> Pixels {
-    if floating() { px(TAB + t().space.sm) } else { px(0.) }
+    if floating() { px(tab_width() + t().space.sm) } else { px(0.) }
 }
 
 /// Over the end of a list that goes on below: what is cut there fades into the panel. `None` where lists are simply cut.
@@ -375,9 +387,24 @@ pub fn list_panel() -> Div {
         let border = px(t.size.border);
         return list.border_r(border).border_t(border).border_b(border);
     }
-    let radius = px(t.radius.panel);
-    let list = list.px(px(t.space.sm)).py(px(t.space.sm)).rounded_r(radius).shadow(shadow(|s| &s.panel));
-    if side_panel_open() { list.rounded_l(radius) } else { list.pl(px(t.space.sm + t.size.border)).child(crate::pane::card_side()) }
+    let side = t.shell.list_side;
+    let list = beside_rail(list.px(px(side)).py(px(t.space.sm)));
+    if side_panel_open() { list } else { list.pl(px(side + t.size.border)) }
+}
+
+/// The card of a list that goes on from the [`rail`]'s, or stands free beside a [`side_panel`].
+pub fn beside_rail<E: Styled + ParentElement>(list: E) -> E {
+    if !floating() {
+        return list;
+    }
+    let radius = px(t().radius.panel);
+    let list = list.bg(paint(t().surface.panel)).border_r(px(0.)).rounded_r(radius).shadow(shadow(|s| &s.panel));
+    if side_panel_open() { list.rounded_l(radius) } else { list.child(crate::pane::card_side()) }
+}
+
+/// Where a line of a list with the room of a [`list_panel`] starts in its row, `own` from the list's edge.
+pub fn list_indent(own: f32) -> gpui_kit::Pixels {
+    px(own - t().shell.list_side)
 }
 
 /// A group of fields at the top of the [`list_panel`], with room between them and around the line that ends it.
@@ -389,6 +416,17 @@ pub fn list_group(group: Div) -> Div {
 /// What a row of the [`list_panel`] keeps free at its end; in a list with room of its own, nothing.
 pub fn list_end() -> f32 {
     if floating() { 0. } else { 5. }
+}
+
+/// The room beside a bar of the [`list_panel`], `own` in Classic: in the new look everything in it that is as wide as
+/// the list begins and ends where the rows' fills do.
+pub fn list_room(own: f32) -> gpui_kit::Pixels {
+    if floating() { px(0.) } else { px(own) }
+}
+
+/// The line between two lists of the [`list_panel`], as wide as their rows.
+pub fn list_split(bar: Div, own: impl Into<gpui_kit::Hsla>) -> Div {
+    bar.relative().h(crate::hairline()).bg(if floating() { paint(t().border.subtle) } else { own.into() })
 }
 
 /// The shadows of the cards around the 3D view, laid over the view, which covers them: at its left the list or the
@@ -485,7 +523,7 @@ pub fn workspace_name<E: Styled>(name: E) -> E {
     if !floating() {
         return name.mt(px(6.)).text_size(px(16.));
     }
-    name.px(px(t.space.sm)).py(px(t.space.xxs)).rounded(px(t.radius.small)).bg(paint(t.state.hover)).text_size(px(t.font.size.label)).font_weight(FontWeight(t.font.weight.medium))
+    crate::badge(name).bg(paint(t.state.hover)).font_weight(FontWeight(t.font.weight.medium))
 }
 
 /// A message's room: as high as a large item, its ✕ as far from three edges as its corner asks for.

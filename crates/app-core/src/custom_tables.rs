@@ -114,18 +114,7 @@ pub fn initials(name: &str) -> String {
 /// The badge (live `div.tool-initials-icon`: 20 px, 1 px #999 border,
 /// radius 3, 11 px text).
 pub fn badge(name: &str) -> Div {
-    div()
-        .size(noshape_ui::length::glyph_xl())
-        .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(noshape_ui::t().radius.control))
-        .border_1()
-        .border_color(noshape_ui::role::border_strong())
-        .text_size(noshape_ui::text_step(11.))
-        .text_color(noshape_ui::role::text_primary())
-        .child(initials(name))
+    crate::ui::initials_box(initials(name))
 }
 
 /// The table list of a selector (live 636/646): "My custom tables" then
@@ -134,12 +123,12 @@ pub fn badge(name: &str) -> Div {
 pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], chosen: Option<&TableRef>, width: f32, pick: impl Fn(TableRef, &mut Window, &mut App) + 'static) -> AnyElement {
     let pal = p();
     let pick = std::rc::Rc::new(pick);
-    let mut list = v_flex().id(id).w(px(width)).max_h(px(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(crate::theme::p().panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
+    let mut list = v_flex().id(id).w(px(width)).max_h(noshape_ui::text_line(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(crate::theme::p().panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
     for (heading, items) in [("My custom tables", mine), ("Workspace custom tables", workspace)] {
         if items.is_empty() {
             continue;
         }
-        list = list.child(div().h(noshape_ui::item_height(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_quiet()).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe6e6e6))).child(heading));
+        list = list.child(div().h(noshape_ui::item_height(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_quiet()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::part_studio_custom_line())).child(heading));
         for (i, t) in items.iter().enumerate() {
             let on = chosen == Some(t);
             let (t2, pick) = (t.clone(), pick.clone());

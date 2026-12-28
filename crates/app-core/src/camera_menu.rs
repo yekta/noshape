@@ -81,7 +81,7 @@ fn hidden_label(on: bool) -> &'static str {
 /// fill at rest, #eaeaea on hover, #e5e5e5 while its menu is open; an 8x4 #333 caret.
 pub fn button(id: &'static str, open: bool, cx: &App) -> Button {
     let pal = crate::theme::p();
-    let variant = ButtonCustomVariant::new(cx).color(crate::theme::with_alpha(pal.panel, 0.35).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(gpui_kit::rgb(0xe5e5e5).into()).shadow(false);
+    let variant = ButtonCustomVariant::new(cx).color(crate::theme::with_alpha(pal.panel, 0.35).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(noshape_ui::role::shell_camera_open().into()).shadow(false);
     let t = noshape_ui::t();
     let button = Button::new(id)
         .custom(variant)

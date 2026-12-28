@@ -1,6 +1,6 @@
-use crate::{floating, paint, t};
+use crate::{floating, line, paint, semibold, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement as _, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement as _, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
 use noshape_theme::FieldStyle;
 
 /// A dialog in the middle of the window: its corners, outline and surface (the fields on it are `surface.control`).
@@ -32,17 +32,33 @@ pub fn modal_header() -> Div {
     div().flex().items_center().w_full().h(px(look.header)).pt(crate::header_top()).pl(px(look.left)).pr(px(look.right)).border_b(px(t.size.border)).border_color(paint(look.rule))
 }
 
-/// Its title; `page` on the Documents page.
+/// Its title, cut with … before the ✕ when it is too long; `page` on the Documents page.
 pub fn modal_title(page: bool) -> Div {
     let look = &t().modal;
     let (ink, heavy) = if page { (look.page_ink, look.page_weight) } else { (look.ink, look.weight) };
-    div().text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy)).whitespace_nowrap()
+    let title = div().text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy));
+    if floating() { long_name(title) } else { title.whitespace_nowrap() }
+}
+
+/// A name a user gave, in the room its row leaves: cut with … when it is too long. Classic lets it run on.
+pub fn long_name<E: Styled>(name: E) -> E {
+    if floating() { name.min_w_0().truncate() } else { name }
 }
 
 /// The title row of a dialog that draws it itself.
 pub fn modal_top(row: Div) -> Div {
     let look = &t().modal;
     if floating() { row.h(px(look.header)).pl(px(look.left)).pr(px(look.right)) } else { row }
+}
+
+/// From the window's top edge to a wide dialog with a table, `own` in Classic.
+pub fn modal_from_top(own: f32) -> Pixels {
+    px(if floating() { t().modal.from_top } else { own })
+}
+
+/// Between the buttons at a dialog's foot.
+pub fn foot_gap(own: f32) -> Pixels {
+    if floating() { px(t().modal.foot_gap) } else { crate::spaced(own) }
 }
 
 /// The row of buttons of a dialog that draws it itself, as high as a [`modal_footer`].
@@ -98,6 +114,19 @@ pub fn modal_name() -> Div {
     div().text_size(px(look.text)).font_weight(FontWeight(look.name_weight)).text_color(paint(t().text.primary))
 }
 
+/// The name over a field that must be filled: a red star, and once `missing` says what is wrong, its name red too.
+pub fn needed_name(name: impl Into<SharedString>, needed: bool, missing: Option<&'static str>, own: impl FnOnce() -> Div) -> Div {
+    if !floating() {
+        return own();
+    }
+    let t = t();
+    let red = paint(t.text.invalid);
+    let ink = if missing.is_some() { red } else { paint(t.text.primary) };
+    line(t.space.sm)
+        .child(line(t.space.xs).text_size(px(t.font.size.body)).font_weight(semibold()).text_color(ink).child(name.into()).when(needed, |d| d.child(div().text_color(red).child("*"))))
+        .when_some(missing, |d, why| d.child(div().text_size(px(t.font.size.label)).text_color(red).child(why)))
+}
+
 /// The box that lists what is picked, of a dialog that takes picks while it is `active`.
 pub fn pick_list(list: Stateful<Div>, active: bool) -> Stateful<Div> {
     let t = t();
@@ -145,6 +174,11 @@ pub fn check_frame<E: Styled>(cell: E, on: bool) -> E {
     cell.size(px(CHECK)).rounded(px(look.check_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill))
 }
 
+/// Between a checkbox and its label, `own` in Classic.
+pub fn check_gap(own: f32) -> gpui_kit::Pixels {
+    px(if floating() { t().space.sm } else { own })
+}
+
 /// [`check_frame`] of a box that can't be changed.
 pub fn check_locked<E: Styled>(cell: E, on: bool) -> E {
     if floating() { check_frame(cell, on).opacity(t().opacity.disabled) } else { cell }
@@ -166,7 +200,7 @@ pub fn param_value(cell: Div) -> Div {
     let hover = paint(t.modal.picks_active);
     if t.field.style == FieldStyle::Filled {
         let fill = paint(t.state.hover.over(t.surface.control));
-        return cell.flex().flex_col().justify_center().h(px(t.size.control)).px(px(t.space.xs)).rounded(px(t.radius.control)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
+        return cell.flex().flex_col().justify_center().h(px(t.size.control)).px(px(t.space.xs + t.size.border)).rounded(px(t.radius.control)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
     }
     cell.h(px(26.)).border_b(px(t.size.border)).border_color(paint(t.modal.picks_line)).hover(move |d| d.border_color(hover))
 }

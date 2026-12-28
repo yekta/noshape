@@ -2466,6 +2466,10 @@ impl Interactivity {
                                 drop_left_tooltip(active_tooltip);
                             }
                             self.tooltip_id = set_tooltip_on_window(active_tooltip, window);
+                            // NOSHAPE PATCH: see `TooltipPlace`.
+                            if self.tooltip_id.is_some() {
+                                window.place_tooltip(bounds);
+                            }
                         } else {
                             // If there is no longer a tooltip builder, remove the active tooltip.
                             if let Some(long_press_tooltip_active) =
@@ -2653,6 +2657,11 @@ impl Interactivity {
                     window
                         .next_frame
                         .record_debug_bounds(debug_selector.clone(), bounds);
+                    // NOSHAPE PATCH (agent design): what a scrolled list hides, wholly or in part, is named again.
+                    let seen = window.content_mask().bounds;
+                    if bounds.top() < seen.top() || bounds.bottom() > seen.bottom() {
+                        window.note_area(format!("cut-{debug_selector}"), bounds);
+                    }
                 }
 
                 self.paint_hover_group_handler(window, cx);

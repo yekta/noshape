@@ -76,7 +76,7 @@ fn gutter_metrics(cx: &App) -> super::CodeGutterMetrics {
         fold_width: FOLD_ICON_HITBOX_WIDTH,
         text_gap: px(0.),
         active_background: None,
-        band_to_edge: false,
+        band_corner: None,
     })
 }
 
@@ -2654,6 +2654,11 @@ impl<M: InputModeKind> Element for TextElement<M> {
             "a text field has no room for its text: placeholder {placeholder:?}, text {:?}, in {bounds:?}",
             text.to_string()
         );
+        // They also measure where the text begins in its box.
+        #[cfg(feature = "text-room")]
+        if !multi_line && bounds.size.width >= px(4.) {
+            window.note_area(format!("typed-{}", self.state.entity_id()), bounds);
+        }
 
         let text_style = window.text_style();
         let disabled = state.disabled;
@@ -3184,8 +3189,15 @@ impl<M: InputModeKind> Element for TextElement<M> {
         let origin = bounds.origin;
 
         let invisible_top_padding = prepaint.last_layout.visible_top;
-        // NOSHAPE PATCH: `CodeGutterMetrics::band_to_edge`.
-        let band_past = if gutter_metrics(cx).band_to_edge { editor_paddings.right } else { px(0.) };
+        // NOSHAPE PATCH: `CodeGutterMetrics::band_corner`: the part of the card between two sides that is `height` high at `top`.
+        let card = window.content_mask().bounds;
+        let band_corner = gutter_metrics(cx).band_corner;
+        let paint_card_band = |window: &mut Window, corner: Pixels, (left, right): (Pixels, Pixels), (top, height): (Pixels, Pixels), color: Hsla| {
+            let bounds = Bounds::from_corners(point(left, top), point(right, top + height));
+            window.with_content_mask(Some(gpui::ContentMask { bounds }), |window| {
+                window.paint_quad(fill(card, color).corner_radii(corner));
+            });
+        };
         let active_line_color = editor_style
             .editor_active_line
             .map(|color| if disabled { color.opacity(0.5) } else { color });
@@ -3212,10 +3224,14 @@ impl<M: InputModeKind> Element for TextElement<M> {
                 // Paint the current line background
                 if is_active {
                     if let Some(bg_color) = active_line_color {
-                        window.paint_quad(fill(
-                            Bounds::new(p, size(bounds.size.width + band_past, height)),
-                            bg_color,
-                        ));
+                        if let Some(corner) = band_corner {
+                            paint_card_band(window, corner, (p.x, card.right()), (p.y, height), bg_color);
+                        } else {
+                            window.paint_quad(fill(
+                                Bounds::new(p, size(bounds.size.width, height)),
+                                bg_color,
+                            ));
+                        }
                     }
                 }
                 offset_y += height;
@@ -3432,13 +3448,17 @@ impl<M: InputModeKind> Element for TextElement<M> {
                 // NOSHAPE PATCH: `CodeGutterMetrics::active_background` first.
                 if is_active {
                     if let Some(bg_color) = gutter_metrics(cx).active_background.or(active_line_color) {
-                        window.paint_quad(fill(
-                            Bounds::new(
-                                point(gutter_bounds.origin.x, p.y),
-                                size(gutter_bounds.size.width, height),
-                            ),
-                            bg_color,
-                        ));
+                        if let Some(corner) = band_corner {
+                            paint_card_band(window, corner, (card.left(), gutter_bounds.right()), (p.y, height), bg_color);
+                        } else {
+                            window.paint_quad(fill(
+                                Bounds::new(
+                                    point(gutter_bounds.origin.x, p.y),
+                                    size(gutter_bounds.size.width, height),
+                                ),
+                                bg_color,
+                            ));
+                        }
                     }
                 }
 

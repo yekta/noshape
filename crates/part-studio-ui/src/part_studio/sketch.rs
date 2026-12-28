@@ -6091,7 +6091,7 @@ impl PartStudioView {
                                 .pr(noshape_ui::inset(4.))
                                 .text_size(noshape_ui::text_step(12.))
                                 .child(div().flex_1().text_color(if count > 250 { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() }).child(format!("{count}/250 characters")))
-                                .child(crate::ui::help_mark(0x999999)),
+                                .child(crate::ui::help_mark(crate::theme::help_dot(0x999999))),
                         )
                         .when_some(error, |this, error| this.child(div().px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child(error))),
                 )

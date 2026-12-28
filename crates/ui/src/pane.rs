@@ -16,13 +16,14 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     row.joined().w_auto().mx(px(t.space.sm)).my(px(t.space.xs)).py(line).px(line - crate::apart(0.)).gap_0().border_0().rounded(px(t.radius.control)).bg(paint(t.segment.track))
 }
 
-/// [`page_tabs`] whose names take two lines, `own` high in Classic.
-pub fn tall_tabs<E: Styled + InteractiveElement>(row: E, own: f32) -> E {
+/// [`page_tabs`] whose names take two lines, `own` high in Classic, between the kinds a dialog lists, under its
+/// [`document_row_over_line`]. What follows brings its own room above it ([`line_room`]).
+pub fn kind_tabs<E: Styled + InteractiveElement>(row: E, own: f32) -> E {
     let row = page_tabs(row.h(crate::lg(own)));
-    if floating() { row.rounded(px(t().size.lg.radius)) } else { row }
+    if floating() { row.rounded(px(t().size.lg.radius)).mx(px(crate::side_room(0.))).mt(line_room(0.)).mb(px(0.)) } else { row }
 }
 
-/// One of [`tall_tabs`], a [`pane_tab`] already.
+/// One of [`kind_tabs`], a [`pane_tab`] already.
 pub fn tall_tab<E: Styled>(tab: E) -> E {
     if floating() { tab.rounded(px(t().size.lg.radius - t().space.xxs)) } else { tab }
 }
@@ -32,10 +33,49 @@ pub fn pane_top<E: Styled>(top: E, own: f32) -> E {
     if floating() { top.min_h(px(own)) } else { top.h(px(own)) }
 }
 
+/// [`page_tabs`] of a side panel, `left` px from its edge already: as far from both edges as its tables.
+pub fn side_tabs<E: Styled + InteractiveElement>(row: E, left: f32) -> E {
+    let row = page_tabs(row);
+    if floating() { row.ml(px(t().form.pad - left)) } else { row }
+}
+
 /// [`page_tabs`] in a dialog whose settings start `side` from its rows' ends.
 pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     let row = page_tabs(row);
     if floating() { row.mx(px(side)) } else { row }
+}
+
+/// [`tabs_at`] between the documents a dialog picks from: Current document | Other documents. What follows brings its own
+/// room above it ([`line_room`]).
+pub fn source_tabs<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
+    let row = tabs_at(row, side);
+    if floating() { row.mt(line_room(0.)).mb(px(0.)).debug_selector(|| "source-tabs".into()) } else { row }
+}
+
+/// The room a dialog's row keeps from a line, or from the [`source_tabs`] above it; Classic's `own`.
+pub fn line_room(own: f32) -> gpui_kit::Pixels {
+    if floating() { px(t().space.sm) } else { crate::spaced(own) }
+}
+
+/// A dialog's row that names the open document, under its [`source_tabs`].
+pub fn document_row(row: Div) -> Div {
+    if floating() { row.h_auto().pt(line_room(0.)).pb(px(0.)) } else { row }
+}
+
+/// [`document_row`] over a line as wide as the fields, which start `side` from the row's ends.
+pub fn document_row_over_line(row: Div, side: f32, own: impl Into<Hsla>) -> Div {
+    if !floating() {
+        return crate::line_below(row, own);
+    }
+    document_row(row).pb(line_room(0.)).child(line_between(px(side)).bottom_0())
+}
+
+/// [`document_row`] under such a line.
+pub fn document_row_under_line(row: Div, side: f32, own: impl Into<Hsla>) -> Div {
+    if !floating() {
+        return crate::line_above(row, own);
+    }
+    document_row(row).mt(line_room(0.)).child(line_between(px(side)).top_0())
 }
 
 /// [`tabs_at`] in a wide dialog, only as wide as `width`.
@@ -91,7 +131,7 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if t.form.tabs == TabStyle::Underlined {
         return cell;
     }
-    button_scale(cell).shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+    button_scale(cell.rounded(px(t.radius.control))).shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
 }
 
 /// A toggle over a list (Search history, the tab manager). Classic's: 30x30, pressed in while `on` (live documents/118).
@@ -100,6 +140,21 @@ pub fn icon_toggle(id: &'static str, icon: impl IntoElement, on: bool) -> Statef
     let cell = div().id(id).size(crate::item_height(30.)).flex_none().flex().items_center().justify_center().rounded(px(t().radius.control)).cursor_pointer();
     let cell = cell.when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![pressed]));
     page_toggle(cell, on).when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea)))).child(icon)
+}
+
+/// A toggle of a panel's header that Classic leaves bare, `on` while it holds: like the [`icon_toggle`]s beside it.
+pub fn bare_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if !floating() {
+        return cell;
+    }
+    let hover = paint(t().state.hover);
+    let cell = cell.size(crate::item_height(30.)).flex_none().flex().items_center().justify_center();
+    page_toggle(cell, on).when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// From one [`icon_toggle`] to the next in a joined row.
+pub fn toggle_gap(own: f32) -> Pixels {
+    if floating() { px(t().size.item_gap) } else { crate::spaced(own) }
 }
 
 /// The letter or picture on a button that Classic draws in `own`: the colour of the text beside it.
@@ -144,7 +199,18 @@ pub fn edge_handle<E: Styled>(handle: E) -> E {
     }
     let t = t();
     let corner = px(t.radius.control);
-    handle.border_0().rounded_tr(corner).rounded_br(corner).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    handle.size(px(t.size.control)).ml(px(t.shell.side)).border_0().rounded(corner).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// A [`pane_button`] that changes under the pointer while it `answers`: usable, and not lit as a switch that is on. Classic's don't.
+pub fn pane_push(button: Stateful<Div>, answers: bool) -> Stateful<Div> {
+    let button = pane_button(button);
+    if !floating() || !answers {
+        return button;
+    }
+    let look = &t().button;
+    let hover = paint(look.secondary_hover.over(look.secondary));
+    button.hover(move |d| d.bg(hover))
 }
 
 /// A screen's own main button, whose colour under the pointer is `hover` in Classic, where it has one.
@@ -188,11 +254,37 @@ pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text:
     option.when(on, |d| d.bg(paint(t.state.selected)).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
 }
 
+/// A square cell whose fill keeps off its neighbours' on both sides: wider by that much, so that the fill is the square.
+fn square_shape(mut cell: Stateful<Div>) -> Stateful<Div> {
+    let size = &cell.style().size;
+    let square = size.width.is_some() && size.width == size.height;
+    if floating() && square { cell.w(px(t().size.control) + crate::apart(0.) * 2.).h(px(t().size.control)) } else { cell }
+}
+
+/// Where a row of [`pane_tool`]s starts whose first fill stands `side` in.
+pub fn tools_side(side: Pixels) -> Pixels {
+    if floating() { side - crate::apart(0.) } else { side }
+}
+
 /// A tool of a bar a screen draws itself, `on` while what it opens is there; `own` is either fill in Classic.
 pub fn pane_tool(cell: Stateful<Div>, on: bool, own: impl Into<Hsla>) -> Stateful<Div> {
     let own = own.into();
     let [lit, hover] = if floating() { [t().shell.rail_on, t().state.hover].map(paint) } else { [own; 2] };
-    apart_across(cell, 0.).when(on, |d| d.bg(lit)).when(!on || !floating(), |d| d.hover(move |d| d.bg(hover)))
+    apart_across(square_shape(cell), 0.).when(on, |d| d.bg(lit)).when(!on || !floating(), |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// A button that is only an icon, bare until the pointer or `on` fills it, usable while `can`: a square of the nearest step, its own
+/// size with `own`'s chosen and hover fills in Classic.
+pub fn icon_tool(button: Stateful<Div>, can: bool, on: bool, own: [impl Into<Hsla>; 2]) -> Stateful<Div> {
+    let own = own.map(Into::into);
+    let [chosen, hover] = if floating() { [t().shell.rail_on, t().state.hover].map(paint) } else { own };
+    let mut button = crate::button_scale(button.flex().items_center().justify_center());
+    if floating() {
+        button = button.flex_none();
+        let style = button.style();
+        style.size.width = style.size.height;
+    }
+    button.when(on, |d| d.bg(chosen)).when(can, |d| d.cursor_pointer()).when(can && (!on || !floating()), |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// The settings of a small panel under its header, as far apart as a dialog's.
@@ -213,7 +305,19 @@ pub fn pane_row(own: f32) -> Pixels {
 
 /// A selection field a panel draws itself, `active` while it takes the next pick.
 pub fn pane_picks<E: Styled>(field: E, active: bool) -> E {
-    if floating() { group_box(field, active, active, false) } else { field }
+    if !floating() {
+        return field;
+    }
+    // At rest it is filled as every other field.
+    let (side, end) = pick_room();
+    let field = group_box(field, active, active, false).min_h(px(t().size.control)).content_center().px(px(side)).py(px(end));
+    if active { field } else { field.border_color(gpui_kit::transparent_black()).bg(paint(t().surface.control)) }
+}
+
+/// Beside the lines of text of a card whose fields stand nearer to its edge: none in Classic.
+pub fn beside_search() -> Pixels {
+    let t = t();
+    px(if floating() { t.shell.side - t.form.pad } else { 0. })
 }
 
 /// A pick listed in a [`pane_picks`].
@@ -222,7 +326,31 @@ pub fn pane_pick<E: Styled>(pick: E) -> E {
         return pick;
     }
     let t = t();
-    pick.px(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_color(paint(t.text.selected))
+    let (side, end) = pick_room();
+    let out = px(end - side);
+    let pick = pick.h(px(t.size.control_small)).flex_none().ml(out).mr(out).pl(px(side - end)).pr(px(t.space.xs));
+    pick.rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_size(px(t.font.size.body)).text_color(paint(t.text.selected))
+}
+
+/// The room beside the text of a [`pane_picks`], where every other field's starts, and around its picks.
+fn pick_room() -> (f32, f32) {
+    let t = t();
+    (t.select.left, t.space.xxs - t.size.border)
+}
+
+/// What a [`pane_picks`] asks for, on a line above its picks.
+pub fn picks_hint(name: Div) -> Div {
+    if floating() { name.h(px(t().size.control_small)).flex().flex_none().items_center() } else { name }
+}
+
+/// A box that takes picks around lines and fields that bring their own room.
+pub fn pane_group<E: Styled>(group: E, active: bool) -> E {
+    if floating() { pane_picks(group, active).px(px(0.)).py(px(0.)) } else { group }
+}
+
+/// A field of a dialog's line that holds at most one [`pane_pick`], in the look of a [`line_box`](crate::line_box) in Classic.
+pub fn pick_line<E: Styled>(field: E) -> E {
+    if floating() { pane_picks(field, false).h(px(t().size.control)).text_size(px(t().font.size.body)) } else { crate::line_box(field) }
 }
 
 /// The small switch beside a panel's field, such as Opposite direction.
@@ -237,6 +365,12 @@ pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla
     let [chosen, hover] = if floating() { [t().state.selected, t().row.hover].map(paint) } else { own };
     let line = if floating() { line.border_color(gpui_kit::transparent_black()) } else { line };
     crate::list_item(crate::row_scale(line)).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// A [`pane_line`] of a list that fills its [`pane_side`] or [`side_panel`](crate::side_panel): its fill stands as far from
+/// the card's edges as in the list beside the rail.
+pub fn side_line<E: Styled>(line: E) -> E {
+    if floating() { line.shape_inset(px(t().shell.list_side), crate::apart(0.)) } else { line }
 }
 
 /// A split button a screen draws itself, around its two [`pane_half`]s.
@@ -298,7 +432,7 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
     }
     let t = t();
     let line = swatch.style().border_color.filter(|line| line.s > 0.25);
-    let edge = line.unwrap_or_else(|| paint(t.border.subtle));
+    let edge = line.unwrap_or_else(|| paint(t.border.control));
     swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(t.radius.small)).border(px(t.size.border)).border_color(edge)
 }
 
@@ -413,6 +547,20 @@ pub fn page_notice<E: Styled>(mut note: E) -> E {
     if note.style().padding.left.is_none() { note.px(px(t.space.sm)) } else { note }.rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black())
 }
 
+/// A [`page_notice`] of whole sentences in a panel, dialog or page: one room and text for all of them. Called after its own.
+pub fn note_box<E: Styled>(note: E) -> E {
+    if !floating() {
+        return note;
+    }
+    let t = t();
+    page_notice(note.p(px(t.space.md))).text_size(px(t.font.size.body)).line_height(relative(t.font.line.normal))
+}
+
+/// [`note_box`] in a side panel: as far from both edges as its tables.
+pub fn side_note<E: Styled>(note: E) -> E {
+    if floating() { note_box(note).mx(px(t().form.pad)) } else { note }
+}
+
 /// What went wrong, in a line of a list or form.
 pub fn pane_error<E: Styled>(line: E) -> E {
     if !floating() {
@@ -473,6 +621,11 @@ pub fn pane_margin() -> f32 {
     if floating() { t().shell.side } else { 0. }
 }
 
+/// A list of rows in a [`pane_side`]: their fills stand as far inside it as in the list beside the rail.
+pub fn pane_list<E: Styled>(list: E) -> E {
+    if floating() { list.px(px(t().shell.list_side)) } else { list }
+}
+
 /// A dialog beside a [`pane_side`], as far from it as the dialogs at the left are from the list.
 pub fn beside_pane<E: Styled>(dialog: E) -> E {
     if floating() { dialog.top(px(0.)).right(px(t().shell.gap)) } else { dialog }
@@ -480,12 +633,26 @@ pub fn beside_pane<E: Styled>(dialog: E) -> E {
 
 /// A pane's name standing alone: no underline, as there is no other tab beside it.
 pub fn page_title<E: Styled>(title: E) -> E {
-    if floating() { title.border_color(gpui_kit::transparent_black()).text_color(paint(t().text.primary)) } else { title }
+    if floating() { panel_name(title.border_color(gpui_kit::transparent_black())) } else { title }
 }
 
-/// The name of a list that Classic sets larger than the other panels'.
+/// Every side panel's name reads as a dialog's title.
+fn panel_name<E: Styled>(name: E) -> E {
+    let t = t();
+    name.text_size(px(t.form.header.size)).font_weight(gpui_kit::FontWeight(t.form.header.weight)).text_color(paint(t.text.primary))
+}
+
+/// The name of a list that Classic sets larger than the other panels' and in the middle: at the left as every other name.
 pub fn centred_title(name: Div) -> Div {
-    if floating() { name.text_size(px(t().font.size.title)).text_color(paint(t().text.primary)) } else { name }
+    if !floating() {
+        return name;
+    }
+    panel_name(name.text_left())
+}
+
+/// The bar of a [`centred_title`] that stands in its middle in Classic.
+pub fn centred(bar: Div) -> Div {
+    if floating() { bar.items_center().pt(px(0.)).pl(panel_side(0.)) } else { bar.justify_center() }
 }
 
 /// A tool in the corner of a panel's title, which Classic draws as a small card by `own`.
@@ -520,6 +687,16 @@ pub fn pane_hint<E: Styled>(note: E) -> E {
     note.p(px(t.space.md)).rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black()).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
 }
 
+/// Beside a text in a card that has `own` there in Classic: it starts where the card's lines do.
+pub fn card_side_room(own: f32) -> gpui_kit::Pixels {
+    if floating() { line_side() } else { px(own) }
+}
+
+/// [`card_side_room`] in a [`crate::popup_bar`], which keeps the room of its fields and buttons.
+pub fn bar_text_room(own: f32) -> gpui_kit::Pixels {
+    if floating() { line_side() - px(t().form.pad) } else { px(own) }
+}
+
 /// How far from a card's edge its lines end, and its texts stand.
 pub(crate) fn line_side() -> gpui_kit::Pixels {
     px(t().row.side + t().space.sm)
@@ -530,11 +707,36 @@ pub fn panel_side(own: f32) -> gpui_kit::Pixels {
     if floating() { line_side() } else { px(own) }
 }
 
+/// How far in the fills of a list's rows start, and a search field over them; Classic's `own`.
+pub fn row_side(own: f32) -> f32 {
+    if floating() { t().row.side } else { own }
+}
+
+/// The room between a search field and the rows under it; Classic has none.
+pub fn above_rows() -> gpui_kit::Pixels {
+    px(if floating() { t().space.sm } else { 0. })
+}
+
+/// The room between a line and the rows under it, whose own half gap is part of it; Classic has none.
+pub fn under_line() -> gpui_kit::Pixels {
+    px(if floating() { t().space.xs - t().size.item_gap / 2. } else { 0. })
+}
+
 pub(crate) fn card_line() -> Div {
     line_between(line_side())
 }
 
-fn line_between(side: gpui_kit::Pixels) -> Div {
+/// The header of a part that folds in a panel as wide as its card: a line above it, short of the card's edges, and its
+/// arrow under the panel's name. Classic's `bar` is a band from edge to edge.
+pub fn pane_fold<E: Styled + ParentElement>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let bar = bar.relative().px(line_side()).text_size(px(t().font.size.body));
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).child(line_between(line_side()).top_0())
+}
+
+pub(crate) fn line_between(side: gpui_kit::Pixels) -> Div {
     div().absolute().left(side).right(side).h(px(t().size.border)).bg(paint(t().border.subtle))
 }
 
@@ -569,6 +771,15 @@ pub fn page_foot<E: Styled + ParentElement>(bar: E) -> E {
         return bar;
     }
     line_over(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
+}
+
+/// [`page_foot`] in a dialog of settings: its line is as wide as the fields.
+pub fn settings_foot<E: Styled + ParentElement>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let bar = bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.));
+    bar.child(line_between(px(crate::form::side_room(0.))).top_0())
 }
 
 /// A button behind a panel's field, that keeps its corner beside the panel's: as high as the field and as wide.
@@ -629,7 +840,7 @@ pub fn tag<E: Styled>(word: E) -> E {
         return word;
     }
     let t = t();
-    word.px(px(t.space.xs + 2.)).rounded(px(t.radius.small)).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
+    word.px(px(t.space.xs + 2.)).rounded(px(t.size.xs.radius)).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
 }
 
 /// The cell of a table while its value is typed: its outline says enough.

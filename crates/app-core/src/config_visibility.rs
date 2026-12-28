@@ -25,10 +25,6 @@ use std::rc::Rc;
 type OnSave = Rc<dyn Fn(Configuration, &mut Window, &mut App)>;
 type Act = Rc<dyn Fn(&mut VisibilityDialog)>;
 
-/// Bootstrap / Onshape colours used here.
-const BORDER: u32 = 0xaaaaaa; // --os-table-border--idle
-const FOCUS: u32 = 0x3e94ff; // --os-focus
-const ERROR: u32 = 0xbd3039;
 /// Above the dialog (the kit draws dialogs at popup priority 100).
 const POPOVER: usize = 101;
 
@@ -110,7 +106,7 @@ pub fn open(cfg: Configuration, values: ConfigValues, input: Option<String>, on_
         redo: Vec::new(),
         on_save: Rc::new(on_save),
     });
-    window.open_dialog(cx, move |dialog, _, _| dialog.w(px(1145.)).margin_top(px(40.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(view.clone()));
+    window.open_dialog(cx, move |dialog, _, _| dialog.w(noshape_ui::text_width(1145.)).margin_top(noshape_ui::modal_from_top(40.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(view.clone()));
 }
 
 fn blank() -> Condition {
@@ -334,12 +330,12 @@ impl VisibilityDialog {
             .justify_between()
             .rounded(noshape_ui::corner(4.))
             .border_1()
-            .border_color(gpui_kit::rgb(if invalid { ERROR } else { BORDER }))
-            .when(open, |d| d.border_2().border_color(gpui_kit::rgb(FOCUS)).pl(noshape_ui::spaced(9.)))
+            .border_color(if invalid { noshape_ui::role::danger_fill() } else { noshape_ui::role::border_control() })
+            .when(open, |d| d.border(noshape_ui::strong_line()).border_color(crate::theme::rgba(noshape_ui::t().select.focus_ring)).pl(noshape_ui::spaced(9.)))
             .map(noshape_ui::input_box)
             .text_size(noshape_ui::text_step(14.))
             .map(|d| if enabled { noshape_ui::page_select(d, width, open) } else { d })
-            .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
+            .text_color(if invalid { noshape_ui::role::danger_fill() } else { pal.text })
             .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| d.cursor_pointer())
             .child(div().flex_1().min_w_0().truncate().child(label))
@@ -404,7 +400,7 @@ impl VisibilityDialog {
             .id("vis-dropdown")
             .occlude()
             .min_w(px(width.max(85.)))
-            .max_h(px(175.))
+            .max_h(noshape_ui::text_line(175.))
             .overflow_y_scroll()
             .py(noshape_ui::spaced(4.))
             .bg(noshape_ui::role::surface_panel())
@@ -432,7 +428,7 @@ impl VisibilityDialog {
             .gap(noshape_ui::spaced(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(gpui_kit::rgb(BORDER))
+            .border_color(noshape_ui::role::border_control())
             .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::pane_button)
             .text_size(noshape_ui::text_step(13.))
@@ -487,7 +483,7 @@ impl VisibilityDialog {
                     ]
                 }, cx)));
         } else {
-            row = row.child(div().w(px(if rule_row { 101. } else { 48. })).mx(noshape_ui::spaced(8.)).child(if at.cond == 0 { "When" } else { "And" }));
+            row = row.child(div().w(noshape_ui::text_width(if rule_row { 101. } else { 48. })).mx(noshape_ui::spaced(8.)).child(if at.cond == 0 { "When" } else { "And" }));
         }
         if !always {
             let controllers = self.controllers(at);
@@ -653,7 +649,7 @@ impl VisibilityDialog {
             .gap(noshape_ui::spaced(4.))
             .bg(noshape_ui::role::surface_band())
             .border_b_1()
-            .border_color(gpui_kit::rgb(BORDER))
+            .border_color(noshape_ui::role::border_control())
             .map(noshape_ui::pane_head)
             .when(!expanded, |d| d.rounded_b(noshape_ui::corner(5.)))
             .child(
@@ -673,7 +669,7 @@ impl VisibilityDialog {
                 d.child(div().id(SharedString::from(format!("vis-warn-{id}"))).ml(noshape_ui::spaced(5.)).child(crate::assets::icon("performance-warning", 15., cx)).tooltip(crate::ui::tooltip("Some options do not have an option rule. They will always be hidden.")))
             })
             .when(!expanded, |d| d.child(div().ml(noshape_ui::spaced(10.)).flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted).child(summary)));
-        let mut section = v_flex().w_full().mt(noshape_ui::spaced(15.)).border_1().border_color(gpui_kit::rgb(BORDER)).rounded(noshape_ui::corner(5.)).map(noshape_ui::page_frame).child(header);
+        let mut section = v_flex().w_full().mt(noshape_ui::spaced(15.)).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(5.)).map(noshape_ui::page_frame).child(header);
         if !expanded {
             return section.into_any_element();
         }
@@ -740,7 +736,7 @@ impl VisibilityDialog {
         let is_options = matches!(rule.show, ShownOptions::Options(_));
         let is_range = matches!(rule.show, ShownOptions::Range(..));
         let mut header = h_flex()
-            .h(px(45.))
+            .h(noshape_ui::text_line(45.))
             .pt(noshape_ui::spaced(10.))
             .pl(noshape_ui::spaced(10.))
             .pr(noshape_ui::spaced(6.))
@@ -846,7 +842,7 @@ impl VisibilityDialog {
         header = header.child(div().flex_1()).child(self.close_x(SharedString::from(format!("vis-rx-{key}")), Rc::new(move |this: &mut Self| this.change(k, |v| {
             v.option_rules.remove(r);
         })), cx));
-        let mut stmt = v_flex().w(relative(0.97)).border_1().border_color(gpui_kit::rgb(BORDER)).rounded(noshape_ui::corner(5.)).map(noshape_ui::page_frame).child(header);
+        let mut stmt = v_flex().w(relative(0.97)).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(5.)).map(noshape_ui::page_frame).child(header);
         if expanded {
             let unset = matches!(rule.show, ShownOptions::Unset);
             let n = if rule.always { 1 } else { rule.conditions.len() };
@@ -935,9 +931,9 @@ impl VisibilityDialog {
                             .collect();
                         wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
                     }
-                    row.child(div().w(noshape_ui::text_width(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
+                    row.child(div().w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
                 }
-                _ => row.child(div().w(noshape_ui::text_width(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
+                _ => row.child(div().w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
             };
             col = col.child(row);
         }
@@ -947,7 +943,7 @@ impl VisibilityDialog {
             .h_full()
             .child(div().id("vis-preview").flex_1().overflow_y_scroll().child(col))
             .child(
-                h_flex().h(noshape_ui::md(25.)).px(noshape_ui::modal_side(35.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(BORDER))).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                h_flex().h(noshape_ui::md(25.)).px(noshape_ui::modal_side(35.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::border_control())).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.show_hidden = !this.show_hidden;
                     cx.notify();
                 }))),
@@ -1051,7 +1047,7 @@ impl Render for VisibilityDialog {
             wrap
         });
         let header = h_flex()
-            .h(px(54.))
+            .h(noshape_ui::text_line(54.))
             .px(noshape_ui::spaced(10.))
             .map(noshape_ui::modal_top)
             .border_b_1()
@@ -1071,10 +1067,9 @@ impl Render for VisibilityDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box)
                     .cursor_pointer()
-                    .when(!noshape_ui::floating(), |d| d.hover(|d| d.opacity(0.75)))
-                    .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000))))
+                    .map(|d| if noshape_ui::floating() { noshape_ui::modal_close(d) } else { d.opacity(noshape_ui::whole(0.5)).hover(|d| d.opacity(noshape_ui::faded(0.75))) })
+                    .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_strong())))
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             );
         // Left: the always-visible row, then one section per other input.
@@ -1093,7 +1088,7 @@ impl Render for VisibilityDialog {
                     .justify_between()
                     .bg(noshape_ui::role::surface_band())
                     .border_1()
-                    .border_color(gpui_kit::rgb(BORDER))
+                    .border_color(noshape_ui::role::border_control())
                     .map(noshape_ui::part_head)
                     .rounded_b(noshape_ui::corner(5.))
                     .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(5.))).text_size(noshape_ui::text_step(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(names))
@@ -1107,9 +1102,9 @@ impl Render for VisibilityDialog {
             left = left.child(self.render_input(k, cx));
         }
         let body = h_flex()
-            .h(px(372.))
+            .h(noshape_ui::text_line(372.))
             .items_start()
-            .child(div().id("vis-left").w(relative(0.75)).h_full().overflow_y_scroll().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(BORDER))).child(left))
+            .child(div().id("vis-left").w(relative(0.75)).h_full().overflow_y_scroll().border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).child(left))
             .child(self.render_preview(cx));
         // Footer: ? undo redo … Save Cancel.
         let can_undo = !self.undo.is_empty();
@@ -1130,10 +1125,11 @@ impl Render for VisibilityDialog {
                 .tooltip(crate::ui::tooltip(tip))
         };
         let footer = h_flex()
-            .h(px(64.))
+            .h(noshape_ui::text_line(64.))
             .px(noshape_ui::modal_side(12.))
             .joined()
             .gap(noshape_ui::spaced(4.))
+            .map(noshape_ui::modal_foot)
             .border_t_1()
             .border_color(os::modal_rule())
             .child(icon_btn("vis-help", "help", "Help", true, cx).when(!noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(8.))).on_click(|_, _, cx| crate::help::open("Configurations", cx)))

@@ -1581,7 +1581,7 @@ impl PartStudioView {
         // Live (Dihedral, 10-27): "Scale" on its own row over the slider.
         if kind == ToolKind::Dihedral {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
-            let help = crate::ui::help_mark(0xa0a0a0);
+            let help = crate::ui::help_mark(crate::theme::help_dot(0xa0a0a0));
             body = if floating {
                 body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Scale").child(div().flex_1().child(Slider::new(&t.slider))).child(help))
             } else {
@@ -1690,7 +1690,7 @@ impl PartStudioView {
                         )
                     })
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark(0xa0a0a0)),
+                    .child(crate::ui::help_mark(crate::theme::help_dot(0xa0a0a0))),
             ))
             .into_any_element();
         let mut out = vec![dialog];

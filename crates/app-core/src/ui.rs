@@ -112,7 +112,7 @@ pub fn left_splitter() -> Stateful<Div> {
         .top_0()
         .bottom_0()
         .left_0()
-        .w(px(9.))
+        .w(LEFT_GRIP)
         .occlude()
         .cursor(CursorStyle::ResizeColumn)
         .on_drag(LeftSplitDrag, |_, _, _, cx| cx.new(|_| LeftSplitDrag))
@@ -273,8 +273,7 @@ impl Render for MenuAwareTip {
 /// on the button itself, background #fcda7f and `box-shadow: inset 0 0 0 2px #fab601`, following its corners; no
 /// border, so nothing in the toolbar moves).
 pub fn search_highlight<E: Styled>(b: E) -> E {
-    let ring = BoxShadow { color: noshape_ui::role::border_editing().into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: true };
-    b.bg(noshape_ui::role::border_warning()).shadow(vec![ring])
+    b.bg(noshape_ui::role::border_warning()).shadow(noshape_ui::inner_ring(noshape_ui::role::border_editing()))
 }
 
 /// A 32x32 toolbar button holding a 20 px full-color icon (§3.2). Add
@@ -319,6 +318,18 @@ pub struct RichTooltip {
     /// The expanded body drawn by its owner (rich text), in place of the description's paragraphs.
     body: Option<std::rc::Rc<dyn Fn() -> AnyElement>>,
 }
+
+/// How wide the strips are that a drag of a pane's or a column's edge takes hold of.
+const LEFT_GRIP: Pixels = px(9.);
+const RIGHT_GRIP: Pixels = px(4.);
+pub const COLUMN_GRIP: Pixels = px(5.);
+
+/// How far a dragged panel stays below the toolbar, and above the window's lower edge.
+const PANEL_TOP: Pixels = px(3.);
+const PANEL_FLOOR: Pixels = px(5.);
+
+/// From the middle of the rollback bar's row to its tooltip.
+const TIP_UNDER_BAR: Pixels = px(6.5);
 
 /// From a tool to its tooltip.
 pub const TOOL_TIP_GAP: Pixels = px(3.);
@@ -599,8 +610,8 @@ impl Render for PlacedTooltip {
         let grown = self.upright && self.expanded.as_ref().is_some_and(|(_, shown)| *shown);
         let mid_y = a.center().y - h * if grown { 1.0 } else { 0.5 };
         let placed = match self.side {
-            TipSide::Right => anchored().position(point(a.right() + px(3.) + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y)).snap_to_window(),
-            TipSide::Left => anchored().anchor(Anchor::TopRight).position(point(a.left() - px(2.), mid_y)).snap_to_window_with_margin(TIP_MARGIN),
+            TipSide::Right => anchored().position(point(a.right() + TOOL_TIP_GAP + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y)).snap_to_window(),
+            TipSide::Left => anchored().anchor(Anchor::TopRight).position(point(a.left() - TIP_MARGIN.right, mid_y)).snap_to_window_with_margin(TIP_MARGIN),
             TipSide::Bar(bar @ noshape_ui::TipBar::Rail) => anchored().position(point(a.right() + noshape_ui::bar_tip_gap(bar, 3.), mid_y)).snap_to_window(),
             TipSide::Bar(bar @ noshape_ui::TipBar::Strip) => {
                 anchored().anchor(Anchor::TopRight).position(point(a.left() - noshape_ui::bar_tip_gap(bar, 2.), mid_y)).snap_to_window_with_margin(TIP_MARGIN)
@@ -608,9 +619,9 @@ impl Render for PlacedTooltip {
             TipSide::Bar(bar @ noshape_ui::TipBar::Toolbar) => {
                 anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.bottom() + noshape_ui::bar_tip_gap(bar, 3.))).snap_to_window_with_margin(TIP_MARGIN)
             }
-            TipSide::Above => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.top() - px(4.) - h)).snap_to_window_with_margin(TIP_MARGIN),
+            TipSide::Above => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.top() - noshape_ui::menu_gap(4.) - h)).snap_to_window_with_margin(TIP_MARGIN),
             // (Live cov-1120 R8: 3 px under the rollback bar's 7 px line, centred in its 26 px row.)
-            TipSide::Below => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.center().y + px(6.5))).snap_to_window_with_margin(TIP_MARGIN),
+            TipSide::Below => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.center().y + TIP_UNDER_BAR)).snap_to_window_with_margin(TIP_MARGIN),
         };
         div().when(!crate::os_menu::is_open(cx) && !pressed, |d| d.child(placed.child(content)))
     }
@@ -656,7 +667,7 @@ pub fn with_dialog_title_tooltip(el: Stateful<Div>, text: impl Into<SharedString
     let anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
     let a2 = anchor.clone();
     el.relative()
-        .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(noshape_ui::spaced(-2.)).left_0().right(px(28.)).h(px(26.)))
+        .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(noshape_ui::spaced(-2.)).left_0().right(noshape_ui::spaced(28.)).h(noshape_ui::text_line(26.)))
         .tooltip(move |_, cx| {
             let (text, anchor) = (text.clone(), anchor.get());
             cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded: None, user: false, upright: false, recorded: true, live: None }).into()
@@ -882,7 +893,7 @@ pub fn text_tool_button(id: impl Into<ElementId>, icon: &str, label: impl Into<S
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
 /// triangle (`#2767ae`) there instead of the Part Studio's dark chevron.
 pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {
-    caret_cell(id, menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)))
+    caret_cell(id, menu_arrow("drawing-tool-caret", 12., noshape_ui::role::drawing_tool_caret()))
 }
 
 fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
@@ -1017,7 +1028,7 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
         div()
             .when_some(w, |d, w| if floating { d.min_w(px(w)) } else { d.w(px(w)) })
             .px(px(if floating { noshape_ui::t().space.xs } else { 2. }))
-            .min_w(px(17.))
+            .min_w(noshape_ui::text_width(17.))
             .h(noshape_ui::xs(19.))
             .flex()
             .items_center()
@@ -1152,9 +1163,9 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
     let pal = p();
     list_band(h_flex().id(id))
         .flex_none()
-        .pl(noshape_ui::spaced(5.))
+        .pl(noshape_ui::tree_side(5., 0))
         .pr(noshape_ui::spaced(3.))
-        .gap(noshape_ui::spaced(3.))
+        .gap(noshape_ui::tree_gap(3.))
         .text_size(px(ROW_TEXT))
         .text_color(row_ink(selected))
         .when(selected, |d| d.bg(pal.accent_soft))
@@ -1164,7 +1175,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
 pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     // Live (part-studio/495): dimmed (hidden) rows' icons at 0.5.
-    div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+    noshape_ui::tree_sign(div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center()).opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
 }
 
 /// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.
@@ -1177,12 +1188,12 @@ pub fn warning_mark(cx: &App) -> Div {
 }
 
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
-pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
+pub fn underdefined_mark(at: (f32, f32), cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
         return mark.right(px(MARK_IN)).bottom_0().child(noshape_ui::open_mark());
     }
-    mark.left(at.x).top(at.y).child(assets::icon("list-underdefined-overlay", 12., cx))
+    mark.left(px(at.0)).top(px(at.1)).child(assets::icon("list-underdefined-overlay", 12., cx))
 }
 
 /// The mark at the lower right of a list icon in error; `out`: how far the icon's box ends before the mark does.
@@ -1228,13 +1239,14 @@ pub fn caret(open: bool) -> Div {
     // Live (Parts / Default geometry headers): a thin 12 x 6 chevron,
     // `--os-icon-fill-tertiary` (#666, #999 in dark: live dark/dk-940).
     div()
-        .w(px(16.))
+        .w(noshape_ui::length::glyph_lg())
         .ml(noshape_ui::spaced(-3.))
         .mr(noshape_ui::spaced(3.))
         .flex_none()
         .flex()
         .items_center()
         .justify_center()
+        .map(noshape_ui::tree_sign)
         // Live: the expander (`.node-expander`) shows the pointer.
         .cursor_pointer()
         .child(fold_glyph(open))
@@ -1249,12 +1261,26 @@ fn fold_glyph(open: bool) -> Svg {
     glyph(if open { "expander-down" } else { "expander-right" }, 14., p().icon_tertiary)
 }
 
+/// How a column is sorted, beside its name: `down` once it sorts, None while it only can. One for all in the new look, Classic's `own`.
+pub fn sort_mark(down: Option<bool>, own: impl IntoElement) -> AnyElement {
+    if !noshape_ui::floating() {
+        return own.into_any_element();
+    }
+    let ink = if down.is_some() { p().text_muted } else { p().text_faint };
+    glyph(if down == Some(true) { "sort-desc" } else { "sort-asc" }, noshape_ui::t().size.icon_small, ink).into_any_element()
+}
+
+/// The grey of a [`fold_arrow`], for one that also shows an error or that it is off.
+pub fn fold_ink(own: impl Into<Hsla>) -> Hsla {
+    if noshape_ui::floating() { p().icon_tertiary.into() } else { own.into() }
+}
+
 /// A dialog's disabled green ✓ button (after `.bg(accept)`). Live: the button at
 /// 20% opacity: #cce9cc with a white ✓ in light, (41,70,41) with a grey ✓ in dark
 /// (dialogs/*-01-open, dark/dk-978). GPUI applies opacity per primitive, which
 /// would tint the light ✓, so light uses the blended colour instead.
 pub fn disabled_accept<E: Styled>(e: E) -> E {
-    if gpui_kit::hex_theme_active() { e.opacity(noshape_ui::faded(0.2)) } else { e.bg(gpui_kit::rgb(0xcce9cc)) }
+    if gpui_kit::hex_theme_active() { e.opacity(noshape_ui::faded(0.2)) } else { e.bg(crate::theme::rgba(noshape_ui::t().form.action.accept_off)) }
 }
 
 /// The box a popup list hangs from: its parent's bottom edge, out of the flow, so opening the list moves nothing.
@@ -1278,24 +1304,67 @@ pub fn popup_under_right(own: f32, right: f32) -> Div {
 /// A single-color glyph (chevrons, carets): an app icon drawn as a mask
 /// tinted with `color`.
 pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
-    let side = close_mark(name, size);
+    let (name, side) = match one_arrow(name) {
+        Some(arrow) if size <= 14. && noshape_ui::floating() => (arrow, noshape_ui::arrow_size()),
+        _ => (name, close_mark(name, size)),
+    };
     let color = if one_help_mark(name) { noshape_ui::paint(noshape_ui::t().form.foot.help) } else { color.into() };
     svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().text_color(color)
 }
 
+/// The new look has one arrow for every dropdown and every fold.
+fn one_arrow(name: &str) -> Option<&'static str> {
+    match name {
+        "ui-caret-down" | "ui-chevron-down" | "chevron-down" | "expander-down" | "tool-caret" => Some("ui-caret-down"),
+        "ui-caret-right" | "ui-chevron-right" | "chevron-right" | "expander-right" => Some("ui-caret-right"),
+        "ui-caret-up" | "ui-chevron-up" | "chevron-up" => Some("ui-caret-up"),
+        _ => None,
+    }
+}
+
+/// An arrow Classic writes as a character ("‹", "›", "⌄", "▲", "▼"): the same arrow as everywhere in the new look.
+pub fn written_arrow(classic: &'static str) -> AnyElement {
+    if !noshape_ui::floating() {
+        return classic.into_any_element();
+    }
+    let name = match classic {
+        "‹" => "ui-caret-left",
+        "›" => "ui-caret-right",
+        "▲" => "ui-caret-up",
+        _ => "ui-caret-down",
+    };
+    glyph(name, noshape_ui::arrow_size(), noshape_ui::paint(noshape_ui::t().text.secondary)).into_any_element()
+}
+
+/// A sign Classic writes as a character ("+", "−", "☰", "✓", "✕", "⋯", "↗", "↻", "▲" released): the icon in the new look.
+pub fn written_sign(classic: &'static str, ink: impl Into<Hsla>) -> AnyElement {
+    let name = match classic {
+        "+" => "plus",
+        "−" => "minus",
+        "✓" => "check",
+        "✕" | "×" => "close",
+        "⋯" => "more",
+        "↗" => "ui-arrow-up-right",
+        "↻" => "reset-default",
+        "▲" => "legend-release",
+        _ => "menu",
+    };
+    if noshape_ui::floating() { glyph(name, noshape_ui::t().size.icon_small, ink).into_any_element() } else { classic.into_any_element() }
+}
+
 /// The "?" at the foot of a dialog or panel, `grey` in Classic.
-pub fn help_mark(grey: u32) -> Div {
-    div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, crate::theme::help_dot(grey)))
+pub fn help_mark(grey: impl Into<Hsla>) -> Div {
+    div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, grey))
 }
 
 /// A [`help_mark`] whose disc Classic draws itself.
 pub fn help_mark_or(own: Div) -> Div {
-    if noshape_ui::floating() { help_mark(0) } else { own }
+    if noshape_ui::floating() { help_mark(noshape_ui::role::icon_help()) } else { own }
 }
 
 /// The new look has one help mark for every dialog, panel and bar: one size, one grey.
-fn one_help_mark(name: &str) -> bool {
-    name == "help-dot" && noshape_ui::floating()
+pub(crate) fn one_help_mark(name: &str) -> bool {
+    matches!(name, "help-dot" | "help-faint" | "help-filled" | "help-gray") && noshape_ui::floating()
 }
 
 /// The size an icon asked for at `size` is drawn at: the new look has one cross for every window, dialog and panel. The
@@ -1461,7 +1530,7 @@ fn snap_panel(r: Bounds<Pixels>, area: Bounds<Pixels>, others: &[Bounds<Pixels>]
         lo
     };
     let x = axis(r.left(), r.size.width, area.left(), area.right(), px(0.), &mut others.iter().filter(|o| overlaps(r.top(), r.bottom(), o.top(), o.bottom())).map(|o| (o.left(), o.right())));
-    let y = axis(r.top(), r.size.height, area.top(), area.bottom(), px(5.), &mut others.iter().filter(|o| overlaps(r.left(), r.right(), o.left(), o.right())).map(|o| (o.top(), o.bottom())));
+    let y = axis(r.top(), r.size.height, area.top(), area.bottom(), PANEL_FLOOR, &mut others.iter().filter(|o| overlaps(r.left(), r.right(), o.left(), o.right())).map(|o| (o.top(), o.bottom())));
     // keepPanelWithinBounds
     point(x.min(area.right() - r.size.width).max(area.left()), y.min(area.bottom() - r.size.height).max(area.top()))
 }
@@ -1526,7 +1595,7 @@ impl PanelOffsets {
         // Live's panel container: right of the 40 px rail (over the feature
         // list too), its top 3 px under the toolbar where feature dialogs
         // open ("Panels vs feature dialogs": snapped top = y 79).
-        let b = Bounds::from_corners(point(px(rail_w()), e.bounds.top() + px(3.)), e.bounds.bottom_right());
+        let b = Bounds::from_corners(point(px(rail_w()), e.bounds.top() + PANEL_TOP), e.bounds.bottom_right());
         let offset = match press.rect {
             Some(r0) => {
                 let r = Bounds { origin: r0.origin + (e.event.position - press.pointer), size: r0.size };
@@ -1622,7 +1691,7 @@ pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E,
                 .top_0()
                 .bottom_0()
                 .left_0()
-                .w(px(4.))
+                .w(RIGHT_GRIP)
                 .occlude()
                 .cursor(CursorStyle::ResizeColumn)
                 .on_drag(RightSplitDrag, |_, _, _, cx| cx.new(|_| RightSplitDrag)),
@@ -1684,7 +1753,7 @@ pub fn col_grip(table: &str, col: &str, default: f32) -> Stateful<Div> {
         .top_0()
         .bottom_0()
         .right_0()
-        .w(px(5.))
+        .w(COLUMN_GRIP)
         .cursor(CursorStyle::ResizeColumn)
         .on_mouse_down(MouseButton::Left, move |e, _, _| COL_PRESS.with(|p| p.set((w0, e.position.x))))
         .on_drag(ColResize { key }, |d, _, _, cx| cx.new(|_| d.clone()))
@@ -1750,7 +1819,7 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
 /// circle, across the list.
 pub fn drop_line(after: bool, out: f32) -> Div {
     noshape_ui::drop_line(after, out, || {
-        let (accent, ring, at) = (noshape_ui::role::accent_fill(), px(6.), px(-3. - out));
+        let (accent, ring, at) = (noshape_ui::role::accent_fill(), noshape_ui::dot(6.), px(-(out + 3.)));
         div()
             .absolute()
             .left_0()
@@ -1758,7 +1827,7 @@ pub fn drop_line(after: bool, out: f32) -> Div {
             .h(ring)
             .map(|d| if after { d.bottom(at) } else { d.top(at) })
             .child(div().absolute().left(noshape_ui::spaced(5.)).right_0().top(noshape_ui::spaced(2.)).h(noshape_ui::strong_line()).bg(accent))
-            .child(div().absolute().left_0().top_0().size(ring).rounded(noshape_ui::round()).border_2().border_color(accent).bg(noshape_ui::role::surface_drop()))
+            .child(div().absolute().left_0().top_0().size(ring).rounded(noshape_ui::round()).border(noshape_ui::strong_line()).border_color(accent).bg(noshape_ui::role::surface_drop()))
     })
 }
 
@@ -1780,6 +1849,11 @@ pub fn feature_initials(name: &str) -> String {
 /// Onshape's custom-feature icon (`div.tool-initials-icon`, live part-studio/1252, custom-feature-row-icon-1123): the
 /// initials 11 px in a 20 px box, 1 px `#999` border, radius 3, in the custom features dropdown.
 pub fn initials_icon(name: &str) -> Div {
+    initials_box(feature_initials(name)).bg(noshape_ui::role::surface_panel())
+}
+
+/// The outlined box around two initials, see-through.
+pub fn initials_box(initials: String) -> Div {
     div()
         .flex_none()
         .size(noshape_ui::length::glyph_xl())
@@ -1788,11 +1862,10 @@ pub fn initials_icon(name: &str) -> Div {
         .justify_center()
         .border_1()
         .border_color(noshape_ui::role::border_strong())
-        .rounded(px(noshape_ui::t().radius.control))
-        .bg(noshape_ui::role::surface_panel())
+        .rounded(noshape_ui::mark_corner(noshape_ui::t().radius.control))
         .text_size(noshape_ui::text_step(11.))
         .text_color(noshape_ui::role::text_primary())
-        .child(feature_initials(name))
+        .child(initials)
 }
 
 /// A custom feature's feature-list row icon (`span.os-tool-initials-icon`, live custom-feature-row-icon-1123): 17 × 15
@@ -1801,14 +1874,14 @@ pub fn initials_icon(name: &str) -> Div {
 pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
     div().flex_none().size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().child(
         div()
-            .w(px(17.))
+            .w(noshape_ui::text_width(17.))
             .h(noshape_ui::text_line(15.))
             .flex()
             .items_center()
             .justify_center()
             .border_1()
             .border_color(noshape_ui::role::border_strong())
-            .rounded(px(noshape_ui::t().radius.small))
+            .rounded(noshape_ui::mark_corner(noshape_ui::t().radius.small))
             .text_size(noshape_ui::text_step(10.))
             .line_height(noshape_ui::text_line(15.))
             .font_weight(if selected { noshape_ui::semibold() } else { noshape_ui::regular() })
@@ -1854,11 +1927,15 @@ mod tests {
             (style.size.width, style.text.color)
         };
         for theme in ["light", "dark"] {
-            noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || assert_eq!(mark(13.3), mark(17.8)));
+            noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+                assert_eq!(mark(13.3), mark(17.8));
+                assert!(["help-dot", "help-faint", "help-filled", "help-gray"].into_iter().all(one_help_mark));
+            });
         }
         noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
             assert_ne!(mark(13.3).0, mark(17.8).0);
             assert_eq!(mark(13.3).1, Some(gpui_kit::red()));
+            assert!(!one_help_mark("help-filled"));
         });
     }
 
@@ -2003,7 +2080,7 @@ pub struct VarTableDrag {
 
 impl Render for VarTableDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        name_pill_on(self.name.clone(), self.offset, gpui_kit::rgba(0x1651b099))
+        name_pill_on(self.name.clone(), self.offset, crate::theme::with_alpha(noshape_ui::role::accent_fill(), noshape_ui::muted(0.6)))
     }
 }
 

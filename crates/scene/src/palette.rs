@@ -21,11 +21,11 @@ pub fn pick<T>(light: T, dark: T) -> T {
 /// A sketch colour from the Graphics preferences as drawn in the theme: the preferences' defaults are the theme's own
 /// colours; colours the user picked stay as they are.
 pub fn sketch_color_for_theme(hex: u32) -> u32 {
-    let sketch = &view().sketch;
+    let (sketch, defaults) = (&view().sketch, &crate::graphics_prefs::DEFAULTS);
     match hex {
-        0x000000 => sketch.defined.hex(),
-        0x0000d0 => sketch.under_defined.hex(),
-        0x999999 => sketch.inactive.hex(),
+        _ if hex == defaults.sketch_constrained => sketch.defined.hex(),
+        _ if hex == defaults.sketch_under => sketch.under_defined.hex(),
+        _ if hex == defaults.inactive_color => sketch.inactive.hex(),
         _ => hex,
     }
 }

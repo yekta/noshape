@@ -67,6 +67,7 @@ struct Globals {
     depth_unit: vec4<f32>,   // x = our depth per unit of Onshape's depth buffer (perspective: per w), y = a lit line's width px (0: the band), z = a pixel's size at w = 1, w = orthographic depth per distance (0 perspective)
     compare: vec4<f32>,      // compare mode: xyz Onshape's eye, w its near distance
     compare2: vec4<f32>,     // x its far distance, y on (1), z mix alpha
+    desk: vec4<f32>,         // a drawing's paper on a dark desk: its width and height, the ink's grey beside it (0: off)
     look: Look,
 };
 
@@ -117,6 +118,13 @@ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
 }
 
 // Vertex pick ids are local (1-based); the instance adds its pick base.
+// A drawing's black ink where it leaves the paper of a dark desk: light, so that it can be read there.
+fn ink(world: vec3<f32>, c: vec3<f32>) -> vec3<f32> {
+    if (g.desk.z == 0.0 || max(c.r, max(c.g, c.b)) > 0.05) { return c; }
+    let past = max(-world.xy, world.xy - g.desk.xy);
+    return select(c, vec3(g.desk.z), max(past.x, past.y) > 0.0);
+}
+
 fn global_pick(local: u32) -> u32 {
     if (local == 0u) { return 0u; }
     return local + inst.params.w;
@@ -491,6 +499,7 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
             c = shade(i.world, i.normal, front, c);
         }
     }
+    if (unlit) { c = ink(i.world, c); }
     // A light selection tint over the shading, mixed in sRGB (state TINT).
     if ((st & TINT) != 0u) { c = srgb_to_linear(mix(linear_to_srgb(c), linear_to_srgb(g.look.selected_fill), 0.2)); }
     // A table row's lit face: flat in the hover colour (state FILLED).
@@ -1377,12 +1386,12 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
     if ((i.style & 1073741824u) != 0u) {
         // A part's edge at rest: softer still, so that it is as dark all along (docs/VIEW3D-LOOK.md).
         let cover = smoothstep(-1.0, 1.0, -i.core - i.across) + smoothstep(-1.0, 1.0, -i.core + i.across) - 1.0;
-        return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(cover, 0.0, 1.0));
+        return vec4(linear_to_srgb(ink(i.world, i.color.rgb)), i.color.a * clamp(cover, 0.0, 1.0));
     }
     if (i.core < 0.0) {
         var a = abs(i.across);
         if ((i.style & 196608u) == 65536u) { a = length(vec2(a, max(max(i.under.x - i.along, i.along - i.under.y), 0.0))); }
-        return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(0.5 - i.core - a, 0.0, 1.0));
+        return vec4(linear_to_srgb(ink(i.world, i.color.rgb)), i.color.a * clamp(0.5 - i.core - a, 0.0, 1.0));
     }
     if (i.core > 0.0) {
         let dpr = max(g.viewport.z, 1.0);
@@ -1405,7 +1414,7 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         let alpha = 0.78 + edge;
         return vec4((col * 0.78 + linear_to_srgb(i.under) * edge) / alpha, alpha * i.color.a);
     }
-    return enc(i.color);
+    return enc(vec4(ink(i.world, i.color.rgb), i.color.a));
 }
 
 // NOSHAPE_PERF_LINES=plain (benchmarks only): fs_line without its discards (dashes, the section clip), so the GPU

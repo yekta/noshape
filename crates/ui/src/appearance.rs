@@ -164,8 +164,13 @@ pub fn appearance_knob<E: Styled>(knob: E) -> E {
 
 /// The button that keeps a colour.
 pub fn appearance_add() -> Div {
-    let ink = paint(a().add);
+    let ink = appearance_add_ink();
     div().size(px(19.)).flex().items_center().justify_center().rounded(px(a().swatch_radius)).border_1().border_color(ink).text_size(px(14.)).text_color(ink)
+}
+
+/// The "+" of [`appearance_add`].
+pub fn appearance_add_ink() -> Hsla {
+    paint(a().add)
 }
 
 /// A picked face's name, and the sign that lets go of it.

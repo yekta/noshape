@@ -73,7 +73,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
     let floating = noshape_ui::floating();
     let faded = noshape_ui::t().opacity.disabled;
     let remove_ink = Hsla::from(noshape_ui::role::text_primary());
-    let remove = crate::os_ui::page_icon(crate::os_ui::GLYPH_REMOVE_CIRCLE, 20., if picked { remove_ink } else { remove_ink.opacity(0.4) }, cx);
+    let remove = crate::os_ui::page_icon(crate::os_ui::GLYPH_REMOVE_CIRCLE, 20., if picked { remove_ink } else { remove_ink.opacity(noshape_ui::faded(0.4)) }, cx);
     let remove = if picked || !floating { remove } else { div().opacity(faded).child(remove).into_any_element() };
     let square = |id: &'static str, icon: AnyElement, border: Rgba| {
         div()
@@ -89,7 +89,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .rounded(noshape_ui::corner(3.5))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
             .child(icon)
     };
     // Live display-modes-1125: the "+" is disabled (#999) while the name is empty or only spaces, #333 once typed;
@@ -113,7 +113,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .id("nv-close")
                         .map(|d| noshape_ui::cancel_box(d, false))
                         .cursor_pointer()
-                        .when(!noshape_ui::floating(), |d| d.opacity(0.5))
+                        .opacity(noshape_ui::whole(0.5))
                         .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., noshape_ui::role::text_primary())))
                         .on_click(act(Action::Close)),
                 ),
@@ -138,7 +138,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
                         .when(floating, |d| d.top_0().h(noshape_ui::item_height(30.)).pt_0().flex().flex_col().justify_center())
-                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(if floating { noshape_ui::typed_size(13.) } else { px(13.33) }).pl(noshape_ui::spaced(3.)))
+                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(noshape_ui::typed_size(13.33)).pl(noshape_ui::typed_side(3.)))
                         .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.accent))),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
@@ -171,7 +171,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .py(noshape_ui::spaced(8.))
                     .bg(noshape_ui::role::danger_soft())
                     .border_1()
-                    .border_color(gpui_kit::rgb(0xdd979b))
+                    .border_color(noshape_ui::role::modal_taken_line())
                     .rounded(noshape_ui::corner(5.25))
                     .map(noshape_ui::page_notice)
                     .text_size(noshape_ui::text_step(12.))
@@ -179,6 +179,6 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .child(NAME_IN_USE),
             )
         })
-        .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0xaaaaaa)))
+        .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::spaced(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())))
         .into_any_element()
 }

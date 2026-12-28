@@ -158,6 +158,34 @@ fn a_number_can_be_a_sum() {
     assert_eq!(problem("[radius]\npanel = \"radius.md + radius.panel\""), "mine:3: radius.panel: refers to itself");
 }
 
+/// What the pointer rests on changes on every surface: a fill as grey as the surface below it can't be seen.
+#[test]
+fn hovers_show_on_every_surface() {
+    for name in ["light", "dark"] {
+        let t = shipped(name).unwrap();
+        let seen = |fill: Color, below: Color| {
+            let on = fill.over(below);
+            [(on.r, below.r), (on.g, below.g), (on.b, below.b)].iter().any(|(a, b)| a.abs_diff(*b) >= 6)
+        };
+        for (key, hover) in [("state.hover", t.state.hover), ("bridge.panel-hover", t.bridge.panel_hover), ("bridge.tool-hover", t.bridge.tool_hover), ("drawing.shape-hover", t.drawing.shape_hover), ("drawing.side-tab-hover", t.drawing.side_tab_hover)] {
+            for (place, below) in [("panel", t.surface.panel), ("raised", t.surface.raised), ("control", t.surface.control)] {
+                assert!(seen(hover, below), "{name}: {key} can't be seen on surface.{place}");
+            }
+        }
+        assert!(seen(t.button.secondary_hover, t.button.secondary), "{name}: a filled button's hover can't be seen");
+    }
+}
+
+/// A ring around one card only makes it stand 1 px nearer to its neighbours than they stand to each other.
+#[test]
+fn no_shadow_draws_a_ring() {
+    for name in ["light", "dark"] {
+        let source = shipped_source(name).unwrap();
+        let rings: Vec<&str> = source.lines().filter(|line| line.contains("spread")).collect();
+        assert!(rings.is_empty(), "{name}: {rings:?}");
+    }
+}
+
 /// docs/DESIGN.md "Items come in five sizes": only the steps are typed in. What is left is no item: tracks, handles, limits.
 #[test]
 fn heights_and_corners_are_steps() {

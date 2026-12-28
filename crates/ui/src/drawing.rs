@@ -1,4 +1,4 @@
-use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, page_badge, paint, shadow, side_room, t};
+use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, paint, shadow, side_room, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
@@ -117,7 +117,7 @@ pub fn sheet_name<E: Styled>(chip: E) -> E {
         return chip;
     }
     let t = t();
-    chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.size.xs.radius)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    chip.top(px(t.space.xs)).left(px(t.shell.gap + t.space.xs)).px(px(t.space.sm)).rounded(px(t.size.xs.radius)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// The box with a dimension's fields that opens on the sheet: in the new look a card with a dialog's room round its
@@ -149,6 +149,12 @@ pub fn table_field(name: &'static str, names: f32, own: [f32; 5], field: AnyElem
     table_setting(name, names, own, field).when(floating(), |row| row.mb(px(t().form.gap)))
 }
 
+/// The line over the four corners a table can be held by.
+pub fn corner_title<E: Styled>(title: E) -> E {
+    let t = t();
+    if floating() { title.pt(px(t.space.xs)).h(px(t.size.sm.height)).text_size(px(t.font.size.label)) } else { title }
+}
+
 /// The value of a [`table_setting`], letters of `own` px in Classic; a long one ends in "…".
 pub fn table_value(own: f32) -> Div {
     let value = div();
@@ -157,7 +163,7 @@ pub fn table_value(own: f32) -> Div {
 
 /// A mark such as "In progress" in a drawing's dialog: an xs item.
 pub fn drawing_badge<E: Styled>(badge: E) -> E {
-    let badge = page_badge(badge);
+    let badge = crate::page_badge(badge);
     if !floating() {
         return badge;
     }

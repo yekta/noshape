@@ -1191,6 +1191,16 @@ pub struct Scene {
     /// Studios alike (live behaviours "psui (2026-10-27, P2) PS-SECTION
     /// overlap"); off, each part's cap is hatched as usual.
     pub section_interference: bool,
+    /// A drawing's paper on a dark desk.
+    pub desk: Option<Desk>,
+}
+
+/// A drawing's paper (from the origin, `paper` wide and high) on a dark desk: black ink beside it is drawn in the linear
+/// grey `ink`, so that it can be read there.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Desk {
+    pub paper: [f32; 2],
+    pub ink: f32,
 }
 
 /// The pick id of section plane k's caps is `SECTION_CAP_PICK + k` (above every scene's own ids).

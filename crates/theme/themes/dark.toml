@@ -115,7 +115,7 @@ on-shadow = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, col
 shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
 
 [form]
-shadow = [{ spread = 1, color = "white / 9%" }, { y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
 
 [form.action]
 cancel-hover = "grey.700"
@@ -309,4 +309,12 @@ ink = "#ff9ca3"
 edge = "#7a3a41"
 
 [drawing-dialog]
-shadow = [{ spread = 1, color = "white / 9%" }, { y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+
+[typing]
+comment = "#cccccc"
+operator = "#cda869"
+string = "#8f9d6a"
+digits = "#cf6a4c"
+keyword = "#cda869"
+variable = "#7587a6"

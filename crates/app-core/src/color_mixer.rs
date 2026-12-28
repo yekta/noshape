@@ -13,6 +13,11 @@ use gpui_kit::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
+/// The square's side, the strip's height; the round marker; the strip's marker.
+const SIDE: f32 = 152.;
+const MARK: f32 = 5.;
+const BAND: f32 = 10.;
+
 /// The mixer's colour (hue 0–360, saturation and value 0–1) and drag.
 #[derive(Clone, Copy, Default)]
 pub struct MixerState {
@@ -120,7 +125,7 @@ pub fn mixer<V: 'static>(st: &MixerState, field: Field<V>, on_color: OnColor<V>,
             })
             .relative()
             .flex_none()
-            .h(px(152.))
+            .h(px(SIDE))
             .cursor(if part == Part::Square { CursorStyle::Crosshair } else { CursorStyle::ResizeUpDown })
             .child(canvas(move |b, _, _| c1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_mouse_down(MouseButton::Left, cx.listener(move |v, e: &MouseDownEvent, window, cx| {
@@ -146,20 +151,20 @@ pub fn mixer<V: 'static>(st: &MixerState, field: Field<V>, on_color: OnColor<V>,
     };
     // The square: white → hue across, transparent → black down.
     let square = area(Part::Square, sq, cx)
-        .w(px(152.))
+        .w(px(SIDE))
         .child(div().absolute().top_0().left_0().size_full().bg(linear_gradient(90., linear_color_stop(rgba([255, 255, 255]), 0.), linear_color_stop(rgba(hue), 1.))))
-        .child(div().absolute().top_0().left_0().size_full().bg(linear_gradient(180., linear_color_stop(hsla(0., 0., 0., 0.), 0.), linear_color_stop(hsla(0., 0., 0., 1.), 1.))))
+        .child(div().absolute().top_0().left_0().size_full().bg(linear_gradient(180., linear_color_stop(gpui_kit::transparent_black(), 0.), linear_color_stop(rgba([0, 0, 0]), 1.))))
         .child(
             div()
                 .absolute()
-                .left(px(st.s * 152. - 2.5))
-                .top(px((1. - st.v) * 152. - 2.5))
-                .size(px(5.))
+                .left(px(st.s * SIDE - MARK / 2.))
+                .top(px((1. - st.v) * SIDE - MARK / 2.))
+                .size(px(MARK))
                 .rounded(px(noshape_ui::t().radius.popup))
                 .bg(noshape_ui::role::surface_panel())
-                .border_2()
-                .border_color(gpui_kit::rgb(0x00008b))
-                .opacity(0.5),
+                .border(noshape_ui::strong_line())
+                .border_color(noshape_ui::role::picture_mark())
+                .opacity(noshape_ui::faded(0.5)),
         );
     // The strip: red, yellow, green, cyan, blue, magenta, red from the top.
     let stops = [0., 60., 120., 180., 240., 300., 360.];
@@ -167,8 +172,8 @@ pub fn mixer<V: 'static>(st: &MixerState, field: Field<V>, on_color: OnColor<V>,
     for w in stops.windows(2) {
         bands = bands.child(div().flex_1().bg(linear_gradient(180., linear_color_stop(rgba(hsv_to_rgb(w[0], 1., 1.)), 0.), linear_color_stop(rgba(hsv_to_rgb(w[1], 1., 1.)), 1.))));
     }
-    let strip = area(Part::Strip, strip, cx).w(px(50.)).child(bands).when(st.hue_used, |d| {
-        d.child(div().absolute().left_0().top(px(st.h / 360. * 152. - 5.)).w(px(50.)).h(px(10.)).rounded(px(noshape_ui::t().radius.popup)).bg(noshape_ui::role::surface_panel()).border_4().border_color(gpui_kit::rgb(0xadd8e6)).opacity(0.7))
+    let strip = area(Part::Strip, strip, cx).w(noshape_ui::text_width(50.)).child(bands).when(st.hue_used, |d| {
+        d.child(div().absolute().left_0().top(px(st.h / 360. * SIDE - BAND / 2.)).w(noshape_ui::text_width(50.)).h(px(BAND)).rounded(px(noshape_ui::t().radius.popup)).bg(noshape_ui::role::surface_panel()).border_4().border_color(noshape_ui::role::picture_band()).opacity(noshape_ui::faded(0.7)))
     });
     h_flex().gap(noshape_ui::spaced(6.)).child(square).child(strip).into_any_element()
 }

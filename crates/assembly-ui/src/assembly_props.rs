@@ -15,7 +15,7 @@ use noshape_ops::studio::{apply_part_values, set_part_properties, PartPropertyVa
 
 /// The dialogs' gray "?" help button (14 px, `#888`).
 pub(super) fn help_dot() -> Div {
-    crate::ui::help_mark(0x888888)
+    crate::ui::help_mark(crate::theme::help_dot(0x888888))
 }
 
 use crate::properties_dialog::parse_mass;

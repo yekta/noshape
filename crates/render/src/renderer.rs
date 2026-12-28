@@ -230,6 +230,8 @@ pub(crate) struct Globals {
     compare: [f32; 4],
     /// x its far distance, y compare on (1), z the mix alpha.
     compare2: [f32; 4],
+    /// [`Scene::desk`]: the paper's width and height, the grey of the ink beside it (0: off).
+    desk: [f32; 4],
     pub look: crate::look::LookUniform,
 }
 
@@ -1967,6 +1969,7 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
         depth_unit: [onshape_depth_unit(camera, bounds, aspect, scene_radius) as f32, s.lit_line_px, pixel_angle, ortho_depth],
         compare,
         compare2,
+        desk: scene.desk.map_or([0.0; 4], |d| [d.paper[0], d.paper[1], d.ink, 0.0]),
         look: crate::look::LookUniform::new(&s.look, [hover[0], hover[1], hover[2]], [select[0], select[1], select[2]]),
     }
 }

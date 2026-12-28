@@ -90,7 +90,7 @@ pub enum MenuIcon {
 
 /// One row of an [`OsMenu`].
 pub enum OsMenuItem {
-    Item { label: SharedString, icon: Option<MenuIcon>, checked: bool, disabled: bool, handler: Option<Handler>, keys: Vec<SharedString>, user: bool, note: Option<SharedString>, badge: Option<(SharedString, u32)> },
+    Item { label: SharedString, icon: Option<MenuIcon>, checked: bool, disabled: bool, handler: Option<Handler>, keys: Vec<SharedString>, user: bool, note: Option<SharedString>, badge: Option<(SharedString, Rgba)> },
     Separator,
     /// `disabled`: an empty submenu, greyed and never opened (live's greyed
     /// "Merge ▸" for one table cell).
@@ -113,9 +113,9 @@ impl OsMenuItem {
 
     /// A coloured badge after the label, white text (live's Releases ▸ rows: "R1" then "Rejected" on red); not part of
     /// the row's name (the list's state reads it apart: `badges`).
-    pub fn badge(mut self, text: impl Into<SharedString>, rgb: u32) -> Self {
+    pub fn badge(mut self, text: impl Into<SharedString>, fill: Rgba) -> Self {
         if let Self::Item { badge, .. } = &mut self {
-            *badge = Some((text.into(), rgb));
+            *badge = Some((text.into(), fill));
         }
         self
     }
@@ -328,9 +328,18 @@ const TOOLS_H: f32 = 0.75;
 const TOOLS_CORNER: f32 = 3.;
 const INITIALS_ROOM: f32 = 5.;
 
+/// Where a menu that has no room below the pointer stands from it, above.
+const FLIP_AT: Point<Pixels> = Point { x: px(-1.), y: px(4.) };
+
+/// How close to the pointer a menu's corner is when the pointer opened it.
+const NEAR_POINTER: Pixels = px(16.);
+
+/// The room beside a menu under which its submenus open to the left.
+const SUBMENU_LEAST: Pixels = px(200.);
+
 /// Classic's row in a list of tools: its name's line, 6 px above and below.
 fn tool_row_height(window: &Window) -> f32 {
-    let name = gpui_kit::TextStyle { font_size: px(14.).into(), ..window.text_style() };
+    let name = gpui_kit::TextStyle { font_size: noshape_ui::text_step(14.).into(), ..window.text_style() };
     let line = window.pixel_snap(name.line_height.to_pixels(name.font_size, window.rem_size()));
     f32::from(line) + 12.
 }
@@ -417,7 +426,7 @@ impl OsMenu {
         let me = cx.weak_entity();
         menu.update(cx, |m, _| {
             m.parent = Some(me);
-            m.flip = Some(pointer + point(px(-1.), px(4.)));
+            m.flip = Some(pointer + FLIP_AT);
         });
         self._subs.push(cx.subscribe(&menu, |_, _, _: &DismissEvent, cx| cx.emit(DismissEvent)));
         window.focus(&menu.focus_handle(cx), cx);
@@ -1004,7 +1013,7 @@ impl Render for OsMenu {
         let right = if framed { side } else if choices { 8. } else if tools { 6. } else if plain_menu { PLAIN_SIDE } else { 12. };
         let active_checked = self.active_checked;
         let window_w = window.viewport_size().width;
-        let (choice_fill, choice_text, choice_corner) = (cx.theme().accent, cx.theme().accent_foreground, cx.theme().radius.min(px(8.)));
+        let (choice_fill, choice_text, choice_corner) = (cx.theme().accent, cx.theme().accent_foreground, cx.theme().radius);
         let hover_bg = if choices || tools { choice_fill } else { crate::theme::rgba(looks.hover).into() };
         let bounds = self.bounds.clone();
         let menu_bounds = bounds.get();
@@ -1037,7 +1046,7 @@ impl Render for OsMenu {
                     icon.as_ref().map(|i| match i {
                         MenuIcon::Named(n) => crate::assets::icon(n, icon_sz, cx).into_any_element(),
                         MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(noshape_ui::glyph_step(12.)).text_color(pal.text)).into_any_element(),
-                        MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(px(17.)).rounded(noshape_ui::sm_corner(3.)).bg(*c)).into_any_element(),
+                        MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(noshape_ui::glyph_step(17.)).rounded(noshape_ui::sm_corner(3.)).bg(*c)).into_any_element(),
                         MenuIcon::Initials(n) => div().size(px(icon_sz)).flex().items_center().justify_center().child(crate::ui::initials_icon(n)).into_any_element(),
                         MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
                     })
@@ -1051,7 +1060,7 @@ impl Render for OsMenu {
                     match label.split_once('\t') {
                         Some((text, badge)) => h_flex()
                             .child(text.to_string())
-                            .child(div().ml(noshape_ui::spaced(15.)).px(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(noshape_ui::role::text_on_accent()).text_size(noshape_ui::text_step(12.)).child(badge.to_string()))
+                            .child(div().ml(noshape_ui::badge_gap(15.)).px(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(noshape_ui::role::text_on_accent()).text_size(noshape_ui::text_step(12.)).map(noshape_ui::page_badge).child(badge.to_string()))
                             .into_any_element(),
                         None if truncate => div().min_w_0().truncate().child(label.clone()).into_any_element(),
                         None => label.clone().into_any_element(),
@@ -1139,7 +1148,7 @@ impl Render for OsMenu {
                         // stays on one line, cut with "…"; fixed labels wrap.
                         .child(div().debug_selector(|| format!("name:{menu_label}")).when(tools, |d| d.mr(px(noshape_ui::t().space.xs))).when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
                         .when_some(note.clone(), |d, n| d.child(div().ml(noshape_ui::spaced(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
-                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(noshape_ui::spaced(4.)).px(noshape_ui::spaced(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_on_accent()).child(b)))
+                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(noshape_ui::badge_gap(4.)).px(noshape_ui::spaced(3.)).h(noshape_ui::text_line(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(c).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_on_accent()).map(noshape_ui::badge).child(b)))
                         .when(!keys.is_empty(), |d| {
                             d.child(div().flex_1().min_w(px(if tools { noshape_ui::t().space.xs } else { 16. }))).child(if tools { noshape_ui::shortcut(&keys.join("+")) } else { noshape_ui::menu_keys(keys) })
                         })
@@ -1169,13 +1178,13 @@ impl Render for OsMenu {
                             // level with the row (window coordinates from the last paint).
                             // Near the window's right edge it opens to the left (live camera menu).
                             // Live: the submenu's border lies on the parent's.
-                            let y = row_top_painted.borrow().get(&ix).copied().unwrap_or(menu_bounds.top() + px(row_tops[ix])) - px(1.);
-                            let (at, anchor) = if menu_bounds.right() + px(200.) > window_w {
-                                (point(menu_bounds.left() + px(1.), y), Anchor::TopRight)
+                            let y = row_top_painted.borrow().get(&ix).copied().unwrap_or(menu_bounds.top() + px(row_tops[ix])) - noshape_ui::hairline();
+                            let (at, anchor) = if menu_bounds.right() + SUBMENU_LEAST > window_w {
+                                (point(menu_bounds.left() + noshape_ui::hairline(), y), Anchor::TopRight)
                             } else {
-                                (point(menu_bounds.right() - px(1.), y), Anchor::TopLeft)
+                                (point(menu_bounds.right() - noshape_ui::hairline(), y), Anchor::TopLeft)
                             };
-                            d.child(deferred(anchored().anchor(anchor).position(at).snap_to_window_with_margin(px(4.)).child(div().occlude().child(menu.clone()))).with_priority(POPUP_PRIORITY + 1))
+                            d.child(deferred(anchored().anchor(anchor).position(at).snap_to_window_with_margin(noshape_ui::menu_gap(4.)).child(div().occlude().child(menu.clone()))).with_priority(POPUP_PRIORITY + 1))
                         })
                         .into_any_element(),
                 }
@@ -1274,8 +1283,13 @@ impl Render for OsMenu {
             // Live (part-studio/53): the camera menu's border is #d7d7d7 like
             // a dropdown's; right-click menus use #ccc.
             // Static: dark mode keeps the light outline (live dk-924: #ccc).
-            .border_color((if tools { gpui_kit::rgb } else { gpui_kit::rgb_static })(if dropdown || camera || documents { 0xd7d7d7 } else { 0xcccccc }))
-            .rounded(px(if dropdown || documents { 5.25 } else { 4. }))
+            .border_color(match (tools, dropdown || camera || documents) {
+                (true, true) => noshape_ui::role::border_subtle(),
+                (true, false) => noshape_ui::role::border_field(),
+                (false, true) => noshape_ui::role::menu_list_edge(),
+                (false, false) => noshape_ui::role::menu_edge(),
+            })
+            .rounded(noshape_ui::corner(if dropdown || documents { 5.25 } else { 4. }))
             .when(dropdown, |d| d.py(noshape_ui::spaced(4.)).min_w(px(looks.dropdown_width)))
             .when_some(self.min_width, |d, w| d.min_w(px(w)))
             // At least the field's width, wider for a longer option (Chrome's
@@ -1284,14 +1298,14 @@ impl Render for OsMenu {
             // 0 5px 10px rgba(0,0,0,.2).
             .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .when(documents, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)))
-            .when(native, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
-            .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(noshape_ui::text_width(128.)))
+            .when(native, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)).border_color(noshape_ui::role::menu_native_edge()))
+            .when(choices, |d| d.border_0().popover_style(cx).map(noshape_ui::choice_room).min_w(noshape_ui::text_width(128.)))
             .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)
             .text_color(if choices || tools { cx.theme().popover_foreground } else { pal.text.into() })
             // Live (fs-compact-snippet-menu): the compact toolbar's snippet list is a 675 px box that scrolls.
             .map(|d| match (snippets, max_height) {
-                (true, _) => d.child(div().id("snippet-scroll").max_h(px(671.)).overflow_y_scroll().children(rows)),
+                (true, _) => d.child(div().id("snippet-scroll").max_h(noshape_ui::text_line(671.)).overflow_y_scroll().children(rows)),
                 // The list's whole height is `h`: its border, and a dropdown's 4 px padding above and below too.
                 (false, Some((h, _))) => d.child(div().id("menu-scroll").max_h(px(h - if dropdown { 10. } else { 2. })).overflow_y_scroll().children(rows)),
                 _ if native_rows > NATIVE_ROWS => d.child(div().id("menu-scroll").max_h(px(NATIVE_ROWS as f32 * row_h)).overflow_y_scroll().track_scroll(&native_scroll).children(rows)),
@@ -1307,7 +1321,7 @@ impl Render for OsMenu {
                             .max_h(px(tools_h))
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
-                            .when(long, |d| d.pr(px(2. * line + menu::NATIVE_SCROLLBAR_WIDTH)))
+                            .when(long, |d| d.pr(px(line * 2. + menu::NATIVE_SCROLLBAR_WIDTH)))
                             .child(end())
                             .children(rows)
                             .child(end()),
@@ -1373,7 +1387,7 @@ pub fn open(position: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, 
     // (Opened at the pointer: a right-click's menu, at + (0, 2) in the graphics, + (10, 12) on list rows.)
     let pointer = window.mouse_position();
     let d = position - pointer;
-    let flip = (d.x.abs() <= px(16.) && d.y.abs() <= px(16.)).then(|| pointer + point(px(-1.), px(4.)));
+    let flip = (d.x.abs() <= NEAR_POINTER && d.y.abs() <= NEAR_POINTER).then(|| pointer + FLIP_AT);
     menu.update(cx, |m, _| m.flip = flip);
     open_anchored(position, Anchor::TopLeft, menu.clone(), window, cx);
     menu.update(cx, |m, _| m.from_button = flip.is_none());
@@ -1386,6 +1400,20 @@ pub fn open_anchored(position: Point<Pixels>, anchor: Anchor, menu: Entity<OsMen
     let button = window.click_bounds().filter(|b| b.size.height <= px(BUTTON_H));
     place(position, anchor, button, menu, window, cx);
 }
+
+/// The menu of a sign at the end of a row, under the pointer and to its left (live vs-table-menu).
+pub fn open_under_pointer(at: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    open_anchored(at + point(px(UNDER), px(UNDER)), Anchor::TopRight, menu, window, cx);
+}
+
+/// The menu of an arrow at a panel's foot, over the pointer and to its left.
+pub fn open_over_pointer(at: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    open_anchored(at + point(px(OVER.0), px(OVER.1)), Anchor::BottomRight, menu, window, cx);
+}
+
+/// How far from the pointer the two open, across and down.
+const UNDER: f32 = 12.;
+const OVER: (f32, f32) = (13., -18.);
 
 /// The tallest thing a click opens a menu beside; anything taller is a pane, whose menu opens at the pointer.
 const BUTTON_H: f32 = 80.;
@@ -1437,6 +1465,17 @@ pub fn open_under(b: Bounds<Pixels>, own: f32, right: bool, menu: Entity<OsMenu>
 pub fn open_over(b: Bounds<Pixels>, own: Pixels, right: bool, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
     let anchor = if right { Anchor::BottomRight } else { Anchor::BottomLeft };
     place(point(if right { b.right() } else { b.left() }, own), anchor, Some(whole(b, window)), menu, window, cx);
+}
+
+/// [`open_anchored`] by the arrow of a split button drawn at `whole`: in line with the button's name in the new look.
+pub fn open_by_split(position: Point<Pixels>, anchor: Anchor, whole: &Cell<Bounds<Pixels>>, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    place(position, anchor, Some(whole.get()), menu, window, cx);
+}
+
+/// Notes in `whole` where the split button it is a child of was drawn (for [`open_by_split`]).
+pub fn split_place(whole: &Rc<Cell<Bounds<Pixels>>>) -> impl IntoElement + use<> {
+    let whole = whole.clone();
+    canvas(move |b, _, _| whole.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
 }
 
 /// The clicked button where `b` was measured inside its line.
@@ -1691,10 +1730,10 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
         // Dark (live dk-pref-select-open): a 1 px #3e94ff border with 1 px
         // #90cef1 outside it.
         let (ring, at) = if noshape_scene::palette::is_dark() {
-            let inner = div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(gpui_kit::rgb_static(0x3e94ff));
-            (div().w(b.size.width + px(2.)).h(b.size.height + px(2.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb_static(0x90cef1)).child(inner), b.origin - point(px(1.), px(1.)))
+            let inner = div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(noshape_ui::role::border_focus());
+            (div().w(b.size.width + noshape_ui::hairline() * 2.).h(b.size.height + noshape_ui::hairline() * 2.).rounded(noshape_ui::corner(5.)).border_1().border_color(noshape_ui::role::menu_ring_outside()).child(inner), b.origin - point(noshape_ui::hairline(), noshape_ui::hairline()))
         } else {
-            (div().w(b.size.width).h(b.size.height).rounded(noshape_ui::corner(5.25)).border_2().border_color(gpui_kit::rgb(0x3e94ff)), b.origin)
+            (div().w(b.size.width).h(b.size.height).rounded(noshape_ui::corner(5.25)).border(noshape_ui::strong_line()).border_color(noshape_ui::role::border_focus()), b.origin)
         };
         out.push(deferred(anchored().position(at).child(ring)).with_priority(POPUP_PRIORITY).into_any_element());
     }
@@ -1705,7 +1744,7 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
     let floor = menu_floor(window, pos.y, cx).min(window.viewport_size().height - room);
     let beside = menu.read(cx).beside(right, room, floor, window);
     let (anchor, pos) = beside.map_or((*anchor, *pos), |(at, _)| (if right { Anchor::TopRight } else { Anchor::TopLeft }, at));
-    let mut placed = anchored().anchor(anchor).position(pos).switch_anchor_or_snap().edge_room(if menu.read(cx).choices || menu.read(cx).tools { px(4.) } else { room });
+    let mut placed = anchored().anchor(anchor).position(pos).switch_anchor_or_snap().edge_room(if menu.read(cx).choices || menu.read(cx).tools { noshape_ui::menu_gap(4.) } else { room });
     if let Some(f) = beside.map(|(_, flip)| flip).or(menu.read(cx).flip) {
         placed = placed.flip_point(f);
     }
@@ -1851,7 +1890,7 @@ pub trait OsContextMenuExt: InteractiveElement + Sized {
             let f = f.clone();
             let menu = OsMenu::build(window, cx, move |m, window, cx| f(m, window, cx));
             if !menu.read(cx).is_empty() {
-                open(e.position + point(px(0.), px(2.)), menu, window, cx);
+                open(e.position + MENU_AT_POINTER, menu, window, cx);
             }
         })
     }
@@ -1899,7 +1938,7 @@ pub trait OsContextMenuExt: InteractiveElement + Sized {
             let f = f.clone();
             let menu = OsMenu::build(window, cx, move |m, window, cx| f(m, window, cx));
             if !menu.read(cx).is_empty() {
-                open(e.position + point(px(0.), px(2.)), menu, window, cx);
+                open(e.position + MENU_AT_POINTER, menu, window, cx);
             }
         })
     }

@@ -66,19 +66,19 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         div()
             .id(id)
             .map(|d| crate::ui_script::mark(d, || format!("button:{label}")))
-            .h(px(20.))
+            .h(noshape_ui::xs(20.))
             .px(noshape_ui::spaced(5.))
             .flex()
             .items_center()
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
-            .bg(gpui_kit::rgb(0xffffff))
+            .border_color(noshape_ui::role::border_control())
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::pane_button)
-            .text_size(noshape_ui::text_step(11.))
+            .text_size(noshape_ui::typed_size(11.))
             .text_color(pal.text)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
             .child(label)
     };
     // (Esc: the studio's Cancel closes the panel first.)
@@ -86,28 +86,28 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         .id("print-setup")
         .occlude()
         .track_focus(&state.focus)
-        .w(px(220.))
-        .h(px(132.))
-        .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
+        .w(px(noshape_ui::t().print.width))
+        .h(px(noshape_ui::t().print.tall))
+        .bg(with_alpha(noshape_ui::role::surface_panel(), 0.95))
         .map(noshape_ui::page_flyout)
         .text_color(pal.text)
         .child(
             h_flex()
-                .h(px(29.))
+                .h(noshape_ui::md(29.))
                 .map(noshape_ui::list_header)
                 .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Print setup"))
                 .child(
                     div()
                         .id("print-close")
                         .map(|d| crate::ui_script::mark(d, || "button:Close print setup".into()))
-                        .size(px(28.))
+                        .size(noshape_ui::sm(28.))
                         .flex()
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
                         .opacity(noshape_ui::whole(0.5))
                         .map(noshape_ui::page_cancel_box)
-                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
+                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., noshape_ui::role::text_primary())))
                         .on_click(act(Action::Close)),
                 ),
         )
@@ -120,13 +120,13 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         )
         .child(div().flex_1())
         .child(
-            h_flex().h(px(22.)).justify_end().pr(px(noshape_ui::side_room(4.))).child(
+            h_flex().h(noshape_ui::xs(22.)).justify_end().pr(px(noshape_ui::side_room(4.))).child(
                 div()
                     .id("print-help")
                     .map(|d| crate::ui_script::mark(d, || "button:Print setup help".into()))
-                    .size(px(14.))
+                    .size(noshape_ui::glyph_step(14.))
                     .cursor_pointer()
-                    .child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))
+                    .child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_faint()))
                     .on_click(|_, _, cx| crate::help::open("Printing", cx)),
             ),
         )
@@ -137,7 +137,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
 pub fn frame(setup: &PrintSetup, viewport: &Entity<Viewport>, cx: &App) -> AnyElement {
     let area = viewport.read(cx).size();
     let (x, y, w, h) = setup.frame((area.x, area.y));
-    div().absolute().left(px(x as f32)).top(px(y as f32)).w(px(w as f32)).h(px(h as f32)).border_1().border_dashed().border_color(gpui_kit::rgb(0x333333)).into_any_element()
+    div().absolute().left(px(x as f32)).top(px(y as f32)).w(px(w as f32)).h(px(h as f32)).border_1().border_dashed().border_color(noshape_ui::role::text_primary()).into_any_element()
 }
 
 /// Live's recorder: the flyout as a panel, the Paper select holding the keyboard.

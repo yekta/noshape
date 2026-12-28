@@ -7373,7 +7373,7 @@ impl AssemblyView {
                 // The clicked checkbox keeps the keyboard (live asm-linear-relation-reverse).
                 this.ui.checkbox_focus = Some("Reverse direction");
                 cx.notify();
-            }))).child(div().flex_1()).child(div().mr(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(3.)).child(crate::ui::help_mark(0x999999))));
+            }))).child(div().flex_1()).child(div().mr(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(3.)).child(crate::ui::help_mark(crate::theme::help_dot(0x999999)))));
         v_flex()
             .id("relation-dialog")
             .bg(pal.dialog_bg)
@@ -7517,7 +7517,7 @@ impl AssemblyView {
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1().flex().justify_center().child(crate::assembly_hooks::variable_panel_footer(self.doc.clone(), self.tab, cx)))
-                    .child(crate::ui::help_mark(0xaaaaaa)),
+                    .child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa))),
             )
             .into_any_element()
     }

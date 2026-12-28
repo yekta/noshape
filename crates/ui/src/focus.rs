@@ -1,5 +1,7 @@
 use crate::{Color, floating, paint, t};
-use gpui_kit::{AbsoluteLength, BorderStyle, BoxShadow, Corners, FocusHandle, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, StyleRefinement, Styled, Window, canvas, point, px, quad, transparent_black};
+use gpui_kit::component::input::{IndentInline, OutdentInline};
+use gpui_kit::{AbsoluteLength, BorderStyle, BoxShadow, Corners, FocusHandle, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, ScrollHandle, StyleRefinement, Styled, Window, canvas, hsla, point, px, quad, transparent_black};
+use std::{cell::RefCell, rc::Rc};
 
 /// `item` with the keyboard's ring around it: 2 px outside its edge, the corners its own plus the ring, shown while a key
 /// (Tab, an arrow, the Esc that closed its menu) has brought the focus there. Called last: it reads the item's corners
@@ -41,6 +43,17 @@ pub fn cell_editor<E: Styled>(cell: E, on: bool, classic: impl Into<Hsla>) -> E 
     cell.border(px(2.)).border_color(if on { line } else { transparent_black() })
 }
 
+/// A [`cell_editor`] inside a cell with a [`crate::field_side`]: its frame along the cell's edges, its text where the column's is.
+pub fn cell_fill<E: Styled>(editor: E) -> E {
+    let side = t().select.left;
+    if floating() { editor.mx(px(-side)).px(px(side - t().size.border_strong)) } else { editor }
+}
+
+/// The shadow inside a table's cell one types in ([`crate::cell_edit`] takes it off again in the new look).
+pub fn cell_shadow() -> Vec<BoxShadow> {
+    vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(1.), px(1.)), blur_radius: px(6.), spread_radius: px(0.), inset: true }]
+}
+
 /// A 2 px outline whose outer edge is `out` outside the item's own, the corners the item's plus `out`.
 fn outlined_by<E: Styled + ParentElement>(mut item: E, out: f32, color: Hsla, shown: impl Fn(&Window) -> bool + 'static) -> E {
     let style = item.style();
@@ -80,4 +93,57 @@ pub fn shadow_ring(color: impl Into<Hsla>, width: f32) -> impl FnOnce(StyleRefin
 pub fn shadow_underline(color: impl Into<Hsla>) -> impl FnOnce(StyleRefinement) -> StyleRefinement {
     let line = BoxShadow { color: color.into(), offset: point(px(0.), px(-2.)), blur_radius: px(0.), spread_radius: px(0.), inset: true };
     move |s| s.shadow(vec![line])
+}
+
+/// A field of several lines in a form: Tab and Shift+Tab leave it, as a browser's text area, and don't indent.
+pub fn tab_leaves<E: InteractiveElement>(around: E) -> E {
+    around
+        .capture_action(|_: &IndentInline, window, cx| {
+            window.focus_next(cx);
+            cx.stop_propagation();
+        })
+        .capture_action(|_: &OutdentInline, window, cx| {
+            window.focus_prev(cx);
+            cx.stop_propagation();
+        })
+}
+
+/// A form that scrolls to the field the focus came to, once: the wheel is free again after it.
+#[derive(Clone, Default)]
+pub struct FocusScroll {
+    pub scroll: ScrollHandle,
+    shown: Rc<RefCell<Option<FocusHandle>>>,
+}
+
+impl FocusScroll {
+    /// `item` holds the field of `focus`.
+    pub fn field<E: Styled + ParentElement>(&self, item: E, focus: &FocusHandle) -> E {
+        let (this, focus) = (self.clone(), focus.clone());
+        let seen = canvas(
+            move |field, window, _| {
+                let mut shown = this.shown.borrow_mut();
+                let was = shown.as_ref() == Some(&focus);
+                if !focus.is_focused(window) {
+                    if was {
+                        *shown = None;
+                    }
+                    return;
+                }
+                if was {
+                    return;
+                }
+                *shown = Some(focus);
+                let (view, room, at) = (this.scroll.bounds(), px(t().space.xl), this.scroll.offset());
+                let up = (view.top() + room - field.top()).max(px(0.));
+                let down = (field.bottom() + room - view.bottom()).max(px(0.));
+                let y = (at.y + up - down).clamp(-this.scroll.max_offset().y, px(0.));
+                if (y - at.y).abs() > px(0.5) && (up > px(0.) || down > px(0.)) {
+                    this.scroll.set_offset(point(at.x, y));
+                    window.on_next_frame(|window, _| window.refresh());
+                }
+            },
+            |_, _, _, _| {},
+        );
+        item.child(seen.absolute().top_0().left_0().size_full())
+    }
 }

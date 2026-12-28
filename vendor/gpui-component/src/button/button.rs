@@ -336,6 +336,12 @@ impl Button {
         self.compact
     }
 
+    /// NOSHAPE PATCH: the size of the label's text, where the app's scale has another than the button's own size.
+    pub fn label_size(mut self, size: gpui::Pixels) -> Self {
+        self.content_style.text.font_size = Some(size.into());
+        self
+    }
+
     /// Presentation supplied by a styled compound control. Standalone buttons
     /// retain their normal size-derived content style.
     pub(crate) fn content_style(mut self, style: StyleRefinement, icon_size: Size) -> Self {
