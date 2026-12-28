@@ -2189,6 +2189,9 @@ fn an_instances_properties_are_its_configurations(cx: &mut TestAppContext) {
     assert_eq!((own.description, own.mass_override), (None, None));
     assert_eq!(read(cx, "Part 2 <2>"), large);
     assert_eq!(read(cx, "Part 2 <1>"), small);
+    // It is the part's own: the other instance shows it too (live 12-28).
+    let form = open(cx, "Part 2 <1>");
+    assert_eq!(cx.update(|cx| form.read(cx).values(cx)).part_number, "Q7");
 }
 
 /// Live asm-menu-switch-to-part-studio: an instance's Switch to Part Studio opens that Part Studio with its part
