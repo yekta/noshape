@@ -8296,6 +8296,8 @@ bool solid_inside_out(const TopoDS_Shape& solid)
     if (d <= blo + 3 * tol)
       return true;
   }
+  if (volume_surely_positive(solid))
+    return false;
   // (Its volume's sign: integrated to 5 % (OCCT's adaptive integration), not to the last digit: cf-surface-pattern's
   // B-spline part took 220 ms a check.)
   note_volume_integral();

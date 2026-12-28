@@ -2607,11 +2607,68 @@ void for_each_face(size_t n, size_t slow, const std::function<void(size_t)>& wor
     fail_op("cancelled");
 }
 
+// Faces' volume moments kept with the centre they were taken about: after a small cut only the faces it changed are
+// integrated again. Faces nothing else holds any more leave at the next body's.
+struct KeptMoments
+{
+  struct Kept
+  {
+    gp_XYZ  o;
+    Moments m;
+  };
+  static constexpr int most = 50000;
+  std::mutex lock;
+  NCollection_DataMap<TopoDS_Shape, Kept> faces;
+
+  void drop_unused()
+  {
+    std::vector<TopoDS_Shape> gone;
+    for (NCollection_DataMap<TopoDS_Shape, Kept>::Iterator it(faces); it.More(); it.Next())
+      if (it.Key().TShape()->GetRefCount() == 1)
+        gone.push_back(it.Key());
+    for (const TopoDS_Shape& f : gone)
+      faces.UnBind(f);
+  }
+};
+
+KeptMoments& kept_moments()
+{
+  static KeptMoments kept;
+  return kept;
+}
+
+thread_local uint64_t t_face_integrals = 0;
+
 // Each face's moments, in the faces' order: summed, the same as one by one.
 std::vector<Moments> each_moments(const std::vector<TopoDS_Face>& fs, bool volume, const gp_XYZ& o = gp_XYZ())
 {
   std::vector<Moments> each(fs.size());
-  for_each_face(fs.size(), fs.size(), [&](size_t i) { each[i] = face_moments(fs[i], volume, o); });
+  const bool           keep = volume && !t_props_coarse && fs.size() <= (size_t)KeptMoments::most / 2;
+  std::vector<size_t>  open;
+  KeptMoments&         kept = kept_moments();
+  if (keep)
+  {
+    const std::lock_guard<std::mutex> locked(kept.lock);
+    for (size_t i = 0; i < fs.size(); ++i)
+      if (const KeptMoments::Kept* k = kept.faces.Seek(fs[i]); k != nullptr && k->o.X() == o.X() && k->o.Y() == o.Y() && k->o.Z() == o.Z())
+        each[i] = k->m;
+      else
+        open.push_back(i);
+  }
+  else
+    for (size_t i = 0; i < fs.size(); ++i)
+      open.push_back(i);
+  t_face_integrals += open.size();
+  for_each_face(open.size(), open.size(), [&](size_t k) { each[open[k]] = face_moments(fs[open[k]], volume, o); });
+  if (keep && !open.empty())
+  {
+    const std::lock_guard<std::mutex> locked(kept.lock);
+    kept.drop_unused();
+    if (kept.faces.Extent() + (int)open.size() > KeptMoments::most)
+      kept.faces.Clear();
+    for (size_t i : open)
+      kept.faces.Bind(fs[i], {o, each[i]});
+  }
   return each;
 }
 
@@ -2692,6 +2749,7 @@ double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o
 static thread_local uint64_t t_volume_integrals = 0;
 uint64_t volume_integrals() { return t_volume_integrals; }
 void note_volume_integral() { ++t_volume_integrals; }
+uint64_t face_integrals() { return t_face_integrals; }
 
 GProp_GProps volume_props(const TopoDS_Shape& s)
 {
