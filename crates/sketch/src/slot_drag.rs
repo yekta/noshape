@@ -63,25 +63,21 @@ impl Sketch {
         }).collect()
     }
 
-    /// How a slot round a path with an arc, no size on the path, takes a new width on its cap: the path stays where it is,
-    /// sides and caps move (live2 hm1228-sk-slotfree: a lone arc; line, arc, line). A sized path moves (hm1228-sk-slotuser2).
-    pub(crate) fn unsized_path_slot_options(&self, cap: EntityId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+    /// How a slot round a path with an arc takes a new width on its cap: the path stays where it is, sized or not, sides and
+    /// caps move (live2 hm1228-sk-slotfree: a lone arc; line, arc, line; -slotpin, -slotuser3: sized ones).
+    pub(crate) fn path_slot_options(&self, cap: EntityId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let slot = self.arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
         let path: HashSet<EntityId> = slot.sides.iter().flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
-        let sizes = |k: &ConstraintKind| k.is_dimension() && k.entities().iter().any(|e| path.contains(e));
-        if self.constraints().any(|c| c.driving && sizes(&c.kind)) {
-            return None;
-        }
         Some((slot.curves().collect(), path.into_iter().collect()))
     }
 
-    /// Several dimensions with a new value at once (a variable), widths of slots round such paths among them: each path
+    /// Several dimensions with a new value at once (a variable), widths of slots round paths with an arc among them: each path
     /// stays, as with one. The other dimensions are left out (`unheld`), to be solved after.
     pub fn slot_widths_options(&self, changed: &[ConstraintId]) -> Option<SolveOptions> {
         let mut opts = SolveOptions { analyze: false, allow_collapse: true, constructive: true, ..Default::default() };
         for id in changed {
             let slot = match self.constraint(*id)?.kind {
-                ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => self.unsized_path_slot_options(curve),
+                ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => self.path_slot_options(curve),
                 _ => None,
             };
             let Some((light, still)) = slot else {

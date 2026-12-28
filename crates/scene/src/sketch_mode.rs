@@ -20444,6 +20444,56 @@ mod tests {
         }
     }
 
+    /// A slotted path with sizes on it stays at every width too: the user's two arcs pinned by the upper one's centre with
+    /// the lower one free or sized (live2 hm1228-sk-slotpin, -slotuser3), a line and an arc both sized or one, upright (with
+    /// Vertical too), at 45 degrees and 2.9 off level.
+    #[test]
+    fn a_slotted_sized_path_stays_at_every_width() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let turn = |p: DVec2, deg: f64| DVec2::from_angle(deg.to_radians()).rotate(p);
+        let on = |c: DVec2, r: f64, deg: f64| c + turn(mm(r, 0.0), deg);
+        for (name, turned, sizes) in [("arcs", 0.0, 1), ("arcs", 0.0, 2), ("line", 0.0, 1), ("line", 0.0, 2), ("line", 45.0, 2), ("line", 87.1, 2), ("upright line", 0.0, 2)] {
+            let what = format!("{name}, turned {turned}, {sizes} sizes");
+            let (mut ed, mut d) = editor(Tool::Slot);
+            let (a, b) = if name == "arcs" {
+                let c = mm(-2.2936, 0.0);
+                (d.sketch.add_arc(DVec2::ZERO, on(DVec2::ZERO, 30.0, 0.0), on(DVec2::ZERO, 30.0, 180.0)), d.sketch.add_arc(c, on(c, 32.2936, -80.0), on(c, 32.2936, 0.0)))
+            } else {
+                let (p, q) = (turn(mm(15.0, -20.0), turned), turn(mm(15.0, 0.0), turned));
+                (d.sketch.add_line(p, q), d.sketch.add_arc(DVec2::ZERO, q, turn(mm(0.0, 15.0), turned)))
+            };
+            let (e, f) = (d.sketch.endpoints(a).unwrap(), d.sketch.endpoints(b).unwrap());
+            let (p, q) = if name == "arcs" { (e.0, f.1) } else { (e.1, f.0) };
+            d.sketch.add_constraint(ConstraintKind::Coincident { a: p, b: q }).unwrap();
+            d.sketch.add_constraint(ConstraintKind::Tangent { a, b }).unwrap();
+            let kinds = if name == "arcs" {
+                let centre = d.sketch.entity(a).unwrap().center().unwrap();
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: centre }).unwrap();
+                [ConstraintKind::Radius { curve: a, value: 0.03 }, ConstraintKind::Radius { curve: b, value: 0.0322936 }]
+            } else {
+                [ConstraintKind::Length { curve: a, value: 0.02 }, ConstraintKind::Radius { curve: b, value: 0.015 }]
+            };
+            if name == "upright line" {
+                d.sketch.add_constraint(ConstraintKind::Vertical { a, b: None }).unwrap();
+            }
+            for kind in kinds.into_iter().take(sizes) {
+                d.sketch.add_constraint(kind).unwrap();
+            }
+            ed.slot_width = 0.02;
+            let made = ed.make_slots_in(&mut d, &[a, b]).unwrap();
+            let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+            let places = |d: &SketchData| -> Vec<DVec2> { [a, b].iter().flat_map(|i| d.sketch.entity(*i).unwrap().point_refs()).map(|p| d.sketch.point(p).unwrap()).collect() };
+            let drawn = places(&d);
+            for w in [1.6, 1.2, 0.3, 4.0, 0.8, 20.0] {
+                ed.apply_dimension(&mut d, width, &w.to_string(), &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+                let moved = places(&d).iter().zip(&drawn).map(|(p, q)| p.distance(*q)).fold(0.0, f64::max);
+                assert!(moved < 1e-9, "{what}, width {w}: the path moved by {} mm", moved * 1e3);
+                let caps: Vec<_> = made.iter().filter_map(|m| if let Some(Curve2::Arc { radius, .. }) = d.sketch.curve(*m) { Some(radius) } else { None }).filter(|r| (r - w * 5e-4).abs() < 1e-9).collect();
+                assert!(caps.len() >= 2, "{what}, width {w}: {} caps of it", caps.len());
+            }
+        }
+    }
+
     /// The user's two arcs, slotted with no size on them, stay at a new width, yet move with what changes them: their own
     /// radius, a dragged end, a line their end is tied to, the slot's side dragged. The slot goes along each time.
     #[test]
