@@ -762,7 +762,7 @@ impl AssemblyView {
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1())
-                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()))),
+                    .child(div().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark(noshape_ui::role::icon_help_faint()))),
             )
             .text_color(pal.text)
             .into_any_element()

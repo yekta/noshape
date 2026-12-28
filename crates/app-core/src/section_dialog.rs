@@ -284,7 +284,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 }))
                 // Live sv1212 dlg1: Items 7 px under the select, the help ? 9 px under Items and 4 px above the bottom.
                 .child(items_field.when(!floating, |d| d.mt(noshape_ui::spaced(2.))))
-                .child(h_flex().justify_end().when(!floating, |d| d.mt(noshape_ui::spaced(8.)).mb(noshape_ui::spaced(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help()))),
+                .child(h_flex().justify_end().when(!floating, |d| d.mt(noshape_ui::spaced(8.)).mb(noshape_ui::spaced(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::help_sign(15.6, noshape_ui::role::icon_help()))),
         )
         .into_any_element()
 }

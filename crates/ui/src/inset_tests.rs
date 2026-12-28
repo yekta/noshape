@@ -1,0 +1,144 @@
+//! Bare text stands `form.text-inset` further in than the buttons and fields around it, and a setting that is on or off
+//! lights up as wide as it can be clicked (docs/DESIGN.md "Text and shapes").
+
+use crate::*;
+use gpui::TestAppContext;
+use gpui_kit::prelude::*;
+use gpui_kit::{Bounds, ClickEvent, Context, Div, Modifiers, Pixels, Render, SharedString, Stateful, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+
+const ROWS: [&str; 4] = ["switch", "next-switch", "group", "page-check"];
+
+#[derive(Default)]
+struct Dialog {
+    clicked: Vec<&'static str>,
+}
+
+fn label(text: &'static str) -> Div {
+    div().child(div().debug_selector(move || format!("{text}-text")).child(text))
+}
+
+impl Dialog {
+    fn row(name: &'static str) -> Stateful<Div> {
+        match name {
+            "group" => fold_row(div().id(name).flex().items_center().child(label(name))),
+            "page-check" => page_check(div().id(name).flex().items_center().child(label(name))),
+            _ => toggle(name, label(name), false, false, State::Idle),
+        }
+    }
+}
+
+impl Render for Dialog {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let gap = t().form.gap;
+        let rows = ROWS.into_iter().enumerate().map(|(i, name)| {
+            let clicked = cx.listener(move |this: &mut Self, _: &ClickEvent, _, _| this.clicked.push(name));
+            let row = Self::row(name).debug_selector(move || name.into()).on_click(clicked);
+            form_item(row.into_any_element(), gap, i > 0, i + 1 < ROWS.len())
+        });
+        let names = [("form-name", form_label()), ("dialog-name", modal_name()), ("page-name", page_name(div())), ("note", page_note(div()))];
+        let names = names.into_iter().map(|(id, name)| name.child(div().debug_selector(move || id.into()).child(SharedString::from(id))));
+        let body = form_body("body").children(names).child(div().debug_selector(|| "field".into()).w_full().h(px(t().size.row))).children(rows);
+        div().size_full().child(body.w(px(300.)))
+    }
+}
+
+/// The Measure panel's parts, under each other as it stands them.
+#[derive(Default)]
+struct Measure;
+
+impl Render for Measure {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let marked = |id: &'static str| div().debug_selector(move || id.into());
+        let list = |id| marked(id).w_full().h(px(t().size.row)).into_any_element();
+        let row = toggle("switch", label("switch"), false, false, State::Idle).debug_selector(|| "switch".into());
+        let card = marked("card").w(px(300.)).flex().flex_col();
+        let result = measure_row(false, false).child(marked("result-text").child("Length:"));
+        div()
+            .size_full()
+            .child(card.child(measure_settings(vec![("Type:", list("list")), ("A longer name:", list("next-list"))])).child(measure_toggle(div(), None).child(row)).child(result).child(measure_foot(4.).child(foot_icon(marked("help"), 16.))))
+    }
+}
+
+/// Draws a card's rows in the new look, light and dark.
+fn in_new<V: Render + Default>(cx: &mut TestAppContext, check: impl Fn(&mut VisualTestContext, &gpui_kit::Entity<V>, &str)) {
+    cx.update(gpui_kit::init);
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let bounds = Bounds { origin: point(px(0.), px(0.)), size: size(px(400.), px(500.)) };
+            let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+            let window = cx.update(|cx| cx.open_window(options, |_, cx| cx.new(|_| V::default()))).unwrap();
+            let view = window.root(cx).unwrap();
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            check(&mut cx, &view, theme);
+        });
+    }
+}
+
+fn place(cx: &mut VisualTestContext, name: &'static str) -> Bounds<Pixels> {
+    cx.debug_bounds(name).unwrap_or_else(|| panic!("{name} isn't drawn"))
+}
+
+#[gpui::test]
+fn names_and_rows_start_one_inset_inside_the_fields(cx: &mut TestAppContext) {
+    in_new::<Dialog>(cx, |cx, _, theme| {
+        let field = place(cx, "field");
+        assert_eq!(field.left(), px(t().form.pad), "{theme}: a field stands at the dialog's room");
+        for name in ["form-name", "dialog-name", "page-name", "note", "switch-text", "group-text", "page-check-text"] {
+            assert_eq!(place(cx, name).left(), field.left() + text_inset(), "{theme}: {name}");
+        }
+        for name in ROWS {
+            let row = place(cx, name);
+            assert_eq!((row.left(), row.right()), (field.left(), field.right()), "{theme}: {name}");
+        }
+    });
+}
+
+#[gpui::test]
+fn a_row_lights_up_where_it_can_be_clicked(cx: &mut TestAppContext) {
+    in_new::<Dialog>(cx, |cx, view, theme| {
+        let hover = paint(t().state.hover).into();
+        for name in ROWS {
+            let row = place(cx, name);
+            let corners = [row.origin + point(px(1.), px(1.)), point(row.right() - px(1.), row.bottom() - px(1.))];
+            for at in corners {
+                cx.simulate_mouse_move(at, None, Modifiers::default());
+                cx.update(|window, _| window.refresh());
+                cx.run_until_parked();
+                let lit: Vec<_> = cx.filled_shapes().into_iter().filter(|(_, fill)| *fill == hover).map(|(shape, _)| shape).collect();
+                assert_eq!(lit.len(), 1, "{theme}: {name} lit at {at:?}");
+                assert_eq!((lit[0].left(), lit[0].right()), (row.left(), row.right()), "{theme}: {name}");
+                assert_eq!(lit[0].size.height, px(t().size.row), "{theme}: {name} is as high as a button");
+                cx.simulate_click(at, Modifiers::default());
+            }
+            let clicked = view.update(cx, |view, _| std::mem::take(&mut view.clicked));
+            assert_eq!(clicked, [name; 2], "{theme}: clicked at its corners");
+        }
+    });
+}
+
+#[gpui::test]
+fn rows_under_each_other_leave_no_dead_space(cx: &mut TestAppContext) {
+    in_new::<Dialog>(cx, |cx, _, theme| {
+        for pair in ROWS.windows(2) {
+            assert_eq!(place(cx, pair[0]).bottom(), place(cx, pair[1]).top(), "{theme}: {pair:?}");
+        }
+    });
+}
+
+#[gpui::test]
+fn the_measure_panel_keeps_its_cards_room(cx: &mut TestAppContext) {
+    in_new::<Measure>(cx, |cx, _, theme| {
+        let (card, room) = (place(cx, "card"), px(t().form.pad));
+        let (list, next) = (place(cx, "list"), place(cx, "next-list"));
+        assert_eq!((list.left(), list.right()), (next.left(), next.right()), "{theme}: the lists stand under each other");
+        let row = place(cx, "switch");
+        assert_eq!((row.left(), row.right()), (card.left() + room, card.right() - room), "{theme}: the lit row");
+        for name in ["list", "help"] {
+            assert_eq!(place(cx, name).right(), row.right(), "{theme}: {name} ends with the row");
+        }
+        for name in ["switch-text", "result-text"] {
+            assert_eq!(place(cx, name).left(), row.left() + text_inset(), "{theme}: {name}");
+        }
+    });
+}

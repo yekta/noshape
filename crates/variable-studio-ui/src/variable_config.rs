@@ -967,7 +967,7 @@ impl VariableStudioView {
             body = body.child(tabs).child(row("vci-default", "Default", &d.values[0])).when(!text, |b| b.child(row("vci-min", "Minimum", &d.values[1])).child(row("vci-max", "Maximum", &d.values[2])));
         } else {
             let on = d.default_on;
-            body = body.child(crate::os_ui::checkbox("vci-default-on", "Default", on).pl(noshape_ui::inset(6.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            body = body.child(crate::os_ui::checkbox("vci-default-on", "Default", on).when(!noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(6.))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.cfg_dialog {
                     d.default_on = !d.default_on;
                 }

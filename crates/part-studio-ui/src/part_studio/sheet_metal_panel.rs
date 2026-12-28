@@ -473,7 +473,7 @@ impl PartStudioView {
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
             .child(div().h(px(noshape_ui::framed_height(noshape_ui::padded_side(90., 96.)))).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
-            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., noshape_ui::role::icon_help_soft())));
+            .child(crate::ui::help_under_list());
         Some(deferred(anchored().position(at).snap_to_window_with_margin(noshape_ui::menu_gap(8.)).child(popup)).with_priority(2).into_any_element())
     }
 

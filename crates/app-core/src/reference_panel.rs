@@ -224,7 +224,7 @@ impl ReferencePanel {
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_strong())))
+            .child(noshape_ui::help_foot(4., false).child(crate::ui::help_sign(15.6, noshape_ui::role::icon_help_strong())))
             .into_any_element()
     }
 }

@@ -150,7 +150,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
                 .when(!floating, |r| r.mt(noshape_ui::spaced(5.)).when(isolate, |r| r.mb(noshape_ui::spaced(5.))).h(noshape_ui::text_line(18.)).items_start())
                 .when(floating, |r| r.gap(px(noshape_ui::t().space.lg)).pb(px(noshape_ui::t().space.sm)))
                 .child(div().flex_1().when(!floating, |d| d.pt(noshape_ui::spaced(3.))).child(slider(Slider { key: d.key, name: "expand", t: d.expand, tip: d.expand_tip, track: Track::Line }, d.drag, d.set_expand, cx)))
-                .child(div().when(!floating, |d| d.mt(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.))).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_faint()))),
+                .child(crate::ui::help_mark_or(div().mt(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.)).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_faint())))),
         );
     v_flex()
         .id(SharedString::from(format!("{}-dialog", d.key)))

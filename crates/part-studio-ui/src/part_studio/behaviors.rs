@@ -2987,7 +2987,7 @@ impl PartStudioView {
                         .child(div().w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
                         .child(div().relative().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field).children(completion)),
                 )
-                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(help))
+                .child(noshape_ui::help_foot(4., true).child(help))
                 .into_any_element(),
         )
     }
@@ -4647,7 +4647,7 @@ impl PartStudioView {
                         .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
                 )
                 // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
-                .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., noshape_ui::role::icon_help_soft())))
+                .child(crate::ui::help_under_list())
                 .into_any_element(),
         )
     }

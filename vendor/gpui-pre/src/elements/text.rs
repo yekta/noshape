@@ -861,6 +861,10 @@ impl TextLayout {
     }
 
     fn paint(&self, text: &str, window: &mut Window, cx: &mut App) {
+        #[cfg(any(test, feature = "test-support"))]
+        if let Some(bounds) = self.0.borrow().as_ref().and_then(|t| t.bounds) {
+            window.note_text(text, bounds);
+        }
         self.paint_lines(TextPaintPass::All, window, cx)
             .with_context(|| format!("failed to paint {text}"))
             .unwrap();

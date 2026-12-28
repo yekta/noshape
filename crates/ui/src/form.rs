@@ -1306,6 +1306,18 @@ pub fn form_foot(own: f32) -> Div {
     if crate::floating() { foot.pt(px(t().space.xs)).pb(px(look.left)) } else { foot.pt(px(own)) }
 }
 
+/// A card's last line, which holds only its help: as far from the card's edge as the buttons above it, `own` in Classic.
+/// `inside`: the card already leaves its room beside and below its rows ([`narrow_form`]).
+pub fn help_foot(own: f32, inside: bool) -> Div {
+    let foot = div().flex().flex_none().justify_end();
+    if !floating() {
+        return foot.items_center().h(px(22.)).pr(px(own));
+    }
+    let look = &t().form;
+    let (right, below) = if inside { (0., look.pad - look.bottom) } else { (look.pad, look.pad) };
+    foot.items_start().h(px(t().size.md.height + below)).pr(px(right))
+}
+
 /// A button in the [`form_foot`] that is only an icon: as high as the fields above it, its right edge in line with theirs;
 /// `own` square in Classic.
 pub fn foot_icon<E: Styled>(button: E, own: f32) -> E {

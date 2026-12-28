@@ -7272,7 +7272,7 @@ impl AssemblyView {
                     .child(div().flex_1().child("Undo to remove instances"))
                     // Live dialog-assembly-insert: the 14 px help 4 px from the bottom right.
                     .relative()
-                    .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::padded_side(4., 7.))).child(props::help_dot())),
+                    .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(noshape_ui::inset(4.)).child(props::help_dot())),
             );
         footer.into_any_element()
     }
@@ -7409,7 +7409,7 @@ impl AssemblyView {
                 // The clicked checkbox keeps the keyboard (live asm-linear-relation-reverse).
                 this.ui.checkbox_focus = Some("Reverse direction");
                 cx.notify();
-            }))).child(div().flex_1()).child(div().mr(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(3.)).child(crate::ui::help_mark(noshape_ui::role::icon_help()))));
+            }))).child(div().flex_1()).child(div().mr(noshape_ui::inset(4.)).mb(noshape_ui::inset(3.)).child(crate::ui::help_mark(noshape_ui::role::icon_help()))));
         v_flex()
             .id("relation-dialog")
             .bg(pal.dialog_bg)
@@ -7548,7 +7548,7 @@ impl AssemblyView {
                 h_flex()
                     .h(noshape_ui::lg(40.))
                     .flex_none()
-                    .px(noshape_ui::spaced(10.))
+                    .px(px(noshape_ui::side_room(10.)))
                     .bg(noshape_ui::role::surface_well())
                     .border_t_1()
                     .border_color(noshape_ui::role::border_field())

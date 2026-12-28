@@ -4907,7 +4907,7 @@ impl AssemblyView {
                 )
                 .child(div().id("so-list").h(px(list_h)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::page_frame).map(noshape_ui::framed_inset).hover(|d| d.border_color(noshape_ui::hover_line(pal.border, noshape_ui::role::accent_fill()))).child(v_flex().id("so-rows").size_full().overflow_y_scroll().children(rows)))
                 // Live: the help row, its "?" 14 px, 4 px from the right.
-                .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., noshape_ui::role::icon_help_soft())))
+                .child(crate::ui::help_under_list())
                 .into_any_element(),
         )
     }

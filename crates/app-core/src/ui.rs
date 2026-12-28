@@ -1434,7 +1434,33 @@ pub fn finder_help(highlight: Stateful<Div>) -> Div {
 
 /// The "?" at the foot of a dialog or panel, `grey` in Classic.
 pub fn help_mark(grey: impl Into<Hsla>) -> Div {
+    if noshape_ui::floating() {
+        return help_square(div(), px(0.)).child(glyph("help-dot", 0., grey));
+    }
     div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, grey))
+}
+
+/// The square a "?" lights up in, `own` in Classic.
+pub fn help_square<E: Styled + InteractiveElement>(button: E, own: Pixels) -> E {
+    if !noshape_ui::floating() {
+        return button.size(own);
+    }
+    let hover = noshape_ui::paint(noshape_ui::t().state.hover);
+    noshape_ui::foot_icon(button, 0.).hover(move |d| d.bg(hover))
+}
+
+/// A [`help_mark`] that Classic draws `size` high without its disc.
+pub fn help_sign(size: f32, grey: impl Into<Hsla>) -> gpui_kit::AnyElement {
+    if noshape_ui::floating() { help_mark(grey).into_any_element() } else { glyph("help-dot", size, grey).into_any_element() }
+}
+
+/// The [`help_mark`] under a list in a popover.
+pub fn help_under_list() -> Div {
+    let sign = help_sign(14., noshape_ui::role::icon_help_soft());
+    if noshape_ui::floating() {
+        return noshape_ui::help_foot(4., false).mt(noshape_ui::spaced(10.)).child(sign);
+    }
+    div().flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(noshape_ui::spaced(4.)).child(sign)
 }
 
 /// A [`help_mark`] whose disc Classic draws itself.

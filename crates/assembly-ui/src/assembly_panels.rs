@@ -2414,7 +2414,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(noshape_ui::spaced(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::spaced(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help())));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(noshape_ui::md(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark(noshape_ui::role::icon_help())));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -3678,7 +3678,7 @@ impl AssemblyView {
                 .map(noshape_ui::page_foot)
                 .child(div().flex_1())
                 .when(!views.is_empty(), |d| d.child(add_button("ex-add", cx)))
-                .child(h_flex().flex_1().justify_end().pr(noshape_ui::spaced(14.)).child(super::props::help_dot())),
+                .child(h_flex().flex_1().justify_end().pr(px(noshape_ui::side_room(14.))).child(super::props::help_dot())),
         )
         .into_any_element()
     }
@@ -4187,7 +4187,7 @@ impl AssemblyView {
             )
             .children(filters)
             .child(list)
-            .child(h_flex().h(noshape_ui::md(26.)).flex_none().justify_end().px(px(noshape_ui::side_room(6.))).bg(pal.panel).border_t_1().border_color(pal.border).map(noshape_ui::page_foot).child(div().id("cfg-help").track_focus(&help_focus).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5))).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help()))))
+            .child(h_flex().h(noshape_ui::md(26.)).flex_none().justify_end().px(px(noshape_ui::side_room(6.))).bg(pal.panel).border_t_1().border_color(pal.border).map(noshape_ui::page_foot).child(div().id("cfg-help").track_focus(&help_focus).map(|d| crate::ui::help_square(d.rounded(noshape_ui::round()), noshape_ui::length::glyph_md())).map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5))).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help()))))
             .into_any_element()
     }
 
@@ -4363,7 +4363,7 @@ impl AssemblyView {
                 this.ui.checkbox_focus = Some("Replace all instances");
                 cx.notify();
             })))
-            .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
+            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()));
         if !picking {
             return dialog.into_any_element();
         }
@@ -5328,7 +5328,7 @@ impl AssemblyView {
                     ),
             )
             .child(body.pb(noshape_ui::spaced(2.)))
-            .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
+            .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()))
             .into_any_element()
     }
 

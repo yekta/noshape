@@ -403,7 +403,7 @@ impl AssemblyView {
                         .child(div().w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
                         .child(div().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field)),
                 )
-                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(help_dot()))
                 .into_any_element(),
         )
     }
@@ -1242,7 +1242,7 @@ impl AssemblyView {
                             .children(chip),
                     ),
                 )
-                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(help_dot()))
                 .into_any_element(),
         )
     }

@@ -369,7 +369,7 @@ pub fn panel<V: 'static>(
                 .shadow(noshape_ui::cast(0., 1.))
                 .map(noshape_ui::page_foot)
                 .map(noshape_ui::popup_bar)
-                .child(div().pl(noshape_ui::bar_text_room(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(div().ml(noshape_ui::bar_text_room(7.) - noshape_ui::text_inset()).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this) {
                         c.show_all = !c.show_all;
                     }

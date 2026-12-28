@@ -289,7 +289,7 @@ impl AssemblyView {
                 .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(noshape_ui::spaced(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_out))))
         };
         let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
-        let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(noshape_ui::spaced(5.)).child(label)).child(value(v));
+        let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).pr(noshape_ui::spaced(5.)).child(label)).child(value(v));
         // Override: a greyed box (live 737–738), white for the assembly's Mass (739).
         // Greyed ones only show the tooltip "Override" (live 728).
         let override_check = |id: &'static str, enabled: bool| {
@@ -310,12 +310,13 @@ impl AssemblyView {
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
         let axis = |k: usize, l: &'static str, c: Rgba, glyph: &'static str| {
-            let cell = h_flex().w(noshape_ui::text_width(30.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(1.));
+            let cell = h_flex().gap(noshape_ui::spaced(1.));
             if noshape_ui::floating() {
                 let (name, color) = noshape_ui::measure_axis(k);
-                return cell.child(name).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][k], 14., color));
+                let start = noshape_ui::measure_text_side(5.);
+                return cell.w(start + noshape_ui::text_width(25.)).pl(start).child(name).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][k], 14., color));
             }
-            cell.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(l)).child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(c).child(glyph))
+            cell.w(noshape_ui::text_width(30.)).pl(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(l)).child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(c).child(glyph))
         };
         let reference_names: Vec<String> = reference.iter().map(|r| format!("Mate connector of {}", self.result.node(&std::iter::once(r.instance).chain(r.path.iter().copied()).collect::<Vec<_>>()).map(|n| n.name.clone()).unwrap_or_default())).collect();
         // As live's recorder reads the dialog (ui-parity mass-properties-asm-two-instances).
@@ -338,7 +339,7 @@ impl AssemblyView {
                 }
                 cx.notify();
             })))
-            .child(noshape_ui::measure_toggle(div()).mt(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(noshape_ui::measure_toggle(div(), None).mt(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {
                     m.variance = !m.variance;
                 }
@@ -362,10 +363,10 @@ impl AssemblyView {
             body = body
                 .child(value_row("Surface area", with_unit_opt(section.as_ref().map(|s| in_units(s.area, area_dim)), format!("{len_sym}²"))))
                 .child(value_row("Perimeter", with_unit_opt(section.as_ref().map(|s| in_units(s.perimeter, noshape_units::Dim::LENGTH)), len_sym.to_string())))
-                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Area moment of inertia ({len_sym}⁴)"))));
+                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Area moment of inertia ({len_sym}⁴)"))));
             let m = section.as_ref().map(|s| s.moments);
             for (r, names) in [["Lxx", "Lxy"], ["Lyx", "Lyy"]].iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.));
+                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::spaced(8.));
                 for (k, n) in names.iter().enumerate() {
                     row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
                 }
@@ -380,8 +381,8 @@ impl AssemblyView {
             ]);
             state_fields.extend([("Lxx", 0, 0), ("Lxy", 0, 1), ("Lyx", 1, 0), ("Lyy", 1, 1)].map(|(l, r, k)| n(l, v(m.map(|m| m[r][k] / f4)))));
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
-            body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
-                h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.)).child(
+            body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
+                h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::spaced(8.)).child(
                     h_flex().w(noshape_ui::text_width(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
@@ -432,13 +433,13 @@ impl AssemblyView {
                     } else {
                         value(mass_text).into_any_element()
                     };
-                    h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Mass")).child(check).child(shown)
+                    h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")).child(check).child(shown)
                 })
                 .child(value_row("Volume", volume_text))
                 .child(value_row("Surface area", area_text))
-                .child(h_flex().h(noshape_ui::measure_tall(30.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Center of mass")).child(override_check("amass-com-override", false)))
+                .child(h_flex().h(noshape_ui::measure_tall(30.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child("Center of mass")).child(override_check("amass-com-override", false)))
                 .children([("X", noshape_ui::role::assembly_axis_x(), "↘", 0), ("Y", noshape_ui::role::assembly_axis_y(), "↗", 1), ("Z", noshape_ui::role::assembly_axis_z(), "↑", 2)].into_iter().map(|(l, col, g, k)| h_flex().h(noshape_ui::measure_tall(31.)).child(axis(k, l, col, g)).child(value(with_pm(com_texts[k].clone(), var.as_ref().map(|b| b.center_of_mass[k] / units.si_factor(length)))))))
-                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
+                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
             let f = units.si_factor(length).powi(2);
             // With a reference connector: about its origin, in its axes (help).
             let i = props
@@ -452,7 +453,7 @@ impl AssemblyView {
             let grid = [[i.x_axis.x, i.y_axis.x, i.z_axis.x], [i.x_axis.y, i.y_axis.y, i.z_axis.y], [i.x_axis.z, i.y_axis.z, i.z_axis.z]];
             let labels = [["Lxx", "Lxy", "Lxz"], ["Lyx", "Lyy", "Lyz"], ["Lzx", "Lzy", "Lzz"]];
             for (r, row_names) in labels.iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.));
+                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::spaced(8.));
                 for (k, n) in row_names.iter().enumerate() {
                     let text = match ib(r, k).filter(|_| have) {
                         Some(b) => format!("{} {}", iv(grid[r][k]), crate::quantity_field::plus_minus(b)),
@@ -504,8 +505,8 @@ impl AssemblyView {
                 )
                 // Live: two 22 px help rows, the ? in the lower one.
                 .child(body.pb(noshape_ui::spaced(4.)))
-                .child(div().h(noshape_ui::spaced(22.)))
-                .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(help))
+                .when(!noshape_ui::floating(), |d| d.child(div().h(noshape_ui::spaced(22.))))
+                .child(noshape_ui::help_foot(4., false).child(help))
                 .into_any_element(),
         ];
         let warning_shown = missing && !warning_closed && !overriding;
@@ -646,7 +647,7 @@ impl AssemblyView {
                 .child(crate::os_ui::param_row_plain("Stripe count", d.stripes.clone()))
                 .child(check("azebra-flip", "Flip stripes", flip, |s| s.flip = !s.flip, cx))
                 .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx))
-                .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
+                .child(noshape_ui::help_foot(4., true).child(super::props::help_dot()))
                 .into_any_element(),
         )
     }

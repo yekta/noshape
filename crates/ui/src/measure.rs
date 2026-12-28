@@ -1,6 +1,7 @@
-use crate::{floating, form_tab, form_tabs, medium, paint, t};
+use crate::{choice_value, floating, form_tab, form_tabs, help_foot, input_box, medium, paint, t, text_inset};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, FontWeight, Hsla, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
+use gpui_kit::component::button::Button;
+use gpui_kit::{AnyElement, Div, FontWeight, Hsla, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{MeasureLook, NumberFace, TabStyle};
 
 fn m() -> &'static MeasureLook {
@@ -22,9 +23,46 @@ pub fn measure_side(own: f32) -> Pixels {
     px(if m().side > 0. { m().side } else { own })
 }
 
-/// Around a setting that is on or off.
-pub fn measure_toggle(row: Div) -> Div {
-    row.px(px(m().side))
+/// Where a name or a note starts, [`text_inset`] further in than the fields; `own` in Classic.
+pub fn measure_text_side(own: f32) -> Pixels {
+    if floating() { measure_side(own) + text_inset() } else { measure_side(own) }
+}
+
+/// Around a setting that is on or off, `own` high in Classic where it isn't as high as its check box.
+pub fn measure_toggle(row: Div, own: Option<f32>) -> Div {
+    let row = row.px(px(m().side));
+    if floating() { row } else { row.when_some(own, |d, own| d.h(px(own))) }
+}
+
+/// The settings with a list, name and list beside each other: the lists start under each other, after the longest name.
+pub fn measure_settings(settings: Vec<(&'static str, AnyElement)>) -> Div {
+    let gap = px(t().space.xs);
+    let name = |name| measure_name(div()).child(name);
+    if !floating() {
+        let row = |(label, list)| {
+            div().flex().items_center().h(px(26.)).px(px(5.)).gap(px(4.)).child(name(label)).child(div().flex_1().mt(px(2.)).child(list))
+        };
+        return div().flex().flex_col().children(settings.into_iter().map(row));
+    }
+    let row = || div().flex().items_center().h(px(m().row));
+    let (names, lists): (Vec<_>, Vec<_>) = settings.into_iter().unzip();
+    div()
+        .flex()
+        .px(measure_side(0.))
+        .gap(px(t().space.sm))
+        .child(div().flex().flex_col().flex_none().gap(gap).pl(text_inset()).children(names.into_iter().map(|label| row().child(name(label)))))
+        .child(div().flex().flex_col().flex_1().min_w_0().gap(gap).children(lists.into_iter().map(|list| row().child(list))))
+}
+
+/// A result: its name and its value, `picked` once the value is clicked to be copied. One of an axis (`below`) stands
+/// under its measurement.
+pub fn measure_row(below: bool, picked: bool) -> Div {
+    let further = if below { crate::room(16.) } else { px(0.) };
+    let row = measure_name(div().flex().items_center()).min_h(measure_tall(26.)).gap(crate::spaced(4.)).when(picked, |d| d.bg(paint(m().picked_row)));
+    if !floating() {
+        return row.pl(px(4.) + further).pr(px(9.));
+    }
+    row.mx(measure_side(0.)).pl(text_inset() + further).pr(px(t().space.xxs)).rounded(px(t().size.md.radius))
 }
 
 /// A row's height, `own` in Classic.
@@ -40,7 +78,7 @@ pub fn measure_name<E: Styled>(name: E) -> E {
 /// A result on its line, at its row's end.
 pub fn measure_result<E: Styled>(cell: E) -> E {
     let m = m();
-    cell.h(px(m.cell)).flex().items_center().justify_end().border_b(px(t().size.border)).border_color(paint(m.line)).text_size(measure_text())
+    cell.h(px(m.cell)).when(floating(), |d| d.pr(text_inset())).flex().items_center().justify_end().border_b(px(t().size.border)).border_color(paint(m.line)).text_size(measure_text())
 }
 
 /// Around the input typed over a [`measure_result`].
@@ -64,11 +102,6 @@ pub fn measure_number(number: impl IntoElement, picked: bool) -> Div {
         .when(!floating(), |d| d.mb(px(2.)).border_b(px(t().size.border)).border_color(paint(m.number_line)))
         .when(picked, |d| d.bg(paint(m.picked)).text_color(paint(m.picked_ink)))
         .child(number)
-}
-
-/// The row of a [`measure_number`] that is picked.
-pub fn measure_picked_row() -> Hsla {
-    paint(m().picked_row)
 }
 
 /// The letter of an axis, and its arrow's colour.
@@ -108,8 +141,9 @@ pub fn measure_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> S
 }
 
 /// The band under the results, with the help.
-pub fn measure_foot<E: Styled + ParentElement>(band: E) -> E {
-    crate::line_above(band, paint(m().line)).bg(paint(m().foot))
+pub fn measure_foot(own: f32) -> Div {
+    let band = help_foot(own, false);
+    if floating() { band } else { crate::line_above(band, paint(m().line)).bg(paint(m().foot)) }
 }
 
 /// The field of what is measured, `active` while it takes the next pick.
@@ -156,8 +190,11 @@ pub fn measure_pick<E: Styled>(row: E, n: usize) -> E {
 }
 
 /// The box of a setting with a list, around [`measure_choice`].
-pub fn measure_select<E: Styled>(button: E) -> E {
+pub fn measure_select(button: Button) -> Button {
     let look = &m().select;
+    if floating() {
+        return input_box(choice_value(button).h(px(t().size.control))).w_full().bg(paint(look.fill));
+    }
     button.w_full().h(px(m().cell)).pl(px(4.)).pr(px(7.)).rounded(px(look.radius)).border_b(px(t().size.border)).border_color(paint(look.line))
 }
 

@@ -1,6 +1,6 @@
 //! Measures what a screen draws against the design system's five item sizes (docs/DESIGN.md).
 
-use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, Pixels, Quad, TestAppContext, VisualTestContext, point, px};
+use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, TestAppContext, VisualTestContext, point, px};
 use gpui_base::input::TextBoxLook;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -26,6 +26,8 @@ pub struct Ruler {
     text: BTreeSet<String>,
     /// Lines that touch their card, each with the first moment it showed.
     lines: BTreeSet<String>,
+    /// Rows, fields, buttons and texts closer to their card's side than its room.
+    edges: BTreeSet<String>,
     /// Lines beside a switch between documents that are narrower or wider than it, or too close to a box.
     sources: BTreeSet<String>,
 }
@@ -71,9 +73,14 @@ const NAME_GAP: f32 = 4.;
 /// What a dialog's line keeps free above and below it.
 const LINE_ROOM: f32 = 8.;
 
+/// What the narrowest card, a menu, keeps between its side and its rows (`row.side`).
+const SHAPE_ROOM: f32 = 4.;
+/// And its rows' text (`text-inset` further in).
+const TEXT_ROOM: f32 = 12.;
+
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), sources: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), sources: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -233,6 +240,47 @@ impl Ruler {
         }
     }
 
+    /// Notes every row, field, button and text that stands closer to its card's left or right side than the card's room
+    /// (docs/DESIGN.md "Text and shapes").
+    fn measure_edges(&mut self, items: &[PaintedItem], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+        let cards: Vec<_> = items.iter().enumerate().filter_map(|(at, item)| {
+            let PaintedItem::Quad(q) = item else { return None };
+            let card = q.corner_radii.top_left.0 / scale > 11. && q.background.as_solid().is_some_and(|c| c.a > 0.9) && q.bounds.size.width.0 / scale >= 160. && q.bounds.size.height.0 / scale >= 60.;
+            card.then(|| (at, q.bounds.map(|v| px(v.0 / scale)), q.background))
+        }).collect();
+        for (at, item) in items.iter().enumerate() {
+            let (bounds, seen, need, fill, name) = match item {
+                PaintedItem::Quad(q) => {
+                    let bounds = q.bounds.map(|v| px(v.0 / scale));
+                    let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0. && q.border_widths.left.0 > 0.);
+                    if !drawn || bounds.size.width < px(16.) || !(px(17.5)..=px(58.)).contains(&bounds.size.height) {
+                        continue;
+                    }
+                    (bounds, q.content_mask.bounds.map(|v| px(v.0 / scale)), SHAPE_ROOM, Some(q.background), String::from("a shape"))
+                }
+                PaintedItem::Text { text, bounds, seen } => (*bounds, *seen, TEXT_ROOM, None, format!("{text:?}")),
+            };
+            let middle = bounds.center();
+            if !seen.contains(&middle) {
+                continue;
+            }
+            // The card on top there: what was painted before it lies behind.
+            let Some((card_at, card, ground)) = cards.iter().rfind(|(_, c, _)| c.contains(&middle)) else { continue };
+            let (before, after) = (f32::from(bounds.left() - card.left()), f32::from(card.right() - bounds.right()));
+            // What reaches out of the card is another's, or cut there.
+            if *card_at >= at || before < -0.6 || after < -0.6 || fill.is_some_and(|f| f == *ground) || before.min(after) >= need - 0.6 {
+                continue;
+            }
+            let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+            let around = areas.iter().filter(|(n, b)| !n.starts_with("typed-") && b.contains(&middle));
+            let around = around.min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
+            let place = format!(": {name} {before:.1} and {after:.1} from the sides of a card {:.0} wide, in {around}", f32::from(card.size.width));
+            if !self.edges.iter().any(|l| l.ends_with(&place)) {
+                self.edges.insert(format!("{what}{place}"));
+            }
+        }
+    }
+
     /// Notes every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its
     /// height's. (A 17 px check mark and the 2 px ring around what has the keyboard are no items.)
     pub fn measure(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
@@ -253,6 +301,11 @@ impl Ruler {
             let drawn = quads.iter().find(|q| !q.background.is_transparent() && (q.bounds.map(|v| px(v.0 / scale)).origin.y - card.origin.y).abs() < px(0.1) && (q.bounds.size.width.0 / scale - f32::from(card.size.width)).abs() < 0.1)?;
             Some((*card, drawn.corner_radii.top_left.0 / scale))
         });
+        // Drawn anew, so that no cached view leaves its texts out.
+        cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+        cx.run_until_parked();
+        let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        self.measure_edges(&items, scale, &names, what);
         for q in quads {
             let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
             let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
@@ -385,8 +438,9 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 6] = [
+        let faults: [(String, Vec<String>); 7] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
+            ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("lines of a dialog with a document switch, not as wide as it or without their room".into(), self.sources.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),

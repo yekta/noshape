@@ -1577,19 +1577,17 @@ impl Render for MateDialog {
                             ))
                             .child(div().flex_1())
                             .child(
-                                div()
-                                    .size(noshape_ui::length::glyph_md())
-                                    .when(t == MateType::Tangent, |d| d.mt(noshape_ui::spaced(4.)))
-                                    .mr(noshape_ui::inset(4.))
-                                    .rounded(noshape_ui::round())
-                                    
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .text_size(noshape_ui::text_step(10.))
-                                    .font_weight(noshape_ui::bold())
-                                    
-                                    .child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help())),
+                                crate::ui::help_mark_or(
+                                    div()
+                                        .size(noshape_ui::length::glyph_md())
+                                        .when(t == MateType::Tangent, |d| d.mt(noshape_ui::spaced(4.)))
+                                        .mr(noshape_ui::inset(4.))
+                                        .rounded(noshape_ui::round())
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help())),
+                                ),
                             ),
                     )
                     // Configure mode: the mate's suppression as a checkbox (live 195).

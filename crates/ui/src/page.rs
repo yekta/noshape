@@ -219,7 +219,7 @@ pub fn page_label<E: Styled>(name: E) -> E {
 /// Text (or an icon) with no shape of its own: it starts where the text in the fields and buttons above and below it
 /// does. Room it already has stays.
 pub fn bare_text<E: Styled>(mut text: E) -> E {
-    if text.style().padding.left.is_some() { text } else { text.pl(crate::text_bare_text()) }
+    if text.style().padding.left.is_some() { text } else { text.pl(crate::text_inset()) }
 }
 
 /// [`page_label`] over a field.
@@ -239,7 +239,7 @@ pub fn page_check_off<E: Styled>(line: E) -> E {
         return line;
     }
     let t = t();
-    let line = page_label(line).h_auto().min_h(px(t.size.row + t.size.item_gap)).gap(px(t.space.sm)).px(crate::text_bare_text()).rounded(px(t.size.md.radius));
+    let line = page_label(line).h_auto().min_h(px(t.size.row + t.size.item_gap)).gap(px(t.space.sm)).px(crate::text_inset()).rounded(px(t.size.md.radius));
     crate::apart_down(line, 0.)
 }
 

@@ -1100,11 +1100,22 @@ pub(crate) struct Frame {
     pub(crate) debug_bounds: FxHashMap<String, Bounds<Pixels>>,
     #[cfg(any(test, feature = "test-support"))]
     debug_bounds_records: Vec<(String, Bounds<Pixels>)>,
+    #[cfg(any(test, feature = "test-support"))]
+    painted_texts: Vec<(usize, String, Bounds<Pixels>, Bounds<Pixels>)>,
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub(crate) next_inspector_instance_ids: FxHashMap<Rc<crate::InspectorElementPath>, usize>,
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub(crate) inspector_hitboxes: FxHashMap<HitboxId, crate::InspectorElementId>,
     pub(crate) tab_stops: TabStopMap,
+}
+
+/// NOSHAPE PATCH (agent design): see [`Window::painted_in_order`].
+#[cfg(any(test, feature = "test-support"))]
+pub enum PaintedItem {
+    /// A rectangle, in scaled pixels.
+    Quad(Quad),
+    /// A text with its place and what of the window it could show in, in window pixels.
+    Text { text: String, bounds: Bounds<Pixels>, seen: Bounds<Pixels> },
 }
 
 #[derive(Clone, Default)]
@@ -1209,6 +1220,8 @@ impl Frame {
             debug_bounds: FxHashMap::default(),
             #[cfg(any(test, feature = "test-support"))]
             debug_bounds_records: Vec::new(),
+            #[cfg(any(test, feature = "test-support"))]
+            painted_texts: Vec::new(),
 
             #[cfg(any(feature = "inspector", debug_assertions))]
             next_inspector_instance_ids: FxHashMap::default(),
@@ -1238,6 +1251,7 @@ impl Frame {
         {
             self.debug_bounds.clear();
             self.debug_bounds_records.clear();
+            self.painted_texts.clear();
         }
 
         #[cfg(any(feature = "inspector", debug_assertions))]
@@ -3089,6 +3103,32 @@ impl Window {
     #[cfg(any(test, feature = "test-support", debug_assertions))]
     pub fn painted_quads(&self) -> Vec<Quad> {
         self.rendered_frame.scene.quads.clone()
+    }
+
+    /// NOSHAPE PATCH (agent design): notes a text painted now, for [`Self::painted_in_order`].
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn note_text(&mut self, text: &str, bounds: Bounds<Pixels>) {
+        let (before, seen) = (self.next_frame.scene.len(), self.content_mask().bounds);
+        self.next_frame.painted_texts.push((before, text.to_string(), bounds, seen));
+    }
+
+    /// NOSHAPE PATCH (agent design): the quads and texts of the last frame as they were painted, the lowest first. A text
+    /// in a cached view that wasn't drawn anew is missing: `refresh` first.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn painted_in_order(&self) -> Vec<PaintedItem> {
+        let frame = &self.rendered_frame;
+        let mut texts = frame.painted_texts.iter().peekable();
+        let mut items = Vec::new();
+        for (at, operation) in frame.scene.paint_operations.iter().enumerate() {
+            while let Some((_, text, bounds, seen)) = texts.next_if(|t| t.0 <= at) {
+                items.push(PaintedItem::Text { text: text.clone(), bounds: *bounds, seen: *seen });
+            }
+            if let crate::scene::PaintOperation::Primitive(crate::Primitive::Quad(quad)) = operation {
+                items.push(PaintedItem::Quad(quad.clone()));
+            }
+        }
+        items.extend(texts.map(|(_, text, bounds, seen)| PaintedItem::Text { text: text.clone(), bounds: *bounds, seen: *seen }));
+        items
     }
 
     /// NOSHAPE PATCH (agent look): the shadows in the most recently rendered frame's scene.

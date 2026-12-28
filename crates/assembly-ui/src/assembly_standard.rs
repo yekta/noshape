@@ -783,7 +783,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(head)
             .child(self.render_standard_content(true, cx))
-            .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(super::props::help_dot()))
+            .child(noshape_ui::help_foot(4., false).child(super::props::help_dot()))
             .into_any_element()
     }
 

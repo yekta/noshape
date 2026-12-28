@@ -194,8 +194,6 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
     let angle_items = ANGLE_UNITS.iter().map(|(n, u)| (n.to_string(), MeasureSettings { angle: Some(*u), ..settings })).collect();
     let (length_name, angle_name) = unit_names(&units);
     let side = noshape_ui::measure_side;
-    // A 12 px `#666` label, then the select.
-    let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(noshape_ui::spaced(2.)).child(menu));
     // Onshape's selection box: `#def1fb` with a 1 px blue border (active), the caption small on top once something
     // is listed; a 20 × 24 × cell per chip (`#666` ink, red on hover) that drops it; every second chip 35 % lighter.
     let nothing = rows.is_empty() && !selected.is_empty();
@@ -237,7 +235,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             let (num, unit) = r.value.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((r.value.clone(), String::new()));
             let value = h_flex().gap(noshape_ui::spaced(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(noshape_ui::text_step(12.)).child(unit));
             // Live (part-studio/82): labels, values and units all `#666`.
-            let row = noshape_ui::measure_name(h_flex()).min_h(noshape_ui::measure_tall(26.)).pl(side(4.)).pr(side(9.)).gap(noshape_ui::spaced(4.));
+            let row = noshape_ui::measure_row(r.axis.is_some(), false);
             match r.axis {
                 // Live (part-studio/495): the letter, then a glyph in the axis
                 // colour: arrows under a distance, converging arrows under Min
@@ -251,7 +249,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                     } else {
                         crate::ui::glyph(arrow, 14., color)
                     };
-                    row.pl(side(4.) + noshape_ui::spaced(16.)).child(h_flex().child(name).child(glyph)).child(value)
+                    row.child(h_flex().child(name).child(glyph)).child(value)
                 }
                 None => row.child(div().child(format!("{}:", r.label))).child(value),
             }
@@ -280,10 +278,12 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             ),
         )
         .child(field)
-        .child(select_row("Measure type:", select("measure-type", current.to_string(), type_items, cx)))
-        .child(select_row("Length unit:", select("measure-length-unit", length_name, length_items, cx)))
-        .child(select_row("Angle unit:", select("measure-angle-unit", angle_name, angle_items, cx)))
-        .child(noshape_ui::measure_toggle(div()).child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false)))
+        .child(noshape_ui::measure_settings(vec![
+            ("Measure type:", select("measure-type", current.to_string(), type_items, cx)),
+            ("Length unit:", select("measure-length-unit", length_name, length_items, cx)),
+            ("Angle unit:", select("measure-angle-unit", angle_name, angle_items, cx)),
+        ]))
+        .child(noshape_ui::measure_toggle(div(), None).child(crate::ui_script::mark(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false), || "checkbox:Reference coordinate system".into())))
         .child(div().h(noshape_ui::spaced(5.)))
         // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
         .when(nothing, |d| {
@@ -293,7 +293,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.
         .child(div().h(noshape_ui::spaced(6.)))
-        .child(noshape_ui::measure_foot(h_flex()).h(noshape_ui::help_row()).px(side(4.)).justify_end().child(help))
+        .child(noshape_ui::measure_foot(4.).child(help))
 }
 
 #[cfg(test)]

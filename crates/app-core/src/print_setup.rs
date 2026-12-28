@@ -120,13 +120,13 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         )
         .child(div().flex_1())
         .child(
-            h_flex().h(noshape_ui::xs(22.)).justify_end().pr(px(noshape_ui::side_room(4.))).child(
+            noshape_ui::help_foot(4., false).child(
                 div()
                     .id("print-help")
                     .map(|d| crate::ui_script::mark(d, || "button:Print setup help".into()))
-                    .size(noshape_ui::glyph_step(14.))
+                    .when(!noshape_ui::floating(), |d| d.size(noshape_ui::glyph_step(14.)))
                     .cursor_pointer()
-                    .child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_faint()))
+                    .child(crate::ui::help_sign(15.6, noshape_ui::role::icon_help_faint()))
                     .on_click(|_, _, cx| crate::help::open("Printing", cx)),
             ),
         )
