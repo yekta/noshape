@@ -932,6 +932,7 @@ fn a_points_tile_is_hit_where_it_stands_between_pixels(cx: &mut TestAppContext) 
 fn tiles_round_a_point(cx: &mut TestAppContext, name: &str, build: impl FnOnce(&mut noshape_sketch::Sketch) -> noshape_sketch::EntityId) -> Vec<DVec2> {
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, name, Tool::Select);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| vp.camera.set_view(noshape_render::StandardView::Top));
     let point = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| build(&mut data.sketch)))).expect("in a sketch");
     cx.update(|cx| view.update(cx, |v, cx| {
         let ed = v.sketch.as_mut().unwrap();
@@ -948,7 +949,8 @@ fn tiles_round_a_point(cx: &mut TestAppContext, name: &str, build: impl FnOnce(&
         let on = |e| data.sketch.point(e).is_some_and(|q| q.distance(place) < 1e-9);
         let mut tiles = v.ui.glyph_boxes.iter().filter(|b| on(b.1)).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect::<Vec<_>>();
         tiles.sort_by(|a, b| a.x.total_cmp(&b.x));
-        assert!(tiles.windows(2).all(|w| v.glyph_under(at + (w[0] + w[1]) / 2.0) == (None, true)), "the gaps belong to the strip: {tiles:?}");
+        let gaps: Vec<_> = tiles.windows(2).map(|w| v.glyph_under(at + (w[0] + w[1]) / 2.0)).collect();
+        assert!(gaps.iter().all(|g| *g == (None, true)), "the gaps belong to the strip: {gaps:?}, {tiles:?}, all from the point at {at:?}: {:?}", v.ui.glyph_boxes);
         tiles
     })
 }
@@ -1044,11 +1046,12 @@ fn an_arcs_row_of_tiles_leaves_its_rim_to_a_press(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_chamfers_corner_has_one_strip_clear_of_its_line(cx: &mut TestAppContext) {
     let tiles = tiles_round_a_point(cx, "glyph-chamfer-corner", |sk| {
-        let level = sk.add_line(DVec2::new(-0.03, 0.009), DVec2::new(0.012, 0.009));
-        let corner = sk.endpoints(level).unwrap().1;
-        let top = sk.add_point(DVec2::new(0.012, 0.04));
+        let level = sk.add_line(DVec2::new(-0.03, -0.03), DVec2::new(0.05, -0.03));
+        let corner = sk.endpoints(level).unwrap().0;
+        let top = sk.add_point(DVec2::new(-0.03, 0.05));
         sk.add_line_between(corner, top).unwrap();
-        sk.chamfer_corner(corner, 0.01, 0.01).unwrap();
+        // (Long, so that the two tiles at each of its ends stand clear of the corner's.)
+        sk.chamfer_corner(corner, 0.04, 0.04).unwrap();
         corner
     });
     let live: Vec<DVec2> = (0..5).map(|k| DVec2::new(-37.0 - 44.0 + 22.0 * f64::from(k), -37.0)).collect();

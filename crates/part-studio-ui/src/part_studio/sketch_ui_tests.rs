@@ -19037,6 +19037,7 @@ fn a_text_lit_whole_counts_the_curve_its_right_click_preselects(cx: &mut TestApp
 /// 5 px and the 5 px round it) lights the whole text and counts the line there too; the tile's middle has the tile's menu.
 #[gpui::test]
 fn a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text(cx: &mut TestAppContext) {
+    let Some(_gpu) = feel::gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "sketch-text-tile-rim", Tool::Select);
     cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| vp.camera.set_view(noshape_render::StandardView::Top));
@@ -19062,16 +19063,10 @@ fn a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text(cx: &mut TestA
         let a = d.sketch.point(d.sketch.endpoints(bottom).unwrap().0).unwrap();
         (DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0), on_screen_in(v, a, cx).unwrap().y)
     });
-    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let pointer = feel::Pointer::new(cx, window, &view);
     let menu = |cx: &mut TestAppContext, p: DVec2| {
-        let position = gpui_kit::point(origin.x + px(p.x as f32), origin.y + px(p.y as f32));
-        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-        vcx.simulate_mouse_move(position, None, Modifiers::default());
-        draw(cx, window);
-        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-        vcx.simulate_mouse_down(position, gpui_kit::MouseButton::Right, Modifiers::default());
-        vcx.simulate_mouse_up(position, gpui_kit::MouseButton::Right, Modifiers::default());
-        draw(cx, window);
+        pointer.move_to(cx, &view, p);
+        pointer.right_click(cx, &view, p);
         let whole = cx.update(|cx| view.read(cx).hover.as_ref().is_some_and(|r| matches!(r, Reference::SketchRegion { .. })));
         let last = cx.update(|cx| view.read(cx).context_menu.as_ref().and_then(|(_, m, _)| m.read(cx).labels().last().cloned())).unwrap_or_default();
         cx.update(|cx| view.update(cx, |v, cx| v.close_context_menu(cx)));
