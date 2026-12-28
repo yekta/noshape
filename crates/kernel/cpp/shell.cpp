@@ -9419,8 +9419,9 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     const int         sa = second(i, ia), sb = second(i, ib);
     const gp_Pnt      A = gp_Pnt(sa >= 0 ? splits[(size_t)sa].pb : pts[(size_t)ia]), B = gp_Pnt(sb >= 0 ? splits[(size_t)sb].pb : pts[(size_t)ib]);
     const int         fa = efi[(size_t)i][0], fb = efi[(size_t)i][1];
-    const quad::Surf* S2[2] = {&sf[(size_t)fa], &sf[(size_t)fb]};
-    const TopoDS_Face F2[2] = {TopoDS::Face(faces(fa).Oriented(TopAbs_FORWARD)), TopoDS::Face(faces(fb).Oriented(TopAbs_FORWARD))};
+    const quad::Surf  own[2] = {sf[(size_t)fa].for_thread(), sf[(size_t)fb].for_thread()};
+    const quad::Surf* S2[2]  = {&own[0], &own[1]};
+    const TopoDS_Face F2[2]  = {TopoDS::Face(faces(fa).Oriented(TopAbs_FORWARD)), TopoDS::Face(faces(fb).Oriented(TopAbs_FORWARD))};
     try
     {
       const bool ok = quad::march_offsets(S2, e, F2, A, B, size, fit_tol, run);
@@ -12453,14 +12454,10 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       // one after another: one closed by an earlier one skipped, a new point within reach of one made this round
       // taken as that one (add_triple), one not traced dry (it threw, or the budget stopped it) traced here.)
       auto own_surfaces = [&]() {
-        std::vector<quad::Surf> S = sf;
-        for (quad::Surf& q : S)
-        {
-          q.has_hint = false;
-          q.nearest.reset();
-          if (q.general && !q.base.IsNull())
-            q.sas = new ShapeAnalysis_Surface(q.base);
-        }
+        std::vector<quad::Surf> S;
+        S.reserve(sf.size());
+        for (const quad::Surf& q : sf)
+          S.push_back(q.for_thread());
         return S;
       };
       std::vector<TraceEnd> dry(open.size());
