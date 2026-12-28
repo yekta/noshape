@@ -1,5 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
+**12-28 08:45, newest:** agent/skasm-cs is at cd654bf6c7: the Origin takes a line's start 6 px off (SKETCH-ORIGIN-REACH-6PX,
+`ORIGIN_SCREEN_REACH` 6.25 px; live's sketch point is the pointer's pixel centre, so old te152 numbers were half a pixel off).
+Nothing on the branch has run yet. The waiting sk2 ticket holds this tip with skasm-fs, and traces sk1216-inf-mid-origin--t1
+and sh419-construction-mode-draw (s29: one constraint more than live, cause unknown) beside the chamfer takes. skasm-arc was
+cut off waiting for vibe2's build slot; skasm-arc2 runs it again after skasm-spl (arc2.txt). The app-only misses of this
+morning all have closed tickets. The player's 50 differences without a ticket are read: only the two traced takes are open;
+el466 (ruling), polygon count (live's 0.1 mm) and hm1220-sk3r-label2 (half a pixel, the player's) are no targets.
+
 Updated 2026-12-28 08:28 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 
