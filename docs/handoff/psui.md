@@ -30,7 +30,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 01:48 UTC)
+## Newest (12-28 02:02 UTC)
+- **Lead 02:00: spark is the release recordings' until about 03:45: no builds there.** psui-n0 (first compile of psui-nested) starts by itself at 03:50 (timer psui-n0). Until then write the next P1 fixes with tests; at most one ticket on ymini2.
+- **psui-nested follows live2's 01:45, 01:51, 01:59:** the new version takes B's workspace as it stands; Selective update lists only A's own references ("V1 ⇨ V1", button off); the toast counts B V1's instances (asked live2: instances or documents). Still not compiled.
+- **NEXT to write (relay 01:36, 01:54; first takes, so code and test now, land after the repeats):** (a) on psui-cfg2: Change configuration... on a drawing's views holds the MODEL still on the sheet: the part left doesn't move, the view's centre goes with the geometry (Front 81 -> 56 mm at 1:4); Undo and back to Default give the first places; the BOM table keeps its quantity; compare ours. (b) on psui-panels' code: Edit hatch and Edit section KEEP the change when another tool is clicked, Weld symbol drops it; Escape drops Edit hatch's and Weld symbol's; and the toolbar's Line / Corner rectangle closes Hatch region and makes the picked hatch.
 - **psui-solver: QUEUED e818ce55 at 01:47.** When LANDED: tick ASM-RELATION-DRAG-STOPS-SHORT; then psui-links' own commit (`git rebase --onto origin/main psui-solver psui-links`, use the queued sha's place on main) once l1 is green.
 - **Disk (lead 01:46):** the old source copies in /root/psui-scratch are deleted (all were in git). Still there and needed: f3src (n1.sh, c2.sh and l5.sh copy its ui-parity), l1src, c1src, n1src: delete each by exact name after psui-n1's END.
 - **ymini: OFF LIMITS until 17:40 UTC 12-28** (user, through the lead): no ssh, builds, runs or copies. Its tunnel is closed (timer lead-ymini-back). Use `NOSHAPE_RB_HOST=ymini2`, or spark with `NOSHAPE_RB_ONLY=1` (without it an old worktree falls back to vibe2, full with the release). minit/go.sh points at ymini: don't run it. ymini's agents/psui-mini is deleted after 17:40.
