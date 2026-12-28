@@ -968,6 +968,19 @@ pub fn set_part_row_format(s: &mut ExportSettings, i: usize) {
     switch_format(s, PartFormat::part_row_list()[i]);
 }
 
+/// Model definitions › Characteristics: type, nominal value, tolerance, upper and lower limit of each toleranced
+/// parameter before the rollback bar, a Default one's from the Part Studio's default tolerances.
+pub fn inspection_rows(ps: &noshape_model::PartStudio, units: &noshape_units::UnitPrefs) -> Vec<[String; 5]> {
+    let standard = ps.default_tolerances.as_deref();
+    let rows = noshape_model::annotations::characteristics(ps, None, ps.rollback_index()).into_iter().filter(|c| !c.rolled_back);
+    rows.map(|c| {
+        let decimals = usize::from(if c.dim == noshape_units::Dim::ANGLE { units.angle_precision } else { units.length_precision });
+        let [nominal, tol, upper, lower] = c.cells(units.si_factor(c.dim), decimals, standard);
+        [c.kind.to_string(), nominal, tol, upper, lower]
+    })
+    .collect()
+}
+
 /// A part's Inspection list (live inspection-list-1118): its Part Studio's Model definitions › Characteristics rows
 /// (toleranced parameters of the features before the rollback bar; datums get none) under the table's header, as
 /// live writes it: UTF-8 with a BOM, every field quoted, CRLF.
@@ -976,12 +989,8 @@ pub fn inspection_list_csv(ps: &noshape_model::PartStudio, units: &noshape_units
     let row = |cells: &[&str]| cells.iter().map(|c| format!("\"{}\"", c.replace('"', "\"\""))).collect::<Vec<_>>().join(",") + "\r\n";
     let mut out = String::from("\u{feff}");
     out += &row(&["Type", "Nominal value", "Tolerance", "Upper limit", "Lower limit"]);
-    let standard = ps.default_tolerances.as_deref();
-    for c in noshape_model::annotations::characteristics(ps, None, ps.rollback_index()).iter().filter(|c| !c.rolled_back) {
-        let factor = units.si_factor(c.dim);
-        let decimals = usize::from(if c.dim == noshape_units::Dim::ANGLE { units.angle_precision } else { units.length_precision });
-        let [nominal, tol, upper, lower] = c.cells(factor, decimals, standard);
-        out += &row(&[c.kind, &nominal, &tol, &upper, &lower]);
+    for r in inspection_rows(ps, units) {
+        out += &row(&r.each_ref().map(String::as_str));
     }
     out
 }

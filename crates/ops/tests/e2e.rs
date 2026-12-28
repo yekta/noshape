@@ -10250,6 +10250,36 @@ fn assembly_and_part_studio_menu_gaps() {
     assert_eq!(e.param.as_deref(), Some("face"), "{e:?}");
 }
 
+/// A Part Studio's default tolerances give a Default dimension its values (live, ISO 2768-c: 30 mm ± 0.5, Precision ±
+/// 0.127) and leave a dimension with a tolerance of its own alone; each choice is one undo step.
+#[test]
+fn default_tolerances_are_selected_and_removed() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "default_tolerances.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [60, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    let extrude = |depth: &str, tolerance: Value| json!({ "type": "extrude", "params": { "entities": [region], "depth": depth, "operationType": "NEW", "depth__tolerance": tolerance } });
+    call(&mut ctx, "feature_add", extrude("30 mm", json!({ "type": "Default" })));
+    call(&mut ctx, "feature_add", extrude("16 mm", json!({ "type": "Symmetrical", "upper": 0.1 })));
+    let tolerances = |r: &Value| r["characteristics"].as_array().unwrap().iter().map(|c| c[2].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let steps = |ctx: &mut Ctx| call(ctx, "history_list", json!({}))["history"].clone();
+    let r = call(&mut ctx, "part_default_tolerances", json!({}));
+    assert_eq!((&r["standard"], tolerances(&r)), (&Value::Null, vec!["--".to_string(), "±0.100".to_string()]), "{r}");
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "standard": "ISO 2768-c" }));
+    assert_eq!((r["standard"].as_str(), tolerances(&r)), (Some("ISO 2768-c"), vec!["±0.500".to_string(), "±0.100".to_string()]), "{r}");
+    assert_eq!(r["tolerances"][0]["rows"][1], json!(["Up to 3 mm", "±0.2 mm"]), "{r}");
+    let before = steps(&mut ctx);
+    call(&mut ctx, "part_default_tolerances", json!({ "standard": "ISO 2768-c" }));
+    assert_eq!(steps(&mut ctx), before, "the same choice again changes nothing");
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "standard": "Precision (.xxx default)" }));
+    assert_eq!(tolerances(&r)[0], "±0.127", "{r}");
+    assert_ne!(steps(&mut ctx), before, "another choice is a step");
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "standard": "none" }));
+    assert_eq!((&r["standard"], tolerances(&r)[0].as_str()), (&Value::Null, "--"), "{r}");
+    let e = try_call(&mut ctx, "part_default_tolerances", json!({ "standard": "ISO 286" })).unwrap_err();
+    assert!(e.param.as_deref() == Some("standard") && e.message.contains("ISO 2768-m"), "{e:?}");
+}
+
 /// Flex PCB model and Finish flex PCB model are feature_add types.
 #[test]
 fn flex_pcb_model_features() {

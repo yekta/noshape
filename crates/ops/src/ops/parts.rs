@@ -96,7 +96,41 @@ pub fn ops() -> Vec<Op> {
             destructive: false,
             run: annotation,
         },
+        Op {
+            group: "part",
+            verb: "default_tolerances",
+            summary: "A Part Studio's default tolerances (Model definitions): read, select, remove",
+            description: "Model definitions › Select default tolerances… and the field's Remove: `standard` is what every dimension whose tolerance type is Default gets, \"none\" removes it. Replies with the `standard` applied, its `tolerances` (the Default tolerances section) and the `characteristics` (Type, Nominal value, Tolerance, Upper limit, Lower limit). Without `standard`, only reads.",
+            fields: vec![doc_field(), tab_field(), opt("standard", json!({ "type": "string", "enum": TOLERANCE_STANDARDS }), "The default tolerances (default: read them).")],
+            mutates: true,
+            destructive: false,
+            run: default_tolerances,
+        },
     ]
+}
+
+/// The picker's ISO 2768-1 grades and its Precision type; "none" is the field's Remove.
+const TOLERANCE_STANDARDS: [&str; 6] = ["ISO 2768-c", "ISO 2768-f", "ISO 2768-m", "ISO 2768-v", noshape_model::annotations::PRECISION_STANDARD, "none"];
+
+fn default_tolerances(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    let (od, tab) = studio_target(ctx, a)?;
+    if let Some(want) = a.opt_str("standard")? {
+        let known = TOLERANCE_STANDARDS.into_iter().find(|t| t.eq_ignore_ascii_case(want));
+        let known = known.ok_or_else(|| OpError::param("standard", &format!("one of: {}", TOLERANCE_STANDARDS.join(", "))))?;
+        let standard = (known != "none").then(|| known.to_string());
+        if crate::doc::studio(od.doc(), tab)?.default_tolerances != standard {
+            let step = if standard.is_some() { "Select default tolerances" } else { "Remove default tolerances" };
+            edit_studio(od, tab, step, |ps| {
+                ps.default_tolerances = standard;
+                Ok(())
+            })?;
+        }
+    }
+    let units = od.doc().settings.units;
+    let ps = crate::doc::studio(od.doc(), tab)?;
+    let groups = ps.default_tolerances.as_deref().and_then(noshape_model::annotations::default_tolerance_groups).unwrap_or_default();
+    let tolerances: Vec<serde_json::Value> = groups.iter().map(|g| json!({ "title": g.title, "rows": g.rows })).collect();
+    Ok(json!({ "standard": ps.default_tolerances, "tolerances": tolerances, "characteristics": crate::export::inspection_rows(ps, &units) }).into())
 }
 
 /// The `part` argument: a `body:…` id or the name the parts list shows.
