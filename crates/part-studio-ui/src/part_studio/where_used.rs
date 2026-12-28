@@ -164,7 +164,7 @@ impl PartStudioView {
             body = body.child(noshape_ui::empty_line(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("Searching…"));
         } else if !used_anywhere {
             // Live: the part used nowhere.
-            body = body.child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(format!("{part} is not used in any versions.")));
+            body = body.child(div().px(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(format!("{part} is not used in any versions.")));
         } else {
             body = body.child(
                 h_flex()

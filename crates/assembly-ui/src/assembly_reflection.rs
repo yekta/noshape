@@ -256,7 +256,7 @@ impl AssemblyView {
                 .h(noshape_ui::item_height(28.))
                 .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(13.))
-                .child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
@@ -265,7 +265,7 @@ impl AssemblyView {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(
                     div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(
                         Button::new("arefl-image")
                             .ghost()

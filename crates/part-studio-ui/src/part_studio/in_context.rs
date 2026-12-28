@@ -321,7 +321,7 @@ impl PartStudioView {
                     .pl(noshape_ui::bar_side(10.))
                     .pr(noshape_ui::bar_side(3.))
                     .pt(noshape_ui::bar_side(3.))
-                    .child(div().when(noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(8.))).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(match &amber {
+                    .child(div().ml(noshape_ui::text_inset()).when(noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(8.))).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(match &amber {
                         Some((_, name)) => format!("{name} of {}", c.ctx.assembly_name),
                         None => format!("{} displayed", c.ctx.assembly_name),
                     }))
