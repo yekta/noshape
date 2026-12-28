@@ -1,5 +1,5 @@
 use crate::{choice_value, floating, form_tab, form_tabs, help_foot, input_box, medium, paint, t, text_inset};
-use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::component::button::Button;
 use gpui_kit::{AnyElement, Div, FontWeight, Hsla, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{MeasureLook, NumberFace, TabStyle};
