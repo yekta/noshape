@@ -2,30 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 02:40 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 02:47 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 02:40 UTC)
+## RESUME HERE (12-28 02:47 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
-00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack d78df86a6e** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
+00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack b3538e6866** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
    - Its kernel and brep tests: unit bool-stk5 on ymini2 (c2/stk/again.sh -> c2/stk/mac.out "STK END"), queued; NOTHING has run yet.
-   - Made-up Shells, driver c2/slit/ws.ss: unit bool-ss (c2/ss/cmp.sh -> cmp.out "HOL DONE", "HM DONE", "SS END"), one core. Read:
-     `python3 c2/ss/c.py c2/ss/hol/res.tsv` (cone and touch parts against the stack alone: all 504, 0 differ, 0 slower) and
-     `python3 c2/ss/c.py c2/ss/hm/res.tsv c2/seal/hm2/res.tsv s` (728 made-up against the sealed hollows alone; not begun); then the 211
-     recorded private ones, /root/tmp/bool/ss/res.tsv against /root/tmp/bool/seal2/res.tsv. Judge every difference by points.
+   - Made-up Shells, driver c2/slit/ws.ss: unit bool-ss (c2/ss/cmp.sh -> cmp.out "HOL DONE", "HM DONE", "SS END"), one core. The cone and touch
+     parts: 504, 0 differ, 0 slower. The 728 others, 537 done at 02:42: all as in the test's table (python3 c2/ss/exp.py c2/ss/hm/res.tsv).
+     Against the sealed hollows alone (c.py c2/ss/hm/res.tsv c2/seal/hm2/res.tsv s) 40 of 534 differ, and the stack is right in each by that
+     table: walls the slab route lost. Then the 211 private: /root/tmp/bool/ss/res.tsv against /root/tmp/bool/seal2/res.tsv.
    - THE SLOW REFUSAL (the screws' 1 mm Shell, c2/rnd/s2.*) IS FOUND: 27 of its 35 s of processor time were up to 87,000 exact point-in-face
      tests on one narrow strip (the stack's own search, not on main or in a release). da9340deaf asks the face's outline first from the
      third grid on; the two coarse grids stay exact, so other faces get the same points.
-   - A LOST WALL FOUND (SHELL-OUTWARD-BOSS-PAST-OPENING, on main too): d78df86a6e mends it in by_slabs (walls_past). The five cone parts
+   - A LOST WALL (SHELL-OUTWARD-BOSS-PAST-OPENING; main's builder too): the slab route cuts an outward wall at the whole plane of the opened
+     face, so a boss past it, or another block's face in the same plane, loses its wall. THE PROGRAM SAYS ERROR THERE, not a wrong body: a
+     check refuses it (tried in 0.4.110 and on main's of 12-27). Only the local driver, without that check, says Ok.
+     Mended in by_slabs (walls_past): d78df86a6e, and b3538e6866 for faces in the opened plane. After the build, try it in the program:
+     c2/ss/app.py (two blocks on a web, y=0 opened: right is 18,716.33) and app2.py (plate and cone boss: 4,342.30 and 9,348.91).
+     The five cone parts
      were missing from the made-up Shells' test (hollows/expected.tsv); 168 rows added. By plain formulas (c2/ss/csg.py) 164 of 166 volumes
      and all 440 differing points are right; the other two are the lost wall's, their rows hold the right volume. Two rows (cone-side-m and
      -p face 7 Inside 2 mm) say "error" UNCONFIRMED: the local driver gave nothing in 100 s; see what the Mac says.
-   - NEITHER COMMIT IS BUILT YET: unit bool-ss2 (c2/ss2/go.sh, source ss2/src -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3,
+   - NONE OF THE THREE COMMITS IS BUILT YET: unit bool-ss2 (c2/ss2/go.sh, source ss2/src -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3,
      "HOL2 DONE", "SS2 END") builds on spark after 03:50, when the recordings there are done, and runs every made-up Shell again. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
-     bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on d78df86a6e.
+     bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on b3538e6866.
    - THE GOGGLES' SMALL OVERLAPS: 308 recorded pairs came back empty (115 OCCT's, 193 our own Boolean's; until now only 106 were asked again,
      with 250 random points). c2/ovl/ovs.cpp asks by points along every edge and face. Unit bool-ovl2, after bool-ss2's build, here only:
      c2/ovl/all2.log "OVL2 END", all2.out; it stops if it doesn't find the two known pairs.
@@ -33,7 +38,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    points: all 19 missing are nearest the rim of the opened hole's floor (r 3, z 3) and lie outside the hole's opened wall (r > 3), where no
    wall belongs; the 8 extra are corners where two offset faces meet.
 00c. DISK: vibe2 ~/agents/bool-lpar/target (6.8 GB) is KEPT: the sealed hollows' gate and 0055's build in it; drop it after GATE55 END.
-00d. THE SEALED HOLLOWS' GATE IS READY and starts by itself after qa's VIBE120-DONE (bool-free). Its walk and times parts said "fine" with
+00d. THE SEALED HOLLOWS' GATE IS READY (35 slowest made-up Shells, three runs each: at most 1.1 times main's processor time) and starts by itself after qa's VIBE120-DONE (bool-free). Its walk and times parts said "fine" with
    nothing compared; now they end "NOT COMPLETE" unless every document was read (c2/seal/gate/sg.sh, the same on vibe2).
 0. CORE'S SPEED FIX: NOTHING OPEN ON BOOL'S SIDE (lead, after 01:08). Gate green (00:21), queued for main as db897576, release 8a590b2d.
    SPRINGS (told the lead 01:08): 12 runs each, the same error, 0.4.118 / old main / fix 1,546 / 1,643 / 1,559 s of CPU, peak 5.3 / 5.4 /
