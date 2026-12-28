@@ -280,7 +280,7 @@ mod tests {
             for (title, text) in table {
                 assert!(text.len() <= 150 && text.ends_with('.') && !text.contains('<'), "{group} {title}: {text}");
                 for (code, _) in crate::i18n::LANGUAGES.iter().filter(|(c, _)| *c != crate::i18n::DEFAULT) {
-                    assert!(crate::i18n::translated(*code, text), "{code}: {group} {title}");
+                    assert!(crate::i18n::translated(code, text), "{code}: {group} {title}");
                 }
             }
         }
