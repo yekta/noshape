@@ -1828,7 +1828,9 @@ fn a_corner_that_covers_a_missing_stretch_shows_as_a_gap() {
     let off = Shape::from_brep_bytes(include_bytes!("data/fix/box-corner-off.brep")).unwrap();
     assert!(off.is_valid() && off.open_edges().unwrap() == 0);
     assert!((off.largest_end_gap() - 0.003).abs() < 1e-9, "{}", off.largest_end_gap());
-    assert!(make_box(&Plane::xy(), 0.02, 0.01, 0.005).unwrap().largest_end_gap() < 1e-9);
+    let whole = make_box(&Plane::xy(), 0.02, 0.01, 0.005).unwrap();
+    assert!(whole.largest_end_gap() < 1e-9);
+    assert!((noshape_kernel::tessellate_closed(&whole, 1e-4, 0.2).unwrap().volume() - 1e-6).abs() < 1e-12);
 }
 
 /// cf-lighten's Lighten offsets its pocket tool's sides (a prism: two caps, planes and cylinders along y, its corners
