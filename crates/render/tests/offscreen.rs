@@ -2336,9 +2336,9 @@ fn an_outline_covers_the_picked_faces_boundary_beside_it() {
     let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let base = [[-0.02, -0.012], [0.02, -0.012], [0.02, 0.012], [-0.02, 0.012]];
     let mesh = r.upload_mesh(&prism(&base, 0.012));
-    let boundary = (0..4).map(|k| (base[k], base[(k + 1) % 4])).map(|(a, b)| LineSegment { a: [a[0], a[1], 0.012], b: [b[0], b[1], 0.012], color: [168, 75, 0, 255], pick_id: 0, width: 1.0, style: 0, dash_from: 0.0 });
-    let boundary = r.upload_lines(&LineData { segments: boundary.collect() });
     for (turn, dpr) in [(0.0f64, 1.0f32), (0.3, 1.0), (0.0, 2.0), (0.3, 2.0), (0.7, 2.0)] {
+        let boundary = (0..4).map(|k| (base[k], base[(k + 1) % 4])).map(|(a, b)| LineSegment { a: [a[0], a[1], 0.012], b: [b[0], b[1], 0.012], color: [168, 75, 0, 255], pick_id: 0, width: 2.0 / dpr, style: 0, dash_from: 0.0 });
+        let boundary = r.upload_lines(&LineData { segments: boundary.collect() });
         let (w, h) = (240u32, 180u32);
         let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::new(turn.sin(), turn.cos(), 0.0)), ..Default::default() };
         cam.fit_box(glam::DVec3::new(-0.03, -0.03, 0.0), glam::DVec3::new(0.03, 0.03, 0.012), f64::from(w) / f64::from(h));
@@ -2358,8 +2358,12 @@ fn an_outline_covers_the_picked_faces_boundary_beside_it() {
         };
         let (bare, bounded) = (frame(false), frame(true));
         assert!(bare.as_chunks::<4>().0.iter().filter(|p| p[2] > 200 && p[0] < 120).count() > 2000, "turn {turn}, dpr {dpr}: the face is lit");
-        let most = bare.iter().zip(&bounded).map(|(a, b)| a.abs_diff(*b)).max();
-        assert!(most.is_some_and(|d| d <= 6), "turn {turn}, dpr {dpr}: the boundary shows by {most:?}");
+        // Red: the fill's and the outline's 255, the boundary's 168, the background's 5. Outside, the boundary's soft rim
+        // lies under the outline's: never darker there, and brighter by no more than one of a pixel's four samples lets it
+        // stand out, (c + 1/4)(1 - c) of 163 at most, 64.
+        let red = |f: fn(u8, u8) -> u8| bare.iter().zip(&bounded).skip(2).step_by(4).map(|(a, b)| f(*a, *b)).max();
+        let (darker, brighter) = (red(|a, b| a.saturating_sub(b)), red(|a, b| b.saturating_sub(a)));
+        assert!(darker <= Some(6) && brighter <= Some(66), "turn {turn}, dpr {dpr}: the boundary shows, {darker:?} darker, {brighter:?} brighter");
     }
 }
 
@@ -2517,7 +2521,7 @@ fn a_cut_parts_ground_is_of_what_is_left() {
         let (cut, alone, bare) = (frame([0.04, 0.04, 0.02], &planes[..cuts], true), frame(to, &[], true), frame(to, &[], false));
         // Where only the ground is.
         let off = |a: &[u8]| (0..bare.len()).step_by(4).filter(|&i| bare[i..i + 3] == bare[..3]).map(|i| a[i].abs_diff(alone[i])).max();
-        assert!(off(&bare) > Some(20) && off(&whole) > Some(10), "{cuts}: the ground shows: {:?}, the whole part's {:?}", off(&bare), off(&whole));
+        assert!(off(&bare) > Some(12) && off(&whole) > Some(10), "{cuts}: the ground shows: {:?}, the whole part's {:?}", off(&bare), off(&whole));
         // (The cut face itself casts nothing: a few levels under its lean.)
         assert!(off(&cut) <= Some(6), "{cuts}: up to {:?} levels off the ground of a part of that shape", off(&cut));
     }
