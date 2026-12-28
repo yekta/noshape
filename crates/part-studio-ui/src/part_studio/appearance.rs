@@ -1186,7 +1186,8 @@ impl PartStudioView {
         };
         let mut rename_popup = if rename_part.is_some() { self.name_prompt(cx) } else { None };
         // Face appearances are numbered in order, as their editor's title (live batch 15: "Face appearance 1").
-        // A feature's is one too ("6 selections"); each goes under the part its first face is on (live appearance-1123).
+        // A feature's is one too ("6 selections"); one across parts has a row under each of them, all with the whole count
+        // (live hm1228-appsel).
         let mut face_n = 0;
         // Each row with the texts it shows (`panels` in a ui-parity state).
         let mut face_rows: Vec<(Option<BodyId>, Vec<String>, AnyElement)> = Vec::new();
@@ -1221,46 +1222,50 @@ impl PartStudioView {
             if !is_sketch && faces.is_empty() && matches!(a.target, AppearanceTarget::Feature(_)) {
                 continue;
             }
-            let owner = faces.iter().find_map(|r| self.owning_body(r));
             let count = faces.len();
-            let view = cx.entity();
-            let edit_target = target.clone();
-            let rename_popup_here = if matches!(&self.folder_prompt, Some((_, super::FolderTarget::Appearance(k), _)) if *k == i) { self.name_prompt(cx) } else { None };
-            let texts = if is_sketch { vec![label.clone()] } else { vec![label.clone(), selections(count)] };
-            let shown = if is_sketch { row(SharedString::from(format!("ap-face-{i}")), a.color, label, false, suppressed) } else { face_row(SharedString::from(format!("ap-face-{i}")), a.color, label, count, suppressed) };
-            face_rows.push((
-                owner,
-                texts,
-                shown
-                    .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        // Hovering a face appearance highlights its faces.
-                        this.ui.appearance_hover = if *h { faces.clone() } else { Vec::new() };
-                        this.refresh_scene(false, cx);
-                    }))
-                    .on_click(cx.listener(move |this, ev: &ClickEvent, w, cx| {
-                        if ev.click_count() >= 2 {
-                            this.edit_appearance(target.clone(), w, cx);
-                        }
-                    }))
-                    // Live 2292: Rename… · Edit appearance… · Suppress · Delete; suppressed: Unsuppress · Delete.
-                    .os_context_menu(move |m, _, _| {
-                        let item = |label: &str, f: super::ViewAction| {
-                            let v = view.clone();
-                            crate::os_menu::OsMenuItem::new(label).on_click(move |_, w, cx| v.update(cx, |this, cx| f(this, w, cx)))
-                        };
-                        let edit = edit_target.clone();
-                        let m = if suppressed {
-                            m.item(item("Unsuppress", Box::new(move |this, _, cx| this.suppress_appearance(i, false, cx))))
-                        } else {
-                            m.item(item("Rename…", Box::new(move |this, w, cx| this.open_folder_prompt_for(super::FolderTarget::Appearance(i), w, cx))))
-                                .item(item("Edit appearance…", Box::new(move |this, w, cx| this.edit_appearance(edit.clone(), w, cx))))
-                                .item(item("Suppress", Box::new(move |this, _, cx| this.suppress_appearance(i, true, cx))))
-                        };
-                        m.item(item("Delete", Box::new(move |this, _, cx| this.remove_appearance(i, cx))))
-                    })
-                    .when_some(rename_popup_here, |d, popup| d.relative().child(div().absolute().top_0().left_0().size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
-                    .into_any_element(),
-            ));
+            let mut owners: Vec<Option<BodyId>> = self.bodies_with_faces(&faces).into_iter().map(Some).collect();
+            if owners.is_empty() {
+                owners.push(None);
+            }
+            let mut rename_popup_here = if matches!(&self.folder_prompt, Some((_, super::FolderTarget::Appearance(k), _)) if *k == i) { self.name_prompt(cx) } else { None };
+            for (k, owner) in owners.into_iter().enumerate() {
+                let (faces, target, edit_target, view) = (faces.clone(), target.clone(), target.clone(), cx.entity());
+                let texts = if is_sketch { vec![label.clone()] } else { vec![label.clone(), selections(count)] };
+                let shown = if is_sketch { row(SharedString::from(format!("ap-face-{i}-{k}")), a.color, label.clone(), false, suppressed) } else { face_row(SharedString::from(format!("ap-face-{i}-{k}")), a.color, label.clone(), count, suppressed) };
+                face_rows.push((
+                    owner,
+                    texts,
+                    shown
+                        .on_hover(cx.listener(move |this, h: &bool, _, cx| {
+                            // Hovering a face appearance highlights its faces.
+                            this.ui.appearance_hover = if *h { faces.clone() } else { Vec::new() };
+                            this.refresh_scene(false, cx);
+                        }))
+                        .on_click(cx.listener(move |this, ev: &ClickEvent, w, cx| {
+                            if ev.click_count() >= 2 {
+                                this.edit_appearance(target.clone(), w, cx);
+                            }
+                        }))
+                        // Live 2292: Rename… · Edit appearance… · Suppress · Delete; suppressed: Unsuppress · Delete.
+                        .os_context_menu(move |m, _, _| {
+                            let item = |label: &str, f: super::ViewAction| {
+                                let v = view.clone();
+                                crate::os_menu::OsMenuItem::new(label).on_click(move |_, w, cx| v.update(cx, |this, cx| f(this, w, cx)))
+                            };
+                            let edit = edit_target.clone();
+                            let m = if suppressed {
+                                m.item(item("Unsuppress", Box::new(move |this, _, cx| this.suppress_appearance(i, false, cx))))
+                            } else {
+                                m.item(item("Rename…", Box::new(move |this, w, cx| this.open_folder_prompt_for(super::FolderTarget::Appearance(i), w, cx))))
+                                    .item(item("Edit appearance…", Box::new(move |this, w, cx| this.edit_appearance(edit.clone(), w, cx))))
+                                    .item(item("Suppress", Box::new(move |this, _, cx| this.suppress_appearance(i, true, cx))))
+                            };
+                            m.item(item("Delete", Box::new(move |this, _, cx| this.remove_appearance(i, cx))))
+                        })
+                        .when_some(rename_popup_here.take(), |d, popup| d.relative().child(div().absolute().top_0().left_0().size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
+                        .into_any_element(),
+                ));
+            }
         }
         if !sketches_tab {
             for body in self.display.bodies.iter().filter(|b| b.kind != noshape_model::display::BodyKind::Wire) {
@@ -1370,6 +1375,17 @@ impl PartStudioView {
             .when(empty.is_none(), |d| d.child(v_flex().pt(noshape_ui::spaced(10.)).children(rows)))
             .children(empty)
             .into_any_element()
+    }
+
+    /// The parts `faces` are on.
+    fn bodies_with_faces(&self, faces: &[Reference]) -> Vec<BodyId> {
+        let on: Vec<BodyId> = if faces.len() > 1 {
+            let faces: std::collections::HashSet<&Reference> = faces.iter().collect();
+            self.display.bodies.iter().filter(|b| b.face_refs.iter().any(|f| faces.contains(f))).map(|b| b.id.clone()).collect()
+        } else {
+            Vec::new()
+        };
+        if on.is_empty() { faces.iter().find_map(|r| self.owning_body(r)).into_iter().collect() } else { on }
     }
 
     /// The "Add face appearance" button at the right of the Appearances title.
