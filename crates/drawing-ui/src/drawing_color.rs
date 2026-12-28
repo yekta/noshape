@@ -1,9 +1,10 @@
 //! Drawing editor: Onshape's color dialog, opened from the color swatches
 //! of Drawing properties. "Palette": pick a swatch, or enter a hex code or
 //! RGB values; "Mixer": the saturation / value square and the hue strip (`color_mixer`); "+"
-//! under Custom colors saves the current color (kept with the drawing).
+//! under Custom colors saves the current color (the user's list, `custom_colors`).
 
 use crate::drawing_view::*;
+use crate::os_menu::OsContextMenuExt as _;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -80,7 +81,35 @@ pub(crate) fn rgb_hex(c: [u8; 3]) -> u32 {
     ((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32
 }
 
+/// A custom colour's right-click menu, `kept` its place in the user's list (none for one an older drawing keeps itself).
+pub(crate) fn own_color_menu(own: Stateful<Div>, kept: Option<usize>, color: [u8; 3], cx: &mut Context<DrawingEditor>) -> AnyElement {
+    let Some(i) = kept else { return own.into_any_element() };
+    let view = cx.entity();
+    own.os_context_menu(move |m, _, _| {
+        let item = |label: &str, change: fn(usize, [u8; 3])| {
+            let view = view.clone();
+            crate::os_menu::OsMenuItem::new(label).on_click(move |_, _, cx| {
+                change(i, color);
+                view.update(cx, |_, cx| cx.notify());
+            })
+        };
+        m.item(item("Update color", crate::custom_colors::update)).item(item("Delete", |i, _| crate::custom_colors::remove(i)))
+    })
+    .into_any_element()
+}
+
 impl DrawingEditor {
+    /// Custom colors: the user's, with their place in that list, then those an older drawing keeps itself.
+    pub(crate) fn own_colors(&self) -> Vec<([u8; 3], Option<usize>)> {
+        let mut out: Vec<_> = crate::custom_colors::current().into_iter().enumerate().map(|(i, c)| (c, Some(i))).collect();
+        for c in &self.drawing.props.custom_colors {
+            if !out.iter().any(|(o, _)| o == c) {
+                out.push((*c, None));
+            }
+        }
+        out
+    }
+
     /// Open the color dialog at `cur` (None: black ink); OK calls `set`.
     pub fn open_color_dialog(&mut self, cur: Option<[u8; 3]>, set: ColorSet, window: &mut Window, cx: &mut Context<Self>) {
         let c = cur.unwrap_or([0, 0, 0]);
@@ -204,17 +233,14 @@ impl DrawingEditor {
                     .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[2]).xsmall().map(noshape_ui::kit_number))),
             );
         // Custom colors, "+" saves the current one.
-        let customs = self.drawing.props.custom_colors.clone();
         let mut custom_row = h_flex().joined().gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(12.)).mr(noshape_ui::spaced(4.)).child("Custom colors"));
-        for (i, c) in customs.into_iter().enumerate() {
-            custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, f32::from(noshape_ui::xs(18.)), cx));
+        for (i, (c, kept)) in self.own_colors().into_iter().enumerate() {
+            let own = swatch(SharedString::from(format!("cd-custom-{i}")), c, f32::from(noshape_ui::xs(18.)), cx).debug_selector(move || format!("cd-custom-{i}"));
+            custom_row = custom_row.child(own_color_menu(own, kept, color, cx));
         }
-        custom_row = custom_row.child(div().id("cd-add").size(noshape_ui::xs(18.)).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-            this.edit("Save custom color", cx, |dr| {
-                if !dr.props.custom_colors.contains(&color) {
-                    dr.props.custom_colors.push(color);
-                }
-            });
+        custom_row = custom_row.child(div().id("cd-add").debug_selector(|| "cd-add".into()).size(noshape_ui::xs(18.)).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).cursor_pointer().child("+").on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
+            crate::custom_colors::add(color);
+            cx.notify();
         })));
         body = body.child(custom_row);
         Some(
