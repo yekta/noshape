@@ -14216,6 +14216,23 @@ TopoDS_Shape in_front_of(const TopoDS_Shape& s, const gp_Cone& co, const gp_Pnt&
   return single_solid(bo.Shape());
 }
 
+// Filler `wide` less what lies over the offset by `d` of cone face `f` (outward normal `n` at `p` on it): a cone's offset
+// is the cone moved along its axis. None where it can't be trimmed.
+TopoDS_Shape within_cone_offset(const TopoDS_Shape& wide, const TopoDS_Face& f, double d, const gp_Pnt& p, const gp_Dir& n, SourceMap& sources)
+{
+  const gp_Cone co = BRepAdaptor_Surface(f, false).Cone();
+  const gp_Vec  op(co.Apex(), p), a(co.Axis().Direction());
+  const double  out = gp_Vec(n).Dot(op - a * op.Dot(a)) > 0 ? 1 : -1;
+  const gp_Cone over = co.Translated(a * (-out * d / std::sin(co.SemiAngle())));
+  const TopoDS_Shape r = in_front_of(wide, over, p.Translated(gp_Vec(n) * d), d > 0 ? n.Reversed() : n, sources);
+  if (r.IsNull() || !BRepCheck_Analyzer(r).IsValid())
+    return {};
+  for (TopExp_Explorer y(r, TopAbs_FACE); y.More(); y.Next())
+    if (!sources.IsBound(y.Current()) && BRepAdaptor_Surface(TopoDS::Face(y.Current()), false).GetType() == GeomAbs_Cone)
+      sources.Bind(y.Current(), Source{f, (uint8_t)REL_GENERATED});
+  return r;
+}
+
 // A kept cylinder `f` meeting removed plane `g` along convex edge `e`, a line of its axis, inward: the wall runs on
 // round the cylinder up to that plane (live 2732: the inner wall one face up to the opening), not along the tangent
 // (a filler's flat strip, 4.27 mm2 there). The angle past `e` to run on by, toward `side` (+1: increasing u); none
@@ -15509,6 +15526,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           // (Within the kept face's offset where that works: not on Shell 5's.)
           if (const TopoDS_Shape w = within_offsets(fill, {kf}, d, 8 * std::abs(d), src); !w.IsNull())
             fill = w;
+          else if (BRepAdaptor_Surface(kf, false).GetType() == GeomAbs_Cone)
+          {
+            if (const TopoDS_Shape c = within_cone_offset(fill, kf, d, E, normal_at(kf, E), src); !c.IsNull())
+              fill = c;
+          }
           // (A removed cylinder trims it too: sweep seed 897's hole along the block's side, live's wall up to it.)
           // (A removed cone too: untrimmed, the filler closed a bore's opened step, cone-ring's face 6 outward.)
           fill = ga.GetType() == GeomAbs_Plane  ? in_front_of(fill, ga.Plane(), outward_of_plane(g, ga.Plane()), src)
