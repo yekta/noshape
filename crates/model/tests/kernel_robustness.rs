@@ -5838,3 +5838,65 @@ fn a_bead_round_a_kinked_slot_is_a_body_or_an_error() {
         assert!((exact - meshed).abs() < 2e-3 * exact, "{w} mm: {exact} mm³, its mesh {meshed}");
     }
 }
+
+/// Blocks of 60 x 23 x 40 mm with one to three leaning walls (mm over the 23, inwards below when positive), the face
+/// they end at rounded all round, against the exact volumes (by sections). A round ends deeper on a leaning wall than on
+/// its neighbour, so each corner between two different walls has one edge more. Built in metres, OCCT joined them at one
+/// point: 53 of these 72 were Ok and 0.3 to 124 mm³ wrong.
+#[test]
+fn a_round_beside_a_leaning_wall_ends_where_it_should() {
+    let mut bad = Vec::new();
+    for ([right, left, back], wants) in [
+        ([0.0, 0.0, 0.0], [55189.3178, 55104.7234, 54537.8169]),
+        ([2.0, 0.0, 0.0], [54268.8491, 54180.5924, 53589.9982]),
+        ([5.0, 0.0, 0.0], [52887.9936, 52793.0376, 52158.8507]),
+        ([8.0, 0.0, 0.0], [51506.9474, 51403.7824, 50715.8832]),
+        ([10.0, 0.0, 0.0], [50586.1445, 50476.6709, 49747.3492]),
+        ([12.0, 0.0, 0.0], [49665.2605, 49548.8348, 48773.7623]),
+        ([15.0, 0.0, 0.0], [48283.7923, 48155.8104, 47304.5161]),
+        ([20.0, 0.0, 0.0], [45981.0131, 45831.1341, 44835.0268]),
+        ([-2.0, 0.0, 0.0], [56109.7115, 56028.1862, 55481.0128]),
+        ([-5.0, 0.0, 0.0], [57490.1775, 57412.2727, 56888.1692]),
+        ([-10.0, 0.0, 0.0], [59790.6922, 59716.7600, 59217.4902]),
+        ([-15.0, 0.0, 0.0], [62090.9866, 62019.2971, 61533.5353]),
+        ([5.0, 5.0, 0.0], [50586.6693, 50481.3517, 49779.8845]),
+        ([5.0, -5.0, 0.0], [55188.8532, 55100.5869, 54509.2030]),
+        ([10.0, 2.0, 0.0], [49665.6758, 49552.5398, 48799.5304]),
+        ([-3.0, -8.0, 0.0], [60251.0838, 60180.2203, 59700.9574]),
+        ([5.0, 0.0, 5.0], [49627.6728, 49517.1462, 48781.5131]),
+        ([5.0, 0.0, 2.0], [51583.9567, 51483.4950, 50813.5493]),
+        ([10.0, 0.0, 5.0], [47517.4974, 47392.6344, 46565.2478]),
+        ([2.0, 0.0, 10.0], [47517.4129, 47391.5890, 46552.7388]),
+        ([-5.0, 0.0, 5.0], [53846.5140, 53752.7958, 53122.7152]),
+        ([3.0, 8.0, 5.0], [47095.9006, 46971.6171, 46148.5643]),
+        ([15.0, 0.0, 3.0], [46557.7008, 46421.3349, 45518.3198]),
+        ([-10.0, 4.0, 8.0], [52058.1026, 51947.9399, 51207.8595]),
+    ] {
+        for (radius, want) in [0.5, 1.5, 4.0].into_iter().zip(wants) {
+            let mut t = T::new();
+            let (_, regions) = t.sketch(&[&[(left, 0.0), (60.0 - right, 0.0), (60.0, 23.0), (0.0, 23.0)]], &[]);
+            t.add("extrude", &[("entities", q(regions)), ("depth", e("40 mm")), ("operationType", en("NEW"))]);
+            if back > 0.0 {
+                let mut sk = noshape_sketch::Sketch::new();
+                let p: Vec<_> = [(0.0, 40.0 - back), (23.0, 40.0), (0.0, 40.0)].iter().map(|(x, y)| sk.add_point(DVec2::new(x * 1e-3, y * 1e-3))).collect();
+                for i in 0..3 {
+                    sk.add_line_between(p[i], p[(i + 1) % 3]).unwrap();
+                }
+                let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Right)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+                let cut = t.regen().display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+                t.add("extrude", &[("entities", q(cut)), ("depth", e("70 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+            }
+            let rim = t.edges_where(|i| (i.start.y - 0.023).abs() < 1e-9 && (i.end.y - 0.023).abs() < 1e-9);
+            assert_eq!(rim.len(), 4);
+            let corners = [(right, back), (right, 0.0), (left, back), (left, 0.0)].iter().filter(|(a, b)| a != b).count();
+            let f = t.fillet(rim, &format!("{radius} mm"));
+            let (state, message, got) = status(&mut t, f);
+            let shape = t.regen().context.bodies[0].shape.clone();
+            let (faces, edges) = (shape.count(noshape_kernel::ShapeType::Face), shape.count(noshape_kernel::ShapeType::Edge));
+            if state != FeatureStatus::Ok || (got - want).abs() > 0.01 || (faces, edges) != (10, 20 + corners) {
+                bad.push(format!("{right},{left},{back} R {radius}: {state:?} {message:?} {got:.4} for {want:.4}, {faces} faces, {edges} edges for {}", 20 + corners));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
+}
