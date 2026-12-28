@@ -8289,7 +8289,8 @@ fn the_assemblys_measure_lists_end_together_with_their_arrows(cx: &mut TestAppCo
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_assemblys_measure_lists_end_together_with_their_arrows", crate::theme::set_dark).is_some() {
         return;
     }
-    let (window, view) = pattern_assembly(cx, "new-look-measure-lists");
+    let path = pattern_document(cx, "new-look-measure-lists");
+    let (window, view) = open_assembly_with_front(cx, &path);
     cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
     draw(cx, window);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);

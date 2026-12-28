@@ -1256,7 +1256,7 @@ The Measure panel and Mass and section properties.
 |---|---|---|---|
 | `measure.width` | The Measure panel, and its place from the graphics area's bottom right corner. | `252` |  |
 | `measure.right` | Room at the right. | `12` |  |
-| `measure.bottom` | Room below. | `12` |  |
+| `measure.bottom` | Room below. | `0` |  |
 | `measure.side` | Room at the sides of every row; with 0 each kind of row has its own. | `form.pad` |  |
 | `measure.row` | A row's height, and a value's, a pick's or a list's in it; with 0 each kind of row has its own. | `size.md.height` |  |
 | `measure.cell` | The height of a value, a pick or a list in a row; 0: each kind has its own. | `size.sm.height` |  |
