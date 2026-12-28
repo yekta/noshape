@@ -1174,9 +1174,8 @@ fn round_size(ev: &EvalCtx) -> Option<f64> {
     r.ok().filter(|&r| r > 0.0)
 }
 
-/// Fails where a body the fillet changed has an edge that ends short of its corner by a tenth of the round: a stretch
-/// of it is missing, though OCCT's checker lets it by (c2-surf-workshop-knifehandle's face at 1 mm: the round of a 26
-/// degree edge missing over 104 of its 246 mm, one vertex's tolerance 85 mm).
+/// Fails where a stretch of the round is missing from a body the fillet changed
+/// ([`stretch_missing`](super::blend_section::stretch_missing)).
 fn closes_up(ev: &EvalCtx, before: &crate::regen::context::Context) -> FResult<()> {
     let Some(r) = round_size(ev) else { return Ok(()) };
     for (i, body) in ev.ctx.bodies.iter().enumerate() {
@@ -1184,12 +1183,7 @@ fn closes_up(ev: &EvalCtx, before: &crate::regen::context::Context) -> FResult<(
         if was.is_some_and(|w| w.is_same(&body.shape)) {
             continue;
         }
-        let gap = body.shape.largest_end_gap();
-        let loose = gap > 0.1 * r && gap > 2.0 * was.map_or(0.0, |w| w.largest_end_gap());
-        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-            eprintln!("fillet: an edge ends {:.6} mm from its corner (radius {:.4} mm), loose {loose}", gap * 1e3, r * 1e3);
-        }
-        if loose {
+        if super::blend_section::stretch_missing(was, &body.shape, r) {
             return Err(blend_failed("Failed to fillet selections.", "an edge of the round ends short of its corner"));
         }
     }
