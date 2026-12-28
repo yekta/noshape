@@ -5899,8 +5899,8 @@ annotation { "Feature Type Name" : "Top" }
 export const top = defineFeature(function(context is Context, id is Id, definition is map)
     precondition {}
     {
-        const box = evBox3d(context, { "topology" : qAllModifiableSolidBodies(), "tight" : true });
-        const width = box.maxCorner[0] - box.minCorner[0];
+        const around = evBox3d(context, { "topology" : qAllModifiableSolidBodies(), "tight" : true });
+        const width = around.maxCorner[0] - around.minCorner[0];
         fCuboid(context, id + "box", { "corner1" : vector(0, 20, 0) * millimeter, "corner2" : vector(width, 20 * millimeter + outer(), getVariable(context, "h")) });
     });
 "#;

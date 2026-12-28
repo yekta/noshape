@@ -8298,17 +8298,24 @@ bool solid_inside_out(const TopoDS_Shape& solid)
   }
   // (Its volume's sign: integrated to 5 % (OCCT's adaptive integration), not to the last digit: cf-surface-pattern's
   // B-spline part took 220 ms a check.)
+  note_volume_integral();
   GProp_GProps g;
   BRepGProp::VolumeProperties(solid, g, 0.05, true);
   return g.Mass() < 0;
 }
 
+// (Found once a shape: GOGGLES-MODEL-SPEED's body took 6.7 s after its feature, and again as a cut's tool.)
 bool shape_inside_out(const OcShape& s)
 {
-  for (TopExp_Explorer e(s.shape, TopAbs_SOLID); e.More(); e.Next())
-    if (solid_inside_out(e.Current()))
-      return true;
-  return false;
+  int inside_out = s.myInsideOut.load(std::memory_order_relaxed);
+  if (inside_out < 0)
+  {
+    inside_out = 0;
+    for (TopExp_Explorer e(s.shape, TopAbs_SOLID); e.More() && inside_out == 0; e.Next())
+      inside_out = solid_inside_out(e.Current()) ? 1 : 0;
+    s.myInsideOut.store(inside_out, std::memory_order_relaxed);
+  }
+  return inside_out == 1;
 }
 
 // The edges of its solids' shells on one face only (not a seam or a degenerated edge): a hole in a solid.
@@ -8476,18 +8483,8 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
   // ray", 0.35 s; OCCT takes it as it is). Declined first; found once a shape. (An object inside out is taken alike:
   // a fuse of one, OCCT's result.)
   for (size_t i = 1; i < args.size(); ++i)
-  {
-    int inside_out = srcs[i]->myInsideOut.load(std::memory_order_relaxed);
-    if (inside_out < 0)
-    {
-      inside_out = 0;
-      for (TopExp_Explorer e(args[i], TopAbs_SOLID); e.More() && inside_out == 0; e.Next())
-        inside_out = solid_inside_out(e.Current()) ? 1 : 0;
-      srcs[i]->myInsideOut.store(inside_out, std::memory_order_relaxed);
-    }
-    if (inside_out == 1)
+    if (shape_inside_out(*srcs[i]))
       return decline("an inside-out tool");
-  }
   std::vector<BrepBody> bodies(args.size());
   double                max_tol = 0;
   {
