@@ -609,6 +609,8 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         # The documents page's "Owned by me" (a page start's documents; new documents), never the user's.
         "NOSHAPE_DOCUMENTS_DIR": str(Path(config, "documents")),
         "NOSHAPE_NO_NATIVE_DIALOGS": "1",
+        # A release older than the newest would download it into the scratch folder (513 MB) while it plays.
+        "NOSHAPE_NO_UPDATES": "1",
         "DISPLAY": display,
     })
     if out.exists():
