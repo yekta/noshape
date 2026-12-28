@@ -6031,6 +6031,50 @@ fn a_drawing_of_an_assemblys_configuration_shows_its_instances() {
     assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
 }
 
+/// Change configuration… on a view of an assembly, and of another document's part (its version has the inputs).
+#[test]
+fn change_configuration_takes_an_assembly_and_another_documents_part() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_config_lib.noshape");
+    call(&mut ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+    call(&mut ctx, "config_set_value", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "param": "depth", "configuration": "Large", "value": "100 mm" }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let lib = call(&mut ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+
+    block_with_hole(&mut ctx, "drawing_config_user.noshape");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let b = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+    call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
+    call(&mut ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Variant" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Lite" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "input": "Variant" }));
+    call(&mut ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": "Lite", "value": true }));
+
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    let whole = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Assembly 1", "orientation": "front", "scale": "1:2", "position": [110, 220] }))["view"].clone();
+    let part = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "document": lib, "version": "V1", "source": "Part Studio 1", "orientation": "front", "scale": "1:1", "position": [250, 100] }))["view"].clone();
+    // A view's width and height in the model, mm.
+    let size = |ctx: &mut Ctx, view: &Value| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let v = g["views"].as_array().unwrap().iter().find(|v| v["id"] == *view).unwrap().clone();
+        [0, 1].map(|i| ((num(&v["bounds"]["max"][i]) - num(&v["bounds"]["min"][i])) / num(&v["scale"])).round())
+    };
+    let change = |ctx: &mut Ctx, view: &Value, config: Value| try_call(ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": view, "configuration": config }));
+    assert_eq!((size(&mut ctx, &whole)[0], size(&mut ctx, &part)), (280.0, [80.0, 20.0]), "both as inserted");
+    change(&mut ctx, &whole, json!({ "Variant": "Lite" })).unwrap();
+    assert_eq!((size(&mut ctx, &whole)[0], size(&mut ctx, &part)), (80.0, [80.0, 20.0]), "the assembly without its second instance");
+    change(&mut ctx, &part, json!({ "Size": "Large" })).unwrap();
+    assert_eq!((size(&mut ctx, &whole)[0], size(&mut ctx, &part)), (80.0, [80.0, 100.0]), "the other document's part at Large");
+    change(&mut ctx, &whole, json!({ "Variant": "Default" })).unwrap();
+    assert_eq!(size(&mut ctx, &whole)[0], 280.0, "both instances again");
+    for (view, config) in [(&whole, json!({ "Variant": "Huge" })), (&part, json!({ "Size": "Huge" }))] {
+        let e = change(&mut ctx, view, config).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+    }
+}
+
 /// The Note panel on a new and an edited note (Edit note…), and the editor's drags (drawing_move).
 #[test]
 fn drawing_note_panel_edit_and_drags() {

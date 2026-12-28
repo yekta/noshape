@@ -3121,6 +3121,68 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     assert!(bounds(cx, "ref-card").is_none(), "gone with the pointer");
 }
 
+/// Live2 hm1228-drw-cfgasm2: the reference row of a configured assembly has Change configuration..., its panel the
+/// document, its workspace, the assembly and its inputs; ✓ shows the choice in the reference's views. A part of another
+/// document's version has it too, with that document's inputs.
+#[gpui::test]
+fn an_assemblys_and_another_documents_reference_change_their_configuration(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        let variant = |ctx: &mut Ctx, tab: &str, name: &str| {
+            call(ctx, "config_add_input", json!({ "tab": tab, "kind": "list", "name": name }));
+            call(ctx, "config_add_option", json!({ "tab": tab, "input": name, "name": "Large" }));
+        };
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+        variant(ctx, "Assembly 1", "Variant");
+        call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "position": [150, 90] }));
+        let here = call(ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+        let path = std::path::Path::new(&here).with_file_name("shelf.noshape");
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+        }
+        let lib = &mut Ctx::new();
+        call(lib, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(lib, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(lib, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+        call(lib, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"]], "depth": "10 mm" } }));
+        variant(lib, "Part Studio 1", "Size");
+        call(lib, "history_create_version", json!({ "name": "V1" }));
+        call(ctx, "drawing_insert_view", json!({ "drawing": dw, "document": path.to_str().unwrap(), "version": "V1", "source": "Part Studio 1", "position": [250, 90] }));
+    }));
+    let (window, editor) = drawing(cx, "asm-config");
+    real_sheet(cx, window, &editor);
+    let views = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let s = editor.read(cx).current_sheet().clone();
+            let of = |v: &noshape_model::drawing::View| noshape_model::drawing::views::view_source(&s, v.id).map(|(k, part)| (k, part, v.pinned.clone()));
+            s.views.iter().filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Base { .. })).filter_map(of).collect::<Vec<_>>()
+        })
+    };
+    let start = views(cx);
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).change_config.as_ref().map(|d| editor.read(cx).config_summary(d.tab, d.version.as_deref(), &d.values, cx)));
+    let assembly = start.iter().position(|(k, _, _)| cx.update(|cx| matches!(editor.read(cx).doc.read(cx).session.doc.tab(k.tab).map(|t| &t.content), Some(noshape_model::TabContent::Assembly(_))) && k.version.is_none()));
+    let other = start.iter().position(|(k, _, _)| k.version.is_some());
+    for (i, input) in [(assembly.expect("the assembly's view"), "Variant"), (other.expect("the other document's view"), "Size")] {
+        let (key, part, pin) = start[i].clone();
+        let entries = cx.update(|cx| editor.read(cx).reference_menu(key.tab, part.clone(), pin.as_ref(), cx));
+        let labels: Vec<String> = entries.iter().filter_map(|e| if let MenuEntry::Item { label, .. } = e { Some(label.to_string()) } else { None }).collect();
+        assert!(labels.iter().any(|l| l == "Change configuration..."), "{input}: {labels:?}");
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(key.tab, part, key.version.clone(), w, cx))).unwrap();
+        draw(cx, window);
+        assert_eq!(shown(cx), Some(format!("{input}: Default")), "opens on the views' configuration");
+        let before = views(cx);
+        pick(cx, window, "change-config-dd-0", "Large");
+        assert_eq!(shown(cx), Some(format!("{input}: Large")));
+        assert_eq!(views(cx), before, "nothing changes before the tick");
+        press(cx, window, "change-config-ok");
+        let after = views(cx);
+        for (j, (a, b)) in before.iter().zip(&after).enumerate() {
+            assert_eq!(a.0.config != b.0.config, j == i, "only {input}'s view changes: {a:?} / {b:?}");
+        }
+        let row = cx.update(|cx| editor.read(cx).config_selection(after[i].0.tab, after[i].0.version.as_deref(), &after[i].0.config, cx));
+        assert_eq!(row, [(input.to_string(), "Large".to_string())]);
+    }
+}
+
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).
 #[gpui::test]
 fn a_text_of_several_lines_is_as_wide_as_its_widest(cx: &mut TestAppContext) {
