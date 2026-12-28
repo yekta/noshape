@@ -2,7 +2,7 @@
 from flat import F, GAP, ICONS, S, arc, arc_arrow, arrow, at, block, box, clear, cross, dashes, dot, dots, head, icon, line, move, n, outline, plus, poly, ring, toned  # noqa: F401
 
 # ---------- the pen ----------
-PEN = S("M4 20L5.1 15.2L15.6 4.7A2.617 2.617 0 0 1 19.3 8.4L8.8 18.9ZM13.2 7.1L16.9 10.8")
+PEN = S("M4 20L5.1 15.2L15.6 4.7A2.61629509 2.61629509 0 0 1 19.3 8.4L8.8 18.9ZM13.2 7.1L16.9 10.8")
 icon("sketch", PEN)
 SMALL_PEN = S("M4 16.5L4.9 12.6L12.9 4.6A2.12 2.12 0 0 1 15.9 7.6L7.9 15.6Z")
 icon("edit edit-pencil shortcut-edit", SMALL_PEN, S("M4 20H20"))
@@ -55,7 +55,7 @@ icon("folder feature-folder page-folder", FOLDER, S("M4 11H20"))
 icon("new-folder", clear(FOLDER, plus()))
 icon("page-folder-library", FOLDER, S("M8.5 11.5V15M12 11.5V15M15.5 11.5V15"))
 icon("page-folder-list", S("M7.5 9.5A2 2 0 0 1 9.5 7.5H11.45A2 2 0 0 1 12.85 8.1L14.25 9.5H18A2 2 0 0 1 20 11.5V18A2 2 0 0 1 18 20H9.5A2 2 0 0 1 7.5 18Z"), S("M4 14.5V6A2 2 0 0 1 6 4H8.5"))
-icon("src-shared", clear(PAGE, dot(16.5, 13.23, 2.1) + F("M12.4 20.35A4.15 4.15 0 0 1 20.6 20.35A0.65 0.65 0 0 1 19.95 21H13.05A0.65 0.65 0 0 1 12.4 20.35Z")))
+icon("src-shared", clear(PAGE, dot(16.5, 13.23, 2.1) + F("M12.422 20.229A4.15 4.15 0 0 1 20.578 20.229A0.65 0.65 0 0 1 19.939 21H13.061A0.65 0.65 0 0 1 12.422 20.229Z")))
 icon("release-drawings", S("M8 5H18A2 2 0 0 1 20 7V16"), box(4, 9, 16, 20), poly((10, 11.75), (13, 17), (7, 17), r=0.6))
 icon("note-sheet-prop", S("M8 5H18A2 2 0 0 1 20 7V16"), box(4, 9, 16, 20), S("M7.75 14.5H12.25"))
 
