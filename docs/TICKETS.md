@@ -9,7 +9,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P1 **VIEW-UNDER-BAR (psui)** (user 12-28) In the New look the 3D view's picture stops 8 px under the toolbar, so a part running up there is cut by a straight line. The picture must run on behind the toolbar, the side panels and the tabs bar, out to the window's edges, in Part Studio, sketch, assembly, a version's view and drawings; camera, fit, clicks, marks and overlays stay where they are. Classic unchanged. Done with a test on the drawn rectangle, equal replays, no slower turn of a big part, and whole-window pictures in light and dark.
 ## psui 12-28: a quick click on a round face takes its middle
 
-- [ ] P1 **MC-FIRST-MOVE-COUNTED-LATE (psui)** (qa 12-28, asm-revolute-limits-values-ok, now and then z -5 for live's 5; in v0.4.119 and later) the first
+- [x] P1 **MC-FIRST-MOVE-COUNTED-LATE (psui)** (qa 12-28, asm-revolute-limits-values-ok, now and then z -5 for live's 5; in v0.4.119 and later) the first
   move onto a round face gives its axis's middle, the next one the nearest of its middle and ends; ours counted the first move only when the hover's answer
   came back, so with an answer after the last move (a busy machine, a quick click) that one counted as the first and the connector sat on the middle. Mates
   and mate connectors, in assemblies and Part Studios. Nothing in a saved document moves. Measure and the other picks have no first-move rule. Coded on
