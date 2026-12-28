@@ -6972,19 +6972,27 @@ fn a_drawing_in_a_version_is_read_not_edited(cx: &mut TestAppContext) {
     let sheets = ["Sheet properties...", "Drawing properties...", "Zoom to fit", "Zoom to window", "Zoom to sheet"];
     assert_eq!(menu(cx, note), sheets, "a note has the sheet's menu");
 
-    let double_click = |cx: &mut TestAppContext, at: [f64; 2]| {
+    // (`os_gap`: the OS's time between the presses, the second handled 450 ms after the first.)
+    let double_click = |cx: &mut TestAppContext, at: [f64; 2], os_gap: Option<u32>| {
         let position = at_window(cx, &editor, at);
         cx.executor().advance_clock(std::time::Duration::from_millis(600));
+        let executor = cx.executor();
         let mut v = VisualTestContext::from_window(window, cx);
         for click_count in [1, 2] {
+            if let Some(gap) = os_gap {
+                executor.advance_clock(std::time::Duration::from_millis(if click_count == 2 { 450 } else { 0 }));
+                gpui_kit::note_mouse_button_time(MouseButton::Left, true, if click_count == 2 { 1_000 + gap } else { 1_000 });
+            }
             v.simulate_event(gpui_kit::MouseDownEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count, first_mouse: false });
             v.simulate_event(gpui_kit::MouseUpEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count });
         }
         draw(cx, window);
         cx.update(|cx| editor.update(cx, |e, cx| (e.drop_view_props(cx), e.sheet_props.take().is_some())))
     };
-    assert_eq!(double_click(cx, view), (true, false), "View properties");
-    assert_eq!(double_click(cx, note), (false, true), "Sheet properties");
+    assert_eq!(double_click(cx, view, None), (true, false), "View properties");
+    assert_eq!(double_click(cx, view, Some(150)), (true, false), "a quick double-click handled late");
+    assert_eq!(double_click(cx, view, Some(400)), (false, false), "two slow clicks");
+    assert_eq!(double_click(cx, note, None), (false, true), "Sheet properties");
 
     cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", noshape_app_core::actions::Cancel, Some("Drawing && !Input"))]));
     // Its fields read as disabled: typed text doesn't reach the scale, and Escape closes the panel.

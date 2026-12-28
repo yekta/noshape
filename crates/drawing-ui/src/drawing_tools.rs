@@ -1658,12 +1658,13 @@ impl DrawingEditor {
         if self.placed_table.take().is_some() {
             cx.notify();
         }
+        let pressed = PressTime { handled: cx.background_executor().now(), os_ms: gpui_kit::mouse_event_time() };
         let quick = match (e.button, self.last_press) {
-            (MouseButton::Left, Some((t, at))) => quick_double_click(t.elapsed(), (e.position - at).magnitude() as f32),
+            (MouseButton::Left, Some((t, at))) => quick_double_click(pressed.since(t), (e.position - at).magnitude() as f32),
             _ => false,
         };
         if e.button == MouseButton::Left {
-            self.last_press = Some((std::time::Instant::now(), e.position));
+            self.last_press = Some((pressed, e.position));
         }
         let lp = self.local(e.position);
         self.cursor = self.to_sheet(lp);
@@ -3648,6 +3649,23 @@ fn note_tool_preview(d: &Drawing, sheet: &Sheet, at: [f64; 2]) -> Annotation {
     Annotation { id: sheet.next_annotation_id(), kind: AnnotationKind::note("NOTE", h), position: at, ..Default::default() }
 }
 
+/// When a press was made: by the OS's own event time where the platform gives one. A busy UI thread (a sheet redrawn
+/// after the first press) handles the second press of a double-click late.
+#[derive(Clone, Copy, Debug)]
+pub struct PressTime {
+    pub handled: std::time::Instant,
+    pub os_ms: Option<u32>,
+}
+
+impl PressTime {
+    pub fn since(self, before: PressTime) -> std::time::Duration {
+        match self.os_ms.zip(before.os_ms) {
+            Some((now, then)) => std::time::Duration::from_millis(u64::from(now.wrapping_sub(then))),
+            None => self.handled.saturating_duration_since(before.handled),
+        }
+    }
+}
+
 /// Two presses close enough in time and place to open a dimension's palette (live2 11-13: about 200 ms and 3 px).
 pub fn quick_double_click(gap: std::time::Duration, dist_px: f32) -> bool {
     gap <= std::time::Duration::from_millis(200) && dist_px <= 3.
@@ -3680,6 +3698,19 @@ mod note_preview_tests {
         assert!(quick_double_click(ms(200), 3.0));
         assert!(!quick_double_click(ms(300), 0.0), "slower: two clicks");
         assert!(!quick_double_click(ms(100), 4.0), "further: two clicks");
+    }
+
+    /// Presses 150 ms apart by the OS are a double-click however late the second is handled; without the OS's times the
+    /// handlers' times count.
+    #[::core::prelude::v1::test]
+    fn a_late_second_press_counts_by_its_own_time() {
+        let ms = std::time::Duration::from_millis;
+        let t = std::time::Instant::now();
+        let press = |handled, os_ms| PressTime { handled: t + ms(handled), os_ms };
+        assert_eq!(press(450, Some(1_150)).since(press(0, Some(1_000))), ms(150));
+        assert_eq!(press(10, Some(1_400)).since(press(0, Some(1_000))), ms(400), "handled together, pressed apart");
+        assert_eq!(press(450, Some(49)).since(press(0, Some(u32::MAX - 100))), ms(150), "the OS's clock wraps");
+        assert_eq!(press(450, None).since(press(0, Some(1_000))), ms(450));
     }
 
     /// qa5 P2-D3: the Note tool previews "NOTE" at the pointer in the new

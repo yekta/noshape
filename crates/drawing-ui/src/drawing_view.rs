@@ -624,7 +624,7 @@ pub struct DrawingEditor {
     /// drw-view-copy-paste-keys).
     pub copy_armed: bool,
     /// The last left press (when, where): a dimension's palette needs a quicker, closer double-click than the OS's.
-    pub last_press: Option<(std::time::Instant, Point<Pixels>)>,
+    pub last_press: Option<(crate::drawing_tools::PressTime, Point<Pixels>)>,
     /// The "±0.1" launcher beside a selected dimension.
     pub launcher: crate::drawing_launcher::Launcher,
     /// The Datum dialog (Datum / Datum target tabs).
