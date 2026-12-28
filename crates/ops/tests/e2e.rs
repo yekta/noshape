@@ -4251,9 +4251,9 @@ fn an_appearance_edit_keeps_what_it_is_not_given() {
     let rows: Vec<_> = a["appearances"].as_array().unwrap().iter().map(|x| (x["color"].clone(), x["transparency"].clone(), x["faces"].clone())).collect();
     assert_eq!(rows, [(json!("#00ff00"), json!(0.5), json!([top])), (json!("#e51919"), json!(0.5), json!([side]))], "{a}");
 
-    // A face and a feature together: one appearance of both.
+    // A face with no appearance of its own and a feature: one appearance of both (live hm1228-appsel).
     let feats = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().clone();
-    let both = json!([side, format!("feature:{}", feats.last().unwrap()["id"].as_str().unwrap().trim_start_matches("feature:"))]);
+    let both = json!([face(&mut ctx, [0, -1, 0]), format!("feature:{}", feats.last().unwrap()["id"].as_str().unwrap().trim_start_matches("feature:"))]);
     call(&mut ctx, "part_set_appearance", json!({ "faces": both, "color": "#0000ff", "transparency": 0 }));
     let a = call(&mut ctx, "part_appearances", json!({}));
     let last = a["appearances"].as_array().unwrap().last().unwrap();
