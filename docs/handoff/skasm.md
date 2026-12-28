@@ -1,6 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-28 17:10 (read first)
+## NEWEST, 12-28 17:44 (read first; it wins over everything below)
+
+**P0 SKETCH-SLOT-CAP-FOLDS-IN is coded and on the landing branch.** Ticket filed (da0159d464), cause told to the lead, live2 asked.
+- **Landing candidate: agent/skasm-land2 = 4c51d1aa96** (full worktree skasm-next): the old land2 (4a3ed3a5eb), then 446e316806 (a late pick put out the text lit by a right-click on its tile's rim; that test failed 3 times
+  of 3 on vibe2 without it, not run yet with it), ba09a70c14 (the slot), 4c51d1aa96 (its drag test in steps). agent/skasm-slot (skasm-dev, sparse) is the slot alone. skasm-perp stands detached on it; its own branch is agent/skasm-after.
+- **Code:** tools.rs `line_arc_chain_slot` (was `line_chain_slot`): lines and arcs piece by piece in the order picked; no TANGENT between the sides at a smooth joint, the solver implies it (equations.rs `slot_joints` ->
+  `offset_joints`); the Ø on the cap of the first picked piece that ENDS free (none: the first that starts free). Chains with a spline keep the old path, its sign mended. sketch.rs: `SavedSketch` -> `unfold_slot_caps` turns a cap
+  folded by the old tool round on loading (only: centred on the path's own end, ends on the two OffsetPair copies of the last curve, EQUAL to the other cap both ways).
+- **live2 (relay 17:28, 17:39; hm1228-sk-slots t1, slotuser t1):** two tangent arcs +8 COINCIDENT +4 TANGENT +5 OFFSET, matched by a test. On the user's exact shape live's first width is 20, the ends run into each other and its Ø0.8
+  then FAILS; ours makes the narrow slot (more than live, fine). To come: slotuser3 (narrow, then 4, 0.8, #w), slotuser2 (line + arc, a corner), which cap takes the Ø when both pieces end at the joint, a clockwise arc's left.
+- **Tests:** sketch/tests/slot_chains.rs, scene `a_slot_over_two_tangent_arcs_rounds_both_ends_outwards`, model features_c.rs `a_slot_round_two_arcs_follows_its_width_variable` and `a_saved_slot_with_a_folded_cap_opens_with_its_part`.
+  ymini 17:41, tree ba09a70c14: sketch lib 82 ok, tests 315 ok, 1 red: `a_dragged_path_keeps_its_caps_outside` ("solved and at the target" false after one pull of about 7 mm; which half is not known). The rewritten one says the state and the
+  place; NOT RUN yet. If the end doesn't follow the pointer, look at `Sketch::drag` with a slot on the path before landing: a user's drag would do the same. Scene, model and app tests of the slot: no result yet.
+  Still to do: check by hand that each test fails without its fix.
+- **The user's document** (Sketch 1, Extrude 1 takes two regions: the slot and the disc of the circle they drew on the folded end): NOT checked yet. Regions are found again by their curves when a cap turns round, so it should keep its
+  part; that is an expectation. Copy and script on vibe2 ~/agents/skasm-pr/clip700 (mode 700): `check.sh CLI` prints volume and status as saved, at wall_thickness 1.4, 0.5 and back 0.8; compare an old CLI (~/target-watch/debug/noshape-cli,
+  look at its date) with one built from land2. If its part changes or a feature fails: don't mend where another curve lies on the cap. The lead wants two lines when it's queued: is the saved sketch right after the update, or what must the user do.
+
+**Runs (units; waiters in the background):**
+- skasm-mac (ymini, slotmac.sh -> slotmac.txt, started on ba09a70c14): sketch, scene, model features_c, 92 takes, app tests whole, clippy; ends with MACALL. One ticket per Mac (lead 17:42: either Mac may be used). Afterwards start it again for
+  4c51d1aa96 (at least the sketch crate). Compare its TAKES part with st1-run.txt by cmpt.py: none worse.
+- skasm-v2 (vibe2, land1's tree): app tests killed at 17:37 after 910 ok (143, memory), one red (the text's tile, see above); 605 takes still playing; ops/model building; then NEG (two tests must FAIL).
+- skasm-v2b starts when v2 ends and takes skasm-next's crates as they are then (sketch, scene, part-studio-ui; not crates/model: copy crates/model/tests/features_c.rs to vibe2 ~/agents/skasm-next/src once v2's build B is done).
+  v2b.host.sh now also runs the app tests no run finished, scene, model features_c, clippy of three crates. If ymini is green first, v2b is a second copy: stop it.
+- Spark's slot run is cancelled (nothing of it left there). skasm-pr's probe (s175, s185) was replaced by the slot's tests: start pr.sh again when the slot is done. br3/br4/br6/tick/whole4 as below.
+- **Land by 20:00 UTC:** green as above -> from skasm-next `NOSHAPE_LAND_QUEUE_HOST=vibe2 bash tools/tiers/land.sh`, sha to the lead, landdocs.py, one line to qa.
+
+SKETCH-POINT-PLUMB-WITH-CORNER has a rule now (relay 17:03: the part's CORNER lit in passing, not the edge); code it after plumbcorner5.
+
+## 12-28 17:10 (where the section above differs, that one holds)
 
 **P0 from the user, first of all: SKETCH-SLOT-CAP-FOLDS-IN** (brief: /root/lead-scratch/relay/skasm-slot-cap-1228.md; ticket not filed yet, I file it; the lead wants the cause in two lines once it's coded). For the 05:00 UTC release of 12-29.
 - **Cause (read in the code, seen in the user's sketch, no test run yet):** `Sketch::slot_chains`, crates/sketch/src/tools.rs, the branch for chains with an arc or a spline in them (lines alone go through `line_chain_slot` and are right; one curve alone through `slot_around`, right). For the chain's END (`at_start` false) the tangent's sign is turned twice, so `out_dir` points into the chain and the end cap is always made the inner half. It is the cap that carries the Ø. No test covers a chain with an arc.
