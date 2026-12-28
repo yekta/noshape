@@ -441,6 +441,9 @@ pub struct Mate {
     pub rotation_axis: u8,
     #[serde(default)]
     pub flip_primary: bool,
+    /// Tangent: the round part started behind the flat face, so unflipped it lies on that side (live asm41-tangent).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub starts_inside: bool,
     #[serde(default)]
     pub reorient_secondary: u8,
     #[serde(default)]
@@ -488,6 +491,7 @@ impl Mate {
             // Live (qa5 MT6, live 585; Revolute: behaviours 1256, 19950): a new mate's offset rotates about X.
             rotation_axis: 0,
             flip_primary: false,
+            starts_inside: false,
             reorient_secondary: 0,
             limits: vec![],
             suppressed: false,

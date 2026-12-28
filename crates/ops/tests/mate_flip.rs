@@ -448,15 +448,15 @@ fn a_tangent_on_one_part_is_made_in_error_on_its_faces() {
     let _ = std::fs::remove_file(&path);
 }
 
-/// A Tangent's flip is its own (live's flipAlignment, the dialog's button alone): a Ø10 × 40 pin laid on its side
-/// under the fixed plate's top face (z 10) rests on it, its axis at z 15, by default and unflipped (live
-/// asm-cov-tangent: flipAlignment false, the pin on the plate); flipped it sinks to the face's inside, axis at z 5.
+/// A Tangent's flip is its own (live's flipAlignment, the dialog's button alone): a Ø10 × 40 pin lying beside a fixed
+/// plate is laid on the side of the plate's top (z 10) its axis starts on, and on the other when flipped (live
+/// asm41-tangent: a pin whose centre is under the top goes into the block, flipped it lies on it).
 #[test]
-fn a_tangent_mate_lays_a_pin_on_the_face_unless_flipped() {
-    for (flip, z) in [(None, 15.0), (Some(false), 15.0), (Some(true), 5.0)] {
+fn a_tangent_mate_keeps_the_side_the_pin_starts_on_unless_flipped() {
+    for (start, flip, z) in [(0.0, None, 5.0), (0.0, Some(false), 5.0), (0.0, Some(true), 15.0), (30.0, None, 15.0), (30.0, Some(true), 5.0)] {
         let dir = std::env::temp_dir().join(format!("noshape-tangent-flip-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join(format!("t-{flip:?}.noshape"));
+        let path = dir.join(format!("t-{start}-{flip:?}.noshape"));
         let _ = std::fs::remove_file(&path);
         let mut ctx = Ctx::new();
         call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
@@ -466,7 +466,7 @@ fn a_tangent_mate_lays_a_pin_on_the_face_unless_flipped() {
         call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
         call(&mut ctx, "assembly_insert", json!({ "source": "pin", "part": "Part 1" }));
         call(&mut ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>"], "fixed": true }));
-        call(&mut ctx, "assembly_transform", json!({ "instance": "Part 1 <2>", "translation": [80, 0, 0], "axis": [1, 0, 0], "angle": "90 deg" }));
+        call(&mut ctx, "assembly_transform", json!({ "instance": "Part 1 <2>", "translation": [80, 0, start], "axis": [1, 0, 0], "angle": "90 deg" }));
         let faces = call(&mut ctx, "assembly_entities", json!({ "instance": "Part 1 <2>", "kind": "faces", "surface": "cylinder" }));
         let cyl = faces["faces"][0]["id"].as_str().unwrap().to_string();
         let top = face(&mut ctx, "Part 1 <1>", [0.0, 0.0, 1.0]);
@@ -480,7 +480,7 @@ fn a_tangent_mate_lays_a_pin_on_the_face_unless_flipped() {
         assert_eq!(list["mates"][0]["flip_primary"], json!(flip.unwrap_or(false)), "read back as given");
         let pin = list["instances"].as_array().unwrap().iter().find(|i| i["name"] == "Part 1 <2>").unwrap().clone();
         let t = pin["translation"][2].as_f64().unwrap();
-        assert!((t - z).abs() < 1e-6, "flip {flip:?}: pin axis at z {t} mm, expected {z}");
+        assert!((t - z).abs() < 1e-6, "start {start}, flip {flip:?}: pin axis at z {t} mm, expected {z}");
         let _ = std::fs::remove_file(&path);
     }
 }
