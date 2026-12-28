@@ -1,0 +1,4869 @@
+{
+ "scenario": "hm1228-asm-tangent-walls--t1",
+ "recorded": "2026-12-28T08:00:07.894Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "ca151a7b5bd23b2f0597b51b",
+  "start": "pin-block-apart",
+  "startElement": "62fa2c0cf6323edb29bfcb06",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start pin-block-apart asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 2 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 2 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    15.034,
+    12.932,
+    6.379
+   ],
+   "eye_mm": [
+    48.121,
+    -44.377,
+    44.585
+   ],
+   "width_mm": 127.984,
+   "height_mm": 67.779,
+   "mmPerPixel": 0.0765,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "shot",
+    "name": "start"
+   },
+   "ok": true,
+   "ti": 39323,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-start.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      15.034,
+      12.932,
+      6.379
+     ],
+     "eye_mm": [
+      48.121,
+      -44.377,
+      44.585
+     ],
+     "width_mm": 127.984,
+     "height_mm": 67.779,
+     "mmPerPixel": 0.0765,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41701,
+   "te": 41702
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 41702,
+   "tdown": 41703,
+   "state": null,
+   "quick": true,
+   "t": 43267,
+   "te": 43267
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 43267,
+   "state": null,
+   "quick": true,
+   "t": 43678,
+   "te": 43678
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tangent mate"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 43679,
+   "tmove": 43800,
+   "moves": 2,
+   "mt": [
+    43800,
+    43811,
+    43825,
+    43840,
+    43855,
+    43870,
+    43890,
+    43903,
+    43919,
+    43940,
+    43953,
+    43971,
+    43988,
+    44005,
+    44026,
+    44039,
+    44055,
+    44076,
+    44093,
+    44110,
+    44125,
+    44137,
+    44154,
+    44173,
+    44208,
+    44235,
+    44255,
+    44288,
+    44309,
+    44335,
+    44358,
+    44392,
+    44433,
+    44472,
+    44487,
+    44590,
+    44635,
+    44671,
+    44705,
+    44749,
+    44793,
+    44841,
+    44865,
+    44905,
+    45196
+   ],
+   "tdown": 45195,
+   "at": [
+    564,
+    58
+   ],
+   "atExact": [
+    563.75,
+    58
+   ],
+   "state": null,
+   "quick": true,
+   "t": 45470,
+   "te": 45470
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 45470,
+   "state": null,
+   "quick": true,
+   "t": 46975,
+   "te": 46975
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      63.54,
+      -3.54,
+      15
+     ],
+     "instance": "Part 2 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 46975,
+   "tmove": 47293,
+   "moves": 2,
+   "mt": [
+    47293,
+    47311,
+    47347,
+    47358,
+    47405,
+    47423,
+    47443,
+    47455,
+    47478,
+    47496,
+    47510,
+    47525,
+    47539,
+    47564,
+    47577,
+    47590,
+    47607,
+    47624,
+    47640,
+    47659,
+    47672,
+    47691,
+    47711,
+    47726,
+    47737,
+    47753,
+    47776,
+    47795,
+    47817,
+    47828,
+    47841,
+    47853,
+    47875,
+    47893,
+    47911,
+    47923,
+    47939,
+    47957,
+    47974,
+    47993,
+    48008,
+    48024,
+    48045,
+    48060,
+    48078,
+    48095,
+    48116,
+    48134,
+    48153,
+    48169,
+    48188,
+    48202,
+    48220,
+    48237,
+    48253,
+    48268,
+    48279,
+    48299,
+    48322,
+    48339,
+    48351,
+    48367,
+    48385,
+    48400,
+    48416,
+    48431,
+    48446,
+    48458,
+    48473,
+    48491,
+    48513,
+    48529,
+    48544,
+    48559,
+    48572,
+    48594,
+    48612,
+    48628,
+    48643,
+    48660,
+    48672,
+    48690,
+    48704,
+    48729,
+    48744,
+    48760,
+    48773,
+    48789,
+    48821,
+    48853,
+    48911,
+    48930,
+    48951,
+    48970,
+    48989,
+    49004,
+    49020,
+    49038,
+    49051,
+    49069,
+    49082,
+    49093,
+    49107,
+    49125,
+    49147,
+    49159,
+    49180,
+    49192,
+    49208,
+    49236,
+    49248,
+    49265,
+    49282,
+    49300,
+    49312,
+    50606
+   ],
+   "hover": [
+    "JKC"
+   ],
+   "tdown": 50606,
+   "at": [
+    1524,
+    673
+   ],
+   "atExact": [
+    1523.9609925667487,
+    673.1554740670232
+   ],
+   "state": null,
+   "quick": true,
+   "t": 50900,
+   "te": 50900
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 50900,
+   "state": null,
+   "quick": true,
+   "t": 51808,
+   "te": 51808
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 51808,
+   "tdown": 51808,
+   "state": null,
+   "quick": true,
+   "t": 51986,
+   "te": 51986
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 51987,
+   "state": null,
+   "quick": true,
+   "t": 53499,
+   "te": 53499
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      10,
+      10
+     ],
+     "instance": "Part 1 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 53500,
+   "tmove": 53583,
+   "moves": 2,
+   "mt": [
+    53583,
+    53606,
+    53617,
+    53629,
+    53640,
+    53655,
+    53673,
+    53687,
+    53703,
+    53721,
+    53736,
+    53753,
+    53770,
+    53787,
+    53804,
+    53821,
+    53838,
+    53853,
+    53870,
+    53887,
+    53904,
+    53919,
+    53937,
+    53956,
+    53971,
+    53987,
+    54004,
+    54021,
+    54037,
+    54058,
+    54073,
+    54088,
+    54104,
+    54119,
+    54138,
+    54153,
+    54172,
+    54187,
+    54205,
+    54222,
+    54244,
+    54255,
+    55549
+   ],
+   "hover": [
+    "JHO"
+   ],
+   "tdown": 55549,
+   "at": [
+    1142,
+    508
+   ],
+   "atExact": [
+    1141.7508500195377,
+    507.5971685971686
+   ],
+   "state": null,
+   "quick": true,
+   "t": 55675,
+   "te": 55675
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 55675,
+   "state": null,
+   "quick": true,
+   "t": 58299,
+   "te": 58299
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 58299,
+   "state": null,
+   "quick": true,
+   "t": 60113,
+   "te": 60113
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "shot",
+    "name": "plus-x"
+   },
+   "ok": true,
+   "ti": 60113,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-plus-x.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tangent 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 2 <1>"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 1 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tangent 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 2 <1>"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 1 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Tangent 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": true,
+       "cls": "selected edited ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -35,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      10,
+      12.5,
+      2.5
+     ],
+     "eye_mm": [
+      41.162,
+      -18.662,
+      33.662
+     ],
+     "width_mm": 149.743,
+     "height_mm": 79.302,
+     "mmPerPixel": 0.089506,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 62610,
+   "te": 62610
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 62610,
+   "tdown": 62610,
+   "state": null,
+   "quick": true,
+   "t": 64265,
+   "te": 64265
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 64265,
+   "state": null,
+   "quick": true,
+   "t": 66815,
+   "te": 66815
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 66815,
+   "state": null,
+   "quick": true,
+   "t": 68023,
+   "te": 68023
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "shot",
+    "name": "plus-x-cancelled"
+   },
+   "ok": true,
+   "ti": 68023,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-plus-x-cancelled.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      10,
+      12.5,
+      2.5
+     ],
+     "eye_mm": [
+      56.661,
+      -34.161,
+      49.161
+     ],
+     "width_mm": 149.743,
+     "height_mm": 79.302,
+     "mmPerPixel": 0.089506,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 70471,
+   "te": 70471
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 70471,
+   "tdown": 70471,
+   "state": null,
+   "quick": true,
+   "t": 70542,
+   "te": 70542
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 70542,
+   "state": null,
+   "quick": true,
+   "t": 72055,
+   "te": 72055
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 72055,
+   "tdown": 72056,
+   "state": null,
+   "quick": true,
+   "t": 73612,
+   "te": 73612
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 73612,
+   "state": null,
+   "quick": true,
+   "t": 74022,
+   "te": 74022
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tangent mate"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 74022,
+   "tmove": 74072,
+   "moves": 2,
+   "mt": [
+    74073,
+    74105,
+    74122,
+    74137,
+    74153,
+    74172,
+    74197,
+    74212,
+    74229,
+    74253,
+    74330,
+    74483,
+    74509,
+    74524,
+    74541,
+    74556,
+    74575,
+    74592,
+    74609,
+    74624,
+    74640,
+    74656,
+    74673,
+    74691,
+    74709,
+    74723,
+    74818,
+    75004,
+    75023,
+    75045,
+    75073,
+    75179,
+    75333,
+    75350,
+    75368,
+    75435,
+    75452,
+    75476,
+    75495,
+    75518,
+    75540,
+    75557,
+    75575,
+    75592,
+    75610,
+    75624,
+    75711,
+    75721,
+    75736,
+    75754,
+    75768,
+    75788,
+    75802,
+    75818,
+    75835,
+    75852,
+    75869,
+    75885,
+    75903,
+    75919,
+    75935,
+    75952,
+    75969,
+    75985,
+    76002,
+    76019,
+    76036,
+    76052,
+    76070,
+    76085,
+    76104,
+    76120,
+    76214,
+    76250,
+    76517
+   ],
+   "tdown": 76517,
+   "at": [
+    564,
+    58
+   ],
+   "atExact": [
+    563.75,
+    58
+   ],
+   "state": null,
+   "quick": true,
+   "t": 76752,
+   "te": 76752
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 76752,
+   "state": null,
+   "quick": true,
+   "t": 78258,
+   "te": 78258
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      63.54,
+      -3.54,
+      15
+     ],
+     "instance": "Part 2 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 78259,
+   "tmove": 78567,
+   "moves": 2,
+   "mt": [
+    78567,
+    78580,
+    78599,
+    78625,
+    78642,
+    78670,
+    78686,
+    78698,
+    78709,
+    78721,
+    78737,
+    78753,
+    78769,
+    78785,
+    78803,
+    78818,
+    78835,
+    78852,
+    78868,
+    78887,
+    78902,
+    78918,
+    78935,
+    78951,
+    78968,
+    78985,
+    79001,
+    79019,
+    79035,
+    79053,
+    79069,
+    79086,
+    79102,
+    79119,
+    79135,
+    79152,
+    79169,
+    79186,
+    79203,
+    79219,
+    79235,
+    79252,
+    79269,
+    79288,
+    79304,
+    79320,
+    79337,
+    79352,
+    79369,
+    79387,
+    79402,
+    79420,
+    79435,
+    79452,
+    79469,
+    79486,
+    79506,
+    79524,
+    79540,
+    79554,
+    79572,
+    79587,
+    79603,
+    79619,
+    79640,
+    79654,
+    79671,
+    79685,
+    79702,
+    79719,
+    79737,
+    79754,
+    79770,
+    79789,
+    79805,
+    79821,
+    79835,
+    79852,
+    79871,
+    79886,
+    79903,
+    79919,
+    79936,
+    79953,
+    79968,
+    79986,
+    80001,
+    80019,
+    80036,
+    80052,
+    80069,
+    80090,
+    80105,
+    80120,
+    80136,
+    80154,
+    80174,
+    80187,
+    80202,
+    80221,
+    80237,
+    80253,
+    80269,
+    80286,
+    80303,
+    80319,
+    81601
+   ],
+   "hover": [
+    "JKC"
+   ],
+   "tdown": 81601,
+   "at": [
+    1379,
+    722
+   ],
+   "atExact": [
+    1378.7542500976883,
+    722.3352895752896
+   ],
+   "state": null,
+   "quick": true,
+   "t": 81763,
+   "te": 81763
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 81763,
+   "state": null,
+   "quick": true,
+   "t": 82669,
+   "te": 82669
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "key",
+    "key": "shift+3",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 82669,
+   "tdown": 82669,
+   "state": null,
+   "quick": true,
+   "t": 82782,
+   "te": 82782
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 82783,
+   "state": null,
+   "quick": true,
+   "t": 84288,
+   "te": 84288
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      -20,
+      5,
+      10
+     ],
+     "instance": "Part 1 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 84288,
+   "tmove": 84341,
+   "moves": 2,
+   "mt": [
+    84341,
+    84357,
+    84372,
+    84387,
+    84406,
+    84422,
+    84439,
+    84455,
+    84473,
+    84488,
+    84507,
+    84521,
+    84540,
+    84557,
+    84573,
+    84590,
+    84605,
+    84626,
+    84642,
+    84658,
+    84675,
+    84695,
+    84711,
+    84734,
+    84751,
+    84767,
+    84786,
+    84802,
+    84818,
+    84833,
+    84847,
+    84861,
+    84876,
+    84890,
+    84906,
+    84923,
+    84942,
+    84956,
+    84974,
+    84990,
+    85008,
+    85022,
+    85039,
+    85055,
+    85077,
+    86371
+   ],
+   "hover": [
+    "JHW"
+   ],
+   "tdown": 86371,
+   "at": [
+    942,
+    660
+   ],
+   "atExact": [
+    941.8650793650793,
+    659.6349206349205
+   ],
+   "state": null,
+   "quick": true,
+   "t": 86503,
+   "te": 86503
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 86504,
+   "state": null,
+   "quick": true,
+   "t": 89053,
+   "te": 89053
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 89053,
+   "state": null,
+   "quick": true,
+   "t": 90858,
+   "te": 90858
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "shot",
+    "name": "minus-x"
+   },
+   "ok": true,
+   "ti": 90858,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-minus-x.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tangent 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 2 <1>"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 1 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tangent 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 2 <1>"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 1 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHW"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Tangent 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": true,
+       "cls": "selected edited ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        -1,
+        0,
+        0,
+        35,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "target_mm": [
+      0,
+      0,
+      15
+     ],
+     "eye_mm": [
+      -47.426,
+      0,
+      15
+     ],
+     "width_mm": 59.48,
+     "height_mm": 31.5,
+     "mmPerPixel": 0.035553,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 93624,
+   "te": 93624
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93624,
+   "tdown": 93625,
+   "state": null,
+   "quick": true,
+   "t": 95307,
+   "te": 95307
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 95307,
+   "state": null,
+   "quick": true,
+   "t": 97861,
+   "te": 97861
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 97861,
+   "state": null,
+   "quick": true,
+   "t": 99069,
+   "te": 99069
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "shot",
+    "name": "minus-x-cancelled"
+   },
+   "ok": true,
+   "ti": 99070,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-minus-x-cancelled.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "target_mm": [
+      0,
+      0,
+      15
+     ],
+     "eye_mm": [
+      -36.669,
+      0,
+      15
+     ],
+     "width_mm": 59.48,
+     "height_mm": 31.5,
+     "mmPerPixel": 0.035553,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 101426,
+   "te": 101426
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101426,
+   "tdown": 101426,
+   "state": null,
+   "quick": true,
+   "t": 101501,
+   "te": 101501
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101502,
+   "state": null,
+   "quick": true,
+   "t": 103008,
+   "te": 103008
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 103008,
+   "tdown": 103008,
+   "state": null,
+   "quick": true,
+   "t": 104544,
+   "te": 104544
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 104544,
+   "state": null,
+   "quick": true,
+   "t": 104949,
+   "te": 104949
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tangent mate"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 104949,
+   "tmove": 104995,
+   "moves": 2,
+   "mt": [
+    104995,
+    105020,
+    105034,
+    105049,
+    105064,
+    105079,
+    105094,
+    105111,
+    105138,
+    105210,
+    105340,
+    105355,
+    105379,
+    105397,
+    105411,
+    105428,
+    105453,
+    105510,
+    105520,
+    105534,
+    105550,
+    105567,
+    105583,
+    105601,
+    105617,
+    105634,
+    105650,
+    105668,
+    105685,
+    105701,
+    105718,
+    105734,
+    105751,
+    105769,
+    105784,
+    105801,
+    105820,
+    105834,
+    105851,
+    105868,
+    105887,
+    105900,
+    105917,
+    105934,
+    105951,
+    105967,
+    106026,
+    106035,
+    106050,
+    106066,
+    106084,
+    106101,
+    106118,
+    106134,
+    106168,
+    106177,
+    106186,
+    106217,
+    106227,
+    106236,
+    106250,
+    106268,
+    106284,
+    106301,
+    106319,
+    106334,
+    106350,
+    106368,
+    106383,
+    106401,
+    106429,
+    106450,
+    106734
+   ],
+   "tdown": 106734,
+   "at": [
+    564,
+    58
+   ],
+   "atExact": [
+    563.75,
+    58
+   ],
+   "state": null,
+   "quick": true,
+   "t": 106962,
+   "te": 106962
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 106962,
+   "state": null,
+   "quick": true,
+   "t": 108468,
+   "te": 108468
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      63.54,
+      -3.54,
+      15
+     ],
+     "instance": "Part 2 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 108468,
+   "tmove": 108731,
+   "moves": 2,
+   "mt": [
+    108731,
+    108739,
+    108757,
+    108779,
+    108802,
+    108816,
+    108834,
+    108850,
+    108866,
+    108884,
+    108899,
+    108917,
+    108934,
+    108950,
+    108967,
+    108983,
+    109007,
+    109016,
+    109034,
+    109051,
+    109067,
+    109084,
+    109102,
+    109119,
+    109135,
+    109151,
+    109167,
+    109183,
+    109201,
+    109217,
+    109235,
+    109250,
+    109267,
+    109283,
+    109300,
+    109317,
+    109334,
+    109351,
+    109368,
+    109384,
+    109401,
+    109417,
+    109433,
+    109450,
+    109468,
+    109485,
+    109501,
+    109517,
+    109534,
+    109550,
+    109567,
+    109584,
+    109602,
+    109617,
+    109633,
+    109650,
+    109668,
+    109684,
+    109702,
+    109717,
+    109736,
+    109751,
+    109769,
+    109785,
+    109801,
+    109818,
+    109834,
+    109851,
+    109867,
+    109884,
+    109902,
+    109916,
+    109934,
+    109950,
+    109967,
+    109983,
+    110000,
+    110017,
+    110033,
+    110050,
+    110068,
+    110085,
+    110100,
+    110118,
+    110133,
+    110152,
+    110168,
+    110184,
+    110201,
+    110217,
+    110234,
+    110250,
+    110266,
+    110284,
+    110301,
+    110317,
+    110334,
+    110350,
+    110368,
+    110384,
+    110400,
+    110416,
+    110434,
+    110450,
+    110477,
+    110493,
+    111767
+   ],
+   "hover": [
+    "JKC"
+   ],
+   "tdown": 111767,
+   "at": [
+    1379,
+    722
+   ],
+   "atExact": [
+    1378.7542500976883,
+    722.3352895752896
+   ],
+   "state": null,
+   "quick": true,
+   "t": 111913,
+   "te": 111913
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 111913,
+   "state": null,
+   "quick": true,
+   "t": 112820,
+   "te": 112820
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "key",
+    "key": "shift+2",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 112820,
+   "tdown": 112820,
+   "state": null,
+   "quick": true,
+   "t": 112928,
+   "te": 112928
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 112929,
+   "state": null,
+   "quick": true,
+   "t": 114434,
+   "te": 114434
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      -5,
+      20,
+      10
+     ],
+     "instance": "Part 1 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 114434,
+   "tmove": 114484,
+   "moves": 2,
+   "mt": [
+    114484,
+    114498,
+    114513,
+    114526,
+    114539,
+    114553,
+    114570,
+    114587,
+    114604,
+    114619,
+    114636,
+    114655,
+    114671,
+    114688,
+    114704,
+    114722,
+    114743,
+    114759,
+    114774,
+    114789,
+    114804,
+    114821,
+    114839,
+    114855,
+    114872,
+    116153
+   ],
+   "hover": [
+    "JHS"
+   ],
+   "tdown": 116153,
+   "at": [
+    1598,
+    613
+   ],
+   "atExact": [
+    1597.9901960784312,
+    612.7254901960787
+   ],
+   "state": null,
+   "quick": true,
+   "t": 116350,
+   "te": 116350
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 116350,
+   "state": null,
+   "quick": true,
+   "t": 118926,
+   "te": 118926
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 118926,
+   "state": null,
+   "quick": true,
+   "t": 120731,
+   "te": 120731
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "shot",
+    "name": "plus-y"
+   },
+   "ok": true,
+   "ti": 120731,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-plus-y.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tangent 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 2 <1>"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 1 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tangent 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 2 <1>"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 1 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHS"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Tangent 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": true,
+       "cls": "selected edited ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        -1,
+        0,
+        0,
+        120,
+        0,
+        -1,
+        0,
+        25,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "target_mm": [
+      22.5,
+      0,
+      15
+     ],
+     "eye_mm": [
+      22.5,
+      66.847,
+      15
+     ],
+     "width_mm": 89.25,
+     "height_mm": 47.266,
+     "mmPerPixel": 0.053347,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 123177,
+   "te": 123177
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 123177,
+   "tdown": 123177,
+   "state": null,
+   "quick": true,
+   "t": 124801,
+   "te": 124801
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 124801,
+   "state": null,
+   "quick": true,
+   "t": 127325,
+   "te": 127325
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 127325,
+   "state": null,
+   "quick": true,
+   "t": 128530,
+   "te": 128530
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "shot",
+    "name": "plus-y-cancelled"
+   },
+   "ok": true,
+   "ti": 128530,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-plus-y-cancelled.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      -1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "target_mm": [
+      22.5,
+      0,
+      15
+     ],
+     "eye_mm": [
+      22.5,
+      59.169,
+      15
+     ],
+     "width_mm": 89.25,
+     "height_mm": 47.266,
+     "mmPerPixel": 0.053347,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 130838,
+   "te": 130838
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 130839,
+   "tdown": 130839,
+   "state": null,
+   "quick": true,
+   "t": 130912,
+   "te": 130912
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 130913,
+   "state": null,
+   "quick": true,
+   "t": 132419,
+   "te": 132419
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 132419,
+   "tdown": 132419,
+   "state": null,
+   "quick": true,
+   "t": 133951,
+   "te": 133951
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 133951,
+   "state": null,
+   "quick": true,
+   "t": 134356,
+   "te": 134356
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tangent mate"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 134356,
+   "tmove": 134414,
+   "moves": 2,
+   "mt": [
+    134414,
+    134433,
+    134445,
+    134457,
+    134472,
+    134484,
+    134506,
+    134521,
+    134538,
+    134549,
+    134566,
+    134583,
+    134599,
+    134619,
+    134636,
+    134649,
+    134667,
+    134683,
+    134705,
+    134720,
+    134733,
+    134751,
+    134772,
+    134785,
+    134802,
+    134819,
+    134835,
+    134851,
+    134866,
+    134885,
+    134900,
+    134923,
+    134938,
+    134953,
+    134970,
+    134986,
+    135000,
+    135020,
+    135036,
+    135050,
+    135066,
+    135083,
+    135103,
+    135119,
+    135135,
+    135150,
+    135170,
+    135187,
+    135201,
+    135221,
+    135243,
+    135254,
+    135268,
+    135287,
+    135304,
+    135320,
+    135338,
+    135357,
+    135379,
+    135388,
+    135400,
+    135417,
+    135435,
+    135454,
+    135469,
+    135485,
+    135501,
+    135516,
+    135534,
+    135550,
+    135575,
+    135590,
+    135602,
+    135624,
+    135638,
+    135671,
+    135686,
+    135699,
+    135714,
+    135725,
+    135738,
+    135752,
+    135771,
+    135784,
+    135806,
+    135819,
+    135839,
+    135849,
+    135868,
+    135888,
+    135906,
+    135921,
+    135936,
+    135950,
+    135966,
+    135984,
+    136004,
+    136021,
+    136035,
+    136051,
+    136069,
+    136089,
+    136102,
+    136117,
+    136141,
+    136152,
+    136168,
+    136184,
+    136208,
+    136225,
+    136239,
+    136251,
+    136270,
+    136288,
+    136310,
+    136335,
+    136362,
+    136455,
+    136746
+   ],
+   "tdown": 136746,
+   "at": [
+    564,
+    58
+   ],
+   "atExact": [
+    563.75,
+    58
+   ],
+   "state": null,
+   "quick": true,
+   "t": 136981,
+   "te": 136981
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 136982,
+   "state": null,
+   "quick": true,
+   "t": 138487,
+   "te": 138487
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      63.54,
+      -3.54,
+      15
+     ],
+     "instance": "Part 2 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 138487,
+   "tmove": 138806,
+   "moves": 2,
+   "mt": [
+    138806,
+    138816,
+    138841,
+    138870,
+    138892,
+    138903,
+    138919,
+    138938,
+    138952,
+    138972,
+    138985,
+    139007,
+    139020,
+    139036,
+    139053,
+    139068,
+    139086,
+    139107,
+    139121,
+    139134,
+    139151,
+    139171,
+    139184,
+    139201,
+    139219,
+    139234,
+    139251,
+    139267,
+    139283,
+    139299,
+    139318,
+    139341,
+    139354,
+    139370,
+    139385,
+    139402,
+    139423,
+    139434,
+    139449,
+    139469,
+    139485,
+    139501,
+    139516,
+    139541,
+    139556,
+    139565,
+    139586,
+    139604,
+    139626,
+    139641,
+    139655,
+    139670,
+    139685,
+    139706,
+    139731,
+    139746,
+    139765,
+    139777,
+    139794,
+    139812,
+    139828,
+    139848,
+    139863,
+    139874,
+    139889,
+    139900,
+    139924,
+    139935,
+    139952,
+    139966,
+    139983,
+    140005,
+    140023,
+    140043,
+    140055,
+    140069,
+    140091,
+    140101,
+    140119,
+    140138,
+    140149,
+    140169,
+    140184,
+    140201,
+    140216,
+    140233,
+    140250,
+    140266,
+    140282,
+    140299,
+    140315,
+    140332,
+    140348,
+    140365,
+    140382,
+    140398,
+    140416,
+    140432,
+    140449,
+    140467,
+    140483,
+    140500,
+    140516,
+    140532,
+    140549,
+    140567,
+    141845
+   ],
+   "hover": [
+    "JKC"
+   ],
+   "tdown": 141845,
+   "at": [
+    1379,
+    722
+   ],
+   "atExact": [
+    1378.7542500976883,
+    722.3352895752896
+   ],
+   "state": null,
+   "quick": true,
+   "t": 142002,
+   "te": 142002
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 142002,
+   "state": null,
+   "quick": true,
+   "t": 142909,
+   "te": 142909
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 142909,
+   "tdown": 142909,
+   "state": null,
+   "quick": true,
+   "t": 142994,
+   "te": 142994
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 142994,
+   "state": null,
+   "quick": true,
+   "t": 144500,
+   "te": 144500
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      10,
+      10
+     ],
+     "instance": "Part 1 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 144500,
+   "tmove": 144549,
+   "moves": 2,
+   "mt": [
+    144549,
+    144564,
+    144577,
+    144590,
+    144604,
+    144619,
+    144637,
+    144652,
+    144670,
+    144686,
+    144709,
+    144721,
+    144773,
+    144782,
+    144800,
+    144815,
+    144832,
+    144849,
+    144865,
+    144884,
+    144899,
+    144915,
+    144932,
+    144949,
+    144966,
+    144982,
+    144999,
+    145015,
+    145032,
+    145049,
+    145066,
+    145082,
+    146370
+   ],
+   "hover": [
+    "JHO"
+   ],
+   "tdown": 146370,
+   "at": [
+    1142,
+    508
+   ],
+   "atExact": [
+    1141.7508500195377,
+    507.5971685971685
+   ],
+   "state": null,
+   "quick": true,
+   "t": 146503,
+   "te": 146503
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 146503,
+   "state": null,
+   "quick": true,
+   "t": 149048,
+   "te": 149048
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 149048,
+   "state": null,
+   "quick": true,
+   "t": 150855,
+   "te": 150855
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "shot",
+    "name": "plus-x-again"
+   },
+   "ok": true,
+   "ti": 150856,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-plus-x-again.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tangent 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 2 <1>"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Face, edge or vertex",
+       "kind": "query",
+       "items": [
+        "Face of Part 1 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tangent 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 2 <1>"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Face, edge or vertex",
+        "kind": "query",
+        "items": [
+         "Face of Part 1 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHO"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Tangent 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": true,
+       "cls": "selected edited ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -35,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      10,
+      12.5,
+      2.5
+     ],
+     "eye_mm": [
+      41.162,
+      -18.662,
+      33.662
+     ],
+     "width_mm": 149.743,
+     "height_mm": 79.302,
+     "mmPerPixel": 0.089506,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 153311,
+   "te": 153311
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 153311,
+   "tdown": 153311,
+   "state": null,
+   "quick": true,
+   "t": 154984,
+   "te": 154984
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 154984,
+   "state": null,
+   "quick": true,
+   "t": 157529,
+   "te": 157529
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 157529,
+   "state": null,
+   "quick": true,
+   "t": 158734,
+   "te": 158734
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "shot",
+    "name": "plus-x-again-cancelled"
+   },
+   "ok": true,
+   "ti": 158735,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-plus-x-again-cancelled.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      10,
+      12.5,
+      2.5
+     ],
+     "eye_mm": [
+      56.661,
+      -34.161,
+      49.161
+     ],
+     "width_mm": 149.743,
+     "height_mm": 79.302,
+     "mmPerPixel": 0.089506,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 161036,
+   "te": 161036
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 161037,
+   "tdown": 161037,
+   "state": null,
+   "quick": true,
+   "t": 161099,
+   "te": 161099
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 161099,
+   "state": null,
+   "quick": true,
+   "t": 162604,
+   "te": 162604
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 162604,
+   "tdown": 162604,
+   "state": null,
+   "quick": true,
+   "t": 164132,
+   "te": 164132
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 164132,
+   "state": null,
+   "quick": true,
+   "t": 164538,
+   "te": 164538
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tangent mate"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 164538,
+   "tmove": 164589,
+   "moves": 2,
+   "mt": [
+    164589,
+    164608,
+    164621,
+    164638,
+    164652,
+    164672,
+    164691,
+    164706,
+    164723,
+    164733,
+    164751,
+    164813,
+    164822,
+    164831,
+    164855,
+    164882,
+    164898,
+    164915,
+    164926,
+    164943,
+    164956,
+    164966,
+    164982,
+    165001,
+    165015,
+    165032,
+    165050,
+    165068,
+    165087,
+    165103,
+    165116,
+    165132,
+    165148,
+    165167,
+    165182,
+    165202,
+    165227,
+    165256,
+    165356,
+    165480,
+    165495,
+    165513,
+    165529,
+    165549,
+    165566,
+    165624,
+    165633,
+    165664,
+    165676,
+    165724,
+    165735,
+    165749,
+    165765,
+    165782,
+    165798,
+    165815,
+    165833,
+    165849,
+    165865,
+    165882,
+    165898,
+    165916,
+    165932,
+    165952,
+    165964,
+    165981,
+    165999,
+    166016,
+    166033,
+    166051,
+    166066,
+    166091,
+    166121,
+    166207,
+    166491
+   ],
+   "tdown": 166491,
+   "at": [
+    564,
+    58
+   ],
+   "atExact": [
+    563.75,
+    58
+   ],
+   "state": null,
+   "quick": true,
+   "t": 166684,
+   "te": 166684
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 166684,
+   "state": null,
+   "quick": true,
+   "t": 168189,
+   "te": 168189
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      63.54,
+      -3.54,
+      15
+     ],
+     "instance": "Part 2 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 168189,
+   "tmove": 168453,
+   "moves": 2,
+   "mt": [
+    168453,
+    168461,
+    168478,
+    168497,
+    168515,
+    168531,
+    168552,
+    168566,
+    168582,
+    168598,
+    168616,
+    168631,
+    168647,
+    168665,
+    168681,
+    168698,
+    168715,
+    168731,
+    168748,
+    168764,
+    168781,
+    168798,
+    168815,
+    168831,
+    168848,
+    168864,
+    168882,
+    168899,
+    168914,
+    168931,
+    168948,
+    168964,
+    168981,
+    168998,
+    169015,
+    169031,
+    169047,
+    169065,
+    169081,
+    169098,
+    169115,
+    169131,
+    169149,
+    169165,
+    169181,
+    169199,
+    169215,
+    169232,
+    169248,
+    169264,
+    169281,
+    169297,
+    169314,
+    169331,
+    169349,
+    169364,
+    169380,
+    169398,
+    169414,
+    169431,
+    169447,
+    169464,
+    169482,
+    169498,
+    169514,
+    169531,
+    169548,
+    169564,
+    169582,
+    169597,
+    169614,
+    169631,
+    169648,
+    169666,
+    169681,
+    169697,
+    169715,
+    169731,
+    169747,
+    169764,
+    169781,
+    169798,
+    169814,
+    169831,
+    169848,
+    169864,
+    169882,
+    169897,
+    169914,
+    169931,
+    169947,
+    169964,
+    169981,
+    169997,
+    170014,
+    170031,
+    170048,
+    170065,
+    170082,
+    170098,
+    170116,
+    170131,
+    170148,
+    170165,
+    170182,
+    170198,
+    171478
+   ],
+   "hover": [
+    "JKC"
+   ],
+   "tdown": 171478,
+   "at": [
+    1379,
+    722
+   ],
+   "atExact": [
+    1378.7542500976883,
+    722.3352895752896
+   ],
+   "state": null,
+   "quick": true,
+   "t": 171625,
+   "te": 171625
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 171625,
+   "state": null,
+   "quick": true,
+   "t": 172532,
+   "te": 172532
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "key",
+    "key": "shift+3",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 172532,
+   "tdown": 172532,
+   "state": null,
+   "quick": true,
+   "t": 172625,
+   "te": 172625
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 172625,
+   "state": null,
+   "quick": true,
+   "t": 174142,
+   "te": 174142
+  },
+  {
+   "step": 82,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      -20,
+      5,
+      10
+     ],
+     "instance": "Part 1 <1>"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 174142,
+   "tmove": 174220,
+   "moves": 2,
+   "mt": [
+    174220,
+    174237,
+    174251,
+    174269,
+    174287,
+    174301,
+    174319,
+    174349,
+    174363,
+    174379,
+    174393,
+    174408,
+    174421,
+    174434,
+    174450,
+    174469,
+    174485,
+    174501,
+    174518,
+    174536,
+    174552,
+    174570,
+    174584,
+    174600,
+    174619,
+    174633,
+    174651,
+    174669,
+    174684,
+    174702,
+    174719,
+    174735,
+    174753,
+    174768,
+    174784,
+    174801,
+    174818,
+    174836,
+    174851,
+    174868,
+    174885,
+    174901,
+    174918,
+    174934,
+    174953,
+    176236
+   ],
+   "hover": [
+    "JHW"
+   ],
+   "tdown": 176236,
+   "at": [
+    942,
+    660
+   ],
+   "atExact": [
+    941.8650793650793,
+    659.6349206349205
+   ],
+   "state": null,
+   "quick": true,
+   "t": 176362,
+   "te": 176362
+  },
+  {
+   "step": 83,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 176362,
+   "state": null,
+   "quick": true,
+   "t": 178894,
+   "te": 178894
+  },
+  {
+   "step": 84,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 178894,
+   "state": null,
+   "quick": true,
+   "t": 180700,
+   "te": 180701
+  },
+  {
+   "step": 85,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 180701,
+   "tmove": 180759,
+   "moves": 2,
+   "mt": [
+    180759,
+    180776,
+    180792,
+    180807,
+    180821,
+    180840,
+    180854,
+    180870,
+    180886,
+    180902,
+    180919,
+    180935,
+    180954,
+    180967,
+    180985,
+    181002,
+    181019,
+    181036,
+    181051,
+    181070,
+    181103,
+    181119,
+    181152,
+    181168,
+    181184,
+    181198,
+    181212,
+    181227,
+    181241,
+    181256,
+    181271,
+    181286,
+    181304,
+    181319,
+    181335,
+    181352,
+    181370,
+    181386,
+    181408,
+    181440,
+    181525,
+    181534,
+    181548,
+    181570,
+    181583,
+    181597,
+    181615,
+    181631,
+    181648,
+    181665,
+    181683,
+    181699,
+    181715,
+    181731,
+    181748,
+    181765,
+    181784,
+    181799,
+    181815,
+    181832,
+    181850,
+    181865,
+    181881,
+    181899,
+    181915,
+    181939,
+    182034,
+    182046,
+    182057,
+    182068,
+    182082,
+    182109,
+    182138,
+    182181,
+    182209,
+    182233,
+    182264,
+    182534
+   ],
+   "tdown": 182534,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": null,
+   "quick": true,
+   "t": 182672,
+   "te": 182672
+  },
+  {
+   "step": 86,
+   "do": {
+    "do": "wait",
+    "until": "regenerated",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 182673,
+   "state": null,
+   "quick": true,
+   "t": 185251,
+   "te": 185251
+  },
+  {
+   "step": 87,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 185252,
+   "state": null,
+   "quick": true,
+   "t": 186756,
+   "te": 186756
+  },
+  {
+   "step": 88,
+   "do": {
+    "do": "key",
+    "key": "shift+7",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 186757,
+   "tdown": 186757,
+   "state": null,
+   "quick": true,
+   "t": 186811,
+   "te": 186811
+  },
+  {
+   "step": 89,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 186811,
+   "state": null,
+   "quick": true,
+   "t": 188317,
+   "te": 188317
+  },
+  {
+   "step": 90,
+   "do": {
+    "do": "shot",
+    "name": "minus-x-ok"
+   },
+   "ok": true,
+   "ti": 188317,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-asm-tangent-walls--t1-minus-x-ok.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start pin-block-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Tangent 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        -1,
+        0,
+        0,
+        35,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      -8.333,
+      3.333,
+      11.667
+     ],
+     "eye_mm": [
+      19.495,
+      -24.495,
+      39.495
+     ],
+     "width_mm": 121.414,
+     "height_mm": 64.299,
+     "mmPerPixel": 0.072572,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 190666,
+   "te": 190666
+  }
+ ],
+ "t0_epoch_ms": 1798444769079,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
