@@ -2932,7 +2932,7 @@ fn a_new_explode_step_has_its_name_from_the_first_pick_on(cx: &mut TestAppContex
             let pin = instance(v, "Part 2 <1>", cx);
             let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.006], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
             v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
-            v.activate_explode_from_menu(0, cx);
+            v.activate_explode_and_fit(0, cx);
             v.push_explode_step(step, cx);
             v.open_step_edit(0, true, w, cx);
             assert_eq!(v.step_edit_title(cx), "Explode step");
@@ -2956,7 +2956,7 @@ fn esc_on_a_new_explode_step_removes_it_and_ends_the_editing(cx: &mut TestAppCon
             let pin = instance(v, "Part 2 <1>", cx);
             let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.0], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
             v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
-            v.activate_explode_from_menu(0, cx);
+            v.activate_explode_and_fit(0, cx);
             let steps = |v: &AssemblyView, cx: &gpui_kit::App| v.assembly(cx).unwrap().exploded_views[0].steps.len();
             for (enter, left) in [(true, 1), (false, 1)] {
                 v.push_explode_step(step.clone(), cx);
@@ -2987,7 +2987,7 @@ fn activating_an_exploded_view_jumps_to_it_and_to_fit(cx: &mut TestAppContext) {
             v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
             let before = v.result.instance_bounds(pin).unwrap();
             let distance = v.viewport.read(cx).camera.distance;
-            v.activate_explode_from_menu(0, cx);
+            v.activate_explode_and_fit(0, cx);
             assert_eq!(v.explode, Some(0));
             assert!(v.explode_progress.is_none(), "no playback");
             let after = v.result.instance_bounds(pin).unwrap();
@@ -3057,12 +3057,52 @@ fn an_exploded_views_row_click_only_selects_and_a_hovered_step_lights_its_parts(
         assert_eq!(v.ui.explode_sel, Some((0, None)), "the row selected");
         assert!(v.explode.is_none() && !v.explode_edit, "no explode");
     });
-    cx.update(|cx| view.update(cx, |v, cx| v.activate_explode_from_menu(0, cx)));
+    cx.update(|cx| view.update(cx, |v, cx| v.activate_explode_and_fit(0, cx)));
     draw(cx, window);
     let step = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ex-step-0-0").expect("the active view's step row");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(step.center(), None, gpui_kit::Modifiers::none());
     draw(cx, window);
     assert_eq!(cx.update(|cx| view.read(cx).ui.step_hover.clone()), vec![pin], "the hovered step lights its instance");
+}
+
+/// Live2 hm1226-explode-reset, hm1227-explode-missing: a double-click on an exploded view's row fits the view to the
+/// exploded parts, also when they all are in it already; Done leaves the camera.
+#[gpui::test]
+fn a_double_click_on_an_exploded_views_row_fits_the_view(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "explode-fit");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let pin = cx.update(|cx| instance(view.read(cx), "Part 2 <1>", cx));
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let step = noshape_model::assembly::ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.5]);
+        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
+        v.panel = Some(super::SidePanel::Explode);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let camera = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).viewport.read(cx).camera.target, view.read(cx).viewport.read(cx).camera.distance));
+    let twice = |cx: &mut TestAppContext| {
+        let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+        let row = w.debug_bounds("ex-row-0").expect("Explode 1's row");
+        let position = gpui_kit::point(row.left() + px(80.), row.center().y);
+        for click_count in [1, 2] {
+            w.simulate_event(gpui_kit::MouseDownEvent { position, button: gpui_kit::MouseButton::Left, modifiers: Default::default(), click_count, first_mouse: false });
+            w.simulate_event(gpui_kit::MouseUpEvent { position, button: gpui_kit::MouseButton::Left, modifiers: Default::default(), click_count });
+        }
+        draw(cx, window);
+    };
+    twice(cx);
+    assert!(cx.update(|cx| view.read(cx).explode == Some(0) && view.read(cx).explode_edit), "the view is edited");
+    let fitted = camera(cx);
+    let tall = cx.update(|cx| view.read(cx).viewport.read(cx).fit_bounds.map(|(lo, hi)| hi.z - lo.z)).unwrap();
+    assert!(tall > 0.45, "to the exploded parts: {tall}");
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.camera.distance *= 3.0));
+    let far = camera(cx);
+    twice(cx);
+    assert!(cx.update(|cx| view.read(cx).explode.is_none()), "a double-click ends it too");
+    assert_eq!(camera(cx), far, "ending it leaves the camera");
+    twice(cx);
+    let again = camera(cx);
+    assert!((again.1 / fitted.1 - 1.0).abs() < 1e-3 && again.0.distance(fitted.0) < 1e-4, "all is in view, fitted again: {again:?}, first {fitted:?}");
 }
 
 /// Onshape help "Exploded views": a step with an instance the assembly is without is red, and its view with it; the
@@ -6121,7 +6161,7 @@ fn a_short_explode_arrow_drag_makes_a_0_mm_step(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
-            v.activate_explode_from_menu(0, cx);
+            v.activate_explode_and_fit(0, cx);
             assert!(v.explode_edit, "editing Explode 1");
             let pin = instance(v, "Part 2 <1>", cx);
             let steps = |v: &AssemblyView, cx: &gpui_kit::App| v.assembly(cx).unwrap().exploded_views[0].steps.clone();
@@ -7753,7 +7793,7 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])], ..Default::default() }));
-            v.activate_explode_from_menu(0, cx);
+            v.activate_explode_and_fit(0, cx);
             v.open_step_edit(0, false, w, cx);
             let shown = |v: &AssemblyView, cx: &gpui_kit::App| {
                 let st = v.ui_state(cx);
@@ -7799,7 +7839,7 @@ fn a_click_beside_an_explode_steps_fields_takes_the_keyboard_off_them(cx: &mut T
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])], ..Default::default() }));
-            v.activate_explode_from_menu(0, cx);
+            v.activate_explode_and_fit(0, cx);
             v.open_step_edit(0, false, w, cx);
         });
     })
