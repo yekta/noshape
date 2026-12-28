@@ -225,11 +225,11 @@ fn commit_limit_text(text: &str, dim: noshape_units::Dim, units: &noshape_units:
     (out != text).then_some(out)
 }
 
-/// Whether Enter in a limit field accepts the mate: its committed text is
-/// what was applied already (nothing new). A new value is applied first
-/// and the dialog stays (live qa5 P2-A2).
-fn limit_enter_accepts(applied: Option<&str>, committed: &str) -> bool {
-    applied.is_some_and(|a| a.trim() == committed.trim())
+/// Whether Enter in a limit field accepts the mate: its text is what was applied already (nothing typed). A typed value
+/// is applied first and the dialog stays (live qa5 P2-A2), the same value typed again too ("10" over "10 mm": live
+/// hm1227-asm-slidersign-sameway s74).
+fn limit_enter_accepts(applied: Option<&str>, text: &str) -> bool {
+    applied.is_some_and(|a| a.trim() == text.trim())
 }
 
 fn text_of(e: &Option<ExprValue>) -> String {
@@ -942,7 +942,7 @@ impl MateDialog {
                     cx.emit(MateDialogEvent::Changed);
                 }
                 if matches!(ev, InputEvent::PressEnter { .. }) {
-                    if limit_enter_accepts(applied.as_deref(), &committed) {
+                    if limit_enter_accepts(applied.as_deref(), &text) {
                         cx.emit(MateDialogEvent::Accept);
                     } else {
                         st.update(cx, |s, cx| s.select_all(window, cx));
@@ -1737,6 +1737,31 @@ mod advance_tests {
         assert!(undo(cx));
         assert_eq!(max(cx), before, "Undo puts the value back");
         assert!(cx.update(|cx| d.read(cx).use_limits), "the tick stays");
+    }
+
+    /// Enter in a limit box: a value typed again as it was ("30" over "30 mm") is applied and stays selected, the dialog
+    /// open (live hm1227-asm-slidersign-sameway s74); Enter with nothing typed accepts (qa5 P2-A2).
+    #[gpui::test]
+    fn enter_on_the_same_limit_typed_again_keeps_the_dialog(cx: &mut TestAppContext) {
+        let d = dialog(cx, MateType::Slider);
+        let accepted = std::rc::Rc::new(std::cell::Cell::new(0));
+        let count = accepted.clone();
+        cx.update(|cx| cx.subscribe(&d, move |_, ev, _| if matches!(ev, super::MateDialogEvent::Accept) { count.set(count.get() + 1) }).detach());
+        cx.update(|cx| d.update(cx, |d, cx| d.tick_limits(cx)));
+        let typed = |cx: &mut TestAppContext, text: &str| in_window(cx, |window, cx| d.update(cx, |d, cx| d.type_limit("z", true, text, true, window, cx)));
+        typed(cx, "30");
+        assert_eq!(accepted.get(), 0, "a new value is applied, the dialog stays");
+        typed(cx, "30");
+        let (value, selected) = cx.update(|cx| {
+            let field = d.read(cx).limits["z"].1.read(cx);
+            (field.value().to_string(), field.selected_range())
+        });
+        assert_eq!((accepted.get(), value.as_str(), selected), (0, "30 mm", 0..5), "the same value typed again: the dialog stays, the value selected");
+        in_window(cx, |window, cx| d.update(cx, |d, cx| {
+            let field = d.limits["z"].1.clone();
+            d.limit_event(&field, super::limit_dim("z"), &super::InputEvent::PressEnter { secondary: false, shift: false }, window, cx);
+        }));
+        assert_eq!(accepted.get(), 1, "Enter with nothing typed accepts");
     }
 
     /// Live (behaviours "skasm (2026-11-04 00:22, P3)" (a)): a second pick on the same instance goes in, and the
