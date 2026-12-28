@@ -2,6 +2,17 @@
 
 
 
+## 28 Dec 04:00 UTC, newest of all
+- Tip `60faf405b1` (agent/design-typed), all committed; syntax + 2 guard tests pass. Since `26e4b0fad9`: `4f5ec89eb5` ten fields 32 high; `8f89e34e1f` `ui::field_arrow` (one pair of arrows for number fields: drawing_styles, drawing_drawprops), Default tolerances' button; `2add2dc10e` mate dialog's Solve md; `60faf405b1` gallery page "Dialogs".
+- GREEN on `c72ca71229` (red12, ymini2): Part Studio 808, assembly 357, drawing 274. Skipped for space: feature-studio-ui, app-core.
+- red13 (unit design-red13, red13.log, RED13-DONE) waits for ymini2's slot: cargo check of part-studio/assembly/variable-studio-ui, then their tests on the tree as it was when it started. Then design-gal (gal.log, GAL-DONE): builds the gallery, pictures to /root/design-scratch/gal/*.png (look at dialogs.png, light and dark). If check is red: fix, commit, mrgsync.sh.
+- spark went down 03:58 (UPS installation, announced on its console). All my spark tickets are gone: app build 3733078, small 2335135, big 2463019, app tests; new numbers when queued again (tell the lead).
+- Unit design-back (back.sh, back.log, BACK-DONE): waits 15 min, then until spark answers, is up 5 min and has no /run/noshape-hold; then app build (nxappm.sh) + app's tab_manager tests (red14.log), then small, big, Classic comparison (cr), 3rd, 4th, one ticket at a time. It builds the merge tree mrg/design-next: run mrgsync.sh after every commit before that (its sync part fails while spark is down; the merge is what counts).
+- origin/main (94 commits on) merges without conflicts; it added no new UI in assembly-ui/drawing-ui.
+- HUD of a mate (assembly_view 6716) stays 28 on purpose: its whole line is 28.
+- Delete later by exact name in the worktree: ps-rest.tmp.txt, red12-host.tmp.sh, red13-host.tmp.sh, gal-host.tmp.sh, dbg-start.tmp.sh, ty6-first.tmp.sh.
+- Next: red13's result, gallery pictures, icons page of the gallery (icons/flat, inked by app-core's icon_roles: look's), then pictures at 200 %.
+
 ## 28 Dec 03:52 UTC, newest of all
 - Tip `26e4b0fad9` (agent/design-typed, worktree noshape-wt/design-next), all committed, merged and synced under spark's waiting app build (unit design-nxapp6, ticket 3733078). Passed syntax + 2 guard tests only.
 - Commits since Standard content (`c37219e7dc`, `c72ca71229`): `41e05ff879` variable_import.rs (CSV variable's dialog as a feature dialog, settings scroll; pencil marked "button:Edit import"); `80e9e34629` feature_dialog.rs Create variable popup (setting_row + setting_box, input_popup); `7c21e37f02` Dynamic suppression field (behaviors.rs, assembly_props.rs); `26e4b0fad9` Replace's component, Mirror's assembly, fs_reference.rs source field: md() instead of item_height().
