@@ -4783,7 +4783,14 @@ impl PartStudioView {
         };
         // (The sketch's own plane lets the one behind it through, live sketch-hover-over-d s97: Front behind Top.)
         let planes = || noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).into_iter().map(|h| h.reference);
-        let plane = || planes().find(|r| !self.is_own_sketch_plane(r, cx));
+        // A plane seen edge-on by its line, before another's fill, as the pick takes it (live2 hm1224-ses-editlate s140).
+        let traced = || {
+            let picks = &self.built.as_ref()?.picks;
+            let off = |r: &Reference| vp.traced_plane_reach(*picks.ids_for(r).first()?, position);
+            let lines = self.display.planes.iter().map(|q| &q.reference).filter(|r| !self.is_own_sketch_plane(r, cx)).filter_map(|r| Some((r, off(r)?)));
+            lines.min_by(|a, b| a.1.total_cmp(&b.1)).map(|(r, _)| r.clone())
+        };
+        let plane = || traced().or_else(|| planes().find(|r| !self.is_own_sketch_plane(r, cx)));
         entity
             .map(own)
             .or_else(|| self.other_sketch_point_at(position, cx))
