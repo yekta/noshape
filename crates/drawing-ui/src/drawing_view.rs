@@ -347,6 +347,8 @@ pub struct DrawingEditor {
     /// Sheets panel open (Onshape starts with it closed) and sorted by reference.
     pub sheets_open: bool,
     pub sheets_by_ref: bool,
+    /// Base views (with their sheet's uid) by when what they show last changed, the latest at the end (`note_references`).
+    pub(crate) refs_changed: Vec<(u32, ViewId)>,
 
     pub sources: Sources,
     regens: HashMap<SourceKey, Arc<Mutex<Regenerator>>>,
@@ -814,6 +816,7 @@ impl DrawingEditor {
             sheet: first_sheet,
             sheets_open: false,
             sheets_by_ref: false,
+            refs_changed: Vec::new(),
             sources: Sources::new(),
             regens: HashMap::new(),
             insert_auto_scale: false,
@@ -1057,7 +1060,9 @@ impl DrawingEditor {
         if let Some(TabContent::Drawing(d)) = self.doc.read(cx).session.doc.tab(self.tab).map(|t| &t.content) {
             // Undoing a sheet's views keeps its scale shown (live; qa5 D14).
             let shown: Vec<u32> = self.drawing.sheets.iter().filter(|s| s.scale_shown || !s.views.is_empty()).map(|s| s.uid).collect();
-            self.drawing = d.clone();
+            let d = d.clone();
+            self.note_references(&d);
+            self.drawing = d;
             for s in &mut self.drawing.sheets {
                 s.scale_shown |= shown.contains(&s.uid);
             }
@@ -1142,6 +1147,7 @@ impl DrawingEditor {
         if !self.out_of_date && self.old_state.is_none() {
             new.sources_at = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
         }
+        self.note_references(&new);
         self.drawing = new.clone();
         self.preview = None;
         let tab = self.tab;
