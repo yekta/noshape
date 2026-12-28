@@ -10,10 +10,14 @@ Two faults found and fixed on look-last (`736cccd184`, `f57d66f7bc`), tests writ
   didn't. In the new look a line with `pick_plane` follows its plane's depth. The arrow test now asks for the rim on both sides.
 - the section view's handle ended in a lump (two filled rings round one point): now one ball, the lit ring over it (`640cb8b618`, assembly and
   Part Studio). Scene mk-ball. Scenes an-curve, an-dev, lit-states corrected (they picked too little).
-Open, small: a cut face's outline (section_caps.wgsl, a pixel pass) steps in whole pixels in both looks; not started. Tried in `/root/look-scratch/cap5.py`: the share of
-  same-coloured pixels in 7 x 7 (sigma 1.2), its distance to one half over its gradient, gives a clean line (new look only, no blur passes).
-Running: `look-sp5` (spark: render tests + clippy of look-last -> sp5.finished), `look-mk5` (ymini2: part-studio-ui tests, app, pictures ->
-mk5.finished, `win/mk5/`), look-bandtime, then look-cof (needs look-mesh-gate on agent/look-coarse).
+**28 Dec 03:45, newest (lead 03:35: commit all, compile and test on the next ymini2 ticket, then the pictures: sketches on light and dark parts, the hole callout in dark).**
+  agent/look-last (worktree look-sketch) is COMMITTED, tip `c80cfd30b4`, seven commits since `18e89a96ea`; only `.y/` is untracked (never commit). Not compiled yet: look-mk6's ticket (1798426818.25899) got the tip's sources at 03:39, so mk6 tests all of it.
+  Units, one ticket after the other: look-mk6 -> look-mk7 (`mk7gate.sh`: starts `mk7.sh`, app + 22 pictures + GPU timings, only if mk6 is green; its verdict in `mk7gate.out`; if not green: fix, then start mk7.sh by hand) -> look-cof -> look-bandtime2 -> look-mk8 (only what mk6 leaves out: assembly-ui, model-data, hover matrix, counter-runs of the finished sketch and the callout).
+  mk6 has three counter-runs which must fail; mk7 one (a rim that sinks into its face); mk7's CT lines: cut outline and ink marks not slower (limit 1 ms).
+  84074 and 44288 are withdrawn (processes ended); their empty ticket files are still in `slotq.aside`.
+  Differences from DESIGN found, fixes written in look-sketch, committed, not compiled: 1. a finished sketch had one mid grey on every part (1.1 to 1.6:1 on the mid-tone ones): both inks now, greys
+  #5c5c62 / #a8a8b0 (builder.rs, themes, contrast.rs); 2. the same for a sketch in an assembly (asm_scene.rs); 3. a hole's callout was light text with a dark rim on a light part in dark (hole_callout.rs,
+  value_ink.rs `Callout`); 4. callout, a drawn line's length and the value box lying in the plane were in the drawings' font (`view_look::label_fill/label_width`, font.rs `text_fill_laid`).
 Local waiters may be gone after a compaction: look for `/root/look-scratch/{sp5,mk5,bandtime,cof}.finished` first; restart nothing that is still active
 (`systemctl is-active look-sp5 look-mk5 look-bandtime look-cof`). Neither the fixes nor the new pictures are proven until sp5 and mk5 are green.
 In mk5 look first at mk-asmsel, dim-short, dim-over-lines (rim on both sides of a tilted line), mk-ball (rest, lit), lit-states, an-curve, an-dev, mk-asmsect.
