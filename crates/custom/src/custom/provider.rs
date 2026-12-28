@@ -355,6 +355,9 @@ impl CustomFeatureProvider for LazyScripts {
     fn version(&self, tab: &str) -> u64 {
         self.get().version(tab)
     }
+    fn feature_version(&self, tab: &str, name: &str) -> u64 {
+        self.get().feature_version(tab, name)
+    }
     fn files_version(&self) -> u64 {
         self.get().files_version()
     }

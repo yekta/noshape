@@ -12,6 +12,7 @@ use crate::params::{NumKind, ParamValue, ParamValues, ReferenceKind, fill_defaul
 use crate::reference::{FeatureId, Inference, Reference};
 use crate::regen::context::PointEntity;
 use crate::regen::eval::{EvalCtx, FResult, FeatureError, err};
+use noshape_featurescript::code::Layout;
 use noshape_featurescript::interp::{Interp, LineProfile, Notice};
 use noshape_featurescript::compile::{CompiledModule, Resolver, compile_module};
 use noshape_featurescript::ir::GlobalCell;
@@ -48,6 +49,32 @@ pub struct FeatureOutput {
     pub output: String,
     /// Time per (module, line) while profiling ([`set_profiling`]).
     pub line_times: Vec<(Arc<str>, u32, std::time::Duration)>,
+    /// Where its Feature Studio's items stood when it ran, if a line of it is kept above.
+    layout: Option<Layout>,
+}
+
+impl FeatureOutput {
+    /// Its lines where they stand in its Feature Studio now: the feature doesn't run again when other code moved its
+    /// own.
+    fn follow_source(&mut self) {
+        let Some(then) = self.layout.take() else { return };
+        let Some((tab, _)) = super::parse_type_id(&self.type_id) else { return };
+        let Some(now) = super::fallback_provider().studio(tab).and_then(|s| Some(Layout::of(&s.module.as_ref()?.ast))) else { return };
+        if now == then {
+            return;
+        }
+        let studio = format!("tab:{tab}");
+        let follow = |module: &str, line: &mut u32| {
+            if module == studio {
+                *line = then.moved(*line, &now);
+            }
+        };
+        for n in &mut self.notices {
+            follow(&n.module, &mut n.pos.line);
+            n.trace.iter_mut().for_each(|t| follow(&t.module, &mut t.pos.line));
+        }
+        self.line_times.iter_mut().for_each(|(module, line, _)| follow(module, line));
+    }
 }
 
 static PROFILING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -92,7 +119,9 @@ pub fn has_errors(doc: &crate::document::Document) -> bool {
 
 /// Notices and printed output of the last run of one Part Studio feature.
 pub fn output_of(feature: FeatureId) -> Option<FeatureOutput> {
-    OUTPUTS.lock().get(&feature).cloned()
+    let mut out = OUTPUTS.lock().get(&feature).cloned()?;
+    out.follow_source();
+    Some(out)
 }
 
 /// `refs` with each whole sketch replaced by its curves (not its points).
@@ -395,7 +424,8 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
     // (NOSHAPE_FS_TRACE=1: why a custom feature failed, as its FeatureScript notices and console say.)
     let trace = host::trace_ops().then(|| format!("{result:?}; notices {notices:?}; output {}", output.chars().take(4000).collect::<String>()));
     OUTPUT_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    OUTPUTS.lock().insert(ev.feature, FeatureOutput { type_id: type_id.clone(), feature_name: ev.name.to_string(), notices, output, line_times });
+    let layout = module.as_ref().filter(|_| !notices.is_empty() || !line_times.is_empty()).map(|m| Layout::of(&m.ast));
+    OUTPUTS.lock().insert(ev.feature, FeatureOutput { type_id: type_id.clone(), feature_name: ev.name.to_string(), notices, output, line_times, layout });
 
     ev.ctx = cx.take_context();
     ev.ctx.reuse_colours_from(first_colour);
@@ -961,6 +991,7 @@ pub fn profile(doc: &crate::document::Document, part_studio: crate::document::Ta
     use crate::document::{TabContent, TabId};
     let mut out: HashMap<TabId, std::collections::BTreeMap<u32, std::time::Duration>> = HashMap::new();
     let Some(TabContent::PartStudio(ps)) = doc.tab(part_studio).map(|t| &t.content) else { return out };
+    super::DocumentScripts::from_document(doc);
     for f in ps.features.iter().filter(|f| !f.suppressed && super::is_custom(&f.type_id)) {
         let Some(o) = output_of(f.id) else { continue };
         for (module, line, t) in &o.line_times {

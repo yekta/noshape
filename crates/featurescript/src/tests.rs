@@ -864,3 +864,56 @@ fn a_stray_token_before_the_version_gives_two_notices() {
         ]
     );
 }
+
+/// Each item of `src` with the lines its items stand on.
+fn code_of(src: &str) -> (crate::ast::Module, crate::code::Layout) {
+    let m = crate::parser::parse_with_code(src).unwrap_or_else(|e| panic!("{src}: {e:?}"));
+    let layout = crate::code::Layout::of(&m);
+    (m, layout)
+}
+
+/// What a feature's result can depend on in its studio changes its version; other features' code, comments and items
+/// moved up or down don't.
+#[test]
+fn an_items_version_follows_the_code_it_uses() {
+    const SRC: &str = "FeatureScript 3095;
+import(path : \"onshape/std/common.fs\", version : \"3095.0\");
+const SIZE = 3;
+function twice(x) { return 2 * x; }
+function half(x) { return x / 2; }
+function hook(x) { return x; }
+type Pair typecheck isPair;
+predicate isPair(value) { value is array; }
+operator+(a is Pair, b is Pair) { return a; }
+export const one = defineFeature(function(context) { return twice(SIZE); }, { \"hook\" : \"hook\" });
+export const two = defineFeature(function(context) { return half(1); });
+";
+    let changed = |from: &str, to: &str| -> Vec<&str> {
+        assert!(SRC.contains(from), "{from}");
+        let (was, now) = (code_of(SRC).0, code_of(&SRC.replace(from, to)).0);
+        ["one", "two"].into_iter().filter(|n| {
+            let v = |m| crate::code::CodeGraph::new(m).version(n).expect("the item");
+            v(&was) != v(&now)
+        }).collect()
+    };
+    let none: [&str; 0] = [];
+    assert_eq!(changed("const SIZE", "// The size.\n\nconst SIZE"), none, "a comment");
+    assert_eq!(changed("function half", "function unused() { return 1; }\nfunction half"), none, "a function nothing uses");
+    assert_eq!(changed("SIZE = 3", "SIZE = 4"), ["one"], "a constant");
+    assert_eq!(changed("2 * x", "3 * x"), ["one"], "a function");
+    assert_eq!(changed("x / 2", "x / 3"), ["two"], "the other's function");
+    assert_eq!(changed("hook(x) { return x", "hook(x) { return -x"), ["one"], "a function named in a string");
+    assert_eq!(changed("function hook", "function half(x is string) { return 0; }\nfunction hook"), ["two"], "an overload");
+    assert_eq!(changed("{ return a; }", "{ return b; }"), ["one", "two"], "an operator");
+    assert_eq!(changed("value is array", "value is map"), ["one", "two"], "what an operator uses");
+    assert_eq!(changed("onshape/std/common.fs", "onshape/std/geometry.fs"), ["one", "two"], "an import");
+    assert_eq!(changed("FeatureScript 3095", "FeatureScript 3112"), ["one", "two"], "the language version");
+}
+
+/// A line of an older version of the source is found again by the item it stands in.
+#[test]
+fn a_line_follows_its_item() {
+    let (_, was) = code_of("FeatureScript 3095;\nfunction f(x)\n{\n    return x;\n}\nfunction f(x, y) { return y; }\nfunction gone() { return 1; }\n");
+    let (_, now) = code_of("FeatureScript 3095;\n// New.\nconst A = 1;\nfunction f(x)\n{\n    return x;\n}\n\nfunction f(x, y) { return y; }\n");
+    assert_eq!([1, 2, 4, 6, 7].map(|l| was.moved(l, &now)), [1, 4, 6, 9, 7]);
+}

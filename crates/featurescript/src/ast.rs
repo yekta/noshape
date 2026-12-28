@@ -39,6 +39,8 @@ pub struct TopLevel {
     pub export: bool,
     pub annotation: Option<Expr>,
     pub kind: TopKind,
+    /// Its own code ([`crate::parser::parse_with_code`] only).
+    pub code: Option<crate::code::Code>,
 }
 
 #[derive(Clone, Debug)]

@@ -99,6 +99,8 @@ pub struct CustomFeatureDef {
     pub display_name: String,
     /// `custom:<tab>:<name>`.
     pub type_id: String,
+    /// Changes with the code it runs ([`noshape_featurescript::code`]), not with the studio's other code.
+    pub version: u64,
     pub description: String,
     pub icon: String,
     pub params: Vec<ParamDecl>,
@@ -181,6 +183,11 @@ pub trait CustomFeatureProvider: Send + Sync + std::fmt::Debug {
     /// Changes whenever the studio's compiled result may change.
     fn version(&self, tab: &str) -> u64 {
         self.studio(tab).map(|s| s.hash).unwrap_or(0)
+    }
+    /// Changes whenever the result of the studio's feature `name` may change: another feature's code or a comment
+    /// leaves it.
+    fn feature_version(&self, tab: &str, name: &str) -> u64 {
+        self.studio(tab).map_or(0, |s| s.feature(name).filter(|_| !s.has_errors()).map_or(s.hash, |f| f.version)) ^ self.files_version()
     }
     /// Changes whenever a File tab (its bytes too) is added, removed or changed: what a Decal's image or a reference
     /// parameter reads.

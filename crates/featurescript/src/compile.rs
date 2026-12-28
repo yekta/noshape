@@ -340,7 +340,7 @@ pub fn compile_module(path: &str, src: &str, resolver: &dyn Resolver) -> Result<
 /// `built`: the modules this compile has made, so a module imported twice
 /// (directly and through another's `export import`) is one module.
 fn compile_with(path: Arc<str>, src: &str, resolver: &dyn Resolver, loading: &mut Vec<String>, built: &mut HashMap<Arc<str>, Arc<CompiledModule>>) -> Result<Arc<CompiledModule>, Vec<CompileError>> {
-    let ast = Arc::new(crate::parser::parse(src).map_err(|e| parse_errors(&path, e))?);
+    let ast = Arc::new(crate::parser::parse_with_code(src).map_err(|e| parse_errors(&path, e))?);
     let mut imports = Vec::new();
     for item in &ast.items {
         let TopKind::Import { path: p, version, .. } = &item.kind else {

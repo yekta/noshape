@@ -375,8 +375,8 @@ fn result_key(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opt
         if let (Some(tab), Some(p)) = (crate::features::importing::source_studio_of(&f.type_id, &f.params), &opts.derived) {
             key = hash_bytes(key, &p.version(&tab).to_le_bytes());
         }
-        if let Some((tab, _)) = crate::custom::parse_type_id(&f.type_id) {
-            let v = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).version(tab);
+        if let Some((tab, name)) = crate::custom::parse_type_id(&f.type_id) {
+            let v = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).feature_version(tab, name);
             key = hash_bytes(key, &v.to_le_bytes());
         }
     }
@@ -537,9 +537,9 @@ impl Regenerator {
             if let (Some(tab), Some(p)) = (crate::features::importing::source_studio_of(&f.type_id, params), &opts.derived) {
                 key = hash_bytes(key, &p.version(&tab).to_le_bytes());
             }
-            // Custom features depend on their Feature Studio's source.
-            if let Some((tab, _)) = crate::custom::parse_type_id(&f.type_id) {
-                let v = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).version(tab);
+            // Custom features depend on their own code in the Feature Studio.
+            if let Some((tab, name)) = crate::custom::parse_type_id(&f.type_id) {
+                let v = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).feature_version(tab, name);
                 key = hash_bytes(key, &v.to_le_bytes());
             }
             // (The probed feature's results apart from the others': its touched parts.)

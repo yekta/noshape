@@ -5937,3 +5937,66 @@ fn an_operation_on_every_body_takes_the_default_planes_and_the_origin() {
     let (planes, origin) = shown(&[0, 2]);
     assert!(origin && planes.len() == 3 && planes.iter().all(|p| p.distance(glam::DVec3::new(0.05, 0.0, 0.007)) < 1e-9), "{planes:?}");
 }
+
+/// Two blocks, each with its own height function.
+const TWO_BLOCKS: &str = r#"
+function lowHeight() { return 10 * millimeter; }
+function highHeight() { return 20 * millimeter; }
+annotation { "Feature Type Name" : "Low" }
+export const low = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        fCuboid(context, id + "box", { "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(10 * millimeter, 10 * millimeter, lowHeight()) });
+    });
+annotation { "Feature Type Name" : "High" }
+export const high = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        fCuboid(context, id + "box", { "corner1" : vector(50, 0, 0) * millimeter, "corner2" : vector(60 * millimeter, 10 * millimeter, highHeight()) });
+    });
+"#;
+
+/// GOGGLES-MODEL-SPEED: a Feature Studio commit runs the features whose code it changed (and those after them), not
+/// the whole list; the kept ones' notices show where their code stands now.
+#[test]
+pub(crate) fn a_studio_commit_runs_only_the_features_it_changed() {
+    let mut fx = Fixture::new(&studio(TWO_BLOCKS));
+    let mut ps = PartStudio::new();
+    for name in ["low", "high"] {
+        let f = ps.new_feature(&fx.ty(name), &fx.units).unwrap();
+        ps.features.push(f);
+    }
+    let ids = [ps.features[0].id, ps.features[1].id];
+    let mut reg = Regenerator::new();
+    let first = fx.regen(&mut reg, &ps);
+    assert_eq!(first.evaluated, ids);
+    let mut commit = |source: String| -> (Vec<noshape_model::reference::FeatureId>, f64) {
+        fx.set_source(&studio(&source));
+        let r = fx.regen(&mut reg, &ps);
+        (r.evaluated.clone(), (total_volume(&r) * 1e9).round())
+    };
+    let commented = format!("// A comment.\n\n{TWO_BLOCKS}");
+    assert_eq!(commit(commented.clone()), (vec![], 3000.0), "a comment");
+    let high = commented.replace("20 * millimeter; }", "30 * millimeter; }");
+    assert_eq!(commit(high.clone()), (vec![ids[1]], 4000.0), "the second one's function");
+    assert_eq!(commit(high.replace("return 10 *", "return 20 *")), (ids.to_vec(), 5000.0), "the first one's function");
+    let r = commit(high.replace("function highHeight", "function ("));
+    assert_eq!(r.0, ids, "an error");
+}
+
+/// The line of a kept feature's notice follows its code.
+#[test]
+pub(crate) fn a_kept_features_notice_follows_its_code() {
+    const FAILS: &str = "annotation { \"Feature Type Name\" : \"Fails\" }\nexport const fails = defineFeature(function(context is Context, id is Id, definition is map)\n    precondition {}\n    {\n        throw regenError(\"No.\");\n    });\n";
+    let mut fx = Fixture::new(&studio(FAILS));
+    let mut ps = PartStudio::new();
+    let f = ps.new_feature(&fx.ty("fails"), &fx.units).unwrap();
+    ps.features.push(f);
+    let mut reg = Regenerator::new();
+    let line = || custom::run::output_of(ps.features[0].id).expect("its output").notices[0].pos.line;
+    fx.regen(&mut reg, &ps);
+    assert_eq!(line(), 7);
+    fx.set_source(&studio(&format!("// One.\n// Two.\nconst X = 1;\n{FAILS}")));
+    assert!(fx.regen(&mut reg, &ps).evaluated.is_empty(), "kept");
+    assert_eq!(line(), 10);
+}

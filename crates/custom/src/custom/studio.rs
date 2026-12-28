@@ -99,6 +99,10 @@ fn compile_uncached(tab: TabId, studio: &str, source: &str, hash: u64, resolver:
         }
     };
     out.diagnostics.extend(module.warnings.iter().map(diagnostic));
+    // Other tabs' code it imports counts whole.
+    let own_code_only = module.ast.items.iter().all(|i| !matches!(&i.kind, TopKind::Import { path, .. } if !path.starts_with("onshape/std/")));
+    let imported = if own_code_only { 0 } else { hash ^ source_hash(source) };
+    let code = noshape_featurescript::code::CodeGraph::new(&module.ast);
     for d in module.decls.iter() {
         let DeclKind::Const(cell) = &d.kind else { continue };
         if !d.export {
@@ -137,10 +141,13 @@ fn compile_uncached(tab: TabId, studio: &str, source: &str, hash: u64, resolver:
         let description = ann.str("Feature Type Description").unwrap_or("").to_string();
         let icon = "custom-feature".to_string();
         let feature_type = build_type(&type_id, &display, &icon, &description, &params, hash);
+        // (An "is anything" parameter's expression may call any of the studio's functions.)
+        let version = if params.iter().any(|p| matches!(p.kind, ParamKindFs::Anything)) { None } else { code.version(&d.name) };
         out.features.push(CustomFeatureDef {
             name: d.name.to_string(),
             display_name: display,
             type_id,
+            version: version.map_or(hash, |v| v ^ imported),
             description,
             icon,
             params,
