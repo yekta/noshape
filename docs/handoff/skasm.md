@@ -15,6 +15,7 @@
   - skasm-two, spark, two.txt, TWOEND: started again; its sync ran as 09bb444d41 was being written, so check that ui tests compiled the `ties` code. The files aren't emptied at a restart: read only what is new.
   - fs2a, fs2b, sk3c, br2: their tickets on spark survived with their places. Their scripts now write to spark ~/keep/skasm/tick/NAME.out; unit skasm-tick fetches these to /root/tmp/skasm/tick every 2 min and
     prints TICKEND when all four are done (FS2DONE, FS2DONE, SK3DONE, BR2DONE). Units skasm-fs2a, -fs2b, -sk3c, -br2b are over: don't start them again.
+  - (14:47) tile2 ended at its 2 h limit with only the solver and scene tests run (red: the arc profile's test, rewritten since in 5ac28dc69c). In its place skasm-tile3, vibe2, tile3.txt, TILE3END: the tip's solver, scene and UI tests, clippy, 153 takes before and after. If it reports before spark's two: stop two, only its TEXTS and MODEL parts are still needed. Branch tip now 1a8fa4244f (Extend to the last crossing; lands only after live2's hm1228-sk-extcross t2).
   - skasm-tile2, vibe2, tile2.txt, TILE2END: 143 takes before and after, up to 95a33b9efe, waits for the build slot since 13:41. Green: land 5aa27c701f 529ed8da2f d9d5942e88 95a33b9efe 2bc9e325ed 2c03e11cdc, and
     6f18cf98c2 if feel-hook s240 is better for it, with /root/tmp/skasm/pickonto.sh, from a full checkout.
   - skasm-whole4, ymini2, whole4.txt, WHOLE4UNITEND: agent/skasm-after2 (fff4cc08be) against st1.
