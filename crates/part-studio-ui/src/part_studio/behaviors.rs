@@ -3633,17 +3633,18 @@ impl PartStudioView {
         self.ui.preview_cancel = Default::default();
         let cancel = self.ui.preview_cancel.clone();
         self.ui.preview_task = Some(cx.spawn_in(window, async move |this, cx| {
-            let display = cx
+            let made = cx
                 .background_spawn(async move {
                     let regen = super::regenerator_for(&regen, true, Some(&cancel), &seed)?;
                     let opts = noshape_model::regen::RegenOptions { upto: Some(index), document_variables: doc_vars, preview_meshes: true, derived: Some(derived), custom_features: Some(custom), cancel: Some(cancel), ..Default::default() };
-                    let r = regen.lock().regenerate(&studio, &config, &units, &opts);
-                    (!r.cancelled).then_some((r.display, r.context))
+                    let mut held = regen.lock();
+                    let r = held.regenerate(&studio, &config, &units, &opts);
+                    let finer = FinerPass::after(&r, &held, studio, config, units, opts);
+                    (!r.cancelled).then_some((r.display, r.context, finer))
                 })
                 .await;
-            let Some((display, context)) = display else { return };
+            let Some((display, context, finer)) = made else { return };
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
-                this.ui.preview_task = None;
                 super::drop_off_thread((this.ui.before_context.replace(context), this.ui.preview_before.replace(Arc::new(display))), cx);
                 // Changes made before the model was ready get std's editing logic now.
                 if let Some(dialog) = this.edit.as_ref().map(|e| e.dialog.clone())
@@ -3656,6 +3657,17 @@ impl PartStudioView {
                     let labeler = this.labeler(cx);
                     dialog.update(cx, |d, cx| d.set_labeler(labeler, cx));
                 }
+                let d = this.display.clone();
+                this.apply_display_async(d, window, cx);
+            });
+            let fine = match finer {
+                Some(f) => cx.background_spawn(async move { f.run() }).await,
+                None => None,
+            };
+            let _ = this.update_in(cx, |this: &mut Self, window, cx| {
+                this.ui.preview_task = None;
+                let Some(fine) = fine else { return };
+                super::drop_off_thread(this.ui.preview_before.replace(Arc::new(fine)), cx);
                 let d = this.display.clone();
                 this.apply_display_async(d, window, cx);
             });
@@ -3697,15 +3709,17 @@ impl PartStudioView {
         self.ui.preview_tool_cancel = Default::default();
         let cancel = self.ui.preview_tool_cancel.clone();
         self.ui.preview_tool_task = Some(cx.spawn_in(window, async move |this, cx| {
-            let display = cx
+            let made = cx
                 .background_spawn(async move {
                     let regen = super::regenerator_for(&regen, true, Some(&cancel), &seed)?;
                     let opts = noshape_model::regen::RegenOptions { upto, document_variables: doc_vars, preview_meshes: true, derived: Some(derived), custom_features: Some(custom), cancel: Some(cancel), ..Default::default() };
-                    let r = regen.lock().regenerate(&studio, &config, &units, &opts);
-                    (!r.cancelled).then_some(r.display)
+                    let mut held = regen.lock();
+                    let r = held.regenerate(&studio, &config, &units, &opts);
+                    let finer = FinerPass::after(&r, &held, studio, config, units, opts);
+                    (!r.cancelled).then_some((r.display, finer))
                 })
                 .await;
-            let Some(display) = display else { return };
+            let Some((display, finer)) = made else { return };
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
                 super::drop_off_thread(this.ui.preview_tool.replace((Arc::new(display), fid)), cx);
                 this.ui.preview_tool_adds = adds;
@@ -3716,6 +3730,17 @@ impl PartStudioView {
                 this.show_tool_miss(missed, cx);
                 let d = this.display.clone();
                 this.apply_display(d, window, cx);
+            });
+            let fine = match finer {
+                Some(f) => cx.background_spawn(async move { f.run() }).await,
+                None => None,
+            };
+            let _ = this.update_in(cx, |this: &mut Self, window, cx| {
+                this.ui.preview_tool_task = None;
+                let Some(fine) = fine else { return };
+                super::drop_off_thread(this.ui.preview_tool.replace((Arc::new(fine), fid)), cx);
+                let d = this.display.clone();
+                this.apply_display_async(d, window, cx);
             });
         }));
     }
@@ -6975,4 +7000,28 @@ fn sketch_for_field(r: &Reference, filter: QueryFilter) -> Option<Reference> {
 /// (live tg110-frame-face: a face of Extrude 1 puts "Extrude 1" in Tag's Sketch profile).
 pub(super) fn whole_sketch_field(filter: QueryFilter) -> bool {
     filter.intersects(QueryFilter::SKETCH) && !filter.intersects(QueryFilter::SKETCH_REGION | QueryFilter::SKETCH_EDGE | QueryFilter::SKETCH_POINT)
+}
+
+/// A dialog's preview made with coarse meshes, to be meshed again as finely as the part (live draws a circle with 72
+/// segments, also under an open dialog; a preview has 12). It runs on a Regenerator of its own, so nothing waits for it.
+struct FinerPass {
+    regen: noshape_model::regen::Regenerator,
+    studio: noshape_model::partstudio::PartStudio,
+    config: noshape_model::configuration::ConfigValues,
+    units: noshape_units::UnitPrefs,
+    opts: noshape_model::regen::RegenOptions,
+}
+
+impl FinerPass {
+    /// The pass to follow `r`, which `held` just made, when any of its meshes is coarse.
+    fn after(r: &noshape_model::regen::RegenResult, held: &noshape_model::regen::Regenerator, studio: noshape_model::partstudio::PartStudio, config: noshape_model::configuration::ConfigValues, units: noshape_units::UnitPrefs, opts: noshape_model::regen::RegenOptions) -> Option<Self> {
+        let wanted = r.needs_refine && !r.cancelled;
+        wanted.then(|| Self { regen: held.snapshot(), studio, config, units, opts: noshape_model::regen::RegenOptions { preview_meshes: false, ..opts } })
+    }
+
+    fn run(mut self) -> Option<StudioDisplay> {
+        noshape_render::threads::lower_priority();
+        let r = self.regen.regenerate(&self.studio, &self.config, &self.units, &self.opts);
+        (!r.cancelled).then_some(r.display)
+    }
 }
