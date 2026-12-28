@@ -619,6 +619,8 @@ fn corner_break_conic_and_asymmetric_fillets() {
 
 /// A corner break's Curvature section is the Fillet feature's: 6 mm at magnitude 0.7 takes 2.4128 mm² of a square corner
 /// (live c2-cov2-sm-corner-break-relief-joint's Corner break fillet curvature; an arc takes 7.7257). By Width too.
+/// The saved document's Part 10 in live: 8970.7177 mm³ after it and 8959.1333 after Corner break fillet asymmetric; ours
+/// since v0.4.120 8970.7050 and 8959.1165 (up to v0.4.118: 8962.731 and 8951.142).
 #[test]
 #[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
 fn corner_break_curvature_fillets() {

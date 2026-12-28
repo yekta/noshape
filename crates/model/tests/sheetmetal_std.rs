@@ -3720,7 +3720,8 @@ fn sheet_metal_failures_say_what_live_says() {
 
 /// Finish flex PCB model unfolds the part it finishes (live c2-cov2-flex-pcb: a 40 / 25 / 40 mm path 30 mm deep, 0.2 mm
 /// thick, bends of 1 mm, K factor 0, lies flat from x 0 to 104.142 with its walls and bends as faces of their own; ours
-/// stayed folded). With Unfold selected only the picked bend opens.
+/// stayed folded). With Unfold selected only the picked bend opens. The saved document's part is live's since v0.4.120:
+/// 624.849556 mm³, 6302.1522 mm² (folded, up to v0.4.118: 626.734512, 6321.127).
 #[test]
 fn finish_flex_pcb_unfolds_the_part_as_live() {
     for selected in [false, true] {
