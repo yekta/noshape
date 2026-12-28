@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 16:52)
+# QA handoff (agent qa; current state only, updated 2026-12-28 17:01)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -13,12 +13,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - spark part c (unit qa-spark121c, compat/spark-c.list, 130: P1 rest, SKASM, REL, STARTS, PICK, SKETCH): its ticket 1798474814784867748.2484787 lies in spark's ~/.slot-aside-first until the lead lists it (asked 16:39). Part d (unit qa-spark121d, spark-d.list, 105) queues itself after c and needs listing too.
 - A miss on spark counts only after a replay alone on vibe2 (~/tmp/qa/two2.sh `<display> <take>`); worse there too = the lead and the owner at once. Then DESIGN-DIALOGS 192 and the around groups.
 - No result possible: hm1228-drw-masspart (picks the material by a live-only script), -massnone, -masssub, hm1227-asm-rigid-more (start documents: TAKE-STARTS-MISSING). hm1227-asm-axes-swap2--t1 was cut off: play it again.
-**2. vibe2's memory:** dji-goggles-integra-ref needs 7 GB; earlyoom acts at 10 % free (3 GB) and ends other agents' work too (it did, 16:03 to 16:23). Run it only alone in a slot ticket with 12 GB free, never beside others; before 18:00 on 12-28 ask skasm first. "NOT MEASURED" there = look at `sudo -n journalctl -u earlyoom` first.
+**2. Heavy private documents on vibe2 (lead's rule, 12-28 17:00; stays in force):** only inside my own slot ticket, one at a time. Needs one more than about 4 GB: look at the free memory first and wait while less than twice that is available (dji-goggles-integra-ref needs 7 GB: 14 GB available). earlyoom acts at 10 % free (3 GB) and ends other agents' work too (it did, 16:03 to 16:23). Before 18:00 on 12-28 ask skasm first. "NOT MEASURED" there = look at `sudo -n journalctl -u earlyoom` first.
 **3. Timing that looks slower at a high load:** again in turns with RAYON_NUM_THREADS=1 (vibe2 ~/tmp/qa/turns/turnsn.py, ~/keep/qa/featat.py): processor time with more threads grows with the load.
-**4. NEXT TASK (lead, after the GO): v0.4.121 is tagged d8e91ffa1a (from 02d02d04); release.yml publishes it at about 19:10 UTC 12-28. Prepare NOW, not started yet:** the install check and the in-app update check from 0.4.120 on macOS, Windows and Linux, so that they run the moment it is published.
-  `relnext.sh <version> <sha>` as a unit before the publish; `macinst.sh 0.4.121 0.4.118 0.4.120` (unit qa-mac121) after it; read both scripts first (form: item 3 under RESUME HERE, and archive). Both Macs were unreachable from 13:08 and ymini is off limits until 17:40 UTC: look whether they are back; without a Mac, macOS is "not measured", never a pass, and the lead hears it.
-  Evidence per system: installed version with its commit in the Documents footer, the update taken from inside 0.4.120, an old document opened, a part and a drawing drawn.
-**5. Then:** compat/cut-defer goes at 16:55 by itself (look; it must be gone before 03:45); qa-bisect's build output on vibe2; Mac mini by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left);
+**4. IN HAND: v0.4.121's install and in-app update checks** (tag d8e91ffa1a7e9474000008f0a02f2ea4e7ebd15c, release.yml run 52341273570, published about 19:10 UTC 12-28). Three units wait for the publish by themselves, each ends with an alert in /tmp/lead/qa-alerts:
+  - qa-relnext (`relnext.sh <version> <sha>`): release.yml's own install and update jobs, then films on 3 systems: updates from 0.4.118 and 0.4.120 taken inside the app (a part and a drawing drawn the same before and after), and the fresh install -> compat/rel-0.4.121-install.log.
+  - qa-pub121 (`pubcheck.sh 0.4.121 <sha> 0.4.120`): the commit inside all three apps, Linux an old document and the Documents footer's picture, macOS and Windows qa-os.yml's desktop job -> compat/rel-0.4.121-pub.log.
+  - qa-mac121 (`macinst.sh 0.4.121 0.4.118 0.4.120`): ymini2 (back since about 13:40): Gatekeeper, fresh, over both older ones, a document saved by 0.4.120 -> compat/rel-0.4.121-mac.log. What didn't run is "not measured", never a pass.
+  Both new scripts are rehearsed on v0.4.120 (units qa-reh-pub, qa-reh-mac, /root/qa-scratch/tmp-reh); if qa-pub121 or qa-mac121 isn't there, start it: `systemd-run --unit=<name> -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/<script> …`.
+**5. Then:** Mac mini by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left);
   the New look run (bin/wholego.sh, tickets of at most 40 minutes, asm-standard-content-edit-instance first). tworefs/tworefsb: steps 90 and 105 don't count; picture `two-rows`: live two "Part 1" rows, ours one: same in v0.4.120 = a ticket.
   chain24, rigid-sub, mass-none-drawing, mass-sub-drawing wait for live2's second batch.
 
