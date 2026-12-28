@@ -364,27 +364,21 @@ def popup_buttons_as_live(steps, live):
 
 
 def hover_rests_as_live(steps, live):
-    """A toolbar tool's hover live read its tooltip on past the 2.2 s its description takes to unfold after the
-    pointer's last move (2.3 s or more: its `t` less its last `mt`) rests that long in ours, at most 3 s
-    (hm1220-userflow1 s2: read 13 s after, expanded; hm1221-userflow3 s130/s301 at 2.5 s, expanded; the 2.0-2.1 s
-    reads of userflow1-3 mostly not). A read with the title alone was taken before it unfolded, however late the step's
-    `t` is (hm1223-edgemid2 t1 s68), and stays as it is. None when no step changes."""
+    """A toolbar tool's hover whose description live read (2.5 s or more after the pointer reached the tool: its `t` less
+    its `tmove`, 39 takes; it unfolds at 2.2 s) rests that long in ours, at most 3 s. Counted from the pointer's last
+    move it came out as little as 2.0 s, and ours showed the title alone (hm1224-ses-editlate t2 s38, hm1221-userflow3
+    s109). A read with the title alone was taken before it unfolded, however late the step's `t` is (hm1223-edgemid2 t1
+    s68), and stays as it is. None when no step changes."""
     try:
         d = json.loads(Path(live).read_text())
     except (OSError, ValueError, TypeError):
         return None
     rest = {}
     for s in d.get("steps") or []:
-        mt = s.get("mt")
-        if isinstance(mt, str):
-            try:
-                mt = json.loads(mt)
-            except ValueError:
-                mt = None
-        last = mt[-1] if isinstance(mt, list) and mt and isinstance(mt[-1], (int, float)) else s.get("tmove")
+        moved = s.get("tmove")
         # A description is a sentence, a title never has a full stop.
-        if isinstance(s.get("t"), (int, float)) and isinstance(last, (int, float)) and "." in str((s.get("state") or {}).get("tooltip")):
-            rest[s.get("step")] = s["t"] - last
+        if isinstance(s.get("t"), (int, float)) and isinstance(moved, (int, float)) and "." in str((s.get("state") or {}).get("tooltip")):
+            rest[s.get("step")] = s["t"] - moved
     changed = False
     for i, step in enumerate(steps, 1):
         on = step.get("on") if isinstance(step, dict) else None
