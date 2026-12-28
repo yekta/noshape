@@ -2,12 +2,12 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:20 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:21 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 05:20 UTC)
+## RESUME HERE (12-28 05:21 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
-   SPARK IS BACK (04:03): drivers and the stack's tests go through its slot. VIBE2 IS QA'S UNTIL QA'S OWN MESSAGE (05:45 to 06:00):
+   SPARK IS BACK (04:03): drivers and the stack's tests go through its slot. VIBE2 IS QA'S ALONE UNTIL THE LEAD WRITES THAT THE SLOT IS MINE, builds too:
    the alert VIBE120-DONE is not the verdict. My 05:17 start was stopped 05:20 (bool-free, may-start, the build). START ONLY THEN, by hand: unit bool-free2 =
    `bash c2/gate/rep/free2.sh > c2/gate/rep/free2.out` (bool-seal's two programs and the leftover picks; redo has ended). All else on vibe2 waits for it.
 00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
@@ -79,7 +79,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
 0. CORE'S SPEED FIX, THE JACK, THE SPRINGS: CLOSED (release 8a590b2d). Tool worth keeping: c2/soon/ef/wallm <part> <removed faces, by commas, from 0>
    <result> 0.001 4000 (winding numbers over a mesh; OCCT's classifier misread 124 points of the loft).
 0b. THE QUEUE ON VIBE2, all by itself, each part after the one before, tickets of 38 minutes at most:
-   bool-free2, started by hand after qa's message (see 00), then
+   bool-free2, started by hand on the lead's word (see 00), then
    the leftover picks (c2/gate/rep/run2.out "ALL END") and the sealed hollows' programs (c2/seal/gate/build.out "BUILD END 0");
    bool-sealgate (c2/seal/gate/gate.out "GATE END"); bool-isectv (c2/isect/v/go.out "ISECT END");
    bool-corn (00a3); bool-g55f: 0055's gate (c2/o55/gate/go5.out "GATE55 END"); bool-rounds: the rail Shells' count (c2/newton/rounds/go.out "COUNT END").
