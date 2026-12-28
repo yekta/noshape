@@ -1,7 +1,7 @@
 //! Assembly patterns (linear, circular, mirror, part pattern, replicate),
 //! the Bill of Materials and Interference detection.
 
-use super::{assembly, asm_field, commit, describe, find_instance, find_mate, parse_connector, resolve_entity, solve, target};
+use super::{assembly, asm_field, commit, describe, find_instance, find_mate, parse_connector, resolve_entity, configured_assembly, solve, target};
 use crate::error::OpError;
 use crate::ops::{doc_field, s};
 use crate::registry::{Args, Op, OpOutput, opt, req};
@@ -646,8 +646,9 @@ fn bom_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let settings = settings_from(a, assembly(od, tab)?.bom.clone())?;
     let result = solve(od, tab, &SolveOptions::default())?;
+    let asm = configured_assembly(od, tab)?;
     let d = od.doc();
-    let lines = bom::lines(d, tab, &result, &settings);
+    let lines = bom::lines_of(d, tab, &asm, &result, &settings);
     let rows: Vec<Value> = lines
         .iter()
         .map(|l| {
@@ -731,7 +732,7 @@ fn bom_settings(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let result = solve(od, tab, &SolveOptions::default())?;
             // The row as the panel lists it: all the instances it counts.
             let shown = bom::BomSettings { bom_type: BomType::Structured, show_excluded: true, ..assembly(od, tab)?.bom.clone() };
-            let line = bom::lines(od.doc(), tab, &result, &shown).into_iter().find(|l| l.instances.iter().any(|p| p[..] == [id]));
+            let line = bom::lines_of(od.doc(), tab, &configured_assembly(od, tab)?, &result, &shown).into_iter().find(|l| l.instances.iter().any(|p| p[..] == [id]));
             let line = line.ok_or_else(|| OpError::param(&format!("{field}[{i}]"), "the instance has no row in the BOM"))?;
             if line.suppressed == on || (on && line.excluded) {
                 continue;
