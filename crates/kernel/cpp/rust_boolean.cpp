@@ -28,7 +28,9 @@
 #include <BRepCheck_Solid.hxx>
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepClass_FaceClassifier.hxx>
+#include <NCollection_IndexedDataMap.hxx>
 #include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
+#include <TopTools_ShapeMapHasher.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <BRepLib.hxx>
 #include <BRepBndLib.hxx>
@@ -51,6 +53,7 @@
 #include <BRepTools.hxx>
 #include <TopExp_Explorer.hxx>
 #include <BRepTools_History.hxx>
+#include <BRepTools_ReShape.hxx>
 #include <ElCLib.hxx>
 #include <ElSLib.hxx>
 #include <gp_Torus.hxx>
@@ -2945,8 +2948,13 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
   // the distance as tolerance (qa's cli-suppress-segv Shell 2: a piece-fixed slab's 5e-6 vertex 2.4x off, OCCT's fuse
   // of its 16 slabs 1.9 s, ours 0.24 s). An end off past its vertex's tolerance declines (bool-corpus 234646df: two
   // faces at an angle overlapping by 1.1e-6, OCCT merges the sliver, ours split it).
+  // An argument's own vertex isn't changed, the part before still has it: noted here, copied below.
+  NCollection_IndexedDataMap<TopoDS_Shape, double, TopTools_ShapeMapHasher> grown;
   {
-    ShapeIMap made;
+    ShapeIMap made, given;
+    for (size_t i = 0; i < vs.size(); ++i)
+      if (r.vertex_origin[3 * i] == 0)
+        given.Add(vs[i]);
     for (size_t k = 0; k < ne; ++k)
       if (r.edge_origin[3 * k] != 0)
         made.Add(es[k]);
@@ -2982,7 +2990,14 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
         const double need = dev * (1 + 1e-6) + 1e-12;
         for (const TopoDS_Vertex& v : {a, z})
           if (!v.IsNull() && BRep_Tool::Tolerance(v) < need)
-            bb.UpdateVertex(v, need);
+          {
+            if (double* g = grown.ChangeSeek(v))
+              *g = std::max(*g, need);
+            else if (given.Contains(v))
+              grown.Add(v, need);
+            else
+              bb.UpdateVertex(v, need);
+          }
         bb.UpdateEdge(e, need);
       }
     }
@@ -3037,6 +3052,29 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
     if (z - a > 2 * M_PI + (radius > 1e-9 ? std::max(1e-6, etol / radius) : 1e-6))
       return "a face's curves over more than a turn";
   }
+  // The arguments' corners to be widened, copied with the edges and faces they are on; `copied` holds each kept shape
+  // of the arguments and its copy.
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> copied;
+  BRepTools_ReShape                                  wider;
+  auto widen = [&](auto& x, bool kept) {
+    const TopoDS_Shape to = grown.IsEmpty() || x.IsNull() ? TopoDS_Shape(x) : wider.Apply(x);
+    if (to.IsSame(x))
+      return;
+    if (kept)
+      copied.emplace_back(x, to);
+    static_cast<TopoDS_Shape&>(x) = to;
+  };
+  for (int i = 1; i <= grown.Extent(); ++i)
+    wider.CopyVertex(TopoDS::Vertex(grown.FindKey(i)), grown(i));
+  if (!grown.IsEmpty())
+  {
+    for (size_t i = 0; i < vs.size(); ++i)
+      widen(vs[i], r.vertex_origin[3 * i] == 0);
+    for (size_t i = 0; i < es.size(); ++i)
+      widen(es[i], r.edge_origin[3 * i] == 0);
+    for (size_t i = 0; i < fs.size(); ++i)
+      widen(fs[i], r.face_origin[3 * i] == 0);
+  }
   TopoDS_Compound out;
   bb.MakeCompound(out);
   std::vector<TopoDS_Solid> sol(b.solid_shells.size() - 1);
@@ -3045,6 +3083,7 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
     if (r.solid_origin[3 * s] == 0)
     {
       sol[s] = TopoDS::Solid(input(srcs, r.solid_origin[3 * s + 1], TopAbs_SOLID, r.solid_origin[3 * s + 2]));
+      widen(sol[s], true);
       bb.Add(out, sol[s]);
       continue;
     }
@@ -3097,6 +3136,9 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
     else
       hist->AddGenerated(in, output(h[4], h[5]));
   }
+  for (const auto& [in, to] : copied)
+    if (hist->Modified(in).IsEmpty())
+      hist->AddModified(in, to);
   result = out;
   return nullptr;
 }
