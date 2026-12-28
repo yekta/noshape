@@ -709,3 +709,45 @@ fn a_chamfers_hyperbolas_mesh_here_and_close() {
         assert_eq!((m.rust_faces, open_sides(&m)), (s.faces().len(), 0), "quality {q}");
     }
 }
+
+/// A turned wall (`radius` outside, 6 mm high, 2 mm thick, 337° round) with its outer top edge rounded: how far (mm) the
+/// rounding's triangles are off the true torus at the farthest.
+fn round_off(radius: f64, round: f64, mesh: &dyn Fn(&Shape) -> Tessellation) -> f64 {
+    let high = 6.0;
+    let q = |x: f64, y: f64| DVec2::new(x, y) * MM;
+    let arc = Segment2d::Arc { center: q(radius - round, high - round), radius: round * MM, start_angle: 0.0, end_angle: TAU / 4.0 };
+    let line = |a: DVec2, b: DVec2| Segment2d::Line { a, b };
+    let profile = [line(q(radius - 2.0, 0.0), q(radius, 0.0)), line(q(radius, 0.0), q(radius, high - round)), arc, line(q(radius - round, high), q(radius - 2.0, high)), line(q(radius - 2.0, high), q(radius - 2.0, 0.0))];
+    let wire = make_wire_2d(&Plane { origin: DVec3::ZERO, normal: -DVec3::Y, x_dir: DVec3::X }, &profile).unwrap();
+    let s = revolve(&make_face_from_wire(&wire, true).unwrap(), DVec3::ZERO, DVec3::Z, 337f64.to_radians()).unwrap().shape;
+    let t = mesh(&s);
+    let fi = s.faces().iter().position(|f| matches!(f.face_surface(), Ok(Surface::Torus { .. }))).expect("a torus");
+    let r = &t.faces[fi];
+    let tris = &t.indices[r.first_index as usize..(r.first_index + r.index_count) as usize];
+    let off = |q: DVec3| ((q.x.hypot(q.y) / MM - (radius - round)).hypot(q.z / MM - (high - round)) - round).abs();
+    let mut most = 0f64;
+    for c in tris.chunks(3) {
+        let [a, b, c] = [0, 1, 2].map(|k| p(t.positions[c[k] as usize]));
+        for i in 0..=6 {
+            for j in 0..=6 - i {
+                most = most.max(off(a + (b - a) * (i as f64 / 6.0) + (c - a) * (j as f64 / 6.0)));
+            }
+        }
+    }
+    most
+}
+
+/// A thin round's STL keeps to the chord tolerance asked for (MESH-THIN-TORUS-COARSE: BRepMesh spanned a 0.4 mm round
+/// from rim to rim, 0.1 mm off at 0.006 mm), at each preset and at finer ones of one's own.
+#[test]
+fn a_thin_rounds_export_keeps_to_its_tolerance() {
+    let asked = [("coarse", 0.24, 12.5, 0.635), ("medium", 0.12, 6.25, 0.254), ("fine", 0.06, 2.5, 0.0254), ("own", 0.03, 2.5, 0.0254), ("own fine", 0.006, 2.0, 0.0254), ("own finest", 0.002, 1.0, 0.0254)];
+    for radius in [10.0, 38.99, 60.0] {
+        for round in [0.2, 0.395, 0.6, 1.0] {
+            for (name, chord, angle, facet) in asked {
+                let off = round_off(radius, round, &|s| tessellate_export(s, chord * 2e-3, f64::to_radians(2.0 * angle), 0.7 * facet * 1e-3).unwrap());
+                assert!(off < 1.1 * chord, "{name}: R{round} on {radius}: {off:.4} mm off at {chord}");
+            }
+        }
+    }
+}

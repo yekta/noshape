@@ -200,11 +200,20 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
     crate::mesh_repair::repair_folded_faces(&big, &mut t);
     crate::mesh_repair::orient_by_neighbours(&mut t);
     // BRepMesh leaves a face it can't triangulate out, or part of it (a closed B-spline wall, a slit narrower than its
-    // steps), or cuts a narrow one short (a fillet's end, a seventh of it): by the display's mesher then.
+    // steps), cuts a narrow one short (a fillet's end, a seventh of it), or spans a thin round from rim to rim past its
+    // own rows of points: by the display's mesher then.
     let ours = tessellate_closed(shape, linear_deflection, angular_deflection)?;
     let (open, ours_open) = (crate::mesh_repair::open_sides(&t), crate::mesh_repair::open_sides(&ours));
-    let short = || ours.rust_faces == ours.faces.len() && ours_open == open && crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
-    if ours_open < open || short() {
+    let short = || crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
+    // (`linear_deflection` is twice the chord tolerance asked for.)
+    let strays = || crate::mesh_repair::strays(&t, UP, linear_deflection / 2.0, &ours);
+    let better = match ours_open.cmp(&open) {
+        std::cmp::Ordering::Less => true,
+        std::cmp::Ordering::Equal if ours.rust_faces == ours.faces.len() => short() || strays(),
+        std::cmp::Ordering::Equal => !short() && strays(),
+        std::cmp::Ordering::Greater => false,
+    };
+    if better {
         return Ok(ours);
     }
     // (Divided in f64: the f32 a mesh at size would have, 20.0 → 0.02 exactly as written.)

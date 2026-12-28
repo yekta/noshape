@@ -58,6 +58,18 @@ pub fn areas_differ(a: &Tessellation, scale: f64, b: &Tessellation) -> bool {
     a.faces.len() != b.faces.len() || a.faces.iter().zip(&b.faces).any(|(f, g)| (area(a, f) / scale - area(b, g)).abs() > 0.02 * area(b, g))
 }
 
+/// Whether a face's triangles in `a` (`scale` times too large) leave it by more than `most`, and clearly more than in `b`
+/// (told by their sides: how far the face bulges over one, from its length and the normals at its ends).
+pub fn strays(a: &Tessellation, scale: f64, most: f64, b: &Tessellation) -> bool {
+    let bulge = |t: &Tessellation, f: &FaceRange| -> f64 {
+        let at = |v: &[[f32; 3]], i: u32| DVec3::from(v[i as usize].map(f64::from));
+        let over = |i: u32, j: u32| (at(&t.positions, j) - at(&t.positions, i)).dot(at(&t.normals, j) - at(&t.normals, i)).abs() / 8.0;
+        let tris = t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].as_chunks::<3>().0;
+        tris.iter().map(|&[a, b, c]| over(a, b).max(over(b, c)).max(over(c, a))).fold(0.0, f64::max)
+    };
+    a.faces.len() == b.faces.len() && a.faces.iter().zip(&b.faces).any(|(f, g)| bulge(a, f) / scale > most.max(1.5 * bulge(b, g)))
+}
+
 /// How many triangle sides have no triangle on their other side: 0 for a closed surface.
 pub fn open_sides(t: &Tessellation) -> usize {
     let weld = weld(t);
