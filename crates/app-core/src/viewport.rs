@@ -416,14 +416,30 @@ pub struct PointerEntry {
 impl PointerEntry {
     /// Whether the pointer, now at `pointer`, has not moved on yet.
     pub fn holds(&mut self, pointer: DVec2, viewport: &Viewport) -> bool {
-        if self.moved || pointer == self.at {
-            return !self.moved;
-        }
-        self.moved = viewport.window_frames() != self.frames || self.since.elapsed() >= std::time::Duration::from_millis(50);
-        self.at = pointer;
+        self.moves_on(pointer, viewport.window_frames(), std::time::Instant::now());
         !self.moved
     }
+
+    fn moves_on(&mut self, to: DVec2, frames: u64, at: std::time::Instant) {
+        if self.moved || to == self.at {
+            return;
+        }
+        self.moved = frames != self.frames || at.saturating_duration_since(self.since) >= std::time::Duration::from_millis(50);
+        self.at = to;
+    }
 }
+
+/// A move of the pointer whose hover isn't answered yet ([`Viewport::pointer_entry`]).
+struct Move {
+    at: DVec2,
+    frames: u64,
+    since: std::time::Instant,
+    /// The [`Viewport::pick_layout_epoch`] it was made in.
+    layout: u64,
+}
+
+/// Moves kept while the hover's answer is out.
+const MAX_UNANSWERED_MOVES: usize = 64;
 
 pub struct Viewport {
     gpu: Gpu,
@@ -608,6 +624,8 @@ pub struct Viewport {
     /// The press's summed move path (CSS px) and where it last was: the right-click menu's travel (live sums it).
     press_path: (f64, DVec2),
     last_pos: DVec2,
+    /// The moves since the hover's last answer.
+    unanswered: VecDeque<Move>,
     /// The pointer's last place inside the bounds on a move (`last_pos` also follows moves past them).
     last_inside: DVec2,
     /// The hover was cleared by a fast move before a pick said what is under the pointer.
@@ -1020,6 +1038,7 @@ impl Viewport {
             press_empty: None,
             press_path: (0.0, DVec2::ZERO),
             last_pos: DVec2::ZERO,
+            unanswered: VecDeque::new(),
             last_inside: DVec2::ZERO,
             hover_unconfirmed: false,
             hover_at: None,
@@ -1225,9 +1244,49 @@ impl Viewport {
         self.last_pos
     }
 
-    /// The pointer comes onto an entity whose points it chooses among ([`PointerEntry`]).
-    pub fn pointer_entry(&self) -> PointerEntry {
-        PointerEntry { at: self.last_pos, frames: self.window_frames(), since: std::time::Instant::now(), moved: false }
+    /// The pointer, now at `pointer`, came onto an entity whose points it chooses among ([`PointerEntry`]): with the
+    /// first of its moves there, also when the hover's answer comes after the last (asm-revolute-limits-values-ok).
+    pub fn pointer_entry(&self, pointer: DVec2) -> PointerEntry {
+        let now = PointerEntry { at: pointer, frames: self.window_frames(), since: std::time::Instant::now(), moved: false };
+        let Some(id) = self.last_pick_at(pointer).flatten() else { return now };
+        let Some(last) = self.unanswered.iter().rposition(|m| m.at == pointer) else { return now };
+        let on = |m: &Move| m.layout == self.pick_layout_epoch && self.last_pick_at(m.at) == Some(Some(id));
+        let first = self.unanswered.range(..=last).rposition(|m| !on(m)).map_or(0, |off| off + 1);
+        let mut moves = self.unanswered.range(first..=last);
+        let Some(m) = moves.next() else { return now };
+        let mut entry = PointerEntry { at: m.at, frames: m.frames, since: m.since, moved: false };
+        moves.for_each(|m| entry.moves_on(m.at, m.frames, m.since));
+        entry
+    }
+
+    /// The pick at `local` from the last pick rectangles, also the hover's own ([`Self::hover_buf`]).
+    fn last_pick_at(&self, local: DVec2) -> Option<Option<u32>> {
+        let (x, y) = self.device_px(local);
+        let pick = [self.pick_cache.as_ref(), self.hover_buf.as_ref()].into_iter().flatten().find(|b| b.covers(x, y, pick_read_px(self.scale)))?;
+        Some(self.pick_rules().pick(pick, local, |_| false))
+    }
+
+    fn note_move(&mut self) {
+        if self.unanswered.len() == MAX_UNANSWERED_MOVES {
+            self.unanswered.pop_front();
+        }
+        self.unanswered.push_back(Move { at: self.last_pos, frames: self.window_frames(), since: std::time::Instant::now(), layout: self.pick_layout_epoch });
+    }
+
+    /// `id` lies under the pointer: its moves are answered once whoever follows the hover has seen it. Not by a hover
+    /// only cleared before its pick (a fast move, a press).
+    fn moves_answered(&mut self, id: Option<u32>, cx: &mut Context<Self>) {
+        if !self.pointer_inside {
+            self.unanswered.clear();
+        }
+        let answered = self.unanswered.len();
+        if answered == 0 || self.last_pick_at(self.last_pos) != Some(id) {
+            return;
+        }
+        let this = cx.weak_entity();
+        cx.defer(move |cx| {
+            let _ = this.update(cx, |this, _| drop(this.unanswered.drain(..answered.min(this.unanswered.len()))));
+        });
     }
 
     fn window_frames(&self) -> u64 {
@@ -2098,6 +2157,7 @@ impl Viewport {
             }
             PickPurpose::Click { position, modifiers, click_count, order } => {
                 let pick = pick_in(&buf, position);
+                self.hover_buf = buf.or_else(|| self.hover_buf.take());
                 self.answer_click(order, pick, position, modifiers, click_count, cx);
             }
             PickPurpose::ContextMenu { position, window_position } => {
@@ -2164,6 +2224,7 @@ impl Viewport {
             return;
         }
         self.hover_at = id.map(|_| self.last_pos);
+        self.moves_answered(id, cx);
         // (After the scene's geometry changed the same id may stand for something else: said again.)
         if self.hover != id || std::mem::take(&mut self.hover_id_stale) {
             self.hover = id;
@@ -3275,6 +3336,9 @@ impl Viewport {
         self.last_pos = p;
         if self.pointer_inside {
             self.last_inside = p;
+            if delta != DVec2::ZERO {
+                self.note_move();
+            }
         }
         if self.selection_count > 0 {
             cx.notify();

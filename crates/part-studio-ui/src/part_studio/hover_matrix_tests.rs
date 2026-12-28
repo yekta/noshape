@@ -2534,6 +2534,19 @@ fn the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live(cx: &m
     if (quick, later) != (Some(10.), Some(nearest(low))) {
         wrong.push(format!("two moves at once {quick:?} (live 10), a later one {later:?} (live {})", nearest(low)));
     }
+    // The hover's answer only after both moves (a busy machine): the second still counts.
+    m.park(cx);
+    for x in [1.0, 0.0] {
+        let position = m.pointer.window_point(cx, low + DVec2::new(x, 0.0));
+        cx.update_window(m.window, |_, w, cx| w.dispatch_event(gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() }), cx)).unwrap();
+        assert_eq!(cx.update(|cx| m.view.read(cx).viewport.read(cx).pick_under_pointer()), None, "no answer yet");
+        std::thread::sleep(std::time::Duration::from_millis(60));
+    }
+    m.pointer.settle(cx, &m.view);
+    let late = chosen(cx).0.map(|c| c.z.round());
+    if late != Some(nearest(low)) {
+        wrong.push(format!("both moves before the answer {late:?} (live {})", nearest(low)));
+    }
     // The model regenerated under the resting pointer (a preview, an undo): the point it is on stays, before and after
     // the new model's points come (it jumped to the middle, and a click took that).
     let (now, went) = cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
