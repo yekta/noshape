@@ -2693,6 +2693,14 @@ impl Sketch {
         corner_by(p).filter(|c| corner_by(q) == Some(*c))
     }
 
+    /// The corner of a chamfer or fillet dragged by its corner point `p`, or of a chamfer of two loose lines by its end `p`.
+    fn chamfer_corner_at(&self, p: EntityId) -> Option<EntityId> {
+        if self.entities().any(|e| self.chamfer_corner_of(e.id) == Some(p)) {
+            return Some(p);
+        }
+        self.users_of_point(p).into_iter().filter(|e| self.kind(*e) == Some(EntityKind::Line)).find_map(|e| self.chamfer_corner_of(e)).filter(|k| self.chamfered_lines_end_loose(*k))
+    }
+
     /// Interactive drag: pulls the handles toward their targets while keeping
     /// every constraint satisfied. Fully constrained geometry does not move.
     /// A target the constraints can't reach (or a jump that leaves the
@@ -3894,6 +3902,12 @@ impl Sketch {
             DragHandle::Point(id) => id,
             DragHandle::Entity { id, .. } => id,
         }).collect();
+        // A chamfer's corner goes along with an end of it, its lines' far ends loose (live2 hm1226-chafree s238, -chadrag s367).
+        let corner = match handles {
+            [(DragHandle::Point(p), _)] => self.chamfer_corner_at(*p),
+            _ => None,
+        };
+        dragged.extend(corner.filter(|k| !dragged.contains(k)));
         // A point on the dragged one moves with it (live sk38-slot-line-end-drag s48: a slot's dimensioned end cap,
         // centred on its centre line's dragged end, goes along).
         // (Through points only: one lying on a line doesn't take the line's others along. A mirrored copy goes along
@@ -3955,11 +3969,7 @@ impl Sketch {
                 _ => false,
             })
         }).collect();
-        // A dragged chamfer corner's two lines keep their far ends (live2 hm1225-rare-edit s115).
-        let corner = match handles {
-            [(DragHandle::Point(p), _)] if self.entities().any(|e| self.chamfer_corner_of(e.id) == Some(*p)) => Some(*p),
-            _ => None,
-        };
+        // The two lines of a dragged chamfer keep their far ends (live2 hm1225-rare-edit s115).
         let far_ends: Vec<EntityId> = corner.map_or_else(Vec::new, |k| self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::Coincident { a, b } if a == k => self.endpoints(b).zip(self.point(k)),
             _ => None,

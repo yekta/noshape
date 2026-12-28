@@ -1600,6 +1600,41 @@ fn a_dragged_chamfers_corner_goes_under_the_pointer() {
     }
 }
 
+/// Live2 hm1226-chafree s238 (free lines) and -chadrag s367 (level and plumb), two takes each: a chamfer pulled in by its end
+/// on the level line. Free, both far ends stay; tied, the level line slides square to itself, the plumb one keeps its far end's height.
+#[test]
+fn a_chamfer_pulled_by_its_end_keeps_the_lines_far_ends() {
+    let (from, corner, to) = (v(-99.9575, 29.3264), v(-60.0296, 29.3264), v(-60.0296, 69.5297));
+    let at = v(-68.5659, 34.283);
+    for (tied, sharp_at, other_end, far) in [
+        (false, v(-63.6271, 35.0628), v(-63.108, 40.0358), [from, to]),
+        (true, v(-63.5659, 34.283), v(-63.5659, 39.283), [v(-99.9575, 34.283), v(-63.5659, 69.5297)]),
+    ] {
+        let mut sk = Sketch::new();
+        let [a, b, c] = [from, corner, to].map(|p| sk.add_point(p));
+        let (l1, l2) = (sk.add_line_between(a, b).unwrap(), sk.add_line_between(b, c).unwrap());
+        if tied {
+            sk.add_constraint(ConstraintKind::Horizontal { a: l1, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: l2, b: None }).unwrap();
+        }
+        sk.chamfer_corner(b, 5.0, 5.0).unwrap();
+        assert!(sk.solve().is_solved());
+        let (s, e) = sk.endpoints(l1).unwrap();
+        let end = if s == a { e } else { s };
+        let (s, e) = sk.endpoints(l2).unwrap();
+        let end2 = if s == c { e } else { s };
+        let press = sk.point(end).unwrap();
+        sk.begin_drag(&[(DragHandle::Point(end), press)]);
+        for i in 1..=5 {
+            assert!(sk.drag(&[(DragHandle::Point(end), press + (at - press) * (i as f64 / 5.0))]).is_solved());
+        }
+        for (p, want) in [(end, at), (b, sharp_at), (end2, other_end), (a, far[0]), (c, far[1])] {
+            let q = sk.point(p).unwrap();
+            assert!((q - want).length() < 1e-3, "tied {tied}: {q:?}, live {want:?}");
+        }
+    }
+}
+
 /// Live2 hm1226-chadrag s425, s454, two takes each: a fillet's arc between two free lines, level and plumb, does as the
 /// chamfer: its corner goes under the pointer, the radius stays, each far end slides square to its line.
 #[test]
