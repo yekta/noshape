@@ -275,7 +275,7 @@ fn dialogs() -> Vec<Div> {
 fn details() -> Vec<Div> {
     let named = |name: &str| SharedString::from(format!("{}-details-{name}", t().name));
     let flow = || div().h_flex().flex_wrap().gap(px(t().space.md));
-    let marked = |on: bool, name: &'static str| div().h_flex().map(page_check).child(page_radio(on, div)).child(name);
+    let marked = |on: bool, name: &'static str| page_check(div().id(named(name)).h_flex()).child(page_radio(on, div)).child(name);
     let radios = flow().child(marked(true, "Follow the system")).child(marked(false, "Light")).child(marked(false, "Dark"));
     let switch = flow().child(page_switch(div(), true)).child(page_switch(div(), false));
     let sliders = flow().children([(0., false), (0.6, false), (1., false), (0.6, true)].map(|(at, still)| div().relative().mx(px(t().space.sm)).w(px(110.)).h(px(slider_height())).children(slider(at, 110., still))));
