@@ -58,10 +58,15 @@ impl DrawingEditor {
     // ------------------------------------------------------------ tools
 
     pub fn set_tool(&mut self, tool: Tool, cx: &mut Context<Self>) {
+        self.start_tool(tool, false, cx);
+    }
+
+    /// `keep_hatch`: the tool is one of Hatch region's own, which leaves that panel open.
+    pub(crate) fn start_tool(&mut self, tool: Tool, keep_hatch: bool, cx: &mut Context<Self>) {
         self.esc_kept.clear();
         if !matches!(tool, Tool::Select) {
             let again = tool.clone();
-            if self.wait_for_sheet(Box::new(move |this, cx| this.set_tool(again, cx)), cx) {
+            if self.wait_for_sheet(Box::new(move |this, cx| this.start_tool(again, keep_hatch, cx)), cx) {
                 return;
             }
         }
@@ -79,11 +84,10 @@ impl DrawingEditor {
         {
             return;
         }
-        // (Hatch region's own profile tools leave its panel open.)
-        if !matches!(tool, Tool::Select | Tool::Sketch { .. } | Tool::Constrain { .. }) {
-            self.leave_panels(cx);
-        } else if !matches!(tool, Tool::Select) {
+        if keep_hatch || matches!(tool, Tool::Constrain { .. }) {
             self.drop_view_props(cx);
+        } else if !matches!(tool, Tool::Select) {
+            self.leave_panels(cx);
         }
         // A table just placed, kept selected through Esc, is let go by the next tool (live dr454-balloon-after-bom s11:
         // the BOM table, then Callout, nothing read lit).
@@ -151,13 +155,18 @@ impl DrawingEditor {
 
     /// A tool starts: the panels of the one before go, so there are never two (live hm1227-drw-panelchain, seventeen tools
     /// one after the other). A hatch with a region picked is made, as by its tick; a text not placed, as View properties'
-    /// pending edits (live request 1566), is dropped. The panels tied to `self.tool` go with it.
+    /// pending edits (live request 1566), is dropped. A change to an existing hatch or section stays, one to a weld symbol
+    /// is dropped (live hm1228-drw-paneledit3). The panels tied to `self.tool` go with it.
     pub(crate) fn leave_panels(&mut self, cx: &mut Context<Self>) {
         self.drop_view_props(cx);
-        if self.hatch_dlg.as_ref().is_some_and(|d| d.edit.is_none() && !d.profiles.is_empty()) {
-            self.accept_hatch(cx);
+        self.leave_hatch(cx);
+        if self.section_edit.is_some() {
+            let changed = self.section_edited().is_some_and(|d| d != self.drawing);
+            self.close_section_edit(changed, cx);
         }
-        self.cancel_hatch(cx);
+        if self.weld_dlg.as_ref().is_some_and(|d| d.edit.is_some() && !d.placed) {
+            self.close_weld_dlg(false, cx);
+        }
         self.cancel_inspection(cx);
         self.painter = None;
         self.insert.panel = false;
