@@ -2607,6 +2607,61 @@ fn a_slot_round_two_arcs_follows_its_width_variable() {
     }
 }
 
+/// Slots round paths without a size, all as wide as one variable says, which sets a line's length too: every path stays at
+/// each value, as when one slot's width is typed.
+#[test]
+fn slots_on_one_width_variable_leave_their_paths() {
+    let mut s = Studio::new();
+    let var = s.add("assignVariable", |p| {
+        p.set("name", ParamValue::Text("w".into()));
+        p.set("variableType", en("LENGTH"));
+        p.set("lengthValue", expr("1.2 mm"));
+    });
+    let at = |x: f64, r: f64, turned: f64| DVec2::new(mm(x), 0.0) + DVec2::from_angle(f64::to_radians(turned)) * mm(r);
+    let mut data = SketchData::default();
+    let sk = &mut data.sketch;
+    let mut path = |arcs: &[(f64, f64, f64, f64)]| {
+        let ids: Vec<_> = arcs.iter().map(|&(x, r, from, to)| sk.add_arc(DVec2::new(mm(x), 0.0), at(x, r, from), at(x, r, to))).collect();
+        if let [upper, lower] = ids[..] {
+            let (a, b) = (sk.endpoints(upper).unwrap().0, sk.endpoints(lower).unwrap().1);
+            sk.add_constraint(noshape_sketch::ConstraintKind::Coincident { a, b }).unwrap();
+        }
+        let (_, caps) = sk.slot_chains(&ids, mm(1.2)).unwrap();
+        let width = sk.add_constraint(noshape_sketch::ConstraintKind::Diameter { curve: caps[0], value: mm(1.2) }).unwrap();
+        (ids, width)
+    };
+    let slots = [path(&[(0.0, 15.0, 0.0, 270.0)]), path(&[(70.0, 15.0, 0.0, 90.0)]), path(&[(200.0, 30.0, 0.0, 180.0), (197.5, 32.5, 153.0, 360.0)])];
+    data.dimension_exprs.extend(slots.iter().map(|(_, width)| (width.0, ExprValue::new("#w"))));
+    // A line's length changes with them.
+    let bar = data.sketch.add_line(at(0.0, 60.0, -90.0), at(12.0, 60.0, -90.0));
+    let length = data.sketch.add_constraint(noshape_sketch::ConstraintKind::Length { curve: bar, value: mm(12.0) }).unwrap();
+    data.dimension_exprs.insert(length.0, ExprValue::new("#w * 10"));
+    let arcs: Vec<_> = slots.iter().flat_map(|(ids, _)| ids.clone()).collect();
+    let sketch = s.add("sketch", |p| {
+        p.set("sketchPlane", q(Reference::Plane(DatumPlane::Top)));
+        p.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    });
+    let places = |r: &RegenResult| -> Vec<DVec2> {
+        let sk = &r.context.sketches.iter().find(|x| x.feature == sketch).unwrap().sketch;
+        arcs.iter().flat_map(|a| sk.entity(*a).unwrap().point_refs()).map(|p| sk.point(p).unwrap()).collect()
+    };
+    let drawn = places(&s.ok());
+    for w in [0.3, 4.0, 0.8, 1.2] {
+        let i = s.ps.features.iter().position(|f| f.id == var).unwrap();
+        s.ps.features[i].params.set("lengthValue", expr(&format!("{w} mm")));
+        let r = s.ok();
+        let moved = places(&r).iter().zip(&drawn).map(|(a, b)| a.distance(*b)).fold(0.0, f64::max);
+        assert!(moved < 1e-9, "#w = {w}: a path moved by {} mm", moved * 1e3);
+        let long = r.context.sketches.iter().find(|x| x.feature == sketch).and_then(|x| x.sketch.curve(bar)).unwrap().length();
+        assert!(near(long, mm(w) * 10.0, 1e-9), "#w = {w}: the line is {} mm", long * 1e3);
+        let regions = &r.display.sketches.iter().find(|x| x.feature == sketch).unwrap().regions;
+        for turned in [mm(15.0) * 1.5 * PI, mm(15.0) * 0.5 * PI, mm(30.0) * PI + mm(32.5) * 207f64.to_radians()] {
+            let want = turned * mm(w) + PI * mm(w).powi(2) / 4.0;
+            assert!(regions.iter().any(|x| near(x.area, want, want * 1e-5)), "#w = {w}: no slot of {} mm²", want * 1e6);
+        }
+    }
+}
+
 /// A slot saved with both caps outside, round two arcs, one arc or a line, with a circle drawn on its end: it opens as it was
 /// saved, to the curves' order, and the part's sides keep their names.
 #[test]

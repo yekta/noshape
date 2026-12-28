@@ -253,6 +253,12 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     changed.sort();
     changed.dedup();
     let last_solved = sk.clone();
+    if changed.len() > 1
+        && let Some(opts) = sk.slot_widths_options(&changed)
+        && !sk.solve_with(&opts).is_solved()
+    {
+        sk = last_solved.clone();
+    }
     let mut report = match changed.as_slice() {
         [] if held => sk.solve_with(&noshape_sketch::SolveOptions { analyze: !sk.analysis_current(), ..Default::default() }),
         // One new value (a variable, a configuration): placed as live's

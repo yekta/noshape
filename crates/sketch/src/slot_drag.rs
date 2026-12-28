@@ -75,6 +75,25 @@ impl Sketch {
         Some((slot.curves().collect(), path.into_iter().collect()))
     }
 
+    /// Several dimensions with a new value at once (a variable), widths of slots round such paths among them: each path
+    /// stays, as with one. The other dimensions are left out (`unheld`), to be solved after.
+    pub fn slot_widths_options(&self, changed: &[ConstraintId]) -> Option<SolveOptions> {
+        let mut opts = SolveOptions { analyze: false, allow_collapse: true, constructive: true, ..Default::default() };
+        for id in changed {
+            let slot = match self.constraint(*id)?.kind {
+                ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => self.unsized_path_slot_options(curve),
+                _ => None,
+            };
+            let Some((light, still)) = slot else {
+                opts.unheld.push(*id);
+                continue;
+            };
+            opts.light.extend(light);
+            opts.still.extend(still);
+        }
+        (!opts.light.is_empty()).then_some(opts)
+    }
+
     /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.
     pub(crate) fn drag_slotted_path(&mut self, handles: &[(DragHandle, DVec2)]) -> Option<SolveReport> {
         let [(handle, to)] = *handles else { return None };
