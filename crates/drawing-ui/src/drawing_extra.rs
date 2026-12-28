@@ -444,13 +444,7 @@ impl DrawingEditor {
                 (None, None) => crate::actions::request_activate_tab(tab, w, cx),
             }),
             MenuEntry::Separator,
-            MenuEntry::item("Replace...", move |t, _, cx| {
-                t.insert.replace = Some(tab);
-                t.insert.replace_part = Some(replaced.clone());
-                t.insert.chooser = Some(assembly as u8);
-                t.ensure_sources(false, cx);
-                cx.notify();
-            }),
+            MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(tab, Some(replaced.clone()), assembly, cx)),
         ];
         // Live S6: on a configured source's reference row (not on view rows).
         if self.reference_configurable(tab, cx) {
@@ -525,11 +519,7 @@ impl DrawingEditor {
                     // Live 2240: Properties..., Replace..., Switch to BOM, Delete.
                     let mut entries = vec![MenuEntry::item("Properties...", move |t, _, cx| t.open_table_props(id, cx))];
                     if let Some(tab) = source {
-                        entries.push(MenuEntry::item("Replace...", move |t, _, cx| {
-                            t.insert.replace = Some(tab);
-                            t.insert.chooser = Some(1);
-                            cx.notify();
-                        }));
+                        entries.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(tab, None, true, cx)));
                         if is_bom {
                             entries.push(MenuEntry::item("Switch to BOM", move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)));
                         }
@@ -626,11 +616,7 @@ impl DrawingEditor {
                         MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props(id, w, cx)),
                         MenuEntry::item("Replace...", move |t, _, cx| {
                             if let Some((tab, part)) = src.clone() {
-                                t.insert.replace = Some(tab);
-                                t.insert.replace_part = Some(part);
-                                t.insert.chooser = Some(assembly as u8);
-                                t.ensure_sources(false, cx);
-                                cx.notify();
+                                t.open_replace_chooser(tab, Some(part), assembly, cx);
                             }
                         }),
                         MenuEntry::item("Delete", move |t, _, cx| {

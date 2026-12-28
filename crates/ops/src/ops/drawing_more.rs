@@ -121,6 +121,7 @@ pub fn ops() -> Vec<Op> {
                     opt("table", json!({ "type": "integer" }), "A BOM table whose source to replace (instead of `view`)."),
                     req("source", s(), "The new Part Studio or Assembly (tab name or id)."),
                     opt("part", s(), "With `view`: the new part (id or name) of a Part Studio; default the whole Part Studio."),
+                    opt("configuration", json!({ "type": "object" }), "The configuration of `source`: {input name or id: value} (a list input takes its option's name). Default its default, whatever the old views showed."),
                     opt("document", s(), "Other documents: `source` is of this document's file (path), at `version`."),
                     opt("version", s(), "With `document`: its named version (\"V1\")."),
                 ],
@@ -411,7 +412,8 @@ fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut new = if a.get("document").is_some() {
         super::drawing::other_document_source(a)?
     } else {
-        ve::NewSource { tab: source_tab(od, a, "source")?, part: None, pinned: None, config: Default::default() }
+        let tab = source_tab(od, a, "source")?;
+        ve::NewSource { tab, part: None, pinned: None, config: super::source_config_arg(od, tab, a)? }
     };
     let sheet = t.sheet;
     match (a.opt_u64("view")?, a.opt_u64("table")?) {
