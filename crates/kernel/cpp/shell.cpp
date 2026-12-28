@@ -16870,8 +16870,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         if (dbg)
           std::fprintf(stderr, "slabs: the cut lost a wall%s\n", cut_off ? " behind an opening's plane" : ": again in a turned frame");
         cut = false;
-        // (A small turn first: the faces' boxes stay thin. What is lost again to the same volume isn't a ray's chance.)
-        double left = volume_of(cu_out);
+        // (A small turn first: the faces' boxes stay thin. A body that isn't valid is taken where no other frame's is.)
+        const double                                  left = volume_of(cu_out);
+        std::optional<std::pair<TopoDS_Shape, HHist>> spare;
         for (const double turn : {0.01, 0.1, 0.2})
         {
           if (cut_off)
@@ -16894,13 +16895,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           turned.hist->Merge(cu_hist);
           cu_hist = turned.hist;
           cut     = !cut_lost_wall(cu_out, union_, solid, removed, ends, t);
-          const double now = volume_of(cu_out);
           if (dbg)
-            std::fprintf(stderr, "slabs: turned by %g: %.4f mm3, before %.4f%s\n", turn, now * 1e9, left * 1e9, cut ? "" : ", a wall lost");
-          if (cut || std::abs(now - left) < 1e-6 * std::abs(volume_of(union_)))
+            std::fprintf(stderr, "slabs: turned by %g: %.4f mm3, before %.4f%s\n", turn, volume_of(cu_out) * 1e9, left * 1e9, cut ? "" : ", a wall lost");
+          if (cut && !valid_solid(cu_out))
+          {
+            if (!spare)
+              spare.emplace(cu_out, cu_hist);
+            cut = false;
+            continue;
+          }
+          if (cut)
             break;
-          left = now;
         }
+        if (!cut && spare)
+          std::tie(cu_out, cu_hist) = *spare, cut = true;
       }
       if (!cut)
       {
