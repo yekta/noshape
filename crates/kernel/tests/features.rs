@@ -1384,9 +1384,9 @@ fn sew_fill_enclose() {
     assert!(vols.iter().any(|v| close(*v, 24.0, 1e-6)), "{vols:?}");
 }
 
-/// A sheet that bulges 0.1 mm wide through a wall, the bulge ending 3.6 µm below the bottom plane: the sheets meet that
-/// plane twice, 12 µm apart. Enclosed in metres both places are one vertex, and the body is valid but a face of it takes
-/// no mesh.
+/// A sheet that bulges through a wall, the bulge ending just below the bottom plane: the sheets meet that plane twice, 4 to
+/// 24 µm apart. Enclosed in metres both places are one vertex, and the body is valid but a face of it takes no mesh; at ten
+/// times the size those up to 8 µm apart still fail.
 #[test]
 fn sheets_crossing_in_a_small_loop_enclose_bodies_that_mesh() {
     let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
@@ -1397,26 +1397,28 @@ fn sheets_crossing_in_a_small_loop_enclose_bodies_that_mesh() {
     };
     // x = s (k² (z + d)(1 - z / 10) - y²) over y -4 to 4 and z -5 to 25, as a Bézier surface's poles.
     let (s, k, z0, dz) = (0.3, 0.1, -5.0, 30.0);
-    let d = (0.006f64 / k).powi(2);
-    let g = |z: f64| s * k * k * (z + d) * (1.0 - z / 10.0);
-    let slope = |z: f64| s * k * k * (1.0 - (2.0 * z + d) / 10.0);
-    let along = [g(z0), g(z0) + slope(z0) * dz / 3.0, g(z0 + dz) - slope(z0 + dz) * dz / 3.0, g(z0 + dz)];
-    let bulge = [-1.0, 1.0, -1.0].iter().enumerate().flat_map(|(i, a)| (0..4).map(move |j| (i, a, j))).map(|(i, a, j)| mm(a * s * 16.0 + along[j], 4.0 * i as f64 - 4.0, z0 + dz * j as f64 / 3.0)).collect();
-    let wall = [(-6.0, z0), (-6.0, z0 + dz), (6.0, z0), (6.0, z0 + dz)].iter().map(|&(y, z)| mm(0.0, y, z)).collect();
-    let mut shapes = vec![sheet(3, 4, bulge), sheet(2, 2, wall)];
-    for (o, n) in [(DVec3::ZERO, DVec3::Z), (mm(0.0, 0.0, 20.0), DVec3::Z), (mm(0.0, 3.0, 0.0), DVec3::Y), (mm(0.0, -3.0, 0.0), DVec3::Y)] {
-        shapes.push(make_plane_face(&Plane::from_normal(o, n), -0.1, 0.1, -0.1, 0.1).unwrap());
+    for half in [0.002f64, 0.003, 0.004, 0.006, 0.01, 0.012] {
+        let d = (half / k).powi(2);
+        let g = |z: f64| s * k * k * (z + d) * (1.0 - z / 10.0);
+        let slope = |z: f64| s * k * k * (1.0 - (2.0 * z + d) / 10.0);
+        let along = [g(z0), g(z0) + slope(z0) * dz / 3.0, g(z0 + dz) - slope(z0 + dz) * dz / 3.0, g(z0 + dz)];
+        let bulge = [-1.0, 1.0, -1.0].iter().enumerate().flat_map(|(i, a)| (0..4).map(move |j| (i, a, j))).map(|(i, a, j)| mm(a * s * 16.0 + along[j], 4.0 * i as f64 - 4.0, z0 + dz * j as f64 / 3.0)).collect();
+        let wall = [(-6.0, z0), (-6.0, z0 + dz), (6.0, z0), (6.0, z0 + dz)].iter().map(|&(y, z)| mm(0.0, y, z)).collect();
+        let mut shapes = vec![sheet(3, 4, bulge), sheet(2, 2, wall)];
+        for (o, n) in [(DVec3::ZERO, DVec3::Z), (mm(0.0, 0.0, 20.0), DVec3::Z), (mm(0.0, 3.0, 0.0), DVec3::Y), (mm(0.0, -3.0, 0.0), DVec3::Y)] {
+            shapes.push(make_plane_face(&Plane::from_normal(o, n), -0.1, 0.1, -0.1, 0.1).unwrap());
+        }
+        let e = enclose(&shapes).unwrap_or_else(|e| panic!("{half} mm: {e}"));
+        assert!(e.shape.is_valid(), "{half} mm");
+        let mut volume = 0.0;
+        for body in e.shape.solids() {
+            let mesh = tessellate_closed(&body, 5e-6, 0.2).unwrap();
+            let corner = |i: u32| DVec3::from(mesh.positions[i as usize].map(f64::from)) * 1e3;
+            volume += mesh.indices.as_chunks::<3>().0.iter().map(|t| corner(t[0]).dot(corner(t[1]).cross(corner(t[2]))) / 6.0).sum::<f64>();
+        }
+        // 109.218 mm³ between the sheets; the mesh is within 5 µm of 120 mm² of them.
+        assert!((volume - 109.218).abs() < 0.6, "{half} mm: {volume}");
     }
-    let e = enclose(&shapes).unwrap();
-    assert!(e.shape.is_valid());
-    let mut volume = 0.0;
-    for body in e.shape.solids() {
-        let mesh = tessellate_closed(&body, 5e-6, 0.2).unwrap();
-        let corner = |i: u32| DVec3::from(mesh.positions[i as usize].map(f64::from)) * 1e3;
-        volume += mesh.indices.as_chunks::<3>().0.iter().map(|t| corner(t[0]).dot(corner(t[1]).cross(corner(t[2]))) / 6.0).sum::<f64>();
-    }
-    // 109.218 mm³ between the sheets; the mesh is within 5 µm of 120 mm² of them.
-    assert!((volume - 109.218).abs() < 0.6, "{volume}");
 }
 
 #[test]
