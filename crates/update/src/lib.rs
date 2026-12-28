@@ -506,9 +506,16 @@ const MAC_HELPER: &str = r#"#!/bin/sh
 # noshape's update helper (crates/update): once the app has quit, swap the bundle for the new one, then open it with
 # the documents that were open.
 pid="$1" bundle="$2" new="$3" list="$4"
-log() { [ -n "$NOSHAPE_UPDATE_LOG" ] && echo "helper: $*" >> "$NOSHAPE_UPDATE_LOG"; }
+dir="$(dirname "$0")"
+log() {
+  echo "$(date +%Y-%m-%dT%H:%M:%S%z) helper: $*" >> "$dir/update-helper.log"
+  [ -z "$NOSHAPE_UPDATE_LOG" ] || echo "helper: $*" >> "$NOSHAPE_UPDATE_LOG"
+}
 # Until it has ended (a zombie its parent hasn't reaped yet counts as ended).
 while kill -0 "$pid" 2>/dev/null && ! ps -o stat= -p "$pid" | grep -q Z; do sleep 0.2; done
+# Other copies running from the bundle (a coding agent's `noshape mcp`, a terminal's `noshape`): closed once the new
+# one is in place, so the agents start that one when they need it.
+others="$(/usr/sbin/lsof -a -d txt -t "$bundle/Contents/MacOS/noshape" 2>/dev/null)"
 old="$bundle.old.$$"
 if mv "$bundle" "$old" 2>/dev/null && mv "$new" "$bundle" 2>/dev/null; then
   rm -rf "$old"
@@ -518,6 +525,9 @@ else
   /usr/bin/osascript -e "do shell script \"rm -rf '$old' && mv '$bundle' '$old' && mv '$new' '$bundle' && rm -rf '$old'\" with administrator privileges" || { log "swap failed"; open -n "$bundle" --args --update-failed "The update was not installed: noshape could not be replaced in its folder (the password prompt was declined or failed). Restart from the update card to try again." --reopen "$list"; exit 1; }
 fi
 log "swapped $bundle"
+for p in $others; do
+  case "$(ps -o comm= -p "$p")" in noshape | */noshape) kill "$p" 2>/dev/null && log "closing $bundle ($p)" ;; esac
+done
 if [ -n "$NOSHAPE_UPDATE_LOG" ]; then
   open -n "$bundle" --env "NOSHAPE_UPDATE_LOG=$NOSHAPE_UPDATE_LOG" --args --reopen "$list"
 else
@@ -529,16 +539,25 @@ const LINUX_HELPER: &str = r#"#!/bin/sh
 # noshape's update helper (crates/update): once the app has quit, put the new binary in place (or install the new
 # .deb), then start it with the documents that were open.
 pid="$1" mode="$2" bin="$3" new="$4" list="$5"
-log() { [ -n "$NOSHAPE_UPDATE_LOG" ] && echo "helper: $*" >> "$NOSHAPE_UPDATE_LOG"; }
+dir="$(dirname "$0")"
+log() {
+  echo "$(date +%Y-%m-%dT%H:%M:%S%z) helper: $*" >> "$dir/update-helper.log"
+  [ -z "$NOSHAPE_UPDATE_LOG" ] || echo "helper: $*" >> "$NOSHAPE_UPDATE_LOG"
+}
 # Until it has ended (a zombie its parent hasn't reaped yet counts as ended).
 while kill -0 "$pid" 2>/dev/null && ! ps -o stat= -p "$pid" | grep -q Z; do sleep 0.2; done
 if [ "$mode" = deb ]; then
-  pkexec apt-get install -y "$new" || { log "pkexec apt-get failed"; env -u NOSHAPE_UPDATE_AUTORESTART setsid "$bin" --update-failed "The update was not installed: the package install was declined or failed. Restart from the update card to try again." --reopen "$list" > /dev/null 2>&1 < /dev/null & exit 1; }
+  pkexec apt-get install -y "$new" > "$dir/update-install.log" 2>&1 || { log "pkexec apt-get failed"; env -u NOSHAPE_UPDATE_AUTORESTART setsid "$bin" --update-failed "The update was not installed: the package install was declined or failed. Restart from the update card to try again." --reopen "$list" > /dev/null 2>&1 < /dev/null & exit 1; }
 elif ! { cp "$new/noshape" "$bin.new" 2>/dev/null && chmod 755 "$bin.new" && mv -f "$bin.new" "$bin"; }; then
   rm -f "$bin.new"
   pkexec install -m 755 "$new/noshape" "$bin" || { log "install failed"; env -u NOSHAPE_UPDATE_AUTORESTART setsid "$bin" --update-failed "The update was not installed: noshape could not be replaced (the password prompt was declined or failed). Restart from the update card to try again." --reopen "$list" > /dev/null 2>&1 < /dev/null & exit 1; }
 fi
 log "swapped $bin"
+# Other copies still running the replaced file (a coding agent's `noshape mcp`, a terminal's `noshape`) are closed; the
+# agents start the new one when they need it.
+for p in $(ls -l /proc/[0-9]*/exe 2>/dev/null | grep -F -- " -> $bin (deleted)" | sed 's|^.* /proc/\([0-9]*\)/exe .*$|\1|'); do
+  kill "$p" 2>/dev/null && log "closing $bin ($p)"
+done
 env -u NOSHAPE_UPDATE_AUTORESTART setsid "$bin" --reopen "$list" > /dev/null 2>&1 < /dev/null &
 "#;
 
@@ -635,4 +654,39 @@ pub fn apply(staged: &Staged, list: &Path, pid: u32) -> Result<(), String> {
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut c, 0);
     c.spawn().map(|_| ()).map_err(|e| format!("starting the update helper: {e}"))
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::*;
+
+    /// The macOS helper with a stand-in for `open`: the bundle is swapped, the copy still running from the old one is
+    /// closed, and the log lies beside the download.
+    #[test]
+    fn the_mac_helper_swaps_the_bundle_and_closes_the_other_copies() {
+        let home = std::env::temp_dir().canonicalize().unwrap().join(format!("noshape-mac-helper-{}", std::process::id()));
+        let (bundle, new, stub, cache) = (home.join("noshape.app"), home.join("cache/noshape.app"), home.join("stub"), home.join("cache"));
+        let exe = Path::new("Contents/MacOS/noshape");
+        for dir in [bundle.join("Contents/MacOS"), new.join("Contents/MacOS"), stub.clone()] {
+            std::fs::create_dir_all(dir).unwrap();
+        }
+        std::fs::copy("/bin/sh", bundle.join(exe)).unwrap();
+        std::fs::write(new.join(exe), "new").unwrap();
+        let open = stub.join("open");
+        std::fs::write(&open, format!("#!/bin/sh\necho \"$*\" > '{}'\n", home.join("opened").display())).unwrap();
+        std::fs::set_permissions(&open, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        std::fs::write(cache.join("update-helper.sh"), MAC_HELPER).unwrap();
+        let mut mcp = Command::new(bundle.join(exe)).args(["-c", "read line"]).stdin(Stdio::piped()).spawn().unwrap();
+        let mut app = Command::new("/usr/bin/true").spawn().unwrap();
+        let path = format!("{}:/usr/bin:/bin:/usr/sbin", stub.display());
+        let done = Command::new("/bin/sh").arg(cache.join("update-helper.sh")).arg(app.id().to_string()).arg(&bundle).arg(&new).arg(home.join("reopen.json")).env("PATH", path).status().unwrap();
+        app.wait().unwrap();
+        assert!(done.success());
+        assert_eq!(std::fs::read_to_string(bundle.join(exe)).unwrap(), "new");
+        let log = std::fs::read_to_string(cache.join("update-helper.log")).unwrap();
+        assert!(log.contains("helper: swapped") && log.contains(&format!("({})", mcp.id())), "{log}");
+        assert!(!mcp.wait().unwrap().success());
+        assert!(std::fs::read_to_string(home.join("opened")).unwrap().contains("--reopen"));
+        std::fs::remove_dir_all(home).unwrap();
+    }
 }
