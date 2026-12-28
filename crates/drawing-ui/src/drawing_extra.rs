@@ -447,9 +447,10 @@ impl DrawingEditor {
             MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(tab, Some(replaced.clone()), assembly, cx)),
         ];
         // Live S6: on a configured source's reference row (not on view rows).
-        if self.reference_configurable(tab, cx) {
+        let version = pin.map(|p| p.id.clone());
+        if self.reference_configurable(tab, version.as_deref(), cx) {
             let part = part.clone();
-            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_change_config(tab, part.clone(), w, cx)));
+            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_change_config(tab, part.clone(), version.clone(), w, cx)));
         }
         // A version, another document's (live 2303) or this one's (live2 drw-ref-unpin-view-reference: after a
         // Selective update to V1): Pin reference (Unpin reference once pinned), Update linked document... (the
@@ -993,7 +994,7 @@ impl DrawingEditor {
                     }
                     // A configured source's selection (its views' configuration).
                     let config = match (src.as_ref(), vs.first().and_then(|v| noshape_model::drawing::views::view_source(s, v.id))) {
-                        (Some((tab, _)), Some((sk, _))) if self.reference_configurable(*tab, cx) => self.config_selection(*tab, &sk.config, cx),
+                        (Some((tab, _)), Some((sk, _))) if self.reference_configurable(*tab, sk.version.as_deref(), cx) => self.config_selection(*tab, sk.version.as_deref(), &sk.config, cx),
                         _ => Vec::new(),
                     };
                     if self.sheets_ref_hover.as_deref() == Some(key.as_str()) {

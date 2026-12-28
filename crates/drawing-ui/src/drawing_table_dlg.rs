@@ -453,7 +453,7 @@ impl DrawingEditor {
             .filter(|_| d.kind == TableTool::CutList)
             .and_then(|id| self.current_sheet().table(id))
             .and_then(|t| views::table_source(self.current_sheet(), t))
-            .map(|k| self.config_summary(k.tab, &k.config, cx))
+            .map(|k| self.config_summary(k.tab, k.version.as_deref(), &k.config, cx))
             .filter(|s| !s.is_empty());
         type Set = std::rc::Rc<dyn Fn(&mut TableDlg)>;
         let select = |id: &'static str, label: String, w: f32, items: Vec<(String, bool, Set)>| {
