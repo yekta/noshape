@@ -816,11 +816,16 @@ impl Sketch {
 
     /// Turns the folded cap of a slot saved before 2026-12-29 outwards: over a chain with an arc in it the Slot tool built
     /// its end cap as the inner half circle. Only a cap as that tool left it: centred on an end of the chain itself, both
-    /// its ends on the two offsets of the chain's last curve, EQUAL to the other cap both ways.
+    /// its ends on the two offsets of the chain's last curve, EQUAL to the other cap twice (the second one from the cap
+    /// that has the width).
     fn unfold_slot_caps(&mut self) {
-        let equals: std::collections::HashSet<(EntityId, EntityId)> =
-            self.constraints.values().filter_map(|c| if let ConstraintKind::Equal { a, b } = c.kind { Some((a, b)) } else { None }).collect();
-        let pairs: Vec<(EntityId, EntityId)> = equals.iter().copied().filter(|(a, b)| a < b && equals.contains(&(*b, *a))).collect();
+        let mut equals: std::collections::BTreeMap<(EntityId, EntityId), usize> = Default::default();
+        for c in self.constraints.values() {
+            if let ConstraintKind::Equal { a, b } = c.kind {
+                *equals.entry((a.min(b), a.max(b))).or_default() += 1;
+            }
+        }
+        let pairs: Vec<(EntityId, EntityId)> = equals.into_iter().filter(|(_, times)| *times > 1).map(|(pair, _)| pair).collect();
         for (a, b) in pairs {
             let (Some(fa), Some(fb)) = (self.slot_cap_folds_in(a), self.slot_cap_folds_in(b)) else { continue };
             for cap in [(a, fa), (b, fb)].into_iter().filter(|x| x.1).map(|x| x.0) {

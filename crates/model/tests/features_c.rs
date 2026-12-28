@@ -2656,7 +2656,7 @@ fn a_saved_slot_with_its_caps_outside_opens_as_it_was() {
 #[test]
 fn a_saved_slot_with_a_folded_cap_opens_with_its_part() {
     use noshape_sketch::{ConstraintKind, EntityId, EntityKind, Geometry, Sketch};
-    for circle in [true, false] {
+    for (circle, width_on_end) in [(true, true), (false, true), (true, false), (false, false)] {
         let mut sk = Sketch::new();
         let (lower, upper, length) = two_arc_path(&mut sk);
         let sides = [0.4, -0.4].map(|d| {
@@ -2679,8 +2679,9 @@ fn a_saved_slot_with_a_folded_cap_opens_with_its_part() {
         let (a, b) = (ends(&sk, sides[0][1]).1, ends(&sk, sides[1][1]).1);
         let end_cap = sk.add_arc_between(end, a, b).unwrap();
         sk.add_constraint(ConstraintKind::Equal { a: start_cap, b: end_cap }).unwrap();
-        sk.add_constraint(ConstraintKind::Equal { a: end_cap, b: start_cap }).unwrap();
-        sk.add_constraint(ConstraintKind::Diameter { curve: end_cap, value: mm(0.8) }).unwrap();
+        let (wide, other) = if width_on_end { (end_cap, start_cap) } else { (start_cap, end_cap) };
+        sk.add_constraint(ConstraintKind::Equal { a: wide, b: other }).unwrap();
+        sk.add_constraint(ConstraintKind::Diameter { curve: wide, value: mm(0.8) }).unwrap();
         if circle {
             let disc = sk.add_circle(sk.point(end).unwrap(), mm(0.4));
             let centre = sk.entity(disc).unwrap().center().unwrap();
