@@ -853,3 +853,6 @@ holds the change that made it so.
 - 2026-12-28 07:57 (lead) **The drawing dialogs get the same switch as every other dialog in the New look** (54 tick boxes; one component per thing). What a click, a key and the label's click do stays as it is; Classic keeps its tick boxes.
 - 2026-12-28 07:57 (lead) **A drawing fault is fixed in Classic too** (angular rounds under an open dialog, 12-28 07:40): "Classic stays as in v0.4.111" is about colours, sizes and shapes, not faults.
 - 2026-12-28 07:57 (lead) **Part positions in assembly recordings** are scored at 0.01 mm and 0.01° for parts at rest, at 0.5 mm and about 0.1° during a drag. Where the view differs from live's, the view is the miss, not each part.
+- 2026-12-28 09:55 (lead) crash957's 1 mm fillet on the face (26.0039, 9.0303, -6.9026) may take 0.34 s longer to fail than in v0.4.118
+  (0.25 to 0.59 s; v0.4.120: 1.07 s): the work limit stays at 3 times the largest fillet that works. It holds for this face only; the
+  0.3 s limit stays for everything else. A lower limit only after the step counts of all parity documents.
