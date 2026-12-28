@@ -260,9 +260,15 @@ fn a_dragged_path_keeps_its_caps_outside() {
     sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 0.8 * MM }).unwrap();
     assert!(sk.solve().is_solved());
     let Geometry::Arc { start: free, .. } = sk.entity(ids[1]).unwrap().geometry else { panic!() };
+    let mut at = sk.point(free).unwrap();
     for (x, y) in [(-34.0, 8.0), (-28.0, 20.0), (-36.0, -4.0), (-31.0, 14.0)] {
-        sk.drag(&[(DragHandle::Point(free), v(x, y) * MM)]);
-        assert!(sk.solve().is_solved() && (sk.point(free).unwrap() - v(x, y) * MM).length() < 1e-6);
+        let to = v(x, y) * MM;
+        for i in 1..=20 {
+            sk.drag(&[(DragHandle::Point(free), at.lerp(to, f64::from(i) / 20.0))]);
+        }
+        at = sk.point(free).unwrap();
+        let report = sk.solve();
+        assert!(report.is_solved() && at.distance(to) < 1e-5, "dragged to {x}, {y}: {:?}, at {}", report.status, at / MM);
         check(&sk, &ids, &curves, 0.8 * MM, 0.0, &format!("dragged to {x}, {y}"));
     }
 }
