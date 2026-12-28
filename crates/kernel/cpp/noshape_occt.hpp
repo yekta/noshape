@@ -1064,6 +1064,8 @@ uint64_t                 last_section_work();
 uint64_t                 volume_integrals();
 void                     note_volume_integral();
 uint64_t                 face_integrals();
+// The faces whose volume moments are kept, taken about a point within `within` of (x, y, z) (tests).
+size_t                   kept_moments_about(double x, double y, double z, double within);
 double                   set_blend_budget(double seconds);
 PropsF                   props_volume_precise(const OcShape& s);
 P3                       props_volume_centre_estimate(const OcShape& s);

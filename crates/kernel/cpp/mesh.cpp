@@ -1370,9 +1370,6 @@ struct MeshSet
   size_t kept = 0;
 };
 
-// Cache keys by TShape: how many of the sets' keys hold each face or edge.
-using KeyCounts = std::unordered_map<const Standard_Transient*, int>;
-
 template <class Map>
 void count_keys(const Map& map, KeyCounts& held)
 {
@@ -1382,9 +1379,9 @@ void count_keys(const Map& map, KeyCounts& held)
 
 // The faces or edges only cache keys hold (a closed document's, an edit's replaced ones: no shape can meet them
 // again), decided before any goes (each one dropped frees its others).
-std::unordered_set<const Standard_Transient*> only_held(const KeyCounts& held)
+DeadShapes only_held(const KeyCounts& held)
 {
-  std::unordered_set<const Standard_Transient*> dead;
+  DeadShapes dead;
   for (const auto& [t, n] : held)
     if (t->GetRefCount() == n)
       dead.insert(t);
@@ -1393,7 +1390,7 @@ std::unordered_set<const Standard_Transient*> only_held(const KeyCounts& held)
 
 // The entries of `map` keyed by `dead` shapes go; their nodes (`nodes` of a value) summed.
 template <class Map, class Nodes>
-size_t drop_keys(Map& map, const std::unordered_set<const Standard_Transient*>& dead, Nodes nodes)
+size_t drop_keys(Map& map, const DeadShapes& dead, Nodes nodes)
 {
   std::vector<TopoDS_Shape> keys;
   for (typename Map::Iterator it(map); it.More(); it.Next())
@@ -1408,21 +1405,21 @@ size_t drop_keys(Map& map, const std::unordered_set<const Standard_Transient*>& 
   return n;
 }
 
-// The sets' faces and edges no shape refers to any more, dropped once `m`'s faces have doubled since the last time
-// (lead 11-16: each open of a 30-feature part kept its ~2 MB of faces and meshes here until the app quit). A face is
-// a key in each set that meshed it (the display's deflections and a thumbnail's): all sets are looked at together.
-void drop_unreferenced(std::deque<MeshSet>& sets, MeshSet& m)
+// The sets' faces and edges no shape refers to any more, dropped (the mesh lock held). A face is a key in each set
+// that meshed it (the display's deflections and a thumbnail's) and in the kept volume moments: all are looked at
+// together.
+void drop_unheld(std::deque<MeshSet>& sets)
 {
-  const size_t n = (size_t)(m.faces.Extent() + m.rust.Extent());
-  if (n <= std::max<size_t>(256, 2 * m.kept))
-    return;
-  KeyCounts faces;
+  const std::lock_guard<std::mutex> moments(kept_moments_mutex());
+  KeyCounts                         faces;
+  count_kept_faces(faces);
   for (const MeshSet& s : sets)
   {
     count_keys(s.faces, faces);
     count_keys(s.rust, faces);
   }
-  const auto dead_faces = only_held(faces);
+  const DeadShapes dead_faces = only_held(faces);
+  drop_kept_moments(dead_faces);
   for (MeshSet& s : sets)
   {
     const size_t gone = drop_keys(s.faces, dead_faces, [](const occ::handle<Poly_Triangulation>& t) { return t.IsNull() ? (size_t)0 : (size_t)t->NbNodes(); }) +
@@ -1432,13 +1429,25 @@ void drop_unreferenced(std::deque<MeshSet>& sets, MeshSet& m)
   }
   // (After the faces: their edges are free of them now.)
   KeyCounts edges;
+  count_kept_edges(edges);
   for (const MeshSet& s : sets)
     for (const auto& e : s.edges.maps)
       count_keys(e, edges);
-  const auto dead_edges = only_held(edges);
+  const DeadShapes dead_edges = only_held(edges);
+  drop_kept_moments(dead_edges);
   for (MeshSet& s : sets)
     for (auto& e : s.edges.maps)
       drop_keys(e, dead_edges, [](const EdgeCache::Poly&) { return (size_t)0; });
+}
+
+// The same once `m`'s faces have doubled since the last time (lead 11-16: each open of a 30-feature part kept its
+// ~2 MB of faces and meshes here until the app quit).
+void drop_unreferenced(std::deque<MeshSet>& sets, MeshSet& m)
+{
+  const size_t n = (size_t)(m.faces.Extent() + m.rust.Extent());
+  if (n <= std::max<size_t>(256, 2 * m.kept))
+    return;
+  drop_unheld(sets);
   if (std::getenv("NOSHAPE_MESH_DEBUG"))
     std::fprintf(stderr, "mesh cache: %zu faces, %zu kept\n", n, m.kept);
 }
@@ -1472,6 +1481,14 @@ MeshSet* mesh_set(double lin, double ang)
   return &sets.front();
 }
 } // namespace
+
+void drop_unheld_shapes()
+{
+  const LockedSection                 locked;
+  std::unique_lock<std::shared_mutex> lock(mesh_mutex(), std::try_to_lock);
+  if (lock.owns_lock())
+    drop_unheld(mesh_sets());
+}
 
 size_t mesh_cache_faces(double lin, double ang)
 {

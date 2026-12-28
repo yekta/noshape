@@ -1040,6 +1040,58 @@ fn an_inside_out_result_of_a_cut_or_a_split_is_found() {
     assert_eq!(found[0], 0);
 }
 
+/// `solid` with a record of its B-rep text changed: the first after `mark` for which `change` gives a new one.
+fn with_record(solid: &Shape, mark: &str, change: impl Fn(&str) -> Option<String>) -> Option<Shape> {
+    let text = String::from_utf8(solid.to_brep_bytes().unwrap()).unwrap();
+    let start = text.find("TShapes").unwrap();
+    text[start..].match_indices(mark).map(|(i, _)| start + i + mark.len()).find_map(|from| {
+        let to = from + text[from..].find('*')?;
+        Some(Shape::from_brep_bytes(format!("{}{}{}", &text[..from], change(&text[from..to])?, &text[to..]).as_bytes()).unwrap())
+    })
+}
+
+/// A ball inside out is found to be with a face without edges (OCCT integrates such a face whole), whose box-shaped
+/// void alone would read as the right way out.
+#[test]
+fn a_ball_without_edges_is_found_inside_out() {
+    let half = DVec3::splat(0.003);
+    let ball = make_sphere(&Plane::xy(), 0.01, 2.0 * PI).unwrap();
+    let hollow = cut(&ball, &make_box_corners(-half, half).unwrap()).unwrap().shape.solids().remove(0);
+    assert_eq!((hollow.shells().len(), hollow.faces().len()), (2, 7));
+    // The ball's is the face on the one sphere among the surfaces ("4 …"): its wires go.
+    let text = String::from_utf8(hollow.to_brep_bytes().unwrap()).unwrap();
+    let surfaces = &text[text.find("\nSurfaces").unwrap() + 1..];
+    let sphere = surfaces.lines().skip(1).position(|l| l.starts_with("4 ")).unwrap() + 1;
+    let bare = with_record(&hollow, "\nFa\n", |face| {
+        let (head, _) = face.trim_end().rsplit_once('\n')?;
+        (head.split_whitespace().nth(2)? == sphere.to_string()).then(|| format!("{head}\n"))
+    })
+    .unwrap();
+    assert_eq!(bare.faces().len(), 7);
+    assert_eq!(bare.faces().iter().filter(|f| f.edges().is_empty()).count(), 1);
+    assert!(!bare.has_inside_out_solid());
+    assert!(bare.reversed().unwrap().has_inside_out_solid());
+}
+
+/// Faces inside a solid that bound nothing don't count for its way out: a ball inside out in a larger, internal one.
+#[test]
+fn internal_faces_dont_hide_an_inside_out_ball() {
+    let ball = |r: f64| make_sphere(&Plane::xy(), r, 2.0 * PI).unwrap();
+    let hollow = cut(&ball(0.02), &ball(0.01)).unwrap().shape.solids().remove(0);
+    let internal = |shell: usize| {
+        with_record(&hollow, "\nSo\n", |solid| {
+            let (head, refs) = solid.trim_end().rsplit_once('\n')?;
+            let mut refs: Vec<String> = refs.split_whitespace().map(str::to_owned).collect();
+            refs[2 * shell].replace_range(..1, "i");
+            Some(format!("{head}\n{} ", refs.join(" ")))
+        })
+        .unwrap()
+    };
+    let found = [internal(0), internal(1)].map(|s| (s.faces().len(), s.has_inside_out_solid()));
+    println!("{found:?}");
+    assert!(found == [(2, true), (2, false)] || found == [(2, false), (2, true)], "{found:?}: the small ball alone is inside out");
+}
+
 /// After a small cut only the faces it changed or made are integrated for the body's volume, which is the one all of
 /// its faces give.
 #[test]

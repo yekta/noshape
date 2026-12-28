@@ -78,6 +78,7 @@ extern "C" char etext;
 #include <Geom_SurfaceOfLinearExtrusion.hxx>
 #include <Geom_SurfaceOfRevolution.hxx>
 #include <Geom_ElementarySurface.hxx>
+#include <Geom_SweptSurface.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
 #include <Geom_ToroidalSurface.hxx>
 #include <Geom_CylindricalSurface.hxx>
@@ -2609,7 +2610,8 @@ void for_each_face(size_t n, size_t slow, const std::function<void(size_t)>& wor
 }
 
 // What a face's integral reads: its surface, its edges, their curves on it and in space, and the curves' ranges. A
-// builder that changes a face in place (UpdateFace, UpdateEdge) puts other ones there.
+// builder that changes a face in place (UpdateFace, UpdateEdge) puts other ones there; one that changes the surface
+// itself moves its frame or bounds, or swaps what it's swept or offset from.
 struct FaceGeometry
 {
   std::vector<occ::handle<Standard_Transient>> curves; // the surface first
@@ -2620,7 +2622,8 @@ struct FaceGeometry
   {
     TopLoc_Location at;
     curves.push_back(BRep_Tool::Surface(f, at));
-    note(at);
+    note(at.Transformation());
+    note_made_from(occ::down_cast<Geom_Surface>(curves.front()));
     numbers.push_back(BRep_Tool::NaturalRestriction(f));
     for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
     {
@@ -2634,7 +2637,7 @@ struct FaceGeometry
         if (c->IsCurve3D())
         {
           curves.push_back(c->Curve3D());
-          note(c->Location());
+          note(c->Location().Transformation());
         }
         else if (c->IsCurveOnSurface(occ::down_cast<Geom_Surface>(curves.front()), on))
         {
@@ -2650,12 +2653,38 @@ struct FaceGeometry
     }
   }
 
-  void note(const TopLoc_Location& at)
+  void note(const gp_Trsf& t)
   {
-    const gp_Trsf t = at.Transformation();
     for (int i = 1; i <= 3; ++i)
       for (int j = 1; j <= 4; ++j)
         numbers.push_back(t.Value(i, j));
+  }
+
+  void note_made_from(const occ::handle<Geom_Surface>& s)
+  {
+    if (s.IsNull())
+      return;
+    double b[4];
+    s->Bounds(b[0], b[1], b[2], b[3]);
+    numbers.insert(numbers.end(), b, b + 4);
+    if (const auto e = occ::down_cast<Geom_ElementarySurface>(s); !e.IsNull())
+    {
+      gp_Trsf t;
+      t.SetTransformation(e->Position());
+      note(t);
+    }
+    else if (const auto w = occ::down_cast<Geom_SweptSurface>(s); !w.IsNull())
+      curves.push_back(w->BasisCurve());
+    else if (const auto o = occ::down_cast<Geom_OffsetSurface>(s); !o.IsNull())
+      note_basis(o->BasisSurface());
+    else if (const auto r = occ::down_cast<Geom_RectangularTrimmedSurface>(s); !r.IsNull())
+      note_basis(r->BasisSurface());
+  }
+
+  void note_basis(const occ::handle<Geom_Surface>& s)
+  {
+    curves.push_back(s);
+    note_made_from(s);
   }
 
   bool operator==(const FaceGeometry& b) const
@@ -2666,7 +2695,8 @@ struct FaceGeometry
 };
 
 // Faces' volume moments kept with the centre they were taken about and what they were taken from: after a small cut
-// only the faces it changed are integrated again. Faces nothing else holds any more leave at the next body's.
+// only the faces it changed are integrated again. Faces nothing else holds any more leave with their display meshes
+// (`drop_unheld_shapes`), looked for when the faces kept have doubled.
 struct KeptMoments
 {
   struct Kept
@@ -2678,15 +2708,12 @@ struct KeptMoments
   static constexpr int most = 50000;
   std::mutex lock;
   NCollection_DataMap<TopoDS_Shape, Kept> faces;
+  int after = 0; // faces left by the last drop
 
-  void drop_unused()
+  bool crowded(int more)
   {
-    std::vector<TopoDS_Shape> gone;
-    for (NCollection_DataMap<TopoDS_Shape, Kept>::Iterator it(faces); it.More(); it.Next())
-      if (it.Key().TShape()->GetRefCount() == 1)
-        gone.push_back(it.Key());
-    for (const TopoDS_Shape& f : gone)
-      faces.UnBind(f);
+    const std::lock_guard<std::mutex> locked(lock);
+    return faces.Extent() + more > std::min<int>(most, std::max(256, 2 * after));
   }
 };
 
@@ -2705,11 +2732,15 @@ std::vector<Moments> each_moments(const std::vector<TopoDS_Face>& fs, bool volum
   const bool           keep = volume && !t_props_coarse && fs.size() <= (size_t)KeptMoments::most / 2;
   std::vector<size_t>  open;
   KeptMoments&         kept = kept_moments();
+  std::vector<FaceGeometry> now;
   if (keep)
   {
+    now.reserve(fs.size());
+    for (const TopoDS_Face& f : fs)
+      now.emplace_back(f);
     const std::lock_guard<std::mutex> locked(kept.lock);
     for (size_t i = 0; i < fs.size(); ++i)
-      if (const KeptMoments::Kept* k = kept.faces.Seek(fs[i]); k != nullptr && k->o.X() == o.X() && k->o.Y() == o.Y() && k->o.Z() == o.Z() && k->of == FaceGeometry(fs[i]))
+      if (const KeptMoments::Kept* k = kept.faces.Seek(fs[i]); k != nullptr && k->o.X() == o.X() && k->o.Y() == o.Y() && k->o.Z() == o.Z() && k->of == now[i])
         each[i] = k->m;
       else
         open.push_back(i);
@@ -2721,12 +2752,16 @@ std::vector<Moments> each_moments(const std::vector<TopoDS_Face>& fs, bool volum
   for_each_face(open.size(), open.size(), [&](size_t k) { each[open[k]] = face_moments(fs[open[k]], volume, o); });
   if (keep && !open.empty())
   {
+    if (kept.crowded((int)open.size()))
+      drop_unheld_shapes();
     const std::lock_guard<std::mutex> locked(kept.lock);
-    kept.drop_unused();
     if (kept.faces.Extent() + (int)open.size() > KeptMoments::most)
+    {
       kept.faces.Clear();
+      kept.after = 0;
+    }
     for (size_t i : open)
-      kept.faces.Bind(fs[i], {o, FaceGeometry(fs[i]), each[i]});
+      kept.faces.Bind(fs[i], {o, std::move(now[i]), each[i]});
   }
   return each;
 }
@@ -2809,6 +2844,44 @@ static thread_local uint64_t t_volume_integrals = 0;
 uint64_t volume_integrals() { return t_volume_integrals; }
 void note_volume_integral() { ++t_volume_integrals; }
 uint64_t face_integrals() { return t_face_integrals; }
+
+std::mutex& kept_moments_mutex() { return kept_moments().lock; }
+
+void count_kept_faces(KeyCounts& held)
+{
+  for (NCollection_DataMap<TopoDS_Shape, KeptMoments::Kept>::Iterator it(kept_moments().faces); it.More(); it.Next())
+    ++held[it.Key().TShape().get()];
+}
+
+void count_kept_edges(KeyCounts& held)
+{
+  for (NCollection_DataMap<TopoDS_Shape, KeptMoments::Kept>::Iterator it(kept_moments().faces); it.More(); it.Next())
+    for (const TopoDS_Shape& e : it.Value().of.edges)
+      ++held[e.TShape().get()];
+}
+
+void drop_kept_moments(const DeadShapes& dead)
+{
+  KeptMoments&              kept = kept_moments();
+  std::vector<TopoDS_Shape> gone;
+  const auto                is_dead = [&](const TopoDS_Shape& s) { return dead.count(s.TShape().get()) != 0; };
+  for (NCollection_DataMap<TopoDS_Shape, KeptMoments::Kept>::Iterator it(kept.faces); it.More(); it.Next())
+    if (is_dead(it.Key()) || std::any_of(it.Value().of.edges.begin(), it.Value().of.edges.end(), is_dead))
+      gone.push_back(it.Key());
+  for (const TopoDS_Shape& f : gone)
+    kept.faces.UnBind(f);
+  kept.after = kept.faces.Extent();
+}
+
+size_t kept_moments_about(double x, double y, double z, double within)
+{
+  KeptMoments&                      kept = kept_moments();
+  const std::lock_guard<std::mutex> locked(kept.lock);
+  size_t                            n = 0;
+  for (NCollection_DataMap<TopoDS_Shape, KeptMoments::Kept>::Iterator it(kept.faces); it.More(); it.Next())
+    n += (it.Value().o - gp_XYZ(x, y, z)).Modulus() <= within;
+  return n;
+}
 
 GProp_GProps volume_props(const TopoDS_Shape& s)
 {
