@@ -170,32 +170,118 @@ fn basis_derivs_n<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize, nd:
     ders
 }
 
-/// [`basis_derivs_n`] with the first derivatives alone, to the bit: a mesh takes them at every node, side and triangle.
-fn basis_slopes<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize) -> [[f64; N]; 2] {
-    let (mut n, mut d) = ([0.0; N], [0.0; N]);
-    let (mut left, mut right) = ([0.0; N], [0.0; N]);
-    n[0] = 1.0;
-    for j in 1..=p {
-        left[j] = t - knots[s + 1 - j];
-        right[j] = knots[s + j] - t;
-        let mut saved = 0.0;
-        for r in 0..j {
-            let wide = right[r + 1] + left[j - r];
-            if j == p {
-                let part = n[r] * (1.0 / wide);
-                d[r] -= part;
-                d[r + 1] = part;
-            }
-            let tmp = n[r] / wide;
-            n[r] = saved + right[r + 1] * tmp;
-            saved = left[j - r] * tmp;
+/// One direction of a surface for [`FirstDerivs`]: of each knot span what its basis functions divide by (one over the
+/// knots' distances, in the order they are used).
+struct Along<'a> {
+    knots: &'a [f64],
+    degree: usize,
+    n: usize,
+    parts: Vec<f64>,
+}
+
+impl<'a> Along<'a> {
+    fn new(knots: &'a [f64], degree: usize, n: usize) -> Along<'a> {
+        let parts = (degree..n).flat_map(|s| (1..=degree).flat_map(move |j| (0..j).map(move |r| 1.0 / (knots[s + r + 1] - knots[s + r + 1 - j])))).collect();
+        Along { knots, degree, n, parts }
+    }
+
+    /// The first pole at `t`, and its basis functions with their slopes ([`basis_derivs_n`]'s first two rows, in pairs).
+    fn at<const N: usize>(&self, t: f64) -> (usize, [[f64; 2]; N]) {
+        // (Lines, quadrics and cubics in a row without loops.)
+        match self.degree {
+            1 => self.at_degree(1, t),
+            2 => self.at_degree(2, t),
+            3 => self.at_degree(3, t),
+            p => self.at_degree(p, t),
         }
-        n[j] = saved;
     }
-    for v in &mut d[..=p] {
-        *v *= p as f64;
+
+    #[inline(always)]
+    fn at_degree<const N: usize>(&self, p: usize, t: f64) -> (usize, [[f64; 2]; N]) {
+        let s = span(self.knots, p, self.n, t);
+        let each = p * (p + 1) / 2;
+        let parts = &self.parts[(s - p) * each..][..each];
+        let knots = &self.knots[s + 1 - p..][..2 * p];
+        let mut n = [[0.0; 2]; N];
+        let (mut left, mut right) = ([0.0; N], [0.0; N]);
+        n[0][0] = 1.0;
+        let mut k = 0;
+        for j in 1..=p {
+            left[j] = t - knots[p - j];
+            right[j] = knots[p + j - 1] - t;
+            let mut saved = 0.0;
+            for r in 0..j {
+                let part = n[r][0] * parts[k];
+                k += 1;
+                if j == p {
+                    n[r][1] -= p as f64 * part;
+                    n[r + 1][1] = p as f64 * part;
+                }
+                n[r][0] = saved + right[r + 1] * part;
+                saved = left[j - r] * part;
+            }
+            n[j][0] = saved;
+        }
+        (s - p, n)
     }
-    [n, d]
+}
+
+/// A surface's points and first derivatives, for a mesh, which takes them at every node, side and triangle.
+pub struct FirstDerivs<'a> {
+    s: &'a NurbsSurface,
+    u: Along<'a>,
+    v: Along<'a>,
+}
+
+impl<'a> FirstDerivs<'a> {
+    pub fn new(s: &'a NurbsSurface) -> FirstDerivs<'a> {
+        FirstDerivs { s, u: Along::new(&s.uknots, s.udegree, s.nu), v: Along::new(&s.vknots, s.vdegree, s.nv) }
+    }
+
+    /// [S, Su, Sv] at (u, v).
+    pub fn at(&self, u: f64, v: f64) -> [DVec3; 3] {
+        match self.s.udegree.max(self.s.vdegree) {
+            0..4 => self.at_n::<4>(u, v),
+            4..8 => self.at_n::<8>(u, v),
+            8..16 => self.at_n::<16>(u, v),
+            _ => self.at_n::<M>(u, v),
+        }
+    }
+
+    fn at_n<const N: usize>(&self, u: f64, v: f64) -> [DVec3; 3] {
+        let (p, q) = (self.s.udegree, self.s.vdegree);
+        let ((i, along_u), (j, along_v)) = (self.u.at::<N>(u), self.v.at::<N>(v));
+        let (along_u, along_v) = (&along_u[..=p], &along_v[..=q]);
+        let first = |a: usize| (i + a) * self.s.nv + j;
+        if self.s.weights.is_empty() {
+            return sums(along_u, along_v, |a| self.s.poles[first(a)..][..=q].iter().map(|x| x.to_array())).map(DVec3::from_array);
+        }
+        // The homogeneous ones, then the quotient rule.
+        let row = |a: usize| self.s.poles[first(a)..][..=q].iter().zip(&self.s.weights[first(a)..][..=q]).map(|(x, &w)| (*x * w).extend(w).to_array());
+        let [a, au, av] = sums(along_u, along_v, row).map(DVec4::from_array);
+        let s = a.truncate() / a.w;
+        [s, (au.truncate() - s * au.w) / a.w, (av.truncate() - s * av.w) / a.w]
+    }
+}
+
+/// The sums of the poles (`row`: those of one u, along v) by the basis functions along u and v, by u's slopes and by v's.
+fn sums<const D: usize, R: Iterator<Item = [f64; D]>>(u: &[[f64; 2]], v: &[[f64; 2]], row: impl Fn(usize) -> R) -> [[f64; D]; 3] {
+    let mut all = [[0.0; D]; 3];
+    for (a, &[n, slope]) in u.iter().enumerate() {
+        // (Each coordinate's two sums side by side.)
+        let mut along = [[0.0; 2]; D];
+        for (x, m) in row(a).zip(v) {
+            for (sum, x) in along.iter_mut().zip(x) {
+                *sum = [sum[0] + x * m[0], sum[1] + x * m[1]];
+            }
+        }
+        for (d, [at, by_v]) in along.into_iter().enumerate() {
+            all[0][d] += at * n;
+            all[1][d] += at * slope;
+            all[2][d] += by_v * n;
+        }
+    }
+    all
 }
 
 /// [`basis`] likewise.
@@ -747,36 +833,6 @@ impl NurbsSurface {
     }
 
     /// The point at (u, v) and its derivatives: [S, Su, Sv, Suu, Suv, Svv].
-    /// The point at (u, v) and its first derivatives: [S, Su, Sv] (a mesh node's point and normal).
-    pub fn d1(&self, u: f64, v: f64) -> [DVec3; 3] {
-        if self.udegree < 8 && self.vdegree < 8 { self.d1_n::<8>(u, v) } else { self.d1_n::<M>(u, v) }
-    }
-
-    fn d1_n<const N: usize>(&self, u: f64, v: f64) -> [DVec3; 3] {
-        let (p, q) = (self.udegree, self.vdegree);
-        let (su, sv) = (span(&self.uknots, p, self.nu, u), span(&self.vknots, q, self.nv, v));
-        let bu = basis_slopes::<N>(&self.uknots, su, u, p);
-        let bv = basis_slopes::<N>(&self.vknots, sv, v, q);
-        // Homogeneous point and derivatives, then the quotient rule.
-        let (mut a, mut au, mut av) = (DVec3::ZERO, DVec3::ZERO, DVec3::ZERO);
-        let (mut w, mut wu, mut wv) = (0.0, 0.0, 0.0);
-        for (ia, (&n0, &n1)) in bu[0].iter().zip(&bu[1]).enumerate().take(p + 1) {
-            let i = su - p + ia;
-            for (jb, (&m0, &m1)) in bv[0].iter().zip(&bv[1]).enumerate().take(q + 1) {
-                let idx = i * self.nv + sv - q + jb;
-                let wi = if self.weights.is_empty() { 1.0 } else { self.weights[idx] };
-                a += self.poles[idx] * (n0 * m0 * wi);
-                au += self.poles[idx] * (n1 * m0 * wi);
-                av += self.poles[idx] * (n0 * m1 * wi);
-                w += wi * n0 * m0;
-                wu += wi * n1 * m0;
-                wv += wi * n0 * m1;
-            }
-        }
-        let s = a / w;
-        [s, (au - s * wu) / w, (av - s * wv) / w]
-    }
-
     pub fn derivs(&self, u: f64, v: f64) -> [DVec3; 6] {
         let (p, q) = (self.udegree, self.vdegree);
         let (su, sv) = (span(&self.uknots, p, self.nu, u), span(&self.vknots, q, self.nv, v));
@@ -1143,7 +1199,7 @@ mod tests {
             let d = s.derivs(u, v);
             assert!((d[0].truncate().length() - 2.0).abs() < 1e-14 && (d[0].z - 3.0 * v).abs() < 1e-14);
             // The point and first derivatives alone, as the full evaluation's.
-            let [p, su, sv] = s.d1(u, v);
+            let [p, su, sv] = FirstDerivs::new(&s).at(u, v);
             assert!((p - d[0]).length() < 1e-14 && (su - d[1]).length() < 1e-12 && (sv - d[2]).length() < 1e-12, "({u}, {v}): {p} {su} {sv}");
             let fd = |f: &dyn Fn(f64, f64) -> DVec3, du: f64, dv: f64| (f(u + du, v + dv) - f(u - du, v - dv)) / (2.0 * h);
             let at = |a: f64, b: f64| s.at(a, b);
@@ -1192,7 +1248,9 @@ mod tests {
                 let t = k as f64 * 0.05;
                 let s = span(of, p, n, t);
                 let [all, slopes, _] = basis_derivs_n::<8>(of, s, t, p, 1);
-                assert_eq!(basis_slopes::<8>(of, s, t, p), [all, slopes], "degree {p} at {t}");
+                let (first, got) = Along::new(of, p, n).at::<8>(t);
+                let off = got.iter().zip(all.iter().zip(&slopes)).map(|(a, (n, d))| (a[0] - n).abs().max((a[1] - d).abs())).fold(0.0, f64::max);
+                assert!(first == s - p && off < 1e-13, "degree {p} at {t}: {off:e}");
             }
         }
     }

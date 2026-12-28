@@ -14,7 +14,7 @@
 pub mod cdt;
 
 use crate::fxhash::{HashMap, HashSet};
-use crate::nurbs::{NurbsCurve, NurbsSurface, Samples};
+use crate::nurbs::{FirstDerivs, NurbsCurve, NurbsSurface, Samples};
 use crate::{Curve, Use};
 use glam::{DVec2, DVec3};
 use std::f64::consts::{FRAC_PI_2, TAU};
@@ -1715,7 +1715,8 @@ fn mesh_ruled(edges: &[MeshEdge], face: &MeshFace, s: &NurbsSurface, nodes: &[Op
     }
     let (points, per_use) = loop_nodes(edges, &face.loops[0], nodes)?;
     let edge_nodes: Vec<Vec<Vec<u32>>> = vec![per_use.iter().map(|idx| idx.iter().map(|&i| i as u32).collect()).collect()];
-    let uv = uv_from_curves(face, &edge_nodes, nodes, pcurves?, &GridNurbs::new(s, s.closed_in_u()), &points).filter(|c| c.1)?.0;
+    let grid = GridNurbs::new(s, s.closed_in_u());
+    let uv = uv_from_curves(face, &edge_nodes, nodes, pcurves?, &grid, &points).filter(|c| c.1)?.0;
     let ((u0, u1), (v0, v1)) = s.range();
     let (tu, tv) = (1e-9 * (u1 - u0).abs().max(1.0), 1e-9 * (v1 - v0).abs().max(1.0));
     // Rims by their v, each its nodes by u; the sides straight (their two ends only).
@@ -1755,11 +1756,7 @@ fn mesh_ruled(edges: &[MeshEdge], face: &MeshFace, s: &NurbsSurface, nodes: &[Op
             j += 1;
         }
     }
-    let normals = uv.iter().map(|q| {
-        let d = s.d1(q.x, q.y);
-        d[1].cross(d[2]).normalize_or_zero()
-    });
-    let normals: Vec<DVec3> = normals.collect();
+    let normals: Vec<DVec3> = uv.iter().map(|q| normal_of(&grid.d1(q.x, q.y))).collect();
     if normals.contains(&DVec3::ZERO) {
         return None;
     }
@@ -2432,9 +2429,12 @@ impl Sides {
 /// sides of the triangles with a node `from` or later, and what their swaps reach.
 fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: &mut [[u32; 3]]) {
     let mut on = Directed::of(triangles, nodes.len());
-    let cot = |a: u32, b: u32, c: u32| {
-        let (p, q) = (at(a) - at(c), at(b) - at(c));
-        p.dot(q) / p.cross(q).length()
+    // Whether the angles over a side, at `c` and `d`, are at most half a turn together: at once where both are sharp, as most
+    // are, or by their cotangents' sum.
+    let narrow = |a: u32, b: u32, c: u32, d: u32| {
+        let [(p, q), (r, s)] = [c, d].map(|k| (at(a) - at(k), at(b) - at(k)));
+        let (one, two) = (p.dot(q), r.dot(s));
+        (one > 0.0 && two > 0.0) || one / p.cross(q).length() + two / r.cross(s).length() >= -1e-6
     };
     let turn = |a: u32, b: u32, c: u32| (nodes[b as usize] - nodes[a as usize]).perp_dot(nodes[c as usize] - nodes[a as usize]);
     let mut todo: Vec<(u32, u32)> = triangles.iter().filter(|t| t.iter().any(|&k| k >= from)).flat_map(|t| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])]).filter(|(a, b)| from > 0 || a < b).collect();
@@ -2444,7 +2444,7 @@ fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: 
         let (Some(i), Some(j)) = (on.triangle(a, b), on.triangle(b, a)) else { continue };
         let third = |t: [u32; 3]| t.into_iter().find(|&k| k != a && k != b);
         let (Some(c), Some(d)) = (third(triangles[i]), third(triangles[j])) else { continue };
-        if left == 0 || c == d || on.triangle(c, d).is_some() || on.triangle(d, c).is_some() || cot(a, b, c) + cot(a, b, d) >= -1e-6 {
+        if left == 0 || c == d || narrow(a, b, c, d) || on.triangle(c, d).is_some() || on.triangle(d, c).is_some() {
             continue;
         }
         let (way, one, two) = (turn(a, b, c), turn(a, d, c), turn(d, b, c));
@@ -2733,6 +2733,7 @@ trait GridSurface: Sync {
 /// boundary node and Newton step: 8.5 M points for hat8's Mac mini).
 struct GridNurbs<'a> {
     s: &'a NurbsSurface,
+    first: FirstDerivs<'a>,
     closed: bool,
     /// Where the searches for a node's parameters start (an imported edge's nodes, a hair off the surface, each take one).
     samples: Samples,
@@ -2740,7 +2741,7 @@ struct GridNurbs<'a> {
 
 impl<'a> GridNurbs<'a> {
     fn new(s: &'a NurbsSurface, closed: bool) -> GridNurbs<'a> {
-        GridNurbs { s, closed, samples: Samples::default() }
+        GridNurbs { s, first: FirstDerivs::new(s), closed, samples: Samples::default() }
     }
 
     /// Closed round u: u past the seam, on the next turn, is the same place on the surface's own.
@@ -2754,7 +2755,7 @@ impl<'a> GridNurbs<'a> {
         if by == 0.0 {
             return self.s.at(u, v);
         }
-        let [_, su, sv] = self.s.d1(u, v);
+        let [_, su, sv] = self.first.at(u, v);
         self.s.at(u, v) + by * su.cross(sv).normalize_or_zero()
     }
 
@@ -2809,7 +2810,7 @@ impl GridSurface for GridNurbs<'_> {
         self.s.at(self.on_surface(u), v)
     }
     fn d1(&self, u: f64, v: f64) -> [DVec3; 3] {
-        self.s.d1(self.on_surface(u), v)
+        self.first.at(self.on_surface(u), v)
     }
     fn param_from(&self, p: DVec3, seed: DVec2) -> (DVec2, f64) {
         self.s.param_of(p, Some(seed))
