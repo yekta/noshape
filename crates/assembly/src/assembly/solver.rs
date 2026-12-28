@@ -1599,7 +1599,10 @@ fn solve_dragged_only(bodies: &mut [SolverBody], mates: &[SolverMate], relations
             }
             // The damped step misses a drag pressed on a coupled part's axis (its lever a pixel's rounding: qa
             // MATE-GEAR-DRAG-TURNS-NOTHING, live turns both gears): a small group's reach, scale-free.
-            if free.len() <= 16 && drag_reach(&jac, res.len() - drag_rows, &all, &res) - drag_reach(&jac, res.len() - drag_rows, &own, &res) > 1e-3 {
+            // The share left is the square of the angle still to turn when the pointer is far off a coupled part's lever:
+            // 1e-3 is 1.8 deg (a gear held 2 mm from its axis stopped 0.6 deg short of live: asm42-gear-typed).
+            let least = if terms.iter().any(|t| matches!(t, Term::Relation(_))) { 1e-8 } else { 1e-3 };
+            if free.len() <= 16 && drag_reach(&jac, res.len() - drag_rows, &all, &res) - drag_reach(&jac, res.len() - drag_rows, &own, &res) > least {
                 return None;
             }
         }
