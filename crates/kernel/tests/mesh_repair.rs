@@ -85,10 +85,12 @@ fn a_triangle_wound_against_its_neighbours_is_turned_back() {
 /// the other, so none is wound wrong.
 #[test]
 fn triangles_that_share_a_side_two_each_way_stay() {
-    let mut t = Tessellation::default();
-    t.positions = vec![[0.0, 0.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]];
-    t.normals = vec![[0.0, 0.0, 1.0]; 6];
-    t.indices = [(0, 1, 2, 3), (0, 1, 4, 5)].into_iter().flat_map(|(a, b, c, d)| [a, b, d, a, d, c, a, c, b, b, c, d]).collect();
+    let mut t = Tessellation {
+        positions: vec![[0.0, 0.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]],
+        normals: vec![[0.0, 0.0, 1.0]; 6],
+        indices: [(0, 1, 2, 3), (0, 1, 4, 5)].into_iter().flat_map(|(a, b, c, d)| [a, b, d, a, d, c, a, c, b, b, c, d]).collect(),
+        ..Default::default()
+    };
     let before = t.indices.clone();
     assert_eq!(orient_by_neighbours(&mut t), 0);
     assert_eq!(t.indices, before);
