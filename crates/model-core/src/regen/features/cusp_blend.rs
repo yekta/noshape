@@ -208,7 +208,7 @@ pub fn cusp_wall_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> 
         Err(_) => {}
     }
     ev.replace_body(bi, s2, n2);
-    let balls = super::blend_section::rolling_ball_blend_any(ev, bi, &on3, r);
+    let balls = super::blend_section::rolling_ball_blend_any(ev, bi, &on3, r, None);
     if let Err(e) = balls {
         if debug {
             eprintln!("cusp round: the rest by rolling balls: {}", e.message);
