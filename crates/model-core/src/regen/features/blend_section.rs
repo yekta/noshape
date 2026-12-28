@@ -680,6 +680,20 @@ fn section_wire(p: DVec3, f: &Frame, spec: &BlendSpec, first_is_side1: bool) -> 
     Ok((k::make_wire(&edges)?, edges, convex))
 }
 
+/// The tightest bend (one over the radius) along an edge; 0 along a line.
+fn tightest_bend(edge: &Shape) -> FResult<f64> {
+    let info = edge.edge_info()?;
+    if matches!(info.curve, k::Curve::Line { .. }) {
+        return Ok(0.0);
+    }
+    let pts = (0..=32).map(|j| edge.point_at(info.first_param + (info.last_param - info.first_param) * j as f64 / 32.0)).collect::<Result<Vec<_>, _>>()?;
+    let bends = pts.windows(3).map(|w| {
+        let (a, b) = (w[1] - w[0], w[2] - w[1]);
+        2.0 * a.cross(b).length() / (a.length() * b.length() * (w[2] - w[0]).length())
+    });
+    Ok(bends.filter(|x| x.is_finite()).fold(0.0, f64::max))
+}
+
 /// A folding piece's three-sided corner (live c2-body-draft-naming's Fillet 2 across Fillet 1's end): where its
 /// neighbours' contacts on the face it doesn't fold on end at the joints (A, B), and where their contacts on the face it
 /// folds on meet (C, their lines' closest point). `before` and `after`: stations just inside the neighbours; `start` and
@@ -2132,6 +2146,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     }
     // A spline's round that leaves its side at a smooth joint: there and at its other end the tool runs on off the part.
     let leaves = spec.run_on && spec.reference.is_none() && leaves_side(shape, &chain, &faces, &ef)?;
+    // (Edges bending tighter than the round is wide: its sections fold back there.)
+    let folding: Vec<bool> = chain.iter().map(|c| tightest_bend(&c.shape).is_ok_and(|b| b * spec.r1.max(spec.r2) > 1.0)).collect();
     let station = |s: f64| -> FResult<(DVec3, Frame, bool, DVec3)> {
         let mut acc = 0.0;
         let last = chain.len() - 1;
@@ -2202,13 +2218,14 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // face's direction is the chord to its point at the first distance.
                 let mut fr = fr;
                 // (c2-surf-workshop-knifehandle's Fillet 1: a conic round on the lofted handle's rim; c2-genesis-trunk-hanger's
-                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left.
+                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left;
+                // c2-cov2-face-blend-partial-fillet's back face: a round across an extruded round's end, four left.
                 // One that leaves its side: the tool's side ran along the next one for 0.15 mm, a sliver of it left.)
                 fr.air = spec.reference.is_none()
                     && (leaves
                         || ff.iter().any(|f| match f.face_surface() {
                             Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. }) => true,
-                            Ok(k::Surface::Extrusion { .. }) => spec.over_rounds,
+                            Ok(k::Surface::Extrusion { .. }) => spec.over_rounds || !folding[i] && !matches!(c.shape.edge_curve(), Ok(k::Curve::Line { .. })),
                             _ => false,
                         }));
                 if spec.reference.is_some() {
@@ -2405,20 +2422,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // its setback at its middle needs the stations, each a distance to both faces (c2-impeller-loft's failing
         // fillets: 3000 more, 6-10 s -> 22-25 s).)
         let may_bend = |ci: usize, plo: f64, phi: f64| -> FResult<bool> {
-            let c = &chain[ci];
-            let info = c.shape.edge_info()?;
-            if matches!(info.curve, k::Curve::Line { .. }) {
-                return Ok(false);
-            }
-            let pts = (0..=32).map(|j| c.shape.point_at(info.first_param + (info.last_param - info.first_param) * j as f64 / 32.0)).collect::<Result<Vec<_>, _>>()?;
-            let bend = pts
-                .windows(3)
-                .map(|w| {
-                    let (a, b) = (w[1] - w[0], w[2] - w[1]);
-                    2.0 * a.cross(b).length() / (a.length() * b.length() * (w[2] - w[0]).length())
-                })
-                .filter(|x| x.is_finite())
-                .fold(0.0, f64::max);
+            let bend = tightest_bend(&chain[ci].shape)?;
             if bend <= 0.0 {
                 return Ok(false);
             }
@@ -3193,7 +3197,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
         }
     }
-    if (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
+    let walls = if spec.run_on && adds.is_empty() && refaced.is_empty() { super::wall_touch::touched_walls(shape, &chain.iter().map(|c| c.index).collect::<Vec<_>>()) } else { Vec::new() };
+    if !walls.is_empty() {
+        let reach = spec.r1.max(spec.r2).max(spec.width.unwrap_or(0.0));
+        cuts = cuts.iter().map(|t| super::wall_touch::outside_walls(t, &walls, reach, scale)).collect::<FResult<Vec<_>>>()?.concat();
+    }
+    let ball = ball && walls.is_empty();
+    if walls.is_empty() && (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
         let tools: Vec<Shape> = cuts.iter().map(|t| t.shape.clone()).collect();
         let rims = cut_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
         let build = if asymmetric(spec) { k::blend_direct_mitred } else { k::blend_direct };
@@ -3897,6 +3907,218 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     Ok(true)
 }
 
+/// The parameter of the point of `edge` nearest `q`, by Newton's method from `t`.
+fn nearest_along(edge: &Shape, (first, last): (f64, f64), closed: bool, mut t: f64, q: DVec3) -> FResult<f64> {
+    let span = last - first;
+    let h = span * 1e-4;
+    let within = |t: f64| if closed { first + (t - first).rem_euclid(span) } else { t.clamp(first, last) };
+    for _ in 0..60 {
+        let (a, b) = (within(t).min(last - h), within(t));
+        let along = (edge.point_at(a + h)? - edge.point_at(a)?) / h;
+        let tangent = edge.tangent_at(b)?.normalize();
+        let next = within(b + (q - edge.point_at(b)?).dot(tangent) / along.dot(tangent));
+        let step = (next - b).abs();
+        t = next;
+        if step < span * 1e-13 || closed && span - step < span * 1e-13 {
+            return Ok(t);
+        }
+    }
+    Err(fail("no nearest point on an edge"))
+}
+
+/// A stretch of a closed edge, as fractions of its length (the end past 1 where it runs over the edge's start), and the
+/// side and edge its balls roll over, if any.
+struct Stretch {
+    from: f64,
+    to: f64,
+    over: Option<(usize, Support, usize)>,
+}
+
+/// The round of one closed concave edge whose ball would rest past a sharp edge of a face it touches, Allow edge overflow
+/// off: there live's ball rolls over that edge, a second round face, and the face past it stays as it is (overedge-1227: a
+/// boss's foot 1 mm from a plate's side, a loft's foot under a cut's rim). `Ok(false)`, nothing done, where no ball gets there.
+pub fn foot_over_edge_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
+    const STATIONS: usize = 64;
+    let body = ev.ctx.bodies[bi].clone();
+    let shape = &body.shape;
+    let [picked] = edges else { return Ok(false) };
+    if shape.count(ShapeType::Solid) != 1 {
+        return Ok(false);
+    }
+    let scale = shape.bounding_box(false)?.diagonal().max(1e-9);
+    let chain = chain_from(shape, edges, false, None)?;
+    let [c] = &chain[..] else { return Ok(false) };
+    if (c.start - c.end).length() > scale * 1e-7 {
+        return Ok(false);
+    }
+    let (ef, faces, all) = (shape.edge_faces()?, shape.faces(), shape.edges());
+    let [f0, f1] = ef[*picked][..] else { return Ok(false) };
+    let turned = |e: usize| super::cusp_blend::convexity(shape, &faces, &ef[e], &all[e], scale * 1e-5);
+    if f0 == f1 || turned(*picked) != Some(false) || sharp_edges_in_reach(shape, &chain, &ef, &faces, r, scale)?.is_empty() {
+        return Ok(false);
+    }
+    let on = [f0 as usize, f1 as usize];
+    let edge = with_concave_balls(|| ball_edge(c, on, [&faces[on[0]], &faces[on[1]]], scale))?;
+    let sup = [edge.sup[0].natural(), edge.sup[1].natural()];
+    let info = c.shape.edge_info()?;
+    let span = info.last_param - info.first_param;
+    let lengths = lengths_along(&c.shape, info.first_param, info.last_param)?;
+    let at = |f: f64| -> FResult<(DVec3, DVec3)> {
+        let t = info.first_param + span * at_length(&lengths, f.rem_euclid(1.0));
+        Ok((c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize()))
+    };
+    type Touch = (DVec3, [DVec3; 2]);
+    let plain = |f: f64| -> FResult<Touch> {
+        let (p, d) = at(f)?;
+        let own = [sup[0].fresh(), sup[1].fresh()];
+        let out = own[0].foot(p)?.1 + own[1].foot(p)?.1;
+        rolling_ball(p, d, &own, [r; 2], p + out.normalize_or(edge.inward) * r)
+    };
+    // The side whose contact lies past its face, if any (0 or 1); both: not this round.
+    let past = |t: &Touch| -> FResult<Option<usize>> {
+        match (faces[on[0]].contains_point(t.1[0], scale * 1e-9)?, faces[on[1]].contains_point(t.1[1], scale * 1e-9)?) {
+            (true, true) => Ok(None),
+            (false, true) => Ok(Some(0)),
+            (true, false) => Ok(Some(1)),
+            (false, false) => Err(fail("a ball past both its faces")),
+        }
+    };
+    let balls = (0..STATIONS).map(|i| plain(i as f64 / STATIONS as f64)).collect::<FResult<Vec<_>>>()?;
+    let sides = balls.iter().map(past).collect::<FResult<Vec<_>>>()?;
+    // Where the contacts cross the faces' edges.
+    let mut crossings = Vec::new();
+    for i in 0..STATIONS {
+        let (was, is) = (sides[i], sides[(i + 1) % STATIONS]);
+        if was == is {
+            continue;
+        }
+        if was.is_some() && is.is_some() {
+            return Err(fail("a ball going from one face's edge to the other's"));
+        }
+        let (mut lo, mut hi) = (i as f64 / STATIONS as f64, (i + 1) as f64 / STATIONS as f64);
+        while hi - lo > 1e-13 {
+            let mid = 0.5 * (lo + hi);
+            if past(&plain(mid)?)? == was { lo = mid } else { hi = mid }
+        }
+        // (The last ball on the faces.)
+        crossings.push((if was.is_none() { lo } else { hi }, is));
+    }
+    if crossings.is_empty() {
+        return if sides[0].is_none() { Ok(false) } else { Err(fail("a ball past its face all round")) };
+    }
+    let mut stretches = Vec::new();
+    for (i, &(from, side)) in crossings.iter().enumerate() {
+        let to = crossings.get(i + 1).map_or(crossings[0].0 + 1.0, |c| c.0);
+        let over = match side {
+            None => None,
+            Some(j) => {
+                let touch = plain(0.5 * (from + to))?.1[j];
+                let v = k::make_vertex(touch)?;
+                let mut nearest: Option<(f64, usize, DVec3)> = None;
+                for e in (0..all.len()).filter(|&e| e != *picked && ef[e].contains(&(on[j] as u32))) {
+                    let d = k::distance(&v, &all[e])?;
+                    if nearest.is_none_or(|n| d.distance < n.0) {
+                        nearest = Some((d.distance, e, d.point_b));
+                    }
+                }
+                let Some((_, e, q)) = nearest.filter(|n| turned(n.1) == Some(true)) else { return Ok(false) };
+                let Some(&next) = ef[e].iter().find(|&&f| f as usize != on[j]) else { return Ok(false) };
+                let i = all[e].edge_info()?;
+                let range = (i.first_param, i.last_param);
+                let closed = (all[e].point_at(range.0)? - all[e].point_at(range.1)?).length() < scale * 1e-9;
+                let mut t = (range.0, f64::MAX);
+                for k in 0..=256 {
+                    let u = range.0 + (range.1 - range.0) * k as f64 / 256.0;
+                    let d = (all[e].point_at(u)? - q).length();
+                    if d < t.1 {
+                        t = (u, d);
+                    }
+                }
+                Some((j, Support::Rim { edge: all[e].clone(), range, closed, t: t.0 }, next as usize))
+            }
+        };
+        stretches.push(Stretch { from, to, over });
+    }
+    let start = |s: &Support| match s {
+        Support::Rim { range, closed: false, t, .. } => *t > range.0 && *t < range.1,
+        _ => true,
+    };
+    // The ball at `f` of a stretch over an edge, the last one's centre `guess`: on the other face and the edge, clear of the
+    // face past it.
+    let over_edge = |f: f64, guess: DVec3, (j, rim, next): &(usize, Support, usize)| -> FResult<(Touch, Support)> {
+        let (p, d) = at(f)?;
+        let Support::Rim { edge, range, closed, t } = rim else { return Err(fail("not an edge")) };
+        let t = nearest_along(edge, *range, *closed, *t, guess)?;
+        let rim = Support::Rim { edge: edge.clone(), range: *range, closed: *closed, t };
+        let own = if *j == 0 { [rim.clone(), sup[1].fresh()] } else { [sup[0].fresh(), rim.clone()] };
+        let ball = rolling_ball(p, d, &own, [r; 2], guess)?;
+        let clear = faces[*next].project_point(ball.0)?.distance > r * (1.0 - 1e-6);
+        if !clear || !start(&rim) || !faces[on[1 - j]].contains_point(ball.1[1 - j], scale * 1e-7)? {
+            return Err(fail("a ball over an edge that touches the face past it"));
+        }
+        Ok((ball, rim))
+    };
+    let turning = |s: &Stretch| -> FResult<usize> {
+        let dirs = (0..=32).map(|i| Ok(at(s.from + (s.to - s.from) * i as f64 / 32.0)?.1)).collect::<FResult<Vec<_>>>()?;
+        let turn: f64 = dirs.windows(2).map(|w| w[0].dot(w[1]).clamp(-1.0, 1.0).acos()).sum();
+        Ok(((turn / 0.1).ceil() as usize).clamp(8, 240))
+    };
+    // A circle between faces of revolution about its axis: the round's own part of it exactly.
+    let about = match info.curve {
+        k::Curve::Circle { center, axis, .. } => Some((center, axis.normalize())),
+        _ => None,
+    };
+    let tool = |s: &Stretch, fine: usize| -> FResult<Shape> {
+        let section = |t: &Touch| ball_section(t.0, t.1, &sup, [r; 2], Section::Circular);
+        let first = plain(s.from)?;
+        if let (None, Some((o, a))) = (&s.over, about) {
+            let half = plain(0.5 * (s.from + s.to))?;
+            let turned = |q: DVec3| o + glam::DQuat::from_axis_angle(a, 0.5 * (s.to - s.from) * span) * (q - o);
+            if (0..2).all(|i| (turned(first.1[i]) - half.1[i]).length() < scale * 1e-9) {
+                return Ok(k::revolve(&k::make_face_from_wire(&section(&first)?.0, true)?, o, a, (s.to - s.from) * span)?.shape);
+            }
+        }
+        let n = turning(s)? * fine;
+        let (mut sections, mut starts, mut guess) = (Vec::new(), Vec::new(), first.0);
+        let mut over = s.over.clone();
+        for i in 0..=n {
+            let f = s.from + (s.to - s.from) * i as f64 / n as f64;
+            let ball = match &mut over {
+                Some(o) if i > 0 && i < n => {
+                    let (ball, rim) = over_edge(f, guess, o)?;
+                    o.1 = rim;
+                    ball
+                }
+                _ => plain(f)?,
+            };
+            guess = ball.0;
+            let (wire, start) = section(&ball)?;
+            sections.push(wire);
+            starts.push(start);
+        }
+        Ok(k::loft_tool(&sections, false, &starts, false)?.shape)
+    };
+    let rims = vec![c.shape.clone(); stretches.len()];
+    let mut last = fail("a foot's round over an edge");
+    // (A free-form foot's tool strays off its faces between sections as far apart as a cylinder's may be.)
+    for fine in [2, 4] {
+        let made = stretches.iter().map(|s| tool(s, fine)).collect::<FResult<Vec<_>>>()?;
+        match k::blend_direct_adding(shape, &made, &rims) {
+            Ok(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.is_valid() && !left_sharp(shape, &res.shape, &rims) => {
+                let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
+                ev.replace_body(bi, res.shape, names);
+                return Ok(true);
+            }
+            Ok(_) => {}
+            Err(e) => last = e.into(),
+        }
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+            eprintln!("foot over an edge: {} stretches, {fine} times the sections: {}", stretches.len(), last.message);
+        }
+    }
+    Err(last)
+}
+
 /// Whether an edge of `shape` still runs through the middle of one of `edges`, rounded in it from `before`. (As many as
 /// before: a composite's other part has its own edge there where the two touch.)
 pub(super) fn left_sharp(before: &Shape, shape: &Shape, edges: &[Shape]) -> bool {
@@ -3995,6 +4217,8 @@ enum Support {
     Torus { o: DVec3, a: DVec3, big: f64, r: f64, s: f64, rims: Vec<TorusRim> },
     /// A sharp edge the ball rolls on along, a circle: tangent to nothing there, a radius off its nearest point.
     Circle { o: DVec3, a: DVec3, r: f64 },
+    /// Any such edge: its nearest point by Newton's method from the parameter `t`.
+    Rim { edge: Shape, range: (f64, f64), closed: bool, t: f64 },
     /// Any other face: each foot by Newton's method on it from the last one where that lands inside it (c2-hunting-
     /// knife's Fillet 8 on the revolved ring: 1100 projections, 57 ms), else its projection.
     Face(Shape, f64, std::sync::Arc<std::sync::Mutex<Option<glam::DVec2>>>),
@@ -4187,6 +4411,10 @@ impl Support {
             Support::Circle { o, a, r } => {
                 let v = q - *o;
                 let foot = *o + (v - *a * v.dot(*a)).normalize_or_zero() * *r;
+                (foot, (q - foot).normalize_or_zero())
+            }
+            Support::Rim { edge, range, closed, t } => {
+                let foot = edge.point_at(nearest_along(edge, *range, *closed, *t, q)?)?;
                 (foot, (q - foot).normalize_or_zero())
             }
             Support::Torus { o, a, big, r, s, .. } => {
@@ -5228,6 +5456,29 @@ fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec
     Ok(None)
 }
 
+/// The curve's length from `first` to each of 1025 even steps of its parameter up to `last`, by chords.
+fn lengths_along(edge: &Shape, first: f64, last: f64) -> FResult<Vec<f64>> {
+    const STEPS: usize = 1024;
+    let mut lengths = vec![0.0];
+    let mut from = edge.point_at(first)?;
+    for i in 1..=STEPS {
+        let to = edge.point_at(first + (last - first) * i as f64 / STEPS as f64)?;
+        lengths.push(lengths[i - 1] + (to - from).length());
+        from = to;
+    }
+    Ok(lengths)
+}
+
+/// Where along the parameter (0 to 1) the fraction `f` of the whole length lies, by [`lengths_along`].
+fn at_length(lengths: &[f64], f: f64) -> f64 {
+    let steps = lengths.len() - 1;
+    let want = f.clamp(0.0, 1.0) * lengths[steps];
+    let i = lengths.partition_point(|&l| l <= want).clamp(1, steps);
+    let (a, b) = (lengths[i - 1], lengths[i]);
+    let within = if b > a { (want - a) / (b - a) } else { 0.0 };
+    (i as f64 - 1.0 + within) / steps as f64
+}
+
 /// Where two concave prism rounds meet: the three-face ball, the other round's way out, whether it starts there, and
 /// past a mitre its plane wall (a point and its normal into the air).
 type PrismCorner = (DVec3, DVec3, bool, Option<(DVec3, DVec3)>);
@@ -5887,8 +6138,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             return Ok(Some(Ball::Tool(tool)));
         }
+        // (Round a closed edge the direct build's stations at even lengths: at even parameters of a spline that runs slow
+        // through its turns they crowd there, and the loft strayed 2 mm off its walls between the others.)
+        let lengths = if sides_on_faces && near(c.start, c.end) { Some(lengths_along(&c.shape, info.first_param, info.last_param)?) } else { None };
         let at = |f: f64| -> FResult<(DVec3, DVec3)> {
-            let t = info.first_param + (info.last_param - info.first_param) * if c.forward { f } else { 1.0 - f };
+            let f = if c.forward { f } else { 1.0 - f };
+            let t = info.first_param + (info.last_param - info.first_param) * lengths.as_ref().map_or(f, |l| at_length(l, f));
             Ok((c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize()))
         };
         let mut turn = 0.0;
@@ -7710,7 +7965,16 @@ fn rims_of(shape: &Shape, edges: &[usize], scale: f64) -> FResult<Vec<(Rim, usiz
         .collect()
 }
 
-fn rim_of(shape: &Shape, [plane, wall]: [&Shape; 2], e: usize, scale: f64) -> FResult<Rim> {
+fn rim_of(shape: &Shape, sides: [&Shape; 2], e: usize, scale: f64) -> FResult<Rim> {
+    // (A concave rim's round would be added the same way, from the air's wedge: not checked against live yet.)
+    match rim_and_kind(shape, sides, e, scale)? {
+        (rim, true) => Ok(rim),
+        _ => Err(fail("a concave rim")),
+    }
+}
+
+/// The rim, and whether it is convex.
+fn rim_and_kind(shape: &Shape, [plane, wall]: [&Shape; 2], e: usize, scale: f64) -> FResult<(Rim, bool)> {
     let edge = shape.sub_shape(ShapeType::Edge, e)?;
     let info = edge.edge_info()?;
     let k::Surface::Cylinder { origin, axis, x_dir, radius: rc } = wall.face_surface()? else { return Err(fail("not a cylinder")) };
@@ -7723,12 +7987,9 @@ fn rim_of(shape: &Shape, [plane, wall]: [&Shape; 2], e: usize, scale: f64) -> FR
         return Err(fail("a cylinder along its plane"));
     }
     let fr = frame_at(shape, [plane, wall], p, edge.tangent_at(mid)?.normalize(), scale)?;
-    // (A concave rim's round would be added the same way, from the air's wedge: not checked against live yet.)
-    if fr.u[0].dot(fr.m[1]) <= 0.0 {
-        return Err(fail("a concave rim"));
-    }
     let radial = (p - origin - axis * (p - origin).dot(axis)).normalize();
-    Ok(Rim { plane: plane.clone(), wall: wall.clone(), origin, axis, x_dir, rc, p, np, wp: fr.m[0], out: fr.m[1].dot(radial).signum(), arc: Vec::new() })
+    let rim = Rim { plane: plane.clone(), wall: wall.clone(), origin, axis, x_dir, rc, p, np, wp: fr.m[0], out: fr.m[1].dot(radial).signum(), arc: Vec::new() };
+    Ok((rim, fr.u[0].dot(fr.m[1]) > 0.0))
 }
 
 /// Whether blends of these rims (closed edges where a plane meets a cylinder, or arcs of that whose rest is off the
@@ -8091,7 +8352,10 @@ enum Stop {
 /// on round the axis past each end, as live's (one cone face, ending on the side planes and the ledges). The part less
 /// the revolved section kept inside the faces along the axis its run-ons meet. False where it doesn't apply or doesn't
 /// come out one valid solid with less volume. `closing`: only where each chamfer leaves of its plane a disc
-/// ([`cap_closes`]; OCCT's stops short at the arc's ends there), its run-ons meeting round the axis.
+/// ([`cap_closes`]; OCCT's stops short at the arc's ends there), its run-ons meeting round the axis. A concave arc (a
+/// boss's foot on its plate) is added the same way, but only as far as the arc goes, the planes it meets trimming it to
+/// nothing at its ends (live core-bossplate-R25_0-hole: one cone face from side to side); `closing` takes it where it runs
+/// smoothly into such planes at both ends (OCCT's went on along them: five faces, 5 mm3 too many).
 pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape], closing: bool) -> FResult<bool> {
     use super::sheetmetal_util::body_named;
     use rayon::prelude::*;
@@ -8107,6 +8371,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
     let mut tools = Vec::new();
+    let mut kind: Option<bool> = None;
     for &e in edges {
         let Some(fs) = ef.get(e).filter(|f| f.len() == 2) else { return Ok(false) };
         let pair = match (faces[fs[0] as usize].face_surface()?, faces[fs[1] as usize].face_surface()?) {
@@ -8114,7 +8379,11 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             (k::Surface::Cylinder { .. }, k::Surface::Plane(_)) => [fs[1] as usize, fs[0] as usize],
             _ => return Ok(false),
         };
-        let Ok(rim) = rim_of(shape, [&faces[pair[0]], &faces[pair[1]]], e, scale) else { return Ok(false) };
+        let Ok((rim, convex)) = rim_and_kind(shape, [&faces[pair[0]], &faces[pair[1]]], e, scale) else { return Ok(false) };
+        if kind.is_some_and(|k| k != convex) {
+            return Ok(false);
+        }
+        kind = Some(convex);
         let edge = shape.sub_shape(ShapeType::Edge, e)?;
         let info = edge.edge_info()?;
         if info.closed || rim.axis.dot(rim.np).abs() < 1.0 - 1e-9 {
@@ -8139,8 +8408,17 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         if half >= PI - 1e-3 {
             return Ok(false);
         }
-        let closes = cap_closes(&faces[pair[0]], &edge, &rim, d, tol)?;
-        if closing && !closes {
+        let closes = convex && cap_closes(&faces[pair[0]], &edge, &rim, d, tol)?;
+        // A concave arc running smoothly into the plane's sides at both ends (a boss as wide as its plate).
+        let into_side = |q: DVec3| {
+            let radial = (q - rim.origin - rim.axis * (q - rim.origin).dot(rim.axis)).normalize();
+            faces.iter().enumerate().any(|(i, f)| {
+                !pair.contains(&i)
+                    && f.face_plane().ok().flatten().is_some_and(|pl| pl.normal.dot(radial).abs() > 1.0 - 1e-9)
+                    && f.contains_point(q, tol).unwrap_or(false)
+            })
+        };
+        if closing && !closes && (convex || ![info.start, info.end].into_iter().all(into_side)) {
             return Ok(false);
         }
         let ext = if closes { PI - half } else { (0.9 * (PI - half)).min(PI / 3.0) };
@@ -8176,7 +8454,8 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         // over, and a 45° face: live's cone a 0.857 mm² triangle between them).
         let mut walls: Vec<k::Plane> = Vec::new();
         let mut rounds: Vec<(DVec3, DVec3, f64)> = Vec::new();
-        let boxes = [run0.bounding_box(false)?, run1.bounding_box(false)?];
+        let runs = if convex { vec![&run0, &run1] } else { vec![&middle] };
+        let boxes = runs.iter().map(|r| r.bounding_box(false)).collect::<Result<Vec<_>, _>>()?;
         let near_box = |f: &Shape| {
             f.bounding_box(false).is_ok_and(|b| boxes.iter().any(|r| (b.min - r.max).max_element() <= tol && (r.min - b.max).max_element() <= tol))
         };
@@ -8205,7 +8484,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
                     return None;
                 }
                 let stop = stop_of(f)?;
-                k::with_kernel_legacy(legacy.clone(), || [&run0, &run1].iter().any(|r| k::touching(r, f, tol).unwrap_or(false))).then_some(stop)
+                k::with_kernel_legacy(legacy.clone(), || runs.iter().any(|r| k::touching(r, f, tol).unwrap_or(false))).then_some(stop)
             })
             .collect();
         for stop in met.into_iter().flatten() {
@@ -8214,12 +8493,19 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
                 Stop::Round(origin, axis, radius) => rounds.push((origin, axis, radius)),
             }
         }
+        if !convex && !rounds.is_empty() {
+            return Ok(false);
+        }
         let corners = |c: &Shape| -> FResult<[DVec3; 8]> {
             let b = c.bounding_box(false)?;
             Ok(std::array::from_fn(|i| DVec3::new([b.min.x, b.max.x][i & 1], [b.min.y, b.max.y][(i >> 1) & 1], [b.min.z, b.max.z][i >> 2])))
         };
         let arc_cell = middle.clone();
-        let mut pieces = if closes { vec![middle, run0] } else { vec![middle, run0, run1] };
+        let mut pieces = match (convex, closes) {
+            (false, _) => vec![middle],
+            (true, true) => vec![middle, run0],
+            (true, false) => vec![middle, run0, run1],
+        };
         for &(origin, axis, radius) in &rounds {
             let base = origin + axis * (rim.p - origin).dot(axis) - axis * (2.0 * scale);
             let drum = k::make_cylinder(&k::Plane::from_normal(base, axis), radius, 4.0 * scale, TAU)?;
@@ -8263,6 +8549,11 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         // (Only the cells joined to the arc's own: a run-on trimmed by a wall may come back round past it.)
         let joined: Vec<bool> = pieces.par_iter().map(|c| k::with_kernel_legacy(legacy.clone(), || k::touching(c, &arc_cell, tol).unwrap_or(false))).collect();
         let pieces: Vec<Shape> = pieces.into_iter().zip(joined).filter_map(|(c, j)| j.then_some(c)).collect();
+        // (Material standing free at an arc's end, cut off along the axis there.)
+        let cut_off = |f: &Shape| f.face_plane().ok().flatten().is_some_and(|pl| pl.normal.dot(rim.axis).abs() < 1e-9 && (pl.origin - rim.origin).dot(pl.normal).abs() < tol);
+        if !convex && (pieces.len() != 1 || pieces[0].faces().iter().any(cut_off)) {
+            return Ok(false);
+        }
         let ename = body.edges[e].clone();
         let blend = Arc::new(TopoName::face(ev.feature, Role::Blend(ename.clone())));
         let generated = Arc::new(TopoName::face(ev.feature, Role::Generated(ename)));
@@ -8273,9 +8564,10 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     }
     // (A piece at a time, unified as cut: one tool takes OCCT's local Boolean, its unify looking only where it cut;
     // the pieces cut together and the whole part unified took 45 ms of crash957's.)
+    let op = if kind == Some(false) { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
     let mut un = body_named(&body);
     for t in &tools {
-        let r = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&un.shape), std::slice::from_ref(&t.shape), &k::BooleanOptions { unify: true, ..Default::default() })?;
+        let r = k::boolean(op, std::slice::from_ref(&un.shape), std::slice::from_ref(&t.shape), &k::BooleanOptions { unify: true, ..Default::default() })?;
         let names = ev.name_result(&[&un.names, &t.names], &r.history, &r.shape, &BTreeMap::new(), None);
         un = NamedShape::new(r.shape, names);
     }
@@ -8283,9 +8575,9 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     // checked again was a tenth of crash957's chamfer.)
     let new_faces = un.shape.faces();
     let changed: Vec<u32> = new_faces.iter().enumerate().filter(|(_, f)| shape.index_of(f, ShapeType::Face).is_none()).map(|(i, _)| i as u32).collect();
-    // (Material taken off: one solid with a chamfer cone the part didn't have; the two volumes took 8-12 ms here.)
+    // (Material taken off or added: one solid with a chamfer cone the part didn't have; the two volumes took 8-12 ms here.)
     let cone = changed.iter().any(|&i| matches!(new_faces[i as usize].face_surface(), Ok(k::Surface::Cone { .. })));
-    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) || !within_tools(shape, &un.shape, k::BooleanOp::Cut, &tools) {
+    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) || !within_tools(shape, &un.shape, op, &tools) {
         return Ok(false);
     }
     ev.replace_body(bi, un.shape, un.names.faces);
@@ -11425,19 +11717,24 @@ pub fn canal_corners(shape: &Shape, names: &[Name], r: f64) -> FResult<Option<(S
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let (mut cur, mut cur_names) = (shape.clone(), names.to_vec());
     let mut any = false;
-    for _ in 0..16 {
-        match canal_corner(&cur, &cur_names, r, scale)? {
-            Some((s, n)) => {
-                (cur, cur_names) = (s, n);
-                any = true;
-            }
-            None => break,
+    // (First each corner by itself; then those that only come out valid once their neighbours are canals too.)
+    for each_valid in [true, false] {
+        let (mut s, mut n) = (cur.clone(), cur_names.clone());
+        let mut more = false;
+        for _ in 0..16 {
+            let Some(next) = canal_corner(&s, &n, r, scale, each_valid && shape.is_valid())? else { break };
+            (s, n) = next;
+            more = true;
+        }
+        if more && s.is_valid() {
+            (cur, cur_names) = (s, n);
+            any = true;
         }
     }
     Ok(any.then_some((cur, cur_names)))
 }
 
-fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Option<(Shape, Vec<Name>)>> {
+fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64, whole: bool) -> FResult<Option<(Shape, Vec<Name>)>> {
     let tol = scale * 1e-7;
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
@@ -11468,17 +11765,19 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
         if nb.len() != 4 {
             continue;
         }
-        let (mut round, mut tube, mut plane, mut torus) = (None, None, None, None);
+        let (mut round, mut tube, mut plane, mut torus, mut walked) = (None, None, None, None, None);
         for &f in &nb {
             match faces[f].face_surface() {
                 Ok(k::Surface::Cylinder { origin, axis, radius, .. }) if (radius - r).abs() < tol => round = Some((f, origin, axis.normalize())),
                 Ok(k::Surface::Cylinder { origin, axis, radius, .. }) if radius > r => tube = Some((f, origin, axis.normalize(), radius)),
                 Ok(k::Surface::Plane(_)) => plane = Some(f),
                 Ok(k::Surface::Torus { minor_radius, .. }) if (minor_radius - r).abs() < tol => torus = Some(f),
+                // (OCCT walks a tube's foot between two corners: the torus as a B-spline.)
+                Ok(k::Surface::BSpline { .. }) => walked = Some(f),
                 _ => {}
             }
         }
-        let (Some((ri, ro, d)), Some((ti, to, a, rc)), Some(li), Some(ni)) = (round, tube, plane, torus) else { continue };
+        let (Some((ri, ro, d)), Some((ti, to, a, rc)), Some(li), Some(ni)) = (round, tube, plane, torus.or(walked)) else { continue };
         let (rf, tf, lf, nf_) = (&faces[ri], &faces[ti], &faces[li], &faces[ni]);
         let one = |v: Vec<DVec3>| if v.len() == 1 { Some(v[0]) } else { None };
         let at = |x: &Shape, y: &Shape| one(shared(patch, x).into_iter().filter(|p| corners(y).iter().any(|q| near(*p, *q))).collect());
@@ -11516,6 +11815,13 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             continue;
         }
         let c0 = cs[0];
+        let ends_round = |e: Shape| {
+            let i = e.edge_info()?;
+            Ok::<_, k::KernelError>([0.25, 0.5, 0.75].iter().map(|t| e.point_at(i.first_param + (i.last_param - i.first_param) * t)).collect::<k::Result<Vec<_>>>()?.iter().all(|p| (p.distance(c0) - r).abs() < tol * 1e3))
+        };
+        if torus.is_none() && !edge_between(patch, pa, pc).is_some_and(|e| ends_round(e).unwrap_or(false)) {
+            continue;
+        }
         let on_round = |c: DVec3| foot(c) + (c - foot(c)) * 0.5;
         let on_tube = |c: DVec3| {
             let ft = to + a * (c - to).dot(a);
@@ -11532,7 +11838,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             // The plane less the triangle D B E under the round run on.
             let db = k::make_line(pd, pb)?;
             let split = k::split_on(shape, std::slice::from_ref(&db), tol)?.shape;
-            let split = if split.is_valid() { split } else { split.fixed(tol * 10.0)? };
+            let split = if !whole || split.is_valid() { split } else { split.fixed(tol * 10.0)? };
             let sf = split.faces();
             let tri = (pd + pb + pe) / 3.0;
             let Some(tri_i) = sf.iter().position(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.contains_point(tri, tol).unwrap_or(false)) else { return Ok(None) };
@@ -11543,7 +11849,19 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let cr = k::make_edge_on(&sf[rs], &cr_pts)?;
             let ct = k::make_edge_on(&sf[ts], &ct_pts)?;
             let round_whole = k::face_with_edge_replaced(&sf[rs], &ad, &[db, cr.clone()])?;
-            let tube_whole = k::face_with_edge_replaced(&sf[ts], &ec, &[be, ct.clone()])?;
+            // (A boss's wall that already borders the plane there, the round running into its foot: the piece up to the canal
+            // beside it, joined with it below.)
+            // (A face made from a wire that runs the wrong way round comes out inside out.)
+            let bounded = |on: &Shape, wire: Shape| -> Result<Shape, k::KernelError> {
+                let f = k::make_face_on(on, &wire)?;
+                if f.area()? < 0.0 { k::make_face_on(on, &wire.reversed()?) } else { Ok(f) }
+            };
+            let bordered = sf.iter().enumerate().any(|(i, f)| i != tri_i && f.edges().iter().any(|e| e.is_same(&be)));
+            let tubes = if bordered {
+                vec![sf[ts].clone(), bounded(&sf[ts], k::make_wire(&[be, ec, ct.clone()])?)?]
+            } else {
+                vec![k::face_with_edge_replaced(&sf[ts], &ec, &[be, ct.clone()])?]
+            };
             // The canal: on a pipe of radius r round the centres (from a little before A), between the contact curves
             // and the ball's arc at A.
             let Some(pts) = path(-4, 4 * n as i64, 4 * n as i64) else { return Ok(None) };
@@ -11557,7 +11875,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let pipe = k::sweep_pipe(&prof, &k::make_wire(&[spine])?)?.shape;
             let Some(side) = pipe.faces().into_iter().max_by(|x, y| x.area().unwrap_or(0.0).total_cmp(&y.area().unwrap_or(0.0))) else { return Ok(None) };
             let arc = k::make_arc_3pts(pa, c0 + ((pa + pc) * 0.5 - c0).normalize() * r, pc)?;
-            let canal = k::make_face_on(&side, &k::make_wire(&[cr, ct, arc])?)?;
+            let canal = bounded(&side, k::make_wire(&[cr, ct, arc])?)?;
             // Sewn: the rest as they were, the round and the tube whole, the canal.
             let mut parts: Vec<Shape> = Vec::new();
             for (i, f) in sf.iter().enumerate() {
@@ -11565,11 +11883,19 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
                     parts.push(f.clone());
                 }
             }
-            parts.extend([round_whole, tube_whole, canal]);
+            parts.extend([round_whole, canal]);
+            parts.extend(tubes);
             let sewn = k::sew(&parts, tol * 10.0, true)?.shape;
-            let sewn = if sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
+            let sewn = k::faces_wound_right(&sewn)?;
+            let sewn = if !whole || sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
             let un = k::unify_same_domain_precise(&sewn)?.shape;
-            if !un.is_valid() || un.count(ShapeType::Solid) != 1 || un.count(ShapeType::Face) != shape.count(ShapeType::Face) {
+            let un = if un.is_valid() { un } else { k::hole_wires_restarted(&un)? };
+            // (OCCT's other corner may still make it invalid: checked once all are canals.)
+            // (The two patches lie within a radius of each other.)
+            if (un.volume()? - shape.volume()?).abs() > patch.area()? * r {
+                return Ok(None);
+            }
+            if (!un.is_valid() && whole) || un.count(ShapeType::Solid) != 1 || un.count(ShapeType::Face) != shape.count(ShapeType::Face) {
                 return Ok(None);
             }
             // Each face named after the face it came from: the one a point inside it lies on, the canal the patch's.

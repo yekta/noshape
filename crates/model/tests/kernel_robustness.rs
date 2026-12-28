@@ -953,6 +953,213 @@ fn propagation_off_next_to_corner_fillets() {
     }
 }
 
+/// Live hm1226-boss-edges: a 10 mm plate whose straight sides are tangent to an R17 boss through it, 3 mm on one side's
+/// edge at the boss. The round stops at the boss's wall carried on into the plate; with tangent propagation it goes on
+/// along the side past the boss, never into the boss's foot arc, without it stops at the touching point.
+#[test]
+fn a_round_beside_a_boss_stops_at_its_wall_as_live() {
+    // The plate, the side's far end picked, the base's volume, then propagation on and off: faces, edges, mm3.
+    type Side = (usize, usize, f64);
+    let plates: [(&str, [f64; 4], &[f64], f64, Side, Side); 3] = [
+        ("end", [0.0, 80.0, -17.0, 17.0], &[-17.0, 17.0], 45358.4055, (8, 16, 45212.1377), (8, 16, 45212.1377)),
+        ("middle", [-60.0, 80.0, -17.0, 17.0], &[-17.0, 17.0], 61218.8042, (11, 23, 60964.7976), (10, 21, 61072.5004)),
+        ("one side", [-60.0, 80.0, -17.0, 40.0], &[-17.0], 93418.8042, (10, 21, 93164.79), (9, 19, 93272.4941)),
+    ];
+    let mut bad = Vec::new();
+    for (plate, [x0, x1, y0, y1], sides, start, on, off) in plates {
+        for down in [false, true] {
+            let mut base = T::new();
+            let (_, regions) = base.sketch(&[&[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], &[]);
+            base.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("oppositeDirection", ParamValue::Bool(down)), ("operationType", en("NEW"))]);
+            let (_, regions) = base.sketch(&[], &[((0.0, 0.0), 17.0)]);
+            let boss = base.add("extrude", &[("entities", q(regions)), ("depth", e("25 mm")), ("oppositeDirection", ParamValue::Bool(down)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+            assert!((volume(&base.ok(boss)) - start).abs() < 1e-3);
+            let z = if down { -0.01 } else { 0.01 };
+            for &y in sides {
+                let picked = base.edges_where(|i| {
+                    let at = |p: glam::DVec3| (p.z - z).abs() < 1e-9 && (p.y - y * 1e-3).abs() < 1e-9;
+                    matches!(i.curve, noshape_kernel::Curve::Line { .. }) && at(i.start) && at(i.end) && i.start.x.max(i.end.x) > 0.0799
+                });
+                assert_eq!(picked.len(), 1, "{plate}: the side's edges end at the touching point");
+                for (propagate, want) in [(true, on), (false, off)] {
+                    let mut t = base.fork();
+                    let f = t.fillet(picked.clone(), "3 mm");
+                    t.set(f, "tangentPropagation", ParamValue::Bool(propagate));
+                    let (st, msg, v) = status(&mut t, f);
+                    let r = t.regen();
+                    let body = &r.context.bodies[0].shape;
+                    let got = (body.faces().len(), body.shown_topology().unwrap().edge_count());
+                    if st != FeatureStatus::Ok || got != (want.0, want.1) || (v - want.2).abs() > 0.05 || !body.is_valid() {
+                        bad.push(format!("{plate}, down {down}, side {y}, propagation {propagate}: {st:?} {msg:?} {got:?} {v:.4} mm3, valid {}, not {want:?}", body.is_valid()));
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// The plate of [`a_round_beside_a_boss_stops_at_its_wall_as_live`], its side's bottom edge rounded in the same feature:
+/// nothing touches the boss there, so that round runs the whole side (c2-cov2-face-blend-partial-fillet).
+#[test]
+fn a_round_under_a_boss_runs_the_whole_side() {
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[&[(-60.0, -17.0), (80.0, -17.0), (80.0, 17.0), (-60.0, 17.0)]], &[]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW"))]);
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 17.0)]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("25 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let picked = t.edges_where(|i| {
+        let on = |z: f64| [i.start, i.end].iter().all(|p| (p.z - z).abs() < 1e-9 && (p.y + 0.017).abs() < 1e-9);
+        matches!(i.curve, noshape_kernel::Curve::Line { .. }) && (on(0.0) || (on(0.01) && i.start.x.max(i.end.x) > 0.0799))
+    });
+    let f = t.fillet(picked, "3 mm");
+    t.set(f, "tangentPropagation", ParamValue::Bool(false));
+    let r = t.ok(f);
+    let body = &r.context.bodies[0].shape;
+    // Live's 61072.5004 for the top edge alone, and the bottom's 140 mm.
+    let want = 61072.5004 - (1.0 - std::f64::consts::FRAC_PI_4) * 9.0 * 140.0;
+    assert!((volume(&r) - want).abs() < 0.05 && body.is_valid(), "{} mm3, not {want}, {} faces", volume(&r), body.faces().len());
+}
+
+/// The round of a face's outline running on across an asymmetric round's end: one face per edge, no strips left of the
+/// asymmetric round (c2-cov2-face-blend-partial-fillet, six new faces in live).
+#[test]
+fn a_round_across_an_asymmetric_rounds_end_leaves_no_strips() {
+    let mut t = T::new();
+    let block: &[(f64, f64)] = &[(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (0.0, 40.0)];
+    let (_, regions) = t.sketch(&[block], &[]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("20 mm")), ("operationType", en("NEW"))]);
+    let top = t.edges_where(|i| [i.start, i.end].iter().all(|p| (p.y - 0.04).abs() < 1e-9 && (p.z - 0.02).abs() < 1e-9));
+    let f = t.fillet(top, "4 mm");
+    t.set(f, "isAsymmetric", ParamValue::Bool(true));
+    t.set(f, "otherRadius", e("8 mm"));
+    let upright = t.edges_where(|i| [i.start, i.end].iter().all(|p| (p.x - 0.06).abs() < 1e-9 && (p.y - 0.04).abs() < 1e-9));
+    t.fillet(upright, "3 mm");
+    let (_, regions) = t.sketch(&[block], &[]);
+    let shelf = t.add("extrude", &[("entities", q(regions)), ("depth", e("8 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let before = t.ok(shelf).context.bodies[0].shape.faces().len();
+    let outline = t.edges_where(|i| {
+        let on = |f: &dyn Fn(glam::DVec3) -> f64, v: f64| [i.start, i.end].iter().all(|p| (f(*p) - v).abs() < 1e-9);
+        on(&|p| p.y, 0.04) && (on(&|p| p.x, 0.0) || on(&|p| p.z, 0.0) || on(&|p| p.x, 0.06) || on(&|p| p.z, 0.008))
+    });
+    assert_eq!(outline.len(), 4);
+    let f = t.fillet(outline, "1 mm");
+    let r = t.ok(f);
+    let body = &r.context.bodies[0].shape;
+    // Six in live; a bit of 0.04 mm2 beside the asymmetric round is the seventh (FILLET-ROUND-END-SLIVER).
+    let (faces, v) = (body.faces().len(), volume(&r));
+    assert!(body.is_valid() && (before + 6..=before + 7).contains(&faces) && (v - 47466.70).abs() < 0.05, "{faces} faces, not {before} + 6, {v} mm3");
+}
+
+/// A screw's shank with a groove beginning at its foot, as a thread's does, then its head: the groove's edge leaves the
+/// foot straight on, so a round of the foot alone runs on there, though no chain takes that edge
+/// (c2-config-parts-screws: trimmed at its foot instead, the ring lost 0.46 mm3).
+#[test]
+fn a_groove_beginning_at_a_screws_foot_lets_its_round_run_on() {
+    use noshape_model::regen::features::detail::{propagate_tangent, runs_on};
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 2.0)]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("oppositeDirection", ParamValue::Bool(true)), ("operationType", en("NEW"))]);
+    let mut sk = noshape_sketch::Sketch::new();
+    let points = [(2.0, 0.0), (1.6, -0.25), (2.0, -0.5)].map(|(x, z)| sk.add_point(DVec2::new(x * 1e-3, z * 1e-3)));
+    for i in 0..3 {
+        sk.add_line_between(points[i], points[(i + 1) % 3]).unwrap();
+    }
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let regions: Vec<Reference> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("3 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 3.5)]);
+    let head = t.add("extrude", &[("entities", q(regions)), ("depth", e("3 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let body = t.ok(head).context.bodies[0].shape.clone();
+    let infos: Vec<_> = body.edges().iter().map(|e| e.edge_info().unwrap()).collect();
+    let foot: Vec<usize> = (0..infos.len())
+        .filter(|&i| matches!(infos[i].curve, noshape_kernel::Curve::Circle { radius, .. } if (radius - 2e-3).abs() < 1e-9) && infos[i].start.z.abs() < 1e-9 && infos[i].end.z.abs() < 1e-9)
+        .collect();
+    assert!(!foot.is_empty() && infos.iter().any(|i| matches!(i.curve, noshape_kernel::Curve::Ellipse { .. })));
+    assert_eq!(propagate_tangent(&body, &foot), foot);
+    assert!(runs_on(&body, &foot, false));
+}
+
+/// A tapered plate 11.5 mm thick, R17 at the origin and `r2` 100 mm on, with an R17 boss standing 15 mm out of its flat side.
+fn boss_plate(r2: f64) -> T {
+    let sn: f64 = (17.0 - r2) / 100.0;
+    let cs = (1.0 - sn * sn).sqrt();
+    let (a, b) = ((17.0 * sn, 17.0 * cs), (100.0 + r2 * sn, r2 * cs));
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[&[a, b, (b.0, -b.1), (a.0, -a.1)]], &[((0.0, 0.0), 17.0), ((100.0, 0.0), r2)]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("11.5 mm")), ("operationType", en("NEW"))]);
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 17.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("15 mm")), ("oppositeDirection", ParamValue::Bool(true)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.ok(boss);
+    assert_eq!((r.context.bodies.len(), r.context.bodies[0].shape.faces().len()), (1, 7), "R{r2}");
+    t
+}
+
+/// The same plate with a slot along its middle whose 3 mm round meets the boss's foot round in one point (x = 23 mm), or
+/// passes it 0.5 mm off: two corners as live's, no slivers of the flat side between them, and the slot's own cut.
+#[test]
+fn a_slot_whose_round_touches_a_boss_foots_round_leaves_no_slivers() {
+    use std::f64::consts::{FRAC_PI_4, PI, TAU};
+    let section = (1.0 - FRAC_PI_4) * 9.0;
+    let slot_cut = (2.0 * 30.0 + TAU * (7.0 + 3.0 * (10.0 - 3.0 * PI) / (12.0 - 3.0 * PI))) * section;
+    let mut bad = Vec::new();
+    for (r2, plain) in [(12.5, -374.286), (25.0, -450.341)] {
+        for x in [30.0, 30.5] {
+            let mut t = boss_plate(r2);
+            let (_, regions) = t.sketch(&[&[(x, -7.0), (x + 30.0, -7.0), (x + 30.0, 7.0), (x, 7.0)]], &[((x, 0.0), 7.0), ((x + 30.0, 0.0), 7.0)]);
+            t.add("extrude", &[("entities", q(regions)), ("endBound", en("THROUGH_ALL")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+            let before = volume(&t.regen());
+            let side = t.faces_where(|p| p.z.abs() < 1e-6 && p.x > 30.0);
+            assert_eq!(side.len(), 1, "R{r2}: the plate's flat side beside the boss");
+            let f = t.fillet(side, "3 mm");
+            let (st, msg, v) = status(&mut t, f);
+            let body = t.regen().context.bodies[0].shape.clone();
+            let faces = body.faces().len();
+            if st != FeatureStatus::Ok || faces != 21 || !body.is_valid() || (v - before - plain + slot_cut).abs() > 0.15 {
+                bad.push(format!("R{r2}, slot from {x}: {st:?} {msg:?} {faces} faces {:.4} mm3, valid {}, not 21 and {:.4}", v - before, body.is_valid(), plain - slot_cut));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Live boss-plate-fillet-1226: a tapered plate (R17 at one end, `r2` at the other, 11.5 mm thick) with an R17 boss
+/// standing 15 mm out of its flat side, that side rounded. A corner patch that goes wrong on the way back from the
+/// working scale must not pass as Ok (it came out 10,400 mm3 too big); a hole's rim takes its own round's cut only.
+#[test]
+fn a_rounded_boss_plate_keeps_its_volume_with_holes() {
+    use std::f64::consts::{FRAC_PI_4, PI, TAU};
+    // A convex round of radius r along a circle of radius a (Pappus).
+    let rim = |a: f64, r: f64| TAU * (a + r * (10.0 - 3.0 * PI) / (12.0 - 3.0 * PI)) * (1.0 - FRAC_PI_4) * r * r;
+    // Live's volumes with no hole: the end's radius, the round's, mm3.
+    let live = [(12.5, 1.0, -41.185), (12.5, 3.0, -374.286), (25.0, 1.0, -49.709), (25.0, 3.0, -450.341)];
+    let mut bad = Vec::new();
+    for (r2, radius, plain) in live {
+        let base = boss_plate(r2);
+        for holes in [&[][..], &[((50.0, 0.0), 3.0)], &[((50.0, 0.0), 3.0), ((75.0, 0.0), 2.0)]] {
+            let mut t = base.fork();
+            if !holes.is_empty() {
+                t.holes(holes);
+            }
+            let before = volume(&t.regen());
+            let side = t.faces_where(|p| p.z.abs() < 1e-6 && p.x > 30.0);
+            assert_eq!(side.len(), 1, "R{r2}: the plate's flat side beside the boss");
+            let f = t.fillet(side, &format!("{radius} mm"));
+            let (st, msg, v) = status(&mut t, f);
+            let r = t.regen();
+            let body = &r.context.bodies[0].shape;
+            let got = (body.faces().len(), body.shown_topology().unwrap().edge_count());
+            let want = (13 + 2 * holes.len(), 25 + 3 * holes.len());
+            let cut = plain - holes.iter().map(|h| rim(h.1, radius)).sum::<f64>();
+            if st != FeatureStatus::Ok || got != want || !body.is_valid() || (v - before - cut).abs() > 0.15 {
+                bad.push(format!("R{r2}, {radius} mm, {} holes: {st:?} {msg:?} {got:?} {:.4} mm3, valid {}, not {want:?} {cut:.4}", holes.len(), v - before, body.is_valid()));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Onshape G10: lofts between unlike profiles (defaults: no end conditions,
 /// match connections off), volumes in mm³. Through three sections the loft
 /// follows a natural cubic spline (crates/kernel/cpp/features.cpp natural_loft).
@@ -3960,6 +4167,66 @@ fn a_region_with_holes_joined_by_a_side_run_on_extrudes() {
     assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 11);
 }
 
+/// EXTRUDE-SLIT-ARC (asm-infento-subs 1dc32b's Extrude 51, live OK): in a 100 mm square on Top, an arc of R20 open at the
+/// top and two upright lines through its ends, each cutting a sliver off it. The region around the two slivers runs along
+/// the arc between them and back; it extrudes as the square with two holes.
+#[test]
+fn a_region_with_slivers_joined_by_their_arc_extrudes() {
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    for (a, b) in [((-0.05, -0.05), (0.05, -0.05)), ((0.05, -0.05), (0.05, 0.05)), ((0.05, 0.05), (-0.05, 0.05)), ((-0.05, 0.05), (-0.05, -0.05))] {
+        sk.add_line(DVec2::new(a.0, a.1), DVec2::new(b.0, b.1));
+    }
+    let (r, half) = (0.02, 30f64.to_radians());
+    let (x, y) = (r * half.cos(), r * half.sin());
+    sk.add_arc(DVec2::ZERO, DVec2::new(-x, y), DVec2::new(x, y));
+    sk.add_line(DVec2::new(x, -y), DVec2::new(x, 2.0 * y));
+    sk.add_line(DVec2::new(-x, -y), DVec2::new(-x, 2.0 * y));
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let g = t.regen();
+    let area = 0.01 - r * r * (2.0 * half - (2.0 * half).sin());
+    let plate: Vec<Reference> = g.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().filter(|g| (g.area - area).abs() < 1e-7).map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+    assert_eq!(plate.len(), 1);
+    let e51 = t.add("extrude", &[("entities", q(plate)), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+    let g = t.ok(e51);
+    assert!((volume(&g) - area * 1e6 * 3.0).abs() < 1e-3, "{}", volume(&g));
+    let part = &g.context.bodies[0].shape;
+    assert!(part.is_valid());
+    assert_eq!(part.count(noshape_kernel::ShapeType::Face), 10);
+}
+
+/// Regions picked together extrude as one part with nothing left of what they share: a disc cut by an arc across it, by a
+/// line and an arc that meet inside it, and a disc in a ring.
+#[test]
+fn regions_sharing_an_arc_a_line_and_an_arc_or_a_circle_extrude_as_one() {
+    let disc = |sk: &mut noshape_sketch::Sketch, r: f64| {
+        sk.add_circle(DVec2::ZERO, r);
+    };
+    let mut across = noshape_sketch::Sketch::new();
+    disc(&mut across, 0.02);
+    across.add_arc(DVec2::new(0.0, -0.03), DVec2::new(0.03, 0.0), DVec2::new(-0.03, 0.0));
+    let mut both = noshape_sketch::Sketch::new();
+    disc(&mut both, 0.02);
+    both.add_line(DVec2::new(-0.03, 0.0), DVec2::new(0.0, 0.0));
+    both.add_arc(DVec2::new(0.0, 0.03), DVec2::new(0.0, 0.0), DVec2::new(0.03, 0.03));
+    let mut within = noshape_sketch::Sketch::new();
+    disc(&mut within, 0.02);
+    disc(&mut within, 0.01);
+    for (what, sk) in [("an arc", across), ("a line and an arc", both), ("a circle", within)] {
+        let mut t = T::new();
+        let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let g = t.regen();
+        let all: Vec<Reference> = g.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+        assert_eq!(all.len(), 2, "{what}");
+        let x = t.add("extrude", &[("entities", q(all)), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+        let g = t.ok(x);
+        assert_eq!(g.context.bodies.len(), 1, "{what}");
+        let part = &g.context.bodies[0].shape;
+        println!("{what}: {} faces, {:.4} mm3", part.count(noshape_kernel::ShapeType::Face), volume(&g));
+        assert!(part.is_valid() && (volume(&g) - std::f64::consts::PI * 400.0 * 3.0).abs() < 1e-3, "{what}: {}", volume(&g));
+    }
+}
+
 /// CUT-LUMPS-TOUCHING (live: asm-infento-subs' Extrude 13 makes two parts of a cut whose lumps meet along a line): a
 /// 20 x 20 x 10 block cut through by two 10 mm squares meeting at a corner leaves two cubes touching along an edge:
 /// two parts, not Parasolid's non-manifold refusal (that is for one body touching itself).
@@ -5630,4 +5897,135 @@ fn a_round_beside_a_leaning_wall_ends_where_it_should() {
         }
     }
     assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// Live core/round-corner-1227: a box 80 x 50 x 30 mm with upright corners R, then its whole top outline, one variable
+/// fillet of 9.5 mm at the front side's four points and 4 mm at the back's: what it takes off. (Ours took 9.5 mm all the
+/// way round and said Ok.)
+#[test]
+fn a_variable_fillet_round_a_closed_outline_keeps_every_radius() {
+    let mut bad = Vec::new();
+    for (corner, live) in [(4.0, 2685.02), (5.0, 2672.73), (6.0, 2657.93), (9.0, 2599.48), (10.0, 2579.63), (12.0, 2547.16)] {
+        let mut t = T::new();
+        t.block(80.0, 50.0, 30.0);
+        let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.029);
+        assert_eq!(upright.len(), 4);
+        t.add("fillet", &[("entities", q(upright)), ("radius", e(&format!("{corner} mm")))]);
+        let r = t.regen();
+        let (before, body) = (volume(&r), &r.context.bodies[0]);
+        let rows: Vec<_> = body.shape.vertices().iter().enumerate().filter_map(|(i, v)| v.vertex_point().ok().map(|p| (i, p))).filter(|(_, p)| (p.z - 0.03).abs() < 1e-9)
+            .map(|(i, p)| {
+                let mut row = noshape_model::params::ParamValues::default();
+                row.set("vertex", q(vec![Reference::Vertex((*body.vertices[i]).clone())]));
+                row.set("vertexRadius", e(if p.y < 0.025 { "9.5 mm" } else { "4 mm" }));
+                row
+            })
+            .collect();
+        assert_eq!(rows.len(), 8);
+        let front = t.edges_where(|i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.start.z - 0.03).abs() < 1e-9 && (i.end.z - 0.03).abs() < 1e-9);
+        assert_eq!(front.len(), 1);
+        let f = t.add("fillet", &[("entities", q(front)), ("tangentPropagation", ParamValue::Bool(true)), ("radius", e("9.5 mm")), ("isVariable", ParamValue::Bool(true)), ("vertexSettings", ParamValue::Array(rows))]);
+        let r = t.regen();
+        let state = r.display.features.iter().find(|s| s.id == f).expect("feature state");
+        let (off, shape) = (before - volume(&r), &r.context.bodies[0].shape);
+        println!("R{corner}: {:?} {:?} takes off {off:.4}, live {live}, {} faces", state.status, state.message, shape.count(noshape_kernel::ShapeType::Face));
+        if state.status != FeatureStatus::Ok || !shape.is_valid() || (off - live).abs() > 0.1 {
+            bad.push(format!("R{corner}: {:?} {off:.3}, live {live}", state.status));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// A box whose walls lean by 10 degrees, outwards or inwards, its upright corners rounded as much as its bottom edge: the
+/// ball rests in each corner, a sphere (live2 12-27, outwards: 140794.7026 and 137088.7207 mm³ to live's display accuracy;
+/// here the exact volumes, the union of all balls that fit). OCCT's corner patch sags, 2.5 to 97 mm³ short.
+#[test]
+fn a_leaning_corner_as_round_as_the_edge_is_a_sphere() {
+    let mut bad = Vec::new();
+    for opposite in [false, true] {
+        for corner in [4.0, 9.0] {
+            let mut t = T::new();
+            let x = t.block(80.0, 50.0, 30.0);
+            t.set(x, "hasDraft", ParamValue::Bool(true));
+            t.set(x, "draftAngle", e("10 deg"));
+            t.set(x, "draftPullDirection", ParamValue::Bool(opposite));
+            let outwards = volume(&t.regen()) > 120_000.0;
+            let want = match (outwards, corner == 4.0) {
+                (true, true) => 140_794.753,
+                (true, false) => 137_088.959,
+                (false, true) => 98_834.210,
+                (false, false) => 92_543.771,
+            };
+            let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.029);
+            assert_eq!(upright.len(), 4);
+            t.add("fillet", &[("entities", q(upright)), ("radius", e(&format!("{corner} mm")))]);
+            let front = t.edges_where(|i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+            assert_eq!(front.len(), 1);
+            let f = t.add("fillet", &[("entities", q(front)), ("tangentPropagation", ParamValue::Bool(true)), ("radius", e(&format!("{corner} mm")))]);
+            let r = t.regen();
+            let state = r.display.features.iter().find(|s| s.id == f).expect("feature state");
+            let (v, shape) = (volume(&r), &r.context.bodies[0].shape);
+            let faces = shape.count(noshape_kernel::ShapeType::Face);
+            println!("R{corner} outwards {outwards}: {:?} {v:.4}, exact {want}, {faces} faces", state.status);
+            if state.status != FeatureStatus::Ok || !shape.is_valid() || (v - want).abs() > 0.3 || faces != 18 {
+                bad.push(format!("R{corner} outwards {outwards}: {:?} {v:.3}, exact {want}, {faces} faces", state.status));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Live core/step-under-radius-1227: a key 0.2 mm high under a blind hole's ceiling, its lower face rounded. The round takes
+/// the steps whole where it reaches past them (the volumes above 1 mm by the ring's own integral), and rounds every edge
+/// where it is lower than they are.
+#[test]
+fn a_round_wider_than_the_steps_under_its_face_takes_them_whole() {
+    let mut bad = Vec::new();
+    for (r, volume_after, faces, edges) in [("0.15 mm", 1743.1161, 17, 35), ("1 mm", 1745.8770, 6, 5), ("1.5 mm", 1748.3304, 6, 5)] {
+        for (propagation, overflow) in [(false, true), (true, false)] {
+            let mut t = T::new();
+            let (_, disc) = t.sketch(&[], &[((0.0, 0.0), 5.0)]);
+            t.add("extrude", &[("entities", q(disc)), ("depth", e("25 mm")), ("operationType", en("NEW"))]);
+            let (_, hole) = t.sketch(&[], &[((0.0, 0.0), 1.88)]);
+            t.add("extrude", &[("entities", q(hole)), ("depth", e("20 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+            let (_, key) = t.sketch(&[&[(-1.2, -3.0), (1.2, -3.0), (1.2, 3.0), (-1.2, 3.0)]], &[]);
+            t.add("extrude", &[("entities", q(key)), ("startOffset", ParamValue::Bool(true)), ("startOffsetBound", en("BLIND")), ("startOffsetDistance", e("19.8 mm")), ("depth", e("0.2 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+            let before = volume(&t.regen());
+            assert!((before - 1743.0959).abs() < 1e-3, "the part before: {before:.4}");
+            let under = t.faces_where(|p| (p.z - 19.8).abs() < 1e-6 && p.truncate().length() < 1e-3);
+            assert_eq!(under.len(), 1);
+            let f = t.add("fillet", &[("entities", q(under)), ("radius", e(r)), ("tangentPropagation", ParamValue::Bool(propagation)), ("allowEdgeOverflow", ParamValue::Bool(overflow))]);
+            let (state, message, got) = status(&mut t, f);
+            let body = t.regen().context.bodies[0].shape.clone();
+            let n = (body.faces().len(), body.count(noshape_kernel::ShapeType::Edge));
+            if state != FeatureStatus::Ok || !body.is_valid() || n != (faces, edges) || (got - volume_after).abs() > 2e-3 {
+                bad.push(format!("{r}, propagation {propagation}, overflow {overflow}: {state:?} {message:?} {n:?}, {got:.4} for {volume_after:.4}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// A boss's foot arc on its plate chamfered alone, from one side it is tangent to to the other: one cone between the side
+/// planes, which grow with it (as live chamfers core-bossplate-R25_0-hole's: +25.459 mm3, one face more).
+#[test]
+fn a_boss_foot_arc_chamfers_between_the_sides() {
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[&[(-60.0, -17.0), (80.0, -17.0), (80.0, 17.0), (-60.0, 17.0)]], &[]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW"))]);
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 17.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("25 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.ok(boss);
+    let (start, faces) = (volume(&r), r.context.bodies[0].shape.faces().len());
+    let feet = t.edges_where(|i| matches!(i.curve, noshape_kernel::Curve::Circle { .. }) && [i.start, i.end].iter().all(|p| (p.z - 0.01).abs() < 1e-9));
+    assert_eq!(feet.len(), 2);
+    for foot in feet {
+        let mut t = t.fork();
+        let c = t.chamfer(vec![foot], "1 mm");
+        t.set(c, "tangentPropagation", ParamValue::Bool(false));
+        let r = t.ok(c);
+        let body = &r.context.bodies[0].shape;
+        // The ring's volume between the side planes: the integral of 2 r (18 - r) asin(17 / r) from 17 to 18.
+        assert!((volume(&r) - start - 24.0719).abs() < 0.01 && body.is_valid() && body.faces().len() == faces + 1, "{:+} mm3, {} faces from {faces}", volume(&r) - start, body.faces().len());
+    }
 }

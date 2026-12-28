@@ -2692,6 +2692,62 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
     assert!(body.shape.edges().iter().any(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5).distance(upright) < 1e-6)));
 }
 
+/// Every edge of a block, one of its sides turned by a few degrees halfway, and its top edges with the edge at that turn:
+/// that edge is rounded too (v0.4.113 left it sharp with an Ok up to 5.7 degrees, OCCT's bound for tangent faces; v0.4.120
+/// refused the fillet). The volumes are exact.
+#[test]
+fn a_blocks_edges_with_a_slight_corner_among_them_are_all_rounded() {
+    let (r, height) = (1.0f64, 10.0f64);
+    for degrees in [1.0f64, 2.0, 3.0, 5.0, 7.0, -1.0, -2.0, -3.0, -5.0, -7.0] {
+        let out = 20.0 * degrees.to_radians().tan();
+        let corners = [(0.0, 0.0), (20.0, 0.0), (40.0, out), (40.0, 20.0), (0.0, 20.0)].map(|p| DVec2::new(p.0, p.1));
+        for all in [true, false] {
+            let mut t = T::new();
+            let mut sk = noshape_sketch::Sketch::new();
+            for i in 0..5 {
+                sk.add_line(corners[i] * 1e-3, corners[(i + 1) % 5] * 1e-3);
+            }
+            let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+            let region = t.regions(id).pop().unwrap();
+            t.extrude(region, "10 mm", "NEW");
+            let mut picks = Vec::new();
+            let (mut area, mut around, mut turns) = (0.0, 0.0, 0.0);
+            for i in 0..5 {
+                let (a, c, d) = (corners[(i + 4) % 5], corners[i], corners[(i + 1) % 5]);
+                let (middle, body) = ((c + d) / 2.0, &t.ok().context.bodies[0]);
+                let edge = |p: DVec2, z: f64| edge_near(body, DVec3::new(p.x, p.y, z) * 1e-3);
+                picks.push(edge(middle, height));
+                if all {
+                    picks.push(edge(middle, 0.0));
+                }
+                if all || i == 1 {
+                    picks.push(edge(c, height / 2.0));
+                }
+                // (The outline's area and length with its corners rounded, and how fast the length shrinks as it moves in.)
+                let turn = (c - a).perp_dot(d - c).atan2((c - a).dot(d - c));
+                let tan = (turn / 2.0).tan();
+                area += c.perp_dot(d) / 2.0;
+                around += c.distance(d);
+                if all || i == 1 {
+                    area -= r * r * (tan - turn / 2.0);
+                    around -= r * (2.0 * tan - turn);
+                    turns += turn / 2.0;
+                } else {
+                    turns += tan;
+                }
+            }
+            t.add("fillet", &[("entities", q(picks)), ("radius", e("1 mm")), ("tangentPropagation", b(false))]);
+            let pi = std::f64::consts::PI;
+            let ends = if all { 2.0 } else { 1.0 };
+            let exact = area * height - ends * (around * r * r * (1.0 - pi / 4.0) - turns * r.powi(3) * (5.0 / 3.0 - pi / 2.0));
+            let shape = &t.ok().context.bodies[0].shape;
+            let (volume, faces) = (shape.volume().unwrap() * 1e9, shape.faces().len());
+            assert!(shape.is_valid(), "{degrees} degrees, all {all}");
+            assert!((volume - exact).abs() < 5e-3 && faces == if all { 32 } else { 14 }, "{degrees} degrees, all {all}: {volume:.4} mm³ for {exact:.4}, {faces} faces");
+        }
+    }
+}
+
 /// Two spline sides that meet smoothly, only the first one's top edge picked (live hm1227-asm-mc-spline-sides, case 2):
 /// the round runs on along that edge's tangent and leaves through the second side, whose far upright keeps its 20 mm.
 #[test]
@@ -4488,6 +4544,48 @@ fn feature_pattern_of_a_flush_wall_as_live() {
     let (st, msg, v, minx) = run(0.02, 0.01, true, "curve", "2");
     assert_eq!(st, FeatureStatus::Ok, "{msg:?}");
     assert!((v - 19700.0).abs() < 1e-6 && (minx - 0.0015).abs() < 1e-9, "{v} {minx}");
+}
+
+/// Live ue470-width-30: a cut of a block's whole top face, a chamfer beside it, then the cut and the sketch on that face
+/// patterned upright: Ok with Reapply features (the sketch runs, the cut's face is gone). Without it the top moves as in
+/// Move face (live hm1226-mfoff-cham), and not out through the bottom.
+#[test]
+fn feature_pattern_of_a_cut_of_the_whole_top() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.06, 0.04, "15 mm");
+    let top = face_with_normal(&t.ok().context.bodies[0], DVec3::Z);
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_point(DVec2::new(0.03, 0.02));
+    let sketch = t.sketch(top.clone(), sk);
+    let cut = t.add("extrude", &[("entities", q(vec![top])), ("depth", e("5 mm")), ("operationType", en("REMOVE")), ("oppositeDirection", b(true)), ("defaultScope", b(true))]);
+    let r = t.ok();
+    assert!((total_volume(&r.context) * 1e9 - 24000.0).abs() < 1e-6);
+    let rim = edge_near(&r.context.bodies[0], DVec3::new(0.03, 0.0, 0.01));
+    t.add("chamfer", &[("entities", q(vec![rim])), ("width", e("1 mm"))]);
+    let r = t.ok();
+    let upright = edge_near(&r.context.bodies[0], DVec3::new(0.0, 0.04, 0.005));
+    let p = t.add("linearPattern", &[("patternType", en("FEATURE")), ("directionOne", q(vec![upright])), ("distance", e("3 mm")), ("instanceCount", e("2"))]);
+    let mut run = |features: &[FeatureId], distance: &str, flip: bool, reapply: bool| {
+        t.set(p, "instanceFunction", q(features.iter().map(|&f| Reference::Feature(f)).collect()));
+        t.set(p, "distance", e(distance));
+        t.set(p, "oppositeDirection", b(flip));
+        t.set(p, "fullFeaturePattern", b(reapply));
+        let r = t.regen();
+        (r.display.features.last().unwrap().status, total_volume(&r.context) * 1e9)
+    };
+    for flip in [false, true] {
+        let (st, v) = run(&[sketch, cut], "3 mm", flip, true);
+        assert!(!matches!(st, FeatureStatus::Error) && (v - 23970.0).abs() < 1e-6, "{st:?} {v}");
+        assert_eq!(run(&[cut], "3 mm", flip, true).0, FeatureStatus::Error);
+    }
+    // 3 mm up and down, 25 mm up and through the bottom, whichever way the edge runs.
+    let mut near = [run(&[cut], "3 mm", false, false), run(&[cut], "3 mm", true, false)];
+    near.sort_by(|a, b| a.1.total_cmp(&b.1));
+    assert!(near.iter().zip([16800.0, 30720.0]).all(|((st, v), want)| *st == FeatureStatus::Ok && (v - want).abs() < 1e-3), "{near:?}");
+    let mut past = [run(&[cut], "25 mm", false, false), run(&[cut], "25 mm", true, false)];
+    past.sort_by(|a, b| a.1.total_cmp(&b.1));
+    assert!(past[0].0 == FeatureStatus::Error && (past[0].1 - 23970.0).abs() < 1e-6, "{past:?}");
+    assert!(past[1].0 == FeatureStatus::Ok && (past[1].1 - 63720.0).abs() < 1e-3, "{past:?}");
 }
 
 /// replaceFace.fs: several "Faces to replace with" make one template (the

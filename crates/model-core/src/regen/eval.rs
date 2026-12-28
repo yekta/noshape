@@ -1054,6 +1054,15 @@ impl<'a> EvalCtx<'a> {
     /// [`Self::profiles`]; `join_arcs`: a region's arcs of other entities on one circle one edge where nothing else meets
     /// them (not a loft's sections: their vertices pair up, c2-impeller-loft's Loft Gehäuse).
     pub fn profiles_with(&self, refs: &[Reference], join_arcs: bool) -> FResult<Vec<Profile>> {
+        self.profiles_of(refs, join_arcs, false)
+    }
+
+    /// [`Self::profiles`] for a sweep along a line, which takes curved faces too (live fs/integra-1227).
+    pub fn profiles_or_curved(&self, refs: &[Reference]) -> FResult<Vec<Profile>> {
+        self.profiles_of(refs, true, true)
+    }
+
+    fn profiles_of(&self, refs: &[Reference], join_arcs: bool, curved: bool) -> FResult<Vec<Profile>> {
         // Many sketch regions (a plate's 400 holes): their faces made in
         // parallel. Each region's face gets its own edges (region_profile
         // makes them from the segments), so they share nothing.
@@ -1080,11 +1089,19 @@ impl<'a> EvalCtx<'a> {
                     for (bi, fi) in self.resolve_faces(std::slice::from_ref(r)) {
                         let b = &self.ctx.bodies[bi];
                         let face = b.shape.sub_shape(ShapeType::Face, fi)?;
-                        let Some(pl) = face.face_plane()? else { return err("Selected face is not planar") };
+                        let mut frame = match face.face_plane()? {
+                            Some(pl) => PlaneFrame { origin: pl.origin, x: pl.unit_x(), y: pl.unit_normal().cross(pl.unit_x()), normal: pl.unit_normal() },
+                            None if curved => {
+                                let origin = face.centroid()?;
+                                let normal = face.normal_at_point(origin)?.normalize();
+                                let x = normal.any_orthonormal_vector();
+                                PlaneFrame { origin, x, y: normal.cross(x), normal }
+                            }
+                            None => return err("Selected face is not planar"),
+                        };
                         // Name profile edges by the body's edge names.
                         let edges = face.edges();
                         let names: Vec<Name> = edges.iter().map(|e| b.shape.index_of(e, ShapeType::Edge).and_then(|i| b.edges.get(i).cloned()).unwrap_or_else(|| Arc::new(TopoName::face(self.feature, Role::New(0))))).collect();
-                        let mut frame = PlaneFrame { origin: pl.origin, x: pl.unit_x(), y: pl.unit_normal().cross(pl.unit_x()), normal: pl.unit_normal() };
                         let mut shape = face.clone();
                         if let Some(m) = &self.xform {
                             // Same sub-shape order after a transform: edge names stay aligned.
@@ -1095,7 +1112,7 @@ impl<'a> EvalCtx<'a> {
                         out.push(Profile { shape, frame, edge_sources: sources, key: Source::Topo(Arc::new((*n).clone())), from_face: true });
                     }
                 }
-                Reference::QueryVariable(name) => out.extend(self.profiles(self.query_variable(name))?),
+                Reference::QueryVariable(name) => out.extend(self.profiles_of(self.query_variable(name), true, curved)?),
                 // A whole sketch (Onshape's whole-sketch region query, a feature-list pick: "Faces of Sketch 1"): its
                 // regions as they are now, not the face's imprinted pieces nor what its holes hold (qSketchRegion(…,
                 // true): a plate with a circle in it extrudes with the hole, as live).
@@ -2076,6 +2093,8 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
             let (d0, d) = ((b0 - a0).normalize_or_zero(), (b - a).normalize_or_zero());
             (b0 - a).length() < 1e-12 && d0.perp_dot(d).abs() < 1e-9 && d0.dot(d) > 0.0 && (e0 == e || alone(a, e0, e) || one_line(a0, b)) && !twice(a)
         };
+        // (An arc run along and back stays as it is, cut out below: 1dc32b's Extrude 51, one between two slivers on its circle.)
+        let slit = |g: &P| matches!(g, P::Arc { .. }) && lp.segments.iter().any(|b| runs_back(g, b));
         for (seg, src) in lp.segments.iter().zip(lp.sources.iter()) {
             // (Arcs of other entities on one circle too, whatever else of the sketch meets them at the joint: live joins
             // three arcs of a circle and a line ending at one joint into one side face; c2-fan-blade-sweep's "klammer",
@@ -2084,7 +2103,9 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
             // c2-impeller-loft's Extrude impellerraum, the tube's four arcs of R32.5. A sketch arc on one joins it:
             // c2-fan-blade-sweep's Sketch 5.)
             let other_arc = |e0: u32| matches!(seg, P::Arc { .. }) && join_arcs && !legacy && !(imprinted(e0) && imprinted(src.entity.0));
+            let whole = !slit(seg) && !out.last().is_some_and(|(p, _)| slit(p));
             if let (Some((P::Arc { center: c0, radius: r0, start_angle: s0, end_angle: e0, ccw: w0 }, e_prev)), P::Arc { center, radius, end_angle, ccw, .. }) = (out.last_mut(), seg)
+                && whole
                 && (*e_prev == src.entity.0 || other_arc(*e_prev))
                 && (*c0 - *center).length() < 1e-12
                 && (*r0 - *radius).abs() < 1e-12
@@ -2130,6 +2151,8 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
             && !legacy
             && let (Some((P::Arc { center: lc, radius: lr, start_angle: ls, end_angle: le, ccw: lw }, le_id)), Some((P::Arc { center: fc, radius: fr, start_angle: fs, end_angle: fe, ccw: fw }, fe_id))) = (out.last(), out.first())
             && (le_id == fe_id || join_arcs && !(imprinted(*le_id) && imprinted(*fe_id)))
+            && !slit(&out[0].0)
+            && !slit(&out[out.len() - 1].0)
             && (*lc - *fc).length() < 1e-12
             && (*lr - *fr).abs() < 1e-12
             && lw == fw
@@ -2154,7 +2177,7 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
         }
         out
     };
-    // A line the loop runs along and back (a slit: a line joining a ring's two circles, live learning-center-michael):
+    // A line or arc the loop runs along and back (a slit: a line joining a ring's two circles, live learning-center-michael):
     // the loop cut there, its pieces the outer loop and holes (a dead end's pair dropped).
     let area = |lp: &[(noshape_sketch::regions::ProfileSegment, u32)]| -> f64 {
         let pts: Vec<glam::DVec2> = lp.iter().flat_map(|(sg, _)| sg.tessellate(1e-6)).collect();
@@ -2231,13 +2254,19 @@ fn whole_closed(mut out: Vec<(noshape_sketch::regions::ProfileSegment, u32)>) ->
     out
 }
 
-/// A loop cut at each line it runs along and back along (a slit): the pieces between, each a loop.
+/// Whether `b` is the line or arc `a` run the other way.
+fn runs_back(a: &noshape_sketch::regions::ProfileSegment, b: &noshape_sketch::regions::ProfileSegment) -> bool {
+    use noshape_sketch::regions::ProfileSegment as P;
+    let near = |p: DVec2, q: DVec2| (p - q).length() < 1e-12;
+    matches!((a, b), (P::Line { .. }, P::Line { .. }) | (P::Arc { .. }, P::Arc { .. })) && near(a.start(), b.end()) && near(a.end(), b.start()) && near(a.point_at(0.5), b.point_at(0.5))
+}
+
+/// A loop cut at each line or arc it runs along and back along (a slit): the pieces between, each a loop.
 fn split_slits(lp: Vec<(noshape_sketch::regions::ProfileSegment, u32)>) -> Vec<Vec<(noshape_sketch::regions::ProfileSegment, u32)>> {
     let n = lp.len();
-    let back = |a: &noshape_sketch::regions::ProfileSegment, b: &noshape_sketch::regions::ProfileSegment| matches!(a, noshape_sketch::regions::ProfileSegment::Line { .. }) && (a.start() - b.end()).length() < 1e-12 && (a.end() - b.start()).length() < 1e-12;
     for i in 0..n {
         for j in i + 1..n {
-            if lp[i].1 == lp[j].1 && back(&lp[i].0, &lp[j].0) {
+            if lp[i].1 == lp[j].1 && runs_back(&lp[i].0, &lp[j].0) {
                 let a: Vec<_> = lp[i + 1..j].to_vec();
                 let b: Vec<_> = lp[j + 1..].iter().chain(lp[..i].iter()).cloned().collect();
                 return split_slits(a).into_iter().chain(split_slits(b)).filter(|p| !p.is_empty()).map(whole_closed).collect();

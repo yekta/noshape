@@ -1069,6 +1069,8 @@ std::unique_ptr<OcShape> make_face_on_plane(const PlaneF& plane, const OcShape& 
                                             const OcShapeList& holes);
 std::unique_ptr<OcShape> make_face_from_wire(const OcShape& wire, bool only_plane);
 std::unique_ptr<OcShape> make_face_on(const OcShape& on, const OcShape& wire);
+std::unique_ptr<OcShape> faces_wound_right(const OcShape& in);
+std::unique_ptr<OcShape> hole_wires_restarted(const OcShape& in);
 std::unique_ptr<OcShape> edge_on_face(const OcShape& edge, const OcShape& face);
 std::unique_ptr<OcShape> make_edge_on(const OcShape& on, rust::Slice<const double> pts);
 std::unique_ptr<OcShape> face_with_edge_replaced(const OcShape& on, const OcShape& old, const OcShapeList& edges);
@@ -1194,6 +1196,8 @@ OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<con
 OpOut        op_offset_solid(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> distances, uint32_t face_budget);
 // The last op_offset_solid on this thread: each face's distance and the tolerance it reached, or where it failed.
 rust::String last_offset_report();
+// The part of a face (0 to 1) that turns over where the face is offset by `distance` along its outward normal.
+double offset_folds(const OcShape& face, double distance);
 OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces,
                       rust::Slice<const double> offsets);
 OpOut op_offset_shape(const OcShape& s, double offset, uint8_t join);

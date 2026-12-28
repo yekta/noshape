@@ -515,6 +515,13 @@ type TweakSteps = Vec<(DVec3, Vec<DVec3>, k::OpResult)>;
 /// deep): the swallowed faces deleted, the ones behind them going on to the moved face (live hm1226-mfoff-cham: 6 faces,
 /// never a wall round the chamfer's place). The part without them, and [`tweak_planes_in_turn`]'s steps on it.
 fn without_swallowed(shape: &Shape, faces: &[usize], dist: f64, by: &Tweaks) -> Option<(k::OpResult, TweakSteps)> {
+    let (healed, moved) = swallowed_healed(shape, faces, dist)?;
+    let steps = tweak_planes_in_turn(&healed.shape, &moved, dist, 1..=usize::MAX, by)?;
+    Some((healed, steps))
+}
+
+/// The part without the neighbours the planes `faces` swallow ([`swallowed`]), and `faces` on it.
+fn swallowed_healed(shape: &Shape, faces: &[usize], dist: f64) -> Option<(k::OpResult, Vec<usize>)> {
     let gone = swallowed(shape, faces, dist)?;
     let all = shape.faces();
     let healed = k::delete_faces(shape, &gone.iter().map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
@@ -522,8 +529,53 @@ fn without_swallowed(shape: &Shape, faces: &[usize], dist: f64, by: &Tweaks) -> 
         return None;
     }
     let moved: Vec<usize> = faces.iter().flat_map(|&f| healed.history.modified(0, ShapeType::Face, f as u32)).map(|f| f as usize).collect();
-    let steps = tweak_planes_in_turn(&healed.shape, &moved, dist, 1..=usize::MAX, by)?;
-    Some((healed, steps))
+    (moved.len() == faces.len()).then_some((healed, moved))
+}
+
+/// The part without a boss or pocket whose end `faces` is moved to its rim or past it: end and walls gone, what stood round
+/// the rim closed over it (live 12-28: a 5 mm boss, its top 5, 10 and 20 mm in, and a 5 mm pocket, its floor 5, 8 and 20 mm
+/// out, are the plain plate of 6 faces, no pocket and no pillar). None where a wall beside the end goes on past where the
+/// end would come, or nothing closes over the place.
+fn boss_or_pocket_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<k::OpResult> {
+    let mut gone = swallowed(shape, faces, dist)?;
+    let ef = shape.edge_faces().ok()?;
+    let mut beside = ef.iter().filter(|fs| fs.iter().any(|&f| faces.contains(&(f as usize)))).flatten().map(|&f| f as usize);
+    if beside.any(|f| !faces.contains(&f) && !gone.contains(&f)) {
+        return None;
+    }
+    gone.extend(faces);
+    let all = shape.faces();
+    if gone.len() == all.len() {
+        return None;
+    }
+    let left = k::delete_faces(shape, &gone.iter().map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
+    (left.shape.count(ShapeType::Solid) == 1 && left.shape.is_valid() && left.shape.faces().len() + gone.len() <= all.len()).then_some(left)
+}
+
+/// The planes `faces` of body `bi`, all facing one way, moved `dist` along their normal as Move face does. An error, the
+/// bodies as they were, where that leaves anything but the part less or more what they sweep (a cap moved out through the
+/// part's far side: OCCT's offset turned it inside out).
+pub(super) fn move_caps(ev: &mut EvalCtx, bi: usize, faces: &[usize], dist: f64) -> FResult<()> {
+    let failed = || fe("Could not offset selected faces as requested.");
+    let before = ev.ctx.bodies.clone();
+    let body = ev.ctx.bodies[bi].clone();
+    let caps = faces.iter().map(|&i| body.shape.sub_shape(ShapeType::Face, i)).collect::<Result<Vec<_>, _>>()?;
+    let by = Tweaks::new(false, true);
+    by.sweep(&caps, dist, None);
+    if let Some((healed, steps)) = without_swallowed(&body.shape, faces, dist, &by) {
+        let names = ev.name_result(&[&body.shape_names()], &healed.history, &healed.shape, &BTreeMap::new(), None);
+        ev.replace_body(bi, healed.shape, names);
+        name_tweaks(ev, bi, steps, "Could not offset selected faces as requested.")?;
+    } else {
+        let res = k::offset_faces(&body.shape, &caps, dist).map_err(|_| failed())?;
+        let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Offset(n.clone())));
+        ev.replace_body(bi, res.shape, names);
+    }
+    if left_by(ev, &before, &by) != Left::Good {
+        ev.ctx.bodies = before;
+        return Err(failed());
+    }
+    Ok(())
 }
 
 /// The faces beside the planes `faces` that lie whole between where a plane is and where it goes, `dist` along its normal.
@@ -571,7 +623,12 @@ fn touches_freeform(shape: &Shape, faces: &[usize]) -> bool {
             near.extend(fs.iter().map(|f| *f as usize));
         }
     }
-    near.iter().any(|&f| all.get(f).is_some_and(|x| !matches!(x.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))))
+    near.iter().any(|&f| all.get(f).is_some_and(freeform))
+}
+
+/// Whether a face's surface is anything but a plane, cylinder, cone, sphere or torus.
+fn freeform(f: &Shape) -> bool {
+    !matches!(f.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
 }
 
 /// A moved face beside an unmoved one on its own surface (std's thread undercut: the 3 mm end of a split shaft):
@@ -793,6 +850,11 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             continue;
         }
         by.sweep(&shapes, dist, translate_dir);
+        if translate_dir.is_none() && let Some(left) = boss_or_pocket_gone(&body.shape, &faces, dist) {
+            let names = ev.name_result(&[&body.shape_names()], &left.history, &left.shape, &BTreeMap::new(), None);
+            ev.replace_body(bi, left.shape, names);
+            continue;
+        }
         // moveFace.fs "Reapply fillet" (default on): the fillets beside the
         // moved faces are removed and rolled again at their radii.
         // (A translation moves only planes along their normals there: curved faces would stay put, c2-config-parts-
@@ -883,7 +945,14 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
                     if booleans_first {
                         return err(failed_msg);
                     }
-                    offset_by_booleans(ev, bi, &faces, dist, None).map_err(|e| {
+                    // A slab as wide as the face leaves what lay under a chamfer beside it (a block's top moved through its
+                    // bottom: a 1 mm strip): the slab of the face without the chamfer.
+                    let healed = swallowed_healed(&body.shape, &faces, dist).map(|(h, moved)| {
+                        let names = ev.name_result(&[&body.shape_names()], &h.history, &h.shape, &BTreeMap::new(), None);
+                        ev.replace_body(bi, h.shape, names);
+                        moved
+                    });
+                    offset_by_booleans(ev, bi, healed.as_ref().unwrap_or(&faces), dist, None).map_err(|e| {
                         log::debug!("move face: booleans failed ({})", e.message);
                         fe(failed_msg)
                     })?;
@@ -1028,6 +1097,11 @@ fn face_slab(f: &Shape, d: f64) -> FResult<Shape> {
             hi = hi.max(t);
         }
         return Ok(k::make_cylinder(&k::Plane::from_normal(origin + axis * lo, axis), radius, hi - lo, std::f64::consts::TAU)?);
+    }
+    // A free-form face turned over by its own offset has no slab: thickened all the same, its Boolean ran for over a minute
+    // (rust-zero-solid-f197, a 0.7 mm² face moved 3 mm).
+    if freeform(f) && k::offset_folds(f, d)? > 0.05 {
+        return err("Could not offset selected faces as requested.");
     }
     // Thicken, then make sure the slab is on the requested side: probed off a point on the face (a flange's face has
     // its centroid in its bore: asm-scissor-lift 404ddb's Move face 1).

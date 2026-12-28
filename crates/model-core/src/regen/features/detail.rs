@@ -30,6 +30,12 @@ fn tangent_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<us
     propagate(shape, edges, |links| links.cut_slivers = cut_slivers)
 }
 
+/// Whether a round or chamfer of `edges` alone would run on past them: also into an edge of the other kind leaving their
+/// end straight on, which no chain takes (c2-config-parts-screws' foot circle under the head: the thread's edge).
+pub fn runs_on(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> bool {
+    propagate(shape, edges, |links| (links.cut_slivers, links.into_other_kind) = (cut_slivers, true)).len() > edges.len()
+}
+
 /// The chain of picked faces' edges: on to the tangent edges they share a face with (live fillet-face-chain-1223: a block's
 /// corner face rounds its whole outline; live 2202 / 2227: cf-surface-pattern's ellipse stops where the next edges run
 /// between other faces).
@@ -246,6 +252,64 @@ fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
     edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.edges.get(e).cloned()).collect()
 }
 
+/// Those of `edges` whose faces turn by less than 0.1 rad all along, not smooth: OCCT's blends take them for tangent and
+/// leave them out beside other picks. Each with its largest turn.
+fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
+    let Some(links) = TangentLinks::new(shape) else { return vec![] };
+    edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.turn(e).filter(|t| *t < 0.1).map(|t| (e, t))).collect()
+}
+
+/// The `shallow` ones of `edges` rounded alone, before the others: the others' numbers on that body, with the new rounds'
+/// ends between them. None, the body as it was, where either round fails, an edge isn't found again or a shallow one is
+/// sharp again beside the others. (OCCT's round first: past one cut by its section the others went by it as if it were
+/// still sharp, a slit of 0.03 to 0.1 mm at the turn.)
+fn shallow_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], shallow: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<Option<Vec<usize>>> {
+    let ways: [fn(&mut EvalCtx, usize, &[usize], &super::blend_section::BlendSpec) -> FResult<()>; 3] = [
+        |ev, bi, edges, spec| rounds_with_mitres(ev, bi, edges, spec.r1),
+        |ev, bi, edges, spec| super::blend_section::rolling_ball_blend_any(ev, bi, edges, spec.r1),
+        super::blend_section::section_blend,
+    ];
+    let was = ev.ctx.bodies[bi].clone();
+    let bodies = ev.ctx.bodies.len();
+    for way in ways {
+        if way(ev, bi, shallow, spec).is_ok()
+            && ev.ctx.bodies.len() == bodies
+            && let Some(rest) = others_beside(&was.shape, &ev.ctx.bodies[bi].shape, edges, shallow, spec.r1)?
+        {
+            return Ok(Some(rest));
+        }
+        // (A pass that split the part put its pieces after it.)
+        while ev.ctx.bodies.len() > bodies {
+            ev.ctx.bodies.remove(bi + 1);
+        }
+        ev.ctx.bodies[bi] = was.clone();
+    }
+    Ok(None)
+}
+
+/// The edges of `now`, `shape` with the `shallow` ones of `edges` rounded, that round the rest of them, where they do.
+fn others_beside(shape: &k::Shape, now: &k::Shape, edges: &[usize], shallow: &[usize], r: f64) -> FResult<Option<Vec<usize>>> {
+    let before = shape.edges();
+    let middle = |e: &k::Shape| e.edge_info().ok().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param)).ok());
+    let others: Vec<usize> = edges.iter().copied().filter(|e| !shallow.contains(e)).collect();
+    // (Found again by their middles: the first rounds only cut them back at their ends.)
+    let middles: Vec<DVec3> = others.iter().filter_map(|&e| middle(&before[e])).collect();
+    if others.is_empty() || middles.len() != others.len() {
+        return Ok(None);
+    }
+    let tol = now.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-7;
+    let Some(picked) = edges_at(now, &middles, tol)? else { return Ok(None) };
+    let now_edges = now.edges();
+    let ends = |e: usize| now_edges[e].endpoints().map(|(a, b)| [a, b]).unwrap_or([DVec3::NAN; 2]);
+    let at_picks = |e: usize| ends(e).iter().all(|a| picked.iter().any(|&o| ends(o).iter().any(|b| a.distance(*b) < tol)));
+    let between: Vec<usize> = tangent_chain(now, &picked, true).into_iter().filter(|e| !picked.contains(e) && at_picks(*e)).collect();
+    let rest: Vec<usize> = picked.into_iter().chain(between).collect();
+    let picks: Vec<k::Shape> = rest.iter().map(|&e| now_edges[e].clone()).collect();
+    let Ok(res) = k::fillet_checked(now, &picks, &vec![r; picks.len()]) else { return Ok(None) };
+    let sharp = super::blend_section::left_sharp(now, &res.shape, &sharp_edges(now, &rest)) || super::blend_section::left_sharp(shape, &res.shape, &sharp_edges(shape, shallow));
+    Ok((!sharp).then_some(rest))
+}
+
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
 /// concave edge runs on into a convex one (asm-isaac-ball's Fillet 2: a tab's underside rounded into the cylinder below
 /// it, the tab's corner rounds' convex bottom edges left out, as live).
@@ -263,6 +327,8 @@ struct TangentLinks {
     cut_slivers: bool,
     /// Only on to edges with a face in common ([`picked_faces_chain`]).
     on_a_face: bool,
+    /// Also from a convex edge into a concave one, or back, where an edge of its own kind goes straight on ([`runs_on`]).
+    into_other_kind: bool,
 }
 
 impl TangentLinks {
@@ -278,6 +344,7 @@ impl TangentLinks {
             any_convexity: true,
             cut_slivers: true,
             on_a_face: false,
+            into_other_kind: false,
         })
     }
 
@@ -303,8 +370,31 @@ impl TangentLinks {
         c
     }
 
+    /// The largest angle between the two faces' normals at five points of an edge, its ends left out.
+    fn turn(&self, ei: usize) -> Option<f64> {
+        let fs = self.edge_faces.get(ei)?;
+        let (a, b) = (self.faces.get(*fs.first()? as usize)?, self.faces.get(*fs.get(1)? as usize)?);
+        let edge = self.edges.get(ei)?;
+        let info = edge.edge_info().ok()?;
+        [0.02, 0.25, 0.5, 0.75, 0.98].iter().try_fold(0.0f64, |most, f| {
+            let p = edge.point_at(info.first_param + (info.last_param - info.first_param) * f).ok()?;
+            let (m, n) = (a.normal_at_point(p).ok()?.normalize_or_zero(), b.normal_at_point(p).ok()?.normalize_or_zero());
+            Some(most.max(m.cross(n).length().atan2(m.dot(n))))
+        })
+    }
+
     fn share_a_face(&self, a: usize, b: usize) -> bool {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
+    }
+
+    /// An edge between two pieces of one cylinder, plane or the like (a boss's wall and the plate's round end below it):
+    /// live has one face there and no edge, so no chain runs along it.
+    fn within_a_surface(&self, ei: usize) -> bool {
+        let Some([a, b]) = self.edge_faces.get(ei).map(Vec::as_slice) else { return false };
+        let (Some(a), Some(b)) = (self.faces.get(*a as usize), self.faces.get(*b as usize)) else { return false };
+        self.convexity(ei) == 0
+            && matches!(a.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
+            && crate::regen::context::same_surface(a, b)
     }
 
     /// A convex and a concave edge of one face: folded back on each other at a vertex, the face between them a sliver.
@@ -338,6 +428,7 @@ impl TangentLinks {
         for v in e.vertices() {
             let Some(vi) = self.shape.index_of(&v, ShapeType::Vertex) else { continue };
             let Ok(p) = self.vertices[vi].vertex_point() else { continue };
+            let found = out.len();
             for &o in self.vertex_edges.get(vi).map(|x| x.as_slice()).unwrap_or(&[]) {
                 let o = o as usize;
                 // (A fillet's chain: only edges between two faces, not one a face runs on both sides of.)
@@ -348,9 +439,18 @@ impl TangentLinks {
                     && let Some(x) = self.edges.get(o)
                     && Self::leaving(e, p).iter().any(|t1| Self::leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
+                    && !self.within_a_surface(o)
                 {
                     out.push(o);
                 }
+            }
+            // (Where an edge of its own kind goes straight on, not into one of the other kind as well: a plate's side
+            // touching a boss runs on along the side, never into the boss's foot arc, live hm1226-boss-edges.)
+            let c = self.convexity(ei);
+            let onward = |o: usize| self.edges.get(o).is_some_and(|x| Self::leaving(e, p).iter().any(|t1| Self::leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998)));
+            if !self.into_other_kind && c != 0 && out[found..].iter().any(|&o| self.convexity(o) == c && onward(o)) {
+                let at = out.split_off(found);
+                out.extend(at.into_iter().filter(|&o| self.convexity(o) != -c));
             }
         }
         out
@@ -1357,7 +1457,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             short.extend(edges.iter().filter(|&&e| !short.contains(&e)).copied().collect::<Vec<_>>());
             short.sort_unstable();
             // (Running on over folds: the arc's ends meet the rounds' edges tangent and folded back.)
-            if tangent_chain(&body.shape, &short, false).len() > short.len()
+            if runs_on(&body.shape, &short, false)
                 && !curved_edge_left_open(&body.shape, &short, None)
                 && super::blend_section::stopped_concave_arc_round(ev, bi, &short, radius).unwrap_or(false)
             {
@@ -1380,7 +1480,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
         // The selection stops where its edges run on tangentially into edges left out.
-        let stops = tangent_chain(&body.shape, &chain, cut_slivers).len() > chain.len();
+        let stops = runs_on(&body.shape, &chain, cut_slivers);
         // Live 1796: Width control takes one unbranched chain of edges per part (open or closed); a corner of three
         // edges, two separate edges or a box's 12 fail.
         if width && !single_chain(&body.shape, &chain) {
@@ -1416,11 +1516,18 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
             continue;
         }
+        if !width && faces_only && super::step_under::round_over_steps(ev, bi, &picked, radius).unwrap_or(false) {
+            continue;
+        }
         // Allow edge overflow off and a ball wider than a straight edge's
         // planar face: it rests on the face's far edge (live oracle_p1 F7).
         if special.is_none() && !width && !ev.bool("allowEdgeOverflow") && overflows(&body.shape, &edges, radius) {
             let spec = super::blend_section::BlendSpec { cliff: true, ..unpropagated(radius) };
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
+            continue;
+        }
+        // Beside a boss's wall the side is tangent to: the round stops at that wall, where OCCT's runs on into the boss.
+        if !width && !super::wall_touch::touched_walls(&body.shape, &chain).is_empty() && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
             continue;
         }
         if stops {
@@ -1491,6 +1598,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if ev.bool("allowEdgeOverflow") && !width && special.is_none() && radii.len() == 1 && matches!(super::blend_section::foot_overflow_blend(ev, bi, &edges, radius), Ok(true)) {
             continue;
         }
+        // One whose round runs past such an edge, overflow off: the ball rolls over that edge, as live's.
+        if !ev.bool("allowEdgeOverflow") && !width && special.is_none() && radii.len() == 1 && matches!(super::blend_section::foot_over_edge_blend(ev, bi, &edges, radius), Ok(true)) {
+            continue;
+        }
         // Boss rims whose wall is shorter than the round, overflow off: the ball rolls over the wall's far edge.
         if !ev.bool("allowEdgeOverflow") && super::blend_section::cliff_rim_blend(ev, bi, &edges, &radii)? {
             continue;
@@ -1538,7 +1649,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         {
             let names1 = ev.name_result(&[&body.shape_names()], &r1.history, &r1.shape, &BTreeMap::new(), Some(&blend_role));
             let names2 = ev.name_result(&[&crate::regen::eval::names_for(&r1.shape, names1)], &r2.history, &r2.shape, &BTreeMap::new(), Some(&blend_role));
-            ev.replace_body(bi, r2.shape, names2);
+            let (shape, names2) = with_canals(r2.shape, names2, width, radius);
+            ev.replace_body(bi, shape, names2);
             continue;
         }
         // A V corner's faces built directly where every edge pairs into one (live's 39 faces, no Boolean), before the
@@ -1649,6 +1761,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // Concave lines whose round runs off their ends over other faces, overflow on: run on, trimmed by those
             // faces extended (c2-hunting-knife's Fillet 2, where OCCT's patch over the grind face leaves a bad solid).
             Err(_) if !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
+            // Convex edges running smoothly into a boss's concave foot arc: OCCT's round at the part's own scale, its two
+            // corner patches (which make it invalid) replaced by live's canals (Infento's 1dc32b Fillet 2).
+            Err(_) if !width && foot_canals(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // A chain OCCT can't end where its free ends run into a wall: rolling balls, run on and trimmed by the faces
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
             // tools made beside OCCT's try were given up when it failed.) (Not again at a V corner, tried before OCCT:
@@ -1695,7 +1810,29 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         };
         // (OCCT leaves out one of two edges in line on different faces; live refuses them. A seam or a smooth edge stays.)
         if !width && super::blend_section::left_sharp(&body.shape, &res.shape, &sharp_edges(&body.shape, &edges)) {
-            return err("Failed to fillet selections.");
+            let shallow = shallow_edges(&body.shape, &edges);
+            let others = sharp_edges(&body.shape, &edges.iter().copied().filter(|e| !shallow.iter().any(|(s, _)| s == e)).collect::<Vec<_>>());
+            if shallow.is_empty() || super::blend_section::left_sharp(&body.shape, &res.shape, &others) {
+                return err("Failed to fillet selections.");
+            }
+            let turned: Vec<usize> = shallow.iter().map(|(e, _)| *e).collect();
+            if let Some(rest) = shallow_first(ev, bi, &edges, &turned, &unpropagated(radius))? {
+                work.push((bi, rest, false));
+                continue;
+            }
+            // (A round of a turn this small lies within the kernel's own precision of the edge it takes off. Not where the
+            // others' rounds don't meet at it: 0.05 mm3 off at 1 degree and 1 mm, with an Ok.)
+            if res.shape.max_edge_tolerance() > 0.01 * radius || shallow.iter().any(|(_, turn)| radius * turn * turn / 8.0 > 1e-7) {
+                return err("Failed to fillet selections.");
+            }
+        }
+        // (Through a thin wall into the hollow behind it: cut, so the hollow opens.)
+        if super::thin_wall::reaches_through(&body.shape, &res, &edges, sizes.iter().copied().fold(radius, f64::max))? {
+            if sizes.iter().any(|r| (r - sizes[0]).abs() > 1e-9) {
+                return err("Failed to fillet selections.");
+            }
+            super::blend_section::section_blend(ev, bi, &edges, &unpropagated(sizes[0])).map_err(|e| blend_failed("Failed to fillet selections.", e.message))?;
+            continue;
         }
         let t1 = std::time::Instant::now();
         let names = body.shape_names();
@@ -1721,12 +1858,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
                 None => (res.shape, face_names),
             },
         };
-        // (A round run into a tube it rounds onto: OCCT's corner patches as live's canals, asm-suspension's Lower Control
-        // Arm Fillet 3.)
-        let (shape, face_names) = match if width { Ok(None) } else { super::blend_section::canal_corners(&shape, &face_names, radius) } {
-            Ok(Some(spliced)) => spliced,
-            _ => (shape, face_names),
-        };
+        let (shape, face_names) = with_canals(shape, face_names, width, radius);
         let t2 = std::time::Instant::now();
         ev.replace_body(bi, shape, face_names);
         log::debug!("fillet: kernel {:?}, naming {:?}, body {:?} (history records {})", t1 - t0, t2 - t1, t2.elapsed(), res.history.records.len());
@@ -1736,6 +1868,37 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         return err("Failed to fillet selections.");
     }
     Ok(())
+}
+
+/// A round run into a tube it rounds onto: OCCT's corner patches as live's canals (asm-suspension's Lower Control Arm
+/// Fillet 3), where they come out valid.
+fn with_canals(shape: Shape, names: Vec<Name>, width: bool, radius: f64) -> (Shape, Vec<Name>) {
+    match if width { Ok(None) } else { super::blend_section::canal_corners(&shape, &names, radius) } {
+        Ok(Some(spliced)) => spliced,
+        _ => (shape, names),
+    }
+}
+
+/// OCCT's unchecked round of `edges` with [`super::blend_section::canal_corners`] where a convex edge of them runs smoothly
+/// into a concave one; false where none does or no valid part comes out.
+fn foot_canals(ev: &mut EvalCtx, bi: usize, edges: &[usize], radius: f64) -> FResult<bool> {
+    let body = &ev.ctx.bodies[bi];
+    let Some(links) = TangentLinks::new(&body.shape) else { return Ok(false) };
+    let folded = |a: usize, b: usize| {
+        let (Some(a), Some(b)) = (links.edges.get(a), links.edges.get(b)) else { return false };
+        let ends = b.vertices();
+        a.vertices().iter().filter(|v| ends.iter().any(|w| w.is_same(v))).filter_map(|v| v.vertex_point().ok()).any(|p| TangentLinks::leaving(a, p).iter().any(|t| TangentLinks::leaving(b, p).iter().any(|u| t.dot(*u) > 0.9998)))
+    };
+    if !edges.iter().any(|&a| links.convexity(a) > 0 && edges.iter().any(|&b| links.convexity(b) < 0 && folded(a, b))) {
+        return Ok(false);
+    }
+    let shapes = edges.iter().map(|&e| body.shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
+    let res = k::fillet(&body.shape, &shapes, radius)?;
+    let names = body.shape_names();
+    let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&blend_role));
+    let Some((shape, face_names)) = super::blend_section::canal_corners(&res.shape, &face_names, radius)? else { return Ok(false) };
+    ev.replace_body(bi, shape, face_names);
+    Ok(true)
 }
 
 /// `shape` with the B-spline faces a round's chain ends on rebuilt on their surfaces carried on tangentially (G1) past
@@ -1943,7 +2106,7 @@ pub(super) fn law_hermite(ends: (f64, f64), points: &mut Vec<(f64, f64)>, smooth
     } else if !smooth {
         for i in 1..n - 1 {
             let (a, b) = (chord[i - 1], chord[i]);
-            slope[i] = if a * b <= 0.0 { 0.0 } else if a.abs() < b.abs() { a } else { b };
+            slope[i] = slope_between(a, b);
         }
         // At an end: the chord's slope, or 1.5 times it next to a peak or dip
         // (Onshape G6/G11: the boundary is a cubic Bézier per span).
@@ -1955,6 +2118,20 @@ pub(super) fn law_hermite(ends: (f64, f64), points: &mut Vec<(f64, f64)>, smooth
 }
 
 
+
+/// A C1 law's slope at a point between two chords.
+fn slope_between(a: f64, b: f64) -> f64 {
+    if a * b <= 0.0 { 0.0 } else if a.abs() < b.abs() { a } else { b }
+}
+
+/// The law of a closed run: its first point is one between its last chord and its first.
+fn close_law((knots, slope): &mut super::blend_section::RadiusLaw) {
+    let chord = |i: usize| (knots[i + 1].1 - knots[i].1) / (knots[i + 1].0 - knots[i].0);
+    let last = knots.len() - 1;
+    let at = slope_between(chord(last - 1), chord(0));
+    slope[0] = at;
+    slope[last] = at;
+}
 
 /// The edge's normalized parameter (0 at its start) at `p` when `p` lies on it (within 1e-6 of its length).
 fn param_on_edge(edge: &k::Shape, info: &k::EdgeInfo, p: glam::DVec3) -> Option<f64> {
@@ -2145,8 +2322,7 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
         let mut singles: Vec<usize> = Vec::new();
         let mut multi: Vec<Vec<super::blend_section::RunEdge>> = Vec::new();
         for run in runs {
-            let closed = run.len() > 1 && (run[0].1 - run[run.len() - 1].2).length() < 1e-9;
-            if run.len() > 1 && !closed {
+            if run.len() > 1 {
                 multi.push(run);
             } else {
                 singles.extend(run.iter().map(|r| r.0));
@@ -2189,7 +2365,11 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
                 spans.push((at / total, (at + len) / total));
                 at += len;
             }
-            let law = law_hermite((radius_at(run[0].1), radius_at(run[run.len() - 1].2)), &mut points, smooth);
+            let mut law = law_hermite((radius_at(run[0].1), radius_at(run[run.len() - 1].2)), &mut points, smooth);
+            // Round a closed run (a box's top) the law goes on over its first point.
+            if !smooth && (run[0].1 - run[run.len() - 1].2).length() < 1e-9 {
+                close_law(&mut law);
+            }
             let knots = &law.0;
             let eval = |u: f64| hermite_at(&law, u);
             let mut laws_of_run = Vec::new();
@@ -2336,7 +2516,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
     for (bi, edges) in groups.into_iter().rev() {
         let body = ev.ctx.bodies[bi].clone();
         let propagate = ev.bool("tangentPropagation");
-        let stops = !propagate && propagate_tangent(&body.shape, &edges).len() > edges.len();
+        let stops = !propagate && runs_on(&body.shape, &edges, true);
         let edges = if propagate { propagate_tangent(&body.shape, &edges) } else { edges };
         // A picked cylinder's seam (a solid's edge on one face) is no edge of Onshape's: Parasolid's faces have none.
         let adjacency = body.shape.edge_faces()?;
@@ -2449,7 +2629,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             continue;
         }
         // A boss's end arc whose chamfer leaves of the end plane only a disc: OCCT's stops short at the arc's ends (sweep
-        // seed 30: two end faces, 0.263176 mm³ where live's cone runs on round to 0.263121).
+        // seed 30: two end faces, 0.263176 mm³ where live's cone runs on round to 0.263121). And a boss's foot arc between its plate's sides.
         if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, true), Ok(true)) {
             continue;
         }
@@ -2519,6 +2699,11 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             && res.shape.volume()? < body.shape.volume()?
             && super::blend_section::planar_concave_chamfer(ev, bi, &edges, spec, &reference).unwrap_or(false)
         {
+            continue;
+        }
+        // (Through a thin wall into the hollow behind it: cut, so the hollow opens.)
+        if super::thin_wall::reaches_through(&body.shape, &res, &edges, r1.max(r2))? {
+            super::blend_section::section_blend(ev, bi, &edges, &sections).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
             continue;
         }
         let names = body.shape_names();

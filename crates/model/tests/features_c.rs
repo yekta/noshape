@@ -6418,6 +6418,106 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (9, 17));
 }
 
+/// The same without Allow edge overflow (live overedge-1227): the side stays as it is and the ball rolls over its edge, one
+/// more round face between the two points where the first one's edge meets it.
+#[test]
+fn a_foots_round_rolls_over_a_plates_edge_without_overflow() {
+    use noshape_kernel as k;
+    let plate = k::make_box_corners(DVec3::new(0.0, 0.0, -10.0) * 1e-3, DVec3::new(40.0, 40.0, 0.0) * 1e-3).unwrap();
+    let axis = k::Plane::new(DVec3::new(9.0, 20.0, 0.0) * 1e-3, DVec3::Z, DVec3::X);
+    let part = k::fuse(&plate, &k::make_cylinder(&axis, mm(8.0), mm(12.0), 2.0 * PI).unwrap()).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let level = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-6 && x.min.z.abs() < 1e-6 && (x.max.x - x.min.x - mm(16.0)).abs() < 1e-5);
+    let pick = Reference::Edge((*b.edges[b.shape.edges().iter().position(level).unwrap()]).clone());
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![pick]));
+        p.set("radius", expr("3 mm"));
+        p.set("allowEdgeOverflow", ParamValue::Bool(false));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    let v = shape.volume().unwrap() * 1e9;
+    assert!((v - 18509.8110).abs() < 0.02, "{v} mm3");
+    let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+    for round in [216.6691, 34.5972] {
+        assert!(areas.iter().any(|a| (a - round).abs() < 1e-3), "{areas:?}, live's round {round}");
+    }
+    assert_eq!((areas.len(), areas.iter().filter(|a| (**a - 400.0).abs() < 1e-3).count(), shape.shown_topology().unwrap().edge_count()), (10, 4, 20));
+}
+
+/// The rim of a lofted post's flat end rounded is one face: OCCT's in metres is cut
+/// across at two places a strip wide, each made one corner known to the round's size only (bool 12-28).
+#[test]
+fn a_lofted_posts_rim_rounds_as_one_face() {
+    use noshape_kernel as k;
+    let ring = |&(z, a, b, turn): &(f64, f64, f64, f64)| -> Vec<DVec3> { (0..12).map(|i| 2.0 * PI * i as f64 / 12.0 + turn).map(|t| DVec3::new(a * t.cos(), b * t.sin(), z) * 1e-3).collect() };
+    let rings: Vec<Vec<DVec3>> = [(0.0, 30.0, 20.0, 0.0), (20.0, 26.0, 17.0, 0.1), (40.0, 18.0, 14.0, 0.2)].iter().map(ring).collect();
+    let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+    let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+    let post = k::loft_tool(&wires, false, &starts, true).unwrap().shape;
+    let above = k::make_box_corners(DVec3::new(-80.0, -80.0, 25.0) * 1e-3, DVec3::new(80.0, 80.0, 80.0) * 1e-3).unwrap();
+    let part = k::cut(&post, &above).unwrap().shape;
+    assert!(part.is_valid() && part.faces().len() == 3, "{}", part.faces().len());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    for radius in ["0.6 mm", "1.2 mm", "2.5 mm"] {
+        let brep = brep.clone();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let rim = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.z > mm(24.9));
+        let pick = Reference::Edge((*b.edges[b.shape.edges().iter().position(rim).unwrap()]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set("radius", expr(radius));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        assert_eq!(shape.faces().len(), 4, "{radius}");
+        assert!(shape.max_edge_tolerance() < 1e-5, "{radius}: {} mm", shape.max_edge_tolerance() * 1e3);
+    }
+}
+
+/// A round or a chamfer deeper than a 1 mm wall opens the hollow behind it (volumes by integral), where OCCT's left the
+/// hollow's corner standing out through the new face. One the wall holds leaves the hollow closed.
+#[test]
+fn a_blend_deeper_than_its_wall_opens_the_hollow() {
+    use noshape_kernel as k;
+    let block = |a: f64, b: f64, top: f64| k::make_box_corners(DVec3::splat(a) * 1e-3, DVec3::new(b, b, top) * 1e-3).unwrap();
+    for (top, kind, size, volume, faces) in [
+        (39.0, "fillet", "2 mm", 9128.0 - 34.3363, 13),
+        (39.0, "fillet", "8 mm", 8729.3547, 13),
+        (39.0, "chamfer", "4 mm", 8884.0, 13),
+        (40.0, "fillet", "8 mm", 7684.0 - 394.6785, 12),
+        (40.0, "chamfer", "4 mm", 7442.0, 12),
+    ] {
+        let part = k::cut(&block(0.0, 40.0, 40.0), &block(1.0, 39.0, top)).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let upright = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.max.x.abs() < 1e-6 && x.max.y.abs() < 1e-6 && x.max.z > mm(39.9));
+        let pick = Reference::Edge((*b.edges[b.shape.edges().iter().position(upright).unwrap()]).clone());
+        s.add(kind, move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set(if kind == "fillet" { "radius" } else { "width" }, expr(size));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 0.01, "{kind} {size}, hollow up to {top}: {v} mm3, by integral {volume}");
+        assert_eq!(shape.faces().len(), faces, "{kind} {size}, hollow up to {top}");
+    }
+}
+
 /// The same foot nearer its round's size from the side, the round only some um past the edge: no lip stands out of the
 /// plate's side (DIN 444's M36 eye bolt kept one of 4 um on a Mac, where the sliver wasn't cut off).
 #[test]
@@ -6726,8 +6826,7 @@ fn a_lofted_posts_round_past_a_sharp_edge_is_trimmed_by_the_face_there() {
     let cut = |s: &k::Shape| s.faces().iter().filter(|f| flat(f)).map(|f| f.area().unwrap() * 1e6).sum::<f64>();
     let before = cut(&part);
     let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
-    // (Live's, in mm²: what the cut gains on its 3606.4196, and the round. At 3 mm a strip of 0.2 mm² may stay by itself.)
-    for (radius, gain, round, most) in [("3 mm", 32.8338, 367.4551, 7), ("2 mm", 11.3206, 259.5120, 6)] {
+    let rounded = |radius: &str, overflow: bool| {
         let brep = brep.clone();
         let mut s = Studio::new();
         s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
@@ -6741,16 +6840,85 @@ fn a_lofted_posts_round_past_a_sharp_edge_is_trimmed_by_the_face_there() {
         s.add("fillet", move |p| {
             p.set("entities", ParamValue::Query(picks));
             p.set("radius", expr(radius));
+            p.set("allowEdgeOverflow", ParamValue::Bool(overflow));
         });
         let r = s.ok();
-        let shape = &r.context.bodies[0].shape;
+        let shape = r.context.bodies[0].shape.clone();
         assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
-        let gained = cut(shape) - before;
+        shape
+    };
+    let areas = |s: &k::Shape| s.faces().iter().map(|f| f.area().unwrap() * 1e6).collect::<Vec<f64>>();
+    // (Live's, in mm²: what the cut gains on its 3606.4196, and the round. At 3 mm a strip of 0.2 mm² may stay by itself.)
+    for (radius, gain, round, most) in [("3 mm", 32.8338, 367.4551, 7), ("2 mm", 11.3206, 259.5120, 6)] {
+        let shape = rounded(radius, true);
+        let gained = cut(&shape) - before;
         assert!((gained - gain).abs() < 0.03 * gain, "{radius}: the cut gained {gained} mm2, live {gain}");
-        let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+        let areas = areas(&shape);
         assert!(areas.iter().any(|a| (a - round).abs() < 0.01 * round), "{radius}: {areas:?}, live's round {round}");
         assert!((6..=most).contains(&areas.len()), "{radius}: {} faces", areas.len());
     }
+    let shape = rounded("3 mm", false);
+    let areas = areas(&shape);
+    assert!((cut(&shape) - before).abs() < 0.01 && areas.len() == 7, "{areas:?}");
+    for round in [313.5252, 65.1861] {
+        assert!(areas.iter().any(|a| (a - round).abs() < 0.01 * round), "{areas:?}, live's round {round}");
+    }
+}
+
+/// A lofted post out of a lofted body's side, its flank nearly level with the body's (149 to 172 degrees along it) and its corners tight:
+/// one closed edge between two free-form faces, R3 round it (FILLET-CLOSED-FOOT-NEARLY-LEVEL). The round's tool only touches
+/// both faces, so its fuse wove in and out of them and the fillet was refused; and at stations crowded in the corners it
+/// strayed 2 mm off them (live overedge-1227: 6 faces, 142.618 mm³ more).
+#[test]
+fn a_round_where_a_post_leaves_a_lofted_body_nearly_level_follows_the_ball() {
+    use noshape_kernel as k;
+    // A closed outline |x/a|^n + |y/b|^n = 1 from angle `from` on.
+    let outline = |a: f64, b: f64, n: f64, count: usize, from: f64| -> Vec<DVec2> {
+        let on = |v: f64, r: f64| r * v.abs().powf(2.0 / n).copysign(v);
+        (0..count).map(|i| from + 2.0 * PI * i as f64 / count as f64).map(|t| DVec2::new(on(t.cos(), a), on(t.sin(), b))).collect()
+    };
+    let loft = |rings: Vec<Vec<DVec3>>| {
+        let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+        let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+        k::loft_tool(&wires, false, &starts, true).unwrap().shape
+    };
+    let body = loft([(-30.0, 34.0, 26.0), (-10.0, 40.0, 30.0), (12.0, 38.0, 31.0), (32.0, 30.0, 24.0)].iter().map(|&(z, a, b)| outline(a, b, 2.4, 16, PI).iter().map(|p| p.extend(z) * 1e-3).collect()).collect());
+    let post = loft([(20.0, 14.4, 12.6), (38.0, 15.3, 13.05), (50.0, 17.1, 14.4), (60.0, 18.0, 14.4)].iter().map(|&(x, a, b)| outline(a, b, 20.0, 80, 0.0).iter().map(|p| DVec3::new(x, p.x + 12.5, p.y + 2.0 + 0.12 * (x - 20.0)) * 1e-3).collect()).collect());
+    let part = k::fuse(&body, &post).unwrap().shape;
+    assert!(part.is_valid() && part.faces().len() == 5, "{}", part.faces().len());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    // The post's edge on the body: neither on the post's end nor on the body's.
+    let at_an_end = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.x > mm(59.0) || x.max.z < mm(-29.0) || x.min.z > mm(31.0));
+    let edges = b.shape.edges();
+    let picks: Vec<Reference> = (0..edges.len()).filter(|&i| !at_an_end(&edges[i]) && b.shape.edge_faces().unwrap()[i].len() == 2).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+    assert_eq!(picks.len(), 1);
+    let v0 = volume(&r, 0) * 1e9;
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picks));
+        p.set("radius", expr("3 mm"));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    assert_eq!(shape.faces().len(), 6);
+    let more = volume(&r, 0) * 1e9 - v0;
+    assert!((more - 142.618).abs() < 0.5, "{more}");
+    // The round is the one face off the part: a ball on it at each point touches the body and the post.
+    let at = |p: [f32; 3]| DVec3::from(p.map(f64::from));
+    let off = |q: DVec3, of: &k::Shape| k::distance(&k::make_vertex(q).unwrap(), of).unwrap().distance * 1e3;
+    let meshes = shape.faces().iter().map(|f| k::tessellate(f, 1e-5, 0.1, false).unwrap()).collect::<Vec<_>>();
+    let round: Vec<&k::Tessellation> = meshes.iter().filter(|m| m.positions.iter().step_by(5).any(|&p| off(at(p), &part) > 0.01)).collect();
+    assert_eq!(round.len(), 1);
+    let mut worst = 0.0_f64;
+    for (&p, &n) in round[0].positions.iter().zip(&round[0].normals).step_by(7) {
+        let centre = at(p) + at(n) * mm(3.0);
+        worst = worst.max((off(centre, &body) - 3.0).abs()).max((off(centre, &post) - 3.0).abs());
+    }
+    assert!(worst < 0.01, "{worst} mm off the ball");
 }
 
 /// The round of a Ø12 shaft into a Ø24 ball with flats 14 apart (as live's DIN 444 eye bolts): its R3 ball touches the
@@ -8369,6 +8537,44 @@ fn a_chamfer_a_moved_top_swallows_is_gone() {
     }
     for d in [-0.5, 1.0] {
         assert_eq!(part_with_face_moved(&brep, [20.0, 16.0, 20.0], d).unwrap().1.faces().len(), 7, "{d} mm");
+    }
+}
+
+/// The top of a chamfered block moved through its bottom is an error, as without the chamfer: a slab as wide as the top left
+/// the 1 mm strip under the chamfer standing (570 mm³).
+#[test]
+fn a_chamfered_top_moved_through_the_part_is_an_error() {
+    use noshape_kernel::{ChamferSpec, chamfer, make_box_corners};
+    let block = make_box_corners(DVec3::ZERO, DVec3::new(mm(60.0), mm(40.0), mm(10.0))).unwrap();
+    let front: Vec<_> = block.edges().into_iter().filter(|e| e.vertices().iter().all(|v| v.vertex_point().is_ok_and(|p| p.y < 1e-9 && p.z > mm(9.9)))).collect();
+    let cut = chamfer(&block, &front, ChamferSpec::Equal(mm(1.0)), &[]).unwrap().shape;
+    for part in [&block, &cut] {
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        for d in [-10.0, -25.0] {
+            let left = part_with_face_moved(&brep, [30.0, 25.0, 10.0], d).map(|(_, r)| r.volume().unwrap() * 1e9);
+            assert!(left.is_none(), "{d} mm: {left:?} mm³");
+        }
+        let (_, r) = part_with_face_moved(&brep, [30.0, 25.0, 10.0], -3.0).unwrap();
+        assert!((r.volume().unwrap() * 1e9 - 60.0 * 40.0 * 7.0).abs() < 1e-3);
+    }
+}
+
+/// The end of a 5 mm boss or pocket in a plate moved to its rim or past it leaves the plain plate, also past the plate's far
+/// side; 3 mm leave a lower boss, a shallower pocket (live 12-28, REST). A pocket or a pillar as long as the move was left.
+#[test]
+fn a_boss_or_pocket_moved_past_its_rim_is_gone() {
+    use noshape_kernel::{cut, fuse, make_box_corners};
+    let at = |x: f64, y: f64, z: f64| DVec3::new(mm(x), mm(y), mm(z));
+    let plate = make_box_corners(at(-30.0, -20.0, 0.0), at(30.0, 20.0, 10.0)).unwrap();
+    let boss = fuse(&plate, &make_box_corners(at(-10.0, -10.0, 10.0), at(10.0, 10.0, 15.0)).unwrap()).unwrap().shape;
+    let pocket = cut(&plate, &make_box_corners(at(-10.0, -10.0, 5.0), at(10.0, 10.0, 12.0)).unwrap()).unwrap().shape;
+    for (part, z, way, less) in [(boss, 15.0, -1.0, 24800.0), (pocket, 5.0, 1.0, 23200.0)] {
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        for (d, volume, faces) in [(3.0, less, 11), (5.0, 24000.0, 6), (8.0, 24000.0, 6), (20.0, 24000.0, 6)] {
+            let (_, r) = part_with_face_moved(&brep, [0.0, 0.0, z], d * way).unwrap();
+            let v = r.volume().unwrap() * 1e9;
+            assert!((v - volume).abs() < 1e-3 && r.faces().len() == faces, "{z}, {d} mm: {v} mm³, {} faces", r.faces().len());
+        }
     }
 }
 

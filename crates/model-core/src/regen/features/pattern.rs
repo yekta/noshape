@@ -1267,14 +1267,19 @@ fn feature_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
         trace(ev, "re-applying the features (Reapply features)");
         // A copy's Boolean refusing a non-manifold part is the pattern's failure (live mistake-linear-pattern-feature-boss-reapply).
         if let Err(e) = reapply_features(ev, &feats, instances) {
-            return if e.message.contains("non-manifold") { err_at(&["instanceFunction"], "Could not pattern selected features.") } else { Err(e) };
+            // patternUtils.fs counts each feature that ran at an instance, a sketch too: with one, none of the others running is
+            // no error (live ue470-width-30: a cut of the face it takes away, that face gone at the copy).
+            if e.message == NONE_RAN && !sketches.is_empty() {
+                return Ok(());
+            }
+            return if e.message.contains("non-manifold") { err_at(&["instanceFunction"], NONE_RAN) } else { Err(e) };
         }
         return manifold_kept(ev, &feats, &before);
     }
     trace(ev, "geometry of the features (face / part patterns)");
     // A copy on the seed (360° apart, Equal spacing off) is no pattern (live circular-pattern-feature-boss-reapply-ok s10).
     if instances.iter().any(|i| i.t.matrix().abs_diff_eq(DMat4::IDENTITY, 1e-9)) {
-        return err("Could not pattern selected features.");
+        return err(NONE_RAN);
     }
     let made = match geometric_feature_pattern(ev, &feats, instances) {
         Ok(()) => Ok(()),
@@ -1309,7 +1314,7 @@ fn manifold_kept(ev: &EvalCtx, feats: &[FeatureId], before: &crate::regen::conte
         // Reapply reds Features to pattern; the geometry's failure reds no field and asks for Reapply (live
         // mistake-linear-pattern-feature-boss-no-reapply s10, s14).
         if pinched(b, &old) {
-            return if ev.bool("fullFeaturePattern") { err_at(&["instanceFunction"], "Could not pattern selected features.") } else { err(SWITCH_TO_PER_INSTANCE) };
+            return if ev.bool("fullFeaturePattern") { err_at(&["instanceFunction"], NONE_RAN) } else { err(SWITCH_TO_PER_INSTANCE) };
         }
     }
     Ok(())
@@ -1439,11 +1444,10 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
                     ev.error_shapes = failed_instances(&tools, &body, &fs, instances);
                     return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
                 }
-                let caps: Vec<Shape> = fs.iter().filter_map(|&i| body.shape.sub_shape(ShapeType::Face, i).ok()).collect();
-                let res = k::offset_faces(&body.shape, &caps, step).map_err(|_| fe(SWITCH_TO_PER_INSTANCE))?;
-                let offset_role = |n: &Name| Role::Offset(n.clone());
-                let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &std::collections::BTreeMap::new(), Some(&offset_role));
-                ev.replace_body(bi, res.shape, names);
+                if super::direct::move_caps(ev, bi, &fs, step).is_err() {
+                    ev.error_shapes = failed_instances(&tools, &body, &fs, instances);
+                    return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
+                }
                 continue;
             }
             let merged = index_of_body(ev, &id).and_then(|bi| (!tools.is_empty()).then(|| tools.iter().flat_map(|t| merged_faces(t, &ev.ctx.bodies[bi], &fs)).collect::<BTreeSet<usize>>().into_iter().collect::<Vec<usize>>()));
@@ -1652,6 +1656,8 @@ fn flush_caps_step(body: &Body, faces: &[usize], instances: &[Instance]) -> Opti
 /// Onshape's PATTERN_SWITCH_TO_PER_INSTANCE: a feature pattern whose face
 /// pattern can't make the instances (patternUtils.fs).
 const SWITCH_TO_PER_INSTANCE: &str = "Could not create all instances as entered. Try selecting \"Reapply features\" option.";
+/// Onshape's PATTERN_FEATURE_FAILED: no feature ran at any instance.
+const NONE_RAN: &str = "Could not pattern selected features.";
 /// Onshape's PATTERN_NOT_ON_BODY (live L42/L43).
 const NOT_ON_BODY: &str = "Pattern could not be created on the same part.";
 /// Onshape's info when a Feature pattern reapplies a sketch (live L40/L41).
@@ -2258,7 +2264,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
         if let Some(first) = failures.first() {
             log::debug!("feature pattern: every instance failed ({first})");
         }
-        return crate::regen::eval::err_at(&["instanceFunction"], "Could not pattern selected features.");
+        return crate::regen::eval::err_at(&["instanceFunction"], NONE_RAN);
     }
     Ok(())
 }
@@ -2427,7 +2433,7 @@ fn reapply_as_tools(ev: &mut EvalCtx, seeds: &[&EffectiveFeature], ops: &[Option
         if let Some(first) = failures.first() {
             log::debug!("feature pattern: every instance failed ({first})");
         }
-        return crate::regen::eval::err_at(&["instanceFunction"], "Could not pattern selected features.");
+        return crate::regen::eval::err_at(&["instanceFunction"], NONE_RAN);
     }
     for (si, t) in tools.into_iter().enumerate() {
         if t.is_empty() {

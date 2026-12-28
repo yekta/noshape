@@ -10913,7 +10913,11 @@ static TopoDS_Shape without_slits(const TopoDS_Shape& s, HHist& hist)
         continue;
       gp_Trsf back;
       back.SetTranslation(gp_Vec(n0) * -g);
-      BRepAlgoAPI_Common common(f0.f, BRepBuilderAPI_Transform(b.f, back, true).Shape());
+      BRepAlgoAPI_Common common; // (not the two-shape constructor: it builds at once)
+      common.SetArguments(to_list({f0.f}));
+      common.SetTools(to_list({BRepBuilderAPI_Transform(b.f, back, true).Shape()}));
+      common.SetNonDestructive(true);
+      common.Build();
       if (!common.IsDone() || common.HasErrors())
         return s;
       for (TopExp_Explorer c(common.Shape(), TopAbs_FACE); c.More(); c.Next())
@@ -10939,6 +10943,7 @@ static TopoDS_Shape without_slits(const TopoDS_Shape& s, HHist& hist)
   fuse.SetArguments(args);
   fuse.SetTools(prisms);
   fuse.SetRunParallel(false);
+  fuse.SetNonDestructive(true);
   fuse.Build();
   if (!fuse.IsDone() || fuse.HasErrors())
     return s;
@@ -16498,11 +16503,14 @@ static TopoDS_Shape volumes_between(const std::vector<TopoDS_Shape>& shapes, dou
   return res;
 }
 
-OpOut op_enclose(const OcShapeList& shapes)
+OpOut op_enclose(const OcShapeList& given)
 {
-  if (shapes.items.empty())
+  if (given.items.empty())
     fail_invalid("enclose needs shapes");
-  check_all(shapes.items, "enclose input");
+  check_all(given.items, "enclose input");
+  // (MakerVolume raises tolerances and adds curves on the shapes it is given: not on the parts' own.)
+  const OwnCopies    own({&given});
+  const OcShapeList& shapes = own[0];
   HHist              hist;
   std::string        why;
   const TopoDS_Shape res = volumes_between(shapes.items, 1.0, hist, why);
@@ -17027,6 +17035,7 @@ std::unique_ptr<OcShape> section_plane(const OcShape& s, const PlaneF& plane)
 {
   require_non_null(s.shape, "shape");
   BRepAlgoAPI_Section sec(s.shape, to_pln(plane), false);
+  sec.SetNonDestructive(true);
   sec.Approximation(true);
   // (With pcurves OCCT checks each curve's tolerance on them, not by projecting points on a B-spline face, an Extrema
   // grid each: c2-surf-intro's Profile for Tail Fin 300 ms -> 24.)
@@ -17058,7 +17067,11 @@ std::unique_ptr<OcShape> section_caps(const OcShape& s, const PlaneF& plane)
   BRepBuilderAPI_MakeFace mf(pl, u - D, u + D, v - D, v + D);
   if (!mf.IsDone())
     fail_op("could not build section plane face");
-  BRepAlgoAPI_Common com(s.shape, mf.Face());
+  BRepAlgoAPI_Common com; // (not the two-shape constructor: it builds at once)
+  com.SetArguments(to_list({s.shape}));
+  com.SetTools(to_list({mf.Face()}));
+  com.SetNonDestructive(true);
+  com.Build();
   if (com.HasErrors() || !com.IsDone())
     fail_op("section caps failed: " + algo_errors(com));
   return wrap(com.Shape());
@@ -17311,6 +17324,7 @@ bool project_line_along(const TopoDS_Shape& item, const TopoDS_Shape& target, co
   else if (target.ShapeType() != TopAbs_FACE && target.ShapeType() != TopAbs_SHELL && target.ShapeType() != TopAbs_SOLID && target.ShapeType() != TopAbs_COMPSOLID)
     return false;
   BRepAlgoAPI_Section sec(faces, gp_Pln(gp_Ax3(o, n, t)), false);
+  sec.SetNonDestructive(true);
   sec.Approximation(true);
   sec.ComputePCurveOn1(true);
   sec.ComputePCurveOn2(true);
