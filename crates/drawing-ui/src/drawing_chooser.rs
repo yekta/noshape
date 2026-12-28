@@ -57,6 +57,10 @@ pub enum ThumbOf {
 type ChildRow = (String, ThumbOf, Option<BodyId>, bool, Option<noshape_model::FeatureId>);
 
 /// The chooser's state besides its tab (`InsertViewState::chooser`).
+/// How long a studio's rows stay after its configuration changed, before a spinner stands for them (live2
+/// hm1228-drw-choosercfg).
+const ROWS_STAY: std::time::Duration = std::time::Duration::from_millis(700);
+
 #[derive(Default)]
 pub struct ChooserState {
     /// The filter toggles that are on (bit `i`: [`FILTERS`]`[i]`; None:
@@ -99,6 +103,8 @@ pub struct ChooserState {
     pub studio: bool,
     /// Its configured studios' inputs as set in the list (live cfg-choosers-1120), taken with the studio.
     pub studio_config: HashMap<TabId, ConfigValues>,
+    /// Studios whose configuration was just changed: the source their rows still show, until the task ends.
+    staying: HashMap<TabId, (SourceKey, Task<()>)>,
     /// The sort button's Name: Z → A (live DRW-CHOOSER-SORT; A → Z the default).
     pub desc: bool,
     /// The search box has the focus (live: a 1 px #3e94ff border, no glow).
@@ -402,7 +408,7 @@ impl DrawingEditor {
         let set = move |this: &mut Self, last: bool, _: &mut Window, cx: &mut Context<Self>| {
             let config = if last { crate::drawing_hooks::last_viewed_config(id) } else { Some(ConfigValues::default()) };
             if let Some(c) = config {
-                this.chooser.studio_config.insert(id, c);
+                this.set_studio_config(id, c, cx);
             }
             if !this.chooser.open.contains(&id) {
                 this.chooser.open.push(id);
@@ -481,8 +487,9 @@ impl DrawingEditor {
                 move |value: String, cx: &mut App| {
                     let iid = iid.clone();
                     ed.update(cx, |this, cx| {
-                        this.chooser.studio_config.entry(id).or_default().0.insert(iid, value);
-                        cx.notify();
+                        let mut config = this.chooser.studio_config.get(&id).cloned().unwrap_or_default();
+                        config.0.insert(iid, value);
+                        this.set_studio_config(id, config, cx);
                     })
                 }
             };
@@ -514,6 +521,35 @@ impl DrawingEditor {
         out
     }
 
+    /// What a studio's rows list: it in the configuration set there, at the opened other document's version.
+    pub(crate) fn chooser_key(&self, id: TabId) -> SourceKey {
+        let version = self.chooser.other_doc.as_ref().filter(|_| self.chooser.other).and_then(|d| d.key(id)).map(|k| k.0);
+        SourceKey { version, config: self.chooser.studio_config.get(&id).cloned().unwrap_or_default(), ..SourceKey::studio(id) }
+    }
+
+    /// The source a studio's rows show: a configuration just set still has the rows before it for [`ROWS_STAY`].
+    fn chooser_source(&self, id: TabId) -> Option<&views::SourceModel> {
+        self.sources.get(&self.chooser_key(id)).or_else(|| self.chooser.staying.get(&id).and_then(|(old, _)| self.sources.get(old)))
+    }
+
+    fn set_studio_config(&mut self, id: TabId, config: ConfigValues, cx: &mut Context<Self>) {
+        let before = self.chooser_key(id);
+        let shown = if self.sources.contains_key(&before) { Some(before) } else { self.chooser.staying.remove(&id).map(|(key, _)| key) };
+        if let Some(key) = shown {
+            let gone = cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(ROWS_STAY).await;
+                let _ = this.update(cx, |this, cx| {
+                    this.chooser.staying.remove(&id);
+                    cx.notify();
+                });
+            });
+            self.chooser.staying.insert(id, (key, gone));
+        }
+        self.chooser.studio_config.insert(id, config);
+        self.ensure_sources(false, cx);
+        cx.notify();
+    }
+
     pub fn close_studio_chooser(&mut self) {
         if std::mem::take(&mut self.chooser.studio) {
             self.insert.chooser = None;
@@ -541,8 +577,7 @@ impl DrawingEditor {
         let Some(part) = part else { return };
         let other = self.chooser.other_doc.clone().filter(|_| self.chooser.other);
         let version = other.as_ref().and_then(|d| d.key(id)).map(|k| k.0);
-        let key = SourceKey { version: version.clone(), ..SourceKey::studio(id) };
-        let label = self.sources.get(&key).and_then(|s| s.context.bodies.iter().find(|b| b.id == part).map(|b| b.name.clone())).unwrap_or_default();
+        let label = self.chooser_source(id).and_then(|s| s.context.bodies.iter().find(|b| b.id == part).map(|b| b.name.clone())).unwrap_or_default();
         if let Some(d) = &mut self.table_dlg {
             d.cut_source = Some(noshape_model::drawing::CompositeSource { tab: id, version, part, label });
         }
@@ -1115,12 +1150,8 @@ impl DrawingEditor {
         if self.chooser.desc {
             tabs.reverse();
         }
-        let key_of = |id: TabId| match &other_doc {
-            Some(d) => SourceKey { version: d.key(id).map(|k| k.0), ..SourceKey::studio(id) },
-            None => SourceKey::studio(id),
-        };
         if self.chooser.expand_single && other_doc.is_none() {
-            let with_parts: Vec<TabId> = tabs.iter().filter(|t| !t.2).map(|t| t.0).filter(|id| self.sources.get(&key_of(*id)).is_some_and(|s| !s.context.bodies.is_empty())).collect();
+            let with_parts: Vec<TabId> = tabs.iter().filter(|t| !t.2).map(|t| t.0).filter(|id| self.sources.get(&self.chooser_key(*id)).is_some_and(|s| !s.context.bodies.is_empty())).collect();
             if let [only] = with_parts[..] {
                 self.chooser.expand_single = false;
                 if !self.chooser.open.contains(&only) {
@@ -1240,7 +1271,10 @@ impl DrawingEditor {
             if filter & F_STUDIOS != 0 && !self.chooser.composite {
                 children.push((name.clone(), ThumbOf::Part(None), None, false, None));
             }
-            if let Some(src) = self.sources.get(&key_of(id)) {
+            let key = self.chooser_key(id);
+            let src = self.chooser_source(id);
+            let waiting = src.is_none() && !self.failed_sources.contains(&key);
+            if let Some(src) = src {
                 for b in src.context.bodies.iter() {
                     let listed = match (b.kind, &b.composite) {
                         (_, Some(_)) => filter & F_COMPOSITES != 0,
@@ -1261,8 +1295,9 @@ impl DrawingEditor {
                 }
             }
             let shown: Vec<_> = children.into_iter().filter(|c| matches(&c.0) || matches(&name)).collect();
-            // Only studios with something to show are listed.
-            if shown.is_empty() {
+            // Only studios with something to show are listed, and one whose configuration was changed here.
+            let configured = !key.config.0.is_empty() && matches(&name);
+            if shown.is_empty() && !configured {
                 continue;
             }
             any = true;
@@ -1294,6 +1329,10 @@ impl DrawingEditor {
             }
             for row in self.config_rows(id, &inputs, false, cx) {
                 list = list.child(row);
+            }
+            if waiting && configured {
+                let sel = format!("dr-ch-wait-{id}");
+                list = list.child(row_base(SharedString::from(sel.clone()), 36.).debug_selector(move || sel.clone()).min_h(noshape_ui::lg(38.)).child(noshape_ui::spinner(noshape_ui::t().progress.small)));
             }
             for (i, (label, what, part, flat, sketch)) in shown.into_iter().enumerate() {
                 read_rows.push(row_read(&label, true));
@@ -1327,7 +1366,7 @@ impl DrawingEditor {
         // Only the kinds the document has (live: Part Studios and Parts always).
         let mut present = F_STUDIOS | F_PARTS;
         for k in self.chooser_sources(cx) {
-            let Some(src) = self.sources.get(&k) else { continue };
+            let Some(src) = self.chooser_source(k.tab) else { continue };
             for b in &src.context.bodies {
                 present |= match (b.kind, &b.composite) {
                     (_, Some(_)) => F_COMPOSITES,
