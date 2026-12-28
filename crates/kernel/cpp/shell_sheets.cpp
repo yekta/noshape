@@ -385,9 +385,10 @@ double speed_at(const occ::handle<Geom_BSplineSurface>& s, bool at_end, double v
   return most;
 }
 
-// A surface of revolution whose free-form meridian runs on straight by `run` past both its ends (not to its axis), at the
-// same parameters; null where it doesn't.
-occ::handle<Geom_Surface> longer_revolution(const occ::handle<Geom_SurfaceOfRevolution>& s, double run)
+// A swept surface's open free-form curve run on straight past both its ends, by `length(end, way)` each (0: not there), at
+// the same parameters; null where it doesn't.
+template <class Length>
+occ::handle<Geom_Curve> longer_curve(const occ::handle<Geom_SweptSurface>& s, Length length)
 {
   occ::handle<Geom_Curve> c = s->BasisCurve();
   while (c->IsKind(STANDARD_TYPE(Geom_TrimmedCurve)))
@@ -395,26 +396,47 @@ occ::handle<Geom_Surface> longer_revolution(const occ::handle<Geom_SurfaceOfRevo
   const auto own = occ::down_cast<Geom_BSplineCurve>(c);
   if (own.IsNull() || own->IsPeriodic() || own->IsClosed())
     return {};
-  const gp_Lin                   axis(s->Axis());
   occ::handle<Geom_BoundedCurve> on = occ::down_cast<Geom_BoundedCurve>(own->Copy());
   for (const bool after : {false, true})
   {
     gp_Pnt p;
     gp_Vec way;
     own->D1(after ? own->LastParameter() : own->FirstParameter(), p, way);
-    if (way.Magnitude() < 1e-12 || axis.Distance(p) < 1e-7)
+    if (way.Magnitude() < 1e-12)
       continue;
     way = way.Normalized() * (after ? 1 : -1);
-    const gp_Vec to_axis(p, ElCLib::Value(ElCLib::Parameter(axis, p), axis));
-    const double nearing = way.Dot(to_axis.Normalized());
-    GeomLib::ExtendCurveToPoint(on, p.Translated(way * (nearing > 0 ? std::min(run, 0.9 * to_axis.Magnitude() / nearing) : run)), 1, after);
+    if (const double l = length(p, way); l > 0)
+      GeomLib::ExtendCurveToPoint(on, p.Translated(way * l), 1, after);
   }
   for (int i = 0; i <= 16; ++i)
     if (const double x = own->FirstParameter() + (own->LastParameter() - own->FirstParameter()) * i / 16; on->Value(x).Distance(own->Value(x)) > 1e-9)
       return {};
-  const auto out = occ::down_cast<Geom_SurfaceOfRevolution>(s->Copy());
-  out->SetBasisCurve(on);
-  return occ::handle<Geom_Surface>(out);
+  return on;
+}
+
+// A surface of revolution whose free-form meridian runs on straight by `run` past both its ends (not to its axis), or an
+// extrusion whose free-form curve does (as live's); null where it doesn't.
+occ::handle<Geom_Surface> longer_sweep(const occ::handle<Geom_SweptSurface>& s, double run)
+{
+  const auto                    rev = occ::down_cast<Geom_SurfaceOfRevolution>(s);
+  const occ::handle<Geom_Curve> on  = longer_curve(s, [&](const gp_Pnt& p, const gp_Vec& way) {
+    if (rev.IsNull())
+      return run;
+    const gp_Lin axis(rev->Axis());
+    if (axis.Distance(p) < 1e-7)
+      return 0.0;
+    const gp_Vec to_axis(p, ElCLib::Value(ElCLib::Parameter(axis, p), axis));
+    const double nearing = way.Dot(to_axis.Normalized());
+    return nearing > 0 ? std::min(run, 0.9 * to_axis.Magnitude() / nearing) : run;
+  });
+  if (on.IsNull())
+    return {};
+  const occ::handle<Geom_Surface> out = occ::down_cast<Geom_Surface>(s->Copy());
+  if (!rev.IsNull())
+    occ::down_cast<Geom_SurfaceOfRevolution>(out)->SetBasisCurve(on);
+  else
+    occ::down_cast<Geom_SurfaceOfLinearExtrusion>(out)->SetBasisCurve(on);
+  return out;
 }
 
 bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& why)
@@ -471,8 +493,8 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
     }
     g = np;
   }
-  else if (auto rev = occ::down_cast<Geom_SurfaceOfRevolution>(g); !rev.IsNull() && !k.closed[1])
-    if (const occ::handle<Geom_Surface> on = longer_revolution(rev, run); !on.IsNull())
+  else if (auto swept = occ::down_cast<Geom_SweptSurface>(g); !swept.IsNull() && !k.closed[swept->IsKind(STANDARD_TYPE(Geom_SurfaceOfRevolution)) ? 1 : 0])
+    if (const occ::handle<Geom_Surface> on = longer_sweep(swept, run); !on.IsNull())
       g = on;
   // (The face's parameters run on by the length, within the surface's own; a closed way whole.)
   double B[4];
