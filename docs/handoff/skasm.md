@@ -13,7 +13,24 @@ Updated 2026-12-28 06:58 UTC. Read docs/DECISIONS.md first; history (all states 
   asm-spline-fastened-{flip-on,block-to}-spline-face-ok, asm-import-step-fastened-top-to-spline-face-ok,
   asm-spline-{revolute-pin-to,slider-block-on}-spline-face-ok, hm1227-asm-mc-spline-*, hm1227-ps-mc-*.
   MATE-FLIP-STARTS-CHECKED and ASM-FASTENED-SPLINE-FACE-BOX should go with it.
-- **ASM-TANGENT-OTHER-PLACE: side and turn coded** (agent/skasm-cs 782fe8cfca, not compiled: `Mate::starts_inside`, `tangent_starts_inside`, `lay_square_tangents`; only for a part free against a fixed one with no other mate); the slide along the new axis waits for live2. asm41-tangent, pin Ø10 x 30 upright at (60, 0), its centre at z 15; block top z 20.
+- **ASM-TANGENT-OTHER-PLACE: the whole rule is known (12-28 07:50), 782fe8cfca must be changed to it.** From live2's hm1228-asm-tangent-{picks,raised,
+  tilted,tilted2} (raw: /root/live2-scratch/l24/rt/out, read with `python3 c434/tangrd.py NAME`; h2 and h180 were still being recorded), every number to 0.001 mm:
+  - n = the plane's normal, a0 = the pin's axis, e = its seam direction (the kernel's Cylinder x_dir), P = centre + (half length) a0 + r e (the seam's end on
+    the +axis side: 15 a0 + 5 e there). The place, height, picks, their order and points don't matter.
+  - Pin not parallel to the plane: turn T takes a0 the shortest way into the plane; square to it: +90 degrees about W projected into the plane. P keeps its place
+    in the plane (that is the slide). The pin then always lies INSIDE (behind the face), whatever its height at the start (raised 40 mm too).
+  - Then a half turn S about the pin's own new axis (the centre stays) when (T e)·n is not below 0: tilted 20 and -25 about x (0) and turned 20 about z (+0.152)
+    get it, the plain one (-0.195) doesn't. Flip: the other side of the face, and the half turn the other way round; centre else the same.
+  - Pin already parallel: no turn, moves along n only; it stays on its side (one take, asm-tangent-mate-pin-side, outside at the +X wall). Inside starts are a guess:
+    ask live2 for the pin on the block's -X and +Y walls.
+  - To do: `tangent_starts_inside` true whenever the axis isn't parallel to the plane, else by the centre's side as now; `lay_square_tangents` -> all non-parallel
+    full convex cylinders, with P's seam and end from the face (new field in TangentPair, filled in eval.rs `tangent_pair`), the distance set exactly so that the solve
+    has nothing left to move; holes and part cylinders as on main; solver test on the numbers of picks, tilted, tilted2; ops test in mate_flip.rs still fits (parallel start).
+  - spark's waiting ticket (asmtree) holds 782fe8cfca: copy the new crates/assembly there if it hasn't started (rsync -rlp --checksum), else run again.
+- **Disk errand open (lead 07:50; local disk 82 %):** /root/tmp/skasm is 4.7 GB: delete by exact full name what no waiting run reads (looked at first: cli 768 MB, sk2 486 MB,
+  rp, st1o, headsrc, hj, fs1tree, cstree, cs, bothtree, br2, pedl). Still read: sk2/{trace.py,out,tree}, sk2.sh, br2.sh, asm1*, whole4.sh, st1-run.txt, inf4, last.json. Drop
+  worktrees whose work has landed (keep skasm-next, skasm-perp, skasm-handoff).
+- **Side and turn as first coded (782fe8cfca)** (agent/skasm-cs 782fe8cfca, not compiled: `Mate::starts_inside`, `tangent_starts_inside`, `lay_square_tangents`; only for a part free against a fixed one with no other mate): replaced by the rule above. asm41-tangent, pin Ø10 x 30 upright at (60, 0), its centre at z 15; block top z 20.
   (1) Side: live keeps the side of the plane the pin's centre starts on (axis at z 15, in the block; the flip gives 25). Beside
   the block's +X wall it starts outside and stays outside (asm-tangent-mate-pin-side, x 25). Ours always takes the outside
   (`tangent_residuals`, sgn by flip_primary alone). Plan: for a new Tangent of a plane with a cylinder (or sphere) set
