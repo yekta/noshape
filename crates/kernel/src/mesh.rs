@@ -67,8 +67,14 @@ impl Tessellation {
     /// The volume its triangles enclose, about their middle.
     pub fn volume(&self) -> f64 {
         let at = |i: u32| DVec3::from(self.positions[i as usize].map(f64::from));
-        let middle = self.indices.iter().map(|&i| at(i)).sum::<DVec3>() / self.indices.len().max(1) as f64;
-        self.indices.as_chunks::<3>().0.iter().map(|t| { let [a, b, c] = t.map(|i| at(i) - middle); a.dot(b.cross(c)) }).sum::<f64>() / 6.0
+        self.volume_about(self.indices.iter().map(|&i| at(i)).sum::<DVec3>() / self.indices.len().max(1) as f64)
+    }
+
+    /// The volume between its triangles and point `o`: of faces that don't close, only to set against others' about the
+    /// same point.
+    pub fn volume_about(&self, o: DVec3) -> f64 {
+        let at = |i: u32| DVec3::from(self.positions[i as usize].map(f64::from));
+        self.indices.as_chunks::<3>().0.iter().map(|t| { let [a, b, c] = t.map(|i| at(i) - o); a.dot(b.cross(c)) }).sum::<f64>() / 6.0
     }
 
     /// Total number of triangles.
