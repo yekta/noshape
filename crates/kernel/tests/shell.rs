@@ -1149,12 +1149,36 @@ fn a_turned_cut_of_an_outward_wall_is_a_valid_body() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 8783.85).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
+/// An extruded spline's wall runs on along the curve's end tangents to its neighbours' walls (it ended with the face, the
+/// block's wall never closed, and the Shell was an error).
+#[test]
+fn an_extruded_splines_wall_runs_on_past_its_ends() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let part = read_brep(&dir.join("neck-to-a-folding-block.brep")).unwrap();
+    let r = shell_solid(&part, &part.faces()[..1], 1e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "sheets");
+    // (Its whole wall is 20,925.82 mm3, the opening's part of it 42 x 31 x 1.)
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 19623.82).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
+/// An arch over an extruded spline that runs smoothly into its sides and curves tighter (1.58 mm) than a 2 mm wall: its
+/// offset folds in a place narrower than the steps folds were looked for in, and the Shell was an error.
+#[test]
+fn a_spline_tighter_than_the_wall_shells() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let part = read_brep(&dir.join("smooth-spline-arch.brep")).unwrap();
+    let foot = faces_where(&part, |c| c.y.abs() < 1e-9);
+    let r = shell_solid(&part, &foot, 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!((last_shell_path().as_str(), r.faces().len()), ("sheets", 12));
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 11349.74).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right;
 /// one that isn't yet names its ticket.
 #[test]
-#[ignore = "T2: some 1,000 Shells"]
+#[ignore = "T2: some 1,060 Shells"]
 fn made_up_shells_keep_their_hollows() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
     let table = std::fs::read_to_string(dir.join("expected.tsv")).unwrap_or_default();
@@ -3427,18 +3451,22 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
     }
 }
 
-/// A drafted housing (qa's c2-housing-draft) opened at an inner face: its 60 slabs' edges run along one another, no union of
-/// them builds. Said once the edges are cut (47,736 steps on Linux), not after the faces (3,319,597).
+/// A drafted housing (qa's c2-housing-draft) opened at its bottom: its 60 slabs' edges run along one another, no union of
+/// them builds. Said once the edges are cut (47,736 steps on Linux), not after the faces (3,319,597); then its faces' offset
+/// sheets build it (1,375,217 steps; right by points).
 #[test]
-fn slabs_whose_edges_run_along_one_another_are_given_up_before_their_faces_are_cut() {
-    const HOUSING_WORK: u64 = 500_000;
+#[ignore = "T2: ~45 s"]
+fn a_drafted_housing_opens_at_its_bottom_once_its_slabs_are_given_up() {
+    const HOUSING_WORK: u64 = 2_400_000;
     set_working_scale(1000.0).unwrap();
     let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
     let open = [part.faces()[6].clone()];
     let shelled = || shell_solid(&part, &open, 1e-3, ShellSide::Inside, ShellMethod::Auto);
     let (r, steps) = with_blend_budget(600.0, || with_work_counted("the housing's Shell", HOUSING_WORK, shelled));
-    assert!(r.is_err(), "built by {}: look at it", last_shell_ways());
-    assert!(last_shell_ways().contains("slabs") && steps <= HOUSING_WORK, "{steps} steps by {}", last_shell_ways());
+    let r = r.unwrap_or_else(|e| panic!("{e} by {}, {steps} steps", last_shell_ways())).shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid() && (v - 1125.1279).abs() < 0.02, "{v} mm3 by {}", last_shell_ways());
+    assert!(last_shell_ways().contains("slabs"), "by {}", last_shell_ways());
 }
 
 /// The same housing opened at its lug's side: the lug's cones have left-handed frames, and OCCT offsets those to the wrong side.
