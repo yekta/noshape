@@ -391,6 +391,29 @@ impl DrawingEditor {
         }
     }
 
+    /// The Sheets panel's rows go by age, the newest reference on top: one that changed (its source, version or
+    /// configuration, an undo of that too) or came in counts as new (live2 hm1228-drw-tworefs, -tworefsb).
+    pub(crate) fn note_references(&mut self, new: &noshape_model::drawing::Drawing) {
+        let shows = |s: &Sheet, v: &DrawingView| match &v.kind {
+            ViewKind::Base { config, .. } => Reference::of(s, v.id).map(|r| (r, config.clone())),
+            _ => None,
+        };
+        for s in &new.sheets {
+            let Some(old) = self.drawing.sheets.iter().find(|o| o.uid == s.uid) else { continue };
+            for v in s.real_views() {
+                let Some(now) = shows(s, v) else { continue };
+                let same = match old.view(v.id) {
+                    Some(o) => shows(old, o).as_ref() == Some(&now),
+                    None => old.real_views().any(|o| shows(old, o).as_ref() == Some(&now)),
+                };
+                if !same {
+                    self.refs_changed.retain(|k| *k != (s.uid, v.id));
+                    self.refs_changed.push((s.uid, v.id));
+                }
+            }
+        }
+    }
+
     /// The version a view's reference is pinned to (its base view's).
     fn reference_pin(&self, sheet: &Sheet, id: ViewId) -> Option<noshape_model::drawing::PinnedVersion> {
         sheet.view(views::root_view(sheet, id)?)?.pinned.clone()
@@ -938,6 +961,13 @@ impl DrawingEditor {
             }
             g
         };
+        // A sheet's own groups, the newest reference first.
+        let newest_first = |this: &Self, s: &Sheet, cx: &App| {
+            let mut g: Vec<_> = groups(this, s, cx).into_iter().enumerate().collect();
+            let changed = |vs: &[DrawingView]| vs.iter().filter_map(|v| this.refs_changed.iter().position(|k| *k == (s.uid, v.id))).max();
+            g.sort_by_key(|(i, (_, vs))| std::cmp::Reverse((changed(vs), *i)));
+            g.into_iter().map(|(_, g)| g).collect::<Vec<_>>()
+        };
         if by_ref {
             let mut refs: Vec<(String, Vec<(usize, DrawingView)>)> = Vec::new();
             for (sheet_i, s) in self.drawing.sheets.iter().enumerate() {
@@ -985,7 +1015,7 @@ impl DrawingEditor {
                     _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
                 });
                 // Every sheet lists its references and views (live2 drw-sheet-insert / -duplicate).
-                for (k, (r, vs)) in groups(self, s, cx).iter().enumerate() {
+                for (k, (r, vs)) in newest_first(self, s, cx).iter().enumerate() {
                     let src = vs.first().and_then(|v| self.reference_source(s, v.id));
                     let key = format!("dr-sheet-ref-{i}-{k}");
                     let (name, version) = r.split_once('\u{1}').unwrap_or((r.as_str(), "In progress"));
