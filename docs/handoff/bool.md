@@ -2,44 +2,43 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 18:21 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 19:28 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 18:21 UTC)
+## RESUME HERE (12-28 19:28 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-A0. THE SHELL STACK, for 0.4.123 (17:00 UTC 12-29). 4fe267e975 MUST NOT LAND. Mend: parked/bool-stackmend = 43b62ab30e (on 4fe267e975); newer, only built as
-   drivers: parked/bool-stackmend2 = 163235c962 (sources c2/ss6/cpp, edits ss6/e*.py; s24 = with e9, s25 = with e9 and e10). Worktrees bool-soon and bool-regroup
-   stand on 43b62ab30e because test runs take it from there: move them only when those have ended.
-   MENDED in 43b62ab30e: (1) sprockets' lost Shell was a crash (ticket OFFSET-STOPPED-CRASHES has what is left); (2) a part of 40 faces and more, or with a B-spline
-   of over 100 poles, is tried first without the sheets that bound no hollow, with all of them only late and briefly; (3) opened at a face that isn't flat such a
-   part leaves the sheets out; (4) a creased kept face ends the Shell at once, as on main. One core, processor s, main / stack / mended: links 2.0 / 79 / 1.9,
-   screws 4.2 / over 150 / 3.5, valve 2 mm 16 / - / 10, valve 1 mm 44 / - / 42, draft-segv 2 mm 64 / - / 63, britatap 1 mm 90 / - / 102 (same body, s21).
-   OUTWARD, slower refusals (five/slow.tri, slow.all, w1..w9; main gg, mend s22, stack ttg; "SLOW END"): over the 300 outward picks both refuse the stack is quicker
-   in all (5,730 -> 4,482 s), but 68 are over 20 % and 1 s slower. compat-pattern was only load. extension-spring 3.8 -> 10.7 s, s24 1.3 (extruded curves count as
-   free-form for the outward sheets: check that no outward body changes by it). neg972 12 -> 49 s: the stack cut again in three turned frames; e9 stops when the
-   same volume is lost again (s24 32.6 s), e10 doesn't turn at all where the lost point lies in what is cut off (s25 built, NOT run). crash979 14 -> 78 s, but
-   it builds 44,294 mm3 where main's driver makes 20,813 (the app refuses both; not judged by points). suppress-stall (7.45, ...) 17 -> 33 s: "two at a time" runs
-   longer before it fails, not looked at. suppress-stall (0.5, ...) 2 mm 46 -> 102 s and main's DRIVER says Ok (4,082 mm3), the mend's Error (the app: Error in both).
-   RUNNING HERE (core 15; tri7, judge, r22p, r22m are frozen until slow.tri ends, a waiter thaws them: check with systemctl show -p FreezerState; bool-long13 and
-   bool-p308 are frozen by me too, thaw them last): bool-tri8 -> five/tri8.out "TRI8 END" (the 5 lost picks on main and mend without the 30 s limit), bool-judge
-   -> five/judge.out (14 inward picks with a new or other body, by points), bool-judgeo -> judgeo.out (10 outward), bool-r22p -> /root/tmp/bool/shc21/rows
-   "PRIV21 END" (172 of 211 private parts compared: all the same body, 16.0 s both), bool-r22m -> ss6/r/rows "MADE21 END".
-   RUST TESTS of 43b62ab30e, none has started: spark bool-spm2 -> ss6/sp.out "SP END"; ymini bool-mac7 -> ss6/mac/all.out "MAC6 END"; x86 on vibe2: the kernel run
-   of bool-x86s13 (ss4/x86/kernel.log) holds the mend's sources, third in the build queue.
-   SHORT CHECK is set up: bool-stb2 builds the mend's program (gate copy 5e39ea5a7e, ss2/gate/build3.out "STB2 END"), bool-short brings it here as five/cli-mend
-   and runs five/short.list (34 picks, main against mend in turns) -> five/short.out, ss6/short.log "SHORT END". When mend2 replaces the mend: new gate copy
-   (ss2/gate/stack.sha), program and tests again. NEXT: run s25 (ss6/tw.sh s25 60 w5 w4 w6), the outward rows with s25 against s22, finish mend2, tests, short check;
-   full gate (go3.sh; old results in ss2/gate/old1) only when that is clean, on vibe2 behind core's.
+A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). NEWEST: parked/bool-stackmend4 = d5b27e08de (4fe267e975 -> 2d2b57a5be -> 43b62ab30e ->
+   163235c962 -> 988cc06882 -> d5b27e08de); 4fe267e975 MUST NOT LAND. Sources c2/ss6/cpp27, ss6/shell.rs, thread.rs; edits ss6/e9..e18.py; driver vb/ws.s34, main's
+   is ws.gg. Gate copy on main 17c86f3c84 (tag bool-stack-gate3, ss6/gate3.sha). Worktrees bool-soon and bool-regroup stand on it, test runs take it from there.
+   `ss6/mk.sh <parent> <n> <message file>` commits, parks, makes the gate copy and patches the waiting copies.
+   WHAT THE MENDS DO. 43b62ab30e: the sprockets' crash, briefer sheets on parts of 40 faces and more. mend2: turned cuts stop when the same volume is lost. mend3:
+   outward slabs past an opening's plane are cut there one by one; a cut larger than its union is a loss; the wall must be full only in front of the opened
+   surface. mend4: a mostly hollow cell the sheets don't bound is refused; arcs by an opening go in halves; a crack in the part ends the sheets at once.
+   FIVE LOST PICKS, all Ok again with main's body (one core, processor s, main / mend): 22,634.7563 31.9 / 25.8; 22,869.8700 30.1 / 25.5; loftmir 1,548.3638
+   67.0 / 66.4; britatap 56,290.6899 90.2 / 102.3; sprockets 2,492.9032 152.3 / 157.1, no crash. links 2.0 / 1.9, screws 4.2 / 3.5, valve 2 mm 16.0 / 10.0.
+   cli-72L-died 1 mm at two faces was Ok with 585 mm3 left solid under its boss (old stack only): now main's body in main's time.
+   OUTWARD, was main's Ok and wrong, right now: neg972 1 mm 4,956 -> 37,225.7 (by points); suppress-stall (0.5, ...) 2 mm 4,082 -> 60,512.6 (4 of 304 points past the
+   opening missing, face 38's small wall; Error in the app in both); crash979 1 mm Ok 20,813 -> Error. SLOWER REFUSALS TO NAME TO THE LEAD: suppress-stall
+   (7.45, ...) 1 mm 17-21 -> 38 s, f197 (20, 20, -19.6) 1 mm 23.9 -> 63 s.
+   ROWS: outward 364 as the stack, refused inward 102 made + 91 private still refused, built inward 262 made + 100 private the same body (five/okr.s33). THE OTHER 504
+   MADE ROWS (part hol/b/<part>.brep, case hol/r/<row>.txt; ss2/hol3 holds RESULTS) run with s34: unit bool-okr2 -> five/okr2.s34 "OKR2 END", wants no DIFF.
+   TESTS: x86 kernel suite of 43b62ab30e green; of mend4: ss6/x86c/all.out "X86 END brep 0 kernel 0" (unit bool-x86c). ymini on 988cc06882: 819 ok, 1 failed,
+   a_cup_with_a_hose_too_thin_for_its_wall_has_its_pocket (3.5 mm): same body, same 112,251 steps as the old stack with the drivers, 13 s of processor, so
+   likely its 30 s limit under load, NOT PROVEN: run alone and whole again, ss6/mac/all2.out "MAC7 END". spark: ss6/sp.out "SP END".
+   PROGRAM: built in vibe2's bool-lpar since 19:18 (ss2/gate/build3.out "STB2 END"; killed = again with -j 3, no second heavy job of mine beside it); bool-short3
+   relabels it (ss6/relabel3.out "RELABEL3 END") and runs the short check here, five/short.out "SHORT END"; a second list is five/short2.list (slow outward, 72L).
+   FULL GATE, only when all of this is clean and the lead has been told: `bash c2/ss2/gate/go4.sh <gate copy sha>` (parts walk, pin, pout, times, a ticket
+   each), behind core's gate if core's sha came by 21:00, else first. Old results in ss2/gate/old1. Lead wants to see before: sprockets without a crash
+   (done), the inward rows unchanged. The seven mcq.sh tickets were CORE'S gate, not the stack's: withdrawn 19:20, tell the lead in the next report.
 A. CORE'S FILLET CHANGE: 4ee11193c5 and 7894548644 ARE DEAD (nothing of either was measured). The new one is 6be893c3ae (parked/core-all9; core 18:20): NOT compiled or
    tested yet, DON'T START until core gives the go with its pick lists (relay file core-to-bool-1228.md; no waiter runs on it now). Lead: core sends it by ~21:00 UTC
    12-28, its gate goes BEFORE everything else of mine; TELL THE LEAD WHEN ITS TICKETS ARE IN, they are put first then. As no results of 4ee11193c5 exist the gate
-   is whole. The seven tickets on vibe2 (pair1-4, times0-2) wait behind the nightly long tests (slot held since 17:40, up to 5 h) and read trim/mc.sha at their
-   turn: it says 52126b0925 (tag bool-main3-gate9, 6be893c3ae on 09129003a6), not built, so they end with 74 and queue again. AT THE GO: `bash c2/mc/again.sh
+   is whole. Its seven tickets were withdrawn 19:20 on the lead's word. AT THE GO: `bash c2/mc/again.sh
    <full sha> main` (late/on is set); if the sha is the same the tickets stay. bool-mcb2 is still building 7894548644 as cli-mc under an old name (2d3847e5df): useless
    but for its compiled crates; bool-stb2 waits for its end.
    Judge by core's lists. FOR EVERY PICK Error -> Ok compare the part's own volume with its mesh's volume. Five named picks may be slower in 0.4.122 (DECISIONS 17:12).
    Units bool-mc -> c2/mc/gate.out "MC END", logs c2/mc/<part>.log. Then land (~02:30, for the 05:00 cut). Tell core keepvert goes with bool-sewn's gate.
-A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
+A2. THE OLD STACK (before the mends; its landing notes at the end still hold): bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
    suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). WALK GREEN 16:30: 0 lost, the same 8 of 3,031 features as at 11:45, all judged then
    (cli-delete-gpf Shell 5 159,347.07 -> 157,783.15 is an improvement, the lead; cli-draft-hang2 Shell 1 and cli-draft-segv Shell 7 Error -> Ok, right; cli-fillet2-segv Shell 3
    edges only). PIN RED (A0), then pout, times. Main's kernel and brep still = the gate's baseline, the stack merges clean on it (16:31): when STG3 END is
