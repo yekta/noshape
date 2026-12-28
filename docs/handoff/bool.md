@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:02 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:08 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 04:02 UTC)
+## RESUME HERE (12-28 04:08 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    SPARK IS OFF since 03:58 on 12-28 (UPS): nothing of mine waits for it. Driver builds moved to vibe2's slot (c2/slit/build.sh, c2/ovl/{ovs,why}.sh,
    log c2/slit/vb.log): the new way has only had a syntax check. Nothing is built on vibe2 before qa's verdict (VIBE120-DONE).
@@ -40,13 +40,16 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    - NONE OF THE FOUR LAST COMMITS IS BUILT YET: unit bool-ss3 (c2/ss2/go.sh, source ss2/src -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3,
      "HOL2 DONE", "SS2 END") builds on vibe2 once the sealed hollows' programs are built and their walk has begun, and runs every made-up Shell again. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
-     bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on 917f086ebc.
+     bool-stk5's tests on ymini2 now run on 917f086ebc too, new rows included (mac.out's START line names an older commit). mac-prune.sh had deleted
+     agents/bool-soon there (it skips jobs with the word grep in their command; the lead knows): bool-stkfresh touches it till STK END.
    - LANDS ONLY WHEN (lead 12-28 03:03, processor time, in turns): a body right in both versions is at most 20 % slower or under 0.1 s (three-blocks, and
      blocks-with-voids_17_o2 at 1.23); a body that was wrong may take longer, each named in the ticket. Else a cheap test that no sheet is needed.
      The three neck-to-a-folding-block errors are right and go into main's ticket by name. Build both sides with the same compiler.
    - Order (lead 12-28 03:03): sealed hollows' gate and landing, this stack, the leftover picks, then core's parked/core-corners.
 00a2. THE GOGGLES' MISSED OVERLAPS AND THE 52 RIMS: BOTH CODED, ONE STACK: **parked/bool-outside** (local branch bool-outside2, rebased on main 12-28).
-   NOT BUILT since the rebase; its gate is NOT queued (bool-gouts is gone). It also holds the foil walls and the inside-out solids.
+   NOT BUILT since the rebase. First compile and tests: unit bool-outmac, on ymini2 after STK END and MAC END (it moves worktree bool-soon) ->
+   c2/outs/g2/mac.out "OUTMAC END". Its GATE is written, not started: `bash c2/outs/g2/go.sh <sha>` (as a unit; after a rebase; refuses while another gate of
+   mine runs): every corpus by side, points, shells, picks, all documents' bodies, times, Interference (goggles, public), the 52 rims (106 edges) -> "OUTS END". It also holds the foil walls and the inside-out solids.
    - OVERLAPS (boolean.cpp, only an empty common of two solids): share_beside_crossing = a point inside both solids beside a crossing of their faces proves
      an overlap; then again on copies with tight tolerances (path "occt_tight"); else path "occt_lost", and Interference names the pair as not computed.
      Test: interference.rs a_pair_hidden_by_wide_corners_is_found (corners known to 1, 2, 4 mm; 40 mm3). Finds the first goggles pair (1,196.13 mm3) by
@@ -77,8 +80,8 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    0055 is rebased on the release: parked/bool-lost2 298db63a81 (one conflict, lib.rs's list). ITS CI ISN'T STARTED: start it after the cut.
    The rail work is rebased: parked/bool-newton2 a238dc2847. The count says which recorded Booleans found MORE groups in a later round and
    still ended Ok (GROWS, end Ok): those an early decline would lose. None: decline at the first growth over 50.
-0c. 0056's FOUR MEMORY PICKS HAVE NOT RUN. NOT GREEN. c2/slit/g56/go.sh stopped after its build; its program went with spark's bool-slitp
-   (deleted 01:01, tables in c2/slit/pk/spark-last). Library: /root/keep/bool/occt56/spark. Build again after the cut.
+0c. 0056's FOUR MEMORY PICKS HAVE NOT RUN. NOT GREEN. Unit bool-g56v runs them on vibe2 after GATE55 END (c2/slit/g56v/go.sh -> go.out "G56V END":
+   processor time and memory with and without the patch). Its full gate comes after that.
 1. (core's gate of 12-27 and the slit edges have landed; tables in c2/gate/pk4 and c2/slit/pk.)
 3. ROUND HOLE: NOT in the 05:00 release. The new Oks of the big run belong to it, not to the slit edges: the CLI was both
    changes together. Housing's four are right. c2-config-parts-screws, 1 mm, two socket sides: WRONG (the shank's core
@@ -241,7 +244,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-shellstack. Next number: ho274. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-shellstack. Next number: ho275. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
