@@ -2696,6 +2696,38 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
     assert!(body.shape.edges().iter().any(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5).distance(upright) < 1e-6)));
 }
 
+/// Two spline sides that meet smoothly, only the first one's top edge picked (live hm1227-asm-mc-spline-sides, case 2):
+/// the round runs on along that edge's tangent and leaves through the second side, whose far upright keeps its 20 mm.
+#[test]
+fn a_splines_round_runs_straight_on_at_a_smooth_joint() {
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let front = sk.add_fit_spline(&[p(0.0, 0.0), p(20.0, -10.0), p(40.0, 0.0)]).unwrap();
+    sk.set_fit_spline_end_derivatives(front, p(30.0, -20.0), p(30.0, 20.0)).unwrap();
+    let right = sk.add_fit_spline(&[p(40.0, 30.0), p(52.0, 15.0), p(40.0, 0.0)]).unwrap();
+    sk.set_fit_spline_end_derivatives(right, p(30.0, -20.0), p(-30.0, -20.0)).unwrap();
+    sk.add_line(p(40.0, 30.0), p(0.0, 30.0));
+    sk.add_line(p(0.0, 30.0), p(0.0, 0.0));
+    let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = t.regions(id).pop().unwrap();
+    t.extrude(region, "20 mm", "NEW");
+    let front = edge_near(&t.ok().context.bodies[0], DVec3::new(20.0, 0.0, 20.0) * 1e-3);
+    t.add("fillet", &[("entities", q(vec![front])), ("radius", e("2 mm")), ("tangentPropagation", b(false))]);
+    let body = t.ok().context.bodies[0].clone();
+    assert!(body.shape.is_valid());
+    assert_eq!(body.shape.faces().len(), 7);
+    let edges = body.shape.edges();
+    for at in [DVec3::new(45.26, 4.01, 19.22), DVec3::new(19.91, -10.0, 18.0), DVec3::new(50.11, 20.57, 20.0)] {
+        let v = noshape_kernel::make_vertex(at * 1e-3).unwrap();
+        let off = edges.iter().filter_map(|e| noshape_kernel::distance(&v, e).ok()).map(|d| d.distance * 1e3).fold(f64::MAX, f64::min);
+        assert!(off < 0.02, "the nearest edge {off} mm from {at}");
+    }
+    for at in [DVec3::new(0.0, 0.0, 9.0), DVec3::new(40.0, 0.0, 9.0), DVec3::new(40.0, 30.0, 10.0)] {
+        assert!(edges.iter().any(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5 * 1e3).distance(at) < 1e-2)), "the upright at {at}");
+    }
+}
+
 #[test]
 fn pattern_instance_references_survive_upstream_edit() {
     let mut t = T::new();

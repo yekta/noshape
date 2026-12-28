@@ -1447,28 +1447,62 @@ fn tangent_next_edge(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> Option
 /// The cosine of 0.1 rad: OCCT runs a round on past a corner this slight.
 const SLIGHT: f64 = 0.995_004;
 
-/// Whether `edge`, leading `out` at its end `p`, meets the next edge there at a slight corner (1.15 to 5.7 degrees)
-/// where the part turns away from it, the other edges `at` that vertex as good as smooth.
-pub fn slight_corner(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, (p, out): (DVec3, DVec3)) -> bool {
+/// The one edge that goes on from `edge`'s end `p`, the other edges `at` that vertex as good as smooth: its index, its
+/// direction away from `p`, a point a quarter along it, and the sum of the normals of `edge`'s faces.
+fn next_edge(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, p: DVec3) -> Option<(usize, DVec3, DVec3, DVec3)> {
     let normals = |e: usize| -> Option<[DVec3; 2]> {
         let [a, b] = ef.get(e)?[..] else { return None };
         Some([faces.get(a as usize)?.normal_at_point(p).ok()?.try_normalize()?, faces.get(b as usize)?.normal_at_point(p).ok()?.try_normalize()?])
     };
-    let Some([na, nb]) = normals(edge) else { return false };
+    let [na, nb] = normals(edge)?;
     let (mut next, mut smooth) = (Vec::new(), 0);
     for &o in at.iter().filter(|o| **o != edge) {
-        match normals(o) {
-            Some([a, b]) if a.dot(b) >= SLIGHT => smooth += 1,
-            Some(_) => next.push(o),
-            None => return false,
+        let [a, b] = normals(o)?;
+        if a.dot(b) >= SLIGHT {
+            smooth += 1;
+        } else {
+            next.push(o);
         }
     }
-    let ([next], true) = (&next[..], smooth > 0) else { return false };
-    let Some(info) = edges.get(*next).and_then(|e| e.edge_info().ok()) else { return false };
+    let ([next], true) = (&next[..], smooth > 0) else { return None };
+    let info = edges.get(*next)?.edge_info().ok()?;
     let from_start = edges[*next].point_at(info.first_param).is_ok_and(|q| (q - p).length() < 1e-9);
-    let (t, sign) = if from_start { (info.first_param, 1.0) } else { (info.last_param, -1.0) };
-    let Some(d) = edges[*next].tangent_at(t).ok().and_then(|d| d.try_normalize()).map(|d| d * sign) else { return false };
-    (SLIGHT..=0.9998).contains(&d.dot(out)) && d.dot(na + nb) < 0.0
+    let (t, u, sign) = if from_start { (info.first_param, info.last_param, 1.0) } else { (info.last_param, info.first_param, -1.0) };
+    let d = edges[*next].tangent_at(t).ok()?.try_normalize()? * sign;
+    Some((*next, d, edges[*next].point_at(t + (u - t) * 0.25).ok()?, na + nb))
+}
+
+/// Whether `edge`, leading `out` at its end `p`, meets the next edge there at a slight corner (1.15 to 5.7 degrees)
+/// where the part turns away from it.
+pub fn slight_corner(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, (p, out): (DVec3, DVec3)) -> bool {
+    next_edge(edges, at, faces, ef, edge, p).is_some_and(|(_, d, _, n)| (SLIGHT..=0.9998).contains(&d.dot(out)) && d.dot(n) < 0.0)
+}
+
+/// Whether the spline `edge`, leading `out` at its end `p`, goes smoothly into an edge beside a face of its own that
+/// bends into the part from there: its round runs straight on and that side cuts it (live hm1227-asm-mc-spline-sides).
+pub fn spline_leaves_side(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, (p, out): (DVec3, DVec3)) -> bool {
+    matches!(edges[edge].edge_curve(), Ok(k::Curve::BSpline { .. }))
+        && next_edge(edges, at, faces, ef, edge, p).is_some_and(|(next, d, q, n)| {
+            d.dot(out) > 0.9998 && ef[next].iter().any(|f| ef[edge].contains(f)) && (q - p - out * (q - p).dot(out)).dot(n) < -1e-3 * (q - p).length()
+        })
+}
+
+/// Whether the round of `chain` runs straight on off its side at one of its free ends ([`spline_leaves_side`]).
+fn leaves_side(shape: &Shape, chain: &[ChainEdge], faces: &[Shape], ef: &[Vec<u32>]) -> FResult<bool> {
+    let splines: Vec<&ChainEdge> = chain.iter().filter(|c| matches!(c.shape.edge_curve(), Ok(k::Curve::BSpline { .. }))).collect();
+    if splines.is_empty() {
+        return Ok(false);
+    }
+    let edges = shape.edges();
+    for c in splines {
+        for (p, out) in [(c.start, -tangent_dir(c, true)?), (c.end, tangent_dir(c, false)?)] {
+            let free = chain.iter().flat_map(|o| [o.start, o.end]).filter(|q| (*q - p).length() < 1e-9).count() == 1;
+            if free && spline_leaves_side(&edges, &edges_ending_at(&edges, p), faces, ef, c.index, (p, out)) {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 /// The body's edges with an end at `p`.
@@ -1938,6 +1972,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if spec.cliff && chain.iter().any(curved) && cliff_faces.iter().all(Option::is_none) {
         return Err(fail("the ball fits both faces"));
     }
+    // A spline's round that leaves its side at a smooth joint: there and at its other end the tool runs on off the part.
+    let leaves = spec.run_on && spec.reference.is_none() && leaves_side(shape, &chain, &faces, &ef)?;
     let station = |s: f64| -> FResult<(DVec3, Frame, bool, DVec3)> {
         let mut acc = 0.0;
         let last = chain.len() - 1;
@@ -2008,13 +2044,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // face's direction is the chord to its point at the first distance.
                 let mut fr = fr;
                 // (c2-surf-workshop-knifehandle's Fillet 1: a conic round on the lofted handle's rim; c2-genesis-trunk-hanger's
-                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left.)
+                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left.
+                // One that leaves its side: the tool's side ran along the next one for 0.15 mm, a sliver of it left.)
                 fr.air = spec.reference.is_none()
-                    && ff.iter().any(|f| match f.face_surface() {
-                        Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. }) => true,
-                        Ok(k::Surface::Extrusion { .. }) => spec.over_rounds,
-                        _ => false,
-                    });
+                    && (leaves
+                        || ff.iter().any(|f| match f.face_surface() {
+                            Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. }) => true,
+                            Ok(k::Surface::Extrusion { .. }) => spec.over_rounds,
+                            _ => false,
+                        }));
                 if spec.reference.is_some() {
                     for (i, face) in ff.iter().enumerate().filter(|(_, f)| !f.is_planar()) {
                         let mut a = p + fr.u[i] * spec.r1;
@@ -2091,11 +2129,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         }
         Ok(limit)
     };
-    // A chain's free end at a slight corner: the round runs on past it and the next side cuts it off (live
+    // A chain's free end at a slight corner, or a spline's at a smooth joint: the round runs on past it and the next side cuts it off (live
     // hm1227-asm-mc-spline-sides).
     let slight = |p: DVec3, out: DVec3, edge: usize| {
         let edges = shape.edges();
-        spec.run_on && spec.reference.is_none() && slight_corner(&edges, &edges_ending_at(&edges, p), &faces, &ef, edge, (p, out))
+        if !spec.run_on || spec.reference.is_some() {
+            return false;
+        }
+        let at = edges_ending_at(&edges, p);
+        slight_corner(&edges, &at, &faces, &ef, edge, (p, out)) || spline_leaves_side(&edges, &at, &faces, &ef, edge, (p, out))
     };
     // Other curves (live NE: an elliptic boss's foot): sections along the
     // whole chain, lofted into one tool (live's blend face is one spline).
@@ -2515,7 +2557,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     // A round's line ending free (no other chain edge there) on a face not square to it runs on while that's
                     // off the part, as a line's round alone does: that face trims it (c2-genesis-trunk-hanger's 3.7 rounds into
                     // the slanted end planes; capped square at the vertex they left slivers of them).
-                    None if spec.reference.is_none() && convex && !held && !closed && folds[pi].is_none() && line && (k == 0 || k == n) && free_at(p) && !square_end(ci, p, if k == 0 { -tangent } else { tangent }) => {
+                    None if spec.reference.is_none() && convex && !held && !closed && folds[pi].is_none() && (line || leaves) && (k == 0 || k == n) && free_at(p) && !square_end(ci, p, if k == 0 { -tangent } else { tangent }) => {
                         let out = if k == 0 { -tangent } else { tangent };
                         let e = 2.0 * here.r1.max(here.r2);
                         let probe = p + out * e + (fr.u[0] + fr.u[1]) * (0.1 * e);
@@ -2565,7 +2607,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                             // (Past a sharp corner, sections as dense as the piece's own: one 7 mm on from a curving piece's
                             // last made its loft swing out, a tool fifteen times the round.)
                             false => {
-                                let steps = match (sharp || at_slight) && spec.reference.is_none() {
+                                let steps = match (sharp || at_slight || leaves) && spec.reference.is_none() {
                                     true => (v.length() * n as f64 / (phi - plo)).ceil().clamp(1.0, 16.0) as usize,
                                     false => 1,
                                 };
@@ -3702,6 +3744,15 @@ fn split_at_support_seams(shape: &Shape, names: &[Arc<TopoName>], feature: crate
         let p = vertices[vi].vertex_point()?;
         let (nx, ny) = (faces[x as usize].normal_at_point(p)?.normalize(), faces[y as usize].normal_at_point(p)?.normalize());
         if blend(x) || blend(y) || nx.dot(ny).abs() < 2f64.to_radians().cos() {
+            continue;
+        }
+        // (A spline's round that ran straight on: the next side cuts it from there, no rail.)
+        let rail = |e: usize| {
+            let on = |f: u32, q: DVec3| faces[f as usize].normal_at_point(q).ok().and_then(|n| n.try_normalize());
+            let mid = edges[e].edge_info().and_then(|i| edges[e].point_at((i.first_param + i.last_param) * 0.5));
+            !matches!((ef[e].as_slice(), mid), (&[f, g], Ok(q)) if on(f, q).zip(on(g, q)).is_some_and(|(m, n)| m.dot(n).abs() < 5f64.to_radians().cos()))
+        };
+        if !rail(a) || !rail(b) {
             continue;
         }
         let info = edges[a].edge_info()?;
