@@ -30,20 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-28 00:20, newest; where it differs from below, this wins)
+## NOW (12-28 00:15, newest; where it differs from below, this wins)
 - **23:58: psui-asmcfg = a1ab4bc76a (parked, checked out in psui-next3, on origin/main, apart from psui-rel)**: DRW-CONFIGURED-ASSEMBLY, P1 (lead: its own fix, lands
   FIRST, without live2's takes): a view of a configured assembly was drawn as stored. Unit psui-r5 on ymini (r5.log, r5run.sh): related, without the fix (two
   reds wanted), clippy, assembly + drawing + ops whole. Green: `drawing-ui`/`assembly-ui`/app are checked by the queue; land from psui-next3. Note: "A
   drawing of a configured assembly shows the configuration you chose." Then rebase psui-cfgsrc on it and drop its views.rs part. Follow-up: ASM-BOM-PANEL-CONFIGURATION.
-- **The stack** (psui-land-stack, 15 commits, 047f3539 in the queue) has been in its check since 23:13. When it is on main: report, notes and ticks as listed
-  in "Order after it" below. New checks in the queue stop about 00:15-02:00 (bool's gate).
+- **The stack is ON MAIN since 00:09 (last commit 770e79cabf).** Lead told 00:15 with its three notes. Still to do: the ticks in "Order after it" below. psui-rel now only waits for
+  its 94 replays (ab5); then `git rebase --onto origin/main psui-rel-base psui-rel`. New checks in the queue are stopped until about 01:30-02:00.
 - **psui-rel = 5649c234a8 (parked/psui-rel): GREEN on the Mac**: every touched crate whole (ops 626, drawing-ui 273, assembly-ui 356, part-studio-ui 1508, app, small),
   clippy, all eight controls red as wanted, AGENT_API.md in. Since the first run: a `held` in ui_script.rs that hid the script's own (the app didn't
   compile), and three pointer offsets the style guard read as sizes. Left: its 94 replays on spark (unit psui-ab5, ab5.log, waits for psui-rn4w's END; both
   behind qa and design in spark's slot; ab5 takes branch psui-rel as it is then), results rn5ok/. Then, with the stack on main,
   `git rebase --onto origin/main psui-rel-base psui-rel`, land from psui-next3. Notes: "Inserting a released configuration of a part inserts that
   configuration."; "Replacing a drawing's reference with a part of another document works."; "An edge is as easy to pick over the background as over a face."
-- **00:20 12-28: psui-solver = 0922225217 (parked, psui-bom): the red's cause found and fixed, tests running** (unit psui-v4 on ymini2, v4.log, v4run.sh, controls in v4no/:
+- **00:14 12-28: psui-solver = 0922225217 (parked, psui-bom): the red's cause found and fixed, tests running** (unit psui-v4 on ymini2, v4.log, v4run.sh, controls in v4no/:
   reach, stall, point, turns, each red wanted; part 1 assembly + clippy, part 2 assembly-ui + ops). It was NOT `moved_alone` (false throughout) nor the LM: with the partner
   held the part can't move, and `solve_dragged_only` keeps it there when the whole group would take less than 1e-3 off the pointer's distance (`drag_reach`): 1.8 deg on
   a far pointer. Now 1e-8 for a group with a relation. Analytic nearest angles: -5.108, -5.488, -5.626, -5.698 (live -5.696). All green: land alone from psui-bom.
