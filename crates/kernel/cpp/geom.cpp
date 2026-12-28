@@ -1998,20 +1998,21 @@ double volume_change(const OcShape& a, const OcShape& b)
   return faces_volume_precise(added, o) - faces_volume_precise(gone, o);
 }
 
-// A face's volume term about `o` by few points whatever its spans: 2 to 8 pieces of 4 points an edge, 2 to 4 pieces of 4 across.
-static double face_volume_coarse(BRepGProp_Face& face, BRepGProp_Domain& domain, const gp_Pnt& o)
+// A face's volume term about `o` by few points whatever its spans: 2 to 8 pieces of 4 points an edge, 2 to 4 pieces of 4 across
+// (`pieces` 1: half of them).
+static double face_volume_coarse(BRepGProp_Face& face, BRepGProp_Domain& domain, const gp_Pnt& o, int pieces = 2)
 {
   static constexpr double at[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
   static constexpr double wt[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
   double u0, u1, v0, v1, sum = 0;
   face.Bounds(u0, u1, v0, v1);
-  const int across = std::clamp(face.SUIntSubs(), 2, 4);
+  const int across = std::clamp(face.SUIntSubs(), 2, 4) * pieces / 2;
   for (domain.Init(); domain.More(); domain.Next())
   {
     if (!face.Load(domain.Value()))
       continue;
     const double l0 = face.FirstParameter(), l1 = face.LastParameter();
-    const int    along = std::clamp(face.LIntSubs(), 2, 8);
+    const int    along = std::clamp(face.LIntSubs(), 2, 8) * pieces / 2;
     const double half  = (l1 - l0) / (2 * along);
     for (int k = 0; k < 4 * along; ++k)
     {
@@ -2033,7 +2034,8 @@ static double face_volume_coarse(BRepGProp_Face& face, BRepGProp_Domain& domain,
   return sum / 3;
 }
 
-// Whether a solid's volume is above zero whatever `face_volume_coarse` is off by: false says nothing.
+// Whether a solid's volume is above zero by far more than `face_volume_coarse` can be off by (what half its points
+// change says how much: a long thread's faces are beyond it): false says nothing.
 bool volume_surely_positive(const TopoDS_Shape& solid)
 {
   Bnd_Box box;
@@ -2041,7 +2043,7 @@ bool volume_surely_positive(const TopoDS_Shape& solid)
   if (box.IsVoid())
     return false;
   const gp_Pnt o(0.5 * (box.CornerMin().XYZ() + box.CornerMax().XYZ()));
-  double sum = 0, size = 0;
+  double sum = 0, size = 0, off = 0;
   try
   {
     for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
@@ -2055,13 +2057,14 @@ bool volume_surely_positive(const TopoDS_Shape& solid)
       const double     m = face_volume_coarse(face, domain, o);
       sum += m;
       size += std::abs(m);
+      off += std::abs(m - face_volume_coarse(face, domain, o, 1));
     }
   }
   catch (const Standard_Failure&)
   {
     return false;
   }
-  return std::isfinite(sum) && sum > 0.03 * size;
+  return std::isfinite(sum) && sum > 0.03 * size + 4 * off;
 }
 
 // `volume_change` to `eps` of each free-form face's own term, with what it can be off by: {change, error}, about the middle of the

@@ -999,6 +999,47 @@ fn an_inside_out_check_is_made_once() {
     assert_eq!(volume_integrals() - start, 1, "the second time");
 }
 
+/// What a cut or a split makes of a body that is inside out is found to be, whatever the quick answer reads: round
+/// bodies without a flat side to tell by, and one with a long thread. The same results the right way round aren't.
+#[test]
+fn an_inside_out_result_of_a_cut_or_a_split_is_found() {
+    let ball = make_sphere(&Plane::xy(), 0.01, 2.0 * PI).unwrap();
+    let ring = make_torus(&Plane::xy(), 0.02, 0.004, 2.0 * PI).unwrap();
+    let frame = Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X);
+    let helix = make_helix(&frame, 0.005, 0.001, 0.02, false, 0.0).unwrap();
+    let round = make_wire(&[make_circle(DVec3::new(0.005, 0.0, 0.0), DVec3::Y, 0.0003).unwrap()]).unwrap();
+    let thread = sweep(&make_face_from_wire(&round, true).unwrap(), &helix, &SweepOptions { solid: true, ..Default::default() }).unwrap().shape;
+    let dent = |x: f64, z: f64| make_sphere(&Plane::new(DVec3::new(x, 0.0, z), DVec3::Z, DVec3::X), 0.004, 2.0 * PI).unwrap();
+    let mut found = [0; 2];
+    for (name, body, tool) in [("ball", &ball, dent(0.01, 0.0)), ("ring", &ring, dent(0.024, 0.0)), ("thread", &thread, dent(0.005, 0.01))] {
+        for (k, inside_out) in [(0, false), (1, true)] {
+            let body = if inside_out { body.reversed().unwrap() } else { body.clone() };
+            let cut_body = cut(&body, &tool);
+            let split_body = split(&[body], std::slice::from_ref(&tool), &BooleanOptions::default());
+            for (op, made) in [("cut", cut_body), ("split", split_body)] {
+                let made = match made {
+                    Ok(made) => made.shape,
+                    Err(e) if inside_out => {
+                        println!("{name}, inside out: {op} refused, {e}");
+                        continue;
+                    }
+                    Err(e) => panic!("{name}: {op} {e}"),
+                };
+                for s in made.solids() {
+                    let v = mass_properties(&s).unwrap().mass;
+                    println!("{name}, inside out {inside_out}: {op} {v:e}");
+                    assert_eq!(s.has_inside_out_solid(), v < 0.0, "{name}, inside out {inside_out}: {op} {v:e}");
+                    found[k] += usize::from(v < 0.0);
+                    let turned = s.reversed().unwrap();
+                    assert_eq!(turned.has_inside_out_solid(), v > 0.0, "{name}, inside out {inside_out}: {op} {v:e}, turned");
+                }
+            }
+        }
+    }
+    println!("{found:?} made inside out");
+    assert_eq!(found[0], 0);
+}
+
 /// After a small cut only the faces it changed or made are integrated for the body's volume, which is the one all of
 /// its faces give.
 #[test]
@@ -1016,7 +1057,7 @@ fn a_volume_after_a_cut_integrates_the_changed_faces_only() {
     println!("{faces} faces, {in_cut} integrated in the cut, {of_volume} for the volume");
     let hole = PI * 0.002 * 0.002 * 0.005;
     assert!((whole - p.mass - hole).abs() < 1e-6 * hole, "{} taken for {hole}", whole - p.mass);
-    assert_eq!(in_cut + of_volume, faces - 1, "all but the waisted wall");
+    assert_eq!(in_cut + of_volume, faces - 2, "all but the waisted wall and the bottom");
     let moved = drilled.translated(DVec3::new(1.0, 0.0, 0.0)).unwrap();
     assert!((mass_properties(&moved).unwrap().mass - p.mass).abs() < 1e-9 * p.mass);
 }
