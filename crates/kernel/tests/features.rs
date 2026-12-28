@@ -2642,3 +2642,33 @@ fn faces_on_the_same_wire_are_valid_on_the_pool_each_time() {
     assert!(sheets.is_valid() && sheets.edges().len() == SIDES + 8 * 8, "{} edges", sheets.edges().len());
     assert_eq!(refused_on_pool(&sheets, 400), 0, "of 400 checks");
 }
+/// A flat-sided disc rounded 1 mm at the bottom, then 1 mm round the top and down both uprights, which run on into the
+/// seams of the first rounds: OCCT fails in metres, and the seams, where a 1 mm ball stands still, counted as overlapped
+/// before it was asked again at the working scale (Infento f0eedd's Fillet 2, live 79 faces and 14679.2 mm³). The volume is
+/// OCCT's own in millimetres.
+#[test]
+fn a_round_that_runs_on_into_the_seam_of_two_rounds_is_built() {
+    let _ = set_working_scale(1000.0);
+    let disc = make_cylinder(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::Y), 0.02, 0.005, 2.0 * PI).unwrap();
+    let side = make_box_corners(DVec3::new(-0.03, 0.01, -0.001), DVec3::new(0.03, 0.03, 0.006)).unwrap();
+    let part = cut(&disc, &side).unwrap().shape;
+    let picked = |s: &Shape, z: [f64; 2]| -> Vec<Shape> {
+        let inside = |p: DVec3| p.z > z[0] - 1e-9 && p.z < z[1] + 1e-9;
+        let wanted = |e: &&Shape| {
+            let i = e.edge_info().unwrap();
+            let middle = e.point_at((i.first_param + i.last_param) / 2.0).unwrap();
+            let level = (i.start.z - i.end.z).abs() < 1e-9;
+            (!level || (i.start.z - z[1]).abs() < 1e-9) && [i.start, middle, i.end].into_iter().all(inside)
+        };
+        s.edges().iter().filter(wanted).cloned().collect()
+    };
+    let bottom = picked(&part, [0.0, 0.0]);
+    assert_eq!(bottom.len(), 2);
+    let first = fillet_checked(&part, &bottom, &[0.001]).unwrap().shape;
+    // The top's two edges, the two uprights and the two seams below them.
+    let top = picked(&first, [0.0, 0.005]);
+    assert_eq!(top.len(), 6);
+    let r = fillet_checked(&first, &top, &[0.001]).unwrap().shape;
+    let taken = (first.volume().unwrap() - r.volume().unwrap()) * 1e9;
+    assert!(r.is_valid() && r.faces().len() == 14 && (taken - 25.5978).abs() < 0.01, "{} faces, {taken} mm³ off", r.faces().len());
+}
