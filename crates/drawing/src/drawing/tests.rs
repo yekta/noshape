@@ -4010,7 +4010,7 @@ fn mass_field(doc: &crate::Document, view: DrawingView) -> String {
 fn note_field(doc: &crate::Document, view: DrawingView, key: &str) -> String {
     let mut d = Drawing { units_mm: true, ..Default::default() };
     d.sheets[0].views.push(view);
-    d.sheets[0].annotations.push(Annotation { id: 1, kind: AnnotationKind::note(&format!("W[{{{key}}}]"), 3.5), position: [30.0, 40.0], ..Default::default() });
+    d.sheets[0].annotations.push(Annotation { id: 1, kind: AnnotationKind::note(format!("W[{{{key}}}]"), 3.5), position: [30.0, 40.0], ..Default::default() });
     texts(&render_sheet(&d, 0, &regenerate_sources(doc, &d), &ViewCache::new(), false).unwrap()).into_iter().find(|t| t.starts_with("W[")).unwrap()
 }
 
