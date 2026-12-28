@@ -993,7 +993,7 @@ fn reached(part: &Shape, tools: &[NamedShape], chain: &[ChainEdge], scale: f64) 
         if !away.iter().any(|b| b.min.cmplt(hi).all() && lo.cmplt(b.max).all()) {
             continue;
         }
-        let Ok(rest) = tools_boolean(|| Ok(k::cut(&t.shape, part)?)) else { continue };
+        let Ok(rest) = k::cut(&t.shape, part) else { continue };
         let pieces = rest.shape.solids();
         if pieces.len() < 2 {
             continue;
@@ -1030,8 +1030,7 @@ fn reached(part: &Shape, tools: &[NamedShape], chain: &[ChainEdge], scale: f64) 
 
 /// Whether concave rounds fused at once may have closed off a piece of a tool: no whole part, or one face of a tool in
 /// pieces that neither the rounds nor the faces they lie on (`supports`) join.
-fn may_be_closed_off(fused: &FResult<(Shape, Vec<Name>)>, tools: &[NamedShape], supports: &[Name]) -> FResult<bool> {
-    let Ok((s, names)) = fused else { return Ok(true) };
+fn may_be_closed_off(s: &Shape, names: &[Name], tools: &[NamedShape], supports: &[Name]) -> FResult<bool> {
     if s.count(ShapeType::Solid) != 1 || s.open_edges()? > 0 {
         return Ok(true);
     }
@@ -3396,11 +3395,11 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let fused = |tools: &[NamedShape]| if bounded_work() { with_tools_work(ONE_BOOLEAN_WORK, || at_once(tools)) } else { at_once(tools) };
             let mut first = fused(&tools);
             // (After the fuse: the cuts that look for closed-off pieces took 0.65 s of c2-impeller-loft's Fillet 38.)
-            // (A failed fuse's cuts take no more work than one: c2-config-parts-nuts' 1 mm round took 40 s to fail.)
-            let pieces_work = if first.is_ok() { u64::MAX } else { ONE_BOOLEAN_WORK };
+            // (Not after a failed one: c2-config-parts-nuts' 1 mm round took 40 s to fail.)
             if op == k::BooleanOp::Fuse
-                && may_be_closed_off(&first, &tools, &supports)?
-                && let Some(less) = with_tools_work(pieces_work, || reached(&named.shape, &tools, &chain, scale))
+                && let Ok((fused_shape, names)) = &first
+                && may_be_closed_off(fused_shape, names, &tools, &supports)?
+                && let Some(less) = reached(&named.shape, &tools, &chain, scale)
             {
                 tools = less;
                 first = fused(&tools);
