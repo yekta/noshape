@@ -539,6 +539,20 @@ fn a_hole_through_a_tilted_plate() {
     }
 }
 
+#[test]
+fn a_boss_on_a_plate_a_hair_off_its_foot() {
+    // (The foot's circle lies on the plate within the tolerances, not in its plane: a whole turn there, not the point its ends meet in.)
+    let boss = cylinder(0.0, 0.0, 0.5, 0.0, 1.0);
+    let plate = cuboid((-2.0, -2.0, -1.0), (2.0, 2.0, 0.0));
+    let square = boolean(Op::Fuse, &[&plate, &boss], TOL).unwrap();
+    check_used_both_ways(&square.body);
+    for a in [1.2e-7, -1.2e-7, 4e-9] {
+        let fused = boolean(Op::Fuse, &[&turned_about_x(&plate, a), &boss], TOL).unwrap();
+        check_used_both_ways(&fused.body);
+        assert_eq!(counts(&fused), counts(&square), "{a}");
+    }
+}
+
 /// A cone between radius `r0` at height `z0` and `r1` at `z1` about the vertical through (cx, cy), capped.
 fn frustum(cx: f64, cy: f64, r0: f64, r1: f64, z0: f64, z1: f64) -> Body {
     let (c0, c1) = (DVec3::new(cx, cy, z0), DVec3::new(cx, cy, z1));
@@ -556,6 +570,17 @@ fn frustum(cx: f64, cy: f64, r0: f64, r1: f64, z0: f64, z1: f64) -> Body {
         },
     ];
     Body { vertices: vec![c0 + DVec3::X * r0, c1 + DVec3::X * r1], edges, faces, solids: vec![Solid { shells: vec![vec![0, 1, 2]] }], ..Default::default() }
+}
+
+#[test]
+fn a_cone_cut_a_hair_off_its_axis() {
+    // (Two tolerances off it, far from its apex: the hyperbola's two arcs.)
+    let cone = frustum(2.0, 2.0, 0.5, 1.0, 0.0, 1.0);
+    for x in [2.0 + 2e-7, 2.0 - 3e-7] {
+        let half = boolean(Op::Common, &[&cone, &cuboid((0.0, 0.0, -1.0), (x, 4.0, 2.0))], TOL).unwrap();
+        check_used_both_ways(&half.body);
+        assert_eq!(counts(&half), (1, 4, 6, 4), "{x}");
+    }
 }
 
 #[test]
@@ -634,4 +659,84 @@ fn edges_along_one_line_are_split_alike() {
     grown.dedup();
     assert_eq!(c, [vec![1, 7, 5, 4], vec![1, 7, 5], vec![5, 7, 1], vec![1, 9], vec![1, 8, 5]]);
     assert_eq!(grown, [0, 2]);
+}
+
+/// A cut across an edge inside a face (an input's INTERNAL one): only the part of it on what stays is kept.
+#[test]
+fn an_edge_inside_a_face_is_cut_with_it() {
+    let mut a = cuboid((0.0, 0.0, 0.0), (10.0, 10.0, 10.0));
+    let n = a.vertices.len() as u32;
+    a.vertices.extend([DVec3::new(2.0, 4.0, 10.0), DVec3::new(8.0, 6.0, 10.0)]);
+    a.face_inner_edges.push([1, a.edges.len() as u32]);
+    a.edges.push(Edge { v: [n, n + 1], curve: Curve::Line });
+    let cut = boolean(Op::Cut, &[&a, &cuboid((5.0, -1.0, -1.0), (11.0, 11.0, 11.0))], TOL).unwrap();
+    assert!((volume(&cut.body) - 500.0).abs() < 1e-9);
+    let inner: Vec<Use> = cut.face_internal.iter().flatten().copied().collect();
+    assert_eq!(inner.len(), 1);
+    let mut ends = cut.body.edges[inner[0].edge as usize].v.map(|w| cut.body.vertices[w as usize]);
+    ends.sort_by(|p, q| p.x.total_cmp(&q.x));
+    assert!((ends[0] - DVec3::new(2.0, 4.0, 10.0)).length() < 1e-9 && (ends[1] - DVec3::new(5.0, 5.0, 10.0)).length() < 1e-9, "{ends:?}");
+}
+
+#[test]
+fn a_wedge_is_cut_a_hair_from_its_tip() {
+    // (Its two flats closer there than the tolerance, their edges still two.)
+    let wedge = prism(&[(0.0, 0.0), (1.0, 0.0), (1.0, 0.1)], 0.0, 1.0);
+    for w in [3e-7, 5.5e-7] {
+        for z in [-1.0, 0.5] {
+            let cut = boolean(Op::Cut, &[&wedge, &cuboid((-1.0, -1.0, z), (w * 10.0, 1.0, 2.0))], TOL).unwrap();
+            check_used_both_ways(&cut.body);
+            assert!((volume(&cut.body) - 0.05).abs() < 1e-9, "{w} {z}");
+        }
+    }
+}
+
+#[test]
+fn a_face_without_width_is_left_out() {
+    let mut a = cuboid((0.0, 0.0, 0.0), (10.0, 10.0, 10.0));
+    let twin = a.edges.len() as u32;
+    a.edges.push(a.edges[4].clone());
+    let side = a.faces[2].loops[0].iter_mut().find(|u| u.edge == 4).unwrap();
+    let old = *side;
+    side.edge = twin;
+    let slit = vec![old, Use { edge: twin, reversed: !old.reversed }];
+    a.faces.push(Face { surface: Surface::Plane { origin: DVec3::new(0.0, 0.0, 10.0), normal: DVec3::new(0.0, -1.0, 1.0).normalize() }, reversed: false, loops: vec![slit] });
+    a.solids[0].shells[0].push(a.faces.len() as u32 - 1);
+    for (tool, left) in [
+        (cuboid((5.0, -1.0, -1.0), (11.0, 11.0, 11.0)), 500.0),
+        (cuboid((3.0, -1.0, 8.0), (6.0, 2.0, 11.0)), 988.0),
+        (cuboid((3.0, 4.0, 8.0), (6.0, 6.0, 11.0)), 988.0),
+    ] {
+        let cut = boolean(Op::Cut, &[&a, &tool], TOL).unwrap();
+        check_used_both_ways(&cut.body);
+        assert!((volume(&cut.body) - left).abs() < 1e-9, "{left}");
+    }
+}
+
+#[test]
+fn loose_edges_a_few_microns_apart_are_one() {
+    // (A block's edge past another's, both 5 um loose: one edge where they meet, its ends too.)
+    let mut a = cuboid((-1.0, -1.0, -1.0), (0.0, 0.0, 1.0));
+    a.edge_tol = vec![5e-6; a.edges.len()];
+    let past = |t: &Body, slant: f64, dx: f64, dy: f64| {
+        let mut t = turned_about_x(t, slant);
+        let q = glam::DQuat::from_rotation_y(slant);
+        let put = |p: DVec3| q * p + DVec3::new(dx, dy, 0.0);
+        t.vertices.iter_mut().for_each(|p| *p = put(*p));
+        for f in &mut t.faces {
+            if let Surface::Plane { origin, normal } = &mut f.surface {
+                (*origin, *normal) = (put(*origin), q * *normal);
+            }
+        }
+        t.edge_tol = vec![5e-6; t.edges.len()];
+        t
+    };
+    let same = past(&cuboid((-1.0, -1.0, -1.0), (0.0, 0.0, 1.0)), 0.5, -3e-6, 3e-6);
+    let across = past(&cuboid((0.0, 0.0, -1.0), (1.0, 1.0, 1.0)), 0.02, -3e-6, -3e-6);
+    for (tool, solids, left) in [(same, 4, 0.73439), (across, 1, 2.0)] {
+        let cut = boolean(Op::Cut, &[&a, &tool], TOL).unwrap();
+        check_used_both_ways(&cut.body);
+        assert_eq!(cut.body.solids.len(), solids);
+        assert!((volume(&cut.body) - left).abs() < 1e-5, "{}", volume(&cut.body));
+    }
 }

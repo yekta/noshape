@@ -4480,3 +4480,33 @@ fn a_plane_nearly_along_a_cylinder_cuts_it() {
         assert!((v - want).abs() <= 1e-4 * whole, "clear at {t}: {v} for {want}");
     }
 }
+
+/// A pin standing on a lying cylinder, their common edge a spline 5 µm loose, fused with a longer pin on the same axis:
+/// its seam starts 6 µm to either side of that edge's vertex (the made face goes round by that much more than a turn), or
+/// its rim crosses the edge 3 µm from one (each piece ends at the vertex it passes). As OCCT's, but for a
+/// crossing OCCT merges into the vertex beside it.
+#[test]
+fn a_loose_edge_is_split_at_the_vertices_beside_it() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    for name in ["loose-edge-crossed-twice", "loose-seam-ends-beside-a-vertex", "loose-edge-past-a-seams-end"] {
+        let parts = k::Shape::from_brep_bytes(&std::fs::read(dir.join(format!("{name}.brep"))).unwrap()).unwrap().children();
+        let (objects, tools) = parts.split_at(1);
+        let opts = k::BooleanOptions::default();
+        k::set_rust_boolean(Some(false));
+        let o = k::boolean(k::BooleanOp::Fuse, objects, tools, &opts).expect("OCCT's fuse").shape;
+        k::set_rust_boolean(None);
+        k::set_rust_boolean_only(true);
+        let r = k::boolean(k::BooleanOp::Fuse, objects, tools, &opts);
+        let why = k::last_rust_decline();
+        k::set_rust_boolean_only(false);
+        let r = r.unwrap_or_else(|e| panic!("{name}: noshape's Boolean declined: {why} ({e})")).shape;
+        assert!(r.is_valid(), "{name}");
+        assert_eq!(r.count(k::ShapeType::Solid), 1, "{name}");
+        assert_eq!(r.count(k::ShapeType::Face), o.count(k::ShapeType::Face), "{name}");
+        let (e, f) = (r.count(k::ShapeType::Edge), o.count(k::ShapeType::Edge));
+        assert!(e == f || e == f + 1, "{name}: {e} edges, OCCT's {f}");
+        let (v, w) = (r.volume().unwrap(), o.volume().unwrap());
+        assert!((v - w).abs() <= 1e-5 * w, "{name}: {v} for {w}");
+    }
+}

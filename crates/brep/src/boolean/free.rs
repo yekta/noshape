@@ -67,6 +67,24 @@ pub(super) fn uv_box(ns: Option<&FreeSurface>, pcurves: &PCurves) -> Option<[f64
             hi = hi.max(q);
         }
     }
+    // (A curve's swing between two of those points: closer ones on each of its spans whose control points leave the
+    // box. A face's crossings with a ray out there went unseen, a whole face taken as inside its solid.)
+    let pad = (hi - lo) * UV_PAD + DVec2::splat(1e-9);
+    let (near, far) = (lo - pad, hi + pad);
+    let leaves = |q: DVec2| q.cmplt(near).any() || q.cmpgt(far).any();
+    for (c, t0, t1) in pcurves.values() {
+        let (from, to) = (t0.min(*t1), t0.max(*t1));
+        for (a, b, h) in c.spans() {
+            let (a, b) = (a.max(from), b.min(to));
+            if a >= b || !h.iter().any(|x| leaves(x.truncate().truncate() / x.w)) {
+                continue;
+            }
+            for q in (0..=16).map(|k| c.at(a + (b - a) * k as f64 / 16.0).truncate()).filter(|&q| leaves(q)) {
+                lo = lo.min(q);
+                hi = hi.max(q);
+            }
+        }
+    }
     let grow = (hi - lo) * UV_PAD + DVec2::splat(1e-9);
     let (mut lo, mut hi) = (lo - grow, hi + grow);
     for (k, r) in ns.range().into_iter().enumerate() {
@@ -588,6 +606,11 @@ pub(super) fn patches(g: &GFace) -> Vec<Patch> {
             return out;
         }
     }
+    grid_patches(ns, uv)
+}
+
+/// A free-form surface's patches over a parameter box, with boxes from a grid of points on each.
+fn grid_patches(ns: &FreeSurface, uv: [f64; 4]) -> Vec<Patch> {
     let (mut us, mut vs) = (splits(ns, true, uv[0], uv[1], 4), splits(ns, false, uv[2], uv[3], 4));
     for s in [&mut us, &mut vs] {
         if s.len() < 9 {
@@ -756,9 +779,12 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         }
         let m = 1e-9 * (1.0 + (ub - ua).abs() + (vb - va).abs());
         let inside = |uv: DVec2| uv.x >= ua - m && uv.x <= ub + m && uv.y >= va - m && uv.y <= vb + m;
+        // (A crossing in another patch says nothing of this one's own.)
         if let Some(h) = newton(at(0.5, 0.5), false) {
             add(h);
-            continue;
+            if inside(h.0) {
+                continue;
+            }
         }
         // (The middle's steps gone off the face (a long helical flank's eighth, the crossing at its corner): again
         // from the middle of each cell of its grid the ray passes ahead, seen along the ray (the cell's box grown by a
@@ -1939,5 +1965,65 @@ mod tests {
         assert!(b[0] <= b[1] && b[2] <= b[3]);
         // (The Newton steps clamp to a box either way round.)
         let _ = ns.param_of(DVec3::new(0.5, 0.5, 0.0), DVec2::new(1.0, 0.5), [tau, 0.0, 1.0, 0.0]);
+    }
+
+    /// A face's curve that swings out and back between two of the 33 points its box is made from (an extruded face
+    /// whose border reached u 0.14, the box from 0.21: two rays crossed it unseen): the box holds the swing.
+    #[test]
+    fn a_curves_narrow_swing_is_in_the_box() {
+        let (n, flat) = (DVec3::ZERO, |u: f64, v: f64| DVec3::new(u, v, 0.0));
+        let s = crate::nurbs::NurbsSurface { udegree: 1, vdegree: 1, uknots: vec![0.0, 0.0, 9.0, 9.0], vknots: vec![0.0, 0.0, 1.0, 1.0], nu: 2, nv: 2, poles: vec![n, flat(0.0, 1.0), flat(9.0, 0.0), flat(9.0, 1.0)], weights: Vec::new() };
+        let ns = FreeSurface::Nurbs(s);
+        let swing = NurbsCurve {
+            degree: 1,
+            knots: vec![0.0, 0.0, 0.505, 0.515, 0.525, 1.0, 1.0],
+            poles: vec![flat(1.0, 0.2), flat(2.0, 0.5), flat(5.0, 0.9), flat(2.0, 0.5), flat(3.0, 0.5)],
+            weights: Vec::new(),
+            spans: Default::default(),
+        };
+        let mut pc: PCurves = HashMap::default();
+        pc.insert((0, false), (Arc::new(swing.clone()), 0.0, 1.0));
+        let b = uv_box(Some(&ns), &pc).expect("a box");
+        assert!(b[1] >= 5.0 && b[3] >= 0.9, "{b:?}");
+        // (Its part before the swing: the box ends where that part does.)
+        pc.insert((0, false), (Arc::new(swing), 0.0, 0.5));
+        let b = uv_box(Some(&ns), &pc).expect("a box");
+        assert!(b[1] < 2.1 && b[3] < 0.6, "{b:?}");
+    }
+
+    /// Rays through a wavy sheet of 400 spans (more than are kept as Bézier pieces): each crossing is found, also
+    /// where Newton's method from a patch's middle ends at another patch's crossing.
+    #[test]
+    fn a_ray_finds_every_crossing_of_a_wavy_sheet() {
+        let (n, q) = (23_usize, 3_usize);
+        let mut knots = vec![0.0; q + 1];
+        knots.extend((1..n - q).map(|k| k as f64 / (n - q) as f64));
+        knots.extend(vec![1.0; q + 1]);
+        let mean = |j: usize| knots[j + 1..=j + q].iter().sum::<f64>() / q as f64;
+        let poles: Vec<DVec3> = (0..n * n).map(|k| (mean(k / n), mean(k % n))).map(|(u, v)| DVec3::new(u, v, 0.05 * (19.0 * u).sin() * (13.0 * v + 0.4).cos())).collect();
+        let ns = FreeSurface::Nurbs(crate::nurbs::NurbsSurface { udegree: q, vdegree: q, uknots: knots.clone(), vknots: knots.clone(), nu: n, nv: n, poles, weights: Vec::new() });
+        let uv = [0.0, 1.0, 0.0, 1.0];
+        let all = grid_patches(&ns, uv);
+        let groups = all.chunks(GROUP).map(|c| c.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(l, h), x| (l.min(x.lo), h.max(x.hi)))).collect();
+        let patches = Patches { all, groups };
+        let (mut found, mut rays) = (0, 0);
+        for k in 0..200 {
+            let f = |m: f64| (k as f64 * m).fract();
+            let p = DVec3::new(-0.1, 0.1 + 0.6 * f(0.618), 0.045 * (2.0 * f(0.371) - 1.0));
+            let r = DVec3::new(1.0, 0.25 * (f(0.213) - 0.4), 0.06 * (f(0.757) - 0.5)).normalize();
+            // (The sheet is a graph over its parameters: the ray's height over it along the ray.)
+            let over = |t: f64| { let x = p + r * t; x.z - ns.at(x.x, x.y).z };
+            let ts: Vec<f64> = (0..=20_000).map(|i| (0.1 + i as f64 / 20_000.0) / r.x).collect();
+            let ds: Vec<f64> = ts.iter().map(|&t| over(t)).collect();
+            // (A ray that touches it, or nearly, or crosses at its border, isn't told apart by the count.)
+            let near = ds.windows(3).any(|w| w[1].abs() < 2e-5 && (w[1] - w[0]) * (w[2] - w[1]) <= 0.0) || ds[0].abs() < 1e-4 || ds[20_000].abs() < 1e-4;
+            if near {
+                continue;
+            }
+            let hits = ds.windows(2).filter(|w| w[0].signum() != w[1].signum()).count();
+            assert_eq!(ray_hits(&ns, &patches, uv, p, r).len(), hits, "ray {k}");
+            (found, rays) = (found + hits, rays + 1);
+        }
+        assert!(rays > 150 && found > 400, "{rays} rays, {found} crossings");
     }
 }

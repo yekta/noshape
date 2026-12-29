@@ -3035,6 +3035,9 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
     double etol = 0;
     for (TopExp_Explorer x(fs[i], TopAbs_EDGE); x.More(); x.Next())
       etol = std::max(etol, BRep_Tool::Tolerance(TopoDS::Edge(x.Current())));
+    // (Or within a corner's: a loose edge crossing the seam a corner's tolerance beside its end.)
+    for (TopExp_Explorer x(fs[i], TopAbs_VERTEX); x.More(); x.Next())
+      etol = std::max(etol, BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())));
     if (z - a > 2 * M_PI + (radius > 1e-9 ? std::max(1e-6, etol / radius) : 1e-6))
       return "a face's curves over more than a turn";
   }

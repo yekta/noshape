@@ -476,8 +476,8 @@ impl GFace {
             (Surf::Plane { .. }, Geo::Line) => Ok(C2::Seg { a: self.to2(p0), b: self.to2(p1) }),
             (Surf::Plane { .. }, Geo::Apex { .. }) => Err(Decline("an apex on a plane")),
             // (An arc across the plane: only a stretch of it within the tolerances (`arc_end_on_plane`), its chord, where that
-            // stays within the face's tolerance of it.)
-            (Surf::Plane { n, .. }, Geo::Arc { k, .. }) if k.n.cross(*n).length() > 1e-9 && (p1 - p0).length_squared() <= 8.0 * k.r * self.t.max(reach) => Ok(C2::Seg { a: self.to2(p0), b: self.to2(p1) }),
+            // stays within the face's tolerance of it; never a whole turn, whose chord is nothing.)
+            (Surf::Plane { n, .. }, Geo::Arc { k, sweep, .. }) if k.n.cross(*n).length() > 1e-9 && sweep.abs() < PI && (p1 - p0).length_squared() <= 8.0 * k.r * self.t.max(reach) => Ok(C2::Seg { a: self.to2(p0), b: self.to2(p1) }),
             (Surf::Plane { n, .. }, Geo::Arc { k, sweep, .. }) => {
                 let c = self.to2(k.c);
                 let d = self.to2(p0) - c;
@@ -2257,8 +2257,17 @@ impl Ctx<'_> {
             if let (Path::Nurbs { id, .. }, true) = (path, along) {
                 self.alongs.lock().unwrap_or_else(|p| p.into_inner()).push((*id, f, a.0, b.0));
             }
-            let inside = if dist <= tol || along {
+            // (An exact arc within the tolerance of an edge at its middle, clearly off it further on: a tangent point's
+            // side, the sliver to the edge's end the other face is cut by too.)
+            let leaves = || {
+                let Path::Ellipse(_) = path else { return None };
+                let far = (1..8).map(|k| c2.at(((a.0 + (b.0 - a.0) * k as f64 / 8.0) - t0) / (t1 - t0))).map(|q| (distance_with(q, &bound, spans), q)).max_by(|x, y| x.0.total_cmp(&y.0));
+                far.filter(|x| x.0 > 1.5 * ctol).map(|x| x.1)
+            };
+            let inside = if along {
                 closed
+            } else if dist <= tol {
+                leaves().map_or(closed, |q| inside_with(q, &bound, spans))
             } else if dist <= GREY * tol {
                 // Judged where it is farthest from the boundary (a shallow helix rising from a rod's end, an arc
                 // nearly tangent to a face's edge), if that is clearly off it; else ambiguous.
@@ -2269,6 +2278,8 @@ impl Ctx<'_> {
                 // its own tolerance of the edge: a common block).)
                 match far {
                     Some((d, q)) if d > clear * ctol => inside_with(q, &bound, spans),
+                    // (Straight across from edge to edge, as far off them as it is long: a wedge's narrow end.)
+                    _ if dist > 0.25 * apart(a.0, b.0) => inside_with(mid, &bound, spans),
                     _ => closed,
                 }
             } else if let Some(side) = before.filter(|_| flips[k]) {
@@ -3198,6 +3209,9 @@ impl Ctx<'_> {
                     End::Point(p) => match self.pool.near_tol(p, te.max(self.boundary_tol_over(f, p, 0.0)))[..] {
                         [(w, _, reach)] => {
                             self.left_at.push((e, w, reach));
+                            // (As tolerant as that edge's piece ending at it needs.)
+                            let off = (self.pool.p[w as usize] - p).length();
+                            self.pool.grow(w, off * (1.0 + 1e-6));
                             w
                         }
                         _ => self.pool.add(p)?,
@@ -3289,8 +3303,10 @@ impl Ctx<'_> {
         match (&self.faces[f].s, self.edges[e].g) {
             (Surf::Plane { .. }, Geo::Line) => Ok(self.side(a, f)? == 0 && self.side(b, f)? == 0),
             (Surf::Plane { n, d, .. }, Geo::Arc { k, .. }) => {
-                let off = n.dot(k.c) - d;
-                Ok(k.n.cross(*n).length() <= 1e-9 && off.abs() <= on)
+                let off = (n.dot(k.c) - d).abs();
+                // (Turned off the plane by a hair: on it while its highest point is.)
+                let s = k.n.cross(*n).length();
+                Ok(if s <= 1e-9 { off <= on } else { off + k.r * s <= on })
             }
             (Surf::Cyl { o, a: ax, r0, k, .. }, Geo::Line) => {
                 // Both ends and the middle on it: a line meets a cylinder or cone in two points at most.
@@ -4505,7 +4521,10 @@ impl Ctx<'_> {
                 return Ok(());
             }
             let apex = o - a * (r0 / slope);
-            if dd.abs() > GREY * tol {
+            // (A hair off the axis: two rulings meeting at the apex or its hyperbola, the same only far from the apex.)
+            let tip = -r0 / slope;
+            let clear = if h0 <= tip && tip <= h1 { 0.0 } else { (h0 - tip).abs().min((h1 - tip).abs()) };
+            if dd.abs() > GREY * tol || dd.abs() > tol && clear * slope.abs() > 1e3 * dd.abs() {
                 // OCCT's hyperbola (IntAna_QuadQuadGeo): centred where the plane is nearest the apex, its normal
                 // the plane surface's, its major axis along the cone's axis into the face's nappe, its radii
                 // |dd| / |slope| and |dd|.
@@ -6899,6 +6918,26 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             }
         }
     }
+    // (A face's own edge inside it (an input's INTERNAL one) crossed by a curve on that face: a vertex there too.)
+    for f in 0..cx.faces.len() {
+        for e in cx.faces[f].inner.clone() {
+            let s = cx.edge_seg(e);
+            if cx.edges[e].micro || cx.face_segs[f].is_empty() {
+                continue;
+            }
+            let Ok(own) = cx.c2_of(f, &s, 0, Some(e)) else { continue };
+            let (band, len) = (cx.face_band(f), cx.seg_length(&s));
+            let mut at: Vec<DVec3> = Vec::new();
+            for x in &cx.face_segs[f] {
+                let (Ok(other), l) = (cx.c2_of(f, x, 0, None), cx.seg_length(x)) else { continue };
+                let hits = own.intersections_with(&other, band, &Default::default(), &Default::default());
+                at.extend(hits.into_iter().filter(|&(t, u)| t.min(1.0 - t) * len > band && u.min(1.0 - u) * l > band).map(|(t, _)| cx.seg_at(&s, t)));
+            }
+            for p in at {
+                cx.pool.add_tol(p, cx.edges[e].t)?;
+            }
+        }
+    }
     crate::check_cancel()?;
     // Split edges.
     let mut by_x: Vec<(f64, u32)> = cx.pool.p.iter().enumerate().map(|(i, p)| (p.x, i as u32)).collect();
@@ -7280,6 +7319,13 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 for &(w, _, t) in on.iter().filter(|x| x.1 != cx.edges[e].arg) {
                     let (p, r) = (cx.p(w), DVec3::splat(cx.edges[e].t + t));
                     if p.cmpge(lo - r).all() && p.cmple(hi + r).all() {
+                        // (A crossing on each of the two, closer than the two edges' tolerances: OCCT's one vertex.)
+                        let twin = |x: &&u32| **x != w && !cx.pool.is_group(w) && !cx.pool.is_group(**x) && cx.pool.inputs[**x as usize].is_empty() && (cx.p(**x) - p).length() <= cx.edges[e].t + t;
+                        if let Some(&x) = edge_chains[e][1..edge_chains[e].len() - 1].iter().find(twin) {
+                            let sphere = bounding_sphere(&[(p, cx.pool.t[w as usize]), (cx.p(x), cx.pool.t[x as usize])]);
+                            cx.pool.regroup.lock().expect("a group").push(sphere);
+                            continue;
+                        }
                         splits(e, w, cx.edges[e].t + t);
                     }
                 }
@@ -7567,6 +7613,19 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     };
     let of_face = |f: usize| -> R<FacePieces> {
         let (segs, split) = face_curves(f);
+        // (A planar sliver whose edges all fell together in pairs, thinner than the tolerance: nothing of it is left, and
+        // the faces beside it meet along them.)
+        if matches!(cx.faces[f].s, Surf::Plane { .. }) && cx.faces[f].inner.is_empty() && face_extra[f].is_empty() && !segs.is_empty() {
+            let mut uses: HashMap<usize, i32> = HashMap::default();
+            for &(e, r) in &cx.faces[f].edges {
+                for &(si, back) in &edge_pieces[e] {
+                    *uses.entry(si).or_default() += if r ^ back { -1 } else { 1 };
+                }
+            }
+            if uses.values().all(|&n| n == 0) {
+                return Ok((true, Vec::new(), Vec::new()));
+            }
+        }
         // A face nothing reaches is one piece as it was (out of every other solid).
         let fs = cx.faces[f].solid;
         let near = involved[fs]
@@ -7580,7 +7639,6 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             let mut seen = HashSet::default();
             cx.faces[f].edges.iter().filter(|&&(e, _)| !seen.insert(e)).flat_map(|&(e, _)| edge_pieces[e].iter().map(|x| x.0)).collect()
         };
-        let seam_ends: HashSet<u32> = seams.iter().flat_map(|&si| sedges[si].seg.v).collect();
         let mut local: HashMap<(u32, bool), u32> = HashMap::default();
         // The apex of a part of a cone: a point per place too.
         let apex_part: Vec<u32> = match cx.faces[f].s {
@@ -7645,9 +7703,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                     let right = match cx.faces[f].s {
                         // (Within the grey band in space too, its angle off the seam by its distance from the axis (a
                         // cone's vertex 0.6 um short of the seam, a seam edge ending at it on the left and a piece ending
-                        // at it on the right). A vertex the seam itself ends at however far it is (a seam ending at a
-                        // tolerant vertex 6 um beside it).)
-                        Surf::Cyl { r, th0, .. } if seam_ends.contains(&w) => q.x > r * (th0 + PI),
+                        // at it on the right).)
                         Surf::Cyl { r, th0, o, a, .. } => {
                             let w3 = cx.p(w) - o;
                             let rho = (w3 - a * w3.dot(a)).length();

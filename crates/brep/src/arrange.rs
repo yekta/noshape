@@ -39,6 +39,7 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
     for (h, (a, k, o)) in leaving.into_iter().enumerate() {
         out[from(h)].push((a, k, o, h));
     }
+    let beside = |x: &(f64, f64, f64, usize)| x.2.abs() > 1e-7 * (curve(x.3).end() - pts[from(x.3)]).length();
     let mut pos = vec![0usize; n_h];
     for list in &mut out {
         // Directions a rounding apart are one (a curve leaving along a side, tangent to it), ordered by turn. (An
@@ -69,7 +70,8 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
         let mut i = 0;
         while i < n {
             let mut j = i + 1;
-            while j < n && list[j].0 - list[j - 1].0 < 1e-2 {
+            // (Up to 0.2 rad where one starts beside the point: heading back to it first, its direction says nothing.)
+            while j < n && list[j].0 - list[j - 1].0 < if beside(&list[j]) || beside(&list[j - 1]) { 0.2 } else { 1e-2 } {
                 j += 1;
             }
             if j - i > 1 && list[j - 1].0 > list[i].0 {
@@ -131,7 +133,14 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
     // (Each curve's area term once, a half-edge's the way it runs, and its length by 16 chords: only to try the
     // longest first below (exact lengths were a gear's end face's pieces' most time).)
     let chord_length = |c: &C2| (0..16).map(|k| (c.at((k + 1) as f64 / 16.0) - c.at(k as f64 / 16.0)).length()).sum::<f64>();
-    let terms: Vec<(f64, f64)> = crate::boolean::par_map(segs.len(), &|k| (segs[k].1.area_term(), chord_length(&segs[k].1)))?;
+    // (With the steps from its points to its ends, an edge's tolerance beside them: left out, a loop isn't closed and
+    // its area is off by the gap times its distance from the origin (a sliver 0.4 by 0.026 mm 4 mm off: negative).)
+    let steps = |k: usize| {
+        let (v, c) = &segs[k];
+        let (p, q, a, b) = (pts[v[0] as usize], pts[v[1] as usize], c.start(), c.end());
+        if (p - a).length().max((q - b).length()) < 2e-4 { 0.5 * (p.perp_dot(a) + b.perp_dot(q)) } else { 0.0 }
+    };
+    let terms: Vec<(f64, f64)> = crate::boolean::par_map(segs.len(), &|k| (segs[k].1.area_term() + steps(k), chord_length(&segs[k].1)))?;
     let area_of = |h: usize| if h.is_multiple_of(2) { terms[h / 2].0 } else { -terms[h / 2].0 };
     // (A cycle running both ways along each of its curves (curves inside a face touching nothing else) encloses
     // nothing: 0, not its terms' rounding (6.8e-21, a region with no point inside: genesis-trunk-hanger's cuts).)
@@ -299,4 +308,33 @@ pub(crate) fn deeper(segs: &[([u32; 2], C2)], r: &Region, enough: f64) -> DVec2 
         }
     }
     best.1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_curve_starting_beside_its_corner_and_heading_back_bounds_a_lens() {
+        let pts = [DVec2::ZERO, DVec2::X, DVec2::ONE, DVec2::Y];
+        let side = |a: usize, b: usize| ([a as u32, b as u32], C2::Seg { a: pts[a], b: pts[b] });
+        // From 2e-4 above the corner down to 5e-5 above the bottom, then up to 0.04 and back.
+        let bump = C2::Trig { c: DVec2::new(0.124 / (TAU + 0.124), 0.02005), u: DVec2::new(0.0, -0.02), v: DVec2::ZERO, w: DVec2::new(1.0 / (TAU + 0.124), 0.0), t0: -0.124, sweep: TAU + 0.124 };
+        let segs = [side(0, 1), side(1, 2), side(2, 3), side(3, 0), ([0, 1], bump)];
+        let found = regions(&pts, &segs).unwrap_or_else(|d| panic!("{d:?}"));
+        let mut outer: Vec<Vec<u32>> = found.iter().map(|r| r.outer.iter().map(|x| x.0).collect()).collect();
+        outer.iter_mut().for_each(|o| o.sort());
+        outer.sort();
+        assert_eq!(outer, [vec![0, 4], vec![1, 2, 3, 4]]);
+    }
+
+    #[test]
+    fn a_sliver_far_from_the_origin_whose_side_ends_beside_its_corner_is_a_region() {
+        let pts = [DVec2::new(7.06e-4, 4.3506e-3), DVec2::new(3.268e-4, 4.3243e-3), DVec2::new(3.232e-4, 4.35e-3)];
+        for off in [-4e-6, 4e-6] {
+            let side = |a: usize, b: usize, off: f64| ([a as u32, b as u32], C2::Seg { a: pts[a] + DVec2::new(off, 0.0), b: pts[b] });
+            let found = regions(&pts, &[side(0, 1, off), side(1, 2, 0.0), side(2, 0, 0.0)]).unwrap_or_else(|d| panic!("{d:?}"));
+            assert_eq!(found.iter().map(|r| r.outer.len()).collect::<Vec<_>>(), [3], "{off}");
+        }
+    }
 }
