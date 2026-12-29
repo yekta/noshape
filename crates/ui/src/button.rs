@@ -4,7 +4,7 @@ pub use gpui_kit::component::button::Button;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _, pressed_inset_shadow};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled, div, px};
+use gpui_kit::{Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, SharedString, Styled, div, px};
 use noshape_theme::{Color, ToolPressed};
 
 /// How much a button stands out.
