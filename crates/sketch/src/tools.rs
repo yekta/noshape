@@ -13,6 +13,7 @@ use crate::geom::{ccw_sweep, norm_angle, BBox, Curve2};
 use crate::ids::{ConstraintId, EntityId};
 use crate::intersect::intersect;
 use crate::nurbs::Nurbs;
+use crate::offset::RunOn;
 use crate::sketch::{Result, Sketch, SketchError};
 use glam::DVec2;
 use serde::{Deserialize, Serialize};
@@ -1932,7 +1933,7 @@ impl Sketch {
                     continue;
                 }
             }
-            // inner corner: offsets cross near the vertex
+            // inner corner: offsets cross near the vertex; an outer one: where the two run on meet
             let ext = |o: &Off| -> Option<Curve2> {
                 match o {
                     Off::Line { a, b } => {
@@ -1944,7 +1945,7 @@ impl Sketch {
                     _ => None,
                 }
             };
-            let mut inner: Option<DVec2> = None;
+            let mut corner: Option<DVec2> = None;
             if let (Some(c1), Some(c2)) = (ext(&offs[k].1), ext(&offs[k2].1)) {
                 let mut best: Option<(f64, DVec2)> = None;
                 for x in intersect(&c1, &c2, tol) {
@@ -1966,11 +1967,23 @@ impl Sketch {
                     let t2 = tan(self, items[k2], false);
                     let turn = t1.perp_dot(t2);
                     if turn * d > 1e-12 {
-                        inner = Some(x);
+                        corner = Some(x);
                     }
                 }
             }
-            if let Some(x) = inner {
+            let (t1, t2) = (self.run_direction(items[k].0, items[k].1, true), self.run_direction(items[k2].0, items[k2].1, false));
+            if !round && corner.is_none() && t1.perp_dot(t2) * d < -1e-12 {
+                let on = |o: &(EntityId, Off, DVec2, DVec2), from: DVec2, ahead: DVec2| match &o.1 {
+                    Off::Line { .. } => Some(RunOn::straight(from, ahead)),
+                    Off::Arc { center, r, ccw, .. } => {
+                        let (a, b) = ((o.2 - *center).to_angle(), (o.3 - *center).to_angle());
+                        Some(RunOn::round(from, ahead, *center, r * if *ccw { ccw_sweep(a, b) } else { ccw_sweep(b, a) }))
+                    }
+                    _ => None,
+                };
+                corner = on(&offs[k], e_k, t1).zip(on(&offs[k2], s_k2, -t2)).and_then(|(a, b)| a.meets(&b));
+            }
+            if let Some(x) = corner {
                 let p = self.add_point(x);
                 res.created.push(p);
                 end_pt[k] = Some(p);

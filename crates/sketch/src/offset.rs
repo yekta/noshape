@@ -15,6 +15,7 @@ use glam::DVec2;
 use indexmap::IndexMap;
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::f64::consts::TAU;
 
 /// Two ends closer than this (m) are one joint.
 pub(crate) const JOINT: f64 = 5e-7;
@@ -506,7 +507,7 @@ fn spline_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
     Way::FINE.into_iter().map(|way| runs_of(chain, closed, d, way)).find(|r| !r.is_empty() && holds(r)).unwrap_or(runs)
 }
 
-/// The offset of a chain `d` to its left (negative: right), each corner outside it sharp between two lines, else rounded.
+/// The offset of a chain `d` to its left (negative: right), each corner outside it sharp, rounded where the two run on never meet.
 /// Empty when nothing of it is as far as `d` from the whole chain.
 pub(crate) fn offset_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
     // (Just past the radius of a bend the fold is so small that its fitted pieces may miss their crossing: nothing closes.)
@@ -631,6 +632,76 @@ fn straight_back(n0: DVec2, n1: DVec2) -> bool {
     n0.dot(n1) < -1.0 + 1e-9
 }
 
+/// A copy run on past its end to an outer corner, as live: an arc round its own circle, any other curve straight.
+pub(crate) struct RunOn {
+    from: DVec2,
+    ahead: DVec2,
+    /// Its centre, and how far it may go until it is a full circle.
+    round: Option<(DVec2, f64)>,
+}
+
+impl RunOn {
+    pub(crate) fn straight(from: DVec2, ahead: DVec2) -> RunOn {
+        RunOn { from, ahead: ahead.normalize_or_zero(), round: None }
+    }
+
+    /// `long`: the copy's own length.
+    pub(crate) fn round(from: DVec2, ahead: DVec2, center: DVec2, long: f64) -> RunOn {
+        RunOn { from, ahead, round: Some((center, TAU * from.distance(center) - long)) }
+    }
+
+    fn all(&self) -> Curve2 {
+        match self.round {
+            Some((center, _)) => Curve2::Circle { center, radius: self.from.distance(center) },
+            None => Curve2::Line { a: self.from, b: self.from + self.ahead },
+        }
+    }
+
+    /// How far it runs from its end to `p` on it.
+    pub(crate) fn along(&self, p: DVec2) -> f64 {
+        let Some((center, _)) = self.round else { return (p - self.from).dot(self.ahead) };
+        let (a, b) = (self.from - center, p - center);
+        let turned = if a.perp_dot(self.ahead) > 0.0 { a.angle_to(b) } else { b.angle_to(a) };
+        let turned = turned.rem_euclid(TAU);
+        (if (TAU - turned) * a.length() < JOINT { turned - TAU } else { turned }) * a.length()
+    }
+
+    /// Where the two first meet.
+    pub(crate) fn meets(&self, other: &RunOn) -> Option<DVec2> {
+        let reach = |r: &RunOn, p: DVec2| Some(r.along(p)).filter(|t| *t > -JOINT && r.round.is_none_or(|(_, most)| *t < most));
+        let far = |p: &DVec2| Some(reach(self, *p)? + reach(other, *p)?);
+        run_on_crossings(&self.all(), &other.all()).into_iter().filter_map(|p| Some((far(&p)?, p))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, p)| p)
+    }
+}
+
+/// Where two whole lines or circles cross.
+fn run_on_crossings(a: &Curve2, b: &Curve2) -> Vec<DVec2> {
+    let on_circle = |p: DVec2, dir: DVec2, center: DVec2, radius: f64| {
+        let foot = p + dir * (center - p).dot(dir);
+        let half = radius * radius - foot.distance_squared(center);
+        if half < 0.0 { Vec::new() } else { vec![foot - dir * half.sqrt(), foot + dir * half.sqrt()] }
+    };
+    match (a, b) {
+        (Curve2::Line { a: p, b: q }, Curve2::Line { a: r, b: s }) => {
+            let (u, v) = (*q - *p, *s - *r);
+            let den = u.perp_dot(v);
+            if den.abs() < 1e-12 { Vec::new() } else { vec![*p + u * ((*r - *p).perp_dot(v) / den)] }
+        }
+        (Curve2::Line { a: p, b: q }, Curve2::Circle { center, radius }) | (Curve2::Circle { center, radius }, Curve2::Line { a: p, b: q }) => {
+            on_circle(*p, *q - *p, *center, *radius)
+        }
+        (Curve2::Circle { center: c, radius: r }, Curve2::Circle { center: o, radius: s }) => {
+            let apart = c.distance(*o);
+            if apart < JOINT {
+                return Vec::new();
+            }
+            let dir = (*o - *c) / apart;
+            on_circle(*c + dir * ((apart * apart + r * r - s * s) / (2.0 * apart)), dir.perp(), *c, *r)
+        }
+        _ => Vec::new(),
+    }
+}
+
 /// Every link's own offset and the corners between them, uncut, in the chain's order.
 fn raw_pieces(chain: &[Link], closed: bool, d: f64, way: Way) -> Vec<Piece> {
     let mut lines: Vec<Vec<Piece>> = Vec::with_capacity(chain.len());
@@ -675,24 +746,36 @@ fn raw_pieces(chain: &[Link], closed: bool, d: f64, way: Way) -> Vec<Piece> {
         if turn * d > 0.0 || (n0 - n1).length() * d.abs() <= JOINT {
             continue;
         }
-        let line = |l: &Link| matches!(l.curve, Curve2::Line { .. });
-        if (line(a) && (line(b) || !exact(&b.curve)) || line(b) && !exact(&a.curve)) && 1.0 + n0.dot(n1) > 1e-9 {
-            let tip = v + (n0 + n1) * (d / (1.0 + n0.dot(n1)));
-            for (at, l, last, from) in [(k, a, true, v + n0 * d), (next, b, false, v + n1 * d)] {
+        let (from, to) = (v + n0 * d, v + n1 * d);
+        let on = |l: &Link, at: usize, from: DVec2, ahead: DVec2| match (&l.curve, lines[at].first()) {
+            (Curve2::Arc { .. }, None) => None,
+            (Curve2::Arc { center, .. }, Some(p)) => Some(RunOn::round(from, ahead, *center, p.curve.length())),
+            _ => Some(RunOn::straight(from, ahead)),
+        };
+        let runs_on = (on(a, k, from, -n0.perp()), on(b, next, to, n1.perp()));
+        if !straight_back(n0, n1)
+            && let (Some(before), Some(after)) = runs_on
+            && let Some(tip) = before.meets(&after)
+        {
+            for (at, l, last, from, on) in [(k, a, true, from, &before), (next, b, false, to, &after)] {
                 let at_end = last == l.forward;
-                if let (true, Some(Piece { curve: Curve2::Line { a, b }, .. })) = (line(l), lines[at].first_mut()) {
-                    *(if at_end { b } else { a }) = tip;
-                    continue;
+                match (exact(&l.curve), lines[at].first_mut().map(|p| &mut p.curve)) {
+                    (true, Some(Curve2::Line { a, b })) => *(if at_end { b } else { a }) = tip,
+                    (true, Some(Curve2::Arc { radius, start_angle, end_angle, .. })) => {
+                        let by = on.along(tip) / *radius;
+                        if at_end { *end_angle += by } else { *start_angle -= by }
+                    }
+                    _ => {
+                        let (curve, u) = if at_end { (Curve2::Line { a: from, b: tip }, 1.0) } else { (Curve2::Line { a: tip, b: from }, 0.0) };
+                        let long = from.distance(tip);
+                        let tail = Piece { from: From::Link(at), curve, forward: l.forward, part: (u, u), tails: if at_end { [0.0, long] } else { [long, 0.0] } };
+                        let place = if last { lines[at].len() } else { 0 };
+                        lines[at].insert(place, tail);
+                    }
                 }
-                let (curve, u) = if at_end { (Curve2::Line { a: from, b: tip }, 1.0) } else { (Curve2::Line { a: tip, b: from }, 0.0) };
-                let long = from.distance(tip);
-                let tail = Piece { from: From::Link(at), curve, forward: l.forward, part: (u, u), tails: if at_end { [0.0, long] } else { [long, 0.0] } };
-                let place = if last { lines[at].len() } else { 0 };
-                lines[at].insert(place, tail);
             }
             continue;
         }
-        let (from, to) = (v + n0 * d, v + n1 * d);
         let forward = d < 0.0;
         let curve = if forward { Curve2::arc_from_points(v, from, to) } else { Curve2::arc_from_points(v, to, from) };
         corners[k] = Some(Piece { from: From::Corner(k), curve, forward, part: (0.0, 1.0), tails: [0.0; 2] });

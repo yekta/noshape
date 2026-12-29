@@ -33,7 +33,9 @@ fn chain(sk: &mut Sketch, joints: &[(f64, f64)], curves: &[Draw]) -> Vec<EntityI
             match c {
                 Draw::Line => sk.add_line_between(a, b).unwrap(),
                 Draw::Arc { centre, clockwise } => {
-                    let centre = sk.add_point(at(*centre));
+                    let (from, to) = (sk.point(a).unwrap(), sk.point(b).unwrap());
+                    let centre = at(*centre);
+                    let centre = sk.add_point(centre + (from.midpoint(to) - centre).project_onto(to - from));
                     if *clockwise { sk.add_arc_between(centre, b, a).unwrap() } else { sk.add_arc_between(centre, a, b).unwrap() }
                 }
                 Draw::Spline(inner) => {
@@ -319,5 +321,91 @@ fn a_pasted_offset_takes_a_new_distance() {
         let pasted: Vec<Curve2> = sk.entities().filter(|e| e.id != line && e.handle_of.is_none()).filter_map(|e| sk.curve(e.id)).collect();
         let far = pasted.iter().flat_map(|c| samples(c, 40)).map(|p| shifted.iter().map(|c| c.closest(p - at((3.0, 4.0))).2).fold(f64::INFINITY, f64::min)).fold(0.0, f64::max);
         assert!(pasted.len() == shifted.len() && far < 2e-7, "{name}: {} and {} curves, {far:.1e} apart", pasted.len(), shifted.len());
+    }
+}
+
+const TWO_SPLINES: Shape = ("two splines as live's", |sk| {
+    let through = |p| Draw::Spline(vec![p]);
+    chain(sk, &[(-169.9003, -9.7755), (-89.769, 0.0), (-9.9131, 0.0)], &[through((-129.9723, 38.1381)), through((-51.7686, 42.2686))])
+});
+const LINE_ARC: Shape = ("a line and an arc", |sk| {
+    chain(sk, &[(-19.8263, -19.964), (20.1017, -19.964), (21.6366, -2.8332)], &[Draw::Line, Draw::Arc { centre: (2.7537, -9.7755), clockwise: false }])
+});
+const LINE_ARC_BACK: Shape = ("a line and an arc turning back", |sk| {
+    chain(sk, &[(70.2181, -19.964), (110.1461, -19.964), (96.3483, -10.2145)], &[Draw::Line, Draw::Arc { centre: (92.7981, -29.8771), clockwise: false }])
+});
+const LINE_ARC_AWAY: Shape = ("a line and an arc curling away", |sk| {
+    chain(sk, &[(-109.8707, -19.964), (-69.9427, -19.964), (-61.1311, -14.8105)], &[Draw::Line, Draw::Arc { centre: (-61.1311, -24.9205), clockwise: true }])
+});
+
+/// Live's outer corners with an arc or between two splines (hm1228-sk-ofsarccorner, -ofstwospl, -ofsmiss): both run on, an arc
+/// round its circle, a spline straight, to one sharp corner with no arc in it.
+#[test]
+fn an_arcs_outer_corner_is_sharp_where_live_has_it() {
+    for ((name, draw), d, ends) in [
+        (LINE_ARC, 5.0, [(-19.8263, -24.964), (22.76, -24.964), (26.3295, -1.1079)]),
+        (LINE_ARC_BACK, 5.0, [(70.2181, -24.964), (117.2907, -24.964), (97.2367, -5.294)]),
+        (LINE_ARC_AWAY, 5.0, [(-109.8707, -24.964), (-66.2409, -24.964), (-61.1311, -19.8105)]),
+        (LINE_ARC_AWAY, 7.0, [(-109.8707, -26.964), (-63.4756, -26.964), (-61.1311, -21.8105)]),
+        (TWO_SPLINES, 3.0, [(-167.2774, -11.2316), (-89.5596, -5.5322), (-12.409, -1.6645)]),
+    ] {
+        let mut sk = Sketch::new();
+        let ids = draw(&mut sk);
+        sk.offset(&ids, -d * MM).unwrap();
+        let had: Vec<_> = copies(&sk, &ids).iter().map(|c| (c.start_point() / MM, c.end_point() / MM)).collect();
+        assert_eq!(had.len(), 2, "{name} {d}: {had:?}");
+        for p in ends {
+            assert!(ends_at(&sk, &ids, p), "{name} {d}: no copy ends at {p:?}: {had:?}");
+        }
+    }
+}
+
+/// Where the two run on never meet, live refuses; ours is rounded there.
+#[test]
+fn an_outer_corner_that_cant_meet_is_rounded() {
+    let mut sk = Sketch::new();
+    let ids = LINE_ARC_AWAY.1(&mut sk);
+    sk.offset(&ids, -8.0 * MM).unwrap();
+    let round = copies(&sk, &ids).into_iter().filter(|c| matches!(c, Curve2::Arc { center, .. } if center.distance(at((-69.9427, -19.964))) < 1e-9)).count();
+    assert_eq!((copies(&sk, &ids).len(), round), (3, 1));
+}
+
+/// Two arcs, an arc and a spline, and round a closed outline: each joint sharp, each copy its distance off, a new distance too.
+/// A free original of only lines and arcs shares the new distance with its copy, as live's.
+#[test]
+fn arcs_and_splines_meet_in_sharp_outer_corners() {
+    let shapes: [(Shape, f64, usize); 6] = [
+        (TWO_SPLINES, 1.0, 2),
+        (("two arcs", |sk| {
+            let arc = |x| Draw::Arc { centre: (x, -15.0), clockwise: true };
+            chain(sk, &[(-40.0, 0.0), (0.0, 0.0), (40.0, 0.0)], &[arc(-20.0), arc(20.0)])
+        }), -1.0, 2),
+        (("an arc and a spline", |sk| {
+            chain(sk, &[(-50.0, 0.0), (0.0, 0.0), (40.0, 40.0)], &[Draw::Spline(vec![(-30.0, 12.0), (-15.0, 10.0)]), Draw::Arc { centre: (40.0, 0.0), clockwise: true }])
+        }), -1.0, 2),
+        (("a lens of two arcs", |sk| {
+            let arc = |y| Draw::Arc { centre: (0.0, y), clockwise: false };
+            chain(sk, &[(-30.0, 0.0), (30.0, 0.0)], &[arc(15.0), arc(-15.0)])
+        }), -1.0, 2),
+        (("a lens of an arc and a spline", |sk| {
+            chain(sk, &[(-30.0, 0.0), (30.0, 0.0)], &[Draw::Arc { centre: (0.0, 15.0), clockwise: false }, Draw::Spline(vec![(10.0, 15.0), (-15.0, 12.0)])])
+        }), -1.0, 2),
+        (LINE_ARC, -1.0, 2),
+    ];
+    for ((name, draw), side, pieces) in shapes {
+        let mut sk = Sketch::new();
+        let ids = draw(&mut sk);
+        let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+        let side = if name.starts_with("two splines") { -side } else { side };
+        let made = sk.offset(&ids, side * 3.0 * MM).unwrap();
+        let dim = distance_of(&sk, &made);
+        for d in [3.0, 2.0, 4.0, 3.0] {
+            assert!(retype(&mut sk, dim, d), "{name} {d}");
+            let had = copies(&sk, &ids);
+            assert_eq!(had.len(), pieces, "{name} {d}");
+            let off = had.iter().flat_map(|c| samples(c, 80)).map(|p| ids.iter().map(|i| sk.curve(*i).unwrap().closest(p).2).fold(f64::INFINITY, f64::min)).fold(f64::INFINITY, f64::min);
+            assert!((off - d * MM).abs() < 1e-7, "{name} {d}: {off} at the nearest");
+            assert!(!name.contains("spline") || moved(&sk, &before) < 1e-9, "{name} {d}: the original moved {:.1e}", moved(&sk, &before));
+        }
     }
 }
