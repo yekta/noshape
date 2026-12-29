@@ -5313,6 +5313,9 @@ impl PartStudioView {
                 }
                 _ => false,
             };
+        let on_part = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Vertex | PickKind::Edge | PickKind::Origin)).map(|t| &t.reference);
+        let by_origin = edge.as_ref().filter(|_| in_window).or(on_part).zip(self.ui.pointer).and_then(|(r, p)| self.origin_before(r, p, cx));
+        let in_window = in_window && by_origin.is_none();
         // A selected sketch line clicked and followed to its middle keeps the line there; reached from elsewhere (its end,
         // a face), even lit on the way, the midpoint takes it (live2 hm1216-lmid/lmid2: the click there removes the line,
         // or adds the midpoint; lkind s34: the selected midpoint goes).
@@ -5321,7 +5324,7 @@ impl PartStudioView {
         let (snap, armed) = midpoint_hover_step(self.ui.midpoint_armed.is_some(), points_ok && raw_edge.is_some(), in_window && !along_selected);
         let target = match edge.clone().filter(|_| snap) {
             Some(e) => Some(Reference::Implicit { on: Box::new(e), inference: noshape_model::reference::Inference::Midpoint }),
-            None => raw,
+            None => by_origin.or(raw),
         };
         self.ui.midpoint_armed = if snap { edge } else if armed { raw_edge } else { None };
         if target != self.hover && target != self.ui.clicked_still_hovered {

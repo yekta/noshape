@@ -5097,18 +5097,60 @@ impl PartStudioView {
 
     /// The middle of the part edge a click at `position` takes with a tool that takes them: the lit one, else by where the
     /// click is, over the edge itself, over its `unseen` copy from an earlier pick (live2 hm1223-edgemid s392) and before
-    /// the hover is back.
+    /// the hover is back; or what wins beside the Origin ([`Self::origin_before`]).
     fn part_edge_middle_at(&self, position: DVec2, unseen: bool, cx: &App) -> Option<Reference> {
         use noshape_model::reference::Inference;
         self.sketch.as_ref().filter(|s| super::behaviors::takes_edge_midpoints(s.tool))?;
         let lit = self.hover.as_ref().filter(|r| matches!(r, Reference::Implicit { inference: Inference::Midpoint, .. }));
         let by_place = !self.vp().read(cx).hover_settled() || (lit.is_none() && (unseen || matches!(self.hover, Some(Reference::Edge(_)))));
-        if !by_place || self.lit_vertex_at(position, cx).is_some() {
+        if !by_place {
             return lit.cloned();
         }
+        if let Some(corner) = self.lit_vertex_at(position, cx) {
+            return self.origin_before(&corner, position, cx).or_else(|| lit.cloned());
+        }
         let edge = self.model_edge_at(position, cx)?;
+        if let Some(r) = self.origin_before(&edge, position, cx) {
+            return Some(r);
+        }
         let middle = self.vp().read(cx).project(self.edge_midpoint(&edge)?)?;
         super::behaviors::at_tool_midpoint(middle, position).then(|| Reference::Implicit { on: Box::new(edge), inference: Inference::Midpoint })
+    }
+
+    /// Dimension beside the Origin (DECISIONS DIM-ORIGIN-WINS-UNDER-POINTER): of the Origin, the part corner there (`other`,
+    /// or one its glyph covers) and the middle of the edge there at most 6 px from it, the point nearest the pointer. None:
+    /// what the pick gave (`other`) stays, as where two of them are drawn at one place (live2 hm1223-edgemid s208).
+    pub(super) fn origin_before(&self, other: &Reference, position: DVec2, cx: &App) -> Option<Reference> {
+        const BESIDE_PX: f64 = 6.0;
+        const SAME_PLACE_PX: f64 = 1.0;
+        const REACH_PX: f64 = 20.0;
+        self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension)?;
+        self.built.as_ref().filter(|b| b.picks.has_origin())?;
+        let vp = self.vp().read(cx);
+        let origin = vp.project(DVec3::ZERO).filter(|o| o.distance(position) <= REACH_PX)?;
+        let nearer = |a: DVec2, b: DVec2| a.distance(b) > SAME_PLACE_PX && a.distance(position) < b.distance(position);
+        let corner = if matches!(other, Reference::Vertex(_)) {
+            Some((self.model_vertex_on_screen(other, cx)?, other.clone()))
+        } else {
+            let covered = |at: &DVec2| (SAME_PLACE_PX..=BESIDE_PX).contains(&at.distance(origin));
+            self.model_vertex_at(position, cx).and_then(|r| Some((self.model_vertex_on_screen(&r, cx)?, r))).filter(|(at, _)| covered(at))
+        };
+        let middle_of = |e: Reference| {
+            let at = vp.project(self.edge_midpoint(&e)?)?;
+            (at.distance(origin) <= BESIDE_PX && super::behaviors::at_tool_midpoint(at, position)).then_some((at, e))
+        };
+        let own = Some(other.clone()).filter(|r| matches!(r, Reference::Edge(_)));
+        let middle = own.and_then(middle_of).or_else(|| middle_of(self.model_edge_at(position, cx)?));
+        let others = [corner.as_ref().map(|c| c.0), middle.as_ref().map(|m| m.0)];
+        if others.iter().flatten().count() > 0 && others.iter().flatten().all(|p| nearer(origin, *p)) {
+            return self.origin_at(position, cx);
+        }
+        let first = match (middle, corner) {
+            (Some((at, e)), None) => nearer(at, origin).then_some(e),
+            (Some((at, e)), Some((c, _))) if nearer(at, c) => Some(e),
+            (_, c) => return c.map(|c| c.1).filter(|r| r != other),
+        };
+        first.filter(|e| e != other).map(|e| Reference::Implicit { on: Box::new(e), inference: noshape_model::reference::Inference::Midpoint })
     }
 
     fn model_edge_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
