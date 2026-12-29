@@ -255,7 +255,7 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
     assert!(lost.is_empty(), "lost:\n{}", lost.join("\n"));
 }
 
-fn wait_a_bit(cx: &mut TestAppContext, window: AnyWindowHandle) {
+pub(super) fn wait_a_bit(cx: &mut TestAppContext, window: AnyWindowHandle) {
     std::thread::sleep(std::time::Duration::from_millis(10));
     cx.executor().advance_clock(std::time::Duration::from_millis(20));
     draw(cx, window);
