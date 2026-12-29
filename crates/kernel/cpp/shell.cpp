@@ -1167,7 +1167,10 @@ public:
       if (s.GetType() > GeomAbs_Torus)
         return {};
       Bnd_Box box;
-      BRepBndLib::AddOptimal(f, box, false, false);
+      if (s.GetType() == GeomAbs_Torus)
+        BRepBndLib::Add(f, box, false); // (the tightest box of a torus is searched for, 30 ms a face)
+      else
+        BRepBndLib::AddOptimal(f, box, false, false);
       if (box.IsVoid())
         return {};
       const double gap = box.GetGap();
@@ -1196,6 +1199,17 @@ public:
     double least = 1e100;                         // (no face is nearer)
     int    way   = 0;                             // (outside 1, inside -1, 0 where it can't tell)
   };
+  std::pair<gp_XYZ, gp_XYZ> box() const
+  {
+    gp_XYZ lo(1e100, 1e100, 1e100), hi(-1e100, -1e100, -1e100);
+    for (const Face& f : faces_)
+      for (int k = 1; k <= 3; ++k)
+      {
+        lo.SetCoord(k, std::min(lo.Coord(k), f.lo.Coord(k)));
+        hi.SetCoord(k, std::max(hi.Coord(k), f.hi.Coord(k)));
+      }
+    return {lo, hi};
+  }
   // (None where a face's outline is too long for points `step` apart.)
   std::optional<Near> at(const gp_XYZ& c, size_t& work)
   {
@@ -1585,9 +1599,7 @@ std::optional<bool> exact_walls_fill_part(const TopoDS_Shape& solid, const Shape
   std::optional<ExactFaces> faces = ExactFaces::of(solid, removed, t / 6);
   if (!faces)
     return {};
-  Bnd_Box box;
-  BRepBndLib::AddOptimal(solid, box, false, false);
-  const gp_XYZ lo = box.CornerMin().XYZ(), hi = box.CornerMax().XYZ();
+  const auto [lo, hi] = faces->box();
   // (A hair less than a wall, so that walls that only touch don't count.)
   const double wall = t * (1 - 1e-5);
   struct Box
