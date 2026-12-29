@@ -20,20 +20,10 @@ pub(crate) struct EnvelopeSolver {
 }
 
 impl EnvelopeSolver {
-    /// `edges` are the structurally nonzero off-diagonal pairs (old indices).
-    pub fn new(n: usize, edges: &[(usize, usize)]) -> Self {
-        let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
-        for &(i, j) in edges {
-            if i != j {
-                adj[i].push(j);
-                adj[j].push(i);
-            }
-        }
-        for a in adj.iter_mut() {
-            a.sort_unstable();
-            a.dedup();
-        }
-        let perm = rcm(&adj);
+    /// `adj`: the structurally nonzero off-diagonal columns of each row ([`neighbours`]).
+    pub fn new(adj: &[Vec<usize>]) -> Self {
+        let n = adj.len();
+        let perm = rcm(adj);
         let mut iperm = vec![0; n];
         for (new, &old) in perm.iter().enumerate() {
             iperm[old] = new;
@@ -162,24 +152,35 @@ impl EnvelopeSolver {
     }
 }
 
-/// RCM ordering of a graph given by edges. Returns new -> old.
-pub(crate) fn rcm_order(n: usize, edges: &[(usize, usize)]) -> Vec<usize> {
-    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
-    for &(i, j) in edges {
-        if i != j {
-            adj[i].push(j);
-            adj[j].push(i);
+/// The nodes each of `n` nodes shares a group with, in order, without itself.
+pub(crate) fn neighbours<G: Iterator<Item = usize>>(n: usize, groups: impl Iterator<Item = G>) -> Vec<Vec<usize>> {
+    let groups: Vec<Vec<usize>> = groups.map(|g| g.collect()).filter(|g: &Vec<usize>| g.len() > 1).collect();
+    let mut within: Vec<Vec<usize>> = vec![Vec::new(); n];
+    for (g, nodes) in groups.iter().enumerate() {
+        nodes.iter().for_each(|&i| within[i].push(g));
+    }
+    let mut seen = vec![usize::MAX; n];
+    let of = |(i, within): (usize, &Vec<usize>)| {
+        seen[i] = i;
+        let mut near = Vec::new();
+        for &j in within.iter().flat_map(|&g| &groups[g]) {
+            if seen[j] == i {
+                continue;
+            }
+            seen[j] = i;
+            near.push(j);
+            if near.len() == n - 1 {
+                break;
+            }
         }
-    }
-    for a in adj.iter_mut() {
-        a.sort_unstable();
-        a.dedup();
-    }
-    rcm(&adj)
+        near.sort_unstable();
+        near
+    };
+    within.iter().enumerate().map(of).collect()
 }
 
 /// Reverse Cuthill-McKee ordering. Returns new -> old.
-fn rcm(adj: &[Vec<usize>]) -> Vec<usize> {
+pub(crate) fn rcm(adj: &[Vec<usize>]) -> Vec<usize> {
     let n = adj.len();
     let mut visited = vec![false; n];
     let mut order = Vec::with_capacity(n);
@@ -355,7 +356,7 @@ mod tests {
                 }
             }
         }
-        let mut s = EnvelopeSolver::new(n, &edges);
+        let mut s = EnvelopeSolver::new(&neighbours(n, edges.iter().map(|&(i, j)| [i, j].into_iter())));
         for i in 0..n {
             for j in 0..=i {
                 if dense[i][j] != 0.0 {

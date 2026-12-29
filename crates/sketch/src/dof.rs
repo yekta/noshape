@@ -7,6 +7,7 @@
 //! move) iff `1 - sum_k<r Q[i,k]^2` is not negligible. Equations pivoted
 //! after position `r` are linearly dependent on the others (redundant).
 
+use crate::linalg::{neighbours, rcm};
 use nalgebra::DMatrix;
 use smallvec::SmallVec;
 
@@ -56,15 +57,7 @@ fn unit(q: &SparseRow) -> Option<SparseRow> {
 pub(crate) fn analyze_sparse(rows: &[SparseRow], n: usize, queries: &[SparseRow]) -> ComponentAnalysis {
     let m = rows.len();
     // column ordering (RCM over the variable adjacency graph)
-    let mut edges = Vec::new();
-    for row in rows {
-        for a in 0..row.len() {
-            for b in 0..a {
-                edges.push((row[a].0 as usize, row[b].0 as usize));
-            }
-        }
-    }
-    let order = crate::linalg::rcm_order(n, &edges); // new -> old
+    let order = rcm(&neighbours(n, rows.iter().map(|row| row.iter().map(|e| e.0 as usize)))); // new -> old
     let mut newcol = vec![0usize; n];
     for (nw, &old) in order.iter().enumerate() {
         newcol[old] = nw;

@@ -21,7 +21,7 @@ use crate::entities::{Entity, EntityKind, Geometry};
 use crate::equations::{Builder, Eq, EqKind, Lookup, SlotJoints};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
-use crate::linalg::EnvelopeSolver;
+use crate::linalg::{EnvelopeSolver, neighbours};
 use crate::offset::NothingLeft;
 use crate::offset_chain::HeldChains;
 use crate::sketch::Sketch;
@@ -45,14 +45,15 @@ const ZERO_LENGTH: f64 = 1e-8;
 
 /// The minimum-norm normal matrix J W⁻¹ Jᵀ (rows by equation).
 fn assemble_min_norm(solver: &mut EnvelopeSolver, col_entries: &[SmallVec<[(u32, u32); 6]>], rows: &[SparseRow], w: &[f64]) {
+    let mut filled: Vec<(usize, f64)> = Vec::new();
     for (k, ce) in col_entries.iter().enumerate() {
         let iw = 1.0 / w[k];
-        for a in 0..ce.len() {
-            let (ra, pa) = ce[a];
-            let va = rows[ra as usize][pa as usize].1;
-            for &(rb, pb) in ce.iter().take(a + 1) {
-                let vb = rows[rb as usize][pb as usize].1;
-                solver.add(ra as usize, rb as usize, va * vb * iw);
+        // (A long spline's rows name all its points and hang on four.)
+        filled.clear();
+        filled.extend(ce.iter().map(|&(r, p)| (r as usize, rows[r as usize][p as usize].1)).filter(|e| e.1 != 0.0));
+        for (a, &(ra, va)) in filled.iter().enumerate() {
+            for &(rb, vb) in &filled[..=a] {
+                solver.add(ra, rb, va * vb * iw);
             }
         }
     }
@@ -815,27 +816,12 @@ impl System {
                 col_entries[c as usize].push((ri as u32, pos as u32));
             }
         }
-        let mut edges = Vec::new();
-        if min_norm {
-            for ce in &col_entries {
-                for a in 0..ce.len() {
-                    for b in 0..a {
-                        edges.push((ce[a].0 as usize, ce[b].0 as usize));
-                    }
-                }
-            }
+        let near = if min_norm {
+            neighbours(size, col_entries.iter().map(|ce| ce.iter().map(|e| e.0 as usize)))
         } else {
-            for row in &rows {
-                for a in 0..row.len() {
-                    for b in 0..a {
-                        edges.push((row[a].0 as usize, row[b].0 as usize));
-                    }
-                }
-            }
-        }
-        edges.sort_unstable();
-        edges.dedup();
-        let mut solver = EnvelopeSolver::new(size, &edges);
+            neighbours(size, rows.iter().map(|row| row.iter().map(|e| e.0 as usize)))
+        };
+        let mut solver = EnvelopeSolver::new(&near);
 
         let x0: Vec<f64> = comp.vars.iter().map(|&pv| self.p.values[pv as usize]).collect();
         let mut x = x0.clone();
