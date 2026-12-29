@@ -1,0 +1,534 @@
+{
+ "name": "hm1228-drw-cfgasm5--t2",
+ "about": "Front family and Back in different configurations: the Sheets panel lists the assembly twice; Change configuration from each of the two rows (psui 12-28 03:50, 1)",
+ "area": "drawing",
+ "source": "live2: psui's request",
+ "start": "cfgasm-drawing",
+ "steps": [
+  {
+   "do": "key",
+   "key": "ctrl+s",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Front",
+    "pick": "Back"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     81,
+     30
+    ]
+   },
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     81,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "back-placed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Back"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfgflag.js",
+   "label": "Back-changed-flag",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 8000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "Back-changed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "sheet_ref": "start rigid-sub cfg",
+    "nth": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-row0"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfgflag.js",
+   "label": "row0-flag",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row0-changed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Front"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "View properties..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "Front after row0",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Back"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "View properties..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "Back after row0",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+z",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row0-undone"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "sheet_ref": "start rigid-sub cfg",
+    "nth": 1
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-row1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfgflag.js",
+   "label": "row1-flag",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1-changed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Front"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "View properties..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "Front after row1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Back"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "View properties..."
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "Back after row1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+z",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1-undone"
+  }
+ ]
+}
