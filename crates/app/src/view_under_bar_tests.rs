@@ -4,8 +4,10 @@
 use crate::workspace::Workspace;
 use crate::workspace_tests::{call, draw, workspace_with};
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Modifiers, Pixels, Point, TestAppContext, VisualTestContext, point, px};
+use noshape_app_core::display_cache::LOADING_DELAY;
 use noshape_model::document::TabId;
 use serde_json::json;
+use std::time::{Duration, Instant};
 
 const VIEWS: [&str; 3] = ["Part Studio 1", "Joined", "Sheets"];
 
@@ -26,6 +28,24 @@ fn show(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Workspace>, tab
     // Laid out, then drawn at that place.
     draw(cx, w);
     draw(cx, w);
+}
+
+/// Until the model is in: a tab that opens slowly has its loading state over the view, which takes the pointer.
+fn wait_until_loaded(cx: &mut TestAppContext, ws: &Entity<Workspace>, name: &str) {
+    let t = Instant::now();
+    while cx.update(|cx| ws.read(cx).ui_busy(cx)) {
+        assert!(t.elapsed() < Duration::from_secs(120), "{name}: its model still isn't in");
+        std::thread::sleep(Duration::from_millis(5));
+        cx.executor().advance_clock(Duration::from_millis(50));
+    }
+}
+
+fn pointer_inside(cx: &mut TestAppContext, ws: &Entity<Workspace>) -> bool {
+    cx.update(|cx| {
+        let ws = ws.read(cx);
+        let studio = ws.active_part_studio().map(|v| v.read(cx).viewport.read(cx).pointer_inside());
+        studio.or_else(|| ws.active_assembly().map(|v| v.read(cx).viewport.read(cx).pointer_inside())).expect("a view")
+    })
 }
 
 /// The view shown and what its picture is drawn over.
@@ -72,20 +92,33 @@ fn the_pointer_between_the_toolbar_and_the_view_is_over_the_view(cx: &mut TestAp
         return;
     }
     let (w, ws, [studio, assembly, _]) = a_document_of_views(cx, "under-bar-pointer");
-    for tab in [studio, assembly] {
+    for (tab, name) in [studio, assembly].into_iter().zip(VIEWS) {
         show(cx, w, &ws, tab);
+        wait_until_loaded(cx, &ws, name);
         let ((view, _), bar) = (places(cx, &ws), card(cx, w));
-        let over = |at: Point<Pixels>| {
+        let mut over = |at: Point<Pixels>| {
             VisualTestContext::from_window(w, cx).simulate_mouse_move(at, None, Modifiers::default());
-            cx.update(|cx| {
-                let ws = ws.read(cx);
-                let studio = ws.active_part_studio().map(|v| v.read(cx).viewport.read(cx).pointer_inside());
-                studio.or_else(|| ws.active_assembly().map(|v| v.read(cx).viewport.read(cx).pointer_inside())).expect("a view")
-            })
+            pointer_inside(cx, &ws)
         };
         let x = view.center().x;
         let strip = point(x, (bar.bottom() + view.top()) / 2.);
-        assert_eq!([over(view.center()), over(strip), over(point(x, bar.center().y)), over(strip)], [true, true, false, true], "view {view:?}, toolbar {bar:?}");
+        assert_eq!([over(view.center()), over(strip), over(point(x, bar.center().y)), over(strip)], [true, true, false, true], "{name}: view {view:?}, toolbar {bar:?}");
         assert!(!over(point(view.left() - px(40.), view.center().y)), "the list at the left is the list's");
     }
+}
+
+/// A pointer resting over a tab that is still loading is over its view once the model is in, without another move.
+#[gpui::test]
+fn the_pointer_resting_over_a_loading_view_is_over_it_once_loaded(cx: &mut TestAppContext) {
+    let (w, ws, [_, assembly, _]) = a_document_of_views(cx, "under-bar-loading");
+    show(cx, w, &ws, assembly);
+    // Long enough for the loading state, which the tab's own timer then draws.
+    std::thread::sleep(LOADING_DELAY + Duration::from_millis(50));
+    cx.update(|cx| ws.read(cx).active_assembly().expect("the assembly").update(cx, |_, cx| cx.notify()));
+    draw(cx, w);
+    let center = places(cx, &ws).0.center();
+    VisualTestContext::from_window(w, cx).simulate_mouse_move(center, None, Modifiers::default());
+    assert!(!pointer_inside(cx, &ws), "the loading state takes the pointer");
+    wait_until_loaded(cx, &ws, VIEWS[1]);
+    assert!(pointer_inside(cx, &ws), "the model is in");
 }
