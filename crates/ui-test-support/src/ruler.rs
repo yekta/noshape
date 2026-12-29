@@ -39,6 +39,10 @@ pub struct Ruler {
     /// What was measured in the smallest window already, and what ran out of it.
     small: BTreeSet<String>,
     cut: BTreeSet<String>,
+    /// Fields, buttons and names over each other that begin or end a little apart.
+    ends: BTreeSet<String>,
+    /// Names right under the field before them, and lines right over or under a box.
+    tight: BTreeSet<String>,
     /// What was measured down to its last row already, with how much of it was out of sight.
     whole: BTreeSet<String>,
 }
@@ -90,6 +94,10 @@ fn typed_fields(quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)]) 
 const NAME_GAP: f32 = 4.;
 /// What a dialog's line keeps free above and below it.
 const LINE_ROOM: f32 = 8.;
+/// The least room between a field and the name of the next setting (`form.gap`, less what a name's line has over its letters).
+const NAME_ROOM: f32 = 6.4;
+/// Two ends further apart than this are two columns; what is closer was meant to be one.
+const ONE_COLUMN: f32 = 3.1;
 /// How wide and high a switch is.
 const SWITCH: [f32; 2] = [36., 20.];
 
@@ -110,7 +118,7 @@ fn most_hidden(boxes: &[(Bounds<Pixels>, Pixels)]) -> Pixels {
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), whole: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -165,6 +173,16 @@ impl Ruler {
                 l <= left && r >= right && t <= f32::from(name.top()) && (b > end + 14. || (b - t >= 60. && b >= end))
             };
             let card = quads.iter().filter(|q| !q.background.is_transparent()).filter(holds).max_by_key(|q| q.order);
+            // The last box over it is the setting's before it.
+            let above = quads.iter().filter(drawn).filter(|q| card.is_none_or(|c| q.order > c.order && q.bounds.top() >= c.bounds.top())).filter(|q| !tooltip(q)).filter(|q| {
+                let [l, r, h] = [q.bounds.left(), q.bounds.right(), q.bounds.size.height].map(|v| v.0 / scale);
+                l < right && r > left && (17.5..=58.).contains(&h) && q.bounds.intersect(&q.content_mask.bounds) == q.bounds
+            });
+            let over = above.map(|q| (f32::from(name.top()) - q.bounds.bottom().0 / scale, q)).filter(|(room, _)| (-0.5..NAME_ROOM).contains(room)).min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some((room, q)) = over {
+                let [x, w, h] = [q.bounds.left(), q.bounds.size.width, q.bounds.size.height].map(|v| v.0 / scale);
+                self.tight.insert(format!("{what}: a name at {left:.0},{:.0} is {room:.1} under a box {w:.0} by {h:.0} at {x:.0}", f32::from(name.top())));
+            }
             // The first box under it: further away than half a row is the next setting's.
             let below = quads.iter().filter(drawn).filter(|q| card.is_none_or(|c| q.order > c.order && q.bounds.top() < c.bounds.bottom())).filter(|q| !tooltip(q)).filter(|q| q.bounds.left().0 / scale < right && q.bounds.right().0 / scale > left && q.bounds.size.height.0 / scale > 17.5);
             let below = below.map(|q| (q.bounds.top().0 / scale - end, q)).filter(|(gap, _)| (-0.5..14.).contains(gap));
@@ -429,6 +447,79 @@ impl Ruler {
         }
     }
 
+    /// Notes the fields and buttons in one box or on one card that begin or end a little apart, one over the other, the bare
+    /// texts that begin a little beside the settings' names there, and the lines with a field or button closer than [`LINE_ROOM`].
+    fn measure_ends(&mut self, items: &[PaintedItem], scale: f32, areas: &[(String, Bounds<Pixels>)], hidden: &[(Bounds<Pixels>, Pixels)], what: &str) {
+        let place = |b: Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
+        let inside = |[l, t, r, b]: [f32; 4], [from, over, to, under]: [f32; 4]| l >= from - 0.1 && t >= over - 0.1 && r <= to + 0.1 && b <= under + 0.1;
+        let tooltip = |[l, t, r, b]: [f32; 4]| {
+            let middle = point(px((l + r) / 2.), px((t + b) / 2.));
+            areas.iter().any(|(n, b)| matches!(n.as_str(), "placed-tooltip" | "kit-tip" | "tip-text") && b.contains(&middle))
+        };
+        let shapes: Vec<_> = items.iter().enumerate().filter_map(|(at, item)| {
+            let PaintedItem::Quad(q) = item else { return None };
+            let bounds = q.bounds.map(|v| px(v.0 / scale));
+            let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0. && q.border_widths.left.0 > 0.);
+            let whole = q.bounds.intersect(&q.content_mask.bounds) == q.bounds;
+            (drawn && q.corner_radii.top_left.0 > 0.).then(|| (at, place(bounds), whole, q.corner_radii.top_left.0 / scale))
+        }).collect();
+        // The smallest box around: a card, a group of rows, a field with its picks.
+        let around = |at: usize, own: [f32; 4]| {
+            let area = |[l, t, r, b]: [f32; 4]| (r - l) * (b - t);
+            shapes.iter().filter(|(on, p, ..)| *on < at && inside(own, *p) && area(*p) > area(own) + 1.).min_by(|a, b| area(a.1).total_cmp(&area(b.1))).map(|(_, p, _, corner)| (*p, *corner))
+        };
+        let step = |h: f32| self.steps[1..].iter().any(|s| (s.0 - h).abs() < 0.1);
+        let boxes: Vec<_> = shapes.iter().filter(|(_, p, whole, _)| *whole && step(p[3] - p[1]) && p[2] - p[0] >= 50. && !tooltip(*p)).map(|(at, p, ..)| (*p, around(*at, *p))).collect();
+        let small = |d: f32| (0.6..=ONE_COLUMN).contains(&d.abs());
+        for (i, (a, a_in)) in boxes.iter().enumerate() {
+            for (b, b_in) in &boxes[i + 1..] {
+                let apart = a[1].max(b[1]) - a[3].min(b[3]);
+                if a_in != b_in || a_in.is_none() || apart < -0.1 || apart > 60. {
+                    continue;
+                }
+                let (left, right) = (b[0] - a[0], b[2] - a[2]);
+                if small(left) || small(right) {
+                    self.ends.insert(format!("{what}: {:.0} by {:.0} at {:.0},{:.0} and {:.0} by {:.0} at {:.0},{:.0}: {left:+.1} and {right:+.1}", a[2] - a[0], a[3] - a[1], a[0], a[1], b[2] - b[0], b[3] - b[1], b[0], b[1]));
+                }
+            }
+        }
+        let texts: Vec<_> = items.iter().enumerate().filter_map(|(at, item)| {
+            let PaintedItem::Text { text, bounds, seen } = item else { return None };
+            let own = place(*bounds);
+            (seen.contains(&bounds.center()) && !tooltip(own)).then(|| (text, own, around(at, own)))
+        }).collect();
+        for (_, name) in areas.iter().filter(|(n, b)| n.starts_with("form-label-") && b.size.height > px(1.)) {
+            let name = place(*name);
+            let Some((_, _, home)) = texts.iter().find(|(_, t, _)| (t[0] - name[0]).abs() < 0.6 && t[1] >= name[1] - 2. && t[3] <= name[3] + 2.) else { continue };
+            for (text, t, _) in texts.iter().filter(|(_, t, on)| on == home && small(t[0] - name[0]) && (t[1] >= name[3] - 0.1 || t[3] <= name[1] + 0.1)) {
+                self.ends.insert(format!("{what}: {text:?} at {:.0},{:.0} begins {:+.1} beside the name at {:.0},{:.0}", t[0], t[1], t[0] - name[0], name[0], name[1]));
+            }
+        }
+        let cut = |p: [f32; 4]| hidden.iter().any(|(seen, _)| inside(p, place(*seen)));
+        for (at, item) in items.iter().enumerate() {
+            let PaintedItem::Quad(q) = item else { continue };
+            let [left, top, right, bottom] = place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale)));
+            let [over, under, before] = [q.border_widths.top, q.border_widths.bottom, q.border_widths.left].map(|w| w.0 > 0. && q.border_color.a > 0.);
+            let flat = (0.4..=2.1).contains(&(bottom - top)) && !q.background.is_transparent();
+            if !flat && (over == under || before) {
+                continue;
+            }
+            let y = if flat { [top, bottom] } else if under { [bottom - 1., bottom] } else { [top, top + 1.] };
+            let line = [left, y[0], right, y[1]];
+            let card = shapes.iter().filter(|(on, p, _, corner)| *on <= at && *corner > 11. && inside(line, *p)).map(|(on, p, ..)| (*on, *p)).max_by_key(|(on, _)| *on);
+            let Some((card_at, card)) = card.filter(|(_, c)| right - left >= (c[2] - c[0]) * 0.6 && right - left >= 100.) else { continue };
+            for (on, p, whole, _) in &shapes {
+                if *on < card_at || !*whole || !step(p[3] - p[1]) || p[2] - p[0] < 16. || !inside(*p, card) || p[0] >= right || p[2] <= left || tooltip(*p) || cut(*p) {
+                    continue;
+                }
+                let room = if p[1] >= y[1] - 0.1 { p[1] - y[1] } else { y[0] - p[3] };
+                if (-0.1..LINE_ROOM - 1.1).contains(&room) {
+                    self.tight.insert(format!("{what}: a line at {:.0} is {room:.1} from a box {:.0} by {:.0} at {:.0},{:.0}", y[0], p[2] - p[0], p[3] - p[1], p[0], p[1]));
+                }
+            }
+        }
+    }
+
     /// Notes every two items on one card whose shapes touch, and those side by side that are of two sizes or not on one middle line.
     /// (Joined halves have square corners between them, also under the fill of a pressed one; the smallest step, key chips and count marks, stands beside any size.)
     fn measure_neighbours(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
@@ -533,6 +624,8 @@ impl Ruler {
         self.measure_switches(&items, &quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
         self.measure_flush(&items, scale, &names, what);
+        let hidden = scrolled(cx, window);
+        self.measure_ends(&items, scale, &names, &hidden, what);
         for q in &quads {
             let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
             let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
@@ -764,13 +857,15 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 11] = [
+        let faults: [(String, Vec<String>); 13] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("bare texts in line with their card's fields and buttons, not further in, or not in line with its switches' texts".into(), self.flush.into_iter().take(60).collect()),
             ("lines of a dialog with a document switch, not as wide as it or without their room".into(), self.sources.into_iter().take(40).collect()),
             ("switches that end elsewhere than their card's fields".into(), self.switches.into_iter().take(40).collect()),
             ("items that touch, or share a line with one of another size".into(), self.neighbours.into_iter().take(40).collect()),
+            ("fields, buttons and names that begin or end a little apart".into(), self.ends.into_iter().take(60).collect()),
+            ("a name right under the field before it, or a line right by a box".into(), self.tight.into_iter().take(60).collect()),
             ("cut off in a window of 900 × 560".into(), self.cut.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),

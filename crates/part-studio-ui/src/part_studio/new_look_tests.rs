@@ -458,6 +458,17 @@ fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
         if ["extrude", "hole", "fillet", "circularPattern", "mateConnector", "sheetMetalStart"].contains(&ty.id) {
             ruler.measure_hovered(cx, window, ty.id, draw);
         }
+        // With items in its lists.
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone()));
+        if dialog.is_some_and(|d| cx.update(|cx| d.update(cx, |d, cx| d.fill_lists(cx))) > 0) {
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            draw(cx, window);
+            let what = format!("{} with items", ty.id);
+            ruler.measure(cx, window, &what);
+            if ty.id == "routingCurve" {
+                ruler.measure_hovered(cx, window, &what, draw);
+            }
+        }
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     }

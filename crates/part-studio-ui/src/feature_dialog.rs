@@ -1878,12 +1878,39 @@ impl FeatureDialog {
         sel
     }
 
-    /// The dropdown of parameter `path`.
     #[cfg(test)]
     pub(crate) fn open_items_len(&self) -> usize {
         self.open_items.len()
     }
 
+    /// Gives every list the dialog shows two items more, opened, and says how many lists that were.
+    #[cfg(test)]
+    pub(crate) fn fill_lists(&mut self, cx: &mut Context<Self>) -> usize {
+        let lists: Vec<_> = self.ty.params.iter().filter(|s| s.is_visible(&self.feature.params)).filter_map(|s| match &s.kind {
+            ParamKind::Array { item, .. } => Some((s.id, item)),
+            _ => None,
+        }).collect();
+        for (id, specs) in &lists {
+            let mut v = ParamValues::default();
+            fill_defaults(specs, &mut v, &self.units);
+            let mut all = self.feature.params.array(id).to_vec();
+            self.open_items.extend((all.len()..all.len() + 2).map(|k| format!("{id}.{k}")));
+            // The second with all its switches on.
+            let mut on = v.clone();
+            for s in specs.iter().filter(|s| matches!(s.kind, ParamKind::Bool { .. })) {
+                on.set(s.id, ParamValue::Bool(true));
+            }
+            all.extend([v, on]);
+            self.feature.params.set(id, ParamValue::Array(all));
+        }
+        if !lists.is_empty() {
+            self.changed(cx);
+            cx.notify();
+        }
+        lists.len()
+    }
+
+    /// The dropdown of parameter `path`.
     #[cfg(test)]
     pub(crate) fn select(&self, path: &str) -> Option<Entity<crate::os_select::OsSelect>> {
         self.selects.get(path).cloned()
