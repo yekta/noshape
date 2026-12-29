@@ -16300,8 +16300,8 @@ fn a_variable_goes_right_above_the_feature_named() {
     assert_eq!(r["regeneration"]["failed"], json!([]), "{r}");
     call(&mut ctx, "variable_create", json!({ "name": "gap_2", "value": "#pitch + #gap", "before": sk }));
     let names: Vec<String> = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().iter().map(|f| f["name"].as_str().unwrap().to_string()).collect();
-    let at = |n: &str| names.iter().position(|x| x.contains(n)).unwrap_or_else(|| panic!("{n} in {names:?}"));
-    assert_eq!((at("pitch"), at("gap"), at("gap_2"), at("Sketch 1"), at("last")), (0, 1, 2, 3, 4), "{names:?}");
+    // pitch, gap, gap_2, the sketch, last.
+    assert_eq!(names, ["Variable 1", "Variable 3", "Variable 4", "Sketch 1", "Variable 2"]);
     let e = try_call(&mut ctx, "variable_create", json!({ "name": "x", "value": "1 mm", "before": "Sketch 9" })).unwrap_err().to_json();
     assert!(e.to_string().contains("before"), "{e}");
 }

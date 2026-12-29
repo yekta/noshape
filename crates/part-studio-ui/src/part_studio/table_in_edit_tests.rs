@@ -24,7 +24,7 @@ fn table_open(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<P
                     noshape_model::variable_table::create(ps, "pitch", "LENGTH", "31 mm", "", Some(0), &units).unwrap();
                 })
             });
-            v.right_panel = Some(super::super::config_panel::RightPanel::Variables);
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Variables);
             cx.notify();
         })
     })
@@ -50,7 +50,7 @@ fn list(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> String {
     cx.update(|cx| {
         let ps = view.read(cx).studio(cx).expect("the studio");
         let mut names: Vec<String> =
-            ps.features.iter().map(|f| if f.type_id == "assignVariable" { format!("#{}", f.params.text("name").unwrap_or_default()) } else { f.name.clone() }).collect();
+            ps.features.iter().map(|f| if f.type_id == "assignVariable" { format!("#{}", f.params.text("name")) } else { f.name.clone() }).collect();
         if let Some(bar) = ps.rollback {
             names.insert(bar, "|".into());
         }
