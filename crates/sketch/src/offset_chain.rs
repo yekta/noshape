@@ -106,6 +106,11 @@ impl Sketch {
         self.constraints().filter(|c| c.holds_chain() && c.hints.offset_mark.is_some_and(|m| m.1)).filter_map(|c| self.chain_copies(c)).collect()
     }
 
+    /// Whether `c` holds a chain's copies the user hasn't cut.
+    pub(crate) fn is_whole_chain(&self, c: &Constraint) -> bool {
+        c.holds_chain() && !self.copies_solved() && c.hints.offset_mark.is_some_and(|(mark, whole)| whole && self.chain_copies(c).is_some_and(|g| self.chain_mark(&g) == mark))
+    }
+
     pub(crate) fn follows_chains(&self) -> bool {
         !self.chains_followed().is_empty()
     }
