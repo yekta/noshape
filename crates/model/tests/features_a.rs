@@ -2786,6 +2786,30 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
     assert!(body.shape.edges().iter().any(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5).distance(upright) < 1e-6)));
 }
 
+/// The four edges of a narrow face between a 25 degree tip and a blunt inward edge, 0.5 mm (live hm1228-fillet-tipface,
+/// REST: 2119.1548 mm³, 12 faces; the fillet failed): the tip's round and the face's end rounds meet in mitres.
+#[test]
+fn a_narrow_face_at_a_sharp_tip_is_rounded_all_round() {
+    let corners = [(0.0, 0.0), (3.408484, 1.603911), (20.55183, 11.904672), (20.55183, 0.0)].map(|p| DVec2::new(p.0, p.1));
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    for i in 0..4 {
+        sk.add_line(corners[i] * 1e-3, corners[(i + 1) % 4] * 1e-3);
+    }
+    let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = t.regions(id).pop().unwrap();
+    t.extrude(region, "18 mm", "NEW");
+    let body = t.ok().context.bodies[0].clone();
+    let edge = |p: DVec2, z: f64| edge_near(&body, DVec3::new(p.x, p.y, z) * 1e-3);
+    let middle = (corners[0] + corners[1]) / 2.0;
+    let picks = vec![edge(corners[0], 9.0), edge(corners[1], 9.0), edge(middle, 18.0), edge(middle, 0.0)];
+    t.add("fillet", &[("entities", q(picks)), ("radius", e("0.5 mm")), ("tangentPropagation", b(false))]);
+    let shape = &t.ok().context.bodies[0].shape;
+    assert!(shape.is_valid());
+    let made = (shape.volume().unwrap() * 1e9, shape.faces().len());
+    assert!((made.0 - 2119.1548).abs() < 2e-3 && made.1 == 12, "{made:?}");
+}
+
 /// The same picks with a chamfer: the slight corner is chamfered as any other (live hm1228-chamfer-shallow's volumes and
 /// faces; it was left sharp with an Ok).
 #[test]

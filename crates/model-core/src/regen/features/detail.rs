@@ -246,6 +246,61 @@ fn rounds_with_mitres(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> F
     Ok(())
 }
 
+/// Straight picks between planes with corners where two convex ones meet a convex edge that isn't picked, where OCCT rounds
+/// them only apart: each group between such corners rounded on the part as it was, what the others took off cut from the
+/// first, their rounds meeting in mitres (live hm1228-fillet-tipface: a narrow face's four edges at a 25 degree tip).
+/// False, the body as it was, where there's one group only or the mitres don't come out.
+fn rounded_apart(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
+    use super::sheetmetal_util::{body_named, bool_named};
+    let before = ev.ctx.bodies[bi].clone();
+    let Some(links) = TangentLinks::new(&before.shape) else { return Ok(false) };
+    let straight = |e: usize| matches!(links.edges[e].edge_info().map(|i| i.curve), Ok(k::Curve::Line { .. })) && links.edge_faces[e].iter().all(|&f| links.faces[f as usize].is_planar());
+    if !edges.iter().all(|&e| straight(e)) {
+        return Ok(false);
+    }
+    let mitre = |at: &[u32]| at.len() == 3 && at.iter().filter(|&&e| edges.contains(&(e as usize))).count() == 2 && at.iter().all(|&e| links.convexity(e as usize) > 0);
+    let (mut left, mut groups) = (edges.to_vec(), Vec::new());
+    while let Some(first) = left.pop() {
+        let mut group = vec![first];
+        while let Some(i) = left.iter().position(|e| links.vertex_edges.iter().any(|at| at.contains(&(*e as u32)) && group.iter().any(|&o| at.contains(&(o as u32))) && !mitre(at))) {
+            group.push(left.remove(i));
+        }
+        groups.push(group);
+    }
+    // (The one with concave edges first: its rounds add to the part.)
+    let convex = |group: &[usize]| group.iter().all(|&e| links.convexity(e) > 0);
+    groups.sort_by_key(|g| convex(g));
+    if groups.len() < 2 || !groups[1..].iter().all(|g| convex(g)) {
+        return Ok(false);
+    }
+    let made = (|| -> FResult<Option<(Shape, Vec<Name>)>> {
+        let (had, mut faces) = (before.shape.count(ShapeType::Face), 0);
+        let mut rounded = Vec::new();
+        for group in &groups {
+            ev.ctx.bodies[bi] = before.clone();
+            rounds_with_mitres(ev, bi, group, r)?;
+            faces += ev.ctx.bodies[bi].shape.count(ShapeType::Face).saturating_sub(had);
+            rounded.push(body_named(&ev.ctx.bodies[bi]));
+        }
+        let whole = body_named(&before);
+        let mut tools = Vec::new();
+        for other in &rounded[1..] {
+            let (off, names) = bool_named(ev, k::BooleanOp::Cut, &whole, std::slice::from_ref(other))?;
+            tools.push(crate::regen::eval::NamedShape::new(off, names));
+        }
+        let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &rounded[0], &tools)?;
+        let fits = cut.is_valid()
+            && cut.count(ShapeType::Solid) == 1
+            && cut.count(ShapeType::Face) == had + faces
+            && super::blend_section::within_tools(&rounded[0].shape, &cut, k::BooleanOp::Cut, &tools);
+        Ok(fits.then_some((cut, names)))
+    })();
+    ev.ctx.bodies[bi] = before;
+    let Ok(Some((shape, names))) = made else { return Ok(false) };
+    ev.replace_body(bi, shape, names);
+    Ok(true)
+}
+
 /// Those of `edges` with an angle between their two faces: neither a cylinder's seam nor a smooth edge.
 fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
     let Some(links) = TangentLinks::new(shape) else { return vec![] };
@@ -1843,6 +1898,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // Concave and convex picks meeting at a corner whose third edge isn't picked.
             Err(_) if !width && square_corners.is_none() && concave_first(ev, bi, &edges, &unpropagated(radius), MixedCorners::ThirdUnpicked).is_ok_and(|r| r == Some(true)) => continue,
+            Err(_) if lines_overflow && edges.len() > 1 && rounded_apart(ev, bi, &edges, radius).unwrap_or(false) => continue,
             Err(_) if cut_slivers && propagate && !faces_only && tangent_chain(&body.shape, &picked, false) != edges => {
                 work.push((bi, picked, false));
                 continue;
