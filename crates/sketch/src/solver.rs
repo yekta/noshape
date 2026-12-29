@@ -2129,7 +2129,7 @@ impl Sketch {
         };
         // (An angle is no size: beside one the length still scales the sketch, live2 hm1229-dim-behindcorner s74, s84.)
         let first = !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension() && !matches!(k.kind, ConstraintKind::Angle { .. }));
-        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && (self.scale_closed_path_slot(cid) || self.move_line_with_width(cid))) {
+        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && (self.scale_closed_path_slot(cid) || self.move_line_with_width(cid) || self.move_path_with_width(cid))) {
             return true;
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a
