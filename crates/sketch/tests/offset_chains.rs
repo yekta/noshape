@@ -803,6 +803,67 @@ fn the_free_ends_of_an_s_stay_at_their_angles() {
     assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
 }
 
+/// Live hm1228-sk-ofschain: at a new distance the copy's line stays and the free original goes along whole; back to the first
+/// distance everything is where it was.
+#[test]
+fn a_free_chain_moves_whole_at_a_new_distance_as_in_live() {
+    let mut sk = Sketch::new();
+    let joints = [(-89.769, -29.877), (-49.841, -29.877), (-39.928, -19.964), (-39.928, 10.051)];
+    let ids = chain(&mut sk, &joints, &[Draw::Line, Draw::Arc { centre: (-49.841, -19.964), clockwise: false }, Draw::Line]);
+    let made = sk.offset(&ids, -5.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    for (d, up, copy) in [(-2.0, -7.0, 7.913), (12.0, 7.0, 21.913), (1.0, -4.0, 10.913), (5.0, 0.0, 14.913)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        for (id, ends) in ids.iter().zip(joints.windows(2)) {
+            for (is, want) in [sk.curve(*id).unwrap().start_point(), sk.curve(*id).unwrap().end_point()].iter().zip(ends) {
+                assert!(is.distance(at((want.0, want.1 + up))) < 1e-4 * MM, "{d}: {is} for {want:?}");
+            }
+        }
+        let radius = copies(&sk, &ids).iter().find_map(|c| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None }).unwrap();
+        assert!((radius - copy).abs() < 1e-4, "{d}: {radius}");
+        assert!(ends_at(&sk, &ids, (-89.769, -34.877)), "{d}: {:?}", copies(&sk, &ids));
+    }
+}
+
+/// Live hm1228-sk-ofssjoin and ofssjoinneg: of each arc and its copy the inner one keeps its radius, the second arc its centre,
+/// and the first goes along the line through both.
+#[test]
+fn a_free_s_of_arcs_moves_as_in_live() {
+    let out = [(8.0, [63.1394, 19.9361, 23.0907, 27.9361, 15.0907]), (4.8, [59.9394, 19.9361, 19.8907, 24.7361, 15.0907]), (12.8, [67.9394, 19.9361, 27.8907, 32.7361, 15.0907])];
+    let across = [(-8.0, [47.1394, 19.9361, 7.0907, 11.9361, 15.0907]), (-4.8, [43.9394, 16.7361, 7.0907, 11.9361, 11.8907]), (-12.8, [51.9394, 24.7361, 7.0907, 11.9361, 19.8907])];
+    for [a, b, c] in [out, across] {
+        let mut sk = Sketch::new();
+        let mut arc = |x: f64, r: f64, [from, to]: [f64; 2]| {
+            let c = at((x, 40.0656));
+            let on = |d: f64| c + DVec2::from_angle(d.to_radians()) * r * MM;
+            let points = [c, on(from), on(to)].map(|p| sk.add_point(p));
+            (sk.add_arc_between(points[0], points[1], points[2]).unwrap(), points[2])
+        };
+        let (p, p_end) = arc(60.1394, 19.9361, [90.0, 180.0]);
+        let (q, q_end) = arc(20.1126, 20.0907, [-90.0, 0.0]);
+        sk.add_constraint(ConstraintKind::Coincident { a: p_end, b: q_end }).unwrap();
+        sk.add_constraint(ConstraintKind::Tangent { a: p, b: q }).unwrap();
+        let made = sk.offset(&[p, q], -5.0 * MM).unwrap();
+        let dim = distance_of(&sk, &made);
+        let made: Vec<EntityId> = made.created.iter().copied().filter(|id| sk.curve(*id).is_some()).collect();
+        for (d, want) in [a, b, c, a] {
+            assert!(retype(&mut sk, dim, d), "{d}");
+            let of = |id: EntityId| match sk.curve(id) {
+                Some(Curve2::Arc { center, radius, start_angle, end_angle }) => (center / MM, radius / MM, start_angle.to_degrees(), end_angle.to_degrees()),
+                other => panic!("{d}: {other:?}"),
+            };
+            let arcs = [of(p), of(q), of(made[0]), of(made[1])];
+            let is = [arcs[0].0.x, arcs[0].1, arcs[1].1, arcs[2].1, arcs[3].1];
+            assert!(is.iter().zip(want).all(|(p, q)| (p - q).abs() < 2e-4), "{d}: {is:.4?} for {want:?}");
+            for (k, (centre, _, from, to)) in arcs.iter().enumerate() {
+                let (x, ends) = if k % 2 == 0 { (want[0], [90.0, 180.0]) } else { (20.1126, [-90.0, 0.0]) };
+                assert!(centre.distance(DVec2::new(x, 40.0656)) < 2e-4, "{d}: {centre}");
+                assert!((from - ends[0]).abs() < 1e-5 && (to - ends[1]).abs() < 1e-5, "{d}: {from} {to}");
+            }
+        }
+    }
+}
+
 /// Live (hm1228-sk-ofsnotchroom): the same notch made at 3 outside, where its walls have room, has eight copies at 8 too.
 #[test]
 fn a_notch_made_with_room_folds_past_it_as_in_live() {
