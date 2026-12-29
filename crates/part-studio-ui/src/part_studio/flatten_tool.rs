@@ -65,7 +65,7 @@ impl PartStudioView {
         for (text, spec, set) in defaults {
             let vars = self.display.variables.clone();
             let st = cx.new(|cx| {
-                let mut q = QuantityInput::new(text, spec.tall(), units, window, cx);
+                let mut q = QuantityInput::new(text, spec, units, window, cx);
                 q.set_variables(vars, cx);
                 q
             });
@@ -397,7 +397,8 @@ impl PartStudioView {
             });
             super::analysis_tools::panel_box(id, label, on, click)
         };
-        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
+        let row = || h_flex().gap(noshape_ui::room(7.));
+        let number = |label: &'static str, st: &Entity<QuantityInput>| super::analysis_tools::setting_row(row(), label, st.clone(), Vec::new());
         let inputs: Vec<Entity<QuantityInput>> = s.inputs.iter().map(|(st, _)| st.clone()).collect();
         let (faces, rips) = (s.faces.clone(), s.rips.clone());
         let origin: Vec<Reference> = s.origin.iter().cloned().collect();
@@ -431,7 +432,7 @@ impl PartStudioView {
             let v = view.clone();
             body = body
                 .child(
-                    h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))).map(noshape_ui::choice_value).map(noshape_ui::line_box), move |mut m, _, _| {
+                    super::analysis_tools::setting_row(row(), "Export format", crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))).map(noshape_ui::choice_value).map(noshape_ui::line_box), move |mut m, _, _| {
                         for (i, name) in EXPORT_FORMATS.iter().enumerate() {
                             let v = v.clone();
                             m = m.item(OsMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {
@@ -444,7 +445,7 @@ impl PartStudioView {
                             }));
                         }
                         m
-                    }))),
+                    }), Vec::new()),
                 )
                 .child(check("fl-inner", "Export inner edges", inner, |s, v| s.inner_edges = v, cx));
         }

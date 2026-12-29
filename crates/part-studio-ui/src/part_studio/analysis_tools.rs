@@ -335,7 +335,7 @@ impl PartStudioView {
         let qty = |text: String, spec: QuantitySpec, window: &mut Window, cx: &mut Context<Self>| {
             let vars = vars.clone();
             cx.new(|cx| {
-                let mut q = QuantityInput::new(text, spec.tall(), units, window, cx);
+                let mut q = QuantityInput::new(text, spec, units, window, cx);
                 q.set_variables(vars, cx);
                 q
             })
@@ -1473,15 +1473,7 @@ impl PartStudioView {
                     }
                 };
                 if let Some(st) = t.tolerance_inputs.first() {
-                    body = body.child(
-                        h_flex()
-                            .map(noshape_ui::named_row)
-                            .h(noshape_ui::pane_row(26.))
-                            .gap_2()
-                            .text_size(noshape_ui::pane_text(12.))
-                            .child(div().flex_none().ml(noshape_ui::text_inset()).text_color(pal.text_muted).child("Stripe count"))
-                            .child(div().flex_1().child(st.clone())),
-                    );
+                    body = body.child(setting_row(h_flex().gap_2(), "Stripe count", st.clone(), Vec::new()));
                 }
                 body = body
                     .child(panel_check("at-zflip", "Flip stripes", z.flip, cx.listener(set(|z, v| z.flip = v)), cx))
@@ -1514,29 +1506,20 @@ impl PartStudioView {
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_env_picker(window, cx))),
                 );
                 if let Some(st) = t.tolerance_inputs.first() {
-                    body = body.child(
-                        h_flex()
-                            .h(noshape_ui::pane_row(26.))
-                            .gap_2()
-                            .text_size(noshape_ui::pane_text(12.))
-                            .child(div().flex_none().ml(noshape_ui::text_inset()).text_color(pal.text_muted).child("Rotation angle"))
-                            .child(div().flex_1().child(st.clone()))
-                            .child(
-                                div()
-                                    .id("at-rot-opp")
-                                    .cursor_pointer()
-                                    .rounded(noshape_ui::corner(2.))
-                                    .when(r.opposite, |d| d.bg(noshape_ui::role::accent_soft()))
-                                    .map(|d| noshape_ui::pane_flip(d, r.opposite))
-                                    .child(crate::assets::icon("flip-circular-opposite", 18., cx))
-                                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                        if let Some(t) = &mut this.ui.analysis_tool {
-                                            t.options.reflection.opposite = !t.options.reflection.opposite;
-                                        }
-                                        this.rebuild_scene(cx);
-                                    })),
-                            ),
-                    );
+                    let flip = div()
+                        .id("at-rot-opp")
+                        .cursor_pointer()
+                        .rounded(noshape_ui::corner(2.))
+                        .when(r.opposite, |d| d.bg(noshape_ui::role::accent_soft()))
+                        .map(|d| noshape_ui::pane_flip(d, r.opposite))
+                        .child(crate::assets::icon("flip-circular-opposite", 18., cx))
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            if let Some(t) = &mut this.ui.analysis_tool {
+                                t.options.reflection.opposite = !t.options.reflection.opposite;
+                            }
+                            this.rebuild_scene(cx);
+                        }));
+                    body = body.child(setting_row(h_flex().gap_2(), "Rotation angle", st.clone(), vec![flip.into_any_element()]));
                 }
                 body = body
                     .child(panel_check("at-redges", "Show edges", r.show_edges, cx.listener(set(|r, v| r.show_edges = v)), cx))
@@ -1870,6 +1853,14 @@ pub(super) fn panel_box(id: &'static str, label: &'static str, on: bool, click: 
         return crate::os_ui::plain_checkbox(id, label, on).on_click(move |_, window, cx| click(&!on, window, cx)).into_any_element();
     }
     gpui_kit::component::checkbox::Checkbox::new(id).label(label).checked(on).on_click(click).into_any_element()
+}
+
+/// A setting of a panel, its name on `line` before it, and `aside` its small buttons. The new look has the name above.
+pub(super) fn setting_row(line: Div, name: &'static str, field: impl IntoElement, aside: Vec<AnyElement>) -> Div {
+    if noshape_ui::floating() {
+        return noshape_ui::form_field(Some(name.into_any_element()), None, field, aside);
+    }
+    line.h(noshape_ui::md(26.)).text_size(noshape_ui::text_step(12.)).child(div().flex_none().text_color(p().text_muted).child(name)).child(div().flex_1().child(field)).children(aside)
 }
 
 /// A panel's checkbox the ui-parity runner finds by its label (`{"checkbox": "Flip stripes"}`, runner 2026-11-14.8);

@@ -198,14 +198,12 @@ pub struct QuantitySpec {
     /// triad's): a full 1 px border, blue `#1651b0` while focused, no fill;
     /// invalid is pink without a tooltip.
     pub canvas: bool,
-    /// As tall as a dialog's other fields, in the new look.
-    pub tall: bool,
 }
 
 impl QuantitySpec {
     /// A length or angle (or other dimensioned) quantity.
     pub fn quantity(dim: Dim) -> Self {
-        Self { dim, integer: false, expressions: true, range: (None, None), label: None, invalid_tip: None, text_px: 13.33, select_on_focus: true, canvas: false, tall: false }
+        Self { dim, integer: false, expressions: true, range: (None, None), label: None, invalid_tip: None, text_px: 13.33, select_on_focus: true, canvas: false }
     }
 
     /// A count (whole number, unitless).
@@ -241,15 +239,6 @@ impl QuantitySpec {
 
     pub fn caret_on_focus(mut self) -> Self {
         self.select_on_focus = false;
-        self
-    }
-
-    /// As tall as the dropdowns and selection fields beside it, in the new look.
-    pub fn tall(mut self) -> Self {
-        self.tall = noshape_ui::floating();
-        if self.tall {
-            self.text_px = noshape_ui::t().font.size.body;
-        }
         self
     }
 
@@ -500,16 +489,14 @@ impl gpui_kit::Render for QuantityInput {
             .flatten()
             .map(|q| noshape_units::format_quantity(q, &self.units).replace('°', " deg"))
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
-        let tsize = px(self.spec.text_px);
         let side = if self.spec.canvas {
             noshape_ui::spaced(3.)
-        } else if self.spec.tall {
-            noshape_ui::value_side(3.)
         } else {
             noshape_ui::field_side(3.)
         };
         // A value under its name starts where the name does, as in a feature dialog.
-        let under_name = noshape_ui::floating() && !self.spec.canvas && !self.spec.tall;
+        let under_name = noshape_ui::floating() && !self.spec.canvas;
+        let tsize = px(if under_name { noshape_ui::t().font.size.body } else { self.spec.text_px });
         let st_click = self.state.clone();
         // Live: an unfocused box shows its name and value, "Offset Z distance: 0 mm" (hm1222-userflow5 s75).
         let tip = self.spec.label.as_ref().filter(|_| !focused && !invalid).map(|l| format!("{l}: {}", shown.as_deref().unwrap_or(&self.committed)).trim_end().to_string());
@@ -560,9 +547,9 @@ impl gpui_kit::Render for QuantityInput {
             // Live: 75 x 26 px with the border.
             noshape_ui::handle_field(field, focused, invalid).flex().items_center()
         } else {
-            let field = field.px(px(0.)).when(!under_name && !self.spec.tall, |d| d.shape_inset(px(0.), noshape_ui::apart(0.))).map(noshape_ui::input_box);
-            let field = if self.spec.tall || under_name { field.rounded(px(noshape_ui::t().radius.control)) } else { field };
-            if self.spec.tall || under_name { field.h(noshape_ui::pane_row(0.)).flex().items_center() } else { field }
+            let field = field.px(px(0.)).when(!under_name, |d| d.shape_inset(px(0.), noshape_ui::apart(0.))).map(noshape_ui::input_box);
+            let field = if under_name { field.rounded(px(noshape_ui::t().radius.control)) } else { field };
+            if under_name { field.h(noshape_ui::pane_row(0.)).flex().items_center() } else { field }
         };
         div()
             .id("qty")

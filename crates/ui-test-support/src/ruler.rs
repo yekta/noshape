@@ -259,11 +259,12 @@ impl Ruler {
             };
             let Some(card) = quads.iter().filter(filled).filter(around).max_by_key(|c| c.order) else { continue };
             let [from, over, to, under] = place(card);
-            // The box round a group of rows, whose fields end where the box lets them.
+            // The box round a group of rows, whose switches and fields end where the box lets them.
             let groups: Vec<_> = quads.iter().filter(filled).filter(|g| g.order >= card.order && (3. ..=11.).contains(&(g.corner_radii.top_left.0 / scale))).map(place).filter(|[l, t, r, b]| b - t > 44. && r - l < to - from).collect();
-            let grouped = |[l, t, r, b]: [f32; 4]| groups.iter().any(|&[from, over, to, under]| from < l - 1. && over <= t && to > r + 1. && under >= b);
+            let group = |[l, t, r, b]: [f32; 4]| groups.iter().copied().filter(|&[from, over, to, under]| from < l - 1. && over <= t && to > r + 1. && under >= b).min_by(|a, b| (a[2] - a[0]).total_cmp(&(b[2] - b[0])));
+            let own = group([left, top, right, bottom]);
             // A field, not the fill of a list's row, which goes further out.
-            let ends = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|field| !grouped(*field)).filter(|&[l, t, r, b]| {
+            let ends = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|field| group(*field) == own).filter(|&[l, t, r, b]| {
                 (27.5..=40.5).contains(&(b - t)) && r - l >= 50. && l >= from && t >= over && b <= under && (8. ..=30.).contains(&(to - r))
             });
             let named = |[l, t, _, b]: [f32; 4]| items.iter().any(|item| {
@@ -513,6 +514,9 @@ impl Ruler {
 
     /// Measures what the window shows now.
     fn measure_drawn(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        // Drawn anew, so that no cached view leaves its texts and names out.
+        cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+        cx.run_until_parked();
         let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
         self.measure_sides(&quads, scale, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
@@ -525,9 +529,6 @@ impl Ruler {
             Some((*card, drawn.corner_radii.top_left.0 / scale))
         });
         self.measure_neighbours(&quads, scale, &names, what);
-        // Drawn anew, so that no cached view leaves its texts out.
-        cx.update_window(window, |_, w, _| w.refresh()).unwrap();
-        cx.run_until_parked();
         let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         self.measure_switches(&items, &quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);

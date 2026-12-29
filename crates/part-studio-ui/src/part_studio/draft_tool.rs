@@ -45,7 +45,7 @@ impl PartStudioView {
         // "(1+1) deg", ↑ / ↓ steps; a value that doesn't evaluate or leaves
         // 0–90 deg turns the field invalid (live).
         let units = self.doc.read(cx).session.doc.settings.units;
-        let spec = QuantitySpec::quantity(noshape_units::Dim::ANGLE).range(Some(0.), Some(90f64.to_radians())).label("Minimum draft angle").text_px(12.).tall();
+        let spec = QuantitySpec::quantity(noshape_units::Dim::ANGLE).range(Some(0.), Some(90f64.to_radians())).label("Minimum draft angle").text_px(12.);
         let st = cx.new(|cx| {
             let mut q = QuantityInput::new("3 deg", spec, units, window, cx);
             q.set_variables(self.display.variables.clone(), cx);
@@ -283,7 +283,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().map(noshape_ui::named_row).h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(super::analysis_tools::setting_row(h_flex().gap(noshape_ui::room(7.)), "Minimum draft angle", d.angle_input.clone(), Vec::new()))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
                 .child(super::analysis_tools::panel_check("dr-undercut", "Show undercut regions", d.undercut, cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {

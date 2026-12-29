@@ -4755,7 +4755,7 @@ impl FeatureDialog {
                 // non-coincident points.").
                 let blamed = self.field_error(arr_id).is_some();
                 let mut col = v_flex()
-                    .mx(noshape_ui::spaced(1.))
+                    .mx(noshape_ui::inset(1.))
                     .mt(noshape_ui::spaced(5.))
                     .mb(noshape_ui::spaced(5.))
                     .p(noshape_ui::spaced(4.))
