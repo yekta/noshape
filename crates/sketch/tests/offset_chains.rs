@@ -515,3 +515,69 @@ fn a_closed_spline_with_a_tail_is_offset() {
         assert!(!copies(&sk, &ids).is_empty(), "{d}");
     }
 }
+
+/// Numbers that look random and are the same on every machine.
+struct Dice(u64);
+
+impl Dice {
+    fn roll(&mut self, from: f64, to: f64) -> f64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        from + (to - from) * (self.0 >> 40) as f64 / (1u64 << 24) as f64
+    }
+
+    /// Joints 15 to 30 mm on from each other, turning up to 80 degrees at each, a line, a spline or a Bezier between them.
+    fn chain(&mut self, sk: &mut Sketch) -> Vec<EntityId> {
+        let on = |p: DVec2, way: f64, long: f64| p + DVec2::from_angle(way) * long;
+        let (mut p, mut way) = (DVec2::ZERO, self.roll(0.0, 6.0));
+        let (mut joints, mut curves) = (vec![(0.0, 0.0)], Vec::new());
+        for _ in 0..self.roll(1.0, 4.0) as usize {
+            let bend = self.roll(-1.0, 1.0);
+            let (a, b) = (on(p, way + bend, self.roll(5.0, 10.0)), on(p, way + 0.5 * bend, self.roll(12.0, 20.0)));
+            let end = on(b, way - 0.5 * bend, self.roll(5.0, 10.0));
+            curves.push(match self.roll(0.0, 4.0) as usize {
+                0 if !curves.is_empty() => Draw::Line,
+                1 => Draw::Bezier([a.into(), b.into()]),
+                _ => Draw::Spline(vec![a.into(), b.into()]),
+            });
+            joints.push(end.into());
+            (p, way) = (end, way + self.roll(-1.4, 1.4));
+        }
+        chain(sk, &joints, &curves)
+    }
+}
+
+/// A small part of the set every change to Offset is measured on: made at one distance and taken to others, each copy is what
+/// one made there is, none comes nearer than the distance, and the original stays.
+#[test]
+fn drawn_at_random_every_copy_keeps_its_distance() {
+    let mut dice = Dice(1229);
+    let (mut bad, mut refused) = (Vec::new(), Vec::new());
+    for k in 0..12 {
+        let mut bare = Sketch::new();
+        let ids = dice.chain(&mut bare);
+        let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, bare.curve(*id).unwrap())).collect();
+        let near = |sk: &Sketch, d: f64| {
+            let nearest = |p: DVec2| before.iter().map(|(_, c)| c.closest(p).2).fold(f64::INFINITY, f64::min);
+            d - copies(sk, &ids).iter().flat_map(|c| samples(c, 40)).map(nearest).fold(f64::INFINITY, f64::min) / MM
+        };
+        for (first, to) in [(1.0, 4.0), (4.0, 1.5), (-1.0, -4.0), (-4.0, -1.5)] {
+            let (mut sk, mut fresh) = (bare.clone(), bare.clone());
+            let made = match sk.offset(&ids, first * MM) {
+                Ok(made) => made,
+                Err(e) => { refused.push(format!("{k} {first}: {e}")); continue }
+            };
+            let dim = distance_of(&sk, &made);
+            let (solved, close) = (sk.solve().is_solved(), near(&sk, f64::abs(first)));
+            if !solved || close > 1e-3 || moved(&sk, &before) > 1e-12 {
+                bad.push(format!("{k} {first}: solved {solved}, {close:.4} mm too near, moved {:.1e}", moved(&sk, &before)));
+            }
+            let could = fresh.offset(&ids, to * MM).is_ok();
+            let solved = retype(&mut sk, dim, f64::abs(to));
+            let off = if could { apart(&copies(&sk, &ids), &copies(&fresh, &ids)) } else { 0.0 };
+            if solved != could || off > 1e-6 || moved(&sk, &before) > 1e-12 {
+                bad.push(format!("{k} {first} -> {to}: could {could}, solved {solved}, {off:.1e} off, moved {:.1e}", moved(&sk, &before)));
+            }
+        }
+    }
+    assert!(bad.is_empty() && refused.is_empty(), "{} wrong\n{}\nrefused: {refused:#?}", bad.len(), bad.join("\n"));
+}
