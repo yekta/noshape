@@ -1091,11 +1091,8 @@ fn an_outline_with_nothing_left_inside_copies_the_first_pick_from_its_start() {
     }
 }
 
-/// Live (hm1228-sk-rndbox t2): the same rectangle, free but for one tangent a corner, made at 5 with all its copies: 8 typed
-/// after that drops none, the original's corners grow to it and its sides go out.
-#[test]
-fn a_rounded_rectangle_made_with_room_keeps_its_corners_past_their_radius() {
-    let mut sk = Sketch::new();
+/// Live's drawn rounded rectangle, free but for one tangent a corner: its curves and its left, right, bottom and top.
+fn drawn_rounded_rectangle(sk: &mut Sketch) -> (Vec<EntityId>, [f64; 4]) {
     let ([left, right, bottom, top], [tl, tr, br, bl]) = ([20.135, 80.0979, 20.1295, 60.0017], [5.8727, 6.0292, 5.8746, 5.8727]);
     let joints = [(left + bl, bottom), (right - br, bottom), (right, bottom + br), (right, top - tr), (right - tr, top), (left + tl, top), (left, top - tl), (left, bottom + bl)];
     let centers = [(right - br, bottom + br), (right - tr, top - tr), (left + tl, top - tl), (left + bl, bottom + bl)];
@@ -1109,6 +1106,15 @@ fn a_rounded_rectangle_made_with_room_keeps_its_corners_past_their_radius() {
     for (line, arc) in [(0, 1), (2, 3), (4, 5), (6, 7)] {
         sk.add_constraint(ConstraintKind::Tangent { a: ids[line], b: ids[arc] }).unwrap();
     }
+    (ids, [left, right, bottom, top])
+}
+
+/// Live (hm1228-sk-rndbox t2): the same rectangle, free but for one tangent a corner, made at 5 with all its copies: 8 typed
+/// after that drops none, the original's corners grow to it and its sides go out.
+#[test]
+fn a_rounded_rectangle_made_with_room_keeps_its_corners_past_their_radius() {
+    let mut sk = Sketch::new();
+    let (ids, [left, right, bottom, top]) = drawn_rounded_rectangle(&mut sk);
     let made = sk.offset(&ids, 5.0 * MM).unwrap();
     let dim = distance_of(&sk, &made);
     let radius = |c: &Curve2| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None };
@@ -1125,4 +1131,24 @@ fn a_rounded_rectangle_made_with_room_keeps_its_corners_past_their_radius() {
     let now = sources(&sk);
     let sides = [left - now[6].start_point().x / MM, now[2].start_point().x / MM - right, bottom - now[0].start_point().y / MM, now[4].start_point().y / MM - top];
     assert!(sides.iter().all(|by| *by > 1.0 && *by < 3.0 + 1e-6), "the sides go out: {sides:?}");
+}
+
+/// Live (hm1228-sk-ofsrndfresh): the same rectangle made at 8.1, past its corners, then set to 4.8, 12.8 and 8: four copies
+/// meet sharp at every distance, below the corners' radius too, and nothing of the original moves.
+#[test]
+fn a_rounded_rectangle_made_past_its_radius_stays_as_in_live() {
+    let mut sk = Sketch::new();
+    let (ids, [left, right, bottom, top]) = drawn_rounded_rectangle(&mut sk);
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let picks: Vec<EntityId> = [0, 4, 3, 2, 1, 7, 6, 5].iter().map(|k| ids[*k]).collect();
+    let made = sk.offset(&picks, 8.1 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    for d in [8.1, 4.8, 12.8, 8.0] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        assert!(moved(&sk, &before) < 1e-9, "{d}: the original moved {}", moved(&sk, &before));
+        assert_eq!(copies(&sk, &ids).len(), 4, "{d}");
+        for q in [(left + d, bottom + d), (right - d, bottom + d), (right - d, top - d), (left + d, top - d)] {
+            assert!(ends_at(&sk, &ids, q), "{d}: no corner at {q:?}: {:?}", copies(&sk, &ids));
+        }
+    }
 }
