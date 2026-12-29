@@ -165,33 +165,47 @@ def recorded_window_height(live):
     return None
 
 
-def window_heights(live_dir):
+def take_lane(take):
+    """A take's live2 lane (or None) and when it was recorded (epoch seconds, or None). Both stand above the take's steps,
+    so its first lines are enough; a take written another way is read whole."""
+    try:
+        with open(take, encoding="utf-8", errors="replace") as f:
+            head = f.read(8192)
+            if head.startswith("{\n") and "\n \"start\": " in head:
+                d = json.loads(head[: head.index("\n \"start\": ")].rstrip().rstrip(",") + "}")
+            else:
+                d = json.loads(head + f.read())
+        at = d.get("recorded") or ""
+        return (d.get("live") or {}).get("runner"), datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+    except (OSError, ValueError, AttributeError):
+        return None, None
+
+
+class WindowHeights:
     """Each take's page height: its own (recorded_window_height), else that of the nearest take of the same live2 lane
     within 6 h (a lane's Chrome window keeps its size for hours: lane 1 at 1079 from 11-13 17:22, lane 2 from 11-14 11:19, lane 4
-    at 1079 from 11-14 05:32 to 06:24; lane 3 and live's own runner at 992)."""
-    takes = []
-    for f in Path(live_dir).glob("*.json"):
-        try:
-            d = json.loads(f.read_text())
-        except (OSError, ValueError):
-            continue
-        takes.append((f.stem, (d.get("live") or {}).get("runner"), d.get("recorded") or "", recorded_window_height(f)))
-    def t(iso):
-        try:
-            return datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
-        except ValueError:
+    at 1079 from 11-14 05:32 to 06:24; lane 3 and live's own runner at 992). The other takes are read only for a take
+    without its own."""
+
+    def __init__(self, live_dir):
+        self.live_dir, self.lanes = Path(live_dir), None
+
+    def get(self, name):
+        take = self.live_dir / f"{name}.json"
+        height = recorded_window_height(take)
+        if height:
+            return height
+        lane, at = take_lane(take)
+        if not lane or at is None:
             return None
-    known = {}
-    for name, lane, at, h in takes:
-        if h and lane and t(at) is not None:
-            known.setdefault(lane, []).append((t(at), h))
-    heights = {}
-    for name, lane, at, h in takes:
-        if not h and lane in known and t(at) is not None:
-            near = min(known[lane], key=lambda k: abs(k[0] - t(at)))
-            h = near[1] if abs(near[0] - t(at)) < 6 * 3600 else None
-        heights[name] = h
-    return heights
+        if self.lanes is None:
+            self.lanes = {}
+            for f in self.live_dir.glob("*.json"):
+                its_lane, its_at = take_lane(f)
+                if its_lane and its_at is not None:
+                    self.lanes.setdefault(its_lane, []).append((its_at, f))
+        near = sorted((t for t in self.lanes.get(lane, []) if abs(t[0] - at) < 6 * 3600), key=lambda t: abs(t[0] - at))
+        return next((h for h in (recorded_window_height(f) for _, f in near) if h), None)
 
 
 # Live's recorder gives Chrome the unrounded target pixel, which Chrome truncates: the click is floor(exact); `at` is
@@ -3576,7 +3590,7 @@ def main():
         print(f"no scenarios with a live recording in {live_dir} (--all runs them anyway)")
         return 1
     score, steps_ok, steps_all = 0, 0, 0
-    heights = {} if args.compare_only else window_heights(live_dir)
+    heights = WindowHeights(live_dir)
     for name in names:
         out = out_dir / f"{name}.json"
         if not (scen_dir / f"{name}.json").exists():
