@@ -809,7 +809,14 @@ impl DrawingEditor {
 
     /// Open a document in Other documents (its latest version listed).
     fn open_other(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
-        self.chooser.other_doc = OtherDoc::open(path).ok();
+        self.chooser.other_doc = match OtherDoc::open(path) {
+            Ok(d) => Some(d),
+            Err(e) => {
+                let message = format!("Could not open {}: {e:#}", path.display());
+                self.doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Error(message)));
+                None
+            }
+        };
         self.chooser.other_graph = false;
         self.ensure_sources(false, cx);
         cx.notify();

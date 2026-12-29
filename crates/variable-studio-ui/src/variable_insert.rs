@@ -1184,10 +1184,12 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             let m = match &ext {
                 // Onshape: Open linked document / Update linked document.
                 Some(e) => {
-                    let (p1, e2) = (e.path.clone(), e.clone());
+                    let (p1, e2, d5) = (e.path.clone(), e.clone(), d.clone());
                     m.item(crate::os_menu::OsMenuItem::new("Open linked document").on_click(move |_, _, cx| {
                         let gpu = cx.global::<crate::gpu::GpuGlobal>().0.clone();
-                        let _ = crate::variable_hooks::open_document_window(p1.clone(), gpu, cx);
+                        if let Err(e) = crate::variable_hooks::open_document_window(p1.clone(), gpu, cx) {
+                            d5.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("{e:#}"))));
+                        }
                     }))
                         .item(crate::os_menu::OsMenuItem::new("Update linked document").on_click(move |_, window, cx| open_at_document(d4.clone(), target, e2.path.clone(), window, cx)))
                 }

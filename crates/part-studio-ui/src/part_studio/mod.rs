@@ -4128,7 +4128,7 @@ impl PartStudioView {
             // Create version…: this document's dialog, or another document opened in its window.
             DialogEvent::CreateVersion(None) => crate::part_studio_hooks::create_version(this.doc.clone(), window, cx),
             DialogEvent::CreateVersion(Some(path)) => {
-                let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
+                this.open_linked_document(path.clone(), cx);
             }
             DialogEvent::PreviewOpacity(v) => {
                 this.ui.preview_opacity = *v;

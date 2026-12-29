@@ -123,6 +123,16 @@ fn with_workspace(path: &std::path::Path, f: impl FnOnce(&Entity<workspace::Work
     }
 }
 
+/// Open `path` and say `message` in its window.
+pub fn open_with_error(path: PathBuf, message: String, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
+    open_document_window(path.clone(), None, gpu, cx)?;
+    with_workspace(&path, move |ws, _, cx| {
+        let doc = ws.read(cx).doc.clone();
+        doc.update(cx, |_, cx| cx.emit(doc_model::DocEvent::Error(message)));
+    }, cx);
+    Ok(())
+}
+
 pub fn open_document_window(path: PathBuf, create_with: Option<noshape_model::Document>, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
     open_document_window_at(path, create_with, None, gpu, cx)
 }
@@ -133,6 +143,10 @@ pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model:
         && h.update(cx, |_, window, _| window.activate_window()).is_ok() {
             return Ok(());
         }
+    // Only a new document is written where no file is (a linked document that is gone isn't).
+    if create_with.is_none() && !path.exists() {
+        anyhow::bail!("{} is no longer in {}", path.file_name().unwrap_or_default().to_string_lossy(), path.parent().unwrap_or(&path).display());
+    }
     noshape_render::perf::milestone("opening document");
     noshape_app_core::display_cache::prefetch(&path, crate::last_viewed::get(&path).tab);
     // The store opens off the UI thread while the window already shows (live2 documentLoad's steps).
@@ -142,7 +156,7 @@ pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model:
         let mut s = match prefetched {
             Some(h) => h.join().map_err(|_| anyhow::anyhow!("the document's reader stopped"))??,
             None if p.exists() => session::Session::open(&p)?,
-            None => return session::Session::create(&p, create_with.unwrap_or_else(crate::units_prefs::new_document)),
+            None => return session::Session::create(&p, create_with.ok_or_else(|| anyhow::anyhow!("the file is gone"))?),
         };
         // On the workspace last viewed (live ws-open-1119), unless it is gone.
         if let Some(b) = crate::last_viewed::get(&p).branch.filter(|b| *b != s.branch) {

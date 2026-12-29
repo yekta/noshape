@@ -215,6 +215,21 @@ pub fn workspace_properties(doc: Entity<DocModel>, window: &mut Window, cx: &mut
     noshape_history_ui::version_properties::open(doc, noshape_history_ui::version_properties::Item::Workspace(branch), window, cx);
 }
 
+/// The closed document `path` into the folder `dir`, and open again; where it was, with the reason, when it can't move.
+pub(crate) fn move_and_reopen(path: &std::path::Path, dir: &std::path::Path, cx: &mut App) {
+    let gpu = cx.global::<crate::gpu::GpuGlobal>().0.clone();
+    let opened = match crate::start_library::move_document(path, dir) {
+        Ok(dest) => {
+            crate::files::replace_recent(path, &dest);
+            crate::files::open_document_window(dest, None, gpu, cx)
+        }
+        Err(e) => crate::files::open_with_error(path.to_path_buf(), format!("Could not move the document: {e:#}"), gpu, cx),
+    };
+    if let Err(e) = opened {
+        crate::start_window::show_with_error(format!("Could not open document: {e:#}"), cx);
+    }
+}
+
 /// ☰ › Move to…: the folder browser; the document closes, moves and reopens.
 pub fn move_to(doc: Entity<DocModel>, window: &mut Window, cx: &mut App) {
     let path = doc.read(cx).session.path.clone();
@@ -235,13 +250,7 @@ pub fn move_to(doc: Entity<DocModel>, window: &mut Window, cx: &mut App) {
                 window.remove_window();
                 cx.spawn(async move |cx| {
                     cx.background_executor().timer(std::time::Duration::from_millis(300)).await;
-                    cx.update(|cx| {
-                        if let Ok(dest) = crate::start_library::move_document(&path, &dir) {
-                            crate::files::replace_recent(&path, &dest);
-                            let gpu = cx.global::<crate::gpu::GpuGlobal>().0.clone();
-                            let _ = crate::files::open_document_window(dest, None, gpu, cx);
-                        }
-                    });
+                    cx.update(|cx| move_and_reopen(&path, &dir, cx));
                 })
                 .detach();
                 true

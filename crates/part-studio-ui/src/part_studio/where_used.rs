@@ -242,8 +242,7 @@ impl PartStudioView {
                             move |menu, _, _| {
                                 let (v, path) = (view.clone(), open.clone());
                                 menu.item(crate::os_menu::OsMenuItem::new("Open in new browser tab").on_click(move |_, _, cx| {
-                                    let gpu = v.read(cx).gpu.clone();
-                                    let _ = crate::part_studio_hooks::open_document_window(path.clone(), gpu, cx);
+                                    v.update(cx, |this, cx| this.open_linked_document(path.clone(), cx));
                                 }))
                             }
                         }),
