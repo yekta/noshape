@@ -2071,7 +2071,7 @@ impl Workspace {
                             menu.item(I::new("Show code").on_click(move |_, w, cx| v7.update(cx, |t, cx| t.show_code(id, w, cx))))
                         } else if kind == "featurestudio" {
                             // Live tab378-menus-types (12-06): a Feature Studio's Where used… after Properties….
-                            menu.item(I::new("Where used…").on_click(move |_, w, cx| v7.update(cx, |t, cx| t.open_where_used(id, w, cx))))
+                            menu.item(I::new("Where used…").on_click(move |_, w, cx| v7.update(cx, |t, cx| t.open_where_used(crate::doc_panels::Used::Tab(id), w, cx))))
                         } else {
                             menu
                         };

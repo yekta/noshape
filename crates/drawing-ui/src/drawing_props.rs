@@ -1056,48 +1056,50 @@ impl DrawingEditor {
         // Assemblies: Explode/Position and Display state (live drawing/1110,
         // 1111, 1115). Child views add "Follow parent" (sections and details
         // always follow); a deleted display state shows an empty pink field.
-        if is_asm && multi.is_none() && let Some(src) = source_tab {
-            if let Some(TabContent::Assembly(asm)) = self.view_document(props.view, cx).and_then(|d| d.tab(src)).map(|t| &t.content) {
-                let is_base = matches!(v.kind, ViewKind::Base { .. });
-                let follows = matches!(v.kind, ViewKind::Section { .. } | ViewKind::AlignedSection { .. } | ViewKind::Detail { .. });
-                let cur_p = props.asm_position;
-                let mut pos_items: Vec<(String, bool, PropsAct)> = Vec::new();
-                for (name, p) in crate::drawing_insert::asm_positions(asm) {
-                    let f: PropsAct = std::rc::Rc::new(move |pr| pr.asm_position = Some(p));
-                    pos_items.push((name, cur_p == Some(p), f));
-                    if !is_base && p == AsmPosition::Default {
-                        let f: PropsAct = std::rc::Rc::new(|pr| pr.asm_position = None);
-                        pos_items.push(("Follow parent".into(), cur_p.is_none(), f));
-                    }
+        if is_asm
+            && multi.is_none()
+            && let Some(src) = source_tab
+            && let Some(TabContent::Assembly(asm)) = self.view_document(props.view, cx).and_then(|d| d.tab(src)).map(|t| &t.content)
+        {
+            let is_base = matches!(v.kind, ViewKind::Base { .. });
+            let follows = matches!(v.kind, ViewKind::Section { .. } | ViewKind::AlignedSection { .. } | ViewKind::Detail { .. });
+            let cur_p = props.asm_position;
+            let mut pos_items: Vec<(String, bool, PropsAct)> = Vec::new();
+            for (name, p) in crate::drawing_insert::asm_positions(asm) {
+                let f: PropsAct = std::rc::Rc::new(move |pr| pr.asm_position = Some(p));
+                pos_items.push((name, cur_p == Some(p), f));
+                if !is_base && p == AsmPosition::Default {
+                    let f: PropsAct = std::rc::Rc::new(|pr| pr.asm_position = None);
+                    pos_items.push(("Follow parent".into(), cur_p.is_none(), f));
                 }
-                let pos_label = match cur_p {
-                    Some(p) => crate::drawing_insert::asm_position_name(asm, p),
-                    None => "Follow parent".into(),
-                };
-                rows.push(row("Explode/Position", select("vp-explode", pos_label, pos_items, !follows)));
-                let cur_d = props.display.clone();
-                let missing = matches!(&cur_d, Some(DisplayChoice::State(n)) if !asm.display_states.iter().any(|d| &d.name == n));
-                let mut ds_items: Vec<(String, bool, PropsAct)> = Vec::new();
-                let f: PropsAct = std::rc::Rc::new(|pr| pr.display = Some(DisplayChoice::ShowAll));
-                ds_items.push(("Show all".into(), cur_d == Some(DisplayChoice::ShowAll), f));
-                if !is_base {
-                    let f: PropsAct = std::rc::Rc::new(|pr| pr.display = None);
-                    ds_items.push(("Follow parent".into(), cur_d.is_none(), f));
-                }
-                for d in &asm.display_states {
-                    let n = d.name.clone();
-                    let f: PropsAct = std::rc::Rc::new(move |pr| pr.display = Some(DisplayChoice::State(n.clone())));
-                    ds_items.push((d.name.clone(), cur_d == Some(DisplayChoice::State(d.name.clone())), f));
-                }
-                let ds_label = match &cur_d {
-                    _ if missing => String::new(),
-                    Some(DisplayChoice::ShowAll) => "Show all".into(),
-                    Some(DisplayChoice::State(n)) => n.clone(),
-                    None => "Follow parent".into(),
-                };
-                let field = select("vp-display", ds_label, ds_items, !follows);
-                rows.push(row("Display state", if missing { div().bg(noshape_ui::wrong(noshape_ui::role::drawing_missing())).child(field).into_any_element() } else { field }));
             }
+            let pos_label = match cur_p {
+                Some(p) => crate::drawing_insert::asm_position_name(asm, p),
+                None => "Follow parent".into(),
+            };
+            rows.push(row("Explode/Position", select("vp-explode", pos_label, pos_items, !follows)));
+            let cur_d = props.display.clone();
+            let missing = matches!(&cur_d, Some(DisplayChoice::State(n)) if !asm.display_states.iter().any(|d| &d.name == n));
+            let mut ds_items: Vec<(String, bool, PropsAct)> = Vec::new();
+            let f: PropsAct = std::rc::Rc::new(|pr| pr.display = Some(DisplayChoice::ShowAll));
+            ds_items.push(("Show all".into(), cur_d == Some(DisplayChoice::ShowAll), f));
+            if !is_base {
+                let f: PropsAct = std::rc::Rc::new(|pr| pr.display = None);
+                ds_items.push(("Follow parent".into(), cur_d.is_none(), f));
+            }
+            for d in &asm.display_states {
+                let n = d.name.clone();
+                let f: PropsAct = std::rc::Rc::new(move |pr| pr.display = Some(DisplayChoice::State(n.clone())));
+                ds_items.push((d.name.clone(), cur_d == Some(DisplayChoice::State(d.name.clone())), f));
+            }
+            let ds_label = match &cur_d {
+                _ if missing => String::new(),
+                Some(DisplayChoice::ShowAll) => "Show all".into(),
+                Some(DisplayChoice::State(n)) => n.clone(),
+                None => "Follow parent".into(),
+            };
+            let field = select("vp-display", ds_label, ds_items, !follows);
+            rows.push(row("Display state", if missing { div().bg(noshape_ui::wrong(noshape_ui::role::drawing_missing())).child(field).into_any_element() } else { field }));
         }
         // Scale: one combo ("1:1 (Sheet)" / "(Parent)" or a scale): type N:N
         // or N/N, or pick one from its menu.

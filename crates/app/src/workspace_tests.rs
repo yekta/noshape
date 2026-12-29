@@ -1057,7 +1057,10 @@ fn where_used_of_a_linked_assembly_lists_its_tabs_here(cx: &mut TestAppContext) 
     cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(top, window, cx))).unwrap();
     draw(cx, w);
     let view = ws.read_with(cx, |ws, _| ws.active_assembly()).expect("Top is open");
-    let of = view.read_with(cx, |v, cx| crate::derived::ExternalRef::parse(v.assembly(cx).unwrap().instances[0].source.external_key().unwrap()).unwrap());
+    let of = ws.read_with(cx, |ws, cx| {
+        let noshape_model::TabContent::Assembly(a) = &ws.doc.read(cx).session.doc.tab(top).unwrap().content else { panic!("Top is an assembly") };
+        crate::derived::ExternalRef::parse(a.instances[0].source.external_key().unwrap()).unwrap()
+    });
     view.update(cx, |_, cx| cx.emit(crate::assembly_view::AssemblyViewEvent::WhereUsedLinked(of, "Frame".into())));
     cx.run_until_parked();
     draw(cx, w);
