@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 21:15 UTC)
+# design: current state (2026-12-29 22:05 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -29,7 +29,7 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Green and pictures good: land at once without asking; then the sha, pictures, one release-note sentence, and /root/design-scratch/one/tiny-list.md
   (click targets under 20 px) to the lead; tell qa that a fast export's replay shows the green banner. Wanted on main by 02:30 UTC.
 - look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that dialogs end 12 px above the strip.
-- Spark's order by the lead: 3655484, 3896031, its pictures, qa's 3469303, 3690884 (section 5), look's build, 3082261.
+- Spark's order by the lead (21:09): look's tab strip, 3655484, 3896031, their pictures, qa's runs, 3690884 (section 5) later, 3082261.
 
 ## 5. The third change: agent/design-third (worktree design-even), last commit c6739d9bf8
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
@@ -46,13 +46,17 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
   (shots38), then the optimised app. 3173515 aud38.sh, New against Classic by turns, five rounds or more, processor time (step 5, 14; aud38.out).
 
-## 6. The next branch: agent/design-lit (worktree design-next), last commit 91470dd958, lands after the third change as its own change
+## 6. The next branch: agent/design-lit (worktree design-next), last commit a4a3922500, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
   crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
 - When it lands tell look (79032dce): look then lights its own rows and links with `fold_title`, `word_button`, `link_words`.
 - IMPORT-DIALOG-CHECKBOXES-HIGH: check boxes centred on their first line (`check_lines`), every dialog with such rows; tick when landed.
 - From reading compare, hole callout, print and PDF: compare's names, fields and lit rows on the list's lines (`compare_side`, `lined_row`), the PDF
   list's page frame rounded (`viewer_page`). Look at them once in New on this branch's app (pics38 shows the state before).
+- Click targets under 20 px (lead's ruling 21:09, points 1-6): done in a4a3922500, New only: a reference's whole row ticks it (Reference manager, rows
+  48 high), split arrows 20 wide (split tools 2 px wider), thin scroll bar in Sheet metal and Standard content, the red error sign 20 px; `quiet_arrow`,
+  `quiet_sign`, `picture_row` in crates/ui. The size test refuses a drawn click target under 20 px, exceptions by name (`MAY_BE_TINY` in ruler.rs).
+- Pictures: 2945982 also builds nib/noshape-lit now; then queue pics37.sh (mk37.py, nib/shots37: lit-*, tiny-*, std-x, std-low).
 - Not compiled yet: Mac clippy m2lit.sh (/tmp/design-m2lit.log), spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
 
 - agent/design-noclassic 08bd40622f: never before New is the default.
