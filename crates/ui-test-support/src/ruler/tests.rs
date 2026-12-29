@@ -81,8 +81,10 @@ fn a_text_too_close_to_its_cards_side_is_a_fault_also_in_a_tab() {
     };
     // (Ten letters of a test's 7.2 px; the app's are about 6.)
     let name = |left: f32| text("Horizontal", [left, 46., 72., 16.]);
+    let wide = |left: f32| text("Components", [left, 46., 72., 16.]);
     assert_eq!(edges(vec![tab(8.), name(10.)]), 0, "in the middle of its tab the real letters have room");
-    assert_eq!(edges(vec![tab(4.), name(6.)]), 1, "a tab too close to the side");
+    assert_eq!(edges(vec![tab(4.), wide(6.)]), 1, "wide letters in a tab near the side");
+    assert_eq!(edges(vec![tab(2.), name(4.)]), 1, "a tab too close to the side");
     assert_eq!(edges(vec![tab(8.), name(8.5)]), 1, "not in the middle of its tab");
     assert_eq!(edges(vec![name(10.)]), 1, "a bare text");
     assert_eq!(edges(vec![PaintedItem::Quad(shape(1, [2., 40., 296., 32.], 6.))]), 1, "a field");
