@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 12-29: variables made while a sketch is open
+
+- [x] (lands with this fix) P0 **VAR-ABOVE-SKETCH (psui)** (side: ours, since the table's add row came in v0.4.1; a user, 12-29) a variable added in the Variable table while a sketch or a feature was being edited went to the
+  rollback bar, so to the very end of the list, and had no value: with a feature open the model is only computed up to it. "New variable…" from a field had the right place. Now each goes
+  right above the edited feature in the order made, has its value at once and can be used there; with nothing open it goes to the bar as before. Also: a row deleted or moved in the table
+  under an open dialog left the edit pointing at another feature, which ✓ then overwrote; Undo of a table edit closed the dialog (it is now one Undo step of the open edit).
+  `variable_create` takes `before`. Tests: part_studio/table_in_edit_tests.rs, `a_variable_goes_right_above_the_feature_named` (ops).
+- [ ] P3 **VAR-RENAMED-UNDER-DRAFT (psui)** (side: ours; live not looked at) a variable renamed in the table while the open, not yet accepted sketch or dialog uses it: the accepted
+  features follow the new name, the draft keeps `#old`.
+
 ## qa 12-29: slower in 0.4.122, accepted for the release
 
 - [x] (lands with this fix; on vibe2 in turns 1.38 to 1.56 s, v0.4.120 1.46 to 1.54, v0.4.122 1.65 to 2.01: a pick whose edge is gone compared every name of every body by lists made anew) P2 **CHAMFER-54-SLOWER (core, 0.4.123)** (side: ours; qa 12-29, the shipped Linux CLIs in turns, 7 turns, alone on vibe2, processor time) one Chamfer, feature 54 of a private
