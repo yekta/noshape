@@ -11,7 +11,7 @@ use crate::naming::Name;
 use crate::params::{ParamValue, ParamValues};
 use crate::reference::{BodyId, Reference, Role, Source};
 use crate::regen::eval::{EvalCtx, FResult, NamedShape, Profile, err, kernel_plane, sweep_names};
-use glam::{DVec2, DVec3};
+use glam::{DQuat, DVec2, DVec3};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
 use std::collections::BTreeMap;
@@ -87,42 +87,32 @@ pub fn only_touches_itself(profile: &Shape, sweep: impl FnOnce(&Shape) -> k::Res
     smaller().and_then(|s| sweep(&s)).is_ok_and(|r| r.shape.count(ShapeType::Solid) > 0 && r.shape.is_valid() && !r.shape.self_intersects())
 }
 
-/// Whether sweeping `profile` (scaled up to `scale` along the way) along `path` could make a solid that meets itself,
-/// on samples: only if the path bends tighter than the profile reaches from it, or comes back within twice that reach
-/// of itself further along. When neither, OCCT's self-intersection check (seconds on a helix of many turns:
-/// c2-helical-sweep's 8 turns 6.9 s, live's whole sweep 28 ms) can't find anything and is skipped.
-pub fn may_self_intersect(profile: &Shape, path: &Shape, tool: &Shape, scale: f64) -> bool {
-    // (point, unit tangent, arc length from the path's start) along each edge, dense enough for the turns and the reach.
-    let samples = |e: &Shape, n: usize| -> Option<Vec<(DVec3, DVec3)>> {
-        let i = e.edge_info().ok()?;
-        (0..=n)
-            .map(|k| {
-                let t = i.first_param + (i.last_param - i.first_param) * k as f64 / n as f64;
-                Some((e.point_at(t).ok()?, e.tangent_at(t).ok()?.normalize_or_zero()))
-            })
-            .collect()
-    };
+/// (Point, unit tangent) at `n + 1` even parameters along an edge.
+fn edge_samples(e: &Shape, n: usize) -> Option<Vec<(DVec3, DVec3)>> {
+    let i = e.edge_info().ok()?;
+    (0..=n)
+        .map(|k| {
+            let t = i.first_param + (i.last_param - i.first_param) * k as f64 / n as f64;
+            Some((e.point_at(t).ok()?, e.tangent_at(t).ok()?.normalize_or_zero()))
+        })
+        .collect()
+}
+
+/// (Point, unit tangent, arc length from the path's start) along a smooth path, dense enough for its turns and for a
+/// profile of `size`; `None` where its edges don't make one chain or meet at a corner.
+fn path_samples(path: &Shape, size: f64) -> Option<Vec<(DVec3, DVec3, f64)>> {
     let turning = |s: &[(DVec3, DVec3)]| s.windows(2).map(|w| w[0].1.angle_between(w[1].1)).sum::<f64>();
-    let Some(fine) = profile.edges().iter().map(|e| samples(e, 32)).collect::<Option<Vec<_>>>() else { return true };
-    // (Every other sample; the most a point between two of them can be beyond them: twice the farthest the sample
-    // between lies off the middle of their chord. The chord itself read a 0.001 in wire's reach as 1.4 times its
-    // radius: c2-loft-guide-curves-driven-pattern's Sweep 1 ran OCCT's check, 1.2 s.)
-    let gap = fine.iter().flat_map(|s| s.windows(3).step_by(2).map(|w| 2.0 * w[1].0.distance((w[0].0 + w[2].0) / 2.0))).fold(0.0, f64::max);
-    let edge_pts: Vec<Vec<DVec3>> = fine.into_iter().map(|s| s.into_iter().step_by(2).map(|(p, _)| p).collect()).collect();
-    let pts: Vec<DVec3> = edge_pts.iter().flatten().copied().collect();
-    let centre = pts.iter().copied().sum::<DVec3>() / pts.len().max(1) as f64;
-    let size = pts.iter().map(|p| p.distance(centre)).fold(0.0, f64::max);
     // The path's edges end to end, each sampled the way the path runs (in the edges' own order, samples of edges
     // apart came next to each other: cf-snap-hook's Sweep 1 read a 117 mm step and checked a clear sweep, 77 ms).
-    let Some(chain) = path_in_order(path) else { return true };
+    let chain = path_in_order(path)?;
     let mut path_pts: Vec<(DVec3, DVec3, f64)> = Vec::new();
     let mut arc = 0.0;
     for (e, reversed) in &chain {
-        let Some(coarse) = samples(e, 64) else { return true };
+        let coarse = edge_samples(e, 64)?;
         // (Steps no longer than a quarter of the profile's size: that 0.001 in wire's steps were its radius.)
         let length: f64 = coarse.windows(2).map(|w| w[0].0.distance(w[1].0)).sum();
         let n = ((turning(&coarse) / 0.05).ceil() as usize + 64).max((length / (0.25 * size).max(1e-12)).ceil() as usize).min(20_000);
-        let Some(mut s) = samples(e, n) else { return true };
+        let mut s = edge_samples(e, n)?;
         if *reversed {
             s.reverse();
             s.iter_mut().for_each(|x| x.1 = -x.1);
@@ -131,7 +121,7 @@ pub fn may_self_intersect(profile: &Shape, path: &Shape, tool: &Shape, scale: f6
         if let (Some(last), Some(first)) = (path_pts.last(), s.first())
             && last.1.angle_between(first.1) > 1e-3
         {
-            return true;
+            return None;
         }
         for (k, (p, t)) in s.iter().enumerate() {
             if k > 0 || !path_pts.is_empty() {
@@ -143,6 +133,53 @@ pub fn may_self_intersect(profile: &Shape, path: &Shape, tool: &Shape, scale: f6
             path_pts.push((*p, *t, arc));
         }
     }
+    Some(path_pts)
+}
+
+/// Whether a profile scaled along the way (to `scale` at the path's end) and swept square to the path folds back on
+/// itself round a bend: a point of it that reaches further towards the bend's centre than the bend's radius runs
+/// backwards there. OCCT's self-intersection check misses it (a Ø6 circle round an R2 bend at scale 0.9).
+fn scaled_sweep_folds(profile: &Shape, path: &Shape, scale: f64) -> bool {
+    let Some(edges) = profile.edges().iter().map(|e| edge_samples(e, 32)).collect::<Option<Vec<_>>>() else { return false };
+    let pts: Vec<DVec3> = edges.into_iter().flatten().map(|(p, _)| p).collect();
+    let centre = pts.iter().copied().sum::<DVec3>() / pts.len().max(1) as f64;
+    let size = pts.iter().map(|p| p.distance(centre)).fold(0.0, f64::max);
+    let Some(mut path_pts) = path_samples(path, size) else { return false };
+    let Some(total) = path_pts.last().map(|l| l.2).filter(|t| *t > 0.0) else { return false };
+    let square = |at: &(DVec3, DVec3, f64)| pts.iter().all(|p| (*p - at.0).dot(at.1).abs() <= 1e-3 * size);
+    if !square(&path_pts[0]) {
+        path_pts = path_pts.into_iter().rev().map(|(p, t, s)| (p, -t, total - s)).collect();
+        if !square(&path_pts[0]) {
+            return false;
+        }
+    }
+    let mut arms: Vec<DVec3> = pts.iter().map(|p| *p - path_pts[0].0).collect();
+    path_pts.windows(2).any(|w| {
+        let turn = DQuat::from_rotation_arc(w[0].1, w[1].1);
+        let step = w[0].0.distance(w[1].0);
+        let to_centre = w[1].1 - w[0].1;
+        let at = 1.0 + (scale - 1.0) * w[0].2 / total;
+        let folds = arms.iter().any(|a| at * a.dot(to_centre) > 1.01 * step);
+        arms.iter_mut().for_each(|a| *a = turn * *a);
+        folds
+    })
+}
+
+/// Whether sweeping `profile` (scaled up to `scale` along the way) along `path` could make a solid that meets itself,
+/// on samples: only if the path bends tighter than the profile reaches from it, or comes back within twice that reach
+/// of itself further along. When neither, OCCT's self-intersection check (seconds on a helix of many turns:
+/// c2-helical-sweep's 8 turns 6.9 s, live's whole sweep 28 ms) can't find anything and is skipped.
+pub fn may_self_intersect(profile: &Shape, path: &Shape, tool: &Shape, scale: f64) -> bool {
+    let Some(fine) = profile.edges().iter().map(|e| edge_samples(e, 32)).collect::<Option<Vec<_>>>() else { return true };
+    // (Every other sample; the most a point between two of them can be beyond them: twice the farthest the sample
+    // between lies off the middle of their chord. The chord itself read a 0.001 in wire's reach as 1.4 times its
+    // radius: c2-loft-guide-curves-driven-pattern's Sweep 1 ran OCCT's check, 1.2 s.)
+    let gap = fine.iter().flat_map(|s| s.windows(3).step_by(2).map(|w| 2.0 * w[1].0.distance((w[0].0 + w[2].0) / 2.0))).fold(0.0, f64::max);
+    let edge_pts: Vec<Vec<DVec3>> = fine.into_iter().map(|s| s.into_iter().step_by(2).map(|(p, _)| p).collect()).collect();
+    let pts: Vec<DVec3> = edge_pts.iter().flatten().copied().collect();
+    let centre = pts.iter().copied().sum::<DVec3>() / pts.len().max(1) as f64;
+    let size = pts.iter().map(|p| p.distance(centre)).fold(0.0, f64::max);
+    let Some(path_pts) = path_samples(path, size) else { return true };
     if path_pts.len() < 2 || pts.is_empty() {
         return true;
     }
@@ -900,7 +937,9 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         // too.) Both are built piece by piece.
         // (Not one that only touches itself, as a disc as wide as the slot it goes round.)
         let touches = || only_touches_itself(&p.shape, |s| sweep(s, Some(&p.frame), &mitred));
-        let res = if !valid || may_self_intersect(&p.shape, &path, &res.shape, opts.scale_end) && res.shape.self_intersects() && !touches() {
+        let only_scaled = opts.scale_end != 1.0 && opts.twist == 0.0 && !keep && lock_dir.is_none() && lock_faces.is_none();
+        let folds = only_scaled && scaled_sweep_folds(&p.shape, &path_of(&p.shape, Some(&p.frame)), opts.scale_end);
+        let res = if !valid || folds || may_self_intersect(&p.shape, &path, &res.shape, opts.scale_end) && res.shape.self_intersects() && !touches() {
             match valid.then(|| pieces().or_else(through)).flatten() {
                 Some(r) => r,
                 None => {

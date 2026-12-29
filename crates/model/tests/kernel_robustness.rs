@@ -739,6 +739,34 @@ fn a_sweep_round_too_tight_a_bend_draws_its_body_red() {
     assert!(s.error_mesh.as_ref().is_some_and(|m| !m.face_ranges.is_empty()), "no failed body");
 }
 
+/// A circle scaled along a line and round an R2 bend: refused where it is still larger than the bend there (a Ø6 circle
+/// at scale 0.9: 2.73 mm), built where it isn't (at 0.5: 1.64 mm) and where it lies on the bend's outer side. Volumes:
+/// the circle's area times its centre's way.
+#[test]
+fn a_scaled_sweep_folding_back_round_a_tight_bend_is_refused() {
+    for (scale, x, want) in [(0.9, 0.0, None), (0.5, 0.0, Some(546.616)), (0.9, -3.0, Some(945.153))] {
+        let mut t = T::new();
+        let mut prof = noshape_sketch::Sketch::new();
+        prof.add_circle(DVec2::new(x * 1e-3, 0.0), 0.003);
+        let pf = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: prof, ..Default::default() })))]);
+        let mut path = noshape_sketch::Sketch::new();
+        let ids = [path.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.0, 0.03)), path.add_arc(DVec2::new(0.002, 0.03), DVec2::new(0.002, 0.032), DVec2::new(0.0, 0.03))];
+        let pp = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: path, ..Default::default() })))]);
+        let r = t.regen();
+        let key = r.display.sketches.iter().find(|x| x.feature == pf).unwrap().regions[0].key.clone();
+        let along = ids.map(|i| Reference::SketchEntity { sketch: pp, entity: i.0 }).to_vec();
+        let sw = t.add("sweep", &[("profiles", q(vec![Reference::SketchRegion { sketch: pf, key }])), ("path", q(along)), ("hasScale", ParamValue::Bool(true)), ("scaleFactor", e(&scale.to_string()))]);
+        let r = t.regen();
+        let s = r.display.features.iter().find(|s| s.id == sw).unwrap();
+        let Some(want) = want else {
+            assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Could not create valid swept body, check input.")));
+            continue;
+        };
+        assert_eq!(s.status, FeatureStatus::Ok, "{scale} {x}: {:?}", s.message);
+        assert!((volume(&r) - want).abs() < 0.01, "{scale} {x}: {}", volume(&r));
+    }
+}
+
 /// A spline's two handle tips are marked in its sketch's display (drawn as Onshape's handle: hollow at rest, a 14 px
 /// disc lit; render offscreen::a_handle_tip_is_drawn_as_lives_in_each_state), its other points aren't.
 #[test]

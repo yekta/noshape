@@ -792,9 +792,10 @@ Side: not looked at yet unless the row says so. The step and both values are the
   the ribs of its two sides overlap. Coded 12-28 (`sweep_through_itself`: each line's and arc's piece, fused; DECISIONS 12-28).
   Live, one take each (hm1228-sweepend-w8 and -w12, 12-28), a Ø1.2 circle along the top outline of a wall: the whole outline is refused in
   the same words at 0.8 mm (Add and New) and at 1.2 mm, one end's half circle alone at R0.4 too; at R0.6 it builds, 2.132 mm³.
-- [ ] P1 **SWEEP-SCALED-TIGHT-BEND (core)** (found 12-28 by a test, the same in v0.4.120): a Ø6 circle swept 30 mm straight and round an R2
-  quarter bend with Scale 0.9 comes out Ok, 846.47 mm³, though it folds through itself on the bend's inside (at scale 0.5 too, 546.62 mm³);
-  unscaled, twisted or locked it is refused. OCCT's self-intersection check misses it. To ask live: refused, or built?
+- [x] (lands with this fix: refused where a point of the profile reaches further into the bend than its radius) P1 **SWEEP-SCALED-TIGHT-BEND (core)**
+  (found 12-28 by a test, the same in v0.4.120): a Ø6 circle swept 30 mm straight and round an R2 quarter bend with Scale 0.9 came out Ok,
+  846.47 mm³, though it folds through itself on the bend's inside; unscaled, twisted or locked it is refused. OCCT's self-intersection check
+  misses it. (At scale 0.5 the 546.62 mm³ are right: the circle is down to 1.64 mm where the bend starts.) Live refuses every unscaled one; scaled is asked.
 
 ## lead 12-28: texts copied from Onshape
 
