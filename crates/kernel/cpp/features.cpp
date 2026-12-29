@@ -10297,6 +10297,9 @@ static double other_scale()
   return working_scale() / 10;
 }
 
+// How far a loose round's faces may be from closing, of the volume it changes, for it to stay as built.
+static constexpr double LOOSE_ROUND_CLOSES = 3e-3;
+
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
                    const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})
 {
@@ -10369,8 +10372,19 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   const auto result = [&](const std::pair<TopoDS_Shape, HHist>& b) { return make_result({input}, b.first, b.second.get()); };
   if (!loose)
     return result(blend_at(checked ? working_scale() : 1.0, input, checked, size, what, make, checked && as_is_failed, hopeless));
-  // (NOSHAPE_BLEND_DEBUG=1 prints a line wherever a round is built again here.)
-  if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+  const bool    debug = std::getenv("NOSHAPE_BLEND_DEBUG") != nullptr;
+  const auto    all   = std::numeric_limits<size_t>::max();
+  const OcShape was(input), old(loose->first);
+  const auto    about = volume_change_within(was, old, 0, all);
+  // (Loose by its tolerance only, its faces close: nothing to build again for, motor-mount-jack's 1 mm rims.)
+  const auto closes = [&](int fine) { return closing_error(was, old, fine) <= LOOSE_ROUND_CLOSES * std::abs(about[0]); };
+  if (!about.empty() && (closes(1) || closes(4)))
+  {
+    if (debug)
+      std::fprintf(stderr, "loose %s closes: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
+    return result(*loose);
+  }
+  if (debug)
     std::fprintf(stderr, "loose %s built again: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
   // (Tight with more faces at the working scale: the other scale's has them too, a user's dock's 0.5 mm round.)
   const RetryWork bound(loose_work);
@@ -10380,22 +10394,21 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     b = tight_blend_at(other_scale(), input, size, what, make, hopeless, loose->first);
   if (!b)
   {
-    if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+    if (debug)
       std::fprintf(stderr, "loose %s kept: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
     return result(*loose);
   }
   // (The same volume: the loose one stays, a document's references hold.)
   // (By the faces they don't share, quick measures first: three whole parts' volumes took half of motor-mount-jack's
   // 0.1 s. Both quick ones alike: a loose corner's folded face counts in both, or its round looks unchanged.)
-  const OcShape was(input), old(loose->first), now(b->first);
-  const auto    all   = std::numeric_limits<size_t>::max();
-  const auto    about = volume_change_within(was, old, 0, all), moved = volume_change_within(old, now, 0, all);
+  const OcShape now(b->first);
+  const auto    moved = volume_change_within(old, now, 0, all);
   if (!about.empty() && !moved.empty() && std::abs(moved[0]) - moved[1] > 1e-4 * (std::abs(about[0]) + about[1]))
     return result(*b);
   const double apart = std::abs(volume_change(old, now));
   const bool   told  = !about.empty() && std::abs(apart - 1e-4 * std::abs(about[0])) > 1e-3 * about[1];
   const double kept  = std::abs(told ? about[0] : volume_change(was, old));
-  if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+  if (debug)
     std::fprintf(stderr, "loose %s: %.6g mm3 apart, the round %.6g mm3 (quick %.6g)\n", what, apart * 1e9, kept * 1e9, about.empty() ? 0.0 : about[0] * 1e9);
   return result(apart > 1e-4 * kept ? *b : *loose);
 }
