@@ -1095,6 +1095,72 @@ fn undo_stack_rebuilt_from_history() {
     assert_eq!(UndoStack::from_history(&doc, main, 1).unwrap().undo_len(), 1);
 }
 
+/// A value that came in after its edit was stored is undone and redone with it, a step of its own once something else was
+/// edited, and leaves Redo as it is; a reopened document's stack agrees.
+#[test]
+fn a_late_change_joins_its_step_and_keeps_redo() {
+    let dir = TempDir::new();
+    let (mut doc, main) = new_doc(&dir);
+    let mut undo = UndoStack::new(main);
+    let read = |doc: &Document, name: &str| doc.read(doc.head(main).unwrap(), name).unwrap().map(|b| String::from_utf8(b.to_vec()).unwrap());
+    let plain = |_: &str, _: Option<&[u8]>, _: Option<&[u8]>, theirs: Option<&[u8]>| theirs.map(<[u8]>::to_vec);
+    let late = |_: &str, _: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>| Some([ours.unwrap(), b"+", theirs.unwrap()].concat());
+    undo.commit(&mut doc, &[set("tab/a", b"0")], "Edit 0").unwrap();
+    let step = undo.commit(&mut doc, &[set("tab/a", b"1")], "Edit 1").unwrap();
+    undo.commit(&mut doc, &[set("tab/a", b"2")], "Edit 2").unwrap();
+    undo.undo(&mut doc).unwrap();
+    assert!(undo.holds(step));
+    undo.commit_late(&mut doc, &[set("tab/a", b"1b")], "Edit 1", Some(step)).unwrap();
+    let mut stacks = [undo, UndoStack::from_history(&doc, main, 100).unwrap()];
+    for undo in &stacks {
+        assert_eq!((undo.undo_len(), undo.redo_len(), undo.redo_description()), (2, 1, Some("Edit 2")));
+    }
+    let undo = &mut stacks[1];
+    undo.redo_in_merging(&mut doc, &|_| true, &|_, v| v, &plain, &late).unwrap();
+    assert_eq!(read(&doc, "tab/a").as_deref(), Some("1b+2"), "redone with the late value");
+    let mut undo = UndoStack::from_history(&doc, main, 100).unwrap();
+    undo.undo(&mut doc).unwrap();
+    assert_eq!(read(&doc, "tab/a").as_deref(), Some("1b"));
+    undo.undo(&mut doc).unwrap();
+    assert_eq!(read(&doc, "tab/a").as_deref(), Some("0"), "one Undo for the edit and its late value");
+    assert!(!undo.holds(step));
+
+    let step = undo.commit(&mut doc, &[set("tab/a", b"3")], "Edit 3").unwrap();
+    undo.commit(&mut doc, &[set("tab/a", b"4")], "Edit 4").unwrap();
+    undo.commit_late(&mut doc, &[set("tab/a", b"4b")], "Edit 3", Some(step)).unwrap();
+    for undo in [&undo, &UndoStack::from_history(&doc, main, 100).unwrap()] {
+        assert_eq!((undo.undo_len(), undo.undo_description()), (4, Some("Edit 3")));
+        assert!(undo.holds(step));
+    }
+    undo.undo(&mut doc).unwrap();
+    assert_eq!(read(&doc, "tab/a").as_deref(), Some("4"));
+}
+
+/// An edit and the rest of it that came in right after are one history row; one with another edit, a version or a
+/// workspace in between has its own.
+#[test]
+fn a_late_change_shows_in_its_edits_history_row() {
+    let dir = TempDir::new();
+    let (mut doc, main) = new_doc(&dir);
+    let mut undo = UndoStack::new(main);
+    let rows = |doc: &Document| -> Vec<String> { doc.history(main).unwrap().into_iter().take(3).map(|m| m.description).collect() };
+    let first = undo.commit(&mut doc, &[set("tab/a", b"0")], "Edit 0").unwrap();
+    let step = undo.commit(&mut doc, &[set("tab/a", b"1")], "Insert 1").unwrap();
+    let late = undo.commit_late(&mut doc, &[set("tab/a", b"1b")], "Edit 1", Some(step)).unwrap();
+    assert_eq!(rows(&doc)[..2], ["Insert 1", "Edit 0"]);
+    let row = doc.history_from(late, Some(1)).unwrap().remove(0);
+    assert_eq!((row.id, row.parents, row.created), (late, vec![first], doc.microversion(step).unwrap().created));
+    assert_eq!(doc.graph().unwrap().microversions.iter().filter(|m| m.id == step || m.id == late).count(), 1);
+    assert_eq!(doc.history_from(step, Some(1)).unwrap()[0].id, step, "asked for by its id it's still there");
+    doc.create_version(step, "V1", "").unwrap();
+    assert_eq!(rows(&doc), ["Edit 1", "Insert 1", "Edit 0"]);
+
+    let step = undo.commit(&mut doc, &[set("tab/a", b"2")], "Edit 2").unwrap();
+    undo.commit(&mut doc, &[set("tab/a", b"3")], "Edit 3").unwrap();
+    undo.commit_late(&mut doc, &[set("tab/a", b"3b")], "Edit 2 late", Some(step)).unwrap();
+    assert_eq!(rows(&doc), ["Edit 2 late", "Edit 3", "Edit 2"]);
+}
+
 /// Onshape undo is per tab: Ctrl+Z in a tab reverts that tab's newest
 /// edit only; deleting a tab can't be undone, but earlier edits of other
 /// tabs still can; restoring a change from history brings the tab back.
