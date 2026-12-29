@@ -12,12 +12,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## core 12-28: Offset of splines, conics and ellipses in a sketch: what 0.4.122's fix leaves
 
-- [ ] P2 **OFFSET-CROSSING-SPLINE-8MM-SLOW (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version) an open spline that crosses itself, (0, 0) (25, 18) (15, 30)
+- [x] (core 12-29: no slow edit) P2 **OFFSET-CROSSING-SPLINE-8MM-SLOW (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version) an open spline that crosses itself, (0, 0) (25, 18) (15, 30)
   (5, 18) (30, 0) mm, is offset by 5 mm to the outside and the distance changed to 8 mm: right now (6 pieces), but the regeneration takes 20.0 s. v0.4.120 took 4.3 s and put one
   copy up to 2.9 mm off. The same spline made at 0.5, 2 or 5 mm and changed from 0.5 or 2 mm is quick and within 0.01 mm. File: /root/keep/qa/crossing-spline-5mm-side1.noshape (this machine).
 - [ ] P2 **OFFSET-CROSSING-SPLINE-OTHER-SIDE-REFUSED (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version; live not looked at) the same open spline offset to the
   other side is right at 0.5 to 8 mm and refused at 12, 15, 18 and 20 mm: "Offset failed. Nothing of the curve is left at this distance." No copy comes out and the sketch stays as
   it was. v0.4.120 made one at all four, up to 0.08 mm (12 and 15), 0.6 mm (18) and 4.0 mm (20) off the distance; those saved copies open unchanged in 0.4.122.
+  Not Noshape: qa's file changed from 5 to 8 mm takes 0.02 s (release CLI on a Mac: 0.4.122's offset code, and this one). The 20 s is the check script's own: its clock stops after it has compared
+  each copy with the curve, about 3 s a copy (17.0 s for the 6 copies alone, 3.5 s for one). In the app the step takes 1.2 s, v0.4.120 1.4 s (qa's crosstime.txt).
 - [ ] P0 **SKETCH-OFFSET-MIXED-CORNER (core)** (known difference in 0.4.122, in v0.4.120 too; core's next, for 0.4.123) a spline, a Bezier or a part of an ellipse offset
   together with a line or an arc: after a new distance the copy is wrong, or the original moves, and the sketch says it is fine. Made with any distance the offset
   is right. Of 198 edits 145 are wrong (v0.4.120: 176 of 201). Shapes in mm; "f" is the other side; the edits are 1.5, 0.5 and 1 times a distance of 2, 8 or 25.
@@ -46,7 +48,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   One edit is worse and accepted (lead 12-29): the ellipse 0.06 mm across, by 0.00002 mm.
 - [ ] P3 **SKETCH-OFFSET-TINY (core)** (side: ours) shapes 0.06 to 0.12 mm across (an S spline, a closed spline, an ellipse, a line and a spline at 60 degrees, all 0.002 times
   their usual size) offset by 0.001 to 0.015 mm: the copy is up to 0.00006 mm off, the line and spline at 0.001 mm up to 0.00035. The fit's 0.000075 mm has to be finer at tiny distances.
-- [ ] P3 **SKETCH-OFFSET-LITTLE-LEFT (core)** (qa 12-29; side: ours, live can't draw these curves: "Could not create spline through selected points.", ofsxbez) splines that cross
+- [x] (closed by the lead 12-29: right to refuse; reopen if a live take builds one of these distances) P3 **SKETCH-OFFSET-LITTLE-LEFT (core)** (qa 12-29; side: ours, live can't draw these curves: "Could not create spline through selected points.", ofsxbez) splines that cross
   themselves, at distances past their tightest bend. Checked place by place against the exact curves:
   - Right to refuse, but the words can be plainer. The spline (0, 0) (25, 18) (15, 30) (5, 18) (30, 0) to the side away from the default, at 12, 15, 18 and 20 mm: "Nothing of the curve is
     left at this distance." Its tightest radius there is 6.29 mm and something is left up to 11 mm; at 12, 15, 18 and 20 every place of the offset is nearer to the curve than the distance, at most
@@ -54,6 +56,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   - The spline (35.85, 4.3) (11.19, 41.35) (5.51, 19.04) (41.74, 39.35) (9.6, 15.5) (19.12, 25.37) (14.98, 30.37) at 18 mm: v0.4.120 crashed on either side, now both are made. A new distance of 21.6 mm
     is refused, rightly (nothing is left past 20 mm), but with "Sketch could not be solved.": say that nothing is left.
   - Fixed with SKETCH-OFFSET-MIXED-CORNER: the Bezier (28.59, 27.7) (10.41, 2.97) (22.78, 38.69) (27.68, 43.98) at 8 mm and a closed figure eight at 18 mm were refused though 4 and 149 mm are left.
+- [ ] P3 **SKETCH-OFFSET-LITTLE-LEFT-WORDS (core)** (side: ours) the words of those refusals: say that nothing is left farther than about 11 mm; a new distance (21.6 mm) with nothing left says
+  "Sketch could not be solved.", not that nothing is left.
 - [x] (lands with this fix, for 0.4.123; where the two never meet the corner keeps its arc, live refuses) P1 **SKETCH-OFFSET-ARC-CORNER-SHARP (core)** (side: ours; v0.4.120 and 0.4.122 do it too; hm1228-sk-ofscore-ef s160 and s234, ofscorner, ofstwospl) An outer corner with an arc, or between two splines, gets an arc round the corner in ours; live has none: both copies run on, an arc along its own circle, until they meet, as a line's and a spline's do in ours now. Mm, offset 5: line (-19.8263, -19.964) (20.1017, -19.964) and the arc from there to (21.6366, -2.8332) about (2.7537, -9.7755): the corner is (22.76, -24.964), the arc's copy R 25.1186. Line (70.2181, -19.964) (110.1461, -19.964) and the arc to (96.3483, -10.2145) about (92.7981, -29.8771): (117.2907, -24.964), R 24.9806. Two splines: the copies meet 5.536 from the corner at 3 mm. Not known: what live does where the two never meet.
 - [ ] P3 **SKETCH-OFFSET-CONSTRAINT-COUNT (core)** (side: ours; the same takes) The offset of N curves has N offset constraints in ours, N - 1 beside the distance in live (its first pair has the distance only).
 - [x] (lands with this fix, for 0.4.123: the copies keep the distance to 0.0002 mm, and the copy of a part of an ellipse has its distance, which it was made without) P1 **SKETCH-OFFSET-CONIC-FIT (core)** (known difference in 0.4.122, in v0.4.120 too; right after SKETCH-OFFSET-MIXED-CORNER) the copy of a conic, a flat ellipse
@@ -76,6 +80,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   of processor time with the shipped v0.4.122 CLI, 15.6 s with v0.4.120's (2 turns). The 21 s came from qa's own build on vibe2, which is slower than a release build. Still open,
   for 0.4.123: 15 s is far too long (lead). The app stays usable and shows "Loading studio data…". Document and timing script:
   /root/keep/qa/bean-1229/{bean_folded.noshape,beantime.py}.
+- SLOW WHEN SAVED FOLDED, for 0.4.123 (qa 12-29, Linux CLI, 61c8b486 against v0.4.120): the same curve with a folded 8 mm copy saved by v0.4.120. Opening and
+  recomputing it takes 21.3 s of processor time, in v0.4.120 15.6 s (3 turns each, all alike); the sketch alone 22.1 s against 16.1 s. The result is the same, still folded. The
+  other ten saved Offset sketches are as fast or faster, and the curve drawn new takes 0.5 s for 30 s. The app stays usable and shows "Loading studio data…". The old 15 s are far
+  too long as well (lead). Document and timing script: /root/keep/qa/bean-1229/{bean_folded.noshape,beantime.py}. Not a hold for 0.4.122: the copy was wrong before too.
+  Cured (core 12-29, 0.4.123): the solver no longer handles every number of a long spline for each small step. On ymini2 opening and recomputing the document takes 0.42 s of processor time, 1.80 in
+  v0.4.122 and 1.82 in v0.4.120 (2 turns); one solve on Linux 0.41 s, was 7.0. The saved copy still opens folded, as it was.
 - A Bezier that crosses itself, (0, 0) (60, 20) (0, 20) (40, 0): its copy crosses the curve, so it is nearer than its distance there (11 new offsets, 16 edits). Accepted
   (lead 12-28): the curve now stays put. Live has no answer: it can't draw a spline that crosses itself ("Could not create spline through selected points.", live2
   ofsxbez2).
