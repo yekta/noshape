@@ -88,6 +88,20 @@ fn uses_in(doc: &Document, document: &str, path: &Path, studio: TabId, body: &Bo
     out
 }
 
+/// The tabs of `doc` that use the tab `of` names in another document, whatever version of it.
+pub fn linked_tab_users(doc: &Document, of: &ExternalRef) -> Vec<TabId> {
+    let names = |key: &str| {
+        ExternalRef::parse(key.split('\t').next().unwrap_or(key)).is_some_and(|r| r.tab.split('#').next() == Some(of.tab.as_str()) && crate::derived::same_document(&r.path, &of.path))
+    };
+    let uses = |t: &noshape_model::document::Tab| match &t.content {
+        TabContent::Assembly(a) => a.instances.iter().filter_map(|i| i.source.external_key()).any(names),
+        TabContent::Drawing(d) => crate::workspace_update::drawing_keys(d).any(names),
+        TabContent::PartStudio(ps) => ps.features.iter().any(|f| f.type_id == "importDerived" && names(f.params.text("partStudio"))),
+        _ => false,
+    };
+    doc.tabs.iter().filter(|t| uses(t)).map(|t| t.id).collect()
+}
+
 fn canonical(p: &Path) -> PathBuf {
     p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
 }

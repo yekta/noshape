@@ -9363,6 +9363,11 @@ fn assembly_inserts_another_documents_assembly_at_a_version() {
     let bom = call(&mut ctx, "assembly_bom", json!({ "type": "flattened" }));
     let text = bom.to_string();
     assert!(text.contains("Part 1") && text.contains("Part 2"), "{bom}");
+    // Where used… of the linked subassembly: this document's tabs with it; its own assembly is in none.
+    let used = call(&mut ctx, "assembly_where_used", json!({ "instance": "Assembly 1 <1>" }));
+    assert_eq!(used["uses"], json!([{ "tab": "Assembly 1" }]), "{used}");
+    let used = call(&mut ctx, "assembly_where_used", json!({}));
+    assert_eq!(used["uses"], json!([]), "{used}");
     // One part of the other document's Part Studio.
     let p = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2", "document": lib.to_str().unwrap(), "version": "V1" }));
     let pin = p["instances"].as_array().unwrap().iter().find(|i| i["id"] == p["instance"]).unwrap().clone();

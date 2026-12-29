@@ -2452,6 +2452,7 @@ fn switch_to_part_studio_carries_the_part(cx: &mut TestAppContext) {
                 super::AssemblyViewEvent::WhereUsed(_, body) => format!("where used {body:?}"),
                 super::AssemblyViewEvent::ActivateTab(_) => "activate".into(),
                 super::AssemblyViewEvent::WhereUsedTab(t) => format!("where used {t:?}"),
+                super::AssemblyViewEvent::WhereUsedLinked(_, name) => format!("where used {name}"),
                 super::AssemblyViewEvent::EditInContext(..) | super::AssemblyViewEvent::EditInContextOther(..) => "context".into(),
             })
         })
@@ -6259,6 +6260,46 @@ fn another_documents_assembly_comes_in_the_configuration_picked(cx: &mut TestApp
         super::feel_tests::wait_until(cx, window, &view, |v, _| of_it(v) > 0);
         assert_eq!(cx.update(|cx| of_it(view.read(cx))), parts, "parts of it in {config:?}");
     }
+}
+
+/// Live hm1228-asm-linkedsub-used: another document's assembly has Where used… after Export… in the list's menu, by the
+/// assembly's name and in this window; nothing is said and nothing is there to undo.
+#[gpui::test]
+fn another_documents_assembly_has_where_used(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "linked-used-src", |ctx| {
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let path = two_parts_document(cx, "linked-used", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": src.to_str().unwrap(), "version": "V1" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let got: std::rc::Rc<std::cell::RefCell<Vec<String>>> = Default::default();
+    let g = got.clone();
+    let _sub = cx.update(|cx| {
+        cx.subscribe(&view, move |_, ev: &super::AssemblyViewEvent, _| {
+            if let super::AssemblyViewEvent::WhereUsedLinked(of, name) = ev {
+                g.borrow_mut().push(format!("{name} of {}", of.path.parent().unwrap().file_name().unwrap().to_string_lossy()));
+            }
+        })
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let id = instance(v, "Assembly 1 <1>", cx);
+            let menu = v.instance_menu(id, false, cx);
+            let items: Vec<_> = menu.iter().filter_map(|e| match e {
+                super::behaviors::MenuEntry::Item { label, act, .. } => Some((label.as_str(), act.clone())),
+                _ => None,
+            }).collect();
+            let at = items.iter().position(|(l, _)| *l == "Export…").expect("Export…");
+            assert_eq!(items.get(at + 1).map(|(l, _)| *l), Some("Where used…"));
+            items[at + 1].1.clone()(v, w, cx);
+            assert!(v.message.is_none());
+        })
+    })
+    .unwrap();
+    cx.run_until_parked();
+    assert_eq!(*got.borrow(), ["Assembly 1 of noshape-asm-ui-linked-used-src"]);
 }
 
 /// Live hm1227-asm-insert-otherdoc-config: Change configuration… of another document's part opens on the values it has,

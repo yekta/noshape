@@ -711,6 +711,8 @@ pub enum AssemblyViewEvent {
     /// subassembly instance's on its assembly (live Pro asm-menu-unlock 11-26), a part instance's on its Part Studio
     /// (live asm-instance-menu-where-used: the assembly stays, nothing selected).
     WhereUsedTab(TabId),
+    /// The same of another document's assembly, by its instance's name.
+    WhereUsedLinked(crate::derived::ExternalRef, String),
     /// Instance menu › Edit in context: open the Part Studio with the
     /// assembly as context graphics.
     EditInContext(TabId, Box<crate::assembly_context::AssemblyContext>),

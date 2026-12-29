@@ -365,7 +365,10 @@ impl Workspace {
                             v.update(cx, |v, cx| v.show_where_used(body.clone(), cx));
                         }
                     }
-                    crate::assembly_view::AssemblyViewEvent::WhereUsedTab(t) => this.open_where_used(*t, window, cx),
+                    crate::assembly_view::AssemblyViewEvent::WhereUsedTab(t) => this.open_where_used(crate::doc_panels::Used::Tab(*t), window, cx),
+                    crate::assembly_view::AssemblyViewEvent::WhereUsedLinked(of, name) => {
+                        this.open_where_used(crate::doc_panels::Used::Linked(of.clone(), name.clone()), window, cx)
+                    }
                     crate::assembly_view::AssemblyViewEvent::EditInContext(t, ctx) => {
                         this.activate(*t, window, cx);
                         if let Some(TabView::PartStudio(v)) = this.views.get(t) {
@@ -500,8 +503,8 @@ impl Workspace {
         if let Some((tm, _)) = &self.tab_manager {
             tm.update(cx, |t, cx| t.set_active(Some(tab), cx));
         }
-        if let Some((DocPanel::WhereUsed(w), _)) = &self.doc_panel {
-            w.update(cx, |w, cx| w.set_tab(Some(tab), cx));
+        if let Some(w) = self.where_used() {
+            w.update(cx, |w, cx| w.set(Some(crate::doc_panels::Used::Tab(tab)), cx));
         }
         // Versions and history's Repair wrench is there for Part Studios only
         // (live ui2/950 vs document/22).
@@ -1572,26 +1575,34 @@ impl Workspace {
         if matches!(self.doc_panel, Some((DocPanel::WhereUsed(_), _))) {
             self.doc_panel = None;
         } else {
-            self.where_used_panel(self.active, window, cx);
+            self.where_used_panel(self.active.map(crate::doc_panels::Used::Tab), window, cx);
         }
         cx.notify();
+    }
+
+    /// The open Where used panel.
+    pub(crate) fn where_used(&self) -> Option<&Entity<crate::doc_panels::WhereUsedPanel>> {
+        match &self.doc_panel {
+            Some((DocPanel::WhereUsed(p), _)) => Some(p),
+            _ => None,
+        }
     }
 
     /// The Where used panel on a tab (an assembly's, or its subassembly instance's menu).
-    fn open_where_used(&mut self, tab: TabId, window: &mut Window, cx: &mut Context<Self>) {
-        if !matches!(&self.doc_panel, Some((DocPanel::WhereUsed(p), _)) if p.read(cx).tab() == Some(tab)) {
-            self.where_used_panel(Some(tab), window, cx);
+    fn open_where_used(&mut self, of: crate::doc_panels::Used, window: &mut Window, cx: &mut Context<Self>) {
+        if self.where_used().is_none_or(|p| p.read(cx).of() != Some(&of)) {
+            self.where_used_panel(Some(of), window, cx);
         }
         cx.notify();
     }
 
-    fn where_used_panel(&mut self, tab: Option<TabId>, window: &mut Window, cx: &mut Context<Self>) {
+    fn where_used_panel(&mut self, of: Option<crate::doc_panels::Used>, window: &mut Window, cx: &mut Context<Self>) {
         self.history = None;
         HISTORY_OPEN.set(false);
         self.release_drafts = None;
         self.tab_manager = None;
         let doc = self.doc.clone();
-        let panel = cx.new(|_| crate::doc_panels::WhereUsedPanel::new(doc, tab));
+        let panel = cx.new(|_| crate::doc_panels::WhereUsedPanel::new(doc, of));
         let subs = vec![
             cx.subscribe(&panel, |this, _, _: &crate::doc_panels::ClosePanel, cx| {
                 this.doc_panel = None;

@@ -199,18 +199,29 @@ pub fn library_documents(doc: &Document) -> Vec<LinkedDocument> {
     names.into_iter().map(|name| LinkedDocument { current: version(&name).into(), name, path: None, versions: Vec::new(), newer: None, at: None, links: Vec::new() }).collect()
 }
 
-/// A drawing's references to other documents' versions that aren't pinned (Pin reference): one per document and
-/// version (the tab part of each key is left empty).
-pub fn drawing_refs(d: &noshape_model::drawing::Drawing) -> Vec<ExternalRef> {
+/// The other documents' versions a drawing's views and tables show, each with whether its reference is pinned (Pin
+/// reference).
+fn drawing_sources(d: &noshape_model::drawing::Drawing) -> impl Iterator<Item = (&str, bool)> {
     use noshape_model::drawing::TableKind;
-    let mut out: Vec<ExternalRef> = Vec::new();
-    let views = d.sheets.iter().flat_map(|s| &s.views).filter_map(|v| v.pinned.as_ref().filter(|p| !p.locked).map(|p| p.id.as_str()));
+    let views = d.sheets.iter().flat_map(|s| &s.views).filter_map(|v| v.pinned.as_ref()).map(|p| (p.id.as_str(), p.locked));
     let tables = d.sheets.iter().flat_map(|s| &s.tables).filter_map(|t| match &t.kind {
         TableKind::Bom { source: Some(s), .. } => s.version.as_deref(),
         TableKind::CutList { source: Some(s), .. } => s.version.as_deref(),
         _ => None,
     });
-    for k in views.chain(tables) {
+    views.chain(tables.map(|k| (k, false)))
+}
+
+/// The keys of what a drawing's views and tables show of other documents, pinned ones too.
+pub fn drawing_keys(d: &noshape_model::drawing::Drawing) -> impl Iterator<Item = &str> {
+    drawing_sources(d).map(|(key, _)| key)
+}
+
+/// A drawing's references to other documents' versions that aren't pinned (Pin reference): one per document and
+/// version (the tab part of each key is left empty).
+pub fn drawing_refs(d: &noshape_model::drawing::Drawing) -> Vec<ExternalRef> {
+    let mut out: Vec<ExternalRef> = Vec::new();
+    for (k, _) in drawing_sources(d).filter(|(_, pinned)| !pinned) {
         let Some(r) = ExternalRef::parse(k) else { continue };
         let r = ExternalRef { tab: String::new(), ..r };
         if !out.iter().any(|o| o.path == r.path && o.microversion == r.microversion) {

@@ -522,31 +522,48 @@ impl Render for PerformancePanel {
 /// Where used: opens a tab of the document from the list.
 pub struct OpenTab(pub noshape_model::document::TabId);
 
+/// What the Where used panel lists the users of: a tab of this document, or one of another document with its name.
+#[derive(Clone, PartialEq)]
+pub enum Used {
+    Tab(noshape_model::document::TabId),
+    Linked(noshape_ops::derived::ExternalRef, String),
+}
+
 /// **Where used** (live's rail: Versions and history, Create version…, Comments, Document notes, Where used, …; on a Free
 /// account it only advertises the paid plans): here the other tabs of this document that use the active one
 /// (assembly instances, drawings, derived parts; `Document::tab_users`), a click opening the tab.
 pub struct WhereUsedPanel {
     doc: Entity<DocModel>,
-    tab: Option<noshape_model::document::TabId>,
+    of: Option<Used>,
 }
 
 impl EventEmitter<ClosePanel> for WhereUsedPanel {}
 impl EventEmitter<OpenTab> for WhereUsedPanel {}
 
 impl WhereUsedPanel {
-    pub fn new(doc: Entity<DocModel>, tab: Option<noshape_model::document::TabId>) -> Self {
-        Self { doc, tab }
+    pub fn new(doc: Entity<DocModel>, of: Option<Used>) -> Self {
+        Self { doc, of }
     }
 
-    pub fn tab(&self) -> Option<noshape_model::document::TabId> {
-        self.tab
+    pub fn of(&self) -> Option<&Used> {
+        self.of.as_ref()
     }
 
-    /// The tab whose users it lists (the workspace's active tab).
-    pub fn set_tab(&mut self, tab: Option<noshape_model::document::TabId>, cx: &mut Context<Self>) {
-        if self.tab != tab {
-            self.tab = tab;
+    /// What it lists the users of (the workspace's active tab, once another is opened).
+    pub fn set(&mut self, of: Option<Used>, cx: &mut Context<Self>) {
+        if self.of != of {
+            self.of = of;
             cx.notify();
+        }
+    }
+
+    /// The name of what is used, and the tabs of this document that use it.
+    pub fn users(&self, cx: &App) -> (String, Vec<noshape_model::document::TabId>) {
+        let doc = &self.doc.read(cx).session.doc;
+        match &self.of {
+            Some(Used::Tab(t)) => (doc.tab(*t).map(|t| t.name.clone()).unwrap_or_default(), doc.tab_users(*t)),
+            Some(Used::Linked(of, name)) => (name.clone(), noshape_ops::where_used::linked_tab_users(doc, of)),
+            None => Default::default(),
         }
     }
 }
@@ -556,11 +573,8 @@ impl Render for WhereUsedPanel {
         use noshape_model::TabContent;
         let pal = p();
         let doc = &self.doc.read(cx).session.doc;
-        let name = self.tab.and_then(|t| doc.tab(t)).map(|t| t.name.clone()).unwrap_or_default();
-        let users: Vec<(noshape_model::document::TabId, String, &'static str)> = self
-            .tab
-            .map(|t| doc.tab_users(t))
-            .unwrap_or_default()
+        let (name, users) = self.users(cx);
+        let users: Vec<(noshape_model::document::TabId, String, &'static str)> = users
             .into_iter()
             .filter_map(|u| doc.tab(u))
             .map(|t| {

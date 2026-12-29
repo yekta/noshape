@@ -45,6 +45,16 @@ pub fn ops() -> Vec<Op> {
         },
         Op {
             group: "assembly",
+            verb: "where_used",
+            summary: "Where an assembly is used: the tabs that show it (menu › Where used…)",
+            description: "The tabs of this document that use the assembly, or the subassembly of an instance, this document's or another one's at any version: assemblies, drawings and Derived features.",
+            fields: vec![doc_field(), asm_tab(), opt("instance", s(), "A subassembly instance (id or name); default the assembly itself.")],
+            mutates: false,
+            destructive: false,
+            run: where_used,
+        },
+        Op {
+            group: "assembly",
             verb: "create_part_studio_in_context",
             summary: "Create Part Studio in context: a new Part Studio with the assembly as context, its origin at a connector",
             description: "Toolbar › Create Part Studio in context and its \"Origin of new Part Studio\" dialog: a new Part Studio (\"Part Studio N\", after the assembly) whose origin sits at `origin` (an assembly mate connector, id or name; default the assembly origin), showing the whole assembly as its Assembly context. Model there, then context_insert_in_assembly places its parts at that origin. One edit (\"Create Part Studio in context\").",
@@ -261,6 +271,27 @@ fn version_and_update(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let result = solve_assembly(od, tab, &asm, &SolveOptions::default());
     super::assembly::commit(od, tab, &format!("Update to {name}"), &result, |x| crate::assembly::repoint_external(x, key, &new_key, Some(&[top])))?;
     Ok(json!({ "version": name, "instance": format!("inst:{}", top.0), "microversion": mv.to_string() }).into())
+}
+
+fn where_used(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    let (od, tab) = asm_target(ctx, a)?;
+    let doc = od.doc();
+    let users = match a.opt_str("instance")? {
+        None => doc.tab_users(tab),
+        Some(id) => {
+            let asm = assembly_of(doc, tab).expect("assembly");
+            match &asm.instance(find_instance(asm, id, "instance")?).expect("found").source {
+                InstanceSource::Assembly { assembly, .. } => doc.tab_users(*assembly),
+                InstanceSource::External { key, body: None, .. } => {
+                    let of = crate::derived::ExternalRef::parse(key).ok_or_else(|| OpError::param("instance", "its reference can't be read"))?;
+                    crate::where_used::linked_tab_users(doc, &of)
+                }
+                _ => return Err(OpError::param("instance", "not a subassembly (a part: part_where_used)")),
+            }
+        }
+    };
+    let tabs: Vec<_> = users.into_iter().filter_map(|t| doc.tab(t)).map(|t| json!({ "tab": t.name })).collect();
+    Ok(json!({ "uses": tabs }).into())
 }
 
 fn create_in_context(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

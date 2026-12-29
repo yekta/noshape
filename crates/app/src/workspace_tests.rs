@@ -1024,6 +1024,51 @@ fn a_workspace_without_the_open_tab_says_so_until_closed(cx: &mut TestAppContext
     assert_eq!(ws.read_with(cx, |ws, _| ws.shown_toast().map(str::to_string)), notice, "still up");
 }
 
+/// Where used… of another document's assembly (live hm1228-asm-linkedsub-used): the panel in this window, with the
+/// assembly's name and this document's tabs that use it at any version; no other tab opens. Another tab brings its own.
+#[gpui::test]
+fn where_used_of_a_linked_assembly_lists_its_tabs_here(cx: &mut TestAppContext) {
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-where-used-lib");
+    let lib = dir.join("frame.noshape");
+    a_document(&lib);
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": lib.to_str().unwrap() }));
+    call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": "Sketch 1", "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 1" }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm" } }));
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Frame" }));
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Frame", "source": "Part Studio 1", "part": "Part 1" }));
+    for version in ["V1", "V2"] {
+        call(&mut ctx, "history_create_version", json!({ "name": version }));
+    }
+    drop(ctx);
+    let (w, ws, [ps, ..]) = workspace_with(cx, "where-used", |ctx| {
+        for (tab, version) in [("Top", "V1"), ("Side", "V2"), ("Empty", "")] {
+            call(ctx, "tab_create", json!({ "kind": "assembly", "name": tab }));
+            if !version.is_empty() {
+                call(ctx, "assembly_insert", json!({ "tab": tab, "source": "Frame", "document": lib.to_str().unwrap(), "version": version }));
+            }
+        }
+    });
+    let named = |cx: &mut TestAppContext, n: &str| ws.read_with(cx, |ws, cx| ws.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == n).unwrap().id);
+    let top = named(cx, "Top");
+    let side = named(cx, "Side");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(top, window, cx))).unwrap();
+    draw(cx, w);
+    let view = ws.read_with(cx, |ws, _| ws.active_assembly()).expect("Top is open");
+    let of = view.read_with(cx, |v, cx| crate::derived::ExternalRef::parse(v.assembly(cx).unwrap().instances[0].source.external_key().unwrap()).unwrap());
+    view.update(cx, |_, cx| cx.emit(crate::assembly_view::AssemblyViewEvent::WhereUsedLinked(of, "Frame".into())));
+    cx.run_until_parked();
+    draw(cx, w);
+    let shown = |cx: &mut TestAppContext| ws.read_with(cx, |ws, cx| ws.where_used().expect("the panel is open").read(cx).users(cx));
+    assert_eq!(shown(cx), ("Frame".to_string(), vec![top, side]));
+    assert_eq!(ws.read_with(cx, |ws, _| (ws.active, ws.shown_toast().map(str::to_string))), (Some(top), None));
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(ps, window, cx))).unwrap();
+    draw(cx, w);
+    assert_eq!(shown(cx), ("Part Studio 1".to_string(), vec![]));
+}
+
 /// A document window whose Part Studio uses V1 of another document, which has a V2.
 fn with_a_newer_reference(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Workspace>, TabId) {
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-workspace-{name}-lib"));

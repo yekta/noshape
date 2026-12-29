@@ -1624,7 +1624,7 @@ impl AssemblyView {
         let mut where_used = None;
         if !multi
             && let Some(key) = inst.source.external_key().map(|k| k.to_string())
-            && crate::derived::ExternalRef::parse(&key).is_some()
+            && let Some(linked) = crate::derived::ExternalRef::parse(&key)
         {
             if let InstanceSource::External { body: Some(body), .. } = &inst.source {
                 let (key, body) = (key.clone(), body.clone());
@@ -1633,6 +1633,10 @@ impl AssemblyView {
                     let body = body.clone();
                     let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_where_used(tab, body, window, cx)));
                 }));
+            } else if !graphics && matches!(inst.source, InstanceSource::External { body: None, .. }) {
+                // Another document's assembly: in this window, by its name (live2 hm1228-asm-linkedsub-used).
+                let name = inst.name.rsplit_once(" <").map_or(inst.name.as_str(), |(n, _)| n).to_string();
+                where_used = Some(item("Where used…", move |_, _, cx| cx.emit(AssemblyViewEvent::WhereUsedLinked(linked.clone(), name.clone()))));
             }
             open_linked = Some(item("Open linked document", move |this, _, cx| this.open_linked_document(&key, cx)));
         }
