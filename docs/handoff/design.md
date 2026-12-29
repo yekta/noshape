@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 07:05 UTC)
+# design: current state (2026-12-29 07:15 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -8,25 +8,26 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Guard: git ignores *.tmp.*; land.sh refuses a change with a commit that adds a *.tmp.* file or a new file at the repo's root unless named in LAND_NEW_FILES.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
 
-## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b (all queue tests green), in 0.4.122
+## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b; goes out in 0.4.123 (0.4.122 was cut before it)
 
-## 3. The 0.4.123 stack. Queue NOTHING of it until the lead says the 0.4.122 cut is made. Then one branch after the other, in this order:
-- The stack still stands on 7c7849d99d (landed as 41888bdf3b): `git rebase --onto origin/main 7c7849d99d agent/design-tall --update-refs` first.
-- agent/design-names (not checked out): SWITCH-NAMES-CUT. A long switch name takes a second line (toggle.rs `name_lines`, `switch_row`);
-  Tables' "2 Characters" fits; Indicator arrowhead has the other rows' gap.
-- agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END, PS-MEASURE-CUTS-STRIP.
-- agent/design-small, then agent/design-help (worktree design-next, the top): the default tolerances' search; every "?" opens our own guide, Labs is gone.
-- All UI crates' tests of the stack up to help: green on spark 06:57 (2,630 tests).
-- agent/design-tall (worktree design-next, on top): Views tab's three faults; the size test (`ruler.rs measure_whole`) sees every row of a long tab.
-  Clippy green 07:01. First run on spark: ~/tmp/design/scale.sh -- on_the_scale (scale.log). Then fix what it finds, no exceptions; proof mut2.sh (last
-  switch of Dimensions and last row of Tables moved: must be named); full tests of the changed crates.
-- Pictures: all but Drawing properties, Hole table, Preferences are looked at (one/nib28). Those three: build the app, `~/bin/slot bash ~/tmp/design/nib/pics29.sh`. Look at every one, then tick with one/tick.py, also DEAD-HELP.
+## 3. The 0.4.123 stack, on origin/main 0a227ce99c. Main is open; queue it once the size test and UI tests are green AND the lead has seen the pictures
+In this order, one branch after the other (`git rebase origin/main <top> --update-refs` first):
+- agent/design-names: SWITCH-NAMES-CUT. agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END,
+  PS-MEASURE-CUTS-STRIP. agent/design-small. agent/design-help: every "?" opens our own guide, Labs is gone.
+- agent/design-tall 745c735ffa: Views tab's three faults; the size test (`ruler.rs measure_whole`) sees every row of a long tab; four guide sentences;
+  a loaded template's name box at Drawing properties' foot (no picture of it yet).
+- agent/design-helpcards 80ba025564 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
+- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy up to 619ef7460c: green 07:01; of helpcards: running on ymini2.
+- Running on spark: size test (~/tmp/design/scale.sh -- on_the_scale, scale.log "SCALE exit"); app of 619ef7460c, then pics29 (build28.log, shots29).
+- Then: fix what the size test finds, no exceptions; proof mut2.sh (last switch of Dimensions and last row of Tables moved: must be named); all UI crates'
+  and the app's tests (uistack.sh); pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the list, Measure, the
+  Views fixes; tick with one/tick.py, also DEAD-HELP; tell look when agent/design-tall has landed (look waits with `measure_low`).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
 - On spark `~/bin/slot` has no options: `--help` or `--status` takes a place in the queue as a job.
 
 ## To tell the lead with the next report
-- The drawing's help texts (`drawing_help.rs`) aren't translated.
+- The guide window is English in every language (ticket GUIDE-WINDOW-ENGLISH, P3).
 
 ## To prove, then tick in docs/TICKETS.md
 - IMPORT-CARD-TEXT-AT-EDGE: fixed on design-even.
