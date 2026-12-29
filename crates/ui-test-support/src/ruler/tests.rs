@@ -168,6 +168,21 @@ fn a_box_around_a_button_from_side_to_side_has_its_corner_and_the_room() {
 }
 
 #[test]
+fn every_field_ends_where_a_switchs_row_does() {
+    let switches = |fields: &[[f32; 4]]| {
+        let mut quads = vec![card(), shape(1, [250., 14., 36., 20.], 10.)];
+        quads.extend(fields.iter().map(|f| shape(1, *f, 8.)));
+        let mut ruler = ruler();
+        ruler.measure_switches(&quads, 1., &[], "test");
+        ruler.switches.len()
+    };
+    let wide = [8., 40., 284., 32.];
+    assert_eq!(switches(&[wide, [140., 80., 152., 32.]]), 0, "all at the row's end, 6 px outside the switch");
+    assert_eq!(switches(&[wide, [140., 80., 146., 32.]]), 1, "a field beside its name that ends with the switch");
+    assert_eq!(switches(&[wide, [140., 80., 130., 32.], [272., 80., 20., 32.]]), 0, "a button follows it");
+}
+
+#[test]
 fn a_main_button_in_what_scrolls_is_a_fault() {
     let ink = gpui::hsla(0., 0., 0.09, 1.);
     let list = at([0., 60., 300., 340.]);

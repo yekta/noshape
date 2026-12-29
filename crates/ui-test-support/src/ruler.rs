@@ -309,10 +309,10 @@ impl Ruler {
         }
     }
 
-    /// Notes every switch whose row ends elsewhere than the fields over and under it, all of them near the card's right side.
+    /// Notes every switch whose row ends elsewhere than a field over or under it, all of them near the card's right side.
     /// The row takes the click as a whole; the switch stands as far from its end as from its top. Every field ends where the
     /// rows do, also one beside its name. Those in a box of their own don't count.
-    fn measure_switches(&mut self, items: &[PaintedItem], quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+    fn measure_switches(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
         let place = |q: &Quad| {
             let seen = q.bounds.intersect(&q.content_mask.bounds);
             [seen.left(), seen.top(), seen.right(), seen.bottom()].map(|v| v.0 / scale)
@@ -340,11 +340,16 @@ impl Ruler {
             let group = |[l, t, r, b]: [f32; 4]| groups.iter().copied().filter(|&[from, over, to, under]| from < l - 1. && over <= t && to > r + 1. && under >= b).min_by(|a, b| (a[2] - a[0]).total_cmp(&(b[2] - b[0])));
             let own = group([left, top, right, bottom]);
             // A field, not the fill of a list's row, which goes further out.
-            let ends = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|field| group(*field) == own).filter(|&[l, t, r, b]| {
+            let ends: Vec<_> = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|field| group(*field) == own).filter(|&[l, t, r, b]| {
                 (27.5..=40.5).contains(&(b - t)) && r - l >= 50. && l >= from && t >= over && b <= under && (8. ..=30.).contains(&(to - r))
-            });
-            let nearest = ends.map(|field| (right + inside - field[2], field)).min_by(|a, b| a.0.abs().total_cmp(&b.0.abs())).filter(|(off, _)| (0.6..24.).contains(&off.abs()));
-            let Some((off, [l, t, r, b])) = nearest else { continue };
+            }).collect();
+            let last = |&[_, t, r, b]: &[f32; 4]| !quads.iter().filter(filled).filter(|q| q.order >= card.order).map(place).any(|[start, top, end, foot]| start >= r - 0.5 && end <= to && top < (t + b) / 2. && foot > (t + b) / 2.);
+            // Not the lit one of a wide field's choices.
+            let whole = |&[l, t, r, b]: &[f32; 4]| !ends.iter().any(|&[from, over, to, under]| from <= l && over <= t && to >= r && under >= b && to - from > r - l + 0.6);
+            let off = |field: &[f32; 4]| right + inside - field[2];
+            let furthest = ends.iter().filter(|f| !lit_row(**f) && last(f) && whole(f) && (0.6..24.).contains(&off(f).abs())).max_by(|a, b| off(a).abs().total_cmp(&off(b).abs()));
+            let Some(&[l, t, r, b]) = furthest else { continue };
+            let off = right + inside - r;
             let middle = point(px((left + right) / 2.), px((top + bottom) / 2.));
             let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
             let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
@@ -791,7 +796,7 @@ impl Ruler {
         self.measure_neighbours(&quads, scale, &names, what);
         let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
-        self.measure_switches(&items, &quads, scale, &names, what);
+        self.measure_switches(&quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
         self.measure_flush(&items, scale, &names, what);
         let around = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
