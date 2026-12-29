@@ -1473,6 +1473,11 @@ impl PartStudioView {
     pub(super) fn in_sketch_reach(&self, e: noshape_sketch::EntityId, p: DVec2, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref() else { return false };
         let Some(d) = self.sketch_data(cx) else { return false };
+        // The line kept for a plane an earlier pick took is the plane's, picked by the plane's own reach (live
+        // hm1227-sk-planeedge2 s88, s148: a second point's tie 6 px right of it refused).
+        if matches!(ed.tool, Tool::Dimension | Tool::Constraint(_)) && d.keeps_plane(e) {
+            return false;
+        }
         let r = ed.world_per_px * 10.0;
         // Live (live2 11-17 hover-p0): a line lights to 7 px in sketch mode (8 gives the region or plane), a point to 10.
         // (Between the last offset that lights and the first that doesn't: 7 / 8 px; live fc11d's iso walk lit a 16° line
