@@ -16,6 +16,9 @@ enum Piece {
     Arc { centre: DVec2, a: DVec2, b: DVec2, clockwise: bool },
 }
 
+/// Ends this close (m) are drawn as one: live's places come with four decimals of a mm.
+const JOINED: f64 = 1e-6;
+
 /// The pieces with their joints Coincident, and Tangent where `tangent`; the first held.
 fn draw(pieces: &[Piece], tangent: bool) -> (Sketch, Vec<EntityId>) {
     let mut sk = Sketch::new();
@@ -35,7 +38,7 @@ fn draw(pieces: &[Piece], tangent: bool) -> (Sketch, Vec<EntityId>) {
         for j in i + 1..ids.len() {
             for a in ends(&sk, ids[i]) {
                 for b in ends(&sk, ids[j]) {
-                    if (sk.point(a).unwrap() - sk.point(b).unwrap()).length() < 1e-9 {
+                    if (sk.point(a).unwrap() - sk.point(b).unwrap()).length() < JOINED {
                         sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
                         if tangent {
                             sk.add_constraint(ConstraintKind::Tangent { a: ids[i], b: ids[j] }).unwrap();
@@ -972,6 +975,86 @@ fn a_free_lines_slot_keeps_its_left_side() {
                 let mut off: Vec<f64> = curves.iter().filter(|c| sk.kind(**c) == Some(EntityKind::Line)).map(|c| (ends(&sk, *c)[0] - at[0]).dot(across)).collect();
                 off.sort_by(f64::total_cmp);
                 assert!(off.len() == 2 && (off[0] + w / 2.0).abs() < 1e-6 && (off[1] - w / 2.0).abs() < 1e-6, "{from:?} at {w} mm: sides {off:?} off");
+            }
+        }
+    }
+}
+
+/// Live2's free open paths, each slotted at 20 mm beside a sized line, then 1.2 and 4 mm: where each piece's ends come to.
+/// An arc without a size gives way (hm1228-sk-slotbreak1 and -slotwhy: an upright line and an arc; -slotbreak3: one of them
+/// sized; -slotfree2: an S, and a C with its joint level with the Origin; -slotorder, -slotpick2, -slotpick3: two arcs, the
+/// upper picked first).
+#[test]
+fn a_free_open_path_moves_with_the_slots_width_as_live() {
+    // Drawn from `a` to `b`; a clockwise arc runs counter-clockwise from `b`.
+    let arc = |c: (f64, f64), a: (f64, f64), b: (f64, f64), clockwise: bool| {
+        let (a, b) = if clockwise { (b, a) } else { (a, b) };
+        Piece::Arc { centre: v(c.0, c.1), a: v(a.0, a.1), b: v(b.0, b.1), clockwise }
+    };
+    let line = |a: (f64, f64), b: (f64, f64)| Piece::Line(v(a.0, a.1), v(b.0, b.1));
+    let upper = arc((-39.9279, -4.8189), (-9.9131, -4.8189), (-69.9427, -4.8189), false);
+    let lower = arc((-42.3679, -4.8189), (-9.9131, -4.8189), (-36.6236, -36.7612), true);
+    let cases = [
+        ("line, arc", vec![line((-44.8845, -4.8189), (-44.8845, 15.0074)), arc((-60.0321, 15.0074), (-44.8845, 15.0074), (-59.7542, 30.1525), false)], false,
+            vec![(1.2, vec![(-54.2845, -4.8189), (-54.2845, 15.0074), (-54.2845, 15.0074), (-59.9267, 20.7541)]), (4.0, vec![(-52.8845, -4.8189), (-52.8845, 15.0074), (-52.8845, 15.0074), (-59.9010, 22.1538)])]),
+        ("sized line, arc", vec![line((-39.9279, -4.9926), (-39.9279, 15.0074)), arc((-55.0756, 15.0074), (-39.9279, 15.0074), (-54.7977, 30.1525), false)], false,
+            vec![(1.2, vec![(-49.3279, -4.9926), (-49.3279, 15.0074), (-49.3279, 15.0074), (-54.9701, 20.7541)]), (4.0, vec![(-47.9279, -4.9926), (-47.9279, 15.0074), (-47.9279, 15.0074), (-54.9444, 22.1538)])]),
+        ("line, sized arc", vec![line((75.1747, -4.8189), (75.1747, 15.0074)), arc((60.1747, 15.0074), (75.1747, 15.0074), (60.1747, 30.0074), false)], false,
+            vec![(1.2, vec![(75.1747, -4.8189), (75.1747, 15.0074), (75.1747, 15.0074), (60.1747, 30.0074)])]),
+        ("an S", vec![arc((-59.8575, 20.1017), (-44.8845, -5.9203), (-31.667, 30.4279), false), arc((2.0326, 42.772), (-31.667, 30.4279), (-20.9277, 70.3558), true)], false,
+            vec![(1.2, vec![(-49.5726, 2.2272), (-40.4935, 27.1947), (-40.4935, 27.1947), (-29.7542, 67.1227)])]),
+        ("a C", vec![arc((61.0942, -10.1694), (79.3052, -32.9061), (88.3922, 0.0), false), arc((44.5713, -16.3247), (88.3922, 0.0), (64.9862, 25.7466), false)], true,
+            vec![(1.2, vec![(70.1871, -35.4646), (78.1792, 0.0), (78.1792, 0.0), (60.8825, 17.2897)])]),
+        ("upper arc first", vec![upper, lower], false,
+            vec![(1.2, vec![(-9.9131, -4.8189), (-69.9427, -4.8189), (-9.9131, -4.8189), (-28.8873, -27.5096)]), (4.0, vec![(-9.9131, -4.8189), (-69.9427, -4.8189), (-9.9131, -4.8189), (-30.0395, -28.8875)])]),
+        ("lower arc first", vec![lower, upper], false,
+            vec![(1.2, vec![(-9.9131, -4.8189), (-36.6236, -36.7612), (-9.9131, -4.8189), (-69.9427, -4.8189)])]),
+        ("tilted arcs", vec![arc((-49.8411, -4.8189), (-21.7538, 5.3696), (-55.0648, 24.599), false), arc((-52.3299, -5.7217), (-21.7538, 5.3696), (-35.7975, -33.7322), true)], false,
+            vec![(1.2, vec![(-21.7538, 5.3696), (-55.0648, 24.599), (-21.7538, 5.3696), (-31.7388, -22.4317)])]),
+        ("tilted line, arc", vec![line((-36.6236, -2.0652), (-40.2033, 17.7611)), arc((-54.9705, 15.0948), (-40.2033, 17.7611), (-57.5513, 29.8771), false)], false,
+            vec![(1.2, vec![(-36.6236, -2.0652), (-40.2033, 17.7611), (-40.2033, 17.7611), (-57.5513, 29.8771)])]),
+    ];
+    for (what, pieces, level, widths) in cases {
+        let own = pieces.len();
+        let mut pieces = pieces;
+        pieces.push(line((-100.0, 90.0), (-60.0, 90.0)));
+        let (mut sk, ids) = draw(&pieces, true);
+        sk.add_constraint(ConstraintKind::Length { curve: ids[own], value: 40.0 * MM }).unwrap();
+        if matches!(what, "line, arc" | "sized line, arc" | "line, sized arc") {
+            sk.add_constraint(ConstraintKind::Vertical { a: ids[0], b: None }).unwrap();
+        }
+        if what == "sized line, arc" {
+            sk.add_constraint(ConstraintKind::Length { curve: ids[0], value: 20.0 * MM }).unwrap();
+        }
+        if what == "line, sized arc" {
+            sk.add_constraint(ConstraintKind::Radius { curve: ids[1], value: 15.0 * MM }).unwrap();
+        }
+        if level {
+            let origin = sk.use_external_point(DVec2::ZERO);
+            let joint = sk.endpoints(ids[0]).unwrap();
+            let joint = [joint.0, joint.1].into_iter().find(|p| sk.point(*p).unwrap().y.abs() < 1e-7).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: joint, b: Some(origin) }).unwrap();
+        }
+        assert!(sk.solve().is_solved(), "{what}");
+        let ids = &ids[..own];
+        let (_, caps) = sk.slot_chains(ids, 20.0 * MM).unwrap();
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        let drawn = pieces[..own].iter().flat_map(|p| match *p {
+            Piece::Arc { a, b, clockwise: true, .. } => [(b.x, b.y), (a.x, a.y)],
+            Piece::Line(a, b) | Piece::Arc { a, b, .. } => [(a.x, a.y), (b.x, b.y)],
+        });
+        let back = (20.0, drawn.collect::<Vec<_>>());
+        for (w, want) in widths.iter().chain([&back]) {
+            sk.set_dimension_value(width, w * MM).unwrap();
+            sk.scale_for_edit(width);
+            assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{what} at {w}");
+            let ends = ids.iter().zip(&pieces).flat_map(|(id, piece)| {
+                let (a, b) = sk.endpoints(*id).unwrap();
+                let (a, b) = (sk.point(a).unwrap() / MM, sk.point(b).unwrap() / MM);
+                if matches!(piece, Piece::Arc { clockwise: true, .. }) { [b, a] } else { [a, b] }
+            });
+            for (at, to) in ends.zip(want) {
+                assert!(at.distance(v(to.0, to.1)) < 2e-3, "{what} at {w} mm: an end at {at}, live's at {to:?}");
             }
         }
     }
