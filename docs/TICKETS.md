@@ -66,10 +66,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   draw the one with the eight points ("Could not create spline through selected points.", live2 ofscusp2). (Four rounder lobes, 30 and 12 mm from the middle, at 25 mm outside lack nothing: all of the copy within 0.00005 mm, at 20000 places; the 0.0153 mm noted here was the check's own.)
 - [ ] P2 **SKETCH-OFFSET-BEAN-TIP (core)** (known difference in 0.4.122; v0.4.120 bent the curve instead) a closed spline through (0, 0), (30, -10), (50, 15), (25, 18),
   (10, 35), (-10, 20), offset by 25 mm: the copy lacks 0.02 mm at a tip where it is cut, and 0.025 mm at 37.5 mm (made, and two edits).
-- SLOW WHEN SAVED FOLDED, for 0.4.123 (qa 12-29, Linux CLI, 61c8b486 against v0.4.120): the same curve with a folded 8 mm copy saved by v0.4.120. Opening and
-  recomputing it takes 21.3 s of processor time, in v0.4.120 15.6 s (3 turns each, all alike); the sketch alone 22.1 s against 16.1 s. The result is the same, still folded. The
-  other ten saved Offset sketches are as fast or faster, and the curve drawn new takes 0.5 s for 30 s. The app stays usable and shows "Loading studio data…". The old 15 s are far
-  too long as well (lead). Document and timing script: /root/keep/qa/bean-1229/{bean_folded.noshape,beantime.py}. Not a hold for 0.4.122: the copy was wrong before too.
+- NOT SLOWER IN THE RELEASE BUILD (qa 12-29, corrects the 21.3 s noted here before): the same curve with a folded 8 mm copy saved by v0.4.120 opens and recomputes in 15.0 s
+  of processor time with the shipped v0.4.122 CLI, 15.6 s with v0.4.120's (2 turns). The 21 s came from qa's own build on vibe2, which is slower than a release build. Still open,
+  for 0.4.123: 15 s is far too long (lead). The app stays usable and shows "Loading studio data…". Document and timing script:
+  /root/keep/qa/bean-1229/{bean_folded.noshape,beantime.py}.
 - A Bezier that crosses itself, (0, 0) (60, 20) (0, 20) (40, 0): its copy crosses the curve, so it is nearer than its distance there (11 new offsets, 16 edits). Accepted
   (lead 12-28): the curve now stays put. Live has no answer: it can't draw a spline that crosses itself ("Could not create spline through selected points.", live2
   ofsxbez2).
