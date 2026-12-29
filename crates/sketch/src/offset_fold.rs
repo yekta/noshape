@@ -1,5 +1,5 @@
-//! A chain's offset set to more than an arc's radius: a free arc grows (live2 hm1228-sk-ofsfix s106), the copy of a held one
-//! goes through the centre to its other side (ofsfix, ofsfixprof2: radius 9.913 at 12 mm leaves 2.087, opposite the arc).
+//! An offset set to more than an arc's radius: an outline's free arc grows (live2 21:58), the copy of a held one or of an open
+//! chain's goes through the centre to its other side (ofsfix, ofschain, ofsheld12: radius 9.913 at 12 mm leaves 2.087).
 
 use crate::constraints::ConstraintKind;
 use crate::entities::{EntityKind, Geometry};
@@ -10,6 +10,7 @@ use crate::sketch::Sketch;
 /// An arc's copy that is not on the side of the centre its distance asks for.
 pub(crate) struct Fold {
     pair: ConstraintId,
+    master: (EntityId, EntityId),
     source: EntityId,
     copy: EntityId,
     /// The radius the distance gives, less than nothing past the centre.
@@ -30,7 +31,7 @@ impl Sketch {
                 let (Some(Curve2::Arc { radius, .. }), Some(EntityKind::Arc)) = (self.curve(source), self.kind(copy)) else { return None };
                 let more = side * self.lines_offset(master)?;
                 let radius = radius + more;
-                (radius.abs() > 1e-9 && (radius < 0.0) != c.hints.offset_folded).then_some(Fold { pair: c.id, source, copy, radius, more })
+                (radius.abs() > 1e-9 && (radius < 0.0) != c.hints.offset_folded).then_some(Fold { pair: c.id, master, source, copy, radius, more })
             })
             .collect()
     }
@@ -51,8 +52,9 @@ impl Sketch {
         let mut sk = self.clone();
         let mut back = folds.iter().filter(|f| f.radius > 0.0).peekable();
         back.peek()?;
+        sk.put_lines_across(folds)?;
         for f in back {
-            sk.set_arc_radius(f.copy, -f.radius)?;
+            sk.set_arc_radius(self, f.copy, -f.radius)?;
             sk.constraint_mut_silent(f.pair)?.hints.offset_folded = false;
         }
         Some(sk)
@@ -61,11 +63,52 @@ impl Sketch {
     /// The copies put on the other side of their centre, or back.
     pub(crate) fn folded(&self, folds: &[Fold]) -> Option<Sketch> {
         let mut sk = self.clone();
+        sk.put_lines_across(folds)?;
         for f in folds {
-            sk.set_arc_radius(f.copy, -f.radius.abs())?;
+            sk.set_arc_radius(self, f.copy, -f.radius.abs())?;
             sk.constraint_mut_silent(f.pair)?.hints.offset_folded = f.radius < 0.0;
         }
         Some(sk)
+    }
+
+    /// Whether all of them belong to open chains.
+    pub(crate) fn folds_are_open(&self, folds: &[Fold]) -> bool {
+        folds.iter().all(|f| self.is_open_chain(f.master))
+    }
+
+    /// The lines' copies beside those arcs, moved straight across to their new distance: their free ends stay level with the
+    /// originals' (live2 hm1228-sk-ofsfix).
+    fn put_lines_across(&mut self, folds: &[Fold]) -> Option<()> {
+        let mut masters: Vec<(EntityId, EntityId)> = folds.iter().map(|f| f.master).collect();
+        masters.dedup();
+        for master in masters {
+            let want = self.lines_offset(master)?;
+            let left = |sk: &Sketch, (source, copy): (EntityId, EntityId)| {
+                let ((from, to), (at, _)) = (sk.line_pts(source)?, sk.line_pts(copy)?);
+                let left = (to - from).try_normalize()?.perp();
+                Some((left, left.dot(at - from)))
+            };
+            let now = left(self, master)?.1;
+            if now.abs() < 1e-9 {
+                continue;
+            }
+            let lines: Vec<(EntityId, EntityId)> = self
+                .constraints()
+                .filter_map(|c| match c.kind {
+                    ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } if (master_source, master_copy) == master => Some((source, copy)),
+                    _ => None,
+                })
+                .filter(|p| *p != master && self.kind(p.0) == Some(EntityKind::Line) && self.kind(p.1) == Some(EntityKind::Line))
+                .collect();
+            for pair in lines.into_iter().chain([master]) {
+                let (across, by) = left(self, pair)?;
+                let (start, end) = self.endpoints(pair.1)?;
+                for p in [start, end] {
+                    self.set_point(p, self.point(p)? + across * by * (want / now - 1.0)).ok()?;
+                }
+            }
+        }
+        Some(())
     }
 
     /// The arcs grown as much as their copies shrink, so that the copies stay on their side.
@@ -77,18 +120,18 @@ impl Sketch {
             let (Some(Curve2::Arc { radius: arc, .. }), Some(Curve2::Arc { radius: copy, .. })) = (self.curve(f.source), self.curve(f.copy)) else { return None };
             let shared = (arc + copy + f.more) / 2.0;
             let copy = if shared > 0.0 { shared } else { copy };
-            sk.set_arc_radius(f.source, copy - f.more)?;
-            sk.set_arc_radius(f.copy, copy)?;
+            sk.set_arc_radius(self, f.source, copy - f.more)?;
+            sk.set_arc_radius(self, f.copy, copy)?;
         }
         Some(sk)
     }
 
-    /// An arc's ends at `radius` from its centre, less than nothing for the other side.
-    fn set_arc_radius(&mut self, arc: EntityId, radius: f64) -> Option<()> {
+    /// An arc's ends as they are in `from`, at `radius` from its centre, less than nothing for the other side.
+    fn set_arc_radius(&mut self, from: &Sketch, arc: EntityId, radius: f64) -> Option<()> {
         let Geometry::Arc { center, start, end } = self.entity(arc)?.geometry.clone() else { return None };
-        let centre = self.point(center)?;
+        let centre = from.point(center)?;
         for p in [start, end] {
-            self.set_point(p, centre + (self.point(p)? - centre).normalize_or_zero() * radius).ok()?;
+            self.set_point(p, centre + (from.point(p)? - centre).normalize_or_zero() * radius).ok()?;
         }
         Some(())
     }

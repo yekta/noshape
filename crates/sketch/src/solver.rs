@@ -2315,7 +2315,8 @@ impl Sketch {
         rep
     }
 
-    /// `solve_offsets`; past an arc's radius the arc grows, and one that is held has its copy taken through its centre.
+    /// `solve_offsets`; past an arc's radius an outline's arc grows, and one that is held or in an open chain has its copy
+    /// taken through its centre.
     fn solve_placing(&mut self, opts: &SolveOptions) -> SolveReport {
         let folds = self.folds();
         if folds.is_empty() {
@@ -2323,6 +2324,9 @@ impl Sketch {
         }
         let before = self.clone();
         if let Some(rep) = self.solve_from(before.unfolded(&folds), opts) {
+            return rep;
+        }
+        if let Some(rep) = before.folds_are_open(&folds).then(|| self.solve_from(before.folded(&folds), opts)).flatten() {
             return rep;
         }
         let rep = self.solve_offsets(opts);
