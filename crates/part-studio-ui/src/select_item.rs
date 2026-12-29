@@ -2769,7 +2769,13 @@ impl Render for SelectItemPanel {
             })
             .occlude()
             .map(|d| noshape_ui::padded(d, 300., 6.))
-            .when(self.libraries, |d| d.w(noshape_ui::sources_width(noshape_ui::length::pane())))
+            .when(self.libraries, |d| {
+                // A list of Part Studios opens beside a feature's dialog, an image's alone.
+                let beside = matches!(mode, PanelMode::Reference(ReferenceKind::PartStudio));
+                let left = if beside { noshape_ui::beside_form(220.) } else { noshape_ui::form_place().x };
+                let area = window.viewport_size().width - noshape_ui::form_place_in_window().x + noshape_ui::form_place().x;
+                d.w(noshape_ui::sources_width(noshape_ui::length::pane(), left, area))
+            })
             .h(noshape_ui::picker_height(noshape_ui::form_height(if features { 552. } else { 530. }), window))
             .when(noshape_ui::floating(), |d| d.min_h_0())
             .bg(pal.dialog_bg)

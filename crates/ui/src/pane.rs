@@ -143,9 +143,10 @@ pub fn named_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     if floating() { tab.flex_auto().px(px(t().space.sm)).whitespace_nowrap() } else { tab }
 }
 
-/// The width of a dialog with three [`named_tab`]s in its [`source_tabs`]; Classic's `own`.
-pub fn sources_width(own: gpui_kit::Pixels) -> gpui_kit::Pixels {
-    if floating() { crate::length::form() } else { own }
+/// The width of a dialog with three [`named_tab`]s in its [`source_tabs`], `own` at least, `left` px from the start of an
+/// area `area` px wide: it stays inside. Classic's `own`.
+pub fn sources_width(own: Pixels, left: Pixels, area: Pixels) -> Pixels {
+    if floating() { crate::length::form().min(area - left - px(t().shell.gap)).max(own) } else { own }
 }
 
 /// A filter or switch of a pane, `on` while it holds.

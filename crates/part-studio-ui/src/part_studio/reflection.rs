@@ -146,6 +146,7 @@ impl PartStudioView {
             (pk.tab, pk.choice, pk.search.clone())
         };
         let query = search.read(cx).value().to_lowercase();
+        let left = noshape_ui::beside_dialog(220., 226.);
         let tab_btn = |label: &'static str, i: u8, cx: &mut Context<Self>| {
             let on = tab == i;
             div()
@@ -271,7 +272,7 @@ impl PartStudioView {
             noshape_ui::picker_held(v_flex()
                 .id("env-picker")
                 .occlude()
-                .w(noshape_ui::sources_width(noshape_ui::length::pane()))
+                .w(noshape_ui::sources_width(noshape_ui::length::pane(), left, px(self.viewport.read(cx).size().x as f32)))
                 .h(noshape_ui::text_line(558.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
@@ -300,7 +301,7 @@ impl PartStudioView {
                         ),
                 )
                 .child(h_flex().map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
-                .child(body), noshape_ui::beside_dialog(220., 226.))
+                .child(body), left)
                 .into_any_element(),
         )
     }
