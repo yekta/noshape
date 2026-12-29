@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 04:32 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 06:06 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-29 04:32 UTC)
+## RESUME HERE (12-29 06:06 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:52): ffd19f4525 = parked/bool-stackmend7 (d5b27e08de -> 969ca0634c ->
    ff14f2e80e -> a T1 test, C++ the same as ff14f2e80e). Its gate copy: see THE GATE ON TODAY'S MAIN below.
@@ -25,7 +25,7 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    in turns on a quiet host: unit bool-six starts by itself after "STACK GATE END" (c2/six/run.out "SIX END", six1..3.out, processor times); both times go into
    ticket SHELL-REFUSAL-SOONER (P2). Any other refusal 20 % and 0.1 s slower: its name to the lead first. (b) cli-delete-crash Shell 2 may go Ok -> Error, this case
    only; Shell 1 is built now (23,606.5014, mesh 23,603.71). Both are written into c2/ss6/landtk.txt (still to fill: @GATE@, @MORE@).
-   THE GATE ON THE MAIN THAT HAS 0057 (lead 03:50): once 0057 has landed run `bash /root/bool-scratch/c2/ss6/mk5.sh <full sha of that main>`: it makes the gate copy (tag
+   THE GATE ON THE MAIN THAT HAS 0057: started 06:03 UTC 12-29 on main b3ad4a43b2, gate copy 3162dbd721, by `bash /root/bool-scratch/c2/ss6/mk5.sh <full sha of that main>`: it makes the gate copy (tag
    bool-stack-gate5 = main + ffd19f4525 + parked/bool-judged; writes ss6/main4.sha, gate4.sha), starts unit bool-bld4 (g4/build.out "BUILD4 END": vibe2 trim/cli-stnow, cli-mnow)
    and writes g4/GO; unit bool-stg6 (g4/run4.sh) then runs the whole kernel suite, walk, pin, pout, times -> g4/run.out "GATE4 END"; bool-six (the six refusals' times) after it.
    DON'T QUEUE THE STACK until the lead says the 0.4.122 cut is made. gate3, bool-stg5 and STACK GATE END are dead.
@@ -48,16 +48,17 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    1 mm in 49..54 -> 66..77, crash979 (43.0623, 12, -8.2487) 2 mm out 16 -> 23. The gate's times part on vibe2 has the last word. Named to the lead tonight.
    Core's gate, if its sha comes, goes before the parts not started. The stack lands with parked/bool-judged and the ticket text c2/ss6/landtk.txt (fill @GATE@, @MORE@).
    NEXT STACK, sheets before slabs: parked/bool-sheetsfirst2 253387d9b9 (driver s39) refuses 14 made-up rows the frozen stack builds: cone-ring-m/p-0-0-2 and
-   neck-to-a-folding-block_{00..06,11..15}_i2. Mend in c2/ss7/cpp5 and cpp6 (not committed); c2/ss7/b41.sh (unit bool-b41, start after 0057) builds s41 and runs the 14.
-A0b. OCCT PATCH 0057 (skasm's): GATE GREEN 03:48 UTC 12-29 (44 documents with a pipe, 139 states: before/after 0 differ, malloc checker 0 differ; kernel suite 805 passed, 0
-   failed; macOS and Windows compile it). Installed on all five hosts 04:13:42, verify57 OK on vibe2 04:30, queued 04:30 as 594d2f8c (batch 1229-043047-4002185; the hold is off). 0.4.122 waits for it.
-   LANDING: /root/keep/bool/occt57/LAND.md (steps, proofs, way back). On the hosts libTKBO.a = 0057's, libTKBO.a.pre0057 = the one before. Once it's on main: send the lead the FULL sha
-   (the lead starts CI on all three systems), tick SWEEP-CORNER-TRIM-CRASH in a docs commit (mine, skasm agreed), then verify57.sh on spark, ymini2, ymini and proof.sh here.
-   WAY BACK: before it's on main go.sh back; after that FIRST revert through land.sh, only then go.sh back.
-   gate.out's "P57 GATE END" comes by itself (fin2.sh = unit bool-p57g, last pass only re-reads; it waits in vibe2's slot); look's mesh gate waits for that text. Tell the lead only
-   if it disagrees. A long studio's pipes: c2/p57/jw2.py jumps from sweep to sweep (same pipes as step by step on 8 studios). Leave vibe2's look-mesh-gate-gate alone.
-   No data at all (live skipped them): cf-full-round-fillet, cf-linear-pattern, cf-pocket-holes-2.
-   My own patch is 0058: parked/bool-planar 8635c1f60c. bool-corpus-judged (parked/bool-judged 4a0c5c5d2b) is NOT TESTED and lands with the stack.
+   neck-to-a-folding-block_{00..06,11..15}_i2. Mend in c2/ss7/cpp5 and cpp6 (not committed); c2/ss7/b41.sh (unit bool-b41, start it now that 0057 is on main) builds s41 and runs the 14.
+A0b. OCCT PATCH 0057 (skasm's) IS ON MAIN: 9f154c8f474bdc3f915fba833a967ec168eb3a68 (06:02 UTC 12-29), ticket ticked, sha sent; the lead starts CI on all three systems. 0.4.122 has it.
+   WAY BACK: FIRST revert on main through land.sh, only then go.sh back (/root/keep/bool/occt57/LAND.md). On the hosts libTKBO.a = 0057's, libTKBO.a.pre0057 = the one before.
+   PROOFS, 06:03: units bool-pr-{spark,ymini2,ymini} (c2/p57/pr.sh) -> c2/p57/pr-<host>.out "PROOF END"; they sync worktree bool-newton at their start. Then proof.sh here on the watcher's
+   test binary, and the user's clip file at 0.45 and 0.5 mm on the release build (vibe2, skasm's u57b).
+   gate.out's "P57 GATE END" comes by itself (unit bool-p57g, last pass only re-reads); look's mesh gate waits for that text. Tell the lead only if it disagrees. THEN delete vibe2's
+   p57/{docs,docs2,tmp,m,cli-old,cli-new,cli-trace,ops-all,kbin-old,kbin-new} (kit and vt stay until 0.4.122 is out). Leave vibe2's look-mesh-gate-gate alone.
+   No data at all (live skipped them): cf-full-round-fillet, cf-linear-pattern, cf-pocket-holes-2. bool-corpus-judged (parked/bool-judged 4a0c5c5d2b) is NOT TESTED and lands with the stack.
+A0e. BOOL-FOIL-LOSES-WALLS (P1): parked/bool-foil 5ca9556ca1 (bool-outside's first seven commits on main 58b443ac82). Tests on ymini, a slot ticket per crate: unit bool-foilt (c2/foil/t.sh ->
+   t.out "FOIL TESTS END <rc>", t-<crate>.out); then, only if green, unit bool-foilw builds CLIs of branch and main there and compares 169 public models' bodies (w.out "FOIL WALK END").
+   bool-foilw switches worktree bool-soon between commits: don't touch it meanwhile. Full gate on vibe2 after the 0.4.122 cut (outs/g2/go.sh <sha>). Queue nothing before the lead's word.
 A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out answer; for 0.4.123): eede31362b READ, all my points fixed; b2358cf7d9 = that + a
    test-only commit, kernel suite green (804). My OK holds once psui's volume comparison (after my gate, tonight on vibe2) shows no difference. New sha: only the change.
 A0d. GOGGLES-BOOLEANS-SLOW (P1, mine, right after the stack, before new Shell cases): for the slowest calls, Rear chamfer's 3 splits of 14 s first, which bodies
@@ -152,7 +153,9 @@ G. Short runs of my own ahead of the long ones on core 15: bash c2/q15.sh <secon
    MEMORY PICKS HAVE NOT RUN, NOT GREEN: unit bool-g56v after GATE55 END -> c2/slit/g56v/go.out "G56V END"; its full gate after that.
    Rail Shells: parked/bool-newton2 a238dc2847; unit bool-rounds -> c2/newton/rounds/go.out "COUNT END": which recorded Booleans found MORE groups in a later round and
    still ended Ok; none: decline at the first growth over 50.
-03. ROUND HOLE, what is left (parked/bool-round6 is in the stack): draft-pool-hang 2133 and b184 (right: 39 faces, 22,634.76 and 22,869.87 mm3).
+03. SHELL-ROUND-HOLE-LOSES-FILLETS (P1), measured 12-29 05:20 (c2/rh29): on main the straight hole is right since 0.4.121 (7db309697f); a tapered hole in a MIRRORED part is still wrong
+   (error at 1.5 mm; Ok with 8,594 of 8,861 mm3 at 2.5): OCCT offsets a left-handed cone to the wrong side. The frozen Shell stack has fix and test, all eight cases right; it closes the ticket.
+   Doubtful parts settled: both screws picks an error on main and stack; draft-pool-hang 2133 and b184 the same body and the same points off on both (0.4 % lacking, two spots 4.5 mm too thick).
 04. P1 INTERFERENCE-ERROR-SAYS-NONE: first step on main (2d2ccc04d3). Causes known: vertices with a tolerance of millimetres (small case c2/ovl/sm.cpp: 40 mm3 shared, empty
    without a warning at 2 and 4 mm; not yet tried through kernel::common). Then P2: interference_misses takes over 2 min (qa's GOGGLES-OPEN-TWO-MINUTES).
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
@@ -165,8 +168,8 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 
 ## WORKTREES (exactly three)
-- bool-regroup 86e605bb21, clean.
-- bool-soon = detached 4fe267e975 (the stack): test runs take their source from it, leave it.
+- bool-regroup = detached 3162dbd721 (tag bool-stack-gate5): the Shell stack on main b3ad4a43b2, which has 0057; the gate reads it.
+- bool-soon = branch bool-foil 5ca9556ca1, in use by bool-foilt and bool-foilw: leave it.
 - bool-newton = branch bool-sewn 2c315a5024 (bool-shellstack, bool-jack, bool-sewn, bool-keepvert beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
 
 ## BRANCHES (all pushed)
