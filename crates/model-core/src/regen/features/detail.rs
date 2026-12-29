@@ -454,8 +454,9 @@ impl TangentLinks {
             // (Where an edge of its own kind goes straight on, not into one of the other kind as well: a plate's side
             // touching a boss runs on along the side, never into the boss's foot arc, live hm1226-boss-edges.)
             let c = self.convexity(ei);
+            // (A closed edge goes on into itself: the foot circle of a screw's head, never into the groove beginning there.)
             let onward = |o: usize| self.edges.get(o).is_some_and(|x| Self::leaving(e, p).iter().any(|t1| Self::leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998)));
-            if !self.into_other_kind && c != 0 && out[found..].iter().any(|&o| self.convexity(o) == c && onward(o)) {
+            if !self.into_other_kind && c != 0 && (onward(ei) || out[found..].iter().any(|&o| self.convexity(o) == c && onward(o))) {
                 let at = out.split_off(found);
                 out.extend(at.into_iter().filter(|&o| self.convexity(o) != -c));
             }
