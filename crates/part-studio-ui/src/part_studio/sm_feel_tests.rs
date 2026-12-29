@@ -968,7 +968,7 @@ fn an_arrows_value_joins_the_accepted_feature(cx: &mut TestAppContext) {
     assert_eq!(flange_values(cx, &view), values(["20 mm", "80 deg", "25 mm"]));
     let edits = cx.update(|cx| {
         let session = &view.read(cx).doc.read(cx).session;
-        session.store.history(session.branch).unwrap().iter().filter(|m| m.description == noshape_ops::studio::edit_description("Flange 1")).count()
+        session.store.history(session.branch).unwrap().iter().filter(|m| m.description.ends_with(&format!(" :: {}", noshape_ops::studio::edit_description("Flange 1")))).count()
     });
     assert_eq!(edits, 1, "one row in the history for the edit and its late value");
     assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "90 deg", "25 mm"]), "one Undo takes both back");
