@@ -704,10 +704,9 @@ fn a_folded_copy_goes_back_without_its_pinned_original() {
     }
 }
 
-/// A 60 x 10 rectangle on the Origin, its copy 5 inside with no width left: a larger value folds the copies alone, a
-/// smaller one moves the original, and 5 brings both back.
+/// A 60 x 10 rectangle on the Origin, 5 inside: nothing is left, so it gets one copy, and no value moves the original.
 #[test]
-fn a_copy_with_no_width_left_comes_back_on_the_origin() {
+fn a_rectangle_with_no_width_left_stays_on_the_origin() {
     let mut sk = Sketch::new();
     let origin = sk.add_point(DVec2::ZERO);
     sk.entity_mut(origin).unwrap().external = true;
@@ -717,10 +716,10 @@ fn a_copy_with_no_width_left_comes_back_on_the_origin() {
     let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
     let made = sk.offset(&ids, 5.0 * MM).unwrap();
     let dim = distance_of(&sk, &made);
-    for (d, want) in [(8.0, 0.0), (5.0, 0.0), (3.0, 8f64.sqrt()), (5.0, 0.0), (12.5, 0.0)] {
+    assert_eq!(copies(&sk, &ids).len(), 1);
+    for d in [8.0, 5.0, 3.0, 5.0, 12.5] {
         assert!(retype(&mut sk, dim, d), "{d}");
-        let went = moved(&sk, &before) / MM;
-        assert!((went - want).abs() < 1e-6, "{d}: the original's corner went {went}, not {want}");
+        assert_eq!(moved(&sk, &before), 0.0, "{d}: the original moved");
     }
 }
 
