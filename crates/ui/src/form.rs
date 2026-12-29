@@ -136,9 +136,9 @@ pub fn header_name(name: Div, left: f32, size: f32, weight: FontWeight) -> Div {
     if floating() { name.flex_1().min_w_0().truncate() } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
 }
 
-/// [`list_header`] in a dialog that keeps `side` px around everything it holds.
+/// [`list_header`] in a dialog that keeps `side` px around everything it holds: its name starts where the dialog's texts do.
 pub fn inner_header(header: Div, side: f32) -> Div {
-    if floating() { list_header(header).mx(px(-side)).mt(px(-side)) } else { header }
+    if floating() { list_header(header).mx(px(-side)).mt(px(-side)).pl(px(side) + text_inset()) } else { header }
 }
 
 /// The height of a field for a few lines of text: two of the others.

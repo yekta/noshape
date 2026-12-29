@@ -4622,6 +4622,25 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
         ruler.measure_hovered(cx, window, name, draw);
         cx.update(|cx| editor.update(cx, |e, _| (e.ref_manager, e.hide_edges, e.linestyle) = (None, None, None)));
     }
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_drawing_props(cx)));
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "Drawing properties", draw);
+    for tab in 0..8 {
+        cx.update(|cx| {
+            editor.update(cx, |e, cx| {
+                e.drawing_props.tab = tab;
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        ruler.measure(cx, window, &format!("Drawing properties, tab {tab}"));
+    }
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.drawing_props.open = false;
+            cx.notify();
+        })
+    });
     cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::BrokenOut { parent: None, points: vec![], done: false }, cx)));
     draw(cx, window);
     ruler.measure_hovered(cx, window, "Broken-out section before its profile", draw);

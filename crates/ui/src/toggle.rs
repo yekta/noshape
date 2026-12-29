@@ -1,6 +1,6 @@
 use crate::{Glyph, State, apart_down, floating, focus::ring_around, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, StatefulInteractiveElement as _, Styled, div, px};
+use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, StatefulInteractiveElement as _, Styled, div, px};
 use noshape_theme::BooleanStyle;
 
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
@@ -37,8 +37,18 @@ fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focu
 /// [`text_inset`](crate::text_inset) inside, what is at its end as far from that end as from above.
 fn item<E: Styled>(row: E) -> E {
     let t = t();
-    let end = (t.size.row - t.size.xs.height) / 2.;
-    apart_down(row, 0.).w_full().min_w_0().min_h(px(t.size.row + t.size.item_gap)).pl(crate::text_inset()).pr(px(end)).rounded(px(t.size.md.radius))
+    apart_down(row, 0.).w_full().min_w_0().min_h(px(t.size.row + t.size.item_gap)).pl(crate::text_inset()).pr(switch_inset()).rounded(px(t.size.md.radius))
+}
+
+/// How far before the end of its row a switch ends.
+pub(crate) fn switch_inset() -> Pixels {
+    let size = &t().size;
+    px((size.row - size.xs.height) / 2.)
+}
+
+/// A line of a dialog that holds a name and its field, among switches: the field ends where they do.
+pub fn named_row<E: Styled>(row: E) -> E {
+    if floating() { row.mr(switch_inset()) } else { row }
 }
 
 /// Lights an [`item`] up under the pointer and while it is pressed, as a button; Classic's rows don't.
