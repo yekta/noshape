@@ -896,3 +896,8 @@ holds the change that made it so.
   stays within the limit, one Undo restores the rest pose. Ours must also be steady: the same drag gives the same pose, however many pointer moves it came in, with no jump
   between neighbouring pointer positions, and the part follows the pointer again once it is back within the limit. A drag within the limit is scored as before. The smooth
   upward drag (live leans 11-22° away from ours, one take) is a P3 until a second take shows a rule.
+- 2026-12-29 14:49 (lead): the Shell stack (0.4.123, 3200016d77), more named picks, on the terms of the entry of 12-28 23:3x. Times: median processor seconds, main -> stack, three rounds in turns.
+  - Same body, slower: c2-compat-pattern face (75, 20, 15), 2 mm inward (2.5 -> 4.2 s), in 0.4.123 only. Its mend is the first thing in the next stack (P1).
+  - Refused in both with the same error, slower (inward): config-parts-links (0, 0, 4.585) 2 mm, (4, -3.25, -3.0725) 1 and 2 mm, (6.7236, 0, 4.585) 2 mm; screws (0, 0, 0) and (0, 0, 4) 2 mm;
+    sm-hem-plus (-59.0697, -76.1487, 55.05), (-68.2179, -76.9491, 55.05), (43.968, -33.2436, -2.7961) 1 mm; pattern-skip-centred (62, 24, 2.5) 1 mm; crash957 (51.7832, 11, -1.8577) 1 mm;
+    f197 (31.0112, 19.9953, 1) 1 mm; motor-mount-jack (0, 0, 113.494) 2 mm. Each goes into SHELL-REFUSAL-SOONER with both times, and is back to main's time in the release after.
