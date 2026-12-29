@@ -68,7 +68,7 @@ pub fn install(cx: &mut App) {
     cx.spawn(async move |cx| {
         if let Ok(sig) = rx.recv().await {
             log::info!("signal {sig}: quitting");
-            cx.update(|cx| cx.quit());
+            cx.update(crate::quit::quit);
         }
     })
     .detach();
