@@ -1,4 +1,4 @@
-use crate::{accept_box, accept_sign, cancel_box, cancel_sign, floating, layers, line, paint, t};
+use crate::{accept_box, accept_sign, cancel_box, cancel_sign, floating, layers, line, paint, t, text_width};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, InteractiveElement as _, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
 
@@ -18,9 +18,10 @@ pub fn dimension_offset(bare: bool) -> Pixels {
     px(if bare { look.bare_left } else { look.left })
 }
 
-/// From a value written at the right of its box to the box's edge.
-pub fn value_side(own: f32) -> Pixels {
-    px(if floating() { 7. } else { own })
+/// How wide the box of a typed value is: with room for the same value in Classic and between a [`field_side`]'s sides.
+pub fn value_width(own: f32) -> f32 {
+    let side = 3.;
+    f32::from(text_width(own)) + 2. * (f32::from(crate::field_side(side)) - side)
 }
 
 /// The handle over the field that moves the box.
@@ -63,7 +64,7 @@ fn dimension_card<E: Styled>(card: E) -> E {
 pub fn dimension_field(field: Stateful<Div>, focused: bool, bare: bool) -> Stateful<Div> {
     let look = &t().dimension;
     let edge = paint(if focused { look.focus } else { look.rest });
-    let field = field.w(px(100.)).border_color(edge);
+    let field = field.w(px(value_width(100.))).border_color(edge);
     if !floating() {
         return field.h(px(look.field_height)).border_b(px(t().size.border));
     }
@@ -80,7 +81,7 @@ pub fn dimension_field(field: Stateful<Div>, focused: bool, bare: bool) -> State
 /// The box around the field of a shape being drawn.
 pub fn drawing_field(frame: Stateful<Div>, shadow: impl FnOnce(Stateful<Div>) -> Stateful<Div>) -> Stateful<Div> {
     let look = &t().dimension;
-    let frame = frame.w(px(102.)).h(px(look.drawing_height)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
+    let frame = frame.w(px(value_width(102.))).h(px(look.drawing_height)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
     if floating() { frame.rounded(px(t().radius.small)).overflow_hidden().shadow(layers(&look.shadow)) } else { shadow(frame) }
 }
 
@@ -95,10 +96,9 @@ pub fn handle_half() -> f32 {
     t().dimension.handle_height / 2.
 }
 
-/// How wide a [`handle_box`] is: with room for the same value in Classic and between a field's sides.
+/// How wide a [`handle_box`] is.
 pub fn handle_width() -> f32 {
-    let own = 3.;
-    75. + 2. * (f32::from(crate::field_side(own)) - own)
+    value_width(75.)
 }
 
 /// The box beside a handle of the 3D view with the handle's value, drawn or typed into.

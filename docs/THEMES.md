@@ -1156,11 +1156,11 @@ The box a sketch dimension is typed into.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `dimension.width` | Width. | `220` |  |
-| `dimension.left` | From the dimension's value to the box's left edge. | `110` |  |
-| `dimension.bare-width` | The field alone, as a new shape shows it. | `150` |  |
+| `dimension.width` | Width. | `236` |  |
+| `dimension.left` | From the dimension's value to the box's left edge. | `118` |  |
+| `dimension.bare-width` | The field alone, as a new shape shows it. | `166` |  |
 | `dimension.bare-height` | Bare: height. | `size.sm.height` |  |
-| `dimension.bare-left` | Bare: room at the left. | `70` |  |
+| `dimension.bare-left` | Bare: room at the left. | `78` |  |
 | `dimension.grip` | The width of the part one drags it by. | `12` |  |
 | `dimension.height` | Height. | `size.sm.height + space.xs + space.xs` |  |
 | `dimension.field-height` | Field: height. | `size.sm.height` |  |

@@ -5316,7 +5316,7 @@ impl PartStudioView {
                 .rounded(noshape_ui::sm_corner(2.))
                 .shadow(noshape_ui::control_shadow(1., 3., 0.2))
                 .map(noshape_ui::loose_field)
-                .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(noshape_ui::text_line(25.)))
+                .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::field_side(3.)).h(noshape_ui::text_line(25.)))
                 .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                 .into_any_element(),
             None => Input::new(st).xsmall().map(noshape_ui::name_field).into_any_element(),
@@ -7409,7 +7409,7 @@ impl PartStudioView {
             if let Some((eh, _)) = &count_edit
                 && *eh == h
             {
-                let w = if transform { 77. } else { 80. };
+                let w = if transform { noshape_ui::value_width(77.) } else { 80. };
                 let Some(boxed) = pattern_box.take() else { continue };
                 let mut boxed = boxed.absolute().left(px(x - w * 0.5)).top(px(y - if transform { 14. } else { 13. })).w(px(w)).occlude();
                 if transform {
@@ -7427,10 +7427,9 @@ impl PartStudioView {
             if transform {
                 let text = transform_value_text(h, d, &units);
                 out.push(
-                    noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - noshape_ui::handle_half())))
-                        .w(noshape_ui::text_width(75.))
+                    noshape_ui::handle_box(div().absolute().left(px(x - noshape_ui::handle_width() / 2.)).top(px(y - noshape_ui::handle_half())))
                         .id(SharedString::from(format!("sk-xf-{h:?}")))
-                        .px(noshape_ui::spaced(6.))
+                        .px(noshape_ui::field_side(6.))
                         .flex()
                         .items_center()
                         .justify_end()
@@ -7745,7 +7744,7 @@ impl PartStudioView {
                                             }
                                         }))
                                         // Live sketch/141: right-aligned, ~13.33 px, ending 7 px from the field's edge.
-                                        .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(4.)).h(noshape_ui::text_line(24.))),
+                                        .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::field_side(4.)).h(noshape_ui::text_line(24.))),
                                     dim_invalid,
                                 ))).children(completion))
                                 .when(!compact, |r| r.child(
@@ -8492,12 +8491,12 @@ impl PartStudioView {
                 let floating = noshape_ui::floating();
                 let field = div()
                     .relative()
-                    .w(noshape_ui::length::field_md())
+                    .w(px(noshape_ui::value_width(100.)))
                     .h(noshape_ui::text_line(if rho_box { 24. } else { 26. }))
                     .when(!floating, |d| d.border_b_1())
                     .border_color(if focused && !invalid { line } else { noshape_ui::role::border_subtle() })
                     .when(invalid, |d| d.bg(noshape_ui::role::danger_soft()))
-                    .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(noshape_ui::text_line(if rho_box { 23. } else { 25. })))
+                    .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::field_side(3.)).h(noshape_ui::text_line(if rho_box { 23. } else { 25. })))
                     .when(!floating && (focused || invalid), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(line)));
                 // A conic's Rho opens in a dimension's panel without its chevron and tolerance (live
                 // hm1219-sktools3-conic click-control: 159 × 47 px, its left 90 px left of the label, its top 13 above).
@@ -8506,10 +8505,10 @@ impl PartStudioView {
                     div()
                         .id("sketch-otf-box")
                         .absolute()
-                        .left(px(x - 86.0))
+                        .left(px(x - noshape_ui::value_width(172.) / 2.))
                         .top(px(y - 26.0))
                         .map(|d| noshape_ui::dimension_box(d, false))
-                        .w(noshape_ui::text_width(172.))
+                        .w(px(noshape_ui::value_width(172.)))
                         .occlude()
                         .child(noshape_ui::dimension_grip(div().id("sketch-otf-grip")))
                         .child(
@@ -8594,7 +8593,7 @@ impl PartStudioView {
                     div()
                         .id("sketch-otf-box")
                         .absolute()
-                        .left(px(x - 51.0))
+                        .left(px(x - noshape_ui::value_width(102.) / 2.))
                         .top(px(y - 13.0))
                         .map(|d| noshape_ui::drawing_field(d, |d| d.shadow(noshape_ui::control_shadow(1., 3., 0.2))))
                         .child(field)
@@ -8772,9 +8771,9 @@ impl PartStudioView {
             out.push(
                 div()
                     .absolute()
-                    .left(px(x - 50.0))
+                    .left(px(x - noshape_ui::value_width(100.) / 2.))
                     .top(px(y - 12.0))
-                    .w(noshape_ui::text_width(100.))
+                    .w(px(noshape_ui::value_width(100.)))
                     .occlude()
                     .key_context("SketchEntry")
                     .on_action(cx.listener(|this, _: &SketchEntryCancel, window, cx| {
@@ -8792,7 +8791,7 @@ impl PartStudioView {
                             .debug_selector(|| "sk-offset-field".into())
                             .relative()
                             .map(noshape_ui::offset_field)
-                            .child(Input::new(&st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(noshape_ui::md(24.)))
+                            .child(Input::new(&st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::field_side(3.)).h(noshape_ui::md(24.)))
                             .when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(p().accent))),
                         offset_invalid,
                     )))

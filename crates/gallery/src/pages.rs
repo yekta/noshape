@@ -361,7 +361,7 @@ fn dimension() -> Div {
     let side = |name: &str| div().id(named(name));
     let sign = || div().size(px(t().size.icon_small));
     let row = dimension_row(false, div)
-        .child(dimension_field(side("field"), true, false).justify_end().px(px(t().space.sm)).child("36 mm"))
+        .child(dimension_field(side("field"), true, false).justify_end().px(field_side(4.)).child("36 mm"))
         .child(dimension_tool(side("tolerance"), true).child(sample_icon(ink())))
         .child(div().flex_1())
         .child(dimension_accept(side("ok"), false, sign()))
