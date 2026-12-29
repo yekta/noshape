@@ -880,6 +880,12 @@ pub fn settings_foot<E: Styled + ParentElement>(bar: E) -> E {
     bar.child(line_between(px(crate::form::side_room(0.))).top_0())
 }
 
+/// The row of a picker's plain main button (Select, Upload), in the new look under what scrolls.
+pub fn picker_foot<E: IntoElement>(button: E) -> Div {
+    let row = div().flex().items_center().debug_selector(|| "main-button of a picker".into()).flex_none().justify_center();
+    if floating() { row.p(crate::spaced(8.)).child(button) } else { row.pb(crate::spaced(6.)).child(button) }
+}
+
 /// A button behind a panel's field, that keeps its corner beside the panel's: as high as the field and as wide.
 pub fn field_tool<E: Styled>(button: E, own: f32) -> E {
     if !floating() {

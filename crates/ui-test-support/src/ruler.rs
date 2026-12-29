@@ -51,6 +51,9 @@ pub struct Ruler {
     /// What was measured down to its last row already, with how much of it was out of sight.
     whole: BTreeSet<String>,
     out: BTreeSet<String>,
+    /// How a dialog's main button is filled, and those that scroll away.
+    main: Vec<Hsla>,
+    away: BTreeSet<String>,
 }
 
 /// The tallest window `measure_whole` makes; what is longer is scrolled through.
@@ -149,9 +152,17 @@ fn as_drawn(text: &str) -> f32 {
     text.chars().map(wide).sum::<f32>() / (0.6 * text.chars().count().max(1) as f32)
 }
 
+/// A tick or a sign with the main button's fill is narrower.
+const MAIN_WIDTH: f32 = 40.;
+
+fn same_colour(a: Hsla, b: Hsla) -> bool {
+    let (a, b) = (gpui::Rgba::from(a), gpui::Rgba::from(b));
+    [a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a].iter().all(|d| d.abs() < 0.004)
+}
+
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -722,6 +733,7 @@ impl Ruler {
         self.measure_sides(&quads, scale, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
         let hidden = scrolled(cx, window);
+        self.measure_main_buttons(&quads, scale, &names, &hidden, what);
         self.measure_names(&quads, scale, &names, &hidden, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
@@ -839,6 +851,37 @@ impl Ruler {
         self
     }
 
+    /// How the app fills a dialog's main button, for [`Self::measure_main_buttons`].
+    pub fn main_buttons(mut self, fills: Vec<Hsla>) -> Self {
+        self.main = fills;
+        self
+    }
+
+    /// Notes a dialog's main button that lies in what scrolls: one with the main button's fill, or a plain one whose area
+    /// is named `main-button …`.
+    fn measure_main_buttons(&mut self, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)], boxes: &[(Bounds<Pixels>, Pixels)], what: &str) {
+        let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
+        let tall = self.steps[1].0 - self.gap..=self.steps[3].0 + self.gap;
+        let filled = quads.iter().filter(|q| {
+            let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
+            width >= MAIN_WIDTH && tall.contains(&height) && q.background.as_solid().is_some_and(|c| self.main.iter().any(|m| same_colour(c, *m)))
+        });
+        let filled = filled.map(|q| ("a main button".to_string(), q.bounds.map(|v| px(v.0 / scale)), sides(&q.content_mask.bounds.map(|v| px(v.0 / scale)))));
+        // A named area says nothing of what cuts it: it scrolls with the box it is drawn in.
+        let named = names.iter().filter(|(n, _)| n.starts_with("main-button")).map(|(n, b)| (n.clone(), *b, sides(b)));
+        for (name, place, cut) in filled.chain(named).collect::<Vec<_>>() {
+            let scrolls = |(seen, hidden): &&(Bounds<Pixels>, Pixels)| {
+                let ([left, top, right, bottom], [l, t, r, b]) = (sides(seen), cut);
+                *hidden > px(0.5) && seen.contains(&place.center()) && l >= left - 0.6 && r <= right + 0.6 && t >= top - 0.6 && b <= bottom + 0.6
+            };
+            let Some((seen, hidden)) = boxes.iter().find(scrolls) else { continue };
+            let line = format!(": {name}, {:.0} by {:.0}, in what scrolls at {:.0},{:.0} ({:.0} px out of sight)", f32::from(place.size.width), f32::from(place.size.height), f32::from(seen.left()), f32::from(seen.top()), f32::from(*hidden));
+            if !self.away.iter().any(|l| l.ends_with(&line)) {
+                self.away.insert(format!("{what}{line}"));
+            }
+        }
+    }
+
     /// Notes the lists too low for two rows. One in a box that is scrolled itself is only cut by that box.
     fn measure_low(&mut self, boxes: &[(Bounds<Pixels>, Pixels)], what: &str) {
         let two = px(2. * self.steps[1].0);
@@ -904,7 +947,26 @@ impl Ruler {
                 found.insert(format!("{what}{line}"));
             }
         }
+        self.measure_main_buttons_scrolled(cx, window, &format!("{what}, 560 high"));
         resize(cx, own);
+    }
+
+    /// Looks for a main button through all that scrolls.
+    fn measure_main_buttons_scrolled(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        let look = |ruler: &mut Self, cx: &mut TestAppContext| {
+            let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+            let (names, boxes) = (VisualTestContext::from_window(window, cx).named_areas(), scrolled(cx, window));
+            ruler.measure_main_buttons(&quads, scale, &names, &boxes, what);
+        };
+        look(self, cx);
+        for (seen, most) in scrolled(cx, window) {
+            let step = (seen.size.height * 0.8).max(most / 4.);
+            for _ in 0..(most / step).ceil() as usize {
+                wheel(cx, window, seen, -step);
+                look(self, cx);
+            }
+            wheel(cx, window, seen, most);
+        }
     }
 
     /// Moves the pointer onto everything that is an item's height and measures what is drawn there.
@@ -1001,7 +1063,7 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 16] = [
+        let faults: [(String, Vec<String>); 17] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("bare texts in line with their card's fields and buttons, not further in, or not in line with its switches' texts".into(), self.flush.into_iter().take(60).collect()),
@@ -1014,6 +1076,7 @@ impl Ruler {
             ("cut off in a window of 900 × 560".into(), self.cut.into_iter().take(40).collect()),
             ("under the tabs in a window of 900 × 560".into(), self.under.into_iter().take(40).collect()),
             ("lists with less than two rows in a window of 900 × 560".into(), self.low.into_iter().take(40).collect()),
+            ("a main button that scrolls away".into(), self.away.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),
             (format!("fields not {NAME_GAP} px under their names"), self.apart.into_iter().collect()),

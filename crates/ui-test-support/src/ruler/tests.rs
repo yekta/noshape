@@ -141,3 +141,26 @@ fn a_list_with_less_than_two_rows_is_a_fault_unless_a_scrolled_box_cuts_it() {
     assert_eq!(low(&[([8., 100., 280., 20.], 0.)]), 0, "nothing out of sight");
     assert_eq!(low(&[([8., 380., 280., 20.], 90.), ([0., 60., 300., 340.], 200.)]), 0, "cut by the box it scrolls in");
 }
+
+#[test]
+fn a_main_button_in_what_scrolls_is_a_fault() {
+    let ink = gpui::hsla(0., 0., 0.09, 1.);
+    let list = at([0., 60., 300., 340.]);
+    let away = |fill: Hsla, place: [f32; 4], seen: Bounds<Pixels>, names: &[(String, Bounds<Pixels>)], hidden: f32| {
+        let mut ruler = ruler().main_buttons(vec![ink]);
+        let mut button = shape(1, place, 6.);
+        (button.background, button.content_mask.bounds) = (fill.into(), seen.map(|v| ScaledPixels(f32::from(v))));
+        ruler.measure_main_buttons(&[card(), button], 1., names, &[(list, px(hidden))], "test");
+        ruler.away.len()
+    };
+    let (place, card) = ([100., 340., 90., 32.], at([0., 0., 300., 400.]));
+    assert_eq!(away(ink, place, list, &[], 80.), 1, "in the scrolled part");
+    assert_eq!(away(ink, place, list, &[], 0.), 0, "nothing out of sight");
+    assert_eq!(away(ink, place, card, &[], 80.), 0, "over the scrolled part, not in it");
+    assert_eq!(away(ink, [100., 20., 90., 32.], card, &[], 80.), 0, "above it");
+    assert_eq!(away(white(), place, list, &[], 80.), 0, "a field");
+    assert_eq!(away(ink, [100., 340., 20., 20.], list, &[], 80.), 0, "a check mark");
+    let named = |place| [("main-button Insert".to_string(), at(place))];
+    assert_eq!(away(white(), place, list, &named([100., 340., 90., 32.]), 80.), 1, "a plain button by its name");
+    assert_eq!(away(white(), place, list, &named([100., 410., 90., 32.]), 80.), 0, "a plain one under the list");
+}

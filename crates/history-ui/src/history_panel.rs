@@ -76,6 +76,18 @@ fn line_h() -> f32 {
     f32::from(noshape_ui::xs(21.))
 }
 
+/// The arrow and words that unfold a row's changes. The new look's row has them right under its middle, which opens the
+/// version as in Classic: the area to click starts a hairline lower, the words stay.
+fn link_row(link: Stateful<Div>, arrow: impl IntoElement, text: impl IntoElement) -> Stateful<Div> {
+    let gap = px(noshape_ui::icon_gap(3.));
+    if !noshape_ui::floating() {
+        return link.gap(gap).child(arrow).child(text);
+    }
+    let edge = noshape_ui::hairline();
+    let words = h_flex().relative().top(-edge).h(px(line_h())).min_w_0().gap(gap).child(arrow).child(text);
+    link.items_start().mt(edge).h(px(line_h()) - edge).child(words)
+}
+
 /// Where a version's row has its dot, from its top: at the middle of its name in the new look.
 fn row_node() -> f32 {
     if noshape_ui::floating() { f32::from(noshape_ui::room(5.)) + line_h() / 2. } else { 13. }
@@ -1744,6 +1756,9 @@ impl Render for HistoryPanel {
                             .map(|d| if paged { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(115.)).flex_none() })
                             .child(h_flex().h(px(line_h())).min_w_0().overflow_hidden().child(name_el))
                             .when(changes > 0, |d| {
+                                let arrow = crate::ui::fold_arrow(open_changes, crate::ui::glyph(if open_changes { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text_muted));
+                                // Open, the link counts them (live history-feel-1117: "⌄ 15 changes").
+                                let text = div().truncate().when(open_changes, |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") });
                                 d.child(
                                     h_flex()
                                         .id(SharedString::from(format!("chg-{key}")))
@@ -1752,10 +1767,7 @@ impl Render for HistoryPanel {
                                             let selector = format!("hist-changes {}", r.name);
                                             move || selector
                                         })
-                                        .gap(px(noshape_ui::icon_gap(3.)))
-                                        .child(crate::ui::fold_arrow(open_changes, crate::ui::glyph(if open_changes { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text_muted)))
-                                        // Open, the link counts them (live history-feel-1117: "⌄ 15 changes").
-                                        .child(div().truncate().when(open_changes, |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") }))
+                                        .map(|d| link_row(d, arrow, text))
                                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             cx.stop_propagation();
                                             if !this.expanded.remove(&key) {

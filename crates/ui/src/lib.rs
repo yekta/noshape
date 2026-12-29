@@ -476,6 +476,12 @@ pub fn steps() -> [(f32, f32); 5] {
     [&s.xs, &s.sm, &s.md, &s.lg, &s.xl].map(|s| (s.height, s.radius))
 }
 
+/// How a dialog's main button is filled, ready and not yet, for the tests that measure a screen.
+pub fn main_fills() -> Vec<gpui_kit::Hsla> {
+    let (ready, off) = (t().action.fill, t().button.off);
+    [ready, off, off.over(t().surface.panel), off.over(t().surface.raised)].map(paint).to_vec()
+}
+
 /// A key, a badge or a small mark: xs high, `own` in Classic.
 pub fn xs(own: f32) -> Pixels {
     tall(t().size.xs.height, own)

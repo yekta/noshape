@@ -19,7 +19,7 @@ use noshape_model::annotations::{self as ann, Characteristic};
 pub const CHARACTERISTIC_TYPES: [&str; 9] = ["Distance", "Angle", "Radius", "Diameter", "Chamfer", "Fillet", "Hole", "Weld", "GTol"];
 
 /// The picker's one library.
-const LIBRARY: &str = "Onshape default tolerances";
+const LIBRARY: &str = "Noshape default tolerances";
 
 /// What the picker's search leaves in its lists.
 struct FoundTolerances {

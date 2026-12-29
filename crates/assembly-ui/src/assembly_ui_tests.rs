@@ -8701,7 +8701,7 @@ fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, _view) = pattern_assembly(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
     draw(cx, window);
     let origin = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-origin-row").expect("the Origin's row");
     ruler.list(Some(origin));
@@ -8961,6 +8961,16 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
             v.ui.std.spec = Some(StandardSpec::new(CATALOGUE.iter().find(|c| c.name == "Hex head bolt grade A & B ISO 4014").unwrap()));
             v.ui.std.editing = Some(vec![i]);
         }),
+        ("Edit standard content, its number", |v, i, _, w, cx| {
+            use noshape_model::assembly::standard::{CATALOGUE, StandardSpec};
+            v.ui.std.spec = Some(StandardSpec::new(CATALOGUE.iter().find(|c| c.name == "Hex head bolt grade A & B ISO 4014").unwrap()));
+            v.ui.std.editing = Some(vec![i]);
+            v.std_props_open(w, cx);
+        }),
+        ("Insert, Standard content", |v, _, _, w, cx| {
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 2;
+        }),
         ("Bill of materials", |v, _, _, _, _| v.panel = Some(super::SidePanel::Bom)),
         ("Configurations", |v, _, _, _, _| v.panel = Some(super::SidePanel::Configurations)),
         ("Variable table", |v, _, _, _, _| v.panel = Some(super::SidePanel::Variables)),
@@ -8994,7 +9004,7 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         }),
     ];
     cx.update(gpui_kit::init);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
     for (k, (what, open)) in dialogs.into_iter().enumerate() {
         let path = pattern_document(cx, &format!("menu-dialog-{k}"));
         let (window, view) = open_assembly_with_front(cx, &path);
@@ -9073,7 +9083,7 @@ fn every_box_of_a_configuration_in_insert_stands_on_the_scale(cx: &mut TestAppCo
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     assert!(named(cx), "the configuration's switch");
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
     ruler.measure(cx, window, "a configuration in Insert");
     ruler.measure_hovered(cx, window, "a configuration in Insert, hovered", draw);
     cx.update_window(window, |_, w, cx| {

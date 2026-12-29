@@ -1728,7 +1728,7 @@ impl SelectItemPanel {
         for s in library_sources() {
             let rank = s.name.to_lowercase().find(&q).or_else(|| "onshape form library".find(&q).map(|_| usize::MAX));
             if let Some(rank) = rank {
-                hits.push((rank, FormHit { key: s.tab.clone(), name: s.name.clone(), root: "Onshape form tools".into(), crumbs: "Onshape form library".into(), document: "Onshape form library".into(), user: false, path: Vec::new() }));
+                hits.push((rank, FormHit { key: s.tab.clone(), name: s.name.clone(), root: "Noshape form tools".into(), crumbs: "Noshape form library".into(), document: "Noshape form library".into(), user: false, path: Vec::new() }));
             }
         }
         if let Some(lib) = &self.forms_lib {
@@ -1766,7 +1766,7 @@ impl SelectItemPanel {
         if self.forms_lib.is_some() {
             items.push(("user".into(), noshape_ops::forms_library::title(noshape_ops::forms_library::Kind::Forms).into()));
         }
-        items.push(("onshape".into(), "Onshape sheet metal forms".into()));
+        items.push(("onshape".into(), "Noshape sheet metal forms".into()));
         let current = match self.lib_user {
             Some(true) => "user",
             Some(false) => "onshape",
@@ -1783,8 +1783,8 @@ impl SelectItemPanel {
             (Some(true), Some(lib)) => lib.clone(),
             (Some(false), _) => {
                 let ty = self.lib_level(1, cx);
-                ty.update(cx, |s, _| s.set_items(vec![("onshape".into(), "Onshape form library".into())], "onshape"));
-                rows.push(level_row("Type", "Onshape form library", ty));
+                ty.update(cx, |s, _| s.set_items(vec![("onshape".into(), "Noshape form library".into())], "onshape"));
+                rows.push(level_row("Type", "Noshape form library", ty));
                 return self.render_library_form(library_sources(), rows, window, cx);
             }
             // "Library not available": Library ▾ and Select alone (live 2497 24).

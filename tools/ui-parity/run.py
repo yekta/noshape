@@ -1109,6 +1109,9 @@ LIVE_BRAND = [
     ("Show Onshape drawing templates", "Show Noshape drawing templates"),
     ("Import to Onshape", "Import to Noshape"),
     ("Onshape images", "Noshape images"),
+    ("Onshape form tools", "Noshape form tools"),
+    ("Onshape form library", "Noshape form library"),
+    ("Onshape sheet metal forms", "Noshape sheet metal forms"),
     ("Onshape frame profiles", "Noshape frame profiles"),
 ]
 

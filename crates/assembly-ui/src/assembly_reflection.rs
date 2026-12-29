@@ -262,6 +262,7 @@ impl AssemblyView {
                 .child(h_flex().flex_1().map(|d| noshape_ui::library_value(d, 0.)).border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(caret()))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(13.)).cursor_pointer().when(noshape_ui::floating(), |d| d.flex().items_center().h(px(noshape_ui::t().size.control)).py_0()).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
+        let mut under = None;
         let mut body = v_flex().id("arefl-picker-body").flex_1().when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(noshape_ui::stiff_field(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx)));
         match tab {
             2 => {
@@ -297,7 +298,13 @@ impl AssemblyView {
                 if let Some(preview) = self.env_preview(choice) {
                     body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img(ImageSource::Render(preview)).w(noshape_ui::spaced(240.)).h(noshape_ui::spaced(120.))));
                 }
-                body = body.child(div().flex_1()).child(h_flex().flex_none().justify_center().pb(noshape_ui::spaced(6.)).child(button("arefl-select", "Select").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_environment(EnvImageRef::Library(choice), true, cx)))));
+                let foot = noshape_ui::picker_foot(button("arefl-select", "Select").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_environment(EnvImageRef::Library(choice), true, cx))));
+                // The new look's button stays in sight under what scrolls.
+                if noshape_ui::floating() {
+                    under = Some(foot);
+                } else {
+                    body = body.child(div().flex_1()).child(foot);
+                }
             }
             0 => {
                 let images: Vec<EnvImageRef> = self.document_images(cx).into_iter().filter(|i| query.is_empty() || i.name().to_lowercase().contains(&query)).collect();
@@ -361,6 +368,7 @@ impl AssemblyView {
                 )
                 .child(h_flex().map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body)
+                .children(under)
                 .into_any_element(),
         )
     }

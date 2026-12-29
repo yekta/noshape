@@ -6988,7 +6988,11 @@ impl AssemblyView {
         };
         let mut body = v_flex().id("insert-body").size_full().overflow_y_scroll();
         if source == 2 {
-            body = body.child(div().pt(noshape_ui::spaced(1.)).child(self.render_standard_content(false, cx)));
+            let (content, buttons) = self.render_standard_content(false, cx);
+            body = body.child(div().pt(noshape_ui::spaced(1.)).child(content));
+            if let Some(buttons) = buttons {
+                return v_flex().size_full().child(body.flex_1().min_h_0()).child(buttons).into_any_element();
+            }
         } else if source == 1 {
             body = body.child(self.render_insert_other(window, cx));
         } else if tab == 0 {

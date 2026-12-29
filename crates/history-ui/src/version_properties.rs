@@ -420,7 +420,7 @@ impl Render for ItemProperties {
                 .gap(noshape_ui::room(15.))
                 .child(group(label("Name", true), gray_box(t.name.clone(), false).into_any_element()))
                 .child(group(label("Description", false), gray_box(t.description.clone(), false).h(noshape_ui::text_line(56.)).into_any_element()))
-                .child(group(label("Category", false), gray_box(format!("Onshape {}", t.kind), true).into_any_element()))
+                .child(group(label("Category", false), gray_box(format!("Noshape {}", t.kind), true).into_any_element()))
                 .children(t.fields.iter().map(|(l, kind, value)| match *kind {
                     "checkbox" => crate::properties_dialog::readonly_check(*l, value == "true"),
                     _ => group(label(l.trim_end_matches(" *"), l.ends_with(" *")), gray_box(value.clone(), *kind == "select").into_any_element()).into_any_element(),

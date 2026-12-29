@@ -663,13 +663,30 @@ fn the_arrow_in_search_history_leaves_the_keyboard_where_it_was(cx: &mut TestApp
     assert_eq!(typed(cx), "xyz", "typed after a click in the field");
 }
 
+/// A click in the exact middle of a version's row opens the version, as in Classic: "Show changes" lies under it.
+#[gpui::test]
+fn the_middle_of_a_history_row_opens_the_version(cx: &mut TestAppContext) {
+    // (This run is Classic's, the two it starts are the new look's.)
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_middle_of_a_history_row_opens_the_version", crate::theme::set_dark);
+    let (window, view, doc) = panel(cx, "row-middle");
+    let link = bounds(cx, window, "hist-changes V2");
+    click(cx, window, link.center(), 1);
+    assert_eq!(cx.update(|cx| view.read(cx).expanded.len()), 1, "the link unfolds V2's changes");
+    click(cx, window, link.center(), 1);
+    assert_eq!(cx.update(|cx| view.read(cx).expanded.len()), 0, "and folds them");
+    let (row, link) = (bounds(cx, window, "hist-row V1"), bounds(cx, window, "hist-changes V1"));
+    click(cx, window, point(link.center().x, row.center().y), 1);
+    assert_eq!(cx.update(|cx| view.read(cx).expanded.len()), 0, "V1's changes stay folded");
+    assert!(cx.update(|cx| doc.read(cx).session.viewing_version()).is_some(), "V1 opens");
+}
+
 /// Every item of the history panel, its page and their menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_history_stands_on_the_scale", crate::theme::set_dark).is_some() {
         return;
     }
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
     for page in [false, true] {
         let what = if page { "page" } else { "panel" };
         let (window, _, _) = history_view(cx, &format!("on-scale-{what}"), 1, ["V1", "V2"], page);

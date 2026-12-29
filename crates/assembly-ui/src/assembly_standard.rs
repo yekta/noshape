@@ -451,8 +451,8 @@ impl AssemblyView {
     }
 
     /// The Standard content tab body (also the Edit standard content dialog,
-    /// where the Standard › Component pickers are greyed).
-    pub(super) fn render_standard_content(&mut self, editing: bool, cx: &mut Context<Self>) -> AnyElement {
+    /// where the Standard › Component pickers are greyed), and what stands under it while it scrolls: in the new look its buttons.
+    pub(super) fn render_standard_content(&mut self, editing: bool, cx: &mut Context<Self>) -> (AnyElement, Option<AnyElement>) {
         let spec = self.std_spec();
         // The pencil's edit mode locks every selector (live skb/800).
         let props_edit = self.ui.std.props_edit.clone();
@@ -464,6 +464,8 @@ impl AssemblyView {
             let mark = format!("field:{name}");
             h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
         };
+        // The new look's buttons stay in sight under what scrolls.
+        let foot = |buttons: Div| noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.) / 2.))).into_any_element();
         // The new look's rows have their own room, its lines half a gap to both sides.
         let room = |own: f32| if newer { px(0.) } else { noshape_ui::spaced(own) };
         let beside = px(noshape_ui::side_room(0.));
@@ -586,6 +588,7 @@ impl AssemblyView {
                 .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
         };
         body = body.child(div().h(room(6.)));
+        let mut under = None;
         if let Some((number, description)) = &props_edit {
             // Live skb/800: both fields editable (white), ⟲ resets the
             // Description, the note, then [Save] [Cancel].
@@ -604,20 +607,19 @@ impl AssemblyView {
                 }
             }));
             let btn = |id: &'static str, label: &'static str| div().id(id).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(12.)).flex().items_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(5.25)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pane_button).cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well()))).child(label);
+            let buttons = h_flex()
+                .justify_center()
+                .joined()
+                .gap(noshape_ui::foot_gap(4.))
+                .py(noshape_ui::spaced(6.))
+                .child(btn("std-props-save", "Save").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(true, cx))))
+                .child(btn("std-props-cancel", "Cancel").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(false, cx))));
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).child("Property changes apply company/user wide."))
-                .child(
-                    h_flex()
-                        .justify_center()
-                        .joined()
-                        .gap(noshape_ui::foot_gap(4.))
-                        .py(noshape_ui::spaced(6.))
-                        .child(btn("std-props-save", "Save").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(true, cx))))
-                        .child(btn("std-props-cancel", "Cancel").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(false, cx)))),
-                )
-                .child(rule());
+                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).child("Property changes apply company/user wide."));
+            if newer { under = Some(foot(buttons)) } else { body = body.child(buttons) }
+            body = body.child(rule());
         } else {
             let pencil = small_button("std-part-number-edit")
                 .child(crate::assets::icon(&icon_path("edit-pencil"), 20., cx))
@@ -636,7 +638,7 @@ impl AssemblyView {
         body = body.child(div().pt(noshape_ui::spaced(6.)).h(noshape_ui::spaced(111.)).flex_none().flex().justify_center().child(canvas(|_, _, _| (), move |b, _, window, _| paint_fastener(b, pv, window)).w(noshape_ui::spaced(242.)).h(noshape_ui::spaced(105.))));
         if locked {
             // The edit mode's Save / Cancel stand in for the Insert group.
-            return body.into_any_element();
+            return (body.into_any_element(), under);
         }
         let action = if editing {
             // Live 807: one white [Update] button under the preview.
@@ -661,8 +663,11 @@ impl AssemblyView {
         } else {
             self.std_insert_buttons(cx)
         };
-        body = body.child(h_flex().justify_center().pb(noshape_ui::spaced(5.)).child(action));
-        body.into_any_element()
+        let buttons = h_flex().justify_center().child(action);
+        if newer {
+            return (body.into_any_element(), Some(foot(buttons)));
+        }
+        (body.child(buttons.pb(noshape_ui::spaced(5.))).into_any_element(), None)
     }
 
     /// Live's always-visible thin scrollbar at a group's right (x 535 of the
@@ -774,6 +779,7 @@ impl AssemblyView {
             .child(div().flex_1().child("Edit standard content"))
             .child(div().id("std-edit-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx))))
             .child(div().id("std-edit-close").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
+        let (content, buttons) = self.render_standard_content(true, cx);
         v_flex()
             .id("std-edit-panel")
             .when(noshape_ui::floating(), |d| d.min_h_0())
@@ -783,13 +789,14 @@ impl AssemblyView {
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(head)
-            .child(div().id("std-edit-room").when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).child(self.render_standard_content(true, cx)))
+            .child(div().id("std-edit-room").when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).child(content))
+            .children(buttons)
             .child(noshape_ui::help_foot(4., false).child(super::props::help_dot("Standard content")))
             .into_any_element()
     }
 
     /// The pencil: Part number and Description become editable in place.
-    fn std_props_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn std_props_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let spec = self.std_spec();
         let props = std_props(&spec);
         let number = cx.new(|cx| InputState::new(window, cx).default_value(props.part_number.clone()));
