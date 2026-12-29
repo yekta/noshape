@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 22:05 UTC)
+# design: current state (2026-12-29 22:10 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -19,17 +19,16 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
 ## 4b. FIRST IN LINE: agent/design-banner (worktree design-noclassic): two landings
-- First landing, two commits (eec2dee25c, b4ed3ce762): the export banner (ruling EXPORT-DONE-BANNER, brief
-  /root/lead-scratch/relay/export-banner-1229/BRIEF.md) and the loading disc with 6 px room. Spark ticket 3655484 (ban40.sh, ~/tmp/design/ban40.out:
-  clippy, app nib/noshape-ban, tests, THEMES.md again). Then pictures pics41.sh (mk41.py) to nib/shots41, looked at in 200 %.
-- Second landing, commit 6ac5f7dd20: the list button is the rail's first button in New (brief /root/lead-scratch/relay/list-button-rail-1229/BRIEF.md;
-  its icons are approved). Spark ticket 3896031 (lst42.sh, ~/tmp/design/lst42.out, from src-lst); when its app is built queue pics42.sh (mk42.py, nib/shots42) and send
-  the lead the pid. May land with the first if both are green. After a rebase onto look's tab strip one type check is enough.
+- Three commits (eec2dee25c disc, cc095bec59 banner by EXPORT-DONE-BANNER, cf8a8e4552 list button on the rail in New; briefs in
+  /root/lead-scratch/relay/export-banner-1229 and list-button-rail-1229). They land together. 3655484 and 3896031 were red on two compile errors in
+  export_feel_tests.rs and a missing match arm; fixed. New: 176260 (ban43.sh, ~/tmp/design/ban43.out: CLIPPY-43, APP-43, TESTS-43, THEMES same, DONE-43;
+  logs b43*.log; app nib/noshape-lst), then 179001 (pics43.sh = pics41 + pics42 to nib/shots41 and shots42), looked at in 200 %.
+  After a rebase onto look's tab strip one type check is enough.
 - The floating card it replaces is only on the branch design-listcard-1229.
 - Green and pictures good: land at once without asking; then the sha, pictures, one release-note sentence, and /root/design-scratch/one/tiny-list.md
   (click targets under 20 px) to the lead; tell qa that a fast export's replay shows the green banner. Wanted on main by 02:30 UTC.
 - look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that dialogs end 12 px above the strip.
-- Spark's order by the lead (21:09): look's tab strip, 3655484, 3896031, their pictures, qa's runs, 3690884 (section 5) later, 3082261.
+- Spark's order by the lead (21:09): look's tab strip, 176260, 179001, qa's runs, 3690884 (section 5) later, 3082261.
 
 ## 5. The third change: agent/design-third (worktree design-even), last commit c6739d9bf8
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
