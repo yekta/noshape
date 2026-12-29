@@ -752,6 +752,11 @@ impl Document {
         schema::check_and_migrate(&mut conn, writer)?;
         if writer && volume.is_network() {
             conn.execute_batch("BEGIN EXCLUSIVE; COMMIT;")?;
+            // Copied along with the document, and no use without a log.
+            let [log, index] = side_files(path);
+            if !log.exists() {
+                let _ = std::fs::remove_file(index);
+            }
         }
         Ok(conn)
     }
