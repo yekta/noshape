@@ -972,3 +972,39 @@ fn an_outline_with_nothing_left_inside_copies_the_first_pick_from_its_start() {
         assert!(ends.iter().all(|q| ends_at(&sk, &ids, *q)), "{order:?}: {:?}", copies(&sk, &ids));
     }
 }
+
+/// Live (hm1228-sk-rndbox t2): the same rectangle, free but for one tangent a corner, made at 5 with all its copies: 8 typed
+/// after that drops none, the original's corners grow to it and its sides go out.
+#[test]
+fn a_rounded_rectangle_made_with_room_keeps_its_corners_past_their_radius() {
+    let mut sk = Sketch::new();
+    let ([left, right, bottom, top], [tl, tr, br, bl]) = ([20.135, 80.0979, 20.1295, 60.0017], [5.8727, 6.0292, 5.8746, 5.8727]);
+    let joints = [(left + bl, bottom), (right - br, bottom), (right, bottom + br), (right, top - tr), (right - tr, top), (left + tl, top), (left, top - tl), (left, bottom + bl)];
+    let centers = [(right - br, bottom + br), (right - tr, top - tr), (left + tl, top - tl), (left + bl, bottom + bl)];
+    let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..4)
+        .flat_map(|k| {
+            let c = sk.add_point(at(centers[k]));
+            [sk.add_line_between(p[2 * k], p[2 * k + 1]).unwrap(), sk.add_arc_between(c, p[2 * k + 1], p[(2 * k + 2) % 8]).unwrap()]
+        })
+        .collect();
+    for (line, arc) in [(0, 1), (2, 3), (4, 5), (6, 7)] {
+        sk.add_constraint(ConstraintKind::Tangent { a: ids[line], b: ids[arc] }).unwrap();
+    }
+    let made = sk.offset(&ids, 5.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let radius = |c: &Curve2| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None };
+    let radii = |curves: &[Curve2]| curves.iter().filter_map(radius).collect::<Vec<f64>>();
+    let sources = |sk: &Sketch| ids.iter().map(|id| sk.curve(*id).unwrap()).collect::<Vec<Curve2>>();
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    for (d, moves) in [(5.0, false), (8.0, true)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        assert_eq!(moved(&sk, &before) > MM, moves, "{d}: the original");
+        let (source, copy) = (radii(&sources(&sk)), radii(&copies(&sk, &ids)));
+        assert_eq!((source.len(), copy.len(), copies(&sk, &ids).len()), (4, 4, 8), "{d}");
+        assert!(source.iter().zip(&copy).all(|(s, c)| (s - c - d).abs() < 1e-6 && *c > 0.0), "{d}: {source:?} {copy:?}");
+    }
+    let now = sources(&sk);
+    let sides = [left - now[6].start_point().x / MM, now[2].start_point().x / MM - right, bottom - now[0].start_point().y / MM, now[4].start_point().y / MM - top];
+    assert!(sides.iter().all(|by| *by > 1.0 && *by < 3.0 + 1e-6), "the sides go out: {sides:?}");
+}
