@@ -237,6 +237,34 @@ fn variables_made_while_a_new_feature_is_open_go_right_above_it(cx: &mut TestApp
     assert_eq!(list(cx, &view), "#pitch, Sketch 1, Extrude 1, #gap, Sketch 3, #tall, |, Sketch 2, Extrude 2", "the variables stay above the bar");
 }
 
+/// The same under an existing feature's dialog: the second variable uses the first, the Depth takes it at once, and one
+/// Undo takes one variable.
+#[gpui::test]
+fn variables_made_while_a_feature_is_edited_go_right_above_it(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-feature");
+    edit(cx, window, &view, "Extrude 1");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+    add_row(cx, window, &view, "gap");
+    set_value(cx, window, &view, "gap", "4 mm");
+    add_row(cx, window, &view, "gap_2");
+    let made = "#pitch, Sketch 1, #gap, #gap_2, Extrude 1, Sketch 2, Extrude 2";
+    assert_eq!(list(cx, &view), made);
+    draft_undo(cx, window, &view, false);
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, #gap, Extrude 1, Sketch 2, Extrude 2", "one Undo, one variable");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(list(cx, &view), made);
+    set_value(cx, window, &view, "gap_2", "#gap+#gap");
+    assert_eq!(cx.update(|cx| (value(view.read(cx), "gap"), value(view.read(cx), "gap_2"))), (Some(4.), Some(8.)));
+    assert_eq!(cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.entity_id())), Some(dialog.entity_id()), "the dialog stays open");
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("depth", ParamValue::Expr(noshape_units::ExprValue::new("#gap_2")), cx)));
+    settle(cx, window, &view);
+    accept(cx, window, &view);
+    assert_eq!(list(cx, &view), made);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    let top = cx.update(|cx| view.read(cx).display.bodies.iter().flat_map(|b| b.mesh.positions.iter().map(|p| f64::from(p[2]))).fold(0., f64::max));
+    assert!((top - 0.008).abs() < 1e-6, "Extrude 1 is 8 mm tall: {top}");
+}
+
 /// The rows above an open dialog's feature deleted: ✓ still changes that feature. Its own row deleted: the dialog closes.
 #[gpui::test]
 fn a_row_deleted_under_an_open_dialog_leaves_the_other_features_alone(cx: &mut TestAppContext) {
