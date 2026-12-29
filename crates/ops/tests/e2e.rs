@@ -6542,7 +6542,7 @@ fn drawing_out_of_date_until_update() {
 
 /// A view added to an up-to-date drawing shows its source as it is now, also when that tab changed since the drawing's
 /// last edit (it was drawn as the tab was then: nothing, for an assembly filled meanwhile). On a drawing that is out of
-/// date, the state its views were made from stays.
+/// date, it updates the older views too (H:updating_a_drawing).
 #[test]
 fn a_new_view_shows_its_source_as_it_is_now() {
     let mut ctx = Ctx::new();
@@ -6562,9 +6562,11 @@ fn a_new_view_shows_its_source_as_it_is_now() {
     call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
     assert_eq!(shown(&mut ctx, &whole), (80.0, true), "the assembly changed: the view stays until Update");
     insert(&mut ctx, "Part Studio 1", 300.0);
-    assert_eq!(shown(&mut ctx, &whole), (80.0, true), "still so with another view added");
+    assert_eq!(shown(&mut ctx, &whole), (280.0, false), "Insert view updates the drawing");
+    call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": [100, 0, 0] }));
+    assert_eq!(shown(&mut ctx, &whole), (280.0, true), "changed again: the view stays until Update");
     call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
-    assert_eq!(shown(&mut ctx, &whole), (280.0, false));
+    assert_eq!(shown(&mut ctx, &whole), (180.0, false));
 }
 
 /// Insert view on an out-of-date drawing updates it (H:updating_a_drawing). Replace… doesn't: the replaced view shows its
