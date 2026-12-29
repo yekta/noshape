@@ -90,6 +90,8 @@ struct ClientStep {
 pub enum ClientChange {
     /// A Part Studio's configuration switch: the values shown before and after it.
     Config { tab: TabId, before: noshape_model::configuration::ConfigValues, after: noshape_model::configuration::ConfigValues },
+    /// An edit still being worked out, stored when it arrives unless Undo set this to false. Gone with its owner.
+    Coming(std::rc::Weak<std::cell::Cell<bool>>),
 }
 
 /// An applied, uncommitted tab edit and its description (see
@@ -410,13 +412,21 @@ impl DocModel {
         cx.notify();
     }
 
+    /// An edit on its way is the newest undo step until it is stored (`wanted` false: it was undone) or dropped.
+    pub fn push_coming(&mut self, wanted: &std::rc::Rc<std::cell::Cell<bool>>, cx: &mut Context<Self>) {
+        let change = Some(ClientChange::Coming(std::rc::Rc::downgrade(wanted)));
+        self.client_steps.push(ClientStep { at: self.session.undo_tops().0, undone: None, change });
+        cx.notify();
+    }
+
     /// The client step next for Undo (`undone` false: the newest one not popped) or for Redo (true: the oldest popped).
     fn client_step_here(&self, undone: bool) -> Option<usize> {
         let (top, redo_top) = self.session.undo_tops();
         if self.pending.0.is_some() {
             return None;
         }
-        let here = |c: &ClientStep| c.at == top && if undone { c.undone == Some(redo_top) } else { c.undone.is_none() };
+        let gone = |c: &ClientStep| matches!(&c.change, Some(ClientChange::Coming(w)) if w.strong_count() == 0);
+        let here = |c: &ClientStep| c.at == top && !gone(c) && if undone { c.undone == Some(redo_top) } else { c.undone.is_none() };
         if undone { self.client_steps.iter().position(here) } else { self.client_steps.iter().rposition(here) }
     }
 
@@ -425,9 +435,17 @@ impl DocModel {
         let redo_top = self.session.undo_tops().1;
         let step = &mut self.client_steps[i];
         step.undone = undo.then_some(redo_top);
-        if let Some(ClientChange::Config { tab, before, after }) = &step.change {
-            let values = if undo { before.clone() } else { after.clone() };
-            cx.emit(DocEvent::ConfigShown { tab: *tab, values });
+        match &step.change {
+            Some(ClientChange::Config { tab, before, after }) => {
+                let values = if undo { before.clone() } else { after.clone() };
+                cx.emit(DocEvent::ConfigShown { tab: *tab, values });
+            }
+            Some(ClientChange::Coming(wanted)) => {
+                if let Some(wanted) = wanted.upgrade() {
+                    wanted.set(!undo);
+                }
+            }
+            None => {}
         }
         cx.notify();
     }
