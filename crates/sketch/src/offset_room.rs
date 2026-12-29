@@ -11,8 +11,17 @@ use crate::offset::{JOINT, Link, run_on_crossings};
 /// How finely the chain is walked from its own place to the distance: the curves go in the order they run out of room.
 const STEPS: usize = 256;
 
+/// What an offset has room for.
+pub(crate) enum Room {
+    /// Every curve has a copy, or too little is left to say.
+    Whole,
+    Part(Part),
+    /// Nothing is left of an outline of lines.
+    Nothing,
+}
+
 /// The curves with a copy, in the chain's order, and the corner each ends in where the next ones have none.
-pub(crate) struct Room {
+pub(crate) struct Part {
     pub left: Vec<usize>,
     pub corners: Vec<Option<DVec2>>,
 }
@@ -171,12 +180,12 @@ impl Walk<'_> {
     }
 }
 
-/// What is left of `chain` offset to the left by `d`. None when every curve has a copy, or too little is left to say.
-pub(crate) fn room(chain: &[Link], closed: bool, round: bool, d: f64) -> Option<Room> {
-    let tracks: Vec<Track> = chain.iter().map(Track::of).collect::<Option<_>>()?;
+/// What is left of `chain` offset to the left by `d`.
+pub(crate) fn room(chain: &[Link], closed: bool, round: bool, d: f64) -> Room {
+    let Some(tracks) = chain.iter().map(Track::of).collect::<Option<Vec<_>>>() else { return Room::Whole };
     let ends: Vec<Ends> = chain.iter().map(|l| if l.forward { (l.curve.start_point(), l.curve.end_point()) } else { (l.curve.end_point(), l.curve.start_point()) }).collect();
     if chain.len() < 3 {
-        return None;
+        return Room::Whole;
     }
     let joints = ends.iter().map(|e| Joint { vertex: Some(e.1), gone: None, at: (e.1, e.1) }).collect();
     let mut walk = Walk { tracks: &tracks, closed, round, left: (0..chain.len()).collect(), joints, runs: chain.iter().map(|l| l.curve.length()).collect() };
@@ -192,13 +201,14 @@ pub(crate) fn room(chain: &[Link], closed: bool, round: bool, d: f64) -> Option<
                     break;
                 }
                 Err(k) if (closed && walk.left.len() > 3) || (!closed && k > 0 && k + 1 < walk.left.len()) => walk.take_out(k),
-                Err(_) => return None,
+                Err(_) if closed && !round && tracks.iter().all(|t| matches!(t, Track::Line { .. })) => return Room::Nothing,
+                Err(_) => return Room::Whole,
             }
         }
     }
     if walk.left.len() == chain.len() {
-        return None;
+        return Room::Whole;
     }
     let corners = walk.joints.iter().map(|j| j.vertex.is_none().then_some(j.at.0)).collect();
-    Some(Room { left: walk.left, corners })
+    Room::Part(Part { left: walk.left, corners })
 }
