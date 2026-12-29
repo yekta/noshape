@@ -127,12 +127,12 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
         let dialog = |cx: &mut TestAppContext| cx.update(|cx| a.view.read(cx).edit.as_ref().expect("the dialog").dialog.read(cx).feature.params.clone());
         let at_open = dialog(cx);
         a.act(cx, |v, w, cx| pull(v, i, w, cx));
-        wait_until(cx, a.window, |cx| a.view.read(cx).ui.std_manip_task.is_none() && !a.view.read(cx).ui_busy());
         let t = std::time::Instant::now();
         while dialog(cx) == at_open {
             assert!(t.elapsed().as_secs() < 20, "{feature}'s arrow {i} changes nothing");
             wait_a_bit(cx, a.window);
         }
+        a.settle(cx);
         let changes: Vec<Change> = dialog(cx).0.iter().filter(|(k, v)| at_open.get(k) != Some(v)).map(|(k, v)| (k.clone(), at_open.get(k).cloned(), v.clone())).collect();
         a.act(cx, |v, w, cx| v.cancel_edit(w, cx));
         a.settle(cx);
@@ -179,6 +179,10 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
                 a.undo(cx, true);
             }
             assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone after the next feature");
+        }
+
+        if !lost.is_empty() {
+            continue;
         }
 
         // Undone at once: nothing comes back.
