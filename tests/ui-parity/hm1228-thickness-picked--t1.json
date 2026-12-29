@@ -1,0 +1,424 @@
+{
+ "name": "hm1228-thickness-picked--t1",
+ "about": "Thickness analysis on a plate 10 mm thick with a round boss (20 mm): the colours with a face, the part from the Parts list and an edge picked, and with the pointer over them (lead 12-28 07:14)",
+ "area": "analysis",
+ "source": "live2: the lead's request",
+ "start": "block-boss",
+ "steps": [
+  {
+   "do": "key",
+   "key": "shift+7",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "f",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "plain"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "plain-row-picked"
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     45,
+     30,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "plain-face-picked"
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Show analysis tools"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Thickness analysis\u2026"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 6000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "panel-open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     45,
+     30,
+     10
+    ]
+   },
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "panel-face-hover"
+  },
+  {
+   "do": "key",
+   "key": "Enter",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 6000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "map"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     45,
+     30,
+     10
+    ]
+   },
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "face-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     45,
+     30,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "face-hover-picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "face-picked"
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "map-again"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row-hover-picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row-picked"
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "map-last"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     60,
+     20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "edge-picked"
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  }
+ ]
+}

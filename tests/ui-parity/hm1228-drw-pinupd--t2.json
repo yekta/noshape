@@ -1,0 +1,668 @@
+{
+ "name": "hm1228-drw-pinupd--t2",
+ "about": "A drawing at a version, its reference pinned, a newer version made: what the Reference manager lists and what Update all does; the same after Unpin reference (psui 12-28 05:52)",
+ "area": "drawing",
+ "source": "live2: psui's request",
+ "start": "mass-part-drawing",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwtab.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 9000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "ctrl+q",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 9000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create version\u2026"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a",
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "VS",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "version-dialog-VG",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 6000,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change to version\u2026"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Selective update"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/vergraph.js",
+   "label": "graph",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ref-manager"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Update selected"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 9000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetopen.js",
+   "label": "sheets",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "at-VG"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheeticons.js",
+   "label": "sheeticons-at-VG",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetrows.js",
+   "label": "sheetrows-at-VG",
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "sheet_ref": "Part 1",
+    "nth": 0
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Pin reference"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pinned"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheeticons.js",
+   "label": "sheeticons-pinned",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetrows.js",
+   "label": "sheetrows-pinned",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 7000,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a",
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "30",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "studio-30"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwtab.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 9000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create version\u2026"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a",
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "VT",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "version-dialog-VH",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 6000,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "newer-version"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheeticons.js",
+   "label": "sheeticons-newer-version",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetrows.js",
+   "label": "sheetrows-newer-version",
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Update linked document\u2026"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pinned-manager"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Update to latest"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pinned-manager-latest"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Update all"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 9000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pinned-after"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pinned-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheeticons.js",
+   "label": "sheeticons-pinned-closed",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetrows.js",
+   "label": "sheetrows-pinned-closed",
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "sheet_ref": "Part 1",
+    "nth": 0
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pinned-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "sheet_ref": "Part 1",
+    "nth": 0
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unpin reference"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unpinned"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheeticons.js",
+   "label": "sheeticons-unpinned",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetrows.js",
+   "label": "sheetrows-unpinned",
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Update linked document\u2026"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unpinned-manager"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Update to latest"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unpinned-manager-latest"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Update all"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 9000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unpinned-after"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unpinned-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheeticons.js",
+   "label": "sheeticons-unpinned-closed",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/sheetrows.js",
+   "label": "sheetrows-unpinned-closed",
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "sheet_ref": "Part 1",
+    "nth": 0
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unpinned-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  }
+ ]
+}

@@ -1,0 +1,909 @@
+{
+ "name": "hm1229-asm-draglim-ball2--t1",
+ "about": "Ball mate with its 30 degree limit: right in stops and back, right again, left, up and back, left in stops and back; undo after each (no jumps)",
+ "source": "live2 12-28 (psui, ASM-DRAG-LIMITS ball), synthetic start",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Ball mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Limits"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "limits-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "",
+    "index": 0
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "30"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "limits"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     75,
+     15,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     20,
+     0
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    40,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    60,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    80,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    100,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    140,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    160,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    180,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    200,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    220,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "right-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    200,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    180,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    160,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    140,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    100,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    80,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    60,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    40,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    20,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "right-back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "right-back"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right-back-undone"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     75,
+     15,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     20,
+     0
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    40,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    60,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    80,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    100,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    140,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    160,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    180,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    200,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    220,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "right2-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "right2"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right2-undone"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     75,
+     15,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -20,
+     0
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -40,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -60,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -80,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -100,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -140,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -160,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -180,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -200,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -220,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "left-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "left"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "left-undone"
+  },
+  {
+   "do": "shot",
+   "name": "up-before"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     75,
+     15,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -20
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -40
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -60
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -80
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -120
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -160
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -220
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "up-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -120
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "up-back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "left3-before"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     75,
+     15,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -20,
+     0
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -40,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -60,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -80,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -160,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -220,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "left3-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "left3-back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "left3"
+  }
+ ]
+}

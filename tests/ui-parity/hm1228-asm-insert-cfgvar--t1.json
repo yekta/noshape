@@ -1,0 +1,1458 @@
+{
+ "name": "hm1228-asm-insert-cfgvar--t1",
+ "about": "psui 12-28 13:23: Insert > Current document, a Part Studio with a List, a Checkbox, a length len (20 mm, 5 to 50, drives Extrude 1) and a text input mark: what the inputs look like, a number typed with Tab, Enter and with neither, Generate, values outside the limits, text; then the instances' configurations",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "config-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Thick"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configuration variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "len"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Default"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "20 mm"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Minimum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "5 mm"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Maximum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "50 mm"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "len-dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configuration variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/vartext.js",
+   "label": "text-tab"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Name"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "mark"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mark-dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "#len"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "studio"
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "1-open"
+  },
+  {
+   "do": "shot",
+   "name": "1-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "1-row"
+  },
+  {
+   "do": "shot",
+   "name": "1-row"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "1-under"
+  },
+  {
+   "do": "shot",
+   "name": "1-under"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "2-len"
+  },
+  {
+   "do": "type",
+   "text": "35"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-typed"
+  },
+  {
+   "do": "shot",
+   "name": "2-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/instab.js",
+   "label": "2-tab"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-tabbed"
+  },
+  {
+   "do": "shot",
+   "name": "2-tabbed"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-under"
+  },
+  {
+   "do": "shot",
+   "name": "2-under"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "2-gen"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-generated"
+  },
+  {
+   "do": "shot",
+   "name": "2-generated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-gen-under"
+  },
+  {
+   "do": "shot",
+   "name": "2-gen-under"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-row"
+  },
+  {
+   "do": "shot",
+   "name": "2-row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "2-placed"
+  },
+  {
+   "do": "shot",
+   "name": "2-placed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "3-len"
+  },
+  {
+   "do": "type",
+   "text": "1 in"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "3-typed"
+  },
+  {
+   "do": "shot",
+   "name": "3-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "3-entered"
+  },
+  {
+   "do": "shot",
+   "name": "3-entered"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insopen.js",
+   "label": "3-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "3-gen"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "3-generated"
+  },
+  {
+   "do": "shot",
+   "name": "3-generated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "3-row"
+  },
+  {
+   "do": "shot",
+   "name": "3-row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "3-placed"
+  },
+  {
+   "do": "shot",
+   "name": "3-placed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "4-high-len"
+  },
+  {
+   "do": "type",
+   "text": "60"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "4-high-typed"
+  },
+  {
+   "do": "shot",
+   "name": "4-high-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/instab.js",
+   "label": "4-high-tab"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "4-high-tabbed"
+  },
+  {
+   "do": "shot",
+   "name": "4-high-tabbed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/lentip.js",
+   "label": "4-high-tip"
+  },
+  {
+   "do": "shot",
+   "name": "4-high-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgenstate.js",
+   "label": "4-high-genstate"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "4-high-gen"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "4-high-generated"
+  },
+  {
+   "do": "shot",
+   "name": "4-high-generated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "4-low-len"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "4-low-typed"
+  },
+  {
+   "do": "shot",
+   "name": "4-low-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/instab.js",
+   "label": "4-low-tab"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "4-low-tabbed"
+  },
+  {
+   "do": "shot",
+   "name": "4-low-tabbed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/lentip.js",
+   "label": "4-low-tip"
+  },
+  {
+   "do": "shot",
+   "name": "4-low-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgenstate.js",
+   "label": "4-low-genstate"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "4-low-gen"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "4-low-generated"
+  },
+  {
+   "do": "shot",
+   "name": "4-low-generated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "5a-len"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "5-clean-gen"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-clean"
+  },
+  {
+   "do": "shot",
+   "name": "5-clean"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "5b-len"
+  },
+  {
+   "do": "type",
+   "text": "30"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-row"
+  },
+  {
+   "do": "shot",
+   "name": "5-row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-row-placed"
+  },
+  {
+   "do": "shot",
+   "name": "5-row-placed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgenstate.js",
+   "label": "5-row-genstate"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "5-row-gen"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-row-generated"
+  },
+  {
+   "do": "shot",
+   "name": "5-row-generated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "5c-len"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "5-gen-direct"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-gen-generated"
+  },
+  {
+   "do": "shot",
+   "name": "5-gen-generated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "5-gen-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-gen-again-generated"
+  },
+  {
+   "do": "shot",
+   "name": "5-gen-again-generated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-gen-row"
+  },
+  {
+   "do": "shot",
+   "name": "5-gen-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/inslen.js",
+   "label": "5d-len"
+  },
+  {
+   "do": "type",
+   "text": "40"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "5-view"
+  },
+  {
+   "do": "shot",
+   "name": "5-view"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insmark.js",
+   "label": "6-mark"
+  },
+  {
+   "do": "type",
+   "text": "HELLO"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "6-typed"
+  },
+  {
+   "do": "shot",
+   "name": "6-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/instab.js",
+   "label": "6-tab"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "6-tabbed"
+  },
+  {
+   "do": "shot",
+   "name": "6-tabbed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insgen.js",
+   "label": "6-gen"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "6-row"
+  },
+  {
+   "do": "shot",
+   "name": "6-row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "6-placed"
+  },
+  {
+   "do": "shot",
+   "name": "6-placed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-ok"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg1"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg2"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <3>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu3"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg3"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg3"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <4>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu4"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg4"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg4"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <5>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu5"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg5"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg5"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <6>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg6"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <7>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "7-menu7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Change configuration\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/insrd.js",
+   "label": "7-cfg7"
+  },
+  {
+   "do": "shot",
+   "name": "7-cfg7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  }
+ ],
+ "config_data": true
+}
