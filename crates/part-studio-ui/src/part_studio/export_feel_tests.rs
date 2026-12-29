@@ -41,7 +41,7 @@ fn an_export_says_in_the_window_how_it_ended(cx: &mut TestAppContext) {
 
     let dir = noshape_ui_test_support::test_dir("noshape-ps-export-banner");
     let tab = view.read_with(cx, |v, _| v.tab);
-    let mut export = |cx: &mut TestAppContext, file: &str, good: bool| {
+    let export = |cx: &mut TestAppContext, file: &str, good: bool| {
         let job = ExportJob { name: "Plate".into(), file: "Plate.step".into(), options: 0, download: Some(dir.join(file)), running: None };
         let write = move |path: &std::path::Path| {
             anyhow::ensure!(good, "No space left on device (os error 28)");
