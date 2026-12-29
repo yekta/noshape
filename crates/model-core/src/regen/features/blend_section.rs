@@ -2738,6 +2738,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let mut beyond: Vec<(DVec3, DVec3)> = Vec::new();
             let mut corners: Vec<DVec3> = Vec::new();
             let mut convex = false;
+            let mut run_on_by = [0usize; 2];
             let count = if closed { n } else { n + 1 };
             for k in 0..count {
                 // A closed loft starts a quarter of the way round: its own seam
@@ -2875,6 +2876,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     }
                     None => Vec::new(),
                 };
+                if at_slight {
+                    run_on_by[usize::from(k != 0)] = past.len();
+                }
                 if k == 0 {
                     for (f, q) in past.iter().rev() {
                         secs.push(f.clone());
@@ -2890,7 +2894,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     }
                 }
             }
-            jobs.push((pi, ci, secs, starts, convex, (corners, beyond)));
+            jobs.push((pi, ci, secs, starts, convex, (corners, beyond, run_on_by)));
         }
         // The lofts in parallel (c2-variable-fillet-faceblend's eight took 425 ms one after another); a round's bare (a
         // chamfer's sides as the Loft feature makes them: c2-hunting-knife's Chamfer 1 needs them).
@@ -2917,7 +2921,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             .collect::<Result<Vec<_>, _>>()?;
         // (Run-on tools past a sharp corner into the part, whole, for the second piece there: (corners, tool).)
         let mut run_past: Vec<(Vec<DVec3>, NamedShape)> = Vec::new();
-        for ((pi, ci, secs, _, convex, (corners, beyond)), tool) in jobs.into_iter().zip(lofts) {
+        for ((pi, ci, mut secs, mut starts, convex, (corners, beyond, run_on_by)), mut tool) in jobs.into_iter().zip(lofts) {
+            // (Folded on its run-on past a slight corner: it ends at the corner, as c2-surf-workshop-split's 3 mm round does.)
+            if run_on_by != [0, 0] && !prism(ci) && tool.shape.volume().is_ok_and(|v| v <= 0.0) {
+                let own = run_on_by[0]..secs.len() - run_on_by[1];
+                (secs, starts) = (secs[own.clone()].to_vec(), starts[own].to_vec());
+                tool = k::loft_tool(&secs, closed, &starts, false)?;
+            }
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: loft of {} sections (closed {closed}, chain {} edges): valid {} volume {:?} faces {}", secs.len(), chain.len(), tool.shape.is_valid(), tool.shape.volume(), tool.shape.count(ShapeType::Face));
             }
