@@ -582,6 +582,7 @@ pub(crate) fn brep_boolean(op: u8, args: &[BrepBody], shared: &[u32], tol: f64, 
     let op = match op {
         0 => Op::Fuse,
         1 => Op::Cut,
+        3 => Op::Split,
         _ => Op::Common,
     };
     let bodies: Vec<Body> = args.iter().map(body_of).collect();
@@ -637,6 +638,7 @@ fn fill_result(mut r: noshape_brep::Output, out: &mut BrepResult) {
     out.face_origin = origins(&r.face_origin);
     out.solid_origin = origins(&r.solid_origin);
     out.face_u0 = r.face_u0;
+    out.face_twin = r.face_twin;
     out.edge_section = r.edge_section;
     // (A piece of a cone's apex: its angles in its curve's slots 2 and 3, slot 1 saying so.)
     for (i, &[a0, a1]) in r.edge_apex.iter().enumerate() {

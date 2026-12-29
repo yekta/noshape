@@ -1580,7 +1580,7 @@ fn build(body: &Body, ve: &[Vec<u32>], chains: &[Chain], corners: &[Option<VCorn
     history.dedup();
     let solid_origin = vec![Origin::Piece { arg: 0, index: 0 }];
     let _ = Solid::default();
-    Ok(Output { body: b, vertex_origin: vo, edge_origin: eo, face_origin, solid_origin, face_u0, edge_section, edge_apex: Vec::new(), face_internal: Vec::new(), history })
+    Ok(Output { body: b, vertex_origin: vo, edge_origin: eo, face_origin, solid_origin, face_u0, edge_section, edge_apex: Vec::new(), face_twin: Vec::new(), face_internal: Vec::new(), history })
 }
 
 /// Arc link `i` of `c` closed past its centre: its rolling-ball corner (the two neighbouring lines' cylinders' axes

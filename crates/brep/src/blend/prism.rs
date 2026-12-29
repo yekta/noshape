@@ -1176,5 +1176,5 @@ fn build(body: &Body, plans: Vec<Plan>, fulls: &[Full]) -> Result<Output, Declin
     let edge_section = vec![u32::MAX; b.edges.len()];
     history.sort_unstable();
     history.dedup();
-    Ok(Output { body: b, vertex_origin: vo, edge_origin: eo, face_origin, solid_origin: vec![Origin::Piece { arg: 0, index: 0 }], face_u0, edge_section, edge_apex: Vec::new(), face_internal: Vec::new(), history })
+    Ok(Output { body: b, vertex_origin: vo, edge_origin: eo, face_origin, solid_origin: vec![Origin::Piece { arg: 0, index: 0 }], face_u0, edge_section, edge_apex: Vec::new(), face_twin: Vec::new(), face_internal: Vec::new(), history })
 }

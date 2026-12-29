@@ -2426,6 +2426,12 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
   {
     if ((i & 0xFF) == 0xFF)
       fail_if_cancelled();
+    // The other side of a split's face: the same face turned round.
+    if (i < r.face_twin.size() && r.face_twin[i] != UINT32_MAX)
+    {
+      fs[i] = TopoDS::Face(fs[r.face_twin[i]].Reversed());
+      continue;
+    }
     const uint32_t kind = r.face_origin[3 * i];
     const TopoDS_Face& src = TopoDS::Face(input(srcs, r.face_origin[3 * i + 1], TopAbs_FACE, r.face_origin[3 * i + 2]));
     TopLoc_Location                 loc;
@@ -8958,6 +8964,9 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
           return decline("a face's curves don't close");
       }
     }
+  // (A split's halves share faces: no one body.)
+  if (op == 3)
+    return true;
   // (A result with free-form faces isn't kept as a body: the next Boolean converts it, curves on faces and all;
   // nor one with ellipses, hyperbolas or parabolas: converted, they are OCCT's curves, frame and parameters.)
   for (size_t i = 0; i < r.body.surfaces.size(); i += 12)

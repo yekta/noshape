@@ -12819,6 +12819,18 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
 {
   if (!rust_boolean_on() || a.ShapeType() != TopAbs_SOLID || tool.ShapeType() != TopAbs_FACE)
     return false;
+  // The solid's faces and the sheet's divided at once, both halves on the sheet's own pieces.
+  {
+    std::vector<const OcShape*>            srcs;
+    std::vector<std::unique_ptr<OcShape>>  own;
+    occ::handle<BRepTools_History>         h;
+    if (rust_boolean(3, {a, tool}, srcs, own, out, h))
+    {
+      hist = h;
+      return true;
+    }
+    out.Nullify();
+  }
   const TopoDS_Face   f = TopoDS::Face(tool);
   BRepAdaptor_Surface su(f, false);
   TopoDS_Shape        h;
