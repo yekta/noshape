@@ -11,6 +11,7 @@
 //!   drag targets or a driven mate value (dragging, animation) and is a pure
 //!   function of its inputs, so it can run on any thread.
 
+use super::limited_drag::LimitedDrag;
 use super::solver::{self, DragTarget, Follow, FollowXform, Frame, RelationKind, SolverBody, SolverMate, SolverRelation, TangentFace, TangentGeom, TangentPair};
 use super::{AsmMateConnector, Assembly, ExplodedView, InstanceId, InstanceSource, MateConnectorRef, MateId, MateType, MirrorPlacement, NamedPosition, PatternKind, Placement, Relation, RelationType};
 use crate::configuration::ConfigValues;
@@ -510,6 +511,21 @@ fn quarter_rot(k: u8) -> DQuat {
     DQuat::from_rotation_z((k % 4) as f64 * std::f64::consts::FRAC_PI_2)
 }
 
+struct LoneMate<'a> {
+    id: InstanceId,
+    m: &'a SolverMate,
+    /// The part at the drag's start, and its body's offset (`Prepared::body_of`).
+    frame: Frame,
+    off: Frame,
+    /// The body the mate holds it to.
+    other: usize,
+    target: DVec3,
+    /// The held point at the start.
+    g0: DVec3,
+    /// The view's direction.
+    n: DVec3,
+}
+
 impl Prepared {
     /// [`SolverMate::xy_turn`] of mate `id`, turned by `angle`.
     pub fn xy_turn(&self, id: MateId, angle: f64) -> Option<DQuat> {
@@ -593,6 +609,19 @@ impl Prepared {
         if let Some(turned) = self.ball_drag(opts, from) {
             return (self.solve(&turned), true);
         }
+        let (s, landed) = self.stepped(opts, from, try_one);
+        if landed {
+            return (s, true);
+        }
+        let at = match self.limited_drag(opts, from) {
+            Some(nearest) => Some(self.solve(&nearest)),
+            None => self.at_limit(&s, opts),
+        };
+        (at.unwrap_or(s), false)
+    }
+
+    /// [`Self::solve_drag`]'s steps, the mates' limits left to the solver.
+    fn stepped(&self, opts: &SolveOptions, from: &[DVec3], try_one: bool) -> (Solved, bool) {
         let moved = from.iter().zip(&opts.drags).map(|(p0, (_, _, t))| (*t - *p0).length()).fold(0.0, f64::max);
         let n = ((moved / 0.002).ceil() as usize).clamp(1, 4);
         if try_one || n == 1 {
@@ -617,9 +646,6 @@ impl Prepared {
         }
         let s = s.expect("at least one substep");
         let landed = self.drags_land(&s, opts);
-        if !landed && let Some(at) = self.at_limit(&s, opts) {
-            return (at, false);
-        }
         (s, landed)
     }
 
@@ -685,24 +711,14 @@ impl Prepared {
     /// point, which lies at the depth of the part's centre; the pointer maps onto it on the same side (onto its rim
     /// beyond its radius), and the part turns from the grabbed point's place to the pointer's. `None`: not such a drag.
     fn ball_drag(&self, opts: &SolveOptions, from: &[DVec3]) -> Option<SolveOptions> {
-        let ([(id, _, target)], [g0], Some(view)) = (opts.drags.as_slice(), from, opts.drag_view) else { return None };
-        let n = view.normalize_or_zero();
-        let &(b, off) = self.body_of.get(id)?;
-        if n == DVec3::ZERO || self.fixed[b] || !self.relations.is_empty() {
+        let LoneMate { id, m, frame, off, other, target, g0, n } = self.lone_mate(opts, from)?;
+        if m.kind != MateType::Ball {
             return None;
         }
-        let on: Vec<&SolverMate> = self.mates.iter().map(|(_, _, m)| m).filter(|m| (m.a == b) != (m.b == b) || m.extra.iter().any(|(x, _)| *x == b)).collect();
-        let [m] = on.as_slice() else { return None };
-        let (local, other) = if m.a == b { (m.a_local, m.b) } else { (m.b_local, m.a) };
-        if m.kind != MateType::Ball || !self.fixed[other] {
-            return None;
-        }
-        let stored = self.instances.iter().find(|(i, _)| i == id).map(|(_, p)| *p)?;
-        let start = opts.start.as_ref().and_then(|s| s.get(id)).copied().unwrap_or(stored);
-        let frame = placement_to_frame(&start);
+        let local = if m.a == other { m.b_local } else { m.a_local };
         let pivot = frame.mul(&off.inverse()).transform_point(local.origin);
         let flat = |v: DVec3| v - n * v.dot(n);
-        let r0 = *g0 - pivot;
+        let r0 = g0 - pivot;
         let depth = r0.dot(n);
         let p0 = flat(r0);
         let radius = r0.length();
@@ -711,7 +727,7 @@ impl Prepared {
             h2 if h2 > 0.0 => p + n * side * h2.sqrt(),
             _ => p.normalize_or_zero() * radius,
         };
-        let (v0, v1) = (on_ball(p0), on_ball(flat(*target - pivot)));
+        let (v0, v1) = (on_ball(p0), on_ball(flat(target - pivot)));
         if v0.length_squared() < 1e-30 || v1.length_squared() < 1e-30 {
             return None;
         }
@@ -719,8 +735,46 @@ impl Prepared {
         let turned = Frame { rotation: turn * frame.rotation, origin: pivot + turn * (frame.origin - pivot) };
         let mut o = opts.clone();
         o.drags.clear();
-        o.targets = vec![(*id, frame_to_placement(&turned))];
+        o.targets = vec![(id, frame_to_placement(&turned))];
         Some(o)
+    }
+
+    /// A part dragged past a limit of the only mate that holds it, to fixed geometry (see [`LimitedDrag`]).
+    fn limited_drag(&self, opts: &SolveOptions, from: &[DVec3]) -> Option<SolveOptions> {
+        let LoneMate { id, m, frame, off, other, target, g0, n } = self.lone_mate(opts, from)?;
+        let mut m = m.clone();
+        (m.a, m.b) = if m.a == other { (0, 1) } else { (1, 0) };
+        let fixed = self.start_of(self.reps[other], opts)?;
+        let drag = LimitedDrag { m, poses: [fixed, frame.mul(&off.inverse())], held: g0, target, view: n };
+        let mut o = opts.clone();
+        o.drags.clear();
+        o.targets = vec![(id, frame_to_placement(&drag.nearest()?.mul(&off)))];
+        Some(o)
+    }
+
+    fn start_of(&self, id: InstanceId, opts: &SolveOptions) -> Option<Frame> {
+        if id == InstanceId::ORIGIN {
+            return Some(Frame::default());
+        }
+        let stored = self.instances.iter().find(|(i, _)| *i == id).map(|(_, p)| *p)?;
+        Some(placement_to_frame(&opts.start.as_ref().and_then(|s| s.get(&id)).copied().unwrap_or(stored)))
+    }
+
+    /// The one part of a drag in the view, when a single mate holds it, to fixed geometry, and no relation is about.
+    fn lone_mate(&self, opts: &SolveOptions, from: &[DVec3]) -> Option<LoneMate<'_>> {
+        let (&[(id, _, target)], &[g0], Some(view)) = (opts.drags.as_slice(), from, opts.drag_view) else { return None };
+        let n = view.normalize_or_zero();
+        let &(b, off) = self.body_of.get(&id)?;
+        if n == DVec3::ZERO || self.fixed[b] || !self.relations.is_empty() {
+            return None;
+        }
+        let on: Vec<&SolverMate> = self.mates.iter().map(|(_, _, m)| m).filter(|m| (m.a == b) != (m.b == b) || m.extra.iter().any(|(x, _)| *x == b)).collect();
+        let &[m] = on.as_slice() else { return None };
+        let other = if m.a == b { m.b } else { m.a };
+        if !self.fixed[other] {
+            return None;
+        }
+        Some(LoneMate { id, m, frame: self.start_of(id, opts)?, off, other, target, g0, n })
     }
 
     /// Every dragged point of `opts` within 1 µm of its target (of its
@@ -818,7 +872,8 @@ impl Prepared {
         for (mid, ix, v) in &opts.hold_values {
             let Some(i) = self.mates.iter().position(|(id, _, _)| id == mid) else { continue };
             mates[i].hold.push((*ix, *v));
-            mates[i].limits.clear();
+            // A drag held at one limit keeps the mate's others.
+            mates[i].limits.retain(|l| l.0 != *ix && !opts.drags.is_empty());
         }
         // A mate being defined: only it is enforced (`SolveOptions::only_mate`),
         // except while dragging, which moves the whole connected group (live
