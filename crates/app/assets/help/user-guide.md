@@ -302,7 +302,7 @@ Select one or two things (a face, an edge, a point, a part) and the panel shows 
 
 ### Mass properties
 
-Select parts to see their mass, volume, surface area, center of mass and inertia. A part needs a material for its mass. **Override** lets you type a value in place of the computed one.
+Select parts to see their mass, volume, surface area, center of mass and inertia. A part needs a material for its mass. **Override**, in an assembly's panel and in a part's properties, lets you type a value in place of the computed one.
 
 ### Section view
 
@@ -318,7 +318,7 @@ Shows the selected parts alone and fades or hides the rest. Close the panel to b
 
 ### Named views
 
-Keeps the way you look at the model now under a name. Click a name to look at it that way again.
+Keeps the way you look at the model now under a name: type the name and press **+**. Pick a name from the list to look at the model that way again.
 
 ### Graphics preferences
 
@@ -386,7 +386,7 @@ Swaps the selected instances for another part or assembly. Mates are kept where 
 
 ### Interference
 
-Select instances to find where they run into each other. Each row is one pair; click it to see the shared volume.
+Select instances to find where they run into each other. Each row is one pair: rest the pointer on it to see the shared volume in the view and its size.
 
 ### Bill of materials
 
@@ -406,7 +406,7 @@ Text on a drawing sheet, with or without a leader to a view. Its style, size and
 
 ### Constraint manager
 
-Lists the sketch's constraints and which of them conflict. Click one to see it in the sketch. **Delete all** removes the selected ones.
+Lists the sketch's constraints and which of them conflict. Rest the pointer on one to see it in the sketch, or click it to select it. **Delete all** removes the selected ones.
 
 ### Profile inspector
 
