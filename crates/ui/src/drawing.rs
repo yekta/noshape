@@ -33,7 +33,7 @@ pub fn drawing_bar_more(height: f32) -> f32 {
 /// The dialog's name in its header.
 pub fn drawing_title(name: impl IntoElement) -> Div {
     let name = div().flex_1().child(name);
-    if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
+    if floating() { name.truncate() } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
 }
 
 /// A drawing's dialog, `width` px where its settings have `own` px beside and under them: what the look adds makes it larger.
@@ -140,7 +140,7 @@ pub fn table_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyEle
         return row.h(px(height)).pl(px(left)).pr(px(right)).child(name).child(body);
     }
     let t = t();
-    let name = div().w(px(names)).flex_none().whitespace_nowrap().text_size(px(t.font.size.label)).child(name);
+    let name = div().ml(crate::text_inset()).w(px(names)).flex_none().whitespace_nowrap().text_size(px(t.font.size.label)).child(name);
     row.min_h(px(t.size.control)).px(px(t.form.pad)).child(name).child(div().flex_1().min_w_0().child(body))
 }
 

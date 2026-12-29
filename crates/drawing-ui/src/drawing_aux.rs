@@ -166,6 +166,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .mt(noshape_ui::spaced(3.))
+                                .mb(px(noshape_ui::row_gap(0.) / 2.))
                                 .gap(noshape_ui::between(4.))
                                 .child(
                                     div()
@@ -312,6 +313,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .mt(noshape_ui::spaced(3.))
+                                .mb(px(noshape_ui::row_gap(0.) / 2.))
                                 .gap(noshape_ui::between(4.))
                                 .child(
                                     div()

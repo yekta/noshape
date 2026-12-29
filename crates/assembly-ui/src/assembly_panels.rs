@@ -2420,7 +2420,7 @@ impl AssemblyView {
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
         // A press beside the fields takes the keyboard from the one that has it (live rp517-parts-pin s9).
-        let beside = div().id("pat-beside").debug_selector(|| "pat-beside".into()).h(noshape_ui::md(20.)).on_mouse_down(
+        let beside = div().id("pat-beside").debug_selector(|| "pat-beside".into()).h(px(noshape_ui::line_row(20.))).on_mouse_down(
             MouseButton::Left,
             cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.ui.keyboard_away = true;

@@ -136,6 +136,14 @@ fn most_hidden(boxes: &[(Bounds<Pixels>, Pixels)]) -> Pixels {
     boxes.iter().fold(px(0.), |most, (_, hidden)| most.max(*hidden))
 }
 
+/// The width of `text` in the app's font over its width in a test, where every letter is 0.6 em wide.
+fn as_drawn(text: &str) -> f32 {
+    let face = ttf_parser::Face::parse(include_bytes!("../../app/assets/fonts/Roboto-Regular.ttf"), 0).expect("the app's font");
+    let em = f32::from(face.units_per_em());
+    let wide = |c| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map_or(0.6, |w| f32::from(w) / em);
+    text.chars().map(wide).sum::<f32>() / (0.6 * text.chars().count().max(1) as f32)
+}
+
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
         Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new() }
@@ -516,21 +524,24 @@ impl Ruler {
             }
         }
         // A name ends before the field it stands beside.
-        for (text, t, _) in &texts {
-            let middle = (t[1] + t[3]) / 2.;
+        for (text, t, home) in &texts {
+            let (middle, end) = ((t[1] + t[3]) / 2., t[0] + (t[2] - t[0]) * as_drawn(text));
             let field = boxes.iter().find(|(b, on)| {
-                let beside = t[0] < b[0] - 1. && t[2] > b[0] - NAME_GAP + 0.6 && t[2] < b[2] && middle > b[1] && middle < b[3];
-                beside && on.is_some_and(|(on, _)| on[3] - on[1] > 48.5 && inside(*t, on))
+                let beside = t[0] < b[0] - 1. && end > b[0] - NAME_GAP + 0.6 && end < b[2] && middle > b[1] && middle < b[3];
+                beside && on == home && on.is_some_and(|(on, _)| on[3] - on[1] > 48.5)
             });
             if let Some((b, _)) = field {
-                self.tight.insert(format!("{what}: {text:?} at {:.0},{:.0} ends {:.1} before the box at {:.0}", t[0], t[1], b[0] - t[2], b[0]));
+                self.tight.insert(format!("{what}: {text:?} at {:.0},{:.0} ends {:.1} before the box at {:.0}", t[0], t[1], b[0] - end, b[0]));
             }
         }
         // What begins on a card ends on it.
         for (at, item) in items.iter().enumerate() {
             let (own, corner) = match item {
                 PaintedItem::Quad(q) if !q.background.is_transparent() || q.border_color.a > 0. => (place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale))), q.corner_radii.top_left.0 / scale),
-                PaintedItem::Text { bounds, seen, .. } => (place(bounds.intersect(seen)), 0.),
+                PaintedItem::Text { text, bounds, seen } => {
+                    let letters = Bounds { size: size(bounds.size.width * as_drawn(text), bounds.size.height), ..*bounds };
+                    (place(letters.intersect(seen)), 0.)
+                }
                 PaintedItem::Quad(_) => continue,
             };
             let under = shapes.iter().rfind(|(on, c, _, round)| *on < at && *round > 11. && own[0] > c[0] + 1. && own[0] < c[2] - 1. && own[1] >= c[1] - 0.1 && own[3] <= c[3] + 0.1);
@@ -539,12 +550,21 @@ impl Ruler {
         }
         // A box midway between the line and the next one over or under it is at home in a bar or a row.
         let lies = |q: &Quad| place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale)));
-        let flat = |q: &Quad| !q.background.is_transparent() && (0.4..=2.1).contains(&f32::from(q.bounds.size.height.0 / scale));
+        let flat = |q: &Quad| !q.background.is_transparent() && (0.4..=2.1).contains(&(q.bounds.size.height.0 / scale));
         let rules: Vec<_> = items.iter().filter_map(|item| {
             let PaintedItem::Quad(q) = item else { return None };
-            let [left, top, right, bottom] = lies(q);
-            let [over, under] = [q.border_widths.top, q.border_widths.bottom].map(|w| if w.0 > 0. && q.border_color.a > 0. { 1. } else { 0. });
-            Some(if flat(q) { vec![[left, top, right, bottom]] } else if q.corner_radii.top_left.0 > 0. { Vec::new() } else { vec![[left, top, right, top + over], [left, bottom - under, right, bottom]] })
+            let seen @ [left, top, right, bottom] = lies(q);
+            if flat(q) {
+                return Some(vec![seen]);
+            }
+            if q.corner_radii.top_left.0 > 0. {
+                return None;
+            }
+            // (GPUI paints a border in slices, each cut to its side: the line is at the box's own edge, where that shows.)
+            let [_, from, _, to] = place(q.bounds.map(|v| px(v.0 / scale)));
+            let [over, under] = [q.border_widths.top, q.border_widths.bottom].map(|w| w.0 > 0. && q.border_color.a > 0.);
+            let lines = [(over && from >= top - 0.1).then_some([left, from, right, from + 1.]), (under && to <= bottom + 0.1).then_some([left, to - 1., right, to])];
+            Some(lines.into_iter().flatten().collect())
         }).flatten().filter(|[l, _, r, _]| r - l >= 100.).chain([[0., 0., window[0], 0.], [0., window[1], window[0], window[1]]]).collect();
         let midway = |p: [f32; 4], y: [f32; 2]| {
             let beyond = rules.iter().filter(|r| r[0] <= p[0] + 0.1 && r[2] >= p[2] - 0.1).map(|r| if p[1] >= y[1] - 0.1 { r[1] - p[3] } else { p[1] - r[3] });

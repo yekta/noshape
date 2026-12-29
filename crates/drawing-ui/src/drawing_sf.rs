@@ -91,8 +91,8 @@ impl DrawingEditor {
         }))
         .collect();
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut SfSpec, bool), cx: &mut Context<Self>| {
-            crate::drawing_chrome::DrCheckbox::new(id)
-                .inline()
+            let check = crate::drawing_chrome::DrCheckbox::new(id);
+            (if noshape_ui::floating() { check } else { check.inline() })
                 .label(label)
                 .checked(on)
                 .on_change(cx.listener(move |this, v: &bool, _, cx| {
@@ -104,16 +104,17 @@ impl DrawingEditor {
                 .into_any_element()
         };
         let ed2 = ed.clone();
-        let mut top = h_flex()
-            .gap(noshape_ui::room(7.))
-            .items_center()
-            .child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Type"))
-            .child(Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx)));
+        let picker = Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx));
+        let name = div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Type");
         // Live: no All around for the ISO types.
-        if !kind.iso() {
-            top = top.child(check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
-        }
-        top = top.child(check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx));
+        let around = (!kind.iso()).then(|| check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
+        let brackets = check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx);
+        let mut rows = if noshape_ui::floating() {
+            let kind = h_flex().map(noshape_ui::named_row).child(name.ml(noshape_ui::text_inset()).flex_1()).child(picker);
+            vec![v_flex().child(kind).children(around).child(brackets).into_any_element()]
+        } else {
+            vec![h_flex().gap(noshape_ui::room(7.)).items_center().child(name).child(picker).children(around).child(brackets).into_any_element()]
+        };
         let cell = |e: &Entity<InputState>| Input::new(e).text_size(noshape_ui::text_step(13.33)).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field).into_any_element();
         let cells = h_flex()
             .gap(noshape_ui::room(7.))
@@ -131,6 +132,7 @@ impl DrawingEditor {
                 }
                 cx.notify();
             })));
-        vec![top.into_any_element(), cells.into_any_element(), bottom.into_any_element()]
+        rows.extend([cells.into_any_element(), bottom.into_any_element()]);
+        rows
     }
 }

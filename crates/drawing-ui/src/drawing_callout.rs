@@ -285,7 +285,7 @@ impl DrawingEditor {
             div()
                 .w(px(w))
                 .h(px(h))
-                .px(noshape_ui::spaced(3.))
+                .px(noshape_ui::field_side(3.))
                 .py(noshape_ui::spaced(2.))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()

@@ -4663,7 +4663,12 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
             draw(cx, window);
             ruler.measure_hovered(cx, window, "Weld symbol, a joint on both sides", draw);
         }
-        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
+        cx.update(|cx| {
+            editor.update(cx, |e, cx| {
+                e.set_tool(Tool::Select, cx);
+                e.panel = None;
+            })
+        });
         draw(cx, window);
     }
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_sheet_props(0, w, cx))).unwrap();

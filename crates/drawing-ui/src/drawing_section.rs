@@ -455,6 +455,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .mt(noshape_ui::spaced(5.))
+                                .mb(px(noshape_ui::row_gap(0.) / 2.))
                                 .h(noshape_ui::md(30.))
                                 .child(
                                     // The cutting line pick (active until the line is placed; click to pick again).

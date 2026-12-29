@@ -1626,7 +1626,7 @@ impl PartStudioView {
             .map(noshape_ui::form_edge)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().text_color(pal.text).child(kind.title()))
+                    .child(div().flex_1().truncate().text_color(pal.text).child(kind.title()))
                     // Zebra stripes has ✓ (keep them on) and ✗ (turn them off).
                     .when(kind.is_view_mode(), |d| {
                         d.child(

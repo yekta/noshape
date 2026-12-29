@@ -142,7 +142,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 noshape_ui::narrow_header()
-                    .child(div().flex_1().child("Reflection analysis"))
+                    .child(div().flex_1().truncate().child("Reflection analysis"))
                     .child(
                         div()
                             .id("arefl-ok")

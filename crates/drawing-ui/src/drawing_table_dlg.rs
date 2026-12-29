@@ -764,7 +764,7 @@ impl DrawingEditor {
                 })
                 .when(bom, |v| v.child(srow("Template", select("table-dlg-template", if d.default_template { "Noshape Default BOM".into() } else { "Follow assembly".into() }, sel_w, templates).into_any_element())).child(srow("BOM type", select("table-dlg-type", type_label.clone(), sel_w, types).into_any_element())))
                 .child(srow("Order", select("table-dlg-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, sel_w, orders).into_any_element()))
-                .child(div().pl(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(if editing { 10. } else { 4. })).text_size(noshape_ui::text_step(11.)).map(noshape_ui::corner_title).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::side_room(10.))).ml(noshape_ui::text_inset()).pt(noshape_ui::spaced(if editing { 10. } else { 4. })).text_size(noshape_ui::text_step(11.)).map(noshape_ui::corner_title).child("Select fixed corner"))
                 // Live: properties' corners 72 px apart from 28 px in (b-ok-panel); inserting 52 apart.
                 .child(h_flex().pl(px(noshape_ui::side_room(if editing { 28. } else { 16. }))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(if editing { 48. } else { 28. })).children(corners))
                 .into_any_element(),

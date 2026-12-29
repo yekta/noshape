@@ -3438,7 +3438,7 @@ impl PartStudioView {
             .pl(noshape_ui::spaced(5.))
             .pr(noshape_ui::spaced(6.))
             .bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet()))
-            .child(div().absolute().left(noshape_ui::card_side_room(0.)).right(noshape_ui::card_side_room(0.)).bottom(noshape_ui::hairline()).h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_subtle())))
+            .child(div().absolute().left(noshape_ui::card_side_room(0.)).right(noshape_ui::card_side_room(0.)).bottom(if noshape_ui::floating() { -noshape_ui::hairline() } else { noshape_ui::hairline() }).h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_subtle())))
             // Esc ends the tool (the studio's Cancel action).
             // Live (dom/psb-r-inspection-1.json): the tools' centers sit 33,
             // 84, 120, 158, 194 and 230 px right of Datum's.

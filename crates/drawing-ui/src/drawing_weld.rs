@@ -428,59 +428,57 @@ impl DrawingEditor {
             text.extend(captions(false));
             serde_json::json!({ "kind": "drawing-panel", "title": "Weld symbol", "text": text })
         });
-        Some(
-            v_flex()
-                .id("dr-weld-dlg")
-                .absolute()
-                .top(px(DIALOG_TOP))
-                .left(px(self.dialog_left()))
-                .map(|d| noshape_ui::drawing_room(d, WIDTH, 6.))
-                .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
-                .text_color(ink)
-                .text_size(noshape_ui::text_step(12.))
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
-                        .child(noshape_ui::drawing_title("Weld symbol"))
-                        .child(div().id("weld-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_weld_dlg(true, cx)))))
-                        .child(div().id("weld-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_weld_dlg(false, cx)))),
+        let settings = v_flex()
+            .pb(noshape_ui::spaced(8.))
+            .child(
+                h_flex()
+                    .h(noshape_ui::md(30.))
+                    .pl(noshape_ui::spaced(6.))
+                    .child(div().w(first_width(6., 145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
+                    .when(iso, |r| r.child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx)))
+                    .when(!iso, |r| r.child(div().pr(noshape_ui::spaced(6.)).when(noshape_ui::floating(), |d| d.w(px(PICKER - ROW_LEFT))).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
+            )
+            .child(
+                h_flex()
+                    .h(noshape_ui::md(30.))
+                    .pl(noshape_ui::spaced(6.))
+                    .child(div().w(first_width(6., 149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
+                    .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.))).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
+            )
+            .when(s.stagger, |v| {
+                v.child(
+                    h_flex()
+                        .h(noshape_ui::lg(44.))
+                        .px(noshape_ui::spaced(20.))
+                        .child(div().when(noshape_ui::floating(), |d| d.w(first_width(20., 0.))).child(side("weld-stagger-l", "Left", !s.stagger_right, |s| s.stagger_right = false, cx)))
+                        .when(!noshape_ui::floating(), |d| d.child(div().flex_1()))
+                        .child(side("weld-stagger-r", "Right", s.stagger_right, |s| s.stagger_right = true, cx)),
                 )
-                .child(
-                    v_flex()
-                        .pb(noshape_ui::spaced(8.))
-                        .child(
-                            h_flex()
-                                .h(noshape_ui::md(30.))
-                                .pl(noshape_ui::spaced(6.))
-                                .child(div().w(first_width(6., 145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
-                                .when(iso, |r| r.child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx)))
-                                .when(!iso, |r| r.child(div().pr(noshape_ui::spaced(6.)).when(noshape_ui::floating(), |d| d.w(px(PICKER - ROW_LEFT))).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
-                        )
-                        .child(
-                            h_flex()
-                                .h(noshape_ui::md(30.))
-                                .pl(noshape_ui::spaced(6.))
-                                .child(div().w(first_width(6., 149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
-                                .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.))).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
-                        )
-                        .when(s.stagger, |v| {
-                            v.child(
-                                h_flex()
-                                    .h(noshape_ui::lg(44.))
-                                    .px(noshape_ui::spaced(20.))
-                                    .child(div().when(noshape_ui::floating(), |d| d.w(first_width(20., 0.))).child(side("weld-stagger-l", "Left", !s.stagger_right, |s| s.stagger_right = false, cx)))
-                                    .when(!noshape_ui::floating(), |d| d.child(div().flex_1()))
-                                    .child(side("weld-stagger-r", "Right", s.stagger_right, |s| s.stagger_right = true, cx)),
-                            )
-                        })
-                        .children(upper)
-                        .child(middle)
-                        .children(lower),
-                )
-                .into_any_element(),
-        )
+            })
+            .children(upper)
+            .child(middle)
+            .children(lower);
+        let left = px(self.dialog_left());
+        let card = v_flex()
+            .id("dr-weld-dlg")
+            .absolute()
+            .top(px(DIALOG_TOP))
+            .left(px(0.))
+            .map(|d| noshape_ui::drawing_room(d, WIDTH, 6.))
+            .bg(pal.dialog_bg)
+            .map(noshape_ui::drawing_card)
+            .text_color(ink)
+            .text_size(noshape_ui::text_step(12.))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
+                    .child(noshape_ui::drawing_title("Weld symbol"))
+                    .child(div().id("weld-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_weld_dlg(true, cx)))))
+                    .child(div().id("weld-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_weld_dlg(false, cx)))),
+            )
+            .child(if noshape_ui::floating() { div().id("weld-settings").min_h_0().overflow_y_scroll().child(settings.flex_none()).into_any_element() } else { settings.into_any_element() });
+        Some(noshape_ui::picker_held(card, left).into_any_element())
     }
 }
