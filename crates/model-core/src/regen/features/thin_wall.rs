@@ -29,6 +29,10 @@ pub fn reaches_through(before: &Shape, made: &k::OpResult, edges: &[usize], size
                 continue;
             }
             let info = other.edge_info()?;
+            // (A sphere's pole: where a round is as wide as the corner it runs round.)
+            if info.degenerated {
+                continue;
+            }
             for t in [0.0, 0.25, 0.5, 0.75, 1.0] {
                 let p = other.point_at(info.first_param + (info.last_param - info.first_param) * t)?;
                 let inside = p.cmpge(reach.min).all() && p.cmple(reach.max).all();
