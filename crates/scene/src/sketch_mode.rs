@@ -27429,7 +27429,12 @@ mod tests {
         let (mut ed, mut d) = editor(Tool::Offset);
         ed.world_per_px = 0.275365e-3;
         let made = d.sketch.polygon(mm(-29.7394, -19.964), mm(-19.8263, -19.964), 6, false).unwrap();
-        click(&mut ed, &mut d, mm(-19.8263, -21.89));
+        let p = mm(-19.8263, -21.89);
+        let middle = d.sketch.pick(p, 8.0 * ed.world_per_px).filter(|h| is_point(&d.sketch, *h));
+        assert!(middle.is_some());
+        ed.pointer_move(&mut d, p, false, false);
+        ed.tool_down(&mut d, p, middle, false, false);
+        ed.tool_up(&mut d, p);
         assert_eq!(ed.offset_pending, Some(vec![made.construction[0]]));
     }
 
@@ -27634,9 +27639,9 @@ mod tests {
         for k in 0..4 {
             d.sketch.fillet(lines[k], lines[(k + 1) % 4], 0.006).unwrap();
         }
-        let curves: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() != EntityKind::Point).map(|e| e.id).collect();
-        assert_eq!(curves.len(), 8);
-        for c in curves {
+        let arcs: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Arc).map(|e| e.id).collect();
+        assert_eq!(arcs.len(), 4);
+        for c in (0..4).flat_map(|k| [lines[k], arcs[k]]) {
             let c = d.sketch.curve(c).unwrap();
             let (a, b) = c.domain();
             click(&mut ed, &mut d, c.point(a + 0.3 * (b - a)));

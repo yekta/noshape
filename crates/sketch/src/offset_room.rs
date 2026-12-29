@@ -147,12 +147,24 @@ impl Walk<'_> {
         self.runs.remove(k);
     }
 
-    /// Moves every joint to `by`. The curve that runs out of room first on the way, if one does.
-    fn step(&self, by: f64) -> Result<(Vec<Ends>, Vec<f64>), usize> {
+    /// What goes where two lines run back beside each other after joint `k`: the second one, but at an open chain's end the
+    /// shorter one, with the other unless that is over twice as long.
+    fn beside(&self, k: usize) -> Vec<usize> {
+        let n = self.left.len();
+        let next = (k + 1) % n;
+        if self.closed || (k > 0 && next + 1 < n) {
+            return vec![if next == 0 { k } else { next }];
+        }
+        let (short, long) = if self.runs[k] < self.runs[next] { (k, next) } else { (next, k) };
+        if self.runs[long] > 2.0 * self.runs[short] { vec![short] } else { vec![next, k] }
+    }
+
+    /// Moves every joint to `by`. The curves that run out of room first on the way, if any do, the last one first.
+    fn step(&self, by: f64) -> Result<(Vec<Ends>, Vec<f64>), Vec<usize>> {
         let n = self.left.len();
         let mut at = Vec::with_capacity(n);
         for k in 0..self.joints() {
-            let Some(p) = self.joint(k, by) else { return Err(if k + 1 == n { k } else { k + 1 }) };
+            let Some(p) = self.joint(k, by) else { return Err(self.beside(k)) };
             at.push(p);
         }
         if !self.closed {
@@ -174,7 +186,7 @@ impl Walk<'_> {
             runs.push(run);
         }
         match first {
-            Some((_, k)) => Err(k),
+            Some((_, k)) => Err(vec![k]),
             None => Ok((at, runs)),
         }
     }
@@ -200,7 +212,7 @@ pub(crate) fn room(chain: &[Link], closed: bool, round: bool, d: f64) -> Room {
                     walk.runs = runs;
                     break;
                 }
-                Err(k) if (closed && walk.left.len() > 3) || (!closed && k > 0 && k + 1 < walk.left.len()) => walk.take_out(k),
+                Err(out) if walk.left.len() > if closed { 3 } else { out.len() } => out.into_iter().for_each(|k| walk.take_out(k)),
                 Err(_) if closed && !round && tracks.iter().all(|t| matches!(t, Track::Line { .. })) => return Room::Nothing,
                 Err(_) => return Room::Whole,
             }

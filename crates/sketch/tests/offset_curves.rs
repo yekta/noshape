@@ -1036,3 +1036,26 @@ fn a_tiny_curves_copy_keeps_its_distance() {
         }
     }
 }
+
+/// The outline of a plate with a notch 8.036 wide, picked line by line with 5 outside: once the notch's second wall is in,
+/// neither wall nor the floor has a copy (live hm1228-sk-ofsnotchout: its message comes with that pick), whichever end comes first.
+#[test]
+fn a_notch_too_narrow_at_a_chains_end_has_no_copies() {
+    let joints = [(20.135, 20.138), (80.098, 20.138), (80.098, 60.010), (54.135, 60.010), (54.135, 40.074), (46.098, 40.074), (46.098, 60.010), (20.135, 60.010)];
+    let copies = |picked: &[usize]| {
+        let mut sk = Sketch::new();
+        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(DVec2::new(q.0, q.1) * MM)).collect();
+        let lines: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+        let picked: Vec<EntityId> = picked.iter().map(|&k| lines[k]).collect();
+        let made = sk.offset(&picked, -5.0 * MM).unwrap();
+        let ends = |c: noshape_sketch::Curve2| { let (a, b) = (c.start_point() / MM, c.end_point() / MM); [a.x.min(b.x), a.y.min(b.y), a.x.max(b.x), a.y.max(b.y)].map(|x| (x * 1e3).round() / 1e3) };
+        made.created.iter().filter_map(|i| sk.curve(*i)).map(ends).collect::<Vec<_>>()
+    };
+    let (bottom, right) = ([20.135, 15.138, 85.098, 15.138], [85.098, 15.138, 85.098, 65.01]);
+    assert_eq!(copies(&[0, 1, 2, 3, 4, 5]), [bottom, right, [54.135, 65.01, 85.098, 65.01]]);
+    // (The other way round: the notch's walls and floor, then the two lines beside them.)
+    let (left, top) = ([15.135, 20.138, 15.135, 65.01], [15.135, 65.01, 46.098, 65.01]);
+    let mut mirrored = copies(&[7, 6, 5, 4, 3]);
+    mirrored.sort_by(|a, b| a[2].total_cmp(&b[2]));
+    assert_eq!(mirrored, [left, top]);
+}
