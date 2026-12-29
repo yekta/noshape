@@ -1503,6 +1503,7 @@ fn moved_only(bodies: &[SolverBody], mates: &[SolverMate], relations: &[SolverRe
     for (k, &b) in free.iter().enumerate() {
         poses[b].origin += DVec3::new(x[3 * k], x[3 * k + 1], x[3 * k + 2]) * scale;
     }
+    driven.place(mates, &mut poses, None);
     // Its mates as they were (a mate whose residual isn't linear in the moves, a Tangent, or a limit passed: the
     // general path).
     let mut after = Vec::new();
@@ -1512,19 +1513,21 @@ fn moved_only(bodies: &[SolverBody], mates: &[SolverMate], relations: &[SolverRe
 }
 
 /// The dragged body `moving` moved, not turned, to where the drag wants it while its mates hold: live never turns a part
-/// a move alone takes there (a Parallel or Planar mate: live drag16-asm-parallel, -planar, hm1224-asm-ctrlbox2). None when
-/// it takes a turn, or a slide of ten times the drag (a plane seen edge on).
-fn drag_moves_only(bodies: &[SolverBody], mates: &[SolverMate], relations: &[SolverRelation], drags: &[DragTarget], driven: &Driven, moving: usize) -> Option<Frame> {
+/// a move alone takes there (a Parallel or Planar mate: live drag16-asm-parallel, -planar, hm1224-asm-ctrlbox2; a pattern's
+/// seed or copy: live asm42-linear-pattern-drag s29, s37). Every body's pose then, a copy with its seed. None when it takes
+/// a turn, or a slide of ten times the drag (a plane seen edge on).
+fn drag_moves_only(bodies: &[SolverBody], mates: &[SolverMate], relations: &[SolverRelation], drags: &[DragTarget], driven: &Driven, moving: usize) -> Option<Vec<Frame>> {
     let [drag] = drags else { return None };
     let (groups, _) = group_terms(bodies, mates, relations, drags, false, driven);
     let (free, terms) = groups.into_iter().find(|(_, ts)| ts.iter().any(|t| matches!(t, Term::Drag(_))))?;
-    if free != [moving] || drag.body != moving || !matches!(terms.last(), Some(Term::Drag(_))) || terms.len() < 2 {
+    let patterned = !driven.dependents[moving].is_empty();
+    if free != [moving] || driven.free_roots(bodies, drag.body) != [moving] || !matches!(terms.last(), Some(Term::Drag(_))) || (terms.len() < 2 && !patterned) {
         return None;
     }
-    let far = drag.miss(bodies[moving].pose.transform_point(drag.local_point)).length();
-    let pose = moved_only(bodies, mates, relations, drags, driven, &free, terms)?[moving];
-    let reached = drag.miss(pose.transform_point(drag.local_point)).length() < 1e-7;
-    (reached && pose.origin.distance(bodies[moving].pose.origin) <= 10.0 * far).then_some(pose)
+    let far = drag.miss(bodies[drag.body].pose.transform_point(drag.local_point)).length();
+    let poses = moved_only(bodies, mates, relations, drags, driven, &free, terms)?;
+    let reached = drag.miss(poses[drag.body].transform_point(drag.local_point)).length() < 1e-7;
+    (reached && poses[moving].origin.distance(bodies[moving].pose.origin) <= 10.0 * far).then_some(poses)
 }
 
 /// Least change first (live DRAG-RUNAWAY: dragging the top cube of a Planar
@@ -1545,11 +1548,11 @@ fn solve_dragged_only(bodies: &mut [SolverBody], mates: &[SolverMate], relations
     let mut trial: Vec<SolverBody> = bodies.iter().enumerate().map(|(i, b)| SolverBody { pose: b.pose, fixed: b.fixed || !(moving.contains(&i) || follows.contains(&i)) }).collect();
     let trial_driven = Driven::new(&trial, mates);
     let moved = match moving[..] {
-        [b] if follows.is_empty() => drag_moves_only(&trial, mates, relations, drags, &trial_driven, b).map(|pose| (b, pose)),
+        [b] => drag_moves_only(&trial, mates, relations, drags, &trial_driven, b),
         _ => None,
     };
     match moved {
-        Some((b, pose)) => trial[b].pose = pose,
+        Some(poses) => trial.iter_mut().zip(poses).for_each(|(b, pose)| b.pose = pose),
         None => {
             solve_driven(&mut trial, mates, relations, drags, false, false, None, &trial_driven);
         }
@@ -3190,6 +3193,29 @@ mod tests {
         let drags = vec![DragTarget { body: 1, local_point: grip, target: grip + DVec3::new(0.0, 20.0, 0.0) * mm, along: None }];
         assert!(solve_with(&mut bodies, &mates, &[], &drags, false).converged);
         assert!(bodies[1].pose.rotation.angle_between(glam::DQuat::IDENTITY) > 0.2, "a Revolute part turns");
+    }
+
+    /// Live asm42-linear-pattern-drag s29, s37: a linear pattern's copy or its unmated seed dragged moves both, turning
+    /// neither.
+    #[test]
+    fn a_patterns_copy_or_seed_dragged_turns_nothing() {
+        let mm = 1e-3;
+        let view = DVec3::new(-0.433013, 0.75, -0.5);
+        let step = DVec3::new(30.0, 0.0, 0.0) * mm;
+        let by = DVec3::new(5.758, 5.568, 3.365) * mm;
+        let along_x = Follow { axis_body: 0, axis_local: Frame::default(), xform: FollowXform::Rigid(Frame::new(step, glam::DQuat::IDENTITY)) };
+        for (dragged, grip) in [(2, DVec3::new(70.0, 10.0, 10.0) * mm), (1, DVec3::new(80.0, 10.0, 5.0) * mm)] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false), body(step, false)];
+            let mates = vec![SolverMate { follow: Some(along_x), ..mate(MateType::Fastened, 1, Frame::default(), 2, Frame::default()) }];
+            let target = bodies[dragged].pose.transform_point(grip) + by;
+            assert!(solve_with(&mut bodies, &mates, &[], &[DragTarget { body: dragged, local_point: grip, target, along: Some(view) }], false).converged);
+            for (b, from) in [(1, DVec3::ZERO), (2, step)] {
+                let turned = bodies[b].pose.rotation.angle_between(glam::DQuat::IDENTITY);
+                assert!(turned < 1e-7, "{dragged} dragged: {b} turned {turned} rad");
+                let off = (bodies[b].pose.origin - from - by).cross(view).length() / mm;
+                assert!(off < 0.01, "{dragged} dragged: {b} is {off} mm off live's place");
+            }
+        }
     }
 
     /// The six everyday mates (Onshape: Fastened 0 DOF; Revolute rotate Z;
