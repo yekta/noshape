@@ -1438,6 +1438,7 @@ pub fn wide_button(button: Stateful<Div>) -> Stateful<Div> {
         .flex_none()
         .items_center()
         .justify_center()
+        .mt(if floating() { px(t.form.gap) - between(4.) } else { px(0.) })
         .h(px(t.search.height))
         .rounded(px(t.radius.control))
         .border(px(t.size.border))
