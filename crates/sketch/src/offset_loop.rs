@@ -102,7 +102,10 @@ impl Sketch {
         let corner_held: Vec<bool> = (0..n).map(|i| self.on_outside_point(walk[i].1) || self.on_outside_point(walk[(i + n - 1) % n].2)).collect();
         let pinned: Vec<bool> = (0..n).map(|i| corner_held[i] || corner_held[(i + 1) % n]).collect();
         let (new, new_copy) = if pinned.contains(&true) {
-            if whole.len() > n {
+            // (Copies turned inside out, or with no width left and about to be, move alone: the originals moved away from
+            // them, not for them.)
+            let room = self.area(&copy_walk) / self.area(&whole);
+            if whole.len() > n || room < -1e-9 || room < 1e-9 && want.abs() > now.abs() {
                 return None;
             }
             pinned_moves(&sides, &copy_sides, &pinned, first, now, want)?
@@ -215,9 +218,7 @@ impl Sketch {
         if walk.len() < 3 || !same(walk[walk.len() - 1].2, start) {
             return None;
         }
-        // (An arc by its chord: enough for the loop's sense.)
-        let area: f64 = walk.iter().filter_map(|w| Some(self.point(w.1)?.perp_dot(self.point(w.2)?))).sum();
-        if area < 0.0 {
+        if self.area(&walk) < 0.0 {
             walk = walk.into_iter().rev().map(|(id, s, e)| (id, e, s)).collect();
         }
         Some(walk)
@@ -242,6 +243,11 @@ impl Sketch {
         let start = found.iter().position(|w| w.0 == copies[0])?;
         let found: Vec<Walked> = (0..n).map(|i| found[(start + i) % n]).collect();
         found.iter().zip(copies).all(|(w, c)| w.0 == *c).then_some(found)
+    }
+
+    /// Twice the loop's area, an arc by its chord: enough for the loop's sense.
+    fn area(&self, walk: &[Walked]) -> f64 {
+        walk.iter().filter_map(|w| Some(self.point(w.1)?.perp_dot(self.point(w.2)?))).sum()
     }
 
     /// The copies' sides, facing as their sources do.

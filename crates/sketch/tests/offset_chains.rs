@@ -638,6 +638,53 @@ fn a_notch_comes_back_to_where_it_was_made() {
     }
 }
 
+/// A notch whose corner is on the Origin, its copy inside: 12.8 turns the copies inside out, and going back to 8 moves
+/// only them.
+#[test]
+fn a_folded_copy_goes_back_without_its_pinned_original() {
+    for steps in [vec![4.8, 12.8, 8.0], vec![12.8, 8.0]] {
+        let mut sk = Sketch::new();
+        let joints = [(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (34.0, 40.0), (34.0, 20.0), (26.0, 20.0), (26.0, 40.0), (0.0, 40.0)];
+        let origin = sk.add_point(DVec2::ZERO);
+        sk.entity_mut(origin).unwrap().external = true;
+        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+        let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+        sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
+        for (k, a) in ids.iter().copied().enumerate() {
+            sk.add_constraint(if k % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
+        }
+        let made = sk.offset(&ids, 8.0 * MM).unwrap();
+        let dim = distance_of(&sk, &made);
+        let mut pose = Vec::new();
+        for d in steps.iter().copied() {
+            assert!(retype(&mut sk, dim, d), "{steps:?}: {d}");
+            pose.push(ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect::<Vec<_>>());
+        }
+        let went = moved(&sk, &pose[pose.len() - 2]);
+        assert!(went < 1e-9, "{steps:?}: the original went {} mm", went / MM);
+    }
+}
+
+/// A 60 x 10 rectangle on the Origin, its copy 5 inside with no width left: a larger value folds the copies alone, a
+/// smaller one moves the original, and 5 brings both back.
+#[test]
+fn a_copy_with_no_width_left_comes_back_on_the_origin() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.entity_mut(origin).unwrap().external = true;
+    let p = [(0.0, 0.0), (60.0, 0.0), (60.0, 10.0), (0.0, 10.0)].map(|q| sk.add_point(at(q)));
+    let ids: Vec<EntityId> = (0..4).map(|k| sk.add_line_between(p[k], p[(k + 1) % 4]).unwrap()).collect();
+    sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let made = sk.offset(&ids, 5.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    for (d, want) in [(8.0, 0.0), (5.0, 0.0), (3.0, 8f64.sqrt()), (5.0, 0.0), (12.5, 0.0)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        let went = moved(&sk, &before) / MM;
+        assert!((went - want).abs() < 1e-6, "{d}: the original's corner went {went}, not {want}");
+    }
+}
+
 /// Live (hm1228-sk-ofsnotchout): a notch 8.036 wide offset outwards at 5 has no copy of its walls and its floor, the two
 /// tops meet in line with the first wall's; 8, 4.8 and 12.8 typed after it only move what there is, and 8 is 8 again.
 #[test]
