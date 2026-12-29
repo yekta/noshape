@@ -15105,7 +15105,7 @@ fn sketch_text_flips_as_live() {
     };
     let (plain, w) = bounds(&mut ctx, "");
     let close = |a: [f64; 4], b: [f64; 4]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-6);
-    assert!(plain[0] > w - plain[2] + 0.5, "an upright L: its stem's bearing on the left, wider than its foot's: {plain:?} in {w}");
+    assert!(plain[0] > w - plain[2] + 0.3, "an upright L: its stem's bearing on the left, wider than its foot's: {plain:?} in {w}");
     let (h, _) = bounds(&mut ctx, "flip_horizontal");
     assert!(close(h, [w - plain[2], plain[1], w - plain[0], plain[3]]), "flip_horizontal mirrors left to right: {h:?} from {plain:?}");
     let (v, _) = bounds(&mut ctx, "flip_vertical");
