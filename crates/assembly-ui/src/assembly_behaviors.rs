@@ -6216,10 +6216,10 @@ impl AssemblyView {
         if let Some(d) = self.ui.section_drag.as_ref().filter(|d| d.moved && d.handle != SectionHandle::Base) {
             let text = self.section_value_text(d.handle, d.value, cx);
             let pal = p();
-            return Some(noshape_ui::handle_box(at).px(noshape_ui::spaced(3.)).flex().items_center().justify_end().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(text).into_any_element());
+            return Some(noshape_ui::handle_box(at).px(noshape_ui::field_side(3.)).flex().items_center().justify_end().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(text).into_any_element());
         }
         let sv = self.ui.section_value.as_ref()?;
-        Some(at.w(noshape_ui::text_width(75.)).h(noshape_ui::sm(26.)).id("asm-section-value").occlude().child(sv.input.clone()).into_any_element())
+        Some(at.w(px(noshape_ui::handle_width())).h(noshape_ui::sm(26.)).id("asm-section-value").occlude().child(sv.input.clone()).into_any_element())
     }
 
     /// The open Section view dialog's contents.

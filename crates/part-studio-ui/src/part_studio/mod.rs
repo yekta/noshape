@@ -6438,7 +6438,7 @@ impl PartStudioView {
                             cx.notify();
                         }
                     }))
-                    .child(gpui_kit::component::input::Input::new(&st).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))
+                    .child(gpui_kit::component::input::Input::new(&st).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::field_side(4.)))
                     .into_any_element(),
                 None => div()
                     .id(SharedString::from(format!("part-name-{}", b.id)))

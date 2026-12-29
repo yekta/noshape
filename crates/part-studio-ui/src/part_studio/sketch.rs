@@ -7428,6 +7428,7 @@ impl PartStudioView {
                 let text = transform_value_text(h, d, &units);
                 out.push(
                     noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - noshape_ui::handle_half())))
+                        .w(noshape_ui::text_width(75.))
                         .id(SharedString::from(format!("sk-xf-{h:?}")))
                         .px(noshape_ui::spaced(6.))
                         .flex()

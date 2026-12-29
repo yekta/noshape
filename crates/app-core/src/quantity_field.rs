@@ -489,11 +489,7 @@ impl gpui_kit::Render for QuantityInput {
             .flatten()
             .map(|q| noshape_units::format_quantity(q, &self.units).replace('°', " deg"))
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
-        let side = if self.spec.canvas {
-            noshape_ui::spaced(3.)
-        } else {
-            noshape_ui::field_side(3.)
-        };
+        let side = noshape_ui::field_side(3.);
         // A value under its name starts where the name does, as in a feature dialog.
         let under_name = noshape_ui::floating() && !self.spec.canvas;
         let tsize = px(if under_name { noshape_ui::t().font.size.body } else { self.spec.text_px });

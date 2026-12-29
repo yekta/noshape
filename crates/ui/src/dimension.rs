@@ -95,10 +95,16 @@ pub fn handle_half() -> f32 {
     t().dimension.handle_height / 2.
 }
 
+/// How wide a [`handle_box`] is: with room for the same value in Classic and between a field's sides.
+pub fn handle_width() -> f32 {
+    let own = 3.;
+    75. + 2. * (f32::from(crate::field_side(own)) - own)
+}
+
 /// The box beside a handle of the 3D view with the handle's value, drawn or typed into.
 pub fn handle_box(frame: Div) -> Div {
     let look = &t().dimension;
-    let frame = frame.w(px(75.)).h(px(look.handle_height)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
+    let frame = frame.w(px(handle_width())).h(px(look.handle_height)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
     if floating() { frame.rounded(px(t().radius.small)).shadow(layers(&look.shadow)) } else { frame }
 }
 

@@ -593,15 +593,15 @@ impl PartStudioView {
         let frame = noshape_ui::handle_box(div().absolute().left(px(at.x as f32)).top(px(at.y as f32)));
         let input = self.ui.triad_box.as_ref().filter(|_| self.ui.triad_drag.is_none()).and_then(|b| b.input.as_ref()).map(|i| i.0.clone());
         let Some(input) = input else {
-            return Some(frame.flex().items_center().justify_end().px(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::p().text).child(text).into_any_element());
+            return Some(frame.flex().items_center().justify_end().px(noshape_ui::field_side(3.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::p().text).child(text).into_any_element());
         };
-        let field = gpui_kit::component::input::Input::new(&input).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right);
+        let field = gpui_kit::component::input::Input::new(&input).xsmall().appearance(false).px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right);
         Some(
             frame
                 .id("triad-value-field")
                 .debug_selector(|| "triad-value-field".into())
                 .occlude()
-                .px(noshape_ui::spaced(3.))
+                .px(noshape_ui::field_side(3.))
                 .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                     if ev.keystroke.key == "escape" {
                         cx.stop_propagation();
