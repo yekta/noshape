@@ -14,7 +14,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_app_core::reference_panel::ReferenceMark;
-use noshape_model::drawing::{PinnedVersion, TableKind, ViewKind};
+use noshape_model::drawing::{PinnedVersion, TableKind, ViewId, ViewKind, views};
 use std::collections::{HashMap, HashSet};
 
 /// Where a referenced document's views go.
@@ -71,6 +71,15 @@ pub struct RefManager {
     pub picking: Option<usize>,
 }
 
+/// The version of another document a view shows.
+pub(crate) struct LinkedView {
+    pub document: String,
+    pub version: String,
+    /// Its key in [`DrawingEditor::version_docs`].
+    key: String,
+    of: crate::derived::ExternalRef,
+}
+
 /// A base view's own reference: this document (workspace or a version id)
 /// or another document's (its path).
 fn other_path(pin: Option<&PinnedVersion>) -> Option<std::path::PathBuf> {
@@ -125,6 +134,41 @@ impl DrawingEditor {
             });
         })
         .detach();
+    }
+
+    /// The version of another document the view `id` (or the view it derives from) shows.
+    pub(crate) fn linked_view(&self, id: ViewId, cx: &App) -> Option<LinkedView> {
+        let sheet = self.current_sheet();
+        let pin = views::root_view(sheet, id).and_then(|r| sheet.view(r))?.pinned.as_ref()?;
+        let of = crate::derived::ExternalRef::parse(&pin.id)?;
+        if crate::derived::same_document(&of.path, &self.doc.read(cx).session.path) {
+            return None;
+        }
+        let version = self.ext_info_of(pin).map(|(label, _)| label);
+        let document = version.as_ref().and_then(|v| pin.name.strip_suffix(v.as_str())).map(|n| n.trim_end().to_string()).unwrap_or_else(|| of.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
+        Some(LinkedView { version: version.unwrap_or_else(|| pin.name.clone()), document, key: pin.id.clone(), of })
+    }
+
+    /// The document the view `id` shows: this one, or the version of another one.
+    pub(crate) fn view_document<'a>(&'a self, id: ViewId, cx: &'a App) -> Option<&'a noshape_model::Document> {
+        match self.linked_view(id, cx) {
+            Some(l) => self.version_docs.get(&l.key),
+            None => Some(&self.doc.read(cx).session.doc),
+        }
+    }
+
+    /// Open linked document: the version the view shows, on the tab shown.
+    pub(crate) fn open_linked_document(&mut self, id: ViewId, cx: &mut Context<Self>) {
+        let sheet = self.current_sheet();
+        let Some(ViewKind::Base { source, .. }) = views::root_view(sheet, id).and_then(|r| sheet.view(r)).map(|v| &v.kind) else { return };
+        let tab = *source;
+        let Some(link) = self.linked_view(id, cx) else { return };
+        match crate::drawing_hooks::open_version_window(link.of.path, link.of.microversion, self.gpu.clone(), cx) {
+            Ok(handle) => {
+                let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_activate_tab(tab, window, cx)));
+            }
+            Err(e) => self.show_message(format!("The linked document could not be opened: {e:#}"), crate::os_ui::BubbleKind::Error, None, cx),
+        }
     }
 
     /// A pinned reference's version name and whether a newer one exists (another document's), once read.

@@ -3140,6 +3140,64 @@ fn the_isometric_views_menu_as_live(cx: &mut TestAppContext) {
     assert_eq!(got, want);
 }
 
+/// A view of another document's assembly (live hm1229-asm-linkedsub-draw3): its menu opens the linked document instead of
+/// switching to a tab here, and what its menu and View properties name is that document's.
+#[gpui::test]
+fn a_linked_assemblys_view_opens_its_document(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        let dir = noshape_ui_test_support::test_dir("noshape-drawing-ui-linked-assembly-lib");
+        std::fs::create_dir_all(&dir).unwrap();
+        let lib = dir.join("lib.noshape");
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", lib.display()));
+        }
+        let lib = lib.to_str().unwrap();
+        {
+            let mut ctx = Ctx::new();
+            call(&mut ctx, "document_create", json!({ "path": lib }));
+            let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+            let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+            call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"].clone()], "depth": "10 mm" } }));
+            call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+            call(&mut ctx, "tab_rename", json!({ "tab": "Assembly 1", "name": "Gearbox" }));
+            call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+        }
+        call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Part Studio 1", "orientation": "front", "position": [100, 90] }));
+        call(ctx, "drawing_insert_view", json!({ "drawing": dw, "document": lib, "version": "V1", "source": "Gearbox", "orientation": "front", "position": [250, 90] }));
+    }));
+    let (window, editor) = drawing(cx, "linked-assembly");
+    geometry_in(cx, window, &editor);
+    let views: Vec<(noshape_model::drawing::ViewId, bool)> = cx.update(|cx| editor.read(cx).current_sheet().views.iter().map(|v| (v.id, v.pinned.is_some())).collect());
+    let one = |linked: bool| views.iter().find(|v| v.1 == linked).expect("a view").0;
+    let menu = |cx: &mut TestAppContext, id| -> Vec<String> {
+        cx.update(|cx| editor.read(cx).onshape_view_entries(id, cx))
+            .iter()
+            .filter_map(|m| match m {
+                MenuEntry::Item { label, .. } | MenuEntry::Submenu(label, _) => Some(label.to_string()),
+                MenuEntry::Separator => None,
+            })
+            .collect()
+    };
+    let own = menu(cx, one(false));
+    assert!(own.iter().any(|l| l == "Switch to Part Studio 1") && !own.iter().any(|l| l == "Open linked document"), "{own:?}");
+    let linked = menu(cx, one(true));
+    let at = |label: &str| linked.iter().position(|l| l == label).unwrap_or_else(|| panic!("no {label}: {linked:?}"));
+    assert_eq!((at("Rotate view") + 1, at("Open linked document") + 1), (at("Open linked document"), at("Move to sheet...")), "{linked:?}");
+    assert!(!linked.iter().any(|l| l.starts_with("Switch to")), "{linked:?}");
+    at("Insert BOM for Gearbox ...");
+
+    cx.update(|cx| {
+        let e = editor.read(cx);
+        assert!(e.linked_view(one(false), cx).is_none());
+        let l = e.linked_view(one(true), cx).expect("another document's");
+        assert_eq!((l.document.as_str(), l.version.as_str()), ("lib", "V1"));
+    });
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_props(one(true), w, cx))).unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).view_props.is_some()), "View properties is open");
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("vp-explode").is_some(), "an assembly's Explode/Position");
+}
+
 /// Live ct-2-add (cfg-choosers-1120): the Custom table dialog's Add and Insert are 26 px, 2 px apart; the fixed corners
 /// 26 px on a 52 px pitch, 15 px in.
 #[gpui::test]

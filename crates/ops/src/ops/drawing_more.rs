@@ -152,7 +152,7 @@ pub fn ops() -> Vec<Op> {
             group: "drawing",
             verb: "switch_to_reference",
             summary: "The Part Studio, Assembly or Feature Studio a view or table refers to (Switch to …)",
-            description: "Switch to reference (view reference menu), Switch to <assembly> (BOM table), Switch to Custom tables : <Part Studio> / Switch to <Feature Studio> (custom table): the target tab (id, name, kind), the part a view shows, a pinned version. With the app open on the document (live mode) the window switches to that tab, as the menu item does.",
+            description: "Switch to reference (view reference menu), Switch to <assembly> (BOM table), Switch to Custom tables : <Part Studio> / Switch to <Feature Studio> (custom table): the target tab (id, name, kind), the part a view shows, a pinned version. With the app open on the document (live mode) the window switches to that tab, as the menu item does. Open linked document (a view of another document's version): the document, version and tab; that version opens in its own window.",
             fields: with(common(), vec![opt("view", json!({ "type": "integer" }), "A view."), opt("table", json!({ "type": "integer" }), "A BOM or custom table (instead of `view`)."), opt("feature_studio", json!({ "type": "boolean" }), "Custom table: its Feature Studio instead of its Part Studio.")]),
             mutates: false,
             destructive: false,
@@ -577,7 +577,9 @@ fn switch_to_reference(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             // Another document's version: that document (the app opens it).
             if let Some(r) = key.version.as_deref().and_then(crate::derived::ExternalRef::parse) {
                 let tab = crate::derived::external_tab(&r.key()).map(|x| x.name);
-                let o = json!({ "document": r.path, "version": crate::workspace_update::version_label(&r), "tab": tab });
+                let mut o = json!({ "document": r.path, "version": crate::workspace_update::version_label(&r), "tab": tab });
+                let open = UiRequest::OpenDocument { path: r.path.clone(), version: Some(r.microversion), external_key: Some(r.key()) };
+                o["shown_in_app"] = json!(super::show(ctx, a.opt_str("doc")?, open)?);
                 return Ok(o.into());
             }
             let mut o = json!({ "target": super::tab_json(od, key.tab) });

@@ -2016,8 +2016,7 @@ impl DrawingEditor {
             && let ViewKind::Base { source, config, .. } = &root.kind
         {
             let rid = root.id;
-            let doc = &self.doc.read(cx).session.doc;
-            match doc.tab(*source).map(|t| &t.content) {
+            match self.view_document(id, cx).and_then(|d| d.tab(*source)).map(|t| &t.content) {
                 Some(TabContent::PartStudio(ps)) if !ps.configuration.inputs.is_empty() => {
                     let mut cfg_entries = Vec::new();
                     for input in &ps.configuration.inputs {

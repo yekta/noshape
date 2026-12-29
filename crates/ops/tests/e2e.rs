@@ -13865,7 +13865,7 @@ fn drawing_view_of_another_documents_version() {
     let e = try_call(&mut ctx, "drawing_update_references", json!({ "drawing": tab, "document": "nope" })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("document"), "{e:?}");
     let sw = call(&mut ctx, "drawing_switch_to_reference", json!({ "drawing": tab, "view": view }));
-    assert_eq!(sw["version"], "V1", "{sw}");
+    assert_eq!((sw["version"].as_str(), sw["shown_in_app"].is_boolean()), (Some("V1"), true), "{sw}");
     // Replace… with this document's Part Studio leaves the other document's version; back again takes it.
     call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": view, "source": "Part Studio 1" }));
     let sw = call(&mut ctx, "drawing_switch_to_reference", json!({ "drawing": tab, "view": view }));

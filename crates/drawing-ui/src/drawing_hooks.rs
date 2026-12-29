@@ -25,6 +25,8 @@ pub struct Hooks {
     pub import: fn(&mut Window, &mut App),
     /// Open (or bring to the front) the document at a path in its own window.
     pub open_document_window: fn(PathBuf, Gpu, &mut App) -> anyhow::Result<()>,
+    /// Open (or bring to the front) a version of the document at a path in its own window.
+    pub open_version_window: fn(PathBuf, noshape_store::MicroversionId, Gpu, &mut App) -> anyhow::Result<AnyWindowHandle>,
     /// Onshape's insert-from-file dialog over the document's file tabs of some kinds (title, kinds, extensions).
     pub pick_file: PickFile,
     /// The document's release log (revision tables).
@@ -64,6 +66,7 @@ pub fn register_for_tests() {
     register(Hooks {
         import: |_, _| {},
         open_document_window: |_, _, _| Err(anyhow::anyhow!("no document windows in UI tests")),
+        open_version_window: |_, _, _, _| Err(anyhow::anyhow!("no version windows in UI tests")),
         pick_file: |_, _, _, _, _, _, _| {},
         release_log: |_| ReleaseLog::default(),
         watermark_text: |_, _| None,
@@ -86,6 +89,10 @@ pub fn import(window: &mut Window, cx: &mut App) {
 
 pub fn open_document_window(path: PathBuf, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
     (hooks().open_document_window)(path, gpu, cx)
+}
+
+pub fn open_version_window(path: PathBuf, version: noshape_store::MicroversionId, gpu: Gpu, cx: &mut App) -> anyhow::Result<AnyWindowHandle> {
+    (hooks().open_version_window)(path, version, gpu, cx)
 }
 
 pub fn pick_file(doc: Entity<DocModel>, title: &'static str, kinds: &'static [FileKind], exts: &'static [&'static str], window: &mut Window, cx: &mut App, on_pick: impl Fn(FileTab, &mut Window, &mut App) + 'static) {

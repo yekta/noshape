@@ -453,6 +453,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     // Edit hatch section's General › None pattern (the region unhatched).
     ("drawing:None", Op("drawing_edit_hatch")),
     ("drawing:Open Feature Studio in linked document", Op("drawing_open_feature_studio")),
+    ("drawing:Open linked document", Op("drawing_switch_to_reference")),
     ("drawing:Paste as table", Op("drawing_paste_table")),
     ("drawing:Paste", Op("drawing_paste")),
     ("drawing:Point to line dimension", Op("drawing_dimension")),

@@ -259,8 +259,7 @@ impl DrawingEditor {
                 })
                 .collect();
             // The source's named views; a deleted one stays listed, grayed (help H:views).
-            let doc = &self.doc.read(cx).session.doc;
-            let named = crate::drawing_insert::named_views(doc, source);
+            let named = self.view_document(id, cx).map(|d| crate::drawing_insert::named_views(d, source)).unwrap_or_default();
             for nv in named {
                 let (name, frame, section) = (nv.name.clone(), views::named_view_frame(nv), nv.section.clone());
                 let same = cur_named.as_ref() == Some(&nv.name);
@@ -344,7 +343,7 @@ impl DrawingEditor {
         // drw-view-align-horizontally's menu); assemblies: "Insert BOM for Assembly 1 ..." (live drawing/1108).
         if let Some(root) = views::root_view(sheet, id).and_then(|r| sheet.view(r))
             && let ViewKind::Base { source, .. } = &root.kind
-            && let Some(t) = self.doc.read(cx).session.doc.tab(*source)
+            && let Some(t) = self.view_document(id, cx).and_then(|d| d.tab(*source))
         {
             match t.content {
                 noshape_model::TabContent::PartStudio(_) => out.push(MenuEntry::item(format!("Insert custom table of {} ...", t.name), move |t, _, cx| t.set_tool(Tool::Table { kind: TableTool::Custom, view: Some(id), origin: None }, cx))),
@@ -383,8 +382,10 @@ impl DrawingEditor {
             ));
         }
         out.push(MenuEntry::Separator);
-        // Switch to <source tab>.
-        if let Some(root) = views::root_view(sheet, id).and_then(|r| sheet.view(r))
+        // Switch to <source tab>; another document's (live hm1229-asm-linkedsub-draw3): Open linked document.
+        if self.linked_view(id, cx).is_some() {
+            out.push(MenuEntry::item("Open linked document", move |t, _, cx| t.open_linked_document(id, cx)));
+        } else if let Some(root) = views::root_view(sheet, id).and_then(|r| sheet.view(r))
             && let ViewKind::Base { source, .. } = &root.kind
             && let Some(name) = self.doc.read(cx).session.doc.tab(*source).map(|t| t.name.clone())
         {
@@ -899,7 +900,8 @@ impl DrawingEditor {
         let sheet = self.current_sheet();
         let v = sheet.view(props.view)?.clone();
         let root = views::root_view(sheet, props.view).and_then(|r| sheet.view(r)).cloned();
-        let doc = &self.doc.read(cx).session.doc;
+        let linked = self.linked_view(props.view, cx);
+        let doc = self.view_document(props.view, cx).unwrap_or(&self.doc.read(cx).session.doc);
         let (source_tab, source_name, is_asm) = match root.as_ref().map(|r| &r.kind) {
             Some(ViewKind::Base { source, part, .. }) => match doc.tab(*source) {
                 Some(t) => {
@@ -911,8 +913,8 @@ impl DrawingEditor {
             },
             _ => (None, String::new(), false),
         };
-        let pinned = root.as_ref().and_then(|r| r.pinned.clone());
-        let doc_name = self.doc.read(cx).name();
+        let pinned = root.as_ref().and_then(|r| r.pinned.clone()).filter(|_| linked.is_none());
+        let doc_name = linked.as_ref().map_or_else(|| self.doc.read(cx).name(), |l| l.document.clone());
         let parent = sheet.parent_of(props.view);
         let has_parent = parent.is_some();
         // Moved to another sheet than its parent's: no longer aligned with it, Suppress alignment ticked and greyed, its
@@ -970,11 +972,14 @@ impl DrawingEditor {
         // Prefix / Suffix: a boxed field three lines high (live workflows-1123 08 s16).
         let area_field = |input: &Entity<TextareaState>| noshape_ui::tab_leaves(div()).min_h(noshape_ui::text_line(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
         // Reference block.
+        let (from_link, editor, shown) = (linked.is_some(), cx.entity(), props.view);
         let reference = h_flex()
             .gap(noshape_ui::between(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
             .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
-                if let Some(tab) = source_tab {
+                if from_link {
+                    editor.update(cx, |t, cx| t.open_linked_document(shown, cx));
+                } else if let Some(tab) = source_tab {
                     crate::actions::request_activate_tab(tab, w, cx);
                 }
             }))
@@ -982,7 +987,7 @@ impl DrawingEditor {
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
         // (Opened in a version: the row says "Version" and its name, live hm1228-drw-panelctl.)
-        let version = self.doc.read(cx).session.viewing_version();
+        let version = linked.map(|l| l.version).or_else(|| self.doc.read(cx).session.viewing_version());
         let state = if version.is_some() { "Version" } else { "Workspace" };
         let mut workspace = version.unwrap_or_else(|| "Main".into());
         if self.out_of_date && self.doc.read(cx).session.viewing.is_some() {
@@ -1046,8 +1051,7 @@ impl DrawingEditor {
         // 1111, 1115). Child views add "Follow parent" (sections and details
         // always follow); a deleted display state shows an empty pink field.
         if is_asm && multi.is_none() && let Some(src) = source_tab {
-            let doc = &self.doc.read(cx).session.doc;
-            if let Some(TabContent::Assembly(asm)) = doc.tab(src).map(|t| &t.content) {
+            if let Some(TabContent::Assembly(asm)) = self.view_document(props.view, cx).and_then(|d| d.tab(src)).map(|t| &t.content) {
                 let is_base = matches!(v.kind, ViewKind::Base { .. });
                 let follows = matches!(v.kind, ViewKind::Section { .. } | ViewKind::AlignedSection { .. } | ViewKind::Detail { .. });
                 let cur_p = props.asm_position;
@@ -1287,7 +1291,7 @@ impl DrawingEditor {
         // cut list row; a Part Studio's BOM stays Unassigned.
         let src_key = views::view_source(sheet, props.view).map(|(k, _)| k);
         let of_source = |tv: ViewId| views::view_source(sheet, tv).map(|(k, _)| k) == src_key;
-        let tab_name = source_tab.and_then(|t| self.doc.read(cx).session.doc.tab(t).map(|t| t.name.clone())).unwrap_or_default();
+        let tab_name = source_tab.and_then(|t| self.view_document(props.view, cx)?.tab(t).map(|t| t.name.clone())).unwrap_or_default();
         let composite = src_key.as_ref().and_then(|k| self.sources.get(k)).and_then(|s| s.context.bodies.iter().find(|b| b.composite.is_some()).map(|b| b.name.clone()));
         let bom = sheet.tables.iter().find_map(|t| match &t.kind {
             TableKind::Bom { view, structured, .. } if is_asm && of_source(*view) => Some(format!("BOM : {tab_name} ({})", if *structured { "Structured" } else { "Flattened" })),
