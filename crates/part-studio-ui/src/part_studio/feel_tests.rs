@@ -1897,6 +1897,42 @@ fn a_modal_closed_over_the_graphics_lights_nothing_until_the_pointer_moves(cx: &
     assert!(cx.update(|cx| view.read(cx).hover.is_some()), "the first move lights the part");
 }
 
+/// Qa REST-POINTER-AFTER-LOAD: the pointer comes to rest on the view while the loading veil covers it (a big document's
+/// first open, 40 s); once the model stands, what is under the pointer lights without a move.
+#[gpui::test]
+fn the_pointer_resting_under_the_loading_veil_lights_the_part_once_it_goes(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _, _) = block_part(cx, "hover-after-loading");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let mid = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (lo, hi) = b.bounds.unwrap();
+        v.viewport.read(cx).project((lo + hi) * 0.5).unwrap()
+    });
+    let list = pointer.window_point(cx, DVec2::new(-60.0, mid.y));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(list, None, Modifiers::default());
+    let loaded = |cx: &mut TestAppContext, loaded: bool| {
+        view.update(cx, |v, cx| {
+            v.ui.loaded = loaded;
+            v.ui.opened_at = std::time::Instant::now() - std::time::Duration::from_secs(1);
+            cx.notify();
+        });
+        pointer.frames(cx, &view);
+    };
+    loaded(cx, false);
+    assert!(cx.update(|cx| view.read(cx).loading_message().is_some()), "the veil is over the view");
+    let over = pointer.window_point(cx, mid);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(over, None, Modifiers::default());
+    pointer.frames(cx, &view);
+    assert!(cx.update(|cx| view.read(cx).hover.is_none()), "nothing lights under the veil");
+    loaded(cx, true);
+    pointer.settle(cx, &view);
+    assert!(cx.update(|cx| view.read(cx).hover.is_some()), "the part lights under the resting pointer once the veil went");
+}
+
 /// Live workflow 29 step 7 (qa FEEL-PLANE-LIT-AFTER-MENU): the pointer went from the feature list onto a cover over the
 /// graphics (Top row's menu) without crossing them; the cover closed by a click or key leaves nothing lit under it.
 #[gpui::test]

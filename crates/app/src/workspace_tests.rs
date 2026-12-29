@@ -1216,3 +1216,20 @@ fn a_move_that_fails_leaves_the_document_open_with_the_reason(cx: &mut TestAppCo
     let (path, toast) = cx.update(|cx| (ws.read(cx).doc.read(cx).session.path.clone(), ws.read(cx).shown_toast().map(str::to_string)));
     assert_eq!((path, toast.as_deref()), (here, Some("Could not move the document: A document named \"same.noshape\" already exists in this folder")));
 }
+
+/// A quit that waits for a change still being worked out says so over the workspace.
+#[gpui::test]
+fn a_waiting_quit_says_so(cx: &mut TestAppContext) {
+    let (w, _, _) = workspace(cx, "quit-waits");
+    let held = cx.update(crate::quit::coming);
+    let quits = std::rc::Rc::new(std::cell::Cell::new(false));
+    let q = quits.clone();
+    cx.update(|cx| crate::quit::when_stored(cx, move |_| q.set(true)));
+    let mut v = VisualTestContext::from_window(w, cx);
+    draw(&mut v, w);
+    assert!(v.debug_bounds("quit-waits").is_some() && !quits.get());
+    drop(held);
+    v.executor().advance_clock(std::time::Duration::from_millis(50));
+    draw(&mut v, w);
+    assert!(quits.get() && v.debug_bounds("quit-waits").is_none());
+}

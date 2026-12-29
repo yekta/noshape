@@ -24,6 +24,8 @@ pub fn init(cx: &mut App) {
     // Feature Studio imports find other documents by id in the document library.
     noshape_ops::derived::set_document_scanner(|| crate::start_library::Library::default().scan(&crate::start_library::ScanInput::current()).docs.into_iter().map(|d| d.path).collect());
     crate::start_window::init(cx);
+    // Without windows the app goes on until it quits itself below.
+    cx.set_quit_mode(QuitMode::Explicit);
     cx.on_window_closed(|cx, id| {
         cx.global_mut::<OpenDocs>().0.retain(|_, h| h.window_id() != id);
         // The Preferences page closes like the start window (last window: quit).
@@ -37,7 +39,11 @@ pub fn init(cx: &mut App) {
         if !was_start {
             show_start_window(cx);
         } else if !cfg!(target_os = "macos") {
-            cx.quit();
+            crate::quit::when_stored(cx, |cx| {
+                if cx.windows().is_empty() {
+                    cx.quit();
+                }
+            });
         }
     })
     .detach();

@@ -105,7 +105,7 @@ pub fn condition_issues(session: &Session, items: &[ReleaseItem]) -> Vec<Vec<Iss
                 }
                 Some(TabContent::Drawing(drawing)) => {
                     // The update icon's state: a source changed since the views were made.
-                    if crate::drawing::old_state(session, drawing).is_some() {
+                    if !crate::drawing::old_state(session, drawing).is_empty() {
                         held(&mut v, on[DRAWING_UPDATE], "Drawing has a pending update");
                     }
                     if on[OBSOLETE_REFERENCES] {

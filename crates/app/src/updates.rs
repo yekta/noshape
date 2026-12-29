@@ -215,7 +215,7 @@ fn download(setup: Arc<Setup>, release: Release, cx: &mut AsyncApp) {
 /// helper waits for this process to end, swaps the install and starts it.
 fn restart(cx: &mut App) {
     // After the click's own window update: that window is asked for its place too.
-    cx.defer(restart_now);
+    cx.defer(|cx| crate::quit::when_stored(cx, restart_now));
 }
 
 fn restart_now(cx: &mut App) {

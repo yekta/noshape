@@ -1257,9 +1257,9 @@ fn update(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let tab = drawing_tab(od, a)?;
     let mut d = dr::drawing_of(od.doc(), tab).cloned().expect("drawing");
     let sheet = sheet_index(&d, a)?;
-    if dr::old_state(&od.session, &d).is_some() {
+    if !dr::old_state(&od.session, &d).is_empty() {
         // The views are made from the current document from now on.
-        d.sources_at = od.session.head().ok().map(|m| m.to_string());
+        d.made_from(od.session.head().ok().map(|m| m.to_string()));
         commit(od, tab, sheet, d, "Update")?;
     }
     Ok(reply(od, tab, sheet, false)?.into())

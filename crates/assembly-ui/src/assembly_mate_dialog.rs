@@ -112,8 +112,8 @@ pub struct MateDialog {
     /// An option was changed (a checkbox, a value, a flip): ✓ is on though the title is red (live
     /// asm-cylindrical-limits, asm-tangent-propagation). Picks don't count.
     pub touched: bool,
-    /// Opposite direction clicked since the dialog opened.
-    pub flipped: bool,
+    /// Opposite direction or Reorient secondary axis pressed since the dialog opened.
+    pub turned: bool,
     /// A mate being created (not a committed one reopened).
     pub is_new: bool,
     /// A limit typed in this session: only then are crossed limits flagged (pink, the title's "A parameter value is not
@@ -386,7 +386,7 @@ impl MateDialog {
             advance_disarmed: None,
             picks_undo: Vec::new(),
             touched: false,
-            flipped: false,
+            turned: false,
             is_new,
             limits_typed: false,
             hovered_field: None,
@@ -1080,7 +1080,7 @@ impl MateDialog {
     pub fn flip(&mut self, cx: &mut Context<Self>) {
         self.note_change();
         self.flip_primary = !self.flip_primary;
-        self.flipped = true;
+        self.turned = true;
         self.touched = true;
         cx.emit(MateDialogEvent::Changed);
         cx.notify();
@@ -1090,6 +1090,7 @@ impl MateDialog {
     pub fn reorient(&mut self, cx: &mut Context<Self>) {
         self.note_change();
         self.reorient = (self.reorient + 1) % 4;
+        self.turned = true;
         self.touched = true;
         cx.emit(MateDialogEvent::Changed);
         cx.notify();
@@ -1525,11 +1526,7 @@ impl Render for MateDialog {
                                     || "button:Opposite direction".into(),
                                 ))
                             })
-                            .when(full_row, |d| d.child(crate::ui_script::mark(axis_tool("mate-reorient", reorient_icon, "Reorient secondary axis", !self.reorient.is_multiple_of(4)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                this.reorient = (this.reorient + 1) % 4;
-                                cx.emit(MateDialogEvent::Changed);
-                                cx.notify();
-                            })), || "button:Reorient secondary axis".into())))
+                            .when(full_row, |d| d.child(crate::ui_script::mark(axis_tool("mate-reorient", reorient_icon, "Reorient secondary axis", !self.reorient.is_multiple_of(4)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.reorient(cx))), || "button:Reorient secondary axis".into())))
                             // Animate: preview the mate's motion (mates with degrees of freedom).
                             .when(full_row, |d| {
                                 let can = !noshape_model::assembly::eval::mate_dofs(t).is_empty();
