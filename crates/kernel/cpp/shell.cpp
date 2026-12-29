@@ -894,6 +894,54 @@ bool face_has_depth(BRepClass3d_SolidClassifier& in, const TopoDS_Face& f, doubl
   return false;
 }
 
+std::vector<std::vector<double>> outline_crossings(const TopoDS_Face& f, double v0, double v1, int rows, double step);
+constexpr double ROW_AT = 0.4731; // (of a row's height: a symmetric face has corners right at the middles)
+
+// Whether a cavity opens at a removed face the sample above found nothing behind: a strip aslant in its (u, v) box passes
+// between all 49 points. Looked for between the outlines, a wall behind the face and a wall away from every kept one.
+bool opens_between_its_outlines(BRepClass3d_SolidClassifier& in, const TopoDS_Face& f, const std::vector<std::pair<TopoDS_Shape, Bnd_Box>>& kept,
+                                double t, double tol)
+{
+  BRepAdaptor_Surface sa(f);
+  double              u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const auto opens_at = [&](const gp_Pnt2d& uv) {
+    gp_Pnt p;
+    gp_Vec du, dv;
+    sa.D1(uv.X(), uv.Y(), p, du, dv);
+    gp_Vec nrm = du.Crossed(dv);
+    if (nrm.Magnitude() < 1e-12)
+      return false;
+    nrm.Normalize();
+    if (f.Orientation() == TopAbs_REVERSED)
+      nrm.Reverse();
+    for (int k = 1; k <= 4; ++k)
+    {
+      in.Perform(p.Translated(nrm * (-t * k / 4.0)), tol);
+      if (in.State() != TopAbs_IN)
+        return false;
+    }
+    const gp_Pnt        c = p.Translated(nrm * -t);
+    const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(c).Vertex();
+    Bnd_Box             b;
+    b.Set(c);
+    return std::none_of(kept.begin(), kept.end(), [&](const std::pair<TopoDS_Shape, Bnd_Box>& k) {
+      if (k.second.Distance(b) > t)
+        return false;
+      const BRepExtrema_DistShapeShape d(v, k.first);
+      return !d.IsDone() || d.Value() < t - tol;
+    });
+  };
+  const int                              n    = 7;
+  const std::vector<std::vector<double>> rows = outline_crossings(f, v0, v1, n, t);
+  for (int b = 0; b < n; ++b)
+    for (size_t i = 0; rows[b].size() % 2 == 0 && i < rows[b].size(); i += 2)
+      for (const double at : {0.5, 0.001, 0.999, 0.2, 0.8, 0.1, 0.9, 0.35, 0.65})
+        if (opens_at({rows[b][i] + (rows[b][i + 1] - rows[b][i]) * at, v0 + (v1 - v0) * (b + ROW_AT) / n}))
+          return true;
+  return false;
+}
+
 // The removed faces with nothing a wall's depth behind them. Parasolid fails when none opens (live 1794); beside one
 // that opens such a face opens too, the cavity running on to it (shell corpus 1b21da33's lip, live 49 faces).
 std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
@@ -905,6 +953,19 @@ std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<
   std::vector<bool> shallow;
   for (const TopoDS_Shape& rf : removed)
     shallow.push_back(!face_has_depth(in, TopoDS::Face(rf), t, tol));
+  if (std::find(shallow.begin(), shallow.end(), false) != shallow.end())
+    return shallow;
+  std::vector<std::pair<TopoDS_Shape, Bnd_Box>> kept;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Shape& k = x.Current();
+    if (std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) { return r.IsSame(k); }))
+      continue;
+    kept.push_back({k, {}});
+    BRepBndLib::Add(k, kept.back().second);
+  }
+  for (size_t i = 0; i < removed.size(); ++i)
+    shallow[i] = !opens_between_its_outlines(in, TopoDS::Face(removed[i]), kept, t, tol);
   return shallow;
 }
 
@@ -999,7 +1060,6 @@ private:
   }
 };
 
-constexpr double ROW_AT = 0.4731; // (of a row's height: a symmetric face has corners right at the middles)
 // Where each of `rows` rows of face f's (u, v) crosses its outline, in order: between the first and second of them the face is, and so on.
 std::vector<std::vector<double>> outline_crossings(const TopoDS_Face& f, double v0, double v1, int rows, double step)
 {

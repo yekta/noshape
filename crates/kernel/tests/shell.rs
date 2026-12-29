@@ -3816,3 +3816,28 @@ fn an_outward_shells_corner_follows_a_hollow_side() {
     let v = vol(&r) * 1e9;
     assert!((v - 1136.668).abs() < 0.05, "{v} by {}", last_shell_path());
 }
+
+/// The floor of a step 1 mm wide that runs aslant opens as an upright one does (live, hm1229-shell-step, with the same volumes on its block with three
+/// steps; here by hand). None of the 49 points the face was tried at lay on it, so it counted as one with nothing behind.
+#[test]
+fn a_narrow_floor_aslant_opens() {
+    set_working_scale(1000.0).unwrap();
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let prism = |z: f64, h: f64, at: &[DVec2]| {
+        let outline: Vec<_> = (0..at.len()).map(|i| Segment2d::Line { a: at[i], b: at[(i + 1) % at.len()] }).collect();
+        extrude(&make_face_2d(&Plane::from_normal(DVec3::Z * z, DVec3::Z), &outline, &[]).unwrap(), DVec3::Z * h).unwrap().shape
+    };
+    let block = prism(0.0, 0.015, &[mm(0.0, 0.0), mm(34.641016, 20.0), mm(34.641016, 33.0), mm(11.547005, 33.0), mm(0.0, 13.0)]);
+    let along = (mm(11.547005, 33.0) - mm(0.0, 13.0)).normalize();
+    let inner = [mm(0.0, 13.0) - along * 0.01, mm(11.547005, 33.0) + along * 0.01];
+    let wide = DVec2::new(along.y, -along.x) * 1e-3;
+    let s = cut(&block, &prism(0.01, 0.01, &[inner[0] - wide, inner[0] + wide, inner[1] + wide, inner[1] - wide])).unwrap().shape;
+    let floor = faces_where(&s, |c| (c.z - 0.01).abs() < 1e-7);
+    assert_eq!(floor.len(), 1);
+    for (t, by_hand) in [(0.5e-3, 1438.022), (0.95e-3, 2615.191)] {
+        let v = vol(&shell_solid(&s, &floor, t, ShellSide::Inside, ShellMethod::Auto).unwrap().shape) * 1e9;
+        assert!((v - by_hand).abs() < 0.01, "{t}: {v} by {}", last_shell_path());
+    }
+    // (Its walls cover it whole: live refuses.)
+    assert!(shell_solid(&s, &floor, 2.5e-3, ShellSide::Inside, ShellMethod::Auto).is_err());
+}
