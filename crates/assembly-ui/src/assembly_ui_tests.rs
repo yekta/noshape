@@ -8501,7 +8501,7 @@ fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
     let (window, view) = open_assembly_with_front(cx, &path);
     cx.update(|cx| view.update(cx, measure_two_faces));
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
-    cx.simulate_resize(size(px(1200.), px(1200.)));
+    cx.simulate_resize(size(px(1200.), px(2000.)));
     draw(&mut cx, window);
     let whole = cx.debug_bounds("measure-panel").unwrap();
     let beside = cx.debug_bounds("asm-eval-tools").unwrap();
@@ -8531,7 +8531,7 @@ fn the_measure_of_the_assembly_never_covers_half_the_bar(cx: &mut TestAppContext
     let (window, view) = open_assembly_with_front(cx, &path);
     cx.update(|cx| view.update(cx, measure_two_faces));
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
-    cx.simulate_resize(size(px(1200.), px(1200.)));
+    cx.simulate_resize(size(px(1200.), px(2000.)));
     draw(&mut cx, window);
     let (whole, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
     let gap = px(noshape_ui::t().shell.side);
