@@ -4473,3 +4473,52 @@ fn a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads() {
         assert!((v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "{threads} threads: volume {v} against OCCT's {}", c.summary.volume);
     }
 }
+
+/// A bar with uprights split across by a curved face: the half-space is swept whichever way its walls miss the solid
+/// (a user's goggles' Goggles shells splits so), the normal's side first either way; walled in on both sides, OCCT's.
+#[test]
+fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
+    let _ = k::set_working_scale(1000.0);
+    let opts = k::BooleanOptions::default();
+    let bx = |x0: f64, x1: f64, z: f64| k::make_box_corners(DVec3::new(x0, 0.0, 0.0), DVec3::new(x1, 0.02, z)).unwrap();
+    let bar = bx(0.0, 0.06, 0.006);
+    let hook = k::fuse(&bar, &bx(0.05, 0.06, 0.03)).unwrap().shape;
+    let cup = k::fuse(&hook, &bx(0.0, 0.01, 0.03)).unwrap().shape;
+    // (A strip of a 0.1 m cylinder along y, bulging to x = 30 mm at the bar's middle.)
+    let a = 0.075f64;
+    let frame = k::Plane::new(DVec3::new(-0.07, -0.005, 0.003), DVec3::Y, DVec3::new(a.cos(), 0.0, a.sin()));
+    let cyl = k::make_cylinder(&frame, 0.1, 0.03, 2.0 * a).unwrap();
+    let tool = (0..cyl.count(k::ShapeType::Face))
+        .map(|i| cyl.sub_shape(k::ShapeType::Face, i).unwrap())
+        .max_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x))
+        .expect("the strip's curved face");
+    let back = tool.reversed().unwrap();
+    // The bar left of the strip: 20 mm wide, the strip's sagitta taken over its 6 mm.
+    let sagitta = 0.1 - (0.1f64 * 0.1 - 0.003 * 0.003).sqrt();
+    let left = 0.02 * (0.006 * (0.03 - 0.1) + 0.003 * (0.1 - sagitta) + 0.1 * 0.1 * 0.03f64.asin());
+    for (solid, whole, more) in [(&bar, 7.2e-6, 0.0), (&hook, 12.0e-6, 0.0), (&cup, 16.8e-6, 4.8e-6)] {
+        for sheet in [&tool, &back] {
+            k::set_rust_boolean_only(true);
+            let ours = k::split(std::slice::from_ref(solid), std::slice::from_ref(sheet), &opts);
+            let why = k::last_rust_decline();
+            k::set_rust_boolean_only(false);
+            assert_eq!(ours.is_ok(), more == 0.0, "whole {whole}: {why}");
+            if ours.is_err() {
+                assert!(why.contains("both ways"), "{why}");
+            }
+            let r = k::split(std::slice::from_ref(solid), std::slice::from_ref(sheet), &opts).unwrap().shape;
+            assert!(r.is_valid());
+            let mut halves = r.solids();
+            assert_eq!(halves.len(), 2);
+            if more == 0.0 {
+                let normals_side = halves[0].centroid().unwrap().x > halves[1].centroid().unwrap().x;
+                assert_eq!(normals_side, std::ptr::eq(sheet, &tool), "whole {whole}: the normal's side comes first");
+            }
+            halves.sort_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x));
+            for (half, v) in halves.iter().zip([left + more, whole - left - more]) {
+                let got = half.volume().unwrap();
+                assert!((got - v).abs() <= 1e-7 * v, "whole {whole}: {got} for {v}");
+            }
+        }
+    }
+}
