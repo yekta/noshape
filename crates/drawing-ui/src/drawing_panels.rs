@@ -523,6 +523,7 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-right-panel")
+                .debug_selector(|| "dr-right-panel".into())
                 .absolute()
                 .top_0()
                 .right_0()
