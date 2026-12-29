@@ -66,16 +66,29 @@ pub fn clip_origin(session: &crate::session::Session) -> (String, String) {
     (path.display().to_string(), session.branch.to_string())
 }
 
-/// The document state the drawing's views were last made from, when a
-/// source changed since (the views keep their geometry until Update): that
-/// document and the changed sources. Pinned sources never go out of date.
-pub fn old_state(session: &crate::session::Session, drawing: &Drawing) -> Option<(Document, Vec<SourceKey>)> {
-    let mv: noshape_store::MicroversionId = drawing.sources_at.as_ref()?.parse().ok()?;
+/// The document states the drawing's views were last made from, when a
+/// source changed since (the views keep their geometry until Update): each
+/// document and its changed sources; none: up to date. Pinned sources never
+/// go out of date.
+pub fn old_state(session: &crate::session::Session, drawing: &Drawing) -> Vec<(Document, Vec<SourceKey>)> {
+    let mut states: Vec<(String, Vec<SourceKey>)> = Vec::new();
+    for (key, at) in views::source_states(drawing) {
+        let Some(at) = at else { continue };
+        match states.iter_mut().find(|(s, _)| *s == at) {
+            Some((_, keys)) => keys.push(key),
+            None => states.push((at, vec![key])),
+        }
+    }
+    states.into_iter().filter_map(|(at, keys)| changed_since(session, &at, keys)).collect()
+}
+
+/// The document at state `at` and which of `referenced` changed since.
+fn changed_since(session: &crate::session::Session, at: &str, referenced: Vec<SourceKey>) -> Option<(Document, Vec<SourceKey>)> {
+    let mv: noshape_store::MicroversionId = at.parse().ok()?;
     let head = session.head().ok()?;
     if head == mv {
         return None;
     }
-    let referenced = views::referenced_sources(drawing);
     // Stored states never change: each pair is compared once (an agent op asks on every build and commit; reading
     // both states of a 1000-part document takes 60 ms).
     let memo = (mv, head, referenced.clone());
@@ -88,7 +101,7 @@ pub fn old_state(session: &crate::session::Session, drawing: &Drawing) -> Option
     let current = Document::from_blobs(&session.store.read_all(head).ok()?).ok()?;
     let keys: Vec<SourceKey> = referenced
         .into_iter()
-        .filter(|k| k.version.is_none() && old.tab(k.tab).is_some() && views::source_hash(&old, k).is_some_and(|h| views::source_hash(&current, k) != Some(h)))
+        .filter(|k| old.tab(k.tab).is_some() && views::source_hash(&old, k).is_some_and(|h| views::source_hash(&current, k) != Some(h)))
         .collect();
     let found = (!keys.is_empty()).then_some((old, keys));
     let mut known = OLD_STATES.lock();
@@ -105,10 +118,17 @@ static OLD_STATES: std::sync::LazyLock<parking_lot::Mutex<OldStates>> = std::syn
 
 /// Before an edit of `before` is committed as `drawing`: up-to-date views were made from the current document state (an
 /// out-of-date drawing keeps its `sources_at`). A view the edit adds shows the current state: a source it brings in may
-/// have changed since the drawing was last stamped.
+/// have changed since the drawing was last stamped, and has its own state while other views are out of date.
 pub fn stamp_sources(session: &crate::session::Session, before: Option<&Drawing>, drawing: &mut Drawing) {
-    if before.is_some_and(|b| old_state(session, b).is_none()) || old_state(session, drawing).is_none() {
-        drawing.sources_at = session.head().ok().map(|m| m.to_string());
+    let head = session.head().ok().map(|m| m.to_string());
+    if before.is_some_and(|b| old_state(session, b).is_empty()) {
+        return drawing.made_from(head);
+    }
+    if let (Some(before), Some(at)) = (before, &head) {
+        views::note_added_sources(before, drawing, at);
+    }
+    if old_state(session, drawing).is_empty() {
+        drawing.made_from(head);
     }
 }
 
@@ -137,8 +157,8 @@ impl SheetModel {
         let mut assemblies = crate::derived::assembly_evaluator(Default::default());
         // Views not updated since a change: their sources as they were made.
         let old = old_state(session, &drawing);
-        let out_of_date = old.is_some();
-        if let Some((old_doc, keys)) = old {
+        let out_of_date = !old.is_empty();
+        for (old_doc, keys) in old {
             for k in keys {
                 if let Some(src) = views::regenerate_source(&old_doc, &k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
                     sources.insert(k, src);

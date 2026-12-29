@@ -48,6 +48,10 @@ impl SourceKey {
         Self { tab, config: ConfigValues::default(), explode: None, version: None, position: None, display: None }
     }
 
+    fn of_added(a: &super::AddedSource) -> Self {
+        Self { tab: a.tab, config: a.config.clone(), explode: a.explode, version: None, position: a.position, display: a.display.clone() }
+    }
+
     /// The source of a base view (and its part), with its pinned version.
     pub fn of_view(v: &super::DrawingView) -> Option<(Self, Option<BodyId>)> {
         match &v.kind {
@@ -301,6 +305,26 @@ pub fn pinned_versions(doc: &Document) -> Vec<String> {
         }
     }
     out
+}
+
+/// The document state (microversion id) each unpinned source of the drawing was made from; None: the current one.
+pub fn source_states(drawing: &Drawing) -> Vec<(SourceKey, Option<String>)> {
+    let added: Vec<(SourceKey, &String)> = drawing.added_sources.iter().map(|a| (SourceKey::of_added(a), &a.at)).collect();
+    let state = |k: &SourceKey| added.iter().find(|(a, _)| a == k).map(|(_, at)| (*at).clone()).or_else(|| drawing.sources_at.clone());
+    referenced_sources(drawing).into_iter().filter(|k| k.version.is_none()).map(|k| (k.clone(), state(&k))).collect()
+}
+
+/// An edit of the out-of-date drawing `before`: the sources it brings in are made from the document state `at`.
+pub fn note_added_sources(before: &Drawing, drawing: &mut Drawing, at: &str) {
+    let earlier = referenced_sources(before);
+    let shown = referenced_sources(drawing);
+    drawing.added_sources.retain(|a| {
+        let k = SourceKey::of_added(a);
+        shown.contains(&k) && earlier.contains(&k)
+    });
+    for k in shown.into_iter().filter(|k| k.version.is_none() && !earlier.contains(k)) {
+        drawing.added_sources.push(super::AddedSource { tab: k.tab, config: k.config, explode: k.explode, position: k.position, display: k.display, at: at.to_string() });
+    }
 }
 
 pub fn referenced_sources(drawing: &Drawing) -> Vec<SourceKey> {

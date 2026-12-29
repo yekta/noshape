@@ -3336,6 +3336,9 @@ pub struct Drawing {
     /// is reopened (live "qa5 pass 7" (6); qa5 D17). None: the current one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sources_at: Option<String>,
+    /// Sources first shown while the drawing was out of date, each with the state its views were made from.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub added_sources: Vec<AddedSource>,
     /// The drawing element's own properties (Tab › Properties).
     #[serde(default, skip_serializing_if = "meta_is_empty")]
     pub meta: Box<DrawingMeta>,
@@ -3382,9 +3385,32 @@ fn is_zero_usize(n: &usize) -> bool {
     *n == 0
 }
 
+/// See [`Drawing::added_sources`]: a tab as a view shows it, and the document state (microversion id).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct AddedSource {
+    pub tab: TabId,
+    #[serde(default, skip_serializing_if = "ConfigValues::is_empty")]
+    pub config: ConfigValues,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explode: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display: Option<String>,
+    pub at: String,
+}
+
+impl Drawing {
+    /// Every view is made from the document state `at`.
+    pub fn made_from(&mut self, at: Option<String>) {
+        self.sources_at = at;
+        self.added_sources.clear();
+    }
+}
+
 impl Default for Drawing {
     fn default() -> Self {
-        Self { sheets: vec![Sheet::default()], projection: Projection::ThirdAngle, units_mm: true, props: DrawingProps::default(), active_sheet: 0, continuation: None, drawn_by: None, sources_at: None, meta: Box::default() }
+        Self { sheets: vec![Sheet::default()], projection: Projection::ThirdAngle, units_mm: true, props: DrawingProps::default(), active_sheet: 0, continuation: None, drawn_by: None, sources_at: None, added_sources: vec![], meta: Box::default() }
     }
 }
 
