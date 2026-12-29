@@ -2082,8 +2082,7 @@ pub(super) fn law_hermite(ends: (f64, f64), points: &mut Vec<(f64, f64)>, smooth
         slope = vec![chord[0]; 2];
     } else if !smooth {
         for i in 1..n - 1 {
-            let (a, b) = (chord[i - 1], chord[i]);
-            slope[i] = if a * b <= 0.0 { 0.0 } else if a.abs() < b.abs() { a } else { b };
+            slope[i] = flatter(chord[i - 1], chord[i]);
         }
         // At an end: the chord's slope, or 1.5 times it next to a peak or dip
         // (Onshape G6/G11: the boundary is a cubic Bézier per span).
@@ -2094,7 +2093,19 @@ pub(super) fn law_hermite(ends: (f64, f64), points: &mut Vec<(f64, f64)>, smooth
     (knots, slope)
 }
 
+/// A closed run's law: its slope where it starts and ends is as at a point within a run.
+fn close_law((knots, slope): &mut super::blend_section::RadiusLaw) {
+    let chord = |w: &[(f64, f64)]| (w[1].1 - w[0].1) / (w[1].0 - w[0].0);
+    let n = knots.len();
+    let (a, b) = (chord(&knots[n - 2..]), chord(&knots[..2]));
+    slope[0] = flatter(a, b);
+    slope[n - 1] = slope[0];
+}
 
+/// The slope of a variable law between two chords' (0 at a peak or dip).
+fn flatter(a: f64, b: f64) -> f64 {
+    if a * b <= 0.0 { 0.0 } else if a.abs() < b.abs() { a } else { b }
+}
 
 /// The edge's normalized parameter (0 at its start) at `p` when `p` lies on it (within 1e-6 of its length).
 fn param_on_edge(edge: &k::Shape, info: &k::EdgeInfo, p: glam::DVec3) -> Option<f64> {
@@ -2163,6 +2174,23 @@ fn edge_named_at(body: &crate::regen::context::Body, n: &Name, ends: &[DVec3; 2]
     let candidates = body.find_edges(n);
     let at_ends = |e: usize| body.shape.sub_shape(ShapeType::Edge, e).and_then(|s| s.edge_info()).is_ok_and(|i| [i.start, i.end].iter().all(|p| ends.iter().any(|q| p.distance(*q) < 1e-7)));
     candidates.iter().copied().find(|&e| at_ends(e)).or(candidates.first().copied())
+}
+
+/// Whether a run of edges ends where it starts.
+fn closed_run(run: &[super::blend_section::RunEdge]) -> bool {
+    matches!(run, [first, .., last] if (first.1 - last.2).length() < 1e-9)
+}
+
+/// Whether a closed run's edges run on smoothly into each other all the way round (one contour of OCCT's).
+fn runs_smoothly(shape: &k::Shape, run: &[super::blend_section::RunEdge]) -> FResult<bool> {
+    let ends = |&(e, _, _, _, forward): &super::blend_section::RunEdge| -> FResult<[DVec3; 2]> {
+        let edge = shape.sub_shape(ShapeType::Edge, e)?;
+        let info = edge.edge_info()?;
+        let (first, last) = (edge.tangent_at(info.first_param)?.normalize(), edge.tangent_at(info.last_param)?.normalize());
+        Ok(if forward { [first, last] } else { [-last, -first] })
+    };
+    let ends = run.iter().map(ends).collect::<FResult<Vec<_>>>()?;
+    Ok((0..ends.len()).all(|i| ends[i][1].distance(ends[(i + 1) % ends.len()][0]) < 1e-3))
 }
 
 /// A variable fillet; false where it comes to the constant fillet (every radius the default: live 2325 A's plain
@@ -2285,8 +2313,7 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
         let mut singles: Vec<usize> = Vec::new();
         let mut multi: Vec<Vec<super::blend_section::RunEdge>> = Vec::new();
         for run in runs {
-            let closed = run.len() > 1 && (run[0].1 - run[run.len() - 1].2).length() < 1e-9;
-            if run.len() > 1 && !closed {
+            if run.len() > 1 && (!closed_run(&run) || runs_smoothly(&body.shape, &run)?) {
                 multi.push(run);
             } else {
                 singles.extend(run.iter().map(|r| r.0));
@@ -2329,7 +2356,10 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
                 spans.push((at / total, (at + len) / total));
                 at += len;
             }
-            let law = law_hermite((radius_at(run[0].1), radius_at(run[run.len() - 1].2)), &mut points, smooth);
+            let mut law = law_hermite((radius_at(run[0].1), radius_at(run[run.len() - 1].2)), &mut points, smooth);
+            if closed_run(run) && !smooth {
+                close_law(&mut law);
+            }
             let knots = &law.0;
             let eval = |u: f64| hermite_at(&law, u);
             let mut laws_of_run = Vec::new();
