@@ -1825,10 +1825,34 @@ impl Sketch {
         self.run_direction(a.0, a.1, true).perp_dot(self.run_direction(b.0, b.1, false)) * d > 1e-12
     }
 
-    /// Which curves of a chain of lines and arcs get a copy at `d`; none when all do.
-    fn chain_room(&self, items: &[(EntityId, bool)], closed: bool, round: bool, d: f64) -> Option<Room> {
-        let chain: Vec<Link> = items.iter().map(|&(id, forward)| Some(Link { id, curve: self.curve(id)?, forward })).collect::<Option<_>>()?;
-        room(&chain, closed, round, d)
+    /// Which curves of a chain of lines and arcs get a copy at `d`.
+    fn chain_room(&self, items: &[(EntityId, bool)], closed: bool, round: bool, d: f64) -> Room {
+        let chain: Option<Vec<Link>> = items.iter().map(|&(id, forward)| Some(Link { id, curve: self.curve(id)?, forward })).collect();
+        chain.map_or(Room::Whole, |chain| room(&chain, closed, round, d))
+    }
+
+    /// An outline of lines with nothing left at `d`: live copies the first line picked alone, from the last one's copy to
+    /// beside its own end (hm1228-sk-ofsstepdragin, rectthin).
+    fn offset_first_line(&mut self, items: &[(EntityId, bool)], d: f64, res: &mut EditResult) -> Result<()> {
+        let along = |(id, forward): (EntityId, bool)| match self.curve(id) {
+            Some(Curve2::Line { a, b }) => {
+                let (from, to) = if forward { (a, b) } else { (b, a) };
+                let aside = (to - from).normalize().perp() * d;
+                Some((from + aside, to + aside))
+            }
+            _ => None,
+        };
+        let (first, last) = (items[0], items[items.len() - 1]);
+        let (Some((from, to)), Some((p, q))) = (along(first), along(last)) else {
+            return Err(SketchError::OperationFailed("Nothing of the outline is left at this distance.".into()));
+        };
+        let turn = (to - from).perp_dot(q - p);
+        let start = if turn.abs() > 1e-9 * (to - from).length() * (q - p).length() { from + (to - from) * ((p - from).perp_dot(q - p) / turn) } else { from };
+        let (start, end) = (self.add_point(start), self.add_point(to));
+        let copy = if first.1 { self.add_line_between(start, end)? } else { self.add_line_between(end, start)? };
+        res.created.extend([start, end, copy]);
+        self.link_offset_copies(&[(first.0, copy)], d, res);
+        Ok(())
     }
 
     fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, tol: f64, round: bool, res: &mut EditResult) -> Result<()> {
@@ -1879,7 +1903,11 @@ impl Sketch {
                 return Ok(());
             }
         }
-        let room = self.chain_room(items, closed, round, d);
+        let room = match self.chain_room(items, closed, round, d) {
+            Room::Whole => None,
+            Room::Part(part) => Some(part),
+            Room::Nothing => return self.offset_first_line(items, d, res),
+        };
         let with_copy: Vec<(EntityId, bool)> = room.as_ref().map_or_else(|| items.to_vec(), |r| r.left.iter().map(|&k| items[k]).collect());
         let items = &with_copy[..];
         let mut offs: Vec<(EntityId, Off, DVec2, DVec2)> = Vec::new(); // (src, geometry, start, end)

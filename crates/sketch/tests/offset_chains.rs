@@ -826,3 +826,29 @@ fn a_notch_made_with_room_folds_past_it_as_in_live() {
         }
     }
 }
+
+/// Live (hm1228-sk-ofsstepdragin, rectthin): an outline made at a distance that leaves nothing inside gets one copy, of the
+/// first line picked, cut where the last one's would be; set to the other side, it is all there is.
+#[test]
+fn an_outline_with_nothing_left_inside_gets_one_copy_as_in_live() {
+    let step = vec![(20.135, 20.138), (80.098, 20.138), (80.098, 40.0), (52.0, 40.0), (52.0, 43.0), (20.135, 43.0)];
+    let thin = vec![(20.135, 20.138), (80.098, 20.138), (80.098, 30.029), (20.135, 30.029)];
+    for (joints, d, from, to) in [(step, 12.8, (32.935, 32.938), (80.098, 32.938)), (thin, 8.0, (28.135, 28.138), (80.098, 28.138))] {
+        let mut sk = Sketch::new();
+        let n = joints.len();
+        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+        let ids: Vec<EntityId> = (0..n).map(|k| sk.add_line_between(p[k], p[(k + 1) % n]).unwrap()).collect();
+        let made = sk.offset(&ids, d * MM).unwrap();
+        let dim = distance_of(&sk, &made);
+        assert_eq!(copies(&sk, &ids).len(), 1, "{d}");
+        assert!(ends_at(&sk, &ids, from) && ends_at(&sk, &ids, to), "{d}: {:?}", copies(&sk, &ids));
+        for typed in [-4.8, d] {
+            assert!(retype(&mut sk, dim, typed), "{typed}");
+            let all = copies(&sk, &ids);
+            assert_eq!(all.len(), 1, "{typed}: {all:?}");
+            let level = 20.138 + typed;
+            assert!(sk.entities().filter_map(|e| sk.point(e.id)).any(|q| (q.y / MM - level).abs() < 2e-3), "{typed}: {all:?}");
+            assert!(p.iter().zip(&joints).all(|(q, want)| sk.point(*q).unwrap().distance(at(*want)) < 1e-9), "{typed}: an original moved");
+        }
+    }
+}
