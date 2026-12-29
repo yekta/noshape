@@ -12987,11 +12987,23 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
         let (r, _) = body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| pl.iter().all(|p| p[0].abs() < 1e-7 && (p[2] - 0.03).abs() < 1e-7)).expect("the rim's outer edge at x = 0");
         r.clone()
     });
+    // Near enough that the 2 mm rim is wider than the moves below, and the pointer in the view.
+    let origin = cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.fit_sphere(mid, 0.006, size.x / size.y);
+        vp.request_frame(cx);
+        vp.origin()
+    })));
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(origin + gpui_kit::point(gpui_kit::px(4.), gpui_kit::px(4.)), None, Modifiers::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).viewport.read(cx).pointer_inside()), "the pointer is in the view");
     let px_per_m = cx.update(|cx| {
         let vp = view.read(cx).viewport.read(cx);
         vp.project(mid + glam::DVec3::X * 0.001).unwrap().distance(vp.project(mid).unwrap()) / 0.001
     });
     let beside = |px: f64| mid + glam::DVec3::X * (px / px_per_m);
+    assert!(beside(30.0).x < 0.002, "30 px off is still on the rim ({px_per_m} px/m)");
     let used = |cx: &mut TestAppContext| cx.update(|cx| {
         let d = view.read(cx).sketch_data(cx).unwrap();
         let n = |k| d.sketch.entities().filter(|e| e.external && e.kind() == k).count();
