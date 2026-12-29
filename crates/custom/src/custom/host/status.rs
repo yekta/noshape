@@ -447,7 +447,14 @@ fn add_auxiliary_entities(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 
 fn highlight(i: &mut Interp, cx: &Arc<FsContext>, entities: &Value, color: &Value) -> R<Value> {
     let color = debug_color(color.as_str().as_deref().unwrap_or("RED"));
-    let shapes = query::with_ents(i, cx, entities, |_, q, ents| Ok(ents.iter().filter_map(|e| q.shape(e)).collect::<Vec<_>>()))?;
+    let shapes = query::with_ents(i, cx, entities, |_, q, ents| {
+        let drawn = |e: &query::Ent| match e {
+            query::Ent::PointBody(p) => ents.contains(&query::Ent::Point(*p)),
+            query::Ent::OriginBody => ents.contains(&query::Ent::Origin),
+            _ => false,
+        };
+        Ok(ents.iter().filter(|e| !drawn(e)).filter_map(|e| q.shape(e)).collect::<Vec<_>>())
+    })?;
     cx.state.lock().debug_entities.extend(shapes.into_iter().map(|s| (s, color)));
     Ok(Value::Undefined)
 }

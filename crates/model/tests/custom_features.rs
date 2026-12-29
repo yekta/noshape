@@ -2213,7 +2213,8 @@ export const insertStudio = defineFeature(function(context is Context, id is Id,
     assert_ok(&src_ctx);
     let cube = src_ctx.context.bodies.iter().find(|b| b.faces.len() == 6).unwrap().id.clone();
     let provider: std::sync::Arc<dyn noshape_model::regen::derived::DerivedProvider> = std::sync::Arc::new(SourceStudio(src_ctx.context.clone()));
-    for (value, parts) in [("aaaa".to_string(), 2), (format!("aaaa#{cube}"), 1)] {
+    // (The whole studio's query holds the default planes and the Origin too, live 12-27.)
+    for (value, queried, parts) in [("aaaa".to_string(), 6, 2), (format!("aaaa#{cube}"), 1, 1)] {
         let mut ps = PartStudio::new();
         let mut f = ps.new_feature(&fx.ty("insertStudio"), &fx.units).unwrap();
         f.params.set("studio", ParamValue::Text(value.clone()));
@@ -2222,7 +2223,7 @@ export const insertStudio = defineFeature(function(context is Context, id is Id,
         let opts = RegenOptions { derived: Some(provider.clone()), ..fx.opts() };
         let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &fx.units, &opts);
         assert_ok(&r);
-        assert_eq!(custom::run::output_of(fid).unwrap().output, format!("{parts}\n"), "{value}");
+        assert_eq!(custom::run::output_of(fid).unwrap().output, format!("{queried}\n"), "{value}");
         assert_eq!(r.context.bodies.len(), parts, "{value}");
         // Moved 100 mm along x.
         let bb = r.context.bodies.iter().find(|b| b.faces.len() == 6).unwrap().shape.bounding_box(false).unwrap();
@@ -3748,7 +3749,7 @@ export const order = defineFeature(function(context is Context, id is Id, defini
         setAttribute(context, { "entities" : sheet, "attribute" : "kept" });
         opDeleteFace(context, id + "split", { "deleteFaces" : qContainsPoint(qOwnedByBody(sheet, EntityType.FACE), vector(40, 5, 5) * millimeter), "includeFillet" : false, "capVoid" : false, "leaveOpen" : true });
         var kept = 0;
-        const pieces = evaluateQuery(context, qBodyType(qEverything(EntityType.BODY), BodyType.SHEET));
+        const pieces = evaluateQuery(context, qConstructionFilter(qBodyType(qEverything(EntityType.BODY), BodyType.SHEET), ConstructionObject.NO));
         for (var p in pieces)
             kept += size(getAttributes(context, { "entities" : p, "attributePattern" : "kept" }));
         println("pieces " ~ size(pieces) ~ ", with the attribute " ~ kept);
@@ -4190,14 +4191,14 @@ export const reopen = defineFeature(function(context is Context, id is Id, defin
             throw "the split made one edge";
         opDeleteFace(context, id + "open", { "deleteFaces" : qContainsPoint(qEverything(EntityType.FACE), vector(2.5, 5, 10) * millimeter), "includeFillet" : false, "capVoid" : false, "leaveOpen" : true });
         const cube = qCreatedBy(id + "cube", EntityType.BODY);
-        if (size(evaluateQuery(context, qBodyType(qEverything(EntityType.BODY), BodyType.SHEET))) != 1)
+        if (size(evaluateQuery(context, qConstructionFilter(qBodyType(qEverything(EntityType.BODY), BodyType.SHEET), ConstructionObject.NO))) != 1)
             throw "left open: a sheet";
         const laminar = qEdgeTopologyFilter(qEverything(EntityType.EDGE), EdgeTopology.LAMINAR);
         if (size(evaluateQuery(context, qIntersection([laminar, qCreatedBy(id + "split", EntityType.EDGE)]))) != 1)
             throw "the split's edge is open and still its";
         opFillSurface(context, id + "fill", { "edgesG0" : laminar, "edgesG1" : qNothing(), "edgesG2" : qNothing(), "guideVertices" : qNothing() });
         opBoolean(context, id + "join", { "operationType" : BooleanOperationType.UNION, "allowSheets" : true, "makeSolid" : true,
-                "tools" : qUnion([qCreatedBy(id + "fill", EntityType.BODY), qBodyType(qEverything(EntityType.BODY), BodyType.SHEET)]) });
+                "tools" : qUnion([qCreatedBy(id + "fill", EntityType.BODY), qConstructionFilter(qBodyType(qEverything(EntityType.BODY), BodyType.SHEET), ConstructionObject.NO)]) });
     });
 "#,
     );
@@ -5270,7 +5271,7 @@ fn a_split_without_its_tools_leaves_every_piece() {
         var volumes = [];
         for (var part in evaluateQuery(context, qAllNonMeshSolidBodies()))
             volumes = append(volumes, round(evVolume(context, { "entities" : part }) / millimeter ^ 3));
-        println(sort(volumes, function(p, q) { return p - q; }) ~ " " ~ nb(context, qBodyType(qEverything(EntityType.BODY), BodyType.SHEET)));"#;
+        println(sort(volumes, function(p, q) { return p - q; }) ~ " " ~ nb(context, qConstructionFilter(qBodyType(qEverything(EntityType.BODY), BodyType.SHEET), ConstructionObject.NO)));"#;
     let older = r#"
         fCuboid(context, id + "c", { "corner1" : v(0, 0, 0), "corner2" : v(20, 20, 20) });
         opDeleteBodies(context, id + "d", { "entities" : b });
