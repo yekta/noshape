@@ -262,6 +262,8 @@ pub struct UiState {
     /// The hovered edge whose midpoint marker shows: its midpoint can
     /// become the hover target ([`PartStudioView::update_hover`]).
     pub midpoint_armed: Option<Reference>,
+    /// The Use tool's edge whose middle a click takes, off the edge too ([`PartStudioView::follow_use_middle`]).
+    pub use_middle: Option<Reference>,
     /// What the last click took, until the pointer hovers something else.
     pub clicked_still_hovered: Option<Reference>,
     /// The last [`PartStudioView::sketch_midpoint_hidden`] answer: the curve, its midpoint on screen, hidden.
@@ -1072,6 +1074,7 @@ impl UiState {
             alt_held: false,
             hover_pick: None,
             midpoint_armed: None,
+            use_middle: None,
             clicked_still_hovered: None,
             midpoint_hidden: None,
             midpoint_band: false,
@@ -5359,7 +5362,30 @@ impl PartStudioView {
             noshape_render::perf::arm_frame_milestone(noshape_render::perf::HOVER_DRAWN);
         }
         self.hover = target;
+        self.follow_use_middle(cx);
         changed
+    }
+
+    /// With Use an edge lit within a click's reach of its middle stays lit, over the faces beside it too, until the
+    /// pointer leaves that reach (live2 hm1220-edgepick-use-iso/-tilt, two takes each: 9 px below the middle, reached
+    /// from the edge, it is lit and gives the point; 9 px above, reached from the face, the face). True when it is let go.
+    pub(super) fn follow_use_middle(&mut self, cx: &App) -> bool {
+        let kept = self.ui.use_middle.take();
+        if self.sketch.as_ref().is_none_or(|s| s.tool != crate::sketch_mode::Tool::Use) {
+            return false;
+        }
+        let edge = match &self.hover {
+            Some(e @ Reference::Edge(_)) => Some(e.clone()),
+            _ => kept.clone(),
+        };
+        self.ui.use_middle = edge.filter(|e| self.viewport.read(cx).pointer_inside() && self.at_use_middle(e, cx));
+        kept.is_some() && self.ui.use_middle.is_none()
+    }
+
+    /// Whether a Use click at the pointer takes `edge`'s middle.
+    pub(super) fn at_use_middle(&self, edge: &Reference, cx: &App) -> bool {
+        let vp = self.viewport.read(cx);
+        self.edge_midpoint(edge).and_then(|m| vp.project(m)).is_some_and(|m| m.distance(super::sketch::pointer_pixel_point(vp.pointer_position())) <= super::sketch::USE_MIDPOINT_REACH_PX)
     }
 
     // ------------------------------------------------------------ S toolbar

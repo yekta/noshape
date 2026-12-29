@@ -13019,6 +13019,91 @@ fn use_near_a_model_edges_midpoint_makes_a_point_there(cx: &mut TestAppContext) 
     assert_eq!((lines, message, used(cx)), (1, None, (3, 1)), "20 px from the midpoint: the edge (and its ends)");
 }
 
+/// Live2 hm1220-edgepick-use-iso (two takes, qa USE-EDGE-MIDDLE-9PX-BELOW): the edge the pointer was on stays lit over
+/// the face beside its middle, so a Use click 9 px off makes the point; 12 px off, or reached over the face, the face is
+/// lit and used.
+#[gpui::test]
+fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut TestAppContext) {
+    let point = (true, 1, 0);
+    let face = (false, 20, 8);
+    // By way of the face 30 px off the middle or straight from it, the click's distance, (the edge lit, points, lines and
+    // arcs used).
+    for (name, by_the_face, px, want) in [("use-beside-middle", false, 9.0, point), ("use-past-middle", false, 13.0, face), ("use-back-over-face", true, 9.0, face)] {
+        let (window, view, rim) = sketch_on_shelled_rim(cx, name);
+        let (edge, px_per_m) = close_to_the_rims_edge(cx, window, &view);
+        let beside = |px: f64| glam::DVec3::new(px / px_per_m, 0.02, 0.03);
+        point_at(cx, window, &view, beside(0.0), &edge);
+        if by_the_face {
+            point_at(cx, window, &view, beside(30.0), &rim);
+        }
+        let (outline, message, hovered) = use_at(cx, window, &view, beside(px), &rim);
+        let lit = hovered.starts_with("hover Some(Edge");
+        assert_eq!(((lit, used_points(cx, &view), outline), message), (want, None), "{name}: {hovered}; {}", use_state(cx, &view));
+    }
+}
+
+/// The pick under the pointer stands on the face as the pointer leaves the middle's reach, and isn't said again.
+#[gpui::test]
+fn the_edge_goes_out_as_the_pointer_leaves_its_middles_reach(cx: &mut TestAppContext) {
+    let (window, view, rim) = sketch_on_shelled_rim(cx, "use-leaves-middle");
+    let (edge, px_per_m) = close_to_the_rims_edge(cx, window, &view);
+    let beside = |px: f64| glam::DVec3::new(px / px_per_m, 0.02, 0.03);
+    point_at(cx, window, &view, beside(0.0), &edge);
+    point_at(cx, window, &view, beside(9.0), &rim);
+    let near = cx.update(|cx| view.read(cx).hover.clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        let p = vp.read(cx).project(beside(13.0)).unwrap();
+        vp.update(cx, |vp, _| vp.place_pointer(p));
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    let far = cx.update(|cx| view.read(cx).hover.clone());
+    assert_eq!((near, far), (Some(edge), Some(rim)), "lit 9 px and 13 px off the middle");
+}
+
+fn used_points(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> usize {
+    cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Point).count())
+}
+
+/// What a Use click would go by, for a failed test's message.
+fn use_state(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> String {
+    let points = used_points(cx, view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let vp = v.viewport.read(cx);
+        format!("hover {:?}, middle {:?}, pointer {:?} at {}, inside {}, {points} points", v.hover, v.ui.use_middle, v.ui.pointer, vp.pointer_position(), vp.pointer_inside())
+    })
+}
+
+/// The camera so near the rim's outer edge at x = 0 that the 2 mm rim is wider than 30 px, the pointer in the view: the
+/// edge, and the pixels a metre takes.
+fn close_to_the_rims_edge(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) -> (Reference, f64) {
+    let mid = glam::DVec3::new(0.0, 0.02, 0.03);
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (r, _) = body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| pl.iter().all(|p| p[0].abs() < 1e-7 && (p[2] - 0.03).abs() < 1e-7)).expect("the rim's outer edge at x = 0");
+        r.clone()
+    });
+    let origin = cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.fit_sphere(mid, 0.006, size.x / size.y);
+        vp.request_frame(cx);
+        vp.origin()
+    })));
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(origin + gpui_kit::point(px(640.), px(300.)), None, Modifiers::default());
+    draw(cx, window);
+    let px_per_m = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        assert!(vp.pointer_inside(), "the pointer is in the view");
+        vp.project(mid + glam::DVec3::X * 0.001).unwrap().distance(vp.project(mid).unwrap()) / 0.001
+    });
+    assert!(px_per_m * 0.002 > 30.0, "30 px off is still on the rim ({px_per_m} px/m)");
+    (edge, px_per_m)
+}
+
 /// A sketch on the rim of qa's enclosure (60 x 40 x 30 box, vertical edges R5, shelled 2 mm with its top removed), in
 /// the Use tool; and the rim's reference.
 fn sketch_on_shelled_rim(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Reference) {
@@ -13047,9 +13132,8 @@ fn sketch_on_shelled_rim(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandl
     (window, view, rim)
 }
 
-/// Use clicked at model point `at` with `target` hovered there (tests get no GPU picks): the used lines and arcs, the
-/// sketch's message, and what was hovered.
-fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, target: &Reference) -> (usize, Option<String>, String) {
+/// The pointer at model point `at` with `target` hovered there; its place in the view.
+fn point_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, target: &Reference) -> DVec2 {
     let (p, pick) = cx.update(|cx| {
         let v = view.read(cx);
         let p = v.viewport.read(cx).project(at).unwrap();
@@ -13063,6 +13147,13 @@ fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartSt
     }))
     .unwrap();
     draw(cx, window);
+    p
+}
+
+/// Use clicked at model point `at` with `target` hovered there (tests get no GPU picks): the used lines and arcs, the
+/// sketch's message, and what was hovered.
+fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, target: &Reference) -> (usize, Option<String>, String) {
+    let p = point_at(cx, window, view, at, target);
     let hovered = cx.update(|cx| format!("hover {:?} (target {target:?})", view.read(cx).hover));
     click(cx, window, view, (p.x, p.y));
     let (used, message) = cx.update(|cx| {
@@ -13123,6 +13214,79 @@ fn use_over_a_used_edges_glyph_lights_the_glyph_not_the_edge(cx: &mut TestAppCon
     let ends = points(cx);
     press(cx, mid);
     assert_eq!((first, lit, used(cx), points(cx) - ends), (1, (true, false), 1, 1), "(lines used by the first click, (its glyph lit, the edge lit) back on its middle, lines and points used by a second click)");
+}
+
+/// Live2 hm1220-edgepick-use-tilt (t1 = t2) and hm1219-sktools3-use s70: a used edge's tile stands on the middle of the
+/// used line, which on another plane is drawn away from the edge itself; Use takes the edge's middle anywhere on the
+/// tile, also over a face or off the part, and not one pixel past it.
+#[gpui::test]
+fn use_on_a_used_edges_tile_takes_the_edges_middle_away_from_the_edge(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "30 mm", "symmetric": true, "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "use-tile-tilted", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        body.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| (f.origin.z - 0.015).abs() < 1e-9 && f.normal.z > 0.999)).expect("the top face").clone()
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Plane(DatumPlane::Top)];
+        v.start_feature("sketch", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Use, w, cx))).unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(0.0, 0.75, -0.5), glam::DVec3::Z);
+        vp.request_frame(cx);
+    })));
+    draw(cx, window);
+    let (lines, message, hovered) = use_at(cx, window, &view, glam::DVec3::new(0.03, 0.02, 0.015), &top);
+    assert_eq!(lines, 4, "the top face's edges ({message:?}, {hovered})");
+    draw(cx, window);
+    let front = glam::DVec3::new(0.03, 0.0, 0.0);
+    let (tile, edge, line) = cx.update(|cx| {
+        let v = view.read(cx);
+        let vp = v.viewport.read(cx);
+        let (edge, line) = (vp.project(front + glam::DVec3::Z * 0.015).unwrap(), vp.project(front).unwrap());
+        let own = |b: &&(noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)| crate::sketch_mode::use_glyph_entity(b.0) == Some(b.1);
+        let tiles = v.ui.glyph_boxes.iter().filter(own).map(|b| DVec2::new(f64::from(b.2), f64::from(b.3)));
+        (tiles.min_by(|a, b| a.distance(line).total_cmp(&b.distance(line))).expect("a used line's tile"), edge, line)
+    });
+    assert!((tile + DVec2::splat(10.0)).distance(line) < 2.0, "the tile at {tile} stands on the used line's middle {line}");
+    assert!(line.y - edge.y > 32.0, "the edge at {edge} is clear of the tile at {tile}");
+    let middles = |cx: &mut TestAppContext| view.read_with(cx, |v, cx| {
+        let middle = |r: &&Reference| matches!(r, Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. });
+        v.sketch_data(cx).unwrap().external_refs.values().filter(middle).count()
+    });
+    let x = tile.x + 10.0;
+    let mut taken = Vec::new();
+    for y in [tile.y - 1.5, tile.y + 1.0, tile.y + 18.5, tile.y + 21.5] {
+        let before = middles(cx);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let (vp, at) = (v.viewport.clone(), DVec2::new(x, y));
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        click(cx, window, &view, (x, y));
+        taken.push(middles(cx) - before);
+        if taken.last() == Some(&0) {
+            continue;
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(false, w, cx))).unwrap();
+        assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool), Tool::Select, "Undo ends the tool");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Use, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        assert_eq!(middles(cx), before, "Undo takes the click at {y} back");
+    }
+    assert_eq!(taken, [0, 1, 1, 0], "just above the tile, on its first and last rows, just below it");
 }
 
 /// Lead P0 SKETCH-USED-CURVES-NOT-SELECTABLE (qa sketch-used-*, live s80: SKETCH_ENTITY): in a sketch on the block's top

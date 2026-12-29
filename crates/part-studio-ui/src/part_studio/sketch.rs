@@ -66,7 +66,7 @@ pub(super) use noshape_ops::tool_search::all_sketch_tools;
 
 /// How far from an edge's midpoint (px) a Use click makes a point there (live skasm use-mid-1128: 11.4 px did, 11.7
 /// px didn't).
-const USE_MIDPOINT_REACH_PX: f64 = 11.5;
+pub(super) const USE_MIDPOINT_REACH_PX: f64 = 11.5;
 
 /// Live Onshape's default two-row S toolbar, in reading order.
 pub(super) const SKETCH_SHORTCUT_TOOLS: [Tool; 10] = [Tool::Line, Tool::CornerRect, Tool::CenterRect, Tool::Circle, Tool::Arc3, Tool::Spline, Tool::Point, Tool::Use, Tool::Trim, Tool::Dimension];
@@ -1146,11 +1146,27 @@ impl PartStudioView {
         })
     }
 
+    /// The topmost tile under viewport point `at` and the entity it is drawn on. (Half-open, as live's 20 px of pixels:
+    /// hm1224-ses-arcprofile s170, a press on the row right below the tile drags the arc.)
+    fn glyph_box_under(&self, at: DVec2) -> Option<(noshape_sketch::ConstraintId, noshape_sketch::EntityId)> {
+        let (x, y) = (at.x as f32, at.y as f32);
+        self.ui.glyph_boxes.iter().rev().find(|(_, _, bx, by)| (*bx..*bx + 20.0).contains(&x) && (*by..*by + 20.0).contains(&y)).map(|(c, e, ..)| (*c, *e))
+    }
+
+    /// The part edge a used curve comes from whose own tile, centred on the curve's middle, is under `at`: Use takes the
+    /// edge's middle there, wherever the edge itself is drawn (live2 hm1220-edgepick-use-tilt, two takes: from the tile's
+    /// second row, 4 px above the edge over the face, to 12 px below it; hm1219-sktools3-use s70).
+    fn use_tile_edge(&self, at: DVec2, cx: &App) -> Option<Reference> {
+        self.sketch.as_ref().filter(|ed| !ed.show_constraints)?;
+        let (tile, on) = self.glyph_box_under(at)?;
+        crate::sketch_mode::use_glyph_entity(tile).filter(|e| *e == on)?;
+        self.sketch_data(cx)?.external_refs.get(&on.0).filter(|r| matches!(r, Reference::Edge(_)) && self.edge_midpoint(r).is_some()).cloned()
+    }
+
     fn glyph_under(&self, at: DVec2) -> (Option<noshape_sketch::ConstraintId>, bool) {
         let (x, y) = (at.x as f32, at.y as f32);
         let boxes = &self.ui.glyph_boxes;
-        // (Half-open, as live's 20 px of pixels: hm1224-ses-arcprofile s170, a press on the row right below the tile drags the arc.)
-        let on = boxes.iter().rev().find(|(_, _, bx, by)| (*bx..*bx + 20.0).contains(&x) && (*by..*by + 20.0).contains(&y)).map(|(c, ..)| *c);
+        let on = self.glyph_box_under(at).map(|(c, _)| c);
         let row = on.is_some()
             || boxes.iter().any(|(_, e, bx, by)| {
                 (*by..*by + 20.0).contains(&y)
@@ -2453,7 +2469,7 @@ impl PartStudioView {
         Some(vec![0, (noshape_sketch::text::glyph_id_base(text) << 1) | 1])
     }
 
-    fn sketch_hover(&mut self, gpu_id: Option<u32>, vp: &Entity<Viewport>, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    pub(super) fn sketch_hover(&mut self, gpu_id: Option<u32>, vp: &Entity<Viewport>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // A pick from another place ends the hold, its move not seen yet.
         if let Some(at) = self.ui.sketch_hover_held_at.filter(|at| at.distance(vp.read(cx).pointer_position()) <= 0.5) {
             // Kept for the move that ends the hold: the pick may stay the same id, which the viewport says only once.
@@ -2643,7 +2659,7 @@ impl PartStudioView {
                 r = Some(e);
             }
             // Over a used edge's glyph the glyph lights, not the edge (live sketch-tools-1123 use-convert); a press there
-            // takes the edge under the pointer and uses it again.
+            // takes the edge's middle ([`Self::use_tile_edge`]).
             let glyph = self.glyph_under(vp.read(cx).pointer_position()).0.filter(|c| crate::sketch_mode::use_glyph_entity(*c).is_some());
             if let Some(ed) = &mut self.sketch {
                 if glyph.is_some() {
@@ -2653,7 +2669,14 @@ impl PartStudioView {
                     ed.hover_constraint = None;
                 }
             }
+            if glyph.is_none()
+                && matches!(r, None | Some(Reference::Face(_) | Reference::Plane(_) | Reference::SketchRegion { .. }))
+                && let Some(kept) = self.ui.use_middle.clone().filter(|e| self.at_use_middle(e, cx))
+            {
+                r = Some(kept);
+            }
             self.hover = r;
+            self.follow_use_middle(cx);
             self.update_use_preview();
             self.refresh_scene(false, cx);
             cx.notify();
@@ -3028,6 +3051,10 @@ impl PartStudioView {
                     self.ui.sketch_ctrl_press = Some(*position);
                 }
                 if !overlay_pressed && tool == Some(Tool::Use) {
+                    if let Some(edge) = self.use_tile_edge(*position, cx) {
+                        self.use_reference(Reference::Implicit { on: Box::new(edge), inference: noshape_model::reference::Inference::Midpoint }, window, cx);
+                        return true;
+                    }
                     // The GPU hover may lag a quick click: the edge under the pointer then, else the face (ui-parity
                     // maker-use-face-outline: a click inside the sketch's own face used nothing). An edge in reach also
                     // beats a sketch region behind it (qa sketch-used-*: a hole's rim clicked in iso, Sketch 1's circle
@@ -3041,11 +3068,10 @@ impl PartStudioView {
                         }
                     }
                     // Live (skasm use-mid-1128): within ~11.5 px of an edge's midpoint Use makes a point there, though
-                    // only the edge lights (a line 11.4 px off: the point, 11.7 px: the line; an arc 24.8 px: the arc). So
-                    // does a used edge's lit glyph on its middle (live2 hm1219-sktools3-use s70: a used point).
-                    if let Some(edge @ Reference::Edge(_)) = self.hover.clone()
-                        && let Some(m) = self.edge_midpoint(&edge).and_then(|m| vp.read(cx).project(m))
-                        && m.distance(pointer_pixel_point(vp.read(cx).pointer_position())) <= USE_MIDPOINT_REACH_PX
+                    // only the edge lights (a line 11.4 px off: the point, 11.7 px: the line; an arc 24.8 px: the arc).
+                    let on_middle = self.ui.use_middle.clone().filter(|_| matches!(self.hover, None | Some(Reference::Face(_) | Reference::Plane(_) | Reference::SketchRegion { .. })));
+                    if let Some(edge @ Reference::Edge(_)) = on_middle.or_else(|| self.hover.clone())
+                        && self.at_use_middle(&edge, cx)
                     {
                         self.use_reference(Reference::Implicit { on: Box::new(edge), inference: noshape_model::reference::Inference::Midpoint }, window, cx);
                         return true;
@@ -10365,7 +10391,7 @@ fn unknown_variable(text: &str, vars: &std::collections::BTreeMap<String, noshap
 
 /// Where the sketch takes the pointer at whole pixel `pos`: half a pixel right and half a pixel up (live: the sketch points
 /// of 438 takes clicked at whole pixels land there, sk28-chamfer-corner-typed-drag's corners at 39.8231 and 30.4054).
-fn pointer_pixel_point(pos: DVec2) -> DVec2 {
+pub(super) fn pointer_pixel_point(pos: DVec2) -> DVec2 {
     pos + DVec2::new(0.5, -0.5)
 }
 
