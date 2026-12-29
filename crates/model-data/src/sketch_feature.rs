@@ -228,6 +228,15 @@ impl PartialEq for SketchData {
 }
 
 impl SketchData {
+    /// Whether `e` is the unseen line (or its end) a dimension or a constraint to a plane keeps for that plane.
+    pub fn keeps_plane(&self, e: EntityId) -> bool {
+        let kept = |id: EntityId| {
+            matches!(self.external_refs.get(&id.0), Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }))
+                && self.sketch.entity(id).is_some_and(|x| x.reference_only)
+        };
+        kept(e) || self.sketch.point(e).is_some() && self.sketch.entities().any(|x| x.point_refs().contains(&e) && kept(x.id))
+    }
+
     /// Adds a text box with its lower-left corner (first baseline start) at
     /// `origin` and the given height (the font's `ascent`, 0.72 of its size). Returns the
     /// text id.
