@@ -342,7 +342,7 @@ fn resolve_profile(ev: &EvalCtx, text: &str) -> FResult<(FrameProfile, Shape)> {
     if let Some(s) = ev.ctx.sketches.iter().find(|s| s.name == text).cloned() {
         return sketch_profile(&s);
     }
-    // A Libraries pick (Onshape frame profiles), else a profile named by its kind and dimensions.
+    // A Libraries pick (Noshape frame profiles), else a profile named by its kind and dimensions.
     let p = match super::frame_library::profile_of(text) {
         Some(p) => p.map_err(fe)?,
         None => frames_profiles::parse(text).map_err(fe)?,

@@ -475,7 +475,7 @@ fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
         let theme = gpui_kit::component::Theme::global_mut(cx);
         (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
     });
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     draw(cx, window);
     // Search field, rows, divider and rollback bar begin and end together.
     let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
@@ -566,7 +566,7 @@ fn every_name_field_stands_on_the_scale(cx: &mut TestAppContext) {
             v.start_folder_rename(id, w, cx);
         }),
     ];
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     for (k, (what, open)) in names.into_iter().enumerate() {
         let (window, view, _, _) = block_part(cx, &format!("new-look-names-{k}"));
         draw(cx, window);
@@ -591,11 +591,23 @@ fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
         let theme = gpui_kit::component::Theme::global_mut(cx);
         (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
     });
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the sketch", draw);
     ruler.measure_tools(cx, window, draw);
     ruler.assert_on_scale();
+}
+
+/// [`sketch_with`] in a document with three DXF files.
+fn sketch_beside_drawings(cx: &mut TestAppContext, name: &str, tool: Tool) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    let (window, view) = part_studio(cx, name);
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    doc.update(cx, |d, _| {
+        for file in ["base.dxf", "cover.dxf", "gasket.dxf"] {
+            d.session.doc.add_tab(file, noshape_model::TabContent::File(noshape_model::file_tab::FileTab::new(file, b"0\nEOF\n", 0)));
+        }
+    });
+    sketch_in(cx, window, view, tool)
 }
 
 /// The dialogs of the sketch's Text, Insert image and Insert DXF or DWG.
@@ -604,9 +616,9 @@ fn every_box_of_the_sketchs_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
     if !in_theme("every_box_of_the_sketchs_dialogs_stands_on_the_scale") {
         return;
     }
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     for (what, tool) in [("Text", Tool::Text), ("Insert image", Tool::InsertImage), ("Insert DXF or DWG", Tool::InsertDxf)] {
-        let (window, view) = sketch_with(cx, &format!("new-look-sketch-{tool:?}"), tool);
+        let (window, view) = sketch_beside_drawings(cx, &format!("new-look-sketch-{tool:?}"), tool);
         cx.update(|cx| {
             let theme = gpui_kit::component::Theme::global_mut(cx);
             (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
@@ -633,7 +645,7 @@ fn insert_dxfs_list_has_room_in_the_smallest_window(cx: &mut TestAppContext) {
     if !in_theme("insert_dxfs_list_has_room_in_the_smallest_window") {
         return;
     }
-    let (window, _view) = sketch_with(cx, "new-look-dxf-small-window", Tool::InsertDxf);
+    let (window, _view) = sketch_beside_drawings(cx, "new-look-dxf-small-window", Tool::InsertDxf);
     let smallest = noshape_ui_test_support::ruler::SMALLEST;
     let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     VisualTestContext::from_window(window, cx).simulate_resize(smallest);
@@ -666,7 +678,7 @@ fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext
             v.open_env_picker(w, cx);
         }),
     ];
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     for (k, (what, open)) in pickers.into_iter().enumerate() {
         let (window, view, _, _) = block_part(cx, &format!("new-look-picker-{k}"));
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
@@ -680,7 +692,7 @@ type OpenDialog = fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioVi
 
 /// Opens each of `dialogs` over a part of its own with a configuration, and measures it with the pointer on every item.
 fn assert_dialogs_on_scale(cx: &mut TestAppContext, name: &str, dialogs: &[(&str, OpenDialog)]) {
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     let mut unopened = Vec::new();
     for (k, (what, open)) in dialogs.iter().enumerate() {
         let (window, view, top, _) = block_part(cx, &format!("{name}-{k}"));
@@ -820,7 +832,7 @@ fn every_box_of_export_stands_on_the_scale(cx: &mut TestAppContext) {
         return;
     }
     let (window, _, _, _) = block_part(cx, "new-look-export-scale");
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     for (what, assembly) in [("Export", false), ("An assembly's Export", true)] {
         let run: crate::part_studio::export::RunExport = std::rc::Rc::new(|_, _, _, _| {});
         cx.update_window(window, |_, w, cx| {

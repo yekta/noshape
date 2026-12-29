@@ -752,7 +752,7 @@ impl DrawingEditor {
                     if names.len() == 1 {
                         return v.child(row("Sheet", value().child(name).into_any_element()));
                     }
-                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().when(noshape_ui::floating(), noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(name)).ghost().small().w(noshape_ui::text_width(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_primary()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
+                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(name)).ghost().small().w(noshape_ui::text_width(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_primary()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
                         for (i, n) in names.iter().enumerate() {
                             let e = ed.clone();
                             m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).checked(i == cur).on_click(move |_, _, cx| {

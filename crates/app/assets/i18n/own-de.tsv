@@ -1,6 +1,11 @@
  shows only the inputs that affect Extrude 1.	 zeigt nur die Eingaben, die Extrude 1 beeinflussen.
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 zeigt die Eingaben, die Extrude 1 beeinflussen, und auch die für Extrude 10, Extrude 11 usw.
+1 Character	1 Zeichen
+2 Characters	2 Zeichen
 2 point centerline	2-Punkt-Mittellinie
+3 Characters	3 Zeichen
+4 Characters	4 Zeichen
+5 Characters	5 Zeichen
 A cutting line can have jogs.	Eine Schnittlinie kann Stufen haben.
 A part number belongs to one type of object. Resetting that type:	Eine Teilenummer gehört zu einem Objekttyp. Das Zurücksetzen dieses Typs:
 A profile keeps the display settings for this computer. The one you select is used at once.	Ein Profil speichert die Anzeigeeinstellungen für diesen Computer. Das ausgewählte gilt sofort.
@@ -136,6 +141,7 @@ Draws a circular centerline from two points.	Zeichnet eine kreisförmige Mittell
 Draws a circular centerline through a bolt circle.	Zeichnet eine kreisförmige Mittellinie durch einen Lochkreis.
 Draws a rectangle from two corner clicks.	Zeichnet ein Rechteck mit zwei Klicks auf die Ecken.
 Draws a spline through several points.	Zeichnet einen Spline durch mehrere Punkte.
+Environment maps	Umgebungsbilder
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	Jedes Part Studio und jede Baugruppe in diesem Arbeitsbereich kann diese Variablen verwenden, auch neue.
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	Jedes Bauteil und jede Baugruppe wird ein eigenes Dokument. Eine große Baugruppe kann unüberschaubar viele Dokumente ergeben.
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	Alles, was __partStudioName__ verwendet, wird auf den Standardwert von __inputName__ zurückgesetzt: „__valueOfDefault__“.
@@ -243,10 +249,20 @@ Move, turn or offset faces of a part. Handy for imported parts.	Verschieben, dre
 Move, turn or scale sketch geometry with handles.	Verschieben, drehen oder skalieren Sie Skizzengeometrie mit Ziehpunkten.
 Move, turn, copy or scale parts.	Verschieben, drehen, kopieren oder skalieren Sie Bauteile.
 Name exported files automatically. A rule makes the name from the object's properties.	Benennen Sie exportierte Dateien automatisch. Eine Regel bildet den Namen aus den Eigenschaften des Objekts.
+No CAD files available.	Keine CAD-Dateien verfügbar.
+No CSV files available.	Keine CSV-Dateien verfügbar.
+No DXF or DWG files available.	Keine DXF- oder DWG-Dateien verfügbar.
+No JSON files available.	Keine JSON-Dateien verfügbar.
+No Part Studios available.	Keine Part Studios verfügbar.
+No Variable Studios available.	Keine Variable Studios verfügbar.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	Kein Coding-Agent gefunden (Claude Code, Codex CLI, Claude Desktop). Installieren Sie einen und wählen Sie dann Hilfe › Mit Coding-Agenten verbinden …
+No features found.	Keine Features gefunden.
+No image files available.	Keine Bilddateien verfügbar.
+No text files available.	Keine Textdateien verfügbar.
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape lässt sich im Terminal und über den MCP-Server (noshape mcp) von Coding-Agenten nutzen.
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape findet die Eingabe __inputName__ und ihre Zeilen über diese IDs.
 Noshape finds the input __inputName__ by this ID.	Noshape findet die Eingabe __inputName__ über diese ID.
+Noshape frame profiles	Noshape-Rahmenprofile
 Not now	Nicht jetzt
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	Nichts entspricht dieser Suche. Versuchen Sie andere Wörter oder suchen Sie mit dem Pfeil im Suchfeld genauer.
 Only its properties have changed since its last revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert.
@@ -324,6 +340,20 @@ Round the edges of a part. The radius can stay the same or change along the edge
 Round the space between two sets of faces, even where they share no edge.	Runden Sie den Raum zwischen zwei Flächensätzen aus, auch wenn diese keine gemeinsame Kante haben.
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	Speichern Sie die Lage der Bauteile in der Baugruppe unter einem Namen, um jederzeit dorthin zurückzukehren.
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	Speichern Sie, welche Bauteile, Unterbaugruppen und Verknüpfungen ein- oder ausgeblendet sind, und wechseln Sie per Name zwischen den Ansichten.
+Search CAD files	CAD-Dateien suchen
+Search CSV files	CSV-Dateien suchen
+Search DXF or DWG files	DXF- oder DWG-Dateien suchen
+Search JSON files	JSON-Dateien suchen
+Search Variable Studios	Variable Studios suchen
+Search entities or features	Objekte oder Features suchen
+Search features	Features suchen
+Search image files	Bilddateien suchen
+Search text files	Textdateien suchen
+Select CAD file	CAD-Datei auswählen
+Select CSV file	CSV-Datei auswählen
+Select JSON file	JSON-Datei auswählen
+Select Part Studio	Part Studio auswählen
+Select Variable Studio	Variable Studio auswählen
 Select a Part Studio.	Wählen Sie ein Part Studio aus.
 Select a circle that belongs to a hole or thread feature.	Wählen Sie einen Kreis aus, der zu einer Bohrung oder einem Gewinde gehört.
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	Wählen Sie einen Punkt auf der Kante einer Ansicht für eine Hinweislinie aus oder eine Stelle abseits der Kanten, um den Rahmen frei zu platzieren.
@@ -338,10 +368,12 @@ Select an image from this workspace, or browse documents for another.	Wählen Si
 Select arcs or circles, one at a time or as a pattern.	Wählen Sie Bögen oder Kreise einzeln oder als Muster aus.
 Select geometry, or a spot on the sheet.	Wählen Sie Geometrie oder eine Stelle auf dem Blatt aus.
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	Wählen Sie Bohrungen oder ebene Flächen mit Bohrungen aus und klicken Sie auf Einfügen, um in jeder ein Teil zu befestigen. Oder klicken Sie zuerst auf Einfügen und ziehen Sie das Teil an seinen Platz.
+Select image	Bild auswählen
 Select more points for the spline to pass through.	Wählen Sie weitere Punkte aus, durch die der Spline verlaufen soll.
 Select more points to add them to the group.	Wählen Sie weitere Punkte aus, um sie der Gruppe hinzuzufügen.
 Select one or more cells to change their properties.	Wählen Sie eine oder mehrere Zellen aus, um ihre Eigenschaften zu ändern.
 Select parts in the view or in the list, then move or turn them with the triad.	Wählen Sie Bauteile in der Ansicht oder in der Liste aus und verschieben oder drehen Sie sie mit der Triade.
+Select text file	Textdatei auswählen
 Select the BOM to insert.	Wählen Sie die Stückliste aus, die Sie einfügen möchten.
 Select the center point of the cutting line.	Wählen Sie den Mittelpunkt der Schnittlinie aus.
 Select the center point.	Wählen Sie den Mittelpunkt aus.
@@ -394,6 +426,7 @@ The tabs you are moving use other tabs of this workspace. Those tabs move with t
 There is nothing to export.	Es gibt nichts zu exportieren.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	Diese IDs bezeichnen die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	Diese ID bezeichnet die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
+Tight Fit	Eng anliegend
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	Neigen Sie Flächen um einen Winkel zu einer Ebene oder Trennlinie, damit sich das Bauteil entformen lässt.
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	Um Konfigurationen hinzuzufügen, schalten Sie zuerst „Einfügen in alle Part Studios und Baugruppen“ aus. Modelle, die diese Variablen verwenden, können sich ändern.
 To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	Um eine Gruppe später zu ändern, klicken Sie mit der rechten Maustaste auf eine ihrer Ordinaten und wählen Sie „Zur Ordinatenbemaßungsgruppe hinzufügen“.

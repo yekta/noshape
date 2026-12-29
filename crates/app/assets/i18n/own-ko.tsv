@@ -1,6 +1,11 @@
  shows only the inputs that affect Extrude 1.	은(는) Extrude 1에 영향을 주는 입력만 표시합니다.
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	은(는) Extrude 1에 영향을 주는 입력과 Extrude 10, Extrude 11 등의 입력도 표시합니다.
+1 Character	1자
+2 Characters	2자
 2 point centerline	2점 중심선
+3 Characters	3자
+4 Characters	4자
+5 Characters	5자
 A cutting line can have jogs.	절단선에는 조그를 넣을 수 있습니다.
 A part number belongs to one type of object. Resetting that type:	부품 번호는 한 가지 개체 유형에 속합니다. 그 유형을 재설정하면:
 A profile keeps the display settings for this computer. The one you select is used at once.	프로필은 이 컴퓨터의 화면 설정을 보관합니다. 선택한 프로필이 바로 사용됩니다.
@@ -135,6 +140,7 @@ Draws a circular centerline from two points.	두 점으로 원형 중심선을 �
 Draws a circular centerline through a bolt circle.	볼트 원을 지나는 원형 중심선을 그립니다.
 Draws a rectangle from two corner clicks.	두 모서리를 클릭하여 직사각형을 그립니다.
 Draws a spline through several points.	여러 점을 지나는 스플라인을 그립니다.
+Environment maps	환경 맵
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	이 작업공간의 모든 Part Studio와 어셈블리에서 이 변수를 사용할 수 있습니다. 새로 만드는 것도 마찬가지입니다.
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	모든 파트와 어셈블리가 각각 하나의 문서가 됩니다. 큰 어셈블리는 관리하기 어려울 만큼 많은 문서를 만들 수 있습니다.
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	__partStudioName__을(를) 사용하는 모든 곳에서 __inputName__이(가) 기본값 "__valueOfDefault__"(으)로 돌아갑니다.
@@ -241,10 +247,20 @@ Move, turn or offset faces of a part. Handy for imported parts.	파트의 면을
 Move, turn or scale sketch geometry with handles.	핸들로 스케치 형상을 이동, 회전하거나 크기를 조정합니다.
 Move, turn, copy or scale parts.	파트를 이동, 회전, 복사하거나 크기를 조정합니다.
 Name exported files automatically. A rule makes the name from the object's properties.	내보낸 파일의 이름을 자동으로 지정합니다. 규칙은 개체의 속성으로 이름을 만듭니다.
+No CAD files available.	사용 가능한 CAD 파일이 없습니다.
+No CSV files available.	사용 가능한 CSV 파일이 없습니다.
+No DXF or DWG files available.	사용 가능한 DXF 또는 DWG 파일이 없습니다.
+No JSON files available.	사용 가능한 JSON 파일이 없습니다.
+No Part Studios available.	사용 가능한 Part Studio가 없습니다.
+No Variable Studios available.	사용 가능한 Variable Studio가 없습니다.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	코딩 에이전트(Claude Code, Codex CLI, Claude Desktop)를 찾을 수 없습니다. 하나를 설치한 다음 도움말 › 코딩 에이전트에 연결…을 사용하세요.
+No features found.	피처를 찾을 수 없습니다.
+No image files available.	사용 가능한 이미지 파일이 없습니다.
+No text files available.	사용 가능한 텍스트 파일이 없습니다.
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape는 터미널에서, 그리고 MCP 서버(noshape mcp)를 통해 코딩 에이전트에서 사용할 수 있습니다.
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape는 이 ID로 입력 __inputName__와(과) 그 행을 찾습니다.
 Noshape finds the input __inputName__ by this ID.	Noshape는 이 ID로 입력 __inputName__을(를) 찾습니다.
+Noshape frame profiles	Noshape 프레임 프로파일
 Not now	나중에
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	이 검색과 일치하는 항목이 없습니다. 다른 단어를 사용하거나 검색 상자의 화살표로 더 정확하게 검색하세요.
 Only its properties have changed since its last revision.	마지막 개정 이후 속성만 변경되었습니다.
@@ -322,6 +338,20 @@ Round the edges of a part. The radius can stay the same or change along the edge
 Round the space between two sets of faces, even where they share no edge.	모서리를 공유하지 않아도 두 면 세트 사이를 둥글게 만듭니다.
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	어셈블리에서 파트가 있는 위치를 이름으로 저장하여 언제든지 그 위치로 돌아갈 수 있습니다.
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	어떤 파트, 서브 어셈블리, 메이트를 표시하거나 숨겼는지 저장하고, 이름으로 화면 상태를 전환합니다.
+Search CAD files	CAD 파일 검색
+Search CSV files	CSV 파일 검색
+Search DXF or DWG files	DXF 또는 DWG 파일 검색
+Search JSON files	JSON 파일 검색
+Search Variable Studios	Variable Studio 검색
+Search entities or features	요소 또는 피처 검색
+Search features	피처 검색
+Search image files	이미지 파일 검색
+Search text files	텍스트 파일 검색
+Select CAD file	CAD 파일 선택
+Select CSV file	CSV 파일 선택
+Select JSON file	JSON 파일 선택
+Select Part Studio	Part Studio 선택
+Select Variable Studio	Variable Studio 선택
 Select a Part Studio.	Part Studio를 선택합니다.
 Select a circle that belongs to a hole or thread feature.	구멍 또는 나사산 피처에 속한 원을 선택합니다.
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	뷰의 모서리에 있는 점을 선택하여 지시선을 시작하거나, 모서리에서 떨어진 곳을 선택하여 틀만 배치합니다.
@@ -336,10 +366,12 @@ Select an image from this workspace, or browse documents for another.	이 작업
 Select arcs or circles, one at a time or as a pattern.	호나 원을 하나씩 또는 패턴으로 선택합니다.
 Select geometry, or a spot on the sheet.	형상 또는 시트의 한 곳을 선택합니다.
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	구멍이나 구멍이 있는 평평한 면을 선택하고 삽입을 클릭하면 구멍마다 파트가 고정됩니다. 먼저 삽입을 클릭하고 파트를 제자리로 끌어도 됩니다.
+Select image	이미지 선택
 Select more points for the spline to pass through.	스플라인이 지날 점을 더 선택합니다.
 Select more points to add them to the group.	점을 더 선택하여 그룹에 추가합니다.
 Select one or more cells to change their properties.	셀을 하나 이상 선택하여 속성을 바꿉니다.
 Select parts in the view or in the list, then move or turn them with the triad.	뷰나 목록에서 파트를 선택한 다음 3축으로 이동하거나 회전하세요.
+Select text file	텍스트 파일 선택
 Select the BOM to insert.	삽입할 BOM을 선택합니다.
 Select the center point of the cutting line.	절단선의 중심점을 선택합니다.
 Select the center point.	중심점을 선택합니다.
@@ -391,6 +423,7 @@ The tabs you are moving use other tabs of this workspace. Those tabs move with t
 There is nothing to export.	내보낼 항목이 없습니다.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	이 ID는 FeatureScript에서 입력 __inputName__을(를) 나타냅니다. 사용자 지정 피처가 __partStudioName__을(를) 사용할 때만 변경하십시오.
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	이 ID는 FeatureScript에서 입력 __inputName__을(를) 나타냅니다. 사용자 지정 피처가 __partStudioName__을(를) 사용할 때만 변경하십시오.
+Tight Fit	텍스트에 맞춤
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	파트가 금형에서 빠지도록 평면이나 파팅 선을 기준으로 면을 일정 각도만큼 기울입니다.
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	구성을 추가하려면 먼저 "모든 Part Studio 및 어셈블리에 삽입"을 끄세요. 이 변수를 사용하는 모델이 바뀔 수 있습니다.
 To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	나중에 그룹을 바꾸려면 그룹의 치수 하나를 마우스 오른쪽 버튼으로 클릭하고 "세로좌표 치수 그룹에 추가"를 고릅니다.

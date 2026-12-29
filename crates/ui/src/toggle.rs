@@ -52,6 +52,11 @@ pub(crate) fn switch_inset() -> Pixels {
     px((size.row - size.xs.height) / 2.)
 }
 
+/// Makes the box around a switch as wide as it takes for the switch to end `end` px from the box's start.
+pub fn to_switch_end<E: Styled>(around: E, end: f32) -> E {
+    around.w(px(end) + switch_inset())
+}
+
 /// A line of a dialog that holds a name and its field, among switches: the field ends where they do.
 pub fn named_row<E: Styled>(row: E) -> E {
     if floating() { row.mr(switch_inset()) } else { row }

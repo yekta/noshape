@@ -3651,7 +3651,7 @@ impl FeatureDialog {
         let on = self.update_references_shown()?;
         let form = &noshape_ui::t().form;
         let focus = self.tab_stop("cb:name", cx);
-        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(noshape_ui::spaced(6.)).truncate().child("Update all references"), on, focus.is_focused(window))
+        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(noshape_ui::spaced(6.)).when(!noshape_ui::switches(), |d| d.truncate()).child("Update all references"), on, focus.is_focused(window))
             .when(!noshape_ui::switches(), |d| d.rounded(noshape_ui::corner(2.)))
             .debug_selector(|| "var-update-refs".into())
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -3916,7 +3916,7 @@ impl FeatureDialog {
                         let label = div().debug_selector({
                             let sel = format!("cbl-{path}");
                             move || sel
-                        }).min_w_0().when(after_name.is_none(), |d| d.flex_1().mr(noshape_ui::spaced(6.))).truncate().child(crate::ui::spec_text(s.label));
+                        }).min_w_0().when(after_name.is_none(), |d| d.flex_1().mr(noshape_ui::spaced(6.))).when(!noshape_ui::switches(), |d| d.truncate()).child(crate::ui::spec_text(s.label));
                         let label = match after_name {
                             None => label.into_any_element(),
                             Some(arrow) => h_flex().w_full().child(label).child(arrow).into_any_element(),

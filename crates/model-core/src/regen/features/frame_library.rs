@@ -13,8 +13,8 @@ use std::sync::LazyLock;
 /// `profileSketch` of a library profile.
 pub const PREFIX: &str = "frame-library:";
 
-/// The library's one name (live: "Onshape frame profiles").
-pub const LIBRARY: &str = "Onshape frame profiles";
+/// The library's one name (live: "Onshape frame profiles", with our app's name).
+pub const LIBRARY: &str = "Noshape frame profiles";
 
 /// The configuration inputs a library profile has.
 pub const SIZE: &str = "Size";

@@ -39,6 +39,11 @@ pub struct Ruler {
     /// What was measured in the smallest window already, and what ran out of it.
     small: BTreeSet<String>,
     cut: BTreeSet<String>,
+    /// How high the document's tabs are that lie over the foot of the window.
+    tabs: f32,
+    /// Cards the tabs lie over in the smallest window, and lists that show less than two rows there.
+    under: BTreeSet<String>,
+    low: BTreeSet<String>,
     /// Fields, buttons and names over each other that begin or end a little apart.
     ends: BTreeSet<String>,
     /// Names right under the field before them, and lines right over or under a box.
@@ -146,7 +151,7 @@ fn as_drawn(text: &str) -> f32 {
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -828,7 +833,37 @@ impl Ruler {
         redraw(cx, window);
     }
 
-    /// Notes every dialog, menu and card with a shadow that the smallest window cuts off, then gives the window its size back.
+    /// For a window with the document's tabs at its foot, `height` high, drawn there or not.
+    pub fn over_tabs(mut self, height: Pixels) -> Self {
+        self.tabs = height.into();
+        self
+    }
+
+    /// Notes the lists too low for two rows. One in a box that is scrolled itself is only cut by that box.
+    fn measure_low(&mut self, boxes: &[(Bounds<Pixels>, Pixels)], what: &str) {
+        let two = px(2. * self.steps[1].0);
+        for (k, (seen, hidden)) in boxes.iter().enumerate() {
+            let held = boxes.iter().enumerate().any(|(j, (b, _))| j != k && b.size.height > seen.size.height && b.top() <= seen.top() && b.bottom() >= seen.bottom() && b.left() <= seen.left() && b.right() >= seen.right());
+            if *hidden > px(0.5) && seen.size.width > px(16.) && seen.size.height < two && !held {
+                self.low.insert(format!("{what}: {:.0} px of a list at {:.0},{:.0}, {:.0} px out of sight", f32::from(seen.size.height), f32::from(seen.left()), f32::from(seen.top()), f32::from(*hidden)));
+            }
+        }
+    }
+
+    /// Whether the tabs lie over the foot of the card at `place`, a menu or a dialog over the whole window aside.
+    fn under_tabs(&self, [left, top, right, bottom]: [f32; 4], order: u32, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)]) -> bool {
+        let [width, height] = [f32::from(SMALLEST.width), f32::from(SMALLEST.height)];
+        let line = height - self.tabs;
+        if self.tabs == 0. || top >= line || bottom <= line + 0.5 {
+            return false;
+        }
+        let dims = |q: &Quad| q.order < order && q.background.as_solid().is_some_and(|c| c.a > 0. && c.a < 1.) && q.bounds.size.width.0 / scale >= width - 0.5 && q.bounds.size.height.0 / scale >= height - 0.5;
+        let menu = |(name, b): &(String, Bounds<Pixels>)| name.starts_with("menu:") && (left..right).contains(&f32::from(b.center().x)) && (top..bottom).contains(&f32::from(b.center().y));
+        !quads.iter().any(dims) && !names.iter().any(menu)
+    }
+
+    /// Notes what the smallest window has no room for: a dialog, menu or card with a shadow that it cuts off or that ends
+    /// under the tabs, and a list that shows less than two rows. Then gives the window its size back.
     fn measure_small(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
         if !self.small.insert(what.into()) {
             return;
@@ -845,13 +880,17 @@ impl Ruler {
         resize(cx, SMALLEST);
         let (scale, shadows) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_shadows())).unwrap();
         let names = VisualTestContext::from_window(window, cx).named_areas();
+        let boxes: Vec<_> = cx.update_window(window, |_, w, _| w.scrolled_boxes()).unwrap().into_iter().map(|(seen, most)| (seen, most.y)).collect();
+        self.measure_low(&boxes, what);
+        let quads = cx.update_window(window, |_, w, _| w.painted_quads()).unwrap();
         let edges = |b: &Bounds<gpui::ScaledPixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| v.0 / scale);
         let (width, height) = (f32::from(SMALLEST.width), f32::from(SMALLEST.height));
         for s in shadows.iter().filter(|s| s.inset == 0) {
             let ([left, top, right, bottom], seen) = (edges(&s.element_bounds), edges(&s.content_mask.bounds));
             // One that is scrolled is cut by what scrolls it, before the window's edge.
             let window_cuts = [seen[0] <= 0.5 && left < -0.5, seen[1] <= 0.5 && top < -0.5, seen[2] >= width - 0.5 && right > width + 0.5, seen[3] >= height - 0.5 && bottom > height + 0.5];
-            if !window_cuts.contains(&true) {
+            let under = self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names);
+            if !under && !window_cuts.contains(&true) {
                 continue;
             }
             let far = |b: &Bounds<Pixels>| {
@@ -860,8 +899,9 @@ impl Ruler {
             };
             let near = names.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).map(|(n, b)| format!("{n}~{:.0}", far(b))).unwrap_or_default();
             let line = format!(": {left:.0},{top:.0} to {right:.0},{bottom:.0}, {near}");
-            if !self.cut.iter().any(|l| l.ends_with(&line)) {
-                self.cut.insert(format!("{what}{line}"));
+            let found = if window_cuts.contains(&true) { &mut self.cut } else { &mut self.under };
+            if !found.iter().any(|l| l.ends_with(&line)) {
+                found.insert(format!("{what}{line}"));
             }
         }
         resize(cx, own);
@@ -961,7 +1001,7 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 14] = [
+        let faults: [(String, Vec<String>); 16] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("bare texts in line with their card's fields and buttons, not further in, or not in line with its switches' texts".into(), self.flush.into_iter().take(60).collect()),
@@ -972,6 +1012,8 @@ impl Ruler {
             ("a name right under the field before it, or a line right by a box".into(), self.tight.into_iter().take(60).collect()),
             ("beyond the card they stand on".into(), self.out.into_iter().take(40).collect()),
             ("cut off in a window of 900 × 560".into(), self.cut.into_iter().take(40).collect()),
+            ("under the tabs in a window of 900 × 560".into(), self.under.into_iter().take(40).collect()),
+            ("lists with less than two rows in a window of 900 × 560".into(), self.low.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),
             (format!("fields not {NAME_GAP} px under their names"), self.apart.into_iter().collect()),

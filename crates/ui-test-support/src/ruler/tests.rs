@@ -112,3 +112,32 @@ fn what_runs_out_of_its_card_is_a_fault() {
     assert_eq!(ends(vec![long]).out.len(), 1);
     assert_eq!(ends(vec![PaintedItem::Quad(shape(1, FIELD, 6.))]).out.len(), 0);
 }
+
+#[test]
+fn a_card_that_ends_under_the_tabs_is_a_fault_unless_it_is_a_menu_or_dims_the_window() {
+    let ruler = ruler().over_tabs(px(40.));
+    let under = |bottom: f32, behind: &[Quad], names: &[(String, Bounds<Pixels>)]| ruler.under_tabs([10., 60., 290., bottom], 5, behind, 1., names);
+    let mut dimmed = shape(1, [0., 0., 900., 560.], 0.);
+    dimmed.background = gpui::black().opacity(0.4).into();
+    let view = shape(1, [0., 0., 900., 560.], 0.);
+    let item = |name: &str| [(name.to_string(), at([14., 520., 272., 28.]))];
+    assert!(under(548., &[view], &item("form-label-depth")));
+    assert!(!under(520., &[view], &[]), "ends where the tabs begin");
+    assert!(!under(548., &[dimmed], &[]), "a dialog over the whole window");
+    assert!(!under(548., &[], &item("menu:Rename")), "a menu lies over the tabs");
+    assert!(!self::ruler().under_tabs([10., 60., 290., 548.], 5, &[], 1., &[]), "a window without tabs");
+}
+
+#[test]
+fn a_list_with_less_than_two_rows_is_a_fault_unless_a_scrolled_box_cuts_it() {
+    let low = |boxes: &[([f32; 4], f32)]| {
+        let mut ruler = ruler();
+        ruler.measure_low(&boxes.iter().map(|&(b, hidden)| (at(b), px(hidden))).collect::<Vec<_>>(), "test");
+        ruler.low.len()
+    };
+    assert_eq!(low(&[([8., 100., 280., 0.], 90.)]), 1, "no room at all");
+    assert_eq!(low(&[([8., 100., 280., 20.], 90.)]), 1, "half a row");
+    assert_eq!(low(&[([8., 100., 280., 56.], 90.)]), 0, "two rows");
+    assert_eq!(low(&[([8., 100., 280., 20.], 0.)]), 0, "nothing out of sight");
+    assert_eq!(low(&[([8., 380., 280., 20.], 90.), ([0., 60., 300., 340.], 200.)]), 0, "cut by the box it scrolls in");
+}

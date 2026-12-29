@@ -1018,10 +1018,10 @@ impl SelectItemPanel {
         let items: Vec<(SharedString, SharedString)> = items.into_iter().map(|(i, l)| (SharedString::from(i), SharedString::from(l))).collect();
         select.update(cx, |s, _| s.set_items(items, current.to_string()));
         h_flex()
-            .h(noshape_ui::md(32.))
+            .h(noshape_ui::library_row(32.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::between(6.))
-            .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+            .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
             .child(div().flex_1().min_w_0().overflow_hidden().child(select))
             .into_any_element()
     }
@@ -1317,7 +1317,7 @@ impl SelectItemPanel {
         let group_row = ty.filter(|_| !types.is_empty()).map(|t| self.frame_select("group", "Type", types, &t, cx));
         let mut col = v_flex().id("sel-frame-library").flex_1().min_h_0().overflow_y_scroll().pt(noshape_ui::spaced(2.)).child(library).child(type_row).children(group_row).child(profile_row);
         // The search's matches over the levels (live D134 f23): 55 px rows, a round preview, the name with the match
-        // in bold, "Onshape frame profiles - <standard>" grey and italic under it.
+        // in bold, "Noshape frame profiles - <standard>" grey and italic under it.
         let hits = frame_library::search(&query);
         let results = (!hits.is_empty()).then(|| {
             let q = query.trim().to_lowercase();
@@ -1446,19 +1446,19 @@ impl SelectItemPanel {
             self.lib_image_thumb = Some((chosen, render_image(buf)));
         }
         let row = |label: &'static str, control: AnyElement| {
-            h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
+            h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
         };
         let fixed = |value: &'static str| {
             h_flex()
                 .h(noshape_ui::md(26.))
-                .px(noshape_ui::spaced(6.))
+                .map(|d| noshape_ui::library_value(d, 6.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::input_box)
                 .text_size(noshape_ui::text_step(12.))
                 .child(div().flex_1().truncate().child(value))
-                .child(crate::ui::glyph("expander-down", 8., pal.text))
+                .child(if noshape_ui::floating() { crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text) } else { crate::ui::glyph("expander-down", 8., pal.text) })
                 .into_any_element()
         };
         // The user's library, once read: Library ▾ lists it above Onshape images (the default).
@@ -1514,7 +1514,7 @@ impl SelectItemPanel {
                     .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&search, LIBRARY_SEARCH, cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::typed_side(5.))),
             cx,
         )));
-        let mut col = v_flex().flex_1().min_h_0().gap(noshape_ui::between(2.)).child(search_box).child(row("Library", library));
+        let mut col = v_flex().flex_1().min_h_0().gap(noshape_ui::inset(2.)).child(search_box).child(row("Library", library));
         let mut done_value: Option<String> = None;
         match user_lib.filter(|_| self.img_user) {
             Some((types, _)) => {
@@ -1534,14 +1534,14 @@ impl SelectItemPanel {
                 });
                 col = col.child(row("Type", type_sel.into_any_element())).child(row("Image", image_sel.into_any_element()));
                 if let Some(img) = pick.as_ref().and_then(|v| self.img_pictures.get(v)) {
-                    col = col.child(div().pl(noshape_ui::spaced(30.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
+                    col = col.child(noshape_ui::library_picture(30.).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
                 }
                 done_value = pick;
             }
             None => {
                 col = col.child(row("Type", fixed("Environment maps"))).child(row("Image", select.into_any_element()));
                 if let Some((_, img)) = &self.lib_image_thumb {
-                    col = col.child(div().pl(noshape_ui::spaced(30.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
+                    col = col.child(noshape_ui::library_picture(30.).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
                 }
             }
         }
@@ -1878,16 +1878,16 @@ impl SelectItemPanel {
             s.set_pictures(pictures);
         });
         let form_row = h_flex()
-            .h(noshape_ui::md(30.))
+            .h(noshape_ui::library_row(30.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::between(6.))
-            .child(div().w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Form"))
+            .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Form"))
             .child(div().flex_1().min_w_0().overflow_hidden().child(select));
-        let mut col = v_flex().id("sel-library-form").flex_1().min_h_0().overflow_y_scroll().pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(2.)).children(rows).child(form_row);
+        let mut col = v_flex().id("sel-library-form").flex_1().min_h_0().overflow_y_scroll().pt(noshape_ui::spaced(6.)).gap(noshape_ui::inset(2.)).children(rows).child(form_row);
         let Some(cfg) = sources.iter().find(|s| s.tab == key).and_then(|s| s.configuration.clone()) else { return col.into_any_element() };
         col = col.child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
         if let Some(img) = self.thumbs.get(&key) {
-            col = col.child(div().pl(noshape_ui::spaced(23.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
+            col = col.child(noshape_ui::library_picture(23.).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
         }
         let (changed, editing) = self.preview_changed(&key, &cfg);
         let select_button = library_select_button(changed).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2017,7 +2017,7 @@ impl SelectItemPanel {
             h_flex().gap(noshape_ui::between(8.)).pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(2.)).child(
                 div()
                     .id(SharedString::from(format!("sel-cfg-generate-{key}")))
-                    .ml(noshape_ui::spaced(3.))
+                    .ml(noshape_ui::inset(3.))
                     .w(noshape_ui::text_width(if preview { 130. } else { 81. }))
                     .h(noshape_ui::item_height(30.))
                     .flex()
@@ -2522,11 +2522,11 @@ fn library_footer(select: Stateful<Div>) -> Div {
 /// A Libraries tab row: its label and select; a value too long beside the label puts the label above (live 2497 16:
 /// "‹name› sheet metal forms").
 fn level_row(label: &'static str, shown: &str, select: Entity<crate::os_select::OsSelect>) -> AnyElement {
-    let label = div().w(noshape_ui::text_width(56.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label);
+    let label = noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label);
     if shown.chars().count() as f32 * 7.2 + 30. > 226. {
         return v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).child(label).child(div().w_full().child(select)).into_any_element();
     }
-    h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
+    h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
 }
 
 /// Whether `body` of the studio `tab` is among the parts the panel's value picks.

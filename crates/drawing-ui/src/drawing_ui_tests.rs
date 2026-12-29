@@ -4829,8 +4829,8 @@ fn in_the_new_look_hatch_fits_the_smallest_window(cx: &mut TestAppContext) {
 
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
-fn in_the_new_look_a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_bom_tables_long_source_ends_before_its_arrow", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_bom_tables_long_source_ends_before_its_arrow", crate::theme::set_dark).is_some() {
         return;
     }
     use noshape_scene::drawing_tools::{TableTool, Tool};
@@ -4854,8 +4854,8 @@ fn in_the_new_look_a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestA
     draw(cx, window);
     let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let (field, name) = (at("table-dlg-source"), at("table-dlg-source-name"));
-    // The arrow is 16 wide, as far from the field's right edge as in every other field.
-    let arrow = field.right() - px(noshape_ui::t().select.right + 16.);
+    // The new look's arrow is 16 wide, as far from the field's right edge as in every other field; Classic's keeps at least 20 clear.
+    let arrow = field.right() - if noshape_ui::floating() { px(noshape_ui::t().select.right + 16.) } else { px(20.) };
     assert!(name.right() <= arrow, "{name:?} runs into the arrow of {field:?}");
     assert!(name.size.width >= field.size.width * 0.6, "{name:?} has little of {field:?}");
 }
@@ -4899,7 +4899,7 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, editor) = drawing(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the window", draw);
     ruler.measure_tools_alone(cx, window, draw, |cx| {
@@ -4957,7 +4957,7 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "new-look-filled");
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).over_tabs(noshape_ui::form_end());
     draw(cx, window);
     real_sheet(cx, window, &editor);
     let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));

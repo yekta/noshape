@@ -250,27 +250,30 @@ impl AssemblyView {
                     cx.notify();
                 }))
         };
+        let caret = || {
+            if noshape_ui::floating() { crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text).into_any_element() } else { crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text).into_any_element() }
+        };
         let row = |label: &'static str, value: String| {
             h_flex()
                 .h(noshape_ui::item_height(28.))
                 .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(13.))
-                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
-                .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+                .child(noshape_ui::library_name(48.).text_color(pal.text_muted).child(label))
+                .child(h_flex().flex_1().map(|d| noshape_ui::library_value(d, 0.)).border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(caret()))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(13.)).cursor_pointer().when(noshape_ui::floating(), |d| d.flex().items_center().h(px(noshape_ui::t().size.control)).py_0()).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
-        let mut body = v_flex().id("arefl-picker-body").flex_1().when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
+        let mut body = v_flex().id("arefl-picker-body").flex_1().when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(noshape_ui::stiff_field(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx)));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(noshape_ui::library_name(48.).text_color(pal.text_muted).child("Image")).child(
                     div().flex_1().border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).child(
                         Button::new("arefl-image")
                             .ghost()
                             .small()
                             .w_full()
-                            .child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+                            .child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(caret()))
                             .map(noshape_ui::choice_value)
                             .map(noshape_ui::line_box)
                             .os_dropdown_menu("arefl-image-dd", true, move |mut m, _, _| {

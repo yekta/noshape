@@ -1,6 +1,11 @@
  shows only the inputs that affect Extrude 1.	 仅显示影响 Extrude 1 的输入。
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 显示影响 Extrude 1 的输入，以及影响 Extrude 10、Extrude 11 等的输入。
+1 Character	1 个字符
+2 Characters	2 个字符
 2 point centerline	两点中心线
+3 Characters	3 个字符
+4 Characters	4 个字符
+5 Characters	5 个字符
 A cutting line can have jogs.	剖切线可以带折弯。
 A part number belongs to one type of object. Resetting that type:	零件编号属于一种对象类型。重置该类型会：
 A profile keeps the display settings for this computer. The one you select is used at once.	配置文件保存此计算机的显示设置。所选配置文件会立即生效。
@@ -136,6 +141,7 @@ Draws a circular centerline from two points.	通过两点绘制圆形中心线�
 Draws a circular centerline through a bolt circle.	绘制穿过螺栓圆的圆形中心线。
 Draws a rectangle from two corner clicks.	通过单击两个角绘制矩形。
 Draws a spline through several points.	绘制穿过多个点的样条。
+Environment maps	环境贴图
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	此工作区中的每个 Part Studio 和装配体都可以使用这些变量，新建的也可以。
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	每个零件和装配体都会成为单独的文档。大型装配体可能会产生多到难以管理的文档。
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	所有使用 __partStudioName__ 的位置都会将 __inputName__ 恢复为默认值“__valueOfDefault__”。
@@ -242,10 +248,20 @@ Move, turn or offset faces of a part. Handy for imported parts.	移动、旋转�
 Move, turn or scale sketch geometry with handles.	用操纵器移动、旋转或缩放草图几何图元。
 Move, turn, copy or scale parts.	移动、旋转、复制或缩放零件。
 Name exported files automatically. A rule makes the name from the object's properties.	自动为导出的文件命名。规则根据对象的属性生成名称。
+No CAD files available.	没有可用的 CAD 文件。
+No CSV files available.	没有可用的 CSV 文件。
+No DXF or DWG files available.	没有可用的 DXF 或 DWG 文件。
+No JSON files available.	没有可用的 JSON 文件。
+No Part Studios available.	没有可用的 Part Studio。
+No Variable Studios available.	没有可用的 Variable Studio。
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	未找到编程智能体（Claude Code、Codex CLI、Claude Desktop）。请先安装一个，然后使用“帮助 › 连接编程智能体…”。
+No features found.	未找到特征。
+No image files available.	没有可用的图像文件。
+No text files available.	没有可用的文本文件。
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape 可以在终端中使用，也可由编程智能体通过 MCP 服务器（noshape mcp）使用。
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape 通过这些 ID 查找输入 __inputName__ 及其行。
 Noshape finds the input __inputName__ by this ID.	Noshape 通过此 ID 查找输入 __inputName__。
+Noshape frame profiles	Noshape 框架轮廓
 Not now	暂不
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	没有与此搜索匹配的内容。请尝试其他词语，或使用搜索框中的箭头进行更精确的搜索。
 Only its properties have changed since its last revision.	自上次修订以来只有属性发生了更改。
@@ -323,6 +339,20 @@ Round the edges of a part. The radius can stay the same or change along the edge
 Round the space between two sets of faces, even where they share no edge.	在两组面之间生成圆角过渡，即使它们没有公共边。
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	用名称保存装配体中零件所在的位置，以便随时返回该位置。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	保存零件、子装配体和配合的显示或隐藏状态，并按名称在这些视图间切换。
+Search CAD files	搜索 CAD 文件
+Search CSV files	搜索 CSV 文件
+Search DXF or DWG files	搜索 DXF 或 DWG 文件
+Search JSON files	搜索 JSON 文件
+Search Variable Studios	搜索 Variable Studio
+Search entities or features	搜索图元或特征
+Search features	搜索特征
+Search image files	搜索图像文件
+Search text files	搜索文本文件
+Select CAD file	选择 CAD 文件
+Select CSV file	选择 CSV 文件
+Select JSON file	选择 JSON 文件
+Select Part Studio	选择 Part Studio
+Select Variable Studio	选择 Variable Studio
 Select a Part Studio.	选择一个 Part Studio。
 Select a circle that belongs to a hole or thread feature.	选择属于孔或螺纹特征的圆。
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	选择视图边上的点以开始引线，或选择远离边的位置以单独放置公差框。
@@ -337,10 +367,12 @@ Select an image from this workspace, or browse documents for another.	从此工�
 Select arcs or circles, one at a time or as a pattern.	逐个或以阵列方式选择圆弧或圆。
 Select geometry, or a spot on the sheet.	选择几何图形或图纸上的位置。
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	选择孔或带孔的平面，然后单击“插入”，在每个孔中固定一个零件。也可先单击“插入”，再将零件拖到位。
+Select image	选择图像
 Select more points for the spline to pass through.	选择样条要穿过的更多点。
 Select more points to add them to the group.	选择更多点以将其添加到组中。
 Select one or more cells to change their properties.	选择一个或多个单元格以更改其属性。
 Select parts in the view or in the list, then move or turn them with the triad.	在视图或列表中选择零件，然后用三重轴移动或旋转它们。
+Select text file	选择文本文件
 Select the BOM to insert.	选择要插入的物料清单。
 Select the center point of the cutting line.	选择剖切线的中心点。
 Select the center point.	选择中心点。
@@ -392,6 +424,7 @@ The tabs you are moving use other tabs of this workspace. Those tabs move with t
 There is nothing to export.	没有可导出的内容。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	这些 ID 在 FeatureScript 中表示输入 __inputName__。仅当自定义特征使用 __partStudioName__ 时才更改。
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	此 ID 在 FeatureScript 中表示输入 __inputName__。仅当自定义特征使用 __partStudioName__ 时才更改。
+Tight Fit	紧贴文字
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	将面相对于平面或分型线倾斜一定角度，使零件便于脱模。
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	要添加配置，请先关闭“插入所有 Part Studio 和装配体”。使用这些变量的模型可能会改变。
 To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	以后要更改组，请右键单击其中任一坐标尺寸，然后选取“添加到坐标尺寸组”。

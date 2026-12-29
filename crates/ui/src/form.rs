@@ -845,8 +845,7 @@ pub fn choice_value(button: Button) -> Button {
 
 /// The text of a [`choice_value`]: a long one ends in "…", with room before the arrow.
 pub fn choice_name(name: Div) -> Div {
-    let name = name.min_w_0().overflow_hidden().whitespace_nowrap();
-    if floating() { name.text_ellipsis().pr(px(t().space.xs)) } else { name }
+    name.min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().pr(px(t().space.xs))
 }
 
 /// A [`choice_value`] whose value is a word in a narrow box too.
@@ -871,6 +870,31 @@ pub fn line_box<E: Styled>(mut field: E) -> E {
 pub fn line_row(own: f32) -> f32 {
     let t = t();
     if floating() { t.size.control + t.form.gap } else { own }
+}
+
+/// The height of a library form's row, `own` in Classic, whose rows stand [`inset`] apart.
+pub fn library_row(own: f32) -> Pixels {
+    if floating() { px(line_row(own)) } else { crate::md(own) }
+}
+
+/// The name before a library form's field, `own` px wide in Classic: the new look's has room for the longest of all languages.
+pub fn library_name(own: f32) -> Div {
+    div().flex_none().ml(text_inset()).w(crate::text_width(if floating() { 84. } else { own }))
+}
+
+/// The box of a library form's field that has one value only: its text and arrow stand where a dropdown's do.
+pub fn library_value(field: Div, own: f32) -> Div {
+    if floating() { field.pl(px(t().select.left)).pr(px(t().select.right)) } else { field.px(crate::spaced(own)) }
+}
+
+/// A field over a column that fills its room: only as high as itself.
+pub fn stiff_field(field: AnyElement) -> AnyElement {
+    if floating() { div().flex().flex_none().w_full().child(field).into_any_element() } else { field }
+}
+
+/// Around a library form's picture: in the middle, `own` px in from the left in Classic.
+pub fn library_picture(own: f32) -> Div {
+    if floating() { div().flex().justify_center() } else { div().pl(crate::spaced(own)) }
 }
 
 /// A button beside a [`line_box`], as high.

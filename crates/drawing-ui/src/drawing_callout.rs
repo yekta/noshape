@@ -24,6 +24,13 @@ const RIGHT: usize = 3;
 const BELOW: usize = 4;
 /// How wide the boxes above and below the others are.
 const BOX_WIDTH: f32 = 356.;
+/// The boxes at either side of the symbol's.
+const SIDE_WIDTH: f32 = 83.;
+
+/// The width of the box in the middle: what the boxes beside it and the gaps leave.
+fn centre_width() -> f32 {
+    if noshape_ui::floating() { BOX_WIDTH - 2. * (SIDE_WIDTH + f32::from(noshape_ui::between(10.))) } else { 170. }
+}
 const HEIGHT: usize = 5;
 
 /// The centre box's default: the BOM item number (a callout's empty text).
@@ -371,13 +378,14 @@ impl DrawingEditor {
                                 .child(prop("callout-cut", crate::ui::glyph("cut-list", 18., ink).into_any_element(), "Cut list table property", has_cut_list, tokens_of("Cut list"))),
                         )
                         .child(boxed(ABOVE, BOX_WIDTH, 26., cx))
-                        .child(h_flex().gap(noshape_ui::between(10.)).child(boxed(LEFT, 83., 66., cx)).child(boxed(CENTRE, 170., 66., cx)).child(boxed(RIGHT, 83., 66., cx)))
+                        .child(h_flex().gap(noshape_ui::between(10.)).child(boxed(LEFT, SIDE_WIDTH, 66., cx)).child(boxed(CENTRE, centre_width(), 66., cx)).child(boxed(RIGHT, SIDE_WIDTH, 66., cx)))
                         .child(boxed(BELOW, BOX_WIDTH, 26., cx))
                         .child(
                             h_flex()
-                                .gap(noshape_ui::between(2.))
+                                .gap(if noshape_ui::floating() { noshape_ui::between(4.) } else { noshape_ui::between(2.) })
+                                .when(noshape_ui::floating(), |d| d.w(px(BOX_WIDTH)))
                                 .child(symbols)
-                                .child(div().w(noshape_ui::text_width(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.))))
+                                .child(div().w(noshape_ui::text_width(75.)).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.))))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
                                 .child(select("callout-size", size_label.into(), 115., sizes)),
                         ),

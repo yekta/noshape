@@ -1,6 +1,11 @@
  shows only the inputs that affect Extrude 1.	 は、Extrude 1 に影響する入力だけを表示します。
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 は、Extrude 1 に影響する入力と、Extrude 10、Extrude 11 などの入力も表示します。
+1 Character	1 文字
+2 Characters	2 文字
 2 point centerline	2 点の中心線
+3 Characters	3 文字
+4 Characters	4 文字
+5 Characters	5 文字
 A cutting line can have jogs.	切断線には折り曲げを付けられます。
 A part number belongs to one type of object. Resetting that type:	部品番号は 1 種類のオブジェクトに属します。その種類をリセットすると:
 A profile keeps the display settings for this computer. The one you select is used at once.	プロファイルはこのコンピューターの表示設定を保存します。選択したものがすぐに使われます。
@@ -136,6 +141,7 @@ Draws a circular centerline from two points.	2 点から円形の中心線を描
 Draws a circular centerline through a bolt circle.	ボルト穴の配置円を通る円形の中心線を描きます。
 Draws a rectangle from two corner clicks.	2 つの角をクリックして長方形を描きます。
 Draws a spline through several points.	複数の点を通るスプラインを描きます。
+Environment maps	環境マップ
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	このワークスペースのすべての Part Studio とアセンブリでこれらの変数を使えます。新しく作るものでも使えます。
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	各パーツと各アセンブリがそれぞれ 1 つのドキュメントになります。大きなアセンブリでは、管理しきれない数になることがあります。
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	__partStudioName__ を使用するすべての場所で、__inputName__ が既定値「__valueOfDefault__」に戻ります。
@@ -242,10 +248,20 @@ Move, turn or offset faces of a part. Handy for imported parts.	パーツの面�
 Move, turn or scale sketch geometry with handles.	ハンドルを使ってスケッチのジオメトリを移動、回転、拡大縮小します。
 Move, turn, copy or scale parts.	パーツを移動、回転、コピー、拡大縮小します。
 Name exported files automatically. A rule makes the name from the object's properties.	エクスポートしたファイルに自動で名前を付けます。ルールはオブジェクトのプロパティから名前を作ります。
+No CAD files available.	使用できる CAD ファイルはありません。
+No CSV files available.	使用できる CSV ファイルはありません。
+No DXF or DWG files available.	使用できる DXF または DWG ファイルはありません。
+No JSON files available.	使用できる JSON ファイルはありません。
+No Part Studios available.	使用できる Part Studio はありません。
+No Variable Studios available.	使用できる Variable Studio はありません。
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	コーディングエージェント（Claude Code、Codex CLI、Claude Desktop）が見つかりません。インストールしてから、ヘルプ › コーディングエージェントに接続…を使用してください。
+No features found.	フィーチャーが見つかりません。
+No image files available.	使用できる画像ファイルはありません。
+No text files available.	使用できるテキスト ファイルはありません。
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape は、ターミナルからも、MCP サーバー（noshape mcp）を通じてコーディングエージェントからも使用できます。
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape は、これらの ID で入力 __inputName__ とその行を識別します。
 Noshape finds the input __inputName__ by this ID.	Noshape は、この ID で入力 __inputName__ を識別します。
+Noshape frame profiles	Noshape フレーム輪郭
 Not now	後で
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	この検索に一致するものはありません。別の言葉を試すか、検索ボックスの矢印で条件を絞り込んでください。
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
@@ -323,6 +339,20 @@ Round the edges of a part. The radius can stay the same or change along the edge
 Round the space between two sets of faces, even where they share no edge.	エッジを共有していない場合でも、2 組の面の間を丸めます。
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	アセンブリのパーツの位置に名前を付けて保存し、いつでもその位置に戻せます。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	パーツ、サブアセンブリ、合致の表示と非表示の状態を保存し、名前で表示を切り替えます。
+Search CAD files	CAD ファイルを検索
+Search CSV files	CSV ファイルを検索
+Search DXF or DWG files	DXF または DWG ファイルを検索
+Search JSON files	JSON ファイルを検索
+Search Variable Studios	Variable Studio を検索
+Search entities or features	エンティティまたはフィーチャーを検索
+Search features	フィーチャーを検索
+Search image files	画像ファイルを検索
+Search text files	テキスト ファイルを検索
+Select CAD file	CAD ファイルを選択
+Select CSV file	CSV ファイルを選択
+Select JSON file	JSON ファイルを選択
+Select Part Studio	Part Studio を選択
+Select Variable Studio	Variable Studio を選択
 Select a Part Studio.	Part Studio を選択します。
 Select a circle that belongs to a hole or thread feature.	穴またはねじのフィーチャーに属する円を選択します。
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	ビューのエッジ上の点を選択して引出線を始めるか、エッジから離れた位置を選択して枠だけを配置します。
@@ -337,10 +367,12 @@ Select an image from this workspace, or browse documents for another.	このワ�
 Select arcs or circles, one at a time or as a pattern.	円弧または円を、1 つずつ、またはパターンとして選択します。
 Select geometry, or a spot on the sheet.	形状またはシート上の位置を選択します。
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	穴、または穴のある平らな面を選択して [挿入] をクリックすると、各穴にパーツが固定されます。先に [挿入] をクリックして、パーツをドラッグして配置することもできます。
+Select image	画像を選択
 Select more points for the spline to pass through.	スプラインが通る点をさらに選択します。
 Select more points to add them to the group.	さらに点を選択してグループに追加します。
 Select one or more cells to change their properties.	1 つ以上のセルを選択してプロパティを変更します。
 Select parts in the view or in the list, then move or turn them with the triad.	ビューまたはリストでパーツを選択し、トライアドで移動または回転します。
+Select text file	テキスト ファイルを選択
 Select the BOM to insert.	挿入する部品表を選択します。
 Select the center point of the cutting line.	切断線の中心点を選択します。
 Select the center point.	中心点を選択します。
@@ -392,6 +424,7 @@ The tabs you are moving use other tabs of this workspace. Those tabs move with t
 There is nothing to export.	エクスポートするものがありません。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	これらの ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	この ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
+Tight Fit	文字に合わせる
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	パーツが金型から抜けるように、平面またはパーティングラインを基準に面を角度で傾けます。
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	コンフィギュレーションを追加するには、まず「すべての Part Studio とアセンブリに挿入」をオフにします。これらの変数を使うモデルが変わることがあります。
 To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	後でグループを変更するには、いずれかの累進寸法を右クリックして「累進寸法グループに追加」を選びます。
