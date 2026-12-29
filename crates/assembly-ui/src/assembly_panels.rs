@@ -4185,6 +4185,7 @@ impl AssemblyView {
             }))
             .w(noshape_ui::length::pane())
             .h(noshape_ui::form_height(558.))
+            .when(noshape_ui::floating(), |d| d.min_h_0())
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
