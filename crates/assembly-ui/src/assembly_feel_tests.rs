@@ -3899,6 +3899,7 @@ fn a_part_mated_flush_in_a_fixed_parts_face_is_dragged_from_there(cx: &mut TestA
 #[gpui::test]
 fn a_press_beside_a_parts_outline_takes_the_part_drawn_there(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
+    cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir("noshape-asm-feel-outline-press");
     std::fs::create_dir_all(&dir).unwrap();
