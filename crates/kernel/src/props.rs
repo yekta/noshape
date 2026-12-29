@@ -141,8 +141,8 @@ pub fn distance(a: &Shape, b: &Shape) -> Result<Distance> {
 }
 
 /// Whether a face lies on the faces of `on` within `tol`, facing the same way: its outline's points on their edges, and
-/// inside it the same B-spline, or the middle of each of its knot spans on them. `false` where that can't be shown (more
-/// than 32 spans a direction).
+/// inside it the same B-spline, or the middle of each of its knot spans on them. `false` where that can't be shown
+/// (another B-spline of more than 32 spans a direction).
 pub fn face_lies_on(f: &Shape, on: &Shape, tol: f64) -> Result<bool> {
     ck(ffi::face_lies_on(f.raw(), on.raw(), tol))
 }
