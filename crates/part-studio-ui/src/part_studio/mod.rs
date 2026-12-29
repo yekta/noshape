@@ -1660,6 +1660,7 @@ impl PartStudioView {
             o.body_layer = noshape_render::scene::compare::TARGET;
         }
         o.display_only = self.ui.transform_ghost.clone();
+        o.no_silhouettes = self.cutting_tool_ids();
         o.through_sketches = self.dblclick_through_sketches();
         o.shown_for_now = self.sketches_shown_for_now();
         o.lit_through = self.lit_feature_row().filter(|f| self.sketch.is_none() && self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));

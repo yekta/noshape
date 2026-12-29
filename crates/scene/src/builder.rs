@@ -657,6 +657,8 @@ pub struct SceneOptions {
     /// Bodies drawn for display only: not pickable and never highlighted
     /// (a Transform's moved preview, whose original is the selectable ghost).
     pub display_only: Vec<noshape_model::BodyId>,
+    /// Bodies whose round sides get no line either (a cutting tool, drawn without its edges).
+    pub no_silhouettes: Vec<noshape_model::BodyId>,
     /// Onshape's "Highlight boundary edges": laminar edges in red, solid
     /// where visible and dashed where hidden.
     pub highlight_boundary: bool,
@@ -947,7 +949,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 scene.instances.push(if opts.section_skip.contains(&b.id) { s.ignore_clip() } else { s });
             }
             // Silhouettes of curved faces, like the edges (not in plain Shaded).
-            if let Some(sil) = cached.silhouettes.clone().filter(|_| opts.display_mode != DisplayMode::Shaded && b.kind != BodyKind::Wire) {
+            if let Some(sil) = cached.silhouettes.clone().filter(|_| opts.display_mode != DisplayMode::Shaded && b.kind != BodyKind::Wire && !opts.no_silhouettes.contains(&b.id)) {
                 let s = Instance::new(Drawable::Lines(sil)).with_color(edge_color).pick_base(face_base).line_scale(opts.graphics.line_width).layer(1);
                 // At rest the backface band is the outline (live edge-ink-1125 c1/c2: ~0.7 px of ink outside the face).
                 let s = if backed { s.backed() } else { s };

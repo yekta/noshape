@@ -3830,6 +3830,17 @@ impl PartStudioView {
         self.display.bodies.iter().filter(|b| !old.contains(&b.id)).map(|b| b.id.clone()).collect()
     }
 
+    /// The tool bodies drawn over the parts without edges ([`Self::display_for_scene_inner`]), which have no line down
+    /// their round sides either (live ticket-hole-miss-14: the red goes to the ground's colour within a pixel).
+    pub(super) fn cutting_tool_ids(&self) -> Vec<noshape_model::BodyId> {
+        let (Some(_), Some((tool, _)), Some(before)) = (&self.edit, &self.ui.preview_tool, &self.ui.preview_before) else { return Vec::new() };
+        if self.ui.preview_tool_adds && !self.tool_failed() {
+            return Vec::new();
+        }
+        let drawn = |id: &noshape_model::BodyId| before.bodies.iter().chain(&self.display.bodies).any(|b| b.id == *id);
+        tool.bodies.iter().filter(|b| !drawn(&b.id)).map(|b| b.id.clone()).collect()
+    }
+
     /// A Transform's ghost (its old place) shows its selection only as the part's orange band, no amber tint (live
     /// manip-feel-1118 m6).
     pub(super) fn ghost_outline_only(&self, scene: &mut noshape_render::Scene, built: &crate::scene_builder::BuiltScene, selection: &[Reference]) {

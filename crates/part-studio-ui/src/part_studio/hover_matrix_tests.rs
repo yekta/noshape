@@ -2966,9 +2966,24 @@ fn a_failing_tool_body_is_lives_matte_dark_red(cx: &mut TestAppContext) {
         wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
         m.park(cx);
         let failed = cx.update(|cx| m.view.read(cx).tool_failed());
-        let (_, _, px) = m.frame(cx);
+        let (w, _, px) = m.frame(cx);
+        let red = |p: &[u8; 3]| p[0] as i32 - p[1] as i32 > 12 && p[0] < 215 && p[0] as i32 - p[2] as i32 > 8;
+        if name == "extrude add-miss" {
+            // Its round sides have no dark line, as its edges have none (live ticket-hole-miss-14).
+            let at = m.screen(cx, [70.0, 15.0, 5.0]);
+            let row = |x: i32| px[at.y as usize * w as usize + x as usize];
+            for step in [-1, 1] {
+                // From the middle outwards, past what stands before it (the depth's arrow).
+                let out: Vec<[u8; 3]> = (0..200).map(|i| row(at.x as i32 + step * i)).collect();
+                let runs = |from: usize| out[from..].iter().take_while(|p| red(p)).count();
+                let from = (0..out.len()).find(|i| runs(*i) > 12).unwrap_or_else(|| panic!("{name}: no side of the tool in {out:?}"));
+                let end = from + runs(from);
+                let inner = out[end - 6][0] as i32;
+                assert!(out[end - 5..(end + 3).min(out.len())].iter().all(|p| p[0] as i32 > inner - 20), "{name}: a dark line at the tool's side {:?}", &out[end - 8..(end + 5).min(out.len())]);
+            }
+        }
         let mut count: std::collections::HashMap<[u8; 3], usize> = std::collections::HashMap::new();
-        for p in px.iter().filter(|p| p[0] as i32 - p[1] as i32 > 12 && p[0] < 215 && p[0] as i32 - p[2] as i32 > 8) {
+        for p in px.iter().filter(|p| red(p)) {
             *count.entry([p[0] / 3 * 3, p[1] / 3 * 3, p[2] / 3 * 3]).or_default() += 1;
         }
         let mut top: Vec<_> = count.into_iter().collect();
