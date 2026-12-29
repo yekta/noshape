@@ -8,6 +8,7 @@ mod free_arc;
 mod fuzz;
 mod live_fuzz;
 mod misc;
+mod offset_chains;
 mod offset_curves;
 mod onshape_ux;
 mod regions;

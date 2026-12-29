@@ -1,0 +1,323 @@
+//! Offset of a spline, a Bezier or a part of an ellipse together with lines and arcs: at a new distance every copy goes along
+//! and the original stays (user 12-28).
+
+use glam::DVec2;
+use noshape_sketch::*;
+
+const MM: f64 = 1e-3;
+
+fn at(p: (f64, f64)) -> DVec2 {
+    DVec2::new(p.0, p.1) * MM
+}
+
+fn samples(c: &Curve2, n: usize) -> Vec<DVec2> {
+    let (a, b) = c.domain();
+    (0..=n).map(|i| c.point(a + (b - a) * i as f64 / n as f64)).collect()
+}
+
+enum Draw {
+    Line,
+    Arc { centre: (f64, f64), clockwise: bool },
+    Spline(Vec<(f64, f64)>),
+    Bezier([(f64, f64); 2]),
+}
+
+/// Curves joined end to end through `joints`, the last back to the first when there are as many joints as curves.
+fn chain(sk: &mut Sketch, joints: &[(f64, f64)], curves: &[Draw]) -> Vec<EntityId> {
+    let points: Vec<EntityId> = joints.iter().map(|p| sk.add_point(at(*p))).collect();
+    curves
+        .iter()
+        .enumerate()
+        .map(|(k, c)| {
+            let (a, b) = (points[k], points[(k + 1) % points.len()]);
+            match c {
+                Draw::Line => sk.add_line_between(a, b).unwrap(),
+                Draw::Arc { centre, clockwise } => {
+                    let centre = sk.add_point(at(*centre));
+                    if *clockwise { sk.add_arc_between(centre, b, a).unwrap() } else { sk.add_arc_between(centre, a, b).unwrap() }
+                }
+                Draw::Spline(inner) => {
+                    let points = std::iter::once(a).chain(inner.iter().map(|p| sk.add_point(at(*p)))).chain([b]).collect();
+                    sk.add_entity(Geometry::FitSpline { points, handles: None }, false, false).unwrap()
+                }
+                Draw::Bezier(inner) => {
+                    let control = std::iter::once(a).chain(inner.iter().map(|p| sk.add_point(at(*p)))).chain([b]).collect();
+                    sk.add_entity(Geometry::BSpline { control, degree: 3, knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], weights: None }, false, false).unwrap()
+                }
+            }
+        })
+        .collect()
+}
+
+type Shape = (&'static str, fn(&mut Sketch) -> Vec<EntityId>);
+
+fn line_spline(sk: &mut Sketch, degrees: f64) -> Vec<EntityId> {
+    let turn = |x: f64, y: f64| {
+        let p = DVec2::from_angle(degrees.to_radians()).rotate(DVec2::new(x, y));
+        (p.x, p.y)
+    };
+    chain(sk, &[(-40.0, 0.0), (0.0, 0.0), turn(45.0, 0.0)], &[Draw::Line, Draw::Spline(vec![turn(15.0, 0.0), turn(30.0, 8.0)])])
+}
+
+const SHAPES: [Shape; 9] = [
+    ("line, spline at 30", |sk| line_spline(sk, 30.0)),
+    ("line, spline at 90", |sk| line_spline(sk, 90.0)),
+    ("line, spline at 150", |sk| line_spline(sk, 150.0)),
+    ("Bezier, line", |sk| chain(sk, &[(0.0, 0.0), (60.0, 0.0), (90.0, 10.0)], &[Draw::Bezier([(10.0, 30.0), (40.0, 30.0)]), Draw::Line])),
+    ("spline and line round", |sk| chain(sk, &[(0.0, 0.0), (60.0, 0.0)], &[Draw::Spline(vec![(10.0, 25.0), (35.0, 30.0)]), Draw::Line])),
+    ("spline, arc", |sk| chain(sk, &[(-50.0, 0.0), (0.0, 0.0), (20.0, 20.0)], &[Draw::Spline(vec![(-30.0, 12.0), (-15.0, 10.0)]), Draw::Arc { centre: (20.0, 0.0), clockwise: true }])),
+    ("spline, line", |sk| chain(sk, &[(-50.0, 0.0), (0.0, 0.0), (20.0, -16.0)], &[Draw::Spline(vec![(-30.0, 12.0), (-15.0, 10.0)]), Draw::Line])),
+    ("two splines", |sk| chain(sk, &[(0.0, 0.0), (40.0, 0.0), (80.0, 20.0)], &[Draw::Spline(vec![(20.0, 10.0)]), Draw::Spline(vec![(55.0, 15.0)])])),
+    ("part of an ellipse, line", |sk| {
+        let e = sk.add_elliptical_arc(DVec2::ZERO, at((30.0, 0.0)), 12.0 * MM, 0.8, std::f64::consts::PI);
+        let end = sk.endpoints(e).unwrap().1;
+        let far = sk.add_point(at((-30.0, -30.0)));
+        vec![e, sk.add_line_between(end, far).unwrap()]
+    }),
+];
+
+fn distance_of(sk: &Sketch, made: &EditResult) -> ConstraintId {
+    made.constraints_added.iter().copied().find(|c| matches!(sk.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Distance { .. }))).unwrap()
+}
+
+fn copies(sk: &Sketch, sources: &[EntityId]) -> Vec<Curve2> {
+    sk.entities().filter(|e| !sources.contains(&e.id) && e.handle_of.is_none()).filter_map(|e| sk.curve(e.id)).collect()
+}
+
+fn apart(a: &[Curve2], b: &[Curve2]) -> f64 {
+    let far = |a: &[Curve2], b: &[Curve2]| a.iter().flat_map(|c| samples(c, 60)).map(|p| b.iter().map(|c| c.closest(p).2).fold(f64::INFINITY, f64::min)).fold(0.0, f64::max);
+    if a.is_empty() || b.is_empty() { f64::INFINITY } else { far(a, b).max(far(b, a)) }
+}
+
+fn moved(sk: &Sketch, before: &[(EntityId, Curve2)]) -> f64 {
+    before.iter().flat_map(|(id, c)| samples(&sk.curve(*id).unwrap(), 50).into_iter().zip(samples(c, 50))).map(|(p, q)| p.distance(q)).fold(0.0, f64::max)
+}
+
+fn retype(sk: &mut Sketch, dim: ConstraintId, d: f64) -> bool {
+    sk.set_dimension_value(dim, d * MM).unwrap();
+    sk.scale_for_edit(dim);
+    sk.solve_with(&sk.dimension_edit_options(dim)).is_solved()
+}
+
+/// Each edit gives what an offset made at the new distance is; the original doesn't move by it, nor by making one.
+fn follows(name: &str) {
+    let draw = SHAPES.iter().find(|s| s.0 == name).unwrap().1;
+    let mut bad = Vec::new();
+    for (first, side) in [2.0, 8.0, 25.0].into_iter().flat_map(|d| [(d, 1.0), (d, -1.0)]) {
+        let mut sk = Sketch::new();
+        let ids = draw(&mut sk);
+        let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+        let bare = sk.clone();
+        let Ok(made) = sk.offset(&ids, first * side * MM) else {
+            // (Nothing of the closed one is 25 mm inside it.)
+            if (name, first * side) != ("spline and line round", -25.0) {
+                bad.push(format!("{}: not made", first * side));
+            }
+            continue;
+        };
+        let dim = distance_of(&sk, &made);
+        if !sk.solve().is_solved() || moved(&sk, &before) > 1e-12 {
+            bad.push(format!("{}: made, the original moved {:.1e}", first * side, moved(&sk, &before)));
+        }
+        for to in [1.5 * first, 0.5 * first, first] {
+            let mut fresh = bare.clone();
+            let could = fresh.offset(&ids, to * side * MM).is_ok();
+            let was = copies(&sk, &ids);
+            let start = std::time::Instant::now();
+            let solved = retype(&mut sk, dim, to);
+            let took = start.elapsed().as_secs_f64();
+            if std::env::var("TIMES").is_ok() {
+                println!("{name} {} -> {to}: {took:.3} s", first * side);
+            }
+            let off = apart(&copies(&sk, &ids), &if could { copies(&fresh, &ids) } else { was });
+            if solved != could || off > 2e-7 || moved(&sk, &before) > 1e-12 {
+                bad.push(format!("{} -> {to}: could {could}, solved {solved}, copies {off:.1e} off, moved {:.1e}", first * side, moved(&sk, &before)));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{name}: {} wrong\n{}", bad.len(), bad.join("\n"));
+}
+
+#[test]
+fn line_and_spline_at_30() {
+    follows("line, spline at 30");
+}
+
+#[test]
+fn line_and_spline_at_90() {
+    follows("line, spline at 90");
+}
+
+#[test]
+fn line_and_spline_at_150() {
+    follows("line, spline at 150");
+}
+
+#[test]
+fn bezier_and_line() {
+    follows("Bezier, line");
+}
+
+#[test]
+fn spline_and_line_round() {
+    follows("spline and line round");
+}
+
+#[test]
+fn spline_and_arc() {
+    follows("spline, arc");
+}
+
+#[test]
+fn spline_and_line() {
+    follows("spline, line");
+}
+
+#[test]
+fn two_splines() {
+    follows("two splines");
+}
+
+#[test]
+fn ellipse_and_line() {
+    follows("part of an ellipse, line");
+}
+
+fn ends_at(sk: &Sketch, sources: &[EntityId], p: (f64, f64)) -> bool {
+    copies(sk, sources).iter().any(|c| [c.start_point(), c.end_point()].iter().any(|q| q.distance(at(p)) < 2e-4 * MM))
+}
+
+/// Live's numbers (hm1228-sk-ofsorigbez): a free Bezier and a line, the copies' free ends and the sharp
+/// corner between them at each distance, 8 again as first.
+#[test]
+fn an_outer_corner_is_sharp_where_live_has_it() {
+    let mut sk = Sketch::new();
+    let ids = chain(&mut sk, &[(-129.9723, 17.2103), (-69.9427, 17.2103), (-39.9279, 27.1235)], &[Draw::Bezier([(-119.7838, 47.2251), (-89.769, 47.2251)]), Draw::Line]);
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let made = sk.offset(&ids, -8.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let eight = [(-122.3969, 14.6388), (-73.2449, 7.6947), (-37.419, 19.5271)];
+    for (d, live) in [(8.0, eight), (12.0, [(-118.6092, 13.3531), (-74.896, 2.9368), (-36.1646, 15.7289)]), (4.0, [(-126.1846, 15.9246), (-71.5938, 12.4525), (-38.6735, 23.3253)]), (8.0, eight)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        for p in live {
+            assert!(ends_at(&sk, &ids, p), "{d}: no copy ends at {p:?}: {:?}", copies(&sk, &ids).iter().map(|c| (c.start_point() / MM, c.end_point() / MM)).collect::<Vec<_>>());
+        }
+        assert_eq!((copies(&sk, &ids).len(), moved(&sk, &before)), (2, 0.0), "{d}");
+    }
+}
+
+/// Live's corners of a line and a spline at 60 degrees (hm1228-sk-ofsmixneg), 5 first, then across. (Live's own spline copy
+/// may stay across at 5 again; ours is back.)
+#[test]
+fn an_inner_corner_is_where_live_has_it() {
+    let mut sk = Sketch::new();
+    let ids = chain(&mut sk, &[(-139.8855, 0.0), (-99.9575, 0.0), (-71.8703, 44.1961)], &[Draw::Line, Draw::Spline(vec![(-91.972, 14.732), (-84.2617, 30.1525)])]);
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let made = sk.offset(&ids, -5.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    for (d, live) in [(5.0, (-97.0694, -5.0)), (-2.0, (-101.113, 2.0)), (-5.0, (-102.8483, 5.0)), (5.0, (-97.0694, -5.0))] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        assert!(ends_at(&sk, &ids, live), "{d}: no copy ends at {live:?}: {:?}", copies(&sk, &ids).iter().map(|c| (c.start_point() / MM, c.end_point() / MM)).collect::<Vec<_>>());
+        assert_eq!((copies(&sk, &ids).len(), moved(&sk, &before)), (2, 0.0), "{d}");
+    }
+}
+
+/// The sign is the side: -5 typed on copies at 5 puts all of them across, 5 back.
+#[test]
+fn a_negative_distance_puts_every_copy_across() {
+    for (name, draw) in SHAPES.iter().filter(|s| s.0 != "two splines") {
+        let mut sk = Sketch::new();
+        let ids = draw(&mut sk);
+        let mut across = sk.clone();
+        across.offset(&ids, -5.0 * MM).unwrap();
+        let made = sk.offset(&ids, 5.0 * MM).unwrap();
+        let (dim, first) = (distance_of(&sk, &made), copies(&sk, &ids));
+        for (d, want) in [(-5.0, copies(&across, &ids)), (5.0, first.clone()), (-5.0, copies(&across, &ids))] {
+            assert!(retype(&mut sk, dim, d), "{name} {d}");
+            let off = apart(&copies(&sk, &ids), &want);
+            assert!(off < 2e-7, "{name} {d}: {off:.1e} off");
+        }
+    }
+}
+
+/// How far the copies are from those of an offset made anew at `d`.
+fn off_a_new_one(sk: &Sketch, ids: &[EntityId], d: f64) -> f64 {
+    let mut fresh = sk.clone();
+    let old: Vec<EntityId> = fresh.entities().map(|e| e.id).filter(|id| !ids.contains(id) && fresh.kind(*id).is_some_and(|k| k.is_curve()) && fresh.entity(*id).is_some_and(|e| e.handle_of.is_none())).collect();
+    fresh.remove_entities(&old);
+    fresh.offset(ids, d * MM).unwrap();
+    apart(&copies(sk, ids), &copies(&fresh, ids))
+}
+
+/// The original dragged, its copies go along; saved and opened, regenerated, a copy trimmed: nothing else moves.
+#[test]
+fn copies_go_along_with_a_drag_and_stay_when_opened() {
+    for (name, draw) in SHAPES {
+        let mut sk = Sketch::new();
+        let ids = draw(&mut sk);
+        let made = sk.offset(&ids, 5.0 * MM).unwrap();
+        let dim = distance_of(&sk, &made);
+        assert!(sk.solve().is_solved(), "{name}");
+        let (first, count) = (copies(&sk, &ids), sk.entities().count());
+        let mut opened: Sketch = serde_json::from_str(&serde_json::to_string(&sk).unwrap()).unwrap();
+        assert!(opened.solve().is_solved() && copies(&opened, &ids) == first && opened.entities().count() == count, "{name}: opened");
+        // (As the app shows a regeneration's sketch.)
+        let mut solved = opened.clone();
+        assert!(retype(&mut solved, dim, 8.0), "{name}");
+        opened.adopt_values(&solved);
+        opened.adopt_geometry(&solved);
+        assert!(apart(&copies(&opened, &ids), &copies(&solved, &ids)) < 1e-9, "{name}: {:.1e} off the regenerated one", apart(&copies(&opened, &ids), &copies(&solved, &ids)));
+        let end = sk.endpoints(*ids.last().unwrap()).unwrap();
+        let free = if sk.endpoints(ids[0]).is_some_and(|(a, b)| [a, b].contains(&end.1)) { end.0 } else { end.1 };
+        let to = sk.point(free).unwrap() + DVec2::new(1.5, -2.0) * MM;
+        for k in 1..=5 {
+            let p = sk.point(free).unwrap();
+            assert!(sk.drag(&[(DragHandle::Point(free), p + (to - p) / (6 - k) as f64)]).is_solved(), "{name}: drag {k}");
+        }
+        assert!(sk.point(free).unwrap().distance(to) < 1e-6, "{name}: the point is not at the pointer");
+        let off = off_a_new_one(&sk, &ids, 5.0);
+        assert!(off < 2e-7, "{name}: {off:.1e} off after a drag");
+    }
+}
+
+/// The point two curves share dragged: on the outer side it is also the centre of the copies' corner arc.
+#[test]
+fn copies_go_along_with_a_dragged_joint() {
+    for (name, draw) in SHAPES {
+        for d in [5.0, -5.0] {
+            let mut sk = Sketch::new();
+            let ids = draw(&mut sk);
+            sk.offset(&ids, d * MM).unwrap();
+            let ((a, b), (c, e)) = (sk.endpoints(ids[0]).unwrap(), sk.endpoints(ids[1]).unwrap());
+            let joint = if [c, e].contains(&b) { b } else { a };
+            let from = sk.point(joint).unwrap();
+            for k in 1..=5 {
+                let to = from + DVec2::new(0.1, 0.14) * MM * f64::from(k);
+                assert!(sk.drag(&[(DragHandle::Point(joint), to)]).is_solved(), "{name} {d}: drag {k}");
+                assert!(sk.point(joint).unwrap().distance(to) < 1e-6, "{name} {d}: the point is not at the pointer");
+            }
+            let off = off_a_new_one(&sk, &ids, d);
+            assert!(off < 2e-7, "{name} {d}: {off:.1e} off after a drag");
+        }
+    }
+}
+
+/// Pasted with its original, an offset takes a new distance as the first does.
+#[test]
+fn a_pasted_offset_takes_a_new_distance() {
+    for (name, draw) in SHAPES {
+        let mut one = Sketch::new();
+        let ids = draw(&mut one);
+        let made = one.offset(&ids, 5.0 * MM).unwrap();
+        let mut sk = Sketch::new();
+        sk.add_line(at((-200.0, 0.0)), at((-190.0, 7.0)));
+        let line = sk.entities().last().unwrap().id;
+        let first = distance_of(&one, &made);
+        let dim = sk.paste_mapped(&one, at((3.0, 4.0))).1[&first];
+        assert!(retype(&mut one, first, 7.0) && retype(&mut sk, dim, 7.0), "{name}");
+        let shifted: Vec<Curve2> = one.entities().filter(|e| e.handle_of.is_none()).filter_map(|e| one.curve(e.id)).collect();
+        let pasted: Vec<Curve2> = sk.entities().filter(|e| e.id != line && e.handle_of.is_none()).filter_map(|e| sk.curve(e.id)).collect();
+        let far = pasted.iter().flat_map(|c| samples(c, 40)).map(|p| shifted.iter().map(|c| c.closest(p - at((3.0, 4.0))).2).fold(f64::INFINITY, f64::min)).fold(0.0, f64::max);
+        assert!(pasted.len() == shifted.len() && far < 2e-7, "{name}: {} and {} curves, {far:.1e} apart", pasted.len(), shifted.len());
+    }
+}

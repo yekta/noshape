@@ -2079,12 +2079,9 @@ impl Sketch {
         let linked: Vec<(EntityId, EntityId)> = copies.iter().copied().filter(|&(s, _)| self.kind(s).is_some_and(|k| k == EntityKind::Line || k.is_circular())).collect();
         let Some(&(ms, mc)) = linked.first() else {
             let Some(&(source, first)) = copies.first() else { return };
-            if copies.iter().any(|c| c.0 != source) {
-                return;
-            }
             self.link_spline_offset(res, source, first, d);
-            for &(_, copy) in &copies[1..] {
-                self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: source, master_copy: first, side: 1.0 });
+            for &(from, copy) in &copies[1..] {
+                self.add_c(res, ConstraintKind::OffsetPair { source: from, copy, master_source: source, master_copy: first, side: 1.0 });
             }
             return;
         };
@@ -2100,6 +2097,9 @@ impl Sketch {
             {
                 self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: ms, master_copy: mc, side: (sk / sm).signum() });
             }
+        }
+        for &(source, copy) in copies.iter().filter(|c| !linked.contains(c)) {
+            self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: ms, master_copy: mc, side: 1.0 });
         }
     }
 
@@ -2128,7 +2128,7 @@ impl Sketch {
     /// A copy's signed offset from its source, as the solver's OffsetPair
     /// measures it: lines, the copy's start from the source line (left of
     /// its start → end positive); arcs, the radius difference.
-    fn signed_offset(&self, source: EntityId, copy: EntityId) -> Option<f64> {
+    pub(crate) fn signed_offset(&self, source: EntityId, copy: EntityId) -> Option<f64> {
         // A point's offset: the radius of the arc round it.
         if self.kind(source) == Some(EntityKind::Point) {
             return match self.curve(copy)? {

@@ -7,6 +7,7 @@ use crate::dual::{Dual, Num, V2};
 use crate::entities::{EntityKind, Geometry};
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::BandLu;
+use crate::offset_chain::HeldChains;
 use crate::nurbs::{fit_params, handle_ends, span_weight, FitSystem, Nurbs, Seam};
 use crate::sketch::Sketch;
 use smallvec::SmallVec;
@@ -1377,6 +1378,7 @@ pub(crate) struct Builder<'a, L: Lookup> {
     pub sk: &'a Sketch,
     pub lk: &'a L,
     pub slots: &'a SlotJoints,
+    pub chains: &'a HeldChains,
     pub out: &'a mut Vec<Eq>,
 }
 
@@ -2049,6 +2051,16 @@ impl<'a, L: Lookup> Builder<'a, L> {
         Ok(())
     }
 
+    /// The copies of a chain's offset stay where they are while the rest is solved (`Sketch::place_chains`).
+    fn held_points(&mut self, points: &[EntityId]) -> R {
+        for q in points {
+            let (at, i) = (self.sk.point(*q).ok_or_else(|| format!("{q} is not a point"))?, self.lk.point(*q));
+            self.lin(Lin::new().p(1.0, i[0]).cst(-at.x));
+            self.lin(Lin::new().p(1.0, i[1]).cst(-at.y));
+        }
+        Ok(())
+    }
+
     /// The master pair's signed offset as a term of `lin` (times `k`): lines,
     /// the master copy's start from the master source line; arcs, the radius
     /// difference.
@@ -2061,6 +2073,8 @@ impl<'a, L: Lookup> Builder<'a, L> {
             (a, b) if a.is_circular() && b.is_circular() => Ok(lin.rad(k, &self.radius(master_copy)?).rad(-k, &self.radius(master_source)?)),
             // A point's offset: an arc round it (live's slot: a centre line's end and its cap), the arc's radius.
             (EntityKind::Point, b) if b.is_circular() => Ok(lin.rad(k, &self.radius(master_copy)?)),
+            // (A line or an arc in a chain whose DISTANCE is on a spline: `side` says which way it goes.)
+            (EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse | EntityKind::EllipticalArc, EntityKind::BSpline) => Ok(lin.cst(k * self.sk.offset_distance(master_source, master_copy).unwrap_or_default())),
             (a, b) => Err(format!("offset master not supported between {a:?} and {b:?}")),
         }
     }
@@ -2108,6 +2122,8 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 }
                 self.offset_eqs((&[], OffsetRad::Value(v), v), copy, source, on, false, false)
             }
+            // (A chain's other curves: put in place with it, not solved for once the user has cut a copy.)
+            (EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse | EntityKind::EllipticalArc, EntityKind::BSpline) => Ok(()),
             (a, b) => Err(format!("offset not supported between {a:?} and {b:?}")),
         }
     }
@@ -2321,6 +2337,12 @@ impl<'a, L: Lookup> Builder<'a, L> {
         let ents = c.kind.entities();
         if ents.len() >= 2 && ents[0] == ents[1] {
             return Err("a constraint needs two different entities".into());
+        }
+        if self.chains.quiet.contains(&c.id) {
+            return Ok(());
+        }
+        if let Some(points) = self.chains.points.get(&c.id) {
+            return self.held_points(points);
         }
         match &c.kind {
             K::Coincident { a, b } | K::Pierce { point: a, target: b } => self.coincident(*a, *b, c),
@@ -2691,6 +2713,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
     /// Internal equations of an entity (arc radius consistency, elliptical
     /// arc endpoints on the ellipse).
     pub fn internal(&mut self, id: EntityId) {
+        if self.chains.curves.contains(&id) {
+            return;
+        }
         let Some(e) = self.sk.entity(id) else { return };
         match &e.geometry {
             // A kept direction: a unit long, the end on the line through the start along it.
@@ -2747,7 +2772,7 @@ impl Lookup for DummyLookup {
 pub(crate) fn validate(sk: &Sketch, c: &Constraint) -> Result<(), String> {
     let lk = DummyLookup { max_aux: Cell::new(0) };
     let mut out = Vec::new();
-    let mut b = Builder { sk, lk: &lk, slots: &SlotJoints::default(), out: &mut out };
+    let mut b = Builder { sk, lk: &lk, slots: &SlotJoints::default(), chains: &HeldChains::default(), out: &mut out };
     b.constraint(c)?;
     if lk.max_aux.get() > c.aux.len() {
         return Err("could not initialize auxiliary unknowns".into());

@@ -25,6 +25,13 @@ fn spline(sk: &mut Sketch, p: &[(f64, f64)]) -> EntityId {
     sk.add_fit_spline(&mm(p)).unwrap()
 }
 
+/// A spline through `p`, whose last point is its first.
+fn closed_spline(sk: &mut Sketch, p: &[(f64, f64)]) -> EntityId {
+    let mut points: Vec<EntityId> = mm(&p[1..]).into_iter().map(|q| sk.add_point(q)).collect();
+    points.insert(0, points[points.len() - 1]);
+    sk.add_entity(Geometry::FitSpline { points, handles: None }, false, false).unwrap()
+}
+
 fn poles(sk: &mut Sketch, p: &[(f64, f64)]) -> EntityId {
     let control: Vec<EntityId> = mm(p).into_iter().map(|q| sk.add_point(q)).collect();
     let n = control.len();
@@ -307,45 +314,65 @@ fn a_copy_cut_by_its_chains_other_curve_stays_cut() {
     }
 }
 
-/// A closed spline through a star's grid points stops and turns back at each tip: refused at once (it took all memory, then
-/// gave a part of a copy), as is a Bezier with a cusp. The same star with rounder tips is offset.
+const STAR: [(f64, f64); 9] = [(0.0, 0.0), (18.0, 9.0), (36.0, 0.0), (27.0, 18.0), (36.0, 36.0), (18.0, 27.0), (0.0, 36.0), (9.0, 18.0), (0.0, 0.0)];
+const HOOK: [(f64, f64); 4] = [(0.0, 0.0), (30.0, 20.0), (0.0, 20.0), (30.0, 0.0)];
+
+/// A closed spline through a star's grid points stops and turns back at each tip, as a Bezier with a cusp does (it took all
+/// memory, then was refused): outside, the copy runs round each tip; a new distance and its sign follow, the curve stays.
 #[test]
-fn a_curve_with_a_cusp_is_refused() {
-    let star = [(0.0, 0.0), (18.0, 9.0), (36.0, 0.0), (27.0, 18.0), (36.0, 36.0), (18.0, 27.0), (0.0, 36.0), (9.0, 18.0), (0.0, 0.0)];
-    let round = star.map(|(x, y): (f64, f64)| if (x - 18.0).abs() + (y - 18.0).abs() < 10.0 { (x + (18.0 - x) * -0.2, y + (18.0 - y) * -0.2) } else { (x, y) });
-    for d in [5.0, -5.0, 0.5, -0.5] {
-        let mut sk = Sketch::new();
-        let s = spline(&mut sk, &star);
-        let round_star = spline(&mut sk, &round.map(|(x, y)| (x + 100.0, y)));
-        let before = (sk.entities().count(), sk.constraints().count());
-        for picks in [vec![s], vec![round_star, s]] {
-            assert!(sk.offset(&picks, d * MM).is_err(), "star {d}");
-            assert_eq!((sk.entities().count(), sk.constraints().count()), before, "star {d}: something is left of it");
+fn a_curve_with_a_cusp_is_offset_round_it() {
+    for name in ["star", "open star", "hook"] {
+        for d in [1.0, -5.0] {
+            let mut sk = Sketch::new();
+            let s = match name {
+                "star" => closed_spline(&mut sk, &STAR),
+                "hook" => poles(&mut sk, &HOOK),
+                _ => spline(&mut sk, &STAR),
+            };
+            let source = sk.curve(s).unwrap();
+            let made = sk.offset(&[s], d * MM);
+            assert!(made.is_ok(), "{name} {d}: {:?}", made.err());
+            let dist = distance_of(&sk, &made.unwrap());
+            for new in [1.5, -1.0, 1.0] {
+                sk.set_dimension_value(dist, d.abs() * new * MM).unwrap();
+                assert!(sk.solve().is_solved(), "{name} {d} at {new}");
+                let own = copies(&sk, s);
+                assert_eq!(wrong(&source, &own, d * new * MM, 3e-7), None, "{name} {d} at {new}");
+                assert!(moved(&sk, s, &source) < 1e-8, "{name} {d} at {new}");
+                match name {
+                    "star" => assert_eq!(own.len(), if d * new > 0.0 { 4 } else { 8 }, "{name} {d} at {new}"),
+                    "open star" => assert_eq!(own.len(), 4, "{name} {d} at {new}"),
+                    _ => (),
+                }
+            }
         }
-        let mut sk = Sketch::new();
-        let s = poles(&mut sk, &[(0.0, 0.0), (30.0, 20.0), (0.0, 20.0), (30.0, 0.0)]);
-        assert!(sk.offset(&[s], d * MM).is_err(), "bezier {d}");
-        let mut sk = Sketch::new();
-        let s = spline(&mut sk, &round);
-        let source = sk.curve(s).unwrap();
-        let made = sk.offset(&[s], d * MM);
-        assert!(made.is_ok(), "round star {d}: {:?}", made.err());
-        assert_eq!(wrong(&source, &copies(&sk, s), d * MM, 3e-7), None, "round star {d}");
     }
 }
 
-fn area_and_length(c: &Curve2) -> (f64, f64) {
-    let Curve2::Nurbs(n) = c else { panic!("a spline") };
-    let line: Vec<DVec2> = n.knots.windows(2).filter(|w| w[1] > w[0]).flat_map(|w| (0..400).map(|i| n.point(w[0] + (w[1] - w[0]) * f64::from(i) / 400.0))).collect();
-    let pairs = || (0..line.len()).map(|i| (line[i], line[(i + 1) % line.len()]));
-    (0.5 * pairs().map(|(p, q)| p.perp_dot(q)).sum::<f64>().abs(), pairs().map(|(p, q)| p.distance(q)).sum())
-}
-
-/// A spline through `p`, whose last point is its first.
-fn closed_spline(sk: &mut Sketch, p: &[(f64, f64)]) -> EntityId {
-    let mut points: Vec<EntityId> = mm(&p[1..]).into_iter().map(|q| sk.add_point(q)).collect();
-    points.insert(0, points[points.len() - 1]);
-    sk.add_entity(Geometry::FitSpline { points, handles: None }, false, false).unwrap()
+/// A curve that all but stops at a bend is offset right, from all but a cusp to a loop (by 12 mm it crosses itself).
+#[test]
+fn a_curve_all_but_stopping_is_offset() {
+    let mut wrongs = Vec::new();
+    for by in [1e-8, 1e-6, 1e-4, 1e-2, 0.1, 0.3, 1.0, 3.0, 6.0, 12.0] {
+        for d in [5.0, -5.0, 0.5, -0.5, 12.0, -12.0] {
+            let mut sk = Sketch::new();
+            let s = poles(&mut sk, &[HOOK[0], (HOOK[1].0 + by, HOOK[1].1), HOOK[2], HOOK[3]]);
+            let source = sk.curve(s).unwrap();
+            match sk.offset(&[s], d * MM) {
+                Ok(_) if by > 6.0 => {
+                    let own = copies(&sk, s);
+                    let off = own.iter().map(|c| off_its_stretch(&source, c, d * MM)).fold(0.0, f64::max);
+                    let cut = tightest(&source)[usize::from(d < 0.0)] * d.abs() * MM > 1.0;
+                    if own.is_empty() || own.len() > 1 + usize::from(cut) || off > 3e-7 {
+                        wrongs.push(format!("{by} {d}: {} copies, {:.4} mm off", own.len(), off / MM));
+                    }
+                }
+                Ok(_) => wrongs.extend(wrong(&source, &copies(&sk, s), d * MM, 3e-7).map(|w| format!("{by} {d}: {w}"))),
+                Err(e) => wrongs.push(format!("{by} {d}: {e:?}")),
+            }
+        }
+    }
+    assert!(wrongs.is_empty(), "{wrongs:#?}");
 }
 
 /// The curvatures of the tightest bends to the left and to the right of `c`.
@@ -418,6 +445,36 @@ fn an_offset_with_nothing_left_is_refused() {
     let inside = if sk.clone().offset(&[s], 25.0 * MM).is_err() { 25.0 } else { -25.0 };
     assert!(sk.offset(&[s], inside * MM).is_err());
     assert_eq!(sk.entities().count(), before);
+}
+
+/// The star's tip dragged, its copy goes along.
+#[test]
+fn a_dragged_tips_copy_goes_along() {
+    let mut wrongs = Vec::new();
+    for (d, at) in [(-3.0, 2), (3.0, 2), (-3.0, 1), (3.0, 1)] {
+        let mut sk = Sketch::new();
+        let s = closed_spline(&mut sk, &STAR);
+        sk.offset(&[s], d * MM).unwrap();
+        let Geometry::FitSpline { points, .. } = &sk.entity(s).unwrap().geometry else { panic!() };
+        let p = points[at];
+        let from = sk.point(p).unwrap();
+        for i in 1..=5 {
+            let report = sk.drag(&[(DragHandle::Point(p), from + DVec2::new(0.3, 0.2) * f64::from(i) * MM)]);
+            let source = sk.curve(s).unwrap();
+            let off = wrong(&source, &copies(&sk, s), d * MM, 1e-6);
+            if !report.is_solved() || off.is_some() {
+                wrongs.push(format!("{d} point {at} step {i}: {:?} {off:?}", report.status));
+            }
+        }
+    }
+    assert!(wrongs.is_empty(), "{wrongs:#?}");
+}
+
+fn area_and_length(c: &Curve2) -> (f64, f64) {
+    let Curve2::Nurbs(n) = c else { panic!("a spline") };
+    let line: Vec<DVec2> = n.knots.windows(2).filter(|w| w[1] > w[0]).flat_map(|w| (0..400).map(|i| n.point(w[0] + (w[1] - w[0]) * f64::from(i) / 400.0))).collect();
+    let pairs = || (0..line.len()).map(|i| (line[i], line[(i + 1) % line.len()]));
+    (0.5 * pairs().map(|(p, q)| p.perp_dot(q)).sum::<f64>().abs(), pairs().map(|(p, q)| p.distance(q)).sum())
 }
 
 /// A closed spline whose four tips are nearly points (live2 ofsfourccw: one closed copy outside, 658 poles at 5 mm): its copy
@@ -562,8 +619,7 @@ fn a_cut_copy_stays_cut() {
         }
         l
     };
-    // (One piece, solved with its curve as before; several, put in place.)
-    for (s, d, several) in [(&SHAPES[0], 2.0, false), (&SHAPES[0], 8.0, true), (&SHAPES[1], -2.0, true), (&SHAPES[2], 5.0, true)] {
+    for (s, d) in [(&SHAPES[0], 2.0), (&SHAPES[0], 8.0), (&SHAPES[1], -2.0), (&SHAPES[2], 5.0), (&SHAPES[4], 3.0)] {
         for what in ["trim", "trim by a fixed line", "trim middle", "split", "delete"] {
             let (mut sk, src, dist) = offset_of(s, d);
             let from = sk.curve(src).unwrap();
@@ -602,17 +658,12 @@ fn a_cut_copy_stays_cut() {
                 sk.set_dimension_value(dist, new.abs() * MM).unwrap();
                 assert!(sk.solve().is_solved(), "{name} to {new}");
                 assert!(length(&sk) < cut + 0.25 * (c.length() - cut).abs().max(4.0 * MM) + 8.0 * MM, "{name} to {new}: whole again");
-                if !several {
-                    continue;
-                }
                 assert!(moved(&sk, src, &from) < 1e-8, "{name} to {new}");
                 let own = curves_of(&sk, src, dist);
                 let off = own.iter().flat_map(|c| samples(c, 60)).map(|p| (from.closest(p).2 - new.abs() * MM).abs()).fold(0.0, f64::max);
                 assert!(off < 2e-7, "{name} to {new}: {:.5} mm off", off / MM);
             }
-            if several {
-                assert!((length(&sk) - cut).abs() < 1e-6, "{name}: {} of {cut} at first distance again", length(&sk));
-            }
+            assert!((length(&sk) - cut).abs() < 1e-6, "{name}: {} of {cut} at first distance again", length(&sk));
         }
     }
 }
@@ -635,22 +686,54 @@ fn a_trimmed_curves_copy_goes_along() {
     }
 }
 
-/// Trimmed at the end point of a fixed line, which no other distance reaches: refused, and nothing moves, not as the red sketch
-/// is edited elsewhere, saved and opened either.
+/// `s` offset by `d`, its copy trimmed at the end point of a line that is fixed.
+fn cut_at_a_fixed_lines_end(s: &Shape, d: f64) -> (Sketch, EntityId, ConstraintId, EntityId) {
+    let (mut sk, src, dist) = offset_of(s, d);
+    let copy = sk.entities().find(|e| e.id != src && e.handle_of != Some(src) && sk.curve(e.id).is_some()).unwrap().id;
+    let c = sk.curve(copy).unwrap();
+    let (a, b) = c.domain();
+    let end = c.point(a + 0.3 * (b - a));
+    let line = sk.add_line(end + DVec2::new(-2.0, 40.0) * MM, end);
+    sk.add_constraint(ConstraintKind::Fix { entity: line }).unwrap();
+    sk.trim(copy, c.point(a + 0.1 * (b - a))).unwrap();
+    assert!(sk.solve().is_solved(), "{} {d}", s.name);
+    (sk, src, dist, line)
+}
+
+const CUT_AT_A_LINE: [(&Shape, f64); 4] = [(&SHAPES[0], 2.0), (&SHAPES[1], -2.0), (&SHAPES[2], 5.0), (&SHAPES[4], 3.0)];
+
+/// Trimmed at the end point of a fixed line, the copy ends on that line at another distance too: the line's end goes along it.
+#[test]
+fn a_cut_copy_follows_a_fixed_lines_end() {
+    for (s, d) in CUT_AT_A_LINE {
+        let (sk, src, dist, line) = cut_at_a_fixed_lines_end(s, d);
+        let (from, was) = (sk.curve(src).unwrap(), sk.curve(line).unwrap());
+        for new in [0.75 * d, 1.25 * d] {
+            let mut sk = sk.clone();
+            sk.set_dimension_value(dist, new.abs() * MM).unwrap();
+            assert!(sk.solve().is_solved(), "{} {d} to {new}", s.name);
+            assert!(moved(&sk, src, &from) < 1e-9, "{} {d} to {new}", s.name);
+            let now = sk.curve(line).unwrap();
+            let along = (was.end_point() - was.start_point()).normalize();
+            assert!(now.start_point().distance(was.start_point()) < 1e-9 && (now.end_point() - was.start_point()).dot(along.perp()).abs() < 1e-9, "{} {d} to {new}", s.name);
+            let near = samples(&from, 4000).iter().map(|p| p.distance(now.end_point())).fold(f64::MAX, f64::min);
+            assert!((near - new.abs() * MM).abs() < 1e-3 * MM, "{} {d} to {new}: the line ends {} mm away", s.name, near / MM);
+            let copies: Vec<Curve2> = curves_of(&sk, src, dist);
+            assert!(copies.iter().any(|c| [c.start_point(), c.end_point()].iter().any(|p| p.distance(now.end_point()) < 1e-9)), "{} {d} to {new}", s.name);
+        }
+    }
+}
+
+/// With that end point fixed too, no other distance reaches it: refused, and nothing moves, not as the red sketch is edited
+/// elsewhere, saved and opened either.
 #[test]
 fn a_distance_a_fixed_end_forbids_is_refused() {
-    for (s, d) in [(&SHAPES[1], -2.0), (&SHAPES[4], 3.0)] {
-        let (mut sk, src, dist) = offset_of(s, d);
-        let from = sk.curve(src).unwrap();
-        let copy = sk.entities().find(|e| e.id != src && e.handle_of != Some(src) && sk.curve(e.id).is_some()).unwrap().id;
-        let c = sk.curve(copy).unwrap();
-        let (a, b) = c.domain();
-        let end = c.point(a + 0.3 * (b - a));
-        let line = sk.add_line(end + DVec2::new(-2.0, 40.0) * MM, end);
-        sk.add_constraint(ConstraintKind::Fix { entity: line }).unwrap();
-        sk.trim(copy, c.point(a + 0.1 * (b - a))).unwrap();
+    for (s, d) in CUT_AT_A_LINE {
+        let (mut sk, src, dist, line) = cut_at_a_fixed_lines_end(s, d);
+        let end = sk.entity(line).unwrap().point_refs()[1];
+        sk.add_constraint(ConstraintKind::Fix { entity: end }).unwrap();
         assert!(sk.solve().is_solved(), "{} {d}", s.name);
-        let was = curves_of(&sk, src, dist);
+        let (from, was) = (sk.curve(src).unwrap(), curves_of(&sk, src, dist));
         let still = |sk: &Sketch, what: &str| {
             assert!(moved(sk, src, &from) < 1e-9, "{} {d} {what}", s.name);
             let now = curves_of(sk, src, dist);
@@ -778,4 +861,29 @@ fn a_spline_with_one_short_tight_bend_is_cut_there() {
         }
     }
     assert!(wrongs.is_empty(), "{wrongs:#?}");
+}
+
+/// The bend at the Bezier's end is tighter than 8 mm: its offset folds back before the end, 4 mm of it lie clear of the other
+/// end. A figure eight has as much of it left on both sides.
+#[test]
+fn what_little_is_left_of_a_curve_is_offset() {
+    let check = |sk: &mut Sketch, s: EntityId, d: f64, long: (f64, f64)| {
+        let source = sk.curve(s).unwrap();
+        let made = sk.offset(&[s], d * MM);
+        assert!(made.is_ok(), "{d}: {:?}", made.err());
+        assert!(sk.solve().is_solved(), "{d}");
+        let copies = copies(sk, s);
+        assert_eq!(wrong(&source, &copies, d * MM, 2e-7), None, "{d}");
+        let length: f64 = copies.iter().map(Curve2::length).sum::<f64>() / MM;
+        assert!((long.0..long.1).contains(&length), "{d}: {length}");
+    };
+    let mut sk = Sketch::new();
+    let s = poles(&mut sk, &[(28.59, 27.7), (10.41, 2.97), (22.78, 38.69), (27.68, 43.98)]);
+    check(&mut sk, s, -8.0, (3.9, 4.15));
+    for d in [18.0, -18.0] {
+        let mut sk = Sketch::new();
+        let eight = [(0.0, 0.0), (20.0, 12.0), (40.0, 0.0), (20.0, -12.0), (0.0, 0.0), (-20.0, 12.0), (-40.0, 0.0), (-20.0, -12.0), (0.0, 0.0)];
+        let s = closed_spline(&mut sk, &eight);
+        check(&mut sk, s, d, (145.0, 153.0));
+    }
 }

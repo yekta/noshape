@@ -45,6 +45,8 @@ pub(crate) struct Cache {
     pub ends_slide: bool,
     /// Offset distances given a new value since they were last solved.
     pub new_offsets: Vec<ConstraintId>,
+    /// The offsets of chains as they were last put in place (`Sketch::place_chains`).
+    pub chains: Vec<(ConstraintId, std::sync::Arc<crate::offset_chain::Placed>)>,
     pub spare: SpareParallels,
 }
 
@@ -110,6 +112,15 @@ impl Sketch {
 
     pub(crate) fn ends_slide(&self) -> bool {
         self.cache.ends_slide
+    }
+
+    pub(crate) fn chains_kept(&self) -> &[(ConstraintId, std::sync::Arc<crate::offset_chain::Placed>)] {
+        &self.cache.chains
+    }
+
+    pub(crate) fn keep_placed(&mut self, distance: ConstraintId, placed: std::sync::Arc<crate::offset_chain::Placed>) {
+        self.cache.chains.retain(|p| p.0 != distance);
+        self.cache.chains.push((distance, placed));
     }
 
     pub(crate) fn touch(&mut self) {
@@ -635,6 +646,9 @@ impl Sketch {
             if let Ok(id) = added {
                 constraints.insert(c.id, id);
             }
+        }
+        for (from, to) in &constraints {
+            self.take_chain(*to, other, *from, &map);
         }
         (if created.is_empty() { points } else { created }, constraints)
     }

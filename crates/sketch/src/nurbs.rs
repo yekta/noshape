@@ -361,7 +361,20 @@ impl Nurbs {
     }
 
     pub fn point(&self, u: f64) -> DVec2 {
-        self.eval_ders(u)[0]
+        let p = self.degree;
+        if p > 3 {
+            return self.eval_ders(u)[0];
+        }
+        let span = self.find_span(u);
+        let basis = self.basis_ders3(span, u, 0)[0];
+        let (mut a, mut w) = (DVec2::ZERO, 0.0);
+        for j in 0..=p {
+            let i = span - p + j;
+            let wi = self.weight(i);
+            a += self.ctrl[i] * (basis[j] * wi);
+            w += basis[j] * wi;
+        }
+        if self.weights.is_none() { a } else { a / w }
     }
 
     /// Returns `(span, basis values N_{span-p..=span}(u), first derivatives)`

@@ -1566,14 +1566,20 @@ fn offset_goes_in(sk: &Sketch, ids: &[EntityId]) -> bool {
     let Some(&first) = ids.first() else { return false };
     let Some(c) = sk.curve(first) else { return false };
     let (t0, t1) = c.domain();
-    let mid = c.point((t0 + t1) * 0.5);
     let mut tmp = sk.clone();
     let eps = c.bbox().size().max_element().max(1e-9) * 1e-3;
     let Ok(r) = tmp.offset(ids, eps) else { return false };
-    let Some(q) = r.created.iter().filter_map(|e| tmp.curve(*e)).map(|c| c.closest(mid).1).min_by(|x, y| (*x - mid).length().total_cmp(&(*y - mid).length())) else { return false };
+    let copies: Vec<_> = r.created.iter().filter_map(|e| tmp.curve(*e)).collect();
     let clockwise = sk.kind(first) == Some(EntityKind::Arc) && sk.entity(first).is_some_and(|e| e.clockwise);
-    let t = if clockwise { -c.tangent((t0 + t1) * 0.5) } else { c.tangent((t0 + t1) * 0.5) };
-    (q - mid).dot(DVec2::new(t.y, -t.x)) < 0.0
+    // How far to the right the copy is, where that is nearest to the distance: at a tight bend the copy has a gap.
+    let to_right = [0.5, 0.25, 0.75, 0.125, 0.875].iter().filter_map(|s| {
+        let t = t0 + (t1 - t0) * s;
+        let (at, along) = (c.point(t), c.tangent(t).normalize_or_zero());
+        let along = if clockwise { -along } else { along };
+        let q = copies.iter().map(|k| k.closest(at).1).min_by(|x, y| (*x - at).length().total_cmp(&(*y - at).length()))?;
+        Some((q - at).dot(DVec2::new(along.y, -along.x)))
+    });
+    to_right.min_by(|x, y| (x.abs() - eps).abs().total_cmp(&(y.abs() - eps).abs())).is_some_and(|right| right < 0.0)
 }
 
 fn is_point(sk: &Sketch, id: EntityId) -> bool {
@@ -16791,6 +16797,48 @@ mod tests {
         assert_eq!(d.sketch.constraint(dist).and_then(|c| c.kind.value()), Some(-0.003), "the value keeps its sign");
         assert_eq!(d.dimension_exprs.get(&dist.0).map(|e| e.text.clone()).as_deref(), Some("-3 mm"), "shown as typed");
         assert!(ed.message.is_none(), "no error");
+    }
+
+    /// Live ofsspline and ofssprev: a lone spline's copy starts on the right of its drawing direction, whichever end it
+    /// is drawn from; so do splines with bends tighter than the offset (v0.4.120 as well).
+    #[test]
+    fn a_splines_offset_starts_on_the_right_of_its_drawing_direction() {
+        let shapes: [&[(f64, f64)]; 7] = [
+            &[(0.0, 0.0), (25.0, 18.0), (15.0, 30.0), (5.0, 18.0), (30.0, 0.0)],
+            &[(44.21, 41.22), (21.91, 30.97), (11.89, 34.09), (42.76, 27.6), (25.26, 34.23), (16.81, 38.11), (40.78, 0.99)],
+            &[(35.85, 4.3), (11.19, 41.35), (5.51, 19.04), (41.74, 39.35), (9.6, 15.5), (19.12, 25.37), (14.98, 30.37)],
+            &[(9.47, 9.88), (27.83, 37.0), (14.9, 19.12), (33.86, 1.05), (9.47, 9.88)],
+            &[(28.79, 19.87), (19.3, 7.33), (59.85, 26.8), (41.91, 15.27), (33.29, 20.16), (58.06, 30.55), (28.79, 19.87)],
+            &[(13.5, 25.46), (39.3, 8.35), (59.8, 43.19), (45.87, 17.99), (15.94, 25.73), (23.83, 14.52), (13.5, 25.46)],
+            &[(7.29, 33.12), (4.16, 7.11), (55.09, 4.59), (14.44, 1.44), (36.27, 9.45), (46.43, 15.81), (46.1, 38.73), (7.29, 33.12)],
+        ];
+        let d = 5e-5;
+        for shape in shapes {
+            for backwards in [false, true] {
+                let mut points: Vec<DVec2> = shape.iter().map(|&(x, y)| v(x, y) * 1e-3).collect();
+                if backwards {
+                    points.reverse();
+                }
+                let (mut ed, mut data) = editor(Tool::Offset);
+                let closed = points.first() == points.last();
+                let id = if closed { data.sketch.add_closed_fit_spline(&points) } else { data.sketch.add_fit_spline(&points) }.unwrap();
+                ed.offset_distance = d;
+                ed.start_offset(&data.sketch, vec![id]);
+                let (made, copies) = ed.offset_result(&data.sketch).unwrap_or_else(|| panic!("no offset of {shape:?}, backwards {backwards}"));
+                let c = data.sketch.curve(id).unwrap();
+                let (a, b) = c.domain();
+                // (A tight bend's inside is cut away.)
+                let on_side = |side: f64| {
+                    let copied = |i: &i32| {
+                        let t = a + (b - a) * f64::from(*i) / 20.0;
+                        let q = c.point(t) - c.tangent(t).normalize().perp() * d * side;
+                        copies.iter().filter_map(|e| made.curve(*e)).any(|k| (k.closest(q).1 - q).length() < 1e-6)
+                    };
+                    (1..20).filter(copied).count()
+                };
+                assert!(on_side(1.0) >= 17 && on_side(-1.0) <= 1, "{shape:?}, backwards {backwards}: {} and {} of 19", on_side(1.0), on_side(-1.0));
+            }
+        }
     }
 
     /// Live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, its distance typed -8: the copy goes 8 mm

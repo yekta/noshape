@@ -23,6 +23,7 @@ use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::EnvelopeSolver;
 use crate::offset::NothingLeft;
+use crate::offset_chain::HeldChains;
 use crate::sketch::Sketch;
 use glam::DVec2;
 use indexmap::IndexMap;
@@ -363,6 +364,7 @@ pub(crate) struct System {
     /// Drag targets per representative parameter.
     drag_target: HashMap<u32, f64>,
     slots: SlotJoints,
+    chains: HeldChains,
 }
 
 /// Weight of the parameters outside `SolveOptions::light` (at 100 an arc's held end slid 1 % of the way: live2
@@ -491,6 +493,7 @@ impl System {
             invalid: Vec::new(),
             drag_target: HashMap::new(),
             slots: SlotJoints::default(),
+            chains: HeldChains::default(),
         };
         // Turning a zero-length line's kept direction moves nothing drawn: it costs (almost) nothing.
         for (w, o) in sys.weight.iter_mut().zip(&sys.p.owner) {
@@ -541,13 +544,14 @@ impl System {
         // (sk36-mirror-rect-then-drag s54, s57).
         let mut reflections: HashSet<(bool, SmallVec<[u32; 8]>)> = HashSet::new();
         sys.slots = SlotJoints::of(sk, &Lk { p: &sys.p, cid: None, uf: &sys.uf, on_curve: &on_curve }, excluded);
+        sys.chains = sk.held_chains();
         for c in sk.constraints() {
             if !c.driving || excluded.contains(&c.id) || aliased.contains(&c.id) {
                 continue;
             }
             let lk = Lk { p: &sys.p, cid: Some(c.id), uf: &sys.uf, on_curve: &on_curve };
             let before = sys.eqs.len();
-            let res = Builder { sk, lk: &lk, slots: &sys.slots, out: &mut sys.eqs }.constraint(c);
+            let res = Builder { sk, lk: &lk, slots: &sys.slots, chains: &sys.chains, out: &mut sys.eqs }.constraint(c);
             let reflection = |e: &Eq| match e.kind {
                 EqKind::SymMid => Some((false, e.inputs.clone())),
                 EqKind::SymPerp => Some((true, e.inputs.clone())),
@@ -599,7 +603,7 @@ impl System {
         for e in sk.entities().filter(|e| !midpoint_centred(e)) {
             let lk = Lk { p: &sys.p, cid: None, uf: &sys.uf, on_curve: &on_curve };
             let before = sys.eqs.len();
-            Builder { sk, lk: &lk, slots: &sys.slots, out: &mut sys.eqs }.internal(e.id);
+            Builder { sk, lk: &lk, slots: &sys.slots, chains: &sys.chains, out: &mut sys.eqs }.internal(e.id);
             for _ in before..sys.eqs.len() {
                 sys.src.push(Src::Internal);
             }
@@ -1818,7 +1822,8 @@ impl Sketch {
     /// coming in), along with points on it (the virtual sharp).
     pub fn dimension_edit_options(&self, cid: ConstraintId) -> SolveOptions {
         let mut opts = SolveOptions { allow_collapse: true, constructive: true, ..Default::default() };
-        let Some(c) = self.constraint(cid) else { return opts };
+        // (A chain's copies are put in place, its curves stay.)
+        let Some(c) = self.constraint(cid).filter(|c| !c.holds_chain()) else { return opts };
         // An offset's distance: free sources take the change, the copies stay (live psb 10-24 j (c): 5 -> 3 on a free
         // r5 circle's copy, the copy keeps r10, the source grows to r7). A source joined to other geometry stays and its
         // copy moves (live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, typed -8: the copy goes
@@ -2021,7 +2026,7 @@ impl Sketch {
     /// Only when the sketch has no other dimension and at most one Fixed point (then the pivot); returns whether it scaled (the solve after then
     /// finds everything held), or placed an offset loop on its new distance or a fillet's slanted side on its new radius.
     pub fn scale_for_edit(&mut self, cid: ConstraintId) -> bool {
-        let Some(c) = self.constraint(cid).filter(|c| c.driving).cloned() else { return false };
+        let Some(c) = self.constraint(cid).filter(|c| c.driving && !c.holds_chain()).cloned() else { return false };
         let value = match c.kind {
             ConstraintKind::Length { value, .. }
             | ConstraintKind::Distance { value, .. }
@@ -2240,27 +2245,33 @@ impl Sketch {
             Err(_) => Err(NothingLeft),
         };
         let mut rep = place(self);
-        if rep.as_ref().is_ok_and(|r| !r.is_solved()) {
+        let mut crushed = self.crushed_cutters(&before);
+        if !crushed.is_empty() || rep.as_ref().is_ok_and(|r| !r.is_solved()) {
             let mut slid = before.clone();
             slid.cache.ends_slide = true;
             if slid.any_end_slides()
                 && let Ok(r) = place(&mut slid)
                 && r.is_solved()
+                && slid.crushed_cutters(&before).is_empty()
             {
                 slid.cache.ends_slide = false;
                 *self = slid;
-                rep = Ok(r);
+                (rep, crushed) = (Ok(r), Vec::new());
             }
         }
         match rep {
-            Ok(rep) if rep.is_solved() => rep,
+            Ok(rep) if rep.is_solved() && crushed.is_empty() => rep,
             Ok(rep) => {
                 let mut both = before.clone();
                 both.cache.copies_solved = true;
                 let tried = both.solve_sketch(opts);
                 both.cache.copies_solved = false;
-                let strays = tried.is_solved() && both.cut_copies_stray();
+                let strays = tried.is_solved() && (both.cut_copies_stray() || both.moved_for_a_cut_copy(&before) || !both.crushed_cutters(&before).is_empty());
                 if strays || !tried.is_solved() {
+                    if !crushed.is_empty() {
+                        *self = before;
+                        return self.collapse_report(rep, &crushed);
+                    }
                     // (An offset that can't be solved for stays as it was.)
                     if strays || self.conflicting_offset(&rep) {
                         *self = before;

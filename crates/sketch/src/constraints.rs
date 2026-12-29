@@ -596,8 +596,15 @@ impl Sketch {
     pub(crate) fn side_of(&self, source: EntityId, copy: EntityId) -> Option<f64> {
         let (sc, cc) = (self.curve(source)?, self.curve(copy)?);
         let (u0, u1) = cc.domain();
-        let q = cc.point(0.5 * (u0 + u1));
-        let (t, p, _) = sc.closest(q);
+        let (a, b) = sc.domain();
+        let at = |f: f64| {
+            let q = cc.point(u0 + (u1 - u0) * f);
+            let (t, p, _) = sc.closest(q);
+            (q, t, p)
+        };
+        // (Beside a point where the curve turns back it has no sides.)
+        let sided = |t: f64| { let der = sc.ders(t); der[1].length() > 1e-3 * (b - a) * der[2].length() };
+        let (q, t, p) = [0.5, 0.37, 0.71, 0.13, 0.89].into_iter().map(at).find(|h| sided(h.1)).unwrap_or_else(|| at(0.5));
         Some(if (q - p).dot(sc.tangent(t).perp()) >= 0.0 { 1.0 } else { -1.0 })
     }
 
