@@ -2206,7 +2206,7 @@ Examples:
 
 Create a variable (#name) in a Part Studio or a Variable Studio (edits the document (one undoable history entry)).
 
-Part Studio: the Variable table's add row, a Variable feature at the rollback bar; a name an earlier Variable feature assigns is redefined from there on (a second `#name = …`, as the Variable dialog allows). Variable Studio: the table's last row ("Add variable", a Length variable), then its type, value and description cells, one edit each, as typed in the table; a name the studio has becomes `<name>_0` (`renamed`, with Onshape's `message`). Use it in any expression as #name.
+Part Studio: the Variable table's add row, a Variable feature at the rollback bar, or right above the feature `before` (where the table puts it while that feature is edited: the feature can then use it); a name an earlier Variable feature assigns is redefined from there on (a second `#name = …`, as the Variable dialog allows). Variable Studio: the table's last row ("Add variable", a Length variable), then its type, value and description cells, one edit each, as typed in the table; a name the studio has becomes `<name>_0` (`renamed`, with Onshape's `message`). Use it in any expression as #name.
 
 Examples:
 
@@ -2223,6 +2223,7 @@ Examples:
 | `value` | string or number | required | Expression ("20 mm", "#a * 2"); a bare number takes the workspace unit. |
 | `kind` | one of `LENGTH`, `ANGLE`, `NUMBER`, `ANY` |  | LENGTH, ANGLE, NUMBER or ANY; by default the value's own (`15 deg` ANGLE, `2 mm^2` ANY), else LENGTH. |
 | `description` | string |  | Description. |
+| `before` | string |  | Part Studio: the feature (name or id) it goes right above. Default: the rollback bar. |
 
 #### variable_set
 
