@@ -13,6 +13,8 @@
 #   tools/tiers/land.sh --wait     land now and wait (the lead, scripts; also when vibe2 is unreachable): this change's
 #                                  checks alone on vibe2, else vibex7, else here (env: OCCT_ROOT, CARGO_TARGET_DIR,
 #                                  CC/CXX), then the push. Re-run after a rejected push (main moved).
+# Refused unless named in LAND_NEW_FILES="<path> <path>": a commit that adds a scratch file (*.tmp.*) or a new file at the
+# repo's root.
 # NOSHAPE_LAND_TARGET (default main) and NOSHAPE_LAND_DIR (the daemon's dir on vibe5, default land) try a test branch.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -67,6 +69,14 @@ changed=$(git diff --name-only "origin/$target...HEAD")
 deleted=$(git diff --numstat "origin/$target...HEAD" | awk '$2 != "-" {d += $2} END {print d + 0}')
 [ "$deleted" -le 3000 ] || [ "${LAND_BIG_DELETE:-0}" = 1 ] ||
   fail "deletes $deleted lines (git diff --stat origin/$target...HEAD): a stale squash? LAND_BIG_DELETE=1 if meant"
+# Scratch files that came along with a commit (12-29: 29 of them, 40,217 lines). Every commit is read, not only the
+# whole difference: one that a later commit deletes would stay in the history.
+named=${LAND_NEW_FILES:-}
+stray=$(git -c core.quotePath=off log --no-renames --diff-filter=A --name-only --format= "origin/$target..HEAD" | sort -u |
+  grep -E '(^|/)[^/]*\.tmp\.[^/]*$|^[^/]+$' | grep -vxF -e "${named// /$'\n'}")
+[ -z "$stray" ] || fail "scratch files (*.tmp.*) or new files at the repo's root: $(head -5 <<< "$stray" | paste -sd ' ')$(
+  n=$(wc -l <<< "$stray"); [ "$n" -le 5 ] || echo " and $((n - 5)) more").
+  Take them out of the commits that add them, not with a commit on top. If meant: LAND_NEW_FILES=\"<name> <name>\""
 # Docs-only changes: push without building.
 # (<<<, not a pipe: with pipefail, a grep that quits early kills echo, and code went out as docs only, 12-23.)
 if ! grep -qvE '^(docs/|.*\.md$)' <<< "$changed"; then

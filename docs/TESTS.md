@@ -35,6 +35,9 @@ rebase conflict. Deeper dependents' tests run in the watcher after the push. Doc
 - **A failed land is your next task.** Work you stacked on it in your worktree stays there: fix forward with a new
   commit and run land.sh again (it queues everything not yet on main). A rebase conflict: rebase on origin/main by hand
   (once the change it conflicts with has landed), then land.sh.
+- land.sh refuses a change with a commit that adds a scratch file (`*.tmp.*`) or a new file at the repo's root. Take the
+  file out of that commit (a delete on top leaves it in the history); if it is meant, name it:
+  `LAND_NEW_FILES="<path> <path>" tools/tiers/land.sh`.
 - `tools/tiers/land.sh --wait`: the old blocking land (this change's checks alone, then the push), for the lead and
   scripts; land.sh falls back to it when vibe5 is unreachable.
 - Pushes go through `tools/tiers/land-relay.sh` on this machine (vibe5 has no GitHub credentials), which also syncs
