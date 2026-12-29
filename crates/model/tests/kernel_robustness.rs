@@ -2122,7 +2122,8 @@ fn sweep_4_8_matches_onshape() {
         ("L3", Err("Current selections would create a self-intersecting body.")),
         ("L3 dx 5", Ok((9424.5030322638, &[3], 5.24))),
         ("Sw1", Ok((8750.586407451927, &[5], 1e-3))),
-        ("Sw2", Err("Result of sweep intersects itself, adjust path or profile selections.")),
+        // Ours: a disc of 10 round a bend of 4, which Onshape refuses (DECISIONS 2026-12-28 16:53).
+        ("Sw2", Ok((6775.957392, &[6], 1e-3))),
         ("Sw3", Ok((4712.388980384688, &[6], 1e-3))),
         ("Th1", Ok((55200.0, &[6, 6], 1e-3))),
         ("Th1 sym", Ok((55200.0, &[6, 6], 1e-3))),
