@@ -3376,6 +3376,8 @@ impl Viewport {
         if back && self.covered && !self.last_input_move && self.drag == Drag::None {
             self.last_pos = self.local(window.mouse_position());
             self.hover_waits_at = Some(self.last_pos);
+        } else if back && self.drag == Drag::None {
+            cx.defer_in(window, Self::light_under_uncovered_pointer);
         }
         self.covered = !*hovered && self.bounds.contains(&window.mouse_position());
         if !*hovered {
@@ -3384,6 +3386,19 @@ impl Viewport {
             self.last_move_at = None;
             self.set_hover(None, cx);
             self.set_hover_label(None, cx);
+        }
+    }
+
+    /// What covered the graphics went by itself (the loading veil) over a pointer that came to rest under it: no move
+    /// follows, so what is there now lights by itself. (After a move of the pointer's own, that move has asked.)
+    fn light_under_uncovered_pointer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.pointer_inside || self.last_move_at.is_some() {
+            return;
+        }
+        self.last_pos = self.local(window.mouse_position());
+        match self.pick_at(self.last_pos) {
+            Some(id) => self.set_hover(id, cx),
+            None => self.request_hover(),
         }
     }
 
