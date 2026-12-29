@@ -18,7 +18,7 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 5. The third change: agent/design-third (worktree design-even), last commit ea4ca38534
+## 5. The third change: agent/design-third (worktree design-even), last commit 8288cbe287
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL (`stiff_field`; look at it in New
   first) and DRW-FILE-PICKER-UNDER-TABS: tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points are in it too.
@@ -29,9 +29,10 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   Measure and the eight points too; then the folder and one line on anything unsure to the lead, who has them reviewed before the user sees any.
 - Then the speed audit New against Classic (/root/design-scratch/audlook.sh), one ticket.
 
-## 6. The next branch: agent/design-lit (worktree design-next), last commit aea526232a, lands after the third change as its own change
+## 6. The next branch: agent/design-lit (worktree design-next), last commit 3f577ee093, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
   crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
+- When it lands tell look (79032dce): look then lights its own rows and links with `fold_title`, `word_button`, `link_words`.
 - IMPORT-DIALOG-CHECKBOXES-HIGH: check boxes centred on their first line (`check_lines`), every dialog with such rows; tick when landed.
 - Not compiled yet: Mac clippy m2lit.sh, spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
 
