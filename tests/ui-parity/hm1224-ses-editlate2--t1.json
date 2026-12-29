@@ -4,6 +4,12 @@
  "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
  "area": "sketch",
  "start": "empty",
+ "live_defects": [
+  {
+   "from_step": 163,
+   "why": "Onshape takes nothing after the click on the used edge's middle: Use, Line and a drag do nothing until \u2713 (hm1224-ses-editlate2, t1 and t2); in a reopened sketch it otherwise uses an edge's middle at once, as Noshape does (hm1228-sk-useopen, live2 12-29)"
+  }
+ ],
  "steps": [
   {
    "do": "click",
