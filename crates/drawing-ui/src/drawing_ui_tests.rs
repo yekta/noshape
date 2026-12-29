@@ -4477,6 +4477,34 @@ fn in_the_new_look_drawing_properties_help_is_under_the_middle_of_the_button(cx:
     assert_eq!(at("dp-help"), at("dp-dwt-box"));
 }
 
+/// A panel over the rounded Measure button would show the button's edge and shadow round its own corner.
+#[gpui::test]
+fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_measure_button_stands_beside_an_open_right_panel", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "measure-beside-panel");
+    real_sheet(cx, window, &editor);
+    let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
+    draw(cx, window);
+    let alone = at(cx, "dr-measure").expect("the Measure button");
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.right_panel = Some(crate::drawing_panels::RightPanel::Styles);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let (button, panel) = (at(cx, "dr-measure").expect("the Measure button"), at(cx, "dr-right-panel").expect("the panel"));
+    assert!(button.right() <= panel.left(), "{button:?} beside {panel:?}");
+    press(cx, window, "dr-measure");
+    assert!(cx.update(|cx| editor.read(cx).measure.is_some()), "it still takes a click");
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.right_panel = None;
+        cx.notify();
+    }));
+    draw(cx, window);
+    assert_eq!(at(cx, "dr-measure"), Some(alone), "back in the corner once the panel is closed");
+}
+
 /// Every item of the drawing's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
