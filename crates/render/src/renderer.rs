@@ -20,7 +20,7 @@ use crate::look::Marks;
 use crate::perf;
 use crate::scene::*;
 use bytemuck::{Pod, Zeroable};
-use glam::{Mat4, Vec3, Vec4};
+use glam::{Mat4, Vec2, Vec3, Vec4};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -1881,6 +1881,8 @@ struct PerfOverrides {
     no_solid: bool,
     skip_silhouettes: bool,
     skip_ao: bool,
+    /// `aoreach`: ambient occlusion worked out over the whole picture, not round the parts alone.
+    skip_ao_reach: bool,
     /// `backcull`: closed solids' back faces rasterized too ([`Instance::closed`] ignored).
     skip_back_cull: bool,
     /// `pickarea`: software pick passes draw the whole buffer.
@@ -1910,6 +1912,7 @@ fn perf_overrides() -> &'static PerfOverrides {
             no_solid: skip.split([',', '+']).any(|t| t == "solid"),
             skip_silhouettes: skip.split([',', '+']).any(|t| t == "silhouettes"),
             skip_ao: skip.split([',', '+']).any(|t| t == "ao"),
+            skip_ao_reach: skip.split([',', '+']).any(|t| t == "aoreach"),
             skip_back_cull: skip.split([',', '+']).any(|t| t == "backcull"),
             skip_pick_area: skip.split([',', '+']).any(|t| t == "pickarea"),
             skip_kept_pick: skip.split([',', '+']).any(|t| t == "keptpick"),
@@ -3893,6 +3896,7 @@ impl Renderer {
                 ts.compare = Some(CompareTextures::new(device, compare_layout, width, height, msaa));
             }
         }
+        let reach = |lists: &DrawLists| solid_reach(lists, &req.scene.instances, &req.camera, f64::from(req.height) / f64::from(dpr.max(1e-3)), &globals, (width, height));
         let ao_strength = if req.scene.no_occlusion { 0.0 } else { req.style.ambient_occlusion };
         let ao_extent = onshape_near_far(&req.camera, req.scene.bounds()).map_or(1.0, |(_, near, far)| (far - near) as f32);
         if ao_strength > 0.001 && self.ao.as_ref().is_none_or(|a| a.msaa != msaa) {
@@ -4061,7 +4065,7 @@ impl Renderer {
             && let Some(ao) = ao.as_ref()
         {
             let timestamp_writes = timer.as_ref().zip(timer_slot).and_then(|(t, i)| t.writes(i, false, true));
-            let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, timestamp_writes };
+            let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(&lists), timestamp_writes };
             ao.encode(device, queue, &mut encoder, &tex.depth_sample, color_view, frame);
         }
         let hover_rgb = match req.scene.hover_outline_rgb {
@@ -4219,7 +4223,7 @@ impl Renderer {
                 draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, points_flat, ..Default::default() });
             }
             if let Some(ao) = ao.as_ref().filter(|_| ao_on) {
-                let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, timestamp_writes: None };
+                let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(over), timestamp_writes: None };
                 ao.encode(device, queue, &mut encoder, &c.over.depth_sample, &c.over.resolve_view, frame);
             }
             // A preview's highlights on the "with" layer, against the frame's
@@ -5162,6 +5166,44 @@ impl Instance {
         let Some(max) = self.pixel_scale else { return self.transform };
         self.transform * Mat4::from_scale(Vec3::splat((pixel_world(camera, self.transform.w_axis.truncate().as_dvec3(), height_px) as f32).min(max)))
     }
+}
+
+/// The part of the picture (x0, y0, x1, y1) that what writes depth in the color pass lies in, with room for its lines,
+/// points and the soft edge of its shading. All of it when something reaches behind the eye.
+fn solid_reach(lists: &DrawLists, instances: &[Instance], camera: &Camera, height_px: f64, globals: &Globals, (width, height): (u32, u32)) -> [u32; 4] {
+    const ROOM: f32 = 32.0;
+    if perf_overrides().skip_ao_reach {
+        return [0, 0, width, height];
+    }
+    let (w, h) = (width as f32, height as f32);
+    let view_proj = Mat4::from_cols_array_2d(&globals.view_proj);
+    let (mut lo, mut hi) = (Vec2::INFINITY, Vec2::NEG_INFINITY);
+    let solid = [&lists.opaque, &lists.mask_only, &lists.images, &lists.reflective, &lists.over_transparent, &lists.front_only, &lists.silhouettes, &lists.back_silhouettes, &lists.points, &lists.points_over_lines, &lists.points_hidden, &lists.self_marks];
+    for inst in solid.into_iter().flatten().filter_map(|&i| instances.get(i)) {
+        let bounds = match &inst.drawable {
+            Drawable::Mesh(m) => m.bounds(),
+            Drawable::Lines(l) => l.bounds(),
+            Drawable::Points(p) => p.bounds(),
+            Drawable::Image(i) => i.bounds(),
+        };
+        let Some((a, b)) = bounds else { continue };
+        let m = view_proj * inst.placed(camera, height_px);
+        for k in 0..8 {
+            let corner = Vec3::new(if k & 1 == 0 { a.x } else { b.x }, if k & 2 == 0 { a.y } else { b.y }, if k & 4 == 0 { a.z } else { b.z });
+            let c = m * corner.extend(1.0);
+            if c.w <= 1e-6 {
+                return [0, 0, width, height];
+            }
+            let at = Vec2::new((c.x / c.w * 0.5 + 0.5) * w, (0.5 - c.y / c.w * 0.5) * h);
+            (lo, hi) = (lo.min(at), hi.max(at));
+        }
+    }
+    if !(lo.x <= hi.x && lo.y <= hi.y) {
+        return [0; 4];
+    }
+    let room = ROOM * globals.viewport[2].max(1.0);
+    let (lo, hi) = (lo - room, hi + room);
+    [lo.x.clamp(0.0, w) as u32, lo.y.clamp(0.0, h) as u32, hi.x.ceil().clamp(0.0, w) as u32, hi.y.ceil().clamp(0.0, h) as u32]
 }
 
 /// World length of one logical pixel at `p` (as the scene crate's `pixel_size_at`).

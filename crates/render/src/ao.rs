@@ -26,6 +26,8 @@ pub(crate) struct AoFrame<'a> {
     pub strength: f32,
     /// Onshape's depth extent of the scene (its far minus near distance).
     pub extent: f32,
+    /// The part of the picture (x0, y0, x1, y1) anything solid can lie in: nothing outside it is darkened.
+    pub reach: [u32; 4],
     /// GPU timing of the frame (`NOSHAPE_PERF`).
     pub timestamp_writes: Option<wgpu::RenderPassTimestampWrites<'a>>,
 }
@@ -132,7 +134,10 @@ impl AoPass {
                 ],
             })
         };
-        let mut run = |pipeline: &wgpu::RenderPipeline, input: &wgpu::TextureView, out: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>, timestamp_writes| {
+        let [x0, y0, x1, y1] = f.reach;
+        let whole = (x0, y0, x1.saturating_sub(x0), y1.saturating_sub(y0));
+        let halved = (x0 / 2, y0 / 2, (x1.div_ceil(2)).saturating_sub(x0 / 2), (y1.div_ceil(2)).saturating_sub(y0 / 2));
+        let mut run = |pipeline: &wgpu::RenderPipeline, input: &wgpu::TextureView, out: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>, (x, y, w, h): (u32, u32, u32, u32), timestamp_writes| {
             let group = bind(input);
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("ao"),
@@ -142,13 +147,17 @@ impl AoPass {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
+            if w == 0 || h == 0 {
+                return;
+            }
+            pass.set_scissor_rect(x, y, w, h);
             pass.set_pipeline(pipeline);
             pass.set_bind_group(0, &group, &[]);
             pass.draw(0..3, 0..1);
         };
         let clear = wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT);
-        run(&self.occlusion, &b.filtered, &b.raw, clear, None);
-        run(&self.filter, &b.raw, &b.filtered, clear, None);
-        run(&self.apply, &b.filtered, target, wgpu::LoadOp::Load, f.timestamp_writes);
+        run(&self.occlusion, &b.filtered, &b.raw, clear, halved, None);
+        run(&self.filter, &b.raw, &b.filtered, clear, halved, None);
+        run(&self.apply, &b.filtered, target, wgpu::LoadOp::Load, whole, f.timestamp_writes);
     }
 }

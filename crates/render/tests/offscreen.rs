@@ -2980,6 +2980,45 @@ fn ambient_occlusion_darkens_a_corner_unless_the_scene_has_none() {
     assert_eq!(lum(&scene, 0.375), off, "no occlusion when the scene has none");
 }
 
+/// The shading is worked out only where something solid lies, and the picture is the one worked out everywhere: marks in
+/// two far corners make it the whole picture.
+#[test]
+fn occlusion_worked_out_round_the_parts_alone_gives_the_same_picture() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let floor = r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.01], [0.05, 0.05, 0.0], 1));
+    let block = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, 0.0], [0.01, 0.01, 0.02], 100));
+    let mark = r.upload_mesh(&primitives::box_mesh([-0.0005; 3], [0.0005; 3], 200));
+    let point = PointSprite { position: [0.05, -0.05, 0.0], color: UNDER_DEFINED, pick_id: 1, size: 6.7, style: PointSprite::SKETCH_POINT, _pad: 0 };
+    let points = r.upload_points(&PointData { points: vec![point] });
+    let grey = |m: &noshape_render::scene::MeshHandle| Instance::new(Drawable::Mesh(m.clone())).with_color([0.6, 0.6, 0.6, 1.0]);
+    let (w, h) = (400u32, 300u32);
+    let margin = Margin { left: 20, top: 10, right: 0, bottom: 20 };
+    let (across, down) = margin.picture(w, h);
+    for projection in [Projection::Orthographic, Projection::Perspective] {
+        for (fit, pan) in [(0.12, 0.0), (0.3, 0.1), (0.04, 0.0)] {
+            let mut cam = Camera { projection, rotation: Camera::rotation_for(StandardView::Isometric), ..Default::default() };
+            cam.fit_box(glam::DVec3::splat(-fit), glam::DVec3::splat(fit), f64::from(w) / f64::from(h));
+            cam.target += (cam.rotation * glam::DVec3::X) * pan;
+            let mut scene = Scene { instances: vec![grey(&floor), grey(&block), Instance::new(Drawable::Points(points.clone()))], ..Default::default() };
+            let style = Style { ambient_occlusion: 0.375, margin, ..Style::default() };
+            let mut picture = |scene: &Scene, style: &Style| r.render(RenderParams { scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style, pick: false }).unwrap().bgra;
+            let near = picture(&scene, &style);
+            let without = picture(&scene, &Style { ambient_occlusion: 0.0, ..style });
+            let step = cam.world_per_pixel(f64::from(h));
+            for (x, y) in [(-1.0, 1.0), (1.0, -1.0)] {
+                let at = cam.target + cam.rotation * glam::DVec3::new(x * (f64::from(w) / 2.0 - 8.0) * step, y * (f64::from(h) / 2.0 - 8.0) * step, 0.0);
+                scene.instances.push(grey(&mark).with_transform(glam::Mat4::from_translation(at.as_vec3()) * glam::Mat4::from_scale(glam::Vec3::splat((step * 4000.0) as f32))).no_bounds());
+            }
+            let everywhere = picture(&scene, &style);
+            let marked = |x: u32, y: u32| (x < margin.left + 40 && y < margin.top + 40) || (x + 40 > margin.left + w && y + 40 > margin.top + h);
+            let differ = |a: &[u8], b: &[u8]| (0..down).flat_map(|y| (0..across).map(move |x| (x, y))).filter(|&(x, y)| !marked(x, y)).filter(|&(x, y)| { let o = ((y * across + x) * 4) as usize; a[o..o + 4] != b[o..o + 4] }).count();
+            assert_eq!(differ(&near, &everywhere), 0, "{projection:?}, a view of {fit} moved by {pan}: pixels unlike the picture shaded everywhere");
+            assert!(differ(&near, &without) > 100, "{projection:?}, a view of {fit} moved by {pan}: nothing is shaded");
+        }
+    }
+}
+
 /// A point on a face leaves no shade round it in the new look, in the face's own ink too; as Onshape's it does.
 #[test]
 fn a_point_shades_nothing_round_it_in_the_new_look() {

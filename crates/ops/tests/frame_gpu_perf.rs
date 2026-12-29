@@ -128,11 +128,22 @@ fn processor_ms() -> f64 {
 
 /// What each part of the new look costs beside Classic, drawn in turns, on a renderer without a graphics card too:
 /// `cargo test -p noshape-ops --test all frame_gpu_perf::each_part_of_the_look -- --ignored --nocapture`
+/// (NOSHAPE_PARTS picks the cases whose name holds it, NOSHAPE_MSAA the samples).
 #[test]
 #[ignore = "bench: prints the frame times, run by hand"]
-fn each_part_of_the_look() {
+fn each_part_of_the_look_small() {
+    parts_of_the_look("live-30-features");
+}
+
+#[test]
+#[ignore = "bench: prints the frame times, run by hand"]
+fn each_part_of_the_look_large() {
+    parts_of_the_look("nist-mtc-crada-assembly");
+}
+
+fn parts_of_the_look(file: &str) {
     use noshape_render::Margin;
-    for file in ["live-30-features", "nist-mtc-crada-assembly"] {
+    {
         let copy = std::env::temp_dir().join(format!("noshape-frame-parts-{}.noshape", std::process::id()));
         std::fs::copy(format!("{}/../../tests/perf/{file}.noshape", env!("CARGO_MANIFEST_DIR")), &copy).unwrap();
         let mut ctx = Ctx::new();
@@ -195,12 +206,15 @@ fn each_part_of_the_look() {
             ("hovered + occlusion, new", &new_hovered, new, 0.375, view),
             ("hovered + occlusion, new, larger picture", &new_hovered, new, 0.375, whole),
         ];
+        let wanted = std::env::var("NOSHAPE_PARTS").unwrap_or_default();
+        let cases: Vec<_> = cases.into_iter().filter(|(name, ..)| name.contains(&wanted)).collect();
+        let samples = std::env::var("NOSHAPE_MSAA").ok().and_then(|v| v.parse::<u32>().ok());
         let (lo, hi) = scene.bounds().expect("something to draw");
         let software = off.renderer.is_software();
         let (width, height) = (1240, 840);
-        for msaa in [1, 4] {
+        for msaa in [1, 4].into_iter().filter(|m| samples.is_none_or(|s| s == *m)) {
             let mut spent = vec![(Vec::new(), Vec::new()); cases.len()];
-            for round in 0..7u64 {
+            for round in 0..5u64 {
                 for (i, (_, scene, look, occlusion, margin)) in cases.iter().enumerate() {
                     let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: *occlusion, ..Default::default() });
                     (style.look, style.margin, style.msaa, style.software) = (*look, *margin, msaa, software);
@@ -209,7 +223,7 @@ fn each_part_of_the_look() {
                     let target = 100 + i as u64;
                     off.renderer.set_present(target, Present::Texture);
                     let (cpu, wall) = (processor_ms(), std::time::Instant::now());
-                    const TURNS: u64 = 4;
+                    const TURNS: u64 = 3;
                     for turn in 0..TURNS {
                         camera.rotation = glam::DQuat::from_rotation_z((round * TURNS + turn) as f64 * 0.2) * camera.rotation;
                         let request = FrameRequest { scene: (*scene).clone(), camera, width, height, device_pixel_ratio: 1.0, style, invalidate_pick: false };
