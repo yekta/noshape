@@ -3,7 +3,7 @@ name = "noshape-feature-studio-ui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "noshape's Feature Studio UI: the FeatureScript editor, its notices, search, import panel, profiler and std's source. Built on noshape-app-core and noshape-preferences-ui (the Labs switches); the noshape binary registers what it needs of the app (feature_studio_hooks)."
+description = "noshape's Feature Studio UI: the FeatureScript editor, its notices, search, import panel, profiler and std's source. Built on noshape-app-core; the noshape binary registers what it needs of the app (feature_studio_hooks)."
 
 [dependencies]
 noshape-app-core.workspace = true
