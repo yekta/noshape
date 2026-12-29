@@ -278,7 +278,7 @@ impl FeatureDialog {
         true
     }
 
-    fn open_reference_picker(&mut self, path: String, kind: ReferenceKind, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn open_reference_picker(&mut self, path: String, kind: ReferenceKind, window: &mut Window, cx: &mut Context<Self>) {
         // Derived's source (psb): the studio, part and configuration params.
         let derived = self.ty.id == "importDerived" && path == "partStudio";
         let frame = self.ty.id == "frame" && path == "profileSketch";
@@ -344,7 +344,7 @@ impl FeatureDialog {
                 p.thumbs.extend(thumbs.iter().map(|(k, v)| (k.clone(), v.clone())));
             }
         });
-        Some(div().absolute().top_0().left_full().ml(noshape_ui::spaced(1.)).child(picker.panel.clone()).into_any_element())
+        Some(div().absolute().top_0().left_full().ml(noshape_ui::card_gap(1.)).child(picker.panel.clone()).into_any_element())
     }
 
     /// "Import…": choose a file; the Part Studio adds it as a tab and picks it.

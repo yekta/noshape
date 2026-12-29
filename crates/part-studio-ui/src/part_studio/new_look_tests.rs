@@ -688,6 +688,31 @@ fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext
     ruler.assert_on_scale();
 }
 
+/// Frame's Select sketch opens beside its dialog, as far from it as all cards from each other.
+#[gpui::test]
+fn frames_sketch_picker_stands_a_cards_gap_from_its_dialog(cx: &mut TestAppContext) {
+    if !in_theme("frames_sketch_picker_stands_a_cards_gap_from_its_dialog") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-frame-picker");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("frame", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| {
+        let dialog = view.read(cx).edit.as_ref().expect("Frame's dialog").dialog.clone();
+        dialog.update(cx, |d, cx| (d.open_reference_picker("profileSketch".into(), noshape_model::params::ReferenceKind::PartStudio, w, cx), cx.notify()));
+    })
+    .unwrap();
+    draw(cx, window);
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (dialog, picker) = (at(cx, "feature-dialog"), at(cx, "select-item-panel"));
+    let gap = f32::from(picker.left() - dialog.right());
+    assert!((gap - f32::from(noshape_ui::card_gap(1.))).abs() <= noshape_ui::t().size.border, "{gap} px between {dialog:?} and {picker:?}");
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
+    ruler.measure_sources(cx, window, "Select sketch", draw);
+    ruler.assert_on_scale();
+}
+
 type OpenDialog = fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>);
 
 /// Opens each of `dialogs` over a part of its own with a configuration, and measures it with the pointer on every item.

@@ -2023,6 +2023,7 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .h(noshape_ui::xl(if template.is_some() { 33. } else { 30. }))
+                    .map(noshape_ui::named_row)
                     .pt(noshape_ui::inset(4.))
                     .pr(noshape_ui::panel_side(7.))
                     .gap(noshape_ui::spaced(if noshape_ui::floating() { 8. } else { 19. }))
@@ -2040,6 +2041,7 @@ impl DrawingEditor {
                     .h(noshape_ui::lg(41.))
                     .pb(noshape_ui::spaced(4.))
                     .pl(noshape_ui::panel_side(9.))
+                    .map(noshape_ui::named_row)
                     .pr(noshape_ui::panel_side(9.))
                     .when(noshape_ui::floating(), |d| d.gap(noshape_ui::between(8.)))
                     .child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("dp-lock").native().label("Lock drawing properties").checked(locked).disabled(template.is_none()).on_click(cx.listener(|this, v: &bool, _, cx| {

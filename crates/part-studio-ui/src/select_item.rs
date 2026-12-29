@@ -2756,6 +2756,7 @@ impl Render for SelectItemPanel {
         }
         v_flex()
             .id("select-item-panel")
+            .debug_selector(|| "select-item-panel".into())
             .track_focus(&self.focus)
             // A click outside its boxes leaves the keyboard on the panel (live fs-ps-acf-click-adds: the clicked
             // tab or row has it), so Escape reaches it.
