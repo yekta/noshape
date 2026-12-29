@@ -30,17 +30,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 07:50 UTC; older history: git log of this file)
-- **In its landing check since 07:39 (0.4.123): psui-redo f7215813c6** (ARROW-REDO-AFTER-EARLY-UNDO; also keeps the value when the document closes right after the check mark). The lead says when it lands; if it fails, no requeue without
-  the lead's answer. After it: measure the window on a slow custom feature with a release build. Both arrow fixes, the pointer tests and the hover tests are on main.
-- **Test queue on ymini (psui-next4/rdm, one ticket at a time, logs in out/):** chain2.sh runs bl (Ball), pl (Parallel), um (Use), then after.sh / nx.sh (psui-nx5), nx6a.sh and nx6b.sh (psui-nx6). Waiting for the build slot since 07:28.
-- **Land order after Redo, each sha to the lead:** (1) **psui-parlim 42f4ea4c44** (worktree psui-balllim: drag limits, Ball, Parallel) when bl and pl are green and the 42 takes on spark (unit psui-prgo, rdm/prp.log, "PRP-DONE")
-  show no step further from live than in v0.4.120 beyond 1 mm and 1 degree; (2) **psui-usemid 01368dc425** (USE-EDGE-MIDDLE-9PX-BELOW) after um and the replay of hm1220-edgepick-use{,13}-{iso,tilt}; (3) **psui-nx5 ec0eca657d**: both freeze
-  fixes, readfail, copydrag, newmatetip; then replay cfg-mass4, cfginst, asm41-planar, slidersign-facing, parallel-limits2, ev1214-asm-drag-part2-held-over-empty, asm42-linear-pattern-drag and tell qa and live2; (4) psui-nx6.
-- **psui-nx6 5fdb3308f4 (parked, on psui-redo's old base; rebase after Redo):** quitting waits for an arrow's value; out-of-date drawing sources; the Windows helper; Insert's Redo; REST-POINTER-AFTER-LOAD;
-  ASM-BALL-REORIENT-KEEPS-HAND-TURN (+ the dialog's Reorient as an Undo step). Not compiled yet. Before landing: tick / clean TICKETS rows (a merge left FRONT-TRACE-END-MISSED open beside its ticked copy). After: qa's restload2.py several times with an empty cache,
-  with and without the fix in turns; play hm1227-asm-ballquarter and hm1229-asm-ballreorientc (t1, t2), hm1227-asm-insert-esc1/-esc2, hm1228-asm-insert-redo. The fixed part picked first in a Ball: hm1229-asm-ballfixfirst is coming, change nothing there before.
-  Windows helper: the new code passes on GitHub's Windows, the old fails; why the test takes 53 s is being measured (run 52475398060 of the throwaway branch parked/psui-winhelper: delete that branch afterwards).
+## NOW (12-29 08:40 UTC; older history: git log of this file)
+- **Landed 08:07: Redo** (083ed4393c, ARROW-REDO-AFTER-EARLY-UNDO; the ticket stays open until qa has played it). Still to do for it: measure the window
+  on a slow custom feature with a release build (also whether the 7 s quit limit fits).
+- **Test queue on ymini (~/noshape-host/agents/psui-next4/rdm, one ticket at a time, logs in out/):** nx.sh (NX-DONE), nx6a.sh (NX6A-DONE), um3.sh
+  (UM3-DONE), nx6b2.sh (NX6B-DONE). bl, pl and um are done.
+- **Land order, each sha to the lead (one landing at a time):**
+  1. **psui-parlim 9194cbf635** (worktree psui-balllim: drag limits, Ball, Parallel). Mac: assembly 209 passed, assembly-ui drag tests 37 passed, clippy
+     clean. Waits for the 42 + 4 takes on spark (unit psui-prgo, rdm/prp.log, "PRP-DONE"): no step further from live than in v0.4.120 beyond 1 mm and 1 degree.
+  2. **psui-usemid 6f4b8a3f26** (USE-EDGE-MIDDLE-9PX-BELOW). The crate's 1,560 other tests passed; its own test's pointer was not in the view (test
+     corrected, rerun in um3). Then the replay of hm1220-edgepick-use{,13}-{iso,tilt} t1/t2 on spark.
+  3. **psui-nx5 7d53c2a779** (insgo, sksync, readfail, copydrag, newmatetip) after NX-DONE; then tell qa and live2 (six takes count again) and replay
+     cfg-mass4, cfginst, asm41-planar, slidersign-facing, parallel-limits2, ev1214-asm-drag-part2-held-over-empty; asm42-linear-pattern-drag,
+     mistake-asm-spline-mate-same-part s7, mistake-asm-fastened-same-instance.
+  4. **psui-nx6 aac50995d2** (quit, Windows helper, out-of-date drawing, Insert Redo, resting pointer, Ball Reorient) after nx6a and nx6b2. Then
+     restload2.py for qa (empty cache, with and without the fix in turns); replay hm1227-asm-ballquarter, hm1229-asm-ballreorientc, -ballfixfirst,
+     hm1227-asm-insert-esc1/-esc2, hm1228-asm-insert-redo. The Ball's fixed-first path stays (live2 08:05).
 - **ASM-LINKED-SUBASM-MENU-ROWS** waits for live2 (hm1228-asm-linkedsub-rows, steps 1 and 3).
 - **Replays owed for what is on main:** hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more, rp517-parts-pin, -copy-row-tip, -unsuppress. Pin slot: unit psui-ps4 (ps4/run.log, cmp.py).
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
