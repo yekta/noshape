@@ -193,6 +193,8 @@ pub struct LateChange {
     /// The undo list's newest state after ✓, and whether ✓ made it.
     top: Option<noshape_store::MicroversionId>,
     stepped: bool,
+    /// False once Undo took it back before it came (✓ alone stored nothing to undo).
+    wanted: std::rc::Rc<std::cell::Cell<bool>>,
     branch: noshape_store::BranchId,
     _task: Task<()>,
 }
@@ -1262,19 +1264,24 @@ impl PartStudioView {
 
     /// `accepted` was stored from `dialog` while its last arrow's change function still ran: the answer joins it later.
     /// `undo` is the undo list before that.
-    pub(super) fn keep_late_change(&mut self, dialog: EntityId, accepted: Feature, config: ConfigValues, undo: UndoMark, cx: &App) {
+    pub(super) fn keep_late_change(&mut self, dialog: EntityId, accepted: Feature, config: ConfigValues, undo: UndoMark, cx: &mut Context<Self>) {
         let Some((_, task)) = self.ui.std_manip_task.take().filter(|(of, _)| *of == dialog) else { return };
         let Some(stored) = self.studio(cx).and_then(|s| Some(s.configuration.for_editing(s.feature(accepted.id)?, &config).params)) else { return };
         let session = &self.doc.read(cx).session;
         let now = undo_mark(session);
-        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped: now != undo, branch: session.branch, _task: task });
+        let (branch, stepped) = (session.branch, now != undo);
+        let wanted = std::rc::Rc::new(std::cell::Cell::new(true));
+        if !stepped {
+            self.doc.update(cx, |doc, cx| doc.push_coming(&wanted, cx));
+        }
+        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, _task: task });
     }
 
     /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. Dropped when ✓ was undone,
     /// the feature deleted or one of those values changed since.
     fn store_late_change(&mut self, late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
         let session = &self.doc.read(cx).session;
-        if changes.is_empty() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() || late.top.is_some_and(|t| !session.holds_step(t)) {
+        if changes.is_empty() || !late.wanted.get() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() || late.top.is_some_and(|t| !session.holds_step(t)) {
             return;
         }
         let units = session.doc.settings.units;

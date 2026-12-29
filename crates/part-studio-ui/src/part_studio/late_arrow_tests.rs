@@ -76,6 +76,10 @@ impl Arrows {
         self.settle(cx);
     }
 
+    fn undo_steps(&self, cx: &mut TestAppContext) -> usize {
+        cx.update(|cx| self.view.read(cx).doc.read(cx).session.undo_len())
+    }
+
     fn history_rows(&self, cx: &mut TestAppContext) -> usize {
         cx.update(|cx| {
             let session = &self.view.read(cx).doc.read(cx).session;
@@ -140,7 +144,7 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
         let mut note = |what: &str, r: Result<(), String>| if let Err(e) = r { lost.push(format!("{feature}, arrow {i}, {what}: {e}")) };
 
         // ✓ at once: the same value, one undo step, one row in the history.
-        let (rows, steps) = (a.history_rows(cx), cx.update(|cx| a.view.read(cx).doc.read(cx).session.undo_len()));
+        let (rows, steps) = (a.history_rows(cx), a.undo_steps(cx));
         a.edit(cx);
         a.act(cx, |v, w, cx| { pull(v, i, w, cx); v.accept_edit(false, w, cx) });
         let r = a.has(cx, &changes);
@@ -149,7 +153,7 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
         a.settle(cx);
         if kept {
             assert_eq!(a.history_rows(cx), rows + 1, "{feature}, arrow {i}: one row in the history");
-            assert_eq!(cx.update(|cx| a.view.read(cx).doc.read(cx).session.undo_len()), steps + 1, "{feature}, arrow {i}: one undo step");
+            assert_eq!(a.undo_steps(cx), steps + 1, "{feature}, arrow {i}: one undo step");
             a.undo(cx, true);
             assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone");
             a.undo(cx, false);
@@ -185,18 +189,33 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
             continue;
         }
 
-        // Undone at once: nothing comes back.
-        a.edit(cx);
-        a.act(cx, |v, w, cx| {
-            pull(v, i, w, cx);
-            v.accept_edit(false, w, cx);
-            v.doc.update(cx, |d, cx| d.undo(cx));
-        });
-        for _ in 0..50 {
-            wait_a_bit(cx, a.window);
+        // Undone at once: nothing comes back, and the step before it stays, if there is one.
+        for older in [false, true] {
+            if older {
+                a.act(cx, |v, _, cx| {
+                    let tab = v.tab;
+                    v.doc.update(cx, |d, cx| d.edit_studio(tab, "Rename", cx, |ps| ps.features[0].name = "Renamed".to_string()));
+                });
+                a.settle(cx);
+            }
+            let steps = a.undo_steps(cx);
+            a.edit(cx);
+            a.act(cx, |v, w, cx| {
+                pull(v, i, w, cx);
+                v.accept_edit(false, w, cx);
+                v.doc.update(cx, |d, cx| d.undo(cx));
+            });
+            for _ in 0..50 {
+                wait_a_bit(cx, a.window);
+            }
+            a.settle(cx);
+            assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone at once");
+            assert_eq!(a.undo_steps(cx), steps, "{feature}, arrow {i}: the step before it stays");
+            if older {
+                a.undo(cx, true);
+                assert_eq!(a.undo_steps(cx), steps - 1, "{feature}, arrow {i}: the next Undo takes the step before it");
+            }
         }
-        a.settle(cx);
-        assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone at once");
 
         // Deleted at once: it stays deleted, and one Undo brings it back.
         a.edit(cx);
