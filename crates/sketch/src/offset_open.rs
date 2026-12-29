@@ -86,13 +86,18 @@ impl Sketch {
             Shape::Line { left } => pieces.iter().map(|p| moved_by(p.shape, left * (now - want))).collect(),
             Shape::Arc { .. } => s_of_arcs(&pieces, first, now, want)?,
         };
-        if shapes.iter().any(|s| s.copy_radius(want) < NEAR) {
+        let left = |s: &Shape| if matches!(pieces[first].shape, Shape::Line { .. }) { s.copy_radius(want).abs() } else { s.copy_radius(want) };
+        if shapes.iter().any(|s| left(s) < NEAR) {
             return None;
         }
         self.with_open_chain(&pieces, &shapes, want, match pieces[first].shape {
             Shape::Line { left } => left * (now - want),
             Shape::Arc { .. } => DVec2::ZERO,
         })
+    }
+
+    pub(crate) fn is_open_chain(&self, (a, b): (EntityId, EntityId)) -> bool {
+        self.open_pieces(a, b).is_some()
     }
 
     /// The offset's curves and copies in the chain's order: lines and arcs, joined end to end and open.
@@ -172,6 +177,11 @@ impl Sketch {
         let mut sk = self.clone();
         for (p, at) in &placed {
             sk.set_point(*p, *at).ok()?;
+        }
+        for (p, shape) in pieces.iter().zip(shapes) {
+            if let Some(pair) = self.constraints().find(|c| matches!(c.kind, ConstraintKind::OffsetPair { source, copy, .. } if (source, copy) == (p.source, p.copy))) {
+                sk.constraint_mut_silent(pair.id)?.hints.offset_folded = shape.copy_radius(want) < 0.0;
+            }
         }
         let still = placed.iter().map(|p| p.0).collect();
         let solved = sk.solve_with(&SolveOptions { still, allow_collapse: true, constructive: true, ..Default::default() }).is_solved();

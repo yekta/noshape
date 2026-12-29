@@ -482,17 +482,63 @@ fn line_arc_line(sk: &mut Sketch) -> Vec<EntityId> {
     chain(sk, &joints, &[Draw::Line, Draw::Arc { centre: (-49.84, -19.967), clockwise: false }, Draw::Line])
 }
 
-/// live2 hm1228-sk-ofsfix s106: nothing folds, the free arc grows.
+/// Every curve of the chain is where it was drawn, moved by `by`, and its copy straight across from it, past the arc's radius too.
+fn stands_across(sk: &Sketch, ids: &[EntityId], joints: &[(f64, f64)], by: (f64, f64), left: f64, step: &str) {
+    let copies = copies(sk, ids);
+    let across = [(0.0, left), (0.0, left), (-left, 0.0), (-left, 0.0)];
+    for (n, id) in ids.iter().enumerate() {
+        let source = sk.curve(*id).unwrap();
+        for (p, k) in [(source.start_point(), n), (source.end_point(), n + 1)] {
+            let want = (joints[k].0 + by.0, joints[k].1 + by.1);
+            assert!(p.distance(at(want)) < 1e-5 * MM, "{step}: the original at {} for {want:?}", p / MM);
+            let want = at((want.0 + across[k].0, want.1 + across[k].1));
+            let off = [copies[n].start_point(), copies[n].end_point()].iter().map(|q| q.distance(want)).fold(f64::INFINITY, f64::min);
+            assert!(off < 1e-5 * MM, "{step}: copy {n} is {:.1e} mm from {}", off / MM, want / MM);
+        }
+    }
+}
+
+/// live2 hm1228-sk-ofschain, -ofschain2 (free: the first copy stays, all else moves), -ofsfix (held) and -ofsheld12 (its first
+/// end on the Origin): past the radius the arc's copy is through its centre, and the way back ends where it began.
 #[test]
-fn a_free_arc_grows_past_its_radius() {
-    let mut sk = Sketch::new();
-    let ids = line_arc_line(&mut sk);
-    let made = sk.offset(&ids, 2.0 * MM).unwrap();
-    let dim = distance_of(&sk, &made);
-    assert!(retype(&mut sk, dim, 12.0));
-    let radius = |c: &Curve2| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None };
-    let (source, copy) = (radius(&sk.curve(ids[1]).unwrap()).unwrap(), copies(&sk, &ids).iter().find_map(radius).unwrap());
-    assert!((source - copy - 12.0).abs() < 1e-6, "{source} {copy}");
+fn past_an_arcs_radius_a_chain_keeps_its_lines_straight() {
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Tie {
+        Free,
+        Held,
+        OnOrigin,
+    }
+    for tie in [Tie::Free, Tie::Held, Tie::OnOrigin] {
+        for first in [2.0, -2.0] {
+            let mut sk = Sketch::new();
+            let (x, y) = if tie == Tie::OnOrigin { (0.0, 0.0) } else { (-89.769, -29.877) };
+            let joints = [(x, y), (x + 39.928, y), (x + 49.841, y + 9.913), (x + 49.841, y + 39.928)];
+            let ids = chain(&mut sk, &joints, &[Draw::Line, Draw::Arc { centre: (x + 39.928, y + 9.913), clockwise: false }, Draw::Line]);
+            sk.add_constraint(ConstraintKind::Horizontal { a: ids[0], b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: ids[2], b: None }).unwrap();
+            match tie {
+                Tie::Free => {}
+                Tie::Held => {
+                    for id in &ids {
+                        sk.add_constraint(ConstraintKind::Fix { entity: *id }).unwrap();
+                    }
+                }
+                Tie::OnOrigin => {
+                    let (start, origin) = (sk.endpoints(ids[0]).unwrap().0, sk.add_point(DVec2::ZERO));
+                    sk.entity_mut(origin).unwrap().external = true;
+                    sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
+                }
+            }
+            let made = sk.offset(&ids, first * MM).unwrap();
+            let dim = distance_of(&sk, &made);
+            for d in [12.0, 1.0, -2.0, -12.0, 12.0, 15.0, -1.0, 2.0] {
+                let step = format!("{tie:?} from {first}, {d}");
+                assert!(retype(&mut sk, dim, d), "{step}");
+                let left = d * first.signum();
+                stands_across(&sk, &ids, &joints, (0.0, if tie == Tie::Free { first - left } else { 0.0 }), left, &step);
+            }
+        }
+    }
 }
 
 /// live2 hm1228-sk-ofsfix.
@@ -706,6 +752,33 @@ fn a_notch_on_the_origin_moves_as_live() {
         }
         assert_eq!(copies(&sk, &ids).len(), 8, "{d}");
         for want in loop_of(d, d, right - 8.0, top - d, wall + d, floor - d, other - 8.0) {
+            assert!(ends_at(&sk, &ids, want), "{d}: no corner at {want:?}: {:?}", copies(&sk, &ids));
+        }
+    }
+}
+
+/// Live (hm1228-sk-ofsstepfresh): a 3 mm step off the Origin, offset 8 to the inside, folds the same way at 12.8.
+#[test]
+fn a_step_folds_past_its_height_as_live() {
+    let loop_of = |x0: f64, y0: f64, x1: f64, y1: f64, step: f64, y2: f64| [(x0, y0), (x1, y0), (x1, y1), (step, y1), (step, y2), (x0, y2)];
+    let (x0, y0, x1, y1, step, y2) = (20.135, 20.138, 80.0979, 40.0741, 60.0072, 43.0104);
+    let mut sk = Sketch::new();
+    let p: Vec<EntityId> = loop_of(x0, y0, x1, y1, step, y2).iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..6).map(|k| sk.add_line_between(p[k], p[(k + 1) % 6]).unwrap()).collect();
+    for (k, a) in ids.iter().copied().enumerate() {
+        sk.add_constraint(if k % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
+    }
+    let made = sk.offset(&ids, 8.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    for d in [4.8, 12.8, 8.0] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        let by = d - 8.0;
+        for (id, want) in p.iter().zip(loop_of(x0, y0, x1 + by, y1, step + by, y2)) {
+            let is = sk.point(*id).unwrap() / MM;
+            assert!(is.distance(want.into()) < 1e-6, "{d}: the original's corner at {is}, live {want:?}");
+        }
+        assert_eq!(copies(&sk, &ids).len(), 6, "{d}");
+        for want in loop_of(x0 + d, y0 + d, x1 - 8.0, y1 - d, step - 8.0, y2 - d) {
             assert!(ends_at(&sk, &ids, want), "{d}: no corner at {want:?}: {:?}", copies(&sk, &ids));
         }
     }
