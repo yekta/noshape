@@ -1075,6 +1075,15 @@ LIVE_BRAND = [
 ]
 
 
+def own_words():
+    """Explanations we word ourselves: live's text, then ours (own_words.tsv)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "own_words.tsv"), encoding="utf-8") as f:
+        return [tuple(line.rstrip("\n").split("\t")) for line in f]
+
+
+OWN_WORDS = own_words()
+
+
 # Live's brand as a whole string (Create Drawing's template source "Onshape").
 LIVE_BRAND_WHOLE = {"Onshape": "Noshape"}
 
@@ -1084,7 +1093,10 @@ def noshape_names(x):
     if isinstance(x, str):
         if x in LIVE_BRAND_WHOLE:
             return LIVE_BRAND_WHOLE[x]
-        for a, b in LIVE_BRAND:
+        if len(x) >= 40:
+            # The recorder cuts a control's text: ours is cut at the same length.
+            x = next((new[: len(x)] for old, new in OWN_WORDS if old.startswith(x)), x)
+        for a, b in LIVE_BRAND + OWN_WORDS:
             x = x.replace(a, b)
         return x
     if isinstance(x, list):

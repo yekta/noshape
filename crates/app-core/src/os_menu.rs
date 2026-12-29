@@ -620,7 +620,7 @@ impl OsMenu {
         };
         let size = if framed { looks.text } else { self.text_px.unwrap_or(looks.text) };
         let (pad, line) = (f32::from(wrap_pad()), f32::from(wrap_line()));
-        let room = noshape_ui::length::popup() - px(frame + text_x + side + frame);
+        let room = noshape_ui::menu_widest() - px(frame + text_x + side + frame);
         let mut wrapper = cx.text_system().line_wrapper(window.text_style().font(), px(size));
         let row = self.heights().0;
         self.items.iter().enumerate().filter_map(|(ix, i)| {
@@ -1289,7 +1289,7 @@ impl Render for OsMenu {
             }))
             .when(!plain_menu && !tools, |d| d.p(noshape_ui::spaced(1.)))
             .when(plain_menu, |d| d.min_w(noshape_ui::text_width(120.)))
-            .when(plain_menu && !camera, |d| d.max_w(noshape_ui::length::popup()))
+            .when(plain_menu && !camera, |d| d.max_w(noshape_ui::menu_widest()))
             .when(camera && self.parent.is_none(), |d| if noshape_ui::floating() { d.min_w(noshape_ui::text_width(224.)) } else { d.w(noshape_ui::text_width(224.)) })
             .bg(noshape_ui::role::surface_panel())
             .border_1()
@@ -1399,6 +1399,7 @@ impl Global for OsMenuHost {}
 pub fn open(position: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
     // (Opened at the pointer: a right-click's menu, at + (0, 2) in the graphics, + (10, 12) on list rows.)
     let pointer = window.mouse_position();
+    let position = if position == pointer { at_pointer(position) } else { position };
     let d = position - pointer;
     let flip = (d.x.abs() <= NEAR_POINTER && d.y.abs() <= NEAR_POINTER).then(|| pointer + FLIP_AT);
     menu.update(cx, |m, _| m.flip = flip);
@@ -1870,6 +1871,12 @@ pub fn open_window<V: Render>(options: WindowOptions, cx: &mut App, build: impl 
 /// graphics and most places, (10, 12) on a feature-list row.
 pub const MENU_AT_POINTER: Point<Pixels> = Point { x: px(0.), y: px(2.) };
 pub const MENU_AT_ROW: Point<Pixels> = Point { x: px(10.), y: px(12.) };
+
+/// Where a menu opened right at `pointer` goes. The new look's first row reacts up to the menu's edge, so a menu touching
+/// the pointer would open with it lit.
+pub fn at_pointer(pointer: Point<Pixels>) -> Point<Pixels> {
+    if noshape_ui::floating() { pointer + MENU_AT_POINTER } else { pointer }
+}
 
 /// Right-click opens an Onshape menu built by `f` at the pointer.
 pub trait OsContextMenuExt: InteractiveElement + Sized {

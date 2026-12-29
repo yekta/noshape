@@ -352,7 +352,7 @@ impl DrawingEditor {
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
         let label_row = h_flex().h(noshape_ui::xs(20.)).mt(noshape_ui::card_gap(3.)).text_size(noshape_ui::text_step(14.)).child(div().w(noshape_ui::text_width(87.)).child("Prefix")).child(div().w(noshape_ui::text_width(67.)).child("Type")).child(div().w(noshape_ui::text_width(239.)).child("Tolerance")).child(div().w(noshape_ui::text_width(245.)).child("Datums")).child(div().child("Suffix"));
         let sep = || div().w(noshape_ui::hairline()).h(noshape_ui::md(34.)).mx(noshape_ui::spaced(8.)).flex_none().bg(noshape_ui::role::border_divider());
-        let mut frame_rows = v_flex().joined().mt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.));
+        let mut frame_rows = v_flex().joined().mt(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
             // Type: the 14 types; rows after the first start with Composite.
             let ed2 = ed.clone();
@@ -478,7 +478,7 @@ impl DrawingEditor {
             m
         });
         let palette = show_symbols.then(|| {
-            let mut grid = h_flex().joined().flex_wrap().gap(noshape_ui::spaced(2.));
+            let mut grid = h_flex().joined().flex_wrap().gap(noshape_ui::between(2.));
             for (i, (sym, tip)) in PALETTE.iter().enumerate() {
                 let enabled = if focus.0 == usize::MAX || focus.1 == PREFIX || focus.1 == SUFFIX { true } else { allowed(focus.1, sym) };
                 grid = grid.child(
@@ -558,7 +558,7 @@ impl DrawingEditor {
                         .pl(noshape_ui::spaced(1.))
                         .pb(noshape_ui::spaced(10.))
                         .joined()
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                         // Up to 5 frames (help).

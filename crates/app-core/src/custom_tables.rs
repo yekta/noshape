@@ -141,7 +141,7 @@ pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], c
                     })
                     .h(noshape_ui::md(30.))
                     .px(noshape_ui::spaced(6.))
-                    .gap(noshape_ui::spaced(5.))
+                    .gap(noshape_ui::between(5.))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)

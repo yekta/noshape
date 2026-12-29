@@ -96,6 +96,22 @@ impl Render for TmDrag {
 const TM_GHOST_DX: f32 = 30.;
 const TM_GHOST_DY: f32 = 26.;
 
+/// Where a folder's arrow starts in its row; in the new look as far inside the row's fill as a field's sign.
+fn arrow_start() -> Pixels {
+    let t = noshape_ui::t();
+    if noshape_ui::floating() { px(t.row.side + t.space.sm) } else { noshape_ui::spaced(2.) }
+}
+
+/// Where a tab's icon or picture starts, `depth` folders in: behind the arrow of the folders beside it.
+fn row_start(compact: bool, depth: usize) -> Pixels {
+    let own = match compact {
+        true if noshape_ui::floating() => f32::from(arrow_start()) + 14. + noshape_ui::t().space.xs,
+        true => 16.,
+        false => 22.,
+    };
+    px(own + depth as f32 * 20.)
+}
+
 /// How far a row moves before it drags (live2 tabManager.dragStartPx: 5 px is a click, 6 a drag).
 pub(crate) const TM_DRAG_PX: f32 = 5.;
 
@@ -402,7 +418,7 @@ impl TabManager {
         let zone = self.drop_at.filter(|(t, _)| *t == id).map(|(_, z)| z);
         let name_el = match self.renaming.as_ref().filter(|r| r.0 == id) {
             Some((_, st, _)) => div().w(noshape_ui::text_width(200.)).child(Input::new(st).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))).into_any_element(),
-            None => h_flex().gap(noshape_ui::spaced(4.)).min_w_0().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
+            None => h_flex().gap(noshape_ui::between(4.)).min_w_0().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
         };
         // Live2 (tm-between-rows, tm-onto-folder-row): a folder row is a tab row (picture, name, "Folder") with its
         // chevron in the indent.
@@ -413,12 +429,12 @@ impl TabManager {
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("panel_row:{name}")))
             .h(if compact { noshape_ui::md(30.) } else { noshape_ui::xl(54.) })
             .flex_none()
-            .pl(noshape_ui::spaced(if compact { 16. } else { 22. } + depth as f32 * 20.))
+            .pl(row_start(compact, depth))
             .cursor_pointer()
             .when(picked, |d| d.bg(pal.accent_soft))
             .map(noshape_ui::list_item)
             .when(!picked && zone != Some(TmDrop::Into), |d| d.hover(|d| d.bg(pal.panel_hover)))
-            .child(div().absolute().top_0().bottom_0().left(noshape_ui::spaced(2.) + noshape_ui::length::glyph_xl() * depth as f32).flex().items_center().child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))))
+            .child(div().absolute().top_0().bottom_0().left(arrow_start() + noshape_ui::length::glyph_xl() * depth as f32).flex().items_center().child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))))
             .drag_threshold(TM_DRAG_PX)
             .on_drag(self.drag_of(id, &name), start_tm_drag(cx.entity().downgrade(), id))
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))
@@ -592,7 +608,7 @@ impl Render for TabManager {
                     .map(|d| noshape_app_core::ui_script::mark(d, || format!("panel_row:{name}")))
                     .h(if compact { noshape_ui::md(30.) } else { noshape_ui::xl(54.) })
                     .flex_none()
-                    .pl(noshape_ui::spaced(if compact { 16. } else { 22. } + depth as f32 * 20.))
+                    .pl(row_start(compact, depth))
                     .cursor_pointer()
                     .when(sel, |d| d.bg(pal.accent_soft))
                     .map(noshape_ui::list_item)
@@ -609,7 +625,7 @@ impl Render for TabManager {
                                 .pl(noshape_ui::spaced(7.))
                                 .flex_1()
                                 .min_w_0()
-                                .child(h_flex().h(noshape_ui::text_line(21.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
+                                .child(h_flex().h(noshape_ui::text_line(21.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
                                 .child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child(label)),
                         )
                     })
@@ -684,7 +700,8 @@ impl Render for TabManager {
                 .bg(noshape_ui::role::surface_quiet())
                 .px(noshape_ui::spaced(9.))
                 .pt(noshape_ui::spaced(12.))
-                .child(h_flex().gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))))
+                .map(noshape_ui::preview_box)
+                .child(h_flex().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))))
                 .child(div().flex_1().flex().items_center().justify_center().child(match picture {
                     Some(img) => gpui_kit::img(img).w(noshape_ui::text_width(340.)).h(noshape_ui::text_line(170.)).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(icon, 130., cx),
@@ -723,7 +740,7 @@ impl Render for TabManager {
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
                     // 0.2), then the 20 px ×, 5 px from the edge.
-                    .child(os::icon_toggle("tm-search", "search", self.show_search, cx).mr(noshape_ui::toggle_gap(6.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Search tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::icon_toggle("tm-search", "search", self.show_search, cx).map(noshape_ui::header_switch).mr(noshape_ui::toggle_gap(6.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Search tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.show_search = !this.show_search;
                         cx.notify();
                     })))
@@ -732,7 +749,7 @@ impl Render for TabManager {
                         div()
                             .relative()
                             .mr(noshape_ui::toggle_gap(6.))
-                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).map(noshape_ui::header_switch).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.set_sort_open(!this.sort_open, cx);
                                 if this.sort_open {
                                     window.focus(&this.sort_focus, cx);
@@ -740,15 +757,15 @@ impl Render for TabManager {
                             })))
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     })
-                    .child(os::icon_toggle("tm-filter", "tm-filter", self.show_filters, cx).mr(noshape_ui::spaced(9.)).tooltip(crate::ui::tooltip("Filter tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Filter tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::icon_toggle("tm-filter", "tm-filter", self.show_filters, cx).map(noshape_ui::header_switch).mr(noshape_ui::spaced(9.)).tooltip(crate::ui::tooltip("Filter tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Filter tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.show_filters = !this.show_filters;
                         cx.notify();
                     })))
-                    .child(div().id("tm-list").cursor_pointer().mr(noshape_ui::toggle_gap(3.)).when(!self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, self.compact)).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-list").cursor_pointer().mr(noshape_ui::toggle_gap(3.)).when(!self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, self.compact)).map(noshape_ui::header_switch).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = true;
                         cx.notify();
                     })))
-                    .child(div().id("tm-detailed").cursor_pointer().mr(noshape_ui::spaced(9.)).when(self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, !self.compact)).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-detailed").cursor_pointer().mr(noshape_ui::spaced(9.)).when(self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, !self.compact)).map(noshape_ui::header_switch).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = false;
                         cx.notify();
                     })))
@@ -761,7 +778,7 @@ impl Render for TabManager {
                 h_flex()
                     .h(noshape_ui::lg(41.))
                     .px(px(noshape_ui::row_side(6.)))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .when(noshape_ui::floating(), |d| d.gap(px(noshape_ui::t().size.item_gap)))
                     .flex_none()
                     .map(|d| noshape_ui::line_below(d, pal.border))
@@ -798,7 +815,7 @@ impl Render for TabManager {
                     .flex_none()
                     .px(noshape_ui::spaced(6.))
                     .joined()
-                    .gap(noshape_ui::spaced(3.))
+                    .gap(noshape_ui::between(3.))
                     .border_t_1().border_color(noshape_ui::rule(pal.border))
                     .map(noshape_ui::side_keys)
                     .text_size(noshape_ui::text_step(11.))
@@ -818,7 +835,7 @@ impl Render for TabManager {
                         cx.notify();
                     })))
                     // Live document/63: `a.os-help-link`, no tooltip; opens "Document Tabs".
-                    .child(div().id("tm-help").map(|d| noshape_app_core::ui_script::mark(d, || "button:Tab manager help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 16., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Tabs", cx))),
+                    .child(div().id("tm-help").map(|d| noshape_app_core::ui_script::mark(d, || "button:Tab manager help".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(crate::assets::icon("help-faint", 16., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Tabs", cx))),
             )
     }
 }

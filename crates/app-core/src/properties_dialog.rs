@@ -812,9 +812,9 @@ impl MetaForm {
 /// A bold 14 px label, with a red "*" for required fields.
 pub fn label(text: impl Into<SharedString>, required: bool) -> Div {
     let text: SharedString = text.into();
-    h_flex()
+    noshape_ui::bare_text(h_flex())
         .h(noshape_ui::xs(21.))
-        .gap(noshape_ui::spaced(3.))
+        .gap(noshape_ui::between(3.))
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::semibold())
         .text_color(noshape_ui::role::text_primary())
@@ -1122,7 +1122,7 @@ impl Render for MetaForm {
         }
         let mut form = v_flex()
             .w_full()
-            .gap(noshape_ui::spaced(15.))
+            .gap(noshape_ui::between(15.))
             .children(release)
             .child(group(label("Name", true), self.field("Name", &self.name, cx)))
             .child(group(
@@ -1244,7 +1244,7 @@ impl Render for MetaForm {
                     .w_full()
                     .child(
                         h_flex()
-                            .gap(noshape_ui::spaced(6.))
+                            .gap(noshape_ui::between(6.))
                             .child(label("Mass", false))
                             .child(svg().path(crate::assets::icon_path("function")).size(noshape_ui::length::glyph_md()).text_color(noshape_ui::role::text_primary()))
                             .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
@@ -1386,9 +1386,9 @@ impl Render for MetaForm {
                 .mt(noshape_ui::spaced(if beside_list { 0. } else { 10. }))
                 .h(noshape_ui::text_line(if beside_list { 41. } else { 31. }))
                 .when(beside_list, |d| d.flex().items_center())
-                .px(noshape_ui::spaced(15.))
+                .px(noshape_ui::modal_side(15.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_field()))
-                .child(noshape_ui::modal_word(div().when(!noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
+                .child(noshape_ui::modal_word(div().map(|d| if noshape_ui::floating() { noshape_ui::bare_text(d) } else { d.pl(noshape_ui::spaced(4.)) }).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
         };
         let (header, form_header) = (header_row(false), header_row(true));
         v_flex()
@@ -1400,11 +1400,11 @@ impl Render for MetaForm {
             // The item's name under the title, over a #ccc rule (several parts: over the form, beside their list).
             .when(self.multi.is_none(), |d| d.child(header))
             .child({
-                let scroll = div().id("meta-scroll").h(px(props_size().1 - 163.5)).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::spaced(15.)).child(form);
+                let scroll = div().id("meta-scroll").h(px(props_size().1 - 163.5)).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::modal_side(15.)).child(form);
                 match (&self.multi, &self.card) {
                     (Some(m), _) => v_flex()
                         .w_full()
-                        .child(div().w_full().h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_rule())))
+                        .when(!noshape_ui::floating(), |d| d.child(div().w_full().h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_rule()))))
                         .child(parts_list(m, dirty, v_flex().w_full().child(form_header).child(scroll), cx))
                         .into_any_element(),
                     (None, None) => scroll.into_any_element(),
@@ -1415,10 +1415,11 @@ impl Render for MetaForm {
                         };
                         let row = h_flex()
                             .w_full()
-                            .h(noshape_ui::text_line(55.))
+                            .h(noshape_ui::xl(55.))
+                            .map(noshape_ui::list_item)
                             .pl(noshape_ui::spaced(12.))
                             .pr(noshape_ui::spaced(8.))
-                            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_divider()))
+                            .when(!noshape_ui::floating(), |d| noshape_ui::line_below(d, noshape_ui::role::border_divider()))
                             .bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))
                             .child(div().w(noshape_ui::length::slot_xs()).flex_none().child(crate::ui::fold_arrow(false, crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary()))))
                             .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
@@ -1433,7 +1434,7 @@ impl Render for MetaForm {
                         h_flex()
                             .w_full()
                             .items_start()
-                            .child(div().w(noshape_ui::length::pane()).h(px(props_size().1 - 163.5)).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(row))
+                            .child(div().w(noshape_ui::length::pane()).h(px(props_size().1 - 163.5)).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).map(noshape_ui::modal_list).child(row))
                             .child(div().flex_1().min_w_0().child(scroll))
                             .into_any_element()
                     }
@@ -1509,7 +1510,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .map(noshape_ui::list_item)
             .pl(noshape_ui::spaced(24.))
             .pr(noshape_ui::spaced(8.))
-            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_divider()))
+            .when(!noshape_ui::floating(), |d| noshape_ui::line_below(d, noshape_ui::role::border_divider()))
             .cursor_pointer()
             .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
             .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
@@ -1529,7 +1530,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
     h_flex()
         .w_full()
         .items_start()
-        .child(div().id("meta-parts").w(noshape_ui::length::pane()).h(h).flex_none().overflow_y_scroll().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).children(rows))
+        .child(div().id("meta-parts").w(noshape_ui::length::pane()).h(h).flex_none().overflow_y_scroll().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).map(noshape_ui::modal_list).children(rows))
         .child(div().flex_1().min_w_0().child(form))
         .into_any_element()
 }
@@ -1824,13 +1825,13 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                 .child(
                     v_flex()
                         .py(noshape_ui::spaced(10.))
-                        .gap(noshape_ui::spaced(11.))
-                        .child(noshape_ui::modal_word(noshape_ui::line_below(div().px(noshape_ui::spaced(16.)).pb(noshape_ui::spaced(8.)), noshape_ui::role::border_field()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child(instance.clone()))
+                        .gap(noshape_ui::between(11.))
+                        .child(noshape_ui::modal_word(noshape_ui::line_below(div().px(noshape_ui::spaced(16.)).pl(noshape_ui::spaced(16.) + noshape_ui::text_inset()).pb(noshape_ui::spaced(8.)), noshape_ui::role::border_field()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child(instance.clone()))
                         .child(
                             v_flex()
                                 .px(noshape_ui::spaced(16.))
-                                .gap(noshape_ui::spaced(5.))
-                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Reference designator"))
+                                .gap(noshape_ui::between(5.))
+                                .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Reference designator"))
                                 .child(noshape_ui::page_input(Input::new(&st).h(noshape_ui::item_height(34.)).text_size(noshape_ui::text_step(14.)), false)),
                         ),
                 )
@@ -1839,7 +1840,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                         .h(noshape_ui::text_line(58.))
                         .px(noshape_ui::spaced(14.))
                         .joined()
-                        .gap(noshape_ui::spaced(8.))
+                        .gap(noshape_ui::between(8.))
                         .map(noshape_ui::modal_foot)
                         .justify_end()
                         .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_rule()))

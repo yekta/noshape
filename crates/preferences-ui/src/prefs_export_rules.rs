@@ -41,7 +41,7 @@ impl Render for ExportRulesPrefsView {
         let help = div()
             .id("er-help")
             .child(crate::assets::icon("help-gray", 18., cx))
-            .tooltip(crate::ui::tooltip(tr("Create export rules based on object type, category, and file format to automatically generate metadata-driven file names when you export objects.")))
+            .tooltip(crate::ui::tooltip(tr("Name exported files automatically. A rule makes the name from the object's properties.")))
             .into_any_element();
         let view = cx.entity();
         let body: AnyElement = if rules.is_empty() {
@@ -262,11 +262,11 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                     .pt(noshape_ui::room(10.))
                     .pb(noshape_ui::room(23.))
                     .gap_0()
-                    .child(label("Scope", "The rule will apply to objects of the selected object type.", "er-scope-help", cx))
+                    .child(label("Scope", "The rule is used for objects of this type.", "er-scope-help", cx))
                     .child(crate::ui_script::mark(div().child(scope_select), || "field:Scope".into()))
-                    .child(label("Format", "The rule will apply when exporting applicable objects to the selected file format.", "er-format-help", cx).mt(noshape_ui::room(14.)))
+                    .child(label("Format", "The rule is used for exports in this file format.", "er-format-help", cx).mt(noshape_ui::room(14.)))
                     .child(crate::ui_script::mark(div().child(format_select), || "field:Format".into()))
-                    .child(label("Convention", "Create a file naming convention template to use when exporting applicable objects. Use template placeholder expressions of the form ${propertyName} to include an active metadata property in your naming convention. All properties must be valid and active and will be highlighted in blue, while invalid or inactive properties will be highlighted in red.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
+                    .child(label("Convention", "The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
                     .child(field_box)
                     // Live er-902: 14 px body text right under the field.
                     .child(div().map(noshape_ui::bare_text).h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))

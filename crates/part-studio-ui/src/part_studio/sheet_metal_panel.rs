@@ -1315,7 +1315,7 @@ impl PartStudioView {
             )
             // Live (4): the main window's Measure and Analysis tools sit at
             // the flat view's bottom right.
-            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(5.)).children(self.eval_buttons("flat", false, cx))))
+            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(noshape_ui::spaced(5.)).gap(noshape_ui::between(5.)).children(self.eval_buttons("flat", false, cx))))
             .into_any_element()
     }
 }
@@ -1340,7 +1340,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
     let ink = noshape_ui::role::part_studio_scroll_thumb();
     let step = |id: &'static str, glyph: &'static str, d: f32| {
         let h = handle.clone();
-        div().id(id).w(noshape_ui::text_width(15.)).h_full().flex().items_center().justify_center().child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
+        div().id(id).w(noshape_ui::text_width(15.)).h_full().flex().items_center().justify_center().when(noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover)))).child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
             let o = h.offset();
             h.set_offset(point(o.x - px(d), o.y));
             window.refresh();

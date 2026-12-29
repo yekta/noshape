@@ -909,20 +909,14 @@ impl PartStudioView {
         // Live: a 12 px `#666` label 5 px in, a 13 px black value over a
         // 1 px `#d7d7d7` rule (`#1651b0` while focused).
         let field = |label: &'static str, input: &Entity<InputState>, w: f32, focused: bool| {
-            h_flex()
-                .h(noshape_ui::md(27.))
-                .pr(noshape_ui::appearance_field_gap())
-                .map(noshape_ui::appearance_pair)
-                // Live: the label box is 12 px (its 5 px padding overlaps the text).
-                .child(noshape_ui::appearance_field_name().child(label))
-                .child(
-                    // The input itself is the field (live's runner clicks its middle: appearance-face-row-remove).
-                    div()
-                        .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
-                        .w(px(w))
-                        .map(|d| noshape_ui::appearance_field(d, focused))
-                        .child(noshape_ui::appearance_input(Input::new(input).appearance(false))),
-                )
+            // The input itself is the field (live's runner clicks its middle: appearance-face-row-remove).
+            let typed = div()
+                .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
+                .w(px(w))
+                .map(|d| noshape_ui::appearance_field(d, focused))
+                .child(noshape_ui::appearance_input(Input::new(input).appearance(false)));
+            // Live: the label box is 12 px (its 5 px padding overlaps the text).
+            noshape_ui::appearance_named(h_flex().h(noshape_ui::md(27.)).pr(noshape_ui::appearance_field_gap()), label, typed)
         };
         let (hex, ch, a_in) = (e.hex.clone(), e.channels.clone(), e.alpha.clone());
         let on = |st: &Entity<InputState>| st.read(cx).focus_handle(cx).is_focused(window);
@@ -1098,17 +1092,17 @@ impl PartStudioView {
                 .child(body)
                 .child(
                     noshape_ui::appearance_colour_row(h_flex().h(noshape_ui::md(27.)).flex_none())
-                        .child(div().ml(noshape_ui::spaced(6.)).w(noshape_ui::text_width(66.)).h(noshape_ui::text_line(22.)).rounded(noshape_ui::appearance_corner()).bg(noshape_ui::appearance_frame()).child(div().size_full().rounded(noshape_ui::appearance_corner()).bg(color(rgb, alpha))))
+                        .child(noshape_ui::appearance_chosen(noshape_ui::text_width(66.), noshape_ui::text_line(22.)).ml(px(noshape_ui::padded_side(6., 0.))).child(div().size_full().rounded(noshape_ui::appearance_chosen_corner()).bg(color(rgb, alpha))))
                         .child(slider)
                         .child(div().flex_1())
                         .child(field("A", &a_in, noshape_ui::appearance_alpha_width(30.), f_a)),
                 )
-                .child(noshape_ui::appearance_code_row(h_flex().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
-                .child(noshape_ui::appearance_label(div().h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
+                .child(noshape_ui::appearance_code_row(h_flex().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], noshape_ui::appearance_channel_width(30.), f_ch[0])).child(field("G", &ch[1], noshape_ui::appearance_channel_width(30.), f_ch[1])).child(field("B", &ch[2], noshape_ui::appearance_channel_width(30.), f_ch[2])))
+                .child(noshape_ui::appearance_label(div().ml(noshape_ui::text_inset()).h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
                 .child(h_flex().min_h(noshape_ui::md(26.)).flex_none().flex_wrap().pl(noshape_ui::spaced(6.)).children(own_swatches).child(add_own))
                 .when(is_part, |d| {
-                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
-                        .child(div().h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
+                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
+                        .child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
                 .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())))
@@ -1143,7 +1137,7 @@ impl PartStudioView {
                 .map(noshape_ui::swatch_cell)
                 .child(
                     // Translucent colors show over a checkerboard (live `checkerboard-background`).
-                    div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(noshape_ui::role::surface_panel()).child(div().size_full().rounded(noshape_ui::corner(3.)).bg(c)).when(c.a < 0.99, |d| {
+                    div().size_full().rounded(noshape_ui::corner(4.)).map(noshape_ui::swatch_bar).border_1().border_color(grid).bg(noshape_ui::role::surface_panel()).child(div().size_full().rounded(noshape_ui::swatch_paint_corner(noshape_ui::corner(3.))).bg(c)).when(c.a < 0.99, |d| {
                         d.child(
                             canvas(
                                 |_, _, _| {},
@@ -1234,14 +1228,14 @@ impl PartStudioView {
                         .flex_1()
                         .h_full()
                         .pl(noshape_ui::spaced(4.))
-                        .gap(noshape_ui::spaced(5.))
+                        .gap(noshape_ui::between(5.))
                         .border_r_1()
                         .border_b_1()
                         .border_color(grid)
                         .map(noshape_ui::swatch_cell)
                         .child(struck(div().w(noshape_ui::text_width(228.)).h(noshape_ui::md(27.)).flex().items_center().pl(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_subtle()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::swatch_count)).when(off, |d| d.opacity(noshape_ui::greyed(0.5))).child(selections(count)))
                         .child(
-                            div().w(noshape_ui::text_width(111.)).h(noshape_ui::md(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(noshape_ui::role::surface_panel()).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
+                            div().w(noshape_ui::text_width(111.)).h(noshape_ui::md(27.)).rounded(noshape_ui::corner(4.)).map(noshape_ui::swatch_bar).border_1().border_color(grid).bg(noshape_ui::role::surface_panel()).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(div().size_full().rounded(noshape_ui::swatch_paint_corner(px(noshape_ui::t().radius.control))).bg(c)).when(off, |d| {
                                 d.relative().child(
                                     canvas(
                                         |_, _, _| {},
@@ -1458,7 +1452,7 @@ impl PartStudioView {
             // Live (dom/panel-appearance.txt): the tab row has 4 px of top
             // padding under the title (tabs 111–137, rows from 147).
             .child(h_flex().w_full().mt(noshape_ui::spaced(-1.)).map(|d| noshape_ui::pane_flush(d, 5.)).map(noshape_ui::page_tabs).child(tab("ap-tab-parts", "Parts and surfaces", !sketches_tab, false, cx)).child(tab("ap-tab-sketches", "Sketches and curves", sketches_tab, true, cx)))
-            .when(empty.is_none(), |d| d.child(v_flex().pt(noshape_ui::spaced(10.)).children(rows)))
+            .when(empty.is_none(), |d| d.child(v_flex().pt(noshape_ui::spaced(10.)).map(noshape_ui::pane_list).children(rows)))
             .children(empty)
             .into_any_element()
     }

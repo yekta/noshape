@@ -115,7 +115,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
     let label = h_flex()
         .when(!noshape_ui::floating(), |d| d.items_end())
         .gap(noshape_ui::room(4.))
-        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
+        .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
     // Bootstrap row: col-3 | col-7 | col-1 of the 1000 px list, 20 px in.
     let (name_w, cols_w) = (240., 560.);
@@ -141,6 +141,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .child(div().map(|d| if noshape_ui::floating() { d.min_w(px(cols_w)) } else { d.w(px(cols_w)) }).overflow_hidden().child(columns_strip(t)))
         .child(
             Button::new("rt-template-edit")
+                .when(noshape_ui::floating(), |b| b.ml(px(noshape_ui::t().space.sm)))
                 // (By its text, as live's runner finds it: rel-revtable-template.)
                 .map(|d| crate::ui_script::mark(d, || "button:Edit".into()))
                 .primary()
@@ -249,17 +250,16 @@ impl Render for TemplateEditor {
                 .debug_selector(move || format!("rt-col-{i}"))
                 .cursor_move()
                 .child(column_box(c, caps).when(removable, |d| {
-                    let hover = noshape_ui::paint(noshape_ui::t().state.hover);
+                    let sign = crate::ui::glyph("close", 10., noshape_ui::role::text_primary());
                     d.child(
                         div()
                             .id(("rt-col-x", i))
                             .debug_selector(move || format!("rt-col-x-{i}"))
                             .map(|x| match noshape_ui::floating() {
-                                true => x.flex_none().flex().items_center().justify_center().size(px(noshape_ui::t().size.xs.height)).rounded(px(noshape_ui::t().size.xs.radius)).hover(move |d| d.bg(hover)),
-                                false => x.absolute().top(noshape_ui::spaced(2.)).right(noshape_ui::spaced(2.)).opacity(noshape_ui::muted(0.5)).hover(|d| d.opacity(noshape_ui::whole(0.3))),
+                                true => noshape_ui::end_button(x, noshape_ui::t().size.control - 2. * noshape_ui::t().size.border, noshape_ui::t().radius.control - noshape_ui::t().size.border, px(noshape_ui::t().space.sm), sign),
+                                false => x.absolute().top(noshape_ui::spaced(2.)).right(noshape_ui::spaced(2.)).opacity(noshape_ui::muted(0.5)).hover(|d| d.opacity(noshape_ui::whole(0.3))).child(sign),
                             })
                             .cursor_pointer()
-                            .child(crate::ui::glyph("close", 10., noshape_ui::role::text_primary()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if i < this.columns.len() {

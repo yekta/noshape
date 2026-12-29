@@ -433,6 +433,26 @@ fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+#[gpui::test]
+fn every_box_of_add_items_to_release_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_add_items_to_release_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, view, _) = dialog(cx, "add-items", Mode::Release, "R1");
+    let mut settings = crate::release_settings::release_settings();
+    settings.allow_other_documents = true;
+    crate::release_settings::set_release_settings(&settings);
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let doc = view.read_with(cx, |d, _| d.doc.clone());
+    cx.update_window(window, |_, w, cx| crate::release_dialog::open_add_items(doc, Vec::new(), |_, _, _| (), w, cx)).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    ruler.measure(cx, window, "Add items");
+    ruler.measure_sources(cx, window, "Add items", draw);
+    ruler.assert_on_scale();
+}
+
 /// v0.4.118: the Release name field's edge in Classic is #cccccc, lighter than a button's.
 #[gpui::test]
 fn the_new_look_keeps_classics_edge_on_release_name(cx: &mut TestAppContext) {

@@ -286,7 +286,7 @@ impl AssemblyView {
                 .mt(noshape_ui::spaced(5.))
                 .mb(px(0.))
                 .child(noshape_ui::measure_picks_name(empty).when(!noshape_ui::floating(), |d| d.h_auto()).when(empty && !noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(noshape_ui::text_line(13.33))).child(label.to_string()))
-                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).when(!noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(6.))).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_out))))
+                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).when(!noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(6.))).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_sign))))
         };
         let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
         let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).pr(noshape_ui::spaced(5.)).child(label)).child(value(v));
@@ -366,9 +366,9 @@ impl AssemblyView {
                 .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Area moment of inertia ({len_sym}⁴)"))));
             let m = section.as_ref().map(|s| s.moments);
             for (r, names) in [["Lxx", "Lxy"], ["Lyx", "Lyy"]].iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::spaced(8.));
+                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::between(8.));
                 for (k, n) in names.iter().enumerate() {
-                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
                 }
                 body = body.child(row);
             }
@@ -382,8 +382,8 @@ impl AssemblyView {
             state_fields.extend([("Lxx", 0, 0), ("Lxy", 0, 1), ("Lyx", 1, 0), ("Lyy", 1, 1)].map(|(l, r, k)| n(l, v(m.map(|m| m[r][k] / f4)))));
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
             body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
-                h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::spaced(8.)).child(
-                    h_flex().w(noshape_ui::text_width(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
+                h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::between(8.)).child(
+                    h_flex().w(noshape_ui::text_width(200.)).gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
         } else {
@@ -410,7 +410,7 @@ impl AssemblyView {
             body = body
                 .child({
                     let check: AnyElement = if top_level {
-                        crate::ui::os_checkbox("amass-override", "Override", override_on)
+                        noshape_ui::toggle_inline(crate::ui::os_checkbox("amass-override", "Override", override_on))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 let computed = this.ui.mass_job.as_ref().and_then(|j| j.value.as_ref()).and_then(|(m, _)| m.as_ref()).and_then(|m| m.props.mass);
                                 let (sym, factor) = mass_unit(&this.units(cx));
@@ -453,14 +453,14 @@ impl AssemblyView {
             let grid = [[i.x_axis.x, i.y_axis.x, i.z_axis.x], [i.x_axis.y, i.y_axis.y, i.z_axis.y], [i.x_axis.z, i.y_axis.z, i.z_axis.z]];
             let labels = [["Lxx", "Lxy", "Lxz"], ["Lyx", "Lyy", "Lyz"], ["Lzx", "Lzy", "Lzz"]];
             for (r, row_names) in labels.iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::spaced(8.));
+                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::between(8.));
                 for (k, n) in row_names.iter().enumerate() {
                     let text = match ib(r, k).filter(|_| have) {
                         Some(b) => format!("{} {}", iv(grid[r][k]), crate::quantity_field::plus_minus(b)),
                         None => iv(grid[r][k]),
                     };
                     state_fields.push(json!({ "label": n, "kind": "number", "text": text, "focused": false, "state": "ok" }));
-                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(text)));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(text)));
                 }
                 body = body.child(row);
             }
@@ -477,6 +477,7 @@ impl AssemblyView {
                 .occlude()
                 .child(crate::ui::panel_probe("asm-mass"))
                 .w(noshape_ui::length::panel_wide())
+                .when(noshape_ui::floating(), |d| d.min_h_0())
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
@@ -504,7 +505,8 @@ impl AssemblyView {
                         ),
                 )
                 // Live: two 22 px help rows, the ? in the lower one.
-                .child(body.pb(noshape_ui::spaced(4.)))
+                // In a small window the values scroll.
+                .child(body.pb(noshape_ui::spaced(4.)).id("amass-body").when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()))
                 .when(!noshape_ui::floating(), |d| d.child(div().h(noshape_ui::spaced(22.))))
                 .child(noshape_ui::help_foot(4., false).child(help))
                 .into_any_element(),
@@ -567,7 +569,7 @@ pub struct ZebraDialog {
 impl AssemblyView {
     /// Analysis tools › Zebra stripes… (as in the Part Studio: ✓ keeps the
     /// stripes on, ✕ / Esc turns them off).
-    fn open_zebra(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_zebra(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let settings = self.ui.zebra.unwrap_or_default();
         // Onshape's number field, as the Part Studio's (live "Input
         // behaviour outside feature dialogs", Zebra stripes › Stripe count):

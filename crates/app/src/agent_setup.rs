@@ -287,14 +287,14 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
         let choosing = s.phase == Phase::Choosing;
         let any = s.rows.iter().any(|r| r.on && r.check == Check::Offer);
         let none_found = scope != Scope::Cli && !s.checking() && s.rows.iter().filter(|r| matches!(r.what, What::Agent(_))).all(|r| r.check == Check::Unavailable);
-        let list = v_flex().joined().gap(noshape_ui::spaced(6.)).children(s.rows.iter().enumerate().map(|(i, r)| {
+        let list = v_flex().joined().gap(noshape_ui::between(6.)).children(s.rows.iter().enumerate().map(|(i, r)| {
             let toggles = choosing && r.check == Check::Offer;
             let shown_on = r.check == Check::Done || (r.on && r.check == Check::Offer);
             let setup = setup.clone();
             h_flex()
                 .id(("setup-row", i))
                 .min_h(noshape_ui::item_height(26.))
-                .gap(noshape_ui::spaced(8.))
+                .gap(noshape_ui::between(8.))
                 .when(toggles, |d| d.cursor_pointer())
                 .map(|d| if toggles { noshape_ui::page_check(d) } else { noshape_ui::page_check_off(d) })
                 .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))
@@ -323,7 +323,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                     .px(noshape_ui::modal_side(11.))
                     .pt(noshape_ui::spaced(4.))
                     .pb(noshape_ui::spaced(16.))
-                    .gap(noshape_ui::spaced(12.))
+                    .gap(noshape_ui::between(12.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .child(div().map(noshape_ui::bare_text).child(intro))

@@ -51,7 +51,7 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
             .child(
                 os::modal_body()
                     .map(noshape_ui::tab_leaves)
-                    .child(h_flex().map(noshape_ui::bare_text).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
+                    .child(h_flex().map(noshape_ui::bare_text).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
                     .child({
                         os::note_modal_input(Some("Enter a document description"), &desc_st.read(cx).value());
                         noshape_ui::page_input(Textarea::new(&desc_st).h(noshape_ui::text_line(96.)).text_size(noshape_ui::text_step(14.)), false)
@@ -366,6 +366,8 @@ impl Render for WorkspaceUnits {
         use noshape_units::{AngleUnit, LENGTH_UNITS_SHOWN, OTHER_UNITS, OTHER_UNITS_SHOWN};
         let pal = p();
         let d = self.draft;
+        // New's larger "Display decimals" ends inside its own field.
+        let (unit_w, decimals_w) = if noshape_ui::floating() { (200., 110.) } else { (210., 100.) };
         // Live: each quantity has its own Display decimals list (Length 6
         // options, Linear acceleration / Angle / Angular velocity 7, Mass and
         // Moment 8, the rest 9).
@@ -380,16 +382,16 @@ impl Render for WorkspaceUnits {
             if g == 0 {
                 let lu = LENGTH_UNITS_SHOWN.iter().position(|u| *u == d.length).unwrap_or(0);
                 let (dl, dc) = dec(d.length_precision, d.length.display_decimals());
-                let unit = self.select("Length default unit".into(), 210., LENGTH_UNITS_SHOWN.iter().map(|u| u.name().to_string()).collect(), lu, |p, i| p.length = LENGTH_UNITS_SHOWN[i], cx);
-                let decimals = self.select("Length display decimals".into(), 100., dl, dc, |p, i| p.length_precision = i as u8, cx);
+                let unit = self.select("Length default unit".into(), unit_w, LENGTH_UNITS_SHOWN.iter().map(|u| u.name().to_string()).collect(), lu, |p, i| p.length = LENGTH_UNITS_SHOWN[i], cx);
+                let decimals = self.select("Length display decimals".into(), decimals_w, dl, dc, |p, i| p.length_precision = i as u8, cx);
                 groups[0].push(self.row("wu-row-length", "Length default unit".into(), unit, decimals));
                 labels[0].push("Length default unit".into());
             }
             if g == 1 {
                 let au = AngleUnit::ALL.iter().position(|u| *u == d.angle).unwrap_or(0);
                 let (al, ac) = dec(d.angle_precision, 7);
-                let unit = self.select("Angle default unit".into(), 210., AngleUnit::ALL.iter().map(|u| u.name().to_string()).collect(), au, |p, i| p.angle = AngleUnit::ALL[i], cx);
-                let decimals = self.select("Angle display decimals".into(), 100., al, ac, |p, i| p.angle_precision = i as u8, cx);
+                let unit = self.select("Angle default unit".into(), unit_w, AngleUnit::ALL.iter().map(|u| u.name().to_string()).collect(), au, |p, i| p.angle = AngleUnit::ALL[i], cx);
+                let decimals = self.select("Angle display decimals".into(), decimals_w, al, ac, |p, i| p.angle_precision = i as u8, cx);
                 groups[1].push(self.row("wu-row-angle", "Angle default unit".into(), unit, decimals));
                 labels[1].push("Angle default unit".into());
             }
@@ -397,8 +399,8 @@ impl Render for WorkspaceUnits {
                 let (dl, dc) = dec(d.other[k].1, OTHER_DECIMALS[k]);
                 let shown = OTHER_UNITS_SHOWN[k];
                 let at = shown.iter().position(|&i| i == d.other[k].0).unwrap_or(0);
-                let unit = self.select(format!("{label} default unit"), 210., shown.iter().map(|&i| names[i as usize].to_string()).collect(), at, move |p, i| p.other[k].0 = shown[i], cx);
-                let decimals = self.select(format!("{label} display decimals"), 100., dl, dc, move |p, i| p.other[k].1 = i as u8, cx);
+                let unit = self.select(format!("{label} default unit"), unit_w, shown.iter().map(|&i| names[i as usize].to_string()).collect(), at, move |p, i| p.other[k].0 = shown[i], cx);
+                let decimals = self.select(format!("{label} display decimals"), decimals_w, dl, dc, move |p, i| p.other[k].1 = i as u8, cx);
                 let key: &'static str = ["wu-r0", "wu-r1", "wu-r2", "wu-r3", "wu-r4", "wu-r5", "wu-r6", "wu-r7", "wu-r8"][k];
                 groups[*group as usize].push(self.row(key, format!("{label} default unit"), unit, decimals));
                 labels[*group as usize].push(format!("{label} default unit"));
@@ -421,7 +423,7 @@ impl Render for WorkspaceUnits {
                     .when(noshape_ui::floating(), |d| d.flex_none())
                     .h(noshape_ui::item_height(32.))
                     .px(noshape_ui::spaced(noshape_ui::side_room(4.)))
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .cursor_pointer()
                     .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
                     .child(div().text_size(noshape_ui::name_size(16.)).text_color(pal.text).child(titles[g]))
@@ -744,7 +746,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                         .id(("mtd", k))
                         .h(noshape_ui::item_height(32.))
                         .px(noshape_ui::spaced(10.))
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .text_size(noshape_ui::text_step(14.))
                         .cursor_pointer()
                         .when(on, |d| d.bg(pal.accent_soft))
@@ -769,7 +771,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
             let s = state.borrow();
             (s.all_refs, s.details)
         };
-        let moved = v_flex().map(noshape_ui::bare_text).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
+        let moved = v_flex().map(noshape_ui::bare_text).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
         let references: Option<AnyElement> = if !ref_names.is_empty() {
             let n = ref_names.len();
             let line = if n == 1 { "1 referenced tab will be moved".to_string() } else { format!("{n} referenced tabs will be moved") };
@@ -778,11 +780,11 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                 v_flex()
                     .pt(noshape_ui::spaced(8.))
                     .joined()
-                    .gap(noshape_ui::spaced(2.))
+                    .gap(noshape_ui::between(2.))
                     .child(
                         h_flex()
                             .map(noshape_ui::bare_text)
-                            .gap(noshape_ui::spaced(6.))
+                            .gap(noshape_ui::between(6.))
                             .text_size(noshape_ui::text_step(13.))
                             .child(div().text_color(pal.text_muted).child(line))
                             .child(
@@ -808,7 +810,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                     .into_any_element(),
             )
         } else if used_elsewhere {
-            Some(os::info_box("One or more tabs being moved contain workspace references. All referenced tabs will be moved as part of this operation.").mt(noshape_ui::spaced(8.)).into_any_element())
+            Some(os::info_box("The tabs you are moving use other tabs of this workspace. Those tabs move with them.").mt(noshape_ui::spaced(8.)).into_any_element())
         } else {
             None
         };
@@ -816,7 +818,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
         os::modal(dialog, "Move to document", 460.)
             .child(
                 os::modal_body()
-                    .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(noshape_ui::page_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
+                    .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(noshape_ui::modal_source_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
                     .when(!other, |d| d.child(os::field_label("Document name")).child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(noshape_ui::text_step(14.))))
                     .when(other, |d| d.child(v_flex().id("mtd-rows").max_h(noshape_ui::text_line(300.)).overflow_y_scroll().children(rows)))
                     .child(moved)

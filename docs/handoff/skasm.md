@@ -1,32 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-29 03:15 (read first; it wins over everything below)
+## NEWEST, 12-29 06:05 (read first; it wins over everything below)
 
-**Landed: bb92f17ada = 9ecc0d7bec on main** (a saved slot over arcs gets today's constraints on opening); it ships only with 0057 (671e5bd984, agent/skasm-trim: bool's gate, then the lead's word; no library installed before).
+**Nothing of mine is in the land queue.** 0057 is on main (9f154c8f47), and so is core's Offset follow-up (0051aeb43e). Order of landing, each only after the lead says 0.4.122 is cut: land6, closed2, then the rest.
 
-**1. The bundle for 0.4.123, PARKED: agent/skasm-land6** (worktree skasm-next, 47 commits on core's Offset tip 48ff68903b, no conflict; it replaces agent/skasm-land5 acaa2b7ffc). Green on it: sketch 82 + 343, part-studio-ui 1540 (vibe2). The rest (scene, model-core, custom, model, kernel, clippy) was green on land5's base (land5.txt). **Queue only when the lead says 0.4.122 is cut AND 48ff68903b is on main**; then rebase on main, sketch + part-studio-ui tests and the slot replays again.
-- **Running, leave it:** /root/tmp/skasm/l6b.txt (vibe2, rb.sh in skasm-next: sweep_4_8 with its new expectation, then `cargo build -p noshape-cli`, ends with L6DONE). Earlier run of sweep_4_8 (sw48.txt) had the old expectation still; the value 6775.957392 fits the new one.
-- With that CLI (copy it here): `/root/tmp/skasm/slotd/slotdocs.py CLI` (slot replays) and `/root/tmp/skasm/bead13.py CLI DIR` (new, never run: our bead on live2's geometry; live: slot 1.1 refused, 1.2 refused, 1.3 builds 2898.641 mm3, 20 faces).
-- skasm-next has the probe (probe2.patch) uncommitted in crates/sketch/tests/slot_chains.rs: `git checkout` that file before any landing. No `*.tmp.*` in a commit.
+**1. agent/skasm-land6** (worktree skasm-next, 57f943b4bf, 45 commits, rebased 06:04 on main 7324e24272 without a conflict): the bundle for 0.4.123, PARKED. **Running: /root/tmp/skasm/l8.txt** (ymini: sketch, scene and part-studio-ui tests, the CLI's slot replays, clippy; ends with L7DONE). Was green on 6bfc11de5c. The tip before the rebase: agent/skasm-land6-main1229.
 
-**2. agent/skasm-closed2** (worktree skasm-perp, on land6; lands after the bundle as commits of its own; squash the WIPs):
-- One width for a closed path; a sized closed path stays (live2 hm1229-sk-closedstay t1 B: right), a free circle grows; the old form with two half widths only when sized; an unsized one, line picked first, scales its arcs with the width, and everything when the width is the sketch's only dimension (closedstay A, slotclosedw2). All green on ymini2, clippy 0 (closed.txt, 03:13), red with the holds out. closedstay t2 is queued at live2. Arc picked first: not coded (live: the outer outline's lower line stays, one take). A variable's new width on an unsized one goes through `slot_widths_options` or `dimension_edit_options`, not the scaling: not looked at.
-- **RED: a_distance_between_two_caps_slides_the_free_end** (ticket SLOT-CAP-DISTANCE-MOVES-RADIUS; `free_ends_slide`, `slot_corner_options` in slot_drag.rs, second held try in solver.rs `run_ext`): making the distance is right as live, but the width typed after it (1.6 to 1) still moves the lower arc (centre -2.3055 instead of -2.5301). **Running: /root/tmp/skasm/dbg2.txt** (vibe2, rb.sh in skasm-perp) prints both held tries and the constraints. Its prints lie uncommitted in skasm-perp: `git checkout crates` there before going on (dbg2.tmp.py puts them back).
-- Host scripts that take holds out leave a stale build: `touch -c crates/sketch/src/*.rs` before the next run (that was closed.txt's red at 02:22).
+**2. agent/skasm-closed2** (f00fb3f939, on the old land6), green: one width for a closed path, a distance between two caps. Rebase onto land6 before landing.
 
-**3. The level distance's scare is over:** my first probe drew the two arcs apart, so it made two slots. Drawn right, no width is refused and the caps stay on the path; what is left is the ticket in 2.
+**3. agent/skasm-after3** (worktree skasm-perp, 264bba58ec) = closed2 + agent/skasm-second2's nine commits + the mirrored profile's drag (d077d61608) + two fixes of 12-29:
+- 53a1b77b01: Trim in a line's middle put the far piece's Coincident in the cutter's tile row (live te150-trim-twice, te151-trim-again). The near piece's tile stays in the row: no picture of live's for a middle trim yet.
+- 264bba58ec: `debug` drew a point twice; five model tests count the default planes and the Origin as bodies.
+- **Running: /root/tmp/skasm/sc.txt** (ymini2: sketch, custom, scene, model, part-studio-ui, the 642 takes against base48 and c3new, clippy; ends with SCDONE). Before the two fixes: 466 of 642 takes match, main 442; only the two trim takes were worse.
+- **Running: /root/tmp/skasm/sb.txt** (ymini): only Infento 1dc32b's parity is left of it. The slow sheet metal, frame, custom feature and std tests are green.
+- Then: check by hand that each new test fails without its fix.
 
-**4. Drag test: answered to the lead** (no slowdown, only a loaded host: 88 / 115 ms now, 90 / 117 ms before; dt-now.txt, dt-before.txt). The test measures processor time, limits x 4 in test builds: **queued, e568a075** (the queue was held for a release, so it was queued without the clippy run). A failed landing comes first.
+**4. Looked at, no code:** ses-arcprofile s170 (see SKETCH-ARC-PROFILE-DRAG); feel-hook s240, ses-editlate/2/5 s61, edgecoin s213, edgemid2 s495 are limits of the take player, not faults.
 
-**5. SKETCH-SLOT-FREE-PATH-MOVES:** live's takes give no one rule yet (slotpick5 t1 = t2: upper arc first: the lower one moves, its inner side stays; lower first: nothing moves; the S and C of slotfree2 differ). Bead: live's answer is in its ticket (refused at 1.1 and 1.2, built at 1.3; ours builds 1.2 on purpose), t2 queued.
+**5. Waiting for live2:** pullsame t2, pullsame2 t2 and pullsame3 (SKETCH-PULL-POINT-OR-END) (its ticket is on agent/skasm-after3; so far: of several line ends in one place the first drawn is taken, a Point or a circle's centre against a line end has no rule yet), slotbreak3 t2, slotbreak5, closedstay t2, beadslot2 t2, slotwide2, slotpin2, tilerows t2, plumbcorner5.
 
-**6. spark:** none of my tickets are left. After the bundle lands: one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair (recs2.out ended with "no build": gpui_kit there lacks paint_behind_over).
+**6. On landing:** one line to qa (slots saved askew move their sides on opening on purpose; judge paths by the file); tick the tickets. After the bundle: one spark ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
-**7. On landing:** one line to qa (slots saved askew move their sides on opening on purpose; judge paths by the file); tick the tickets.
-
-**8. Clean up when done (exact names, look first):** vibe2 ~/agents/skasm-pr/{clip700 (private), p57, slotui} after 0057 has landed; ~/agents/skasm-occt57 and p57/BOPDS_DS.cxx.o are used by bool's tmp/bool/p57/build.sh. Here /root/tmp/skasm (1.3 GB; clipq/cli-slot goes when no comparison needs it), /root/keep/skasm-clip. ymini2 skasm-perp/dragtime-*.bin, skasm-next/p57out, skasm-keep/slotd. spark ~/agents/skasm/{slotui,recs}. Branches agent/skasm-land4, -land4-bak, -land5, -land6-old, -dragbefore, -probe-level after the bundle has landed. The clip is private: this machine or vibe2, 4 GB, one at a time.
-
-**After these:** pr.sh (s175, s185); SKETCH-PROFILE-FREE-ARC-PULL; SKETCH-POINT-PLUMB-WITH-CORNER after live2's plumbcorner5; agent/skasm-second (0765763820); 1a8fa4244f into a landing; tick SECOND-LENGTH-AFTER-ENTER, MIDDLE-BACK-EDGE, EDGE-BEHIND-EDGE from whole4-run.txt; Infento 1dc32b alone.
+**7. Clean up when done (exact names, look first):** vibe2 ~/agents/skasm-pr/{clip700 (private), p57, slotui}; ~/agents/skasm-occt57 (ask bool first). Here /root/tmp/skasm, /root/keep/skasm-clip. Branches agent/skasm-land4, -land4-bak, -land5, -land6-old, -land6-pre, -land6-main1229, -closed2-pre, -closed2-wip, -after3-pre, -dragbefore, -probe-level after the landings; agent/skasm-second after second2 has landed. The clip is private: this machine or vibe2 only, 4 GB, one at a time.
 
 ## 12-28 14:56 (where the section above differs, that one holds)
 

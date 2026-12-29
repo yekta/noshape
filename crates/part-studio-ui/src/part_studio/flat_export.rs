@@ -134,7 +134,7 @@ impl PartStudioView {
             let mut body = crate::os_ui::modal_body()
                 .track_focus(&body_focus)
                 .gap(px(0.))
-                .child(h_flex().gap(noshape_ui::spaced(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
+                .child(h_flex().gap(noshape_ui::between(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
                 // Live's runner names the File name by its label row, the rules link's text with it (s7).
                 .child(crate::ui_script::mark(div().relative().mt(noshape_ui::under_label(2.)).debug_selector(|| "fx-file".into()).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))), || "field:File name View export rules".into()))
                 .child(select("fx-format", "Format", strs(&FORMATS), s.dwg as usize, |s, i| {

@@ -518,7 +518,8 @@ impl DrawingEditor {
                                     .h(noshape_ui::md(30.))
                                     .px(noshape_ui::inset(4.))
                                     .joined()
-                                    .gap(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::between(6.))
+                                    .map(crate::drawing_chrome::check_line)
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-cut-angle").label("Cut angle").checked(angle_on).on_click(cx.listener(|this, v: &bool, window, cx| {
                                         if let Some(d) = &mut this.section_dlg {
                                             d.angle_on = *v;
@@ -578,7 +579,7 @@ impl DrawingEditor {
                             let ed = cx.entity();
                             let shown = if up_to { "Up to entity" } else { "Blind" };
                             e.child(
-                                crate::ui_script::mark(div().px(noshape_ui::spaced(6.)).py(noshape_ui::spaced(2.)), move || format!("dropdown:{shown}")).child(
+                                crate::ui_script::mark(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(2.)), move || format!("dropdown:{shown}")).child(
                                     Button::new("ds-end-type")
                                         .ghost()
                                         .w_full()
@@ -610,7 +611,7 @@ impl DrawingEditor {
                                 ),
                             )
                         })
-                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)))))
+                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)))))
                         .when(d.depth.is_some() && d.up_to, |e| {
                             // Live: the field reads "Depth of section cut", a pick a "Point" chip.
                             let label = if d.depth_ref.is_some() { "Point" } else { "Depth of section cut" };
@@ -619,7 +620,7 @@ impl DrawingEditor {
                                 div()
                                     .id("ds-upto-field")
                                     .tooltip(crate::ui::tooltip("Up to geometry"))
-                                    .mx(noshape_ui::spaced(6.))
+                                    .mx(noshape_ui::inset(6.))
                                     .my(noshape_ui::spaced(3.))
                                     .h(noshape_ui::md(26.))
                                     .px(noshape_ui::spaced(6.))
@@ -646,7 +647,8 @@ impl DrawingEditor {
                                     .h(noshape_ui::md(30.))
                                     .px(noshape_ui::inset(4.))
                                     .joined()
-                                    .gap(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::between(6.))
+                                    .map(crate::drawing_chrome::check_line)
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-offset").label("Offset").checked(d.offset.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_offset(*v, w, cx))))
                                     .when_some(d.offset.as_ref().map(|x| x.0.clone()), |e, st| {
                                         e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field))).child(
@@ -691,10 +693,10 @@ impl DrawingEditor {
                         .when(assembly && d.exclude_on, |e| {
                             let n = d.exclude.len();
                             let on = d.picking == 2;
-                            e.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts")).child(
+                            e.child(div().px(noshape_ui::inset(6.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts")).child(
                                 div()
                                     .id("ds-exclude")
-                                    .mx(noshape_ui::spaced(6.))
+                                    .mx(noshape_ui::inset(6.))
                                     .my(noshape_ui::spaced(3.))
                                     .h(noshape_ui::md(26.))
                                     .px(noshape_ui::spaced(6.))

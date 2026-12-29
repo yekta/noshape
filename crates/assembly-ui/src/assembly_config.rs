@@ -323,37 +323,12 @@ impl AssemblyView {
             .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx));
-        let link = |id: &'static str, t: &'static str| {
-            div()
-                .id(id)
-                .font_weight(noshape_ui::bold())
-                .text_color(noshape_ui::role::text_action())
-                .underline()
-                .cursor_pointer()
-                .child(t)
-                .on_click(|_, _, cx| noshape_app_core::help::open("Configurations", cx))
-        };
         v_flex()
             .items_center()
             .pt(noshape_ui::spaced(8.))
             .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
-            .child(
-                noshape_ui::empty_text(
-                    v_flex()
-                        .mt(px(noshape_ui::empty_gap(18.)))
-                        .items_center()
-                        // Live dom assembly-panel-configuration: 14 px #666 on 21 px
-                        // lines in a 400 px box (its line breaks).
-                        .text_size(noshape_ui::text_step(14.))
-                        .line_height(noshape_ui::text_line(21.))
-                        .text_color(noshape_ui::role::text_secondary()),
-                )
-                    .child("Add configurations to create multiple variants of an assembly")
-                    .child("using instance configurations, patterns, mates, mate connectors,")
-                    .child(h_flex().child("or suppression states.\u{a0}").child(link("acfg-help-1", "Learn more about assembly")))
-                    .child(link("acfg-help-2", "configurations.")),
-            )
+            .child(crate::ui::empty_words(18., (14., 21.), "Make variants of an assembly, with other parts, mates or patterns, or without some of them.", "Learn more about assembly configurations.", "Configurations"))
             .into_any_element()
     }
 
@@ -509,7 +484,7 @@ impl AssemblyView {
             .flex_none()
             .px(noshape_ui::spaced(6.))
             .joined()
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .bg(noshape_ui::role::surface_band())
             .border_t_1()
             .border_b_1()
@@ -519,9 +494,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))
-                    .w(noshape_ui::length::slot_xs())
-                    .cursor_pointer()
-                    .child(crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text)))
+                    .map(|d| noshape_ui::title_fold(d, noshape_ui::length::slot_xs(), noshape_ui::spaced(6.), crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.ui.cfg_folded.remove(&i1) {
                             this.ui.cfg_folded.insert(i1.clone());
@@ -538,7 +511,7 @@ impl AssemblyView {
                         .h(noshape_ui::item_height(23.))
                         .pl(noshape_ui::spaced(6.))
                         .pr(noshape_ui::spaced(10.))
-                        .gap(noshape_ui::spaced(2.))
+                        .gap(noshape_ui::between(2.))
                         .bg(if picking { pal.panel_active } else { pal.panel })
                         .border_1()
                         .border_color(grid)
@@ -1049,7 +1022,7 @@ impl AssemblyView {
                 .text_size(noshape_ui::text_step(13.33))
                 .font_weight(noshape_ui::medium())
                 .text_color(noshape_ui::role::accent_fill())
-                .map(noshape_ui::page_title)
+                .map(noshape_ui::pane_name)
                 .child("Configurations")
                 .into_any_element()
         } else {
@@ -1085,7 +1058,7 @@ impl AssemblyView {
             };
             let kinds = [("cfg-filter-list", "list"), ("cfg-filter-checkbox", "checkbox"), ("cfg-filter-variable", "configuration variable")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
-            let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(noshape_ui::spaced(6.)).map(noshape_ui::filter_line).px(noshape_ui::inset(4.)).when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., pal.text))).child(filter_el);
+            let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(noshape_ui::between(6.)).map(noshape_ui::filter_line).px(noshape_ui::inset(4.)).when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., pal.text))).child(filter_el);
             for (k, (icon, what)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(
@@ -1284,7 +1257,7 @@ impl AssemblyView {
             col = col.child(
                 h_flex()
                     .min_h(noshape_ui::md(28.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .child(div().flex_none().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
                     .child(div().flex_1().min_w_0().child(control)),
             );

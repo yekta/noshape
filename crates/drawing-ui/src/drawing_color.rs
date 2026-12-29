@@ -202,14 +202,14 @@ impl DrawingEditor {
                     cx.notify();
                 }))
         };
-        let mut body = v_flex().p(px(noshape_ui::side_room(10.))).gap(noshape_ui::spaced(8.));
+        let mut body = v_flex().p(px(noshape_ui::side_room(10.))).gap(noshape_ui::between(8.));
         if mixer {
             // Live 712: the saturation / value square and the hue strip.
             body = body.child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.color_dlg.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_color(c, window, cx), cx));
         } else {
-            let mut grid = v_flex().gap(noshape_ui::spaced(2.));
+            let mut grid = v_flex().gap(noshape_ui::between(2.));
             for (r, chunk) in palette().chunks(8).enumerate() {
-                let mut row = h_flex().gap(noshape_ui::spaced(2.));
+                let mut row = h_flex().gap(noshape_ui::between(2.));
                 for (i, c) in chunk.iter().enumerate() {
                     row = row.child(swatch(SharedString::from(format!("cd-pal-{r}-{i}")), *c, 22., cx));
                 }
@@ -221,7 +221,7 @@ impl DrawingEditor {
         body = body
             .child(
                 h_flex()
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(noshape_ui::role::border_strong()).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("Hex"))
                     .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.)).map(noshape_ui::kit_field)))
@@ -233,7 +233,7 @@ impl DrawingEditor {
                     .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[2]).xsmall().map(noshape_ui::kit_number))),
             );
         // Custom colors, "+" saves the current one.
-        let mut custom_row = h_flex().joined().gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(12.)).mr(noshape_ui::spaced(4.)).child("Custom colors"));
+        let mut custom_row = h_flex().joined().gap(noshape_ui::between(2.)).child(div().text_size(noshape_ui::text_step(12.)).mr(noshape_ui::spaced(4.)).child("Custom colors"));
         for (i, (c, kept)) in self.own_colors().into_iter().enumerate() {
             let own = swatch(SharedString::from(format!("cd-custom-{i}")), c, f32::from(noshape_ui::xs(18.)), cx).debug_selector(move || format!("cd-custom-{i}"));
             custom_row = custom_row.child(own_color_menu(own, kept, color, cx));

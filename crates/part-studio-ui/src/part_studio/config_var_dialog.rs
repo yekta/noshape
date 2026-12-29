@@ -226,6 +226,7 @@ impl PartStudioView {
                 .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
+                .when(noshape_ui::floating(), |d| d.flex_auto())
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let units = this.doc.read(cx).session.doc.settings.units;
@@ -249,7 +250,7 @@ impl PartStudioView {
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
@@ -338,6 +339,14 @@ impl PartStudioView {
                 .when(d.editing.is_none(), |c| c.child(row("vi-name", "Name", &d.name, name_missing.then_some(""))))
                 .child(kinds)
                 .when_some(checkbox, |c, on| {
+                    if noshape_ui::switches() {
+                        return c.child(div().px(noshape_ui::inset(5.)).child(crate::ui::os_checkbox("vi-checkbox-default", "Default", on).on_click(cx.listener(move |this, _: &gpui_kit::ClickEvent, _, cx| {
+                            if let Some(d) = &mut this.ui.var_input {
+                                d.checkbox = Some(!on);
+                            }
+                            cx.notify();
+                        }))));
+                    }
                     c.child(div().h(px(noshape_ui::setting_row(28.))).px(noshape_ui::inset(5.)).flex().items_center().child(gpui_kit::component::checkbox::Checkbox::new("vi-checkbox-default").label("Default").checked(on).on_click(cx.listener(|this, v: &bool, _, cx| {
                         if let Some(d) = &mut this.ui.var_input {
                             d.checkbox = Some(*v);

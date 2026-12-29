@@ -166,7 +166,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .mt(noshape_ui::spaced(3.))
-                                .gap(noshape_ui::spaced(4.))
+                                .gap(noshape_ui::between(4.))
                                 .child(
                                     div()
                                         .flex_1()
@@ -209,13 +209,13 @@ impl DrawingEditor {
                                     .mt(noshape_ui::spaced(2.))
                                     .h(noshape_ui::md(22.))
                                     .px(noshape_ui::spaced(6.))
-                                    .gap(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::between(6.))
                                     .text_size(noshape_ui::text_step(12.))
                                     .bg(noshape_ui::role::surface_picking())
                                     .map(noshape_ui::pane_pick)
                                     .mx(noshape_ui::inset(0.))
                                     .child("Edge")
-                                    .child(div().id("auxe-edge-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    .child(div().id("auxe-edge-x").cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         if let Some((_, d)) = &mut this.aux_edit {
                                             d.anchor = None;
                                         }
@@ -223,7 +223,7 @@ impl DrawingEditor {
                                     }))),
                             )
                         })
-                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::spaced(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some((_, d)) = &mut this.aux_edit {
                                 d.show_ref = *v;
                             }
@@ -312,7 +312,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .mt(noshape_ui::spaced(3.))
-                                .gap(noshape_ui::spaced(4.))
+                                .gap(noshape_ui::between(4.))
                                 .child(
                                     div()
                                         .flex_1()
@@ -356,14 +356,14 @@ impl DrawingEditor {
                                     .mt(noshape_ui::spaced(2.))
                                     .h(noshape_ui::sm(22.))
                                     .px(noshape_ui::spaced(6.))
-                                    .gap(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::between(6.))
                                     .text_size(noshape_ui::text_step(12.))
                                     .bg(noshape_ui::role::surface_picking())
                                     .map(noshape_ui::pane_pick)
                                     .mx(noshape_ui::inset(0.))
                                     .child("Edge")
                                     .child(
-                                        div().id("aux-edge-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                        div().id("aux-edge-x").cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                             this.tool = Tool::Auxiliary { parent: None };
                                             this.update_preview(cx);
                                             cx.notify();
@@ -371,7 +371,7 @@ impl DrawingEditor {
                                     ),
                             )
                         })
-                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::spaced(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.aux_dlg {
                                 d.show_ref = *v;
                             }

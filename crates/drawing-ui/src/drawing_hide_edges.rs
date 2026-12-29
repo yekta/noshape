@@ -99,7 +99,7 @@ impl DrawingEditor {
                         .child(div().id("he-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(true, cx))))
                         .child(div().id("he-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., pal.cancel))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(false, cx)))),
                 )
-                .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child("Select edges in a view to show/hide"))
+                .child(div().mx(noshape_ui::text_inset()).px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child("Select edges in a view to show/hide"))
                 .into_any_element(),
         )
     }

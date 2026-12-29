@@ -80,7 +80,7 @@ impl Render for MateFlyout {
                     .map(field_width)
                     .flex()
                     .items_center()
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .text_size(noshape_ui::text_step(13.))
                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
                     .child(
@@ -94,7 +94,7 @@ impl Render for MateFlyout {
                             .child(crate::ui::user_text(value.clone())),
                     )
                     .into_any_element(),
-                FlyRow::Check(t, on) => div().h(noshape_ui::item_height(ROW_H)).flex().items_center().gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(14.)).child(check(*on)).child(t.clone()).into_any_element(),
+                FlyRow::Check(t, on) => div().h(noshape_ui::item_height(ROW_H)).flex().items_center().gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(14.)).child(check(*on)).child(t.clone()).into_any_element(),
             }))
         });
         // A name-only tip (an instance row's) is as wide as its text (live2 13:05: "Part 1 <1>" 63 wide).

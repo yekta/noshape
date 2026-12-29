@@ -83,6 +83,7 @@ text in a field or a lit row all start at one line. The shared parts do this (`f
 screen never types it. Where a page already gives text and fills one start, it stays so.
 - **A row whose text can be clicked** (a switch, a check box with its words, a group's header) is an item: as wide as its card allows, 32 high, corner 8,
   its text 8 inside and its switch 6 from the right end. It lights up over that whole shape, and the whole shape takes the click. A disabled one stays dark.
+  In a panel with such rows every other name starts on the same line, 8 in, and a field beside its name ends where the switches do.
   A deliberate difference from Onshape (lead, 12-28), where only the box and its words take the click: our switch stands at the row's right
   end, and no space between the words and the switch may be dead. What lights up and what takes the click are always the same area. Classic
   keeps Onshape's.

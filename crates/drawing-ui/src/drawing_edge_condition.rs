@@ -169,7 +169,7 @@ impl DrawingEditor {
             let signs: Vec<(&'static str, bool, Set)> = EdgeSign::ALL.iter().map(|&x| (x.label(), x == s.rows[i].sign, std::rc::Rc::new(move |s: &mut EdgeConditionSpec| s.rows[i].sign = x) as Set)).collect();
             let off = s.rows[i].sign == EdgeSign::None;
             h_flex()
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), if noshape_ui::floating() { 76. } else { 60. }, signs))
                 .child(div().w(noshape_ui::text_width(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(noshape_ui::role::surface_well())).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
         };
@@ -205,14 +205,14 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(4.))
-                        .gap(noshape_ui::spaced(6.))
-                        .child(h_flex().gap(noshape_ui::spaced(4.)).child("Direction").child(dropdown("ec-direction", s.direction.label(), 103., directions)))
-                        .child(h_flex().gap(noshape_ui::spaced(4.)).child(div().w(noshape_ui::text_width(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::spaced(6.)).child(row(0)).child(row(1))))
+                        .gap(noshape_ui::between(6.))
+                        .child(h_flex().gap(noshape_ui::between(4.)).child("Direction").child(dropdown("ec-direction", s.direction.label(), 103., directions)))
+                        .child(h_flex().gap(noshape_ui::between(4.)).child(div().w(noshape_ui::text_width(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::between(6.)).child(row(0)).child(row(1))))
                         .child(
                             h_flex()
                                 .gap(noshape_ui::spaced(if noshape_ui::floating() { 4. } else { 30. }))
                                 .child(div().pl(noshape_ui::spaced(14.)).when(noshape_ui::floating(), |d| d.w(noshape_ui::text_width(90.))).child(crate::ui::glyph("drawing-edge-condition-preview", 56., ink)))
-                                .child(v_flex().gap(noshape_ui::spaced(12.)).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
+                                .child(v_flex().gap(noshape_ui::between(12.)).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
                         ),
                 )
                 .into_any_element(),

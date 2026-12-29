@@ -78,7 +78,7 @@ impl Pointer {
     pub(super) fn settle(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
         self.frames(cx, view);
-        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || self.vp.read(cx).hover_refresh_pending() || self.vp.read(cx).frame_behind()) && waiting(t) {
+        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || !self.vp.read(cx).hover_settled() || self.vp.read(cx).hover_refresh_pending() || self.vp.read(cx).frame_behind()) && waiting(t) {
             self.frames(cx, view);
         }
     }

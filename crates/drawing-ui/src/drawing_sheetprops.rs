@@ -234,7 +234,7 @@ impl DrawingEditor {
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
                 .h(px(noshape_ui::line_row(28.)))
-                .child(div().w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
                 .child(div().w(noshape_ui::md(26.)).ml(px(noshape_ui::padded_side(2., noshape_ui::t().space.xs))).flex_none().children(extra))
         };
@@ -357,15 +357,15 @@ impl DrawingEditor {
             let icon = |name: &str, cx: &App| div().flex_none().child(crate::assets::icon(name, 24., cx));
             let len_field = |input: &Entity<InputState>| div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()).into_any_element();
             let border = format.border;
-            let mut rows = vec![row("", h_flex().gap(noshape_ui::spaced(4.)).child(icon("sheet-width", cx)).child(len_field(&st.width)).child(icon("sheet-height", cx)).child(len_field(&st.height)).into_any_element(), None).into_any_element()];
+            let mut rows = vec![row("", h_flex().gap(noshape_ui::between(4.)).child(icon("sheet-width", cx)).child(len_field(&st.width)).child(icon("sheet-height", cx)).child(len_field(&st.height)).into_any_element(), None).into_any_element()];
             // Zones only with the border (live2 drw-sheet-properties-custom-zones s9: Include border off hides them).
             if border {
                 rows.push(row("Zones", dropdown("sp-zone-start", start_label.into(), start_items).into_any_element(), None).into_any_element());
-                rows.push(row("", h_flex().gap(noshape_ui::spaced(4.)).child(icon("zones-horizontal", cx)).child(div().flex_1().child(dropdown("sp-hzones", nx.to_string(), zone_items(false)))).child(icon("zones-vertical", cx)).child(div().flex_1().child(dropdown("sp-vzones", ny.to_string(), zone_items(true)))).into_any_element(), None).into_any_element());
+                rows.push(row("", h_flex().gap(noshape_ui::between(4.)).child(icon("zones-horizontal", cx)).child(div().flex_1().child(dropdown("sp-hzones", nx.to_string(), zone_items(false)))).child(icon("zones-vertical", cx)).child(div().flex_1().child(dropdown("sp-vzones", ny.to_string(), zone_items(true)))).into_any_element(), None).into_any_element());
             }
             rows.push(
                 div()
-                    .pl(noshape_ui::spaced(8.))
+                    .pl(noshape_ui::inset(8.))
                     .py(noshape_ui::spaced(6.))
                     .child(crate::drawing_chrome::DrCheckbox::new("sp-border").label("Include border").checked(border).on_click(cx.listener(move |this, on: &bool, _, cx| {
                         let on = *on;

@@ -211,7 +211,7 @@ impl DrawingEditor {
         let d = self.crop_dlg.as_ref()?;
         let pal = p();
         let (shape, pending) = (d.shape, d.pending.is_some());
-        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(2.));
+        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::between(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // As the Detail view dialog: 30 px buttons, the pressed one
             // `#cfdbe5` with a 1 px `#9aa5af` border.
@@ -303,7 +303,7 @@ impl DrawingEditor {
                 h_flex()
                     .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))
-                    .child(div().id("crop-profile-clear").px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("crop-profile-clear").px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.crop_dlg {
                             d.pending = None;
                             d.add_point = false;

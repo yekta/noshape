@@ -106,10 +106,10 @@ const SKETCH: &[(&str, &[Row])] = &[
     (
         "Construction lines",
         &[
-            Row::Num(Num { key: "d1", label: "First dash", get: |g| g.construction[0], set: |g, v| g.construction[0] = v, min: 1.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Controls the length of the first dash in the construction line stipple pattern." }),
-            Row::Num(Num { key: "g1", label: "First gap", get: |g| g.construction[1], set: |g, v| g.construction[1] = v, min: 0.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Controls the length of the first gap in the construction line stipple pattern." }),
-            Row::Num(Num { key: "d2", label: "Second dash", get: |g| g.construction[2], set: |g, v| g.construction[2] = v, min: 1.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Controls the length of the second dash in the construction line stipple pattern." }),
-            Row::Num(Num { key: "g2", label: "Second gap", get: |g| g.construction[3], set: |g, v| g.construction[3] = v, min: 0.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Controls the length of the second gap in the construction line stipple pattern." }),
+            Row::Num(Num { key: "d1", label: "First dash", get: |g| g.construction[0], set: |g, v| g.construction[0] = v, min: 1.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Length of the first dash in construction lines." }),
+            Row::Num(Num { key: "g1", label: "First gap", get: |g| g.construction[1], set: |g, v| g.construction[1] = v, min: 0.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Length of the first gap in construction lines." }),
+            Row::Num(Num { key: "d2", label: "Second dash", get: |g| g.construction[2], set: |g, v| g.construction[2] = v, min: 1.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Length of the second dash in construction lines." }),
+            Row::Num(Num { key: "g2", label: "Second gap", get: |g| g.construction[3], set: |g, v| g.construction[3] = v, min: 0.0, max: 50.0, unit: "px", scale: 1.0, slider: false, hint: "Length of the second gap in construction lines." }),
         ],
     ),
 ];
@@ -268,9 +268,9 @@ impl GraphicsPrefsDialog {
                             .min_h(noshape_ui::item_height(30.))
                             .pl(noshape_ui::spaced(5.))
                             .pr(noshape_ui::spaced(4.))
-                            .gap(noshape_ui::spaced(6.))
+                            .gap(noshape_ui::between(6.))
                             .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
-                            .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).text_align(TextAlign::Right))))
+                            .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right)))))
                             .child(Self::info(n.hint)),
                     )
                     .when(n.slider, |d| d.child(self.slider(n, cx)))
@@ -283,7 +283,7 @@ impl GraphicsPrefsDialog {
                     .min_h(noshape_ui::lg(38.))
                     .pl(noshape_ui::spaced(5.))
                     .pr(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     // Long labels wrap (live: "Section interference / color").
                     .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
                     .child(div().flex_1())
@@ -292,7 +292,7 @@ impl GraphicsPrefsDialog {
                             .id(SharedString::from(format!("gp-swatch-{key}")))
                             .w(if noshape_ui::floating() { noshape_ui::text_width(95.) } else { noshape_ui::length::label_md() })
                             .h(noshape_ui::item_height(28.))
-                            .rounded(noshape_ui::corner(4.))
+                            .rounded(noshape_ui::field_corner(4.))
                             .border_1()
                             .border_color(noshape_ui::role::border_control())
                             .bg(rgb(hex))
@@ -346,15 +346,15 @@ impl GraphicsPrefsDialog {
                 .mx(noshape_ui::spaced(8.))
                 .mb(noshape_ui::spaced(6.))
                 .p(noshape_ui::spaced(6.))
-                .gap(noshape_ui::spaced(6.))
+                .gap(noshape_ui::between(6.))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(pal.border)
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::page_popover)
                 .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(c.label))
-                .child(div().flex().flex_wrap().gap(noshape_ui::spaced(4.)).children(swatches))
-                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
+                .child(div().flex().flex_wrap().gap(noshape_ui::between(4.)).children(swatches))
+                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
                 .into_any_element(),
         )
     }
@@ -374,7 +374,7 @@ impl Render for GraphicsPrefsDialog {
                 h_flex()
                     .id(SharedString::from(format!("gp-group-{name}")))
                     .h(noshape_ui::item_height(32.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .cursor_pointer()
                     .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary()))))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name))
@@ -464,7 +464,7 @@ impl Render for GraphicsPrefsDialog {
                     .flex_none()
                     .px(noshape_ui::spaced(6.))
                     .map(noshape_ui::popup_bar)
-                    .gap(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::between(8.))
                     .justify_center()
                     .child(
                         div()

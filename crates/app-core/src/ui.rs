@@ -1079,7 +1079,7 @@ pub fn undo_redo_actions(state: (bool, bool), cx: &App) -> AnyElement {
     };
     h_flex()
         .flex_none()
-        .gap(noshape_ui::spaced(2.))
+        .gap(noshape_ui::between(2.))
         .child(button("undo", "undo", "Undo (cmd+z/ctrl+z)", can_undo, Box::new(crate::actions::Undo), cx))
         .child(button("redo", "redo", "Redo (ctrl+y/shift+cmd+z)", can_redo, Box::new(crate::actions::Redo), cx))
         .into_any_element()
@@ -1097,7 +1097,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
     h_flex()
         .flex_none()
         .joined()
-        .gap(noshape_ui::spaced(2.))
+        .gap(noshape_ui::between(2.))
         .child(with_tooltip(
             "tt-undo",
             undo_tip,
@@ -1424,7 +1424,7 @@ pub fn finder_help(highlight: Stateful<Div>) -> Div {
     h_flex()
         .h(noshape_ui::md(34.))
         .px(noshape_ui::spaced(5.))
-        .gap(noshape_ui::spaced(2.))
+        .gap(noshape_ui::between(2.))
         .bg(noshape_ui::role::surface_well())
         .map(noshape_ui::finder_foot)
         .text_size(noshape_ui::text_step(12.))
@@ -1499,6 +1499,28 @@ pub fn empty_art(name: &str, classic: impl IntoElement) -> AnyElement {
     empty_sign(name, noshape_ui::t().empty.panel_art, classic)
 }
 
+/// What an empty panel is for, and under it `link` to the help page `page`. Classic's text is `size` high on lines of
+/// `line`, with the link on the next one.
+pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link: &'static str, page: &'static str) -> Div {
+    let text = v_flex()
+        .mt(px(noshape_ui::empty_gap(gap)))
+        .w(noshape_ui::text_width(400.))
+        .items_center()
+        .text_size(noshape_ui::text_step(size))
+        .line_height(noshape_ui::text_line(if noshape_ui::floating() { 21. } else { line }))
+        .text_color(noshape_ui::role::text_secondary());
+    let more = div()
+        .id(link)
+        .when(noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(4.)))
+        .font_weight(noshape_ui::bold())
+        .text_color(noshape_ui::role::text_action())
+        .underline()
+        .cursor_pointer()
+        .child(link)
+        .on_click(move |_, _, cx| crate::help::open(page, cx));
+    noshape_ui::empty_text(text).child(div().text_center().child(words)).child(more)
+}
+
 /// [`empty_art`] from a small icon instead of a picture.
 pub fn empty_icon(name: &str, classic: impl IntoElement) -> AnyElement {
     empty_sign(name, noshape_ui::t().empty.art_size, classic)
@@ -1547,7 +1569,7 @@ pub enum AlertKind {
 /// An alert box (top-center toasts), without positioning (§4.9).
 pub fn alert(kind: AlertKind) -> Div {
     let (fill, outline, text) = alert_colors(kind);
-    h_flex().gap(noshape_ui::spaced(7.)).px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(text)
+    h_flex().gap(noshape_ui::between(7.)).px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(text)
 }
 
 /// A button on a side rail: full width x 31 px, 20 px icon (§3.3, §3.6).

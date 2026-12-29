@@ -749,12 +749,12 @@ Fields one types in, the code editor and scroll bars, as the widget library draw
 | `typing.line-number` | Over its number. | `border.subtle` |  |
 | `typing.thumb` | The handle of a scroll bar. | `icon.secondary` |  |
 | `typing.thumb-hover` | The same under the pointer. | `icon.quiet` |  |
-| `typing.comment` | A comment in FeatureScript. | `#4c886b` | `#cccccc` |
-| `typing.operator` | Its operators and brackets. | `#687687` | `#cda869` |
-| `typing.string` | Its texts in quotes. | `#036a07` | `#8f9d6a` |
-| `typing.digits` | Its numbers. | `#0000cd` | `#cf6a4c` |
-| `typing.keyword` | Its own words. | `#0000ff` | `#cda869` |
-| `typing.variable` | Its variables. | `#318495` | `#7587a6` |
+| `typing.comment` | A comment in FeatureScript. | `grey.600` | `grey.400` |
+| `typing.operator` | Its operators and brackets. | `grey.700` | `grey.300` |
+| `typing.string` | Its texts in quotes. | `green.600` | `green.200` |
+| `typing.digits` | Its numbers. | `amber.800` | `amber.200` |
+| `typing.keyword` | Its own words. | `purple.600` |  |
+| `typing.variable` | Its variables. | `blue.600` | `blue.200` |
 | `typing.bracket` | The frame round a bracket and the one that closes it. | `border.control` |  |
 | `typing.blank` | A place to fill in a snippet. | `accent.soft` |  |
 | `typing.blank-line` | The frame round it. | `accent.outline` |  |

@@ -923,9 +923,9 @@ impl DrawingEditor {
         let ink = noshape_ui::role::text_primary();
         let field_ink = noshape_ui::role::text_label();
         let line = noshape_ui::role::border_divider();
-        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
+        let label = |w: f32, t: &'static str| div().ml(noshape_ui::text_inset()).w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
-        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(noshape_ui::length::field_lg()).flex_none().mt(noshape_ui::spaced(1.)), || format!("field:{t}")).child(body)).into_any_element();
+        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(noshape_ui::line_row(26.))).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).map(noshape_ui::named_row).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
         let value = |s: String| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
@@ -938,7 +938,7 @@ impl DrawingEditor {
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
             let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(noshape_ui::md(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(noshape_ui::role::drawing_focus()) } else { b };
-            let b = noshape_ui::input_box(b);
+            let b = noshape_ui::input_box(b.when(noshape_ui::floating(), |b| b.pl(noshape_ui::field_side(0.))));
             if !enabled {
                 return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }
@@ -971,7 +971,7 @@ impl DrawingEditor {
         let area_field = |input: &Entity<TextareaState>| noshape_ui::tab_leaves(div()).min_h(noshape_ui::text_line(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
         // Reference block.
         let reference = h_flex()
-            .gap(noshape_ui::spaced(3.))
+            .gap(noshape_ui::between(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
             .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
                 if let Some(tab) = source_tab {
@@ -1119,7 +1119,7 @@ impl DrawingEditor {
         }
         let scale_menu = {
             let view = view.clone();
-            Button::new("vp-scale-dd").ghost().xsmall().w(noshape_ui::length::slot_sm()).h(noshape_ui::md(24.)).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
+            Button::new("vp-scale-dd").ghost().xsmall().w(noshape_ui::length::slot_sm()).h(noshape_ui::sm(24.)).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs))).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
                 for (label, checked, f) in &scale_items {
                     let (v, f) = (view.clone(), f.clone());
                     menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| {
@@ -1141,7 +1141,7 @@ impl DrawingEditor {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);
             div()
-                .pl(noshape_ui::spaced(5.))
+                .pl(noshape_ui::inset(5.))
                 .py(noshape_ui::spaced(4.))
                 .child(crate::drawing_chrome::DrCheckbox::new(id).label(t).checked(on).disabled(locked).on_click(cx.listener(move |this, on: &bool, _, cx| {
                     if let Some(p) = &mut this.view_props {
@@ -1163,19 +1163,22 @@ impl DrawingEditor {
         let can_rotate = self.view_rotation_editable(props);
         let rev = props.rot_reverse;
         let rotation = h_flex()
-            .gap(noshape_ui::spaced(6.))
-            .child(crate::ui_script::mark(div().w(noshape_ui::length::field_lg()).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
+            .when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
+            .gap(noshape_ui::between(6.))
+            .child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
                     .id("vp-rot-reverse")
                     .tooltip(crate::ui::tooltip("Opposite direction"))
-                    .size(noshape_ui::item_height(26.))
+                    .size(noshape_ui::item_height(if noshape_ui::floating() { 28. } else { 26. }))
+                    .flex_none()
                     .flex()
                     .items_center()
                     .justify_center()
                     .border_1()
                     .border_color(noshape_ui::role::border_frame())
                     .map(|d| noshape_ui::pane_push(d, can_rotate && !rev))
+                    .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                     .when(rev, |d| d.bg(noshape_ui::role::drawing_turned()))
                     .when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5)))
                     .child(crate::assets::icon("rotation-reverse", 20., cx))
@@ -1189,7 +1192,7 @@ impl DrawingEditor {
                     }),
             )
             .into_any_element();
-        rows.push(h_flex().items_start().min_h(noshape_ui::item_height(28.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
+        rows.push(h_flex().items_start().min_h(px(noshape_ui::line_row(28.))).child(label(136., "Rotation angle")).child(rotation).into_any_element());
         let tangent_items = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom]
             .into_iter()
             .map(|m| {
@@ -1237,7 +1240,7 @@ impl DrawingEditor {
             // Live (dom asb-d-view-properties): "Threshold" and its tooltip.
             // (Its unit beside it, as Insert view's: live2 drw-view-properties-simplification-absolute s4 "Threshold", "in".)
             let unit = crate::drawing_insert::simplification_text(eff, self.drawing.units_mm).split_once(' ').map(|(_, u)| u.to_string()).unwrap_or_default();
-            rows.push(row("Threshold", h_flex().id("vp-simp-threshold").gap(noshape_ui::spaced(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(field(&props.simp_value))).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element()));
+            rows.push(row("Threshold", h_flex().id("vp-simp-threshold").gap(noshape_ui::between(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(field(&props.simp_value))).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element()));
         }
         // The panel's texts as live's recorder reads them (dom asbv-view-properties-right-projected: labels and each
         // list's options).
@@ -1388,44 +1391,43 @@ impl DrawingEditor {
         if parent_cut_row {
             rows.push(check("vp-parent-cut", "Apply parent view section cut", props.parent_cut, |p, on| p.parent_cut = on, cx));
         }
-        Some(
-            v_flex()
-                .id("dr-view-props")
-                // Esc with a field focused closes it too, the view no longer selected (live2
-                // drw-view-properties-esc-cancels-name).
-                .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
-                    if e.keystroke.key == "escape" {
-                        cx.stop_propagation();
+        let fields = self.view_only_fields(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows), cx);
+        let card = v_flex()
+            .id("dr-view-props")
+            // Esc with a field focused closes it too, the view no longer selected (live2
+            // drw-view-properties-esc-cancels-name).
+            .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
+                if e.keystroke.key == "escape" {
+                    cx.stop_propagation();
+                    this.drop_view_props(cx);
+                    this.selection.clear();
+                    this.redraw(cx);
+                }
+            }))
+            .absolute()
+            .top(px(DIALOG_TOP))
+            .left(px(0.))
+            .bg(pal.dialog_bg)
+            .map(|d| noshape_ui::drawing_room(d, 295., 3.))
+            .map(noshape_ui::drawing_card)
+            .text_color(ink)
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
+                    .child(noshape_ui::drawing_title("View properties"))
+                    .child(div().id("vp-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_view_props(cx))))
+                    .child(div().id("vp-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        // ✕ leaves nothing selected, an Enter's scale undone (live viewprops-scale-enter-1123).
                         this.drop_view_props(cx);
                         this.selection.clear();
                         this.redraw(cx);
-                    }
-                }))
-                .absolute()
-                .top(px(DIALOG_TOP))
-                // Beside the Sheets panel when it is open (it opened under it).
-                .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, 295., 3.))
-                .map(noshape_ui::drawing_card)
-                .text_color(ink)
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
-                        .child(noshape_ui::drawing_title("View properties"))
-                        .child(div().id("vp-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_view_props(cx))))
-                        .child(div().id("vp-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            // ✕ leaves nothing selected, an Enter's scale undone (live viewprops-scale-enter-1123).
-                            this.drop_view_props(cx);
-                            this.selection.clear();
-                            this.redraw(cx);
-                        }))),
-                )
-                .child(self.view_only_fields(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows), cx))
-                .into_any_element(),
-        )
+                    }))),
+            )
+            .child(if noshape_ui::floating() { div().id("view-props-fields").min_h_0().overflow_y_scroll().child(fields).into_any_element() } else { fields.into_any_element() });
+        // Beside the Sheets panel when it is open (it opened under it).
+        Some(noshape_ui::picker_held(card, px(self.dialog_left())).into_any_element())
     }
 }
 

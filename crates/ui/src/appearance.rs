@@ -73,8 +73,8 @@ pub fn appearance_field(cell: Div, focused: bool) -> Div {
     match t().field.style {
         FieldStyle::Underlined => cell.h(px(27.)).border_b_1().border_color(line),
         FieldStyle::Filled => {
-            let step = &t().size.sm;
-            cell.h(px(step.height)).rounded(px(step.radius)).border_1().border_color(line).bg(paint(t().surface.control))
+            let step = &t().size.md;
+            cell.relative().h(px(step.height)).rounded(px(step.radius)).border_1().border_color(line).bg(paint(t().surface.control))
         }
     }
 }
@@ -97,29 +97,49 @@ pub fn appearance_foot() -> Div {
     foot.justify_end()
 }
 
-/// The row of the chosen colour, a gap below the swatches.
-pub fn appearance_colour_row(row: Div) -> Div {
-    if floating() { row.mt(px(4.)) } else { row }
+/// The chosen colour before its slider, `width` by `height` in Classic.
+pub fn appearance_chosen(width: Pixels, height: Pixels) -> Div {
+    let frame = div().bg(appearance_frame());
+    if !floating() {
+        return frame.w(width).h(height).rounded(appearance_corner());
+    }
+    let step = &t().size.md;
+    frame.size(px(step.height)).rounded(px(step.radius))
 }
 
-/// The row of the colour's code, from the swatches' left edge to their right one.
+/// The corners of the colour that fills [`appearance_chosen`].
+pub fn appearance_chosen_corner() -> Pixels {
+    if floating() { px(t().size.md.radius) } else { appearance_corner() }
+}
+
+/// The row of the chosen colour, a gap below the swatches.
+pub fn appearance_colour_row(row: Div) -> Div {
+    if floating() { row.mt(px(4.)).px(px(5.)) } else { row }
+}
+
+/// The row of the colour's code, a gap below the chosen colour: its fields share the dialog's width.
 pub fn appearance_code_row(row: Div) -> Div {
-    if floating() { row.pl(px(3.)) } else { row }
+    if floating() { row.mt(px(4.)).px(px(5.)).justify_between() } else { row }
 }
 
 /// After each field of [`appearance_code_row`] and the A slider's.
 pub fn appearance_field_gap() -> Pixels {
-    px(if floating() { 3. } else { 4. })
+    px(if floating() { 0. } else { 4. })
 }
 
 /// The code's own field in [`appearance_code_row`].
 pub fn appearance_code_width(own: f32) -> f32 {
-    if floating() { 66. } else { own }
+    if floating() { 72. } else { own }
 }
 
 /// The opacity's field, wide enough for "1.00" and its room.
 pub fn appearance_alpha_width(own: f32) -> f32 {
-    if floating() { 40. } else { own }
+    if floating() { 50. } else { own }
+}
+
+/// The field of one of the three colours, wide enough for "255" and its room.
+pub fn appearance_channel_width(own: f32) -> f32 {
+    if floating() { 43. } else { own }
 }
 
 /// A field with its name before it: Classic's hang from the row's top, else both stand on its middle.
@@ -127,19 +147,26 @@ pub fn appearance_pair(row: Div) -> Div {
     if floating() { row.items_center() } else { row.items_start() }
 }
 
-/// The name in an [`appearance_pair`].
-pub fn appearance_field_name() -> Div {
-    let name = div().w(px(12.)).flex_none().pl(px(2.));
-    appearance_label(if floating() { name } else { name.pt(px(6.)).h(px(21.)) })
+/// An [`appearance_pair`]: the name before its field, or in it where fields are filled.
+pub fn appearance_named(row: Div, name: &'static str, field: Div) -> Div {
+    let row = appearance_pair(row);
+    if !floating() {
+        return row.child(appearance_label(div().w(px(12.)).flex_none().pl(px(2.)).pt(px(6.)).h(px(21.)).child(name))).child(field);
+    }
+    let sign = div().absolute().left(px(t().space.sm - t().size.border)).top_0().bottom_0().flex().items_center();
+    row.child(field.child(appearance_label(sign.child(name))))
 }
+
+/// How far in a value begins behind its name in the field.
+const NAMED: f32 = 19.;
 
 /// The text typed into [`appearance_field`].
 pub fn appearance_input<E: Styled>(input: E) -> E {
-    let height = match t().field.style {
-        FieldStyle::Underlined => 26.,
-        FieldStyle::Filled => t().size.sm.height - 2. * t().size.border,
+    let (height, left) = match t().field.style {
+        FieldStyle::Underlined => (26., 3.),
+        FieldStyle::Filled => (t().size.md.height - 2. * t().size.border, NAMED),
     };
-    input.h(px(height)).text_size(px(a().text)).text_color(paint(a().ink)).pl(px(3.)).pr(px(2.))
+    input.h(px(height)).text_size(px(a().text)).text_color(paint(a().ink)).pl(px(left)).pr(px(2.))
 }
 
 /// What a field or a group of colours is called.
@@ -165,7 +192,8 @@ pub fn appearance_knob<E: Styled>(knob: E) -> E {
 /// The button that keeps a colour.
 pub fn appearance_add() -> Div {
     let ink = appearance_add_ink();
-    div().size(px(19.)).flex().items_center().justify_center().rounded(px(a().swatch_radius)).border_1().border_color(ink).text_size(px(14.)).text_color(ink)
+    let (side, radius) = if floating() { (t().size.xs.height, t().size.xs.radius) } else { (19., a().swatch_radius) };
+    div().size(px(side)).flex().items_center().justify_center().rounded(px(radius)).border_1().border_color(ink).text_size(px(14.)).text_color(ink)
 }
 
 /// The "+" of [`appearance_add`].
@@ -193,7 +221,17 @@ pub fn swatch_cell<E: Styled>(cell: E) -> E {
         return cell;
     }
     let t = t();
-    cell.h_full().border(px(0.)).bg(gpui_kit::transparent_black()).px(px(t.space.sm)).py(px(t.space.xs)).text_size(px(t.font.size.body)).font_weight(gpui_kit::FontWeight::NORMAL)
+    cell.flex().items_center().h_full().border(px(0.)).bg(gpui_kit::transparent_black()).px(px(t.space.sm)).py(px(t.space.xs)).text_size(px(t.font.size.body)).font_weight(gpui_kit::FontWeight::NORMAL)
+}
+
+/// The colour in a [`swatch_cell`]: an xs box in the middle of the row.
+pub fn swatch_bar(bar: Div) -> Div {
+    if floating() { bar.h(px(t().size.xs.height)).rounded(px(t().size.xs.radius)) } else { bar }
+}
+
+/// How round the paint inside a [`swatch_bar`] is.
+pub fn swatch_paint_corner(own: Pixels) -> Pixels {
+    if floating() { px(t().size.xs.radius - t().size.border) } else { own }
 }
 
 /// How many faces a [`swatch_row`] colours.

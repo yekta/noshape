@@ -490,7 +490,7 @@ impl DrawingEditor {
                 }))
                 .into_any_element()
         }));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.)).child(div().w(noshape_ui::text_width(72.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(72.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         type Act = std::rc::Rc<dyn Fn(&mut DatumDlg)>;
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {
@@ -510,7 +510,7 @@ impl DrawingEditor {
             // tooltip, the field has none.
             let empty = d.label_text.is_empty();
             body = body.child(
-                h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(
+                h_flex().h(noshape_ui::md(30.)).mb(px(noshape_ui::row_gap(0.))).px(noshape_ui::spaced(8.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(
                     div()
                         .id("dt-label")
                         .debug_selector(|| "dt-label".into())
@@ -544,13 +544,14 @@ impl DrawingEditor {
                         .h(noshape_ui::item_height(30.))
                         .px(noshape_ui::spaced(8.))
                         .joined()
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
+                        .map(|e| if d.area == 2 { e } else { crate::drawing_chrome::check_line(e) })
                         .when(d.area == 2, |e| e.child(div().text_size(noshape_ui::text_step(12.)).child("Area size:")))
                         .when(d.area != 2, |e| {
-                            e.child(crate::drawing_chrome::DrCheckbox::new("dt-size").label("Area size:").checked(area_size).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(crate::drawing_chrome::field_check(crate::drawing_chrome::DrCheckbox::new("dt-size").label("Area size:").checked(area_size).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 let v = *v;
                                 this.edit_datum(|d| d.area_size = v, cx)
-                            })))
+                            }))))
                         })
                         .when(area_size && sized, |e| e.child(div().text_size(noshape_ui::text_step(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.)))))
                         .when(area_size && d.area == 3, |e| e.child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.)))))
@@ -601,11 +602,11 @@ impl DrawingEditor {
                         .mt(noshape_ui::spaced(3.))
                         .h(noshape_ui::md(26.))
                         .joined()
-                        .gap(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::between(4.))
                         .cursor_pointer()
                         .child(crate::ui::caret(open))
                         .child(div().flex_1().text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(name.clone())))
-                        .child(div().id(("dt-row-x", k)).tooltip(crate::ui::tooltip(format!("Delete {name}"))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(("dt-row-x", k)).tooltip(crate::ui::tooltip(format!("Delete {name}"))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.edit_datum(
                                 |d| {
                                     if k < d.rows.len() {
@@ -691,7 +692,7 @@ impl DrawingEditor {
                     };
                     // An emptied Label is red; the header's tooltip says why (live2 drw-datum-target-panel-tips s24-25).
                     let empty = r.label.read(cx).value().trim().is_empty();
-                    let label_row = h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { noshape_ui::role::drawing_invalid_line() } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))));
+                    let label_row = h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { noshape_ui::role::drawing_invalid_line() } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))));
                     // A Custom area's row is its Label only: no origin, no
                     // positions (live 1699 (e)).
                     if matches!(r.ann.kind, AnnotationKind::DatumTarget { area: DatumTargetArea::Custom, .. }) {
@@ -708,7 +709,7 @@ impl DrawingEditor {
                                     .relative()
                                     // Its chip's × clears it (live2 drw-datum-target-hide-dim).
                                     .when(opts.origin.is_some(), |d| {
-                                        d.child(div().id(("dt-origin-x", k)).absolute().right(noshape_ui::spaced(4.)).bottom(noshape_ui::spaced(3.)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                        d.child(div().id(("dt-origin-x", k)).absolute().right(noshape_ui::spaced(4.)).bottom(noshape_ui::spaced(3.)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             cx.stop_propagation();
                                             if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                                 let o = r.ann.target.get_or_insert_with(Default::default);
@@ -731,7 +732,7 @@ impl DrawingEditor {
                             // Flip and Rotate (live 1699).
                             .when(!opts.angular, |e| {
                                 e
-                                .child(h_flex().pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(1.)).joined().gap(noshape_ui::spaced(4.)).child(crate::ui::caret(true)).child(div().text_size(noshape_ui::text_step(12.)).child("X position")))
+                                .child(h_flex().pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(1.)).joined().gap(noshape_ui::between(4.)).child(crate::ui::caret(true)).child(div().text_size(noshape_ui::text_step(12.)).child("X position")))
                                 .when(opts.x_dir.is_none() || !r.dir_y, |e| {
                                     e.child(field_box(("dt-xdir", k), "X direction", opts.x_dir.filter(|_| !r.dir_y).map(|_| "Edge".to_string()), d.picking_dir == Some((k, false))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                         if let Some(d) = &mut this.datum_dlg {
@@ -741,8 +742,8 @@ impl DrawingEditor {
                                         cx.notify();
                                     })))
                                 })
-                                .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
-                                .child(h_flex().pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(1.)).gap(noshape_ui::spaced(4.)).child(crate::ui::caret(true)).child(div().text_size(noshape_ui::text_step(12.)).child("Y position")))
+                                .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
+                                .child(h_flex().pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(1.)).gap(noshape_ui::between(4.)).child(crate::ui::caret(true)).child(div().text_size(noshape_ui::text_step(12.)).child("Y position")))
                                 // Setting one direction hides the other (live 1699, as
                                 // the hole table's).
                                 .when(opts.x_dir.is_none() || r.dir_y, |e| {
@@ -754,7 +755,7 @@ impl DrawingEditor {
                                         cx.notify();
                                     })))
                                 })
-                                .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
+                                .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
                                 .child(h_flex().pt(noshape_ui::spaced(2.)).child(flip(("dt-flipx", k), "X", opts.flip_x, true, cx)).child(flip(("dt-flipy", k), "Y", opts.flip_y, false, cx)))
                             })
                             .when(opts.angular, |e| {
@@ -783,7 +784,7 @@ impl DrawingEditor {
                                     )
                                 };
                                 e.when(invalid, |e| e.child(div().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::drawing_invalid_text()).child("Invalid origin selected. Angle datum target origin must be an arc or circle center.")))
-                                    .child(h_flex().mt(noshape_ui::spaced(5.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
+                                    .child(h_flex().mt(noshape_ui::spaced(5.)).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
                                     .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).child(crate::drawing_chrome::DrCheckbox::new(("dt-radial", k)).label("Radial lines").checked(opts.radial_lines).on_click(cx.listener(move |this, v: &bool, _, cx| {
                                         let v = *v;
                                         if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
@@ -798,7 +799,7 @@ impl DrawingEditor {
                                         }
                                         cx.notify();
                                     })))
-                                    .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Angle:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
+                                    .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Angle:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
                                     // An underlined field (emptied: a grey 1, no error; its DOM's "This field cannot be empty" is never
                                     // shown, live drw-datum-empty-field s22-23) and its Opposite direction button
                                     // (FlipInstancesDirection), on with an origin and two or more instances (a34-1699 10 / 14).
@@ -807,7 +808,7 @@ impl DrawingEditor {
                                         h_flex()
                                             .mt(noshape_ui::spaced(2.))
                                             .h(noshape_ui::md(26.))
-                                            .gap(noshape_ui::spaced(6.))
+                                            .gap(noshape_ui::between(6.))
                                             .child(div().text_size(noshape_ui::text_step(12.)).child("Instance count:"))
                                             .child(
                                                 div()
@@ -849,7 +850,7 @@ impl DrawingEditor {
                                         // Live panel-lists s21: the buttons' centres 30 px apart.
                                         h_flex()
                                             .pt(noshape_ui::spaced(2.))
-                                            .gap(noshape_ui::spaced(5.))
+                                            .gap(noshape_ui::between(5.))
                                             .child(toggle(("dt-aflip", k), "Flip", opts.angle_flip, cx, Box::new(move |this, _, cx| {
                                                 if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                                     let o = r.ann.target.get_or_insert_with(Default::default);
@@ -882,7 +883,7 @@ impl DrawingEditor {
                     .rounded(noshape_ui::corner(2.))
                     .border_1()
                     .border_color(noshape_ui::role::border_pane_active())
-                    .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(8.)).border_0())
+                    .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(8.)).mt(noshape_ui::spaced(4.)).border_0())
                     .child(list)
                     .map(|e| if noshape_ui::floating() { e.vertical_scrollbar(&d.scroll) } else { e.when(overflow, |e| e.child(gpui_kit::component::menu::native_scrollbar(&d.scroll, cx))) })
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {

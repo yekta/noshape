@@ -115,6 +115,11 @@ fn confirm(doc: Entity<DocModel>, tab: TabId, lib: MaterialLibrary, window: &mut
     });
 }
 
+/// The room at the sides of the page's boxes and cells: one and the same in the new look, `own` in Classic.
+fn room(own: f32) -> Pixels {
+    noshape_ui::spaced(if noshape_ui::floating() { 12. } else { own })
+}
+
 /// A cell of Update's table. The new look starts the first column under the title and shares the dialog's width out.
 fn preview_cell(cell: Div) -> Div {
     let least = noshape_ui::text_width(110.);
@@ -136,14 +141,14 @@ impl Render for MaterialLibraryView {
             }
         }
         let doc = self.doc.clone();
-        let bullet = |t: AnyElement| h_flex().items_start().gap(noshape_ui::spaced(8.)).child("•").child(t);
+        let bullet = |t: AnyElement| h_flex().items_start().gap(noshape_ui::between(8.)).child("•").child(t);
         let link = |id: &'static str, t: &'static str| div().id(id).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child(t);
         // Live's recorder reads the box as the page's message (doc-plus-create-material-library).
         let info = v_flex()
             .map(|d| noshape_app_core::ui_script::mark_message(d, || INFO_TEXT.into()))
-            .px(noshape_ui::spaced(14.))
+            .px(room(14.))
             .pt(noshape_ui::spaced(12.))
-            .pb(noshape_ui::spaced(14.))
+            .pb(room(14.))
             .rounded(px(noshape_ui::t().radius.control))
             .bg(pal.info_fill)
             .border_1()
@@ -152,9 +157,9 @@ impl Render for MaterialLibraryView {
             .text_color(pal.info_text)
             .map(noshape_ui::note_box)
             .joined()
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .child("To edit this material library:")
-            .child(v_flex().pl(noshape_ui::spaced(12.)).child(bullet(div().child("Right click on the tab and click Export to download a CSV file, or download a sample.").into_any_element())).child(bullet(div().child("Edit the CSV file to add new or remove materials, then save your changes.").into_any_element())).child(bullet(div().child("Right click on this tab and click Update, then choose your saved CSV file.").into_any_element())).child(bullet(
+            .child(v_flex().pl(noshape_ui::spaced(12.)).child(bullet(div().child("Right-click the tab and choose Export to get a CSV file, or download a sample.").into_any_element())).child(bullet(div().child("Add, change or remove materials in the file, then save it.").into_any_element())).child(bullet(div().child("Right-click the tab again, choose Update and pick your file.").into_any_element())).child(bullet(
                 h_flex()
                     .child(link("ml-version", "Create a version").on_click(move |_, window, cx| crate::history_panel::open_create_version_in(doc.clone(), window, cx)))
                     .child("\u{a0}of this document to make this material library available for use.")
@@ -179,7 +184,7 @@ impl Render for MaterialLibraryView {
             }
         }));
         let th = |w: Option<f32>| {
-            let d = h_flex().h(noshape_ui::lg(38.)).px(noshape_ui::spaced(10.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text);
+            let d = h_flex().h(noshape_ui::lg(38.)).px(room(10.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text);
             match w {
                 Some(w) => d.w(px(w)).flex_none(),
                 None => d.flex_1(),
@@ -207,10 +212,10 @@ impl Render for MaterialLibraryView {
                         cx.notify();
                     })),
             )
-            .child(th(Some(170.)).border_r_0().gap(noshape_ui::spaced(8.)).child(div().flex_1().child("Density")).child(unit_cell));
+            .child(th(Some(170.)).border_r_0().gap(noshape_ui::between(8.)).child(div().flex_1().child("Density")).child(unit_cell));
         let rows = mats.iter().enumerate().map(|(i, m)| {
             let td = |w: Option<f32>, t: String| {
-                let d = div().h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).truncate().child(t);
+                let d = div().h(noshape_ui::item_height(34.)).px(room(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).truncate().child(t);
                 match w {
                     Some(w) => d.w(px(w)).flex_none(),
                     None => d.flex_1().min_w_0(),
@@ -230,13 +235,12 @@ impl Render for MaterialLibraryView {
             .map(noshape_ui::page_frame)
             .child(
                 h_flex()
-                    .h(noshape_ui::item_height(36.))
-                    .px(noshape_ui::spaced(6.))
+                    .h(noshape_ui::lg(36.))
+                    .px(room(6.))
                     .bg(noshape_ui::role::surface_band())
                     .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_control())))
-                    .when(noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(10.)))
                     .child(div().flex_1().text_size(noshape_ui::text_step(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(div().w(noshape_ui::text_width(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)), false))),
+                    .child(div().w(noshape_ui::text_width(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(if noshape_ui::floating() { 32. } else { 26. })).text_size(noshape_ui::text_step(14.)), false))),
             )
             .child(header)
             .children(rows);
@@ -246,10 +250,10 @@ impl Render for MaterialLibraryView {
             .track_focus(&self.focus)
             .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
             .overflow_y_scroll()
-            .child(v_flex().w(noshape_ui::text_width(660.)).mx_auto().pt(noshape_ui::spaced(48.)).pb(noshape_ui::spaced(40.)).gap(noshape_ui::spaced(14.)).child(info).child(table));
+            .child(v_flex().w(noshape_ui::text_width(660.)).mx_auto().pt(noshape_ui::spaced(48.)).pb(noshape_ui::spaced(40.)).gap(room(14.)).child(info).child(table));
         noshape_ui::file_sheet(page.into_any_element())
     }
 }
 
 /// The info box's text as live's recorder reads it (its bullets, links and button in a line).
-const INFO_TEXT: &str = "To edit this material library: Right click on the tab and click Export to download a CSV file, or download a sample. Edit the CSV file to add new or remove materials, then save your changes. Right click on this tab and click Update, then choose your saved CSV file. Create a version of this document to make this material library available for use. Learn more about custom materials Download sample";
+const INFO_TEXT: &str = "To edit this material library: Right-click the tab and choose Export to get a CSV file, or download a sample. Add, change or remove materials in the file, then save it. Right-click the tab again, choose Update and pick your file. Create a version of this document to make this material library available for use. Learn more about custom materials Download sample";

@@ -60,7 +60,7 @@ fn icon_button(id: &'static str, icon: &'static str, pressed: bool, cx: &App) ->
     let pal = p();
     div()
         .id(id)
-        .size(noshape_ui::item_height(26.))
+        .size(noshape_ui::md(26.))
         .flex_none()
         .flex()
         .items_center()
@@ -110,7 +110,7 @@ impl PartStudioView {
                 .group("dtol-chip")
                 .h(noshape_ui::md(26.))
                 .pl(noshape_ui::spaced(4.))
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .rounded(px(noshape_ui::t().radius.small))
@@ -132,7 +132,7 @@ impl PartStudioView {
                         // Live: the × shows on hover only.
                         .invisible()
                         .group_hover("dtol-chip", |d| d.visible())
-                        .map(noshape_ui::take_out)
+                        .map(|d| noshape_ui::take_out(d, px(0.)))
                         .tooltip(crate::ui::tooltip("Remove"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
@@ -144,7 +144,7 @@ impl PartStudioView {
                 .w(noshape_ui::text_width(199.))
                 .h(noshape_ui::md(26.))
                 .pl(noshape_ui::spaced(4.))
-                .gap(noshape_ui::spaced(4.))
+                .gap(noshape_ui::between(4.))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .rounded(px(noshape_ui::t().radius.small))
@@ -156,12 +156,13 @@ impl PartStudioView {
                 .child(crate::assets::icon("insp-default-tol", 18., cx))
                 .child("Select default tolerances…"),
         }
+        .map(|d| crate::ui_script::mark(d, || "button:Select default tolerances".into()))
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_default_tolerances_picker(cx)));
-        h_flex().gap(noshape_ui::spaced(10.)).child(isolate).child(field)
+        h_flex().gap(noshape_ui::between(10.)).child(isolate).child(field)
     }
 
     /// Live 599: opening the picker already applies ISO 2768-c.
-    fn open_default_tolerances_picker(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn open_default_tolerances_picker(&mut self, cx: &mut Context<Self>) {
         self.ui.insp.picker = true;
         self.ui.insp.picker_tab = 2;
         if self.applied_default_tolerances(cx).is_none() {
@@ -196,7 +197,7 @@ impl PartStudioView {
             .flex()
             .items_center()
             .joined()
-            .gap(noshape_ui::spaced(4.))
+            .gap(noshape_ui::between(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(if types_open { pal.accent } else { noshape_ui::role::border_swatch() })
@@ -259,8 +260,8 @@ impl PartStudioView {
         }));
         let reset = div()
             .id("insp-reset-filters")
-            .size(noshape_ui::sm(26.))
-            .rounded(noshape_ui::sm_corner(0.))
+            .size(noshape_ui::md(26.))
+            .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
             .flex()
             .items_center()
             .justify_center()
@@ -275,7 +276,7 @@ impl PartStudioView {
                 v.types.clear();
                 cx.notify();
             }));
-        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
+        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::between(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
     }
 
     /// "▾ Default tolerances" (live 599): each group's title and sizes
@@ -316,6 +317,9 @@ impl PartStudioView {
         if !self.ui.insp.picker {
             return None;
         }
+        if noshape_ui::floating() {
+            return Some(self.tolerances_card(cx));
+        }
         let pal = p();
         let tab = self.ui.insp.picker_tab;
         let applied = self.applied_default_tolerances(cx).unwrap_or_default();
@@ -348,7 +352,7 @@ impl PartStudioView {
                 .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::side_room(10.)))
                 .joined()
-                .gap(noshape_ui::spaced(8.))
+                .gap(noshape_ui::between(8.))
                 .text_size(noshape_ui::text_step(11.))
                 .text_color(pal.text)
                 .child(label)
@@ -375,21 +379,7 @@ impl PartStudioView {
                                 for o in options {
                                     let v = v.clone();
                                     m = m.item(crate::os_menu::OsMenuItem::new(o).checked(o == value).on_click(move |_, _, cx| {
-                                        // A grade, or a Type: Precision applies at once, ISO 2768-1 its
-                                        // default grade (live: changing a select applies it).
-                                        let standard = match o {
-                                            ann::ISO_2768_1 => Some(ann::DEFAULT_TOLERANCE_CLASS),
-                                            o if o == ann::PRECISION_STANDARD || ann::DEFAULT_TOLERANCES.contains(&o) => Some(o),
-                                            _ => None,
-                                        };
-                                        if let Some(sd) = standard {
-                                            v.update(cx, |this, cx| {
-                                                if this.applied_default_tolerances(cx).as_deref().is_some_and(|a| a == sd || (o == ann::ISO_2768_1 && a != ann::PRECISION_STANDARD)) {
-                                                    return;
-                                                }
-                                                this.set_default_tolerances(Some(sd.into()), cx)
-                                            });
-                                        }
+                                        v.update(cx, |this, cx| this.pick_default_tolerances(o, cx));
                                     }));
                                 }
                                 m.native_select(f32::from(b.size.width))
@@ -466,5 +456,85 @@ impl PartStudioView {
                 )
                 .into_any_element(),
         )
+    }
+
+    /// A grade, or a Type: Precision applies at once, ISO 2768-1 its default grade (live: changing a select applies it).
+    fn pick_default_tolerances(&mut self, picked: &str, cx: &mut Context<Self>) {
+        let standard = match picked {
+            ann::ISO_2768_1 => ann::DEFAULT_TOLERANCE_CLASS,
+            grade if grade == ann::PRECISION_STANDARD || ann::DEFAULT_TOLERANCES.contains(&grade) => grade,
+            _ => return,
+        };
+        let applied = self.applied_default_tolerances(cx);
+        if applied.is_some_and(|a| a == standard || (picked == ann::ISO_2768_1 && a != ann::PRECISION_STANDARD)) {
+            return;
+        }
+        self.set_default_tolerances(Some(standard.into()), cx);
+    }
+
+    /// The picker as a card of the new look.
+    fn tolerances_card(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let open = self.ui.insp.picker_tab;
+        let applied = self.applied_default_tolerances(cx).unwrap_or_default();
+        let precision = applied == ann::PRECISION_STANDARD;
+        let side = noshape_ui::side_room(0.);
+        let tab = |i: u8, id: &'static str, lines: [&'static str; 2], cx: &mut Context<Self>| {
+            let cell = noshape_ui::pane_tab(v_flex().id(id).cursor_pointer().text_size(noshape_ui::text_step(12.)), open == i);
+            noshape_ui::tall_tab(cell).children(lines).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                this.ui.insp.picker_tab = i;
+                cx.notify();
+            }))
+        };
+        let tabs = noshape_ui::kind_tabs(h_flex(), 46.)
+            .child(tab(0, "dtol-tab-0", ["Current", "document"], cx))
+            .child(tab(1, "dtol-tab-1", ["Other", "documents"], cx))
+            .child(tab(2, "dtol-tab-2", ["Default", "tolerances"], cx));
+        let select = |id: &'static str, label: &'static str, value: &str, options: &'static [&'static str], cx: &mut Context<Self>| {
+            let view = cx.entity();
+            let current = options.iter().position(|o| *o == value).unwrap_or(0);
+            let field = crate::os_ui::select_field(id, options.iter().map(|o| o.to_string()).collect(), current, move |i, _, cx| {
+                view.update(cx, |this, cx| this.pick_default_tolerances(options[i], cx));
+            });
+            crate::os_ui::config_row(label, field)
+        };
+        let search = noshape_ui::search_box(div())
+            .w_full()
+            .child(noshape_ui::tree_sign(div()).child(crate::assets::icon("search", noshape_ui::t().size.icon_small, cx)))
+            .child(div().flex_1().min_w_0().truncate().text_color(noshape_ui::role::text_hint()).child("Search by name, folder, or configuration"));
+        let mut body = v_flex().px(px(side)).pt(noshape_ui::line_room(0.)).gap(px(noshape_ui::row_gap(0.))).child(search);
+        if open == 2 {
+            body = body.child(select("dtol-library", "Library", "Onshape default tolerances", &["Onshape default tolerances"], cx));
+            body = if precision {
+                body.child(select("dtol-type", "Default tolerances", ann::PRECISION_STANDARD, &ann::TOLERANCE_TYPES, cx))
+            } else {
+                body.child(select("dtol-type", "Type", ann::ISO_2768_1, &ann::TOLERANCE_TYPES, cx))
+                    .child(select("dtol-class", "Default tolerances", &applied, &ann::DEFAULT_TOLERANCES, cx))
+            };
+            body = body.child(h_flex().justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)));
+        }
+        let close = |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
+            this.ui.insp.picker = false;
+            cx.notify();
+        };
+        v_flex()
+            .id("dtol-picker")
+            .occlude()
+            .absolute()
+            .map(noshape_ui::beside_pane)
+            .w(noshape_ui::length::pane())
+            .h(noshape_ui::form_height(500.))
+            .max_h_full()
+            .map(noshape_ui::form_edge)
+            .bg(noshape_ui::form_fill())
+            .text_color(noshape_ui::role::text_primary())
+            .child(
+                noshape_ui::form_header()
+                    .child(div().flex_1().child("Select default tolerances"))
+                    .child(div().id("dtol-close").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(close))),
+            )
+            .child(tabs.flex_none())
+            .child(div().id("dtol-body").flex_1().min_h_0().overflow_y_scroll().child(body))
+            .child(h_flex().flex_none().p(px(side)).justify_end().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(close))))
+            .into_any_element()
     }
 }

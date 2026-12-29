@@ -67,7 +67,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .child(
                         h_flex()
                             .h(noshape_ui::text_line(75.))
-                            .gap(noshape_ui::spaced(14.))
+                            .gap(noshape_ui::between(14.))
                             .child(crate::assets::icon("noshape-logo", 64., cx))
                             .child(div().text_size(noshape_ui::text_step(44.)).line_height(noshape_ui::text_line(52.)).text_color(noshape_ui::role::modal_about_name()).child("Noshape")),
                     )

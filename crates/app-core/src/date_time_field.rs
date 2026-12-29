@@ -242,7 +242,7 @@ impl DateTimeField {
                 cx.notify();
             }))
         };
-        let mut grid = v_flex().gap(noshape_ui::spaced(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(noshape_ui::length::slot_lg()).text_center().text_color(pal.text_muted).child(d))));
+        let mut grid = v_flex().gap(noshape_ui::between(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(noshape_ui::length::slot_lg()).text_center().text_color(pal.text_muted).child(d))));
         let chosen = match self.s.seg {
             [Some(m), Some(d), Some(y), ..] => NaiveDate::from_ymd_opt(y as i32, m, d),
             _ => None,
@@ -276,7 +276,7 @@ impl DateTimeField {
             .id("dtf-calendar")
             .occlude()
             .p(noshape_ui::spaced(8.))
-            .gap(noshape_ui::spaced(6.))
+            .gap(noshape_ui::between(6.))
             .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(noshape_ui::role::border_control())
@@ -358,9 +358,8 @@ impl Render for DateTimeField {
             .child(
                 div()
                     .id("dtf-calendar-button")
-                    .map(|d| if noshape_ui::floating() { noshape_ui::quiet_icon(d).flex_none().mr(noshape_ui::toggle_gap(0.)) } else { d.pr(noshape_ui::spaced(6.)) })
+                    .map(|d| noshape_ui::field_end(d, 6., crate::assets::icon("calendar", 16., cx)))
                     .cursor_pointer()
-                    .child(crate::assets::icon("calendar", 16., cx))
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                         let today = chrono::Local::now().date_naive();

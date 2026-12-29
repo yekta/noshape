@@ -627,7 +627,7 @@ impl DrawingEditor {
         let tol_items: Vec<(String, bool, Act)> = tol_list.iter().map(|&l| (l.to_string(), tol == l, std::rc::Rc::new(move |d: &mut PaletteDlg| d.tol = l) as Act)).collect();
         let symbols = {
             let ed = ed.clone();
-            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
+            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
                 for s in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
@@ -673,7 +673,7 @@ impl DrawingEditor {
                 .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(gpui_kit::px(0.)))
                 .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
-                .child(h_flex().gap(noshape_ui::spaced(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong())))
+                .child(h_flex().gap(noshape_ui::between(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong())))
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                     // Esc closes the list and the palette together (live2 drw-dimension-palette-esc-twice).
                     let shut = ed.clone();
@@ -867,7 +867,7 @@ impl DrawingEditor {
                 h_flex()
                     .h(noshape_ui::md(34.))
                     .pl(noshape_ui::spaced(70.))
-                    .gap(noshape_ui::spaced(2.))
+                    .gap(noshape_ui::between(2.))
                     .bg(noshape_ui::head_fill(noshape_ui::role::surface_group()))
                     .child(bracket("["))
                     .child(
@@ -900,7 +900,7 @@ impl DrawingEditor {
             let dual = v_flex().items_center().line_height(noshape_ui::text_line(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(noshape_ui::picture_text(8.)).text_color(ink).child("x.xx")).into_any_element();
             toggles = toggles.child(icon_toggle("dp-insp", oval, "Inspection dimension", fmt.inspection_frame, |d| d.cur.format.inspection_frame = !d.cur.format.inspection_frame, cx)).child(crate::ui_script::mark(div().id("dp-dual-tip"), || "dropdown:Dual dimension".into()).tooltip(crate::ui::tooltip("Dual dimension")).child(pbutton("dp-dual", dual, 45., dual_items, false)));
             hole_override = Some(
-                div().pl(noshape_ui::spaced(8.)).child(crate::drawing_chrome::DrCheckbox::new("dp-override").label("Override precision/tolerance").checked(opts.override_tol).tooltip("Click to override the precision and tolerance from the hole feature").on_click(cx.listener(|this, v: &bool, _, cx| {
+                div().pl(noshape_ui::spaced(8.)).child(crate::drawing_chrome::DrCheckbox::new("dp-override").inline().label("Override precision/tolerance").checked(opts.override_tol).tooltip("Click to override the precision and tolerance from the hole feature").on_click(cx.listener(|this, v: &bool, _, cx| {
                     let v = *v;
                     this.edit_palette(|d| d.cur.hole.get_or_insert_with(Default::default).override_tol = v, cx)
                 })))
@@ -911,7 +911,7 @@ impl DrawingEditor {
             // inspection dimension (30 each), [XX] x.xx ▾ dual 45; plus the
             // radius / diameter toggle on radial dimensions.
             let blue = noshape_ui::role::text_rounding();
-            let reset = h_flex().gap(noshape_ui::spaced(1.)).child(div().text_size(noshape_ui::picture_text(9.)).text_color(blue).child("←")).child(div().text_size(noshape_ui::text_step(13.)).text_color(ink).child("X")).child(div().text_size(noshape_ui::picture_text(9.)).text_color(blue).child("→")).into_any_element();
+            let reset = h_flex().gap(noshape_ui::between(1.)).child(div().text_size(noshape_ui::picture_text(9.)).text_color(blue).child("←")).child(div().text_size(noshape_ui::text_step(13.)).text_color(ink).child("X")).child(div().text_size(noshape_ui::picture_text(9.)).text_color(blue).child("→")).into_any_element();
             let parens = h_flex().text_size(noshape_ui::text_step(13.)).child(div().text_color(blue).child("(")).child(div().text_color(ink).child("XX")).child(div().text_color(blue).child(")")).into_any_element();
             // (Greyed under a Basic tolerance, live hm1222-paltol.)
             let (rule, word) = if d.tol == "Basic" { (noshape_ui::role::text_hint(), noshape_ui::role::text_hint()) } else { (blue, ink) };

@@ -298,7 +298,7 @@ pub fn variable() -> FeatureType {
         ParamSpec::query("initEntities", "Entities", QueryFilter::ANY_FACE | QueryFilter::ANY_EDGE | QueryFilter::VERTEX | QueryFilter::BODY | QueryFilter::MATE_CONNECTOR).hints(Hints::ALWAYS_HIDDEN),
         ParamSpec::enum_("mode", "Mode", MODES).hints(Hints::HORIZONTAL_ENUM),
         ParamSpec::enum_("variableType", "Variable type", KINDS).hints(Hints::HORIZONTAL_ENUM | Hints::UNCONFIGURABLE).visible(assigned),
-        ParamSpec::enum_("measurementMode", "Measurement", MEASURE).describe("Select distance to measure the linear distance between two entities./nSelect length to measure the total length of the selected entities.").hints(Hints::HORIZONTAL_ENUM).visible(|v| v.is("mode", "MEASURED")),
+        ParamSpec::enum_("measurementMode", "Measurement", MEASURE).describe("Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.").hints(Hints::HORIZONTAL_ENUM).visible(|v| v.is("mode", "MEASURED")),
         ParamSpec::text("name", "Name", "").hints(Hints::UNCONFIGURABLE | Hints::INITIAL_FOCUS),
         ParamSpec::num("lengthValue", "Value", zero).hints(Hints::INITIAL_FOCUS_ON_EDIT).visible(move |v| assigned(v) && v.is("variableType", "LENGTH")),
         ParamSpec::num("angleValue", "Value", NumSpec::angle(0.0, -100_000.0, 100_000.0)).hints(Hints::INITIAL_FOCUS_ON_EDIT).visible(move |v| assigned(v) && v.is("variableType", "ANGLE")),

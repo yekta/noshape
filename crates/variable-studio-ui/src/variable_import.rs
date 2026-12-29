@@ -71,7 +71,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let newer = noshape_ui::floating();
         let typed = |label: &'static str, st: &Entity<InputState>| os::param_row(label, os::input_h(Input::new(st).appearance(false).px(noshape_ui::typed_side(3.)), 24.));
         let under = |row: AnyElement| div().w_full().pt(px(noshape_ui::row_gap(0.))).child(row);
-        let num_row = |label: &'static str, st: &Entity<InputState>| if newer { typed(label, st) } else { h_flex().h(noshape_ui::item_height(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::length::field_xs()).ml_auto().child(Input::new(st).appearance(false).h(noshape_ui::text_line(26.)).text_size(noshape_ui::text_step(14.)).text_right())) };
+        let num_row = |label: &'static str, st: &Entity<InputState>| if newer { typed(label, st) } else { h_flex().h(noshape_ui::item_height(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::between(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::length::field_xs()).ml_auto().child(Input::new(st).appearance(false).h(noshape_ui::text_line(26.)).text_size(noshape_ui::text_step(14.)).text_right())) };
         let select = |id: &'static str, opts: Vec<String>, cur: usize, set: Rc<dyn Fn(usize)>| os::select_field(id, opts, cur, move |k, w, _| {
             set(k);
             w.refresh();
@@ -84,7 +84,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 .id(sec_id)
                 .when(newer, |d| d.mt(px(noshape_ui::row_gap(0.))))
                 .h(noshape_ui::md(32.))
-                .gap(noshape_ui::spaced(6.))
+                .gap(noshape_ui::between(6.))
                 .cursor_pointer()
                 .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
                 .child(div().text_size(noshape_ui::text_step(14.)).when(newer, |d| d.font_weight(noshape_ui::medium())).text_color(pal.text).child(title))
@@ -93,7 +93,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                     os2.set(if is_row { (!r, c) } else { (r, !c) });
                     w.refresh();
                 });
-            let mut body = if newer { v_flex() } else { v_flex().pl(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(2.)) };
+            let mut body = if newer { v_flex() } else { v_flex().pl(noshape_ui::spaced(10.)).gap(noshape_ui::between(2.)) };
             if open {
                 let (i1, i2) = (imp.clone(), imp.clone());
                 let access = select(
@@ -122,7 +122,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                         body = if newer {
                             body.child(typed("Value", &fields.label)).child(under(as_regex.into_any_element()))
                         } else {
-                            body.child(h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Value")).child(underline(&fields.label)))
+                            body.child(h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::between(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Value")).child(underline(&fields.label)))
                                 .child(div().pl(noshape_ui::spaced(14.)).child(as_regex))
                         };
                     }
@@ -144,7 +144,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                     h_flex()
                         .h(noshape_ui::md(34.))
                         .pl(noshape_ui::spaced(18.))
-                        .gap(noshape_ui::spaced(8.))
+                        .gap(noshape_ui::between(8.))
                         .child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Result type"))
                         .child(div().w(noshape_ui::length::field_lg()).ml_auto().child(result))
                 });
@@ -159,7 +159,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .id("imp-file")
             .h(noshape_ui::md(34.))
             .px(noshape_ui::spaced(8.))
-            .gap(noshape_ui::spaced(8.))
+            .gap(noshape_ui::between(8.))
             .border_1()
             .border_color(noshape_ui::role::border_field())
             .cursor_pointer()
@@ -201,15 +201,15 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         } else {
             v_flex()
                 .p(noshape_ui::spaced(10.))
-                .gap(noshape_ui::spaced(6.))
-                .child(h_flex().gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Name")).child(underline(&name)))
+                .gap(noshape_ui::between(6.))
+                .child(h_flex().gap(noshape_ui::between(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Name")).child(underline(&name)))
                 .child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("CSV file"))
                 .child(file_field)
                 .child(axis_section(true, &row, &state.row))
                 .child(axis_section(false, &col, &state.column))
                 .child(conversion)
                 .when(conversion_on, |d| d.child(div().pl(noshape_ui::spaced(18.)).child(underline(&conv))))
-                .child(h_flex().gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Description")).child(underline(&desc)))
+                .child(h_flex().gap(noshape_ui::between(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Description")).child(underline(&desc)))
                 .into_any_element()
         };
         const WAYS: [&str; 3] = ["Assigned", "Measured", "From import"];
@@ -243,7 +243,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                     .w_full()
                     .h(noshape_ui::lg(36.))
                     .pl(noshape_ui::spaced(8.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
                     .child(os::modal_ok(div().id("imp-ok").size(noshape_ui::item_height(36.)).flex().items_center().justify_center().bg(noshape_ui::role::modal_page_accept()).map(|d| noshape_ui::page_accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(20.)).text_color(noshape_ui::role::text_on_accent())))))
                     .child(os::modal_cancel(div().id("imp-cancel").size(noshape_ui::item_height(36.)).flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 18., noshape_ui::role::modal_page_cancel()))))),

@@ -92,6 +92,7 @@ impl DrawingEditor {
         .collect();
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut SfSpec, bool), cx: &mut Context<Self>| {
             crate::drawing_chrome::DrCheckbox::new(id)
+                .inline()
                 .label(label)
                 .checked(on)
                 .on_change(cx.listener(move |this, v: &bool, _, cx| {

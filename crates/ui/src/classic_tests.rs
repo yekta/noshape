@@ -314,7 +314,7 @@ fn a_box_has_its_text_in_the_middle() {
     }
 }
 
-/// The fill of an icon that is a switch is a square, 2 px from the next one's; so is a panel's handle at the window's edge.
+/// The fill of an icon that is a switch is a square, 2 px from the next one's.
 #[test]
 fn an_icon_that_is_a_switch_stands_on_a_square() {
     let tool = || pane_tool(div().id("tool").size(md(30.)), true, gpui_kit::transparent_black());
@@ -323,13 +323,11 @@ fn an_icon_that_is_a_switch_stands_on_a_square() {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
             let (side, gap) = (t().size.control, t().size.item_gap);
             assert_eq!(size(tool().style()), (Some(px(side + gap).into()), Some(px(side).into())));
-            assert_eq!(size(edge_handle(div().w(px(33.))).style()), (Some(px(side).into()), Some(px(side).into())));
             assert_eq!(tools_side(px(12.)), px(12. - gap / 2.));
         });
     }
     noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
         assert_eq!(size(tool().style()), (Some(px(30.).into()), Some(px(30.).into())));
-        assert_eq!(size(edge_handle(div().w(px(33.))).style()), (Some(px(33.).into()), None));
         assert_eq!(tools_side(px(7.)), px(7.));
     });
 }

@@ -316,6 +316,15 @@ impl PropagationDialog {
     }
 }
 
+/// A tick of the table: it picks cells, it isn't a setting, so it stays a checkbox where settings are switches.
+fn table_tick(id: impl Into<gpui_kit::ElementId>, label: &'static str, on: bool) -> gpui_kit::Stateful<gpui_kit::Div> {
+    if !noshape_ui::switches() {
+        return crate::ui::os_checkbox(id, label, on);
+    }
+    let named = (!label.is_empty()).then(|| div().child(label));
+    h_flex().id(id).h_full().flex_none().gap(noshape_ui::between(6.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).children(named)
+}
+
 /// The dialog's line when no instance or feature has an input to follow (live).
 const NO_MATCH: &str = "No input in the current tab matches any references.";
 
@@ -331,7 +340,7 @@ impl Render for PropagationDialog {
                 .font_weight(noshape_ui::bold())
                 .relative()
                 .child("References")
-                .child(div().absolute().right(noshape_ui::field_side(8.)).child(crate::ui::os_checkbox("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
+                .child(div().absolute().right(noshape_ui::field_side(8.)).child(table_tick("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
         );
         for (k, (_, name)) in self.inputs.iter().enumerate() {
             let column: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |_, c| c == k);
@@ -340,7 +349,7 @@ impl Render for PropagationDialog {
                     .map(noshape_ui::column_title)
                     .font_weight(noshape_ui::bold())
                     .relative()
-                    .child(div().absolute().map(|d| if noshape_ui::switches() { d.right(noshape_ui::field_side(8.)) } else { d.left(noshape_ui::spaced(8.)) }).child(crate::ui::os_checkbox(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
+                    .child(div().absolute().map(|d| if noshape_ui::switches() { d.right(noshape_ui::field_side(8.)) } else { d.left(noshape_ui::spaced(8.)) }).child(table_tick(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
                     .child(crate::ui::user_text(name.clone())),
             );
         }
@@ -359,12 +368,12 @@ impl Render for PropagationDialog {
                     .bg(noshape_ui::table_head(noshape_ui::role::surface_band()))
                     .justify_between()
                     .child(row.1.clone())
-                    .child(crate::ui::os_checkbox(("prop-ref", r), "", self.all(&*this_row)).on_click(Self::toggler(this_row.clone(), cx))),
+                    .child(table_tick(("prop-ref", r), "", self.all(&*this_row)).on_click(Self::toggler(this_row.clone(), cx))),
             );
             for (k, c) in row.2.iter().enumerate() {
                 let one: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |rr, cc| rr == r && cc == k);
                 line = line.child(match c {
-                    Some(_) => cell(298.).child(crate::ui::os_checkbox(("prop-cfg", r * 64 + k), "Propagate", self.checked[r][k]).on_click(Self::toggler(one, cx))),
+                    Some(_) => cell(298.).child(table_tick(("prop-cfg", r * 64 + k), "Propagate", self.checked[r][k]).on_click(Self::toggler(one, cx))),
                     None => cell(298.),
                 });
             }
@@ -377,7 +386,7 @@ impl Render for PropagationDialog {
                     .h(noshape_ui::text_line(64.))
                     .px(noshape_ui::spaced(10.))
                     .map(noshape_ui::modal_top)
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child("Input propagation for"))
                     .child(crate::assets::icon("part-studio", 22., cx))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(self.studio_name.clone()))
@@ -388,7 +397,7 @@ impl Render for PropagationDialog {
             .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(18.)).map(|d| {
                 if self.rows.is_empty() {
                     d.child(
-                        div().mx(noshape_ui::modal_side(10.)).p(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(NO_MATCH),
+                        div().mx(noshape_ui::modal_side(10.)).p(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::note_box).child(NO_MATCH),
                     )
                 } else {
                     d.child(table)
@@ -409,7 +418,7 @@ impl PropagationDialog {
         h_flex()
             .h(noshape_ui::text_line(60.))
             .px(noshape_ui::modal_side(12.))
-            .gap(noshape_ui::spaced(12.))
+            .gap(noshape_ui::between(12.))
             .map(noshape_ui::modal_foot)
             .border_t_1()
             .border_color(os::modal_rule())

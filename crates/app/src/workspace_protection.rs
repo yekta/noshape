@@ -37,7 +37,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
         let (doc, on2) = (doc.clone(), on.clone());
         let changed = on.get() != saved;
         let info = noshape_ui::role::text_action();
-        let bullets = |items: &[&'static str]| v_flex().pl(noshape_ui::spaced(28.)).children(items.iter().map(|t| h_flex().gap(noshape_ui::spaced(10.)).child(div().child("•")).child(div().child(*t))));
+        let bullets = |items: &[&'static str]| v_flex().pl(noshape_ui::spaced(28.)).children(items.iter().map(|t| h_flex().gap(noshape_ui::between(10.)).child(div().child("•")).child(div().child(*t))));
         let words = [
             noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
             noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_editing()).bg(noshape_ui::role::modal_branch()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::modal_branch_text()), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
@@ -51,14 +51,14 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                     .pt(noshape_ui::spaced(4.))
                     .pb(noshape_ui::spaced(20.))
                     .joined()
-                    .gap(noshape_ui::spaced(10.))
+                    .gap(noshape_ui::between(10.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .when(!stale.is_empty(), |d| {
                         d.child(
                             h_flex()
                                 .p(noshape_ui::spaced(14.))
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::between(6.))
                                 .rounded(noshape_ui::corner(5.25))
                                 .border_1()
                                 .border_color(noshape_ui::role::border_warning())
@@ -108,7 +108,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .text_color(info)
                             .map(noshape_ui::note_box)
                             .child(div().font_weight(noshape_ui::bold()).child("Workspace protection restrictions"))
-                            .child(div().child("Workspace protection applies restrictions to how a workspace can be edited. This option currently restricts the following actions in a workspace:"))
+                            .child(div().child("A protected workspace can't be edited directly. Changes come in from another workspace by merging:"))
                             .child(bullets(&["Restrict geometry changes to merges only", "Restrict drawings changes to merges only", "Restrict metadata changes to merges only", "Restrict adding new tabs to merges only"]))
                             .child(div().mt(noshape_ui::spaced(14.)).child("Actions that are allowed in this workspace:"))
                             .child(bullets(&["Release management", "Refresh drawing updates", "Version creation, branching and merging"]))
@@ -124,7 +124,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                                     // Live: help (cshid=protections).
                                     .on_click(|_, _, cx| noshape_app_core::help::open("Workspace protection", cx)),
                             )
-                            .map(|d| noshape_app_core::ui_script::mark_message(d, || "Workspace protection restrictions Workspace protection applies restrictions to how a workspace can be edited. This option currently restricts the following actions in a workspace: Restrict geometry changes to merges only Restrict drawings changes to merges only Restrict metadata changes to merges only Restrict adding new tabs to merges only Actions that are allowed in this workspace: Release management Refresh drawing updates Version creation, branching and merging Learn more about workspace protection".into())),
+                            .map(|d| noshape_app_core::ui_script::mark_message(d, || "Workspace protection restrictions A protected workspace can't be edited directly. Changes come in from another workspace by merging: Restrict geometry changes to merges only Restrict drawings changes to merges only Restrict metadata changes to merges only Restrict adding new tabs to merges only Actions that are allowed in this workspace: Release management Refresh drawing updates Version creation, branching and merging Learn more about workspace protection".into())),
                     ),
             )
             // Live: Apply stays pale until the box changes; Enter does the same.
@@ -165,7 +165,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
     }
     let pal = p();
     let help = div().size(noshape_ui::text_line(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 20.0, noshape_ui::role::icon_help()));
-    let bar = h_flex().id("protected-banner").h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::spaced(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
+    let bar = h_flex().id("protected-banner").h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::between(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
     Some(if part_studio {
         let d = doc.clone();
         bar.child("This document is view only.")

@@ -311,10 +311,10 @@ impl DrawingEditor {
                 .map(noshape_ui::pane_hint)
                 .line_height(noshape_ui::text_line(20.))
                 .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
-                .child(div().text_size(noshape_ui::text_step(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));
+                .child(div().text_size(noshape_ui::text_step(13.)).child("The style you choose replaces the one from the drawing properties."));
             // (Live's reading: live2 drw-styles-panel.)
             crate::ui_script::note_dialog(|| {
-                serde_json::json!({ "kind": "drawing-panel", "title": "Styles", "text": ["Styles", "Select a dimension or annotation or hatch region to change its style", "Select any dimension or annotation or hatch region to apply a different style from the drawing property.", "Revert to drawing properties"] })
+                serde_json::json!({ "kind": "drawing-panel", "title": "Styles", "text": ["Styles", "Select a dimension or annotation or hatch region to change its style", "The style you choose replaces the one from the drawing properties.", "Revert to drawing properties"] })
             });
             return Self::styles_with_footer(info.into_any_element(), "st-revert", |_, _, _| {}, cx);
         }
@@ -347,7 +347,7 @@ impl DrawingEditor {
         let u = noshape_model::drawing::format::length_units(&self.drawing, &noshape_model::drawing::DimFormat::default());
         let digits = if self.drawing.units_mm { 2 } else { 4 };
         let num = |mm: f64| noshape_model::drawing::format::format_number(mm / 1000.0 / u.meters(), Some(digits), 4);
-        let unit = |e: AnyElement| h_flex().gap(noshape_ui::spaced(10.)).child(e).child(div().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(u.symbol())).into_any_element();
+        let unit = |e: AnyElement| h_flex().gap(noshape_ui::between(10.)).child(e).child(div().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(u.symbol())).into_any_element();
         // Font (plain value).
         let font_items: Vec<(String, bool, Edit)> = FONT_FAMILIES
             .iter()
@@ -435,7 +435,7 @@ impl DrawingEditor {
             .child(row("Font", select("st-font", font_label.clone(), 220., font_items)))
             .child(row("Text height", unit(select("st-height", h_label, 80., presets(own.height, base_h, set_height)))))
             .child(row("Color", swatch))
-            .child(row("Arrowhead", h_flex().gap(noshape_ui::spaced(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
+            .child(row("Arrowhead", h_flex().gap(noshape_ui::between(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
         if dims {
             // Text justification keeps "(Drawing)" on the inherited value
             // (live 474: "Center (Drawing)"); alignment shows plain values.
@@ -466,7 +466,7 @@ impl DrawingEditor {
             let ext_row = self.style_spin(2, first.id, own.extension.unwrap_or(props.dim_extension), |s, v| s.extension = Some(v), window, cx);
             let linear = sel.iter().all(|a| matches!(a.kind, AnnotationKind::LinearDimension { .. }));
             let ext_check = |k: usize, label: &'static str, cx: &mut Context<Self>| {
-                div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::md(24.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let show = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.style.get_or_insert_with(Default::default).hide_ext[k] = !show), cx);
                 })))
@@ -514,11 +514,11 @@ impl DrawingEditor {
                 // Radius and diameter dimensions have no Geometry gap / Extension past line rows (live drw-styles-radial s12).
                 .when(!radii, |b| b.child(row("Geometry gap", unit(geo_row))).child(row("Extension past line", unit(ext_row))))
                 .when(linear, |b| b.child(ext_check(0, "Show first extension line", cx)).child(ext_check(1, "Show second extension line", cx)))
-                .child(div().h(noshape_ui::md(33.)).px(noshape_ui::spaced(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .child(div().h(noshape_ui::md(33.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.unbroken = !v), cx);
                 }))))
-                .when(radii, |b| b.child(div().h(noshape_ui::md(33.)).px(noshape_ui::spaced(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .when(radii, |b| b.child(div().h(noshape_ui::md(33.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     if !radial {
                         return;
                     }
@@ -599,11 +599,11 @@ impl DrawingEditor {
                     .h(noshape_ui::xl(40.))
                     .pl(px(noshape_ui::corner_room(4.)))
                     .pr(px(noshape_ui::side_room(9.)))
-                    .gap(noshape_ui::spaced(5.))
+                    .gap(noshape_ui::between(5.))
                     .border_t_1().border_color(noshape_ui::rule(noshape_ui::role::drawing_row_rule()))
                     .bg(noshape_ui::role::drawing_foot())
                     .map(noshape_ui::page_foot)
-                    .child(div().id(id).size(noshape_ui::sm(28.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).bg(crate::drawing_view::panel_ground()).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
+                    .child(div().id(id).size(noshape_ui::sm(28.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).bg(crate::drawing_view::panel_ground()).cursor_pointer().map(noshape_ui::quiet_icon).child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Revert to drawing properties"))
                     .child(div().size(noshape_ui::length::glyph_md()).child(crate::assets::icon("help-filled", 14., cx))),
             )

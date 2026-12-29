@@ -216,7 +216,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                         .items_center()
                         .justify_center()
                         .map(noshape_ui::tree_sign)
-                        .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
+                        .map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))))
                         .on_click(move |_, window, cx| {
                             cx.stop_propagation();
                             let mut s = st.borrow_mut();
@@ -241,7 +241,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                             .bg(crate::theme::p().panel)
                             .map(noshape_ui::pane_button)
                             // ▦ "Set to last viewed configuration" (live vs-insert-config-expand).
-                            .child(div().id(SharedString::from(format!("ivs-cfg-open-{id}"))).map(|d| crate::ui_script::mark(d, || open_mark)).px(noshape_ui::spaced(5.)).h_full().flex().items_center().tooltip(crate::ui::tooltip("Set to last viewed configuration")).child(crate::assets::icon("configuration", 18., cx)).on_click({
+                            .child(div().id(SharedString::from(format!("ivs-cfg-open-{id}"))).map(|d| crate::ui_script::mark(d, || open_mark)).px(noshape_ui::spaced(5.)).h_full().flex().items_center().when(noshape_ui::floating(), |d| noshape_ui::pane_half(d, true, noshape_ui::role::border_control())).tooltip(crate::ui::tooltip("Set to last viewed configuration")).child(crate::assets::icon("configuration", 18., cx)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
                                 move |_, window, cx| {
                                     cx.stop_propagation();
@@ -378,7 +378,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
     let pal = p();
     let (doc, target, state) = (ctx.doc.clone(), ctx.target, ctx.state.clone());
     let values = state.borrow().config_values.get(key).cloned().unwrap_or_default();
-    let mut col = v_flex().pl(noshape_ui::spaced(46.)).pr(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text);
+    let mut col = v_flex().pl(noshape_ui::spaced(46.)).pr(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(8.)).gap(noshape_ui::between(4.)).map(noshape_ui::config_column).text_size(noshape_ui::text_step(13.33)).text_color(pal.text);
     for input in &cfg.inputs {
         let chosen = cfg.value_of(&values, &input.id).unwrap_or_default();
         let (st, k, iid) = (state.clone(), key.clone(), input.id.clone());
@@ -386,10 +386,21 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
             ConfigInputKind::List { options, .. } => {
                 let label = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
                 let opts = options.clone();
+                if noshape_ui::floating() {
+                    let ids: Vec<String> = options.iter().map(|o| o.id.clone()).collect();
+                    let at = ids.iter().position(|o| *o == chosen).unwrap_or(0);
+                    let field = os::user_select_field(SharedString::from(format!("ivs-in-{id}-{}", input.id)), options.iter().map(|o| o.name.clone()).collect(), at, move |i, window, _| {
+                        let Some(oid) = ids.get(i) else { return };
+                        st.borrow_mut().config_values.entry(k.clone()).or_default().0.insert(iid.clone(), oid.clone());
+                        window.refresh();
+                    });
+                    col = col.child(os::config_row(input.name.clone(), field));
+                    continue;
+                }
                 h_flex()
                     .id(SharedString::from(format!("ivs-in-{id}-{}", input.id)))
                     .h(noshape_ui::md(28.))
-                    .gap(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
                     .child(div().flex_none().text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone())))
                     .child(
                         h_flex()
@@ -633,7 +644,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .id(("ivs-place", k))
                                 .h(noshape_ui::md(32.))
                                 .px(noshape_ui::spaced(10.))
-                                .gap(noshape_ui::spaced(8.))
+                                .gap(noshape_ui::between(8.))
                                 .text_size(noshape_ui::text_step(14.))
                                 .cursor_pointer()
                                 .map(noshape_ui::list_item)
@@ -666,7 +677,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                             .id("ivs-place-back")
                             .h(noshape_ui::md(32.))
                             .px(px(noshape_ui::side_room(6.)))
-                            .gap(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::between(4.))
                             .text_size(noshape_ui::text_step(14.))
                             .font_weight(noshape_ui::medium())
                             .map(noshape_ui::quiet_box)
@@ -691,7 +702,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .id(("ivs-doc", k))
                                 .h(noshape_ui::md(32.))
                                 .px(noshape_ui::spaced(10.))
-                                .gap(noshape_ui::spaced(6.))
+                                .gap(noshape_ui::between(6.))
                                 .text_size(noshape_ui::text_step(14.))
                                 .cursor_pointer()
                                 .map(noshape_ui::list_item)
@@ -720,7 +731,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                             .id("ivs-back")
                             .h(noshape_ui::md(32.))
                             .px(px(noshape_ui::side_room(6.)))
-                            .gap(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::between(4.))
                             .text_size(noshape_ui::text_step(14.))
                             .font_weight(noshape_ui::medium())
                             .map(noshape_ui::quiet_box)
@@ -759,7 +770,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     } else {
                         let chosen_mv = state.borrow().version.clone().unwrap_or_else(|| versions[0].microversion.to_string());
                         let label = versions.iter().find(|v| v.microversion.to_string() == chosen_mv).map(|v| v.label.clone()).unwrap_or_default();
-                        let mut vrow = h_flex().joined().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).flex_wrap().text_size(noshape_ui::text_step(13.)).child(div().text_color(pal.text_muted).child("Version:"));
+                        let mut vrow = h_flex().joined().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).flex_wrap().text_size(noshape_ui::text_step(13.)).child(div().text_color(pal.text_muted).child("Version:"));
                         for v in &versions {
                             let (st, mv) = (state.clone(), v.microversion.to_string());
                             let on = mv == chosen_mv;
@@ -817,7 +828,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .pl(px(noshape_ui::side_room(6.)))
             .pr(px(noshape_ui::side_room(5.)))
             .joined()
-            .gap(noshape_ui::spaced(6.))
+            .gap(noshape_ui::between(6.))
             .map(|d| noshape_ui::document_row_over_line(d, noshape_ui::side_room(0.), noshape_ui::role::surface_well()))
             // Drilled into a studio: ‹ back to the list (live 4-step4).
             .when(drilled, |d| {
@@ -965,9 +976,14 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     )
                     // Live: a 22 px footer under a #eaeaea rule with the ? at the right.
                     .child(
-                        h_flex().h(noshape_ui::text_line(22.)).flex_none().border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).justify_end().pr(px(noshape_ui::side_room(4.))).child(
+                        if noshape_ui::floating() {
+                            noshape_ui::help_foot(4., false)
+                        } else {
+                            h_flex().h(noshape_ui::text_line(22.)).flex_none().border_t_1().border_color(noshape_ui::role::surface_band()).justify_end().pr(noshape_ui::spaced(4.))
+                        }
+                        .child(
                             // Live: opens help "Variable Studios" (same from every tab).
-                            div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
+                            div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).map(crate::ui::help_opens).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                         ),
                     ),
             )
@@ -1207,7 +1223,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                 h_flex()
                     .h(noshape_ui::md(35.))
                     .px(noshape_ui::spaced(6.))
-                    .gap(noshape_ui::spaced(3.))
+                    .gap(noshape_ui::between(3.))
                     .bg(noshape_ui::role::surface_band())
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))

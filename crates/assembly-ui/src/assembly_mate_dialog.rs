@@ -1180,7 +1180,7 @@ impl MateDialog {
                                 .debug_selector(move || format!("mc-edit-{field}"))
                                 .tooltip(crate::ui::tooltip(edit_tip))
                                 // Live: `mate-connector-qlv-item`, 15 px.
-                                .child(crate::assets::icon("mate-connector-qlv-item", 15., cx))
+                                .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("mate-connector-qlv-item", 15., cx)))
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     cx.emit(MateDialogEvent::EditConnector(field));
@@ -1229,13 +1229,12 @@ impl MateDialog {
                         .absolute()
                         .top(noshape_ui::hairline())
                         .right(noshape_ui::spaced(5.))
-                        .map(|d| noshape_ui::beside_name(noshape_ui::line_icon(d), 20.))
+                        .map(|d| noshape_ui::line_icon(d, crate::assets::icon("reorder-items-button", if noshape_ui::floating() { f32::from(noshape_ui::glyph_step(16.)) } else { 20. }, cx)))
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
                         // reorder-items icon at opacity 0.5, "Reorder items".
                         .opacity(noshape_ui::muted(0.5))
                         .tooltip(crate::ui::tooltip("Reorder items"))
-                        .child(crate::assets::icon("reorder-items-button", 20., cx))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             std::mem::swap(&mut this.a, &mut this.b);
@@ -1379,7 +1378,7 @@ impl Render for MateDialog {
                             // Live E11: min above max turns both pink (#f9ebec, 2 px #bd3039).
                             .when(pink, |d| d.bg(noshape_ui::role::danger_soft()).border_b_2().border_color(noshape_ui::role::danger_fill()))
                             .map(noshape_ui::input_box)
-                            .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.)).text_right(), 25.)),
+                            .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.)).when(noshape_ui::numbers_at_end(), |i| i.text_right()), 25.)),
                     )), move || target)
             };
             // Unlabelled too: the runner's "field:#n" after the offset boxes (live asm-planar-limits-z-ok: #4 is Z's minimum).
@@ -1467,7 +1466,7 @@ impl Render for MateDialog {
                 v_flex()
                     .pb(noshape_ui::spaced(2.))
                     // Live dom/dialog-mate-tangent-*, -width-*: no mate type select.
-                    .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).child(type_field)))
+                    .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().space.xxs))).child(type_field)))
                     .children(query_boxes.into_iter().map(|q| div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(q)))
                     .child(div().h(noshape_ui::spaced(5.)))
                     .when(t == MateType::Tangent, |d| {
@@ -1506,10 +1505,11 @@ impl Render for MateDialog {
                     // row (os-help-button-row-spacer, 22 px).
                     .child(
                         h_flex()
+                            .mt(px(noshape_ui::row_gap(0.)))
                             .h(noshape_ui::md(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
                             .px(noshape_ui::inset(3.))
                             .joined()
-                            .gap(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::between(4.))
                             .when(t != MateType::Width, |d| {
                                 d.child(crate::ui_script::mark(
                                     axis_tool("mate-flip", flip_icon, "Flip primary axis (a)", false).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

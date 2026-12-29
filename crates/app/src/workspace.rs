@@ -868,7 +868,7 @@ impl Workspace {
             let warning = format!("Deleting this tab will result in failed or missing features in {n} {}", if n == 1 { "tab" } else { "tabs" });
             noshape_app_core::ui_script::note_message(warning.clone());
             let rows = users.iter().map(|(name, kind)| {
-                h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(noshape_ui::long_name(div()).child(name.clone()))
+                h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::between(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(noshape_ui::long_name(div()).child(name.clone()))
             });
             crate::os_ui::modal_doc_page(dialog, "Delete tabs", 598.)
                 // A click outside it (a document tab) leaves it open (live vi145-tab-delete).
@@ -877,8 +877,8 @@ impl Workspace {
                     crate::os_ui::modal_body()
                         .pt(noshape_ui::spaced(17.))
                         .pb(noshape_ui::spaced(7.))
-                        .gap(noshape_ui::spaced(13.))
-                        .child(crate::ui::alert(crate::ui::AlertKind::Warning).h(noshape_ui::text_line(53.)).pl(noshape_ui::spaced(15.)).gap(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).child(crate::assets::icon("warning-outline", 18., cx)).child(warning))
+                        .gap(noshape_ui::between(13.))
+                        .child(crate::ui::alert(crate::ui::AlertKind::Warning).h(noshape_ui::text_line(53.)).pl(noshape_ui::spaced(15.)).gap(noshape_ui::between(3.)).text_size(noshape_ui::text_step(13.33)).child(crate::assets::icon("warning-outline", 18., cx)).child(warning))
                         .child(gpui_kit::component::v_flex().children(rows)),
                 )
                 .footer(
@@ -1035,7 +1035,7 @@ impl Workspace {
                     .h_full()
                     .pr(noshape_ui::room(7.))
                     .joined()
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .on_hover(cx.listener(|this, h: &bool, _, cx| {
                         this.navbar_hovered = *h;
                         cx.notify();
@@ -1143,7 +1143,7 @@ impl Workspace {
             .flex_none()
             // Live (part-studio/181): the ☰ ink starts at x 147.
             .w(noshape_ui::text_width(125.))
-            .gap(noshape_ui::spaced(10.))
+            .gap(noshape_ui::between(10.))
             .child(crate::assets::icon("noshape-logo", 24., cx))
             // The wordmark: #4a4a4a, white in dark mode (live dk-921).
             .child(noshape_ui::brand().font_weight(noshape_ui::regular()).text_color(noshape_ui::paint(noshape_ui::t().shell.wordmark)).child("Noshape"))
@@ -1776,7 +1776,7 @@ impl Workspace {
             // Room for the first tab's shadow, which the strip would cut.
             .when(noshape_ui::floating(), |d| d.ml(px(-noshape_ui::t().space.sm)).pl(px(noshape_ui::t().space.sm + 5.)))
             .joined()
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .overflow_x_scroll()
             .track_scroll(&self.tab_scroll)
             .on_drag_move::<TabDrag>(cx.listener(|this, e: &DragMoveEvent<TabDrag>, window, cx| {
@@ -1962,7 +1962,7 @@ impl Workspace {
                         // Tab › Rename / double-click: the name becomes a field.
                         // A 1 px rgb(22,81,176) square border, no focus ring, 4 px nearer the icon than the name (live2
                         // doc-feel-1119 L11, recheck-1119).
-                        Some((_, st, _)) => div().ml(noshape_ui::spaced(-4.)).w(noshape_ui::text_width(157.)).h(noshape_ui::sm(21.)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::rename_box).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(noshape_ui::sm(21.) - noshape_ui::hairline() * 2.).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(2.)).text_color(pal.text)).into_any_element(),
+                        Some((_, st, _)) => div().ml(noshape_ui::spaced(-4.)).w(noshape_ui::text_width(157.)).h(noshape_ui::sm(21.)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::rename_box).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(noshape_ui::sm(21.) - noshape_ui::hairline() * 2.).text_size(noshape_ui::text_step(14.)).px(noshape_ui::field_side(2.)).text_color(pal.text)).into_any_element(),
                         None => div().min_w_0().truncate().when(compare_off, |d| d.opacity(noshape_ui::greyed(0.5))).child(crate::ui::user_text(self.tab_label(id, name, cx))).into_any_element(),
                     })
                     .children(compare_dot.map(|dot| div().flex_none().ml(noshape_ui::spaced(3.)).when(compare_off, |d| d.opacity(noshape_ui::greyed(0.55))).child(dot)))
@@ -2239,6 +2239,8 @@ impl Workspace {
                 .items_center()
                 .justify_center()
                 .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
+                .when(enabled, |d| d.map(noshape_ui::quiet_icon))
+                .when(noshape_ui::floating(), |d| noshape_ui::icon_square(d, 0., 0.))
                 .child(crate::ui::glyph(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., noshape_ui::role::text_label()))
                 .tip(if left { "Scroll left (RMB: to first)" } else { "Scroll right (RMB: to last)" }, TipSide::Above)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, cx| this.scroll_tabs(left, false, cx)))
@@ -2291,7 +2293,7 @@ impl Workspace {
     /// Whether the toolbar runs over the rail and its panels: the tab has one. (Opening a panel moves neither.)
     fn toolbar_over_rail(&self) -> bool {
         let view = self.active.and_then(|a| self.views.get(&a));
-        matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_)))
+        matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_) | TabView::Variables(_)))
     }
 
     /// Whether a list or panel stands right beside the rail.
@@ -2838,7 +2840,7 @@ impl Workspace {
                     Some(None) if thumbs.read(cx).is_assembly(*t, cx) => crate::assets::icon("tab-card-empty-assembly", 80., cx).into_any_element(),
                     _ => div().into_any_element(),
                 };
-                let label = on.then(|| h_flex().h(noshape_ui::text_line(29.)).gap(noshape_ui::spaced(3.)).items_center().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(crate::assets::icon(tab_icon(kind_of(&tab.content)), 16., cx)).child(crate::ui::user_text(tab.name.clone())));
+                let label = on.then(|| h_flex().h(noshape_ui::text_line(29.)).gap(noshape_ui::between(3.)).items_center().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(crate::assets::icon(tab_icon(kind_of(&tab.content)), 16., cx)).child(crate::ui::user_text(tab.name.clone())));
                 // Live2 manual-4: 190 px per thumbnail, its 180 x 122 box; the selected one blue-grey with a #999 border, the
                 // others at 0.6.
                 Some(
@@ -3238,7 +3240,7 @@ impl Workspace {
             .id(SharedString::from(format!("folder-{id}")))
             .relative()
             .flex_none()
-            .gap(noshape_ui::spaced(3.))
+            .gap(noshape_ui::between(3.))
             .cursor_pointer()
             .map(|d| noshape_ui::document_tab(d, false))
             .debug_selector(move || format!("doc-tab-{id}"))

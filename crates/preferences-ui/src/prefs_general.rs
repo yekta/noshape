@@ -349,7 +349,7 @@ impl Render for EnvProfilePrefsView {
         });
         section(
             "Environment profile settings",
-            Some(help("env-help", "An environment profile is defined by settings tied to a specific browser on a specific device. Creating or selecting a profile will tie these settings to your current environment.", cx)),
+            Some(help("env-help", "A profile keeps the display settings for this computer. The one you select is used at once.", cx)),
             v_flex()
                 .gap(noshape_ui::room(25.))
                 .child(labelled_with("Environment profile", pick, Some(buttons.into_any_element())))
@@ -380,18 +380,8 @@ impl LabsPrefsView {
         window.open_dialog(cx, move |dialog, _, cx| {
             let pal = p();
             // Live 1873 / dk-pref-labs-modal-top (the same in both themes): 24 px
-            // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart, 16 px
-            // semibold subheadings, 5 px bullets 23.5 px apart.
+            // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart. The words are ours.
             let para = |t: &str| div().mt(noshape_ui::room(10.5)).text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(19.5)).text_color(pal.text).child(tr(t));
-            let heading = |t: &str| div().mt(noshape_ui::room(17.)).mb(noshape_ui::spaced(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(noshape_ui::text_line(19.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(tr(t));
-            let bullet = |t: &str, first: bool| {
-                h_flex()
-                    .items_start()
-                    .mt(noshape_ui::spaced(if first { 10.5 } else { 4. }))
-                    .pl(noshape_ui::room(5.))
-                    .child(div().w(noshape_ui::room(16.)).h(noshape_ui::text_line(19.5)).flex_none().flex().items_center().child(div().size(noshape_ui::dot(5.)).rounded(noshape_ui::round()).bg(pal.text)))
-                    .child(div().text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(19.5)).text_color(pal.text).child(tr(t)))
-            };
             os::modal_doc_page(dialog, tr("Enable access to Noshape Labs features?"), 600.)
                 .child(
                     os::modal_body()
@@ -400,17 +390,9 @@ impl LabsPrefsView {
                         .pb(noshape_ui::room(16.))
                         .gap_0()
                         .child(h_flex().gap(noshape_ui::room(4.)).items_baseline().child(div().text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).child(tr("Noshape Labs"))).child(div().text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(tr("Experimental features — opt-in preview"))))
-                        .child(para("Features in Noshape Labs are experimental, may break, and are subject to change or removal at any time. Noshape Labs features are made available for testing and evaluation only and must not be used in production. Use at your own discretion."))
-                        .child(heading("How Noshape Labs features use your data"))
-                        .child(para("When you enable a Labs feature, it may:"))
-                        .child(bullet("Read or write data within your Noshape documents, only in response to your actions.", true))
-                        .child(bullet("Perform actions within Noshape on your behalf during an active session.", false))
-                        .child(bullet("Transmit relevant data to third-party AI providers to generate outputs, where applicable.", false))
-                        .child(heading("Limitations of experimental AI features"))
-                        .child(para("Some Noshape Labs features use generative or automated technologies, including third-party AI models, that produce outputs based on statistical models. These outputs may be inaccurate, incomplete, or inappropriate, and are not guaranteed to be correct."))
-                        .child(para("You are responsible for independently reviewing, validating, and approving any outputs before relying on them for design, engineering, manufacturing, or other purposes. Noshape Labs features should not be used as a substitute for professional judgment or established controls."))
-                        .child(para("Noshape does not warrant that generated outputs are free from third-party rights or suitable for any particular purpose."))
-                        .child(para("You can disable Noshape Labs and revoke access at any time from Account Settings → Labs.")),
+                        .child(para("Labs features are new ideas to try early. They may change, stop working or be removed."))
+                        .child(para("Check their results before you rely on them."))
+                        .child(para("You can turn Noshape Labs off at any time in Preferences.")),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::primary_button("labs-enable", tr("Enable Noshape Labs")))).child(os::modal_cancel(os::cancel_button("labs-cancel", tr("Cancel"), cx))))
                 .on_ok(|_, window, cx| {
@@ -441,7 +423,7 @@ impl Render for LabsPrefsView {
                 .id(id)
                 .ml(noshape_ui::room(4.))
                 .cursor_pointer()
-                .child(crate::assets::icon("open-external", 16., cx))
+                .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("open-external", 16., cx)))
                 .tooltip(crate::ui::tooltip(tr(label)))
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();

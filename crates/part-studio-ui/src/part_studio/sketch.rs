@@ -5282,7 +5282,7 @@ impl PartStudioView {
                 .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(noshape_ui::text_line(25.)))
                 .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                 .into_any_element(),
-            None => Input::new(st).xsmall().into_any_element(),
+            None => Input::new(st).xsmall().map(noshape_ui::name_field).into_any_element(),
         };
         div().child(input).children(list).capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
             let k = &e.keystroke;
@@ -5764,7 +5764,7 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| f(c))))
         };
         let heading = |t: &'static str| div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child(t);
-        let mut body = v_flex().px(noshape_ui::inset(5.)).joined().gap(noshape_ui::spaced(2.));
+        let mut body = v_flex().px(noshape_ui::inset(5.)).joined().gap(noshape_ui::between(2.));
         let collapsed = cm.collapsed;
         body = body.child(
             h_flex()
@@ -5784,7 +5784,7 @@ impl PartStudioView {
                 .id("cm-auto")
                 .when(noshape_ui::floating(), |d| d.h(noshape_ui::md(30.)))
                 .py(noshape_ui::spaced(4.))
-                .gap(noshape_ui::spaced(8.))
+                .gap(noshape_ui::between(8.))
                 // As in every dialog: the label at the left, its switch at the row's end.
                 .when(noshape_ui::switches(), |d| d.flex_row_reverse().justify_between())
                 .cursor_pointer()
@@ -5984,9 +5984,9 @@ impl PartStudioView {
         let body = v_flex()
             .py(noshape_ui::spaced(5.))
             .px(noshape_ui::inset(5.))
-            .gap(noshape_ui::spaced(6.))
+            .gap(noshape_ui::between(6.))
             .child(crate::os_ui::result_box("pi-list", "Loose ends", false, rows))
-            .child(h_flex().justify_end().gap(noshape_ui::spaced(4.)).child(button("pi-prev", "Previous").on_click(cx.listener(step(-1)))).child(button("pi-next", "Next").on_click(cx.listener(step(1)))));
+            .child(h_flex().justify_end().gap(noshape_ui::between(4.)).child(button("pi-prev", "Previous").on_click(cx.listener(step(-1)))).child(button("pi-next", "Next").on_click(cx.listener(step(1)))));
         Some(diag_dialog("pi-dialog", "Profile inspector", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_profile_inspector(cx))).top(noshape_ui::spaced(217.)).left(noshape_ui::beside_form(172.)).child(body).child(diag_help()).into_any_element())
     }
 
@@ -6153,7 +6153,7 @@ impl PartStudioView {
                         .child(
                             div()
                                 .debug_selector(|| "sk-text-preview".into())
-                                .h(noshape_ui::text_line(47.))
+                                .h(noshape_ui::xl(47.))
                                 .p(noshape_ui::spaced(2.))
                                 // In line with the text of the edit box.
                                 .when(noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(16.)).flex().items_center())
@@ -6217,10 +6217,10 @@ impl PartStudioView {
                                 .pl(noshape_ui::inset(4.))
                                 .pr(noshape_ui::inset(4.))
                                 .text_size(noshape_ui::text_step(12.))
-                                .child(div().flex_1().text_color(if count > 250 { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() }).child(format!("{count}/250 characters")))
+                                .child(div().ml(noshape_ui::text_inset()).flex_1().text_color(if count > 250 { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() }).child(format!("{count}/250 characters")))
                                 .child(crate::ui::help_mark(noshape_ui::role::icon_help())),
                         )
-                        .when_some(error, |this, error| this.child(div().px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child(error))),
+                        .when_some(error, |this, error| this.child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child(error))),
                 )
                 .into_any_element(),
         )
@@ -6312,7 +6312,7 @@ impl PartStudioView {
             }
         }
         let panel = self.ui_ref()?.insert_panel.as_ref()?.0.clone();
-        let mut col = v_flex().absolute().top(noshape_ui::form_top()).left(px(noshape_ui::form_left(0.))).gap(px(noshape_ui::row_gap(0.))).child(panel);
+        let mut col = v_flex().gap(px(noshape_ui::row_gap(0.))).child(panel);
         if !image {
             let ed = self.sketch.as_ref()?;
             // Live: Centimeter · Foot · Inch · Meter · Millimeter (the default) · Yard.
@@ -6337,18 +6337,23 @@ impl PartStudioView {
             col = col.child(
                 v_flex()
                     .occlude()
+                    .flex_none()
                     .bg(noshape_ui::form_fill())
                     .map(|d| noshape_ui::padded(d, 300., 6.))
                     .px(px(noshape_ui::side_room(6.)))
                     .pt(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .map(noshape_ui::form_edge)
                     .child(crate::os_ui::param_row("Units", units))
                     .child(origin)
                     .child(diag_help()),
             );
         }
-        Some(col.into_any_element())
+        if noshape_ui::floating() {
+            // The list gives the settings under it their room.
+            return Some(noshape_ui::form_ended(col.min_h_0(), 0., 0.).into_any_element());
+        }
+        Some(col.absolute().top(noshape_ui::form_top()).left(px(noshape_ui::form_left(0.))).into_any_element())
     }
 
     /// The file tab `key` names (this document's tab id, or an `ext:` key of
@@ -7491,7 +7496,7 @@ impl PartStudioView {
             let pal = p();
             let item = |(label, text): (String, String)| {
                 let value = match text.split_once(' ') {
-                    Some((num, unit)) if num.parse::<f64>().is_ok() => h_flex().gap(noshape_ui::spaced(2.)).child(noshape_ui::measure_number(num.to_string(), false).text_color(pal.text_muted)).child(div().child(unit.to_string())).into_any_element(),
+                    Some((num, unit)) if num.parse::<f64>().is_ok() => h_flex().gap(noshape_ui::between(2.)).child(noshape_ui::measure_number(num.to_string(), false).text_color(pal.text_muted)).child(div().child(unit.to_string())).into_any_element(),
                     _ => div().font_family(noshape_ui::mono("monospace")).child(text).into_any_element(),
                 };
                 h_flex().gap(noshape_ui::room(3.5)).child(format!("{label}:")).child(value)
@@ -7504,7 +7509,7 @@ impl PartStudioView {
                     .bottom_0()
                     .right(noshape_ui::spaced(120.))
                     .h(noshape_ui::md(30.))
-                    .gap(noshape_ui::spaced(12.))
+                    .gap(noshape_ui::between(12.))
                     .items_center()
                     .text_size(noshape_ui::text_step(13.))
                     .text_color(pal.text_muted)
@@ -8909,7 +8914,7 @@ impl PartStudioView {
                 }
             }))
         };
-        let mut bar = h_flex().h_full().flex_initial().min_w_0().overflow_hidden().joined().gap(noshape_ui::spaced(2.));
+        let mut bar = h_flex().h_full().flex_initial().min_w_0().overflow_hidden().joined().gap(noshape_ui::between(2.));
         bar = bar
             .child(history_btn("sk-undo", "undo", "Undo (cmd+z/ctrl+z)", Box::new(Undo), can_undo, cx))
             .child(history_btn("sk-redo", "redo", "Redo (ctrl+y/shift+cmd+z)", Box::new(Redo), can_redo, cx))
@@ -10636,7 +10641,7 @@ fn on_curve_badge() -> gpui_kit::Div {
     const SQUARE: f32 = 4.0;
     let bar = || div().w(px(SQUARE)).h(px(SQUARE * 0.5)).bg(rgba(look.badge_line));
     let square = div().size(px(SQUARE)).flex().items_center().justify_center().bg(rgba(look.badge_edge)).child(div().size(px(SQUARE * 0.5)).bg(rgba(look.badge_core)));
-    h_flex().debug_selector(|| "on-curve-glyph".into()).h(px(SQUARE)).items_center().gap(noshape_ui::spaced(1.)).child(bar()).child(square).child(bar())
+    h_flex().debug_selector(|| "on-curve-glyph".into()).h(px(SQUARE)).items_center().gap(noshape_ui::between(1.)).child(bar()).child(square).child(bar())
 }
 
 /// Geometry is dragged and the readout hides till the release; a used curve held in a drag doesn't move, its readout

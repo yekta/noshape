@@ -134,7 +134,7 @@ impl PartStudioView {
                 .right_0()
                 .flex()
                 .justify_center()
-                .child(h_flex().gap(noshape_ui::spaced(28.)).child(swatch(DRAFT_STEEP, "Steep")).child(swatch(DRAFT_UNDERCUT, "Undercut")).child(swatch(DRAFT_SIDE1, "Side 1")).child(swatch(DRAFT_SIDE2, "Side 2")))
+                .child(h_flex().gap(noshape_ui::between(28.)).child(swatch(DRAFT_STEEP, "Steep")).child(swatch(DRAFT_UNDERCUT, "Undercut")).child(swatch(DRAFT_SIDE1, "Side 1")).child(swatch(DRAFT_SIDE2, "Side 2")))
                 .into_any_element(),
         )
     }
@@ -261,7 +261,7 @@ impl PartStudioView {
             v_flex()
                 .p(noshape_ui::spaced(4.))
                 .joined()
-                .gap(noshape_ui::spaced(6.))
+                .gap(noshape_ui::between(6.))
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
                 .child(
                     h_flex()
@@ -273,7 +273,7 @@ impl PartStudioView {
                                 .cursor_pointer()
                                 .rounded(noshape_ui::corner(2.))
                                 .when(flipped, |d| d.bg(noshape_ui::role::accent_soft()))
-                                .map(|d| noshape_ui::pane_flip(d, flipped))
+                                .map(|d| noshape_ui::beside_picks(noshape_ui::pane_flip(d, flipped)))
                                 .child(crate::assets::icon("flip-direction-opposite", 20., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(d) = &mut this.ui.draft {
@@ -283,7 +283,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(h_flex().map(noshape_ui::named_row).h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
                 .child(super::analysis_tools::panel_check("dr-undercut", "Show undercut regions", d.undercut, cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {

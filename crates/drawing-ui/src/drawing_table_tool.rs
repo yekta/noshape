@@ -187,20 +187,20 @@ impl DrawingEditor {
                 .child(div().h(noshape_ui::spaced(4.)))
                 .child(row("Rows", &d.rows))
                 .child(row("Columns", &d.cols))
-                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).pr(px(noshape_ui::padded_side(0., 6.))).h(noshape_ui::md(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.title_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).pr(px(noshape_ui::padded_side(0., 6.))).h(noshape_ui::md(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.header_row = *v;
                     }
                     cx.notify();
                 }))))
                 .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(noshape_ui::spaced(4.)).h(noshape_ui::sm(24.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
+                .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners))
                 .into_any_element(),
         )
     }

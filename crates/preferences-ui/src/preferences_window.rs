@@ -795,6 +795,7 @@ impl PreferencesView {
                     .cursor_pointer()
                     .opacity(0.)
                     .group_hover(group.clone(), |d| d.opacity(1.))
+                    .map(noshape_ui::quiet_icon)
                     .child(crate::assets::icon("shortcut-edit", 18., cx))
                     .tooltip(crate::ui::tooltip("Edit"))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_edit(e, window, cx))),
@@ -808,6 +809,7 @@ impl PreferencesView {
                         .cursor_pointer()
                         .opacity(0.)
                         .group_hover(group, |d| d.opacity(1.))
+                        .map(noshape_ui::quiet_icon)
                         .child(crate::assets::icon("shortcut-reset", 18., cx))
                         .tooltip(crate::ui::tooltip("Reset"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.reset_entry(e, cx))),
@@ -1173,7 +1175,7 @@ const MENU_KEY: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 /// their names listed under it.
 fn conflict_text(name: &str) -> String {
     if name.is_empty() {
-        "This combination is already in use by multiple shortcuts. Confirming the changes will disable the shortcuts.".into()
+        "Other shortcuts already use this combination. If you confirm, they stop working.".into()
     } else {
         format!("This combination is already in use by {name}. Confirming the changes will disable the shortcut {name}.")
     }

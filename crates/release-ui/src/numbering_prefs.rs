@@ -162,7 +162,7 @@ impl Render for NumberingPrefsView {
         let tab = self.tab;
         let s = scheme(&self.edited, tab).clone();
         let line = noshape_ui::role::text_hint();
-        let bold = |t: &'static str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t);
+        let bold = |t: &'static str| noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t);
         // Tabs: Bootstrap nav-tabs (the active one bordered, open at the bottom).
         let tabs = h_flex().items_end().border_b_1().border_color(noshape_ui::role::border_rule()).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
             let active = i == tab;
@@ -272,9 +272,9 @@ impl Render for NumberingPrefsView {
             .collect();
         // Help Plans/numbering_schemes (Part number propagation).
         let prop_note = match prop {
-            Propagation::Never => "Part numbers will only be applied in the version being released.",
-            Propagation::OneWorkspace => "Part numbers will be applied in the version being released and in its workspace, when the version has only one.",
-            Propagation::AllWorkspaces => "Part numbers will be applied in the version being released and in all of its workspaces.",
+            Propagation::Never => "Part numbers go only into the version being released.",
+            Propagation::OneWorkspace => "Part numbers also go into the version's workspace, if it has only one.",
+            Propagation::AllWorkspaces => "Part numbers also go into all of the version's workspaces.",
         };
         let changed = self.tab_changed();
         let reuse = self.edited.drawing_reuse;
@@ -318,7 +318,7 @@ impl Render for NumberingPrefsView {
                                     cx.notify();
                                 }),
                             ))
-                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(prop_note))
+                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(prop_note))
                     })
                     .child(
                         h_flex().pt(noshape_ui::room(12.)).child(

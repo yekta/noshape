@@ -5,6 +5,7 @@ use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_b
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
 pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
@@ -21,6 +22,11 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
 pub fn kind_tabs<E: Styled + InteractiveElement>(row: E, own: f32) -> E {
     let row = page_tabs(row.h(crate::lg(own)));
     if floating() { row.rounded(px(t().size.lg.radius)).mx(px(crate::side_room(0.))).mt(line_room(0.)).mb(px(0.)) } else { row }
+}
+
+/// [`kind_tabs`] that take the height of their names in Classic, in a dialog whose settings start `side` from its rows' ends.
+pub fn kind_tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
+    if floating() { kind_tabs(row, 0.).mx(px(side)) } else { row }
 }
 
 /// One of [`kind_tabs`], a [`pane_tab`] already.
@@ -50,6 +56,12 @@ pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
 pub fn source_tabs<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     let row = tabs_at(row, side);
     if floating() { row.mt(line_room(0.)).mb(px(0.)).debug_selector(|| "source-tabs".into()) } else { row }
+}
+
+/// [`source_tabs`] as the first of a modal's settings, which stand apart already.
+pub fn modal_source_tabs<E: Styled + InteractiveElement>(row: E) -> E {
+    let row = source_tabs(row, 0.);
+    if floating() { row.mt(px(0.)) } else { row }
 }
 
 /// The room a dialog's row keeps from a line, or from the [`source_tabs`] above it; Classic's `own`.
@@ -190,16 +202,6 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
 pub fn pane_switch<E: Styled>(button: E, on: bool) -> E {
     let button = pane_button(button);
     if on && floating() { button.bg(paint(t().shell.rail_on)) } else { button }
-}
-
-/// The handle of a folded panel at the left edge of the work area: a card whose left side is the edge.
-pub fn edge_handle<E: Styled>(handle: E) -> E {
-    if !floating() {
-        return handle;
-    }
-    let t = t();
-    let corner = px(t.radius.control);
-    handle.size(px(t.size.control)).ml(px(t.shell.side)).border_0().rounded(corner).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// A [`pane_button`] that changes under the pointer while it `answers`: usable, and not lit as a switch that is on. Classic's don't.
@@ -438,7 +440,8 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
     let t = t();
     let line = swatch.style().border_color.filter(|line| line.s > 0.25);
     let edge = line.unwrap_or_else(|| paint(t.border.control));
-    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(t.radius.small)).border(px(t.size.border)).border_color(edge)
+    let corner = if crate::own_height(&mut swatch).is_some_and(|h| h >= t.size.control) { t.radius.control } else { t.radius.small };
+    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(corner)).border(px(t.size.border)).border_color(edge)
 }
 
 /// A menu or list of choices with a screen's own box: its lines are [`crate::list_item`]s.
@@ -526,6 +529,21 @@ pub fn page_dialog<E: Styled>(frame: E) -> E {
     if floating() { form_edge(frame) } else { frame }
 }
 
+/// A bar over the middle of the graphics area, `width` wide in Classic; `marked` while it says something to notice.
+pub fn scene_bar(bar: Stateful<Div>, width: f32, marked: bool) -> Stateful<Div> {
+    if !floating() {
+        return bar.w(crate::text_width(width));
+    }
+    let t = t();
+    let fill = if marked { t.warning.soft.over(t.form.fill) } else { t.form.fill };
+    form_edge(bar).bg(paint(fill)).min_w(px(width)).mt(px(t.form.top)).p(px(t.form.pad)).gap(px(t.form.gap))
+}
+
+/// The room Classic keeps at the sides of a [`scene_bar`]'s rows; the card has its own.
+pub fn bar_side(own: f32) -> Pixels {
+    if floating() { px(0.) } else { crate::spaced(own) }
+}
+
 /// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own.
 pub fn page_flyout<E: Styled>(card: E) -> E {
     let card = form_edge(card);
@@ -557,17 +575,25 @@ pub fn page_notice<E: Styled>(mut note: E) -> E {
     if note.style().padding.left.is_none() { note.px(px(t.space.sm)) } else { note }.rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black())
 }
 
+/// A name of its own for each note, so that two on a page are told apart.
+fn note_name() -> String {
+    static DRAWN: AtomicUsize = AtomicUsize::new(0);
+    format!("note-box-{}", DRAWN.fetch_add(1, Ordering::Relaxed))
+}
+
 /// A [`page_notice`] of whole sentences in a panel, dialog or page: one room and text for all of them. Called after its own.
-pub fn note_box<E: Styled>(note: E) -> E {
+pub fn note_box<E: Styled + InteractiveElement>(note: E) -> E {
     if !floating() {
         return note;
     }
     let t = t();
-    page_notice(note.p(px(t.space.md))).text_size(px(t.font.size.body)).line_height(relative(t.font.line.normal))
+    // One line of it is a large item's height.
+    let over = ((t.size.lg.height - t.font.size.body * t.font.line.normal) / 2. - t.size.border).round();
+    page_notice(note.debug_selector(note_name).px(px(t.space.md)).py(px(over))).text_size(px(t.font.size.body)).line_height(relative(t.font.line.normal))
 }
 
 /// [`note_box`] in a side panel: as far from both edges as its tables.
-pub fn side_note<E: Styled>(note: E) -> E {
+pub fn side_note<E: Styled + InteractiveElement>(note: E) -> E {
     if floating() { note_box(note).mx(px(t().form.pad)) } else { note }
 }
 
@@ -621,6 +647,15 @@ pub fn table_top<E: Styled>(row: E) -> E {
         return row;
     }
     row.flex_none().self_start().border_t(px(t().size.border))
+}
+
+/// The bar of buttons over a table that stands free in its pane: no line of its own, the table begins under it with one
+/// ([`table_top`]).
+pub fn table_bar<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).mb(px(t().space.sm))
 }
 
 /// [`pane_head`] over a part of a dialog, which starts where its title does: the line as long as the part is wide.
@@ -697,6 +732,16 @@ pub fn pane_name<E: Styled>(title: E) -> E {
     if floating() { page_title(title).justify_start().px(px(t().space.md)) } else { title }
 }
 
+/// [`pane_name`] of a pane whose content already starts `left` px from its edge.
+pub fn pane_name_in<E: Styled>(title: E, left: f32) -> E {
+    if floating() { pane_name(title).pl(px(t().space.md - left)) } else { title }
+}
+
+/// [`pane_name`] of a pane whose rows start with a box at its side: further in than the box, as the rows' own names.
+pub fn tree_pane_name<E: Styled>(title: E) -> E {
+    if floating() { pane_name(title).pl(px(t().space.md + t().form.text_inset)) } else { title }
+}
+
 /// The name on a tool's help card, which has a band of its own in Classic.
 pub fn help_name<E: Styled>(name: E) -> E {
     if !floating() {
@@ -733,6 +778,16 @@ pub(crate) fn line_side() -> gpui_kit::Pixels {
 /// How far in the name, the fields and the texts of a panel beside the rail start; Classic's `own`.
 pub fn panel_side(own: f32) -> gpui_kit::Pixels {
     if floating() { line_side() } else { px(own) }
+}
+
+/// How far in the bare texts of such a panel start: as far as the label of a switch, further in than the row that lights up.
+pub fn panel_text(own: f32) -> gpui_kit::Pixels {
+    if floating() { line_side() + crate::text_inset() } else { px(own) }
+}
+
+/// How far from such a panel's edge the fields beside their names end: where the switches between them do.
+pub fn panel_field_end(own: f32) -> gpui_kit::Pixels {
+    if floating() { line_side() + crate::switch_inset() } else { px(own) }
 }
 
 /// How far in the fills of a list's rows start, and a search field over them; Classic's `own`.
@@ -912,6 +967,12 @@ pub fn pointer_note<E: Styled>(note: E) -> E {
 /// Where a dragged thing can be let go.
 pub fn drop_zone<E: Styled>(zone: E) -> E {
     if floating() { zone.rounded(px(t().radius.control)) } else { zone }
+}
+
+/// The preview of the picked row under a panel's list: as far from the card's edge as the rows' fills, its name under theirs.
+pub fn preview_box<E: Styled>(preview: E) -> E {
+    let t = t();
+    if floating() { preview.mx(px(t.space.xs)).px(px(t.space.sm)).rounded(px(t.radius.control)) } else { preview }
 }
 
 /// A picture of a choice in a form.

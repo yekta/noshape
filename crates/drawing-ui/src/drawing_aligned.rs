@@ -229,7 +229,7 @@ impl DrawingEditor {
                 .when(!done, |e| e.child(div().text_size(noshape_ui::text_step(12.)).text_color(caption).child(title)))
                 .when(done, |e| {
                     e.child(div().text_size(noshape_ui::text_step(10.)).text_color(caption).child(title))
-                        .child(h_flex().pt(noshape_ui::spaced(2.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child("Point")).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out)))
+                        .child(h_flex().pt(noshape_ui::spaced(2.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child("Point")).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_sign)))
                 })
                 .into_any_element()
         };
@@ -293,20 +293,21 @@ impl DrawingEditor {
                     v_flex()
                         .p(noshape_ui::spaced(3.))
                         .joined()
-                        .gap(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::between(6.))
                         .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::md(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()
                                 .items_start()
-                                .gap(noshape_ui::spaced(3.))
+                                .gap(noshape_ui::between(3.))
                                 .child(query("da-viewing", "Viewing plane location", 1, cx))
                                 // Flip: the view looks the other way (help
                                 // aligned_section_view).
                                 .child(
                                     div()
                                         .id("da-flip")
-                                        .size(noshape_ui::item_height(26.))
+                                        .size(noshape_ui::md(26.))
+                                        .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -353,7 +354,7 @@ impl DrawingEditor {
                         })
                         // Cut from section: the parent is a section view.
                         .when(section_parent, |e| {
-                            e.child(div().h(noshape_ui::md(30.)).px(noshape_ui::spaced(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().h(noshape_ui::md(30.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.aligned_dlg {
                                     d.cut_from = *v;
                                 }
@@ -361,7 +362,7 @@ impl DrawingEditor {
                             }))))
                         })
                         .child(
-                            div().h(noshape_ui::md(30.)).px(noshape_ui::spaced(4.)).flex().items_center().child(
+                            div().h(noshape_ui::md(30.)).px(noshape_ui::inset(4.)).flex().items_center().child(
                                 crate::drawing_chrome::DrCheckbox::new("da-cut-only").native().label("Show cut geometry only").checked(check_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                     if let Some(d) = &mut this.aligned_dlg {
                                         d.cut_only = *v;

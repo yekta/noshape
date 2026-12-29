@@ -482,7 +482,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
             .gap(px(0.))
             .child(
                 h_flex()
-                    .gap(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::between(4.))
                     .items_end()
                     .child(crate::os_ui::field_label("File name"))
                     .child(crate::part_studio_hooks::export_rules_link("ex-rules"))
@@ -560,7 +560,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         w.refresh();
                     });
                     if id == "ex-apply-rules" {
-                        body.child(h_flex().mt(noshape_ui::spaced(mt)).gap(noshape_ui::spaced(8.)).child(row).child(crate::part_studio_hooks::export_rules_link("ex-rules-contents")))
+                        body.child(h_flex().mt(noshape_ui::spaced(mt)).gap(noshape_ui::between(8.)).child(row).child(crate::part_studio_hooks::export_rules_link("ex-rules-contents")))
                     } else {
                         body.child(div().mt(noshape_ui::spaced(mt)).child(row))
                     }

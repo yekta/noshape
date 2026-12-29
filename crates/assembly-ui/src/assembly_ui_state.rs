@@ -707,7 +707,7 @@ impl AssemblyView {
         let asm = self.assembly(cx)?;
         match self.panel {
             Some(SidePanel::Explode) if asm.exploded_views.len() == 1 && asm.exploded_views[0].steps.is_empty() => {
-                Some("Build steps by dragging components Select components in the graphics area or the instance list, then drag or rotate them using the triad manipulator.".into())
+                Some("Build steps by dragging components Select parts in the view or in the list, then move or turn them with the triad.".into())
             }
             // (Not once the table has a subassembly column: live asm-menu-add-to-named-positions.)
             Some(SidePanel::Positions) if asm.position_drivers.is_empty() && asm.position_subs.is_empty() && !asm.named_positions.is_empty() => {

@@ -373,7 +373,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .map(|d| noshape_ui::padded(d, 200., 10.))
+                .map(|d| noshape_ui::padded(d, 200., if noshape_ui::floating() { 8. } else { 10. }))
                 .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
@@ -383,7 +383,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 10.), 10.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 10.), if noshape_ui::floating() { 8. } else { 10. })
                         .child(noshape_ui::drawing_title("Section view"))
                         .child(div().id("se-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(true, cx))))
                         .child(div().id("se-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(false, cx)))),
@@ -391,13 +391,13 @@ impl DrawingEditor {
                 // Rows placed as live's (drw-section-exclude-from-cut / -edit-depth-direction clicks: the input at y 121, the flip
                 // row 153, Exclude from cut 234).
                 // As the creating dialog's: an underline, 2 px while focused (live drawing/20, workflows-1123 08 s7).
-                .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(8.)).child(gpui_kit::base::input::input_frame(div().h(noshape_ui::md(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))))
+                .child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(8.)).child(gpui_kit::base::input::input_frame(div().h(noshape_ui::md(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))))
                 // The tool button (live 499–504, as in the creating dialog): the cutting line's points are being picked,
                 // so it shows active; Opposite direction at the row's right end, its arrow turned by each click (live2
                 // drw-section-edit-depth-direction, live section-probe-1121).
                 .child(
                     h_flex()
-                        .px(noshape_ui::spaced(10.))
+                        .px(px(noshape_ui::side_room(10.)))
                         .pt(noshape_ui::spaced(8.))
                         .child(
                             div()
@@ -424,16 +424,16 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                .when(depth.is_none(), |d| d.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(12.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-cut-only").label("Show cut geometry only").checked(cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .when(depth.is_none(), |d| d.child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(12.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-cut-only").label("Show cut geometry only").checked(cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(e) = &mut this.section_edit {
                         e.cut_only = *v;
                     }
                     this.preview_section_edit(cx);
                 })))))
-                .child(div().debug_selector(|| "se-depth-row".into()).px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(if depth.is_none() { 4. } else { 12. })).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-depth").label("Section depth").checked(depth.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_depth(None, w, cx)))))
+                .child(div().debug_selector(|| "se-depth-row".into()).px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(if depth.is_none() { 4. } else { 12. })).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-depth").label("Section depth").checked(depth.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_depth(None, w, cx)))))
                 .when(depth.is_some(), |d| {
                     d.child(
-                        div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(4.)).child(
+                        div().px(px(noshape_ui::side_room(8.))).pt(noshape_ui::spaced(4.)).child(
                             Button::new("se-end-type")
                                 .ghost()
                                 .w_full()
@@ -465,14 +465,14 @@ impl DrawingEditor {
                         ),
                     )
                 })
-                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
+                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().map(noshape_ui::named_row).px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
                 .when(depth.is_some() && up_to, |d| {
                     d.child(
                         div()
                             .id("se-upto-field")
                             .map(|d| crate::ui_script::mark(d, || "button:Up to geometry".into()))
                             .tooltip(crate::ui::tooltip("Up to geometry"))
-                            .mx(noshape_ui::spaced(10.))
+                            .mx(px(noshape_ui::side_room(10.)))
                             .mt(noshape_ui::spaced(4.))
                             .h(noshape_ui::md(26.))
                             .px(noshape_ui::spaced(6.))
@@ -496,8 +496,9 @@ impl DrawingEditor {
                             .px(noshape_ui::spaced(8.))
                             .pt(noshape_ui::spaced(4.))
                             .joined()
-                            .gap(noshape_ui::spaced(6.))
-                            .child(div().capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-offset").label("Offset").checked(offset.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_offset(None, w, cx)))))
+                            .gap(noshape_ui::between(6.))
+                            .map(crate::drawing_chrome::check_line)
+                            .child(div().when(noshape_ui::switches(), |d| d.w_full()).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-offset").label("Offset").checked(offset.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_offset(None, w, cx)))))
                             .when_some(offset.clone(), |r, st| {
                                 r.child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field))).child(square("se-offset-flip", offset_flip, "Opposite direction").child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(e) = &mut this.section_edit {
@@ -510,7 +511,7 @@ impl DrawingEditor {
                     )
                 })
                 .when(assembly, |p| {
-                    p.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(4.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-exclude-on").label("Exclude from cut").checked(exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
+                    p.child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-exclude-on").label("Exclude from cut").checked(exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                         if let Some(e) = &mut this.section_edit {
                             // Ticked, its Excluded parts field takes the clicks; unticked, nothing is excluded.
                             (e.exclude_on, e.exclude_picking) = (*v, *v);
@@ -531,7 +532,7 @@ impl DrawingEditor {
                             h_flex()
                                 .w_full()
                                 .px(noshape_ui::spaced(4.))
-                                .gap(noshape_ui::spaced(4.))
+                                .gap(noshape_ui::between(4.))
                                 .bg(noshape_ui::role::surface_strip())
                                 .map(noshape_ui::pane_pick)
                                 .text_size(noshape_ui::text_step(12.))
@@ -542,7 +543,7 @@ impl DrawingEditor {
                                         .px(noshape_ui::spaced(2.))
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip(&format!("Delete {name}")))
-                                        .map(noshape_ui::take_out)
+                                        .map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs)))
                                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             if let Some(e) = &mut this.section_edit
                                                 && i < e.exclude.len()
@@ -560,14 +561,14 @@ impl DrawingEditor {
                     p.child(
                         div()
                             .id("se-exclude")
-                            .mx(noshape_ui::spaced(10.))
+                            .mx(px(noshape_ui::side_room(10.)))
                             .mt(noshape_ui::spaced(4.))
                             .mb(noshape_ui::spaced(3.))
                             .min_h(noshape_ui::md(26.))
                             .p(noshape_ui::spaced(3.))
                             .flex()
                             .flex_col()
-                            .gap(noshape_ui::spaced(3.))
+                            .gap(noshape_ui::between(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { noshape_ui::role::border_frame() })
                             .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, exclude_picking))

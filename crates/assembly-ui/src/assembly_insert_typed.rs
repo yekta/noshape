@@ -104,7 +104,7 @@ impl AssemblyView {
         match &input.field {
             InsertField::Number(q) => field.child(q.clone()).into_any_element(),
             InsertField::Text(st) => {
-                let text = Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.));
+                let text = Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::spaced(3.));
                 let on = input.field.focused(window, cx);
                 let value = div().id(SharedString::from(format!("ins-text-{studio}-{}", inp.id))).w_full().h(noshape_ui::md(26.));
                 field.child(noshape_ui::value_box(value.child(os::input_h(text, 25.)), on, false)).into_any_element()
@@ -146,7 +146,7 @@ impl AssemblyView {
         let units = self.units(cx);
         let limit = |e: &Option<noshape_units::ExprValue>| noshape_units::evaluate_as(&e.as_ref()?.text, dim, &units, &noshape_units::EmptyScope).ok().map(|q| q.value);
         let spec = if *kind == VariableKind::Integer { QuantitySpec::count() } else { QuantitySpec::quantity(dim) };
-        Some(spec.range(limit(min), limit(max)).no_invalid_tip().tall())
+        Some(spec.range(limit(min), limit(max)).no_invalid_tip())
     }
 
     fn insert_field_left(&mut self, studio: TabId, id: &str, cx: &mut Context<Self>) {

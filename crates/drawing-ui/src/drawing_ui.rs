@@ -173,7 +173,7 @@ impl DrawingEditor {
         let (top, bottom) = if over - panel_h < -1.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.size_px()[1] - over) as f32)) };
         // Inside the graphics area: clear of Drawing properties / the right
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
-        let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { 370.0 + 35.0 } else { 0.0 };
+        let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { f64::from(crate::drawing_panels::panel_w()) + 35.0 } else { 0.0 };
         let width = noshape_ui::roomy_width(394., 4.);
         let left = (b.left - 3.0).min(right - f64::from(width) - 4.0).max(4.0) as f32;
         Some(

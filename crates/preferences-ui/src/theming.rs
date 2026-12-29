@@ -332,7 +332,7 @@ impl Render for ThemingPrefsView {
             .debug_selector(|| "pref-dark-beta".into())
             .gap(noshape_ui::room(6.))
             .child(div().px(noshape_ui::room(5.)).h(noshape_ui::text_line(16.)).flex().items_center().rounded(noshape_ui::round()).bg(noshape_ui::role::action_fill()).text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).map(noshape_ui::page_badge).child("beta"))
-            .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
+            .child(help("pref-dark-help", "Dark mode isn't finished yet. A drawing's sheet stays light.", cx))
             .into_any_element();
 
         let looks = [
@@ -360,8 +360,8 @@ impl Render for ThemingPrefsView {
             choices.push(self.option(choice, move |this| this.edited.0 = Some(of.clone()), cx));
         }
         let shades = [
-            ("pref-light", "Theming", Shade::Light, "Light mode", "Default color scheme for Noshape featuring dark elements on light backgrounds."),
-            ("pref-dark", "Theming", Shade::Dark, "Dark mode", "Low luminance color scheme mainly featuring light elements on dark backgrounds."),
+            ("pref-light", "Theming", Shade::Light, "Light mode", "Dark text on a light background."),
+            ("pref-dark", "Theming", Shade::Dark, "Dark mode", "Light text on a dark background."),
             ("pref-system", "Look", Shade::System, "Same as system", "Light or dark, as your computer is set."),
         ];
         let mut beta = (look == Look::Classic).then_some(beta);

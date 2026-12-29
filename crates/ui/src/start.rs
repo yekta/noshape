@@ -92,6 +92,15 @@ pub fn start_search(field: Div, focused: bool) -> Div {
     if crate::floating() { field.rounded(px(f.radius)) } else { field.rounded_l(px(f.radius)) }
 }
 
+/// The arrow at the end of the page's search that opens more to search by, to hold the sign, bare in Classic.
+pub fn start_search_more(cell: Stateful<Div>, sign: impl IntoElement) -> Stateful<Div> {
+    if !crate::floating() {
+        return cell.child(sign);
+    }
+    let f = &s().search;
+    crate::end_button(cell, f.height - 2. * t().size.border, t().radius.control, px(0.), sign)
+}
+
 pub fn start_search_go(button: Stateful<Div>) -> Stateful<Div> {
     let f = &s().search;
     let hover = paint(f.hover);
@@ -161,7 +170,7 @@ pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) ->
 
 /// What a folder's tile offers at its right end under the pointer.
 pub fn start_tile_tools(tools: Div) -> Div {
-    if crate::floating() { tools.px(px(t().space.xs)).rounded(px(t().size.sm.radius)).bg(paint(t().surface.panel)) } else { tools }
+    if crate::floating() { tools.px(px(t().space.xxs)).rounded(px(t().radius.control)).bg(paint(t().surface.panel)) } else { tools }
 }
 
 /// The group a document's tile is, for [`start_picture`].
@@ -232,13 +241,13 @@ pub fn start_panel(panel: Div) -> Div {
 
 pub fn start_panel_title(band: Div) -> Div {
     if crate::floating() {
-        return start_title(band);
+        return start_title(band).pl(px(s().panel.title_side) + crate::text_inset());
     }
     let l = &s().panel;
     band.h(px(l.title_height)).px(px(l.title_side)).flex_none().border_b(px(t().size.border)).border_color(paint(l.title_line))
 }
 
-/// From the panel's edge to what it holds, under the first letter of its title; `own` in Classic.
+/// From the panel's edge to the boxes and lines it holds, whose texts stand under the first letter of its title; `own` in Classic.
 pub fn start_panel_side(own: f32) -> f32 {
     if crate::floating() { s().panel.title_side } else { own }
 }
@@ -275,10 +284,10 @@ pub fn start_panel_section<E: Styled>(section: E) -> E {
 
 pub fn start_panel_heading<E: Styled>(heading: E) -> E {
     let l = &s().panel;
-    heading.line_height(px(l.heading_line)).text_size(px(l.heading)).font_weight(FontWeight(l.heading_weight)).text_color(paint(l.heading_ink))
+    crate::bare_text(heading).line_height(px(l.heading_line)).text_size(px(l.heading)).font_weight(FontWeight(l.heading_weight)).text_color(paint(l.heading_ink))
 }
 
 pub fn start_panel_value<E: Styled>(value: E) -> E {
     let l = &s().panel;
-    value.line_height(px(20.)).text_size(px(l.value)).font_weight(FontWeight(l.value_weight)).text_color(paint(t().bridge.text))
+    crate::bare_text(value).line_height(px(20.)).text_size(px(l.value)).font_weight(FontWeight(l.value_weight)).text_color(paint(t().bridge.text))
 }

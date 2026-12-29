@@ -128,6 +128,26 @@ pub fn page_toolbar(bar: impl IntoElement) -> AnyElement {
     if floating() { toolbar_slot(div()).child(bar).into_any_element() } else { bar.into_any_element() }
 }
 
+/// A viewer's own `bar`: on a card where a studio has its tools.
+pub fn viewer_bar(bar: Div) -> AnyElement {
+    if !floating() {
+        return bar.into_any_element();
+    }
+    let t = t();
+    let card = bar.w_full().h(px(t.size.toolbar)).px(px(t.space.sm)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel));
+    page_toolbar(card.debug_selector(|| "viewer-bar".into()))
+}
+
+/// The list at a viewer's left: on a card between the [`rail`] and the pages.
+pub fn viewer_list<E: Styled>(list: E) -> E {
+    if !floating() {
+        return list;
+    }
+    let t = t();
+    let left = if side_panel_open() { 0. } else { t.shell.gap };
+    list.ml(px(left)).border(px(0.)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
+}
+
 /// Whether the toolbar runs over the [`rail`] and its [`side_panel`] too, which then start below it.
 pub fn set_toolbar_over_rail(over: bool) {
     OVER_RAIL.with(|c| c.set(over && floating()));
@@ -229,7 +249,7 @@ pub fn rail() -> Div {
         // and out of reach: two columns share the gap between them.
         let width = t.shell.rail - t.shell.side;
         let beside = (width - t.shell.rail_button) / 2.;
-        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.space.xs));
+        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.size.item_gap));
     }
     let border = px(t.size.border);
     rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
@@ -362,6 +382,12 @@ pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
 /// The [`corner_tools`] of a view with a single button there.
 pub fn corner_tool(cell: Stateful<Div>) -> Stateful<Div> {
     if floating() { corner_tools(cell) } else { cell.absolute().right_0().bottom_0() }
+}
+
+/// A [`corner_tool`] or its [`corner_shade`] beside an open panel `panel` px wide, over which Classic draws it.
+pub fn beside_panel<E: Styled>(corner: E, panel: f32) -> E {
+    // The panel stands off the window's edge too.
+    if floating() && panel > 0. { corner.right(px(panel + 2. * t().shell.side)) } else { corner }
 }
 
 /// The shadow of the [`corner_tool`] of a view that clips it, for under that view: what falls below the view shows.

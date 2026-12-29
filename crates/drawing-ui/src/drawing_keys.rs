@@ -350,6 +350,7 @@ impl DrawingEditor {
             .id("dr-measure")
             .debug_selector(|| "dr-measure".into())
             .map(noshape_ui::corner_tool)
+            .map(|d| noshape_ui::beside_panel(d, self.right_panel_width()))
             .occlude()
             .tooltip(crate::ui::tooltip("Measure ([)"))
             .child(crate::ui::icon_button("dr-measure-btn", "measure", 30., self.measure.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))))
@@ -386,7 +387,7 @@ impl DrawingEditor {
         let results = (!rows.is_empty()).then(|| {
             let labels = rows.iter().fold(v_flex().items_end().pl(noshape_ui::spaced(10.)), |c, (k, _)| c.child(format!("{k}:")));
             let values = rows.iter().fold(v_flex(), |c, (_, v)| c.child(v.clone()));
-            v_flex().px(noshape_ui::inset(8.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(noshape_ui::spaced(8.)).child(labels).child(values))
+            v_flex().px(noshape_ui::inset(8.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(noshape_ui::between(8.)).child(labels).child(values))
                 .when_some(relation, |c, r| c.child(div().pt(noshape_ui::spaced(18.)).child(format!("Relation: {r}"))))
         });
         // Live2 wake-1118 (mu1c.png, mu-mm-units.png): live's fixed order, the drawing's own unit suffixed "(Drawing)"
@@ -409,7 +410,7 @@ impl DrawingEditor {
             m
         });
         let dual = self.measure_dual;
-        let dual_box = div().h(noshape_ui::item_height(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
+        let dual_box = div().h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
             this.measure_dual = *v;
             cx.notify();
         })));

@@ -395,7 +395,7 @@ impl DrawingEditor {
         let tools = h_flex()
             .pl(noshape_ui::spaced(4.))
             .pb(noshape_ui::spaced(3.))
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .child(group("hd-circle", (SkTool::Circle, "Center point circle", "circle"), menu(&[(SkTool::Circle, "Center point circle (c)", "circle"), (SkTool::Circle3, "3 point circle", "three-point-circle")]), matches!(cur, Some(SkTool::Circle | SkTool::Circle3)), cx))
             .child(group("hd-rect", (SkTool::CornerRect, "Corner rectangle", "corner-rectangle"), menu(&[(SkTool::CornerRect, "Corner rectangle (g)", "corner-rectangle"), (SkTool::CenterRect, "Center point rectangle (r)", "center-rectangle")]), matches!(cur, Some(SkTool::CornerRect | SkTool::CenterRect)), cx))
             .child(tool("hd-spline", SkTool::Spline, "spline", "Spline", cx))
@@ -411,7 +411,7 @@ impl DrawingEditor {
                     .h(noshape_ui::xs(20.))
                     .text_size(noshape_ui::text_step(13.))
                     .child(div().flex_1().child(format!("Hatch {}", i + 1)))
-                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.set_hatch(
                             |d| {
                                 if i < d.profiles.len() {
@@ -448,7 +448,7 @@ impl DrawingEditor {
                         .h(noshape_ui::xs(20.))
                         .text_size(noshape_ui::text_step(13.))
                         .child(noshape_ui::long_name(div().flex_1()).child(name.clone()))
-                        .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.set_hatch(
                                 |d| {
                                     if let Some(l) = &mut d.sections
@@ -618,13 +618,13 @@ impl DrawingEditor {
         let color = h_flex()
             .h(px(noshape_ui::setting_row(34.)))
             .pl(noshape_ui::inset(5.))
-            .gap(noshape_ui::spaced(8.))
+            .gap(noshape_ui::between(8.))
             .child(div().flex_none().pl(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
             .child(swatch)
-            .child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
+            .child(crate::ui::toggle_room(div()).child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
                 let v = *v;
                 this.set_hatch(|d| d.drawing_color = v, cx)
-            })));
+            }))));
         // The preview box (live: 150 × 100 canvas, the pattern in a framed box).
         let preview = {
             let (scale, angle) = (d.scale_value(cx), d.angle_value(cx));

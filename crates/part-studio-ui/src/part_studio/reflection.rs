@@ -179,7 +179,7 @@ impl PartStudioView {
                 .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
-        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
         match tab {
             2 => {
                 let view = cx.entity();
@@ -244,9 +244,10 @@ impl PartStudioView {
                     );
                 }
                 body = body.child(div().flex_1()).child(
-                    h_flex().justify_center().pb(noshape_ui::spaced(6.)).child(
+                    h_flex().flex_none().justify_center().pb(noshape_ui::spaced(6.)).child(
                         div()
                             .id("envp-upload")
+                            .flex_none()
                             .px(noshape_ui::spaced(12.))
                             .py(noshape_ui::spaced(4.))
                             .border_1()
@@ -267,12 +268,9 @@ impl PartStudioView {
             }
         }
         Some(
-            v_flex()
+            noshape_ui::picker_held(v_flex()
                 .id("env-picker")
                 .occlude()
-                .absolute()
-                .top(px(0.))
-                .left(noshape_ui::spaced(226.))
                 .w(noshape_ui::length::pane())
                 .h(noshape_ui::text_line(558.))
                 .bg(pal.dialog_bg)
@@ -302,7 +300,7 @@ impl PartStudioView {
                         ),
                 )
                 .child(h_flex().map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
-                .child(body)
+                .child(body), noshape_ui::spaced(226.))
                 .into_any_element(),
         )
     }

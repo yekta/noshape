@@ -338,7 +338,7 @@ impl DrawingEditor {
         };
         // "Location precision" on one line (it wrapped at 70 px, walk 10-28).
         // Live drw-hole-table-properties: the label at 8 px, its field from 47 (Order) or right-aligned (precision, 85 px).
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(28.))).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(28.))).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().ml(noshape_ui::text_inset()).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).map(noshape_ui::named_row).into_any_element();
         let precisions: Vec<(String, bool, Set)> = PRECISIONS.iter().map(|&(l, p)| (l.to_string(), d.precision == p, std::rc::Rc::new(move |d: &mut HoleTableDlg| d.precision = p) as Set)).collect();
         let precision_label = PRECISIONS.iter().find(|(_, p)| *p == d.precision).map(|(l, _)| l.to_string()).unwrap_or_default();
         // Sheet ▾ (live drawing-hole-table-dialog): a placed table moves to
@@ -440,78 +440,79 @@ impl DrawingEditor {
             let lines = text.into_iter().enumerate().map(|(i, t)| (t, options.contains(&i))).collect();
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Hole table" }), lines)
         });
-        Some(
-            v_flex()
-                .id("dr-hole-table-dlg")
-                .absolute()
-                .top(px(DIALOG_TOP))
-                .left(px(self.dialog_left()))
-                .pb(px(noshape_ui::side_room(8.)))
-                .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::padded(d, 200., 4.))
-                .map(noshape_ui::drawing_card)
-                .text_color(ink)
-                .text_size(noshape_ui::text_step(12.))
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 4.)
-                        // With no view picked the title is invalid: red, its tooltip the rule (live2 drw-hole-table-empty-tips s3).
-                        .child(
-                            div()
-                                .id("hole-table-title")
-                                .flex_1()
-                                .when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()))
-                                .when(view_name.is_none(), |d| d.text_color(pal.error).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
-                                .child("Hole table"),
-                        )
-                        // Live: ✓ stays disabled until an origin is picked (a click places the table).
-                        .child(
-                            div()
-                                .id("hole-table-ok")
-                                .map(|d| noshape_ui::drawing_apply(d, false))
-                                .when(!origin, |d| d.opacity(noshape_ui::faded(0.3)))
-                                .child(crate::drawing_chrome::ok_check(16.))
-                                .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
-                                // Inserting (live 2131): ✓ closes the panel; the table follows the
-                                // pointer until a click places it.
-                                .when(editing.is_none() && origin, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.start_hole_table_placing(cx)))),
-                        )
-                        .child(div().id("hole-table-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                            if editing.is_some() {
-                                this.close_hole_table_props(false, cx);
-                            } else {
-                                this.tool = Tool::Select;
-                                this.hole_dlg = None;
-                                cx.notify();
-                            }
-                        }))),
-                )
-                .child(
-                    h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::sm(26.)).gap(noshape_ui::spaced(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(d) = &mut this.hole_dlg {
-                            d.show_location = *on;
+        let settings = v_flex()
+            .child(
+                h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    if let Some(d) = &mut this.hole_dlg {
+                        d.show_location = *on;
+                    }
+                    cx.notify();
+                }))),
+            )
+            .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, if noshape_ui::floating() { 132. } else { 85. }, precisions).into_any_element())))
+            .when(!show, |v| {
+                v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    if let Some(d) = &mut this.hole_dlg {
+                        d.collapse_tags = *on;
+                    }
+                    cx.notify();
+                }))))
+            })
+            .child(views_box)
+            .child(row("Sheet", sheet_select))
+            .child(row("Order", select("hole-table-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, 148., orders).into_any_element()))
+            .child(div().ml(noshape_ui::text_inset()).px(px(noshape_ui::padded_side(9., 4.))).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
+            .child(h_flex().pl(px(noshape_ui::padded_side(12., 4.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners));
+        let left = px(self.dialog_left());
+        let card = v_flex()
+            .id("dr-hole-table-dlg")
+            .absolute()
+            .top(px(DIALOG_TOP))
+            .left(px(0.))
+            .pb(px(noshape_ui::side_room(8.)))
+            .bg(pal.dialog_bg)
+            .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 252. } else { 200. }, 4.))
+            .map(noshape_ui::drawing_card)
+            .text_color(ink)
+            .text_size(noshape_ui::text_step(12.))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 4.)
+                    // With no view picked the title is invalid: red, its tooltip the rule (live2 drw-hole-table-empty-tips s3).
+                    .child(
+                        div()
+                            .id("hole-table-title")
+                            .flex_1()
+                            .when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()))
+                            .when(view_name.is_none(), |d| d.text_color(pal.error).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
+                            .child("Hole table"),
+                    )
+                    // Live: ✓ stays disabled until an origin is picked (a click places the table).
+                    .child(
+                        div()
+                            .id("hole-table-ok")
+                            .map(|d| noshape_ui::drawing_apply(d, false))
+                            .when(!origin, |d| d.opacity(noshape_ui::faded(0.3)))
+                            .child(crate::drawing_chrome::ok_check(16.))
+                            .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
+                            // Inserting (live 2131): ✓ closes the panel; the table follows the
+                            // pointer until a click places it.
+                            .when(editing.is_none() && origin, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.start_hole_table_placing(cx)))),
+                    )
+                    .child(div().id("hole-table-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        if editing.is_some() {
+                            this.close_hole_table_props(false, cx);
+                        } else {
+                            this.tool = Tool::Select;
+                            this.hole_dlg = None;
+                            cx.notify();
                         }
-                        cx.notify();
                     }))),
-                )
-                .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, 85., precisions).into_any_element())))
-                .when(!show, |v| {
-                    v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::sm(26.)).gap(noshape_ui::spaced(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(d) = &mut this.hole_dlg {
-                            d.collapse_tags = *on;
-                        }
-                        cx.notify();
-                    }))))
-                })
-                .child(views_box)
-                .child(row("Sheet", sheet_select))
-                .child(row("Order", select("hole-table-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, 148., orders).into_any_element()))
-                .child(div().px(px(noshape_ui::padded_side(9., 4.))).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::padded_side(12., 4.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
-                .into_any_element(),
-        )
+            )
+            .child(if noshape_ui::floating() { div().id("hole-table-settings").min_h_0().overflow_y_scroll().child(settings).into_any_element() } else { settings.into_any_element() });
+        Some(noshape_ui::picker_held(card, left).into_any_element())
     }
 
     /// The Views group (live drw-hole-table-properties 1–9): "Views" alone, blue, until a view is picked; then a
@@ -545,7 +546,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .when_some(caption, |e, c| e.child(div().pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child(c)))
-                .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_out))))
+                .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_sign))))
         };
         let chevron = crate::ui::fold_arrow(!editing, crate::ui::glyph(if editing { "chevron-right" } else { "chevron-down" }, 14., ink));
         let view_row = h_flex()
@@ -554,10 +555,10 @@ impl DrawingEditor {
             .h(noshape_ui::sm(26.))
             .px(noshape_ui::spaced(4.))
             .joined()
-            .gap(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(2.))
             .child(chevron)
             .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(name))
-            .child(div().id("hole-table-view-x").px(noshape_ui::spaced(4.)).text_color(faint).map(noshape_ui::take_out).when(!editing, |e| {
+            .child(div().id("hole-table-view-x").px(noshape_ui::spaced(4.)).text_color(faint).map(|d| noshape_ui::take_out(d, px(0.))).when(!editing, |e| {
                 e.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     cx.stop_propagation();
                     if let Tool::Table { view, origin, .. } = &mut this.tool {
@@ -654,7 +655,7 @@ impl DrawingEditor {
                             })),
                     )
                 };
-                group = group.child(h_flex().pl(noshape_ui::spaced(22.)).gap(noshape_ui::spaced(4.)).child(flip("hole-table-flip-x", "X", d.flip_x, |d| d.flip_x = !d.flip_x, cx)).child(flip("hole-table-flip-y", "Y", d.flip_y, |d| d.flip_y = !d.flip_y, cx)));
+                group = group.child(h_flex().pl(noshape_ui::spaced(22.)).gap(noshape_ui::between(4.)).child(flip("hole-table-flip-x", "X", d.flip_x, |d| d.flip_x = !d.flip_x, cx)).child(flip("hole-table-flip-y", "Y", d.flip_y, |d| d.flip_y = !d.flip_y, cx)));
             }
         }
         // The further views: their name (× drops it) and Origin.
@@ -664,10 +665,10 @@ impl DrawingEditor {
                     h_flex()
                         .h(noshape_ui::sm(26.))
                         .px(noshape_ui::spaced(4.))
-                        .gap(noshape_ui::spaced(2.))
+                        .gap(noshape_ui::between(2.))
                         .child(crate::ui::glyph("chevron-down", 14., ink))
                         .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(name))
-                        .child(div().id(SharedString::from(format!("hole-table-more-x-{i}"))).px(noshape_ui::spaced(4.)).text_color(faint).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(SharedString::from(format!("hole-table-more-x-{i}"))).px(noshape_ui::spaced(4.)).text_color(faint).cursor_pointer().map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.hole_dlg {
                                 d.more.remove(i);
                             }

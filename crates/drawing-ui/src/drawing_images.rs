@@ -230,7 +230,7 @@ impl DrawingEditor {
                 None => (v, false),
             };
             let link = div().id("dr-image-ref").text_size(noshape_ui::text_step(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
-            body.push(row("Reference", h_flex().gap(noshape_ui::spaced(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
+            body.push(row("Reference", h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
             if in_progress {
                 body.push(h_flex().pl(px(noshape_ui::side_room(9.) + 74.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).map(noshape_ui::page_badge).child("In progress")).into_any_element());
             }
