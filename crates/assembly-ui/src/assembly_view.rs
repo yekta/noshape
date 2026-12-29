@@ -314,6 +314,15 @@ struct DragState {
     /// Esc during an arrow / ring drag (live manip-feel-1118 m9): the value box is gone; the instance stays where
     /// it is dragged and the release keeps it, with no box.
     no_box: bool,
+    /// A step of the drag moved something, also when the drag ends back where it began.
+    moved: bool,
+}
+
+impl DragState {
+    /// Whether `placements` are the drag's start (a solve comes back a rounding away from it).
+    fn at_start(&self, placements: &[(InstanceId, Placement)]) -> bool {
+        placements.iter().all(|(id, p)| self.origin.get(id).is_some_and(|o| o.to_dmat4().abs_diff_eq(p.to_dmat4(), 1e-6)))
+    }
 }
 
 /// What a click in the graphics area does after a drag of the triad (live hm1224-asm-triaddrag, -triad2, -triad3).
@@ -4332,6 +4341,7 @@ impl AssemblyView {
                     landed: true,
                     released: false,
                     no_box: false,
+                    moved: false,
                 });
             }
             ViewportEvent::PressPick { position, pick } if self.press_unsure == Some(*position) => {
@@ -4714,6 +4724,7 @@ impl AssemblyView {
             landed: true,
             released: false,
             no_box: false,
+            moved: false,
         });
         true
     }
@@ -4762,6 +4773,7 @@ impl AssemblyView {
             landed: true,
             released: false,
             no_box: false,
+            moved: false,
         });
     }
 
@@ -5031,9 +5043,10 @@ impl AssemblyView {
             return;
         }
         // Held where it was by its mates (at a limit, say), it moved nothing: no step (live asm433-rev-limits-drag-undo s37,
-        // hm1224-asm-multidrag2 s196, Redo stays on). The solve comes back a rounding away from the start.
-        let stayed = |(id, p): &(InstanceId, Placement)| d.origin.get(id).is_some_and(|o| o.to_dmat4().abs_diff_eq(p.to_dmat4(), 1e-6));
-        if d.nested.is_some() || !self.result.solved.placements.iter().all(stayed) {
+        // hm1224-asm-multidrag2 s196, Redo stays on). Dragged away and back it is one (hm1228-asm-draglim-parallel s214-s217).
+        if d.moved || !d.at_start(&self.result.solved.placements) {
+            self.edit_step(&format!("Move : {name}"), cx, |_| {});
+        } else if d.nested.is_some() {
             self.edit(&format!("Move : {name}"), cx, |_| {});
         }
         let after = match d.handle {
@@ -5115,6 +5128,7 @@ impl AssemblyView {
                 let Some(d) = &mut this.drag else { return };
                 d.busy = false;
                 d.landed = landed;
+                d.moved |= !d.at_start(&solved.placements);
                 let again = d.pending.is_some();
                 let t = std::time::Instant::now();
                 this.apply_solved(solved, cx);

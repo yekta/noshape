@@ -9249,6 +9249,30 @@ fn an_older_files_mates_leave_every_part_where_it_stood() {
     stands(&mut again, positions[1], "saved and opened again");
     call(&mut again, "assembly_named_position", json!({ "action": "apply", "position": "One" }));
     stands(&mut again, positions[0], "saved, opened again and applied");
+    // Another type and back: a Planar holds the pin where it stands; a Pin slot anew runs along Part 1's X, and the pin
+    // goes straight onto it, no farther.
+    let mate = |ctx: &mut Ctx, name: &str| {
+        let l = call(ctx, "assembly_list", json!({}));
+        l["mates"].as_array().unwrap().iter().find(|m| m["name"] == name).unwrap()["id"].clone()
+    };
+    let pin = |ctx: &mut Ctx| {
+        let l = call(ctx, "assembly_list", json!({}));
+        let i = l["instances"].as_array().unwrap().iter().find(|i| i["name"] == "Part 1 <3>").unwrap();
+        let read = |f: &str| i[f].as_array().unwrap().iter().map(num).collect::<Vec<_>>();
+        let turn = glam::DQuat::from_slice(&read("rotation")).normalize();
+        (glam::DVec3::from_slice(&read("translation")) + turn * glam::DVec3::new(20.0, 10.0, 0.0), turn)
+    };
+    let id = mate(&mut again, "Pin slot 1");
+    let (was, turn) = pin(&mut again);
+    call(&mut again, "assembly_mate", json!({ "mate": id, "type": "planar" }));
+    stands(&mut again, positions[0], "Pin slot 1 made a Planar");
+    for time in ["made a Pin slot again", "and once more"] {
+        call(&mut again, "assembly_mate", json!({ "mate": id, "type": "planar" }));
+        call(&mut again, "assembly_mate", json!({ "mate": id, "type": "pin_slot" }));
+        let (at, turned) = pin(&mut again);
+        let onto = glam::DVec3::new(was.x, 10.0, 0.0);
+        assert!(at.distance(onto) < 1e-3 && turned.angle_between(turn) < 1e-5, "{time}: the pin at {at}, from {was} straight onto the slot is {onto}");
+    }
 }
 
 /// Suppress from this BOM (live hm1226-asm-bomrows, -bomrows2): shown again, a suppressed row stands at its own place and

@@ -3,6 +3,7 @@
 use crate::prelude::*;
 use super::analysis::{auto_exploded_view, bom, interference};
 use super::eval::{AssemblyEvaluator, SolveOptions};
+use super::solver::Frame;
 use super::*;
 use crate::configuration::ConfigValues;
 use crate::document::{Document, DocumentSettings, TabContent, TabId};
@@ -545,15 +546,19 @@ fn a_ball_drag_turns_as_an_arcball() {
     assert!(turn.angle_between(live) < 0.4f64.to_radians(), "{:.2}° off live's turn", turn.angle_between(live).to_degrees());
 }
 
-/// Live hm1229-asm-draglim-ball2 t1: a Ball with a 30° cone, its part pulled 220 px up, right, left and down. At the limit
-/// the part leans 30°, hardly turns about itself (31.6° in all at 60 px up, 30.1° at 220), and goes back with the pointer.
-#[test]
-fn a_ball_drag_past_its_cone_leans_at_the_limit() {
+/// The centre of [`ball_dragged`]'s ball, live's view and up (hm1227-asm-balledit2 s18), and a pixel's move there.
+fn ball_view() -> (DVec3, DVec3, DVec3, f64) {
+    (DVec3::new(0.02, 0.01, 0.01), DVec3::new(-0.433013, 0.75, -0.5).normalize(), DVec3::new(-0.25, 0.433013, 0.866025).normalize(), 0.064755e-3)
+}
+
+/// A block on a Ball at the middle of a fixed block's top face, with these limits: its pose once dragged by a point from
+/// a pose to a target. Without a drag, its rest pose.
+fn ball_dragged(limits: Vec<(String, Limits)>) -> impl Fn(Option<(Frame, DVec3, DVec3)>) -> Frame {
     let f = doc_with(vec![block_studio()]);
     let mut ev = AssemblyEvaluator::new();
     let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
     let mut m = mate(10, MateType::Ball, conn(1, face_with(&r, "CapEnd"), Inference::Centroid), conn(2, face_with(&r, "CapStart"), Inference::Centroid));
-    m.limits = vec![("cone".into(), Limits { min: None, max: Some(ExprValue::new("30 deg")) })];
+    m.limits = limits;
     let asm = Assembly {
         instances: vec![part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true), part_instance(2, "Block <2>", f.studios[0], body, DVec3::new(0.0, 0.0, 0.01), false)],
         mates: vec![m],
@@ -561,19 +566,31 @@ fn a_ball_drag_past_its_cone_leans_at_the_limit() {
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     assert!(res.mates[0].ok, "{:?}", res.mates[0].message);
-    let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
-    let pose0 = eval::placement_to_frame(&start[&InstanceId(2)]);
-    let centre = DVec3::new(0.02, 0.01, 0.01);
-    let (view, up) = (DVec3::new(-0.433013, 0.75, -0.5).normalize(), DVec3::new(-0.25, 0.433013, 0.866025).normalize());
+    let rest: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
+    move |drag| {
+        let Some((from, held, to)) = drag else {
+            return eval::placement_to_frame(&rest[&InstanceId(2)]);
+        };
+        let mut start = rest.clone();
+        start.insert(InstanceId(2), eval::frame_to_placement(&from));
+        let opts = SolveOptions { drags: vec![(InstanceId(2), from.inverse().transform_point(held), to)], drag_view: Some(ball_view().1), start: Some(start), skip_dof: true, ..Default::default() };
+        eval::placement_to_frame(&res.prepared.solve_drag(&opts, &[held], true).0.placement(InstanceId(2)).unwrap())
+    }
+}
+
+/// Live hm1229-asm-draglim-ball2 t1: a Ball with a 30° cone, its part pulled 220 px up, right, left and down. At the limit
+/// the part leans 30°, hardly turns about itself (31.6° in all at 60 px up, 30.1° at 220), and goes back with the pointer.
+#[test]
+fn a_ball_drag_past_its_cone_leans_at_the_limit() {
+    let dragged = ball_dragged(vec![("cone".into(), Limits { min: None, max: Some(ExprValue::new("30 deg")) })]);
+    let pose0 = dragged(None);
+    let (centre, view, up, px_m) = ball_view();
     let pressed = centre + DVec3::new(0.005, -0.005, 0.01);
     let held = pressed + view * (centre + DVec3::Z * 0.01 - pressed).dot(view);
     let mut wrong = Vec::new();
     for (name, way) in [("up", up), ("right", view.cross(up)), ("left", -view.cross(up)), ("down", -up)] {
         for px in [20.0, 40.0, 60.0, 80.0, 120.0, 160.0, 220.0, 120.0, 0.0] {
-            let to = held + way * (px * 0.064755e-3);
-            let opts = SolveOptions { drags: vec![(InstanceId(2), pose0.inverse().transform_point(held), to)], drag_view: Some(view), start: Some(start.clone()), skip_dof: true, ..Default::default() };
-            let (s, _) = res.prepared.solve_drag(&opts, &[held], true);
-            let pose = eval::placement_to_frame(&s.placement(InstanceId(2)).unwrap());
+            let pose = dragged(Some((pose0, held, held + way * (px * px_m))));
             let off = (pose.transform_point(pose0.inverse().transform_point(centre)) - centre).length();
             let tilt = (pose.rotation * DVec3::Z).angle_between(DVec3::Z).to_degrees();
             let turn = pose.rotation.angle_between(pose0.rotation).to_degrees();
@@ -585,6 +602,47 @@ fn a_ball_drag_past_its_cone_leans_at_the_limit() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// A Ball past its 30° cone is steady, from rest and from a lean at the limit: the pointer goes out in eight directions, and
+/// round the press at 100 px, a pixel at a time. The centre stays put and the lean within the limit; no pixel turns the
+/// part much more than it turns a Ball without a limit; and inside the limit it stands as that one does.
+#[test]
+fn a_ball_past_its_cone_follows_the_pointer_without_a_jump() {
+    let limited = ball_dragged(vec![("cone".into(), Limits { min: None, max: Some(ExprValue::new("30 deg")) })]);
+    let free = ball_dragged(vec![]);
+    let rest = limited(None);
+    let (centre, view, up, px_m) = ball_view();
+    let right = view.cross(up);
+    let tilt = |p: &Frame| (p.rotation * DVec3::Z).angle_between(DVec3::Z).to_degrees();
+    let apart = |a: &Frame, b: &Frame| a.rotation.angle_between(b.rotation).to_degrees();
+    let held_on = |pose: &Frame| pose.transform_point(rest.inverse().transform_point(centre + DVec3::new(0.005, -0.005, 0.01)));
+    let leaning = limited(Some((rest, held_on(&rest), held_on(&rest) + right * (150.0 * px_m))));
+    assert!((tilt(&leaning) - 30.0).abs() < 0.2, "at the limit: {}", tilt(&leaning));
+    let way = |deg: f64| right * deg.to_radians().cos() + up * deg.to_radians().sin();
+    let mut paths: Vec<(String, Vec<DVec3>)> = (0..8).map(|k| k as f64 * 45.0).map(|deg| (format!("{deg}°"), (0..=220).map(|px| way(deg) * px as f64).collect())).collect();
+    paths.push(("round".into(), (0..=628).map(|k| way(k as f64 * 360.0 / 628.0) * 100.0).collect()));
+    let (mut wrong, mut inside, mut outside) = (Vec::new(), 0, 0);
+    for (from_name, from) in [("rest", rest), ("the limit", leaning)] {
+        let held = held_on(&from);
+        for (name, path) in &paths {
+            let mut last: Option<(Frame, Frame)> = None;
+            for (k, by) in path.iter().enumerate() {
+                let to = held + *by * px_m;
+                let (l, f) = (limited(Some((from, held, to))), free(Some((from, held, to))));
+                let off = (l.transform_point(rest.inverse().transform_point(centre)) - centre).length();
+                let step = last.as_ref().map_or((0.0, 0.0), |(l0, f0)| (apart(l0, &l), apart(f0, &f)));
+                let follows = tilt(&f) > 29.99 || apart(&l, &f) < 0.01;
+                if off > 1e-8 || tilt(&l) > 30.01 || step.0 > (3.0 * step.1).max(3.0) || !follows {
+                    wrong.push(format!("{from_name} {name} {k}: tilt {:.2}° (free {:.2}°), {:.2}° apart, step {:.2}° (free {:.2}°), centre {:.6} mm off", tilt(&l), tilt(&f), apart(&l, &f), step.0, step.1, off * 1e3));
+                }
+                *if tilt(&f) > 30.0 { &mut outside } else { &mut inside } += 1;
+                last = Some((l, f));
+            }
+        }
+    }
+    assert!(inside > 100 && outside > 1000, "{inside} places inside the limit, {outside} past it");
+    assert!(wrong.is_empty(), "{} wrong:\n{}", wrong.len(), wrong[..wrong.len().min(30)].join("\n"));
 }
 
 /// Live hm1228-asm-draglim-planar t1: a Planar mate's X free from its start to 10 mm on, Y from its start to 10 mm back,

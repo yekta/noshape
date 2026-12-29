@@ -4002,6 +4002,7 @@ fn triad_drag(v: &AssemblyView, handle: ManipHandle, value: f64, cx: &gpui_kit::
         landed: true,
         released: false,
         no_box: false,
+        moved: false,
     }
 }
 
@@ -8131,7 +8132,8 @@ fn a_pattern_rows_tooltip_is_its_name_a_limited_mates_leaves_out_the_values(cx: 
 }
 
 /// Live asm433-rev-limits-drag-undo s28-s37, hm1224-asm-multidrag2 s193-s196: a part dragged against its mate's limit moves
-/// nothing and adds no Undo step; dragged the other way it turns, one step.
+/// nothing and adds no Undo step; dragged the other way it turns, one step, also when it is brought back to where it was
+/// (live hm1228-asm-draglim-parallel s214: Undo is on and Redo gone; s217: Undo moves nothing).
 #[gpui::test]
 fn a_drag_against_a_mates_limit_adds_no_undo_step(cx: &mut TestAppContext) {
     use crate::viewport::ViewportEvent;
@@ -8194,9 +8196,104 @@ fn a_drag_against_a_mates_limit_adds_no_undo_step(cx: &mut TestAppContext) {
         if turned {
             cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
             settle(cx);
+            // Dragged away and back to where it was: a step of its own, so Undo takes no earlier change.
+            event(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+            std::thread::sleep(std::time::Duration::from_millis(60));
+            for k in [2, 4, 2, 0] {
+                event(cx, ViewportEvent::ToolDrag { position: from.lerp(to, f64::from(k) / 4.0) });
+                settle(cx);
+            }
+            event(cx, ViewportEvent::ToolUp { position: from, modifiers: Modifiers::default() });
+            settle(cx);
+            assert!(at(cx).abs_diff_eq(at0, 1e-6), "back where it was");
+            assert_eq!(steps(cx) - steps0, 1, "there and back is a step");
         }
     }
     assert_eq!(moved.iter().filter(|m| **m).count(), 1, "one way is the limit: {moved:?}");
+}
+
+/// A part on a Ball pulled past its 30° cone stands the same however often the pointer is read, 5 moves or 50, and whatever
+/// way it came; back inside the limit it stands where a drag straight there puts it. One Undo takes the drag back.
+#[gpui::test]
+fn a_ball_past_its_limit_stands_the_same_after_5_moves_and_50(cx: &mut TestAppContext) {
+    use crate::viewport::ViewportEvent;
+    use glam::{DMat4, DVec2, DVec3};
+    use gpui_kit::Modifiers;
+    let path = two_parts_document(cx, "ball-limit-steady", |ctx| {
+        let mut face = |i: &str, z: i32| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (a, b) = (face("Part 2 <1>", -1), face("Part 1 <1>", 1));
+        call(ctx, "assembly_mate", json!({ "type": "ball", "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+        call(ctx, "assembly_mate", json!({ "mate": "Ball 1", "limits": { "cone": { "max": "30 deg" } } }));
+    });
+    let (window, view) = open_assembly(cx, &path);
+    let settle = |cx: &mut TestAppContext| {
+        for _ in 0..5 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+            draw(cx, window);
+        }
+    };
+    settle(cx);
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.set_fixed(vec![instance(v, "Part 1 <1>", cx)], true, cx))).unwrap();
+    settle(cx);
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| doc.read(cx).session.undo_len());
+    let at = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        v.result.solved.placement(instance(v, "Part 2 <1>", cx)).unwrap().to_dmat4()
+    });
+    let (rest, steps0) = (at(cx), steps(cx));
+    let from = cx.update(|cx| {
+        let v = view.read(cx);
+        let (lo, hi) = v.result.instance_bounds(instance(v, "Part 2 <1>", cx)).unwrap();
+        v.viewport.read(cx).project(DVec3::new((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z)).unwrap()
+    });
+    // The pose once the pointer has gone through these places, in this many moves to each.
+    let dragged = |cx: &mut TestAppContext, through: &[DVec2], moves: usize| {
+        let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+            cx.update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    let vp = v.viewport.clone();
+                    v.on_viewport_event(&vp, &ev, w, cx);
+                })
+            })
+            .unwrap();
+            cx.run_until_parked();
+        };
+        event(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+        // (A drag starts past 2 px and 50 ms.)
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        let mut last = from;
+        for by in through {
+            for k in 1..=moves {
+                event(cx, ViewportEvent::ToolDrag { position: last.lerp(from + *by, k as f64 / moves as f64) });
+            }
+            last = from + *by;
+        }
+        settle(cx);
+        event(cx, ViewportEvent::ToolUp { position: last, modifiers: Modifiers::default() });
+        settle(cx);
+        let pose = at(cx);
+        assert_eq!(steps(cx), steps0 + 1, "one Undo step");
+        cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+        settle(cx);
+        assert!(at(cx).abs_diff_eq(rest, 1e-9), "Undo puts the part back at rest");
+        pose
+    };
+    let tilt = |pose: &DMat4| pose.transform_vector3(DVec3::Z).angle_between(rest.transform_vector3(DVec3::Z)).to_degrees();
+    // (Pulled straight up, the part leans less: the pointer leaves its reach along the cone's own axis.)
+    for (way, at_limit) in [(DVec2::new(1.0, 0.0), true), (DVec2::new(-0.6, 0.8), true), (DVec2::new(0.0, -1.0), false)] {
+        let (out, near) = (way * 220.0, way * 15.0);
+        let few = dragged(cx, &[out], 5);
+        let lean = tilt(&few);
+        assert!(lean < 30.1 && (lean > 29.9 || !at_limit), "{way:?}: at the limit, {lean}°");
+        for (how, pose) in [("50 moves", dragged(cx, &[out], 50)), ("a way round", dragged(cx, &[out.perp(), out], 10))] {
+            assert!(pose.abs_diff_eq(few, 1e-9), "{way:?}: {how} and 5 moves differ: {pose:?} {few:?}");
+        }
+        let (back, straight) = (dragged(cx, &[out, near], 10), dragged(cx, &[near], 5));
+        assert!((1.0..29.0).contains(&tilt(&straight)), "{way:?}: inside the limit, {}°", tilt(&straight));
+        assert!(back.abs_diff_eq(straight, 1e-9), "{way:?}: back inside the limit, the part is with the pointer: {back:?} {straight:?}");
+    }
 }
 
 /// An assembly with a part whose Extrude is suppressed in the Part Studio, worked out.
