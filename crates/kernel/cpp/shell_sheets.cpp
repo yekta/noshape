@@ -2043,6 +2043,19 @@ bool one_surface(const Kept& a, const Kept& b)
   return true;
 }
 
+// Whether two cone faces are pieces of one cone, on one side of its tip.
+bool one_cone(const Kept& a, const Kept& b)
+{
+  const GeomAdaptor_Surface A(a.base), B(b.base);
+  if (A.GetType() != GeomAbs_Cone || B.GetType() != GeomAbs_Cone)
+    return false;
+  const gp_Cone one = A.Cone(), two = B.Cone();
+  const gp_Dir  axis = one.Axis().Direction();
+  auto          side = [&](const Kept& k) { return gp_Vec(one.Apex(), k.base->Value(0.5 * (k.own[0] + k.own[1]), 0.5 * (k.own[2] + k.own[3]))).Dot(gp_Vec(axis)) > 0; };
+  return one.Apex().Distance(two.Apex()) < 1e-7 && axis.IsParallel(two.Axis().Direction(), 1e-6) &&
+         std::abs(std::abs(one.SemiAngle()) - std::abs(two.SemiAngle())) < 1e-6 && side(a) == side(b);
+}
+
 // A sheet of lines from `on(w)` along `way(w)`, from x0 to x1 along them, w from a to b (a plane where they lie in one).
 // (`kinks`: where its lines may turn at once, in between a and b in order.)
 bool lines_sheet(const std::function<bool(double, gp_Pnt&, gp_Vec&)>& on, double a, double b, double x0, double x1, TopoDS_Face& out, const std::vector<double>& kinks = {})
@@ -3335,7 +3348,7 @@ void end_at_corners(Kept& K, double run, const std::function<TopoDS_Face(const T
     }
   }
   for (int side = 0; side < 4; ++side)
-    if (!K.closed[side / 2])
+    if (!K.closed[side / 2] && !(K.all_round && side < 2))
       K.box[side] = side % 2 == 0 ? std::max(K.box[side], box[side]) : std::min(K.box[side], box[side]);
 }
 
@@ -4053,6 +4066,8 @@ struct Cloud
   std::vector<Cube>                            cubes;
   std::vector<gp_Pnt>                          at;
   std::vector<gp_XYZ>                          ways; // (which side of each point counts; none: both)
+  std::vector<int>                             grid; // (`which` as a plain box of places from `low` on, once settled)
+  std::array<int, 3>                           low = {}, wide = {};
 
   explicit Cloud(double s)
       : size(s)
@@ -4062,6 +4077,11 @@ struct Cloud
   std::array<int, 3> cube(const gp_Pnt& p) const { return {(int)std::floor(p.X() / size), (int)std::floor(p.Y() / size), (int)std::floor(p.Z() / size)}; }
   int                find(const std::array<int, 3>& c) const
   {
+    if (!grid.empty())
+    {
+      const int i = c[0] - low[0], j = c[1] - low[1], k = c[2] - low[2];
+      return i < 0 || j < 0 || k < 0 || i >= wide[0] || j >= wide[1] || k >= wide[2] ? -1 : grid[((size_t)k * (size_t)wide[1] + (size_t)j) * (size_t)wide[0] + (size_t)i];
+    }
     const auto x = which.find(c);
     return x == which.end() ? -1 : x->second;
   }
@@ -4071,6 +4091,29 @@ struct Cloud
     if (fresh)
       cubes.push_back({x->first, {}});
     cubes[(size_t)x->second].in.emplace_back(p.XYZ(), (int)at.size()), at.push_back(p);
+  }
+  // No more points come: a cube is found by its place alone, a fifth of the time a slow Shell's walls took (not where the
+  // box round them holds millions).
+  void settle()
+  {
+    if (cubes.empty())
+      return;
+    std::array<int, 3> high = low = cubes[0].at;
+    for (const Cube& c : cubes)
+      for (size_t k = 0; k < 3; ++k)
+        low[k] = std::min(low[k], c.at[k]), high[k] = std::max(high[k], c.at[k]);
+    double room = 1;
+    for (size_t k = 0; k < 3; ++k)
+      wide[k] = high[k] - low[k] + 1, room *= wide[k];
+    if (room > 4e6)
+      return;
+    std::vector<int> places((size_t)room, -1);
+    for (size_t n = 0; n < cubes.size(); ++n)
+    {
+      const std::array<int, 3>& c = cubes[n].at;
+      places[((size_t)(c[2] - low[2]) * (size_t)wide[1] + (size_t)(c[1] - low[1])) * (size_t)wide[0] + (size_t)(c[0] - low[0])] = (int)n;
+    }
+    grid = std::move(places);
   }
   // The way to a cube's i-th neighbour (0..26, itself first).
   static std::array<int, 3> way(int i) { return i = (i + 13) % 27, std::array<int, 3>{i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1}; }
@@ -4086,13 +4129,18 @@ struct Cloud
   // Whether a point lies within a cube's size of p.
   bool any(const gp_Pnt& p) const
   {
+    // (First the one that was there for the point asked about before, mostly beside this one.)
+    static thread_local size_t last = 0;
+    if (last < at.size())
+      if (const gp_XYZ w = p.XYZ() - at[last].XYZ(); w.SquareModulus() < size * size && (ways.empty() || w.Dot(ways[last]) > -0.1 * size))
+        return true;
     const std::array<int, 3> c = cube(p);
     for (int i = 0; i < 27; ++i)
       if (const std::array<int, 3> d = way(i); reaches(p, c, d))
         if (const int k = find({c[0] + d[0], c[1] + d[1], c[2] + d[2]}); k >= 0)
           for (const auto& x : cubes[(size_t)k].in)
             if (const gp_XYZ w = p.XYZ() - x.first; w.SquareModulus() < size * size && (ways.empty() || w.Dot(ways[(size_t)x.second]) > -0.1 * size))
-              return true;
+              return last = (size_t)x.second, true;
     return false;
   }
   // Takes the points within a cube's size of point i out of the cubes, into `out`.
@@ -4346,6 +4394,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     for (const std::vector<Point>& ps : on_walls)
       for (const Point& x : ps)
         faces.ways.push_back(x.n.XYZ());
+  faces.settle();
   // Whether a point sees out of the part along an axis.
   const auto sees_out = [&](const gp_Pnt& from) {
     const gp_XYZ lo = hull.CornerMin().XYZ(), hi = hull.CornerMax().XYZ();
@@ -4377,6 +4426,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   for (const auto& ps : net(away))
     for (const Point& x : ps)
       open.add(x.p);
+  open.settle();
   lap("cubes");
   // (Between two faces' offsets by an inward edge the cavity goes round it, in the end by their mitre: points of that way too.)
   TopTools_IndexedDataMapOfShapeListOfShape by_edge;
@@ -5969,6 +6019,21 @@ static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
   return has ? nf : TopoDS_Shape();
 }
 
+// While the sheets are made: past `limit` the work stops there, and no other try follows (`settled`).
+struct ScopedMaking
+{
+  const uint64_t whole = t_work->limit;
+  bool&          settled;
+  ScopedMaking(uint64_t limit, bool& settled_) : settled(settled_) { t_work->limit = limit; }
+  ~ScopedMaking()
+  {
+    settled       = settled || t_work->hit;
+    t_work->limit = whole;
+  }
+  ScopedMaking(const ScopedMaking&)            = delete;
+  ScopedMaking& operator=(const ScopedMaking&) = delete;
+};
+
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
                       std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, Tried& tried)
 {
@@ -6013,6 +6078,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       Kept& K = faces_kept.back();
       if (!kept_of(f, t, run, K, why))
         return tried.settled = true, false;
+      // (A cone cut in two along its seam: one sheet all the way round is both pieces'.)
+      if (K.all_round && std::any_of(faces_kept.begin(), faces_kept.end() - 1, [&](const Kept& O) { return O.all_round && !O.gone && one_cone(K, O); }))
+        K.gone = K.dead = true;
       if (auto b = occ::down_cast<Geom_BSplineSurface>(K.base); dbg && K.opened >= 0 && !b.IsNull())
         std::fprintf(stderr, "sheets:   opened: %d u spans, %d v spans, C%d C%d\n", b->NbUKnots() - 1, b->NbVKnots() - 1, b->IsCNu(1) ? (b->IsCNu(2) ? 2 : 1) : 0, b->IsCNv(1) ? (b->IsCNv(2) ? 2 : 1) : 0);
       if (dbg)
@@ -6029,6 +6097,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         && crack_between(TopoDS::Edge(sharp.FindKey(i)), TopoDS::Face(of.First()), TopoDS::Face(of.Last()), solid, t) && !space_around_walls(faces_kept, removed, t))
       return tried.settled = true, why = "a crack in the part", false;
   uint64_t looked = 0; // (the steps that took)
+  std::optional<ScopedMaking> making;
   if (less)
   {
     if (tried.dead.empty())
@@ -6041,6 +6110,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       faces_kept[k].dead = tried.dead[k] || faces_kept[k].gone;
     if (std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.dead && !K.gone; }))
       return tried.settled = true, false;
+    if (std::all_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.dead || K.gone; }))
+      return why = "no wall bounds a cavity", tried.settled = tried.nothing = true, false;
     // (Broken again where it was with all of them: after the other ways.)
     if (folding && !tried.fault.empty() && std::none_of(faces_kept.begin(), faces_kept.end(), [&](const Kept& K) {
           return K.dead && std::any_of(tried.fault.begin(), tried.fault.end(), [&](const TopoDS_Face& f) { return K.face.IsSame(f); });
@@ -6056,6 +6127,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     lap("dead");
     looked = t_work != nullptr ? t_work->used.load() : 0;
   }
+  if (t_work != nullptr && looked + tried.making > looked && looked + tried.making < t_work->limit)
+    making.emplace(looked + tried.making, tried.settled);
   for (size_t k = 0; k < faces_kept.size(); ++k)
     if (!faces_kept[k].dead && foot_of_solid_bar(faces_kept[k].face, t))
     {
@@ -6765,8 +6838,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       sheets[j].face = TopoDS::Face(BRepBuilderAPI_Copy(sheets[j].face, true).Shape());
   }
   lap("made");
-  if (t_work != nullptr && t_work->used - looked > tried.making)
-    return why = "the sheets take too long to make", tried.settled = true, false;
+  if (making && t_work->hit)
+    return why = "the sheets take too long to make", false;
+  making.reset();
   tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
   own_surfaces(sheets);
@@ -7457,7 +7531,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     break;
   }
   if (result.IsNull())
+  {
+    // (The same sheets, asked for again after the slabs, end the same way.)
+    if (tried.early && !less)
+      tried.settled = true;
     return why = "the cavity's cut failed", false;
+  }
   lap("cavity");
   history = new BRepTools_History;
   history->Merge(cut ? cut->History() : direct);
@@ -7651,7 +7730,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         return ok;
       }
       // (With all of them only after the other ways, and briefly: a valve's took 35 s to no body.)
-      left       = {!tried.costly, false, {}};
+      left       = {!tried.costly, false, {}, tried.nothing};
       left.large = true;
       return false;
     }
@@ -7680,7 +7759,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
   }
   const bool ok = by(true);
-  left          = {false, tried.waits, tried.dead};
+  left          = {false, tried.waits, tried.dead, tried.nothing};
   return ok;
 }
 
