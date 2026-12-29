@@ -320,3 +320,284 @@ fn a_variable_made_with_nothing_open_goes_to_the_bar(cx: &mut TestAppContext) {
     add_row(cx, window, &view, "wall");
     assert_eq!(list(cx, &view), "#pitch, Sketch 1, Extrude 1, #wall, |, Sketch 2, Extrude 2, #gap");
 }
+
+/// The list and the variables' values, undone one step at a time until `#gap` and `#gap_2` are gone.
+fn undone(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) -> Vec<(Option<f64>, Option<f64>)> {
+    (0..9)
+        .map_while(|_| {
+            if cx.update(|cx| value(view.read(cx), "gap").is_none()) {
+                return None;
+            }
+            doc_undo(cx, window, view, false);
+            Some(cx.update(|cx| (value(view.read(cx), "gap"), value(view.read(cx), "gap_2"))))
+        })
+        .collect()
+}
+
+/// `#gap` = 4 mm and `#gap_2` = 8 mm made in the table while `open` is edited, nothing else changed.
+fn two_rows_with_open(cx: &mut TestAppContext, name: &str, open: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    let (window, view) = table_open(cx, name);
+    edit(cx, window, &view, open);
+    for (name, text) in [("gap", "4 mm"), ("gap_2", "#gap+#gap")] {
+        add_row(cx, window, &view, name);
+        set_value(cx, window, &view, name, text);
+    }
+    (window, view)
+}
+
+const ROW_BY_ROW: [(Option<f64>, Option<f64>); 4] = [(Some(4.), Some(0.)), (Some(4.), None), (Some(0.), None), (None, None)];
+
+/// Live hm1229-var-insketch: after ✓ the first Undo is the sketch's, then each row's value and the row itself.
+#[gpui::test]
+fn undo_after_a_sketch_is_accepted_walks_back_through_the_variables_made_in_it(cx: &mut TestAppContext) {
+    let (window, view) = two_rows_with_open(cx, "vte-walk-ok", "Sketch 1");
+    accept(cx, window, &view);
+    let mut steps = vec![(Some(4.), Some(8.))];
+    steps.extend(ROW_BY_ROW);
+    assert_eq!(undone(cx, window, &view), steps);
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+}
+
+/// Live hm1229-var-insketch-cancel: ✗ keeps the rows, and is no step: the first Undo takes the last value back.
+#[gpui::test]
+fn undo_after_a_sketch_is_cancelled_takes_the_last_variable_edit_back(cx: &mut TestAppContext) {
+    let (window, view) = two_rows_with_open(cx, "vte-walk-cancel", "Sketch 1");
+    cancel(cx, window, &view);
+    assert_eq!(list(cx, &view), "#pitch, #gap, #gap_2, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+    assert_eq!(undone(cx, window, &view), ROW_BY_ROW);
+}
+
+/// Live hm1229-var-insketch-cancel: Undo and Redo straight after a value and Enter stay in its cell.
+#[gpui::test]
+fn undo_keys_right_after_a_value_leave_the_variables_alone(cx: &mut TestAppContext) {
+    let (window, view) = two_rows_with_open(cx, "vte-cell-keys", "Sketch 1");
+    let made = list(cx, &view);
+    for key in ["secondary-z", "secondary-z", "secondary-y", "secondary-y"] {
+        keys(cx, window, &[key]);
+        settle(cx, window, &view);
+        assert_eq!(list(cx, &view), made, "{key}");
+        assert_eq!(cx.update(|cx| (value(view.read(cx), "gap"), value(view.read(cx), "gap_2"))), (Some(4.), Some(8.)), "{key}");
+    }
+}
+
+/// Live hm1229-var-inextrude: the same with a feature's dialog, its Depth taking one of the rows; ✗ is no step here too.
+#[gpui::test]
+fn undo_after_an_extrude_walks_back_through_the_variables_made_in_it(cx: &mut TestAppContext) {
+    let (window, view) = two_rows_with_open(cx, "vte-walk-extrude", "Extrude 1");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("depth", ParamValue::Expr(noshape_units::ExprValue::new("#gap_2")), cx)));
+    settle(cx, window, &view);
+    accept(cx, window, &view);
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, #gap, #gap_2, Extrude 1, Sketch 2, Extrude 2");
+    let mut steps = vec![(Some(4.), Some(8.))];
+    steps.extend(ROW_BY_ROW);
+    assert_eq!(undone(cx, window, &view), steps);
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    edit(cx, window, &view, "Extrude 1");
+    add_row(cx, window, &view, "gap");
+    set_value(cx, window, &view, "gap", "3 mm");
+    cancel(cx, window, &view);
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, #gap, Extrude 1, Sketch 2, Extrude 2");
+    assert_eq!(undone(cx, window, &view), [(Some(0.), None), (None, None)]);
+}
+
+/// Live hm1229-var-insketch-cancel-b: in the open sketch Undo takes the same steps, Redo brings each back, a dimension
+/// uses the last; ✗ then takes the dimension only.
+#[gpui::test]
+fn undo_and_redo_in_the_open_sketch_walk_through_the_variables(cx: &mut TestAppContext) {
+    let (window, view) = two_rows_with_open(cx, "vte-walk-open", "Sketch 1");
+    let before = lines(cx, &view);
+    let made = list(cx, &view);
+    let walk = |cx: &mut TestAppContext, redo: bool| {
+        [(); 4].map(|_| {
+            draft_undo(cx, window, &view, redo);
+            assert_eq!(lines(cx, &view), before, "the sketch stays open");
+            cx.update(|cx| (value(view.read(cx), "gap"), value(view.read(cx), "gap_2")))
+        })
+    };
+    assert_eq!(walk(cx, false), ROW_BY_ROW);
+    assert_eq!(walk(cx, true), [(Some(0.), None), (Some(4.), None), (Some(4.), Some(0.)), (Some(4.), Some(8.))]);
+    assert_eq!(list(cx, &view), made);
+    draw_line(cx, window, &view, (300., 200.), &["=", "#", "g", "a", "p", "_", "2", "enter"]);
+    assert!(dimensions(cx, &view).iter().any(|d| (d - 0.008).abs() < 1e-9), "{:?}", dimensions(cx, &view));
+    cancel(cx, window, &view);
+    assert_eq!(list(cx, &view), made);
+    assert_eq!(undone(cx, window, &view), ROW_BY_ROW);
+}
+
+/// Live hm1229-var-innew: a new sketch's ✓ is one step after its variables'; ✗ leaves the row and is none.
+#[gpui::test]
+fn undo_after_a_new_sketch_walks_back_through_the_variables_made_in_it(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-walk-new");
+    sketch_in(cx, window, view.clone(), Tool::Line);
+    for (name, text) in [("gap", "4 mm"), ("gap_2", "#gap+#gap")] {
+        add_row(cx, window, &view, name);
+        set_value(cx, window, &view, name, text);
+    }
+    draw_line(cx, window, &view, (300., 200.), &["=", "#", "g", "a", "p", "_", "2", "enter"]);
+    accept(cx, window, &view);
+    let bare = "#pitch, Sketch 1, Extrude 1, Sketch 2, Extrude 2";
+    assert_eq!(list(cx, &view), format!("{bare}, #gap, #gap_2, Sketch 3"));
+    doc_undo(cx, window, &view, false);
+    assert_eq!(list(cx, &view), format!("{bare}, #gap, #gap_2"), "the sketch goes in one step");
+    assert_eq!(undone(cx, window, &view), ROW_BY_ROW);
+    assert_eq!(list(cx, &view), bare);
+    sketch_in(cx, window, view.clone(), Tool::Line);
+    add_row(cx, window, &view, "gap");
+    set_value(cx, window, &view, "gap", "3 mm");
+    cancel(cx, window, &view);
+    assert_eq!(list(cx, &view), format!("{bare}, #gap"));
+    assert_eq!(undone(cx, window, &view), [(Some(0.), None), (None, None)]);
+}
+
+/// The focused box: its label, text and selection.
+fn focused(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) -> String {
+    let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+    format!("{} {} {}", f["label"].as_str().unwrap_or("-"), f["text"].as_str().unwrap_or("-"), f["selection"])
+}
+
+/// `#name` typed in the focused box opens Create variable with `shown` selected; the first Enter after `typed` takes the
+/// value over, the second makes the variable, the keyboard back in the box (live hm1229-var-infield).
+fn create_in_field(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str, shown: &str, typed: &str) {
+    let type_text = |cx: &mut TestAppContext, text: &str| {
+        let letters: Vec<String> = text.chars().map(|c| if c == ' ' { "space".into() } else { c.to_string() }).collect();
+        keys(cx, window, &letters.iter().map(String::as_str).collect::<Vec<_>>());
+    };
+    let before = list(cx, view);
+    type_text(cx, &format!("#{name}"));
+    keys(cx, window, &["enter"]);
+    settle(cx, window, view);
+    assert_eq!(focused(cx, window, view), format!("Value {shown} [0,{}]", shown.len()), "#{name}: the popup opens");
+    type_text(cx, typed);
+    keys(cx, window, &["enter"]);
+    settle(cx, window, view);
+    assert_eq!(focused(cx, window, view), format!("Value {typed} [0,{}]", typed.len()), "#{name}: the first Enter");
+    assert_eq!(list(cx, view), before, "#{name}: nothing made yet");
+    keys(cx, window, &["enter"]);
+    settle(cx, window, view);
+    let end = name.len() + 1;
+    let box_now = focused(cx, window, view);
+    assert!(box_now.ends_with(&format!(" #{name} [{end},{end}]")), "#{name}: back in the box: {box_now}");
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "#{name}: the dialog stays open");
+}
+
+/// The open sketch's newest dimension opened for editing, its text selected.
+fn open_dimension(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let units = v.doc.read(cx).session.doc.settings.units;
+            let d = v.sketch_data(cx).expect("the open sketch");
+            let id = d.sketch.constraints().map(|c| c.id).filter(|id| crate::sketch_mode::dimension_edit_text(&d, *id, &units).is_some()).last().expect("a dimension");
+            v.open_dim_edit(id, w, cx);
+        })
+    })
+    .unwrap();
+    settle(cx, window, view);
+}
+
+/// Live hm1229-var-infield: a variable made from a field goes right before the open feature too, and is one Undo step with
+/// its value, after the feature's own.
+#[gpui::test]
+fn a_variable_made_from_a_field_goes_right_above_the_open_feature_in_one_step(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-field");
+    edit(cx, window, &view, "Sketch 1");
+    draw_line(cx, window, &view, (300., 200.), &["7", "enter"]);
+    open_dimension(cx, window, &view);
+    create_in_field(cx, window, &view, "gap", "7 mm", "44 mm");
+    assert_eq!(list(cx, &view), "#pitch, #gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+    keys(cx, window, &["enter"]);
+    accept(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    create_in_field(cx, window, &view, "deep", "10 mm", "5 mm");
+    accept(cx, window, &view);
+    sketch_in(cx, window, view.clone(), Tool::Line);
+    draw_line(cx, window, &view, (300., 200.), &["9", "enter"]);
+    open_dimension(cx, window, &view);
+    create_in_field(cx, window, &view, "rim", "9 mm", "25 mm");
+    keys(cx, window, &["enter"]);
+    accept(cx, window, &view);
+    let all = "#pitch, #gap, Sketch 1, #deep, Extrude 1, Sketch 2, Extrude 2";
+    assert_eq!(list(cx, &view), format!("{all}, #rim, Sketch 3"));
+    assert_eq!(cx.update(|cx| ["gap", "deep", "rim"].map(|n| value(view.read(cx), n))), [Some(44.), Some(5.), Some(25.)]);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    let depth = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").and_then(|f| f.params.expr("depth")).map(|e| e.text.clone())).unwrap();
+    assert_eq!(depth(cx), "#deep");
+    let mut walk = Vec::new();
+    for _ in 0..6 {
+        doc_undo(cx, window, &view, false);
+        walk.push((list(cx, &view), depth(cx)));
+    }
+    let step = |l: &str, d: &str| (l.to_string(), d.to_string());
+    let before = [
+        step(&format!("{all}, #rim"), "#deep"),
+        step(all, "#deep"),
+        step(all, "10 mm"),
+        step("#pitch, #gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2", "10 mm"),
+        step("#pitch, #gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2", "10 mm"),
+        step("#pitch, Sketch 1, Extrude 1, Sketch 2, Extrude 2", "10 mm"),
+    ];
+    assert_eq!(walk, before);
+}
+
+/// Live hm1229-var-undomix: lines and variables made in turns in an open sketch are undone in the order made, back to the
+/// sketch as it was opened and no further; Redo brings them back one by one, all of them.
+#[gpui::test]
+fn undo_in_the_open_sketch_takes_lines_and_variables_in_the_order_made(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-mixed");
+    edit(cx, window, &view, "Sketch 1");
+    let state = |cx: &mut TestAppContext| (lines(cx, &view), cx.update(|cx| ["pitch", "gap", "gapsum"].map(|n| value(view.read(cx), n))));
+    let mut made = vec![state(cx)];
+    draw_line(cx, window, &view, (300., 200.), &[]);
+    made.push(state(cx));
+    add_row(cx, window, &view, "gap");
+    made.push(state(cx));
+    set_value(cx, window, &view, "gap", "4 mm");
+    made.push(state(cx));
+    draw_line(cx, window, &view, (560., 420.), &[]);
+    made.push(state(cx));
+    add_row(cx, window, &view, "gapsum");
+    made.push(state(cx));
+    set_value(cx, window, &view, "gapsum", "#gap+#pitch");
+    made.push(state(cx));
+    let n = made[0].0;
+    assert_eq!(made.iter().map(|s| s.0 - n).collect::<Vec<_>>(), [0, 1, 1, 1, 2, 2, 2]);
+    assert_eq!(made[6].1, [Some(31.), Some(4.), Some(35.)]);
+    let mut undone: Vec<_> = (0..7).map(|_| { draft_undo(cx, window, &view, false); state(cx) }).collect();
+    assert_eq!(undone.pop(), Some(made[0]), "the seventh Undo changes nothing");
+    undone.reverse();
+    assert_eq!(undone, made[..6]);
+    let redone: Vec<_> = (0..6).map(|_| { draft_undo(cx, window, &view, true); state(cx) }).collect();
+    assert_eq!(redone, made[1..]);
+}
+
+/// Live hm1229-var-undocancel: ✗ after a partial Undo in an open sketch keeps the variable that wasn't undone, with its
+/// value; what was undone and the sketch's lines are gone, and nothing can be redone. The next Undo takes the value back.
+#[gpui::test]
+fn a_sketch_cancelled_after_some_undo_keeps_the_variables_not_undone(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-undocancel");
+    let state = |cx: &mut TestAppContext| (list(cx, &view), cx.update(|cx| ["pitch", "gap", "gapsum"].map(|n| value(view.read(cx), n))));
+    edit(cx, window, &view, "Sketch 1");
+    let opened = lines(cx, &view);
+    draw_line(cx, window, &view, (300., 200.), &[]);
+    add_row(cx, window, &view, "gap");
+    set_value(cx, window, &view, "gap", "4 mm");
+    draw_line(cx, window, &view, (560., 420.), &[]);
+    add_row(cx, window, &view, "gapsum");
+    set_value(cx, window, &view, "gapsum", "#gap+#pitch");
+    for _ in 0..3 {
+        draft_undo(cx, window, &view, false);
+    }
+    cancel(cx, window, &view);
+    let kept = state(cx);
+    assert_eq!(kept.1, [Some(31.), Some(4.), None], "{}", kept.0);
+    doc_undo(cx, window, &view, true);
+    assert_eq!(state(cx), kept, "nothing to redo after the cancel");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(state(cx).1, [Some(31.), Some(0.), None], "Undo takes the last value back");
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(lines(cx, &view), opened, "the lines are gone");
+}

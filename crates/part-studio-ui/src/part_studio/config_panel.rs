@@ -349,6 +349,11 @@ impl PartStudioView {
         cx.notify();
     }
 
+    /// A Variable table cell is selected and has the keyboard, not being edited.
+    pub(super) fn pvar_cell_selected(&self, window: &Window) -> bool {
+        matches!(self.ui.pvar_cell, Some((_, false))) && self.panel_row_focus.is_focused(window)
+    }
+
     /// A key on the selected Variable table cell: a character starts its edit with it, before any shortcut takes it
     /// (`#` is Shift+3's View left: live vt469-value-expression s16). True when it did.
     pub(super) fn pvar_cell_key(&mut self, ks: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
