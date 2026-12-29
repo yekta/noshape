@@ -2959,7 +2959,8 @@ fn a_typed_limit_turns_the_edited_mates_preview_into_range(cx: &mut TestAppConte
 
 /// Live hm1225-asm-ball-limits s8 and asm41-ball s9, s35: a new Ball's Opposite direction turns the part over about the
 /// mate point's X axis and again back; Limits ticked in an edited Ball brings the turned part back in line, and so does
-/// Opposite direction there (hm1227-asm-balledit2 t1 and t2 s30, s34).
+/// Opposite direction there (hm1227-asm-balledit2 t1 and t2 s30, s34) and Reorient, a quarter turn about the still
+/// part's outward axis, either way up, and an Undo step (hm1229-asm-ballreorientc t1 and t2 s32, s33, s50).
 #[gpui::test]
 fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "ball-flip");
@@ -3028,13 +3029,32 @@ fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     assert!(frames(cx).0.angle_between(first) < 1e-6, "Opposite direction brings the turned part in line, the other way up");
     flip(cx);
     assert!(frames(cx).0.angle_between(over) < 1e-6, "and again: in line, not turned as before");
-    cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |_, cx| cx.emit(crate::assembly_mate_dialog::MateDialogEvent::Cancel));
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        let id = v.assembly(cx).unwrap().mates.last().unwrap().id;
-        v.edit_mate(id, w, cx);
-    }))
-    .unwrap();
-    assert!(frames(cx).0.angle_between(turned) < 1e-6, "Cancel put the turn back");
+    let edited_again = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |_, cx| cx.emit(crate::assembly_mate_dialog::MateDialogEvent::Cancel));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let id = v.assembly(cx).unwrap().mates.last().unwrap().id;
+            v.edit_mate(id, w, cx);
+        }))
+        .unwrap();
+        assert!(frames(cx).0.angle_between(turned) < 1e-6, "Cancel put the turn back");
+    };
+    edited_again(cx);
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.read(cx).pick_history().0);
+    assert!(!undo(cx));
+    let reorient = |cx: &mut TestAppContext| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds("mate-reorient").expect("Reorient secondary axis in the dialog").center();
+        vcx.simulate_click(at, gpui_kit::Modifiers::default());
+    };
+    let quarter = glam::DQuat::from_axis_angle(still * glam::DVec3::Z, std::f64::consts::FRAC_PI_2);
+    reorient(cx);
+    assert!(frames(cx).0.angle_between(quarter * over) < 1e-6, "Reorient drops the hand turn and makes a quarter turn");
+    assert!(undo(cx), "Undo can take it back");
+    flip(cx);
+    let up = frames(cx).0;
+    reorient(cx);
+    assert!(frames(cx).0.angle_between(quarter * up) < 1e-6, "the same way round the other way up");
+    edited_again(cx);
     cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.tick_limits(cx));
     assert!(frames(cx).0.angle_between(over) < 1e-6, "back in line, still turned over");
 }

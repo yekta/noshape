@@ -1103,8 +1103,9 @@ impl AssemblyView {
                 opts.hold_values.extend(noshape_model::assembly::eval::mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, noshape_model::assembly::eval::held_in_limits(&m, *ix, if home { 0.0 } else { v[*ix] }, &units))));
             }
             // An edited Ball goes back in line at its limit's first change and stays so (live asm41-ball s35); at Opposite
-            // direction too, turned over, and back in line at the next (live hm1227-asm-balledit2 t1 and t2 s30, s34).
-            if m.mate_type == MateType::Ball && s.editing.is_some() && !s.solve_all && (s.dialog.read(cx).limits_changed() || s.dialog.read(cx).flipped) {
+            // direction too, turned over, and back in line at the next (live hm1227-asm-balledit2 t1 and t2 s30, s34), and
+            // at Reorient, with its quarter turn (hm1229-asm-ballreorientc t1 and t2 s33).
+            if m.mate_type == MateType::Ball && s.editing.is_some() && !s.solve_all && (s.dialog.read(cx).limits_changed() || s.dialog.read(cx).turned) {
                 opts.hold_values.extend(noshape_model::assembly::eval::new_mate_holds(&m, &self.units(cx)));
             }
             // A crossed pair's free value stays where the preview had it (live pl134-limits-inverted s22: Planar X at 5 mm
