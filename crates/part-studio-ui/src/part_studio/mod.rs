@@ -304,6 +304,8 @@ pub struct DraftHistory {
     /// for those undone how many were left to redo.
     doc_steps: Vec<usize>,
     doc_undone: Vec<usize>,
+    /// The document was edited beside the draft: all it has to redo is from this dialog.
+    doc_edited: bool,
     /// Such an edit is being undone or redone: the document's reload keeps the dialog.
     reloading: bool,
 }
@@ -312,7 +314,7 @@ impl DraftHistory {
     const LIMIT: usize = 200;
 
     pub fn new(f: &Feature) -> Self {
-        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false, doc_steps: Vec::new(), doc_undone: Vec::new(), reloading: false }
+        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false, doc_steps: Vec::new(), doc_undone: Vec::new(), doc_edited: false, reloading: false }
     }
 
     /// `f` as the state the history starts from (not a step: a spline from before handle arms given them on entry).
@@ -347,6 +349,7 @@ impl DraftHistory {
     pub fn doc_step(&mut self, current: &Feature) {
         self.checkpoint(current);
         self.doc_steps.push(self.undo.len());
+        self.doc_edited = true;
         self.redo.clear();
         self.doc_undone.clear();
     }
@@ -4531,7 +4534,14 @@ impl PartStudioView {
         {
             self.message = None;
         }
-        if self.edit.take().is_some() {
+        if let Some(doc_edited) = self.edit.take().map(|e| e.history.doc_edited) {
+            // What was undone in the dialog can't be redone after it (live hm1229-var-undocancel).
+            if doc_edited {
+                self.doc.update(cx, |d, cx| {
+                    d.session.forget_undo_since(d.session.undo_len());
+                    cx.notify();
+                });
+            }
             // The dialog's own background work goes with it: nothing it delivers late is applied, and std's editing
             // logic doesn't start a held preview (user P1 11-05: the spinner kept on after Esc).
             self.drop_std_edit_run();
@@ -9859,6 +9869,10 @@ impl Render for PartStudioView {
                     return;
                 }
                 if this.edit.is_some() {
+                    // In the table's cell the keys do nothing to the edit (live hm1229-var-insketch-cancel).
+                    if this.pvar_cell_selected(window) {
+                        return;
+                    }
                     this.draft_undo(false, window, cx);
                     // Live (sketch-mirror-undo-midway): undo inside Mirror takes the last copy back and ends the tool.
                     if let Some(ed) = this.sketch.as_mut().filter(|ed| ed.tool == crate::sketch_mode::Tool::Mirror) {
@@ -9873,6 +9887,9 @@ impl Render for PartStudioView {
                     return;
                 }
                 if this.edit.is_some() {
+                    if this.pvar_cell_selected(window) {
+                        return;
+                    }
                     this.draft_undo(true, window, cx);
                 } else {
                     cx.propagate();

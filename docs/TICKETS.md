@@ -24,6 +24,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   right above the edited feature in the order made, has its value at once and can be used there; with nothing open it goes to the bar as before. Also: a row deleted or moved in the table
   under an open dialog left the edit pointing at another feature, which ✓ then overwrote; Undo of a table edit closed the dialog (it is now one Undo step of the open edit).
   `variable_create` takes `before`. Tests: part_studio/table_in_edit_tests.rs, `a_variable_goes_right_above_the_feature_named` (ops).
+- [x] (lands with this fix) P3 **CREATE-VARIABLE-ENTER-TAKES-VALUE (psui)** (side: ours; not new; hm1229-var-infield t1 s107, s111) "Create variable" from a number field: Enter after typing a new value
+  made the variable at once. Live takes the value over first (selected in its field) and the next Enter makes the variable. A value not changed: one Enter, as before (not looked at in live).
+  Minimum and Maximum do the same (not looked at in live). Test: part_studio/table_in_edit_tests.rs.
+- [x] (lands with this fix) P2 **VAR-REDO-AFTER-CANCEL (psui)** (side: ours, since variables became steps of the open edit, 12-29 22:01, in no release) a variable made in the table while a sketch or a feature was
+  open, undone there, then ✗: Redo still brought it back. Live has nothing to redo then (hm1229-var-undocancel t1). Also: Ctrl+Z right after a value and Enter, the cell still selected, took the value back; live
+  leaves list and table alone until something else is clicked (hm1229-var-insketch-cancel t1). Tests: part_studio/table_in_edit_tests.rs.
 - [ ] P3 **VAR-RENAMED-UNDER-DRAFT (psui)** (side: ours; live not looked at) a variable renamed in the table while the open, not yet accepted sketch or dialog uses it: the accepted
   features follow the new name, the draft keeps `#old`.
 
