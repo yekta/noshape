@@ -12962,9 +12962,9 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
   for (int k = 0; k < 2; ++k)
   {
     if (!rust_boolean(k == 0 ? 2 : 1, {a, h}, srcs, own, parts[k], hs[k], 0.0, false))
-      return false;
+      return rust_decline(k == 0 ? "a split's common" : "a split's cut");
     if (!TopExp_Explorer(parts[k], TopAbs_SOLID).More())
-      return false;
+      return rust_decline("a split's half without a solid");
   }
   // (A curved face's sweep: its walls and far end gone from both, the solid split by the face alone.)
   // (A wall lying on one of the solid's planar faces (swept within it): kept only as that face's image.)
@@ -12987,7 +12987,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     if (!e.Current().IsSame(hbase))
       for (const HHist& x : hs)
         if (x.IsNull() || !(x->IsRemoved(e.Current()) || as_solids(x, e.Current())))
-          return false;
+          return rust_decline("a split's sweep left a wall");
   // The halves share their cut faces, edges and vertices, as OCCT's Splitter's (the display meshes faces shared between
   // bodies once, and names go by them): the cut's replaced by the common's, matched by place.
   occ::handle<BRepTools_History> moved;
@@ -13001,7 +13001,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     // (Each of the common's matched in the cut's; the cut's others are the solid's own faces on the plane (a board's top
     // around the parts standing on it: cf-fix-pcb), not shared.)
     if (cuts[0].empty() || cuts[0].size() > cuts[1].size())
-      return false;
+      return rust_decline("a split's cut faces, their number");
     auto props = [](const TopoDS_Face& x) {
       GProp_GProps g;
       BRepGProp::SurfaceProperties(x, g);
@@ -13016,12 +13016,17 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     for (const TopoDS_Face& f1 : cuts[0])
     {
       const auto [a1, c1] = props(f1);
-      size_t     found = cuts[1].size();
+      // (On a curved face the two halves' borders are fitted apart: as much area as the band between them holds.)
+      GProp_GProps rim;
+      if (!planar)
+        BRepGProp::LinearProperties(f1, rim);
+      const double band  = std::min(rim.Mass() * BRep_Tool::MaxTolerance(f1, TopAbs_EDGE), 1e-3 * a1);
+      size_t       found = cuts[1].size();
       for (size_t i = 0; i < cuts[1].size() && found == cuts[1].size(); ++i)
-        if (!used[i] && std::abs(p2[i].first - a1) <= 1e-9 * std::max(a1, p2[i].first) && p2[i].second.Distance(c1) <= tol_of(f1, cuts[1][i]))
+        if (!used[i] && std::abs(p2[i].first - a1) <= std::max(1e-9 * std::max(a1, p2[i].first), band) && p2[i].second.Distance(c1) <= tol_of(f1, cuts[1][i]))
           found = i;
       if (found == cuts[1].size())
-        return false;
+        return rust_decline("a split's cut faces, no match");
       used[found]           = 1;
       const TopoDS_Face& f2 = cuts[1][found];
       const double       tol = tol_of(f1, f2);
@@ -13041,7 +13046,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
           if (const double d = BRep_Tool::Pnt(TopoDS::Vertex(v1s(i))).Distance(p); d <= best)
             found = i, best = d;
         if (found == 0)
-          return false;
+          return rust_decline("a split's vertex, no match");
         vmap.Bind(x.Current(), v1s(found));
         rs->Replace(x.Current().Oriented(TopAbs_FORWARD), v1s(found).Oriented(TopAbs_FORWARD));
       }
@@ -13071,7 +13076,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
             found = i, same = false;
         }
         if (found == 0)
-          return false;
+          return rust_decline("a split's edge, no match");
         rs->Replace(e2, e1s(found).Oriented(same ? TopAbs_FORWARD : TopAbs_REVERSED));
       }
       // (Its normal the way the cut's own face's was.)

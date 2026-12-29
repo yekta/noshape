@@ -2194,6 +2194,45 @@ fn a_plate_split_by_a_curved_face_as_occts_splitter() {
     assert_eq!(rel(&ours), rel(&occt));
 }
 
+/// A plate split by a much larger wavy sheet of thousands of B-spline spans (a user's goggles' Rear chamfer splits
+/// so): the sections are looked for on the spans near the plate alone, the split is ours, its halves as OCCT's.
+#[test]
+fn a_plate_split_by_a_large_wavy_sheet_as_occts_splitter() {
+    let _ = k::set_working_scale(1000.0);
+    let opts = k::BooleanOptions::default();
+    let plate = k::make_box_corners(DVec3::ZERO, DVec3::new(0.04, 0.02, 0.006)).unwrap();
+    let hole = |x: f64| k::make_cylinder(&z_frame(DVec3::new(x, 0.01, -0.001)), 0.003, 0.008, TAU).unwrap();
+    let plate = k::boolean(k::BooleanOp::Cut, &[plate], &[hole(0.01), hole(0.03)], &opts).unwrap().shape;
+    let (n, step) = (81, 0.0025);
+    let heights: Vec<f64> = (0..n * n)
+        .map(|i| ((i / n) as f64 * step, (i % n) as f64 * step))
+        .map(|(x, y)| 0.003 + 0.0008 * (x * 150.0).sin() * (y * 170.0).cos())
+        .collect();
+    let tool = k::bspline_surface_from_grid(&z_frame(DVec3::ZERO), -0.08, step, -0.09, step, &heights, n, n, 3, 1e-9).unwrap();
+    let data = tool.face_bspline().unwrap();
+    assert!(data.nu.min(data.nv) >= 40, "{} by {} poles", data.nu, data.nv);
+    k::set_rust_boolean_only(true);
+    let ours = k::split(std::slice::from_ref(&plate), std::slice::from_ref(&tool), &opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let ours = ours.unwrap_or_else(|e| panic!("{e}: {why}"));
+    k::set_rust_boolean(Some(false));
+    let occt = k::split(std::slice::from_ref(&plate), std::slice::from_ref(&tool), &opts).unwrap();
+    k::set_rust_boolean(None);
+    assert!(ours.shape.is_valid());
+    let vols = |s: &k::Shape| {
+        let mut v: Vec<f64> = s.sub_shapes(k::ShapeType::Solid).iter().map(|x| x.volume().unwrap()).collect();
+        v.sort_by(f64::total_cmp);
+        v
+    };
+    let (a, b) = (vols(&ours.shape), vols(&occt.shape));
+    assert_eq!((a.len(), b.len()), (2, 2));
+    for (x, y) in a.iter().zip(&b) {
+        assert!((x - y).abs() <= 1e-6 * y, "volume {x} against OCCT's {y}");
+    }
+    assert_eq!(ours.shape.count(k::ShapeType::Face), occt.shape.count(k::ShapeType::Face), "the cut faces shared as OCCT's");
+}
+
 /// c2-sm-louver's Mirror 2 (from skasm): the mirrored half's bend-end cutter is inside out (its volume below zero, a
 /// mirror's image not turned back). Ours declines it first ("an inside-out tool", no section computed), not after
 /// 0.35 s of work ("no clean ray"); OCCT then cuts it as it is.
