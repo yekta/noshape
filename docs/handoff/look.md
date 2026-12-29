@@ -66,3 +66,26 @@ The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch`
 ## To delete when done (after a look inside)
 Cleaned 12-29 07:49 (vibe2 53 -> 60 GB free, spark's `~/tmp/look` 15 -> 3.2 GB, both Macs' look-shots and look-logs). Left: vibe2 `~/agents/look-keep/{dock,three,pics}`, `~/agents/{look-mesh,look-mesh-gate}`; spark `~/tmp/look`;
 ymini and ymini2 `~/noshape-host/look-corpus`; here worktree look-mesh-gate-gate once the gate is through, and in S: `dock/priv`, `rounds`, `gog`, `three`, `ordloc`, `corpus-mac`, `dots/raw`, `pg/gog1.png`, `gogck.out`, `next`, `wgslck`, `band`; old look-* branches.
+
+## qa's Mac mini turn (12-29, v0.4.122, 600 frames, 4 runs a look in turns)
+Average ms a frame, New / Classic: small 9.25 / 9.32, large (410 surfaces) 9.22 / 9.18. Slowest frame: small 24.5 / 30.9, large 34.7 / 29.3.
+New's 3D area is ~10 % smaller there (2264x1504 against 2388x1588). Both ~108 frames/s: the screen may set the pace, so smaller differences don't show.
+The large document's slowest frame is 18 % and 5 ms over Classic: inside the lead's 20 %, one run's worst, to be looked at again with my later changes in.
+
+## Added 19:32 UTC
+- look-speed landed as `9eb62eb6` (19:25); its target on vibe2 deleted.
+- Design's hover list (New look only, not urgent), each read in the code and none has a hover: history-ui `merge-no-changes`, the "Go to" names
+  in compare_mode.rs, `cmp-cfg-…` (only its inner `value` field takes the click); start-ui `label-create`, `vh-changes-…`, `recent-caption`;
+  app-core section_dialog.rs `button` closure and `sec-pop-select`; release-ui `cp-edit`, `cp-delete`, `add-other-filter-back`,
+  `rel-view-pending-…`, `rel-comment-history`; preferences-ui `er-c`. Wait for design's `fold_title`, `word_button`, `link_words` (crates/ui,
+  branch agent/design-lit) to be on main, then one change with a test that each lights up in New and that Classic is unchanged.
+- Thickness picks (live hm1228-thickness-picked t1; t2 queued): `8e499a3c84` on `agent/look-thickpick` (worktree next2, = refs/look/thickpick): a
+  picked part or face keeps the colours and is outlined (`Highlighting::mapped`). Unit look-thickrun tests it on spark after landrun (fix out first,
+  must fail) -> thickrun.finished. Then land alone. A picked edge and a hovered feature row over the colours aren't recorded: left as they were.
+- **Zoomed in (19:50):** look-speed's worktree is removed (landed). Worktree `/root/look-scratch/cards` (uncommitted, not compiled yet): the
+  renderer leaves out what the cards cover (`Style::hidden`, software only), the app fills it: `picture_area::covers_view()` in a list's card and
+  in `ui::studio_toolbar`, taken by the viewport laid out after them (`Viewport::set_hidden`, `left_out`). Tests
+  `what_shows_round_the_cards_is_the_picture_drawn_whole`, `what_lies_under_a_card_ends_inside_its_round_corners`,
+  `the_view_leaves_out_what_its_cards_cover`. Units look-hidego -> hidego.finished (table before/after: pass-before.out, pass-after.out),
+  then look-hideapp -> hideapp.finished. Drawings and the rail's own panels aren't connected.
+- Pass timings before the hiding fix, 6 rounds: `/root/look-scratch/pass-compact.txt` (New +26-35 % at 2.5x nearer, +1-11 % at 1x; at Classic's picture size -3 to +9 %: it is size). After: `pass-after.out`.
