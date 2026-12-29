@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 07:15 UTC)
+# design: current state (2026-12-29 07:46 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -14,11 +14,14 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 In this order, one branch after the other (`git rebase origin/main <top> --update-refs` first):
 - agent/design-names: SWITCH-NAMES-CUT. agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END,
   PS-MEASURE-CUTS-STRIP. agent/design-small. agent/design-help: every "?" opens our own guide, Labs is gone.
-- agent/design-tall 745c735ffa: Views tab's three faults; the size test (`ruler.rs measure_whole`) sees every row of a long tab; four guide sentences;
-  a loaded template's name box at Drawing properties' foot (no picture of it yet).
-- agent/design-helpcards 80ba025564 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
-- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy up to 619ef7460c: green 07:01; of helpcards: running on ymini2.
-- Running on spark: size test (~/tmp/design/scale.sh -- on_the_scale, scale.log "SCALE exit"); app of 619ef7460c, then pics29 (build28.log, shots29).
+- agent/design-tall 157af69910: Views tab's three faults; the size test (`ruler.rs measure_whole`) sees every row of a long tab; four guide sentences;
+  a loaded template's name box at Drawing properties' foot (no picture of it yet). 07:45: the part studio's two faults of the size test fixed: number
+  fields of the analysis tools (`setting_row` in analysis_tools.rs, QuantitySpec::tall gone) and the list box in a feature dialog (1 px short of its
+  fields); the ruler compares a switch in a box with that box's fields (it compared with fields outside) and redraws before every measure.
+- agent/design-helpcards 2a92cf8616 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
+- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy of the stack before 157af69910: green 07:42; of the new top: running on ymini2.
+- Running on spark since 07:45: scale.sh -- on_the_scale help_cards_are_short i18n (scale.log "SCALE exit"); app of 2a92cf8616 (build28.log), then pics29
+  (Drawing properties, Preferences, Hole table) and pics30 (analysis panels, Routing curve, German help cards): ~/tmp/design/nib/shots29, shots30.
 - Then: fix what the size test finds, no exceptions; proof mut2.sh (last switch of Dimensions and last row of Tables moved: must be named); all UI crates'
   and the app's tests (uistack.sh); pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the list, Measure, the
   Views fixes; tick with one/tick.py, also DEAD-HELP; tell look when agent/design-tall has landed (look waits with `measure_low`).
