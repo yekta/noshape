@@ -545,6 +545,48 @@ fn a_ball_drag_turns_as_an_arcball() {
     assert!(turn.angle_between(live) < 0.4f64.to_radians(), "{:.2}° off live's turn", turn.angle_between(live).to_degrees());
 }
 
+/// Live hm1229-asm-draglim-ball2 t1: a Ball with a 30° cone, its part pulled 220 px up, right, left and down. At the limit
+/// the part leans 30°, hardly turns about itself (31.6° in all at 60 px up, 30.1° at 220), and goes back with the pointer.
+#[test]
+fn a_ball_drag_past_its_cone_leans_at_the_limit() {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let mut m = mate(10, MateType::Ball, conn(1, face_with(&r, "CapEnd"), Inference::Centroid), conn(2, face_with(&r, "CapStart"), Inference::Centroid));
+    m.limits = vec![("cone".into(), Limits { min: None, max: Some(ExprValue::new("30 deg")) })];
+    let asm = Assembly {
+        instances: vec![part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true), part_instance(2, "Block <2>", f.studios[0], body, DVec3::new(0.0, 0.0, 0.01), false)],
+        mates: vec![m],
+        ..Default::default()
+    };
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    assert!(res.mates[0].ok, "{:?}", res.mates[0].message);
+    let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
+    let pose0 = eval::placement_to_frame(&start[&InstanceId(2)]);
+    let centre = DVec3::new(0.02, 0.01, 0.01);
+    let (view, up) = (DVec3::new(-0.433013, 0.75, -0.5).normalize(), DVec3::new(-0.25, 0.433013, 0.866025).normalize());
+    let pressed = centre + DVec3::new(0.005, -0.005, 0.01);
+    let held = pressed + view * (centre + DVec3::Z * 0.01 - pressed).dot(view);
+    let mut wrong = Vec::new();
+    for (name, way) in [("up", up), ("right", view.cross(up)), ("left", -view.cross(up)), ("down", -up)] {
+        for px in [20.0, 40.0, 60.0, 80.0, 120.0, 160.0, 220.0, 120.0, 0.0] {
+            let to = held + way * (px * 0.064755e-3);
+            let opts = SolveOptions { drags: vec![(InstanceId(2), pose0.inverse().transform_point(held), to)], drag_view: Some(view), start: Some(start.clone()), skip_dof: true, ..Default::default() };
+            let (s, _) = res.prepared.solve_drag(&opts, &[held], true);
+            let pose = eval::placement_to_frame(&s.placement(InstanceId(2)).unwrap());
+            let off = (pose.transform_point(pose0.inverse().transform_point(centre)) - centre).length();
+            let tilt = (pose.rotation * DVec3::Z).angle_between(DVec3::Z).to_degrees();
+            let turn = pose.rotation.angle_between(pose0.rotation).to_degrees();
+            let at_limit = name != "up" || px < 60.0 || ((tilt - 30.0).abs() < 0.2 && turn < 32.5);
+            let back = px > 0.0 || turn < 1e-6;
+            if off > 1e-8 || tilt > 30.01 || !at_limit || !back {
+                wrong.push(format!("{name} {px}: tilt {tilt:.2}°, turn {turn:.2}°, centre {:.6} mm off", off * 1e3));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live hm1228-asm-draglim-planar t1: a Planar mate's X free from its start to 10 mm on, Y from its start to 10 mm back,
 /// the part held 8.75 mm over its mate point and 2.2 mm beside it. It follows the pointer unturned as far as the limits let
 /// it; past them the mate point stays at the limit and the part turns about it, to bring the held point nearest the pointer.
