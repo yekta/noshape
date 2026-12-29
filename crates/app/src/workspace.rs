@@ -1761,7 +1761,7 @@ impl Workspace {
             crate::os_menu::mark_page_dropdown(&menu, cx);
             view.update(cx, |t, _| t.add_menu = Some(menu.downgrade()));
             let h = window.viewport_size().height;
-            crate::os_menu::open_anchored(point(px(crate::ui::rail_w()), h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
+            crate::os_menu::open_anchored(point(px(crate::ui::rail_w()), h - px(noshape_ui::page_end())), Anchor::BottomLeft, menu, window, cx);
         });
         if let Some(ix) = items.iter().position(|(id, _, _)| self.active == Some(*id)).filter(|_| self.reveal_active_tab) {
             self.tab_scroll.scroll_to_item(ix);
@@ -1863,7 +1863,7 @@ impl Workspace {
                         m
                     });
                     let h = window.viewport_size().height;
-                    crate::os_menu::open_anchored(point(bounds.get().left(), h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
+                    crate::os_menu::open_anchored(point(bounds.get().left(), h - px(noshape_ui::page_end())), Anchor::BottomLeft, menu, window, cx);
                 }));
             }
             row.child(self.folder_crumb(folder, name, grey, cx)).into_any_element()
@@ -2728,8 +2728,6 @@ impl Render for Workspace {
                     .flex_1()
                     .min_h_0()
                     .relative()
-                    // First, so a view in it is laid out by this frame's place.
-                    .child(canvas(|b, window, cx| noshape_app_core::picture_area::set_picture_area(window, b, cx), |_, _, _, _| {}).absolute().inset_0())
                     .child(noshape_ui::rail_column(self.rail_joined(cx)).child(rail))
                     // One left panel at a time: the Tab manager or Versions and history.
                     .children(match &self.tab_manager {
@@ -2749,7 +2747,10 @@ impl Render for Workspace {
                             div()
                                 .flex_1()
                                 .min_h_0()
+                                .mb(px(noshape_ui::t().shell.side))
                                 .relative()
+                                // First, so a view in it is laid out by this frame's place.
+                                .child(canvas(|b, window, cx| noshape_app_core::picture_area::set_picture_area(window, b, cx), |_, _, _, _| {}).absolute().inset_0())
                                 .child(content)
                                 // Compare mode: the toolbar row becomes white with the
                                 // centred "Comparing Main and V3" bar (live 953).
@@ -2770,7 +2771,7 @@ impl Render for Workspace {
                                 .child(tabs)
                                 // Live (wf40 s8): a menu opened above the tab bar doesn't run over it (the Part 1 row's opens
                                 // above the row).
-                                .child(canvas(|b, window, cx| crate::os_menu::set_menu_floor(window, Some(b.top()), cx), |_, _, _, _| {}).absolute().inset_0()),
+                                .child(canvas(|b, window, cx| crate::os_menu::set_menu_floor(window, Some(b.top() - px(noshape_ui::t().shell.side)), cx), |_, _, _, _| {}).absolute().inset_0()),
                         )
                         // Live document/75: the notices panel sits under the tab bar,
                         // right of the left rail (the rail runs the full height).
@@ -2923,7 +2924,7 @@ impl Workspace {
                         cx.notify();
                     }
                 }))
-                .child(div().absolute().left_0().right_0().bottom(px(crate::ui::tab_bar_h() + 11.)).flex().justify_center().child(card))
+                .child(div().absolute().left_0().right_0().bottom(px(noshape_ui::page_end() + if noshape_ui::floating() { 0. } else { 11. })).flex().justify_center().child(card))
                 .into_any_element(),
         )
     }
@@ -3870,7 +3871,7 @@ trait TabContextMenuExt: InteractiveElement + Sized {
                 let h = window.viewport_size().height;
                 let b = tab.get();
                 let b = if b.size.width > px(0.) { b } else { Bounds::new(e.position, b.size) };
-                crate::os_menu::open_over(b, h - px(crate::ui::tab_bar_h()), false, menu, window, cx);
+                crate::os_menu::open_over(b, h - px(noshape_ui::page_end()), false, menu, window, cx);
             }
         })
     }

@@ -6831,7 +6831,7 @@ impl AssemblyView {
         // Live2 (REQUESTS 18:20, mate-toolbar-flip-q.png): the 310×51 panel's top left ~12 px right of and 14 px
         // below the second pick, kept inside the graphics area (pushed in from the right edge, live 93). `at` and the
         // toolbar's place are both the graphics area's own coordinates.
-        let size = self.viewport.read(cx).size();
+        let size = self.viewport.read(cx).page_size();
         // New's is as wide as its buttons: about 340 px.
         let width = if noshape_ui::floating() { 340. } else { 310. };
         let x = (at.x + 12.).min(size.x - width - 10.).max(4.);

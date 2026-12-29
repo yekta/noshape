@@ -31,19 +31,20 @@ fn a_view_lies_under_the_shadows_of_the_cards(cx: &mut TestAppContext) {
     }
 }
 
-/// A view under a toolbar's card with a mark that runs up out of it, as a dimension of a sketch does.
+/// A view between a toolbar's card and the tabs with marks that run up and down out of it, as a dimension of a sketch does.
 struct Marked;
 
 impl Render for Marked {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let mark = div().absolute().top(px(-30.)).left(px(100.)).w(px(20.)).h(px(60.)).bg(white());
-        let view = div().relative().flex_1().w_full().child(view_marks(div().absolute().inset_0().child(mark)));
-        div().size_full().flex().flex_col().child(div().h(px(t().shell.toolbar)).child(toolbar_card())).child(view)
+        let low = div().absolute().bottom(px(-90.)).left(px(100.)).w(px(24.)).h(px(100.)).bg(white());
+        let view = div().relative().flex_1().w_full().child(view_marks(div().absolute().inset_0().child(mark).child(low)));
+        div().size_full().pb(px(crate::page_end())).flex().flex_col().child(div().h(px(t().shell.toolbar)).child(toolbar_card())).child(view)
     }
 }
 
 #[gpui::test]
-fn a_mark_over_the_view_runs_on_to_the_toolbars_card(cx: &mut TestAppContext) {
+fn a_mark_over_the_view_runs_on_to_the_toolbars_card_and_to_the_tabs(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     for theme in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
@@ -55,6 +56,9 @@ fn a_mark_over_the_view_runs_on_to_the_toolbars_card(cx: &mut TestAppContext) {
             let mark = quads.iter().find(|q| q.background == white().into() && q.bounds.size.width == px(20.).scale(scale)).expect("the mark is painted");
             assert_eq!(mark.bounds.origin.y, px(t().shell.toolbar - 30.).scale(scale), "{theme}: the mark stands where the view puts it");
             assert_eq!(mark.content_mask.bounds.top(), card.bottom().scale(scale), "{theme}: it shows up to the card");
+            let low = quads.iter().find(|q| q.background == white().into() && q.bounds.size.width == px(24.).scale(scale)).expect("the low mark is painted");
+            let tabs = cx.update(|window, _| window.viewport_size().height) - px(t().shell.tabs);
+            assert_eq!(low.content_mask.bounds.bottom(), tabs.scale(scale), "{theme}: it shows down to the tabs");
         });
     }
 }

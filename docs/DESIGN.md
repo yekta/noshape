@@ -145,8 +145,8 @@ A field one types in shows its focus on its own 1 px edge, which has the field's
 With no room for all of it under or over the button it stands beside it, 4 px away. One that is too tall for the window scrolls.
 
 **Where a dialog stands.** A feature dialog and what belongs to it (Insert variable, a file's flyout) stand in one place, beside the lists and under
-the toolbar (`form.left`, `form.top`; `form_place_in_window` for one that hangs in the window). Whatever stands over the view leaves `shell.tabs`
-free at the bottom and scrolls inside when it is too tall. A panel that opens over a bar or a strip of buttons covers all of it or stands clear
+the toolbar (`form.left`, `form.top`; `form_place_in_window` for one that hangs in the window). Whatever stands over the view ends with the lists,
+the window's margin above the strip of tabs (`page_end`), and scrolls inside when it is too tall. A panel that opens over a bar or a strip of buttons covers all of it or stands clear
 of it, never half (`cover`, `unless_covered`, `measure_hung`, `measure_low`). Behind a modal dialog the window is dimmed by `opacity.backdrop`.
 
 **Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
@@ -281,8 +281,9 @@ assembly, and what doesn't change between frames is cached.
 
 Floating panels lie over a canvas that fills the window. The **free area** between them is today's graphics area: zoom to
 fit, box selection, the view cube and the recordings' pixel positions refer to it.
-The picture runs on past it, behind the cards and out to the window's edges (`app-core/src/picture_area.rs`), and what
-shows between the cards takes the pointer too.
+The picture runs on past it, behind the cards: up under the toolbar, out to the window's sides, and down to the strip of
+tabs (`app-core/src/picture_area.rs`). What shows between the cards takes the pointer too. The strip is the window's plain
+ground over the whole width, with no line and no fill of its own, so tab names are never read against a model.
 
 ## Words
 

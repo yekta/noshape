@@ -223,7 +223,7 @@ impl DrawingEditor {
         if self.shortcut_toolbar.is_some() || self.view_only(cx) {
             return;
         }
-        let s = self.size_px();
+        let s = self.page_px();
         let p = self.screen_of(self.cursor);
         self.shortcut_toolbar = Some([(p[0] + 10.0).clamp(0.0, (s[0] - 179.0).max(0.0)), (p[1] + 10.0).clamp(0.0, (s[1] - 96.0).max(0.0))]);
         cx.notify();

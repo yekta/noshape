@@ -45,7 +45,7 @@ pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     }
     PANEL_WIDTH.with(|c| c.set(width));
     let card = side_body(div()).w(px(width)).h_full().overflow_hidden().pl(border).shadow(shadow(|s| &s.panel));
-    div().h_full().flex_none().mr(px(t.shell.gap)).pt(px(rail_top())).pb(px(t.shell.tabs)).child(card.child(panel).child(crate::pane::card_side()))
+    div().h_full().flex_none().mr(px(t.shell.gap)).pt(px(rail_top())).pb(px(page_end())).child(card.child(panel).child(crate::pane::card_side()))
 }
 
 /// The ground of what stands in a [`side_panel`], round where the panel is.
@@ -77,13 +77,13 @@ pub fn side_keys<E: Styled>(footer: E) -> E {
     footer.border_t(px(0.)).h(px(step.height) + room + px(t.space.sm)).pt(px(t.space.sm)).pb(room).px(room)
 }
 
-/// What a studio draws over its view, sized as the view: cut off where the cards round the view begin, as its picture shows
-/// up to there.
+/// What a studio draws over its view, placed as in the view: cut off where the cards round the view begin and at the tabs, as
+/// its picture shows up to there.
 pub fn view_marks(marks: impl IntoElement) -> Div {
     let t = t();
-    let (top, left) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap)) } else { (px(0.), px(0.)) };
-    let view = div().absolute().top(top).left(left).right_0().bottom_0().child(marks);
-    div().absolute().top(-top).left(-left).right_0().bottom_0().overflow_hidden().child(view)
+    let (top, left, under) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap), px(t.shell.side)) } else { (px(0.), px(0.), px(0.)) };
+    let view = div().absolute().top(top).left(left).right_0().bottom(under).child(marks);
+    div().absolute().top(-top).left(-left).right_0().bottom(-under).overflow_hidden().child(view)
 }
 
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
@@ -249,17 +249,17 @@ pub fn rail() -> Div {
         // and out of reach: two columns share the gap between them.
         let width = t.shell.rail - t.shell.side;
         let beside = (width - t.shell.rail_button) / 2.;
-        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.size.item_gap));
+        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).mb(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.size.item_gap));
     }
     let border = px(t.size.border);
     rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
 }
 
-/// The card a floating [`rail`] stands on, down to the tab bar.
+/// The card a floating [`rail`] stands on, down to where a page ends.
 fn rail_card(joined: bool, top: f32) -> Option<Div> {
     let t = t();
     let radius = px(t.radius.panel);
-    let card = div().absolute().top(px(top)).right_0().left(px(t.shell.side)).bottom(px(t.shell.tabs)).bg(paint(t.shell.rail_fill)).rounded_l(radius).shadow(shadow(|s| &s.panel));
+    let card = div().absolute().top(px(top)).right_0().left(px(t.shell.side)).bottom(px(page_end())).bg(paint(t.shell.rail_fill)).rounded_l(radius).shadow(shadow(|s| &s.panel));
     floating().then(|| if joined { card } else { card.rounded_r(radius) })
 }
 
@@ -464,7 +464,12 @@ pub fn list_split(bar: Div, own: impl Into<gpui_kit::Hsla>) -> Div {
     bar.relative().h(crate::hairline()).bg(if floating() { paint(t().border.subtle) } else { own.into() })
 }
 
-/// The document's tabs under the 3D view.
+/// From the window's lower edge to where a page and its cards end: the window's margin above the strip of tabs.
+pub fn page_end() -> f32 {
+    t().shell.tabs + t().shell.side
+}
+
+/// The document's tabs under the 3D view: on the window's ground, which the view's picture ends at.
 pub fn tab_bar() -> Div {
     let t = t();
     line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(ground_fill(paint(t.shell.tabs_fill)))

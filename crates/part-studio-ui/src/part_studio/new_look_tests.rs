@@ -370,7 +370,7 @@ fn a_tall_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
     };
     let whole = end(cx, 1400.);
     let room = whole - px(100.);
-    let low = f32::from(room) + noshape_ui::t().shell.tabs;
+    let low = f32::from(room);
     assert_eq!(end(cx, low).round(), room.round(), "a window 100 px too low for the dialog cuts it above the tabs");
     crate::part_studio::behaviors::set_feature_dialog_pos(point(px(300.), px(3.)));
     let moved = end(cx, low);
@@ -400,7 +400,7 @@ fn the_regeneration_times_end_above_the_tab_bar(cx: &mut TestAppContext) {
     };
     let whole = end(cx, 1400.);
     let room = whole - px(20.);
-    assert_eq!(end(cx, f32::from(room) + noshape_ui::t().shell.tabs).round(), room.round(), "a window 20 px too low for the rows");
+    assert_eq!(end(cx, f32::from(room)).round(), room.round(), "a window 20 px too low for the rows");
 }
 
 /// In a low window the camera menu fits neither under nor over its button: it stands beside it, whole, with no row lit.
@@ -1108,7 +1108,7 @@ fn a_feature_dialogs_body_holds_its_fields(cx: &mut TestAppContext) {
             assert!(field.size.height >= least, "{ty}: {name} is {:?} high", field.size.height);
             assert!(field.top() >= body.top() && field.bottom() <= body.bottom(), "{ty}: {name} {field:?} outside the body {body:?}");
         }
-        let low = f32::from(dialog.bottom() - body.size.height / 2.) + noshape_ui::t().shell.tabs;
+        let low = f32::from(dialog.bottom() - body.size.height / 2.);
         resize(cx, low);
         let (cut, squeezed) = (at(cx, "dialog-body".into()).unwrap(), fields(cx));
         assert!(cut.size.height >= body.size.height / 2. - px(1.), "{ty}: {cut:?} of {body:?} in a low window");

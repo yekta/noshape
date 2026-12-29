@@ -499,7 +499,7 @@ fn mass_properties_stand_beside_the_list(cx: &mut TestAppContext) {
         let (dialog, area) = (cx.debug_bounds("mass-dialog").unwrap(), cx.debug_bounds("viewport-area").expect("the graphics area"));
         assert_eq!(dialog.origin, area.origin + noshape_ui::form_place(), "beside a list {wider} wider");
         assert_eq!(dialog.size.width, whole.size.width);
-        assert!(dialog.bottom() <= area.bottom() - noshape_ui::form_end(), "{dialog:?} in {area:?}");
+        assert!(dialog.bottom() <= area.bottom(), "{dialog:?} in {area:?}");
     }
 }
 

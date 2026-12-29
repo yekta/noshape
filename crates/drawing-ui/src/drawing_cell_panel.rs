@@ -118,7 +118,7 @@ impl DrawingEditor {
         let (a, b) = self.cell_sel_rect()?;
         let x = if matches!(t.kind, TableKind::Bom { .. }) { l.xs.first().copied().unwrap_or(a[0]) } else { a[0] };
         let tl = self.sheet_to_local([x, b[1]]);
-        let bottom = (self.size_px()[1] - tl[1] + 59.0) as f32;
+        let bottom = (self.page_px()[1] - tl[1] + 59.0) as f32;
         let left = (tl[0] - 10.0).max(4.0) as f32;
         let ed = cx.entity();
 

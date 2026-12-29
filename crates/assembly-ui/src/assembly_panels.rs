@@ -3221,7 +3221,7 @@ impl AssemblyView {
             (None, _) => fallback,
         };
         let vp = self.viewport.read(cx);
-        let (pos, size) = (vp.project(tip)?, vp.size());
+        let (pos, size) = (vp.project(tip)?, vp.page_size());
         Some(DVec2::new(pos.x.min(size.x - 90.0), pos.y.min(size.y - 30.0)))
     }
 

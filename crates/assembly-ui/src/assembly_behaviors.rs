@@ -4939,7 +4939,7 @@ impl AssemblyView {
             rows.push(h_flex().id("so-none").h(noshape_ui::md(24.)).pl(px(noshape_ui::padded_side(6., 12.))).text_size(noshape_ui::text_step(13.33)).child("(No selections found)").into_any_element());
         }
         let list_h = noshape_ui::framed_height((rows.len() as f32 * f32::from(noshape_ui::md(24.))).min(noshape_ui::padded_side(90., 96.)));
-        let size = self.viewport.read(cx).size();
+        let size = self.viewport.read(cx).page_size();
         let (w, h) = (220., noshape_ui::list_card_height(list_h));
         let left = (at.x as f32 + 100.).min(size.x as f32 - w).max(0.);
         let top = (at.y as f32 + 51.).min(size.y as f32 - h).max(0.);

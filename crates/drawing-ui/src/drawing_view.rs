@@ -395,6 +395,8 @@ pub struct DrawingEditor {
     pub center: [f64; 2],
     pub zoom: f64,
     pub bounds: Bounds<Pixels>,
+    /// How large the canvas's element is ([`Self::page_px`]).
+    page: gpui_kit::Size<Pixels>,
     pub fitted: bool,
 
     // Rendering.
@@ -847,6 +849,7 @@ impl DrawingEditor {
             center: [210.0, 148.5],
             zoom: 2.0,
             bounds: Bounds::default(),
+            page: Default::default(),
             fitted: false,
             lines: None,
             lines_zoom: 0.0,
@@ -1596,6 +1599,11 @@ impl DrawingEditor {
 
     pub fn size_px(&self) -> [f64; 2] {
         [f64::from(f32::from(self.bounds.size.width)), f64::from(f32::from(self.bounds.size.height))]
+    }
+
+    /// The part of the canvas what stands over it keeps to: in the new look the window's margin less than the canvas.
+    pub fn page_px(&self) -> [f64; 2] {
+        [f64::from(f32::from(self.page.width)), f64::from(f32::from(self.page.height))]
     }
 
     pub fn to_sheet(&self, local: [f64; 2]) -> [f64; 2] {
@@ -2943,24 +2951,26 @@ impl DrawingEditor {
                         if room != Edges::default() {
                             window.reach_over(bounds.extend(room));
                         }
+                        let (view, past) = crate::picture_area::view_in(bounds, room);
                         entity.update(cx, |this, cx| {
-                            if this.bounds != bounds {
-                                this.resize_canvas(bounds, cx);
+                            this.page = bounds.size;
+                            if this.bounds != view {
+                                this.resize_canvas(view, cx);
                             }
-                            if this.room != room {
-                                this.room = room;
+                            if this.room != past {
+                                this.room = past;
                                 this.redraw(cx);
                             }
                         });
-                        bounds.extend(room)
+                        (view, view.extend(past))
                     },
                     // The ground, and on it the last frame: until the one for a new zoom or pan comes back, scaled and
                     // moved to it (a wheel notch shows at once, feel coverage 11-20 D3).
-                    move |bounds, area, window, _| {
+                    move |_, (view, area), window, _| {
                         let paint = |window: &mut Window| {
                             window.paint_quad(fill(area, ground));
                             let Some(image) = image else { return };
-                            let place = picture_place(window.pixel_snap_bounds(bounds), placed, margin, shot);
+                            let place = picture_place(window.pixel_snap_bounds(view), placed, margin, shot);
                             let _ = window.paint_image(place, place, Corners::default(), image, 0, false);
                         };
                         if noshape_ui::floating() { window.paint_behind_over(area, paint) } else { paint(window) }

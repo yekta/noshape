@@ -361,7 +361,7 @@ pub fn page_dialog_room(own: f32, window: &gpui_kit::Window) -> Pixels {
         return crate::text_line(own);
     }
     let t = t();
-    let taken = t.shell.navbar + t.shell.toolbar + t.form.top + t.size.xl.height + t.shell.tabs;
+    let taken = t.shell.navbar + t.shell.toolbar + t.form.top + t.size.xl.height + crate::page_end();
     px(own).min(window.viewport_size().height - px(taken))
 }
 
@@ -383,14 +383,14 @@ pub fn form_placed<E: Styled>(frame: E, left: f32, top: f32) -> E {
     frame.absolute().left(at.x).top(at.y)
 }
 
-/// The dialogs of an area that reaches behind the tab bar: `dialog` at `left` and `top`, no taller than the room above
-/// the tabs wherever it was dragged; its settings scroll. Its parent is a [`form_layer`].
+/// The dialogs of a page: `dialog` at `left` and `top`, no taller than the room down to
+/// the page's end wherever it was dragged; its settings scroll. Its parent is a [`form_layer`].
 pub fn form_held(dialog: Div, left: Pixels, top: Pixels) -> Div {
     if !floating() {
         return dialog.absolute().left(left).top(top);
     }
     let first = form_place().y;
-    let room = div().absolute().left_0().top(first).bottom(form_end()).w_0();
+    let room = div().absolute().left_0().top(first).bottom_0().w_0();
     room.child(dialog.absolute().left(left).top(top - first).flex().flex_col().max_h_full())
 }
 
@@ -399,7 +399,7 @@ pub fn picker_held(picker: Stateful<Div>, left: Pixels) -> Div {
     if !floating() {
         return div().absolute().top(px(0.)).left(left).child(picker);
     }
-    div().absolute().top(px(0.)).bottom(form_end()).left(left).w_0().child(picker.absolute().top(px(0.)).left(px(0.)).max_h_full())
+    div().absolute().top_0().bottom_0().left(left).w_0().child(picker.absolute().top(px(0.)).left(px(0.)).max_h_full())
 }
 
 /// The height of a picker, `own` at most: in a small window it ends above the tabs.
@@ -420,12 +420,7 @@ pub fn form_ended(dialog: impl IntoElement, left: f32, top: f32) -> Div {
         return held.left(px(left)).top(px(top));
     }
     let at = form_place();
-    div().absolute().left(at.x).top(at.y).right_0().bottom(form_end()).child(held.left_0().top_0().max_h_full().flex().flex_col())
-}
-
-/// How far above the bottom of the area a dialog ends: the tab bar's room where it stands over the area.
-pub fn form_end() -> Pixels {
-    px(if floating() { t().shell.tabs } else { 0. })
+    div().absolute().left(at.x).top(at.y).right_0().bottom_0().child(held.left_0().top_0().max_h_full().flex().flex_col())
 }
 
 /// Between a dialog and the card that opens beside it: `own` in Classic, the gap between all cards in the new look.

@@ -1,5 +1,6 @@
-//! In the New look a view's picture runs on behind the cards around it, out to the window's edges, and takes the pointer
-//! where it shows between them; the view itself stays between the cards (user 12-28).
+//! In the New look a view's picture runs on behind the cards around it, out to the window's sides, and takes the pointer
+//! where it shows between them; the view itself stays between the cards (user 12-28). Both end at the strip of tabs, which
+//! stand on the window's ground (user 12-29).
 
 use crate::workspace::Workspace;
 use crate::workspace_tests::{call, draw, workspace_with};
@@ -70,8 +71,8 @@ fn card(cx: &mut TestAppContext, w: AnyWindowHandle) -> Bounds<Pixels> {
 }
 
 #[gpui::test]
-fn a_views_picture_runs_on_behind_the_cards_to_the_windows_edges(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_views_picture_runs_on_behind_the_cards_to_the_windows_edges", crate::theme::set_dark).is_some() {
+fn a_views_picture_runs_on_behind_the_cards_and_ends_at_the_tabs(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_views_picture_runs_on_behind_the_cards_and_ends_at_the_tabs", crate::theme::set_dark).is_some() {
         return;
     }
     let (w, ws, tabs) = a_document_of_views(cx, "under-bar");
@@ -85,7 +86,46 @@ fn a_views_picture_runs_on_behind_the_cards_to_the_windows_edges(cx: &mut TestAp
         let bar = card(cx, w);
         assert!(view.top() > bar.bottom() && view.left() > px(0.), "{name}: the view {view:?} is between the cards, the toolbar {bar:?}");
         assert!(picture.top() <= bar.top(), "{name}: the picture {picture:?} runs on behind the toolbar {bar:?}");
-        assert_eq!((picture.left(), picture.right(), picture.bottom()), (px(0.), px(1400.), px(900.)), "{name}");
+        let cut = px(900. - noshape_ui::t().shell.tabs);
+        assert_eq!((picture.left(), picture.right(), picture.bottom()), (px(0.), px(1400.), cut), "{name}");
+        assert_eq!(view.bottom(), cut, "{name}: the view ends where its picture does");
+    }
+}
+
+/// What stands on the window's ground, whatever tab is shown: the cards end the window's margin above the strip of tabs, and
+/// in the strip nothing is painted but the tabs and their buttons, each as high as a tab.
+#[gpui::test]
+fn the_cards_end_a_margin_above_the_strip_of_tabs(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_cards_end_a_margin_above_the_strip_of_tabs", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    const STUDIOS: [&str; 2] = ["variablestudio", "featurestudio"];
+    let (w, ws, _) = workspace_with(cx, "over-tabs", |ctx| {
+        call(ctx, "tab_create", json!({ "kind": "assembly", "name": VIEWS[1] }));
+        for kind in STUDIOS {
+            call(ctx, "tab_create", json!({ "kind": kind, "name": kind }));
+        }
+        call(ctx, "drawing_create", json!({ "source": VIEWS[0], "template": "ISO A3", "suggested_views": true, "name": VIEWS[2] }));
+    });
+    let tabs = cx.update(|cx| {
+        let doc = &ws.read(cx).doc.read(cx).session.doc;
+        let of = |name: &str| doc.tabs.iter().find(|t| t.name == name).unwrap_or_else(|| panic!("no tab {name}")).id;
+        VIEWS.into_iter().chain(STUDIOS).map(|name| (of(name), name)).collect::<Vec<_>>()
+    });
+    let shell = &noshape_ui::t().shell;
+    let (cut, card) = (px(900. - shell.tabs), noshape_ui::paint(noshape_ui::t().surface.panel));
+    for (tab, name) in tabs {
+        show(cx, w, &ws, tab);
+        wait_until_loaded(cx, &ws, name);
+        draw(cx, w);
+        let shapes: Vec<_> = VisualTestContext::from_window(w, cx).filled_shapes().into_iter().filter(|(b, _)| b.size.height > px(4.) && b.bottom() < px(900.)).collect();
+        let low = shapes.iter().filter(|(b, color)| *color == card.into() && b.top() < cut).map(|(b, _)| b.bottom()).max().expect("cards");
+        assert_eq!(low, cut - px(shell.side), "{name}: the lowest card's end");
+        let strip: Vec<_> = shapes.iter().filter(|(b, _)| b.bottom() > cut).collect();
+        assert!(!strip.is_empty(), "{name}: the tab shown has a fill");
+        for (b, color) in strip {
+            assert_eq!((b.top(), b.bottom()), (cut + px(shell.tab.top), cut + px(shell.tab.top + shell.tab.height)), "{name}: {color:?} at {b:?}");
+        }
     }
 }
 
@@ -107,6 +147,8 @@ fn the_pointer_between_the_toolbar_and_the_view_is_over_the_view(cx: &mut TestAp
         let x = view.center().x;
         let strip = point(x, (bar.bottom() + view.top()) / 2.);
         assert_eq!([over(view.center()), over(strip), over(point(x, bar.center().y)), over(strip)], [true, true, false, true], "{name}: view {view:?}, toolbar {bar:?}");
+        let cut = px(900. - noshape_ui::t().shell.tabs);
+        assert_eq!([over(point(x, cut - px(1.))), over(point(x, cut + px(1.))), over(point(x, px(899.)))], [true, false, false], "{name}: down to the strip of tabs");
         assert!(!over(point(view.left() - px(40.), view.center().y)), "the list at the left is the list's");
     }
 }
