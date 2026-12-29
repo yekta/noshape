@@ -1,26 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-29 09:28
+## State 12-29 18:05
 
-**1. The bundle for 0.4.123: agent/skasm-land6, 1fb26cf7f2** (46 commits, worktree skasm-next), QUEUED 12-29 09:22. Tested on ymini2 before (CLI, sketch, scene, part-studio-ui, clippy, 41 slot replays); ops and the model tests on an earlier base, the queue runs them again (lead agreed).
-When it has landed:
-- Tick its tickets, only those in the bundle and not in the stack (SKETCH-DIM-CURVE-OWN-POINT, SECOND-LENGTH-AFTER-ENTER, FS-DEFAULT-PLANES-ARE-SHEETS, TILE-ROW, CHAMFER-END*, SLOT-TILES, PLANES-KEY, TEXT-LETTER-HOVER-WHOLE: look each one up).
-- One line to qa: slots saved askew move their sides on opening on purpose; judge paths by the file.
-- Delete the skasm-land6 copies (agents/skasm-next) on both Macs and the worktree, after looking inside for what the stack needs. Trim worktree skasm-perp of the recordings (tests/, 2.1 GB).
-- spark: one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
+**1. agent/skasm-picks-land is on main** (12-29 afternoon: a ring round a hole keeps the hole, a slot's kept side, a plane's edge reach, a cut's face halves, the translator's arc side, loose box and ring); tickets ticked.
 
-**2. The stack: agent/skasm-after3** (worktree skasm-perp, 23 commits on 1fb26cf7f2, top 8c4e265a82). Running: unit skasm-st5 on ymini2, output /root/tmp/skasm/st5.txt, ends with STDONE: sketch, scene, all crates, 642 takes against the 05:59 run, clippy, then each fix taken out alone: every listed test must FAIL. The two top commits were first compiled there.
-- Then rebase on main. core's offset chain (34f452e195) gives one conflict, crates/sketch/src/solver.rs near line 1906: keep core's `let Some(c) = self.constraint(cid).filter(|c| !c.holds_chain()) else { return opts };` and put the two `if let` blocks (closed_slot_options, slot_corner_options) after it. Run the sketch and part-studio-ui tests and the slot replays again on the result (lead's 02:01 rule).
-- **The open slot path rule (147affa46e, second from top)** lands only when live2's slotbreak1, 3 and 5 t2 agree with t1. If the rest is green first: take it out, land the rest, then the rule alone (lead 09:24).
-- Before land.sh: no `*.tmp.*` files and no `dbg.py.tmp` in the worktree. Run land.sh as a systemd unit (its cold clippy check takes over 10 min).
+**2. The next stack: agent/skasm-level**, four fixes (lead: stop at these four): a level line whose end lies on a line keeps that end; a line level with a midpoint shifts with it; the take player starts a take without a camera from its first click; the translator takes the named one of two equal discs (PARITY-DISC-IN-TWO-SKETCHES). Testing on ymini2 (unit skasm-ties, /root/tmp/skasm/ties.txt; logs ~/noshape-host/skasm-keep/ties). Queue it when green, clippy is clean, no recording is worse than /root/tmp/skasm/cmp/picksland.txt and ten welding runs agree; from a clean worktree. The held-point fix (1cc9f153b0) is dropped: its test passed without it and no recording changed.
 
-**3. Infento 1dc32b's parity again** (sd.tmp.sh, ymini, one ticket per Mac; ends with SDDONE), compared with /root/tmp/skasm/inf4/asm-infento-subs-1dc32b.*.diff.log.
+**3. agent/skasm-arm** (worktree skasm-next, on the level stack, already on main's new base): a click on a spline handle's lit tip takes the handle. Testing on ymini (unit skasm-arm, /root/tmp/skasm/arm.txt), with a new run of Infento 1dc32b at its end. Next on it: SKETCH-DIM-CURVE-OWN-POINT (feel-hook s240, `dimension_click` in crates/scene/src/sketch_mode.rs), from the trace ymini2's run writes.
 
-**4. SKETCH-POINT-PLUMB-WITH-CORNER: no code before live2 says so (lead).** scene's `woken_point` most likely does the rule already when the pointer lit the corner; plumbcorner2 t1 and t2 match. First play plumbcorner5, 6 and 7 in the next Mac ticket. What differs is planeedge s18 (a corner no way comes near): asked live2 09:29.
+**4. Infento 1dc32b:** Extrude 41's cause is the ring rule, now on main; 43, 45, 47 and the patterns follow it. Judge what is left from the new run, a ticket for each before code.
 
-**5. Waiting for live2:** slotbreak1/3/5 t2, closedstay t2, beadslot2 t2, slotwide2, slotpin2, tilerows t2, plumbcorner7 t2 and 8, dropfan (SKETCH-DROP-BESIDE-CIRCLE-TOP).
+**5. agent/skasm-slotrule** (4b712605a3, the open slot path rule) lands alone, once live2's slotbreak1, 3 and 5 t2 agree with t1.
 
-**6. Parked:** ses-arcprofile s170 and s185, a variable's width on an unsized closed path, SKETCH-UNSOLVABLE-LINE-STRETCHED, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
+**6. Waiting:** live2: slotbreak1/3/5 t2, closedstay t2, beadslot2 t2, slotwide2, slotpin2, tilerows t2, dropgrid, slotside, the level line from an arc (REQUESTS 14:29); cs-deviation (no code before the REST poles of 12-30); qa: plumbcorner2 s102 on vibe2 (no trace before its result). core's four P2 come after the level stack.
+
+**7. spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
+
+**8. Parked:** ses-arcprofile s170 and s185, a variable's width on an unsized closed path, SKETCH-UNSOLVABLE-LINE-STRETCHED, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
 
 ## Orders in force (the lead)
 - One ticket per Mac; my builds run on the Macs; what is private only on vibe2 (one heavy run at a time there). Never wait in a loop for ymini2.
