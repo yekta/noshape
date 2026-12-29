@@ -172,7 +172,7 @@ pub struct TabManager {
     query: String,
     /// Type filters (empty = all).
     kinds: HashSet<&'static str>,
-    selected: Option<TabId>,
+    pub(crate) selected: Option<TabId>,
     /// Ctrl+click selection (tabs and folders).
     multi: Vec<TabId>,
     /// While rows are dragged: the tab row under the pointer and whether they'd land after it.
@@ -695,16 +695,19 @@ impl Render for TabManager {
             let (icon, _) = kind_info(kind);
             let picture = self.thumbs.images.get(id).cloned();
             v_flex()
+                .debug_selector(|| "tm-picture".into())
                 .h(noshape_ui::text_line(214.))
                 .flex_none()
+                // In a low window the picture gives way to the list.
+                .when(noshape_ui::floating(), |d| d.flex_shrink_1().min_h_0().overflow_hidden())
                 .bg(noshape_ui::role::surface_quiet())
                 .px(noshape_ui::spaced(9.))
                 .pt(noshape_ui::spaced(12.))
                 .map(noshape_ui::preview_box)
                 .child(h_flex().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))))
-                .child(div().flex_1().flex().items_center().justify_center().child(match picture {
-                    Some(img) => gpui_kit::img(img).w(noshape_ui::text_width(340.)).h(noshape_ui::text_line(170.)).object_fit(ObjectFit::Contain).into_any_element(),
-                    None => crate::assets::icon(icon, 130., cx),
+                .child(div().flex_1().when(noshape_ui::floating(), |d| d.min_h_0()).flex().items_center().justify_center().child(match picture {
+                    Some(img) => gpui_kit::img(img).w(noshape_ui::text_width(340.)).h(noshape_ui::text_line(170.)).when(noshape_ui::floating(), |d| d.max_h_full()).object_fit(ObjectFit::Contain).into_any_element(),
+                    None => div().debug_selector(|| "tm-picture-icon".into()).child(crate::assets::icon(icon, if noshape_ui::floating() { 64. } else { 130. }, cx)).into_any_element(),
                 }))
         });
         let key = |t: &'static str| div().px(noshape_ui::spaced(3.)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::key_chip).child(t);
@@ -806,7 +809,7 @@ impl Render for TabManager {
                             })),
                     ),
             ))
-            .child(v_flex().id("tm-rows").flex_1().min_h_0().when(self.show_filters, |d| d.pt(noshape_ui::under_line())).overflow_y_scroll().children(rows))
+            .child(v_flex().id("tm-rows").debug_selector(|| "tm-rows".into()).flex_1().min_h_0().when(noshape_ui::floating(), |d| d.min_h(noshape_ui::xl(54.) * 3.)).when(self.show_filters, |d| d.pt(noshape_ui::under_line())).overflow_y_scroll().children(rows))
             .when(self.sort_open, |d| d.child(self.render_sort_menu(cx)))
             .children(preview)
             .child(

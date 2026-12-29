@@ -407,6 +407,11 @@ pub fn picker_height(own: Pixels, window: &gpui_kit::Window) -> Pixels {
     if floating() { own.min(page_dialog_room(f32::MAX, window) + px(t().size.xl.height)) } else { own }
 }
 
+/// Whether the window is too low for a picker of `own` height.
+pub fn picker_short(own: Pixels, window: &gpui_kit::Window) -> bool {
+    picker_height(own, window) < own
+}
+
 /// Holds the [`form_held`] dialogs of an area: as tall as it, with no width, so nothing covers the graphics.
 pub fn form_layer() -> Div {
     div().absolute().top_0().bottom_0().left_0().w_0()
@@ -836,6 +841,12 @@ pub fn choice_value(button: Button) -> Button {
         return button;
     }
     button.pl(px(t.select.left)).pr(px(t.select.right - t.size.border))
+}
+
+/// The text of a [`choice_value`]: a long one ends in "…", with room before the arrow.
+pub fn choice_name(name: Div) -> Div {
+    let name = name.min_w_0().overflow_hidden().whitespace_nowrap();
+    if floating() { name.text_ellipsis().pr(px(t().space.xs)) } else { name }
 }
 
 /// A [`choice_value`] whose value is a word in a narrow box too.

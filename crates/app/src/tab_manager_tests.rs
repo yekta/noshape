@@ -142,3 +142,26 @@ fn in_the_new_look_the_search_field_is_as_wide_as_the_rows(cx: &mut TestAppConte
     let gap = f32::from(first.top() - field.frame.bottom());
     assert!((gap - 8.).abs() <= 1., "{gap} px under the field");
 }
+
+/// In a low window the picture of the chosen tab gives way to the list, which shows three rows at least.
+#[gpui::test]
+fn in_the_new_look_the_list_keeps_three_rows_in_a_low_window(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_list_keeps_three_rows_in_a_low_window", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, tm, [first, ..], _) = manager(cx, "low-window");
+    let window = cx.windows()[0];
+    tm.update(cx, |t, cx| {
+        t.selected = Some(first);
+        cx.notify();
+    });
+    // What the smallest window leaves between its toolbar and its tabs.
+    VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(430.)));
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (rows, picture, icon) = (at(cx, "tm-rows"), at(cx, "tm-picture"), at(cx, "tm-picture-icon"));
+    let areas = VisualTestContext::from_window(window, cx).named_areas();
+    let row = areas.iter().find(|(n, _)| n.starts_with("tm-row-")).expect("rows").1;
+    assert!(rows.size.height >= row.size.height * 3., "{rows:?} for rows of {row:?}");
+    assert!(picture.top() >= rows.bottom() && picture.bottom() <= px(430.), "{picture:?} under {rows:?}");
+    assert!(icon.top() >= picture.top() && icon.bottom() <= picture.bottom(), "{icon:?} in {picture:?}");
+}

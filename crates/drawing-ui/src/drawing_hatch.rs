@@ -532,7 +532,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::drawing_rule()))
                 .dropdown_caret(true)
-                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).when(noshape_ui::floating(), |d| d.min_w_0().truncate()).child(pat))
+                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).when(noshape_ui::floating(), noshape_ui::choice_name).child(pat))
                 // In line with Scale and Angle under it.
                 .when(noshape_ui::floating(), |b| b.w_full().h(noshape_ui::md(28.)).px(px(noshape_ui::t().space.sm)))
                 .map(noshape_ui::input_box)
@@ -604,7 +604,7 @@ impl DrawingEditor {
         let swatch = {
             let ed = ed.clone();
             let current = d.color;
-            div().id("hd-color").size(noshape_ui::sm(22.)).bg(if drawing_color { noshape_ui::role::drawing_swatch_black() } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
+            div().id("hd-color").debug_selector(|| "hd-color".into()).when(noshape_ui::floating(), |d| d.flex_none()).size(noshape_ui::sm(22.)).bg(if drawing_color { noshape_ui::role::drawing_swatch_black() } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
                 e.cursor_pointer().on_click(move |ev, window, cx| {
                     let ed = ed.clone();
                     let entries: Vec<MenuEntry> = crate::drawing_drawprops::COLORS
@@ -626,13 +626,14 @@ impl DrawingEditor {
             }))));
         // The preview box (live: 150 × 100 canvas, the pattern in a framed box).
         let preview = {
+            let floating = noshape_ui::floating();
             let (scale, angle) = (d.scale_value(cx), d.angle_value(cx));
             let col = if drawing_color { noshape_ui::paint(noshape_ui::t().drawing.swatch_black) } else { swatch_color.into() };
-            canvas(
+            let pattern = canvas(
                 |_, _, _| (),
                 move |b, _, window, _| {
                     let (w, h) = (126.0f64, 62.0f64);
-                    let o = b.origin + point(noshape_ui::spaced(12.), noshape_ui::spaced(19.));
+                    let o = b.origin + point((b.size.width - px(w as f32)) * 0.5, (b.size.height - px(h as f32)) * 0.5);
                     // Pattern units: 3.2 px per mm.
                     let k = 3.2;
                     let rect = [[0.0, 0.0], [w / k, 0.0], [w / k, h / k], [0.0, h / k]];
@@ -653,9 +654,16 @@ impl DrawingEditor {
                     window.paint_quad(outline(Bounds::new(o, size(px(w as f32), px(h as f32))), noshape_ui::paint(noshape_ui::t().drawing.swatch_black), BorderStyle::default()));
                 },
             )
-            .w(noshape_ui::text_width(150.))
-            .h(noshape_ui::text_line(100.))
-            .ml(px(noshape_ui::padded_side(45., 59.)))
+            .size_full();
+            div()
+                .debug_selector(|| "hd-preview".into())
+                .flex_none()
+                .w(noshape_ui::text_width(150.))
+                .h(noshape_ui::text_line(100.))
+                .ml(px(noshape_ui::padded_side(45., 59.)))
+                // The sheet's white in every theme: the lines have the colours they get on the paper.
+                .when(floating, |d| d.border_1().map(noshape_ui::preview_tile).bg(noshape_ui::role::preview_paper()))
+                .child(pattern)
         };
         let ok_disabled = if section_mode { !picked } else { d.profiles.is_empty() };
         let show_style = !section_mode || picked;
@@ -682,53 +690,54 @@ impl DrawingEditor {
             let tips: &[&str] = if section_mode { &[] } else { &["Center point circle", "Corner rectangle", "Spline", "Polygon"] };
             serde_json::json!({ "kind": "drawing-panel", "title": text[0], "text": text, "texts": tips })
         });
-        Some(
-            v_flex()
-                .id("dr-hatch-dlg")
-                .absolute()
-                .top(px(DIALOG_TOP))
-                .left(px(self.dialog_left()))
-                .map(|d| noshape_ui::padded(d, 268., 9.))
-                .pb(px(noshape_ui::side_room(9.)))
-                .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
-                .text_color(ink)
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_bar(30., 11.), 9.)
-                        .child(noshape_ui::drawing_title(if section_mode || editing { "Edit hatch" } else { "Hatch region" }))
-                        .child(
-                            div()
-                                .id("hd-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, ok_disabled))
-                                .cursor_pointer()
-                                .child(crate::drawing_chrome::ok_check(18.))
-                                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_hatch(cx))),
-                        )
-                        .child(
-                            div()
-                                .id("hd-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
-                                .child(crate::drawing_chrome::cancel_x(cx))
-                                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                    this.cancel_hatch(cx);
-                                    cx.notify();
-                                })),
-                        ),
-                )
-                .when(!section_mode, |e| e.child(div().pt(noshape_ui::spaced(6.)).child(tools)))
-                .when(section_mode, |e| e.pt(noshape_ui::spaced(6.)))
-                .child(profiles)
-                .when(show_style, |e| {
-                    e.child(tabs)
-                        .child(div().px(noshape_ui::spaced(9.)).child(row("Pattern", pattern_btn)))
-                        .when(!general && !none, |e| e.child(div().px(noshape_ui::spaced(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(noshape_ui::spaced(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
-                        .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_row())).child(color)))
-                        .child(div().pt(noshape_ui::spaced(4.)).child(preview))
-                })
-                .into_any_element(),
-        )
+        let settings = v_flex()
+            .when(!section_mode, |e| e.child(div().pt(noshape_ui::spaced(6.)).child(tools)))
+            .child(profiles)
+            .when(show_style, |e| {
+                e.child(tabs)
+                    .child(div().px(noshape_ui::spaced(9.)).child(row("Pattern", pattern_btn)))
+                    .when(!general && !none, |e| e.child(div().px(noshape_ui::spaced(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(noshape_ui::spaced(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
+                    .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_row())).child(color)))
+                    .child(div().pt(noshape_ui::spaced(4.)).child(preview))
+            });
+        let left = px(self.dialog_left());
+        let card = v_flex()
+            .id("dr-hatch-dlg")
+            .absolute()
+            .top(px(DIALOG_TOP))
+            .left(px(0.))
+            .map(|d| noshape_ui::padded(d, 268., 9.))
+            .pb(px(noshape_ui::side_room(9.)))
+            .bg(pal.dialog_bg)
+            .map(noshape_ui::drawing_card)
+            .text_color(ink)
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_bar(30., 11.), 9.)
+                    .child(noshape_ui::drawing_title(if section_mode || editing { "Edit hatch" } else { "Hatch region" }))
+                    .child(
+                        div()
+                            .id("hd-ok")
+                            .map(|d| noshape_ui::drawing_accept(d, ok_disabled))
+                            .cursor_pointer()
+                            .child(crate::drawing_chrome::ok_check(18.))
+                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_hatch(cx))),
+                    )
+                    .child(
+                        div()
+                            .id("hd-cancel")
+                            .map(noshape_ui::drawing_cancel).cursor_pointer()
+                            .child(crate::drawing_chrome::cancel_x(cx))
+                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                this.cancel_hatch(cx);
+                                cx.notify();
+                            })),
+                    ),
+            )
+            .when(section_mode, |e| e.pt(noshape_ui::spaced(6.)))
+            .child(if noshape_ui::floating() { div().id("hatch-settings").debug_selector(|| "hatch-settings".into()).min_h_0().overflow_y_scroll().child(settings.flex_none()).into_any_element() } else { settings.into_any_element() });
+        Some(noshape_ui::picker_held(card, left).into_any_element())
     }
 }

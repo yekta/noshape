@@ -627,6 +627,28 @@ fn every_box_of_the_sketchs_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
     ruler.assert_on_scale();
 }
 
+/// In the smallest window the units of Insert DXF or DWG stand beside its list, which keeps room for the files.
+#[gpui::test]
+fn insert_dxfs_list_has_room_in_the_smallest_window(cx: &mut TestAppContext) {
+    if !in_theme("insert_dxfs_list_has_room_in_the_smallest_window") {
+        return;
+    }
+    let (window, _view) = sketch_with(cx, "new-look-dxf-small-window", Tool::InsertDxf);
+    let smallest = noshape_ui_test_support::ruler::SMALLEST;
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    VisualTestContext::from_window(window, cx).simulate_resize(smallest);
+    draw(cx, window);
+    draw(cx, window);
+    let (list, units) = (at(cx, "sel-list"), at(cx, "sk-dxf-settings"));
+    assert!(list.size.height >= px(80.), "{list:?} has no room");
+    assert!(units.left() >= list.right() && units.right() <= smallest.width, "{units:?} beside {list:?}");
+    VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1400.), px(900.)));
+    draw(cx, window);
+    draw(cx, window);
+    let (list, units) = (at(cx, "sel-list"), at(cx, "sk-dxf-settings"));
+    assert!(units.top() >= list.bottom(), "{units:?} under {list:?}");
+}
+
 #[gpui::test]
 fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_the_document_pickers_stands_on_the_scale") {

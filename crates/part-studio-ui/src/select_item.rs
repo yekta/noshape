@@ -87,6 +87,9 @@ pub struct PanelSetup {
     pub frame_profiles: bool,
 }
 
+/// How high a picker is under its header.
+pub const HEIGHT: f32 = 530.;
+
 /// The sheet metal form library's forms as configured sources.
 fn library_sources() -> Vec<RefSource> {
     use noshape_model::sheetmetal::forms;
@@ -2656,7 +2659,7 @@ impl Render for SelectItemPanel {
                     Some(d) if d.version.is_some() => (d.sources.clone().unwrap_or_default(), d.changes, d.sources.is_none()),
                     _ => (self.sources.clone(), 0, false),
                 };
-                let mut rows = v_flex().id("sel-list").flex_1().min_h_0().pt(noshape_ui::spaced(1.)).overflow_y_scroll();
+                let mut rows = v_flex().id("sel-list").debug_selector(|| "sel-list".into()).flex_1().min_h_0().pt(noshape_ui::spaced(1.)).overflow_y_scroll();
                 if changes > 0 {
                     let link = format!("Create a version in {doc_name}.");
                     let target = if other { doc_path.clone() } else { None };
@@ -2781,7 +2784,7 @@ impl Render for SelectItemPanel {
                 let area = window.viewport_size().width - noshape_ui::form_place_in_window().x + noshape_ui::form_place().x;
                 d.w(noshape_ui::sources_width(noshape_ui::length::pane(), left, area))
             })
-            .h(noshape_ui::picker_height(noshape_ui::form_height(if features { 552. } else { 530. }), window))
+            .h(noshape_ui::picker_height(noshape_ui::form_height(if features { 552. } else { HEIGHT }), window))
             .when(noshape_ui::floating(), |d| d.min_h_0())
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)

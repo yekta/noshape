@@ -4806,6 +4806,60 @@ fn in_the_new_look_the_revision_callouts_size_has_room_for_its_longest_choice(cx
     assert!(size.size.width >= px(114.) && size.left() > shape.right(), "{shape:?} {size:?}");
 }
 
+/// In the smallest window Hatch ends above the tabs with its settings scrolling, and nothing in it is squeezed.
+#[gpui::test]
+fn in_the_new_look_hatch_fits_the_smallest_window(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_hatch_fits_the_smallest_window", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "hatch-small-window");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
+    let smallest = noshape_ui_test_support::ruler::SMALLEST;
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(smallest);
+    draw(cx, window);
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (color, preview, settings) = (at("hd-color").size, at("hd-preview").size, at("hatch-settings"));
+    assert_eq!(color.width, color.height, "the colour is a square");
+    assert_eq!(preview, gpui_kit::size(noshape_ui::text_width(150.), noshape_ui::text_line(100.)), "the preview keeps its size");
+    assert!(settings.bottom() <= smallest.height - noshape_ui::form_end(), "{settings:?} ends above the tabs");
+    assert!(settings.size.height >= px(200.), "{settings:?} shows several settings at once");
+}
+
+/// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
+#[gpui::test]
+fn in_the_new_look_a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_bom_tables_long_source_ends_before_its_arrow", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    START.set(Some("pin-block-asm-drawing"));
+    let (window, editor) = drawing(cx, "bom-long-source");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let doc = e.doc.clone();
+            let assemblies: Vec<_> = doc.read(cx).session.doc.ordered_tabs().into_iter().filter(|t| matches!(t.content, noshape_model::document::TabContent::Assembly(_))).map(|t| t.id).collect();
+            doc.update(cx, |d, cx| {
+                d.edit_document("Rename", cx, |doc| {
+                    for id in assemblies {
+                        doc.tab_mut(id).expect("the assembly").name = "Gearbox housing with its bearings and every fastener".into();
+                    }
+                })
+            });
+            e.tool = Tool::Table { kind: TableTool::Bom, view: None, origin: None };
+            e.sync_table_dlg();
+        })
+    });
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, name) = (at("table-dlg-source"), at("table-dlg-source-name"));
+    // The arrow is 16 wide, as far from the field's right edge as in every other field.
+    let arrow = field.right() - px(noshape_ui::t().select.right + 16.);
+    assert!(name.right() <= arrow, "{name:?} runs into the arrow of {field:?}");
+    assert!(name.size.width >= field.size.width * 0.6, "{name:?} has little of {field:?}");
+}
+
 /// A panel over the rounded Measure button would show the button's edge and shadow round its own corner.
 #[gpui::test]
 fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut TestAppContext) {

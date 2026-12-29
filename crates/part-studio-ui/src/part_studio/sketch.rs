@@ -6433,7 +6433,9 @@ impl PartStudioView {
             }
         }
         let panel = self.ui_ref()?.insert_panel.as_ref()?.0.clone();
-        let mut col = v_flex().gap(px(noshape_ui::row_gap(0.))).child(panel);
+        // Where the picker can't have its whole height, the units stand beside it: under it they would leave its list no room.
+        let beside = !image && noshape_ui::picker_short(noshape_ui::form_height(crate::select_item::HEIGHT), window);
+        let mut col = if beside { h_flex().items_start().gap(noshape_ui::card_gap(0.)) } else { v_flex().gap(px(noshape_ui::row_gap(0.))) }.child(panel);
         if !image {
             let ed = self.sketch.as_ref()?;
             // Live: Centimeter · Foot · Inch · Meter · Millimeter (the default) · Yard.
@@ -6457,6 +6459,7 @@ impl PartStudioView {
             }));
             col = col.child(
                 v_flex()
+                    .debug_selector(|| "sk-dxf-settings".into())
                     .occlude()
                     .flex_none()
                     .bg(noshape_ui::form_fill())

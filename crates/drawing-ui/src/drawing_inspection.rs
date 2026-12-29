@@ -377,7 +377,8 @@ impl DrawingEditor {
                     .pr(noshape_ui::spaced(4.))
                     .justify_between()
                     .cursor_pointer()
-                    .child(div().when(noshape_ui::floating(), |d| d.min_w_0().truncate()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(label))
+                    .when(noshape_ui::floating(), |d| d.gap(noshape_ui::spaced(4.)))
+                    .child(div().when(noshape_ui::floating(), noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(label))
                     .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label())),
                 move || mark.clone(),
             )
