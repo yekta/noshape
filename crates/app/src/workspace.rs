@@ -2284,14 +2284,39 @@ impl Workspace {
         matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_) | TabView::Variables(_)))
     }
 
+    /// The first button of the floating look's rail: hides or shows the list of the tab, if it has one.
+    fn render_list_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !noshape_ui::floating() {
+            return None;
+        }
+        let (shown, tip) = self.tab_list(cx)?;
+        let button = crate::ui::rail_list_button(shown, cx).tip(tip, TipSide::Bar(noshape_ui::TipBar::Rail));
+        Some(button.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_list(cx))).into_any_element())
+    }
+
+    /// Whether the active tab's list is shown, and the tooltip of the button for it. `None`: a tab without a list.
+    pub(crate) fn tab_list(&self, cx: &App) -> Option<(bool, &'static str)> {
+        match self.views.get(&self.active?)? {
+            TabView::PartStudio(v) => Some((v.read(cx).list_open(), v.read(cx).list_tip())),
+            TabView::Assembly(v) => Some((v.read(cx).list_open(), v.read(cx).list_tip())),
+            TabView::Drawing(v) => Some((v.read(cx).sheets_open, v.read(cx).list_tip())),
+            _ => None,
+        }
+    }
+
+    fn toggle_list(&mut self, cx: &mut Context<Self>) {
+        match self.active.and_then(|a| self.views.get(&a)) {
+            Some(TabView::PartStudio(v)) => v.update(cx, |v, cx| v.toggle_list(cx)),
+            Some(TabView::Assembly(v)) => v.update(cx, |v, cx| v.toggle_list(cx)),
+            Some(TabView::Drawing(v)) => v.update(cx, |v, cx| v.toggle_sheets_panel(cx)),
+            _ => return,
+        }
+        cx.notify();
+    }
+
     /// Whether a list or panel stands right beside the rail.
     fn rail_joined(&self, cx: &App) -> bool {
-        self.left_panel_open() || match self.active.and_then(|a| self.views.get(&a)) {
-            Some(TabView::PartStudio(v)) => v.read(cx).list_open(),
-            Some(TabView::Assembly(v)) => v.read(cx).list_open(),
-            Some(TabView::Drawing(v)) => v.read(cx).sheets_open,
-            _ => false,
-        }
+        self.left_panel_open() || self.tab_list(cx).is_some_and(|(shown, _)| shown)
     }
 
     fn render_rail(&mut self, tab_list: AnyElement, cx: &mut Context<Self>) -> AnyElement {
@@ -2305,6 +2330,7 @@ impl Workspace {
         let perf_error = !crate::ui_script::as_with_graphics() && crate::doc_panels::PerfSnapshot { adapter: self.gpu.adapter_name(), ..Default::default() }.software_renderer();
         // (Each button pads 1 px at the left: centred as if the rail's right border weren't there, live part-studio/181.)
         let buttons = noshape_ui::rail()
+            .children(self.render_list_button(cx))
             .child(
                 crate::ui::rail_button("rail-history", "history", history_open, true, cx).pl(noshape_ui::spaced(1.))
                     .tip("Versions and history", TipSide::Bar(noshape_ui::TipBar::Rail))

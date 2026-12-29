@@ -9053,19 +9053,13 @@ impl PartStudioView {
     /// Onshape's split toggle at the viewport's left edge, vertically
     /// centered: a 33x34 white button with a 1 px `#aaa` border that
     /// collapses or restores the Features and parts list.
-    fn render_list_toggle(&self, cx: &mut Context<Self>) -> AnyElement {
-        div()
-            .id("list-toggle")
-            .debug_selector(|| "list-toggle".into())
-            .occlude()
-            // Live (part-studio/00): the glyph sits 2.5 px right of center.
-            .map(|d| noshape_ui::list_toggle(d, !self.ui.list_collapsed, || div().ml(noshape_ui::spaced(5.)).child(crate::assets::icon("treelist", 20., cx)).into_any_element()))
-            .tooltip(crate::ui::tooltip("Features and parts"))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.ui.list_collapsed = !this.ui.list_collapsed;
-                cx.notify();
-            }))
-            .into_any_element()
+    fn render_list_toggle(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let cell = div().id("list-toggle").debug_selector(|| "list-toggle".into()).occlude();
+        // Live (part-studio/00): the glyph sits 2.5 px right of center.
+        let toggle = noshape_ui::list_toggle(cell, || div().ml(noshape_ui::spaced(5.)).child(crate::assets::icon("treelist", 20., cx)).into_any_element())?;
+        let toggle = toggle.tooltip(crate::ui::tooltip(self.list_tip())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_list(cx)));
+        // Live: centered 8 px above the viewport's middle, like the right strip.
+        Some(div().absolute().top_0().bottom(noshape_ui::spaced(16.)).left_0().flex().items_center().child(toggle).into_any_element())
     }
 
     fn render_view_controls(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -9630,8 +9624,7 @@ impl PartStudioView {
     /// What is drawn over the graphics area under the feature dialog (live:
     /// the dialog hides sketch names and the list toggle).
     fn render_underlay_slice(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        // Live: centered 8 px above the viewport's middle, like the right strip.
-        let mut underlay = vec![div().absolute().top_0().bottom(noshape_ui::spaced(16.)).left_0().flex().items_center().child(self.render_list_toggle(cx)).into_any_element()];
+        let mut underlay = Vec::from_iter(self.render_list_toggle(cx));
         // (A sketch on the flat has them over the flat view: live 2468.)
         if self.flat_sketch_vp(cx).is_none() {
             underlay.extend(self.render_sketch_labels(window, cx));

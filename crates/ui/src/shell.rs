@@ -1,4 +1,4 @@
-use crate::{Glyph, glyph, ground_fill, layers, line, paint, shadow, t};
+use crate::{ground_fill, layers, line, paint, shadow, t};
 use crate::Button;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -332,29 +332,12 @@ pub fn strip_close(cell: Stateful<Div>) -> Stateful<Div> {
     strip_cell(cell, true, true).border_color(paint(t().bridge.border_strong))
 }
 
-/// The width of the floating look's tab for the list: whole beside a dialog, with as much between them as between two items.
-fn tab_width() -> f32 {
-    t().shell.gap - t().size.item_gap
-}
-
-/// The button at the graphics area's left edge that hides or shows the list.
-pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyElement) -> Stateful<Div> {
+/// The button at the graphics area's left edge that hides or shows the list. `None` in the floating look: its is on the [`rail`].
+pub fn list_toggle(cell: Stateful<Div>, icon: impl FnOnce() -> AnyElement) -> Option<Stateful<Div>> {
     let t = t();
-    let hover = paint(t.shell.list_toggle_hover);
-    let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().cursor_pointer();
-    if floating() {
-        let arrow = glyph(if shown { Glyph::ChevronLeft } else { Glyph::ChevronRight }, crate::arrow_size(), paint(t.text.faint)).flex_none();
-        let tab = line(0.).w(px(tab_width())).h_full().justify_center().rounded_r(px(t.radius.small)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
-        return cell.group("list-toggle").child(tab.group_hover("list-toggle", move |d| d.bg(hover)).child(arrow));
-    }
-    let border = px(t.size.border);
-    let cell = cell.justify_center().bg(paint(t.surface.panel)).hover(move |d| d.bg(hover)).child(icon());
-    cell.ml(-border).border(border).border_color(paint(t.shell.list_toggle_line))
-}
-
-/// How much further from the list a row's tooltip opens: past [`list_toggle`]'s tab.
-pub fn list_tip_gap() -> Pixels {
-    if floating() { px(tab_width() + t().space.sm) } else { px(0.) }
+    let (hover, border) = (paint(t.shell.list_toggle_hover), px(t.size.border));
+    let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().justify_center().cursor_pointer().bg(paint(t.surface.panel)).hover(move |d| d.bg(hover));
+    (!floating()).then(|| cell.ml(-border).border(border).border_color(paint(t.shell.list_toggle_line)).child(icon()))
 }
 
 /// Over the end of a list that goes on below: what is cut there fades into the panel. `None` where lists are simply cut.

@@ -718,45 +718,31 @@ impl DrawingEditor {
         div().absolute().top_0().left_0().size_full().child(chip).into_any_element()
     }
 
-    /// The panel toggle on the canvas's left edge (the panel's edge when
-    /// open); drawn under the dialogs.
-    pub fn sheets_toggle(&self, left: f32, cx: &mut Context<Self>) -> AnyElement {
+    /// The panel toggle on the canvas's left edge, drawn under the dialogs. The floating look has it on the rail.
+    pub fn sheets_toggle(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if noshape_ui::floating() {
+            return None;
+        }
         let pal = p();
         let toggle = div()
             .id("dr-sheets-toggle")
+            .debug_selector(|| "dr-sheets-toggle".into())
             .occlude()
-            // Live's tooltip, open or not (live keys-1118 hov-sheets).
-            .tooltip(crate::ui::tooltip("Sheets (ctrl+s)"))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.toggle_sheets_panel(cx);
-            }));
-        let icon = crate::assets::icon("sheet", 20., cx).into_any_element();
-        let toggle = if noshape_ui::floating() {
-            noshape_ui::list_toggle(toggle, self.sheets_open, || icon)
-        } else {
-            toggle
-                .w(noshape_ui::text_width(33.))
-                .h(noshape_ui::md(34.))
-                .ml(noshape_ui::spaced(-1.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .bg(pal.panel)
-                .border_1()
-                .border_color(pal.border_strong)
-                .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
-                .child(icon)
-        };
-        div()
-            .absolute()
-            .top_0()
-            .bottom_0()
-            .left(px(left))
+            .tooltip(crate::ui::tooltip(self.list_tip()))
+            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_sheets_panel(cx)))
+            .w(noshape_ui::text_width(33.))
+            .h(noshape_ui::md(34.))
+            .ml(noshape_ui::spaced(-1.))
             .flex()
             .items_center()
-            .child(toggle)
-            .into_any_element()
+            .justify_center()
+            .bg(pal.panel)
+            .border_1()
+            .border_color(pal.border_strong)
+            .cursor_pointer()
+            .hover(|d| d.bg(pal.panel_hover))
+            .child(crate::assets::icon("sheet", 20., cx));
+        Some(div().absolute().top_0().bottom_0().left_0().flex().items_center().child(toggle))
     }
 
     /// Left of the drawing tool dialogs: the canvas's left edge, beside the Sheets panel when it is open over it.
@@ -777,7 +763,7 @@ impl DrawingEditor {
         let pal = p();
         let si = self.sheet;
         let by_ref = self.sheets_by_ref;
-        let mut list = gpui_kit::component::v_flex().id("dr-sheets").flex_1().min_h_0().px(px(noshape_ui::t().shell.list_side)).pt(noshape_ui::spaced(2.)).overflow_y_scroll();
+        let mut list = gpui_kit::component::v_flex().id("dr-sheets").debug_selector(|| "dr-sheets".into()).flex_1().min_h_0().px(px(noshape_ui::t().shell.list_side)).pt(noshape_ui::spaced(2.)).overflow_y_scroll();
         // The strip at the tree's left (live drawing/1036).
         let strip = div().absolute().left_0().top_0().bottom_0().w(noshape_ui::strong_line()).bg(noshape_ui::head_fill(noshape_ui::role::drawing_tree_strip()));
         // Sheets before `i` that are an imported model space (not numbered).

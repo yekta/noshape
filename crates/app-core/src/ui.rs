@@ -610,7 +610,7 @@ impl Render for PlacedTooltip {
         let grown = self.upright && self.expanded.as_ref().is_some_and(|(_, shown)| *shown);
         let mid_y = a.center().y - h * if grown { 1.0 } else { 0.5 };
         let placed = match self.side {
-            TipSide::Right => anchored().position(point(a.right() + TOOL_TIP_GAP + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y)).snap_to_window(),
+            TipSide::Right => anchored().position(point(a.right() + TOOL_TIP_GAP, mid_y)).snap_to_window(),
             TipSide::Left => anchored().anchor(Anchor::TopRight).position(point(a.left() - TIP_MARGIN.right, mid_y)).snap_to_window_with_margin(TIP_MARGIN),
             TipSide::Bar(bar @ noshape_ui::TipBar::Rail) => anchored().position(point(a.right() + noshape_ui::bar_tip_gap(bar, 3.), mid_y)).snap_to_window(),
             TipSide::Bar(bar @ noshape_ui::TipBar::Strip) => {
@@ -1598,6 +1598,11 @@ pub fn rail_button(id: impl Into<ElementId>, icon: &str, active: bool, indicator
             let ink = noshape_ui::t().shell.rail_ink;
             d.bg(noshape_ui::paint(noshape_ui::t().shell.rail_on)).child(assets::icon_inked(icon, TOOL_ICON, ink.hex(), cx)).children(noshape_ui::rail_mark(indicator_left))
         })
+}
+
+/// The floating look's first button on the rail: hides or shows the list beside it, `shown` now.
+pub fn rail_list_button(shown: bool, cx: &App) -> Stateful<Div> {
+    rail_button("rail-list", if shown { "page-list-shown" } else { "page-list-hidden" }, false, true, cx)
 }
 
 /// The badge of a rail button whose panel holds an error (live: red). The new look's stands on the icon's lower right corner.

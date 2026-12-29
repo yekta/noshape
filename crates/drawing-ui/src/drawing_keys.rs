@@ -86,6 +86,11 @@ impl DrawingEditor {
         )
     }
 
+    /// The tooltip of the button that opens and closes the Sheets panel, open or not (live keys-1118 hov-sheets).
+    pub fn list_tip(&self) -> &'static str {
+        "Sheets (ctrl+s)"
+    }
+
     /// Ctrl+S: open / close the Sheets panel ("Display sheet menu").
     pub fn toggle_sheets_panel(&mut self, cx: &mut Context<Self>) {
         self.sheets_open = !self.sheets_open;
