@@ -2022,8 +2022,8 @@ impl DrawingEditor {
             // before, the Lock checkbox is greyed (no tooltip).
             .child(
                 h_flex()
-                    .h(px(noshape_ui::line_row(if template.is_some() { 33. } else { 30. })))
-                    .pt(noshape_ui::spaced(4.))
+                    .h(noshape_ui::xl(if template.is_some() { 33. } else { 30. }))
+                    .pt(noshape_ui::inset(4.))
                     .pr(noshape_ui::panel_side(7.))
                     .gap(noshape_ui::spaced(if noshape_ui::floating() { 8. } else { 19. }))
                     .child(match &template {

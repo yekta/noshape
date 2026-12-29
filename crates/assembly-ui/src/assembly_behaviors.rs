@@ -4724,7 +4724,7 @@ impl AssemblyView {
         let body = v_flex()
             .pb(noshape_ui::spaced(2.))
             // The Instances field is active while the dialog is open.
-            .child(div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(crate::os_ui::query_box("grp-instances", "Instances", true, rows)))
+            .child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(crate::os_ui::query_box("grp-instances", "Instances", true, rows)))
             .child(h_flex().justify_end().px(noshape_ui::inset(4.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(2.)).child(crate::ui::help_mark("Mates", noshape_ui::role::icon_help())));
         v_flex()
             .id("group-dialog")
@@ -5013,7 +5013,7 @@ impl AssemblyView {
                 .id(SharedString::from(format!("inscfg-btn-{studio}")))
                 .flex_none()
                 // Live workflows-1123 07 s19: white, and the row under it untinted while the pointer is on it.
-                .mr(if changing { noshape_ui::inset(6.) } else { noshape_ui::spaced(6.) })
+                .mr(if changing { noshape_ui::inset(6.) } else { noshape_ui::spaced(4.) + noshape_ui::inset(2.) })
                 .h(noshape_ui::md(30.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
@@ -5135,7 +5135,7 @@ impl AssemblyView {
         }
         let pal = p();
         let values = self.ui.insert_config.get(&studio).cloned().unwrap_or_default();
-        let mut col = v_flex().py(noshape_ui::spaced(2.)).gap(px(noshape_ui::row_gap(2.)));
+        let mut col = v_flex().py(px(noshape_ui::row_gap(2.))).gap(px(noshape_ui::row_gap(2.)));
         let label = |name: String| div().w(noshape_ui::text_width(44.)).flex_none().truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(name);
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: inputs.clone(), configured: Vec::new() }.visibility(&values);

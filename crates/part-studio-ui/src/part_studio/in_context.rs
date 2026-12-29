@@ -659,7 +659,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(field))
+                .child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(field))
                 .child(noshape_ui::help_foot(4., true).child(help))
                 .into_any_element(),
         )
@@ -773,7 +773,7 @@ impl PartStudioView {
                 )
                 .child(
                     h_flex()
-                        .h(noshape_ui::lg(38.))
+                        .h(noshape_ui::xl(38.))
                         .flex_none()
                         .px(px(noshape_ui::side_room(6.)))
                         .gap(noshape_ui::between(6.))

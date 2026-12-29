@@ -395,7 +395,7 @@ impl PartStudioView {
             .collect();
         let empty = chips.is_empty();
         let field = if noshape_ui::floating() {
-            crate::os_ui::query_box("cs-selection", "Selection", true, chips).track_focus(&cs.focus).mt(noshape_ui::spaced(5.))
+            crate::os_ui::query_box("cs-selection", "Selection", true, chips).track_focus(&cs.focus).mt(px(noshape_ui::row_gap(5.)))
         } else {
             v_flex()
                 .id("cs-selection")

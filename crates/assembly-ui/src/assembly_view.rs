@@ -7427,7 +7427,7 @@ impl AssemblyView {
             .pb(noshape_ui::last_room(2.))
             .child(div().id("rel-type-field").tooltip(crate::ui::tooltip("Relation type")).child(select))
             // The Mate(s) field is active while the dialog is open.
-            .child(div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(crate::os_ui::query_box("rel-mates", "Mate(s)", true, rows)))
+            .child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(crate::os_ui::query_box("rel-mates", "Mate(s)", true, rows)))
             .child(div().h(noshape_ui::spaced(5.)))
             .child(value)
             // Live dom/dialog-relation-*: the help ? at the right of the

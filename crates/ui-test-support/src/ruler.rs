@@ -92,7 +92,7 @@ fn typed_fields(quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)]) 
 
 /// Between a setting's name and its field (`space.xs`).
 const NAME_GAP: f32 = 4.;
-/// What a dialog's line keeps free above and below it.
+/// What a dialog's line keeps free above and below it (less the line itself, and half a pixel where a row is centred).
 const LINE_ROOM: f32 = 8.;
 /// The least room between a field and the name of the next setting (`form.gap`, less what a name's line has over its letters).
 const NAME_ROOM: f32 = 6.4;
@@ -105,6 +105,25 @@ const SWITCH: [f32; 2] = [36., 20.];
 const SHAPE_ROOM: f32 = 4.;
 /// And its rows' text (`text-inset` further in).
 const TEXT_ROOM: f32 = 12.;
+
+/// Draws the window twice: a list that takes the room left over learns it from the first.
+fn redraw(cx: &mut TestAppContext, window: AnyWindowHandle) {
+    for _ in 0..2 {
+        cx.update_window(window, |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx)
+        })
+        .unwrap();
+        cx.run_until_parked();
+    }
+}
+
+/// Scrolls the list shown in `seen`.
+fn wheel(cx: &mut TestAppContext, window: AnyWindowHandle, seen: Bounds<Pixels>, by: Pixels) {
+    let delta = ScrollDelta::Pixels(point(px(0.), by));
+    VisualTestContext::from_window(window, cx).simulate_event(ScrollWheelEvent { position: seen.center(), delta, ..Default::default() });
+    redraw(cx, window);
+}
 
 /// The boxes with rows out of sight: as much as is seen of each, and how much is not.
 fn scrolled(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<(Bounds<Pixels>, Pixels)> {
@@ -449,7 +468,7 @@ impl Ruler {
 
     /// Notes the fields and buttons in one box or on one card that begin or end a little apart, one over the other, the bare
     /// texts that begin a little beside the settings' names there, and the lines with a field or button closer than [`LINE_ROOM`].
-    fn measure_ends(&mut self, items: &[PaintedItem], scale: f32, areas: &[(String, Bounds<Pixels>)], hidden: &[(Bounds<Pixels>, Pixels)], what: &str) {
+    fn measure_ends(&mut self, items: &[PaintedItem], scale: f32, window: [f32; 2], areas: &[(String, Bounds<Pixels>)], hidden: &[(Bounds<Pixels>, Pixels)], what: &str) {
         let place = |b: Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
         let inside = |[l, t, r, b]: [f32; 4], [from, over, to, under]: [f32; 4]| l >= from - 0.1 && t >= over - 0.1 && r <= to + 0.1 && b <= under + 0.1;
         let tooltip = |[l, t, r, b]: [f32; 4]| {
@@ -495,12 +514,26 @@ impl Ruler {
                 self.ends.insert(format!("{what}: {text:?} at {:.0},{:.0} begins {:+.1} beside the name at {:.0},{:.0}", t[0], t[1], t[0] - name[0], name[0], name[1]));
             }
         }
+        // A box midway between the line and the next one over or under it is at home in a bar or a row.
+        let lies = |q: &Quad| place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale)));
+        let flat = |q: &Quad| !q.background.is_transparent() && (0.4..=2.1).contains(&f32::from(q.bounds.size.height.0 / scale));
+        let rules: Vec<_> = items.iter().filter_map(|item| {
+            let PaintedItem::Quad(q) = item else { return None };
+            let [left, top, right, bottom] = lies(q);
+            let [over, under] = [q.border_widths.top, q.border_widths.bottom].map(|w| if w.0 > 0. && q.border_color.a > 0. { 1. } else { 0. });
+            Some(if flat(q) { vec![[left, top, right, bottom]] } else if q.corner_radii.top_left.0 > 0. { Vec::new() } else { vec![[left, top, right, top + over], [left, bottom - under, right, bottom]] })
+        }).flatten().filter(|[l, _, r, _]| r - l >= 100.).chain([[0., 0., window[0], 0.], [0., window[1], window[0], window[1]]]).collect();
+        let midway = |p: [f32; 4], y: [f32; 2]| {
+            let beyond = rules.iter().filter(|r| r[0] <= p[0] + 0.1 && r[2] >= p[2] - 0.1).map(|r| if p[1] >= y[1] - 0.1 { r[1] - p[3] } else { p[1] - r[3] });
+            let room = if p[1] >= y[1] - 0.1 { p[1] - y[1] } else { y[0] - p[3] };
+            beyond.filter(|r| *r >= -0.1).min_by(f32::total_cmp).is_some_and(|r| (r - room).abs() <= 1.5)
+        };
         let cut = |p: [f32; 4]| hidden.iter().any(|(seen, _)| inside(p, place(*seen)));
         for (at, item) in items.iter().enumerate() {
             let PaintedItem::Quad(q) = item else { continue };
-            let [left, top, right, bottom] = place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale)));
+            let [left, top, right, bottom] = lies(q);
             let [over, under, before] = [q.border_widths.top, q.border_widths.bottom, q.border_widths.left].map(|w| w.0 > 0. && q.border_color.a > 0.);
-            let flat = (0.4..=2.1).contains(&(bottom - top)) && !q.background.is_transparent();
+            let flat = flat(q);
             if !flat && (over == under || before) {
                 continue;
             }
@@ -509,11 +542,11 @@ impl Ruler {
             let card = shapes.iter().filter(|(on, p, _, corner)| *on <= at && *corner > 11. && inside(line, *p)).map(|(on, p, ..)| (*on, *p)).max_by_key(|(on, _)| *on);
             let Some((card_at, card)) = card.filter(|(_, c)| right - left >= (c[2] - c[0]) * 0.6 && right - left >= 100.) else { continue };
             for (on, p, whole, _) in &shapes {
-                if *on < card_at || !*whole || !step(p[3] - p[1]) || p[2] - p[0] < 16. || !inside(*p, card) || p[0] >= right || p[2] <= left || tooltip(*p) || cut(*p) {
+                if *on < card_at || !*whole || !step(p[3] - p[1]) || p[2] - p[0] < 16. || !inside(*p, card) || p[0] >= right || p[2] <= left || tooltip(*p) || cut(*p) || midway(*p, y) {
                     continue;
                 }
                 let room = if p[1] >= y[1] - 0.1 { p[1] - y[1] } else { y[0] - p[3] };
-                if (-0.1..LINE_ROOM - 1.1).contains(&room) {
+                if (-0.1..LINE_ROOM - 1.6).contains(&room) {
                     self.tight.insert(format!("{what}: a line at {:.0} is {room:.1} from a box {:.0} by {:.0} at {:.0},{:.0}", y[0], p[2] - p[0], p[3] - p[1], p[0], p[1]));
                 }
             }
@@ -599,6 +632,11 @@ impl Ruler {
         let hidden = most_hidden(&scrolled(cx, window));
         self.measure_small(cx, window, what);
         if hidden > px(0.) && self.whole.insert(format!("{what}: {hidden:?}")) {
+            for (seen, most) in scrolled(cx, window) {
+                wheel(cx, window, seen, -most);
+                self.measure_drawn(cx, window, &format!("{what}, scrolled to its end"));
+                wheel(cx, window, seen, most);
+            }
             self.measure_whole(cx, window, what, hidden);
         }
     }
@@ -625,7 +663,8 @@ impl Ruler {
         self.measure_edges(&items, scale, &names, what);
         self.measure_flush(&items, scale, &names, what);
         let hidden = scrolled(cx, window);
-        self.measure_ends(&items, scale, &names, &hidden, what);
+        let around = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
+        self.measure_ends(&items, scale, [around.width, around.height].map(f32::from), &names, &hidden, what);
         for q in &quads {
             let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
             let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
@@ -697,23 +736,12 @@ impl Ruler {
     /// Measures the rows out of sight too: in a window tall enough to show every one, and by scrolling through what stays
     /// lower than its rows there.
     fn measure_whole(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, hidden: Pixels) {
-        let redraw = |cx: &mut TestAppContext| {
-            // Twice: a list that takes the room left over learns it from the first.
-            for _ in 0..2 {
-                cx.update_window(window, |_, w, cx| {
-                    w.refresh();
-                    w.draw(cx).clear(cx)
-                })
-                .unwrap();
-                cx.run_until_parked();
-            }
-        };
         let own = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
         let (mut tall, mut left) = (own, hidden);
         while left > px(0.) && tall.height < TALLEST {
             tall = size(own.width, (tall.height + left + px(40.)).min(TALLEST));
             VisualTestContext::from_window(window, cx).simulate_resize(tall);
-            redraw(cx);
+            redraw(cx, window);
             let now = most_hidden(&scrolled(cx, window));
             if now >= left {
                 break;
@@ -722,20 +750,15 @@ impl Ruler {
         }
         self.measure_drawn(cx, window, &format!("{what}, drawn tall"));
         for (seen, most) in scrolled(cx, window) {
-            let wheel = |cx: &mut TestAppContext, by: Pixels| {
-                let delta = ScrollDelta::Pixels(point(px(0.), by));
-                VisualTestContext::from_window(window, cx).simulate_event(ScrollWheelEvent { position: seen.center(), delta, ..Default::default() });
-                redraw(cx);
-            };
             let step = seen.size.height * 0.8;
             for k in 1..=(most / step).ceil() as usize {
-                wheel(cx, -step);
+                wheel(cx, window, seen, -step);
                 self.measure_drawn(cx, window, &format!("{what}, drawn tall and scrolled {k}"));
             }
-            wheel(cx, most);
+            wheel(cx, window, seen, most);
         }
         VisualTestContext::from_window(window, cx).simulate_resize(own);
-        redraw(cx);
+        redraw(cx, window);
     }
 
     /// Notes every dialog, menu and card with a shadow that the smallest window cuts off, then gives the window its size back.
@@ -778,14 +801,28 @@ impl Ruler {
     }
 
     /// Moves the pointer onto everything that is an item's height and measures what is drawn there.
+    /// What only shows once a list is scrolled gets the pointer there.
     pub fn measure_hovered(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, draw: impl Fn(&mut TestAppContext, AnyWindowHandle)) {
+        self.measure_under_pointer(cx, window, what, None, &draw);
+        for (seen, most) in scrolled(cx, window).into_iter().filter(|(_, most)| *most > px(0.)) {
+            let step = seen.size.height * 0.8;
+            for k in 1..=(most / step).ceil() as usize {
+                wheel(cx, window, seen, -step);
+                self.measure_under_pointer(cx, window, &format!("{what}, scrolled {k}"), Some(seen), &draw);
+            }
+            wheel(cx, window, seen, most);
+        }
+    }
+
+    /// Moves the pointer onto each item there, only those inside `within`, and measures.
+    fn measure_under_pointer(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, within: Option<Bounds<Pixels>>, draw: impl Fn(&mut TestAppContext, AnyWindowHandle)) {
         let mut areas = VisualTestContext::from_window(window, cx).pointer_areas();
-        areas.retain(|a| (17. ..=58.).contains(&f32::from(a.size.height)) && a.size.width > px(16.));
+        areas.retain(|a| (17. ..=58.).contains(&f32::from(a.size.height)) && a.size.width > px(16.) && within.is_none_or(|w| w.contains(&a.center())));
         areas.dedup();
         for a in areas {
             VisualTestContext::from_window(window, cx).simulate_mouse_move(a.center(), None, Modifiers::default());
             draw(cx, window);
-            self.measure(cx, window, what);
+            if within.is_some() { self.measure_drawn(cx, window, what) } else { self.measure(cx, window, what) }
         }
     }
 

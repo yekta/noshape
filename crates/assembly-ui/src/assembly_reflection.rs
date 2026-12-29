@@ -161,7 +161,7 @@ impl AssemblyView {
                     ),
             )
             .child(
-                div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(
+                div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(
                     h_flex()
                         .id("arefl-env")
                         .min_h(noshape_ui::md(26.))
