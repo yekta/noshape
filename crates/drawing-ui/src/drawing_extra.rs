@@ -718,7 +718,8 @@ impl DrawingEditor {
         div().absolute().top_0().left_0().size_full().child(chip).into_any_element()
     }
 
-    /// The panel toggle on the canvas's left edge, drawn under the dialogs. The floating look has it on the rail.
+    /// The panel toggle on the canvas's left edge, on the open panel's right one (live drawing/703), drawn under the
+    /// dialogs. The floating look has it on the rail.
     pub fn sheets_toggle(&self, cx: &mut Context<Self>) -> Option<Div> {
         if noshape_ui::floating() {
             return None;
@@ -742,7 +743,8 @@ impl DrawingEditor {
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(crate::assets::icon("sheet", 20., cx));
-        Some(div().absolute().top_0().bottom_0().left_0().flex().items_center().child(toggle))
+        let left = px(if self.sheets_open { SHEETS_W } else { 0. });
+        Some(div().absolute().top_0().bottom_0().left(left).flex().items_center().child(toggle))
     }
 
     /// Left of the drawing tool dialogs: the canvas's left edge, beside the Sheets panel when it is open over it.
