@@ -4645,6 +4645,17 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
     draw(cx, window);
     assert!(cx.update(|cx| editor.read(cx).sheet_props.is_some()), "Sheet properties is open");
     ruler.measure_hovered(cx, window, "Sheet properties", draw);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let sheet = &mut e.drawing.sheets[0];
+            let (width_mm, height_mm) = sheet.size.size_mm();
+            sheet.size = noshape_model::drawing::SheetSize::Custom { width_mm, height_mm };
+            sheet.format.border = true;
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    ruler.measure(cx, window, "Sheet properties, a custom size");
     cx.update(|cx| editor.update(cx, |e, _| e.sheet_props = None));
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_props(view.unwrap(), w, cx))).unwrap();
     draw(cx, window);
@@ -4676,6 +4687,19 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
         });
         draw(cx, window);
         ruler.measure(cx, window, &format!("Drawing properties, tab {tab}"));
+    }
+    // The rows that stand there with some choices only: Dashes of the ANSI threads, the fractions of an inch.
+    for (tab, choice) in [(3, "ANSI threads"), (0, "fractions of an inch")] {
+        cx.update(|cx| {
+            editor.update(cx, |e, cx| {
+                e.drawing_props.tab = tab;
+                e.drawing.props.view_tab.thread_style = Some(noshape_model::drawing::ThreadStyle::Ansi);
+                e.drawing.props.units = Some(noshape_model::drawing::DimUnits::InchFraction);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        ruler.measure(cx, window, &format!("Drawing properties, {choice}"));
     }
     cx.update(|cx| {
         editor.update(cx, |e, cx| {

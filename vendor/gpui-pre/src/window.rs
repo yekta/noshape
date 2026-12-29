@@ -1102,6 +1102,9 @@ pub(crate) struct Frame {
     debug_bounds_records: Vec<(String, Bounds<Pixels>)>,
     #[cfg(any(test, feature = "test-support"))]
     painted_texts: Vec<(usize, String, Bounds<Pixels>, Bounds<Pixels>)>,
+    /// NOSHAPE PATCH (agent design): the boxes that scroll, each with how far.
+    #[cfg(any(test, feature = "test-support"))]
+    scrolled: Vec<(Bounds<Pixels>, Point<Pixels>)>,
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub(crate) next_inspector_instance_ids: FxHashMap<Rc<crate::InspectorElementPath>, usize>,
     #[cfg(any(feature = "inspector", debug_assertions))]
@@ -1229,6 +1232,8 @@ impl Frame {
             debug_bounds_records: Vec::new(),
             #[cfg(any(test, feature = "test-support"))]
             painted_texts: Vec::new(),
+            #[cfg(any(test, feature = "test-support"))]
+            scrolled: Vec::new(),
 
             #[cfg(any(feature = "inspector", debug_assertions))]
             next_inspector_instance_ids: FxHashMap::default(),
@@ -1259,6 +1264,7 @@ impl Frame {
             self.debug_bounds.clear();
             self.debug_bounds_records.clear();
             self.painted_texts.clear();
+            self.scrolled.clear();
         }
 
         #[cfg(any(feature = "inspector", debug_assertions))]
@@ -3110,6 +3116,20 @@ impl Window {
     #[cfg(any(test, feature = "test-support", debug_assertions))]
     pub fn painted_quads(&self) -> Vec<Quad> {
         self.rendered_frame.scene.quads.clone()
+    }
+
+    /// NOSHAPE PATCH (agent design)
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn note_scrolled(&mut self, bounds: Bounds<Pixels>, most: Point<Pixels>) {
+        let seen = self.content_mask().bounds.intersect(&bounds);
+        self.next_frame.scrolled.push((seen, most));
+    }
+
+    /// NOSHAPE PATCH (agent design): the boxes with more in them than they show, as much as is seen of each and how far
+    /// it scrolls.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn scrolled_boxes(&self) -> Vec<(Bounds<Pixels>, Point<Pixels>)> {
+        self.rendered_frame.scrolled.clone()
     }
 
     /// NOSHAPE PATCH (agent design): notes a text painted now, for [`Self::painted_in_order`].

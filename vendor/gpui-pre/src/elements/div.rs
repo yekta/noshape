@@ -2617,6 +2617,10 @@ impl Interactivity {
             }
 
             self.scroll_max.set(scroll_max);
+            #[cfg(any(test, feature = "test-support"))]
+            if scroll_max != Point::default() {
+                window.note_scrolled(bounds, scroll_max);
+            }
             if let Some(mut scroll_handle_state) = tracked_scroll_handle {
                 scroll_handle_state.max_offset = scroll_max;
                 scroll_handle_state.bounds = bounds;

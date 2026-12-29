@@ -1,6 +1,6 @@
 //! Measures what a screen draws against the design system's five item sizes (docs/DESIGN.md).
 
-use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, Size, TestAppContext, VisualTestContext, point, px};
+use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, ScrollDelta, ScrollWheelEvent, Size, TestAppContext, VisualTestContext, point, px, size};
 use gpui_base::input::TextBoxLook;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -39,7 +39,12 @@ pub struct Ruler {
     /// What was measured in the smallest window already, and what ran out of it.
     small: BTreeSet<String>,
     cut: BTreeSet<String>,
+    /// What was measured down to its last row already, with how much of it was out of sight.
+    whole: BTreeSet<String>,
 }
+
+/// The tallest window `measure_whole` makes; what is longer is scrolled through.
+const TALLEST: Pixels = px(6000.);
 
 /// The smallest the app's window can be dragged to (`window.least-width`, `window.least-height`).
 pub const SMALLEST: Size<Pixels> = Size { width: px(900.), height: px(560.) };
@@ -93,9 +98,19 @@ const SHAPE_ROOM: f32 = 4.;
 /// And its rows' text (`text-inset` further in).
 const TEXT_ROOM: f32 = 12.;
 
+/// The boxes with rows out of sight: as much as is seen of each, and how much is not.
+fn scrolled(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<(Bounds<Pixels>, Pixels)> {
+    let boxes = cx.update_window(window, |_, w, _| w.scrolled_boxes()).unwrap().into_iter().map(|(seen, most)| (seen, most.y));
+    boxes.filter(|(seen, most)| *most > px(0.5) && seen.size.width > px(16.) && seen.size.height > px(16.)).collect()
+}
+
+fn most_hidden(boxes: &[(Bounds<Pixels>, Pixels)]) -> Pixels {
+    boxes.iter().fold(px(0.), |most, (_, hidden)| most.max(*hidden))
+}
+
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), whole: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -488,10 +503,19 @@ impl Ruler {
             cx.update_window(window, |_, w, _| w.refresh()).unwrap();
             cx.run_until_parked();
         }
+        self.measure_drawn(cx, window, what);
+        let hidden = most_hidden(&scrolled(cx, window));
+        self.measure_small(cx, window, what);
+        if hidden > px(0.) && self.whole.insert(format!("{what}: {hidden:?}")) {
+            self.measure_whole(cx, window, what, hidden);
+        }
+    }
+
+    /// Measures what the window shows now.
+    fn measure_drawn(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
         let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
         self.measure_sides(&quads, scale, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
-        self.measure_small(cx, window, what);
         self.measure_names(&quads, scale, &names, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
@@ -574,6 +598,50 @@ impl Ruler {
                 seen.push(at);
             }
         }
+    }
+
+    /// Measures the rows out of sight too: in a window tall enough to show every one, and by scrolling through what stays
+    /// lower than its rows there.
+    fn measure_whole(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, hidden: Pixels) {
+        let redraw = |cx: &mut TestAppContext| {
+            // Twice: a list that takes the room left over learns it from the first.
+            for _ in 0..2 {
+                cx.update_window(window, |_, w, cx| {
+                    w.refresh();
+                    w.draw(cx).clear(cx)
+                })
+                .unwrap();
+                cx.run_until_parked();
+            }
+        };
+        let own = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
+        let (mut tall, mut left) = (own, hidden);
+        while left > px(0.) && tall.height < TALLEST {
+            tall = size(own.width, (tall.height + left + px(40.)).min(TALLEST));
+            VisualTestContext::from_window(window, cx).simulate_resize(tall);
+            redraw(cx);
+            let now = most_hidden(&scrolled(cx, window));
+            if now >= left {
+                break;
+            }
+            left = now;
+        }
+        self.measure_drawn(cx, window, &format!("{what}, drawn tall"));
+        for (seen, most) in scrolled(cx, window) {
+            let wheel = |cx: &mut TestAppContext, by: Pixels| {
+                let delta = ScrollDelta::Pixels(point(px(0.), by));
+                VisualTestContext::from_window(window, cx).simulate_event(ScrollWheelEvent { position: seen.center(), delta, ..Default::default() });
+                redraw(cx);
+            };
+            let step = seen.size.height * 0.8;
+            for k in 1..=(most / step).ceil() as usize {
+                wheel(cx, -step);
+                self.measure_drawn(cx, window, &format!("{what}, drawn tall and scrolled {k}"));
+            }
+            wheel(cx, most);
+        }
+        VisualTestContext::from_window(window, cx).simulate_resize(own);
+        redraw(cx);
     }
 
     /// Notes every dialog, menu and card with a shadow that the smallest window cuts off, then gives the window its size back.
