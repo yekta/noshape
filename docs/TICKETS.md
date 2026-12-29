@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-29: slower in 0.4.122, accepted for the release
+
+- [ ] P2 **CHAMFER-54-SLOWER (core, 0.4.123)** (side: ours; qa 12-29, the shipped Linux CLIs in turns, 7 turns, alone on vibe2, processor time) one Chamfer, feature 54 of a private
+  document (the file is named in qa's featalone-rel122.txt), takes longer with the same body: v0.4.120 1.49 s (1.40 to 1.70), v0.4.121 1.72 s (1.66 to 1.87, +15 %), v0.4.122 1.77 s
+  (1.64 to 2.04, +19 %). Most of it came in with v0.4.121; under the 20 % limit, so it doesn't hold 0.4.122 (lead). Private: time it on vibe2 only, with ~/keep/qa/featcands2.py there.
+
 ## core 12-28: Offset of splines, conics and ellipses in a sketch: what 0.4.122's fix leaves
 
 - [ ] P2 **OFFSET-CROSSING-SPLINE-8MM-SLOW (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version) an open spline that crosses itself, (0, 0) (25, 18) (15, 30)
