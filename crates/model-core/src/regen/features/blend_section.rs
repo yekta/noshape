@@ -2007,8 +2007,14 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
         return false;
     }
     let finer = open(2);
-    if finer < closes {
+    // (Falling as fast as a measure's own error does, measured once more: crash979-before-shell's, 44 and 0.5 mm³.)
+    if finer < closes || finer < 0.1 * quick && open(4) < closes {
         return false;
+    }
+    // Open by the same however fine, and by far more than the part changed: faces are missing, no mesh needed (1 s of
+    // c2-surf-workshop-knifehandle's 3 mm rim, 19,000 mm³ open, the part 680 mm³ larger for a convex edge's round).
+    if finer.is_finite() && finer > 0.5 * quick && before.is_some_and(|b| changed_less(b, after, 0.1 * finer)) && open(4) > 0.5 * finer {
+        return true;
     }
     // Of the faces at a loose corner alone: the others' meshes are off by more than a round takes (a part of a user's,
     // 25 mm³ of 24,000), and fine ones take their time (74 s).
