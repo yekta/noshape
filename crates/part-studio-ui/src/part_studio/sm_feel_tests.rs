@@ -1002,13 +1002,14 @@ fn an_arrows_value_shows_in_its_reopened_dialog(cx: &mut TestAppContext) {
     assert_eq!(flange_values(cx, &view), Some(["20 mm", "80 deg", "25 mm"].map(String::from)));
 }
 
-/// Undone or deleted before the arrow's value arrives: the value is dropped, and Redo stays.
+/// Undone before the arrow's value arrives: nothing comes back until Redo, which brings the value too. Deleted: the value is
+/// dropped.
 #[gpui::test]
 fn an_arrows_value_brings_nothing_back(cx: &mut TestAppContext) {
     let values = |v: [&str; 3]| Some(v.map(String::from));
     let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-undone", |v, _, cx| v.doc.update(cx, |d, cx| d.undo(cx)));
     assert_eq!(flange_values(cx, &view), values(["10 mm", "90 deg", "25 mm"]), "the undone edit stays undone");
-    assert_eq!(undo_or_redo(cx, window, &view, false), values(["10 mm", "80 deg", "25 mm"]), "Redo is still there");
+    assert_eq!(undo_or_redo(cx, window, &view, false), values(["20 mm", "80 deg", "25 mm"]), "Redo brings the edit back with the arrow's value");
     let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-deleted", |v, _, cx| {
         let (tab, id) = (v.tab, v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Flange 1").map(|f| f.id)).expect("Flange 1"));
         v.doc.update(cx, |d, cx| d.edit_studio(tab, "Delete : Flange 1", cx, |ps| noshape_ops::studio::delete_features(ps, &[id])));
