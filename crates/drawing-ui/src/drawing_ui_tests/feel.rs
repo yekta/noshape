@@ -1797,6 +1797,42 @@ fn a_toolbar_tools_help_shows_after_3_s_under_the_toolbar(cx: &mut TestAppContex
     assert!(shown(cx).is_none(), "Undo has none");
 }
 
+/// Live hm1229-drw-toolhelp: a click on a toolbar tool takes its tooltip and help away, and neither comes back while the
+/// pointer rests there, also when the tool is clicked at once; after leaving the tool they show again.
+#[gpui::test]
+fn a_clicked_tools_help_stays_away_until_the_pointer_leaves(cx: &mut TestAppContext) {
+    let (window, _editor) = drawing(cx, "feel-tool-help-click");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(2000.), px(1000.)));
+    draw(cx, window);
+    let tool = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dr-note").expect("the Note tool").center();
+    let to = |cx: &mut TestAppContext, at| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        draw(cx, window);
+    };
+    let after = |cx: &mut TestAppContext, ms: u64| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(ms));
+        cx.run_until_parked();
+        draw(cx, window);
+        ["tool-help", "kit-tooltip"].map(|s| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(s).is_some())
+    };
+    let away = gpui_kit::point(px(600.), px(500.));
+    for rested in [true, false] {
+        to(cx, tool);
+        if rested {
+            assert!(after(cx, 3200)[0], "the help after a rest");
+        }
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(tool, Modifiers::default());
+        draw(cx, window);
+        assert_eq!(after(cx, 500), [false; 2], "0.5 s after the click (rested: {rested})");
+        to(cx, tool + gpui_kit::point(px(1.), px(1.)));
+        assert_eq!(after(cx, 3500), [false; 2], "4 s after the click (rested: {rested})");
+        to(cx, away);
+        assert_eq!(after(cx, 500), [false; 2], "away (rested: {rested})");
+    }
+    to(cx, tool);
+    assert!(after(cx, 3200)[0], "the help again after leaving");
+}
+
 /// docs/DESIGN.md "Tooltips" over the drawing's toolbar.
 #[gpui::test]
 fn a_sweep_over_the_toolbar_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {

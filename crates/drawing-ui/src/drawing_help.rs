@@ -383,6 +383,8 @@ pub struct HelpHover {
     pub tip_shown: bool,
     /// Its help popover shows ([`HELP_DELAY`]).
     pub shown: bool,
+    /// Clicked: neither shows again until the pointer has left the tool.
+    pub clicked: bool,
     _timer: Task<()>,
 }
 
@@ -421,7 +423,13 @@ impl DrawingEditor {
                 }
             });
         });
-        self.help_hover = Some(HelpHover { tip, tip_shown: false, shown: false, _timer: timer });
+        self.help_hover = Some(HelpHover { tip, tip_shown: false, shown: false, clicked: false, _timer: timer });
+    }
+
+    /// A click takes the tool's tooltip and help away while the pointer rests on it (live hm1229-drw-toolhelp).
+    pub fn tool_clicked(&mut self, tip: &'static str, cx: &mut Context<Self>) {
+        self.help_hover = Some(HelpHover { tip, tip_shown: false, shown: false, clicked: true, _timer: Task::ready(()) });
+        cx.notify();
     }
 
     /// The hovered tool's tooltip as live's recorder reads it: its title, and with a help, "title / title help" (the

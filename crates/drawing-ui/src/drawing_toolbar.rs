@@ -99,13 +99,16 @@ impl TbTool {
             return div().opacity(noshape_ui::faded(0.3)).child(b).into_any_element();
         }
         let run = self.run.clone();
-        let click = cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx));
+        let tip = self.tip;
+        let click = cx.listener(move |this, _: &ClickEvent, window, cx| {
+            this.tool_clicked(tip, cx);
+            run(this, window, cx)
+        });
         match self.more {
             None => crate::ui::tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).w(cell()).h(cell()).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click).into_any_element(),
             Some((caret, items)) => {
                 let ed = ed.clone();
                 // The ▾ for the ui-parity driver (`{"tool": "Dimension", "menu": …}`).
-                let tip = self.tip;
                 let more = crate::ui_script::mark(crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)), || format!("caret:{}", tip.split(" (").next().unwrap_or(tip)));
                 split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click), more).into_any_element()
             }
@@ -319,7 +322,7 @@ impl DrawingEditor {
                 .into_any_element();
             return crate::version_bar::render("drawing-version-bar", &self.doc, crate::version_bar::version_text(&version, false), vec![hide], true, cx);
         }
-        let help = self.help_hover.as_ref().filter(|h| h.shown).map(|h| h.tip);
+        let help = self.help_hover.as_ref().filter(|h| h.shown || h.clicked).map(|h| h.tip);
         // An image whose tab is gone also makes it out of date (live 1613 (a):
         // Update highlighted until the image is dropped).
         let out_of_date = self.out_of_date || self.images_stale(cx);
@@ -343,6 +346,7 @@ impl DrawingEditor {
                     .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::tip_delay()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        this.tool_clicked("Update from this workspace (ctrl+q)", cx);
                         if !up_to_date {
                             this.update_drawing(cx)
                         }
