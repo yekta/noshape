@@ -8625,6 +8625,24 @@ fn a_boss_or_pocket_moved_past_its_rim_is_gone() {
     }
 }
 
+/// The top of a 5 mm step on a plate's corner moved in: to its foot or through the plate it is the plain plate, between them
+/// the plate goes thinner with it (live 12-29, two runs; ours left the step's walls standing).
+#[test]
+fn a_corner_steps_top_moved_past_its_foot_takes_the_plate_along() {
+    use noshape_kernel::{fuse, make_box_corners, unify_same_domain};
+    let at = |x: f64, y: f64, z: f64| DVec3::new(mm(x), mm(y), mm(z));
+    let plate = make_box_corners(at(-30.0, -20.0, 0.0), at(30.0, 20.0, 10.0)).unwrap();
+    let both = fuse(&plate, &make_box_corners(at(10.0, 0.0, 10.0), at(30.0, 20.0, 15.0)).unwrap()).unwrap().shape;
+    let part = unify_same_domain(&both).unwrap().shape;
+    assert_eq!(part.faces().len(), 9);
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    for (d, volume, faces) in [(3.0, 24800.0, 9), (5.0, 24000.0, 6), (6.0, 21600.0, 6), (8.0, 16800.0, 6), (10.0, 12000.0, 6), (12.0, 7200.0, 6), (20.0, 24000.0, 6)] {
+        let (_, r) = part_with_face_moved(&brep, [20.0, 10.0, 15.0], -d).unwrap();
+        let v = r.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 1e-3 && r.faces().len() == faces, "{d} mm: {v} mm³, {} faces", r.faces().len());
+    }
+}
+
 /// Moving or deleting a part's faces leaves the part itself as it was, to the last tolerance: the feature before it still
 /// holds that part, and a second Move face after a deleted first one came out otherwise than in a fresh session (c2-housing-draft:
 /// an Error).

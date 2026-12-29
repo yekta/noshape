@@ -552,6 +552,32 @@ fn boss_or_pocket_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<k::O
     (left.shape.count(ShapeType::Solid) == 1 && left.shape.is_valid() && left.shape.faces().len() + gone.len() <= all.len()).then_some(left)
 }
 
+/// The part without a step on its rim whose top `faces` is moved in to the step's foot or past it, with the ledge round the
+/// foot (its place in the new part) and how much further it is to go. The step's walls are gone, and past the foot the ledge
+/// goes on with the top (live 12-29: a 5 mm step on a plate's corner, its top 5 mm in, is the plain plate; 8 mm in, the
+/// plate 3 mm thinner; 20 mm in, through the plate, the plain plate again). None where the walls don't all stand on one
+/// ledge parallel to the top.
+fn step_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<(k::OpResult, usize, f64)> {
+    let &[top] = faces else { return None };
+    if dist >= 0.0 {
+        return None;
+    }
+    let walls = swallowed(shape, faces, dist)?;
+    let all = shape.faces();
+    let ef = shape.edge_faces().ok()?;
+    let plane = all[top].face_plane().ok()??;
+    let touch = |a: usize, b: usize| ef.iter().any(|fs| fs.contains(&(a as u32)) && fs.contains(&(b as u32)));
+    let (ledge, deep) = (0..all.len()).filter(|&f| f != top && !walls.contains(&f) && walls.iter().all(|&w| touch(w, f))).find_map(|f| {
+        let pl = all[f].face_plane().ok()??;
+        let deep = (plane.origin - pl.origin).dot(plane.unit_normal());
+        (pl.unit_normal().dot(plane.unit_normal()) > 1.0 - 1e-9 && deep > 1e-7).then_some((f, deep))
+    })?;
+    let left = k::delete_faces(shape, &walls.iter().chain([&top]).map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
+    let &[ledge] = &left.history.modified(0, ShapeType::Face, ledge as u32)[..] else { return None };
+    let whole = left.shape.count(ShapeType::Solid) == 1 && left.shape.is_valid() && left.shape.faces().len() + walls.len() < all.len();
+    whole.then_some((left, ledge as usize, (-dist - deep).max(0.0)))
+}
+
 /// The planes `faces` of body `bi`, all facing one way, moved `dist` along their normal as Move face does. An error, the
 /// bodies as they were, where that leaves anything but the part less or more what they sweep (a cap moved out through the
 /// part's far side: OCCT's offset turned it inside out).
@@ -853,6 +879,15 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
         if translate_dir.is_none() && let Some(left) = boss_or_pocket_gone(&body.shape, &faces, dist) {
             let names = ev.name_result(&[&body.shape_names()], &left.history, &left.shape, &BTreeMap::new(), None);
             ev.replace_body(bi, left.shape, names);
+            continue;
+        }
+        if translate_dir.is_none() && let Some((left, ledge, further)) = step_gone(&body.shape, &faces, dist) {
+            let names = ev.name_result(&[&body.shape_names()], &left.history, &left.shape, &BTreeMap::new(), None);
+            ev.replace_body(bi, left.shape, names);
+            if further > 1e-7 {
+                // (Through the part, which `move_caps` refuses, live leaves the ledge where it was.)
+                let _ = move_caps(ev, bi, &[ledge], -further);
+            }
             continue;
         }
         // moveFace.fs "Reapply fillet" (default on): the fillets beside the
