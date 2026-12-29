@@ -256,13 +256,28 @@ fn arrowhead_glyph(t: noshape_model::drawing::sheet::ArrowType) -> impl IntoElem
     .h(px(SIGN.1))
 }
 
+/// Two pictures side by side: in the new look they fill the column of the fields, which starts after `names`; Classic has them
+/// `side` in and `gap` apart.
+fn picture_pair(names: f32, side: f32, gap: f32) -> Div {
+    if noshape_ui::floating() {
+        return h_flex().pl(noshape_ui::panel_text(13.) + px(names - 14.)).pr(noshape_ui::panel_field_end(0.)).gap(noshape_ui::between(8.));
+    }
+    h_flex().pl(noshape_ui::spaced(side)).gap(noshape_ui::between(gap))
+}
+
+/// The size of one picture of a [`picture_pair`]: `high` in Classic, `even` in the new look.
+fn picture_size<E: Styled>(picture: E, high: f32, even: f32) -> E {
+    if noshape_ui::floating() { picture.flex_1().min_w_0().h(noshape_ui::text_line(even)) } else { picture.flex_none().w(noshape_ui::text_width(96.)).h(noshape_ui::text_line(high)) }
+}
+
 /// Drawing properties › Views › Cosmetic threads: the Thread style's top
 /// and side view previews, two 96 × 96 tiles 14 px apart (live 10-26 d:
 /// pictures, not buttons; a 100-unit tile, white with a #333 0.5 frame).
-fn thread_tiles(style: ThreadStyle) -> AnyElement {
+fn thread_tiles(style: ThreadStyle, names: f32) -> AnyElement {
     let tile = move |side: bool| {
         canvas(|_, _, _| {}, move |b, _, window, _| {
-            let (k, line) = (0.96, noshape_ui::hairline());
+            let line = noshape_ui::hairline();
+            let k = if noshape_ui::floating() { f32::from(b.size.width + line * 2.) / 100. } else { 0.96 };
             // Tile units from the frame's outer corner (the canvas sits inside it).
             let at = |p: [f32; 2]| b.origin + point(px(p[0] * k) - line, px(p[1] * k) - line);
             // A polyline (tile units) with an on/off dash pattern.
@@ -334,8 +349,8 @@ fn thread_tiles(style: ThreadStyle) -> AnyElement {
         })
         .size_full()
     };
-    let frame = |side: bool| div().w(noshape_ui::text_width(96.)).h(noshape_ui::text_line(96.)).flex_none().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::drawing_thread_line()).map(noshape_ui::preview_tile).child(tile(side));
-    controls().gap(noshape_ui::between(14.)).child(frame(false)).child(frame(true)).into_any_element()
+    let frame = |side: bool| div().map(|d| picture_size(d, 96., 88.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::drawing_thread_line()).map(noshape_ui::preview_tile).child(tile(side));
+    picture_pair(names, 77., 14.).child(frame(false)).child(frame(true)).into_any_element()
 }
 
 /// Which text a Font row sets.
@@ -1446,7 +1461,7 @@ impl DrawingEditor {
                 .child(section("Auxiliary views"))
                 .child(check("dp-aind", "Show view reference indicator", vt.aux_indicator, |p, v| p.view_tab.aux_indicator = v, cx))
                 .child(row("View reference format", div().into_any_element()))
-                .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(5.)).child(self.aux_format_tiles(vt.aux_arrow_format, cx)))
+                .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(5.)).child(self.aux_format_tiles(vt.aux_arrow_format, names, cx)))
                 .child(pen_at("Viewing lines", 125., 314., 318., 29., 1., ("dp-aline", "dp-alinec"), &vt.aux_line, |p, v| p.view_tab.aux_line.thickness = v, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.aux_line.color = c)))
                 .child(arrow_at(125., 37., "dp-aarrowh", 12, vt.aux_arrow.kind, |p, t| p.view_tab.aux_arrow.kind = t))
                 .children(label_at("Viewing line label", 125., 6., 13, FontOf::AuxLabel, vt.aux_label.font.clone(), ("dp-alb", "dp-ali", "dp-alcolor"), vt.aux_label.color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.aux_label.color = c), cx))
@@ -1483,7 +1498,7 @@ impl DrawingEditor {
                 // Live 10-26 d: Dashes only for ANSI; the style's two
                 // previews under it (the tiles 33 px higher without it).
                 .when(thread_style == ThreadStyle::Ansi, |d| d.child(trow("Dashes", 105., 32., 1., self.wt_field_w(14, &ed, Some(200.)))))
-                .child(div().pl(if noshape_ui::floating() { noshape_ui::panel_text(13.) + px(names - 14.) } else { noshape_ui::spaced(77.) }).pt(noshape_ui::spaced(if thread_style == ThreadStyle::Ansi { 2. } else { 1. })).pb(noshape_ui::spaced(5.)).child(thread_tiles(thread_style)))
+                .child(div().pt(noshape_ui::spaced(if thread_style == ThreadStyle::Ansi { 2. } else { 1. })).pb(noshape_ui::spaced(5.)).child(thread_tiles(thread_style, names)))
                 .child(section("Flat pattern views"))
                 .child(trow("All bend lines", 131., 32., 1., thick_sel("dp-bendall", vt.bend_lines_thickness, |p, v| p.view_tab.bend_lines_thickness = v, 214.)))
                 .child(style_row("Up bend lines", 131., ("dp-bup", "dp-bupc"), vt.bend_up_line, std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.bend_up_line = v), vt.bend_up_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.bend_up_color = c)))
@@ -2045,12 +2060,11 @@ impl DrawingEditor {
     /// Drawing properties › Auxiliary views › View reference format: two
     /// 96×70 tiles, "Line style" and "Arrow style" (live u-930/931; the
     /// pressed one rgb(207,219,229), the other rgb(245,245,245)).
-    fn aux_format_tiles(&self, arrow: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn aux_format_tiles(&self, arrow: bool, names: f32, cx: &mut Context<Self>) -> AnyElement {
         let tile = |id: &'static str, tip: &'static str, icon: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(noshape_ui::text_width(96.))
-                .h(noshape_ui::text_line(70.))
+                .map(|d| picture_size(d, 70., 70.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -2068,10 +2082,8 @@ impl DrawingEditor {
                     this.set_drawing_prop(&move |p| p.view_tab.aux_arrow_format = arrow, cx);
                 }))
         };
-        h_flex()
-            .pl(noshape_ui::spaced(80.))
+        picture_pair(names, 80., 16.)
             .pb(noshape_ui::spaced(8.))
-            .gap(noshape_ui::between(16.))
             .child(tile("dp-aformat-line", "Line style", "aux-format-line", !arrow, cx))
             .child(tile("dp-aformat-arrow", "Arrow style", "aux-format-arrow", arrow, cx))
             .into_any_element()
