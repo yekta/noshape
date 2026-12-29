@@ -899,6 +899,41 @@ fn accepting_right_after_an_arrows_click_keeps_it(cx: &mut TestAppContext) {
     assert_eq!(stored(cx), (id, !up), "the arrow's flip is stored");
 }
 
+/// Another feature started right after an arrow is clicked keeps the open feature, as with ✓: with the arrow's change
+/// function still running it was cancelled, its edits lost.
+#[gpui::test]
+fn another_feature_right_after_an_arrows_click_keeps_the_open_one(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "sm-arrow-next", Some(starts["sm-box"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let radius = |cx: &mut TestAppContext| cx.update(|cx| {
+        let studio = view.read(cx).studio(cx).expect("the studio");
+        studio.features.iter().find(|f| f.name == "Sheet metal model 1").map(|f| (f.id, f.params.get("radius").cloned())).expect("Sheet metal model 1")
+    });
+    let (id, _) = radius(cx);
+    let three = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("3 mm"));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.before_context.is_some());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("radius", three.clone(), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        use noshape_model::display::FeatureManipulator::Flip;
+        let (i, mut moved) = v.feature_manipulators(cx).into_iter().enumerate().find_map(|(i, (_, m))| matches!(m, Flip { .. }).then_some((i, m))).expect("the flip arrow");
+        if let Flip { flipped, .. } = &mut moved {
+            *flipped = !*flipped;
+        }
+        v.std_manip_change(i, moved, w, cx);
+        v.std_manip_end(None, w, cx);
+        assert!(v.ui.std_manip_task.is_some(), "the change function runs");
+        v.start_feature("extrude", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(radius(cx), (id, Some(three)), "the open feature's edits are stored");
+    assert!(cx.update(|cx| view.read(cx).edit.as_ref().is_some_and(|e| e.is_new && e.dialog.read(cx).feature.type_id == "extrude")), "Extrude's dialog is open");
+}
+
 /// Live sm-form-1118: in Form, a click on a sketch point puts it in Location(s) and fills Target face(s) by itself with
 /// the sheet metal face under it ("Face of Sheet metal model 1"; std's editing logic).
 #[gpui::test]

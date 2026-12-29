@@ -4274,6 +4274,8 @@ impl PartStudioView {
         {
             self.create_variable_from_field(&v, cx);
         }
+        // What comes next takes the dialog's place at once: it's stored without an arrow's change still being worked out.
+        (self.ui.std_manip_task, self.ui.accept_waits) = (None, None);
         if self.edit.is_some() {
             self.accept_edit(false, window, cx);
         }
