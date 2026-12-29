@@ -1807,6 +1807,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
                 work.push((bi, rest, false));
                 continue;
             }
+            // (Nothing else picked and nothing rounded: as good as smooth, live's words at 0.05 degrees.)
+            if others.is_empty() {
+                return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
+            }
             // (A round of a turn this small lies within the kernel's own precision of the edge it takes off. Not where the
             // others' rounds don't meet at it: 0.05 mm3 off at 1 degree and 1 mm, with an Ok.)
             if res.shape.max_edge_tolerance() > 0.01 * radius || shallow.iter().any(|(_, turn)| radius * turn * turn / 8.0 > 1e-7) {
