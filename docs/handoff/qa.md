@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 22:12)
+# QA handoff (agent qa; current state only, updated 2026-12-29 00:35)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,13 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 23:40)
+## START HERE, NEWEST (12-29 00:35)
 
-- **0.4.121 is done:** Mac mini install GO (22:14), films 3 of 3, last long recordings (22:44) nothing worse that isn't a ticket.
-- **0.4.122:** everything is in /root/qa-scratch/compat/checks-0.4.122.md (what to check, results on greens, known differences). Verdict to the lead by 04:30 UTC, full run 02:30 (timer qa-at0230), checks on each green until 02:20 (unit qa-lands122; items-0.4.122.txt says which commit starts which check).
-- **New checks (run122.sh starts them):** fold (old Offsets), slotopen (old slots), clipw (sweep crash), fields (dialog fields), clover (an Offset that takes all memory, v0.4.120 too), editlate three times, iconlook3.sh and iconedge.py (look's edges, unit qa-iconedge).
-- **Memory:** a check of mine took 24 GB here at 23:29 and earlyoom closed live2's Chromes and t3. Every check now runs in a scope of 9 GB; a loose one goes through `systemd-run --scope -p MemoryMax=9G -p MemorySwapMax=512M`.
-- **Waiting:** unit qa-prep122c (v0.4.120's app draws the 17 slots into v122/slots120*, fields in low windows), alert when it ends. Without v122/slots120.json slotopen says NOT MEASURED.
+- **0.4.122 is on HOLD until 0057 is on main** (SWEEP-CORNER-TRIM-CRASH: the user's clip crashes at some widths; bool's gate ends 03:00 to 04:00 UTC). bb92f17a landed as 9ecc0d7b. A clean clip run without 0057 doesn't count: the memory damage can stay silent. Verdict about 2 h after the first green with 0057, with the list of what wasn't played and the known differences.
+- **Everything is in /root/qa-scratch/compat/checks-0.4.122.md.** items-0.4.122.txt says which commit starts which check; marks122.sh knows design's changes by their code if they land under another subject. On each green by themselves: unit qa-lands122 (from its next restart qa-lands122b) until 02:20, timer qa-at0230 (full run, then each new change until 07:00). Results: compat/v122/lands.log, compat/r122-<sha>/summary.txt.
+- **Ready for what still lands:** 0057: clip57 (14 widths, twice, then one width under valgrind). core's Offset: offset, fold (saved by v0.4.120), clover at 5 and 2 mm; tell core and the lead the clover's result. design: toolbar, lookpick (then tick LOOK-PICK-NOT-RECORDED), switch, measure, fields, boxes (small buttons, table lines). look's icon edges: unit qa-iconedge until 04:00. psui: psuirecs.
+- **Slots are settled for 0.4.122:** new ones right 17 of 17, the user's own right, those drawn in v0.4.120 right 17 of 17; some changed there stay askew, not worse than v0.4.120 (SLOT-SAVED-ASKEW-BY-A-NEW-RADIUS, P2). slotold therefore ends "26 ok, 8 wrong". Documents: /root/keep/qa/slots120-1229. A closed slot's moving path: SKETCH-SLOT-CLOSED-PATH-MOVES, P2.
+- **Memory:** command-line checks here only in a scope of 4 GB without swap, one at a time; apps 9 GB, one at a time, load under 16.
+- **New against Classic:** the app (pid 3220539) waits in spark's order; not needed for 0.4.122. Unit qa-appwait alerts when it is built; how to start: point 4 below.
 - **Tickets of the evening:** SUBASM-MENU-SAME-CONFIG, RIGID-TOGGLE-NO-NAME, NOTE-PANEL-CHECK-CUT, NOTE-STATE-BEHIND-SHEETS, REPLICATE-RP517-LEFT (psui), ICON-EDGES-DARK (look).
 
 ## Before that (12-28 22:12; wins over everything below)
