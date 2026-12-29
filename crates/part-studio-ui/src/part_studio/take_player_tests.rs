@@ -303,6 +303,17 @@ impl Player {
         }
         match what {
             "wait" => self.wait(cx, s["ms"].as_u64().unwrap_or(300)),
+            // (live2's own scripts for a value a slot or an Offset just made: a double-click on the newest one's label.)
+            "js" if live["state"]["focus"]["tag"] == "input" && s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js") || f.ends_with("/ofsdbl.js")) => {
+                use noshape_sketch::ConstraintKind as K;
+                let slot = s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js"));
+                let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
+                let value = data.sketch.constraints().filter(|c| if slot { matches!(c.kind, K::Diameter { .. }) } else { matches!(c.kind, K::Distance { .. }) }).last();
+                let id = value.ok_or("a double-click on a value that isn't there")?.id;
+                let view = self.view.clone();
+                cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.dim_menu_action(id, "edit", w, cx))).unwrap();
+                draw(cx, self.window);
+            }
             "shot" | "js" => {}
             "key" => {
                 let key = s["key"].as_str().unwrap_or_default();
