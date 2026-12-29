@@ -2710,11 +2710,12 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
 
 /// Every edge of a block, one of its sides turned by a few degrees halfway, and its top edges with the edge at that turn:
 /// that edge is rounded too (v0.4.113 left it sharp with an Ok up to 5.7 degrees, OCCT's bound for tangent faces; v0.4.120
-/// refused the fillet). The volumes are exact.
+/// refused the fillet). The volumes are exact, and live's (shallow-pick-1228). That edge alone is smooth to live at 0.05
+/// degrees and rounded from 0.3 on.
 #[test]
 fn a_blocks_edges_with_a_slight_corner_among_them_are_all_rounded() {
     let (r, height) = (1.0f64, 10.0f64);
-    for degrees in [1.0f64, 2.0, 3.0, 5.0, 7.0, -1.0, -2.0, -3.0, -5.0, -7.0] {
+    for degrees in [0.05f64, 0.3, 1.0, 2.0, 3.0, 5.0, 7.0, -0.05, -0.3, -1.0, -2.0, -3.0, -5.0, -7.0] {
         let out = 20.0 * degrees.to_radians().tan();
         let corners = [(0.0, 0.0), (20.0, 0.0), (40.0, out), (40.0, 20.0), (0.0, 20.0)].map(|p| DVec2::new(p.0, p.1));
         for all in [true, false] {
@@ -2726,6 +2727,15 @@ fn a_blocks_edges_with_a_slight_corner_among_them_are_all_rounded() {
             let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
             let region = t.regions(id).pop().unwrap();
             t.extrude(region, "10 mm", "NEW");
+            if all {
+                let edge = edge_near(&t.ok().context.bodies[0], DVec3::new(20.0, 0.0, height / 2.0) * 1e-3);
+                t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("1 mm")), ("tangentPropagation", b(false))]);
+                let regen = t.regen();
+                let st = regen.display.features.last().unwrap();
+                let smooth = (st.status, st.message.as_deref()) == (FeatureStatus::Error, Some("Could not fillet smooth edges."));
+                assert!(if degrees.abs() < 0.1 { smooth } else { st.status == FeatureStatus::Ok }, "{degrees} degrees, alone: {:?} {:?}", st.status, st.message);
+                t.ps.features.pop();
+            }
             let mut picks = Vec::new();
             let (mut area, mut around, mut turns) = (0.0, 0.0, 0.0);
             for i in 0..5 {

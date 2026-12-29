@@ -5859,3 +5859,96 @@ fn a_round_beside_a_leaning_wall_ends_where_it_should() {
     }
     assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
 }
+
+/// Live core/round-corner-1227: an 80 x 50 x 30 mm block with upright corners R and its underside's loop rounded r, its
+/// top loop rounded 9.5 mm at the four points of the front corners and 4 mm at the back's. Edge by edge, the first
+/// edge's 9.5 mm went all the way round.
+#[test]
+fn a_variable_round_of_a_closed_loop_changes_all_the_way_round() {
+    let mut bad = Vec::new();
+    for (corner, under, bottom, want, faces) in [
+        (5.0, 5.0, 118044.9847, 115371.7023, 26),
+        (6.0, 6.0, 117208.8842, 114550.528, 26),
+        (6.0, 9.0, 114929.0477, 112270.6865, 26),
+        (9.0, 9.0, 113882.7064, 111282.9582, 26),
+        (12.0, 9.0, 112349.8454, 109802.4354, 26),
+        (10.0, 9.0, 113423.2571, 110843.339, 26),
+        (4.0, 4.0, 118738.0763, 116052.4765, 26),
+        (4.0, 6.0, 117690.5223, 115004.9195, 26),
+        (4.0, 9.0, 115391.6831, 112706.079, 26),
+    ] {
+        let mut t = T::new();
+        t.block(80.0, 50.0, 30.0);
+        let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.02);
+        t.fillet(upright, &format!("{corner} mm"));
+        let front = |z: f64| move |i: &noshape_kernel::EdgeInfo| [i.start, i.end].iter().all(|p| p.y.abs() < 1e-9 && (p.z - z).abs() < 1e-9);
+        let edge = t.edges_where(front(0.0));
+        let f = t.fillet(edge, &format!("{under} mm"));
+        let (state, _, got) = status(&mut t, f);
+        if state != FeatureStatus::Ok || (got - bottom).abs() > 0.2 {
+            bad.push(format!("R{corner} r{under} underside: {state:?} {got:.4} for {bottom:.4}"));
+        }
+        let rows = {
+            let body = t.regen().context.bodies[0].clone();
+            let at = |x: f64, y: f64| {
+                let p = glam::DVec3::new(x, y, 30.0) * 1e-3;
+                body.shape.vertices().iter().position(|v| v.vertex_point().is_ok_and(|q| q.distance(p) < 1e-7)).map(|i| Reference::Vertex((*body.vertices[i]).clone())).unwrap()
+            };
+            let row = |x: f64, y: f64, r: &str| {
+                let mut p = noshape_model::params::ParamValues::default();
+                p.set("vertex", q(vec![at(x, y)]));
+                p.set("vertexRadius", e(r));
+                p
+            };
+            let near = [(corner, 0.0), (80.0 - corner, 0.0), (0.0, corner), (80.0, corner)];
+            near.iter().flat_map(|&(x, y)| [row(x, y, "9.5 mm"), row(x, 50.0 - y, "4 mm")]).collect::<Vec<_>>()
+        };
+        let edge = t.edges_where(front(0.03));
+        let f = t.add("fillet", &[("entities", q(edge)), ("radius", e("9.5 mm")), ("tangentPropagation", ParamValue::Bool(true)), ("isVariable", ParamValue::Bool(true)), ("vertexSettings", ParamValue::Array(rows))]);
+        let (state, message, got) = status(&mut t, f);
+        let n = t.regen().context.bodies[0].shape.count(noshape_kernel::ShapeType::Face);
+        if state != FeatureStatus::Ok || (got - want).abs() > 0.2 || n != faces {
+            bad.push(format!("R{corner} r{under} top: {state:?} {message:?} {got:.4} for {want:.4}, {n} faces for {faces}"));
+        }
+    }
+    assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// A box whose walls lean by 10 degrees, outwards or inwards, its upright corners rounded as much as its bottom edge: the
+/// ball rests in each corner, a sphere (live2 12-27, outwards: 140794.7026 and 137088.7207 mm³ to live's display accuracy;
+/// here the exact volumes, the union of all balls that fit). OCCT's corner patch sags, 2.5 to 97 mm³ short.
+#[test]
+fn a_leaning_corner_as_round_as_the_edge_is_a_sphere() {
+    let mut bad = Vec::new();
+    for opposite in [false, true] {
+        for corner in [4.0, 9.0] {
+            let mut t = T::new();
+            let x = t.block(80.0, 50.0, 30.0);
+            t.set(x, "hasDraft", ParamValue::Bool(true));
+            t.set(x, "draftAngle", e("10 deg"));
+            t.set(x, "draftPullDirection", ParamValue::Bool(opposite));
+            let outwards = volume(&t.regen()) > 120_000.0;
+            let want = match (outwards, corner == 4.0) {
+                (true, true) => 140_794.753,
+                (true, false) => 137_088.959,
+                (false, true) => 98_834.210,
+                (false, false) => 92_543.771,
+            };
+            let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.029);
+            assert_eq!(upright.len(), 4);
+            t.add("fillet", &[("entities", q(upright)), ("radius", e(&format!("{corner} mm")))]);
+            let front = t.edges_where(|i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+            assert_eq!(front.len(), 1);
+            let f = t.add("fillet", &[("entities", q(front)), ("tangentPropagation", ParamValue::Bool(true)), ("radius", e(&format!("{corner} mm")))]);
+            let r = t.regen();
+            let state = r.display.features.iter().find(|s| s.id == f).expect("feature state");
+            let (v, shape) = (volume(&r), &r.context.bodies[0].shape);
+            let faces = shape.count(noshape_kernel::ShapeType::Face);
+            println!("R{corner} outwards {outwards}: {:?} {v:.4}, exact {want}, {faces} faces", state.status);
+            if state.status != FeatureStatus::Ok || !shape.is_valid() || (v - want).abs() > 0.3 || faces != 18 {
+                bad.push(format!("R{corner} outwards {outwards}: {:?} {v:.3}, exact {want}, {faces} faces", state.status));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
