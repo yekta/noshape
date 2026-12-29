@@ -488,7 +488,7 @@ impl AssemblyView {
         // and shows its scrollbar.
         hierarchy = hierarchy.child(div().h(room(4.)).flex_none());
         let mut body = v_flex().child(div().relative().child(hierarchy).child(Self::std_scrollbar("std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx))).child(rule());
-        let Some(c) = standard::component(&spec) else { return body.into_any_element() };
+        let Some(c) = standard::component(&spec) else { return (body.into_any_element(), None) };
         // Group 2 (114 px, scrolls): the component's parameters, 146 px selects.
         let mut params: Vec<AnyElement> = Vec::new();
         let sizes: Vec<String> = c.size_names().into_iter().map(String::from).collect();

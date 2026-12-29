@@ -8915,7 +8915,7 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         return;
     }
     type Open = fn(&mut AssemblyView, InstanceId, noshape_model::assembly::MateId, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
-    let dialogs: [(&str, Open); 33] = [
+    let dialogs: [(&str, Open); 35] = [
         ("Instance's name", |v, i, _, w, cx| v.start_row_rename(super::behaviors::RenameRow::Instance(i), w, cx)),
         ("Mate's name", |v, _, m, w, cx| v.start_row_rename(super::behaviors::RenameRow::Feature(m), w, cx)),
         ("Insert", |v, _, _, w, cx| v.toggle_insert(w, cx)),
