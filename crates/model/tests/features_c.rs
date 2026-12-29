@@ -8691,7 +8691,8 @@ fn a_face_with_edges_ending_on_it_moves_by_its_area() {
         let (moved, by) = (volume(&r, 0) * 1e9 - before, 2648.974566 * mm_out);
         println!("{mm_out} mm, inward {inward}: {} faces, {moved:.4} mm³", shape.faces().len());
         if let Some(cut) = cut {
-            assert!((moved + cut).abs() < 0.01, "{mm_out} mm in: {moved} mm³, not -{cut}");
+            // (The two volumes are each measured to a millionth of the part's 97 cm³.)
+            assert!((moved + cut).abs() < 1e-6 * before, "{mm_out} mm in: {moved} mm³, not -{cut}");
         } else {
             assert!((moved - by).abs() < 1e-3 * by, "{mm_out} mm out: {moved} mm³ (the face sweeps {by})");
         }
