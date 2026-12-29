@@ -1,37 +1,29 @@
-# design: current state (2026-12-29 01:41 UTC)
+# design: current state (2026-12-29 01:55 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 1. One landing (branch agent/design-inset, worktree design-next, QUEUED 98be9dc0 at 01:38; lead and look told): toolbar set, look pick, text inset, Measure
-- Order (lead 00:07, 00:30, 00:41): one change, queued once tests, clippy and pictures are right; still open at 02:00 UTC: tell the lead what. Release waits until 03:00-04:00 UTC.
-- An open Measure covers the three small buttons and ends on their lower edge; the covered bar isn't drawn (`cover`, `unless_covered` in crates/ui/src/cover.rs) and is back
-  when the panel closes, another tool takes its place or the selection is cleared (tests in assembly-ui, part-studio-ui, ui).
-- The assembly's panel is in a cached layer that isn't laid out again with the bar: `cover` keeps its place as long as the panel is on the screen. It ends 12 px above
-  the bar or covers all of it (`hung`, crates/ui/src/hung.rs), at any window height. No other place in the assembly depends on a new layout this way.
-- Tests (ymini), clippy (ymini2) and pictures (spark, app of 01:25:54, looked at in light, dark, Classic and a 600 px window) are right.
-  Pictures: /root/lead-scratch/design/next-16b (measure-*, mass-properties-*). land.sh started 01:28 (log one/land.log).
-- When it is on main:
-  qa plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED.
-- In a 600 px low window the New panel hangs 279 px down, so about 75 px of rows are left; they scroll.
+## 1. One landing (branch agent/design-inset, worktree design-next): QUEUED 13be695a at 01:49 (the same code as 98be9dc0 without 29 scratch files in its history)
+- Toolbar set, look pick, text inset, Measure over the small buttons (`cover`, `unless_covered` in crates/ui/src/cover.rs; `hung` in hung.rs). Tests, clippy and pictures were right.
+- If it fails, that comes first; 6ec1a5fc (the guard, worktree design-landguard) is stacked on it: requeue both.
+- When it is on main: delete tag design-inset-tmpfiles; qa plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED; tell look; rebase the branches below with one/stack.sh.
+- Guard: git ignores *.tmp.*; land.sh refuses a change with a commit that adds a *.tmp.* file or a new file at the repo's root unless named in LAND_NEW_FILES.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
 
-## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3 3706836d85, worktree design-even, on 296a9a7e85, not yet on the queued 98be9dc0: `bash /root/design-scratch/one/stack.sh 296a9a7e85`)
-A drawing's open right panel lay over its Measure button (seen at 300 %): the button now stands beside it (`beside_panel`), 12 px off it, with a test; pictures nib-drwmeasure.
-4c2c6aa60a: every UI crate's tests, clippy and coverage green; the app crate found two faults (Tab manager's header, Import's Units), fixed in 3706836d85: app crate running on ymini (one/app1.log),
-pictures on spark (pid 3276143, NIB2-DONE in ~/tmp/design/nib2.log, shots ~/tmp/design/nib/shots). New since: the drawings' names stand further in, a ruler rule for names over fields (`measure_flush`), an assembly's Measure
-scrolls in a low window (ASM-MEASURE-RUNS-OFF-LOW-WINDOW), Workspace units, and nine places whose names or fields stood out of line (View properties, which also scrolls in a low window, Break view, Revision table, Inspection, Exploded views, Insert's configuration). even2.tmp.sh runs on ymini (one/even3.log, EVEN-DONE), clippy on ymini2 (one/clipe2.log, CLIPE-DONE).
-Spark ~/agents/design-even/src is synced for job 3143442 (~/tmp/design/icons3b.sh, ends ICONS3-DONE).
-Then `coverage::`, clippy, Classic comparison, pictures (~/tmp/design/nib/run.sh and dlg.sh through slot), land, tick.
-one/arity.py and one/byname.py <tree> find calls that pass a changed function wrongly without a compiler.
+## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3 7b467cc24b on 13be695a, worktree design-even), NOT queued
+- Lead: queue it without asking once ymini is green (one/mrg.log, MRG-DONE) and the pictures are looked at in 200 %; by 03:30 UTC for 0.4.122, else 0.4.123.
+- Pictures: spark, wrapper pid 3276143, NIB2-DONE in ~/tmp/design/nib2.log, shots ~/tmp/design/nib/shots/{light,dark,classic}/<scene>.
+- Then tick the ticket, land.sh, send the lead the sha, three picture names and the release-note sentence.
+- one/arity.py and one/byname.py <tree> find calls that pass a changed function wrongly without a compiler.
 
-## 3. Small tickets and help (0.4.123; worktree design-noclassic: agent/design-small, on it agent/design-help)
-On 2's tip (help is 95b6431b4b); stack.sh moves them too.
-DEFAULT-TOLERANCES-SEARCH-DEAD and the Chinese Draft are done and ticked (new: DEFAULT-TOLERANCES-TABS-EMPTY); every "?" opens our guide at its tool, Labs is gone. Tests: small.tmp.sh on ymini, all green 22:13. Cargo.lock changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
+## 3. Mass and Measure (branch agent/design-mass on 2, worktree design-noclassic; 0.4.123, stays on its branch until after the cut)
+- PS-MASS-OVER-LIST (New: beside the list; Classic: live's place), ASM-MEASURE-CUTS-RAIL (hangs from the rail's upper end and covers all of it), MEASURE-SWITCH-END (kept, a sentence in docs/DESIGN.md).
+- Type check on ymini2 (one/mass-check.log), then tests on ymini, clippy, pictures, tick all three.
+- To check: a Part Studio's Measure grows up from the bottom right and may half cover its strip (`measure_place`): then a ticket of its own.
+
+## 4. Small tickets and help (0.4.123; agent/design-small 4403118441 on 2, on it agent/design-help 279a715c21; not compiled since the rebase)
+- DEFAULT-TOLERANCES-SEARCH-DEAD and the Chinese Draft are done (new: DEFAULT-TOLERANCES-TABS-EMPTY); every "?" opens our guide at its tool, Labs is gone. Cargo.lock changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
 - agent/design-noclassic 08bd40622f: never before New is the default.
-- New against Classic, UI audit, 3 rounds: first frame median 14.4 / 14.5 ms, UI cpu 7.0 / 7.3 ms; only opening Hole costs over 5 ms more cpu (15.5 to 23.4, same first frame). (One step of the
-  script finds "Boss 5" out of sight in New: its rows are taller.)
-- Parked on spark (the lead's): 214724, 1348523.
 
 ## To tell the lead with the next report
 - The drawing's help texts (`drawing_help.rs`) aren't translated.
