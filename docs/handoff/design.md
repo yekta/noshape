@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 10:58 UTC)
+# design: current state (2026-12-29 12:03 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -10,31 +10,34 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b; goes out in 0.4.123 (0.4.122 was cut before it)
 
-## 3. The 0.4.123 stack, on origin/main 0a227ce99c. Main is open; queue it once the size test and UI tests are green AND the lead has seen the pictures
-In this order, one branch after the other (`git rebase origin/main <top> --update-refs` first):
-- agent/design-names: SWITCH-NAMES-CUT. agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END,
-  PS-MEASURE-CUTS-STRIP. agent/design-small. agent/design-help: every "?" opens our own guide, Labs is gone.
-- agent/design-tall 199c4cd232: Views tab's three faults; the size test sees every row of a long tab, and what it found is fixed (number fields of the
-  analysis tools, list box in a feature dialog, value boxes beside a 3D handle (`handle_width`), a part's name while renaming).
-- agent/design-helpcards 3a07c06613, its own change: the drawing's help cards in all nine languages, with a guard test.
-- agent/design-sketchvals 012bec0575: SKETCH-VALUES-8-NOT-12 (`value_width`). Not compiled or tested yet, no picture yet.
-- agent/design-i18nprune 862194ee50 (checked out in design-next): I18N-TABLES-UNUSED-ONSHAPE-TEXTS, 788 rows out of each table; crates/app/tests/i18n_in_use.rs
-  is new and meant, and passed when compiled alone. Needs: i18n tests of app-core, clippy.
-- UI crates and app tests up to helpcards: 2,718 green, 0 failed (10:56). The style guard then found a typed-in width in design-tall: fixed. The whole stack is
-  tested again now. Proof of the size test is good (10:29):
-  the last switch of Dimensions moved 12 px in was named (`dp-radlines`). The first proof (mut3) was void, it moved nothing.
-- Going on without a session, only read the files. spark ~/tmp/design: uistack4.out ("UISTACK4 exit", log uistack4.log; until then never sync
-  ~/agents/design-next/src), nib/picsall.log ("PICS-ALL-DONE": shots29, shots30; the app is b4e2feb118's). Clippy of 3bc2b610f0 on ymini2: a session's
-  task, /tmp/design-clip.txt ("CLIPPY-EXIT 0"); start again if the session is gone.
-- Then: clippy and UI tests of the two new branches, pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the
-  list, Measure, the Views fixes; tick with one/tick.py, also DEAD-HELP and LONG-HELP-OUR-OWN-WORDS; look at DRW-PROPS-LOCK-INSET in the picture (745c735ffa
-  should have fixed it); tell look when agent/design-tall has landed (look waits with `measure_low`).
+## 3. The 0.4.123 stack: APPROVED by the lead 11:29, no more pictures needed. Nothing queued yet: waits only for clippy on its tip
+- In this order, one branch after the other, from worktree design-noclassic (`LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`):
+  agent/design-names, design-small, design-help, design-tall, design-helpcards, design-sketchvals, design-i18nprune (tip ae402c7654).
+  (agent/design-mass is stale. The one new file is crates/app/tests/i18n_in_use.rs.)
+- Green: UI crates' libs, the app's `--test all`, style guard, size test with its proof. Clippy waits in ymini2's queue: /tmp/design-clip.txt,
+  "CLIPPY-EXIT 0"; a new session has to start it again.
+- After landing: tick SWITCH-NAMES-CUT, PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END, PS-MEASURE-CUTS-STRIP, DEAD-HELP,
+  LONG-HELP-OUR-OWN-WORDS, SKETCH-VALUES-8-NOT-12, I18N-TABLES-UNUSED-ONSHAPE-TEXTS, DRW-PROPS-LOCK-INSET (one/tick.py). Tell look that design-tall
+  landed, and that the number fields in the analysis panels, the section's value box and Reflection's Environment row changed.
+
+## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), on the stack's tip
+- All nine faults of the lead's 11:29 list are written: dark previews, room at a scrolled list's end, field ends, the preview pair, an error box's fields,
+  gaps and lit rows, the small x; also Reflection's Environment, the guide window and the command line dialog in nine languages.
+  The last commit db45e5bb26 is NOT compiled yet: names keep 8 px under the field before them (Interference, Create selection, an exploded view's step,
+  Insert's configuration), Import's header, and a size test that also measures scrolled lists and what lies under the pointer.
+- On spark, detached: the app's build (~/tmp/design/nine-bapp.log, end mark "NINE-BAPP exit" in nine-b.out), then chainc.sh (chainc.out):
+  "NINE-c exit" all UI crates' size tests on agents/design-next/src-b, "NINE-a2 exit" the proof (src-a: today's version must fail for scrolled ends,
+  field ends and the lit row). Sync to src-b only with `rsync -rlpcR` (never -a: old times give a stale build).
+- Still to read there: Mass properties (lines 282, 286, 320), Configurations (880), the drawing's tool at 536, frameTrim with items, Start's Details.
+- Then: app tests, clippy on ymini2, Classic unchanged (~/tmp/one/cls-run-line.sh), the app from the tip, `~/bin/slot bash ~/tmp/design/nib/pics32.sh`.
+  Pictures to the lead: Drawing properties' Views tab in dark, Routing curve light and dark, the pointer on the x. Then land.
+- Tickets to write and tick with it: GUIDE-WINDOW-ENGLISH, CLI-DIALOG-ENGLISH (P3).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
 - On spark `~/bin/slot` has no options: `--help` or `--status` takes a place in the queue as a job.
 
 ## To tell the lead with the next report
-- The guide window is English in every language (ticket GUIDE-WINDOW-ENGLISH, P3).
+- Some translations differ between tables as they do in Onshape itself (zh-TW Boolean, de Revolute, ja Pierce); left alone.
 
 ## To prove, then tick in docs/TICKETS.md
 - IMPORT-CARD-TEXT-AT-EDGE: fixed on design-even.
