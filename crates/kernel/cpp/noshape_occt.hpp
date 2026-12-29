@@ -1039,6 +1039,7 @@ P3                       props_volume_centre_estimate(const OcShape& s);
 double                   props_volume_estimate(const OcShape& s);
 double                   props_area_estimate(const OcShape& s);
 P3                       props_area_centre_estimate(const OcShape& s);
+double                   faces_volume_about(const OcShape& s, double x, double y, double z);
 double                   volume_change(const OcShape& a, const OcShape& b);
 double                   volume_change_estimate(const OcShape& a, const OcShape& b);
 rust::Vec<double>        volume_change_within(const OcShape& a, const OcShape& b, double eps, size_t most);
