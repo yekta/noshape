@@ -429,12 +429,18 @@ struct Kept
   bool                      folds     = false;
   bool                      curls     = false; // (its offset folds over itself)
   bool                      tipped    = false; // (a cone's, its sheet ended at the tip)
+  bool                      all_round = false; // (part of a cone's, its tipped sheet run on all the way round: a slit would open the tip)
   bool                      dead      = false; // (its offset nowhere a cavity's side)
   bool                      gone      = false; // (a blend as tight as the wall: its offset a line or a point, where its neighbours' meet)
   // (A closed way opened at a fold, `from` on: the face's own parameters below it stand a `period` on.)
   int                       opened = -1;
   double                    from = 0, period = 0;
 
+  // Whether the box's two sides across c are one place.
+  bool meets_itself(int c) const
+  {
+    return (c == 0 && all_round) || (opened == c && box[2 * c + 1] - box[2 * c] > period * (1 - 1e-6));
+  }
   gp_Pnt2d on(gp_Pnt2d q) const
   {
     if (opened >= 0 && q.Coord(opened + 1) < from)
@@ -689,6 +695,11 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
     return k.gone = k.dead = true;
   if (kind == GeomAbs_Cone)
     end_at_the_tip(g, k);
+  if (k.tipped && !k.closed[0] && k.box[1] - k.box[0] + 1e-9 >= 0.9 * 2 * M_PI)
+  {
+    const double middle = 0.5 * (k.own[0] + k.own[1]);
+    k.box[0] = middle - M_PI, k.box[1] = middle + M_PI, k.all_round = true;
+  }
   return true;
 }
 
@@ -2521,7 +2532,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
   if (!F.any && cuts.empty())
   {
     // (Open on a line all round, its two sides are one place, where the splitter loses its way: in two halves too.)
-    const auto parts = [&](int c) { return K.closed[c] || (K.opened == c && K.box[2 * c + 1] - K.box[2 * c] > K.period * (1 - 1e-6)) ? 2 : 1; };
+    const auto parts = [&](int c) { return K.closed[c] || K.meets_itself(c) ? 2 : 1; };
     const int  nu = parts(0), nv = parts(1);
     for (int i = 0; i < nu; ++i)
       for (int j = 0; j < nv; ++j)
@@ -2771,10 +2782,10 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
     }
     // (Open on a line all round, its two sides are one place, where the splitter loses its way: in two halves.)
     std::vector<std::array<double, 4>> halves = {{K.box[0], K.box[1], K.box[2], K.box[3]}};
-    if (K.opened >= 0 && K.box[2 * K.opened + 1] - K.box[2 * K.opened] > K.period * (1 - 1e-6))
+    if (const int w = K.meets_itself(0) ? 0 : 1; K.meets_itself(w))
     {
       halves.push_back(halves[0]);
-      halves[0][(size_t)(2 * K.opened + 1)] = halves[1][(size_t)(2 * K.opened)] = 0.5 * (K.box[2 * K.opened] + K.box[2 * K.opened + 1]);
+      halves[0][(size_t)(2 * w + 1)] = halves[1][(size_t)(2 * w)] = 0.5 * (K.box[2 * w] + K.box[2 * w + 1]);
     }
     const size_t had = out.size();
     for (size_t h = 0; h < halves.size(); ++h)
@@ -4528,17 +4539,21 @@ bool left_closed(const std::vector<TopoDS_Shape>& removed, const std::vector<Top
     }
     return least > 1.02 * t && !mitre;
   };
+  // (Either's point on the other: an opening goes on over a hole of the face that the wall fills.)
+  const auto has_one_on = [](const TopoDS_Face& a, const TopoDS_Face& b) {
+    gp_Pnt p;
+    gp_Dir n;
+    if (!point_in(a, p, n))
+      return false;
+    const BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(p).Vertex(), b);
+    return d.IsDone() && d.Value() < 1e-6;
+  };
   for (const TopoDS_Shape& r : removed)
   {
     const TopoDS_Face& f = TopoDS::Face(r);
     gp_Pnt             p;
     gp_Dir             n;
-    if (std::any_of(openings.begin(), openings.end(), [&](const TopoDS_Face& o) {
-          if (!point_in(o, p, n))
-            return false;
-          BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(p).Vertex(), f);
-          return d.IsDone() && d.Value() < 1e-6;
-        }))
+    if (std::any_of(openings.begin(), openings.end(), [&](const TopoDS_Face& o) { return has_one_on(o, f) || has_one_on(f, o); }))
       continue;
     if (point_in(f, p, n) && far_off(p))
       return true;
@@ -5918,6 +5933,7 @@ static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
   {
     std::vector<gp_Pnt2d> in, out;
     TopoDS_Vertex         at;
+    bool                  there = false;
     if (w.Value().ShapeType() == TopAbs_WIRE)
       for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
       {
@@ -5925,6 +5941,7 @@ static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
         const TopoDS_Vertex a = TopExp::FirstVertex(e, true), b = TopExp::LastVertex(e, true);
         double              p = 0, q = 0;
         const auto          c = curve_in(e, f, p, q);
+        there                 = there || BRep_Tool::Degenerated(e);
         if (c.IsNull() || BRep_Tool::Degenerated(e))
           continue;
         const bool back = e.Orientation() == TopAbs_REVERSED;
@@ -5932,7 +5949,7 @@ static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
           if (const TopoDS_Vertex& v = end ? b : a; !v.IsNull() && BRep_Tool::Pnt(v).Distance(tip) <= BRep_Tool::Tolerance(v))
             (end ? in : out).push_back(c->Value(end == back ? p : q)), at = v;
       }
-    if (in.size() != 1 || out.size() != 1 || std::abs(in[0].X() - out[0].X()) < 1e-9 || std::abs(in[0].Y() - out[0].Y()) > 1e-6)
+    if (there || in.size() != 1 || out.size() != 1 || std::abs(in[0].X() - out[0].X()) < 1e-9 || std::abs(in[0].Y() - out[0].Y()) > 1e-6)
     {
       bb.Add(nf, w.Value());
       continue;
@@ -7013,7 +7030,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   std::vector<TopoDS_Shape>   cavity, partly;
   const bool                  any_folds = std::any_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.folds; });
   const bool                  outside   = space_around_walls(faces_kept, removed, t);
-  int                         cells = 0, mixed = 0;
+  int                         cells = 0, mixed = 0, crumbs = 0;
   bool                        torn = false; // (a cell part hollow, part wall: a sheet that should part it isn't there)
   ShapeIMap                   open_parts, inward, ended;
   for (const TopoDS_Shape& f : removed)
@@ -7108,6 +7125,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     }
     // (A crumb behind a sheet that runs on past an inward corner, there but by its edge: no hollow of live's.)
     const bool crumb = past > 0 && !removed.empty() && volume_of(cell) < 1e-2 * t * t * t;
+    crumbs += crumb;
     if (dbg && crumb)
       std::fprintf(stderr, "sheets:   cell %d a crumb, left solid\n", cells);
     // (Outward, one that small past an edge of the opening, a hair from the wall on one side: as most of its sides are.)
@@ -7134,6 +7152,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   }
   if (torn && tried.early) // (after the slabs these same sheets may build it: a holed cone's ring)
     return tried.waits = true, why = "a hollow no sheet parts from its wall", false;
+  // (Before the slabs, all of them made: with fewer the same cells join, none of them a hollow either.)
+  if (cavity.empty() && tried.early && !less && mixed == 0 && crumbs == 0)
+    tried.settled = true;
   if (cavity.empty())
     return tried.nothing = !less && !outside && mixed == 0 && !too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t), why = "no cavity", false;
   // (A boss over a rounded side of the part, a crack below it: by its tip no face's offset bounds the hollow.)

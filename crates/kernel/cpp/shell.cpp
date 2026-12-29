@@ -3559,6 +3559,7 @@ constexpr uint64_t OFFSET_EXACT     = 15000;    // its exact searches where an e
 constexpr uint64_t POCKET_WORK      = 1500000;  // the pocket cut a slab at a time: 0.1 M
 constexpr uint64_t POCKET_GROWN     = 3000000;  // the pocket grown from the openings: none of them builds so
 constexpr uint64_t OUTER_SLABS_WORK = 14000000; // the slabs outward, their fuse and all after it: 9.1 M
+constexpr uint64_t SLABS_AFTER_OFFSET = 2000000; // the same once the offset ran out of its steps: none of them builds so
 
 void say_work(const char* what, const ScopedWork& work)
 {
@@ -3576,8 +3577,9 @@ constexpr uint64_t LARGE_SHEET_WORK = 150000;
 // Theirs before the slabs, for an outward wall past its opening: those that build take up to 219,000 steps (a box with
 // filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
 constexpr uint64_t RIM_WORK = 240000;
-// Making the sheets alone, before they are joined: those that build take up to 5,000 of these steps.
-constexpr uint64_t RIM_MAKING = 15000;
+// Making the sheets alone, before they are joined, outward or for a large part: those that build take up to 5,000 of these
+// steps.
+constexpr uint64_t SHEETS_MAKING = 15000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -15333,6 +15335,18 @@ ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const st
   return out;
 }
 
+// Whether `r` is in more pieces than `part`.
+bool more_solids(const TopoDS_Shape& r, const TopoDS_Shape& part)
+{
+  const auto count = [](const TopoDS_Shape& s) {
+    int n = 0;
+    for (TopExp_Explorer x(s, TopAbs_SOLID); x.More(); x.Next())
+      ++n;
+    return n;
+  };
+  return count(r) > std::max(1, count(part));
+}
+
 // An outward Shell's slabs `tools` that don't stand on the part past a flat opening's plane (walls_past) cut off there,
 // where some do; those openings in `ended`. False where a slab can't be cut.
 bool trimmed_past_openings(ShapeList& tools, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, std::vector<TopoDS_Shape>& ended,
@@ -17025,6 +17039,13 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     lap("common");
     if (dbg)
       std::fprintf(stderr, "slabs: common volume %.6g valid %d\n", volume_of(r), (int)valid_solid(r));
+    // (Outward and in more pieces than the part: the feature refuses that body, so its faces needn't be merged.)
+    if (!pocket && sign > 0 && more_solids(r, solid) && valid_solid(r))
+    {
+      out.result  = r;
+      out.history = shell_history(solid, r, {hb}, {hu, hb}, sources, removed);
+      return true;
+    }
     // Merge the faces split up by the slab construction. (Planes 1e-10 rad apart too: pieces of one wall our Boolean
     // left 4.5e-12 apart stayed two faces at OCCT's 1e-12, shell-hang Shell 5's after our Shell 3.)
     // (Before unify, which can turn the common's own edges into seams in place: `split` is checked after it.)
@@ -18407,6 +18428,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
   // such a face, else after them all; without the sheets that bound no cavity as soon as that may help.)
   SheetTries sheets_left;
+  bool offset_spent = false;
   // (Outward only by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
   // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off. Before them,
   // and once: where the sheets can't, the slabs' body stays.)
@@ -18422,8 +18444,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
-    if (outward && method != 5)
-      sheets_left.making = RIM_MAKING;
+    if ((outward && method != 5) || sheets_left.large)
+      sheets_left.making = SHEETS_MAKING;
     const SheetTries before = sheets_left;
     const OwnTime    own(300);
     // (Outward the walls inward of the space around the part.)
@@ -18465,6 +18487,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        work.w.exact_limit = OFFSET_EXACT;
                        const bool       ok = by_offset(base, removed, thickness, sign, b);
                        say_work("offset", work);
+                       offset_spent = work.w.hit;
                        return ok && !work.w.hit;
                      })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
@@ -18489,7 +18512,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        std::optional<ScopedWork> work;
                        if (outward)
-                         work.emplace(OUTER_SLABS_WORK, true);
+                         work.emplace(offset_spent ? SLABS_AFTER_OFFSET : OUTER_SLABS_WORK, true);
                        const bool ok = by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                        if (work)
                          say_work("slabs", *work);
