@@ -9543,6 +9543,50 @@ fn parts_in_booleans_tools_stay_untinted_under_the_preview(cx: &mut TestAppConte
     assert_eq!((amber, outlined), (0, true), "(faces in the part amber, outlined)");
 }
 
+/// Live hm1228-thickness-picked: over Thickness analysis's colours a picked part or face keeps them, the part outlined
+/// and the face's edges lit, with the dialog open and after it; without the analysis both are filled.
+#[gpui::test]
+fn picks_over_the_thickness_colours_are_outlined_not_filled(cx: &mut TestAppContext) {
+    use crate::part_studio::analysis_tools::ToolKind;
+    use noshape_render::state::{BODY, OUTLINE, SELECTED, TINT};
+    let (window, view, top, _) = block_part(cx, "thickness-picked");
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+    // (Faces filled, the part outlined, the top's edges lit.)
+    let look = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let picks = &v.built.as_ref().expect("the scene").picks;
+            let s = v.viewport.read(cx).scene();
+            let state = |r: &Reference| picks.ids_for(r).iter().fold(0, |a, &id| a | s.states.get(id as usize).copied().unwrap_or(0));
+            let b = &v.display.bodies[0];
+            let filled = b.face_refs.iter().filter(|f| state(f) & (SELECTED | BODY | TINT) != 0).count();
+            (filled, s.body_outline, b.edge_refs.iter().filter(|e| state(e) & (SELECTED | OUTLINE) == SELECTED | OUTLINE).count())
+        })
+    };
+    let pick = |cx: &mut TestAppContext, r: &Reference| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.selection = vec![r.clone()];
+            v.refresh_scene(false, cx);
+        }));
+    };
+    pick(cx, &part);
+    let plain_part = look(cx);
+    pick(cx, &top);
+    let plain_face = look(cx);
+    assert_eq!((plain_part, plain_face), ((6, true, 0), (1, false, 4)), "without the analysis, filled");
+
+    pick(cx, &part);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_analysis_tool(ToolKind::Thickness, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).ui.thickness.as_ref().is_some_and(|t| !t.results.is_empty() && t.progress.is_none()));
+    assert_eq!(look(cx), (0, true, 0), "the part chosen in the open dialog");
+    cx.update(|cx| view.update(cx, |v, cx| v.accept_view_tool(cx)));
+    pick(cx, &part);
+    assert_eq!(look(cx), (0, true, 0), "the part picked");
+    pick(cx, &top);
+    assert_eq!(look(cx), (0, false, 4), "the face picked");
+}
+
 /// Live workflow 38 (qa SPLIT-KEEP-TOOLS-AUTO): std's splitEditLogic: one face picked as Split's tool ticks Keep tools
 /// (else "Faces selected as split tools must be kept.").
 #[gpui::test]

@@ -1786,6 +1786,9 @@ pub struct Highlighting<'a> {
     /// Selected faces drawn by their boundary alone, in their own colour (an open face or feature appearance editor:
     /// live appearance-1123 q1-face-appearance-dialog, q1-feature-appearance-dialog).
     pub untinted_faces: bool,
+    /// Parts showing an analysis's colours: picked, they and their faces keep them and are outlined (live
+    /// hm1228-thickness-picked).
+    pub mapped: &'a [noshape_model::BodyId],
     /// Picked regions drawn by their outline alone: a preview whose tool fails or misses every part (live errors-1123
     /// extrude remove-miss, add-miss: the region outline orange, no fill).
     pub regions_outlined: bool,
@@ -1807,7 +1810,7 @@ pub struct Highlighting<'a> {
 
 #[allow(clippy::too_many_arguments)]
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
-    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked, sketch_view } = mode;
+    let Highlighting { errors, dialog, untinted_parts, untinted_faces, mapped, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked, sketch_view } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
     let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow, desk: built.scene.desk };
     let mut overlay_pts = PointData::default();
@@ -1938,7 +1941,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             // plane its overlay above; a hovered sketch region only its
             // boundary (live sketch/25: the fill doesn't change).
             let face = t.is_some_and(|t| t.kind == PickKind::Face);
-            if !((flag == state::ERROR || (untinted_faces && flag == state::SELECTED)) && face) && !plane_lit && !(flag == state::HOVER && t.is_some_and(|t| t.kind == PickKind::SketchRegion)) {
+            let own_colours = || untinted_faces || (!mapped.is_empty() && built.picks.face_at(id).and_then(|(bi, ..)| display.bodies.get(bi)).is_some_and(|b| mapped.contains(&b.id)));
+            if !(face && (flag == state::ERROR || (flag == state::SELECTED && own_colours()))) && !plane_lit && !(flag == state::HOVER && t.is_some_and(|t| t.kind == PickKind::SketchRegion)) {
                 scene.add_flag(id, flag);
             }
             let Some(t) = t else { continue };
@@ -1993,8 +1997,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
     // workflow 19 step 10: Subtract's Tools Part 2 with no Targets yet).
     for r in selection {
         let error = errors.contains(r);
-        if untinted_parts
-            && let Reference::Body(b) = r
+        if let Reference::Body(b) = r
+            && (untinted_parts || mapped.contains(b))
             && let Some(body) = display.body(b).filter(|b| !b.face_refs.is_empty())
         {
             for f in &body.face_refs {
