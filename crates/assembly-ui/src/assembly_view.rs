@@ -3614,7 +3614,7 @@ impl AssemblyView {
         self.pick_mode(cx) == Some(PickMode::Inference)
     }
 
-    fn pick_mode(&self, cx: &App) -> Option<PickMode> {
+    pub(super) fn pick_mode(&self, cx: &App) -> Option<PickMode> {
         if self.std_auto_size_active() || self.mass_face_picking() {
             return Some(PickMode::Entity);
         }
@@ -4037,7 +4037,7 @@ impl AssemblyView {
                 self.manip_hover = manip;
                 self.hover_overlay = ov;
                 let at = self.viewport.read(cx).pointer_position();
-                let t = if overlay.is_some() { None } else { self.pick(*id).map(|t| self.coplanar_tie(t, at, cx)) };
+                let t = if overlay.is_some() { None } else { self.pick(*id).map(|t| self.coplanar_tie(self.part_at_pixel(t, at, cx), at, cx)) };
                 // A section cap under the pointer lights every cap of its plane; leaving the graphics keeps it.
                 let cap = id.and_then(noshape_render::section_cap_of_pick).filter(|_| self.ui.section.as_ref().is_some_and(|s| !s.planes.is_empty()));
                 let left = id.is_none() && !self.viewport.read(cx).pointer_inside();
@@ -4280,7 +4280,7 @@ impl AssemblyView {
                 }
                 // What is under the press, also before the pick buffer's hover caught up (a press right after the
                 // pointer got there: asm-drag-free-part).
-                let under = self.hover.clone().or_else(|| self.pick(self.viewport.read(cx).pick_under_pointer().flatten())).or_else(|| self.raycast_reach(*position, cx)).map(|t| self.coplanar_tie(t, *position, cx));
+                let under = self.hover.clone().or_else(|| self.pick(self.viewport.read(cx).pick_under_pointer().flatten())).or_else(|| self.raycast_reach(*position, cx)).map(|t| self.coplanar_tie(self.part_at_pixel(t, *position, cx), *position, cx));
                 // (Its click, when it doesn't drag, is on that too.)
                 if self.hover.is_none() && self.glyph_press.is_none() {
                     self.hover = under.clone();

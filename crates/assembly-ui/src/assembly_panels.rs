@@ -4582,6 +4582,17 @@ impl AssemblyView {
         best.map(|(t, b)| (b, o + d * t))
     }
 
+    /// With no field to fill, an edge or a corner in reach from another part gives way to the part drawn at the pointer's
+    /// own pixel (live2 hm1229-asm-pressedge: a quarter pixel inside a pin's outline the fixed block behind it is lit and
+    /// pressed, 0.7 px inside the pin).
+    pub(super) fn part_at_pixel(&self, t: AsmPickTarget, position: DVec2, cx: &App) -> AsmPickTarget {
+        if !matches!(t.kind, PickKind::Edge | PickKind::Vertex) || self.pick_mode(cx).is_some() {
+            return t;
+        }
+        let middle = self.viewport.read(cx).pixel_middle(position);
+        self.raycast(middle, &[], cx).filter(|drawn| drawn.path != t.path).unwrap_or(t)
+    }
+
     /// A face picked where another instance's face lies in the same plane, facing the same way (parts sitting flush
     /// inside each other): the pick goes to the instance a drag can move, a free one before a fixed one, then the
     /// later inserted (lead's ruling on qa MATE-GEAR-DRAG-TURNS-NOTHING: live z-fights there, and its press on

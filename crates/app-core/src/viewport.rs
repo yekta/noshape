@@ -1998,6 +1998,12 @@ impl Viewport {
         picture_px(local, f64::from(self.scale), self.margin())
     }
 
+    /// The middle of the screen pixel that viewport-local `local` is in.
+    pub fn pixel_middle(&self, local: DVec2) -> DVec2 {
+        let scale = f64::from(self.scale);
+        ((local * scale).floor() + 0.5) / scale
+    }
+
     /// Pick id at a viewport-local position from the cached pick rectangle:
     /// `None` when the cache does not cover the position (ask the GPU).
     /// What the last pick shows under the pointer: `Some(None)` the background, `None` not known (no pick there

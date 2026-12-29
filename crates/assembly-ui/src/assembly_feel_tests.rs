@@ -3894,6 +3894,54 @@ fn a_part_mated_flush_in_a_fixed_parts_face_is_dragged_from_there(cx: &mut TestA
     assert_eq!(front.as_deref(), Some("Part 1 <1>"), "in front of the dragged pin");
 }
 
+/// live2 hm1229-asm-pressedge: 0.7 px inside a pin's outline the pin is lit and dragged; a pixel or more outside, over
+/// the fixed block behind it, the block is lit and nothing moves. Over the background the outline still lights the pin.
+#[gpui::test]
+fn a_press_beside_a_parts_outline_takes_the_part_drawn_there(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-feel-outline-press");
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    let mut wrong = Vec::new();
+    for (pin_x, cases) in [(10.0, vec![(-1.2, "Part 2 <1>"), (1.2, "Part 1 <1>"), (4.0, "Part 1 <1>")]), (60.0, vec![(-1.2, "Part 2 <1>"), (3.5, "Part 2 <1>")])] {
+        let path = dir.join(format!("asm-{pin_x}.noshape"));
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+        }
+        starts["pin-block-apart"]["features"][2]["shapes"][0]["circle"] = json!([[pin_x, 0], [pin_x + 5.0, 0]]);
+        noshape_ops::ui_parity::build_start(&mut Ctx::new(), &path, &starts["pin-block-apart"]).unwrap();
+        let tab = crate::session::Session::open(&path).unwrap().doc.tabs.iter().find(|t| t.name.ends_with(" asm")).expect("the start's assembly").name.clone();
+        let (window, view) = open_tab_from_top(cx, &path, &tab, false, |v| v.result.occurrences.len() == 2);
+        settle(cx, window, &view);
+        let place = |cx: &mut TestAppContext, name: &str| {
+            cx.update(|cx| {
+                let v = view.read(cx);
+                let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == name).unwrap().id;
+                noshape_model::assembly::eval::placement_to_frame(&v.result.solved.placement(id).unwrap()).origin
+            })
+        };
+        for (outside, expected) in cases {
+            let (lo, hi) = screen_box(cx, &view, "Part 2 <1>");
+            let press = DVec2::new(hi.x + outside, (lo.y + hi.y) * 0.5);
+            let before = place(cx, "Part 2 <1>");
+            move_to(cx, window, &view, press);
+            let lit = cx.update(|cx| {
+                let v = view.read(cx);
+                let top = v.hover.as_ref().map(|h| h.path[0]);
+                v.assembly(cx).unwrap().instances.iter().find(|i| Some(i.id) == top).map(|i| i.name.clone())
+            });
+            drag(cx, window, &view, press, press + DVec2::new(0.0, 60.0));
+            wait_until(cx, window, &view, |v, _| v.drag.is_none());
+            settle(cx, window, &view);
+            let moved = (place(cx, "Part 2 <1>") - before).length() > 1e-6;
+            if lit.as_deref() != Some(expected) || moved != (expected == "Part 2 <1>") {
+                wrong.push(format!("pin at {pin_x} mm, {outside} px outside: lit {lit:?}, the pin moved: {moved}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live asm/hover-list-1122 a04: a click on a face shows the triad at the click, under the pointer, unlit (its ring
 /// white); the ring lights once the pointer moves.
 #[gpui::test]
