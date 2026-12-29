@@ -10384,13 +10384,18 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     return result(*loose);
   }
   // (The same volume: the loose one stays, a document's references hold.)
-  // (By the faces they don't share, against a quick measure of the round where that tells: three whole parts' volumes
-  // took half of motor-mount-jack's 0.1 s.)
-  const OcShape was(input), old(loose->first);
-  const double  apart = std::abs(volume_change(old, OcShape(b->first)));
-  const auto    about = volume_change_within(was, old, 0, std::numeric_limits<size_t>::max());
-  const bool    told  = !about.empty() && std::abs(apart - 1e-4 * std::abs(about[0])) > 1e-3 * about[1];
-  const double  kept  = std::abs(told ? about[0] : volume_change(was, old));
+  // (By the faces they don't share, quick measures first: three whole parts' volumes took half of motor-mount-jack's
+  // 0.1 s. Both quick ones alike: a loose corner's folded face counts in both, or its round looks unchanged.)
+  const OcShape was(input), old(loose->first), now(b->first);
+  const auto    all   = std::numeric_limits<size_t>::max();
+  const auto    about = volume_change_within(was, old, 0, all), moved = volume_change_within(old, now, 0, all);
+  if (!about.empty() && !moved.empty() && std::abs(moved[0]) - moved[1] > 1e-4 * (std::abs(about[0]) + about[1]))
+    return result(*b);
+  const double apart = std::abs(volume_change(old, now));
+  const bool   told  = !about.empty() && std::abs(apart - 1e-4 * std::abs(about[0])) > 1e-3 * about[1];
+  const double kept  = std::abs(told ? about[0] : volume_change(was, old));
+  if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+    std::fprintf(stderr, "loose %s: %.6g mm3 apart, the round %.6g mm3 (quick %.6g)\n", what, apart * 1e9, kept * 1e9, about.empty() ? 0.0 : about[0] * 1e9);
   return result(apart > 1e-4 * kept ? *b : *loose);
 }
 
