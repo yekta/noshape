@@ -1909,15 +1909,16 @@ impl Sketch {
             }
             let vpt = verts[k].unwrap();
             let v = self.point(vpt).unwrap();
+            // (The sources' directions: a copy cut at its other corner may have no length left.)
+            let (t1, t2) = (self.run_direction(items[k].0, items[k].1, true), self.run_direction(items[k2].0, items[k2].1, false));
             // Two lines (live, qa4 OFF-CORNER): extended to meet at a sharp
             // corner, outside or inside alike (rounded outside with `round`).
-            if let (Off::Line { a: a1, b: b1 }, Off::Line { a: a2, b: b2 }) = (&offs[k].1, &offs[k2].1)
+            if let (Off::Line { a: a1, .. }, Off::Line { a: a2, .. }) = (&offs[k].1, &offs[k2].1)
                 && (!round || self.turns_toward(items[k], items[k2], d))
             {
-                let (d1, d2) = (*b1 - *a1, *b2 - *a2);
-                let den = d1.perp_dot(d2);
-                if den.abs() > 1e-12 * d1.length() * d2.length() {
-                    let x = *a1 + d1 * ((*a2 - *a1).perp_dot(d2) / den);
+                let den = t1.perp_dot(t2);
+                if den.abs() > 1e-12 {
+                    let x = *a1 + t1 * ((*a2 - *a1).perp_dot(t2) / den);
                     let p = self.add_point(x);
                     res.created.push(p);
                     end_pt[k] = Some(p);
@@ -1934,10 +1935,9 @@ impl Sketch {
                 }
             }
             // inner corner: offsets cross near the vertex; an outer one: where the two run on meet
-            let ext = |o: &Off| -> Option<Curve2> {
+            let ext = |o: &Off, dd: DVec2| -> Option<Curve2> {
                 match o {
                     Off::Line { a, b } => {
-                        let dd = (*b - *a).normalize();
                         let far = 1e3 * ((*b - *a).length() + d.abs());
                         Some(Curve2::Line { a: *a - dd * far, b: *b + dd * far })
                     }
@@ -1946,7 +1946,7 @@ impl Sketch {
                 }
             };
             let mut corner: Option<DVec2> = None;
-            if let (Some(c1), Some(c2)) = (ext(&offs[k].1), ext(&offs[k2].1)) {
+            if let (Some(c1), Some(c2)) = (ext(&offs[k].1, t1), ext(&offs[k2].1, t2)) {
                 let mut best: Option<(f64, DVec2)> = None;
                 for x in intersect(&c1, &c2, tol) {
                     let dist = (x.point - v).length();
@@ -1955,23 +1955,12 @@ impl Sketch {
                     }
                 }
                 // inner corner: the chain turns toward the offset side
-                if let Some((_, x)) = best {
-                    let tan = |sk: &Sketch, (id, fwd): (EntityId, bool), at_end: bool| -> DVec2 {
-                        let c = sk.curve(id).unwrap();
-                        let (a, b) = c.domain();
-                        let t = if at_end == fwd { b } else { a };
-                        let d1 = c.tangent(t);
-                        (if fwd { d1 } else { -d1 }).normalize_or_zero()
-                    };
-                    let t1 = tan(self, items[k], true);
-                    let t2 = tan(self, items[k2], false);
-                    let turn = t1.perp_dot(t2);
-                    if turn * d > 1e-12 {
-                        corner = Some(x);
-                    }
+                if let Some((_, x)) = best
+                    && t1.perp_dot(t2) * d > 1e-12
+                {
+                    corner = Some(x);
                 }
             }
-            let (t1, t2) = (self.run_direction(items[k].0, items[k].1, true), self.run_direction(items[k2].0, items[k2].1, false));
             if !round && corner.is_none() && t1.perp_dot(t2) * d < -1e-12 {
                 let on = |o: &(EntityId, Off, DVec2, DVec2), from: DVec2, ahead: DVec2| match &o.1 {
                     Off::Line { .. } => Some(RunOn::straight(from, ahead)),

@@ -605,3 +605,27 @@ fn a_corner_at_an_arc_stays_when_its_copy_moves() {
         }
     }
 }
+
+/// A notch exactly as wide as the distance: into it, its floor's copy is cut to nothing at the first corner; offset the
+/// other way, its walls' copies end on it. One copy per line, sharp corners, at every distance.
+#[test]
+fn a_notch_as_wide_as_the_distance_has_no_extra_copies() {
+    for (wall, first) in [(34.0, 8.0), (34.0, -8.0), (38.8, 8.0), (38.8, -8.0), (38.8, -12.8), (42.0, -8.0), (42.0, -16.0)] {
+        let mut sk = Sketch::new();
+        let joints = [(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (wall, 40.0), (wall, 20.0), (26.0, 20.0), (26.0, 40.0), (0.0, 40.0)];
+        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+        let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+        let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+        let made = sk.offset(&ids, first * MM).unwrap();
+        assert_eq!(moved(&sk, &before), 0.0, "{wall}, {first}: making it moved the original");
+        let dim = distance_of(&sk, &made);
+        for d in [first.abs(), 4.8, 12.8, first.abs()] {
+            assert!(retype(&mut sk, dim, d), "{wall}, {first}: {d}");
+            let now = copies(&sk, &ids);
+            assert_eq!(now.len(), 8, "{wall}, {first}: {d}");
+            let d = d.copysign(first);
+            let wanted = [(d, d), (60.0 - d, d), (60.0 - d, 40.0 - d), (wall + d, 40.0 - d), (wall + d, 20.0 - d), (26.0 - d, 20.0 - d), (26.0 - d, 40.0 - d), (d, 40.0 - d)];
+            assert!(wanted.iter().all(|p| ends_at(&sk, &ids, *p)), "{wall}, {first}: {d}: {now:?}");
+        }
+    }
+}
