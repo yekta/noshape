@@ -2821,6 +2821,7 @@ impl Element for LightScope {
 
 impl DrawingEditor {
     fn render_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let veil = self.loading_veil(window, cx);
         // A closed view dialog took the focus with it (its fields): the sheet
         // takes it back, so shortcuts work at once (qa5 D5; live keeps them).
         if window.focused(cx).is_none() || (self.first_field.is_focused(window) && self.view_props.is_none() && self.move_sheet.is_none()) {
@@ -2988,7 +2989,7 @@ impl DrawingEditor {
             .children(self.render_sheet_props(cx))
             .children(self.render_drawing_props(cx))
             .children(self.render_regenerating())
-            .children(self.loading_message().map(crate::display_cache::loading_overlay))
+            .children(veil)
             .children(self.render_toast(cx))
             .children(self.shortcut_sheet.as_ref().map(|(s, _)| s.clone()))
             .children(self.render_section_dlg(cx))

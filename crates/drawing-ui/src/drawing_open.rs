@@ -37,6 +37,8 @@ pub(crate) struct CachedOpen {
     opened_at: Option<std::time::Instant>,
     loaded: bool,
     loading_timer: Option<Task<()>>,
+    /// The last frame had the loading message over the sheet.
+    veiled: bool,
 }
 
 fn key(doc: &noshape_model::Document, tab: TabId, sheet: usize) -> Option<String> {
@@ -196,6 +198,19 @@ impl DrawingEditor {
         }
         self.current_sheet().real_views().next()?;
         Some(if self.regenerating.is_empty() { "Loading graphics…" } else { "Loading studio data…" })
+    }
+
+    /// The loading message for this frame. The frame it goes, what is under a pointer that came to rest under it lights:
+    /// no move follows by itself.
+    pub(crate) fn loading_veil(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let message = self.loading_message();
+        if std::mem::replace(&mut self.cached_open.veiled, message.is_some()) && message.is_none() {
+            window.defer(cx, |window, cx| {
+                let event = MouseMoveEvent { position: window.mouse_position(), pressed_button: None, modifiers: window.modifiers() };
+                window.dispatch_event(PlatformInput::MouseMove(event), cx);
+            });
+        }
+        message.map(crate::display_cache::loading_overlay)
     }
 
     pub(crate) fn render_regenerating(&self) -> Option<AnyElement> {

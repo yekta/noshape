@@ -1234,6 +1234,44 @@ fn an_opening_drawing_says_what_it_is_loading_until_a_view_is_drawn(cx: &mut Tes
     assert_eq!(cx.update(|cx| editor.read(cx).loading_message()), Some("Loading graphics…"), "a second in, nothing drawn, sources in");
 }
 
+/// Qa REST-POINTER-AFTER-LOAD, in a drawing: the pointer came to rest on a view while the loading message covered it.
+#[gpui::test]
+fn a_view_under_a_resting_pointer_lights_once_the_drawing_is_loaded(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "loading-rest");
+    real_sheet(cx, window, &editor);
+    draw(cx, window);
+    let on_view = cx.update(|cx| {
+        let e = editor.read(cx);
+        let l = e.sheet_to_local(e.built.as_ref().expect("built").placements[0].to_sheet([0.0, 0.0]));
+        e.bounds.origin + Point::new(px(l[0] as f32), px(l[1] as f32))
+    });
+    let move_to = |cx: &mut TestAppContext, at| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        draw(cx, window);
+    };
+    let hover = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).hover);
+    move_to(cx, on_view);
+    let lit = hover(cx);
+    assert!(lit.is_some(), "the pointer on the view lights it");
+    let corner = cx.update(|cx| editor.read(cx).bounds.origin) + Point::new(px(3.0), px(3.0));
+    move_to(cx, corner);
+    assert_ne!(hover(cx), lit);
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.opening_for_test();
+        cx.notify();
+    }));
+    draw(cx, window);
+    move_to(cx, on_view);
+    assert!(cx.update(|cx| editor.read(cx).loading_message()).is_some(), "still loading");
+    assert_ne!(hover(cx), lit, "nothing lights under the loading message");
+    cx.update(|cx| editor.update(cx, |e, cx| e.refresh(cx)));
+    draw(cx, window);
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| editor.read(cx).loading_message()), None);
+    assert_eq!(hover(cx), lit, "the view lights without a move");
+}
+
 /// Live drw-triage-1126 (3; drw-dimension-foreshorten s3, drw-dimension-radius-place-inside-*): a radius placed by a
 /// click within half the radius of the hole's centre has its text halfway out at 0°; a click further out, at the click.
 #[gpui::test]
