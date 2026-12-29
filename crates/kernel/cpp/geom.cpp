@@ -2153,9 +2153,9 @@ rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, doubl
   return out;
 }
 
-// What a face adds to the integrals of n and of x n (x from `o`) over a body's boundary, each edge in at most 16 pieces of 4
-// points, at most 8 across.
-static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign, std::array<double, 12>& sum)
+// What a face adds to the integrals of n and of x n (x from `o`) over a body's boundary, each edge in at most 16 `fine`
+// pieces of 4 points, at most 8 `fine` across.
+static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign, int fine, std::array<double, 12>& sum)
 {
   static constexpr double at[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
   static constexpr double wt[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
@@ -2163,13 +2163,13 @@ static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign,
   BRepGProp_Domain domain(f);
   double           u0, u1, v0, v1;
   face.Bounds(u0, u1, v0, v1);
-  const int across = 2 * std::clamp(face.SUIntSubs(), 2, 4);
+  const int across = 2 * fine * std::clamp(face.SUIntSubs(), 2, 4);
   for (domain.Init(); domain.More(); domain.Next())
   {
     if (!face.Load(domain.Value()))
       continue;
     const double l0 = face.FirstParameter(), l1 = face.LastParameter();
-    const int    along = 2 * std::clamp(face.LIntSubs(), 2, 8);
+    const int    along = 2 * fine * std::clamp(face.LIntSubs(), 2, 8);
     const double half  = (l1 - l0) / (2 * along);
     for (int k = 0; k < 4 * along; ++k)
     {
@@ -2199,8 +2199,9 @@ static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign,
 }
 
 // How far the faces `b` has for `a`'s are from closing it, as a volume: a closed boundary's normals sum to nothing, and x n to
-// its volume along all three axes (Gauss), whatever its shape. Quick, and good to 1e-5 of the changed faces' own volume.
-double closing_error(const OcShape& a, const OcShape& b)
+// its volume along all three axes (Gauss), whatever its shape. Quick, and good to 1e-5 of the changed faces' own volume at
+// `fine` 1.
+double closing_error(const OcShape& a, const OcShape& b, int fine)
 {
   require_non_null(a.shape, "a");
   require_non_null(b.shape, "b");
@@ -2220,7 +2221,7 @@ double closing_error(const OcShape& a, const OcShape& b)
   OSD_Parallel::For(0, (int)faces.size(), [&](int i) {
     try
     {
-      add_face_moments(TopoDS::Face(faces[(size_t)i]), o, (size_t)i < gone ? -1.0 : 1.0, terms[(size_t)i]);
+      add_face_moments(TopoDS::Face(faces[(size_t)i]), o, (size_t)i < gone ? -1.0 : 1.0, fine, terms[(size_t)i]);
     }
     catch (const Standard_Failure&)
     {

@@ -595,7 +595,7 @@ pub(crate) mod ffi {
         fn volume_change(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn volume_change_estimate(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn volume_change_within(a: &OcShape, b: &OcShape, eps: f64, most: usize) -> Result<Vec<f64>>;
-        fn closing_error(a: &OcShape, b: &OcShape) -> Result<f64>;
+        fn closing_error(a: &OcShape, b: &OcShape, fine: i32) -> Result<f64>;
         fn max_edge_tolerance(s: &OcShape) -> Result<f64>;
         fn largest_end_gap(s: &OcShape) -> Result<f64>;
         fn vertex_tolerance_growth(out: &OcShape, inputs: &OcShapeList) -> Result<f64>;
