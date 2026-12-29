@@ -392,25 +392,26 @@ impl AddItemsDialog {
                         .underline()
                         .cursor_pointer()
                         .child(format!("Create a version in {name}."))
-                        .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
-                            if let Some(gpu) = cx.try_global::<crate::gpu::GpuGlobal>().map(|g| g.0.clone()) {
-                                let _ = crate::release_hooks::open_document_window(path.clone(), gpu, cx);
-                            }
-                        })),
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.open_source(path.clone(), cx))),
                 )
                 .into_any_element(),
         )
+    }
+
+    /// Another document in its own window.
+    fn open_source(&mut self, path: std::path::PathBuf, cx: &mut Context<Self>) {
+        let Some(gpu) = cx.try_global::<crate::gpu::GpuGlobal>().map(|g| g.0.clone()) else { return };
+        if let Err(e) = crate::release_hooks::open_document_window(path, gpu, cx) {
+            self.error = Some(format!("{e:#}"));
+            cx.notify();
+        }
     }
 
     /// "Create version…": the releasing document's Create version dialog;
     /// another document opens in its window.
     fn create_version(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match self.source.as_ref().filter(|s| !s.this_doc).map(|s| s.path.clone()) {
-            Some(path) => {
-                if let Some(gpu) = cx.try_global::<crate::gpu::GpuGlobal>().map(|g| g.0.clone()) {
-                    let _ = crate::release_hooks::open_document_window(path, gpu, cx);
-                }
-            }
+            Some(path) => self.open_source(path, cx),
             // Called directly: an action dispatched from the dialog layer
             // doesn't reach the Workspace.
             None => crate::release_hooks::create_version(self.doc.clone(), window, cx),

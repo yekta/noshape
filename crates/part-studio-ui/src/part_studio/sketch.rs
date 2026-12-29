@@ -6309,7 +6309,7 @@ impl PartStudioView {
                     E::ImportFile => this.import_insert_file(image, window, cx),
                     E::CreateVersion(None) => crate::part_studio_hooks::create_version(this.doc.clone(), window, cx),
                     E::CreateVersion(Some(path)) => {
-                        let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
+                        this.open_linked_document(path.clone(), cx);
                     }
                 }
                 cx.notify();

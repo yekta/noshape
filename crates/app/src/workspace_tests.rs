@@ -1172,3 +1172,47 @@ fn in_the_new_look_workspace_units_line_is_as_wide_as_its_settings(cx: &mut Test
     assert_eq!((line.left(), line.right()), (unit.left(), decimals.right()));
     assert_eq!(at("wu-name-Length default unit").left(), unit.left() + noshape_ui::text_inset());
 }
+
+/// An empty document at `path`.
+fn a_document(path: &std::path::Path) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    call(&mut Ctx::new(), "document_create", json!({ "path": path.to_str().unwrap() }));
+}
+
+/// A document that is gone (a linked one deleted or moved away) isn't made anew as an empty one.
+#[gpui::test]
+fn opening_a_document_that_is_gone_says_so_and_makes_no_file(cx: &mut TestAppContext) {
+    let gpu = app(cx);
+    let gone = noshape_ui_test_support::test_dir("noshape-open-gone").join("gone.noshape");
+    let _ = std::fs::remove_file(&gone);
+    let e = cx.update(|cx| crate::files::open_document_window(gone.clone(), None, gpu, cx)).unwrap_err().to_string();
+    assert!(e.starts_with("gone.noshape is no longer in "), "{e}");
+    cx.run_until_parked();
+    assert_eq!((gone.exists(), cx.update(|cx| cx.windows().len())), (false, 0));
+}
+
+/// Move to… a folder that has a document of the same name: the document is open again where it was, with the reason.
+#[gpui::test]
+fn a_move_that_fails_leaves_the_document_open_with_the_reason(cx: &mut TestAppContext) {
+    app(cx);
+    cx.update(|cx| cx.set_global(crate::files::OpenDocs(Default::default())));
+    let dir = noshape_ui_test_support::test_dir("noshape-move-fails");
+    let (here, there) = (dir.join("a/same.noshape"), dir.join("b/same.noshape"));
+    a_document(&here);
+    a_document(&there);
+    cx.update(|cx| crate::doc_dialogs::move_and_reopen(&here, there.parent().unwrap(), cx));
+    for _ in 0..3 {
+        cx.run_until_parked();
+        cx.executor().advance_clock(std::time::Duration::from_millis(5));
+    }
+    cx.run_until_parked();
+    let windows = cx.update(|cx| cx.windows());
+    assert_eq!((here.exists(), windows.len()), (true, 1));
+    let ws = cx.update_window(windows[0], |_, window, cx| crate::os_menu::content_view(window, cx)).unwrap();
+    let ws = ws.and_then(|v| v.downcast::<Workspace>().ok()).expect("the document's window");
+    let (path, toast) = cx.update(|cx| (ws.read(cx).doc.read(cx).session.path.clone(), ws.read(cx).shown_toast().map(str::to_string)));
+    assert_eq!((path, toast.as_deref()), (here, Some("Could not move the document: A document named \"same.noshape\" already exists in this folder")));
+}
