@@ -1897,7 +1897,7 @@ fn a_modal_closed_over_the_graphics_lights_nothing_until_the_pointer_moves(cx: &
     assert!(cx.update(|cx| view.read(cx).hover.is_some()), "the first move lights the part");
 }
 
-/// Qa HOVER-RESTING-SLOW-LOAD: the pointer comes to rest on the view while the loading veil covers it (a big document's
+/// Qa REST-POINTER-AFTER-LOAD: the pointer comes to rest on the view while the loading veil covers it (a big document's
 /// first open, 40 s); once the model stands, what is under the pointer lights without a move.
 #[gpui::test]
 fn the_pointer_resting_under_the_loading_veil_lights_the_part_once_it_goes(cx: &mut TestAppContext) {
@@ -1929,9 +1929,7 @@ fn the_pointer_resting_under_the_loading_veil_lights_the_part_once_it_goes(cx: &
     pointer.frames(cx, &view);
     assert!(cx.update(|cx| view.read(cx).hover.is_none()), "nothing lights under the veil");
     loaded(cx, true);
-    for _ in 0..20 {
-        pointer.frames(cx, &view);
-    }
+    pointer.settle(cx, &view);
     assert!(cx.update(|cx| view.read(cx).hover.is_some()), "the part lights under the resting pointer once the veil went");
 }
 
