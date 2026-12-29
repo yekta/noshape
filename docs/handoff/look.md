@@ -1,24 +1,24 @@
-# look: handoff (2026-12-29, 02:55 UTC)
+# look: handoff (2026-12-29, 04:25 UTC)
 
 The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch` (S below). Thread 79032dce. The new look shows only with `NOSHAPE_THEME=light|dark`.
 
 ## In flight
-1. **Error badge and mate tip (0.4.123):** `453f5d6940` in worktree look-edges, icon reviewer said ship, queued on vibe2 as `ed35aecb`. When landed: lead gets the sha and `S/pg/badge41b.png`; remove the worktree and
-   its copies (ymini2, spark `~/agents/look-edges`). The icons of 0.4.122 are on main as `c7728466`.
-2. **Mesh, gated commit `1ee1df153d`** (worktree look-mesh-gate, branches `agent/look-thin` = `agent/look-mesh2`; keep). Unit look-gate7: waits for bool's P57 gate and infento run, then `dock.finished`, then
+1. **Shipped in 0.4.122:** the icons (`c7728466`), the error badge and mate tip (`20b312ee`, picture `S/pg/badge41b.png`). Worktree look-edges and its copies are gone.
+2. **Mesh, gated commit `1ee1df153d`** (worktree look-mesh-gate, branches `agent/look-thin` = `agent/look-mesh2`; keep). Unit look-gate8: waits for bool's P57 gate and infento run, then `dock.finished`, then
    `tools/bool/gate.sh 1ee1df153d --host vibe2` -> `S/gate2.finished` -> look-fin -> `S/fin.finished`, `S/ordloc/{ar-final,lt-main,lt-final}.out`. Must stop when vibe2 has less than 8 GB free or bool needs the slot.
    PASS: `python3 S/tickland.py S/ordloc/ar-final.out <out>` as a docs commit on top, land once, sha to the lead and psui. Tickets MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH.
    Release note: "large trimmed faces and narrow fillet ends no longer show black, missing or collapsed" (no promise of "no gaps"). Then remove look-mesh-gate-gate (here and vibe2), vibe2 `~/agents/look-mesh`.
    Bar: no body 20 % and 0.1 s slower than main, all 873 within 10 %, no more open sides, every face within its area error. Never loosen the "boundary node off the surface" check.
-3. **Thin rounds (MESH-THIN-TORUS-COARSE), not in that landing:** its own commit on `1ee1df153d`, branch `agent/look-rounds` (checked out in look-mesh-gate; `.y/` there is never committed). Kernel only (`cut_strays` in
-   `mesh_repair.rs`, `mesh.rs`, test `a_thin_rounds_export_keeps_to_its_tolerance`). On my own parts every setting holds within 0.2 %. 163 public bodies, without and with it (ymini): coarse 907 -> 955 ms, fine 1662 -> 1736,
-   0.006 mm 2768 -> 3394 (triangles +20 %: they were too far off before); no more open sides. 118 kernel tests, clippy 0, the test fails with the cut taken out. Missing: the dock itself (unit look-dock, vibe2 after bool's
-   infento run -> `S/dock.finished`). Then error + triangles + time next to main's in the ticket; close it only if 0.006 holds on the dock; land after the gated commit. If 0.03 needs many more triangles: numbers to the lead.
+3. **Thin rounds (MESH-THIN-TORUS-COARSE), lands with 2, never 2 alone** (2 alone fails an export when its second mesh fails or takes over 60 s): branch `agent/look-rounds`, `1f7c1c7273` + `d8eaad4f93` on
+   `1ee1df153d` (checked out in look-mesh-gate; `.y/` there is never committed). Kernel only: `cut_strays`, `Round`, `areas_off`, `redo_faces` in `mesh_repair.rs`, `tessellate_export` in `mesh.rs`. 118 kernel tests, 2 inline
+   ones, clippy 0; `a_thin_rounds_export_keeps_to_its_tolerance` holds down to 0.002 mm and fails with the cut taken out. 163 public bodies on ymini without -> with the cut: coarse 1282 -> 1331 ms, fine 1960 -> 2070,
+   0.006 mm 3079 -> 3836 (triangles +12 %), no more open sides. For 0.4.123: parked until the lead says the 0.4.122 cut is made.
+   Missing: the dock, main and mine in turns (display mesh, exports, time, memory; both built on the OCCT installed 04:13): unit look-cmp (`S/cmp-run.sh`, `.y/cmp.sh`, `.y/zz_turn.rs`) waits for bool's check
+   and qa's check of psui's arrows on vibe2 -> `S/cmp.finished`, and `S/dock.finished`, which starts look-gate8's gate. 20 % and 0.1 s slower, or gigabytes more memory, holds the change. Then the numbers go in the ticket.
    The dock is private: vibe2 or here only; the repo's test uses my own part.
-4. **Look stack:** clone `S/next`, detached `3503bcdc09` on main `f3644210ed` (57 commits in one). Theme, render and scene tests pass. Unit look-stack step c (ymini2: THEMES.md, UI tests, clippy) -> `S/stack-c.finished`;
-   copy `docs/THEMES.md` back from ymini2 `~/noshape-host/agents/next/src/docs/`. Unit look-stackpics (spark) -> `S/win/stk/p8x2/{light,dark}/<scene>/NN.png`, `S/stackpics.finished`. Each at 200 % in both themes, also the open
+4. **Look stack:** clone `S/next`, detached `fcbf5c40f2` on main `8dbb71cf62` (tag look-stack-old: `3503bcdc09`, which the pictures show). Theme, render and scene tests pass. UI tests and clippy pass on the old base, the style guard on the new. Unit look-stackpics (spark) -> `S/win/stk/p8x2/{light,dark}/<scene>/NN.png`, `S/stackpics.finished`. Each at 200 % in both themes, also the open
    Measure over the three small buttons lower right; then the icon reviewer, rebase, land. Message `S/msg.txt`, ticket text `S/ticket-sketch-ink.md`. Then tell design that dark is good (they hold back dark
-   pictures with a picked part). The clone's origin is the local one: `git fetch /root/projects/noshape-wt/look-edges refs/remotes/origin/main:refs/look/main`.
+   pictures with a picked part). The clone's origin is the local one: `git fetch /root/projects/noshape-wt/look-mesh-gate refs/remotes/origin/main:refs/look/main`.
 
 ## Next
 - `cost.sh` (400 round bosses, a Remove's dialog open, orbit and meshing) again with the stack's app; `whole.sh` before New becomes the default.
@@ -47,9 +47,9 @@ The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch`
 - Style guard: `bash S/guard-any.sh x 14 <folder>`. Syntax: `rustfmt --edition 2024 --check --config-path /dev/null <file> 2>&1 | grep "^error"` (always after a rebase).
 - Land: unit running `bash S/landv.sh <worktree name>` -> `S/land-<name>.log`; requeue from the same worktree name. The queue's truth: vibe2 `~/land/daemon.log`, `pending`, `run/*/check.log`.
 - Units: `systemd-run -q --unit=… -E HOME=/root -E PATH="$PATH" /usr/bin/bash <script>`. rb.sh copies the code when it starts; `touch -c` edited files. Never edit a script a unit reads.
-- Pictures: `S/stackpics.sh`; scenes `S/v3/sc/*.json`; sheets `sheet.sh`, `crop.sh`. Corpus run: `S/export-run.sh`, totals `python3 S/extot.py <log>`. Dock: `S/dock-run.sh`.
+- Pictures: `S/stackpics.sh`; scenes `S/v3/sc/*.json`; sheets `sheet.sh`, `crop.sh`. Corpus run: `S/export-run.sh`, totals `python3 S/extot.py <log>`. Dock: `S/cmp-run.sh`.
 - vibe2's mesher kit: `~/agents/look-keep/mk`, sources `S/mk`, `vq.sh build <name>`.
 
 ## To delete when done (after a look inside)
-vibe2 `~/agents/look-keep` (`mk`, `three`, `dock`), `~/agents/{look-mesh,look-sketch}`, `~/tmp/look*`; spark `~/tmp/look`, `~/agents/{look-dead,look-sketch,look-edges}`; ymini and ymini2 `~/noshape-host/look-corpus`, ymini2
+vibe2 `~/agents/look-keep` (`mk`, `three`, `dock`), `~/agents/{look-mesh,look-sketch}`, `~/tmp/look*`; spark `~/tmp/look`, `~/agents/{look-dead,look-sketch}`; ymini and ymini2 `~/noshape-host/look-corpus`, ymini2
 `~/noshape-host/look-dots`; here in S: `dock/priv`, `gog`, `three`, `ordloc`, `corpus-mac`, `dots/raw`, `pg/gog1.png`, `gogck.out`, `next`, `wgslck`, `band`; old look-* branches.
