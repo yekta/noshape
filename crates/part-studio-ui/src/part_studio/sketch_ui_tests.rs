@@ -20307,6 +20307,32 @@ fn an_edge_on_plane_is_alone_on_its_trace(cx: &mut TestAppContext) {
     assert!(!alone(cx, "Front", 0.0), "Front's trace is the horizontal through the origin");
 }
 
+/// Live2 hm1223-feel-hook s234-s240, both takes: an arc drawn on from a line's end, the Dimension tool on the arc, then on
+/// the joint: the line's end, drawn first, also where the GPU's tie gave the arc's own end (which takes no dimension).
+#[gpui::test]
+fn at_a_joint_the_first_drawn_point_is_hovered_whichever_the_gpu_gives(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (window, view) = sketch_with(cx, "joint-hover", Tool::Dimension);
+    let (corner, own) = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| {
+        let line = d.sketch.add_line(mm(30.0, -10.0), mm(5.0, -10.0));
+        let arc = d.sketch.add_arc(mm(5.0, 0.0), mm(5.0, 10.0), mm(5.0, -10.0));
+        let (corner, own) = (d.sketch.endpoints(line).unwrap().1, d.sketch.endpoints(arc).unwrap().1);
+        d.sketch.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: corner, b: own }).unwrap();
+        (corner, own)
+    }).unwrap()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    draw(cx, window);
+    let p = on_screen(cx, &view, mm(5.0, -10.0));
+    let got = cx.update(|cx| view.update(cx, |v, cx| {
+        v.viewport.update(cx, |vp, _| vp.place_pointer(p));
+        let feature = v.sketch.as_ref().unwrap().feature;
+        let ids = [corner, own].map(|e| v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: feature, entity: e.0 }).first().copied());
+        assert!(ids[0].is_some() && ids[1].is_some() && ids[0] != ids[1], "both points can be picked: {ids:?}");
+        (ids[0], ids.map(|gpu| v.sketch_hover_pick(gpu, cx)))
+    }));
+    assert_eq!(got.1, [got.0; 2], "the line's end, whichever the GPU gives");
+}
+
 /// Live2 hm1223-splend, hm1223-fixpick (sketch-hover-over-d s73): a spline's end Fixed gives way to its free handle tip in
 /// reach, for a Dimension click and in Select; free, the nearer of the two.
 #[gpui::test]

@@ -1832,7 +1832,12 @@ impl PartStudioView {
         // A point in its reach beats the line the GPU picked (live2 11-17 hover-p0: 8 px off a corner, the corner).
         let near = self.sketch_reach_pick(p, cx);
         if self.in_sketch_reach(e, p, cx) {
-            let point = near.filter(|q| *q != e && self.sketch_data(cx).is_some_and(|d| d.sketch.point(*q).is_some() && d.sketch.point(e).is_none()));
+            // (And of points joined at one place the reach's, not the one the GPU's tie gave: live2 hm1223-feel-hook s237, a
+            // line's end under the end of the arc drawn on from it.)
+            let same_place = ed.world_per_px * 1e-3;
+            let point = near.filter(|q| *q != e).filter(|q| self.sketch_data(cx).is_some_and(|d| {
+                d.sketch.point(*q).is_some_and(|at| d.sketch.point(e).is_none_or(|o| o.distance(at) <= same_place))
+            }));
             // So does a text's box line over a curve the GPU picked (live2 tx161-majority-1211: tx161-horizontal-mixed s42
             // picks JFB, the frame's bottom, under a line along it).
             // (Found by reach, not by which of the two coincident lines the GPU or a distance tie gives.)
