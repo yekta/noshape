@@ -718,3 +718,64 @@ fn a_free_steps_sides_move_as_in_live() {
         }
     }
 }
+
+/// live2 hm1228-sk-ofssjoin: an edit leaves the free ends and the joint at their angles, on the sources and the copies.
+#[test]
+fn the_free_ends_of_an_s_stay_at_their_angles() {
+    let mut wrong = Vec::new();
+    for (pinned, first, last) in [(false, 90.0, -90.0), (true, 90.0, -90.0), (false, 100.0, -70.0), (true, 100.0, -70.0)] {
+        for made_at in [8.0, -8.0, 2.0, -2.0, 5.0, -5.0] {
+            let mut sk = Sketch::new();
+            let mut arc = |c: DVec2, degrees: [f64; 2]| {
+                let ends = degrees.map(|d: f64| c + DVec2::from_angle(d.to_radians()) * 20.0 * MM);
+                let (c, from, to) = (sk.add_point(c), sk.add_point(ends[0]), sk.add_point(ends[1]));
+                (sk.add_arc_between(c, from, to).unwrap(), c, to)
+            };
+            let (a, centre, a_end) = arc(at((0.0, 0.0)), [first, 180.0]);
+            let (b, _, b_end) = arc(at((-40.0, 0.0)), [last, 0.0]);
+            sk.add_constraint(ConstraintKind::Coincident { a: a_end, b: b_end }).unwrap();
+            if pinned {
+                sk.add_constraint(ConstraintKind::Fix { entity: centre }).unwrap();
+            }
+            let made = sk.offset(&[a, b], made_at * MM).unwrap();
+            let dim = distance_of(&sk, &made);
+            for d in [made_at.abs(), 4.8, 8.0, 12.8, 1.2, made_at.abs()] {
+                let solved = retype(&mut sk, dim, d);
+                let arcs: Vec<[f64; 3]> = [a, b].iter().chain(&made.created).filter_map(|id| match sk.curve(*id) {
+                    Some(Curve2::Arc { radius, start_angle, end_angle, .. }) => Some([radius / MM, start_angle.to_degrees(), end_angle.to_degrees()]),
+                    _ => None,
+                }).collect();
+                let kept = arcs.iter().zip([[first, 180.0], [last, 0.0], [first, 180.0], [last, 0.0]]).all(|(a, k)| (a[1] - k[0]).abs() < 1e-3 && (a[2] - k[1]).abs() < 1e-3);
+                let apart = arcs.len() == 4 && ((arcs[0][0] - arcs[2][0]).abs() - d).abs() < 1e-4 && ((arcs[1][0] - arcs[3][0]).abs() - d).abs() < 1e-4;
+                if !solved || !kept || !apart {
+                    wrong.push(format!("pinned {pinned}, {first}/{last}, made at {made_at}, {d}: {solved} {arcs:.4?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// Live (hm1228-sk-ofsnotchroom): the same notch made at 3 outside, where its walls have room, has eight copies at 8 too.
+#[test]
+fn a_notch_made_with_room_folds_past_it_as_in_live() {
+    let mut sk = Sketch::new();
+    let joints = [(20.135, 20.138), (80.098, 20.138), (80.098, 60.010), (54.135, 60.010), (54.135, 40.074), (46.098, 40.074), (46.098, 60.010), (20.135, 60.010)];
+    let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+    let made = sk.offset(&ids, -3.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let sources = |d: f64| [(20.135 + d, 20.138 + d), (80.098, 20.138 + d), (80.098, 60.010 - d), (54.135 + d, 60.010 - d), (54.135 + d, 40.074 - d), (46.098, 40.074 - d), (46.098, 60.010 - d), (20.135 + d, 60.010 - d)];
+    let copy = |d: f64| [(17.135, 17.138), (83.098 + d, 17.138), (83.098 + d, 63.010), (51.135, 63.010), (51.135, 43.074), (49.098 + d, 43.074), (49.098 + d, 63.010), (17.135, 63.010)];
+    for d in [3.0, 8.0, 3.0] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        assert_eq!(copies(&sk, &ids).len(), 8, "{d}");
+        for (q, want) in p.iter().zip(sources(d - 3.0)) {
+            let q = sk.point(*q).unwrap() / MM;
+            assert!(q.distance(DVec2::new(want.0, want.1)) < 2e-3, "{d}: {q} for {want:?}");
+        }
+        for q in copy(d - 3.0) {
+            assert!(ends_at(&sk, &ids, q), "{d}: no corner at {q:?}: {:?}", copies(&sk, &ids));
+        }
+    }
+}
