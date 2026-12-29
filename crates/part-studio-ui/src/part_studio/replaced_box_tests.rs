@@ -1,8 +1,9 @@
 //! A custom feature's arrow changes the value of the number box that has the keyboard: the box is made again with the
 //! new value, and the old box losing the keyboard writes nothing.
 
-use super::late_arrow_tests::wait_a_bit;
+use super::late_arrow::wait_a_bit;
 use super::*;
+use gpui_kit::App;
 use noshape_model::display::FeatureManipulator;
 
 const SLIDER: &str = r#"FeatureScript 3112;
