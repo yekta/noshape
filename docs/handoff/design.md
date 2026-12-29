@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 14:55 UTC)
+# design: current state (2026-12-29 15:48 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,28 +12,24 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 3. The 0.4.123 stack: LANDED as 7e1e1bc5 and e6a67c8e, tickets ticked, look and qa told
 
-## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), rebased on main e6a67c8e, tip af2f305199
-- Written: the lead's nine faults of 11:29, qa's five drawing dialogs, Weld symbol scrolls in a small window, the guide window and the command line
-  dialog in nine languages, one-line source tabs in "Select image" / "Insert image" / the lists with a Libraries tab (380 px, or the room left in a
-  small window), and the size test that also measures scrolled lists, what lies under the pointer and letters at their real width.
-- Clippy green at 14:31 (ymini2, all UI crates, ops, app). Size run d7: Part Studio 8/8; three faults (Hatch's field ends, a Callout chip's corner,
-  a ruler test's own expectation) fixed in the tip.
-- Run d8 at 14:46: ui, the ruler, app-core, drawing-ui and the app's tests all pass; one fault in assembly-ui ("Environment's image"), fixed in the
-  tip. Its rerun: ticket 468200, ~/tmp/design/asm-a6.log, asm6-a6.out ends "ASM-a6 exit N". Green: queue it with land.sh (lead's order: nothing
-  else goes into it). Classic unchanged: ~/tmp/one/cls-run-line.sh with fresh app-main and app-line.
-- The app from the landed commit, then `~/bin/slot bash ~/tmp/design/nib/pics33.sh` (scenes written; ends "PICS33-DONE", shots in shots33); to the
-  lead, checked at 200 % first: Drawing properties' Views tab dark, Routing curve, the pointer on the x, Weld symbol, Select image, Insert image,
-  Frame's "Select sketch" list and Callout, each light and dark, and one of these four in German (shots33/de-light).
-- Tick WELD-ALL-AROUND-OUTSIDE, HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP, GUIDE-WINDOW-ENGLISH,
-  CLI-DIALOG-ENGLISH. After that the speed audit New against Classic (/root/design-scratch/audlook.sh).
+## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), 4a41d7d0, in the land check since 15:00
+- Once landed, tick WELD-ALL-AROUND-OUTSIDE, HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP,
+  GUIDE-WINDOW-ENGLISH, CLI-DIALOG-ENGLISH; tell qa and look.
+- Classic compared pixel by pixel with main (about 250 recordings): cls33b.sh waits for spark's slot, results ~/tmp/one/cls-1-33.log and cls-2-33.log
+  (DIFF lines). List every difference with its ticket for the lead; one without a ticket is fixed in the third change.
 
-## 5. The third change: agent/design-third (worktree design-even), on the second one's tip
-- qa's six faults in dark and in the smallest window: HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT,
-  DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW; and the image lists of Reflection scroll in a low window. Each has a size test; Classic unchanged by `floating()`.
-- HISTORY-FILTER-ARROW-TAKES-FOCUS (a3fa0d7865): the arrow stands beside the frame that takes the keyboard (`os_ui::search_field_more`), with a test
-  in Classic and New. The cross in Insert's search field acts as Classic's: nothing to fix there.
-- To run: clippy first on ymini2 (/root/design-scratch/m2third.sh), then one ticket on spark, tests and clippy:
-  `~/bin/slot bash ~/tmp/design/nib/three1.sh src-b t1` (ends "THREE-t1 exit a b c"). It lands after the second change.
+## 5. The third change: agent/design-third (worktree design-even), dbe1e5c65a, on the second one's tip
+- HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
+  HISTORY-FILTER-ARROW-TAKES-FOCUS; Reflection's image lists scroll; library forms; own frame profile names; long switch names wrap; 33 texts per
+  language; the size test opens dialogs in a 560 px high window too. Guard passed; nothing compiled yet.
+- 1. Proof (waits on spark, ~/tmp/design/three0.out, ends "THREE0 done"): the size tests green with the fixes, red without them on Hatch, Insert DXF, Tabs.
+  Clippy waits on ymini2 (m2third.sh, ends "CLIPPY-EXIT N").
+- 2. Then the one ticket: `setsid nohup ~/bin/slot bash ~/tmp/design/nib/three1.sh src-b t1 > ~/tmp/design/three1.out` (ends "THREE-t1 exit a b c");
+  it regenerates docs/AGENT_API.md first: copy a changed file back and commit. Its number goes to the lead.
+- 3. Pictures: `~/tmp/design/nib/app34.sh src-b` builds the app and runs pics34.sh into shots34/{light,dark,de-light}. Checked at 200 % first, then the
+  whole set at once to the lead: Drawing properties, Routing curve, the pointer on the x, Weld symbol, Select image, Callout, Insert image, a
+  Libraries list, Hatch in dark, Insert DXF at 560 px.
+- 4. Land after the second change, tick the tickets. Then the speed audit New against Classic (/root/design-scratch/audlook.sh).
 
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
