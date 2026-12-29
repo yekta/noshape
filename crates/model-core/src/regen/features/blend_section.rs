@@ -1994,14 +1994,20 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
     // Faces that close the part have no stretch missing, whatever an edge's end is short of (motor-mount-jack's slot rims at
     // 1 mm, 0.42 mm short: right, where the mesh of the bore beside them is off by 1 % of its area).
-    let closed = |fine| {
-        let open = before.and_then(|b| k::props::closing_error(b, after, fine).ok());
+    let open = |fine| {
+        let open = before.and_then(|b| k::props::closing_error(b, after, fine).ok()).unwrap_or(f64::INFINITY);
         if debug {
-            eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, open by {:.6?} mm³ of {:.6} at {fine}", r * 1e3, gap * 1e3, open.map(|o| o * 1e9), least * 1e9);
+            eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, open by {:.6} mm³ of {:.6} at {fine}", r * 1e3, gap * 1e3, open * 1e9, least * 1e9);
         }
-        open.is_some_and(|open| open < 0.25 * least)
+        open
     };
-    if closed(1) {
+    let closes = 0.25 * least;
+    let quick = open(1);
+    if quick < closes {
+        return false;
+    }
+    let finer = open(2);
+    if finer < closes {
         return false;
     }
     // Of the faces at a loose corner alone: the others' meshes are off by more than a round takes (a part of a user's,
@@ -2023,8 +2029,9 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     if !beyond && r * r * gap < least {
         return false;
     }
-    // (Measured finer where the rough measure says open: it reads 5 mm³ on the jack's rims, the fine one 0.006.)
-    if closed(4) {
+    // (Measured finer where the rough measure says open: it reads 5 mm³ on the jack's rims, the finest 0.006. Its own error
+    // is gone at twice as fine, an open part's stays: the finest took 0.4 s of c2-loft-paths-guides' 0.5.)
+    if finer < 0.9 * quick && open(4) < closes {
         return false;
     }
     // Four times as rough a mesh is off by four times as much where the error is the mesh's own: none is left without it.
