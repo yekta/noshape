@@ -1,5 +1,5 @@
 use crate::{floating, layers, paint, t};
-use gpui_kit::{Animation, AnimationExt as _, Div, Hsla, IntoElement, ParentElement as _, PathBuilder, Pixels, Point, SharedString, Styled as _, Window, canvas, div, fill, point, px, size};
+use gpui_kit::{Animation, AnimationExt as _, Div, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, PathBuilder, Pixels, Point, SharedString, Styled as _, Window, canvas, div, fill, point, px, size};
 use noshape_theme::{ArcEnds, ProgressLook};
 use std::f32::consts::TAU;
 use std::time::Duration;
@@ -18,7 +18,7 @@ pub fn spinner_arcs(look: &ProgressLook, at: f32) -> [(f32, f32, Hsla); 2] {
 pub fn spinner(side: f32) -> impl IntoElement {
     let look = &t().progress;
     let radius = side * look.radius;
-    let width = (radius * look.stroke).max(1.5);
+    let width = line_width(look, side);
     let round = look.ends == ArcEnds::Round;
     div().size(px(side)).flex_none().with_animation(SharedString::from(format!("pending-spinner-{side}")), Animation::new(SPINNER_TURN).repeat(), move |d, at| {
         d.child(
@@ -62,15 +62,26 @@ fn paint_end(center: Point<Pixels>, width: f32, color: Hsla, window: &mut Window
     window.paint_quad(fill(bounds, color).corner_radii(px(width / 2.)));
 }
 
+/// How wide the ring of a [`spinner`] in a `side` px box is, its line included.
+fn ring_width(look: &ProgressLook, side: f32) -> f32 {
+    2. * side * look.radius + line_width(look, side)
+}
+
+fn line_width(look: &ProgressLook, side: f32) -> f32 {
+    (side * look.radius * look.stroke).max(1.5)
+}
+
 /// The spinner over the 3D view, on a ground of its own.
 pub fn view_spinner() -> Div {
     let look = &t().progress;
+    let side = (ring_width(look, look.view) + 2. * look.pill_room).round();
     div()
-        .size(px(look.pill_size))
+        .debug_selector(|| "view-spinner".into())
+        .size(px(side))
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(look.pill_radius))
+        .rounded(px(look.pill_radius.min(side / 2.)))
         .bg(paint(look.pill))
         .shadow(layers(&look.pill_shadow))
         .child(spinner(look.view))

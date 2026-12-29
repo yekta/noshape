@@ -47,6 +47,8 @@ mod section;
 mod pane;
 mod segmented;
 mod shell;
+#[cfg(test)]
+mod spinner_tests;
 mod split;
 mod shadows;
 mod start;
