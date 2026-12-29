@@ -4448,7 +4448,17 @@ impl Ctx<'_> {
                 return self.plane_cone(fp, fc);
             }
             if na.abs() < 1e-3 {
-                return Err(Decline("a plane nearly along a cylinder"));
+                // (Clear of the face over its heights: no section.)
+                let (lo, hi) = (self.faces[fc].lo, self.faces[fc].hi);
+                let (mid, half) = (0.5 * (lo + hi), 0.5 * (hi - lo));
+                let reach = half.dot(a.abs());
+                if (n.dot(o + a * (mid - o).dot(a)) - d).abs() > r + GREY * tol + na.abs() * reach {
+                    return Ok(());
+                }
+                // (An ellipse so long that OCCT's parameter tolerance (1e-9) is more than the face's.)
+                if r > 1e9 * tol * na.abs() {
+                    return Err(Decline("a plane nearly along a cylinder"));
+                }
             }
             // OCCT's ellipse (IntAna_QuadQuadGeo): its centre where the plane meets the axis, its normal the
             // plane surface's, its major axis (n × a) × n, its radii r / |n · a| and r.

@@ -5,7 +5,7 @@
 
 use glam::DVec3;
 use noshape_kernel as k;
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 use std::time::Instant;
 
 /// Cuts (or fuses) `tools` from `object` both ways; prints and compares.
@@ -4432,5 +4432,51 @@ fn a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads() {
         assert_eq!((r.shape.count(k::ShapeType::Face), r.shape.count(k::ShapeType::Edge)), (18, 43), "{threads} threads, backwards {backwards}");
         let v = r.shape.volume().unwrap();
         assert!((v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "{threads} threads: volume {v} against OCCT's {}", c.summary.volume);
+    }
+}
+
+/// A cylinder's wall crossed by a plane 0.5 to 0.06 mrad off its axis (OCCT took such Booleans, seconds each in a
+/// large part), and one a hair off its axis that passes it by.
+#[test]
+fn a_plane_nearly_along_a_cylinder_cuts_it() {
+    let _ = k::set_working_scale(1000.0);
+    let (r, h, off) = (0.005f64, 0.02f64, 0.002f64);
+    let block = k::make_box_corners(DVec3::new(0.0, -0.02, -0.01), DVec3::new(0.03, 0.02, 0.03)).unwrap();
+    let foot = k::make_box_corners(DVec3::new(-0.02, -0.02, -0.01), DVec3::new(0.0, 0.02, 0.005)).unwrap();
+    let step = k::fuse(&block, &foot).unwrap().shape;
+    let pin = |x: f64, t: f64| k::make_cylinder(&k::Plane::new(DVec3::new(x, 0.0, 0.0), DVec3::new(t.sin(), 0.0, t.cos()), DVec3::Y), r, h, TAU).unwrap();
+    let ours = |f: &dyn Fn() -> k::Result<k::OpResult>| {
+        k::set_rust_boolean_only(true);
+        let got = f();
+        let why = k::last_rust_decline();
+        k::set_rust_boolean_only(false);
+        got.unwrap_or_else(|e| panic!("{e}: {why}")).shape
+    };
+    let whole = PI * r * r * h;
+    for t in [5e-4f64, 1e-4, 6e-5] {
+        // The pin's part past the block's face x = 0, from its axis' distance to it at each height (Simpson).
+        let part = |z: f64| {
+            let d = (off + z * t.sin()) / t.cos();
+            r * r * (d / r).acos() - d * (r * r - d * d).sqrt()
+        };
+        let n = 200;
+        let out: f64 = (0..=n).map(|i| part(h * i as f64 / n as f64) * if i == 0 || i == n { 1.0 } else if i % 2 == 1 { 4.0 } else { 2.0 }).sum::<f64>() * h / (3 * n) as f64;
+        let p = pin(off, t);
+        for (what, got, want) in [
+            ("common", ours(&|| k::common(&block, &p)), whole - out),
+            ("cut", ours(&|| k::cut(&p, &block)), out),
+            ("fuse", ours(&|| k::fuse(&block, &p)), 0.03 * 0.04 * 0.04 + out),
+        ] {
+            assert!(got.is_valid(), "{what} at {t}");
+            let v = got.volume().unwrap();
+            // (The ellipse's ends on the pin's caps are off by the caps' tilt: far under the tolerance.)
+            assert!((v - want).abs() <= 1e-6 * whole, "{what} at {t}: {v} for {want}");
+        }
+        // Clear of the step's riser by a millimetre, through its foot, turned off the axes (their boxes overlap).
+        let turn = |s: &k::Shape| k::transform(s, &k::Transform::Rotate { origin: DVec3::ZERO, axis: DVec3::Y, angle: 0.7 }, true).unwrap().shape;
+        let (step, p) = (turn(&step), turn(&pin(-0.006, t)));
+        let v = ours(&|| k::cut(&step, &p)).volume().unwrap();
+        let want = 0.03 * 0.04 * 0.04 + 0.02 * 0.04 * 0.015 - whole * 0.25;
+        assert!((v - want).abs() <= 1e-4 * whole, "clear at {t}: {v} for {want}");
     }
 }
