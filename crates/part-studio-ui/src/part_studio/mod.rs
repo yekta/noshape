@@ -698,9 +698,11 @@ impl PartStudioView {
                 }
                 DocEvent::Reloaded => {
                     this.cancel_edit(window, cx);
+                    this.store_undone_changes(cx);
                     this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
                 }
+                DocEvent::ComingRedone => this.store_undone_changes(cx),
                 DocEvent::ConfigShown { tab, values } if *tab == this.tab => this.show_config(values.clone(), cx),
                 // Live: Workspace units ✓ keeps an open sketch or feature dialog;
                 // its unitless sketch dimensions keep their size like the stored

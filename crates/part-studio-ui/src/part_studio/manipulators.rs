@@ -199,6 +199,9 @@ pub struct LateChange {
     _task: Task<()>,
 }
 
+/// A late change that came in while its ✓ was undone, with the values it was computed from.
+pub type UndoneChange = (LateChange, ParamValues, Vec<(String, ParamValue)>);
+
 /// None of the values in `changes` differs between `a` and `b`.
 fn untouched(changes: &[(String, ParamValue)], a: &ParamValues, b: &ParamValues) -> bool {
     changes.iter().all(|(k, _)| a.get(k) == b.get(k))
@@ -1277,11 +1280,18 @@ impl PartStudioView {
         self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, _task: task });
     }
 
-    /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. Dropped when ✓ was undone,
-    /// the feature deleted or one of those values changed since.
+    /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. While ✓ is undone it waits
+    /// for Redo; dropped when the feature was deleted or one of those values changed since.
     fn store_late_change(&mut self, late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
         let session = &self.doc.read(cx).session;
-        if changes.is_empty() || !late.wanted.get() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() || late.top.is_some_and(|t| !session.holds_step(t)) {
+        if changes.is_empty() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() {
+            return;
+        }
+        if !late.wanted.get() || late.top.is_some_and(|t| session.holds_undone_step(t)) {
+            self.ui.undone_changes.push((late, params.clone(), changes.to_vec()));
+            return;
+        }
+        if late.top.is_some_and(|t| !session.holds_step(t)) {
             return;
         }
         let units = session.doc.settings.units;
@@ -1311,6 +1321,13 @@ impl PartStudioView {
         if e.dialog.read(cx).feature.id == late.feature {
             e.history.absorb = true;
             self.std_manip_changed(params, changes, cx);
+        }
+    }
+
+    /// After a Redo: the changes that waited for it are stored.
+    pub(super) fn store_undone_changes(&mut self, cx: &mut Context<Self>) {
+        for (late, params, changes) in std::mem::take(&mut self.ui.undone_changes) {
+            self.store_late_change(late, &params, &changes, cx);
         }
     }
 

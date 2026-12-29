@@ -189,7 +189,7 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
             continue;
         }
 
-        // Undone at once: nothing comes back, and the step before it stays, if there is one.
+        // Undone at once: nothing comes back, Redo brings the arrow's value, and the step before it stays, if there is one.
         for older in [false, true] {
             if older {
                 a.act(cx, |v, _, cx| {
@@ -211,11 +211,30 @@ fn every_arrow_is_kept(cx: &mut TestAppContext, scratch: &str, feature: &str, ar
             a.settle(cx);
             assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone at once");
             assert_eq!(a.undo_steps(cx), steps, "{feature}, arrow {i}: the step before it stays");
+            a.act(cx, |v, _, cx| v.doc.update(cx, |d, cx| d.redo(cx)));
+            a.has(cx, &changes).unwrap_or_else(|e| panic!("{feature}, arrow {i}, Redo after an Undo at once: {e}"));
+            a.settle(cx);
+            assert_eq!(a.undo_steps(cx), steps + 1, "{feature}, arrow {i}: one undo step again");
+            a.undo(cx, true);
+            assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone again");
+            assert_eq!(a.undo_steps(cx), steps, "{feature}, arrow {i}: undone again in one step");
             if older {
                 a.undo(cx, true);
                 assert_eq!(a.undo_steps(cx), steps - 1, "{feature}, arrow {i}: the next Undo takes the step before it");
             }
         }
+
+        // Undone and redone before the answer comes.
+        a.edit(cx);
+        a.act(cx, |v, w, cx| {
+            pull(v, i, w, cx);
+            v.accept_edit(false, w, cx);
+            v.doc.update(cx, |d, cx| { d.undo(cx); d.redo(cx) });
+        });
+        a.has(cx, &changes).unwrap_or_else(|e| panic!("{feature}, arrow {i}, Undo and Redo at once: {e}"));
+        a.settle(cx);
+        a.undo(cx, true);
+        assert_eq!(a.stored(cx).as_ref(), Some(&before), "{feature}, arrow {i}: undone after Undo and Redo at once");
 
         // Deleted at once: it stays deleted, and one Undo brings it back.
         a.edit(cx);

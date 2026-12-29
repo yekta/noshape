@@ -729,6 +729,11 @@ impl Session {
         self.undo.holds(step)
     }
 
+    /// The edit that produced `step` was undone, and Redo still brings it back.
+    pub fn holds_undone_step(&self, step: MicroversionId) -> bool {
+        self.undo.holds_undone(step)
+    }
+
     pub fn can_redo(&self) -> bool {
         match self.tab_scope() {
             Some(scope) => self.undo.can_redo_in(&self.store, &scope),

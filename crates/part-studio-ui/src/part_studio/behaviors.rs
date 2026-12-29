@@ -764,6 +764,8 @@ pub struct UiState {
     pub std_manip_task: Option<(EntityId, Task<()>)>,
     /// Features stored while their last arrow's change function still ran.
     pub(super) late_changes: Vec<super::manipulators::LateChange>,
+    /// Those whose change came in while their ✓ was undone: Redo stores it.
+    pub(super) undone_changes: Vec<super::manipulators::UndoneChange>,
     /// The Decal dialog's face and image when they last were both set
     /// (onDecalFeatureChange sizes the decal when they first are).
     pub decal_sized: Option<(noshape_model::reference::FeatureId, String)>,
@@ -1308,6 +1310,7 @@ impl UiState {
             std_manip_live: None,
             std_manip_task: None,
             late_changes: Vec::new(),
+            undone_changes: Vec::new(),
             preview_task: None,
             preview_cancel: Default::default(),
             scene_task: None,
