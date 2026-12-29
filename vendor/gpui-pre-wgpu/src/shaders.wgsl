@@ -974,25 +974,47 @@ struct ShadowVarying {
 
 @vertex
 fn vs_shadow(@builtin(vertex_index) vertex_id: u32, @builtin(instance_index) instance_id: u32) -> ShadowVarying {
-    let unit_vertex = vec2<f32>(f32(vertex_id & 1u), 0.5 * f32(vertex_id & 2u));
     var shadow = load_shadow(instance_id);
 
     var geometry: Bounds;
+    // NOSHAPE PATCH: a frame round what no pixel of a drop shadow can show in,
+    // the element's inside (drawn as a strip: outer, inner corner, in turns).
+    var hole_min: vec2<f32>;
+    var hole_max: vec2<f32>;
     if (shadow.inset != 0u) {
         geometry = shadow.element_bounds;
+        hole_min = geometry.origin;
+        hole_max = geometry.origin;
     } else {
         // Leave room for the gaussian tail outside the shadow rect.
         let margin = 3.0 * shadow.blur_radius;
         geometry = shadow.bounds;
         geometry.origin -= vec2<f32>(margin);
         geometry.size += 2.0 * vec2<f32>(margin);
+
+        let radii = shadow.element_corner_radii;
+        let radius = max(max(radii.top_left, radii.top_right), max(radii.bottom_left, radii.bottom_right));
+        // A corner's arc leaves its rect 0.293 of the radius deep.
+        let depth = vec2<f32>(0.3 * radius + 1.0);
+        let element_max = shadow.element_bounds.origin + shadow.element_bounds.size;
+        let middle = shadow.element_bounds.origin + shadow.element_bounds.size / 2.0;
+        let geometry_max = geometry.origin + geometry.size;
+        hole_min = clamp(min(shadow.element_bounds.origin + depth, middle), geometry.origin, geometry_max);
+        hole_max = clamp(max(element_max - depth, middle), geometry.origin, geometry_max);
     }
 
+    let corner = (vertex_id / 2u) % 4u;
+    let unit = vec2<f32>(f32(corner == 1u || corner == 2u), f32(corner >= 2u));
+    let position = select(
+        geometry.origin + unit * geometry.size,
+        mix(hole_min, hole_max, unit),
+        (vertex_id & 1u) == 1u);
+
     var out = ShadowVarying();
-    out.position = to_device_position(unit_vertex, geometry);
+    out.position = to_device_position_impl(position);
     out.color = hsla_to_rgba(shadow.color);
     out.shadow_id = instance_id;
-    out.clip_distances = distance_from_clip_rect(unit_vertex, geometry, shadow.content_mask);
+    out.clip_distances = distance_from_clip_rect_impl(position, shadow.content_mask);
     return out;
 }
 

@@ -20,6 +20,11 @@ const MAX_INSTANCE_BUFFER_SIZE: u64 = 256 * 1024 * 1024;
 
 const INSTANCE_TEXTURE_TEXEL_SIZE: u64 = 16;
 
+/// A quad's strip.
+const QUAD_VERTICES: Range<u32> = 0..4;
+/// NOSHAPE PATCH: the strip of the frame round a shadow's element (vs_shadow).
+const SHADOW_VERTICES: Range<u32> = 0..10;
+
 /// Shader variant for backends with storage buffer support: the shared shader
 /// logic plus the storage-buffer instance transport.
 const STORAGE_BUFFER_SHADERS: &str = concat!(
@@ -1571,12 +1576,14 @@ impl WgpuRendererCore {
                     PrimitiveBatch::Quads(range) => self.draw_instances(
                         &instance_bindings.quads,
                         &self.resources().pipelines.quads,
+                        QUAD_VERTICES,
                         instance_range(range),
                         &mut pass,
                     ),
                     PrimitiveBatch::Shadows(range) => self.draw_instances(
                         &instance_bindings.shadows,
                         &self.resources().pipelines.shadows,
+                        SHADOW_VERTICES,
                         instance_range(range),
                         &mut pass,
                     ),
@@ -1619,6 +1626,7 @@ impl WgpuRendererCore {
                     PrimitiveBatch::Underlines(range) => self.draw_instances(
                         &instance_bindings.underlines,
                         &self.resources().pipelines.underlines,
+                        QUAD_VERTICES,
                         instance_range(range),
                         &mut pass,
                     ),
@@ -1797,6 +1805,7 @@ impl WgpuRendererCore {
         &self,
         instances: &InstanceBinding,
         pipeline: &wgpu::RenderPipeline,
+        vertices: Range<u32>,
         range: Range<u32>,
         pass: &mut wgpu::RenderPass<'_>,
     ) {
@@ -1807,7 +1816,7 @@ impl WgpuRendererCore {
         pass.set_bind_group(0, &self.resources().globals_bind_group, &[]);
         pass.set_bind_group(1, &instances.bind_group, &[]);
         pass.draw(
-            0..4,
+            vertices,
             instances.first_instance + range.start..instances.first_instance + range.end,
         );
     }

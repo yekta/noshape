@@ -18,3 +18,8 @@ wgpu = { workspace = true, features = ["noop"] }
 # The benches shape text as the app does on Linux (bench.rs).
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
 gpui-pre-wgpu = { version = "=0.3.9", default-features = false }
+
+# The window's own drawing without a screen (tests/window_drawing.rs).
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+noshape-render.workspace = true
+gpui-pre-wgpu = { version = "=0.3.9", default-features = false, features = ["test-support"] }
