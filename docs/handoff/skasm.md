@@ -1,14 +1,14 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-29 19:11
+## State 12-29 19:35
 
-**1. Landed 12-29 17:50** (193fc937b6): agent/skasm-picks-land and 4440040cc7. SKETCH-EDGE-BEHIND-EDGE: vibe2 plays hm1224-edgecoin t1 with that build (unit skasm-ec, waits for vibe2's slot; /root/tmp/skasm/ec.txt, ends ECDONE): s206 as live closes the ticket.
+**1. Landed 12-29 17:50** (193fc937b6): agent/skasm-picks-land and 4440040cc7. SKETCH-EDGE-BEHIND-EDGE stays open: play hm1224-edgecoin t1 (s206) when the lead says the machines are quiet (vibe2's play was cancelled on the lead's word).
 
-**2. agent/skasm-level**, four fixes (lead: stop at these four), being queued (unit skasm-land, /root/tmp/skasm/land.txt): a level line whose end lies on a line keeps that end; a line level with a midpoint shifts with it; the take player starts a take without a camera from its first click; the translator takes the named one of two equal discs. Green on ymini2 19:04; ten welding runs the same, two models better, no recording worse. The fix for a plane picked in the dialog was dropped: its test passed without it (now PLAYER-PLANE-UNDO, P3). After landing: tick PARITY-DISC-IN-TWO-SKETCHES, the horizmove ticket and the player's.
+**2. agent/skasm-level**, four fixes (lead: stop at these four), queued 19:12 as 6a8a9f3f: a level line whose end lies on a line keeps that end; a line level with a midpoint shifts with it; the take player starts a take without a camera from its first click; the translator takes the named one of two equal discs. Green on ymini2 19:04; ten welding runs the same, two models better, no recording worse. The fix for a plane picked in the dialog was dropped: its test passed without it (now PLAYER-PLANE-UNDO, P3). After landing: tick PARITY-DISC-IN-TWO-SKETCHES, the horizmove ticket and the player's.
 
-**3. agent/skasm-arm** (worktree skasm-next, on the level stack): a dimension's click on a curve's own point (SKETCH-DIM-CURVE-OWN-POINT; hm1223-feel-hook now matches, no recording worse), and a click on a spline handle's lit tip (f8e2140de3). The second's test passed without the fix, so it isn't proven: the test now presses without a move first; run tip.tmp.sh on ymini. The same vibe2 run plays hm1218-armdrag2-e5: s31 with the tool "Construction" there means the fix isn't needed; then drop it and close SKETCH-SPLINE-HANDLE-BY-CLICK. After the level stack lands: rebase, tests again, queue.
+**3. agent/skasm-arm** (worktree skasm-next, on the old level stack): a dimension's click on a curve's own point (SKETCH-DIM-CURVE-OWN-POINT; hm1223-feel-hook now matches, no recording worse) and the take player's plane picked in the open Sketch dialog (922ec726ca, PLAYER-PLANE-UNDO; unit skasm-plane on ymini2, /root/tmp/skasm/plane.txt, ends PLANEDONE: judge the player's tests, the takes against cmp/arm.txt, and see that the new test fails without its change). DROP f8e2140de3 and its fixup 833df50831 (the spline handle's tip: the test passes without the fix), once skasm-plane and skasm-inf have copied the tree. After the level stack lands: rebase, psui tests and clippy again, queue.
 
-**4. Infento 1dc32b:** a new run on ymini is the last part of unit skasm-arm (/root/tmp/skasm/arm.txt, ends ARMDONE). Judge what is left, a ticket for each difference before code.
+**4. Infento 1dc32b:** unit skasm-inf on ymini (/root/tmp/skasm/inf.txt, ends INFDONE; it needs about 35 minutes). Judge what is left, a ticket for each difference before code.
 
 **5. agent/skasm-slotrule** (4b712605a3, the open slot path rule) lands alone, once live2's slotbreak1, 3 and 5 t2 agree with t1.
 
