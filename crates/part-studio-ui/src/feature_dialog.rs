@@ -96,6 +96,8 @@ struct CreateVar {
     description: Entity<InputState>,
     min: Entity<InputState>,
     max: Entity<InputState>,
+    /// Value's, Minimum's and Maximum's text as last taken over.
+    applied: [String; 3],
     /// The field's applied text when the popup opened: what Esc in the field returns to after the popup closes.
     before: Option<String>,
 }
@@ -2667,6 +2669,7 @@ impl FeatureDialog {
         let value_text = self.baselines.get(&path).filter(evaluates).or_else(|| self.valid_texts.get(&path).filter(evaluates)).cloned().unwrap_or(fallback);
         let bound = |n: &str| unit.map(|u| format!("{n} {u}")).unwrap_or_else(|| n.to_string());
         let (lo, hi) = (bound("0"), bound("100000"));
+        let applied = [value_text.clone(), lo.clone(), hi.clone()];
         let initial = name.clone();
         let name = cx.new(|cx| InputState::new(window, cx).default_value(name));
         let value = cx.new(|cx| InputState::new(window, cx).default_value(value_text));
@@ -2678,7 +2681,7 @@ impl FeatureDialog {
             s.select_all(window, cx);
         });
         let before = self.baselines.get(&path).cloned();
-        self.create_var = Some(CreateVar { path, initial, configuration: false, kind: k, config_kind: ck, name, value, description, min, max, before });
+        self.create_var = Some(CreateVar { path, initial, configuration: false, kind: k, config_kind: ck, name, value, description, min, max, applied, before });
     }
 
     /// The text a number field shows (`None`: not drawn yet).
@@ -2733,6 +2736,15 @@ impl FeatureDialog {
     /// Number | Any; Name, Value, Description.
     fn render_create_variable(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
+        // A field left with Tab or a click has its text taken over.
+        if let Some(c) = &mut self.create_var {
+            for (st, applied) in [&c.value, &c.min, &c.max].into_iter().zip(&mut c.applied) {
+                let st = st.read(cx);
+                if !st.focus_handle(cx).is_focused(window) && *applied != *st.value() {
+                    *applied = st.value().to_string();
+                }
+            }
+        }
         let Some(c) = &self.create_var else { return div().into_any_element() };
         let blue = noshape_ui::role::accent_fill();
         let tab = |id: SharedString, label: &'static str, on: bool, w: f32| {
@@ -2844,7 +2856,9 @@ impl FeatureDialog {
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| match e.keystroke.key.as_str() {
                 "enter" => {
                     cx.stop_propagation();
-                    this.commit_create_variable(window, cx);
+                    if !this.apply_create_variable_field(window, cx) {
+                        this.commit_create_variable(window, cx);
+                    }
                 }
                 "escape" => {
                     cx.stop_propagation();
@@ -2896,6 +2910,28 @@ impl FeatureDialog {
             self.flush_typed(cx);
         }
         cx.notify();
+    }
+
+    /// Enter in a quantity field with new text takes the value over, selected, and the popup stays; the next Enter creates
+    /// the variable (live hm1229-var-infield s107, s111).
+    fn apply_create_variable_field(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(c) = &mut self.create_var else { return false };
+        let Some(dim) = c.dim() else { return false };
+        let focused = [&c.value, &c.min, &c.max].into_iter().position(|st| st.read(cx).focus_handle(cx).is_focused(window));
+        let Some(i) = focused else { return false };
+        let st = [&c.value, &c.min, &c.max][i].clone();
+        let text = st.read(cx).value().to_string();
+        if c.applied[i] == text || noshape_units::evaluate_as(&text, dim, &self.units, &self.variables).is_err() {
+            return false;
+        }
+        let text = crate::quantity_field::commit_text(&text, dim, &self.units, &self.variables);
+        c.applied[i] = text.clone();
+        st.update(cx, |s, cx| {
+            s.set_value(text, window, cx);
+            s.select_all(window, cx);
+        });
+        cx.notify();
+        true
     }
 
     fn commit_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
