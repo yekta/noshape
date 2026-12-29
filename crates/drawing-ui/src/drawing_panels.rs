@@ -46,8 +46,10 @@ fn set_number(d: &mut noshape_model::drawing::Drawing, (si, id): (usize, u64), n
     }
 }
 
-/// Panel widths (Drawing properties: 369 px live).
-const PANEL_W: f32 = 370.;
+/// How wide a panel at the right is (Drawing properties: 369 px live); the new look's 32 px buttons need a little more.
+pub(crate) fn panel_w() -> f32 {
+    if noshape_ui::floating() { 384. } else { 370. }
+}
 
 impl DrawingEditor {
     fn toggle_right_panel(&mut self, panel: Option<RightPanel>, cx: &mut Context<Self>) {
@@ -72,7 +74,7 @@ impl DrawingEditor {
 
     /// How wide the open panel at the right is.
     pub(crate) fn right_panel_width(&self) -> f32 {
-        if self.drawing_props.open || self.right_panel.is_some() { PANEL_W } else { 0. }
+        if self.drawing_props.open || self.right_panel.is_some() { panel_w() } else { 0. }
     }
 
     pub fn render_panel_strip(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -109,7 +111,7 @@ impl DrawingEditor {
             // overlapping by 1 px.
             .top(relative(0.5))
             .mt(noshape_ui::spaced(-66.))
-            .right(px(if open { PANEL_W - 1. } else { -1. }))
+            .right(px(if open { panel_w() - 1. } else { -1. }))
             .map(|d| noshape_ui::edge_strip(d, 4, self.right_panel_width()))
             .id("dr-panel-strip")
             .occlude()
@@ -528,7 +530,7 @@ impl DrawingEditor {
                 .top_0()
                 .right_0()
                 .bottom_0()
-                .w(px(PANEL_W))
+                .w(px(panel_w()))
                 .bg(noshape_ui::role::surface_stripe())
                 .border_l_1()
                 .border_color(pal.border)
