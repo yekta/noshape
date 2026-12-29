@@ -186,10 +186,11 @@ pub fn tessellate_with(shape: &Shape, o: &MeshOptions) -> Result<Tessellation> {
 /// folded re-triangulated (a pole's pinched triangles dropped first), then a triangle wound against its neighbours turned.
 pub fn tessellate_closed(shape: &Shape, linear_deflection: f64, angular_deflection: f64) -> Result<Tessellation> {
     let mut t = tessellate_raw(shape, &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel: true, exact: false, min_size: 0.0 })?;
-    crate::mesh_repair::drop_pinched_triangles(&mut t);
-    crate::mesh_repair::drop_cancelling_pairs(&mut t);
-    crate::mesh_repair::repair_folded_faces(shape, &mut t);
-    crate::mesh_repair::orient_by_neighbours(&mut t);
+    let weld = crate::mesh_repair::weld(&t);
+    crate::mesh_repair::drop_pinched_triangles(&mut t, &weld);
+    crate::mesh_repair::drop_pairs_by(&mut t, &weld);
+    crate::mesh_repair::repair_folded_by(shape, &mut t, &weld);
+    crate::mesh_repair::orient_by(&mut t, &weld);
     Ok(t)
 }
 
@@ -201,18 +202,23 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
     let big = shape.transformed(&crate::Transform::Scale { center: glam::DVec3::ZERO, factor: UP })?;
     let mut t = tessellate_raw(&big, &MeshOptions { linear_deflection: linear_deflection * UP, angular_deflection, relative: false, parallel: true, exact: true, min_size: min_size * UP })?;
     // (`linear_deflection` is twice the chord tolerance asked for.)
-    let within = |shape: &Shape, t: &mut Tessellation, up: f64| crate::mesh_repair::cut_strays(shape, t, linear_deflection / 2.0 * up);
-    crate::mesh_repair::drop_pinched_triangles(&mut t);
+    // (Whether any was cut: the nodes are others then.)
+    let within = |shape: &Shape, t: &mut Tessellation, up: f64, these: Option<&[usize]>| crate::mesh_repair::cut_strays(shape, t, linear_deflection / 2.0 * up, these) > 0;
+    let mut weld = crate::mesh_repair::weld(&t);
+    crate::mesh_repair::drop_pinched_triangles(&mut t, &weld);
     // (Before the pairs: over a thin round's end a triangle lies on the next face's, and without both the end is flat.)
-    within(&big, &mut t, UP);
-    crate::mesh_repair::drop_cancelling_pairs(&mut t);
-    if crate::mesh_repair::repair_folded_faces(&big, &mut t) > 0 {
-        within(&big, &mut t, UP);
+    if within(&big, &mut t, UP, None) {
+        weld = crate::mesh_repair::weld(&t);
     }
-    crate::mesh_repair::orient_by_neighbours(&mut t);
+    crate::mesh_repair::drop_pairs_by(&mut t, &weld);
+    let folded = crate::mesh_repair::repair_folded_by(&big, &mut t, &weld);
+    if within(&big, &mut t, UP, Some(&folded)) {
+        weld = crate::mesh_repair::weld(&t);
+    }
+    crate::mesh_repair::orient_by(&mut t, &weld);
     // BRepMesh leaves a face it can't triangulate out, or part of it (a closed B-spline wall, a slit narrower than its
     // steps), or cuts a narrow one short (a fillet's end, a seventh of it): by the display's mesher then.
-    let open = crate::mesh_repair::open_sides(&t);
+    let open = crate::mesh_repair::open_sides_by(&t, &weld);
     let mut wrong = Vec::new();
     if open == 0 {
         // (Its own area may be what is off, trims that leave the surface: so the face meshed alone tells.)
@@ -225,9 +231,12 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
         wrong.retain(|face| differs(&t, face));
         // (A sliver's triangles folded over: again from its own nodes, the rest of the part as it is.)
         let these: Vec<usize> = wrong.iter().map(|(fi, _)| *fi).collect();
-        if crate::mesh_repair::redo_faces(&big, &mut t, &these) > 0 {
-            within(&big, &mut t, UP);
-            crate::mesh_repair::orient_by_neighbours(&mut t);
+        let redone = crate::mesh_repair::redo_faces(&big, &mut t, &these, &weld);
+        if !redone.is_empty() {
+            if within(&big, &mut t, UP, Some(&redone)) {
+                weld = crate::mesh_repair::weld(&t);
+            }
+            crate::mesh_repair::orient_by(&mut t, &weld);
             wrong.retain(|face| differs(&t, face));
         }
     }
@@ -235,7 +244,7 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
         let ours_open = crate::mesh_repair::open_sides(&ours);
         let short = || ours.rust_faces == ours.faces.len() && crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
         if ours_open < open || (ours_open == open && short()) {
-            within(shape, &mut ours, 1.0);
+            within(shape, &mut ours, 1.0, None);
             return Ok(ours);
         }
     }
