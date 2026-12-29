@@ -1516,6 +1516,37 @@ fn the_measure_panel_hangs_from_a_fixed_top(cx: &mut TestAppContext) {
     assert!((top - (crate::ui::toolbar_h() + super::MEASURE_TOP)).abs() < 0.5 && (right - super::MEASURE_RIGHT).abs() < 0.5, "top {top}, {right} from the right");
 }
 
+/// A window too low for the Measure panel's rows: it ends inside the window and the wheel brings its last row up.
+#[gpui::test]
+fn the_measure_panel_scrolls_in_a_low_window(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "measure-low", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = instance(v, "Part 1 <1>", cx);
+            let occ = v.result.occurrences.iter().find(|o| o.top() == id).unwrap();
+            v.ui.entity_sel = vec![(vec![id], occ.face_refs[0].clone())];
+            v.toggle_measure(cx);
+        })
+    });
+    draw(cx, window);
+    let bounds = |cx: &mut TestAppContext, name: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).unwrap_or_else(|| panic!("{name} drawn"));
+    let (panel, body) = (bounds(cx, "measure-panel"), bounds(cx, "measure-body"));
+    let low = f32::from(panel.bottom()) - 40.;
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(size(px(1200.), px(low)));
+    draw(cx, window);
+    let (shown, short, unit) = (bounds(cx, "measure-panel"), bounds(cx, "measure-body"), bounds(cx, "measure-angle-unit-value"));
+    assert_eq!(shown.top(), panel.top(), "hung from the same place");
+    assert!((f32::from(shown.bottom()) - low).abs() < 0.5, "it ends at {:?} in a window {low} high", shown.bottom());
+    let hidden = f32::from(body.size.height - short.size.height);
+    assert!((hidden - 40.).abs() < 0.5, "only the rows give way: {hidden}");
+    let wheel = gpui_kit::ScrollWheelEvent { position: short.center(), delta: gpui_kit::ScrollDelta::Pixels(gpui_kit::point(px(0.), px(-500.))), ..Default::default() };
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(wheel);
+    draw(cx, window);
+    let moved = f32::from(unit.top() - bounds(cx, "measure-angle-unit-value").top());
+    assert!((moved - hidden).abs() < 0.5, "scrolled to its last row: {moved} of {hidden}");
+}
+
 /// Live asm-replicate-pick-mated-pin (ASM-REPLICATE-MATED-PIN-ROW): the mated pin picked fills Instances and Mate to be
 /// matched, and the new Replicate's row stays red until a target scope is picked, as its title; ✓ adds it red.
 #[gpui::test]
@@ -8302,6 +8333,28 @@ fn the_assemblys_measure_lists_end_together_with_their_arrows(cx: &mut TestAppCo
         arrow.right()
     });
     assert!(ends.iter().all(|end| *end == ends[0]), "{ends:?}");
+}
+
+/// In the new look a long Measure ends with the bar it covers, above the tabs, and stands as far from the window's side.
+#[gpui::test]
+fn a_long_measure_of_the_assembly_covers_the_bar_and_ends_above_the_tabs(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_long_measure_of_the_assembly_covers_the_bar_and_ends_above_the_tabs", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-measure-long");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let whole = cx.debug_bounds("measure-panel").unwrap();
+    let low = size(px(1200.), whole.bottom() - px(20.));
+    cx.simulate_resize(low);
+    draw(&mut cx, window);
+    let panel = cx.debug_bounds("measure-panel").unwrap();
+    let shell = &noshape_ui::t().shell;
+    assert_eq!(panel.top(), whole.top(), "hung from the same place");
+    assert!((low.width - panel.right() - px(shell.side)).abs() < px(0.01), "{panel:?} beside the bar's end");
+    assert!((low.height - panel.bottom() - px(shell.tabs)).abs() < px(0.51), "{panel:?} in a window {:?} high", low.height);
 }
 
 /// The same of the dialogs that no tool opens, each in a window of its own.

@@ -5718,7 +5718,7 @@ impl AssemblyView {
         );
         // Hung from a fixed top 279 px into the graphics area, 13 px from its right, over the right strip; it grows
         // downward (live2 asm-dialogs-1119 q-meas-1 / q-meas-2: y 355 under a 76 px header, x 1686–1906 of 1919).
-        Some(div().absolute().top(px(MEASURE_TOP)).right(px(MEASURE_RIGHT)).child(panel).into_any_element())
+        Some(noshape_ui::measure_hung(div(), MEASURE_RIGHT).top(px(MEASURE_TOP)).child(panel).into_any_element())
     }
 
     /// Shift+X / Section view…: open the dialog (from the hovered face or the
