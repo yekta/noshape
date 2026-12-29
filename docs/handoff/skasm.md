@@ -1,36 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## NEWEST, 12-29 00:46 (read first; it wins over everything below)
+## NEWEST, 12-29 01:36 (read first; it wins over everything below)
 
-**Landed: bb92f17ada = 9ecc0d7bec on main** (a saved slot over arcs gets today's constraints on opening); it ships only with 0057 (671e5bd984, agent/skasm-trim: bool's gate, then the lead's word; no library installed before). The clip is private: this machine or vibe2, 4 GB, one at a time; programs in /root/tmp/skasm/clipq.
+**Landed: bb92f17ada = 9ecc0d7bec on main** (a saved slot over arcs gets today's constraints on opening); it ships only with 0057 (671e5bd984, agent/skasm-trim: bool's gate, then the lead's word; no library installed before).
 
-**1. The sketch bundle: READY, agent/skasm-land4, worktree skasm-next.** 41 commits, rebased without conflicts on 27109a7936; before the rebase on ymini2: sketch, scene, part-studio-ui (1533) pass, clippy clean (bundle.txt). live2's hm1228-sk-extcross t2 = t1 but for times and ids, so its last commit stays. **Queue only when the lead says 0.4.122 is cut.** No Offset commit in it. Backup before the rebase: agent/skasm-land4-bak.
+**1. The bundle for 0.4.123: agent/skasm-land5 (0201982c77), worktree skasm-next.** 44 commits on main b764055c3a: the 41 of the sketch bundle, the two slot tickets, the bead. One conflict (draft_undo in part-studio-ui's mod.rs: psui's end_sketch_solve first, then take_doc_step). The old bundle's tests were green before the rebase; the stacked one is checked by land5.tmp.sh on ymini2 (clippy, then sketch, scene, model-core, custom, model, kernel, part-studio-ui; /root/tmp/skasm/land5.txt, ends LAND5DONE). Green: tell the lead; **land.sh only when the lead says 0.4.122 is cut.** No Offset commit in it (core's 27789e6167, bb871baf65, b873faa672: never queue them).
 
-**2. The two slot tickets: agent/skasm-wide 8b9546c7fc (WIP, one commit on 27109a7936), worktree skasm-dev (a full checkout now).** Split into one commit per ticket before landing. Test script: slot.tmp.sh (1 minute on ymini2).
-- SLOT-WIDTH-FAR-ABOVE-SAVED: `walk_to_widths` (slot_drag.rs), `SolveOptions::widths`: a width that doesn't solve in one go is walked to in steps. Its test a_much_larger_width_is_taken_in_one_go passes (12 to 40 mm). To do: the test must fail without the call in solve_with; slotwide31.py 2 with a new CLI; how long a refused width takes now; live2's hm1229-sk-slotwide.
-- SLOT-SAVED-ASKEW-BY-A-NEW-RADIUS: cause found, wider than the ticket: v0.4.120 leaves the outer side 0.362 mm off instead of 0.4 (R 30 to 25), or 0.262 on the inner side's side (R 30 to 40); 29, 20 and 15 come out straight (`python3 /root/tmp/skasm/askewmake.py 25 40`; askew.py FILE dumps one). `straightened_slot` (sketch.rs) puts the sides back on a copy, path held, kept only if it solves and the path moved no further than the slot was off. Its test a_saved_slot_left_askew... still FAILS: the caps are right now, but line 87 counts 3 regions for 1. Not checked: likely the test's own path not being construction (saved_folded), which cuts the slot; set it construction there and run again. Then askewmake.py's files with a new CLI.
+**2. In it, new:**
+- SLOT-SAVED-ASKEW-BY-A-NEW-RADIUS 645b8a490a (`straightened_slot`, sketch.rs) and SLOT-WIDTH-FAR-ABOVE-SAVED a66c7fd3b8 (`walk_to_widths`, slot_drag.rs), also on agent/skasm-wide (worktree skasm-dev). qa's documents: fixed paths 17 of 17 (main 15), free ones 15 of 17 (main 9; the other two were wrecked by v0.4.120). Judge a path by the FILE's own path, not by v0.4.120's view (up to 0.4 mm off): /root/tmp/skasm/slotd/slotdocs.py.
+- SWEEP-BEAD-AS-WIDE-AS-SLOT fb40332a2b (agent/skasm-bead, worktree skasm-perp): a sweep that only touches itself keeps OCCT's plain sweep; a sweep in pieces that misses one is an error; the collapsed edge of a horn torus is added after a Boolean. kernel 799, model 925, custom 20, model-core 173 pass.
 
-**3. SWEEP-BEAD-AS-WIDE-AS-SLOT: agent/skasm-bead e26620eb92 (WIP), worktree skasm-perp.** Results (beadk4.txt, beadv.txt; ymini2):
-- Not about "exactly as wide" alone: it is hit or miss by the path's angle. `op_sweep_through_itself` fuses pieces that only touch, and that fuse fails: "the pieces don't make one body" or "the body misses a piece". 1.2 mm builds at 159, 165, 150, 120 deg, not at 158.95, 158.9, 157; 0.8 at 158.95, 150, 120 (165 only from one start), not at 159, 158.9, 157; 1.6 never. The app's engine (bead12.py, beadang-*.py with cli-slot) mostly agrees, not everywhere (0.8 at 159 and 157 fail, 158.95 builds).
-- **Worse, look first:** 1.6 at 158.95 and 159 (from start 0) returns "valid", 4 faces, 126.27 mm3, half a sweep; joined 1825.88 for 1933.89 and invalid. The checks after the fuse let it through. Not seen in the app; check whether it can get there.
-- Where it builds, the joined volume is what adding by hand gives, to 4 decimals (slot + outer half of the bead: 1404.1866 at 1.2/159). Mesh volume NOT measured yet.
-- OCCT's plain sweep (RightCorner) at 1.2 and at a straight 4: valid, right volume, joined to the wall right too (1404.1866, 276.9658, 1289.4583), only counted as running into itself. The same 1 um thinner doesn't count so at 1.2 (nor straight 4). At 1.15 (a real overlap) the thinner one still does, and there the plain one joined LOSES the straight bead (240.387 for 265.954), so it must stay refused. Idea to test: accept the plain sweep when the 1 um thinner one doesn't run into itself.
-- My 4 mm two-arc case is no slot (the outline runs into itself, 3.48 mm gap), so "4 on 4" in the ticket is wrong.
-- Next: that idea over beadv's sizes and angles, mesh volume beside each, then the fix; live2's hm1228-sweep-beadslot (the lead: fix once live2 says what Onshape gives). Correct the ticket.
+**3. Slow test sweep_4_8_matches_onshape is red** at Sw2 (a dia. 10 disc round an R4 bend): ours builds 6775.957 mm3, by hand the same, live refuses. base48.txt says whether a tree without the bead is red too; then only its expectation changes (DECISIONS 12-28: we build it).
 
-**4. Nightly drag test: agent/skasm-dragtime** (one commit on 242274ab46): the solving thread's processor time in a one-thread pool, limits x 4 unoptimised. The test, not the drag, as far as measured: optimised on the Mac 88 ms median, 115 worst for the 92-link chain, limit 300. "Before" never compiled (622d109fec's solver.rs lacks TANGENT_LIES and three fields the newer eval.rs uses): build that whole commit, not one file. To do: Cargo.lock from the Mac (libc), x 4 checked on vibe2, land.
+**4. live2 has said:**
+- slotwide2 t1: live takes 9.5 and 20 mm in one go, with the 1.2 distance on too. slotpin2 t1: a level 2.4 between the two corners is accepted; live slides the free end alone while that is enough and changes R only when it isn't. Not compared with ours yet.
+- slotpick5 t1 = t2: the upper arc picked first: the lower one moves, its inner side stays; the lower first: nothing moves (SKETCH-SLOT-FREE-PATH-MOVES; check a rule against the S and C of slotfree2 before coding).
+- Closed path: slotclosedw2 t1: a free stadium's path moves in live too, by half the change, the lower line's outer side stays (radius grows to match); slotclosedw3: a sized one stays. So SKETCH-SLOT-CLOSED-PATH-MOVES may be live's way; live2's answer to qa's SLOT-CLOSED-PATH-STAYS decides. agent/skasm-closed 7be5d4889f (sized closed paths stay, a free circle grows) was never compiled.
+- Owed: hm1228-sweep-beadslot (1.1 and 1.3; 1.2 in t2; t1's slot was 20 mm wide), then into the bead ticket whether live builds it.
 
-**5. Free path (SKETCH-SLOT-FREE-PATH-MOVES):** slotpick3 t1 as slotpick2: picked second, only the lower (larger) arc moves. slotpick5 (radii swapped) decides lower or larger; no rule before it.
+**5. Nightly drag test: agent/skasm-dragtime db263bb08d**: processor time of the solving thread, limits x 4 unoptimised; the test, not the drag. To do: Cargo.lock from the Mac (libc; run its test once more), x 4 checked, land.
 
-**6. Runs going:** none on ymini2. spark ticket 611218 (qa's 44 recordings, still waiting at 00:22; ~/agents/skasm/slotui/recs2.out, FIRST DONE then RECSEND; look, no waiter); 184662 (set aside by the lead). Units skasm-br3, -br4, -br6 and -tick wait for spark tickets too.
+**6. spark** ticket 611218 (qa's 44 recordings, ~/agents/skasm/slotui/recs2.out, FIRST DONE then RECSEND; look, no waiter); 184662 (set aside by the lead). Units skasm-br3, -br4, -br6 and -tick wait for spark tickets too.
 
-**Closed stadium (SKETCH-SLOT-CLOSED-PATH-MOVES):** after 2, once live2 has its answer for qa's question; agent/skasm-closed (7be5d4889f, never compiled). The drag test's Cargo.lock (4.) is gone from the Mac: run its test once more and fetch it.
+**7. On landing:** one line to qa (slots saved askew move their sides on opening on purpose; judge paths by the file); tick the tickets.
 
-**live2 owes:** slotpick5 (first), hm1229-sk-slotwide, hm1228-sweep-beadslot.
-
-**7. Offset:** core's three commits (27789e6167, bb871baf65, b873faa672); don't queue them.
-
-**8. Clean up when done (exact names, look first):** vibe2 is done but for ~/agents/skasm-pr/{clip700 (private), p57, slotui}, after 0057 has landed; ~/agents/skasm-occt57 and p57/BOPDS_DS.cxx.o are used by bool's tmp/bool/p57/build.sh. Here: /root/tmp/skasm/{clipq, wide, vg, slotmove, p57/vg}, /root/keep/skasm-clip. ymini2 …/skasm-perp/dragtime-*.bin, …/skasm-next/p57out. spark ~/agents/skasm/{slotui,recs}.
+**8. Clean up when done (exact names, look first):** vibe2 ~/agents/skasm-pr/{clip700 (private), p57, slotui} after 0057 has landed; ~/agents/skasm-occt57 and p57/BOPDS_DS.cxx.o are used by bool's tmp/bool/p57/build.sh. Here /root/tmp/skasm (1.3 GB; clipq/cli-slot goes when no comparison needs it), /root/keep/skasm-clip. ymini2 skasm-perp/dragtime-*.bin, skasm-next/p57out, skasm-keep/slotd. spark ~/agents/skasm/{slotui,recs}. Branches agent/skasm-land4 and -land4-bak after land5 has landed. The clip is private: this machine or vibe2, 4 GB, one at a time.
 
 **After these:** pr.sh (s175, s185); SKETCH-PROFILE-FREE-ARC-PULL; SKETCH-POINT-PLUMB-WITH-CORNER after live2's plumbcorner5; agent/skasm-second (0765763820); 1a8fa4244f into a landing; tick SECOND-LENGTH-AFTER-ENTER, MIDDLE-BACK-EDGE, EDGE-BEHIND-EDGE from whole4-run.txt; Infento 1dc32b alone.
 
