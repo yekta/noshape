@@ -1,36 +1,34 @@
-# design: current state (2026-12-29 12:03 UTC)
+# design: current state (2026-12-29 13:04 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 1. Landed 29 Dec: the 44 px toolbar set, look pick, text inset, Measure over the small buttons (3f02304313), the scratch-file guard (b4eec71682)
-- Panels: `cover`, `unless_covered` in crates/ui/src/cover.rs; `hung` in hung.rs. qa still plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED.
+- Panels: `cover`, `unless_covered` in crates/ui/src/cover.rs; `hung` in hung.rs. LOOK-PICK-NOT-RECORDED is checked and ticked by qa.
 - Guard: git ignores *.tmp.*; land.sh refuses a change with a commit that adds a *.tmp.* file or a new file at the repo's root unless named in LAND_NEW_FILES.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
 
 ## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b; goes out in 0.4.123 (0.4.122 was cut before it)
 
-## 3. The 0.4.123 stack: APPROVED by the lead 11:29, no more pictures needed. Nothing queued yet: waits only for clippy on its tip
-- In this order, one branch after the other, from worktree design-noclassic (`LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`):
-  agent/design-names, design-small, design-help, design-tall, design-helpcards, design-sketchvals, design-i18nprune (tip ae402c7654).
-  (agent/design-mass is stale. The one new file is crates/app/tests/i18n_in_use.rs.)
-- Green: UI crates' libs, the app's `--test all`, style guard, size test with its proof. Clippy waits in ymini2's queue: /tmp/design-clip.txt,
-  "CLIPPY-EXIT 0"; a new session has to start it again.
+## 3. The 0.4.123 stack: QUEUED on vibe2 29 Dec 13:02, from worktree design-noclassic
+- Two jobs: 8639cafbc8 (agent/design-names … design-sketchvals, 25 commits) and 7793d0d991 on it (agent/design-i18nprune).
+- Clippy ran on ymini2 before the rebase: green but for one line in crates/app/tests/i18n_in_use.rs, fixed (clippy-driver on that file alone is clean).
+- Queue a fix from the same worktree. LAND_BIG_DELETE=1, `--no-precheck` (lead 12:42).
 - After landing: tick SWITCH-NAMES-CUT, PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END, PS-MEASURE-CUTS-STRIP, DEAD-HELP,
   LONG-HELP-OUR-OWN-WORDS, SKETCH-VALUES-8-NOT-12, I18N-TABLES-UNUSED-ONSHAPE-TEXTS, DRW-PROPS-LOCK-INSET (one/tick.py). Tell look that design-tall
   landed, and that the number fields in the analysis panels, the section's value box and Reflection's Environment row changed.
 
 ## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), on the stack's tip
-- All nine faults of the lead's 11:29 list are written: dark previews, room at a scrolled list's end, field ends, the preview pair, an error box's fields,
-  gaps and lit rows, the small x; also Reflection's Environment, the guide window and the command line dialog in nine languages.
-  The last commit db45e5bb26 is NOT compiled yet: names keep 8 px under the field before them (Interference, Create selection, an exploded view's step,
-  Insert's configuration), Import's header, and a size test that also measures scrolled lists and what lies under the pointer.
-- On spark, detached: the app's build (~/tmp/design/nine-bapp.log, end mark "NINE-BAPP exit" in nine-b.out), then chainc.sh (chainc.out):
-  "NINE-c exit" all UI crates' size tests on agents/design-next/src-b, "NINE-a2 exit" the proof (src-a: today's version must fail for scrolled ends,
-  field ends and the lit row). Sync to src-b only with `rsync -rlpcR` (never -a: old times give a stale build).
-- Still to read there: Mass properties (lines 282, 286, 320), Configurations (880), the drawing's tool at 536, frameTrim with items, Start's Details.
-- Then: app tests, clippy on ymini2, Classic unchanged (~/tmp/one/cls-run-line.sh), the app from the tip, `~/bin/slot bash ~/tmp/design/nib/pics32.sh`.
-  Pictures to the lead: Drawing properties' Views tab in dark, Routing curve light and dark, the pointer on the x. Then land.
+- Tip c04eff026f, rebased onto 7793d0d991. Holds the lead's nine faults, qa's five drawing dialogs (WELD-ALL-AROUND-OUTSIDE,
+  HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP), Add point's gap, Import variables' rows,
+  and a size test that also finds what lies over its neighbour or beyond its card. Reword the WIP commit before landing.
+- Nothing after c7ccf717bb is compiled yet. Clippy waits on ymini2: /tmp/design-clip2.txt, "CLIPPY-EXIT".
+- Size tests on spark, detached: ~/tmp/design/two.out "TWO-DONE" (a4: src-a with the old weld, hole table, section and drawprops files must fail),
+  then three.out "THREE-DONE" (b2: everything, with DUMP lines; log nine-b2.log). To read there: Mass properties (lines 282, 286, 320),
+  the drawing's tool at 536.
+- Then: the app from the tip (~/tmp/design/nib/appde.sh), `~/bin/slot bash ~/tmp/design/nib/pics33.sh`, look at 200 %, four pictures to the lead:
+  Drawing properties' Views tab in dark, Routing curve light and dark, the pointer on the x. App tests, Classic unchanged
+  (~/tmp/one/cls-run-line.sh), land.
 - Tickets to write and tick with it: GUIDE-WINDOW-ENGLISH, CLI-DIALOG-ENGLISH (P3).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
