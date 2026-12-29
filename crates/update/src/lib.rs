@@ -593,7 +593,19 @@ while (Get-Process -Id $AppPid -ErrorAction SilentlyContinue) { Start-Sleep -Mil
 # won't replace; the agents start them again when they need them. The installer closes the elevated ones and waits
 # for the files to be free.
 $dir = Split-Path $Exe
-Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and (Split-Path $_.Path) -eq $dir } | ForEach-Object { Log "closing $($_.Path) ($($_.Id))"; Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+function Close-Copies {
+  Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and (Split-Path $_.Path) -eq $dir } | ForEach-Object { Log "closing $($_.Path) ($($_.Id))"; Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+}
+# A closed copy holds its file until it has ended, and another may start meanwhile: tried again for 10 seconds.
+function Replace-File($from, $to) {
+  $until = (Get-Date).AddSeconds(10)
+  while ($true) {
+    try { Copy-Item $from $to -Force -ErrorAction Stop; return } catch { if ((Get-Date) -gt $until) { throw } }
+    Start-Sleep -Milliseconds 100
+    Close-Copies
+  }
+}
+Close-Copies
 if ($Mode -eq 'installer') {
   # Elevated through Windows' permission prompt; waited on by its handle (not Start-Process -Wait, which waits for
   # everything the installer starts), then judged by the version it installed.
@@ -616,8 +628,9 @@ if ($Mode -eq 'installer') {
     Failed "The update was not installed: its installer stopped (code $code). $why Details: $InstallLog"
   }
 } else {
-  Copy-Item (Join-Path $Payload 'noshape.exe') $Exe -Force -ErrorAction Stop
-  if (Test-Path (Join-Path $Payload 'noshape.com')) { Copy-Item (Join-Path $Payload 'noshape.com') (Join-Path $dir 'noshape.com') -Force -ErrorAction Stop }
+  # The launcher first: it starts any version, so the old noshape is whole when the exe can't be replaced.
+  if (Test-Path (Join-Path $Payload 'noshape.com')) { Replace-File (Join-Path $Payload 'noshape.com') (Join-Path $dir 'noshape.com') }
+  Replace-File (Join-Path $Payload 'noshape.exe') $Exe
 }
 Log "swapped $Exe"
 Start-Noshape @()
@@ -659,6 +672,9 @@ pub fn apply(staged: &Staged, list: &Path, pid: u32) -> Result<(), String> {
     std::os::unix::process::CommandExt::process_group(&mut c, 0);
     c.spawn().map(|_| ()).map_err(|e| format!("starting the update helper: {e}"))
 }
+
+#[cfg(all(test, windows))]
+mod windows_tests;
 
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
