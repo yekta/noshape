@@ -1,4 +1,4 @@
-# look: handoff (2026-12-29, 14:00 UTC)
+# look: handoff (2026-12-29, 15:45 UTC)
 
 The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch` (S below). Thread 79032dce. The new look shows only with `NOSHAPE_THEME=light|dark`.
 
@@ -10,23 +10,28 @@ The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch`
    c. *Pictures*: the dock and two other parts with thin rounds, main against mine, in both looks. The dock's stay on vibe2 and here.
    d. *Cut outline* of the section view, in the same pictures.
    Dock, main -> mine: view 10 -> 18 ms, 33,462 -> 52,830 triangles, 540 -> 0 open, 0.071 -> 0.036 mm; coarse 21 -> 68, medium 45 -> 82, fine 193 -> 175, 0.03 mm 196 -> 387, 0.006 mm 433 -> 549 ms (0.116 -> 0.006 mm). Accepted by the lead; they go in the ticket.
-   Check a passes (13:12). Units: look-gate10 (`S/gate10.sh`, 4 jobs, starts at 12 GB free, stops below 8, up to 20 tries, what is finished is kept; log `S/gate8.log`) -> `S/gate2.finished` -> look-fin (`S/fin.sh`) -> `S/fin.finished`, `S/ordloc/{ar-final,lt-main,lt-final}.out` -> look-dockpics -> `S/dockpics.finished`, `S/dock/priv/pics/`.
+   Check a passes (13:12). Units: look-gate11 (`S/gate11.sh`, 4 jobs, starts at 12 GB free; below 8 GB it ends the crate tests, or everything once its replay runs, and does that part again; log `S/gate8.log`) -> `S/gate2.finished` -> look-fin (`S/fin.sh`) -> `S/fin.finished`, `S/ordloc/{ar-final,lt-main,lt-final}.out` -> look-dockpics -> `S/dockpics.finished`, `S/dock/priv/pics/`.
    Per part: `scp vibe2:agents/look-keep/three/bar-{main,final}.out S/ordloc/`, then `python3 S/barcmp.py S/ordloc/bar-main.out S/ordloc/bar-final.out`. The probe is checked. fin-run's slot limit is 4500 s: watch for a timeout.
-   Two other parts: `r-bar` and `r-knob` (`S/win/rn0/`) look the same in main and mine, the cut's outline is whole; but they are too simple to show the change, so `S/rounds/mk2.py` made `r-wall` and `r-cap` (thin rounds ended by leaning slots). Unit look-rn1 on spark -> `S/rn1.finished` (triangles, open sides, volume of both apps' STL by `S/rounds/tri.py`), `S/win/rn1/` (`mainx2` beside `newx2`, light and dark).
+   Two other parts, done and fine: `r-cap` (main shows black specks along the cap's rim in the section view, mine none) and `r-wall` (`S/win/rn1/`). Exports 0 open on both; Fine r-wall 20,574 -> 24,332 triangles, volume 2649.0 -> 2656.6, exact 2661.56.
    To stop the gate: stop the units, `ssh vibe2 "bash -s <sha>" < S/gatestop.sh`; it must stop below 8 GB free or when bool needs the slot.
    Then: `S/tickland.py S/ordloc/ar-final.out <out>` and `S/thinland.py` as a ticket commit on top, rebase, queue. Tickets MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH, MESH-THIN-TORUS-COARSE, MESH-EDGE-PAST-END.
    Release note: "large trimmed faces and narrow fillet ends no longer show black, missing or collapsed" (no promise of "no gaps"). Never loosen the "boundary node off the surface" check.
-2. **Look stack:** clone `S/next`, detached `3b8f93e844`, 6 commits on main `7dc8701361` (merges cleanly with main of 13:55), plus three uncommitted changes: the Bezier test with odd sizes, the origin's test (draws the origin now; passes, and fails with the fix out), the tab preview card's pointer beside the card (`tab_thumbs.rs`, `NOTCH_W`).
-   Unit look-stk9 on spark (clippy, app `stack-app5`, pictures of the tab card) -> `S/stackpics9.finished`, `S/win/stk9/`. The other pictures are looked at and fine. Then commit the three, send `S/rev-msg.txt` to the icon reviewer, look myself at 200 %, land; ticket text `S/ticket-sketch-ink.md`; tell design whether dark is good.
+2. **Look stack:** clone `S/next`, detached `45b6d13a91`, on `refs/look/main` (main of 14:33, design's stack in it). stack10 on spark (`eafc9a4a86`): clippy and build fine; only tests that read files spark hasn't got failed, and
+   `spawn_guard` (fixed in `22c6b295eb`). Since then the picture review's fixes: `662cfc9168` (cube's Y axis, name rims, section stem), `431bce5111` (back rim), `6042fc7032` (explode step's arrow), `d5521048f3` (mate connector's axes, a mate's square).
+   The review's list, worst first: `S/view-faults.md`; ticket EXPLODE-STEP-MARKS in the stack.
+   Units: look-stack11 on spark (clippy, tests of the four crates, app `~/tmp/look/stack-app6`) -> `S/stack11.finished`; then look-stk12 (pictures `S/win/stk12`, `S/win/cubes`, and the new tests with every fix out by `S/mut12.py`: each must
+   fail; `mut12.py back` puts them in again) -> `S/stackpics12.finished`.
+   Then: look at stk12 at 200 %, send `S/rev-msg.txt` (items 3 and 7 from stk12) to the icon reviewer, land; ticket text `S/ticket-sketch-ink.md`; tell design whether dark is good.
+   Leave out crates a change doesn't touch: the land queue tests them (lead 15:16).
    The clone's origin is the local one: `git fetch /root/projects/noshape-wt/look-mesh-gate refs/remotes/origin/main:refs/look/main`.
-3. **Two small fixes to land by themselves** (worktree and branch look-tol, cherry-pick onto main): `c91323fc35` no dark line on a cutting tool's round sides, `669425b179` outline of the Appearance dialog's chosen colour. Units look-sw -> `S/sw.finished`, look-tool2 -> `S/tool2.finished`.
-   **Default tolerances' search** `80165a1fe3`, same branch, waits for live2 (REQUESTS.md, 28 Dec 13:54): do its rows look and act as the Form picker's, what do the tabs Current document (its Variable Studios) and Other documents do on a click. Those two tabs stay empty until then.
+3. **Small fixes:** queued 14:48 as `33e55b2d` from worktree look-tol (branch `agent/look-small`): no dark line on a cutting tool's round sides, outline of the Appearance dialog's chosen colour. Tell the lead when it lands.
+   **Default tolerances' search** `80165a1fe3` on `agent/look-tolerances` (conflicts with main in `default_tolerances.rs`), waits for live2 (REQUESTS.md, 28 Dec 13:54).
 
 ## Next
-- `cost.sh` (400 round bosses, a Remove's dialog open, orbit and meshing) again with the stack's app (its `new-app` on spark is deleted: copy `stack-app5` there); `whole.sh` before New becomes the default.
+- `cost.sh` (400 round bosses, a Remove's dialog open, orbit and meshing) again with the stack's app (its `new-app` on spark is deleted: copy `stack-app6` there); `whole.sh` before New becomes the default.
 - Insert's results as list: `afe9af8932` (branch look-list-land), once live2's hm1228-ctxfilter t2 agrees; tick INSERT-RESULTS-AS-LIST-DEAD.
 - Thickness analysis with a part picked: after live2's THICKNESS-PICKED-PART.
-- design's next stack comes later: leave `measure_low` alone until then.
+- Measure is mine again (design 14:33), nothing open there. design-after123 (not on main) also changes `reflection.rs`, `assembly_reflection.rs`, `thickness.rs`, `analysis_tools.rs`, `ui/src/measure.rs`: small edits only, or start from it.
 
 ## Orders that stay
 - Nothing goes to the user before a separate check of rounding, line widths, parallels and spacing. Icon reviewer: thread 5e628222; then I look myself at 200 %, light and dark, whole windows.
