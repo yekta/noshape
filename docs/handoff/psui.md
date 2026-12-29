@@ -30,11 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-28 22:24 UTC; older history: git log of this file)
-- **P1 for 0.4.122, on main by 02:30 UTC: psui-dimkeep f869a1739a (worktree psui-bom, parked):** SKETCH-EDITED-DIMENSION-DELETED, ticket ticked. Units: psui-dk (dk/run.log: crate tests, red run, clippy on ymini; ends "DK-DONE", "rc N HH:MM:SS"), psui-dkapp (dk/app.log: builds app-fix and app-trace on spark after the bar's base app, then ONE slot ticket, "queued", "APP-DONE"; the lead must let the ticket through: send its number). Proof: a851-a853, b851, b852 (the first take 5 times) match past s153; -editlate s164 redo is no target. Then rebase, check linkmenu landed, land.sh from psui-bom, release line to the lead.
-- **FRONT-TRACE-END-MISSED: fixed on psui-tracepress dc4e239685 (parked, on dimkeep):** a press before the pick is back missed a plane seen edge-on (`reference_at`) and counted as an empty click. Press tests 9 passed; sketch set, red run, clippy: tp/run.log ("TP-DONE"). Lands after dimkeep. The sync_pick_filter idea is ruled out by reading.
-- **Bar replays:** ticket 1798494516606169870.1070528, in ~/.slot-aside-first until the lead lets it through (told 21:50).
-- **Landed 21:10 / 21:15:** psui-updhelper (8cd4a191), psui-repnum (a9fc5977). 21:58: psui-linkmenu (4c951d4a). Nothing in the queue.
+## NOW (12-29 01:32 UTC; older history: git log of this file)
+- **01:32, newest first:** the landing of 0cbd4a88 failed at 01:09 on my own timing-dependent hover test. psui-late-hover (worktree psui-bom, 5943d914fe) = test fix < notes < replicate, one stack; lands
+  when unit psui-hv is green (hv/run.log, "HV-DONE": 20 runs of both tests, a red run that must fail, the old test's cause). A failure means: wait until after the 0.4.122 cut.
+- **psui-arrowlate b0f8697286 (parked, 0.4.123):** a late arrow value is stored, one History row; unit psui-late (late/run.log, "LATE-DONE"); waits for live2's answer of 01:18.
+- **View change (VIEW-UNDER-BAR) cleared by the lead for 0.4.122:** sides, takes and long show nothing worse than v0.4.120. strip-face5's differences: SHELL-60DEG-STEP-REFUSED, SHELL-STEP-NARROWER-THAN-WALL.
+- **psui-copydrag a00d43379f+ (worktree psui-bom, parked):** a dragged copy of an assembly pattern no longer turns (ASM-PATTERN-COPY-DRAG-TURNS); also closes USE-NEAR-EDGE-MIDDLE (live's dropped click, `live_defects`). Tests: cd/run.log, "CD-DONE". Lands after the 0.4.122 cut, then replay asm42-linear-pattern-drag.
+- **After the 0.4.122 cut:** psui-insgo f50f63fbcb < psui-sksync 9efbf6c089 (both freeze fixes) < psui-readfail 3a2773df86, rebased on the three above without conflicts, all green (Mac 00:40). Then
+  replay cfg-mass4, cfginst, asm41-planar, slidersign-facing; tell qa and live2 the corrected takes count again.
+- **ASM-DRAG-LIMITS (P1, 0.4.123):** numeric limits: live's mate point stops at the limit and the part turns to the nearest reachable place (parallel-limits2 s46, s55 fit the rule on psui-draglim2: miss
+  3.4 / 12.7 mm, as live's); that branch plays 38 limit takes on spark (dl/run.log, "DL-DONE"; its build is set aside by the lead). Open, asked live2 00:39 and 00:44: the pin slot past its reach
+  (draglim-pin2), and why live turns 72 to 88 deg in the two vertical parallel drags (s64, s73). Offline notes: /root/psui-scratch/lim/notes.txt.
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
@@ -45,8 +51,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
   - Private copies: /root/tmp/psui/gog here, ~/tmp/psui/gog on vibe2 (v3.sh deletes that one). Nothing more runs on the lead's machine. Delete both when done.
-- **VIEW-UNDER-BAR (on main): the replays are its last gate.** Unit psui-chain (ubp/chain.log) waits for spark's app build, then runs top, sides, takes. "BAR <name>" = the
-  change's fault: tell the lead at once. Not finished by 02:00 UTC: tell the lead, who decides (02:30 at the latest).
 - **Coded, tested, parked, each waits for live2's second take:** psui-sectend 2497efe530 (hm1228-drw-sectend-half) on psui-heldlook (-drw-heldlook t2) on psui-chooserpics
   (-drw-choosercfg3 repeat); psui-draglim 60087b9586 (ASM-DRAG-LIMITS: draglim-pin / -pinlim / -planar t2, -parallel, -ball) on psui-p3s (-asm-insert-redo repeat).
 - **On main today:** VIEW-UNDER-BAR (966a428c), entry (956de9be), asmlook, lk2, notecust, hatchorder, frameline, winplace (its ticket stays open until qa has seen the first update from 0.4.122).
@@ -60,10 +64,4 @@ docs/DECISIONS.md (read first; it wins over anything here).
   7797533200 after cfgasm4 t2. SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
 - **How to run:** tests on ymini (one ticket, at most 40 min, target psui-undo), pictures and takes on spark through ~/bin/slot, nothing new on vibe2.
   Worktrees psui-bom, psui-next3 (code), psui-handoff (docs).
-- psui-linkmenu is on main (4c951d4a, 21:58). Dimkeep: crate tests green (1453 passed, red without the fix, clippy clean), rebased f869a1739a; only the 5 plays are missing.
-- 21:55 UTC: spark order by the lead: design's ticket (running), the edited dimension's plays 1128432 (dk/play.log: a1 to a5 are the 5 plays), the bar 1070528 (no new plays after 01:45, the rest named LEFT-OUT). Dimkeep lands from worktree psui-bom: `git checkout psui-dimkeep` first (the worktree is on psui-tagflat).
-- **psui-tagflat 5bbe9915e6** (local, test green on ymini 22:11, 4 passed): tick TAG-FORM-TWO-FLAT-SKETCHES and land it on the tracepress stack.
-- **psui-slowsolve d889fbeb4b (worktree psui-bom, parked, on tracepress), not compiled yet:** SLOW-SKETCH-INPUT-LOST (input during a slow sketch's solve waits for it, in order; ✓ and Undo end the solve; leaving the sketch drops it) and MANIPULATOR-LOST-ON-ACCEPT (✓ waits for an arrow's change function, `accept_waits`). Unit psui-ss on ymini, ss/run.log ("SS-DONE": slow tests, clippy, sketch set, red run). Lands after tracepress.
 - **ACCEPT-BEFORE-EDITING-LOGIC (P2):** live2 asked at 22:21 (relay file). If live waits for the logic, `accept_edit`'s guard takes `std_edit_task` in as well.
-
-12-29 00:33: psui-dimkeep landed (ddf478e600). Queued: 058e0c1a5d (press2, slowsolve2, the triad takes' comparison). Parked, each on the one before: psui-notes (nt/run2.log) < psui-replicate (green) < psui-insgo, psui-sksync (green, red tests fail without the fixes, ig/run2.log; **queue them only after the 0.4.122 cut**, lead) < psui-readfail (rf/run.log, rf2/run.log). psui-draglim2 = ASM-DRAG-LIMITS on today's main (P1 for 0.4.123, after the freeze fixes; compared with live on spark, dl/run.log). s55/s58 of parallel-limits2: main against v0.4.120 from live's position, s55/spark.log: a step back is fixed for 0.4.122, else a known difference in the ticket (lead 12-29 00:08).
