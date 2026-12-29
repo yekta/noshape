@@ -938,7 +938,7 @@ impl DrawingEditor {
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
             let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(noshape_ui::md(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(noshape_ui::role::drawing_focus()) } else { b };
-            let b = noshape_ui::input_box(b);
+            let b = noshape_ui::input_box(b.when(noshape_ui::floating(), |b| b.pl(noshape_ui::field_side(0.))));
             if !enabled {
                 return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }
@@ -1178,6 +1178,7 @@ impl DrawingEditor {
                     .border_1()
                     .border_color(noshape_ui::role::border_frame())
                     .map(|d| noshape_ui::pane_push(d, can_rotate && !rev))
+                    .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                     .when(rev, |d| d.bg(noshape_ui::role::drawing_turned()))
                     .when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5)))
                     .child(crate::assets::icon("rotation-reverse", 20., cx))

@@ -300,6 +300,32 @@ fn a_mate_gets_its_heads_up_check_after_the_second_pick(cx: &mut TestAppContext)
     .unwrap();
 }
 
+/// The mate toolbar's buttons keep their whole width beside the mate's type.
+#[gpui::test]
+fn the_mate_toolbars_buttons_are_never_squeezed(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_mate_toolbars_buttons_are_never_squeezed", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, view) = pattern_assembly(cx, "mate-hud-wide");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Cylindrical, w, cx);
+            let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let bounds = |cx: &mut TestAppContext, s: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(s).unwrap_or_else(|| panic!("{s} not drawn"));
+    let bar = bounds(cx, "mate-hud");
+    for s in ["mate-hud-flip", "mate-hud-reorient", "mate-hud-solve", "mate-hud-ok", "mate-hud-cancel"] {
+        let b = bounds(cx, s);
+        assert!(b.right() <= bar.right(), "{s} inside the toolbar: {b:?} in {bar:?}");
+        assert!(b.size.width >= b.size.height, "{s} is squeezed: {b:?}");
+    }
+}
+
 /// Live asm371-chip-x-repick: a new Fastened with both connectors, one chip's × keeps ✓ enabled; a repick on the
 /// other connector's instance leaves it enabled and ✓ makes the mate in error.
 #[gpui::test]

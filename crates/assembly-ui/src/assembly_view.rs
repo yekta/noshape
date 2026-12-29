@@ -6731,7 +6731,9 @@ impl AssemblyView {
         let icon_btn = |id: &'static str, icon: &'static str, tip: &'static str, cx: &App| {
             div()
                 .id(id)
+                .debug_selector(move || id.into())
                 .size(noshape_ui::item_height(28.))
+                .when(noshape_ui::floating(), |d| d.flex_none())
                 .flex()
                 .items_center()
                 .justify_center()
@@ -6778,7 +6780,9 @@ impl AssemblyView {
         // below the second pick, kept inside the graphics area (pushed in from the right edge, live 93). `at` and the
         // toolbar's place are both the graphics area's own coordinates.
         let size = self.viewport.read(cx).size();
-        let x = (at.x + 12.).min(size.x - 310. - 10.).max(4.);
+        // New's is as wide as its buttons: about 340 px.
+        let width = if noshape_ui::floating() { 340. } else { 310. };
+        let x = (at.x + 12.).min(size.x - width - 10.).max(4.);
         let grip = f64::from(f32::from(noshape_ui::xs(12.)));
         let y = (at.y + 14.).min(size.y - 39. - grip - f64::from(noshape_ui::side_room(0.)) - 4.).max(4.);
         div()
@@ -6787,7 +6791,7 @@ impl AssemblyView {
             .absolute()
             .left(px(x as f32))
             .top(px(y as f32))
-            .w(noshape_ui::text_width(310.))
+            .when(!noshape_ui::floating(), |d| d.w(noshape_ui::text_width(310.)))
             .bg(pal.dialog_bg)
             .border_1()
             .border_color(border)
@@ -6831,7 +6835,7 @@ impl AssemblyView {
                     .pb(px(noshape_ui::side_room(0.)))
                     .px(px(noshape_ui::side_room(5.)))
                     .joined().gap(noshape_ui::between(3.))
-                    .child(type_select)
+                    .child(type_select.when(noshape_ui::floating(), |b| b.flex_none()))
                     .child(div().flex_1())
                     // Live mate-hud.txt: the same icon as the dialog's flip.
                     .child(icon_btn("mate-hud-flip", crate::assembly_mate_dialog::flip_icon_name(!d2.read(cx).flip_primary), "Flip primary axis", cx).on_click(move |_, _, cx| d2.update(cx, |d, cx| d.flip(cx))))
@@ -6839,6 +6843,8 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("mate-hud-solve")
+                            .debug_selector(|| "mate-hud-solve".into())
+                            .when(noshape_ui::floating(), |d| d.flex_none())
                             .map(|d| crate::ui_script::mark(d, || "button:Solve full assembly".into()))
                             .h(noshape_ui::item_height(28.))
                             .px(noshape_ui::spaced(7.))
@@ -6861,6 +6867,8 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("mate-hud-ok")
+                            .debug_selector(|| "mate-hud-ok".into())
+                            .when(noshape_ui::floating(), |d| d.flex_none())
                             .map(|d| crate::ui_script::mark(d, || "button:Commit current mate and start a new mate".into()))
                             .size(noshape_ui::item_height(28.))
                             .flex()
@@ -6878,6 +6886,8 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("mate-hud-cancel")
+                            .debug_selector(|| "mate-hud-cancel".into())
+                            .when(noshape_ui::floating(), |d| d.flex_none())
                             .size(noshape_ui::item_height(28.))
                             .flex()
                             .items_center()

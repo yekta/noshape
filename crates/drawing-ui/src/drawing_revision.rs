@@ -379,7 +379,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if on { pal.accent } else { noshape_ui::role::drawing_anchor_line() })
                 .when(on, |e| e.bg(noshape_ui::role::drawing_anchor_on()))
-                .map(|d| noshape_ui::page_toggle(d, on))
+                .map(|d| noshape_ui::page_tile(d, on))
                 .child(div().absolute().size(noshape_ui::dot(6.)).bg(if on { pal.accent } else { noshape_ui::role::drawing_anchor_dot() }).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.revision_dlg {
