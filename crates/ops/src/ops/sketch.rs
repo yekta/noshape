@@ -649,6 +649,7 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
         v["status"] = json!(status);
         v["dof"] = json!(sr.report.dof);
         let disp = r.display.sketches.iter().find(|d| d.feature == id);
+        let inner = noshape_model::regen::features::sketch::inner_regions(sr);
         v["regions"] = json!(sr
             .regions
             .iter()
@@ -675,6 +676,9 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
                 rv["holes"] = json!(g.holes.len());
                 if sr.imprinted.get(i).copied().unwrap_or(false) {
                     rv["imprinted"] = json!(true);
+                }
+                if inner.get(i).copied().unwrap_or(false) {
+                    rv["inner"] = json!(true);
                 }
                 rv
             })

@@ -357,16 +357,36 @@ pub fn is_imprint_entity(id: u32) -> bool {
 /// region too), or a disc a line joins to another region's outline, inside it (asm-isaac-ball a04711). A piece of a
 /// ring the face's edge split off is none (motor-mount-jack). Imprinted regions are never inner nor compared.
 pub fn inner_regions(s: &SketchResult) -> Vec<bool> {
+    let shown: Vec<usize> = (0..s.regions.len()).filter(|&i| !s.imprinted.get(i).copied().unwrap_or(false)).collect();
+    let mut out = vec![false; s.regions.len()];
+    for (&i, inner) in shown.iter().zip(inner_among(&shown.iter().map(|&i| &s.regions[i]).collect::<Vec<_>>())) {
+        out[i] = inner;
+    }
+    // (The face's round edge keeps the piece a sketch circle lies on, so a disc on the face's hole has no curve of its
+    // own left: the sketch's region it was before the imprint tells. Infento 1dc32b's Extrude 15, a ring round a bore.)
+    let by_face = |i: usize| !s.regions[i].outer.sources.iter().any(|x| !is_imprint_entity(x.entity.0));
+    if shown.iter().any(|&i| !out[i] && by_face(i)) {
+        let whole: Vec<_> = s.split.iter().collect();
+        let holes: Vec<_> = whole.iter().zip(inner_among(&whole)).filter(|(_, inner)| *inner).map(|(r, _)| *r).collect();
+        for &i in shown.iter().filter(|&&i| by_face(i)) {
+            let p = s.regions[i].interior_point();
+            out[i] = out[i] || holes.iter().any(|h| h.contains(p));
+        }
+    }
+    out
+}
+
+/// [`inner_regions`]' rule among these regions.
+fn inner_among(regions: &[&Region]) -> Vec<bool> {
     use std::collections::BTreeSet;
-    let n = s.regions.len();
-    let imprinted = |i: usize| s.imprinted.get(i).copied().unwrap_or(false);
+    let n = regions.len();
     let ents = |l: &noshape_sketch::regions::ProfileLoop| l.sources.iter().map(|x| x.entity.0).collect::<BTreeSet<u32>>();
-    let outer: Vec<BTreeSet<u32>> = s.regions.iter().map(|r| ents(&r.outer)).collect();
-    let all: Vec<BTreeSet<u32>> = s.regions.iter().zip(&outer).map(|(r, o)| r.holes.iter().flat_map(&ents).chain(o.iter().copied()).collect()).collect();
+    let outer: Vec<BTreeSet<u32>> = regions.iter().map(|r| ents(&r.outer)).collect();
+    let all: Vec<BTreeSet<u32>> = regions.iter().zip(&outer).map(|(r, o)| r.holes.iter().flat_map(&ents).chain(o.iter().copied()).collect()).collect();
     let holes: Vec<BTreeSet<u32>> = all.iter().zip(&outer).map(|(a, o)| a - o).collect();
-    let bbox: Vec<_> = s.regions.iter().map(|r| r.outer.bbox()).collect();
+    let bbox: Vec<_> = regions.iter().map(|r| r.outer.bbox()).collect();
     let own = |e: &u32| !is_imprint_entity(*e);
-    let others = |r: usize| (0..n).filter(move |&o| o != r && !imprinted(o));
+    let others = |r: usize| (0..n).filter(move |&o| o != r);
     let in_hole_of = |o: usize, mine: &BTreeSet<u32>| !mine.is_empty() && mine.is_subset(&holes[o]);
     let inner_by_own = |r: usize| {
         let mine: BTreeSet<u32> = outer[r].iter().copied().filter(own).collect();
@@ -383,7 +403,7 @@ pub fn inner_regions(s: &SketchResult) -> Vec<bool> {
         }
         others(r).any(|o| inner_by_own(o) && in_hole_of(o, &outer[r]))
     };
-    (0..n).map(|r| !imprinted(r) && inner(r)).collect()
+    (0..n).map(inner).collect()
 }
 
 /// The sketch's regions with its plane's face imprinted, as live unless Disable imprinting: the face's edges split the

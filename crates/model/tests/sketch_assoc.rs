@@ -527,6 +527,49 @@ fn a_face_with_an_elliptical_hole_imprints_the_hole() {
     assert!(areas.len() == 3 && areas.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-3), "{areas:?}, want {want:?}");
 }
 
+/// A ring sketched round a plate's bore, its inner circle on the bore's edge, extrudes as the ring alone when the whole
+/// sketch is picked: the disc in it stays an inner loop although the face's edge keeps its circle (live: Infento
+/// 1dc32b's Extrude 15, a 24 mm boss round an 8 mm bore). A ring the bore's edge splits stays whole (motor-mount-jack).
+#[test]
+fn a_ring_round_a_bore_leaves_the_bore_open() {
+    let units = UnitPrefs::default();
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let mut ps = PartStudio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.corner_rectangle(DVec2::ZERO, mm(60.0, 40.0));
+    sk.add_circle(mm(20.0, 20.0), 0.004);
+    let mut sketch = ps.new_feature("sketch", &units).unwrap();
+    sketch.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+    sketch.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    let plate = sketch.id;
+    ps.features.push(sketch);
+    let mut ex = ps.new_feature("extrude", &units).unwrap();
+    ex.params.set("entities", ParamValue::Query(vec![Reference::Sketch(plate)]));
+    ex.params.set("depth", ParamValue::Expr(ExprValue::new("10 mm")));
+    ps.features.push(ex);
+    let r = regen(&ps, &units);
+    let top = r.context.bodies[0].faces.iter().find(|n| format!("{n:?}").contains("CapEnd")).expect("top cap face").clone();
+    for (inner, outer) in [(4.0, 12.0), (2.0, 12.0)] {
+        let mut s = noshape_sketch::Sketch::new();
+        s.add_circle(mm(20.0, 20.0), inner * 1e-3);
+        s.add_circle(mm(20.0, 20.0), outer * 1e-3);
+        let mut f = ps.new_feature("sketch", &units).unwrap();
+        f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Face((*top).clone())]));
+        f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: s, ..Default::default() })));
+        let ring = f.id;
+        let mut p = ps.clone();
+        p.features.push(f);
+        let mut ex = p.new_feature("extrude", &units).unwrap();
+        ex.params.set("entities", ParamValue::Query(vec![Reference::Sketch(ring)]));
+        ex.params.set("depth", ParamValue::Expr(ExprValue::new("2 mm")));
+        p.features.push(ex);
+        let r = regen(&p, &units);
+        let made: f64 = r.context.bodies.iter().skip(1).map(|b| b.shape.volume().unwrap() * 1e9).sum();
+        let want = std::f64::consts::PI * (outer * outer - inner * inner) * 2.0;
+        assert!((made - want).abs() < 1e-3, "a ring {inner} to {outer} mm: {made} mm3, want {want}");
+    }
+}
+
 /// Live text23-pin-use-face s17: u on the top circle edge of a pin (a circle r5 through (5, 0) on Top, extruded 30 mm)
 /// from the Front plane: one line, (5, 30) to (-5, 30), ending at the circle's start (its seam at -x, Parasolid's frame).
 #[test]

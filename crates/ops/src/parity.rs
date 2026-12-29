@@ -3451,7 +3451,7 @@ impl<'a> Translator<'a> {
             };
             let inner = |r: &Value| {
                 let mine = outer(r);
-                if enclosed(r) || half_of_enclosed(r) {
+                if r["inner"] == true || enclosed(r) || half_of_enclosed(r) {
                     return true;
                 }
                 if mine.iter().any(own) {
