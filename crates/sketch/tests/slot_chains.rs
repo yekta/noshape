@@ -920,3 +920,59 @@ fn an_unsized_closed_path_scales_its_arcs_with_the_width() {
         }
     }
 }
+
+/// Live2 hm1228-sk-slotside, -slotside2, -slotside3: a slotted line that nothing holds in place, beside a sized one, its
+/// width typed 20 to 6 mm and back: the side further left stays, of a level line the lower one; the line moves by half the change.
+#[test]
+fn a_free_lines_slot_keeps_its_left_side() {
+    // From, to, where the line goes at 6 mm; the ones live drew with Horizontal or Vertical have it.
+    let lines = [
+        ((-119.8199, 45.0222), (-79.8199, 45.0222), (0.0, -7.0)),
+        ((-59.8559, -19.964), (-99.8559, -19.964), (0.0, -7.0)),
+        ((-29.7394, -69.8771), (-29.7394, -29.8771), (-7.0, 0.0)),
+        ((25.0582, 75.1091), (25.0582, 35.1091), (-7.0, 0.0)),
+        ((55.0154, -69.8483), (87.0154, -45.8483), (-4.2, 5.6)),
+        ((129.2039, 29.0943), (97.2039, 5.0943), (-4.2, 5.6)),
+    ];
+    let slopes = [(8.35, (-1.0171, 6.9257)), (-7.91, (-0.963, -6.9334)), (-36.87, (-4.2, -5.6)), (-82.04, (-6.9325, -0.9696)), (82.09, (-6.9335, 0.963))];
+    let sloped = slopes.map(|(angle, by): (f64, (f64, f64))| {
+        let run = DVec2::from_angle(angle.to_radians()) * 40.0;
+        ((10.0, 20.0), (10.0 + run.x, 20.0 + run.y), by)
+    });
+    for (from, to, by) in lines.into_iter().chain(sloped) {
+        for held in [false, true] {
+            let mut sk = Sketch::new();
+            let beside = sk.add_line(v(-100.0, 150.0) * MM, v(-60.0, 150.0) * MM);
+            sk.add_constraint(ConstraintKind::Length { curve: beside, value: 40.0 * MM }).unwrap();
+            let line = sk.add_line(v(from.0, from.1) * MM, v(to.0, to.1) * MM);
+            if from.1 == to.1 {
+                sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+            }
+            if from.0 == to.0 {
+                sk.add_constraint(ConstraintKind::Vertical { a: line, b: None }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Length { curve: line, value: v(from.0, from.1).distance(v(to.0, to.1)) * MM }).unwrap();
+            let ends = |sk: &Sketch, id| sk.endpoints(id).map(|(a, b)| [sk.point(a).unwrap() / MM, sk.point(b).unwrap() / MM]).unwrap();
+            if held {
+                let (start, _) = sk.endpoints(line).unwrap();
+                sk.add_constraint(ConstraintKind::Fix { entity: start }).unwrap();
+            }
+            let (curves, caps) = sk.slot_chains(&[line], 20.0 * MM).unwrap();
+            let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+            assert!(sk.solve().is_solved());
+            let by = if held { DVec2::ZERO } else { DVec2::new(by.0, by.1) };
+            for (w, by) in [(6.0, by), (20.0, DVec2::ZERO)] {
+                sk.set_dimension_value(width, w * MM).unwrap();
+                sk.scale_for_edit(width);
+                assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{from:?} at {w}");
+                let want = [DVec2::new(from.0, from.1) + by, DVec2::new(to.0, to.1) + by];
+                let at = ends(&sk, line);
+                assert!((0..2).all(|i| at[i].distance(want[i]) < 1e-3), "{from:?} to {to:?} at {w} mm, held {held}: {at:?}, live's {want:?}");
+                let across = (at[1] - at[0]).normalize().perp();
+                let mut off: Vec<f64> = curves.iter().filter(|c| sk.kind(**c) == Some(EntityKind::Line)).map(|c| (ends(&sk, *c)[0] - at[0]).dot(across)).collect();
+                off.sort_by(f64::total_cmp);
+                assert!(off.len() == 2 && (off[0] + w / 2.0).abs() < 1e-6 && (off[1] - w / 2.0).abs() < 1e-6, "{from:?} at {w} mm: sides {off:?} off");
+            }
+        }
+    }
+}

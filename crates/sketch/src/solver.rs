@@ -2128,7 +2128,7 @@ impl Sketch {
             _ => return false,
         };
         let first = !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension());
-        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && self.scale_closed_path_slot(cid)) {
+        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && (self.scale_closed_path_slot(cid) || self.move_line_with_width(cid))) {
             return true;
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a

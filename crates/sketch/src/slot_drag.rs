@@ -42,6 +42,11 @@ fn ends(sk: &Sketch, piece: EntityId) -> Option<[(DVec2, DVec2); 2]> {
 impl Sketch {
     /// The slots round an arc or a chain with one.
     fn arc_slots(&self) -> Vec<ArcSlot> {
+        self.line_and_arc_slots().into_iter().filter(|s| s.sides.iter().any(|(_, m)| self.kind(*m) == Some(EntityKind::Arc))).collect()
+    }
+
+    /// The slots round an open path of lines and arcs.
+    fn line_and_arc_slots(&self) -> Vec<ArcSlot> {
         let mut slots: Vec<(EntityId, ArcSlot)> = Vec::new();
         for c in self.constraints().filter(|c| c.driving) {
             let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
@@ -59,7 +64,6 @@ impl Sketch {
             s.sides.len() > 1
                 && s.round.iter().all(|r| kind(*r) == Some(EntityKind::Arc))
                 && s.sides.iter().all(|(side, m)| [side, m].iter().all(|e| matches!(kind(**e), Some(EntityKind::Line | EntityKind::Arc))))
-                && s.sides.iter().any(|(_, m)| kind(*m) == Some(EntityKind::Arc))
         }).collect()
     }
 
@@ -309,6 +313,43 @@ impl Sketch {
         for id in outlines.into_iter().chain([circle]) {
             if let Some(Geometry::Circle { radius, .. }) = self.entity_mut_silent(id).map(|e| &mut e.geometry) {
                 *radius *= value / now;
+            }
+        }
+        true
+    }
+
+    /// A new width of a slot round one line that nothing holds in place: the side further left stays (of a level line the
+    /// lower one), the line goes half the change and the other side all of it, whichever way it was drawn (live2
+    /// hm1228-sk-slotside, -slotside2, -slotside3: eleven lines on eight slopes).
+    pub(crate) fn move_line_with_width(&mut self, cid: ConstraintId) -> bool {
+        let (cap, half) = match self.constraint(cid).map(|c| c.kind.clone()) {
+            Some(ConstraintKind::Radius { curve, value }) => (curve, value),
+            Some(ConstraintKind::Diameter { curve, value }) => (curve, value / 2.0),
+            _ => return false,
+        };
+        let Some(slot) = self.line_and_arc_slots().into_iter().find(|s| s.round.contains(&cap)) else { return false };
+        let line = slot.sides[0].1;
+        let Some(Curve2::Line { a, b }) = self.curve(line).filter(|_| slot.sides.iter().all(|s| s.1 == line)) else { return false };
+        let (Some(Curve2::Arc { radius, .. }), Some(run)) = (self.curve(cap), (b - a).try_normalize()) else { return false };
+        let own: HashSet<EntityId> = slot.curves().chain([line]).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
+        let held = self.constraints().filter(|c| c.driving).any(|c| {
+            let es = c.kind.entities();
+            es.iter().any(|e| own.contains(e))
+                && match c.kind {
+                    ConstraintKind::Fix { .. } => true,
+                    ConstraintKind::Parallel { .. } | ConstraintKind::Perpendicular { .. } | ConstraintKind::Equal { .. } | ConstraintKind::Angle { .. } => false,
+                    _ => !es.iter().all(|e| own.contains(e)),
+                }
+        });
+        if held || radius < 1e-12 || half < 1e-12 {
+            return false;
+        }
+        let across = run.perp();
+        let left = if across.x.abs() > 1e-6 { across.x < 0.0 } else { across.y < 0.0 };
+        let away = if left { -across } else { across };
+        for p in own {
+            if let Some(Geometry::Point { pos }) = self.entity_mut_silent(p).map(|e| &mut e.geometry) {
+                *pos += away * (half - radius) * (1.0 + (*pos - a).dot(away) / radius);
             }
         }
         true
