@@ -2810,6 +2810,36 @@ fn a_narrow_face_at_a_sharp_tip_is_rounded_all_round() {
     assert!((made.0 - 2119.1548).abs() < 2e-3 && made.1 == 12, "{made:?}");
 }
 
+/// Rounds of a block beside a pocket whose wall is thinner than their radius: an upright corner edge and the top edge
+/// it meets, alone and with the other rims, come out as the two rounds do apart, meeting in a mitre (Infento's 74d3d6
+/// Fillet 10, which failed).
+#[test]
+fn rounds_meeting_beside_a_wall_thinner_than_their_radius_meet_in_a_mitre() {
+    let block = [(11.5, 0.0), (70.0, 0.0), (70.0, 13.0), (11.5, 13.0)];
+    let pocket = [(11.0, 9.339), (45.0, 9.339), (45.0, 14.0), (11.0, 14.0)];
+    let made = |picks: &[(f64, f64, f64)]| {
+        let mut t = extruded_both_ways(&[(DatumPlane::Front, &block, "NEW", "44 mm"), (DatumPlane::Front, &pocket, "REMOVE", "40 mm")]);
+        if !picks.is_empty() {
+            let body = t.ok().context.bodies[0].clone();
+            let edges = picks.iter().map(|&(x, y, z)| edge_near(&body, DVec3::new(x, y, z) * 1e-3)).collect();
+            t.add("fillet", &[("entities", q(edges)), ("radius", e("3 mm")), ("tangentPropagation", b(false))]);
+        }
+        let shape = &t.ok().context.bodies[0].shape;
+        assert!(shape.is_valid());
+        (shape.volume().unwrap() * 1e9, shape.faces().len())
+    };
+    let (upright, top) = ((11.5, -22.0, 6.5), (40.75, -22.0, 13.0));
+    let below = [upright, (40.75, -22.0, 0.0), (40.75, 22.0, 0.0), (70.0, 0.0, 0.0), (11.5, 0.0, 0.0)];
+    let above = [top, (70.0, 0.0, 13.0), (40.75, 22.0, 13.0)];
+    let plain = made(&[]);
+    for (one, other) in [(&below[..1], &above[..1]), (&below[..], &above[..])] {
+        let (first, second, both) = (made(one), made(other), made(&[one, other].concat()));
+        // (What both rounds take off, over the 2 mm wall.)
+        let volume = first.0 + second.0 - plain.0 + 2.5827;
+        assert!((both.0 - volume).abs() < 5e-3 && both.1 + plain.1 == first.1 + second.1, "{both:?}, not {volume}; apart {first:?} and {second:?} of {plain:?}");
+    }
+}
+
 /// The same picks with a chamfer: the slight corner is chamfered as any other (live hm1228-chamfer-shallow's volumes and
 /// faces; it was left sharp with an Ok).
 #[test]
