@@ -1,8 +1,15 @@
-# look: handoff (2026-12-29, 15:45 UTC)
+# look: handoff (2026-12-29, 18:30 UTC)
 
 The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch` (S below). Thread 79032dce. The new look shows only with `NOSHAPE_THEME=light|dark`.
 
 ## In flight
+0. **Speed of New without a graphics card (lead, 18:22; order: play times, pass table, mesh).** Limits: with a card no frame 20 % slower than Classic, without one no picture 0.1 s slower (15:56).
+   *Shadow change* queued 18:18 as `3718694a` (clone `S/look-speed`, `S/landspeed.sh`); landed: tell the lead (he asks qa to repeat its play), delete vibe2 `~/agents/look-speed/target`.
+   *Whole play*, New and Classic in turns, app with the fixes: waits in vibe2's slot -> `S/spdplay.finished`, `python3 S/playstat.py S/play`; 2 rounds only, the lead wants 5 or more and processor time when the host is busy.
+   *Zoomed-in gap*, ticket NEW-LOOK-SLOWER-ZOOMED-IN: clone `S/cards` (branch agent/look-cards + `S/hidden-prototype.patch`, which must not land; the bench additions may). `S/passgo.sh` builds on vibe2 and runs
+   `S/passrun.sh` in the slot (6 rounds, both documents, 1x and 4x, near 1 and 2.5) -> `S/passrun.out`; `S/cardstat.py` makes the table. Still to add: the copy and the cards' blending, from `ui-test-support/tests/window_drawing.rs`.
+   *Windows' shadows*, ticket WINDOWS-SHADOWS-WHOLE-CARD: clone `S/winsh`, branch agent/look-winshadow; full CI 52581374217 tests the same change (`cc1e4c2f74`) -> `S/winci.finished`; green: queue it, delete the GitHub
+   branches `cand/look-winshadow` and `cand/look-winshadow-quick`. No more full CI runs by hand on 29 Dec (the release needs the machines).
 1. **The 3D view's mesh and the thin rounds, landed together (goes first).** Worktree look-mesh-gate, branch `agent/look-mesh-land` = `0892bcf3f9` (27 commits on main of 12:52; the mesh code is that of `6e096ec1c7`, which the gate measures).
    The lead's order (12:48): "don't split it"; queue it without asking again once these four are fine, then send the lead the sha and the worst case of each check, and psui the sha:
    a. *Same code*: the gate's commit and the landing's have identical mesh code; if not, run the gate again on the final commit.
@@ -24,7 +31,7 @@ The older text is in docs/handoff/archive/look.md. Scratch: `/root/look-scratch`
    Then: look at stk12 at 200 %, send `S/rev-msg.txt` (items 3 and 7 from stk12) to the icon reviewer, land; ticket text `S/ticket-sketch-ink.md`; tell design whether dark is good.
    Leave out crates a change doesn't touch: the land queue tests them (lead 15:16).
    The clone's origin is the local one: `git fetch /root/projects/noshape-wt/look-mesh-gate refs/remotes/origin/main:refs/look/main`.
-3. **Small fixes:** queued 14:48 as `33e55b2d` from worktree look-tol (branch `agent/look-small`): no dark line on a cutting tool's round sides, outline of the Appearance dialog's chosen colour. Tell the lead when it lands.
+3. **Small fixes:** landed 16:47 as `534a8b621c` and `1ac56bd166` (no dark line on a cutting tool's round sides, outline of the Appearance dialog's chosen colour; they had no tickets). Worktree look-tol and its copy on vibe2 removed; `agent/look-tolerances` is kept.
    **Default tolerances' search** `80165a1fe3` on `agent/look-tolerances` (conflicts with main in `default_tolerances.rs`), waits for live2 (REQUESTS.md, 28 Dec 13:54).
 
 ## Next
