@@ -740,3 +740,68 @@ fn loose_edges_a_few_microns_apart_are_one() {
         assert!((volume(&cut.body) - left).abs() < 1e-5, "{}", volume(&cut.body));
     }
 }
+
+/// A square sheet across z = `z`, from `lo` to `hi` both ways, its normal up (or down).
+fn level_sheet(z: f64, lo: f64, hi: f64, up: bool) -> Body {
+    let vertices = vec![DVec3::new(lo, lo, z), DVec3::new(hi, lo, z), DVec3::new(hi, hi, z), DVec3::new(lo, hi, z)];
+    let edges = (0..4).map(|k| Edge { v: [k, (k + 1) % 4], curve: Curve::Line }).collect();
+    let loops = vec![match up {
+        true => (0..4).map(|k| Use { edge: k, reversed: false }).collect(),
+        false => (0..4).rev().map(|k| Use { edge: k, reversed: true }).collect(),
+    }];
+    let normal = if up { DVec3::Z } else { -DVec3::Z };
+    Body { vertices, edges, faces: vec![Face { surface: Surface::Plane { origin: DVec3::new(lo, lo, z), normal }, reversed: false, loops }], ..Default::default() }
+}
+
+/// One solid of a result, as a body of its own.
+fn solid_of(b: &Body, solid: usize) -> Body {
+    let faces = b.solids[solid].shells.iter().flatten().map(|&f| b.faces[f as usize].clone()).collect();
+    Body { vertices: b.vertices.clone(), edges: b.edges.clone(), faces, ..Default::default() }
+}
+
+#[test]
+fn a_sheet_splits_a_box_into_two_that_share_its_piece() {
+    let block = cuboid((0.0, 0.0, 0.0), (2.0, 2.0, 3.0));
+    for up in [true, false] {
+        let r = boolean(Op::Split, &[&block, &level_sheet(1.0, -1.0, 3.0, up)], TOL).unwrap();
+        assert_eq!(counts(&r), (2, 12, 20, 12));
+        // The half the sheet's normal points into comes first.
+        let v = [volume(&solid_of(&r.body, 0)), volume(&solid_of(&r.body, 1))];
+        let want = if up { [8.0, 4.0] } else { [4.0, 8.0] };
+        assert!((v[0] - want[0]).abs() < 1e-9 && (v[1] - want[1]).abs() < 1e-9, "{up}: {v:?}");
+        let twins: Vec<usize> = (0..12).filter(|&f| r.face_twin[f] != u32::MAX).collect();
+        assert_eq!(twins.len(), 1);
+        let (b, a) = (&r.body.faces[twins[0]], &r.body.faces[r.face_twin[twins[0]] as usize]);
+        assert!(a.reversed != b.reversed && r.face_twin[twins[0]] < twins[0] as u32);
+        // Each wall's two parts come from it, the ends stay, the sheet becomes its piece.
+        let modified = |arg: u32| r.history.iter().filter(|h| h.kind == Kind::Face && h.arg == arg && h.relation == Relation::Modified).count();
+        assert!(modified(0) >= 8 && modified(1) >= 1, "{} {}", modified(0), modified(1));
+        assert!(!r.history.iter().any(|h| h.kind == Kind::Face && h.arg == 0 && h.relation == Relation::Deleted));
+    }
+}
+
+#[test]
+fn a_sheet_that_does_not_part_the_solid_splits_nothing() {
+    let block = cuboid((0.0, 0.0, 0.0), (2.0, 2.0, 3.0));
+    // Ends inside it; passes beside it; two solids; the sheet first.
+    for (args, what) in [
+        ([&block, &level_sheet(1.0, -1.0, 1.0, true)], "ends inside"),
+        ([&block, &level_sheet(4.0, -1.0, 3.0, true)], "beside"),
+        ([&block, &cuboid((1.0, 1.0, 1.0), (4.0, 4.0, 4.0))], "a solid"),
+        ([&level_sheet(1.0, -1.0, 3.0, true), &block], "the sheet first"),
+    ] {
+        assert!(boolean(Op::Split, &args, TOL).is_err(), "{what}");
+    }
+}
+
+#[test]
+fn a_sheet_splits_a_cylinder_and_a_box_with_a_hole() {
+    let rod = cylinder(0.0, 0.0, 1.0, 0.0, 3.0);
+    let r = boolean(Op::Split, &[&rod, &level_sheet(1.0, -2.0, 2.0, true)], TOL).unwrap();
+    assert_eq!((r.body.solids.len(), r.body.faces.len()), (2, 6));
+    let holed = boolean(Op::Cut, &[&cuboid((-2.0, -2.0, 0.0), (2.0, 2.0, 3.0)), &cylinder(0.0, 0.0, 1.0, -1.0, 4.0)], TOL).unwrap().body;
+    let r = boolean(Op::Split, &[&holed, &level_sheet(1.0, -3.0, 3.0, true)], TOL).unwrap();
+    assert_eq!((r.body.solids.len(), r.body.faces.len()), (2, 14));
+    let cut = r.face_twin.iter().position(|&t| t != u32::MAX).unwrap();
+    assert_eq!(r.body.faces[cut].loops.len(), 2);
+}

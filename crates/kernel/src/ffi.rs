@@ -411,6 +411,8 @@ pub(crate) mod ffi {
         edge_section: Vec<u32>,
         /// Per face, 1 where its last loop is the edges inside it (OCCT's INTERNAL edges), not a boundary.
         face_inner: Vec<u8>,
+        /// A split's: per face, the face it is the other side of; u32::MAX or none: its own.
+        face_twin: Vec<u32>,
         history: Vec<u32>,
     }
 

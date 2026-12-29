@@ -34,6 +34,8 @@ pub enum Op {
     Fuse,
     Cut,
     Common,
+    /// One solid split by one open face reaching past it: its parts, the face's pieces inside it on both sides of them.
+    Split,
 }
 
 type R<T> = Result<T, Decline>;
@@ -6033,9 +6035,15 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     // strips fused with unify, a flat face against a box: c2-sm-corner-break's 21, c2-sm-louver's 12).)
     let sheets_on = (op == Op::Fuse && cx.solids.iter().all(|x| x.sheet))
         || (op == Op::Common && args.len() == 2 && cx.solids.iter().all(|x| x.sheet == (x.arg == 0)));
-    if sheets && !sheet_common && !sheet_cut && !((op == Op::Fuse && sheet_arg.iter().all(|&x| x)) || (op != Op::Fuse && sheet_arg[0] && !sheet_arg[1..].iter().any(|&x| x))) {
+    let split = op == Op::Split;
+    if split && (args.len() != 2 || sheet_arg[0] || !sheet_arg[1] || cx.solids.len() != 2 || args[1].faces.len() != 1) {
+        return Err(Decline("a split of other than one solid by one face"));
+    }
+    if sheets && !split && !sheet_common && !sheet_cut && !((op == Op::Fuse && sheet_arg.iter().all(|&x| x)) || (op != Op::Fuse && sheet_arg[0] && !sheet_arg[1..].iter().any(|&x| x))) {
         return Err(Decline("sheets with solids"));
     }
+    // (A split's parts are solids.)
+    let sheets = sheets && !split;
     // Each face: its parameter range (a partial cylinder's starts in the gap), boundary, box (the boxes on all
     // threads: a gear's B-spline flanks' took 20 ms on one).
     let face_box = |f: usize| -> (DVec3, DVec3) {
@@ -8551,6 +8559,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 Some((_, State::OnOpposite)) if sheets_on => (arg == 0).then_some(false),
                 _ => None,
             },
+            Op::Split => (arg == 0 || in_any).then_some(false),
         };
     }
     // Coincident pieces: each goes to the first argument's (each has one, split the same way).
@@ -8609,6 +8618,24 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         }
     }
     crate::check_cancel()?;
+    // A split's face between its parts: each piece of it inside the solid once more, turned round.
+    let mut twins: Vec<[usize; 2]> = Vec::new();
+    if split {
+        for p in 0..pieces.len() {
+            if keep[p].is_none() || cx.faces[pieces[p].face].arg == 0 {
+                continue;
+            }
+            twins.push([p, pieces.len()]);
+            let q = &pieces[p];
+            let twin = Piece { face: q.face, loops: q.loops.clone(), inside: q.inside, dangling: q.dangling, inner: q.inner.clone() };
+            pieces.push(twin);
+            keep.push(Some(true));
+            within.push(within[p].clone());
+        }
+        if twins.is_empty() {
+            return Err(Decline("a split's face outside the solid"));
+        }
+    }
     // The result's faces and their edges.
     let kept: Vec<usize> = (0..pieces.len()).filter(|&p| keep[p].is_some()).collect();
     if kept.is_empty() {
@@ -8635,6 +8662,11 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     if !sheets && uses.iter().any(|(&s, u)| !matches!(sedges[s].seg.g, Geo::Apex { .. }) && (u[0] != u[1] || u[0] == 0)) {
         return Err(Decline("a non-manifold result"));
     }
+    for &[p, _] in &twins {
+        if pieces[p].loops.iter().flatten().any(|x| !pieces[p].inner.contains(&x.0) && uses[&x.0] == [1, 1]) {
+            return Err(Decline("a split's face ends inside the solid"));
+        }
+    }
     // Seams: an edge one face uses both ways; any other edge two faces once each, or four where two solids touch
     // along it (each face paired with the one across the material at it, as OCCT's) or one solid touches itself between
     // four faces (one shell through both pairs, the edge in its four faces, as OCCT's: genesis-trunk-hanger's 1+30 fuse).
@@ -8645,12 +8677,20 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             continue;
         }
         let users: Vec<usize> = kept.iter().copied().filter(|&p| !pieces[p].inner.contains(&s) && pieces[p].loops.iter().flatten().any(|x| x.0 == s)).collect();
+        // (A split's closed face's seam: each of its two sides' own.)
+        if let [a, b] = users[..]
+            && u[0] == 2
+            && twins.contains(&[a, b])
+        {
+            touching_edges.insert(s);
+            continue;
+        }
         // (Not two arguments' whole edges lying on one another, other than one edge they share: OCCT keeps both solids
         // as they were there.)
         let o = &sedges[s].origins;
         let one = |e: usize| shared.edge((cx.edges[e].arg, cx.edges[e].index));
         let whole_pair = o.iter().map(|&e| cx.edges[e].arg).collect::<HashSet<u32>>().len() > 1 && o.iter().all(|&e| edge_pieces[e].len() == 1) && !o.iter().all(|&e| one(e) == one(o[0]));
-        let Some(pairs) = (users.len() == 4 && u[0] == 2 && !whole_pair).then(|| across_material(&cx, &sedges[s].seg, s, &users, &pieces, &keep)).flatten() else {
+        let Some(pairs) = (users.len() == 4 && u[0] == 2 && (split || !whole_pair)).then(|| across_material(&cx, &sedges[s].seg, s, &users, &pieces, &keep)).flatten() else {
             return Err(Decline("a non-manifold result"));
         };
         touching.extend(pairs);
@@ -8938,6 +8978,18 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         if v > 0.0 { solids.push(s) } else { voids.push(s) }
     }
     out.body.solids = solids;
+    // (A split's parts on its face's surface's normal's side first.)
+    if split {
+        for &[a, b] in &twins {
+            out.face_twin.resize(out.body.faces.len(), u32::MAX);
+            out.face_twin[piece_out[b] as usize] = piece_out[a];
+        }
+        let behind: HashSet<u32> = twins.iter().flatten().map(|&p| piece_out[p]).filter(|&f| !out.body.faces[f as usize].reversed).collect();
+        if out.body.solids.len() < 2 {
+            return Err(Decline("a split that leaves one solid"));
+        }
+        out.body.solids.sort_by_key(|x| x.shells.iter().flatten().any(|f| behind.contains(f)));
+    }
     if !voids.is_empty() {
         let [solid] = &mut out.body.solids[..] else { return Err(Decline("a void in a result of several solids")) };
         solid.shells.extend(voids.into_iter().map(|v| v.shells.into_iter().next().unwrap_or_default()));
@@ -9094,7 +9146,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             continue;
         }
         let image = |k: usize| match op {
-            Op::Cut => s.arg == 0 && solid_sources[k].contains(&si),
+            Op::Cut | Op::Split => s.arg == 0 && solid_sources[k].contains(&si),
             Op::Common => solid_sources[k].contains(&si),
             Op::Fuse => false,
         };

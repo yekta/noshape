@@ -4510,3 +4510,39 @@ fn a_loose_edge_is_split_at_the_vertices_beside_it() {
         assert!((v - w).abs() <= 1e-5 * w, "{name}: {v} for {w}");
     }
 }
+
+/// A cup split across by a curved face walled in on both sides (no half-space swept from it misses the solid): the
+/// face's own pieces divide it, one step, both halves on the same piece.
+#[test]
+fn a_curved_face_splits_a_cup_by_its_own_piece() {
+    let _ = k::set_working_scale(1000.0);
+    let bx = |x0: f64, x1: f64, z: f64| k::make_box_corners(DVec3::new(x0, 0.0, 0.0), DVec3::new(x1, 0.02, z)).unwrap();
+    let joined = |a: &k::Shape, b: &k::Shape| k::fuse(a, b).unwrap().shape.solids().pop().expect("one solid");
+    let cup = joined(&joined(&bx(0.0, 0.06, 0.006), &bx(0.05, 0.06, 0.03)), &bx(0.0, 0.01, 0.03));
+    // (A strip of a 0.1 m cylinder along y, bulging to x = 30 mm at the bar's middle.)
+    let a = 0.075f64;
+    let frame = k::Plane::new(DVec3::new(-0.07, -0.005, 0.003), DVec3::Y, DVec3::new(a.cos(), 0.0, a.sin()));
+    let cyl = k::make_cylinder(&frame, 0.1, 0.03, 2.0 * a).unwrap();
+    let tool = (0..cyl.count(k::ShapeType::Face))
+        .map(|i| cyl.sub_shape(k::ShapeType::Face, i).unwrap())
+        .max_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x))
+        .expect("the strip's curved face");
+    // The bar left of the strip: 20 mm wide, the strip's sagitta taken over its 6 mm; the upright on it.
+    let sagitta = 0.1 - (0.1f64 * 0.1 - 0.003 * 0.003).sqrt();
+    let left = 0.02 * (0.006 * (0.03 - 0.1) + 0.003 * (0.1 - sagitta) + 0.1 * 0.1 * 0.03f64.asin()) + 4.8e-6;
+    for sheet in [tool.clone(), tool.reversed().unwrap()] {
+        k::set_rust_boolean_only(true);
+        let r = k::split(std::slice::from_ref(&cup), &[sheet], &k::BooleanOptions::default());
+        let why = k::last_rust_decline();
+        k::set_rust_boolean_only(false);
+        let r = r.unwrap_or_else(|e| panic!("declined: {why} ({e})")).shape;
+        assert!(r.is_valid());
+        // The side of the surface's normal first, however the face is turned.
+        let v: Vec<f64> = r.solids().iter().map(|h| h.volume().unwrap()).collect();
+        assert_eq!(v.len(), 2);
+        assert!((v[0] - (16.8e-6 - left)).abs() <= 1e-12 && (v[1] - left).abs() <= 1e-12, "{v:?}, left {left}");
+        // One piece of the strip between them: a face of both.
+        let faces: usize = r.solids().iter().map(|h| h.count(k::ShapeType::Face)).sum();
+        assert_eq!(faces, r.count(k::ShapeType::Face) + 1);
+    }
+}

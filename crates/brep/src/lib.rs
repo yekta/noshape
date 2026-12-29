@@ -413,6 +413,9 @@ pub struct Output {
     /// Per face, the edges inside it (ending inside it, material both sides: OCCT's INTERNAL edges); empty, or empty
     /// for each face, where none is.
     pub face_internal: Vec<Vec<Use>>,
+    /// Per face, the face it is the other side of (one face between two of a split's parts; `u32::MAX`: none); empty
+    /// where there is none.
+    pub face_twin: Vec<u32>,
     pub history: Vec<Record>,
 }
 
