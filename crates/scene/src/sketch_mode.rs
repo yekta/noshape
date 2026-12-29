@@ -15630,9 +15630,12 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
             ConstraintKind::Coincident { a, b } => [(a, b), (b, a)].iter().any(|&(p, q)| [s, e].contains(&p) && sk.entity(q).is_some_and(|x| x.external)),
             _ => false,
         };
-        let held = |of: EntityId| sk.constraints().any(|k| !own(&k.kind) && !on_fixed(&k.kind) && k.kind.entities().contains(&of));
+        let by_middle = level_with_middle(sk, c, l);
+        let mid = |k: &ConstraintKind| !by_middle.is_empty() && matches!(*k, ConstraintKind::Midpoint { curve, .. } if curve == l);
+        let held = |of: EntityId| sk.constraints().any(|k| !own(&k.kind) && !on_fixed(&k.kind) && !mid(&k.kind) && k.kind.entities().contains(&of));
+        let level_with_fixed = |k: &ConstraintKind| level_pair(c, k).is_some_and(|(p, q)| [p, q].iter().any(|x| sk.entity(*x).is_some_and(|x| x.external)));
         let on_line_only = |of: EntityId| {
-            let mut ties = sk.constraints().filter(|k| !own(&k.kind) && k.kind.entities().contains(&of));
+            let mut ties = sk.constraints().filter(|k| !own(&k.kind) && !level_with_fixed(&k.kind) && k.kind.entities().contains(&of));
             let onto = |k: &ConstraintKind| match *k {
                 ConstraintKind::Coincident { a, b } => sk.kind(if a == of { b } else { a }) == Some(EntityKind::Line),
                 _ => false,
@@ -15655,13 +15658,101 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         let along = if want.dot(d) >= 0.0 { want } else { -want };
         // (An end held on a line alone stays, and the other goes where a turn about the middle takes it, as from the
         // Origin: live2 hm1228-sk-horizmove-a4, -a6.)
-        if let Some((kept, moves)) = [(s, a, e), (e, b, s)].into_iter().find(|x| on_line_only(x.0) && !held(x.2)).map(|x| (x.1, x.2)) {
-            let reach = (along.dot(d).abs() + d.length()) * 0.5;
-            let _ = sk.set_point(moves, kept + if moves == e { along } else { -along } * reach);
+        let reach = (along.dot(d).abs() + d.length()) * 0.5;
+        let (na, nb) = if on_line_only(s) && !held(e) {
+            (a, a + along * reach)
+        } else if on_line_only(e) && !held(s) {
+            (b - along * reach, b)
+        } else {
+            (pivot - along * a.distance(pivot), pivot + along * b.distance(pivot))
+        };
+        let _ = sk.set_point(s, na);
+        let _ = sk.set_point(e, nb);
+        let (middle, level) = ((a + b) * 0.5, (na + nb) * 0.5);
+        for [m, line, end] in by_middle {
+            let Some(q) = sk.point(end) else { continue };
+            let turned = middle.dot(along) + (q - middle).dot(along) * along.dot(d) / d.length();
+            let to = along * turned + along.perp() * level.dot(along.perp());
+            let _ = sk.set_point(m, level);
+            carry_line_and_outline(sk, line, to - q, along);
+        }
+    }
+}
+
+/// The two points a Horizontal or Vertical of tool `c`'s direction holds level.
+fn level_pair(c: ConstraintTool, k: &ConstraintKind) -> Option<(EntityId, EntityId)> {
+    match (c, k) {
+        (ConstraintTool::Horizontal, ConstraintKind::Horizontal { a, b: Some(b) }) | (ConstraintTool::Vertical, ConstraintKind::Vertical { a, b: Some(b) }) => Some((*a, *b)),
+        _ => None,
+    }
+}
+
+/// The free lines with an end level with line `l`'s midpoint, as [midpoint, line, end]; none when a midpoint of `l` or one
+/// of those lines' ends is held by anything else.
+fn level_with_middle(sk: &Sketch, c: ConstraintTool, l: EntityId) -> Vec<[EntityId; 3]> {
+    let mut out = Vec::new();
+    for m in sk.constraints().filter_map(|k| match k.kind {
+        ConstraintKind::Midpoint { point, curve } if curve == l => Some(point),
+        _ => None,
+    }) {
+        for k in sk.constraints().filter(|k| k.kind.entities().contains(&m) && k.kind != ConstraintKind::Midpoint { point: m, curve: l }) {
+            let Some(end) = level_pair(c, &k.kind).map(|(p, q)| if p == m { q } else { p }) else { return Vec::new() };
+            let mut of_end = sk.entities().filter(|x| x.point_refs().contains(&end));
+            let (Some(line), None) = (of_end.next(), of_end.next()) else { return Vec::new() };
+            let Some((s, e)) = sk.endpoints(line.id).filter(|_| line.kind() == EntityKind::Line && !line.external) else { return Vec::new() };
+            let other = if end == s { e } else { s };
+            let shared = sk.entities().any(|x| x.id != line.id && x.point_refs().contains(&other));
+            if shared || sk.constraints().any(|x| x.id != k.id && (x.kind.entities().contains(&end) || x.kind.entities().contains(&other))) {
+                return Vec::new();
+            }
+            out.push([m, line.id, end]);
+        }
+    }
+    out
+}
+
+/// Shifts `line` by `by`; an arc tangent to it between two lines along `along` follows along them, and so do the circles
+/// tangent to that arc, so nothing changes size (live2 hm1228-sk-horizmove-a6, -b).
+fn carry_line_and_outline(sk: &mut Sketch, line: EntityId, by: DVec2, along: DVec2) {
+    let (Some(Curve2::Line { a, b }), Some((s, e))) = (sk.curve(line), sk.endpoints(line)) else { return };
+    let _ = sk.set_point(s, a + by);
+    let _ = sk.set_point(e, b + by);
+    let across = (b - a).perp().normalize_or_zero();
+    if across.dot(along).abs() < 0.5 {
+        return;
+    }
+    let shift = along * (by.dot(across) / along.dot(across));
+    let tangent_to = |sk: &Sketch, of: EntityId, kind: EntityKind| -> Vec<EntityId> {
+        sk.constraints()
+            .filter_map(|k| match k.kind {
+                ConstraintKind::Tangent { a, b } if a == of => Some(b),
+                ConstraintKind::Tangent { a, b } if b == of => Some(a),
+                _ => None,
+            })
+            .filter(|x| sk.kind(*x) == Some(kind))
+            .collect()
+    };
+    for arc in tangent_to(sk, line, EntityKind::Arc) {
+        let (Some((s, e)), Some(centre)) = (sk.endpoints(arc), sk.entity(arc).and_then(|x| x.center())) else { continue };
+        let joined = |of: EntityId| {
+            sk.constraints().find_map(|k| match k.kind {
+                ConstraintKind::Coincident { a, b } if a == of && is_point(sk, b) => Some(b),
+                ConstraintKind::Coincident { a, b } if b == of && is_point(sk, a) => Some(a),
+                _ => None,
+            })
+        };
+        let (Some(js), Some(je)) = (joined(s), joined(e)) else { continue };
+        let runs_along = |p: EntityId| sk.entities().any(|x| x.kind() == EntityKind::Line && x.point_refs().contains(&p) && matches!(sk.curve(x.id), Some(Curve2::Line { a, b }) if (b - a).normalize_or_zero().perp_dot(along).abs() < 1e-6));
+        if ![js, je].into_iter().all(runs_along) {
             continue;
         }
-        let _ = sk.set_point(s, pivot - along * a.distance(pivot));
-        let _ = sk.set_point(e, pivot + along * b.distance(pivot));
+        let circles = tangent_to(sk, arc, EntityKind::Circle).into_iter().filter_map(|x| sk.entity(x)?.center());
+        let moved: std::collections::BTreeSet<EntityId> = [s, e, centre, js, je].into_iter().chain(circles).collect();
+        for p in moved {
+            if let Some(v) = sk.point(p) {
+                let _ = sk.set_point(p, v + shift);
+            }
+        }
     }
 }
 
@@ -29829,6 +29920,51 @@ mod tests {
         assert!(solve_after_constraint(&mut sk, ConstraintTool::Horizontal, &[l]));
         let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
         assert!(a.length() < 1e-9 && (b - mm(30.83, 0.0)).length() < 0.01e-3, "{a:?} {b:?}");
+    }
+
+    /// Live2 hm1228-sk-horizmove-b and -a8: a line whose end is level with the turned line's midpoint shifts as a whole to
+    /// the new level and along with the turn, and a tangent slot end follows it without changing size.
+    #[test]
+    fn a_line_level_with_the_midpoint_of_a_line_made_horizontal_shifts_with_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (tangent, far, near, want_end, want_line, right) in [
+            (true, 6.1957, [(20.1017, -4.8189), (19.9917, 3.0979)], 55.6926, [(22.2283, -7.9167), (22.1183, 0.0)], 32.0984),
+            (false, 8.1233, [(20.1017, -4.8189), (20.1017, 4.0616)], 56.1101, [(23.4725, -8.8805), (23.4725, 0.0)], 30.0148),
+        ] {
+            let mut sk = Sketch::new();
+            let o = origin_point(&mut sk);
+            let base = sk.add_line(mm(0.0, 0.0), mm(30.0148, 0.0));
+            let arc = sk.add_arc(mm(30.0148, 10.11965), mm(30.0148, 0.0), mm(30.0148, 20.2393));
+            let top = sk.add_line(mm(30.0148, 20.2393), mm(0.0, 20.2393));
+            let left = sk.add_line(mm(0.0, 20.2393), mm(0.0, 0.0));
+            let l = sk.add_line(mm(40.2033, 0.0), mm(55.0730, far));
+            let across = sk.add_line(mm(near[0].0, near[0].1), mm(near[1].0, near[1].1));
+            let m = sk.add_point(mm((40.2033 + 55.0730) / 2.0, far / 2.0));
+            let ends = |sk: &Sketch, x: EntityId| sk.endpoints(x).unwrap();
+            let ((bs, be), (rs, re), (ts, te), (ls, le)) = (ends(&sk, base), ends(&sk, arc), ends(&sk, top), ends(&sk, left));
+            let ((s, e), (cs, ce)) = (ends(&sk, l), ends(&sk, across));
+            let centre = sk.entity(arc).unwrap().center().unwrap();
+            for (a, b) in [(o, bs), (be, rs), (re, ts), (te, ls), (le, bs), (s, base)] {
+                sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Horizontal { a: base, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: top, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: left, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Tangent { a: base, b: arc }).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: rs, b: Some(re) }).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: o, b: Some(s) }).unwrap();
+            sk.add_constraint(ConstraintKind::Midpoint { point: m, curve: l }).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: ce, b: Some(m) }).unwrap();
+            let onto = if tangent { ConstraintKind::Tangent { a: across, b: arc } } else { ConstraintKind::Perpendicular { a: across, b: base } };
+            sk.add_constraint(onto).unwrap();
+            assert!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &[l]).is_ok_and(|n| n == 1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Horizontal, &[l]));
+            let want = [(s, (40.2033, 0.0)), (e, (want_end, 0.0)), (cs, want_line[0]), (ce, want_line[1]), (be, (right, 0.0)), (re, (right, 20.2393)), (centre, (right, 10.1197))];
+            for (p, (x, y)) in want {
+                let at = sk.point(p).unwrap();
+                assert!((at - mm(x, y)).length() < 0.01e-3, "{tangent}: {at:?}, not ({x}, {y})");
+            }
+        }
     }
 
     /// Live2 hm1228-sk-horizmove-a4, -a6: Horizontal on a line whose start lies on another line's level: the start stays, the
