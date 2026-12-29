@@ -77,7 +77,7 @@ impl Link {
 /// manager) and a drawing's pinned ones.
 pub fn links(doc: &Document) -> Vec<Link> {
     let mut out = Vec::new();
-    for t in &doc.tabs {
+    for t in doc.ordered_tabs() {
         let mut link = |kind: OutdatedKind, at: ExternalRef, of: &str| out.push(Link { kind, at, tab: t.name.clone(), of: of.to_string() });
         let inserted = match &t.content {
             TabContent::PartStudio(ps) => &ps.variable_studios.inserted[..],
@@ -181,7 +181,7 @@ pub fn linked_documents(links: Vec<Link>) -> Vec<LinkedDocument> {
 pub fn library_documents(doc: &Document) -> Vec<LinkedDocument> {
     use noshape_model::regen::features::frame_library as lib;
     let mut names: Vec<String> = Vec::new();
-    for t in &doc.tabs {
+    for t in doc.ordered_tabs() {
         let TabContent::PartStudio(ps) = &t.content else { continue };
         for f in ps.features.iter().filter(|f| f.type_id == "frame") {
             let Some((standard, profile, ..)) = lib::parse_value(f.params.text("profileSketch")) else { continue };
@@ -328,7 +328,7 @@ fn repoint(kind: &OutdatedKind, to: &VersionChoice, doc: &mut Document) {
 /// bar's "Newer versions of linked documents available" icon).
 pub fn version_refs(doc: &Document) -> Vec<(TabId, ExternalRef)> {
     let mut out = Vec::new();
-    for t in &doc.tabs {
+    for t in doc.ordered_tabs() {
         let mut studios = |refs: &[noshape_model::variables::StudioRef]| {
             for r in refs {
                 let Some(e) = &r.external else { continue };

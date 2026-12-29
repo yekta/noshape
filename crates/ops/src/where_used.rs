@@ -49,7 +49,7 @@ fn uses_in(doc: &Document, document: &str, path: &Path, studio: TabId, body: &Bo
             out.push(u);
         }
     };
-    for tab in &doc.tabs {
+    for tab in doc.ordered_tabs() {
         match &tab.content {
             TabContent::Assembly(a) => {
                 for i in &a.instances {
@@ -88,7 +88,7 @@ fn uses_in(doc: &Document, document: &str, path: &Path, studio: TabId, body: &Bo
     out
 }
 
-/// The tabs of `doc` that use the tab `of` names in another document, whatever version of it.
+/// The tabs of `doc` that use the tab `of` names in another document, whatever version of it, in the tab bar's order.
 pub fn linked_tab_users(doc: &Document, of: &ExternalRef) -> Vec<TabId> {
     let names = |key: &str| {
         ExternalRef::parse(key.split('\t').next().unwrap_or(key)).is_some_and(|r| r.tab.split('#').next() == Some(of.tab.as_str()) && crate::derived::same_document(&r.path, &of.path))
@@ -99,7 +99,7 @@ pub fn linked_tab_users(doc: &Document, of: &ExternalRef) -> Vec<TabId> {
         TabContent::PartStudio(ps) => ps.features.iter().any(|f| f.type_id == "importDerived" && names(f.params.text("partStudio"))),
         _ => false,
     };
-    doc.tabs.iter().filter(|t| uses(t)).map(|t| t.id).collect()
+    doc.ordered_tabs().into_iter().filter(|t| uses(t)).map(|t| t.id).collect()
 }
 
 fn canonical(p: &Path) -> PathBuf {

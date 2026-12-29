@@ -128,18 +128,18 @@ impl Document {
     }
 
     /// Other tabs that use `tab` (assembly instances, drawings, derived
-    /// parts): deleting it would break them, so Onshape asks first.
+    /// parts), in the tab bar's order: deleting it would break them, so Onshape asks first.
     /// Tab ids are random 64-bit numbers, so finding one in a tab's data
     /// (decimal, or the hex form derived features store) is reliable.
     pub fn tab_users(&self, tab: TabId) -> Vec<TabId> {
         // A Variable Studio inserted into all Part Studios and Assemblies is used by every one of them (live
         // vs-tab-menu-delete: "… failed or missing features in 2 tabs").
         if matches!(self.tab(tab).map(|t| &t.content), Some(TabContent::VariableStudio(v)) if v.insert_into_all) {
-            return self.tabs.iter().filter(|t| matches!(t.content, TabContent::PartStudio(_) | TabContent::Assembly(_))).map(|t| t.id).collect();
+            return self.ordered_tabs().into_iter().filter(|t| matches!(t.content, TabContent::PartStudio(_) | TabContent::Assembly(_))).map(|t| t.id).collect();
         }
         let (dec, hex) = (tab.0.to_string(), tab.to_string());
-        self.tabs
-            .iter()
+        self.ordered_tabs()
+            .into_iter()
             .filter(|t| t.id != tab)
             // Files hold no references (and are large).
             .filter(|t| !matches!(t.content, TabContent::File(_)))
@@ -456,6 +456,15 @@ impl Document {
 mod tab_user_tests {
     use super::*;
 
+    /// A Part Studio with one Derived feature of `src`.
+    fn derived_from(src: TabId) -> TabContent {
+        let mut params = crate::params::ParamValues::default();
+        params.set("partStudio", crate::params::ParamValue::Text(src.to_string()));
+        let mut user = PartStudio::new();
+        user.features.push(crate::partstudio::Feature { id: crate::reference::FeatureId(1), type_id: "importDerived".into(), name: "Derived 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None });
+        TabContent::PartStudio(user)
+    }
+
     /// A Variable Studio inserted into all Part Studios and Assemblies is used by each (Delete warns, live
     /// vs-tab-menu-delete); one that isn't, by none.
     #[test]
@@ -473,15 +482,28 @@ mod tab_user_tests {
         assert!(doc.tab_users(vs).is_empty());
     }
 
+    /// An opened document holds its tabs sorted by their random ids: the users are still listed as the tab bar shows them.
+    #[test]
+    fn the_users_are_in_the_tab_bars_order_whatever_the_ids() {
+        for flip in [false, true] {
+            let mut doc = Document::default();
+            let vs = doc.add_tab("Sizes", TabContent::VariableStudio(crate::variables::VariableStudio { insert_into_all: true, ..Default::default() }));
+            let src = doc.add_tab("Source", TabContent::PartStudio(PartStudio::new()));
+            let mut users = Vec::new();
+            for name in ["Top", "Side"] {
+                users.push(doc.add_tab(name, derived_from(src)));
+            }
+            doc.tabs.sort_by_key(|t| if flip { u64::MAX - t.id.0 } else { t.id.0 });
+            assert_eq!(doc.tab_users(src), users, "flip {flip}");
+            assert_eq!(doc.tab_users(vs), [vec![src], users].concat(), "flip {flip}");
+        }
+    }
+
     #[test]
     fn tabs_using_a_part_studio() {
         let mut doc = Document::default();
         let src = doc.add_tab("Source", TabContent::PartStudio(PartStudio::new()));
-        let mut user = PartStudio::new();
-        let mut params = crate::params::ParamValues::default();
-        params.set("partStudio", crate::params::ParamValue::Text(src.to_string()));
-        user.features.push(crate::partstudio::Feature { id: crate::reference::FeatureId(1), type_id: "importDerived".into(), name: "Derived 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None });
-        let user = doc.add_tab("User", TabContent::PartStudio(user));
+        let user = doc.add_tab("User", derived_from(src));
         let other = doc.add_tab("Other", TabContent::PartStudio(PartStudio::new()));
         assert_eq!(doc.tab_users(src), vec![user]);
         assert!(doc.tab_users(other).is_empty());
