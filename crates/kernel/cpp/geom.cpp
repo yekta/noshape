@@ -2014,6 +2014,15 @@ double volume_change_estimate(const OcShape& a, const OcShape& b)
 // The volume `b` has more than `a`: only the faces either has that the other doesn't (a Boolean's untouched faces are
 // the same faces) integrated, by one divergence field, so the shared faces' terms cancel exactly; milliseconds where
 // two whole volumes took ~0.5 s on a 180-face part (asm-isaac-ball's Extrude 41).
+double faces_volume_about(const OcShape& s, double x, double y, double z)
+{
+  require_non_null(s.shape, "shape");
+  std::vector<TopoDS_Shape> faces;
+  for (TopExp_Explorer f(s.shape, TopAbs_FACE); f.More(); f.Next())
+    faces.push_back(f.Current());
+  return faces_volume_precise(faces, gp_XYZ(x, y, z));
+}
+
 double volume_change(const OcShape& a, const OcShape& b)
 {
   require_non_null(a.shape, "a");

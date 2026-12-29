@@ -52,6 +52,12 @@ pub fn area_estimate(shape: &Shape) -> Result<f64> {
     ck(ffi::props_area_estimate(shape.raw()))
 }
 
+/// What `shape`'s faces add to a volume, measured from `o` (as [`Tessellation::volume_about`](crate::Tessellation) of
+/// their mesh).
+pub fn faces_volume_about(shape: &Shape, o: DVec3) -> Result<f64> {
+    ck(ffi::faces_volume_about(shape.raw(), o.x, o.y, o.z))
+}
+
 /// The volume `b` has more than `a`, from the faces they don't share only (exact where a Boolean left most faces as
 /// they were, and fast there).
 pub fn volume_change(a: &Shape, b: &Shape) -> Result<f64> {
