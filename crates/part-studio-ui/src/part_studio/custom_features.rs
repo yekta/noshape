@@ -63,7 +63,7 @@ impl PartStudioView {
             }
             SelectItemEvent::CreateVersion(None) => crate::part_studio_hooks::create_version(this.doc.clone(), window, cx),
             SelectItemEvent::CreateVersion(Some(path)) => {
-                let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
+                this.open_linked_document(path.clone(), cx);
             }
             SelectItemEvent::ImportFile | SelectItemEvent::Confirm | SelectItemEvent::LibraryImage(_) => {}
         });
