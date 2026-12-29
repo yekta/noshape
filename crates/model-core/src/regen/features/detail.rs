@@ -2720,6 +2720,10 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             }
             _ => None,
         };
+        // (A boss's foot arc between its plate's sides is one cone, not run out along them.)
+        if distances.is_some() && matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, true), Ok(true)) {
+            continue;
+        }
         if let Some((r1, r2)) = distances {
             let spec = super::blend_section::BlendSpec { section: super::blend_section::Section::Chamfer, r1, r2, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
             super::blend_section::section_blend(ev, bi, &edges, &spec).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
@@ -2864,7 +2868,11 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         }
         // (Through a thin wall into the hollow behind it: cut, so the hollow opens.)
         if super::thin_wall::reaches_through(&body.shape, &res, &edges, r1.max(r2))? {
-            super::blend_section::section_blend(ev, bi, &edges, &sections).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
+            let mut cut = sections.clone();
+            if let Some(r) = &mut cut.reference {
+                r.stopped = true;
+            }
+            super::blend_section::section_blend(ev, bi, &edges, &cut).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
             continue;
         }
         let names = body.shape_names();

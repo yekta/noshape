@@ -4464,7 +4464,7 @@ export const tangentCut = defineFeature(function(context is Context, id is Id, d
     precondition {{}}
     {{
         fCuboid(context, id + "block", {{ "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(40, 40, 10) * millimeter }});
-        fCylinder(context, id + "tool", {{ "bottomCenter" : vector(10, 20, -5) * millimeter, "topCenter" : vector(10, 20, 15) * millimeter, "bottomRadius" : 10 * millimeter, "topRadius" : 10 * millimeter }});
+        fCylinder(context, id + "tool", {{ "bottomCenter" : vector(10, 20, -5) * millimeter, "topCenter" : vector(10, 20, 15) * millimeter, "radius" : 10 * millimeter }});
         opBoolean(context, id + "cut", {{ "tools" : qCreatedBy(id + "tool", EntityType.BODY), "targets" : qCreatedBy(id + "block", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION }});
     }});
 "#

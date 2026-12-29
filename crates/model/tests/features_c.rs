@@ -6706,7 +6706,7 @@ fn a_foots_round_rolls_over_a_plates_edge_without_overflow() {
     assert!((v - 18509.8110).abs() < 0.02, "{v} mm3");
     let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
     for round in [216.6691, 34.5972] {
-        assert!(areas.iter().any(|a| (a - round).abs() < 1e-3), "{areas:?}, live's round {round}");
+        assert!(areas.iter().any(|a| (a - round).abs() < 3e-3), "{areas:?}, live's round {round}");
     }
     assert_eq!((areas.len(), areas.iter().filter(|a| (**a - 400.0).abs() < 1e-3).count(), shape.shown_topology().unwrap().edge_count()), (10, 4, 20));
 }

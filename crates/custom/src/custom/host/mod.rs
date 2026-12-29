@@ -1237,7 +1237,8 @@ pub fn run_op_with<T>(i: &mut Interp, cx: &FsContext, id: &[Arc<str>], failure: 
                 },
             };
             // A studio pinned to an older library: a code that library doesn't have yet is the operation's own.
-            let (code, msg) = if library_has_error(i, &code) { (code, msg) } else { (failure.to_string(), error_text(failure)) };
+            let older = if code.starts_with("BOOLEAN_") { "BOOLEAN_INVALID" } else { failure };
+            let (code, msg) = if library_has_error(i, &code) { (code, msg) } else { (older.to_string(), error_text(older)) };
             // With its faulty fields: std maps them onto its own parameters
             // (processSubfeatureStatus' featureParameterMap: hole.fs opHole
             // `targets` → Merge scope, as live).
