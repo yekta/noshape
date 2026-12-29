@@ -87,7 +87,8 @@ screen never types it. Where a page already gives text and fills one start, it s
   A name too long for its row takes a second line, and the row is then 40 high; it is never cut off.
   A deliberate difference from Onshape (lead, 12-28), where only the box and its words take the click: our switch stands at the row's right
   end, and no space between the words and the switch may be dead. What lights up and what takes the click are always the same area. Classic
-  keeps Onshape's.
+  keeps Onshape's. The switch isn't in line with the fields and the × above it, and that is meant (lead, 12-29): it stands as far from the lit
+  row's end as from its top.
 - **"?" and other buttons with only an icon** at a card's end are 32 px squares with a hover, their right edge in line with the fields (`help_mark`, `help_foot`). A "?" that opens nothing
   stays dark (`help_opens` lights the others).
 - No shape, control or text stands closer to its card's side than the card's room. The ruler tests check it on every screen they open (`Ruler::measure`).

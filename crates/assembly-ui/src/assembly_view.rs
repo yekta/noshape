@@ -5313,6 +5313,7 @@ impl AssemblyView {
             .flex_col()
             // Its clicks and hover never reach the model, as the Part Studio's.
             .occlude()
+            .debug_selector(|| "asm-rail".into())
             .map(noshape_ui::strip)
             // Live strip (assembly/181-*): BOM Table, Configuration panel,
             // Exploded views, Named positions, (Simulation: excluded),
@@ -5322,7 +5323,8 @@ impl AssemblyView {
             .child(btn("rail-config", "configuration", "Configuration panel", self.panel == Some(SidePanel::Configurations), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Configurations, cx))))
             .child(btn("rail-explode", "explode", "Exploded views", exploded || self.panel == Some(SidePanel::Explode), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_explode_panel(cx))))
             .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
-            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(16.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))));
+            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(16.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))))
+            .child(noshape_ui::strip_place(self.ui.rail_at.clone()));
         div()
             // A new id when the strip moves: gpui keeps an element's tooltip
             // while it is painted, so the button that docked the pane would
@@ -5338,7 +5340,7 @@ impl AssemblyView {
             // 5th), with live's 17 px gap above Variable table: centres
             // y 428 461 494 527 577 at 1080 (zz-rail-probe3).
             .pb(noshape_ui::spaced(34.))
-            .child(strip)
+            .child(if self.ui.measure.is_some() { noshape_ui::unless_covered(strip).into_any_element() } else { strip.into_any_element() })
             .into_any_element()
     }
 

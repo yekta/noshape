@@ -540,6 +540,8 @@ pub struct AsmUi {
     pub last_click: Option<(std::time::Instant, DVec2)>,
     /// Measure tool (`[`): picked entities and their measurements.
     pub measure: Option<Vec<(Vec<InstanceId>, Reference)>>,
+    /// Where the panel strip at the right edge was drawn: Measure covers all of it.
+    pub rail_at: noshape_ui::StripPlace,
     /// The mate connectors it measures, listed first (live msa436-mate-connector-vertex).
     pub measure_connectors: Vec<MateId>,
     pub measure_result: Vec<(String, noshape_model::regen::measure::Measurement)>,
@@ -5753,7 +5755,7 @@ impl AssemblyView {
         );
         // Hung from a fixed top 279 px into the graphics area, 13 px from its right, over the right strip; it grows
         // downward (live2 asm-dialogs-1119 q-meas-1 / q-meas-2: y 355 under a 76 px header, x 1686–1906 of 1919).
-        Some(noshape_ui::measure_hung(panel, MEASURE_TOP, MEASURE_RIGHT).into_any_element())
+        Some(noshape_ui::measure_hung(panel, MEASURE_TOP, MEASURE_RIGHT, self.ui.rail_at.clone()).into_any_element())
     }
 
     /// Shift+X / Section view…: open the dialog (from the hovered face or the

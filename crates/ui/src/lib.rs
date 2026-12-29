@@ -67,6 +67,7 @@ pub use finder::*;
 pub use focus::{FocusScroll, tab_leaves, cell_editor, cell_fill, cell_shadow, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;
 pub use cover::{UnlessCovered, cover, unless_covered};
+pub use hung::{StripPlace, strip_place};
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, ARROW_UP, Glyph, glyph};
 pub use measure::*;

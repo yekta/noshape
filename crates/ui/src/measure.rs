@@ -1,4 +1,4 @@
-use crate::{choice_value, floating, form_tab, form_tabs, help_foot, input_box, medium, paint, t, text_inset};
+use crate::{StripPlace, choice_value, floating, form_tab, form_tabs, help_foot, input_box, medium, paint, t, text_inset};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::component::button::Button;
 use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
@@ -18,11 +18,15 @@ pub fn measure_place<E: Styled>(panel: E) -> E {
     panel.absolute().bottom(px(m().bottom)).right(px(m().right))
 }
 
-/// A Measure panel hung `top` into its view, `right` from the window's side in Classic. In the new look it ends clear of the
-/// bar at the bottom right or with it. The view it hangs in ends above the tabs.
-pub fn measure_hung(panel: Stateful<Div>, top: f32, right: f32) -> Div {
-    let room = div().absolute().top(px(top));
-    if floating() { room.right(px(m().right)).bottom(px(m().bottom)).w(measure_width()).child(crate::hung::hung(panel)) } else { room.right(px(right)).bottom_0().child(panel) }
+/// A Measure panel hung `top` into its view, `right` from the window's side in Classic. In the new look it hangs from the
+/// upper end of the `strip` at the view's right and covers all of it, and it ends clear of the bar at the bottom right or
+/// with it. The view it hangs in ends above the tabs.
+pub fn measure_hung(panel: Stateful<Div>, top: f32, right: f32, strip: StripPlace) -> Div {
+    let room = div().absolute();
+    if !floating() {
+        return room.top(px(top)).right(px(right)).bottom_0().child(panel);
+    }
+    room.top_0().right(px(m().right)).bottom(px(m().bottom)).w(measure_width()).child(crate::hung::hung(panel, px(top), strip))
 }
 
 /// Room at a row's side, `own` where the rows aren't aligned with each other.

@@ -8494,7 +8494,7 @@ fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
     cx.simulate_resize(low);
     draw(&mut cx, window);
     let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
-    assert_eq!(panel.top(), whole.top(), "hung from the same place");
+    assert_eq!(panel.top(), cx.debug_bounds("asm-rail").unwrap().top(), "hung from the rail's upper end");
     assert!(panel.contains(&bar.origin) && panel.bottom_right() == bar.bottom_right(), "{bar:?} shows beside {panel:?}");
     assert!(!bar_drawn(&mut cx), "the bar shows around the panel's rounder corner");
     for redraw in 1..=3 {
@@ -8526,7 +8526,8 @@ fn the_measure_of_the_assembly_never_covers_half_the_bar(cx: &mut TestAppContext
         cx.simulate_resize(size(px(1200.), height));
         draw(&mut cx, window);
         let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
-        assert_eq!(panel.top(), whole.top(), "hung from the same place");
+        let rail = cx.debug_bounds("asm-rail").unwrap();
+        assert!(panel.top() == rail.top() && panel.contains(&rail.origin) && rail.bottom() <= panel.bottom(), "{rail:?} shows beside {panel:?} in a window {height:?} high");
         assert_eq!(bar_drawn(&mut cx), i == 0, "{bar:?} under {panel:?} in a window {height:?} high");
         if i == 0 {
             assert!(panel.size == whole.size && panel.bottom() + gap <= bar.top(), "{panel:?} stands clear of {bar:?}");

@@ -478,6 +478,31 @@ fn mass_opens_over_the_lists_right_part(cx: &mut TestAppContext) {
     assert_eq!((f32::from(area.left() - dialog.left()), f32::from(dialog.top() - area.top())), (32.0, 3.0), "(px over the list, px under the toolbar)");
 }
 
+/// Mass and section properties stands where a feature dialog does, beside the list, also a widened one, and ends above the
+/// tabs in a low window.
+#[gpui::test]
+fn mass_properties_stand_beside_the_list(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "mass_properties_stand_beside_the_list", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let b = Bench::open(cx, "new-look-mass-place", 1.0);
+    cx.update(|cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
+    draw(cx, b.window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(b.window, cx);
+    let whole = cx.debug_bounds("mass-dialog").expect("the Mass dialog");
+    let tab = cx.update(|_, cx| b.view.read(cx).tab);
+    for (wider, height) in [(0., 1000.), (80., 1000.), (0., f32::from(noshape_ui::length::least_window().height))] {
+        crate::ui::remember_left_panel_w(tab, crate::ui::left_panel_min_w() + wider);
+        cx.simulate_resize(gpui_kit::size(px(1400.), px(height)));
+        cx.update(|_, cx| b.view.update(cx, |_, cx| cx.notify()));
+        draw(&mut cx, b.window);
+        let (dialog, area) = (cx.debug_bounds("mass-dialog").unwrap(), cx.debug_bounds("viewport-area").expect("the graphics area"));
+        assert_eq!(dialog.origin, area.origin + noshape_ui::form_place(), "beside a list {wider} wider");
+        assert_eq!(dialog.size.width, whole.size.width);
+        assert!(dialog.bottom() <= area.bottom() - noshape_ui::form_end(), "{dialog:?} in {area:?}");
+    }
+}
+
 /// A part's configured Material (Configure part properties) is what Mass properties and its Properties… show in each
 /// configuration, a configured Mass over it.
 #[gpui::test]

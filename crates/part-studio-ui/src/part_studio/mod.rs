@@ -9729,11 +9729,15 @@ impl Render for PartStudioView {
         }
         let right = self.render_right_panel(window, cx);
         let tb_panel = self.render_toolbar_customize_panel(window, cx);
-        // Mass properties over the list's right part (live measure-mass-1118: x 214, the graphics at 246), so outside the
-        // graphics area, which clips.
+        // Mass properties: beside the list as every feature dialog; in Classic over the list's right part (live
+        // measure-mass-1118: x 214, the graphics at 246), so outside the graphics area, which clips.
         let list_w = if self.ui.list_collapsed { 0.0 } else { crate::ui::left_panel_w(self.tab) };
         let mass: Vec<AnyElement> = if self.show_mass { self.render_measure_panel(cx) } else { Vec::new() };
-        let mass = mass.into_iter().map(|e| div().absolute().top_0().left(px((list_w - 32.0).max(0.0))).size_0().child(e).into_any_element());
+        let mass = mass.into_iter().map(|e| {
+            let layer = div().absolute().top_0();
+            let layer = if noshape_ui::floating() { layer.left(px(list_w)).right_0().bottom_0() } else { layer.left(px((list_w - 32.0).max(0.0))).size_0() };
+            layer.child(e).into_any_element()
+        });
         let appearance_editor = self.render_appearance_editor(window, cx).map(|e| crate::ui::moved_panel(e, self.ui.panels.get("ps-appearance")));
         let in_sketch = self.sketch.is_some();
         let root = v_flex()
