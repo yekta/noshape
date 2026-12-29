@@ -3706,13 +3706,7 @@ impl<'a> Translator<'a> {
                 let mut strings = Vec::new();
                 packed_strings(&tree, &mut strings);
                 own_edges = packed_face_edges(&tree);
-                // The sketch whose imprint the face is (the query's own operation, or that of an edge it is told apart
-                // by: c2-fan-blade-sweep's RoBG), else the first sketch named (an imprint deeper in an edge's history
-                // is another face's: asm-hand-drill-pinslot's spur gear Extrude 6, by Sketch 1's).
-                let sk = root_operation(&tree)
-                    .and_then(|o| o.strip_suffix(".imprint").map(str::to_string))
-                    .or_else(|| packed_face_imprint(&tree))
-                    .or_else(|| strings.iter().find_map(|s| s.strip_suffix(".wireOp")).map(str::to_string));
+                let sk = imprint_sketch(&tree, &strings);
                 (sk, strings)
             }
             None => imprint_query_words(text),
@@ -5426,6 +5420,19 @@ impl<'a> Translator<'a> {
             .filter(|q| q["btType"].as_str().is_some_and(|t| t.starts_with("BTMIndividualSketchRegionQuery")))
             .find(|q| q["deterministicIds"].as_array().is_some_and(|ids| ids.iter().any(|i| i == id)))
             .and_then(|q| q["featureId"].as_str().map(str::to_string))
+            .or_else(|| self.region_text_sketch(k, id))
+    }
+
+    /// The sketch the packed text of feature `k`'s query with live's id `id` names (asm-welding-config 9c7704's
+    /// Extrude 8: Sketch 10's disc, not the equal one Sketch 11's outline holds at the same place).
+    fn region_text_sketch(&self, k: usize, id: &str) -> Option<String> {
+        let queries = self.features.get(k)?["parameters"].as_array()?.iter().flat_map(|p| p["queries"].as_array().into_iter().flatten());
+        let mut named = queries.filter(|q| q["deterministicIds"].as_array().is_some_and(|ids| ids.iter().any(|i| i == id)));
+        let packed = named.find_map(|q| q["queryString"].as_str()?.split("qCompressed(1.0,\"").nth(1)?.split('"').next())?;
+        let tree = noshape_model::custom::host::packed::unpack(packed).ok()?;
+        let mut strings = Vec::new();
+        packed_strings(&tree, &mut strings);
+        imprint_sketch(&tree, &strings)
     }
 
     /// Our plane of live's Plane feature `feature`.
@@ -5951,7 +5958,11 @@ impl<'a> Translator<'a> {
         let sketches: Vec<String> = match (sketch_of.and_then(|f| self.derived_sketches.get(f)), sketch_of.and_then(|f| self.feature_ids.get(f))) {
             (Some(derived), _) => derived.clone(),
             (None, Some(ours)) => vec![ours.clone()],
-            (None, None) => self.feature_ids.values().chain(self.derived_sketches.values().flatten()).cloned().collect(),
+            // (In the features' order: equal regions at one point are the first's, on every run.)
+            (None, None) => {
+                let built = self.features.iter().filter_map(|f| f["featureId"].as_str());
+                built.flat_map(|f| self.feature_ids.get(f).into_iter().chain(self.derived_sketches.get(f).into_iter().flatten())).cloned().collect()
+            }
         };
         let mut best: Option<(f64, String)> = None;
         // (Ours, for the message: each region's area, mm².)
@@ -7980,6 +7991,16 @@ fn blob_imports(source: &str) -> Vec<(String, String)> {
         }
     }
     out
+}
+
+/// The sketch whose imprint a packed face is (its own operation, or that of an edge it is told apart by:
+/// c2-fan-blade-sweep's RoBG), else the first sketch named (an imprint deeper in an edge's history is another face's:
+/// asm-hand-drill-pinslot's spur gear Extrude 6, by Sketch 1's).
+fn imprint_sketch(tree: &noshape_model::custom::host::packed::Packed, strings: &[String]) -> Option<String> {
+    root_operation(tree)
+        .and_then(|o| o.strip_suffix(".imprint").map(str::to_string))
+        .or_else(|| packed_face_imprint(tree))
+        .or_else(|| strings.iter().find_map(|s| s.strip_suffix(".wireOp")).map(str::to_string))
 }
 
 /// A packed query's own operation id (`operationId` of its top map).

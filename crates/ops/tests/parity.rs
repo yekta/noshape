@@ -6268,6 +6268,56 @@ fn packed_beside(sketch: &str, edge: &str, side: &str) -> Value {
     json!({ "btType": "BTMIndividualQuery-138", "deterministicIds": ["KHOB"], "queryString": format!("query=qCompressed(1.0,\"{packed}\",id);") })
 }
 
+/// Live asm-welding-config 9c7704's Extrude 8: the outline of one sketch and the disc of another, equal to the outline's
+/// own at the same place. The disc is the sketch's the query's text names, whichever was drawn first: two parts.
+#[test]
+fn a_disc_two_sketches_share_is_the_one_the_query_names() {
+    let (disc, outline) = ("FosVLlFrLSxVhMl_4", "FfbtJIhtRa5FNDW_4");
+    let sketch = |id: &str, name: &str, entities: Value| {
+        json!({ "btType": "BTMSketch-151", "featureType": "newSketch", "featureId": id, "name": name,
+            "parameters": [{ "btType": "BTMParameterQueryList-148", "parameterId": "sketchPlane", "queries": [{ "btType": "BTMIndividualQuery-138", "deterministicIds": ["JDC"] }] }],
+            "entities": entities, "constraints": [] })
+    };
+    let round = std::f64::consts::PI * 0.005 * 0.005;
+    let corner = |i: usize| [(-0.02, -0.02), (0.02, -0.02), (0.02, 0.02), (-0.02, 0.02)][i % 4];
+    let sides = (0..4).map(|i| segment(&format!("side{i}"), corner(i), corner(i + 1)));
+    let holed: Vec<Value> = sides.chain([circle("hole", 0.005, (0.0, 0.0))]).collect();
+    let beside = packed_beside(disc, "7bMDdY93ujYO", "1");
+    // asm-infento-subs 74d3d6's Extrude 34: told apart by an edge extruded from the other sketch, so named first.
+    let packed = format!("%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS8$TOPOLOGYS8$entitiesA1A2C0M5Sb$derivedFromC0M6R0A1M2R1S13$ORIGINAL_DEPENDENCYS9$originalsA1C0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6${outline}wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc.4$h6yeP9yv7p3TseedR7R8R9RaS7$isStartFRbCeA1S11.9$FKfcGCxUh8SMsU0_9opExtrudeReS8$CAP_EDGER7R8R9RaRbCeA1S11.7${disc}imprintReS7$IMPRINTD1R7C9S4$FACER9RaRbR1cReR1d");
+    let extruded = json!({ "btType": "BTMIndividualQuery-138", "queryString": format!("query=qCompressed(1.0,\"{packed}\",id);") });
+    let ring = json!({ "btType": "BTMIndividualSketchRegionQuery-140", "deterministicIds": ["JnG"], "featureId": outline });
+    let extrude = |named: &Value| json!({ "btType": "BTMFeature-134", "featureType": "extrude", "featureId": "FE1", "name": "Extrude 1", "parameters": [
+        { "btType": "BTMParameterEnum-145", "parameterId": "bodyType", "value": "SOLID" },
+        { "btType": "BTMParameterQueryList-148", "parameterId": "entities", "queries": [ring, named] },
+        { "btType": "BTMParameterEnum-145", "parameterId": "endBound", "value": "BLIND" },
+        { "btType": "BTMParameterQuantity-147", "parameterId": "depth", "expression": "10 mm" }] });
+    let top = |k: usize| json!({ "index": k, "id": "JDC", "kind": "PLANE", "point": [0.0, 0.0, 0.0], "normal": [0.0, 0.0, 1.0] });
+    let refs = [
+        top(0),
+        top(1),
+        json!({ "index": 2, "id": "JnG", "kind": "SKETCH_REGION", "point": [0.015, 0.0, 0.0], "measure": 0.0016 - round }),
+        json!({ "index": 2, "id": "JnC", "kind": "SKETCH_REGION", "point": [0.0, 0.0, 0.0], "measure": round }),
+    ];
+    let refs = refs.map(|r| r.to_string()).join("\n");
+    for (name, disc_first, mut named) in [("first", true, beside.clone()), ("second", false, beside), ("extruded-first", true, extruded.clone()), ("extruded-second", false, extruded)] {
+        named["deterministicIds"] = json!(["JnC"]);
+        let mut sketches = [sketch(disc, "Sketch 10", json!([circle("disc", 0.005, (0.0, 0.0))])), sketch(outline, "Sketch 11", json!(holed))];
+        if !disc_first {
+            sketches.reverse();
+        }
+        let features = json!({ "features": [sketches[0], sketches[1], extrude(&named)] });
+        let mut ctx = Ctx::new();
+        let mut t = Translator::open(&mut ctx, &scratch(&format!("shared-disc-{name}.noshape")), &features, parse_refs(&refs)).unwrap();
+        for k in 0..3 {
+            let s = t.step(k);
+            assert!(s.ours.is_some() && s.problems.is_empty(), "{name}: {}: {:?}", s.name, s.problems);
+        }
+        let parts = t.call("query_parts", json!({})).unwrap();
+        assert_eq!(parts["parts"].as_array().unwrap().len(), 2, "the disc's sketch {name}");
+    }
+}
+
 /// Live asm-infento-subs 1dc32b's Extrude 3: a packed region query naming one circle, its number the region's side of it:
 /// 1 the disc inside (with a hole in it), -1 the ring round it. Its Extrude 28's too, round a disc without a hole, which
 /// that circle alone bounds.
