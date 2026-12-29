@@ -1291,6 +1291,13 @@ pub fn body_draft(ev: &mut EvalCtx) -> FResult<()> {
         if both && ev.bool("matchFacesAtParting") && (heights.iter().all(|h| *h < 1e-9) || heights.iter().all(|h| *h > -1e-9)) {
             return err(crate::regen::custom_features::error_text("BODY_DRAFT_MITER_NEED_BOTH_SIDES"));
         }
+        // Live bd77-edges-hold: edges held at the parting leave nothing to turn.
+        let held_ends: Vec<DVec3> = held.get(&bi).into_iter().flatten().filter_map(|&e| body.shape.sub_shape(ShapeType::Edge, e).ok()?.endpoints().ok()).flat_map(|(a, b)| [a, b]).collect();
+        let held_at_parting = !held_ends.is_empty() && held_ends.iter().all(|p| height(*p) < 1e-9);
+        if held_at_parting && !both {
+            ev.infos.push(BODY_DRAFT_NO_EFFECT.into());
+            continue;
+        }
         let sides: Vec<(Shape, f64)> = if both {
             let cut = k::split_by_plane(&body.shape, &k::Plane::new(parting.origin, pull, parting.x)).map_err(|_| fe(BODY_DRAFT_FAILED))?;
             cut.shape.solids().into_iter().map(|s| { let up = s.centroid().map(|c| height(c) >= 0.0).unwrap_or(true); (s, if up { 1.0 } else { -1.0 }) }).collect()
