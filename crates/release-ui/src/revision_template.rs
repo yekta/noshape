@@ -115,7 +115,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
     let label = h_flex()
         .when(!noshape_ui::floating(), |d| d.items_end())
         .gap(noshape_ui::room(4.))
-        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
+        .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
     // Bootstrap row: col-3 | col-7 | col-1 of the 1000 px list, 20 px in.
     let (name_w, cols_w) = (240., 560.);
