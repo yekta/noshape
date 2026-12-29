@@ -1030,7 +1030,7 @@ PlaneQ                   find_plane(const OcShape& s, double tolerance);
 PropsF                   props_volume(const OcShape& s);
 double                   set_call_budget(double seconds);
 uint64_t                 set_section_work(uint64_t steps);
-void                     work_begin(uint64_t steps);
+void                     work_begin(uint64_t steps, bool serial);
 uint64_t                 work_end();
 uint64_t                 last_section_work();
 double                   set_blend_budget(double seconds);

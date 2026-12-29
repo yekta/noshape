@@ -265,6 +265,20 @@ fn a_wrong_cut_by_a_folded_tool_is_not_tried_again() {
     assert!(r.is_err_and(|e| e.to_string().contains("the cut isn't its object less its tools")));
 }
 
+/// A bound on a Boolean's total work leaves its pairs on all threads: past it the Boolean ends early, and below it comes
+/// out as without one.
+#[test]
+fn a_boolean_ends_at_a_bound_on_its_total_work() {
+    let inputs = Shape::from_bin_bytes(include_bytes!("data/crash/open-corner-cut.bin")).unwrap();
+    let (objects, tools) = (inputs.children()[0].children(), inputs.children()[1].children());
+    let cut = || boolean(BooleanOp::Cut, &objects, &tools, &BooleanOptions { takes_open: true, tools_touch: true, ..Default::default() });
+    let (whole, all) = with_total_work("a cut", u64::MAX / 2, cut);
+    let faces = |r: &OpResult| r.shape.count(ShapeType::Face);
+    assert_eq!(whole.as_ref().map(faces).unwrap(), cut().as_ref().map(faces).unwrap());
+    let (_, used) = with_total_work("a cut", all / 10, cut);
+    assert!(used > all / 10 && used < all / 2, "{used} of {all} steps");
+}
+
 /// c2-genesis-trunk-hanger's Fillet "3", its corner tools off its part: OCCT leaves the cut open, and a blend, which looks
 /// for that itself and cuts again by its radius' tolerance, gets it back as it is; any other cut is tried again, then fails.
 #[test]

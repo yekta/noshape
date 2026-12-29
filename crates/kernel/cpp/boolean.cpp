@@ -17002,14 +17002,17 @@ struct RustWork
 thread_local std::vector<std::unique_ptr<RustWork>> t_rust_work;
 } // namespace
 
-// A work bound on this thread until work_end (k::with_work), its OCCT pairs serial; the pool's threads count too.
-void work_begin(uint64_t steps)
+// A work bound on this thread until work_end (k::with_work), its OCCT pairs serial or as they were
+// (k::with_total_work); the pool's threads count too.
+void work_begin(uint64_t steps, bool serial)
 {
   auto r     = std::make_unique<RustWork>();
   r->w.limit = steps;
   r->outer   = t_work;
   r->pairs   = noshape_bop_set_pairs_parallel_here(0);
-  t_work     = &r->w;
+  if (!serial)
+    noshape_bop_set_pairs_parallel_here(r->pairs);
+  t_work = &r->w;
   t_rust_work.push_back(std::move(r));
 }
 

@@ -620,6 +620,16 @@ pub fn with_work<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, bool) 
 
 /// [`with_work`], returning the steps taken.
 pub fn with_work_counted<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, u64) {
+    counted(what, steps, true, f)
+}
+
+/// [`with_work_counted`] with OCCT's pairs on all threads, as fast as without a bound: for a bound far past the work of
+/// whatever comes out, since the steps of parallel pairs can differ a little from run to run.
+pub fn with_total_work<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, u64) {
+    counted(what, steps, false, f)
+}
+
+fn counted<T>(what: &str, steps: u64, serial: bool, f: impl FnOnce() -> T) -> (T, u64) {
     struct End<'a>(&'a std::cell::Cell<u64>);
     impl Drop for End<'_> {
         fn drop(&mut self) {
@@ -627,7 +637,7 @@ pub fn with_work_counted<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T
         }
     }
     let used = std::cell::Cell::new(0);
-    ffi::work_begin(steps);
+    ffi::work_begin(steps, serial);
     let r = {
         let _end = End(&used);
         f()

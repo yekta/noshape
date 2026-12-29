@@ -2061,12 +2061,13 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
 
 /// `f`, a Boolean of a round's tools, given up past the steps of work [`with_tools_work`] leaves it: lofted tools along a
 /// thread's or a loft's wall touch it all the way, and OCCT's cut took minutes to come out bad (c2-config-parts-screws,
-/// c2-loft-paths-guides). Without a bound it isn't counted: counted work runs on one thread, 3 times as long
-/// (NOSHAPE_WORK_TRACE=1 counts and prints it all).
+/// c2-loft-paths-guides). Without such a bound it runs on all threads up to [`ENDLESS_WORK`]: work counted to the step runs
+/// on one, 3 times as long (NOSHAPE_WORK_TRACE=1 counts and prints it all so).
 fn tools_boolean<T>(f: impl FnOnce() -> FResult<T>) -> FResult<T> {
     let left = TOOLS_LEFT.get();
     if left == u64::MAX && std::env::var_os("NOSHAPE_WORK_TRACE").is_none() {
-        return f();
+        let (r, used) = k::with_total_work("fillet.tools", ENDLESS_WORK, f);
+        return if used > ENDLESS_WORK { Err(fail("the rounds' Booleans took too much work")) } else { r };
     }
     let bound = left.min(u64::MAX / 2);
     let (r, used) = k::with_work_counted("fillet.tools", bound, f);
@@ -2092,6 +2093,10 @@ const ROLLED_OFF_WORK: u64 = 75_000;
 /// The steps of work a try may put into one Boolean (the largest of one that came out took 141k, 57k of one v0.4.118
 /// builds too; c2-opt-loft-periodic-trim-thin's cut by one loft doesn't end in 259k).
 pub(super) const ONE_BOOLEAN_WORK: u64 = 150_000;
+
+/// The steps of work after which a round's Boolean won't come out any more (c2-config-parts-screws' cut by a loft along
+/// its thread ran a minute to a bad part).
+const ENDLESS_WORK: u64 = 1_500_000;
 
 /// The most edges rolling balls are tried along: c2-config-parts-sprockets' outline of 159 took 2.6 s more to fail.
 const MANY_BALLS: usize = 128;
