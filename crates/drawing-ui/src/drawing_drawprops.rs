@@ -840,6 +840,7 @@ impl DrawingEditor {
                     .child(arrow(format!("dp-wt-dn-{i}"), false));
                 h_flex().gap(noshape_ui::between(6.)).map(lined).child(boxed).children(unit).into_any_element()
             }
+            FieldKind::Text if noshape_ui::floating() => lined(h_flex()).child(fills(div(), 160.).child(input)).into_any_element(),
             FieldKind::Text => div().w(noshape_ui::text_width(160.)).child(input).into_any_element(),
         }
     }
@@ -1001,7 +1002,7 @@ impl DrawingEditor {
             let one_line = noshape_ui::floating() && h < 40.;
             let h = if one_line { noshape_ui::line_row(h) } else { h };
             let col = if in_line(col) { names } else { col };
-            div().h(px(h)).flex_none().flex().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_field_end(0.)).child(div().w(px(col - 14.)).flex_none().h_full().flex().items_center().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(crate::ui_script::mark_first(div().map(|d| if one_line { d.h_full().flex().items_center().when(in_line(col), |d| d.flex_1().min_w_0()) } else { d.pt(px(top)) }), move || format!("field:{label}")).child(body)).into_any_element()
+            div().h(px(h)).flex_none().flex().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_field_end(0.)).child(div().w(px(col - 14.)).flex_none().h_full().flex().items_center().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(crate::ui_script::mark_first(div().map(|d| if one_line { d.h_full().flex().items_center().when(noshape_ui::floating(), |d| d.flex_1().min_w_0()) } else { d.pt(px(top)) }), move || format!("field:{label}")).child(body)).into_any_element()
         };
         // The arrowhead control: the style's glyph and a caret, 28 px.
         // Live "ui2 (10-26) arrowhead picker": a 28 x 158 list right under
@@ -1393,7 +1394,7 @@ impl DrawingEditor {
             // `h` high, the control `top` px down; a pen select up to `end`
             // and its colour at `sw`.
             let pen_at = |label: &'static str, col: f32, end: f32, sw: f32, h: f32, top: f32, ids: (&'static str, &'static str), pen: &noshape_model::drawing::PenProps, set: fn(&mut DrawingProps, f64), set_color: crate::drawing_color::ColorSet| {
-                trow(label, col, h, top, controls().child(thick_sel(ids.0, pen.thickness, set, end - col + 1.)).child(div().ml(px(sw - end - 1.)).child(swatch(ids.1, pen.color, set_color))).into_any_element())
+                trow(label, col, h, top, controls().child(thick_sel(ids.0, pen.thickness, set, end - col + 1.)).child(div().ml(if noshape_ui::floating() { noshape_ui::between(6.) } else { px(sw - end - 1.) }).child(swatch(ids.1, pen.color, set_color))).into_any_element())
             };
             let arrow_at = |col: f32, h: f32, id: &'static str, field_i: usize, kind: noshape_model::drawing::sheet::ArrowType, set: fn(&mut DrawingProps, noshape_model::drawing::sheet::ArrowType)| {
                 let items: Vec<(String, bool, Act)> = noshape_model::drawing::sheet::ArrowType::ALL.iter().map(|&t| (t.name().to_string(), t == kind, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, t)) as Act)).collect();
@@ -1502,7 +1503,7 @@ impl DrawingEditor {
             const FLAT_IDS: [(&str, &str); 5] = [("dp-fl0", "dp-fl0c"), ("dp-fl1", "dp-fl1c"), ("dp-fl2", "dp-fl2c"), ("dp-fl3", "dp-fl3c"), ("dp-fl4", "dp-fl4c")];
             for (k, (label, default)) in noshape_model::drawing::FLAT_LINE_ROWS.iter().enumerate() {
                 let (cur, color) = vt.flat_lines.get(k).copied().unwrap_or((*default, None));
-                body = body.child(style_row(label, if k < 2 { 201. } else { 126. }, FLAT_IDS[k], cur, std::rc::Rc::new(move |p: &mut DrawingProps, v| flat_slot(p, k).0 = v), color, std::rc::Rc::new(move |p: &mut DrawingProps, c| flat_slot(p, k).1 = c)));
+                body = body.child(style_row(label, if k < 2 { noshape_ui::padded_side(201., 218.) } else { 126. }, FLAT_IDS[k], cur, std::rc::Rc::new(move |p: &mut DrawingProps, v| flat_slot(p, k).0 = v), color, std::rc::Rc::new(move |p: &mut DrawingProps, c| flat_slot(p, k).1 = c)));
             }
             body = body.child(style_row(
                 "Form centermarks",
