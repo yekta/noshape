@@ -13661,5 +13661,8 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   - At 1 mm, own change, then the mesh's as it gets finer: c2-helical-sweep, face (22.4872, 0, 51.6146), both ways: +5.980 mm³ (209,799.123), mesh +2.432, +2.167, +2.047.
     c2-cov2-face-blend-partial-fillet, edge (358.9099, 4, 18.9099) alone: +9.981 mm³ (47,323.973), mesh +6.589, +7.203, +33.456 with up to 18 open edges. draft-pool-hang-2133, face
     (31.8388, 33.444, 13.5554), with propagation: -33.159 mm³ (73,582.986), mesh -19.473, -19.962, -20.567 with 14 open edges.
+  - c2-config-parts-sprockets, face (0, 0, 1.4), with propagation, own change, then the mesh's as it gets finer: 0.15 mm: -0.738 mm³, mesh -1.945, -1.880, -1.610; 0.2 mm: -1.318 (3,301.040), mesh -2.975,
+    -2.934, -2.582; 0.25 mm: -2.070, mesh -4.293, -4.124, -3.641. The round is folded on every tooth flank where its edge ends 0.137 mm short (at 19.2 mm from the axis, z = 1.24; 0.7 mm² of the top half
+    faces down). 0.1 mm is right.
   - cli-suppress-stall, face (59.5, -1.0752, -9.7287), both ways: 7,949.900 mm³, mesh 7,949.835, but the round stands 0.087 mm out of the far side of a 0.5 mm wall. (Refused by the rule
     that nothing of a round is kept off its edge, not by this one.)
