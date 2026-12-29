@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 01:55 UTC)
+# design: current state (2026-12-29 02:01 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -18,12 +18,15 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 3. Mass and Measure (branch agent/design-mass on 2, worktree design-noclassic; 0.4.123, stays on its branch until after the cut)
 - PS-MASS-OVER-LIST (New: beside the list; Classic: live's place), ASM-MEASURE-CUTS-RAIL (hangs from the rail's upper end and covers all of it), MEASURE-SWITCH-END (kept, a sentence in docs/DESIGN.md).
-- Type check on ymini2 (one/mass-check.log), then tests on ymini, clippy, pictures, tick all three.
-- To check: a Part Studio's Measure grows up from the bottom right and may half cover its strip (`measure_place`): then a ticket of its own.
+- New, its own commit: PS-MEASURE-CUTS-STRIP. A Part Studio's Measure goes up to the strip's upper end where it would end over it (`measure_low`, `standing` in hung.rs), and its rows scroll in a low window.
+- Lint on ymini2 (one/mass-clip.log, CLIP-DONE), then tests on ymini, then pictures (one/mass-pics.sh on spark after NIB2-DONE, as it builds in design-even's folder there), then tick the four with one/tick.py.
+- agent/design-help and this one conflict only in docs/DESIGN.md.
 
 ## 4. Small tickets and help (0.4.123; agent/design-small 4403118441 on 2, on it agent/design-help 279a715c21; not compiled since the rebase)
 - DEFAULT-TOLERANCES-SEARCH-DEAD and the Chinese Draft are done (new: DEFAULT-TOLERANCES-TABS-EMPTY); every "?" opens our guide at its tool, Labs is gone. Cargo.lock changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
 - agent/design-noclassic 08bd40622f: never before New is the default.
+
+- On spark `~/bin/slot` has no options: `--help` or `--status` takes a place in the queue as a job.
 
 ## To tell the lead with the next report
 - The drawing's help texts (`drawing_help.rs`) aren't translated.
