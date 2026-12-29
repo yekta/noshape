@@ -41,12 +41,12 @@ fn settle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartSt
 }
 
 /// A variable's computed value in mm.
-fn value(v: &PartStudioView, name: &str) -> Option<f64> {
+pub(super) fn value(v: &PartStudioView, name: &str) -> Option<f64> {
     v.display.variables.get(name).map(|q| (q.value * 1e6).round() / 1e3)
 }
 
 /// The feature list from the top, a variable as `#name`, the rollback bar as `|`.
-fn list(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> String {
+pub(super) fn list(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> String {
     cx.update(|cx| {
         let ps = view.read(cx).studio(cx).expect("the studio");
         let mut names: Vec<String> =
@@ -67,7 +67,7 @@ fn feature(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str) -
 }
 
 /// `name` typed in the table's add row, and Enter.
-fn add_row(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str) {
+pub(super) fn add_row(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str) {
     cx.update(|cx| {
         view.update(cx, |v, cx| {
             v.ui.var_focus_new = true;
@@ -82,7 +82,7 @@ fn add_row(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartS
 }
 
 /// `text` typed in a variable's Value cell, and Enter.
-fn set_value(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str, text: &str) {
+pub(super) fn set_value(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str, text: &str) {
     let id = row(cx, view, name);
     let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{id}").leak()).expect("the Value cell").center();
     double_click_at(cx, window, at);
