@@ -1553,7 +1553,6 @@ impl Band {
     /// Its rows' nodes, and how far each is from the next and from its outline (`size`: how long a step of u and of v is).
     fn nodes(&self, rows: &[f64], size: DVec2) -> Vec<(DVec2, f64)> {
         let us = self.along();
-        let [Some(&first), Some(&last)] = [us.first(), us.last()] else { return Vec::new() };
         let vs = [&[self.rims[0].0], rows, &[self.rims[1].0]].concat();
         let column = |u: f64, wide: f64, vs: &[f64]| {
             let side = move |w: &[f64]| (wide * size.x).min((w[1] - w[0]).min(w[2] - w[1]) * size.y);
@@ -1564,10 +1563,11 @@ impl Band {
             let gap = |o: Option<&f64>| o.map(|o| (o - u).abs());
             let (before, after) = (gap(k.checked_sub(1).and_then(|k| us.get(k))), gap(us.get(k + 1)));
             let wide = before.unwrap_or(f64::MAX).min(after.unwrap_or(f64::MAX));
-            // (Close to an end, across from each of its nodes.)
-            let end = [(first, after), (last, before)].into_iter().zip(&self.ends).find_map(|((at, next), end)| {
+            // (Close to an end, across from each of its nodes: one between two rows would be joined past this column, over
+            // the round's bend.)
+            let end = [after, before].into_iter().zip(&self.ends).find_map(|(next, end)| {
                 let off = end.iter().map(|q| (q.x - u).abs()).fold(f64::MAX, f64::min);
-                (u == at && !end.is_empty() && next.is_some_and(|n| off < CLOSE * n)).then_some((end, off))
+                next.is_some_and(|n| off < CLOSE * n).then_some((end, off))
             });
             match end {
                 Some((end, off)) => all.extend(column(u, off, &[&[vs[0]], &end.iter().map(|q| q.y).collect::<Vec<_>>()[..], &[vs[vs.len() - 1]]].concat())),
