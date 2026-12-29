@@ -533,27 +533,44 @@ fn a_trimmed_curves_copy_goes_along() {
     }
 }
 
-/// Trimmed at the end point of a fixed line, which no other distance reaches: refused, and nothing moves.
+/// Trimmed at the end point of a fixed line, which no other distance reaches: refused, and nothing moves, not as the red sketch
+/// is edited elsewhere, saved and opened either.
 #[test]
 fn a_distance_a_fixed_end_forbids_is_refused() {
-    let (mut sk, src, dist) = offset_of(&SHAPES[0], 8.0);
-    let from = sk.curve(src).unwrap();
-    let copy = sk.entities().find(|e| e.id != src && e.handle_of != Some(src) && sk.curve(e.id).is_some()).unwrap().id;
-    let c = sk.curve(copy).unwrap();
-    let (a, b) = c.domain();
-    let end = c.point(a + 0.3 * (b - a));
-    let line = sk.add_line(end + DVec2::new(-2.0, 40.0) * MM, end);
-    sk.add_constraint(ConstraintKind::Fix { entity: line }).unwrap();
-    sk.trim(copy, c.point(a + 0.1 * (b - a))).unwrap();
-    assert!(sk.solve().is_solved());
-    let was = curves_of(&sk, src, dist);
-    sk.set_dimension_value(dist, 6.0 * MM).unwrap();
-    assert!(!sk.solve().is_solved());
-    assert!(moved(&sk, src, &from) < 1e-7);
-    sk.set_dimension_value(dist, 8.0 * MM).unwrap();
-    assert!(sk.solve().is_solved());
-    assert!(curves_of(&sk, src, dist).iter().zip(&was).all(|(a, b)| (a.length() - b.length()).abs() < 1e-7));
-    // Another edit goes on.
-    sk.add_line(DVec2::new(0.2, 0.2), DVec2::new(0.22, 0.23));
-    assert!(sk.solve().is_solved());
+    for (s, d) in [(&SHAPES[1], -2.0), (&SHAPES[4], 3.0)] {
+        let (mut sk, src, dist) = offset_of(s, d);
+        let from = sk.curve(src).unwrap();
+        let copy = sk.entities().find(|e| e.id != src && e.handle_of != Some(src) && sk.curve(e.id).is_some()).unwrap().id;
+        let c = sk.curve(copy).unwrap();
+        let (a, b) = c.domain();
+        let end = c.point(a + 0.3 * (b - a));
+        let line = sk.add_line(end + DVec2::new(-2.0, 40.0) * MM, end);
+        sk.add_constraint(ConstraintKind::Fix { entity: line }).unwrap();
+        sk.trim(copy, c.point(a + 0.1 * (b - a))).unwrap();
+        assert!(sk.solve().is_solved(), "{} {d}", s.name);
+        let was = curves_of(&sk, src, dist);
+        let still = |sk: &Sketch, what: &str| {
+            assert!(moved(sk, src, &from) < 1e-9, "{} {d} {what}", s.name);
+            let now = curves_of(sk, src, dist);
+            assert!(now.len() == was.len() && now.iter().zip(&was).all(|(a, b)| samples(a, 20).iter().zip(samples(b, 20)).all(|(p, q)| p.distance(q) < 1e-9)), "{} {d} {what}", s.name);
+        };
+        for new in [0.75 * d, 1.25 * d] {
+            let mut sk = sk.clone();
+            sk.set_dimension_value(dist, new.abs() * MM).unwrap();
+            assert!(!sk.solve().is_solved(), "{} {d} to {new}", s.name);
+            still(&sk, "refused");
+            let mut opened: Sketch = serde_json::from_str(&serde_json::to_string(&sk).unwrap()).unwrap();
+            for _ in 0..2 {
+                assert!(!opened.solve().is_solved(), "{} {d} to {new}, opened", s.name);
+                still(&opened, "opened");
+                opened.add_line(DVec2::new(0.2, 0.2), DVec2::new(0.22, 0.23));
+            }
+            opened.set_dimension_value(dist, d.abs() * MM).unwrap();
+            assert!(opened.solve().is_solved(), "{} {d} again", s.name);
+            still(&opened, "again");
+        }
+        sk.add_line(DVec2::new(0.2, 0.2), DVec2::new(0.22, 0.23));
+        assert!(sk.solve().is_solved(), "{} {d}", s.name);
+        still(&sk, "a line elsewhere");
+    }
 }

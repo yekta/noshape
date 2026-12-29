@@ -938,10 +938,9 @@ impl Sketch {
         self.curve_copies().iter().any(|g| self.copy_follows(g.source, g.first))
     }
 
-    /// Whether `of` are all distances of offsets in several pieces.
-    pub(crate) fn only_pieces(&self, of: &[ConstraintId]) -> bool {
-        let pieces: Vec<ConstraintId> = self.curve_copies().into_iter().filter(|g| g.copies.len() > 1).map(|g| g.distance).collect();
-        of.iter().all(|c| pieces.contains(c))
+    /// Whether a copy in several pieces the user has cut leaves its distance.
+    pub(crate) fn cut_copies_stray(&self) -> bool {
+        self.curve_copies().iter().any(|g| self.constraint(g.distance).is_some_and(|c| !c.hints.offset_cut.is_empty()) && self.copies_stray(g.distance))
     }
 
     /// Whether `rep` names the distance of a copy that follows its source among its conflicts.

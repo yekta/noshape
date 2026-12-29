@@ -2257,15 +2257,12 @@ impl Sketch {
             Ok(rep) => {
                 let mut both = before.clone();
                 both.cache.copies_solved = true;
-                let mut tried = both.solve_sketch(opts);
-                // (Beside the other pieces a piece's own distance counts as one too many.)
-                if !tried.conflicting().is_empty() && both.only_pieces(tried.conflicting()) {
-                    tried.status = SolveStatus::Solved;
-                }
+                let tried = both.solve_sketch(opts);
                 both.cache.copies_solved = false;
-                if !tried.is_solved() {
+                let strays = tried.is_solved() && both.cut_copies_stray();
+                if strays || !tried.is_solved() {
                     // (An offset that can't be solved for stays as it was.)
-                    if self.conflicting_offset(&rep) {
+                    if strays || self.conflicting_offset(&rep) {
                         *self = before;
                     }
                     return rep;
