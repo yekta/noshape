@@ -409,3 +409,86 @@ fn arcs_and_splines_meet_in_sharp_outer_corners() {
         }
     }
 }
+
+/// The offset `made`, then retyped: per distance its arc's radius, which side of the centre it's on and the points named.
+fn past_an_arcs_radius(sk: &mut Sketch, ids: &[EntityId], first: f64, wanted: &[(f64, &[(f64, f64)])]) {
+    for id in ids {
+        sk.add_constraint(ConstraintKind::Fix { entity: *id }).unwrap();
+    }
+    let Some(Curve2::Arc { center, radius, .. }) = ids.iter().filter_map(|id| sk.curve(*id)).find(|c| matches!(c, Curve2::Arc { .. })) else { panic!("no arc") };
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let made = sk.offset(ids, first * MM).unwrap();
+    let dim = distance_of(sk, &made);
+    for (d, ends) in wanted {
+        assert!(retype(sk, dim, *d), "{d}");
+        assert!(moved(sk, &before) < 1e-12, "{d}: the original moved");
+        let copies = copies(sk, ids);
+        assert_eq!(copies.len(), ids.len(), "{d}");
+        let arc = copies.iter().find(|c| matches!(c, Curve2::Arc { .. })).unwrap();
+        let Curve2::Arc { center: c, radius: r, .. } = arc else { unreachable!() };
+        assert!(c.distance(center) < 1e-9 && (r - (radius - d * MM).abs()).abs() < 1e-9, "{d}: radius {}", r / MM);
+        let source = samples(before.iter().map(|(_, c)| c).find(|c| matches!(c, Curve2::Arc { .. })).unwrap(), 2)[1] - center;
+        let across = (samples(arc, 2)[1] - *c).dot(source) < 0.0;
+        assert_eq!(across, d * MM > radius, "{d}");
+        for p in *ends {
+            let near = copies.iter().flat_map(|c| [c.start_point(), c.end_point()]).map(|q| q.distance(at(*p))).fold(f64::INFINITY, f64::min);
+            // (Where a line touches its arc, an end is only as exact as the root of the solver's tolerance.)
+            assert!(near < 2e-3 * MM, "{d}: no end at {p:?}, {near:.1e} off");
+        }
+    }
+}
+
+fn line_arc_line(sk: &mut Sketch) -> Vec<EntityId> {
+    let joints = [(-89.77, -29.88), (-49.84, -29.88), (-39.927, -19.967), (-39.927, 10.05)];
+    chain(sk, &joints, &[Draw::Line, Draw::Arc { centre: (-49.84, -19.967), clockwise: false }, Draw::Line])
+}
+
+/// live2 hm1228-sk-ofsfix s106: nothing folds, the free arc grows.
+#[test]
+fn a_free_arc_grows_past_its_radius() {
+    let mut sk = Sketch::new();
+    let ids = line_arc_line(&mut sk);
+    let made = sk.offset(&ids, 2.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    assert!(retype(&mut sk, dim, 12.0));
+    let radius = |c: &Curve2| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None };
+    let (source, copy) = (radius(&sk.curve(ids[1]).unwrap()).unwrap(), copies(&sk, &ids).iter().find_map(radius).unwrap());
+    assert!((source - copy - 12.0).abs() < 1e-6, "{source} {copy}");
+}
+
+/// live2 hm1228-sk-ofsfix.
+#[test]
+fn a_held_arcs_copy_goes_through_its_centre() {
+    let mut sk = Sketch::new();
+    let ids = line_arc_line(&mut sk);
+    past_an_arcs_radius(
+        &mut sk,
+        &ids,
+        2.0,
+        &[
+            (12.0, &[(-49.84, -17.88), (-51.927, -19.967)]),
+            (1.0, &[(-49.84, -28.88), (-40.927, -19.967)]),
+            (12.0, &[(-49.84, -17.88), (-51.927, -19.967)]),
+            (15.0, &[(-49.84, -14.88), (-54.927, -19.967)]),
+            (2.0, &[(-49.84, -27.88), (-41.927, -19.967)]),
+        ],
+    );
+}
+
+/// live2 hm1228-sk-ofsfixprof2.
+#[test]
+fn a_held_profiles_corner_goes_through_its_centre() {
+    let mut sk = Sketch::new();
+    let ids = chain(
+        &mut sk,
+        &[(20.1017, -40.0), (80.1313, -40.0), (80.1313, 5.0943), (75.1747, 10.0509), (30.0149, 10.0509), (20.1017, 0.0)],
+        &[Draw::Line, Draw::Line, Draw::Arc { centre: (75.1747, 5.0943), clockwise: false }, Draw::Line, Draw::Line, Draw::Line],
+    );
+    let slanted: [&[(f64, f64)]; 4] = [
+        &[(31.2696, 7.0508), (23.1017, -1.2305)],
+        &[(32.5244, 4.0508), (26.1017, -2.4611)],
+        &[(33.3609, 2.0508), (28.1017, -3.2814)],
+        &[(35.0339, -1.9492), (32.1017, -4.9222)],
+    ];
+    past_an_arcs_radius(&mut sk, &ids, 3.0, &[(6.0, slanted[1]), (8.0, slanted[2]), (12.0, slanted[3]), (3.0, slanted[0])]);
+}

@@ -443,6 +443,9 @@ pub struct Hints {
     /// hm1227-coinc-tile, a line at a circle; sk550-trim-crossing-left, a line at a line).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub on_cutter: bool,
+    /// The OFFSET of an arc whose copy is past the arc's centre, on its other side.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub offset_folded: bool,
 }
 
 impl Default for Hints {
@@ -465,6 +468,7 @@ impl Default for Hints {
             offset_mark: None,
             offset_cut: Vec::new(),
             on_cutter: false,
+            offset_folded: false,
         }
     }
 }

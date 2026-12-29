@@ -38,6 +38,7 @@ pub mod nurbs;
 mod fillet_leg;
 mod offset;
 mod offset_chain;
+mod offset_fold;
 mod offset_loop;
 mod offset_tips;
 pub mod regions;

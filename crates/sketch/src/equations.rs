@@ -2108,7 +2108,8 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 Ok(())
             }
             (a, b) if a.is_circular() && b.is_circular() => {
-                let lin = Lin::new().rad(1.0, &self.radius(copy)?).rad(-1.0, &self.radius(source)?);
+                let through = if c.hints.offset_folded { -1.0 } else { 1.0 };
+                let lin = Lin::new().rad(through, &self.radius(copy)?).rad(-1.0, &self.radius(source)?);
                 let lin = self.offset_master(lin, -side, master_source, master_copy)?;
                 self.lin(lin);
                 Ok(())

@@ -97,7 +97,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 Played with main's Offset (9f0eadd47c); live's two takes agree in each. All synthetic, in mm.
 
-- [ ] P1 **SKETCH-OFFSET-EDIT-PAST-RADIUS (core)** (side: ours; hm1228-sk-ofsfix s106) line (-89.77, -29.88) (-49.84, -29.88), a tangent arc of radius 9.913 about (-49.84, -19.96)
+- [x] (lands with this fix, for 0.4.123; a free arc grows, which was refused as well; an arc or a circle that holds the distance itself is refused past its radius, as live) P1 **SKETCH-OFFSET-EDIT-PAST-RADIUS (core)** (side: ours; hm1228-sk-ofsfix s106) line (-89.77, -29.88) (-49.84, -29.88), a tangent arc of radius 9.913 about (-49.84, -19.96)
   and a line on up to (-39.93, 10.05), all three fixed; offset at -2, then the distance set to -12, more than the arc's radius. Live's copy goes through the arc's centre:
   line at y -17.88, arc of radius 2.087 on the other side of the centre, line at x -51.93. Ours shows -12 mm and leaves the copy at -2 (line y -27.88, radius 7.913).
 - [ ] P3 **SKETCH-OFFSET-GAP-CLOSES (core)** (side: ours; not new: v0.4.120 gives the same numbers; qa 12-29, greens 2397c2589c and 0051aeb4, by command line; what live does isn't recorded, ask live2 before changing it)
