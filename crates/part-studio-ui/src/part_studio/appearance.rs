@@ -1452,7 +1452,7 @@ impl PartStudioView {
             // Live (dom/panel-appearance.txt): the tab row has 4 px of top
             // padding under the title (tabs 111–137, rows from 147).
             .child(h_flex().w_full().mt(noshape_ui::spaced(-1.)).map(|d| noshape_ui::pane_flush(d, 5.)).map(noshape_ui::page_tabs).child(tab("ap-tab-parts", "Parts and surfaces", !sketches_tab, false, cx)).child(tab("ap-tab-sketches", "Sketches and curves", sketches_tab, true, cx)))
-            .when(empty.is_none(), |d| d.child(v_flex().pt(noshape_ui::spaced(10.)).children(rows)))
+            .when(empty.is_none(), |d| d.child(v_flex().pt(noshape_ui::spaced(10.)).map(noshape_ui::pane_list).children(rows)))
             .children(empty)
             .into_any_element()
     }

@@ -925,7 +925,7 @@ impl DrawingEditor {
         let line = noshape_ui::role::border_divider();
         let label = |w: f32, t: &'static str| div().ml(noshape_ui::text_inset()).w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
-        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(26.)).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::spaced(1.)), || format!("field:{t}")).child(body)).into_any_element();
+        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(noshape_ui::line_row(26.))).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
         let value = |s: String| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
@@ -1163,13 +1163,15 @@ impl DrawingEditor {
         let can_rotate = self.view_rotation_editable(props);
         let rev = props.rot_reverse;
         let rotation = h_flex()
+            .when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
             .gap(noshape_ui::between(6.))
-            .child(crate::ui_script::mark(div().w(noshape_ui::length::field_lg()).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
+            .child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
                     .id("vp-rot-reverse")
                     .tooltip(crate::ui::tooltip("Opposite direction"))
-                    .size(noshape_ui::item_height(26.))
+                    .size(noshape_ui::item_height(if noshape_ui::floating() { 28. } else { 26. }))
+                    .flex_none()
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1189,7 +1191,7 @@ impl DrawingEditor {
                     }),
             )
             .into_any_element();
-        rows.push(h_flex().items_start().min_h(noshape_ui::item_height(28.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
+        rows.push(h_flex().items_start().min_h(px(noshape_ui::line_row(28.))).child(label(136., "Rotation angle")).child(rotation).into_any_element());
         let tangent_items = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom]
             .into_iter()
             .map(|m| {
@@ -1388,44 +1390,43 @@ impl DrawingEditor {
         if parent_cut_row {
             rows.push(check("vp-parent-cut", "Apply parent view section cut", props.parent_cut, |p, on| p.parent_cut = on, cx));
         }
-        Some(
-            v_flex()
-                .id("dr-view-props")
-                // Esc with a field focused closes it too, the view no longer selected (live2
-                // drw-view-properties-esc-cancels-name).
-                .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
-                    if e.keystroke.key == "escape" {
-                        cx.stop_propagation();
+        let fields = self.view_only_fields(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows), cx);
+        let card = v_flex()
+            .id("dr-view-props")
+            // Esc with a field focused closes it too, the view no longer selected (live2
+            // drw-view-properties-esc-cancels-name).
+            .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
+                if e.keystroke.key == "escape" {
+                    cx.stop_propagation();
+                    this.drop_view_props(cx);
+                    this.selection.clear();
+                    this.redraw(cx);
+                }
+            }))
+            .absolute()
+            .top(px(DIALOG_TOP))
+            .left(px(0.))
+            .bg(pal.dialog_bg)
+            .map(|d| noshape_ui::drawing_room(d, 295., 3.))
+            .map(noshape_ui::drawing_card)
+            .text_color(ink)
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
+                    .child(noshape_ui::drawing_title("View properties"))
+                    .child(div().id("vp-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_view_props(cx))))
+                    .child(div().id("vp-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        // ✕ leaves nothing selected, an Enter's scale undone (live viewprops-scale-enter-1123).
                         this.drop_view_props(cx);
                         this.selection.clear();
                         this.redraw(cx);
-                    }
-                }))
-                .absolute()
-                .top(px(DIALOG_TOP))
-                // Beside the Sheets panel when it is open (it opened under it).
-                .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, 295., 3.))
-                .map(noshape_ui::drawing_card)
-                .text_color(ink)
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
-                        .child(noshape_ui::drawing_title("View properties"))
-                        .child(div().id("vp-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_view_props(cx))))
-                        .child(div().id("vp-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            // ✕ leaves nothing selected, an Enter's scale undone (live viewprops-scale-enter-1123).
-                            this.drop_view_props(cx);
-                            this.selection.clear();
-                            this.redraw(cx);
-                        }))),
-                )
-                .child(self.view_only_fields(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows), cx))
-                .into_any_element(),
-        )
+                    }))),
+            )
+            .child(if noshape_ui::floating() { div().id("view-props-fields").min_h_0().overflow_y_scroll().child(fields).into_any_element() } else { fields.into_any_element() });
+        // Beside the Sheets panel when it is open (it opened under it).
+        Some(noshape_ui::picker_held(card, px(self.dialog_left())).into_any_element())
     }
 }
 

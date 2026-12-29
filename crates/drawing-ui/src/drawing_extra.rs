@@ -2538,7 +2538,7 @@ impl DrawingEditor {
 
     pub fn label_row(label: &str, el: AnyElement) -> AnyElement {
         let pal = p();
-        h_flex().gap(noshape_ui::room(7.)).items_center().child(div().w(noshape_ui::text_width(84.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(label.to_string())).child(el).into_any_element()
+        h_flex().gap(noshape_ui::room(7.)).items_center().child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(84.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(label.to_string())).child(el).into_any_element()
     }
 
     /// Title and rows of the panels defined here.
