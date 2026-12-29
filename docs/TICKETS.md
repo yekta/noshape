@@ -387,7 +387,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 
 ## lead 12-28: crash in a sweep
 
-- [ ] P0 **SWEEP-CORNER-TRIM-CRASH (skasm; core reviews)** (skasm 12-28; not new: v0.4.120 and main too) a Sweep of a thin profile round corners aborts the whole program: glibc "corrupted size vs. prev_size", below BRepFill_TrimShellCorner in OCCT. By width, 14 tried from 0.3 to 1.6 mm: v0.4.120 and main at 0.55 mm; with the slot fix 997d6c7cf7 at 0.45 and 0.5. The document is private (vibe2 and the lead's machine only): a case rebuilt from numbers goes into the tests. Done when all widths build or fail with an error, without a bad memory write.
+- [x] P0 **SWEEP-CORNER-TRIM-CRASH (skasm; core reviews)** (fixed 12-29 on main 9f154c8f47: OCCT patch 0057, BOPDS_DS::Paves wrote past the end of its array where an edge's pave blocks don't join up, as at a slight kink. skasm: 27 widths clean; bool's gate: 139 states of the 44 documents with a pipe, no difference before and after nor under glibc's malloc checker; test a_bead_round_a_kinked_slot_is_a_body_or_an_error. The document itself at 0.45 and 0.5 mm is still to be opened with v0.4.122's own build) (skasm 12-28; not new: v0.4.120 and main too) a Sweep of a thin profile round corners aborts the whole program: glibc "corrupted size vs. prev_size", below BRepFill_TrimShellCorner in OCCT. By width, 14 tried from 0.3 to 1.6 mm: v0.4.120 and main at 0.55 mm; with the slot fix 997d6c7cf7 at 0.45 and 0.5. The document is private (vibe2 and the lead's machine only): a case rebuilt from numbers goes into the tests. Done when all widths build or fail with an error, without a bad memory write.
 
 ## lead 12-28: nightly tests
 
