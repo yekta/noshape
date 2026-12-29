@@ -10,22 +10,18 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b; goes out in 0.4.123 (0.4.122 was cut before it)
 
-## 3. The 0.4.123 stack: QUEUED on vibe2 from worktree design-noclassic: 8639cafbc8, then 7793d0d991 on it (agent/design-i18nprune)
-- If one fails: fix it in the same worktree and queue again from there.
-- After landing: tick SWITCH-NAMES-CUT, PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END, PS-MEASURE-CUTS-STRIP, DEAD-HELP,
-  LONG-HELP-OUR-OWN-WORDS, SKETCH-VALUES-8-NOT-12, I18N-TABLES-UNUSED-ONSHAPE-TEXTS (one/tick.py). Tell look that design-tall landed (and the
-  number fields in the analysis panels, the section's value box and Reflection's Environment row changed). Tell qa: it leaves out Drawing
-  properties, Mass, Measure and help until then.
+## 3. The 0.4.123 stack: LANDED as 7e1e1bc5 and e6a67c8e, tickets ticked, look and qa told
 
-## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), on the stack's tip
+## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), rebased on main e6a67c8e, tip 3de5877dd9
 - Written: the lead's nine faults of 11:29, qa's five drawing dialogs, Weld symbol scrolls in a small window, the guide window and the command line
-  dialog in nine languages, and the size test that also measures scrolled lists, what lies under the pointer and letters at their real width.
-- Added since: Hatch's switch, the tool search's foot and the Callout chip in a small window; the "Select image" and "Insert image" panels and the
-  lists with a Libraries tab are 380 px wide with one-line tabs, or take the room left in a small window (tip 1c5745b128).
-- Queued: the size tests on spark (ticket 67827; ~/tmp/design/nine-d7.log, end mark "NINE-d7 exit" in nine3-d7.out; includes the ruler's own tests that
-  prove both corrections still catch real faults), clippy on ymini2 (ticket 63973; /tmp/design-clip3.txt, "CLIPPY-EXIT").
-- Then: app tests (help_menu, agent_setup, doc_panels, `--test all`), Classic unchanged (~/tmp/one/cls-run-line.sh), rebase on main, reword the
-  "WIP" commits, land. A size test that fails in a crate not touched: look at main first; fix a small one, a ticket for the others.
+  dialog in nine languages, one-line source tabs in "Select image" / "Insert image" / the lists with a Libraries tab (380 px, or the room left in a
+  small window), and the size test that also measures scrolled lists, what lies under the pointer and letters at their real width.
+- Clippy green at 14:31 (ymini2, all UI crates, ops, app). Size run d7: Part Studio 8/8; three faults (Hatch's field ends, a Callout chip's corner,
+  a ruler test's own expectation) fixed in the tip.
+- Running on spark: `nib/nine5.sh src-b d8` (ticket 355483; log ~/tmp/design/nine-d8.log; nine5-d8.out ends "NINE-d8 exit a b"): the drawing,
+  assembly, ui, app-core and ruler tests, then the app's.
+- Then: Classic unchanged (~/tmp/one/cls-run-line.sh), land. A test that fails in a crate not touched: look at main first; fix a small one, a
+  ticket for the others.
 - The app from the landed commit, then `~/bin/slot bash ~/tmp/design/nib/pics33.sh` (scenes written; ends "PICS33-DONE", shots in shots33); to the
   lead, checked at 200 % first: Drawing properties' Views tab dark, Routing curve, the pointer on the x, Weld symbol, Select image, Insert image,
   Frame's "Select sketch" list and Callout, each light and dark, and one of these four in German (shots33/de-light).
