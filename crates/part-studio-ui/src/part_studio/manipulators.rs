@@ -196,6 +196,8 @@ pub struct LateChange {
     /// False once Undo took it back before it came (✓ alone stored nothing to undo).
     wanted: std::rc::Rc<std::cell::Cell<bool>>,
     branch: noshape_store::BranchId,
+    /// Keeps the studio until the answer is stored, also when its window closes.
+    keeps: Option<Entity<PartStudioView>>,
     _task: Task<()>,
 }
 
@@ -1277,17 +1279,18 @@ impl PartStudioView {
         if !stepped {
             self.doc.update(cx, |doc, cx| doc.push_coming(&wanted, cx));
         }
-        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, _task: task });
+        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, keeps: Some(cx.entity()), _task: task });
     }
 
     /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. While ✓ is undone it waits
     /// for Redo; dropped when the feature was deleted or one of those values changed since.
-    fn store_late_change(&mut self, late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
+    fn store_late_change(&mut self, mut late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
         let session = &self.doc.read(cx).session;
         if changes.is_empty() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() {
             return;
         }
         if !late.wanted.get() || late.top.is_some_and(|t| session.holds_undone_step(t)) {
+            drop(late.keeps.take());
             self.ui.undone_changes.push((late, params.clone(), changes.to_vec()));
             return;
         }
