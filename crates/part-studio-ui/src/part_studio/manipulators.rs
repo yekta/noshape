@@ -182,9 +182,17 @@ pub(super) fn undo_mark(session: &noshape_ops::session::Session) -> UndoMark {
     (session.undo_len(), session.undo_tops().0)
 }
 
-/// A feature stored by ✓ while the change function of the arrow just let go still ran.
+/// What a stored feature still waits for: the change function of the arrow just let go, or std's editing logic.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum LateFrom {
+    Arrow,
+    Logic,
+}
+
+/// A feature stored by ✓ while one of those still ran.
 pub struct LateChange {
     dialog: EntityId,
+    from: LateFrom,
     feature: noshape_model::reference::FeatureId,
     /// Its values as its dialog had them, and as the studio holds them since.
     accepted: ParamValues,
@@ -199,6 +207,15 @@ pub struct LateChange {
     /// Keeps the studio until the answer is stored, also when its window closes; quitting waits for it.
     keeps: Option<(Entity<PartStudioView>, noshape_app_core::quit::Coming)>,
     _task: Task<()>,
+}
+
+impl LateChange {
+    /// The other change of the same ✓ (`dialog`'s) was stored: this one joins the undo step it left, `top`.
+    fn follow(&mut self, dialog: EntityId, top: noshape_store::MicroversionId) {
+        if self.dialog == dialog {
+            (self.top, self.stepped) = (Some(top), true);
+        }
+    }
 }
 
 /// A late change that came in while its ✓ was undone, with the values it was computed from.
@@ -1238,9 +1255,8 @@ impl PartStudioView {
                 if this.edit.as_ref().is_some_and(|e| e.dialog == dialog) {
                     this.ui.std_manip_task = None;
                     this.std_manip_changed(&params, &changes, cx);
-                } else if let Some(i) = this.ui.late_changes.iter().position(|l| l.dialog == dialog.entity_id()) {
-                    let late = this.ui.late_changes.swap_remove(i);
-                    this.store_late_change(late, &params, &changes, cx);
+                } else {
+                    this.late_change_came(dialog.entity_id(), LateFrom::Arrow, &params, &changes, cx);
                 }
             });
         })));
@@ -1267,10 +1283,14 @@ impl PartStudioView {
         });
     }
 
-    /// `accepted` was stored from `dialog` while its last arrow's change function still ran: the answer joins it later.
-    /// `undo` is the undo list before that.
-    pub(super) fn keep_late_change(&mut self, dialog: EntityId, accepted: Feature, config: ConfigValues, undo: UndoMark, cx: &mut Context<Self>) {
-        let Some((_, task)) = self.ui.std_manip_task.take().filter(|(of, _)| *of == dialog) else { return };
+    /// `accepted` was stored from `dialog` while its last arrow's change function or std's editing `logic` still ran:
+    /// the answer joins it later. `undo` is the undo list before that.
+    pub(super) fn keep_late_change(&mut self, dialog: EntityId, accepted: Feature, config: ConfigValues, undo: UndoMark, logic: Option<Task<()>>, cx: &mut Context<Self>) {
+        let arrow = self.ui.std_manip_task.take().filter(|(of, _)| *of == dialog).map(|(_, task)| (LateFrom::Arrow, task));
+        let tasks: Vec<(LateFrom, Task<()>)> = arrow.into_iter().chain(logic.map(|task| (LateFrom::Logic, task))).collect();
+        if tasks.is_empty() {
+            return;
+        }
         let Some(stored) = self.studio(cx).and_then(|s| Some(s.configuration.for_editing(s.feature(accepted.id)?, &config).params)) else { return };
         let session = &self.doc.read(cx).session;
         let now = undo_mark(session);
@@ -1279,34 +1299,45 @@ impl PartStudioView {
         if !stepped {
             self.doc.update(cx, |doc, cx| doc.push_coming(&wanted, cx));
         }
-        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, keeps: Some((cx.entity(), noshape_app_core::quit::coming(cx))), _task: task });
+        for (from, task) in tasks {
+            let keeps = Some((cx.entity(), noshape_app_core::quit::coming(cx)));
+            self.ui.late_changes.push(LateChange { dialog, from, feature: accepted.id, accepted: accepted.params.clone(), stored: stored.clone(), config: config.clone(), top: now.1, stepped, wanted: wanted.clone(), branch, keeps, _task: task });
+        }
     }
 
-    /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. While ✓ is undone it waits
-    /// for Redo; dropped when the feature was deleted or one of those values changed since.
-    fn store_late_change(&mut self, mut late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
+    /// The answer a stored feature waited for; false when none waits for it (its dialog is still open, or was cancelled).
+    pub(super) fn late_change_came(&mut self, dialog: EntityId, from: LateFrom, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) -> bool {
+        let Some(i) = self.ui.late_changes.iter().position(|l| l.dialog == dialog && l.from == from) else { return false };
+        let late = self.ui.late_changes.swap_remove(i);
+        if let Some(top) = self.store_late_change(late, params, changes, cx) {
+            self.ui.late_changes.iter_mut().for_each(|l| l.follow(dialog, top));
+        }
+        true
+    }
+
+    /// A change that came in after ✓ is added to the stored feature, in ✓'s undo step (the undo list's newest state then).
+    /// While ✓ is undone it waits for Redo; dropped when the feature was deleted or one of those values changed since.
+    fn store_late_change(&mut self, mut late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) -> Option<noshape_store::MicroversionId> {
         let session = &self.doc.read(cx).session;
         if changes.is_empty() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() {
-            return;
+            return None;
         }
         if !late.wanted.get() || late.top.is_some_and(|t| session.holds_undone_step(t)) {
             drop(late.keeps.take());
             self.ui.undone_changes.push((late, params.clone(), changes.to_vec()));
-            return;
+            return None;
         }
         if late.top.is_some_and(|t| !session.holds_step(t)) {
-            return;
+            return None;
         }
         let units = session.doc.settings.units;
         let before = session.undo_tops().0;
-        let Some((index, mut next)) = self.studio(cx).and_then(|s| {
+        let (index, mut next) = self.studio(cx).and_then(|s| {
             let index = s.features.iter().position(|f| f.id == late.feature)?;
             Some((index, s.configuration.for_editing(&s.features[index], &late.config)))
-        }) else {
-            return;
-        };
+        })?;
         if !untouched(changes, &late.stored, &next.params) {
-            return;
+            return None;
         }
         for (k, v) in changes {
             next.params.set(k, v.clone());
@@ -1317,7 +1348,7 @@ impl PartStudioView {
         self.doc.update(cx, |doc, cx| doc.edit_studio_as(self.tab, &description, undo, cx, |ps| noshape_ops::studio::edit_feature(ps, index, next, &late.config)));
         // A dialog opened since counts the change as made before it, and shows it when it's this feature's.
         let top = self.doc.read(cx).session.undo_tops().0;
-        let Some(e) = &mut self.edit else { return };
+        let Some(e) = &mut self.edit else { return top };
         if e.doc_undo_at_open == before {
             e.doc_undo_at_open = top;
         }
@@ -1325,12 +1356,18 @@ impl PartStudioView {
             e.history.absorb = true;
             self.std_manip_changed(params, changes, cx);
         }
+        top
     }
 
     /// After a Redo: the changes that waited for it are stored.
     pub(super) fn store_undone_changes(&mut self, cx: &mut Context<Self>) {
-        for (late, params, changes) in std::mem::take(&mut self.ui.undone_changes) {
-            self.store_late_change(late, &params, &changes, cx);
+        let mut waiting = std::collections::VecDeque::from(std::mem::take(&mut self.ui.undone_changes));
+        while let Some((late, params, changes)) = waiting.pop_front() {
+            let dialog = late.dialog;
+            if let Some(top) = self.store_late_change(late, &params, &changes, cx) {
+                waiting.iter_mut().for_each(|(l, ..)| l.follow(dialog, top));
+                self.ui.late_changes.iter_mut().for_each(|l| l.follow(dialog, top));
+            }
         }
     }
 

@@ -4428,7 +4428,9 @@ impl PartStudioView {
             self.selection = kept;
         }
         self.end_sketch_orient();
+        let logic = self.take_edit_logic(window, cx);
         let Some(e) = self.edit.take() else { return };
+        self.ui.std_logic_first = None;
         self.ui.sub_dialog = None;
         self.clear_context_note();
         self.ui.configure_note = None;
@@ -4473,7 +4475,7 @@ impl PartStudioView {
                 }
             });
         });
-        self.keep_late_change(e.dialog.entity_id(), accepted, config_values, undo_before, cx);
+        self.keep_late_change(e.dialog.entity_id(), accepted, config_values, undo_before, logic, cx);
         // The feature may be the first on a context's geometry (its regeneration can reuse the dialog's preview).
         self.note_new_contexts(cx);
         window.focus(&self.focus, cx);

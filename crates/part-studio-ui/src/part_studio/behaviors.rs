@@ -6,6 +6,7 @@
 //! feature-list reordering rules and the automatic Add/Remove choices of a
 //! new Extrude.
 
+use super::manipulators::LateFrom;
 use super::{FeatureDrag, PartStudioView, feature_icon, kind_matches};
 use crate::scene_builder::{PickKind, PickTarget};
 use crate::theme::{p, with_alpha};
@@ -16,7 +17,7 @@ use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use noshape_model::display::{FeatureStatus, StudioDisplay};
 use noshape_model::interaction;
-use noshape_model::params::{ParamValue, QueryFilter};
+use noshape_model::params::{ParamValue, ParamValues, QueryFilter};
 use noshape_model::reference::{BodyId, FeatureId, Reference};
 
 /// Flange's and Hem's "Edges or side faces" box (model-data's sheet metal `SM_EDGES`).
@@ -766,7 +767,7 @@ pub struct UiState {
     /// preview catches up), and the run of its change function.
     pub std_manip_live: Option<(usize, noshape_model::display::FeatureManipulator)>,
     pub std_manip_task: Option<(EntityId, Task<()>)>,
-    /// Features stored while their last arrow's change function still ran.
+    /// Features stored while their last arrow's change function or std's editing logic still ran.
     pub(super) late_changes: Vec<super::manipulators::LateChange>,
     /// Those whose change came in while their ✓ was undone: Redo stores it.
     pub(super) undone_changes: Vec<super::manipulators::UndoneChange>,
@@ -3642,6 +3643,25 @@ impl PartStudioView {
             .collect()
     }
 
+    /// The regeneration of the model before feature `index`, to run off the UI thread (`None` once `cancel` stopped it).
+    fn model_before(&self, index: usize, cancel: noshape_model::regen::RegenCancel, cx: &App) -> Option<impl FnOnce() -> Option<ModelBefore> + Send + use<>> {
+        let (studio, _) = self.effective_studio(cx)?;
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let config = self.current_config(&studio);
+        let doc_vars = noshape_model::variables::element_variables(&self.doc.read(cx).session.doc, self.tab);
+        let derived: Arc<dyn noshape_model::regen::derived::DerivedProvider> = self.doc.read(cx).derived_provider();
+        let custom: Arc<dyn noshape_model::custom::CustomFeatureProvider> = self.doc.read(cx).custom_features_lazy();
+        let (regen, seed) = (self.regen.clone(), self.regen_seed.clone());
+        Some(move || {
+            let regen = super::regenerator_for(&regen, true, Some(&cancel), &seed)?;
+            let opts = noshape_model::regen::RegenOptions { upto: Some(index), document_variables: doc_vars, preview_meshes: true, derived: Some(derived), custom_features: Some(custom), cancel: Some(cancel), ..Default::default() };
+            let mut held = regen.lock();
+            let r = held.regenerate(&studio, &config, &units, &opts);
+            let finer = FinerPass::after(&r, &held, studio, config, units, opts);
+            (!r.cancelled).then_some((r.display, r.context, finer))
+        })
+    }
+
     /// Regenerate the model before the edited feature (preview slider).
     pub(super) fn schedule_preview_before(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // Needed for the preview slider and for drag handles on geometry the
@@ -3652,28 +3672,12 @@ impl PartStudioView {
             super::drop_off_thread(self.ui.preview_before.take(), cx);
             return;
         }
-        let Some((studio, _)) = self.effective_studio(cx) else { return };
         let Some(index) = self.edit.as_ref().map(|e| e.index) else { return };
-        let units = self.doc.read(cx).session.doc.settings.units;
-        let config = self.current_config(&studio);
-        let doc_vars = noshape_model::variables::element_variables(&self.doc.read(cx).session.doc, self.tab);
-        let derived: Arc<dyn noshape_model::regen::derived::DerivedProvider> = self.doc.read(cx).derived_provider();
-        let custom: Arc<dyn noshape_model::custom::CustomFeatureProvider> = self.doc.read(cx).custom_features_lazy();
-        let (regen, seed) = (self.regen.clone(), self.regen_seed.clone());
         self.ui.preview_cancel.abort();
         self.ui.preview_cancel = Default::default();
-        let cancel = self.ui.preview_cancel.clone();
+        let Some(before) = self.model_before(index, self.ui.preview_cancel.clone(), cx) else { return };
         self.ui.preview_task = Some(cx.spawn_in(window, async move |this, cx| {
-            let made = cx
-                .background_spawn(async move {
-                    let regen = super::regenerator_for(&regen, true, Some(&cancel), &seed)?;
-                    let opts = noshape_model::regen::RegenOptions { upto: Some(index), document_variables: doc_vars, preview_meshes: true, derived: Some(derived), custom_features: Some(custom), cancel: Some(cancel), ..Default::default() };
-                    let mut held = regen.lock();
-                    let r = held.regenerate(&studio, &config, &units, &opts);
-                    let finer = FinerPass::after(&r, &held, studio, config, units, opts);
-                    (!r.cancelled).then_some((r.display, r.context, finer))
-                })
-                .await;
+            let made = cx.background_spawn(async move { before() }).await;
             let Some((display, context, finer)) = made else { return };
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
                 super::drop_off_thread((this.ui.before_context.replace(context), this.ui.preview_before.replace(Arc::new(display))), cx);
@@ -6118,6 +6122,32 @@ impl PartStudioView {
     }
 }
 
+/// The model before a feature: what is drawn, what it is built on, and the finer meshes still to come.
+type ModelBefore = (StudioDisplay, Arc<noshape_model::regen::context::Context>, Option<FinerPass>);
+
+/// One run of std's editing logic: the feature it is for, and what its answer goes by.
+struct EditLogicRun {
+    feature: noshape_model::partstudio::Feature,
+    old: ParamValues,
+    user_set: Vec<String>,
+    creating: bool,
+    clicked: String,
+    units: noshape_units::UnitPrefs,
+}
+
+impl EditLogicRun {
+    /// The values it changes, on the model `ctx` before the feature.
+    fn changes(self, ctx: Arc<noshape_model::regen::context::Context>, cancel: Arc<std::sync::atomic::AtomicBool>) -> Vec<(String, ParamValue)> {
+        let f = &self.feature;
+        // Its in-feature mate connectors, built for it on the model before it (a Hole reaches the parts from them).
+        let ctx = noshape_model::regen::with_sub_features(ctx, f, &self.units);
+        let changed = noshape_model::custom::run::with_dialog_cancel(cancel, || {
+            noshape_model::custom::std_feature::editing_logic_in_clicked((*ctx).clone(), &f.type_id, f.id, &f.name, &self.units, &self.old, &f.params, &self.user_set, self.creating, &self.clicked)
+        });
+        changed.into_iter().flat_map(|c| c.0).filter(|(k, v)| f.params.get(k) != Some(v)).collect()
+    }
+}
+
 impl PartStudioView {
     /// Drop std's editing logic run in flight, stopping its work.
     pub(super) fn drop_std_edit_run(&mut self) {
@@ -6136,12 +6166,7 @@ impl PartStudioView {
     /// model before the feature yet, it runs once that arrives.
     pub(super) fn std_edit_logic(&mut self, dialog: &Entity<crate::feature_dialog::FeatureDialog>, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ctx) = self.ui.before_context.clone() else { return };
-        let (ty, id, name, params, user_set) = {
-            let d = dialog.read(cx);
-            (d.feature.type_id.clone(), d.feature.id, d.feature.name.clone(), d.feature.params.clone(), d.user_set.iter().cloned().collect::<Vec<String>>())
-        };
-        // Its in-feature mate connectors, built for it on the model before it (a Hole reaches the parts from them).
-        let with_subs = { dialog.read(cx).feature.clone() };
+        let params = dialog.read(cx).feature.params.clone();
         // A std button the user clicked runs the logic with it (clickedButton).
         let clicked = dialog.update(cx, |d, _| d.clicked_button.take()).unwrap_or_default();
         let first = self.ui.std_edit_old.is_none();
@@ -6159,45 +6184,28 @@ impl PartStudioView {
             }
             return;
         }
-        let creating = self.edit.as_ref().is_some_and(|e| e.is_new);
-        // An existing feature keeps its direction and operation: std's flips (New → Remove, toward an up-to entity) and
-        // its New → Add only turn a feature being created (live 1957: an edited Extrude switched to Remove keeps its
-        // arrow, a new one turns; hist25-branch-undo-per-workspace: Extrude 2's Depth 5 keeps New).
-        let mut user_set = user_set;
-        if !creating {
-            user_set.extend(["oppositeDirection", "secondDirectionOppositeDirection", "operationType"].map(String::from));
-        }
         // A run still in flight is dropped for this one, which starts from that run's old values: the change it
         // hadn't answered yet counts (Remove then Through all picked at once: Remove's flip into the part was lost).
         let pending = self.ui.std_edit_run_old.take().filter(|_| self.ui.std_edit_task.is_some());
         let old = pending.unwrap_or(prev);
         self.ui.std_edit_run_old = Some(old.clone());
-        let units = self.doc.read(cx).session.doc.settings.units;
+        let run = self.edit_logic_run(dialog, old, clicked, cx);
         let dialog = dialog.clone();
-        let sent = params.clone();
         self.drop_std_edit_run();
-        let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         self.ui.std_edit_cancel = Some(cancel.clone());
         self.ui.std_edit_task = Some(cx.spawn_in(window, async move |this, cx| {
-            let changed = cx
-                .background_spawn(async move {
-                    let ctx = noshape_model::regen::with_sub_features(ctx, &with_subs, &units);
-                    noshape_model::custom::run::with_dialog_cancel(cancel, || {
-                        noshape_model::custom::std_feature::editing_logic_in_clicked((*ctx).clone(), &ty, id, &name, &units, &old, &sent, &user_set, creating, &clicked)
-                    })
-                })
-                .await;
+            let changes = cx.background_spawn(async move { run.changes(ctx, cancel) }).await;
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
+                if this.late_change_came(dialog.entity_id(), LateFrom::Logic, &params, &changes, cx) {
+                    return;
+                }
                 // Done (a newer run would have dropped this one): the studio is idle again ([`Self::ui_busy`]).
                 this.ui.std_edit_task = None;
                 this.ui.std_edit_cancel = None;
                 // The first run is in: a held preview runs now unless the changes below schedule their own.
                 let held = this.ui.std_logic_first.take() == Some(true);
-                let changes: Vec<(String, ParamValue)> = match changed {
-                    Some(changed) if dialog.read(cx).feature.params == params => changed.0.into_iter().filter(|(k, v)| params.get(k) != Some(v)).collect(),
-                    _ => Vec::new(),
-                };
-                if changes.is_empty() {
+                if changes.is_empty() || dialog.read(cx).feature.params != params {
                     if held {
                         this.schedule_regen(window, cx);
                     }
@@ -6218,6 +6226,48 @@ impl PartStudioView {
                 });
             });
         }));
+    }
+
+    /// A run of std's editing logic for the feature `dialog` edits, its values changed from `old`.
+    fn edit_logic_run(&self, dialog: &Entity<crate::feature_dialog::FeatureDialog>, old: ParamValues, clicked: String, cx: &App) -> EditLogicRun {
+        let d = dialog.read(cx);
+        let mut user_set: Vec<String> = d.user_set.iter().cloned().collect();
+        let creating = self.edit.as_ref().is_some_and(|e| e.is_new);
+        // An existing feature keeps its direction and operation: std's flips (New → Remove, toward an up-to entity) and
+        // its New → Add only turn a feature being created (live 1957: an edited Extrude switched to Remove keeps its
+        // arrow, a new one turns; hist25-branch-undo-per-workspace: Extrude 2's Depth 5 keeps New).
+        if !creating {
+            user_set.extend(["oppositeDirection", "secondDirectionOppositeDirection", "operationType"].map(String::from));
+        }
+        EditLogicRun { feature: d.feature.clone(), old, user_set, creating, clicked, units: self.doc.read(cx).session.doc.settings.units }
+    }
+
+    /// ✓ is about to store the open dialog's feature while std's editing logic hasn't answered for its values: that
+    /// run, for [`Self::keep_late_change`]. One still waiting for the model before the feature computes that too.
+    pub(super) fn take_edit_logic(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<Task<()>> {
+        let (dialog, index) = self.edit.as_ref().map(|e| (e.dialog.clone(), e.index))?;
+        if !noshape_model::custom::std_feature::has_editing_logic(&dialog.read(cx).feature.type_id) {
+            return None;
+        }
+        let params = dialog.read(cx).feature.params.clone();
+        if self.ui.std_edit_old.as_ref() != Some(&params) {
+            self.std_edit_logic(&dialog, window, cx);
+        }
+        if let Some(task) = self.ui.std_edit_task.take() {
+            self.ui.std_edit_cancel = None;
+            return Some(task);
+        }
+        if self.ui.std_edit_old.as_ref() == Some(&params) {
+            return None;
+        }
+        let clicked = dialog.update(cx, |d, _| d.clicked_button.take()).unwrap_or_default();
+        let run = self.edit_logic_run(&dialog, self.ui.std_edit_old.clone().unwrap_or_default(), clicked, cx);
+        let before = self.model_before(index, Default::default(), cx)?;
+        let of = dialog.entity_id();
+        Some(cx.spawn(async move |this, cx| {
+            let changes = cx.background_spawn(async move { before().map(|(_, ctx, _)| run.changes(ctx, Default::default())) }).await.unwrap_or_default();
+            let _ = this.update(cx, |this: &mut Self, cx| this.late_change_came(of, LateFrom::Logic, &params, &changes, cx));
+        }))
     }
 
     /// Onshape's deleteFaceEditLogic / replaceFaceEditLogic for a new
