@@ -13455,5 +13455,9 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
     75,310.433 mm³, mesh 75,325.365.
   - c2-surf-workshop-knifehandle, edge (1.3128, 9.4369, 8.6352), both ways, on a Mac only: 206,214.531 mm³, mesh 206,068.226 with 11 open edges, from 205,534.171 (a convex edge's round adds 680), a face out to y = 37.95 on a
     handle 19.94 wide. On x86 it was an error in v0.4.120 too.
+  - motor-mount-jack at 1 mm, edge (-10.5449, 0, 25) and its likes: 12,487.935 mm³, mesh 12,479.721 (the round of a 100.9 mm edge took 7.23 mm³ off, off its mesh 13.29).
+  - At 1 mm, own change, then the mesh's as it gets finer: c2-helical-sweep, face (22.4872, 0, 51.6146), both ways: +5.980 mm³ (209,799.123), mesh +2.432, +2.167, +2.047.
+    c2-cov2-face-blend-partial-fillet, edge (358.9099, 4, 18.9099) alone: +9.981 mm³ (47,323.973), mesh +6.589, +7.203, +33.456 with up to 18 open edges. draft-pool-hang-2133, face
+    (31.8388, 33.444, 13.5554), with propagation: -33.159 mm³ (73,582.986), mesh -19.473, -19.962, -20.567 with 14 open edges.
   - cli-suppress-stall, face (59.5, -1.0752, -9.7287), both ways: 7,949.900 mm³, mesh 7,949.835, but the round stands 0.087 mm out of the far side of a 0.5 mm wall. (Refused by the rule
     that nothing of a round is kept off its edge, not by this one.)
