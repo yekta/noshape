@@ -169,10 +169,13 @@ impl Render for MaterialLibraryView {
                 h_flex()
                     .pt(noshape_ui::spaced(24.))
                     .child(div().flex_1().font_weight(noshape_ui::semibold()).child(link("ml-learn", "Learn more about custom materials").on_click(|_, _, cx| noshape_app_core::help::open("Custom materials", cx))))
-                    .child(os::primary_button("ml-sample", "Download sample").on_click(|_, window, cx| {
+                    .child(os::primary_button("ml-sample", "Download sample").on_click(move |_, window, cx| {
+                        let doc = doc.clone();
                         let csv = MaterialLibrary::sample().to_csv();
-                        crate::files::request_save_path("Download sample", "Material library sample.csv".into(), "csv", window, cx, move |path, _| {
-                            let _ = std::fs::write(path, csv);
+                        crate::files::request_save_path("Download sample", "Material library sample.csv".into(), "csv", window, cx, move |path, cx| {
+                            if let Err(e) = std::fs::write(&path, csv) {
+                                doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Could not save the sample: {e}"))));
+                            }
                         });
                     })),
             );
