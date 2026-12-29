@@ -2,16 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 09:09 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 10:15 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-29 09:09 UTC)
+## RESUME HERE (12-29 10:15 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 NOW. ORDER (lead): the Shell stack's gate on today's main, queue it when green, then BOOL-FOIL-LOSES-WALLS with its own gate. Write to the lead when the gate has a result.
    GATE COPY 3200016d77 (bool-regroup, detached; tag bool-stack-gate6) = the frozen stack merged with main 0a227ce99c. Its two programs are built (08:09, vibe2
    trim/cli-stnow and cli-mnow). THE GATE IS TWO UNITS: bool-stg7 (walk, pin, pout, times through ~/bin/slot -> c2/ss6/g4/run.out "GATE4 END", logs g4/<part>.log;
    its own kernel part was ended by me, "kernel 143" is no result) AND the whole kernel suite, GREEN: 845 ok, 0 failed (08:43:51, g4/x86/all3.out).
-   At 09:08 walk still waited for the slot (qa's runs go first). Then bool-six (the six refusals timed -> c2/six/run.out "SIX END"), its times into SHELL-REFUSAL-SOONER.
+   At 10:15 the walk still waits: the lead moved its ticket behind qa's and look's (~/.slot-aside-first). Then bool-six (the six refusals timed -> c2/six/run.out "SIX END"), its times into SHELL-REFUSAL-SOONER.
    LANDING: fill c2/ss6/landtk.txt (@GATE@, @MORE@), `bash c2/ss6/landmk.sh 3200016d77` (one commit on today's main + the ticket row; its diff against the gate copy must
    be empty or explained), check it out, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. After the gate delete vibe2 ~/agents/bool-lpar/target unless the next one uses it.
    VIBE2 RULES (lead 07:10): a build runs beside landing checks at nice 19, 3 jobs, starts at 8 GB free, held below 6 GB (g4/turn.sh, the lead's pause-low.sh); it
@@ -57,17 +57,24 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    measured under load: suppress-stall (7.4512, -34.0748, 19.9) 1 mm out 20 -> 45 s, screws (0, 0, 0) 1 mm in 30 -> 42..50, britatap (133.7689, 0, 318.6671)
    1 mm in 49..54 -> 66..77, crash979 (43.0623, 12, -8.2487) 2 mm out 16 -> 23. The gate's times part on vibe2 has the last word. Named to the lead tonight.
    Core's gate, if its sha comes, goes before the parts not started. The stack lands with parked/bool-judged and the ticket text c2/ss6/landtk.txt (fill @GATE@, @MORE@).
-   NEXT STACK, sheets before slabs: parked/bool-sheetsfirst3 70fecdcdba (made-up rows with ws.s41 clean) + bool-windows + bool-corner on it (B1a).
-   Compile, x86 tests, LONG13 (unit frozen: thaw), one gate with housing2 + sheetfast. touch-bossed-10-0-2: same body, 0.70 -> 1.22 s: note it.
+   NEXT STACK, sheets before slabs: tag bool-next3 d43197b180 (test merge: sheetsfirst3 + bool-windows + bool-corner + bool-aslant 0ca4a1cec0 (SHELL-60DEG-STEP-REFUSED, row
+   c2/ss7/asltk.txt) + bool-gog3). Its kernel suite on ymini was RED (09:30), five tests and a crash. The five are explained: a_cup_with_a_bent_hose_shells_where_live_does_not
+   = a real loss, mended by c2/ss7/fix16.py (small islands get finer rows); the others are the tests' own faults: c2/ss7/{sptests,sf3tests,wintests}.py <file> mend them.
+   fix17.py joins a hose's two halves again when a small fold cuts them (1.5 mm: 39 faces for 33). Sources with both: c2/ss7/cpp10, driver ws.s62 (hose cups checked).
+   THE CRASH, FOUND (10:13): SIGSEGV on the Mac in a_block_nothing_joins_to_the_opening_is_hollowed_too. Spread (shell_sheets.cpp) shares one BRepTopAdaptor_FClass2d between
+   the pool's threads; its sequence writes the outline it last read, without a lock (NCollection_Sequence::Value const), so a face with holes can follow a null pointer. Mended
+   by c2/ss7/fix18.py (class OnFace: each thread borrows a test of its own). MAIN HAS IT TOO since v0.4.118 or before, on free-form faces only: tag bool-ownface 63de3054fc on
+   main, lands by itself after the stack (ticket SHELL-THREADS-SHARE-FACE-TEST). Tool: c2/rec/hg.sh (valgrind --tool=helgrind on a Shell driver) + /tmp/bool-hg.py's grouping.
+   bool-next4 adcfc01dd7 = next3 + fixes 16-18 + tests + bool-gog4. THEN: whole kernel suite on ymini, all made-up rows with the final driver (ss6/okrall.py, ss6/outr.py; ws.s63 = cpp11,
+   which has fix18; bool-rows62 ran without it), x86 tests, LONG13 (unit frozen: thaw), one gate with housing2 + sheetfast. touch-bossed-10-0-2: same body, 0.70 -> 1.22 s: note it.
 A0b. OCCT PATCH 0057 (skasm's) IS ON MAIN (9f154c8f47) AND IN 0.4.122. Its gate is green (0 of 139 differ), the libraries on all five machines are right, CI's macOS and
    Linux kernel tests green. THE USER'S CLIP, main's program with 0057 on vibe2 (07:12): Sweep 1 a valid closed solid at 0.3, 0.5, 1.0, 1.6 mm, own volume against fine mesh
    761.782/761.499, 1,194.705/1,194.286, 2,292.176/2,291.415, 3,638.054/3,636.873 mm3; the lead: settled. WORDING: the proof is the test that crashes without the patch; an
    older program that survives the clip doesn't contradict it (a write past an array doesn't crash every time).
    WAY BACK: tell the lead first; revert on main through land.sh, only then go.sh back (/root/keep/bool/occt57/LAND.md). vibe2 ~/tmp/bool/p57/{kit,vt} stay until 0.4.122
    is out. Leave vibe2's look-mesh-gate-gate alone. No data at all (live skipped them): cf-full-round-fillet, cf-linear-pattern, cf-pocket-holes-2.
-A0e. BOOL-FOIL-LOSES-WALLS (P1): parked/bool-foil be6e1fe2cd. Kernel, custom, model-core tests all green on ymini. Unit bool-foilw compares 169 public models with
-   main (new program built 08:14; c2/foil/w.out "FOIL WALK END"; it uses worktree bool-soon: don't touch it). Then the full gate on vibe2 after the stack's
-   (outs/g2/go.sh <sha>), rebased on main as it is then; then land.
+A0e. BOOL-FOIL-LOSES-WALLS (P1): parked/bool-foil be6e1fe2cd. Tests green on ymini; walk of 169 public models (2,739 features, 16,571 bodies) against main: 0 differ (09:32,
+   c2/foil/w.out). Left: rebase on main after the stack has landed, the full gate on vibe2 (outs/g2/go.sh <sha>), land.
 A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out answer; for 0.4.123): eede31362b READ, all my points fixed; b2358cf7d9 = that + a
    test-only commit, kernel suite green (804). My OK holds once psui's volume comparison (after my gate, tonight on vibe2) shows no difference. New sha: only the change.
 A0d. GOGGLES-BOOLEANS-SLOW (P1, after the stack and the foil, before new Shell cases). Private file: vibe2 ~/lead-private/goggles-1227 and this machine only. Work in
@@ -76,13 +83,15 @@ A0d. GOGGLES-BOOLEANS-SLOW (P1, after the stack and the foil, before new Shell c
    163: 100 (rust.brep 64), 164: 126 (OCCT build 61 in 3), 165: 376 (OCCT build 173 in 4, op_split's OCCT 136 after a refusal, rounded_copies 80), 166: 53, 167: 152
    (line_crossings 48), 168: 65 (OCCT build 61 in 1), 169: 135 (OCCT build 62 in 7), 170: 219, 171: 53, 172: 178, 173: 90, 174: 69.
    1. The inside-out check: psui's fskeep (A0c) cures it, don't mend it twice. Reserve if fskeep doesn't land: gogfix/mkrb4.py.
-   2. NOT COMPILED: a9cc152a74 = parked/bool-gog2 (on the gate copy 3200016d77): sections only near the other face (split-19 3.5-4.1 -> 1.8 s, -20 2.0 -> 0.5),
-      op_split's halves matched by centre and tolerance, every refusal says why, a T1 test. Trial with prints 019de1b8b5 (tag bool-gogsp4, never lands): unit bool-gsp4
-      builds vibe2 trim/cli-gsp4 and runs features 161-165 -> gogfix/gsp4.log "GSP4 END", why ours refuses ("split: ours not: ...") in spl/err4.gsp4. Then once more
-      with NOSHAPE_WHOLE=1 (spl/d4b.sh gsp4). Compile, tests, own gate.
-   3. FACE SPLIT: parked/bool-facesplit c2f6a734b1 (tests green on ymini before the rebase): a point is measured only against edges and faces whose box holds it.
-      Built: trim/cli-fsp = five/cli-fsp. Unit bool-d5t times features 161 and 162, main then ours (spl/d5t.out "D5T END", out5.*, err5.*: look at min_distance); unit
-      bool-fspw walks the gate's documents after GATE4 END (gogfix/fspw.out "FSPW END <rc>", wants 0 differ). Then land by itself.
+   2. SPLITS: bool-gog2 a9cc152a74 (sections only near the other face, halves by centre and tolerance, every refusal says why) and on it bool-gog3 64bb69e8d5 = parked/bool-gog3
+      (the tool face swept to either side; its test needs c2/ss7/sptests.py). gsp4 = gog2 with prints: cpu 161: 153.9, 162: 236, 163: 104, 164: 140, 165: 458 under load, bodies as
+      main; no gain yet, ours refuses splits 0, 4, 8 (a sweep left a wall), 2, 3 (the cut), 5 (the common). bool-gsp5 = gog3: 161: 116, 162: 238, 163: 90 s, bodies as main
+      (gogfix/gsp5.log "GSP5 END"); parked/bool-gog4 f62f7917ba = gog3 + the inner reason in a split's refusal; bool-gsp6 =
+      gog3 + a print of the reason of every Boolean that goes to OCCT, 161-174 (gsp6.log "GSP6 END", spl/err6.gsp6 or err4.gsp6): THE LIST THE LEAD ASKED FOR. Then tests, own gate.
+      OCCT'S SECONDS ("boolean.build", calls): Top vents 444 (2), Antennas 200 (7), Notch and handle 193 (4), Frame and foam 173 (4), Battery pack 150 (18), Shell creases 149 (4),
+      Buttons 62 (7), DJI logo 61 (1), Grille pods 61 (3). OURS SLOW: Top vents 377 (26), Battery pack 179 (213), Lenses 116 (81), Antennas 112 (28), LEDs 111 (41).
+   3. FACE SPLIT: parked/bool-facesplit c2f6a734b1, green on ymini. 162: min_distance 19.8 -> 16.7 s, 161 the same. Unit bool-fspw walks the gate's documents after GATE4 END
+      (gogfix/fspw.out "FSPW END <rc>", wants 0 differ). Then land by itself.
    4. Twin Boolean (Common and Cut in one run, crates/brep/src/boolean.rs 8285-8944 as an own fn): only if still worth it after 1-3. line_crossings: little to win, left.
 A0g. SMALL MENDS THAT WAIT: INSIDE-OUT-VOID-WALL: 18b9a2b2f9 (tag bool-voidwall, on psui's b2358cf7d9): land after fskeep, compile and kernel tests first (c2/void).
    OFFSET-STOPPED-CRASHES: OCCT patch 0059 in c2/o59, syntax checked only; needs a library, together with 0058 (parked/bool-planar), and a test that cancels a Shell.
@@ -114,12 +123,8 @@ B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 o
 B1a. 17:05 SHEETS BEFORE SLABS: all 211 private rows done: same bodies but the three new Oks (right by points), 662 -> 618 s. LONG13's odd rows cone-side-m-5-0-2,
    m-5-1-2, m-6-0-1 (error) are the starved core's doing (28 of 28 runs right alone, the stack's bodies): run its differing rows again alone at the end (spl/tri.sh
    <names>, long13j.py lists them). bool-five/bool-fslow freeze bool-long13 and thaw it: `systemctl thaw bool-long13` if they were cut off.
-   SHELL-ROUNDED-WINDOWS: MENDED: parked/bool-windows b75beeb6f1 (parent 70fecdcdba; made by c2/ss7/mkwin7.sh; driver ws.s54). All sixteen made tubes (c2/ss7/w3, run5.sh =
-   sheets alone) and own15 are valid, closed, no wall missing. Not compiled as a whole, kernel tests not run. Its closed ticket row: c2/ss7/wintk.txt.
-   SHELL-OUTWARD-TORUS-CORNER: MENDED: parked/bool-corner 8dfdf2c2d6 (parent b75beeb6f1; c2/ss7/mkcorner.sh; driver ws.s56 = cpp7): beside a hollow round side an outward
-   wall follows the bent offset into the corner; waist 1,094.7793 -> 1,136.6679 (exact 1,136.668), 1.06 -> 0.2 s. The waist as ONE NURBS surface is refused in both (P3).
-   Row: c2/ss7/corntk.txt. ALL MADE-UP ROWS with s56: unit bool-rows56 -> c2/ss7/rows56.out "ROWS END" (outward ss6/outr.s56, inward five/okrall.s56); expected as s41, new outward
-   gains only at hollow corners (check them by exact or mesh volume). Not compiled as a whole. A flat side stored as a spline (fix14.py): tried, gains nothing, not kept.
+   SHELL-ROUNDED-WINDOWS: parked/bool-windows b75beeb6f1 (parent 70fecdcdba; row c2/ss7/wintk.txt). SHELL-OUTWARD-TORUS-CORNER: parked/bool-corner 8dfdf2c2d6 on it (row
+   c2/ss7/corntk.txt; waist 1,136.6679, exact 1,136.668; the waist as ONE NURBS surface is refused in both, P3). Both are in bool-next3 (A0).
    OPEN, asked of live (SHELL-OUTWARD-SPLINE-CORNER, 09:05): a spline side's wall runs on straight in ours, an arc's bent.
 B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS: parked/bool-sheetsfirst d285906f13 (4e259bdd1d with the mend 43b62ab30e merged in 18:10, sources c2/ss7/cpp, driver vb/ws.s23, no rows run) on bool-sheetfast; sources c2/ss4/cpp (= the branch), driver vb/ws.s13.
    Inward, just before the slabs: one go with all the sheets, 400k steps. A cell part hollow, part wall ("torn") or a free-form face with a pole makes it give up.
