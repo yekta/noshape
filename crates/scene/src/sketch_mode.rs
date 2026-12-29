@@ -30708,6 +30708,7 @@ mod tests {
 
     /// Live2 sk550-trim-crossing-left and hm1227-coinc-tile: a line trimmed at a line or a circle has its Coincident's tile
     /// in the cutter's row, after what is there, none at the new end; a circle trimmed by a line has one by each new end.
+    /// Trimmed in its middle, the far piece's stays by its end (live te150-trim-twice).
     #[test]
     fn a_trimmed_lines_coincident_shows_on_what_cut_it() {
         let (ed, mut d) = editor(Tool::Select);
@@ -30725,6 +30726,15 @@ mod tests {
         let line = d.sketch.add_line(v(-0.03, 0.0), v(0.03, 0.0));
         let right = d.sketch.trim(line, v(0.02, 0.0)).unwrap().constraints_added[0];
         assert_eq!(on(&d, circle), vec![right], "in the circle's own row");
+
+        let mut d = SketchData::default();
+        let level = d.sketch.add_line(v(-0.03, 0.0), v(0.03, 0.0));
+        let near = d.sketch.add_line(v(-0.01, -0.02), v(-0.01, 0.02));
+        let far = d.sketch.add_line(v(0.01, -0.02), v(0.01, 0.02));
+        let far_vertical = d.sketch.add_constraint(ConstraintKind::Vertical { a: far, b: None }).unwrap();
+        d.sketch.trim(level, v(0.0, 0.0)).unwrap();
+        assert_eq!(on(&d, near).len(), 1, "the line's own new end: on what cut it");
+        assert_eq!(on(&d, far), vec![far_vertical], "the far piece's: by its end");
 
         let mut d = SketchData::default();
         let centre = d.sketch.add_point(v(0.0, 0.0));

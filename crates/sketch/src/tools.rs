@@ -546,8 +546,8 @@ impl Sketch {
                 let nid = self.new_piece(id, h.t, b, ph, e, &mut res)?;
                 self.apply_interval(id, a, l.t, s, pl, &mut res)?;
                 self.relate_pieces(id, nid, &mut res);
+                // (Not the far piece's: live te150-trim-twice, te151-trim-again, a press beside its cutter's one tile.)
                 self.mark_on_cutter(id, pl, &l, &res);
-                self.mark_on_cutter(id, ph, &h, &res);
             }
         }
         self.drop_own_end_coincidents(id, &mut res);
