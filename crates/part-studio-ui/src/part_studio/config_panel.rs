@@ -1263,7 +1263,7 @@ impl PartStudioView {
                             .pt(px(noshape_ui::empty_top(100.)))
                             .child(crate::ui::empty_icon("variable-table", div().opacity(noshape_ui::faded(0.15)).child(crate::assets::icon("variable-table", 171., cx))))
                             .child(
-                                crate::ui::empty_words(-1., "Variables hold values that sketches and features can share.", "Learn more about variable tables.", "Variable tables")
+                                crate::ui::empty_words(-1., (13.33, 20.8), "Variables hold values that sketches and features can share.", "Learn more about variable tables.", "Variable tables")
                                     .map(|d| crate::ui_script::mark(d, || "button:Learn more about variable tables".into())),
                             ),
                     )
@@ -1397,7 +1397,7 @@ impl PartStudioView {
             // Live (part-studio/77, measured at 1×): the illustration's ink
             // 252–401, the text lines' tops 428, 449, 469, 490 (20.8 px lines).
             .child(div().mt(px(noshape_ui::empty_top(106.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 154., cx))))
-            .child(crate::ui::empty_words(16., "Make variants of a Part Studio, with other dimensions or without some of its features.", "Learn more about Part Studio configurations.", "Configurations"))
+            .child(crate::ui::empty_words(16., (13.33, 20.8), "Make variants of a Part Studio, with other dimensions or without some of its features.", "Learn more about Part Studio configurations.", "Configurations"))
             .into_any_element()
     }
 
@@ -3135,7 +3135,7 @@ impl PartStudioView {
     /// (the illustrations' margins differ).
     fn panel_empty_state(&self, art: (&'static str, f32, f32), words: &'static str, link: (&'static str, &'static str), cx: &mut Context<Self>) -> Div {
         let (illustration, size, gap) = art;
-        v_flex().items_center().child(crate::ui::empty_art(illustration, crate::assets::icon(illustration, size, cx))).child(crate::ui::empty_words(gap, words, link.0, link.1))
+        v_flex().items_center().child(crate::ui::empty_art(illustration, crate::assets::icon(illustration, size, cx))).child(crate::ui::empty_words(gap, (13.33, 20.8), words, link.0, link.1))
     }
 
     /// Custom tables (live part-studio/77): "Add custom tables" and the

@@ -1499,18 +1499,19 @@ pub fn empty_art(name: &str, classic: impl IntoElement) -> AnyElement {
     empty_sign(name, noshape_ui::t().empty.panel_art, classic)
 }
 
-/// What an empty panel is for, and under it `link` to the help page `page`.
-pub fn empty_words(gap: f32, words: &'static str, link: &'static str, page: &'static str) -> Div {
+/// What an empty panel is for, and under it `link` to the help page `page`. Classic's text is `size` high on lines of
+/// `line`, with the link on the next one.
+pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link: &'static str, page: &'static str) -> Div {
     let text = v_flex()
         .mt(px(noshape_ui::empty_gap(gap)))
         .w(noshape_ui::text_width(400.))
         .items_center()
-        .text_size(noshape_ui::text_step(14.))
-        .line_height(noshape_ui::text_line(21.))
+        .text_size(noshape_ui::text_step(size))
+        .line_height(noshape_ui::text_line(if noshape_ui::floating() { 21. } else { line }))
         .text_color(noshape_ui::role::text_secondary());
     let more = div()
         .id(link)
-        .mt(noshape_ui::spaced(4.))
+        .when(noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(4.)))
         .font_weight(noshape_ui::bold())
         .text_color(noshape_ui::role::text_action())
         .underline()
