@@ -8365,7 +8365,43 @@ fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
     assert_eq!(panel.top(), whole.top(), "hung from the same place");
     assert!(panel.contains(&bar.origin) && panel.bottom_right() == bar.bottom_right(), "{bar:?} shows beside {panel:?}");
     assert!(!bar_drawn(&mut cx), "the bar shows around the panel's rounder corner");
+    for redraw in 1..=3 {
+        cx.update(|_, cx| view.update(cx, |_, cx| cx.notify()));
+        cx.run_until_parked();
+        assert!(!bar_drawn(&mut cx), "the bar is drawn again without the panel ({redraw})");
+    }
     assert!(panel.bottom() <= low.height, "{panel:?} in a window {:?} high", low.height);
+}
+
+/// Whatever the window's height, Measure ends clear of the bar or lies over all of it.
+#[gpui::test]
+fn the_measure_of_the_assembly_never_covers_half_the_bar(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_measure_of_the_assembly_never_covers_half_the_bar", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-measure-half-bar");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let (whole, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
+    let below = cx.update(|window, _| window.viewport_size().height) - bar.top();
+    let gap = px(noshape_ui::t().shell.side);
+    // How far under the end of the whole panel the bar begins.
+    let rooms = [gap + px(1.), gap - px(1.), px(0.), bar.size.height * -0.5, -bar.size.height, bar.size.height * -2.];
+    let heights = rooms.map(|room| whole.bottom() + room + below).into_iter().chain([noshape_ui::length::least_window().height]);
+    for (i, height) in heights.enumerate() {
+        cx.simulate_resize(size(px(1200.), height));
+        draw(&mut cx, window);
+        let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
+        assert_eq!(panel.top(), whole.top(), "hung from the same place");
+        assert_eq!(bar_drawn(&mut cx), i == 0, "{bar:?} under {panel:?} in a window {height:?} high");
+        if i == 0 {
+            assert!(panel.size == whole.size && panel.bottom() + gap <= bar.top(), "{panel:?} stands clear of {bar:?}");
+        } else {
+            assert!(panel.contains(&bar.origin) && panel.bottom_right() == bar.bottom_right(), "{bar:?} shows beside {panel:?}");
+        }
+    }
 }
 
 /// The bar a long Measure covers is back, and takes clicks, once nothing is measured any more and once the panel closes.
@@ -8381,7 +8417,7 @@ fn the_bar_is_back_once_the_measure_of_the_assembly_is_off_it(cx: &mut TestAppCo
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     let (empty, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
     let below = cx.update(|window, _| window.viewport_size().height) - bar.top();
-    cx.simulate_resize(size(px(1200.), empty.bottom() + below + px(2.)));
+    cx.simulate_resize(size(px(1200.), empty.bottom() + below + px(noshape_ui::t().shell.side + 2.)));
     let two_faces = |v: &mut AssemblyView, cx: &mut gpui_kit::Context<AssemblyView>| {
         let picks = ["Part 1 <1>", "Part 2 <1>"].map(|name| {
             let id = instance(v, name, cx);

@@ -19,6 +19,7 @@ mod cover;
 #[cfg(test)]
 mod cover_tests;
 mod ground;
+mod hung;
 #[cfg(test)]
 mod ground_tests;
 mod icon;

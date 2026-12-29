@@ -18,11 +18,11 @@ pub fn measure_place<E: Styled>(panel: E) -> E {
     panel.absolute().bottom(px(m().bottom)).right(px(m().right))
 }
 
-/// The room of a Measure panel hung from a fixed top, `right` from the window's side in Classic: it ends with the bar it
-/// covers. The view it hangs in ends above the tabs.
-pub fn measure_hung<E: Styled>(room: E, right: f32) -> E {
-    let room = room.absolute();
-    if floating() { room.right(px(m().right)).bottom(px(m().bottom)) } else { room.right(px(right)).bottom_0() }
+/// A Measure panel hung `top` into its view, `right` from the window's side in Classic. In the new look it ends clear of the
+/// bar at the bottom right or with it. The view it hangs in ends above the tabs.
+pub fn measure_hung(panel: Stateful<Div>, top: f32, right: f32) -> Div {
+    let room = div().absolute().top(px(top));
+    if floating() { room.right(px(m().right)).bottom(px(m().bottom)).w(measure_width()).child(crate::hung::hung(panel)) } else { room.right(px(right)).bottom_0().child(panel) }
 }
 
 /// Room at a row's side, `own` where the rows aren't aligned with each other.

@@ -1435,7 +1435,11 @@ fn the_measure_panel_keeps_its_room_and_covers_the_bar(cx: &mut TestAppContext) 
     }
     let (panel, bar) = (at("measure-panel"), at("eval-tools"));
     assert!(panel.contains(&bar.origin) && panel.right() == bar.right() && panel.bottom() == bar.bottom(), "{bar:?} shows beside {panel:?}");
-    let drawn = |cx: &mut gpui_kit::VisualTestContext| cx.update(|window, _| window.painted_quads().iter().any(|q| q.bounds == bar.scale(window.scale_factor())));
+    // Without the panel the bar is wider: the measured value leads it.
+    let drawn = |cx: &mut gpui_kit::VisualTestContext| {
+        let bar = cx.debug_bounds("eval-tools").expect("the bar");
+        cx.update(|window, _| window.painted_quads().iter().any(|q| q.bounds == bar.scale(window.scale_factor())))
+    };
     assert!(!drawn(&mut cx), "the bar shows around the panel's rounder corner");
     b.panel(&mut cx, false);
     assert!(drawn(&mut cx), "the bar is back once the panel closes");

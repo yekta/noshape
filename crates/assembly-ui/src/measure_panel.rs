@@ -288,6 +288,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                 .debug_selector(|| "measure-body".into())
                 .w_full()
                 .min_h_0()
+                .flex_grow_1()
                 .overflow_y_scroll()
                 // In a box of their own: a scroll measures from its first child's top, without the field's margin.
                 .child(
