@@ -18,8 +18,8 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 4b. FIRST IN LINE: agent/design-banner (worktree design-noclassic): two landings
-- Three commits (eec2dee25c disc, cc095bec59 banner by EXPORT-DONE-BANNER, cf8a8e4552 list button on the rail in New; briefs in
+## 4b. FIRST IN LINE: agent/design-banner-2 (worktree design-noclassic), last commit eb24addfaa, one landing, in the queue by 01:15 UTC (30 Dec)
+- Stands on look's tab strip e9a7988b: move onto main once that has landed. Four commits (e91d28fdd7 disc, 9b7c7b2da3 banner by EXPORT-DONE-BANNER, dbd5bc0cd7 list button on the rail in New, eb24addfaa Classic's Sheets button on its open panel's edge; briefs in
   /root/lead-scratch/relay/export-banner-1229 and list-button-rail-1229). They land together. 3655484 and 3896031 were red on two compile errors in
   export_feel_tests.rs and a missing match arm; fixed. New: 176260 (ban43.sh, ~/tmp/design/ban43.out: CLIPPY-43, APP-43, TESTS-43, THEMES same, DONE-43;
   logs b43*.log; app nib/noshape-lst), then 179001 (pics43.sh = pics41 + pics42 to nib/shots41 and shots42), looked at in 200 %.
@@ -30,7 +30,7 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that dialogs end 12 px above the strip.
 - Spark's order by the lead (21:09): look's tab strip, 176260, 179001, qa's runs, 3690884 (section 5) later, 3082261.
 
-## 5. The third change: agent/design-third (worktree design-even), last commit c6739d9bf8
+## 5. The third change: agent/design-third-2 (worktree design-even), last commit 2d12196a20, on design-banner-2
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL (`stiff_field`; look at it in New
   first) and DRW-FILE-PICKER-UNDER-TABS: tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points are in it too.
@@ -45,14 +45,14 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
   (shots38), then the optimised app. 3173515 aud38.sh, New against Classic by turns, five rounds or more, processor time (step 5, 14; aud38.out).
 
-## 6. The next branch: agent/design-lit (worktree design-next), last commit a4a3922500, lands after the third change as its own change
+## 6. The next branch: agent/design-lit-2 (worktree design-next), last commit dd403ecdc3, on design-third-2, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
   crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
 - When it lands tell look (79032dce): look then lights its own rows and links with `fold_title`, `word_button`, `link_words`.
 - IMPORT-DIALOG-CHECKBOXES-HIGH: check boxes centred on their first line (`check_lines`), every dialog with such rows; tick when landed.
 - From reading compare, hole callout, print and PDF: compare's names, fields and lit rows on the list's lines (`compare_side`, `lined_row`), the PDF
   list's page frame rounded (`viewer_page`). Look at them once in New on this branch's app (pics38 shows the state before).
-- Click targets under 20 px (lead's ruling 21:09, points 1-6): done in a4a3922500, New only: a reference's whole row ticks it (Reference manager, rows
+- Click targets under 20 px (lead's ruling 21:09, points 1-6): done in dd403ecdc3, New only: a reference's whole row ticks it (Reference manager, rows
   48 high), split arrows 20 wide (split tools 2 px wider), thin scroll bar in Sheet metal and Standard content, the red error sign 20 px; `quiet_arrow`,
   `quiet_sign`, `picture_row` in crates/ui. The size test refuses a drawn click target under 20 px, exceptions by name (`MAY_BE_TINY` in ruler.rs).
 - Pictures: 2945982 also builds nib/noshape-lit now; then queue pics37.sh (mk37.py, nib/shots37: lit-*, tiny-*, std-x, std-low).
