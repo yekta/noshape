@@ -334,6 +334,12 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 
 ## lead 12-28: nightly tests
 
+- [ ] P3 **HOVER-TEST-EARLY-ANSWER (psui)** (psui 12-29; a test, nothing seen in the app)
+  `hover_matrix::the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live` failed once in a landing's
+  checks on vibe2 ("no answer yet": left `Some(Some(27))`), and passed in the two runs since. The test waited 60 ms without
+  drawing and expected the pointer's answer to be still out. An older answer for the same place left in the viewport was
+  the guess; with one left there on purpose the old test passes too, so why the answer was there is open. The test now
+  holds the answers back itself. Look again if "no answer yet" comes back.
 - [ ] P2 **T2-HOLDS-BUILD-SLOT (qa)** `tools/tiers/t2.sh` compiles and runs in one `cargo test`, so on vibe2 it keeps the only build slot for its whole run (18:39 to about 22:40 on 12-28; six builds waited). Compile first with `cargo test --workspace --no-run`, then run the built tests without the slot; same tests, same names.
 
 ## qa 12-28: 0.4.121 against v0.4.120, saved documents
