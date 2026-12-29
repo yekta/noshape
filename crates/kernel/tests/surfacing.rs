@@ -572,6 +572,23 @@ fn a_bsurface_with_dense_knots_integrates_to_its_area() {
     assert!((area - mesh).abs() < 2e-5 * mesh, "area {} mm², its mesh's {}", area / (mm * mm), mesh / (mm * mm));
 }
 
+/// A free-form face a Boolean built again is the old one, more than 32 knot spans long too (c2-impeller-loft's chamfer
+/// at the holder pipe took 1.5 s for five such faces); one dented inside its outline is not.
+#[test]
+fn a_rebuilt_long_spline_face_lies_on_the_old_one() {
+    let (nx, ny, mm) = (61, 7, 1e-3);
+    let sheet = |dent: f64| {
+        let z = |i: usize, j: usize| 2.0 * mm * (i as f64 * 0.7).sin() + if (i, j) == (30, 3) { dent } else { 0.0 };
+        let heights: Vec<f64> = (0..nx).flat_map(|i| (0..ny).map(move |j| z(i, j))).collect();
+        bspline_surface_from_grid(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.0, mm, 0.0, 3.0 * mm, &heights, nx, ny, 3, 1e-9).unwrap()
+    };
+    let face = sheet(0.0);
+    assert!(face.faces()[0].face_bspline().unwrap().u_knots.len() > 40);
+    let on = |f: &Shape| face_lies_on(&f.faces()[0], &face, 1e-7).unwrap();
+    assert!(on(&sheet(0.0)));
+    assert!(!on(&sheet(0.2 * mm)));
+}
+
 /// Live (suite truth 11-18, c2-surf-workshop-boundary / -split's Boundary surface 1): two U and two V cubic Béziers
 /// give the bilinearly blended Coons patch, one bicubic B-spline of 4 x 4 poles, 3762.6094 mm2, its middle at
 /// (-1.953, -32.284, 20.404) mm.

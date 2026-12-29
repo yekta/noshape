@@ -2587,10 +2587,16 @@ bool face_lies_on(const OcShape& fs, const OcShape& of, double tol)
   const std::vector<double> us = span_middles(s, true, u0, u1), vs = span_middles(s, false, v0, v1);
   const BRepTopAdaptor_FClass2d inside(f, Precision::PConfusion());
   if (std::all_of(on.begin(), on.end(), [&](const TopoDS_Face& g) { return g.Orientation() == f.Orientation() && same_bspline(f, g, tol); }))
-    for (double u : us)
-      for (double v : vs)
-        if (inside.Perform(gp_Pnt2d(u, v)) == TopAbs_IN)
-          return std::any_of(on.begin(), on.end(), [&](const TopoDS_Face& g) { return BRepTopAdaptor_FClass2d(g, Precision::PConfusion()).Perform(gp_Pnt2d(u, v)) != TopAbs_OUT; });
+  {
+    // One surface: a single point inside tells the side of the outline, however many spans it has.
+    for (int cells : {8, 40})
+      for (int i = 0; i < cells * cells; ++i)
+      {
+        const gp_Pnt2d p(u0 + (u1 - u0) * (i / cells + 0.5) / cells, v0 + (v1 - v0) * (i % cells + 0.5) / cells);
+        if (inside.Perform(p) == TopAbs_IN)
+          return std::any_of(on.begin(), on.end(), [&](const TopoDS_Face& g) { return BRepTopAdaptor_FClass2d(g, Precision::PConfusion()).Perform(p) != TopAbs_OUT; });
+      }
+  }
   std::vector<std::unique_ptr<BRepExtrema_ExtPF>> ext;
   std::vector<BRepAdaptor_Surface>                surfaces;
   for (const TopoDS_Face& g : on)
