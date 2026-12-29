@@ -20,12 +20,15 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), on the stack's tip
 - Written: the lead's nine faults of 11:29, qa's five drawing dialogs, Weld symbol scrolls in a small window, the guide window and the command line
   dialog in nine languages, and the size test that also measures scrolled lists, what lies under the pointer and letters at their real width.
-- Running since 13:26: the size tests on spark (~/tmp/design/nine-c5.log, end mark "NINE-c5 exit" in nine2-c5.out; "DUMP" lines are a probe that
-  exists only in agents/design-next/src-b), clippy on ymini2 (/tmp/design-clip3.txt, "CLIPPY-EXIT").
+- Added since: Hatch's switch, the tool search's foot and the Callout chip in a small window; the "Select image" and "Insert image" panels and the
+  lists with a Libraries tab are 380 px wide with one-line tabs, or take the room left in a small window (tip 1c5745b128).
+- Queued: the size tests on spark (ticket 67827; ~/tmp/design/nine-d7.log, end mark "NINE-d7 exit" in nine3-d7.out; includes the ruler's own tests that
+  prove both corrections still catch real faults), clippy on ymini2 (ticket 63973; /tmp/design-clip3.txt, "CLIPPY-EXIT").
 - Then: app tests (help_menu, agent_setup, doc_panels, `--test all`), Classic unchanged (~/tmp/one/cls-run-line.sh), rebase on main, reword the
   "WIP" commits, land. A size test that fails in a crate not touched: look at main first; fix a small one, a ticket for the others.
-- The app from the landed commit, `~/bin/slot bash ~/tmp/design/nib/pics33.sh`; to the lead, checked at 200 % first: Drawing properties' Views tab dark,
-  Routing curve light and dark, the pointer on the x, Weld symbol light and dark.
+- The app from the landed commit, then `~/bin/slot bash ~/tmp/design/nib/pics33.sh` (scenes written; ends "PICS33-DONE", shots in shots33); to the
+  lead, checked at 200 % first: Drawing properties' Views tab dark, Routing curve, the pointer on the x, Weld symbol, Select image, Insert image,
+  Frame's "Select sketch" list and Callout, each light and dark, and one of these four in German (shots33/de-light).
 - Tick WELD-ALL-AROUND-OUTSIDE, HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP, GUIDE-WINDOW-ENGLISH,
   CLI-DIALOG-ENGLISH. After that the speed audit New against Classic (/root/design-scratch/audlook.sh).
 - agent/design-noclassic 08bd40622f: never before New is the default.
