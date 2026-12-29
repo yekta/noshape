@@ -4597,6 +4597,16 @@ fn body_draft_as_live() {
         8535.137669482947,
         6,
     );
+    // Live bd77-edges-hold: an edge held at the parting has nothing to turn, either way the pull goes.
+    for flip in [false, true] {
+        let held = run(false, &|p, r, _, _| {
+            top_face(p, r);
+            p.set("selectionType", en("EDGES"));
+            p.set("topEdges", q(edge_near(r, 0, DVec3::new(mm(20.0), 0.0, mm(10.0)))));
+            p.set("flipPullDirection", ParamValue::Bool(flip));
+        });
+        assert_eq!(held.unwrap_err().0, "The draft has no effect for the given angle.", "flip {flip}");
+    }
     // Live 1672: parted at Plane z5, not symmetric: only the half on the pull
     // side is drafted, a ledge at z5 (8132.508706 mm³, 11 faces), either way.
     for flip in [false, true] {
