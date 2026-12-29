@@ -950,7 +950,7 @@ impl FeatureDialog {
             }
         }
         if matches!(v, ParamValue::Expr(_)) {
-            self.inputs.remove(path);
+            self.remake_input(path);
         }
         // An array the logic rewrote: its items' number fields it changed show
         // the new values (Routing curve's new point copies the active one).
@@ -959,12 +959,19 @@ impl FeatureDialog {
             for (k, it) in items.iter().enumerate() {
                 for (field, val) in it.0.iter() {
                     if matches!(val, ParamValue::Expr(_)) && old.get(k).and_then(|o| o.get(field)) != Some(val) {
-                        self.inputs.remove(&format!("{path}.{k}.{field}"));
+                        self.remake_input(&format!("{path}.{k}.{field}"));
                     }
                 }
             }
         }
         self.set_value_auto(path, v, cx);
+    }
+
+    /// The field at `path` is made again from its value: what was typed in the old one is over.
+    fn remake_input(&mut self, path: &str) {
+        self.inputs.remove(path);
+        self.baselines.remove(path);
+        self.typed_over.remove(path);
     }
 
     /// The text a field's input shows (a manipulator's drag tells typing from its own writes).
@@ -2134,6 +2141,13 @@ impl FeatureDialog {
         }
         let path_s = path.to_string();
         let sub = cx.subscribe_in(&state, window, move |this: &mut FeatureDialog, state, ev: &InputEvent, window, cx| match ev {
+            // A box made again since (an arrow's or the editing logic's answer) loses the keyboard after its value
+            // changed: its old text is no value any more.
+            _ if this.inputs.get(&path_s) != Some(state) => {
+                if matches!(ev, InputEvent::Blur) {
+                    this.flush_typed(cx);
+                }
+            }
             InputEvent::Change => {
                 let text = state.read(cx).value().to_string();
                 // The text just applied (a typed key's change arriving after Enter's commit rewrote it to

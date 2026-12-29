@@ -12549,6 +12549,8 @@ mod toolbar_highlight;
 mod sm;
 #[path = "late_arrow_tests.rs"]
 mod late_arrow;
+#[path = "replaced_box_tests.rs"]
+mod late_arrow_box;
 #[path = "sketchtools_feel_tests.rs"]
 mod sketchtools;
 #[path = "editing_feel_tests.rs"]
