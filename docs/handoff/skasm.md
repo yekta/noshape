@@ -1,22 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-29 19:35
+## State 12-29 21:20
 
-**1. Landed 12-29 17:50** (193fc937b6): agent/skasm-picks-land and 4440040cc7. SKETCH-EDGE-BEHIND-EDGE stays open: play hm1224-edgecoin t1 (s206) when the lead says the machines are quiet (vibe2's play was cancelled on the lead's word).
+**1. P0, the user's clip: a sketch open while a variable changes** (SKETCH-OPEN-VARIABLE-LEFT-BEHIND): agent/skasm-dimbehind, 28f127ce26, alone. Five of its seven tests fail without the fix; sketch, part-studio-ui (1591) and clippy green, no recorded take changed. In land.sh since 21:11 (unit skasm-land, /root/tmp/skasm/land.txt). On main: the sha and one release-note sentence to the lead, one line to qa; wanted by 02:30 UTC for the 04:57 release.
 
-**2. agent/skasm-level**, four fixes (lead: stop at these four), queued 19:12 as 6a8a9f3f: a level line whose end lies on a line keeps that end; a line level with a midpoint shifts with it; the take player starts a take without a camera from its first click; the translator takes the named one of two equal discs. Green on ymini2 19:04; ten welding runs the same, two models better, no recording worse. The fix for a plane picked in the dialog was dropped: its test passed without it (now PLAYER-PLANE-UNDO, P3). After landing: tick PARITY-DISC-IN-TWO-SKETCHES, the horizmove ticket and the player's.
+**2. An angle's label beside its corner** (SKETCH-ANGLE-LABEL-BESIDE-CORNER): agent/skasm-anglelabel, one commit, tests queued on ymini (unit skasm-lab, lab.txt, ends LABDONE). Lands alone, after the P0.
 
-**3. agent/skasm-arm** (worktree skasm-next, 2825a6f547 on the queued level tip 6a8a9f3ffc): a dimension's click on a curve's own point (SKETCH-DIM-CURVE-OWN-POINT; hm1223-feel-hook now matches) and the take player's plane picked in the open Sketch dialog (PLAYER-PLANE-UNDO). The spline handle's fix is out (its test passed without it; old tip in agent/skasm-arm-bak-1229). Unit skasm-plane on ymini2 (/root/tmp/skasm/plane.txt, PLANEDONE): the player's tests and the takes, against cmp/arm.txt. After it unit skasm-fin (fin.txt, FINDONE): the new test without its change must fail, scene and part-studio-ui tests, clippy, the takes. Green and the level stack on main: rebase, queue.
+**3. agent/skasm-level** is on main (423e5ca99f).
 
-**4. Infento 1dc32b:** unit skasm-inf on ymini (/root/tmp/skasm/inf.txt, ends INFDONE; it needs about 35 minutes). Judge what is left, a ticket for each difference before code.
+**4. agent/skasm-arm** (worktree skasm-next, 2825a6f547): a dimension's click on a curve's own point (SKETCH-DIM-CURVE-OWN-POINT) and the take player's plane picked in the open Sketch dialog (PLAYER-PLANE-UNDO). Last check: unit skasm-fin on ymini2 (fin.txt, FINDONE). Green: rebase on main after the P0, test again, queue.
 
-**5. agent/skasm-slotrule** (4b712605a3, the open slot path rule) lands alone, once live2's slotbreak1, 3 and 5 t2 agree with t1.
+**5. agent/skasm-desk** (worktree skasm-desk, b7aaff7388 on arm): test not run yet (unit skasm-desk waits for skasm-fin; desk.txt). Lands after arm.
 
-**6. Waiting:** live2: slotbreak1/3/5 t2, closedstay t2, beadslot2 t2, slotwide2, slotpin2, tilerows t2, dropgrid, slotside, the level line from an arc (REQUESTS 14:29); cs-deviation (no code before the REST poles of 12-30); qa: plumbcorner2 s102 on vibe2 (no trace before its result). core's four P2 come after the level stack.
+**6. Infento 1dc32b:** unit skasm-infento on ymini with arm's program (infento.txt, INFDONE). Judge what is left, a ticket for each difference before code.
 
-**7. spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
+**7. agent/skasm-slotrule** (4b712605a3, the open slot path rule) lands alone: slotbreak1 and 3 t2 agree with t1; slotbreak5 t2 to come.
 
-**8. Parked:** ses-arcprofile s170 and s185, a variable's width on an unsized closed path, SKETCH-UNSOLVABLE-LINE-STRETCHED, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
+**8. Next on the P0's subject:** two arcs meeting at a cusp (SKETCH-ARCS-AT-A-CUSP-REACH: compare with live), the angle's extension under 60 degrees, drag and box selection in the clip. psui's parked/psui-varsketch touches the same files: whoever is green first lands, the other rebases.
+
+**9. Waiting:** live2: slotbreak5 t2, closedstay t2, beadslot2 t2, slotwide2, slotpin2, arcrim, overd4, tilerows t2, dropgrid, slotside, behindside, behinddrag; cs-deviation (no code before the REST poles of 12-30); qa: plumbcorner2 s102 on vibe2 (no trace before its result).
+
+**10. spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
+
+**11. Parked:** ses-arcprofile s170 and s185, a variable's width on an unsized closed path, SKETCH-UNSOLVABLE-LINE-STRETCHED, SKETCH-HORIZONTAL-FOLDS-OUTLINE, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
 
 ## Orders in force (the lead)
 - One ticket per Mac; my builds run on the Macs; what is private only on vibe2 (one heavy run at a time there). Never wait in a loop for ymini2.
