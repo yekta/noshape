@@ -4494,7 +4494,9 @@ fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut
     }));
     draw(cx, window);
     let (button, panel) = (at(cx, "dr-measure").expect("the Measure button"), at(cx, "dr-right-panel").expect("the panel"));
-    assert!(button.right() <= panel.left(), "{button:?} beside {panel:?}");
+    let (gap, edge) = (px(noshape_ui::t().shell.side), cx.update_window(window, |_, w, _| w.viewport_size().width).unwrap());
+    assert_eq!((panel.left() - button.right(), button.bottom()), (gap, alone.bottom()), "{button:?} beside {panel:?}");
+    assert_eq!(edge - panel.right(), edge - alone.right(), "the panel ends where the button did");
     press(cx, window, "dr-measure");
     assert!(cx.update(|cx| editor.read(cx).measure.is_some()), "it still takes a click");
     cx.update(|cx| editor.update(cx, |e, cx| {
