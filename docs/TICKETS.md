@@ -630,6 +630,9 @@ Side: not looked at yet unless the row says so. The step and both values are the
   config_panel.rs, where_used.rs, drawing_refs.rs, revision_template.rs, notifications.rs, assembly_panels.rs (two). At a row's or
   field's end: the square fills the end. Alone in a header: an icon button of the five sizes. Then a guard in style_guard.rs so that
   no new one gets in, and pictures of each at 200 %. Starts once lead-toolsearch is on main.
+  Goes with it (design 12-29): in a drawing the open right panel lay over the rounded Measure button, whose edge and shadow showed
+  around the panel's lower corner; the button and its shadow now stand beside the panel (`beside_panel`). Part Studio and assembly
+  dialogs stand beside their bars; Measure over the assembly's and Part Studio's bar is done in the Measure change (`cover`).
 - [ ] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
   word: preferences, import, export rules, workspace protection, releases, variable studios, empty assembly lists, configurations.
   List with files: /root/keep/lead/long-texts-1228.tsv. Rewrite each as DESIGN.md "Words" says, check its facts against what the
