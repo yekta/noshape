@@ -2039,7 +2039,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   core 12-13 23:1x: vs live2's STEP (d69f2ae9): sides within 0.06 mm, Top within 0.2 mm, Bottom bulges +1.0 mm mid. On
   Bottom's side shared with Top live's cross derivative leans along the edge (45 deg mid, along part peaking 11 mm/unit),
   ours is perpendicular (support's across direction): that lean is the missing rule.
-- [ ] P3 **EV1212-COUNTERSINK-DEFAULT-DIAMETER (core)** ev1212-hole-countersink-undo-redo s42-53 (qa 12-13 05:1x, green 8e577ba15,
+- [x] (core 12-29: no difference of ours: 11.2 and 13.44 mm are what the recording account last used, as the scenario's own text says, not a default or a table) P3 **EV1212-COUNTERSINK-DEFAULT-DIAMETER (core)** ev1212-hole-countersink-undo-redo s42-53 (qa 12-13 05:1x, green 8e577ba15,
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
@@ -3369,7 +3369,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
   - A/B vs main (core 12-03 23:0x, vibex8: user docs, f197, ticket, qa and saved parity fillet documents): one explained difference (lead 23:0x: accepted): cli-chamfer-hang-pre from Shell 3 on, same volumes, 52 -> 43 faces per part: the re-seated hole circles give the x -20 wall's pieces one cylinder frame, so the shell's final cut merges its 10 bands into one face (Parasolid-like); Shell 4 (an error on both) loses its band pick: "Could not shell part with selections." -> "Select faces to remove.". Follow-up SHELL-MIRRORED-WALL-BANDS.
 
 ## skasm via lead 12-03 10:5x: a kernel row (low priority)
-- [ ] P3 **KERNEL-ELLIPSE-LENGTH-PROPS (core)**: OCCT BRepGProp::LinearProperties (kernel props_linear) reads a 12 x 6
+- [x] (already since 5ad7eb158c of 12-03, `an_ellipses_length_is_exact`) P3 **KERNEL-ELLIPSE-LENGTH-PROPS (core)**: OCCT BRepGProp::LinearProperties (kernel props_linear) reads a 12 x 6
   ellipse 58.207 mm against the exact 58.131 (0.13 %). Measure integrates ellipses itself (skasm); mass properties still
   take the kernel value. Fix in props_linear (exact ellipse arc length) so every caller agrees.
 
@@ -4511,7 +4511,8 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   presses at the text's old spot (the drawing state reads the new position): the next drag becomes a box select.
 
 ## asm, 2026-11-21 (asm-scissor-lift open profile)
-- [ ] P3 **FS-ERROR-ENUM-VERSION (core)**: at FeatureScript 1576 our std rejects BOOLEAN_NON_MANIFOLD_RESULT as an
+- [x] P3 **FS-ERROR-ENUM-VERSION (core)** (lands with this fix: a code the studio's library doesn't have yet is the
+  operation's own older one): at FeatureScript 1576 our std rejects BOOLEAN_NON_MANIFOLD_RESULT as an
   ErrorStringEnum value (it's gated at V2033_BOOLEAN_NON_MANIFOLD_RESULT_ERROR), so the feature's error text becomes "Type
   error: value BOOLEAN_NON_MANIFOLD_RESULT cannot be enum ErrorStringEnum" (std error.fs processError 126:27, from
   feature.fs defineFeature 71:25). Repro: asm-scissor-lift Studio 184ad0's Spur Gear (its Feature Studio is FeatureScript

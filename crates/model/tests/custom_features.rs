@@ -4452,6 +4452,34 @@ export const chamferProbe = defineFeature(function(context is Context, id is Id,
     }
 }
 
+/// An error newer than the studio's own library is the operation's older one: at 1576 a cut leaving a hole tangent to a
+/// block's side isn't "value BOOLEAN_NON_MANIFOLD_RESULT cannot be enum ErrorStringEnum" (scissor-lift's Spur Gear).
+#[test]
+fn an_error_newer_than_the_studios_library_is_the_operations_own() {
+    for (version, text) in [("1576", "Boolean operation failed to return a valid part."), ("3112", "Boolean operation would result in non-manifold body.")] {
+        let src = format!(
+            r#"FeatureScript {version};
+import(path : "onshape/std/geometry.fs", version : "{version}.0");
+annotation {{ "Feature Type Name" : "Tangent cut" }}
+export const tangentCut = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {{}}
+    {{
+        fCuboid(context, id + "block", {{ "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(40, 40, 10) * millimeter }});
+        fCylinder(context, id + "tool", {{ "bottomCenter" : vector(10, 20, -5) * millimeter, "topCenter" : vector(10, 20, 15) * millimeter, "bottomRadius" : 10 * millimeter, "topRadius" : 10 * millimeter }});
+        opBoolean(context, id + "cut", {{ "tools" : qCreatedBy(id + "tool", EntityType.BODY), "targets" : qCreatedBy(id + "block", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION }});
+    }});
+"#
+        );
+        let fx = Fixture::new(&src);
+        let mut ps = PartStudio::new();
+        let f = ps.new_feature(&fx.ty("tangentCut"), &fx.units).unwrap();
+        ps.features.push(f);
+        let r = fx.regen(&mut Regenerator::new(), &ps);
+        let shown = &r.display.features[0];
+        assert_eq!((shown.status, shown.message.as_deref()), (FeatureStatus::Error, Some(text)), "FeatureScript {version}");
+    }
+}
+
 /// A probe feature (FeatureScript 3112: ChamferMethod is 2985's) running `body`, its printed number.
 fn fs_probe_number(body: &str) -> f64 {
     let src = format!(
