@@ -18,6 +18,8 @@ pub enum DocEvent {
     HistoryChanged,
     /// Undo or Redo of a configuration switch: the Part Studio `tab` shows `values` again (no document change).
     ConfigShown { tab: TabId, values: noshape_model::configuration::ConfigValues },
+    /// Redo of an edit on its way ([`DocModel::push_coming`]).
+    ComingRedone,
     /// The workspace units changed (from `old`); open dialogs stay open.
     UnitsChanged { old: noshape_units::UnitPrefs },
     Error(String),
@@ -443,6 +445,9 @@ impl DocModel {
             Some(ClientChange::Coming(wanted)) => {
                 if let Some(wanted) = wanted.upgrade() {
                     wanted.set(!undo);
+                    if !undo {
+                        cx.emit(DocEvent::ComingRedone);
+                    }
                 }
             }
             None => {}

@@ -468,6 +468,11 @@ impl UndoStack {
         self.undo.iter().any(|e| e.after == step)
     }
 
+    /// The edit that produced `step` is undone, and Redo still brings it back.
+    pub fn holds_undone(&self, step: MicroversionId) -> bool {
+        self.redo.iter().any(|e| e.after == step)
+    }
+
     /// Records an edit performed by other means (e.g. a restore or merge
     /// into this branch) so it can be undone. `before` is the branch head
     /// before the edit and `after` the head it produced. If `before` is not
