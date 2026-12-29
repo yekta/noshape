@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 07:46 UTC)
+# design: current state (2026-12-29 08:50 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -19,7 +19,7 @@ In this order, one branch after the other (`git rebase origin/main <top> --updat
   fields of the analysis tools (`setting_row` in analysis_tools.rs, QuantitySpec::tall gone) and the list box in a feature dialog (1 px short of its
   fields); the ruler compares a switch in a box with that box's fields (it compared with fields outside) and redraws before every measure.
 - agent/design-helpcards b4e2feb118 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
-- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy: NOT green yet: both runs so far stopped at the help card test (fixed in b4e2feb118); running again on ymini2.
+- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy of the whole stack (b4e2feb118): green 08:48 on ymini2, no error in its output.
 - Running on spark since 07:45: scale.sh -- on_the_scale help_cards_are_short i18n (scale.log "SCALE exit"); app of b4e2feb118 (build28.log), then pics29
   (Drawing properties, Preferences, Hole table) and pics30 (analysis panels, Routing curve, German help cards): ~/tmp/design/nib/shots29, shots30.
 - Then: fix what the size test finds, no exceptions; proof mut2.sh (last switch of Dimensions and last row of Tables moved: must be named); all UI crates'
