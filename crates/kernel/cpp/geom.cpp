@@ -2239,8 +2239,8 @@ static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign,
 }
 
 // How far the faces `b` has for `a`'s are from closing it, as a volume: a closed boundary's normals sum to nothing, and x n to
-// its volume along all three axes (Gauss), whatever its shape. Quick, and good to 1e-5 of the changed faces' own volume at
-// `fine` 1.
+// its volume along all three axes (Gauss), whatever its shape. Never too small by much, but too large where `fine` is too
+// rough for the faces (a jack's slot rims: 5, 0.3 and 0.006 mm³ at 1, 2 and 4).
 double closing_error(const OcShape& a, const OcShape& b, int fine)
 {
   require_non_null(a.shape, "a");
