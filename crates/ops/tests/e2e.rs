@@ -5969,6 +5969,29 @@ fn sketch_fillet_radius_default_is_r5_then_sticky() {
     assert!((radius(&f) - 3.0).abs() < 1e-6, "another Part Studio: {f}");
 }
 
+/// Live hm1228-drw-sectend-half (both takes): "SECTION A - A" with "SCALE 0.5:1" under it.
+#[test]
+fn a_section_of_a_rescaled_view_reads_its_scale_as_typed() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_section_scale.noshape");
+    let d = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }));
+    let tab = d["drawing"].as_str().unwrap().to_string();
+    let parent_and_hole = |ctx: &mut Ctx| {
+        let views = call(ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().unwrap().clone();
+        views.iter().find_map(|v| v["edges"].as_array()?.iter().find(|e| e["type"] == "circle").map(|c| (v["id"].clone(), c["center"].clone()))).unwrap()
+    };
+    let section = |ctx: &mut Ctx, x: f64| {
+        let (parent, hole) = parent_and_hole(ctx);
+        let s = call(ctx, "drawing_section_view", json!({ "drawing": tab, "parent": parent, "point": hole, "position": [x, num(&hole[1])] }));
+        call(ctx, "drawing_view_properties", json!({ "drawing": tab, "view": s["view"] }))["properties"].clone()
+    };
+    assert_eq!(section(&mut ctx, 300.0)["scale_label"], json!(false), "at the sheet's scale there is no scale line");
+    let (parent, _) = parent_and_hole(&mut ctx);
+    call(&mut ctx, "drawing_view_properties", json!({ "drawing": tab, "view": parent, "set": { "scale": "0.3" } }));
+    let p = section(&mut ctx, 330.0);
+    assert_eq!((&p["scale_label"], &p["scale_shown"]), (&json!(true), &json!("0.3:1")), "{p}");
+}
+
 #[test]
 fn drawing_jogged_and_aligned_sections() {
     let mut ctx = Ctx::new();

@@ -207,6 +207,10 @@ impl SheetPick<'_> {
                 // Section view dialog: Show cut geometry only, Section depth.
                 self.apply_section_options(&mut v, o);
                 v.cut_anchor = o.section.as_ref().and_then(|d| d.anchor.clone()).zip(*p0);
+                // A section of a rescaled view reads its scale under its label (live hm1228-drw-sectend-half).
+                if parent.scale_label_shown() && (views::view_scale(sheet, *pid) - sheet.scale).abs() > 1e-12 {
+                    v.scale_label = Some(true);
+                }
                 Some(v)
             }
             Tool::Detail { parent: Some(pid), center: Some(center), radius: Some(r) } => {
