@@ -119,7 +119,7 @@ impl AssemblyView {
     }
 
     /// The dialog, with the "Select image" panel beside it when open.
-    pub(super) fn render_reflection_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn render_reflection_dialog(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.ui.reflection_dialog.as_ref()?;
         let pal = p();
         let s = d.settings.clone();
@@ -204,7 +204,7 @@ impl AssemblyView {
             .child(check("arefl-blur", "Blur environment", s.blur, |r| r.blur = !r.blur, cx))
             .child(check("arefl-lock", "Lock environment", s.lock, |r| r.lock = !r.lock, cx))
             .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Surface analysis")));
-        let picker = self.render_env_picker(cx);
+        let picker = self.render_env_picker(window, cx);
         Some(h_flex().items_start().gap(noshape_ui::between(6.)).child(dialog).children(picker).into_any_element())
     }
 
@@ -222,7 +222,7 @@ impl AssemblyView {
     }
 
     /// The 300 px "Select image" panel (live analysis/11–12).
-    fn render_env_picker(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn render_env_picker(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (tab, choice, search) = self.ui.reflection_dialog.as_ref()?.picker.clone()?;
         let pal = p();
         let query = search.read(cx).value().to_lowercase();
@@ -258,19 +258,21 @@ impl AssemblyView {
                 .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
-        let button = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
-        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
+        let button = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(4.)).border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(13.)).cursor_pointer().when(noshape_ui::floating(), |d| d.flex().items_center().h(px(noshape_ui::t().size.control)).py_0()).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
+        let mut body = v_flex().id("arefl-picker-body").flex_1().when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
                 let image_row = h_flex().h(noshape_ui::md(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(
-                    div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(
+                    div().flex_1().border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).child(
                         Button::new("arefl-image")
                             .ghost()
                             .small()
                             .w_full()
                             .child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+                            .map(noshape_ui::choice_value)
+                            .map(noshape_ui::line_box)
                             .os_dropdown_menu("arefl-image-dd", true, move |mut m, _, _| {
                                 for n in names.clone() {
                                     let v = view.clone();
@@ -325,7 +327,7 @@ impl AssemblyView {
                 .id("arefl-picker")
                 .occlude()
                 .w(noshape_ui::sources_width(noshape_ui::length::pane(), noshape_ui::beside_dialog(220., 226.), px(self.viewport.read(cx).size().x as f32)))
-                .h(noshape_ui::text_line(558.))
+                .h(noshape_ui::picker_height(noshape_ui::text_line(558.), window))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .child(

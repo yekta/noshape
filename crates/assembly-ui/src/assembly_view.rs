@@ -7595,7 +7595,7 @@ impl AssemblyView {
     /// Not cached: they hold the fields being typed in. Drawn by the
     /// workspace in front of this view (`front_host`): over the view cube
     /// (`under`), under the docked panes and menus (`overlay`).
-    fn render_left_layer(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn render_left_layer(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut out = Vec::new();
         // Left column: insert panel / mate dialog / relation dialog / animation.
         // Live (dom dialog-assembly-insert, dialog-mate-*, dialog-animate): the
@@ -7645,7 +7645,7 @@ impl AssemblyView {
             left = left.child(d);
             any_left = true;
         }
-        if let Some(r) = self.render_reflection_dialog(cx) {
+        if let Some(r) = self.render_reflection_dialog(window, cx) {
             left = left.child(r);
             any_left = true;
         }
@@ -8353,7 +8353,7 @@ impl AssemblyView {
             .bottom_0()
             .left(px(list_w))
             .right_0()
-            .children(self.render_left_layer(cx))
+            .children(self.render_left_layer(window, cx))
             .child(slices.overlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full()));
         // "AssemblyFront" marks the layer in the focus path (a focus handle
         // here would take the focus of every click in it, fields included).
