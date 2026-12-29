@@ -8240,7 +8240,7 @@ rust::Vec<double> brep_own_section(uint32_t a_arg, uint32_t a_face, uint32_t b_a
 
 // Whether a solid is inside out (its faces' normals pointing in): a planar face whose plane holds the solid's
 // vertices at one extreme says it cheaply, its normal pointing away from them, or at them with its box there too;
-// none such: its volume's sign.
+// none such: its volume's sign. (A void's flat wall can hold them all as well, inside a face without vertices there.)
 bool solid_inside_out(const TopoDS_Shape& solid)
 {
   ShapeIMap vertices;
@@ -8255,9 +8255,33 @@ bool solid_inside_out(const TopoDS_Shape& solid)
     tol = std::max(tol, BRep_Tool::Tolerance(v));
   }
   Bnd_Box box;
+  // How far the solid's box goes along a direction, with its faces' and edges' tolerances in `tol`.
+  auto box_ends = [&](const gp_Dir& n, double& low, double& high) {
+    if (box.IsVoid())
+    {
+      BRepBndLib::Add(solid, box, false);
+      for (TopExp_Explorer x(solid, TopAbs_EDGE); x.More(); x.Next())
+        tol = std::max(tol, BRep_Tool::Tolerance(TopoDS::Edge(x.Current())));
+      for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+        tol = std::max(tol, BRep_Tool::Tolerance(TopoDS::Face(x.Current())));
+    }
+    double x0, y0, z0, x1, y1, z1;
+    box.Get(x0, y0, z0, x1, y1, z1);
+    for (int c = 0; c < 8; ++c)
+    {
+      const double x = gp_Vec(c & 1 ? x1 : x0, c & 2 ? y1 : y0, c & 4 ? z1 : z0).Dot(n);
+      low            = std::min(low, x);
+      high           = std::max(high, x);
+    }
+  };
+  int shells = 0;
+  for (TopExp_Explorer e(solid, TopAbs_SHELL); e.More(); e.Next())
+    ++shells;
   for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
   {
-    const TopoDS_Face&      f     = TopoDS::Face(e.Current());
+    const TopoDS_Face& f = TopoDS::Face(e.Current());
+    if (f.Orientation() != TopAbs_FORWARD && f.Orientation() != TopAbs_REVERSED)
+      continue;
     occ::handle<Geom_Plane> plane = occ::down_cast<Geom_Plane>(BRep_Tool::Surface(f));
     if (plane.IsNull())
       continue;
@@ -8275,25 +8299,20 @@ bool solid_inside_out(const TopoDS_Shape& solid)
     }
     if (hi - lo <= 2 * tol)
       continue;
+    double low = d, high = d;
     if (d >= hi - tol)
-      return false;
+    {
+      if (shells > 1)
+        box_ends(n, low, high);
+      if (d >= high - 3 * tol)
+        return false;
+      continue;
+    }
     if (d > lo + tol)
       continue;
     // At the vertices' extreme, unless a curved face bulges past it (its box says).
-    if (box.IsVoid())
-    {
-      BRepBndLib::Add(solid, box, false);
-      for (TopExp_Explorer x(solid, TopAbs_EDGE); x.More(); x.Next())
-        tol = std::max(tol, BRep_Tool::Tolerance(TopoDS::Edge(x.Current())));
-      for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
-        tol = std::max(tol, BRep_Tool::Tolerance(TopoDS::Face(x.Current())));
-    }
-    double x0, y0, z0, x1, y1, z1;
-    box.Get(x0, y0, z0, x1, y1, z1);
-    double blo = d;
-    for (int c = 0; c < 8; ++c)
-      blo = std::min(blo, gp_Vec(c & 1 ? x1 : x0, c & 2 ? y1 : y0, c & 4 ? z1 : z0).Dot(n));
-    if (d <= blo + 3 * tol)
+    box_ends(n, low, high);
+    if (d <= low + 3 * tol)
       return true;
   }
   if (volume_surely_positive(solid))

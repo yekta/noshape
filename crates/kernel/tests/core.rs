@@ -2359,3 +2359,14 @@ fn many_faces_vary_as_their_sum() {
         assert!((b / (72.0 * a) - 1.0).abs() < 1e-3, "{kind:?}: {b} of 72 x {a}");
     }
 }
+
+/// A ball with a box-shaped void: its vertices end at the void's walls sideways, the ball goes on past them.
+#[test]
+fn a_ball_with_a_boxy_void_is_found_inside_out() {
+    let half = DVec3::splat(0.003);
+    let ball = make_sphere(&Plane::xy(), 0.01, 2.0 * PI).unwrap();
+    let hollow = cut(&ball, &make_box_corners(-half, half).unwrap()).unwrap().shape.solids().remove(0);
+    assert_eq!((hollow.shells().len(), hollow.faces().len()), (2, 7));
+    assert!(!hollow.has_inside_out_solid());
+    assert!(hollow.reversed().unwrap().has_inside_out_solid());
+}
