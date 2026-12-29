@@ -8600,3 +8600,17 @@ NOW. The landing stop is over (lead 07:03): 0.4.122 is cut from cand/0.4.122 (44
    its Shell gives up after 80 s of slabs. The sheets refuse it needlessly: "a closed face folds off its smooth end" (shell_sheets.cpp, the opened-face branch) for a
    ring round a window that never folds nor crosses the opened line (first 96, 0 breaks). It needs a closed cut in both sheets. One private part, 2ada6f4312b79476, has
    a 1.4 mm rounding edge marked as a point (ovl/degs finds them, ovl/degl prints them); its Shell is Ok. ss5/cpp has two more debug prints.
+## Taken out of the handoff 12-28 09:09 UTC (finished or replaced)
+   2. NOT COMPILED: a9cc152a74 (tag bool-gog2, on the gate copy 3200016d77): sections only near the other face (split-19 3.5-4.1 -> 1.8 s, -20 2.0 -> 0.5), op_split's
+      halves matched by centre and tolerance, every refusal says why, a T1 test. Its trial with prints c4bda473bf: unit bool-gsp (building on vibe2) -> gogfix/gsp.out
+      "GSP END", reasons in spl/err4.gsp3; then again with NOSHAPE_WHOLE=1, and feature 165 too. Compile, tests, own gate.
+   3. FACE SPLIT: parked/bool-facesplit c2f6a734b1 (on 0a227ce99c; tests green on ymini before the rebase): a point is measured only against edges and faces whose box holds it.
+      Unit bool-fsp builds vibe2 trim/cli-fsp -> gogfix/fsp.out "FSP END"; then time Shell creases against cli-mnow, walk the public models, land by itself.   SHELL-ROUNDED-WINDOWS: MENDED IN THE SHEETS, tag bool-windows 99f153cb23 (parent 70fecdcdba; made by c2/ss7/mkwin.sh from cpp7 + windows.rs; driver vb/ws.s53). Sixteen made
+   tubes (c2/ss7/w3, run5.sh = sheets alone) and own15: 13 built, valid, closed, volume = mesh within 0.19 %, no wall missing (/tmp/chk53.out); one.. three, r2 9-28 s.
+   io, io2, inner: the sheets still refuse ("a sheet lost where the others cut it"), the slabs build them right. All made-up rows with s53: unit bool-rows53 ->
+   c2/ss7/rows53.out "ROWS END". Causes were: rings closed on one face only, offsets touching without crossing, the opening's line through a window, a cut a turn off, a C0
+   knot, a rounding as thick as the wall, a ring round the reversed face; NOT "degenerated edges": correct the ticket row (TICKETS ~13356) when it lands.   SHELL-ROUNDED-WINDOWS (P2, on main 904d75e68f): NEEDS CORRECTING. Its test tube (ovl/mkwin, ss4/j/win10.brep) is faulty: OCCT's fillet marked one edge between two rim halves
+   as degenerated, with one vertex, though it is 2.1 mm long (14,0,13.5)-(12.5,0,15) (ovl/rimedges <brep> <face>). So one cut is missing and each half lies on the other: the
+   slow fuse. FIRST: do our own fillets (features.cpp) make such an edge on a windowed tube, and does the private part have it? If so mend it there or on the way into Shell.
+   A true fault of ours found on the way, in ss5/cpp (driver ws.s14, NOT in the branch): own_curve() (a half of a closed surface was cut at the other half's side) with
+   ss4/halfface.patch (such a half isn't closed); without the two debug prints they can go into the branch after the rows are run again.
