@@ -3798,7 +3798,7 @@ impl PartStudioView {
             let reach = self.dimension_plane_reach(cx).unwrap_or(DIM_PLANE_OUTLINE_PX);
             let Some(q) = self.display.planes.iter().find(|q| q.reference == *r) else { return true };
             let off = plane_outline_px(q, at, self.viewport.read(cx));
-            let over_face = || plane_outline_px(q, half_open(at), self.viewport.read(cx)) <= FACE_PLANE_OUTLINE_PX && self.over_part_face(at, cx);
+            let over_face = || plane_outline_px(q, pixel_right(at), self.viewport.read(cx)) <= FACE_PLANE_OUTLINE_PX && self.over_part_face(at, cx);
             off > reach && !over_face()
         };
         round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || off_outline()
@@ -3817,7 +3817,7 @@ impl PartStudioView {
             // -planeedge2), over a region a constraint tool (live hm1226-edgeback s709: Coincident on the Right plane
             // seen edge on over a disc).
             Some(Reference::Face(_)) if matches!(tool, Some(Tool::Dimension | Tool::Constraint(_))) => {
-                let lit = self.plane_by_outline(half_open(vp.read(cx).pointer_position()), FACE_PLANE_OUTLINE_PX, vp, cx)?;
+                let lit = self.plane_by_outline(pixel_right(vp.read(cx).pointer_position()), FACE_PLANE_OUTLINE_PX, vp, cx)?;
                 (!self.dimension_skips_plane(&lit.0, vp.read(cx).pointer_position(), cx)).then_some(Some(lit))
             }
             Some(Reference::SketchRegion { .. }) if matches!(tool, Some(Tool::Constraint(_))) => {
@@ -10686,13 +10686,14 @@ fn circumcentre(a: DVec2, b: DVec2, c: DVec2) -> Option<DVec2> {
 /// With entities picked, the Dimension tool's reach of a plane's outline (live dimplane-1122: ~2 px).
 const DIM_PLANE_OUTLINE_PX: f64 = 2.5;
 
-/// A plane's line across a part's face, for the Dimension and constraint tools: 6 px to its left is on it, 6 px to its
-/// right isn't (live hm1227-sk-planeedge2 s133, s88): measured at [`half_open`].
+/// A plane's line across a part's face, for the Dimension and constraint tools: from 6.5 px left of it to 4.5 px right,
+/// not 7.5 left nor 5.5 right (live hm1227-sk-planeedge2 s133, s148, s73, s88): measured at [`pixel_right`].
 const FACE_PLANE_OUTLINE_PX: f64 = 6.0;
 
-/// The pointer a hair right and down, so that a reach takes in its left and top border and leaves out the others.
-fn half_open(at: DVec2) -> DVec2 {
-    at + DVec2::splat(0.01)
+/// The pointer where live counts it across: a pixel farther right (down a hair, so that a reach takes in its top border
+/// and leaves out the lower one).
+fn pixel_right(at: DVec2) -> DVec2 {
+    at + DVec2::new(1.0, 0.01)
 }
 
 /// Viewport point `at`'s distance in px from plane `q`'s drawn outline.

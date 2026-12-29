@@ -3021,18 +3021,18 @@ fn midpoint_takes_no_plane_seen_edge_on(cx: &mut TestAppContext) {
 }
 
 /// Live hm1227-sk-planeedge, -planeedge2 (a sketch on Top, a block standing on it): over a part's face the Dimension and Coincident tools light a plane seen edge on
-/// up to 6 px left and short of 6 px right of its line, after a point and (Dimension) with nothing picked; the click
+/// up to 6.5 px left and 4.5 px right of its line, not at 7.5 and 5.5, after a point and (Dimension) with nothing picked; the click
 /// takes what is lit, with no hover before it too. Past the reach the click clears the picked point.
 #[gpui::test]
-fn a_plane_seen_edge_on_over_a_face_is_taken_up_to_six_px(cx: &mut TestAppContext) {
+fn a_plane_seen_edge_on_over_a_face_is_taken_a_pixel_farther_left(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     use crate::sketch_mode::{ConstraintTool, Tool};
     let plane = |r: &Option<Reference>| matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_)));
     let mut wrong = Vec::new();
     for (tool, name, point_first) in [(Tool::Constraint(ConstraintTool::Coincident), "coin", true), (Tool::Dimension, "dim", true), (Tool::Dimension, "dim-first", false)] {
-        for (px, hovered) in [(0.0, true), (5.5, true), (-5.5, true), (6.0, true), (-6.0, true), (6.5, true), (-6.5, true), (5.5, false), (6.0, false), (-6.0, false), (6.5, false)] {
-            let on = (-6.0..6.0).contains(&px);
+        for (px, hovered) in [(0.0, true), (4.5, true), (-5.5, true), (5.5, true), (-6.5, true), (-7.5, true), (4.5, false), (5.5, false), (-6.5, false), (-7.5, false)] {
+            let on = (-6.5..=4.5).contains(&px);
             let (window, view, pointer) = sketch_at_block(cx, &format!("plane-reach-{name}-{px}-{hovered}"), Some(Reference::Plane(DatumPlane::Top)), noshape_render::StandardView::Top, &[(9.0, -9.0)]);
             let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x * 1e-3, y * 1e-3, 0.005)).unwrap());
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
