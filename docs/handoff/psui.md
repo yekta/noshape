@@ -30,29 +30,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 06:07 UTC; older history: git log of this file)
-- **On main since 06:02 for 0.4.122: psui-latefix (b9dd824e7a, six commits).** An arrow's last value joins the accepted feature when it arrives; Undo before it takes back that value only.
-  Next: ARROW-REDO-AFTER-EARLY-UNDO (P1, 0.4.123, not queued before the cut): psui-redo a34d41367a (parked), tests on ymini: psui-next4/rdm/out/rdm.log ("RDM-DONE"). After the cut: measure the window on a slow custom feature.
-- **psui-viewwait 4b9cc7324c (for 0.4.122, NOT queued yet):** the Windows CI test the_pointer_between_the_toolbar_and_the_view_is_over_the_view never let the model load; past 0.5 s the loading state covers the view.
-  Proof on ymini: psui-next4/vw/out/vw.log ("VW-GREEN", "VW-DONE"). Green: land.sh from that worktree, sha to the lead. If ..._waiting_over_a_loading_view_... fails it is the app: tell the lead first, queue nothing.
-- **psui-hoverwait e22eb118f6 (worktree psui-hoverwait): in its landing check since 06:02 for 0.4.122.** The macOS CI test the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live read the highlight before the renderer had answered;
-  the tests now wait for the answer. Tests only. Green alone and 6 of 6 under load on ymini; with the answer lost on purpose all 9 runs fail. CUSTOM-NEW-PREVIEW-STAYS is closed there as a setup fault.
-- **On main since 01:32:** the Note, Replicate and hover commits (9f321c637f, 1bc119a15d, 05e979ba6a); their replays are owed: hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more,
-  rp517-parts-pin, -copy-row-tip, -unsuppress.
-- **ASM-DRAG-LIMITS / ASM-BALL-LIMIT-TURN (0.4.123):** psui-draglim2 e64bafc997 stays unqueued until the lead says the 0.4.122 cut is made. Ball: compare live's three fixed facts and poses up to 80 px (ticket). Pin slot: unit psui-ps4 (ps4/run.log). On it: psui-balllim bc61ff8a80 (Ball) < psui-parlim 288b74f306 (Parallel: live's rule is found, see the ticket), worktree psui-balllim; tests on ymini: psui-next4/rdm/out/bl.log, pl.log.
-- **psui-copydrag a00d43379f+ (worktree psui-bom, parked):** a dragged copy of an assembly pattern no longer turns (ASM-PATTERN-COPY-DRAG-TURNS); also closes USE-NEAR-EDGE-MIDDLE (live's dropped click, `live_defects`). Tests: cd/run.log, "CD-DONE". Lands after the 0.4.122 cut, then replay asm42-linear-pattern-drag.
-- **After the 0.4.122 cut:** psui-insgo f50f63fbcb < psui-sksync 9efbf6c089 (both freeze fixes) < psui-readfail 3a2773df86, rebased on the three above without conflicts, all green (Mac 00:40). Then
-  replay cfg-mass4, cfginst, asm41-planar, slidersign-facing; tell qa and live2 the corrected takes count again.
-- **ASM-DRAG-LIMITS (P1, 0.4.123):** numeric limits: live's mate point stops at the limit and the part turns to the nearest reachable place (parallel-limits2 s46, s55 fit the rule on psui-draglim2: miss
-  3.4 / 12.7 mm, as live's); that branch plays 38 limit takes on spark (dl/run.log, "DL-DONE"; its build is set aside by the lead). Open, asked live2 00:39 and 00:44: the pin slot past its reach
-  (draglim-pin2), and why live turns 72 to 88 deg in the two vertical parallel drags (s64, s73). Offline notes: /root/psui-scratch/lim/notes.txt.
+## NOW (12-29 07:50 UTC; older history: git log of this file)
+- **In its landing check since 07:39 (0.4.123): psui-redo f7215813c6** (ARROW-REDO-AFTER-EARLY-UNDO; also keeps the value when the document closes right after the check mark). The lead says when it lands; if it fails, no requeue without
+  the lead's answer. After it: measure the window on a slow custom feature with a release build. Both arrow fixes, the pointer tests and the hover tests are on main.
+- **Test queue on ymini (psui-next4/rdm, one ticket at a time, logs in out/):** chain2.sh runs bl (Ball), pl (Parallel), um (Use), then after.sh / nx.sh (psui-nx5), nx6a.sh and nx6b.sh (psui-nx6). Waiting for the build slot since 07:28.
+- **Land order after Redo, each sha to the lead:** (1) **psui-parlim 42f4ea4c44** (worktree psui-balllim: drag limits, Ball, Parallel) when bl and pl are green and the 42 takes on spark (unit psui-prgo, rdm/prp.log, "PRP-DONE")
+  show no step further from live than in v0.4.120 beyond 1 mm and 1 degree; (2) **psui-usemid 01368dc425** (USE-EDGE-MIDDLE-9PX-BELOW) after um and the replay of hm1220-edgepick-use{,13}-{iso,tilt}; (3) **psui-nx5 ec0eca657d**: both freeze
+  fixes, readfail, copydrag, newmatetip; then replay cfg-mass4, cfginst, asm41-planar, slidersign-facing, parallel-limits2, ev1214-asm-drag-part2-held-over-empty, asm42-linear-pattern-drag and tell qa and live2; (4) psui-nx6.
+- **psui-nx6 5fdb3308f4 (parked, on psui-redo's old base; rebase after Redo):** quitting waits for an arrow's value; out-of-date drawing sources; the Windows helper; Insert's Redo; REST-POINTER-AFTER-LOAD;
+  ASM-BALL-REORIENT-KEEPS-HAND-TURN (+ the dialog's Reorient as an Undo step). Not compiled yet. Before landing: tick / clean TICKETS rows (a merge left FRONT-TRACE-END-MISSED open beside its ticked copy). After: qa's restload2.py several times with an empty cache,
+  with and without the fix in turns; play hm1227-asm-ballquarter and hm1229-asm-ballreorientc (t1, t2), hm1227-asm-insert-esc1/-esc2, hm1228-asm-insert-redo. The fixed part picked first in a Ball: hm1229-asm-ballfixfirst is coming, change nothing there before.
+  Windows helper: the new code passes on GitHub's Windows, the old fails; why the test takes 53 s is being measured (run 52475398060 of the throwaway branch parked/psui-winhelper: delete that branch afterwards).
+- **ASM-LINKED-SUBASM-MENU-ROWS** waits for live2 (hm1228-asm-linkedsub-rows, steps 1 and 3).
+- **Replays owed for what is on main:** hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more, rp517-parts-pin, -copy-row-tip, -unsuppress. Pin slot: unit psui-ps4 (ps4/run.log, cmp.py).
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
   - bool's review of b9c452682e (21:20) asked for changes, made in b2358cf7d9 (parked): dead faces leave the mesh cache and the kept volume shares together (they held each other's); the quick answer
     refuses a face without edges, skips internal faces, needs its half-point sum above zero. Found on the way: the full check read a body with an edgeless ball backwards (OCCT skips a shell without edges).
     Mac: tag/run6.log 803 passed, the edgeless ball's test is fixed since (tag/run7.log, "TAG7-DONE"). Next: V3's result, then the new sha and the result to bool; land only after bool's OK.
-  - Proof and times: fsk/v3.sh (fsk/v3.log, "V3-DONE"), stopped 12-29 05:54 before it began, since it builds on vibe2 (lead: nothing built there before the cut); start it as unit psui-v3 after the cut, with the lead's OK for the build: before / after x3, profiled, results kept, then every
+  - Proof and times: fsk/v3.sh (fsk/v3.log, "V3-DONE"), stopped 12-29 05:54 before it began, since it builds on vibe2 (lead: nothing built there before the cut); start it as unit psui-v3 only after asking the lead: before / after x3, profiled, results kept, then every
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
   - Private copies: /root/tmp/psui/gog here, ~/tmp/psui/gog on vibe2 (v3.sh deletes that one). Nothing more runs on the lead's machine. Delete both when done.
