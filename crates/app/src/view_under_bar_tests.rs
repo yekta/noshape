@@ -32,9 +32,13 @@ fn show(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Workspace>, tab
 
 /// Until the model is in: a tab that opens slowly has its loading state over the view, which takes the pointer.
 fn wait_until_loaded(cx: &mut TestAppContext, ws: &Entity<Workspace>, name: &str) {
+    wait_while(cx, &format!("{name}: its model still isn't in"), |cx| cx.update(|cx| ws.read(cx).ui_busy(cx)));
+}
+
+fn wait_while(cx: &mut TestAppContext, late: &str, waits: impl Fn(&mut TestAppContext) -> bool) {
     let t = Instant::now();
-    while cx.update(|cx| ws.read(cx).ui_busy(cx)) {
-        assert!(t.elapsed() < Duration::from_secs(120), "{name}: its model still isn't in");
+    while waits(cx) {
+        assert!(t.elapsed() < Duration::from_secs(120), "{late}");
         std::thread::sleep(Duration::from_millis(5));
         cx.executor().advance_clock(Duration::from_millis(50));
     }
@@ -119,6 +123,6 @@ fn the_pointer_resting_over_a_loading_view_is_over_it_once_loaded(cx: &mut TestA
     let center = places(cx, &ws).0.center();
     VisualTestContext::from_window(w, cx).simulate_mouse_move(center, None, Modifiers::default());
     assert!(!pointer_inside(cx, &ws), "the loading state takes the pointer");
-    wait_until_loaded(cx, &ws, VIEWS[1]);
-    assert!(pointer_inside(cx, &ws), "the model is in");
+    // (Not until the view is idle: it asks what is under the pointer at once, which this renderer never answers.)
+    wait_while(cx, "the pointer still isn't over the view", |cx| !pointer_inside(cx, &ws));
 }
