@@ -1,0 +1,159 @@
+Noshape help	Noshape 說明
+Variable Studios	Variable Studio
+Variable tables	變數表格
+Inspection data	檢查資料
+Custom materials	自訂材料
+Sketch tools	草圖工具
+Center rectangle	中心點矩形
+Use / project edges	使用/投影邊線
+Panels and dialogs	面板和對話方塊
+Tool search	工具搜尋
+Mass properties	質量屬性
+Surface analysis	曲面分析
+Materials	材料
+Editing in context	在關聯中編輯
+Inserting instances	插入實例
+Relations	條件關係
+Animate	動畫
+Assembly patterns	組合件複製排列
+Replace instances	取代實例
+Drawing properties	工程圖屬性
+Notes	註解
+Versions and workspaces	版本和工作區
+Merging	合併
+Workspace protection	工作區保護
+Import and export	匯入和匯出
+Printing	列印
+Default units	預設單位
+Command line and coding agents	命令列和程式設計代理
+When something looks wrong	出現問題時
+Noshape works the way Onshape does, on your computer and offline: every menu, dialog and shortcut is where Onshape has it. This guide covers what is particular to a local app and where to start.	Noshape 在您的電腦上離線執行，用法與 Onshape 相同：每個功能表、對話方塊和快速鍵都在 Onshape 中的位置。本指南介紹本機應用程式特有的內容，以及從哪裡開始。
+A document is one **.noshape** file. It holds its tabs, its whole history, its versions and its workspaces.	一份文件就是一個 **.noshape** 檔案，其中包含它的頁籤、完整歷程、版本和工作區。
+New documents go in your documents folder (**Documents/noshape**). The documents page's footer shows the folder; click it to open it in your file manager.	新文件儲存在您的文件資料夾（**Documents/noshape**）中。文件頁面的底部會顯示該資料夾，按一下即可在檔案管理員中開啟。
+**Create ▾ › Document…** makes a document with Part Studio 1 and Assembly 1. **Create ▾ › Folder…** makes a folder on disk.	**建立 ▾ › 文件…**會建立一份包含 Part Studio 1 和組合件 1 的文件。**建立 ▾ › 資料夾…**會在磁碟上建立一個資料夾。
+Right-click a document for Open, Rename, Copy workspace…, Details, Versions and history, Labels…, Move to…, Send to trash, and **Show in Explorer** (Windows), **Show in Finder** (Mac) or **Show in folder** (Linux).	在文件上按一下右鍵，可選擇開啟、重新命名、複製工作區…、詳細資料、版本與歷程、標籤…、移動至…、送至垃圾桶中，以及**在檔案總管中顯示**（Windows）、**在 Finder 中顯示**（Mac）或**在資料夾中顯示**（Linux）。
+Edits are saved as you make them. There is no Save command.	您的編輯會隨時自動儲存，沒有「儲存」指令。
+The left rail's **Document notes** holds notes for the whole document, written in Markdown. Everyone who opens the file sees them; they are kept with the document's history.	左側欄的**文件註解**用來存放整份文件的註解，以 Markdown 書寫。開啟檔案的每個人都能看到，註解會隨文件的歷程一起保存。
+The left rail's **Performance** panel shows how long each tab takes to regenerate and to draw; its stopwatch shows every feature's regeneration time in the feature list, to find the feature that makes a Part Studio slow.	左側欄的**效能**面板顯示每個頁籤重新產生和繪製所需的時間；按一下其中的碼錶，特徵清單會顯示每個特徵的重新產生時間，方便找出拖慢 Part Studio 的特徵。
+The tab bar's **+** adds Part Studios, Assemblies, Drawings, Variable Studios, Feature Studios, Material Libraries and folders, or imports a file.	頁籤列的 **+** 可新增 Part Studio、組合件、工程圖、Variable Studio、Feature Studio、材料資源庫和資料夾，也可匯入檔案。
+Right-click a tab to rename, duplicate, copy, export or delete it. Drag a tab to reorder it, or onto a folder to file it.	在頁籤上按一下右鍵，可以重新命名、再製、複製、匯出或刪除它。拖曳頁籤可調整順序，拖到資料夾上可將其放入。
+**Ctrl+Space** (hold) switches between recent tabs; **Alt+T** opens the Tabs panel.	按住 **Ctrl+Space** 可在最近使用的頁籤之間切換；**Alt+T** 開啟頁籤面板。
+The Tabs panel (**Alt+T**) lists every tab and folder: search them, sort them, filter them by kind, and right-click one for its menu. Select several with Ctrl+click to file or move them together.	頁籤面板（**Alt+T**）列出所有頁籤和資料夾：可以搜尋、排序、依類型篩選，按一下右鍵可開啟功能表。用 Ctrl+按一下選取多個，即可一起放入資料夾或移動。
+**Part Studio:** sketches and features build parts; the feature list on the left is the order they regenerate in. Roll back with the rollback bar, edit a feature by double-clicking it.	**Part Studio：**用草圖和特徵建構零件；左側的特徵清單就是重新產生的順序。用回溯控制棒退回到先前的狀態，按兩下特徵即可編輯。
+**Assembly:** insert parts and subassemblies (**i**), then mate them. Instances can come from this document or from a version of another document.	**組合件：**插入零件和次組合件（**i**），然後用結合連接它們。實例可以來自本文件，也可以來自其他文件的某個版本。
+**Drawing:** Create Drawing… from a Part Studio or an Assembly, then add views, dimensions, notes and tables. Export as PDF, DXF or DWG from the tab's menu.	**工程圖：**在 Part Studio 或組合件中選擇「建立工程圖…」，然後新增視圖、尺寸、註解和表格。可從頁籤功能表匯出為 PDF、DXF 或 DWG。
+**Variable Studio:** variables (#name) any Part Studio or Assembly can use; tick Insert into all Part Studios and Assemblies, or insert it where needed.	**Variable Studio：**存放任何 Part Studio 或組合件都能使用的變數（#name）；勾選「插入至所有 Part Studios 與組合件」，或只在需要的地方插入。
+**Feature Studio:** your own features in FeatureScript. Commit (**Ctrl+S**, **⌘S** on a Mac) to use them; Help › FeatureScript documentation opens the standard library's source.	**Feature Studio：**用 FeatureScript 編寫您自己的特徵。提交（**Ctrl+S**，Mac 上為 **⌘S**）後即可使用；說明 › FeatureScript 文件會開啟標準程式庫的原始碼。
+A Variable Studio is a table of variables (#name) shared between tabs. **Insert into all Part Studios and Assemblies** puts it in every one of them; otherwise insert it where it's needed with the Variable table's **Insert Variable Studio**.	Variable Studio 是在頁籤之間共用的變數（#name）表格。**插入至所有 Part Studios 與組合件**會把它放入每一個頁籤；否則，在需要的地方用變數表格的**插入 Variable Studio**插入。
+Values can be expressions (`#width * 2`); a variable inserted from another studio can be used in this one.	值可以是運算式（`#width * 2`）；從其他 Variable Studio 插入的變數也可以在這裡使用。
+Renaming a variable renames it in every tab that uses the studio. A Variable Studio can be configured (the Configuration panel on the right), and inserted in a chosen configuration.	重新命名變數後，使用該 Variable Studio 的所有頁籤都會隨之更新。Variable Studio 可以在右側的組態面板中設定組態，並以選定的組態插入。
+A Part Studio's or Assembly's **Variable table** (right strip) lists its own variables and those of the Variable Studios it uses, inserted ones first. A variable defined twice takes the last value; the earlier row says it is overwritten.	Part Studio 或組合件的**變數表格**（右側欄）列出它自己的變數和所用 Variable Studio 的變數，插入的變數排在前面。同一變數定義兩次時採用最後一個值，較早的一列會註明已被覆寫。
+The **Configuration panel** (right strip) adds inputs (lists, checkboxes, variables and text) to a Part Studio, Assembly or Variable Studio. Right-click a feature's value to configure it; each row of the table is one configuration. Visibility conditions show an input only when others have given values.	**組態面板**（右側欄）為 Part Studio、組合件或 Variable Studio 新增輸入（清單、核取方塊、變數和文字）。在特徵的值上按一下右鍵即可設定其組態；表格的每一列是一個組態。可見性條件讓某個輸入只在其他輸入為指定值時才顯示。
+**Custom tables** (right strip) are tables a Feature Studio defines for a Part Studio: a parts list, a measurement summary, or anything else its FeatureScript computes. Pick one from the panel's table selector.	**自訂表格**（右側欄）是 Feature Studio 為 Part Studio 定義的表格：零件清單、測量摘要，或其 FeatureScript 計算的任何內容。從面板的表格選擇器中選取一個。
+The **Hole table** panel (right strip) lists the holes of each part: a row for each size, with its tag, drill angle and quantity. It shows when the Part Studio has a Hole feature.	**鑽孔表格**面板（右側欄）列出每個零件的鑽孔：每種大小一列，包含標籤、鑽尖角度和數量。Part Studio 中有鑽孔特徵時才會顯示。
+The **Cut list** panel (right strip) lists frame members: a row for equal ones, with their quantity, length and end angles. Each Cut list feature has a table of its own.	**切割清單**面板（右側欄）列出框架構件：相同的構件合為一列，顯示數量、長度和端部角度。每個切割清單特徵都有自己的表格。
+The Part Studio's **Inspection** panel (right strip) lists the tolerances given to sketch dimensions and feature parameters, and the annotations and dimensions added with its tools, for any part of the Part Studio.	Part Studio 的**檢查**面板（右側欄）針對其中任何零件，列出草圖尺寸和特徵參數上的公差，以及用該面板的工具新增的註記和尺寸。
+Features from a Feature Studio, in this document or another one's version, are added to the toolbar with **Add custom features**. Commit the Feature Studio for its features to update.	本文件或其他文件某個版本中的 Feature Studio 特徵，可透過**新增自訂特徵**加入工具列。提交 Feature Studio 後，其特徵才會更新。
+A **Material Library** tab holds your own materials (density and properties); add it in Preferences › Material libraries to use its materials in every document.	**材料資源庫**頁籤存放您自己的材料（密度和屬性）；在「喜好設定 › 材料資源庫」中新增後，每份文件都可以使用其中的材料。
+In an Assembly, **Exploded views** (right strip) move instances away from their mated positions step by step, to show how the parts fit together. The assembly itself is unchanged.	在組合件中，**爆炸視圖**（右側欄）逐步將實例從結合位置移開，展示零件如何組裝在一起。組合件本身不會改變。
+In an Assembly, **Named positions** (right strip) keep positional variations of the assembly: the values of its driving mates and the positions of its subassemblies, each under a name. Apply one to put the assembly in that position.	在組合件中，**命名位置**（右側欄）保存組合件的不同位置：以一個名稱記錄驅動結合的值和次組合件的位置。套用其中一個，組合件就會移到該位置。
+Press a tool's key or its toolbar button; the key again, or Esc, goes back to selecting. **F1** in a sketch opens this guide at the tool that is on, or the last one used.	按工具的按鍵或工具列按鈕即可啟動；再按一次該鍵或按 Esc 可返回選取狀態。在草圖中按 **F1**，會在目前的工具或上次使用的工具處開啟本指南。
+**L**. Click a start and an end point; each click after that draws the next line from the last end. Drag from a point for a single line. Esc or a double-click ends the chain.	**L**。按一下起點和終點；之後每按一下，都會從上一個終點畫出下一條線。從一個點拖曳只畫一條線。按 Esc 或按兩下結束。
+Click the line's midpoint, then one end.	按一下線的中點，然後按一下一個端點。
+**G**. Click two opposite corners.	**G**。按一下兩個對角。
+**R**. Click the centre, then a corner.	**R**。按一下中心，然後按一下一個角。
+Click two corners along one side, then a point on the opposite side.	沿一條邊按一下兩個角，然後按一下對邊上的一點。
+**C**. Click the centre, then a point on the circle.	**C**。按一下中心，然後按一下圓上的一點。
+Click three points on the circle.	按一下圓上的三個點。
+**A**. Click both ends, then a point the arc passes through.	**A**。按一下兩個端點，然後按一下圓弧經過的一點。
+Click the end of a line or arc, then the arc's other end; the arc is tangent where it starts.	按一下線或圓弧的端點，然後按一下新圓弧的另一端；圓弧在起點處相切。
+Click the centre, the start and the end.	按一下中心、起點和終點。
+Click the centre, the end of the major axis, a point for the minor radius, then the start and the end.	按一下中心、長軸的端點、決定短半徑的點，然後按一下起點和終點。
+**Shift+S**. Click to place a point.	**Shift+S**。按一下以放置一個點。
+Click the points the curve passes through; double-click the last one, or click the first to close it.	按一下曲線經過的點；在最後一個點按兩下結束，或按一下第一個點使曲線封閉。
+Click the curve's control points.	按一下曲線的控制點。
+Click a point on a spline to add a control point there.	按一下樣條上的一點，在該處新增控制點。
+Click both ends, the point the end tangents meet at, then a point the curve passes through.	按一下兩個端點、兩端切線的交點，然後按一下曲線經過的一點。
+Click the centre line's points, then a point for the width. Esc discards a slot not yet finished.	按一下中心線的各點，然後按一下一點決定寬度。按 Esc 會捨棄尚未完成的溝槽。
+Click the centre, then a corner. The number of sides can be typed while drawing.	按一下中心，然後按一下一個角。繪製時可以輸入邊數。
+Click the centre, then the middle of a side.	按一下中心，然後按一下一條邊的中點。
+Click the centre, the end of the major axis, then a point for the minor radius.	按一下中心、長軸的端點，然後按一下決定短半徑的點。
+Click to place a text box, then type the text.	按一下以放置文字方塊，然後輸入文字。
+**Shift+F**. Click a corner, or drag from it, to round it. The radius stays for the next fillet; type a value to change it.	**Shift+F**。按一下一個角或從角上拖曳，將其變為圓角。半徑會保留給下一個圓角；輸入數值即可變更。
+Click a corner, or drag from it, to bevel it. The distances stay for the next chamfer.	按一下一個角或從角上拖曳，將其切成斜角。距離會保留給下一個倒角。
+**M**. Click a piece of a curve, or drag across several, to cut it back to the nearest intersections.	**M**。按一下曲線的一段，或拖過多段曲線，將其修剪到最近的交點。
+**X**. Click near a curve's end to extend it to the next curve.	**X**。按一下曲線端點附近，將其延伸到下一條曲線。
+Click a curve where it should be cut in two.	在曲線需要斷開的位置按一下。
+**O**. Select curves, then drag or type the distance; Enter makes the offset.	**O**。選取曲線，然後拖曳或輸入距離；按 Enter 產生偏移。
+Select the mirror line, then each curve to mirror.	選取鏡射線，然後逐條選取要鏡射的曲線。
+Select curves, then set the directions, counts and distances. A click on empty space makes the pattern.	選取曲線，然後設定方向、數量和距離。在空白處按一下產生複製排列。
+Select curves, then the centre, count and angle. A click on empty space makes the pattern.	選取曲線，然後設定中心、數量和角度。在空白處按一下產生複製排列。
+Select curves, then drag the arrows and rings to move or rotate them.	選取曲線，然後拖曳箭頭和圓環來移動或旋轉。
+**U**. Click model edges or faces to project them into the sketch, linked to the model.	**U**。按一下模型的邊或面，將其投影到草圖中，並與模型保持關聯。
+Click faces or parts to add their intersection with the sketch plane, linked to the model.	按一下面或零件，新增它們與草圖平面的交線，並與模型保持關聯。
+Places the curves of a DXF or DWG file in the sketch.	將 DXF 或 DWG 檔案中的曲線放入草圖。
+Places a picture in the sketch, to trace over.	在草圖中放置一張圖片，供描繪使用。
+**D**. Click one or two curves or points, place the dimension, then type its value.	**D**。按一下一兩條曲線或一兩個點，放置尺寸，然後輸入數值。
+**I**. The selected points share one place, or a point lies on a curve.	**I**。所選的點位於同一位置，或點位於曲線上。
+**Shift+O**. Circles, arcs and ellipses share a centre.	**Shift+O**。圓、圓弧和橢圓共用一個中心。
+**B**. The selected lines are parallel.	**B**。所選的線互相平行。
+**T**. A curve touches another without crossing it.	**T**。曲線與另一條曲線相接而不相交。
+**H**. Lines, or two points, are horizontal.	**H**。線或兩個點保持水平。
+**V**. Lines, or two points, are vertical.	**V**。線或兩個點保持垂直方向。
+**Shift+M**. A point stays at the middle of a line or between two points.	**Shift+M**。點始終位於線的中點或兩點的正中間。
+**Shift+L**. Two lines meet at a right angle.	**Shift+L**。兩條線成直角。
+**E**. Lines are of equal length, or circles and arcs of equal radius.	**E**。線的長度相等，或圓和圓弧的半徑相等。
+**Shift+Q**. Two curves or points are mirrored about a line.	**Shift+Q**。兩條曲線或兩個點以一條線為軸對稱。
+**Shift+J**. A curve or point keeps its place.	**Shift+J**。曲線或點保持在原位。
+**Shift+K**. A line is normal to a curve.	**Shift+K**。線沿曲線的法線方向。
+**Shift+G**. A point lies where a model curve crosses the sketch plane.	**Shift+G**。點位於模型曲線穿過草圖平面的位置。
+**Shift+U**. Two curves meet with the same curvature.	**Shift+U**。兩條曲線以相同的曲率相接。
+A spline's end flows along a model face's direction.	樣條的端部順著模型面的方向延伸。
+The **?** at the foot of a panel or dialog opens this guide at its section.	面板或對話方塊底部的 **?** 會在相應章節開啟本指南。
+**Alt+C** opens a search over the tools of the tab you are in. Type part of a name, move with the arrow keys and press Enter to start the tool. With **Highlight tool in toolbar** on, the found tool's button is marked too.	**Alt+C** 可搜尋目前頁籤的工具。輸入名稱的一部分，用方向鍵移動，按 Enter 啟動工具。開啟**在工具列中強調顯示工具**後，找到的工具的按鈕也會被標出。
+Select one or two things (a face, an edge, a point, a part) and the panel shows their size and the distance and angle between them. **Measure type** narrows it to one kind of value; the two unit lists change only what is shown here.	選取一兩個物件（面、邊、點、零件），面板會顯示它們的大小以及彼此之間的距離和角度。**測量類型**可只顯示一類數值；兩個單位清單只影響此處的顯示。
+Select parts to see their mass, volume, surface area, center of mass and inertia. A part needs a material for its mass. **Override**, in an assembly's panel and in a part's properties, lets you type a value in place of the computed one.	選取零件可檢視其質量、體積、表面積、質心和慣性。零件需要有材料才能計算質量。組合件面板和零件屬性中的**覆寫**可讓您輸入數值來代替計算值。
+Select a plane or a flat face to cut the view there, then drag the arrow to move the cut. Only the view is cut; the parts stay whole.	選取一個平面或平坦的面，在該處剖切視圖，然後拖曳箭頭移動剖切位置。剖切的只是視圖，零件保持完整。
+Colors, stripes and combs over the parts show how their faces run: stripes that break at an edge mean the faces meet there without a smooth transition, and a comb shows how much a curve bends along its length. Close the panel to see the parts as before.	零件上的顏色、條紋和梳齒顯示面的走勢：條紋在邊線處斷開，表示兩個面在此沒有平滑過渡；梳齒顯示曲線沿長度方向的彎曲程度。關閉面板後，零件恢復原來的顯示。
+Shows the selected parts alone and fades or hides the rest. Close the panel to bring everything back.	只顯示所選零件，其餘的淡化或隱藏。關閉面板後全部恢復顯示。
+Keeps the way you look at the model now under a name: type the name and press **+**. Pick a name from the list to look at the model that way again.	以一個名稱保存目前觀察模型的方向：輸入名稱並按 **+**。從清單中選取名稱，即可再次以該方向觀察模型。
+How the 3D view is drawn: light and shadow, the lines of phantom edges and meshes, and how a sketch looks. They are yours, for every document.	3D 視圖的繪製方式：光線與陰影、假想邊線和網格的線條，以及草圖的外觀。這些是您個人的設定，適用於所有文件。
+The color and see-through of a part, a face or a feature. A face's own appearance is drawn over its part's.	零件、面或特徵的顏色和透明度。面自身的外觀會覆蓋在零件的外觀之上。
+A material gives a part its density, which its mass is computed from. Search the list, or add your own materials in a Material Library tab.	材料為零件提供密度，質量由此計算得出。可在清單中搜尋，或在材料資源庫頁籤中新增您自己的材料。
+Lists everything under the pointer, front to back. Move over a row to see it light up in the view and click the one you want.	由前到後列出指標下的所有物件。將指標移到某一列，它會在視圖中亮顯；按一下您要的那一列。
+Selects many faces or edges at once from one you pick: a pocket, a boss, a hole, its fillets, whatever runs on smoothly from it, or every edge of the same length or radius.	從您選取的一個物件出發，一次選取多個面或邊：凹穴、凸台、鑽孔、其圓角、與之平滑相接的部分，或所有長度或半徑相同的邊。
+Lists the versions this tab uses, of this document and of others. Update them all to the latest, or choose the rows and their versions under **Selective update**.	列出此頁籤使用的版本，包括本文件和其他文件的版本。可全部更新到最新，也可在**選擇性的更新**下選取列及其版本。
+Shows this Part Studio beside the model as it was at an earlier point of its history, so that you can see what a broken feature used to refer to and select it again. Open it with **View in repair** in the menu of an entry of the history. **Synchronize view** turns both views together.	將此 Part Studio 與歷程中較早時刻的模型並排顯示，方便查看出錯的特徵原先參考了什麼，並重新選取。從歷程項目的功能表中用**在修復中檢視**開啟。**同步化視圖**使兩個視圖一起旋轉。
+Edits a Part Studio while the assembly it stands in is shown around it, so that a sketch or feature can use the other parts. What it uses is kept as it was when the context was made, until you update the context.	編輯 Part Studio 時，在其周圍顯示它所在的組合件，使草圖或特徵可以使用其他零件。所用的內容會保持建立關聯時的狀態，直到您更新關聯。
+Keeps an instance in the assembly only while an expression holds: type it at **Unsuppressed if**, such as `#length < 20 mm`.	僅當運算式成立時，實例才保留在組合件中：在**取消抑制，如果**處輸入，例如 `#length < 20 mm`。
+Pick a part, Part Studio or assembly from this document or another one, then click in the view to place it. The check mark places it at the origin.	從本文件或其他文件中選取零件、Part Studio 或組合件，然後在視圖中按一下放置。按一下勾號會將其放在原點。
+A mate holds two instances together at a mate connector on each, and its type says how they can still move. Limits stop a movement at a distance or angle. A group holds several instances as they stand.	結合透過兩個實例上各一個結合連接器將它們連接起來，其類型決定實例還能如何移動。限制使運動停在某個距離或角度。群組將多個實例按目前位置固定在一起。
+A mate connector is a point with directions on a part, where mates take hold. Pick where it sits, then flip or turn it.	結合連接器是零件上帶有方向的點，結合就作用在這裡。選取它的位置，然後翻轉或旋轉它。
+A relation ties two mates' movements together: gears, a rack and its gear, a screw, or two sliders.	條件關係將兩個結合的運動連繫在一起：齒輪、齒條與齒輪、螺桿，或兩個滑塊。
+Moves one mate through the values you give it, once or over and over, to see how the assembly runs.	讓一個結合在您給定的數值之間運動，可運動一次或反覆運動，以查看組合件如何運轉。
+Repeat instances in a row, around an axis, or in the places of a feature's own pattern. The copies follow the first one's changes.	將實例沿直線、繞軸，或按某個特徵自身複製排列的位置重複排列。副本會隨第一個實例的變更而更新。
+Swaps the selected instances for another part or assembly. Mates are kept where the new one has a matching place for them.	將所選實例取代為其他零件或組合件。如果新的實例上有對應的位置，結合會保留。
+Select instances to find where they run into each other. Each row is one pair: rest the pointer on it to see the shared volume in the view and its size.	選取實例，尋找它們互相干涉的位置。每一列是一對：將指標停在上面，可在視圖中看到重疊的體積及其大小。
+Lists the assembly's parts and how many there are of each. Click a cell to edit it, or a column's title for its menu. It can also be put on a drawing.	列出組合件的零件及各自的數量。按一下儲存格可編輯，按一下欄標題可開啟功能表。也可以將它放到工程圖上。
+Bolts, nuts, washers and other standard parts by standard and size. Select holes first and one is fastened in each.	依標準和規格選擇螺栓、螺帽、墊圈和其他標準件。如果先選取鑽孔，每個孔中都會裝上一個。
+The sheet's standard, units, text, lines and arrowheads. Every dimension and note follows them unless it has its own.	圖頁的標準、單位、文字、線條和箭頭。所有尺寸和註解都遵循這些設定，除非有自己的設定。
+Text on a drawing sheet, with or without a leader to a view. Its style, size and color can differ within one note.	圖頁上的文字，可以帶有指向視圖的引線，也可以不帶。同一則註解中可以使用不同的樣式、大小和顏色。
+Lists the sketch's constraints and which of them conflict. Rest the pointer on one to see it in the sketch, or click it to select it. **Delete all** removes the selected ones.	列出草圖的限制條件以及其中互相衝突的條件。將指標停在某個條件上可在草圖中檢視，按一下可選取它。**全部刪除**會移除所選的條件。
+Lists a sketch's loose ends: the points where its outline is open, so that a region can't be extruded. Click a row, or **Previous** and **Next**, to go from one to the other.	列出草圖的開放端點：輪廓在這些點處沒有封閉，因此無法擠出區域。按一下某一列，或用**上一頁**和**下一頁**逐個檢視。
+**Versions and history** (the clock on the left rail) lists versions, workspaces and every change.	**版本與歷程**（左側欄的時鐘）列出版本、工作區和每一次變更。
+**Create version…** keeps the current state. Right-click a version to open it, branch a workspace from it, compare, or restore it.	**建立版本…**保存目前的狀態。在版本上按一下右鍵，可以開啟它、從它分支出工作區、進行比較或還原到該版本。
+Right-click another workspace to merge it into the current one.	在另一個工作區上按一下右鍵，可將其合併到目前的工作區。
+Right-click a version or workspace › **Compare** shows the differences with the current workspace: changed features in the list (> only in the first, < only in the second), the geometry blended with the slider, and each feature's parameters side by side. Assemblies and drawings can't be compared.	在版本或工作區上按一下右鍵 › **比較**，會顯示它與目前工作區的差異：清單中顯示變更的特徵（> 僅在第一個中，< 僅在第二個中），幾何用滑桿混合顯示，各特徵的參數並排顯示。組合件和工程圖無法比較。
+Right-click another workspace › **Merge into current workspace…** brings its changes in: per tab, keep this workspace's, merge both, or replace with the other's.	在另一個工作區上按一下右鍵 › **合併至目前的工作區…**，可將其變更合併進來：對每個頁籤，可保留此工作區的內容、合併兩者，或取代為另一方的內容。
+**Workspace protection** limits a workspace to merges: geometry, drawing and metadata changes and new tabs come only from merging another workspace in, while versions, branching and release management stay allowed.	**工作區保護**使工作區只能透過合併來變更：幾何、工程圖和中繼資料的變更以及新頁籤，只能透過合併另一個工作區進入；版本、分支和發行管理仍可使用。
+A release gives parts, assemblies and drawings a revision and freezes them in a version. **Company settings › Release management** sets who approves, how part numbers are made and the order of the revisions.	發行會為零件、組合件和工程圖賦予修訂版，並將其固定在一個版本中。**公司設定 › 發行管理**用於設定核准者、零件編號的產生方式和修訂版的順序。
+Import STEP, IGES, Parasolid, STL, DXF, DWG, images and other files from **+ › Import…** or the documents page's **Create ▾ › Import files…**.	STEP、IGES、Parasolid、STL、DXF、DWG、影像和其他檔案，可透過 **+ › 匯入…**或文件頁面的**建立 ▾ › 匯入檔案…**匯入。
+Export parts, Part Studios and Assemblies from a tab's or a part's **Export…**; drawings from the drawing tab's menu.	零件、Part Studio 和組合件透過頁籤或零件的**匯出…**匯出；工程圖從工程圖頁籤的功能表匯出。
+In a Part Studio or an Assembly, **☰ › Print…** opens **Print setup** beside the feature list and draws a dashed frame over the graphics area: what is inside the frame is printed. Pick the **paper** (Letter, Legal, Tabloid, A0–A10, ANSI C–E) and the **orientation**; the frame takes the paper's shape. You can still rotate and zoom the view while the panel is open. **Download image** saves the framed view as a PNG at about 300 dpi, named after the tab; **Print** opens it on a page of that paper for your system's print dialog. The paper and orientation you chose last come back next time. In a drawing, **☰ › Print…** prints the sheets.	在 Part Studio 或組合件中，**☰ › 列印…**會在特徵清單旁開啟**列印設定**，並在圖形區域畫出虛線框：框內的內容就是要列印的內容。選擇**紙張**（Letter、Legal、Tabloid、A0–A10、ANSI C–E）和**方向**，虛線框會變為紙張的形狀。面板開啟時仍可旋轉和縮放視圖。**下載影像**將框內的視圖儲存為約 300 dpi 的 PNG，以頁籤名稱命名；**列印**會將其放在該紙張的頁面上，並開啟系統的列印對話方塊。下次會沿用您上次選擇的紙張和方向。在工程圖中，**☰ › 列印…**會列印圖頁。
+On the documents page, **your name ▾ › Preferences…** sets the units of new documents, the language, the theme, mouse controls, keyboard shortcuts, the shortcut toolbars, material libraries and export rules.	在文件頁面，**您的姓名 ▾ › 喜好設定…**可設定新文件的單位、語言、佈景主題、滑鼠操作、鍵盤快速鍵、快速工具列、材料資源庫和匯出規則。
+Preferences › Units sets the units new documents start with. A document's own units are in its ☰ › Workspace units…; changing them shows every value in the new unit.	「喜好設定 › 單位」設定新文件的初始單位。文件自身的單位在其 ☰ › 工作區單位…中；變更後，所有數值都會以新單位顯示。
+Press **?** (Shift+/) or use Help › Keyboard shortcuts for the list of the tab you are in. Preferences › Keyboard shortcuts changes them.	按 **?**（Shift+/）或選擇「說明 › 鍵盤快速鍵」，可檢視目前頁籤的快速鍵清單。在「喜好設定 › 鍵盤快速鍵」中可以變更。
+**Help › Install command line tool…** adds the `noshape` command: everything the app does, from a terminal or a script.	**說明 › 安裝命令列工具…**會新增 `noshape` 指令：在終端機或指令碼中即可完成應用程式能做的一切。
+**Help › Connect to coding agents…** lets an agent (Claude, Codex and others) work on your documents through the same commands.	**說明 › 連接程式設計代理…**讓代理（Claude、Codex 等）透過同樣的指令處理您的文件。
+**Help › System check** shows your graphics, memory and disk, and whether Noshape runs on your graphics card or in software.	**說明 › 系統檢查**顯示您的顯示卡、記憶體和磁碟，以及 Noshape 是在顯示卡上執行還是以軟體方式執行。
+**Help › About** shows the version.	**說明 › 關於**顯示版本。

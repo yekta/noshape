@@ -7,3 +7,6 @@ no source file has (the app's test `i18n_in_use` names such rows).
 `own-<code>.tsv` is written by hand: the translations of our own texts (the tools' descriptions), in the same format.
 They win over the generated tables. A changed English text changes its key here too, in every language.
 Where ours replaces a text of Onshape's, both stand in `tools/ui-parity/own_words.tsv`, for the comparison with its recordings.
+
+`guide-<code>.tsv`, also by hand: the lines of `assets/help/user-guide.md` without their list or heading mark (a heading that is
+one of the app's words needs no row). The test `the_guide_is_translated_line_by_line` names what is missing or no longer used.

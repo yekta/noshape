@@ -1,0 +1,158 @@
+Noshape help	Noshape のヘルプ
+Variable tables	変数テーブル
+Inspection data	検査データ
+Custom materials	独自の材料
+Sketch tools	スケッチツール
+Center rectangle	中心長方形
+Use / project edges	エッジを使用 / 投影
+Panels and dialogs	パネルとダイアログ
+Tool search	ツールの検索
+Mass properties	質量特性
+Surface analysis	サーフェス解析
+Materials	材料
+Editing in context	コンテキスト内での編集
+Inserting instances	インスタンスの挿入
+Relations	関係
+Animate	アニメーション
+Assembly patterns	アセンブリのパターン
+Replace instances	インスタンスの置き換え
+Drawing properties	図面のプロパティ
+Notes	注記
+Versions and workspaces	バージョンとワークスペース
+Merging	マージ
+Workspace protection	ワークスペースの保護
+Import and export	インポートとエクスポート
+Printing	印刷
+Default units	既定の単位
+Command line and coding agents	コマンドラインとコーディングエージェント
+When something looks wrong	うまくいかないとき
+Noshape works the way Onshape does, on your computer and offline: every menu, dialog and shortcut is where Onshape has it. This guide covers what is particular to a local app and where to start.	Noshape は、お使いのコンピューター上で、オフラインで、Onshape と同じように動作します。メニュー、ダイアログ、ショートカットはすべて Onshape と同じ場所にあります。このガイドでは、ローカルアプリならではの点と、始め方を説明します。
+A document is one **.noshape** file. It holds its tabs, its whole history, its versions and its workspaces.	ドキュメントは 1 つの **.noshape** ファイルです。タブ、すべての履歴、バージョン、ワークスペースが入っています。
+New documents go in your documents folder (**Documents/noshape**). The documents page's footer shows the folder; click it to open it in your file manager.	新しいドキュメントはドキュメントフォルダ (**Documents/noshape**) に保存されます。ドキュメントページの下部にそのフォルダが表示され、クリックするとファイルマネージャーで開きます。
+**Create ▾ › Document…** makes a document with Part Studio 1 and Assembly 1. **Create ▾ › Folder…** makes a folder on disk.	**作成 ▾ › ドキュメント…** で、Part Studio 1 とアセンブリ 1 を含むドキュメントを作成します。**作成 ▾ › フォルダ…** で、ディスク上にフォルダを作成します。
+Right-click a document for Open, Rename, Copy workspace…, Details, Versions and history, Labels…, Move to…, Send to trash, and **Show in Explorer** (Windows), **Show in Finder** (Mac) or **Show in folder** (Linux).	ドキュメントを右クリックすると、開く、名前を変更、ワークスペースをコピー…、詳細情報、バージョンと履歴、ラベル…、移動…、ごみ箱に移動、**エクスプローラーで表示** (Windows)、**Finder で表示** (Mac)、**フォルダで表示** (Linux) を選べます。
+Edits are saved as you make them. There is no Save command.	編集内容はその都度保存されます。保存コマンドはありません。
+The left rail's **Document notes** holds notes for the whole document, written in Markdown. Everyone who opens the file sees them; they are kept with the document's history.	左のバーの **ドキュメントの注記** には、ドキュメント全体についてのメモを Markdown で書けます。ファイルを開いた人は誰でも見ることができ、ドキュメントの履歴とともに保存されます。
+The left rail's **Performance** panel shows how long each tab takes to regenerate and to draw; its stopwatch shows every feature's regeneration time in the feature list, to find the feature that makes a Part Studio slow.	左のバーの **パフォーマンス** パネルには、各タブの再生成と描画にかかる時間が表示されます。ストップウォッチを押すと、フィーチャーリストに各フィーチャーの再生成時間が表示され、Part Studio を遅くしているフィーチャーを見つけられます。
+The tab bar's **+** adds Part Studios, Assemblies, Drawings, Variable Studios, Feature Studios, Material Libraries and folders, or imports a file.	タブバーの **+** で、Part Studio、アセンブリ、図面、Variable Studio、Feature Studio、マテリアルライブラリ、フォルダを追加したり、ファイルをインポートしたりできます。
+Right-click a tab to rename, duplicate, copy, export or delete it. Drag a tab to reorder it, or onto a folder to file it.	タブを右クリックすると、名前の変更、複製、コピー、エクスポート、削除ができます。タブをドラッグすると順序を変えられ、フォルダにドロップするとその中に入ります。
+**Ctrl+Space** (hold) switches between recent tabs; **Alt+T** opens the Tabs panel.	**Ctrl+Space** (押したまま) で最近のタブを切り替え、**Alt+T** でタブパネルを開きます。
+The Tabs panel (**Alt+T**) lists every tab and folder: search them, sort them, filter them by kind, and right-click one for its menu. Select several with Ctrl+click to file or move them together.	タブパネル (**Alt+T**) には、すべてのタブとフォルダが表示されます。検索、並べ替え、種類での絞り込みができ、右クリックでメニューが開きます。Ctrl+クリックで複数選択すると、まとめてフォルダに入れたり移動したりできます。
+**Part Studio:** sketches and features build parts; the feature list on the left is the order they regenerate in. Roll back with the rollback bar, edit a feature by double-clicking it.	**Part Studio:** スケッチとフィーチャーでパーツを作ります。左のフィーチャーリストは、再生成される順序です。ロールバックバーで前の状態に戻し、フィーチャーはダブルクリックで編集します。
+**Assembly:** insert parts and subassemblies (**i**), then mate them. Instances can come from this document or from a version of another document.	**アセンブリ:** パーツとサブアセンブリを挿入し (**i**)、合致させます。インスタンスは、このドキュメントからも、別のドキュメントのバージョンからも挿入できます。
+**Drawing:** Create Drawing… from a Part Studio or an Assembly, then add views, dimensions, notes and tables. Export as PDF, DXF or DWG from the tab's menu.	**図面:** Part Studio またはアセンブリで「図面を作成…」を選び、ビュー、寸法、注記、テーブルを追加します。タブのメニューから PDF、DXF、DWG としてエクスポートできます。
+**Variable Studio:** variables (#name) any Part Studio or Assembly can use; tick Insert into all Part Studios and Assemblies, or insert it where needed.	**Variable Studio:** どの Part Studio やアセンブリでも使える変数 (#name) です。「すべての Part Studio とアセンブリに挿入」をオンにするか、必要な場所に挿入します。
+**Feature Studio:** your own features in FeatureScript. Commit (**Ctrl+S**, **⌘S** on a Mac) to use them; Help › FeatureScript documentation opens the standard library's source.	**Feature Studio:** FeatureScript で書いた独自のフィーチャーです。使うにはコミットします (**Ctrl+S**、Mac では **⌘S**)。ヘルプ › FeatureScript ドキュメント で、標準ライブラリのソースが開きます。
+A Variable Studio is a table of variables (#name) shared between tabs. **Insert into all Part Studios and Assemblies** puts it in every one of them; otherwise insert it where it's needed with the Variable table's **Insert Variable Studio**.	Variable Studio は、タブ間で共有する変数 (#name) の表です。**すべての Part Studio とアセンブリに挿入** を選ぶと、そのすべてに入ります。それ以外の場合は、変数テーブルの **Variable Studio を挿入** で必要な場所に挿入します。
+Values can be expressions (`#width * 2`); a variable inserted from another studio can be used in this one.	値には式 (`#width * 2`) を使えます。別のスタジオから挿入した変数も、このスタジオで使えます。
+Renaming a variable renames it in every tab that uses the studio. A Variable Studio can be configured (the Configuration panel on the right), and inserted in a chosen configuration.	変数の名前を変えると、そのスタジオを使うすべてのタブで名前が変わります。Variable Studio にはコンフィギュレーションを設定でき (右のコンフィギュレーションパネル)、選んだコンフィギュレーションで挿入できます。
+A Part Studio's or Assembly's **Variable table** (right strip) lists its own variables and those of the Variable Studios it uses, inserted ones first. A variable defined twice takes the last value; the earlier row says it is overwritten.	Part Studio やアセンブリの **変数テーブル** (右のバー) には、自身の変数と、使用している Variable Studio の変数が、挿入されたものから順に表示されます。2 回定義された変数は最後の値になり、前の行には上書きされたことが示されます。
+The **Configuration panel** (right strip) adds inputs (lists, checkboxes, variables and text) to a Part Studio, Assembly or Variable Studio. Right-click a feature's value to configure it; each row of the table is one configuration. Visibility conditions show an input only when others have given values.	**コンフィギュレーションパネル** (右のバー) では、Part Studio、アセンブリ、Variable Studio に入力 (リスト、チェックボックス、変数、テキスト) を追加します。フィーチャーの値を右クリックするとコンフィギュレーションを設定でき、表の各行が 1 つのコンフィギュレーションです。表示条件を使うと、ほかの入力が特定の値のときだけ入力を表示できます。
+**Custom tables** (right strip) are tables a Feature Studio defines for a Part Studio: a parts list, a measurement summary, or anything else its FeatureScript computes. Pick one from the panel's table selector.	**カスタムテーブル** (右のバー) は、Feature Studio が Part Studio のために定義する表です。パーツのリスト、測定のまとめなど、FeatureScript で計算できるものなら何でも表示できます。パネルのテーブルの選択リストから選びます。
+The **Hole table** panel (right strip) lists the holes of each part: a row for each size, with its tag, drill angle and quantity. It shows when the Part Studio has a Hole feature.	**穴テーブル** パネル (右のバー) には、各パーツの穴がサイズごとに 1 行で、タグ、ドリル角度、数量とともに表示されます。Part Studio に穴フィーチャーがあるときに表示されます。
+The **Cut list** panel (right strip) lists frame members: a row for equal ones, with their quantity, length and end angles. Each Cut list feature has a table of its own.	**カットリスト** パネル (右のバー) には、フレームの部材が表示されます。同じ部材は 1 行にまとめられ、数量、長さ、端の角度が示されます。カットリストフィーチャーごとに表があります。
+The Part Studio's **Inspection** panel (right strip) lists the tolerances given to sketch dimensions and feature parameters, and the annotations and dimensions added with its tools, for any part of the Part Studio.	Part Studio の **検査** パネル (右のバー) には、その Part Studio の各パーツについて、スケッチ寸法とフィーチャーパラメータに付けた公差と、パネルのツールで追加した注釈と寸法が表示されます。
+Features from a Feature Studio, in this document or another one's version, are added to the toolbar with **Add custom features**. Commit the Feature Studio for its features to update.	このドキュメント、または別のドキュメントのバージョンにある Feature Studio のフィーチャーは、**カスタムフィーチャーを追加** でツールバーに追加します。フィーチャーを更新するには、Feature Studio をコミットします。
+A **Material Library** tab holds your own materials (density and properties); add it in Preferences › Material libraries to use its materials in every document.	**マテリアルライブラリ** タブには、独自の材料 (密度と特性) を登録できます。設定 › マテリアルライブラリ に追加すると、すべてのドキュメントでその材料を使えます。
+In an Assembly, **Exploded views** (right strip) move instances away from their mated positions step by step, to show how the parts fit together. The assembly itself is unchanged.	アセンブリの **分解ビュー** (右のバー) は、インスタンスを合致した位置から段階的に離して、パーツの組み合わせ方を示します。アセンブリ自体は変わりません。
+In an Assembly, **Named positions** (right strip) keep positional variations of the assembly: the values of its driving mates and the positions of its subassemblies, each under a name. Apply one to put the assembly in that position.	アセンブリの **名前の付いた位置** (右のバー) は、アセンブリの位置のバリエーション (駆動する合致の値とサブアセンブリの位置) を、それぞれ名前を付けて保存します。適用すると、アセンブリがその位置になります。
+Press a tool's key or its toolbar button; the key again, or Esc, goes back to selecting. **F1** in a sketch opens this guide at the tool that is on, or the last one used.	ツールのキーかツールバーのボタンを押します。同じキーまたは Esc で選択に戻ります。スケッチで **F1** を押すと、使用中のツール、または最後に使ったツールの箇所でこのガイドが開きます。
+**L**. Click a start and an end point; each click after that draws the next line from the last end. Drag from a point for a single line. Esc or a double-click ends the chain.	**L**。始点と終点をクリックします。続けてクリックすると、前の終点から次の線が引かれます。点からドラッグすると線を 1 本だけ引きます。Esc またはダブルクリックで終了します。
+Click the line's midpoint, then one end.	線の中点をクリックし、次に一方の端点をクリックします。
+**G**. Click two opposite corners.	**G**。向かい合う 2 つのコーナーをクリックします。
+**R**. Click the centre, then a corner.	**R**。中心をクリックし、次にコーナーをクリックします。
+Click two corners along one side, then a point on the opposite side.	1 辺の両端のコーナーをクリックし、次に反対側の辺上の点をクリックします。
+**C**. Click the centre, then a point on the circle.	**C**。中心をクリックし、次に円上の点をクリックします。
+Click three points on the circle.	円上の 3 点をクリックします。
+**A**. Click both ends, then a point the arc passes through.	**A**。両端をクリックし、次に円弧が通る点をクリックします。
+Click the end of a line or arc, then the arc's other end; the arc is tangent where it starts.	線または円弧の端点をクリックし、次に新しい円弧の終点をクリックします。円弧は始点で接します。
+Click the centre, the start and the end.	中心、始点、終点をクリックします。
+Click the centre, the end of the major axis, a point for the minor radius, then the start and the end.	中心、長軸の端点、短半径を決める点、始点、終点の順にクリックします。
+**Shift+S**. Click to place a point.	**Shift+S**。クリックして点を置きます。
+Click the points the curve passes through; double-click the last one, or click the first to close it.	曲線が通る点をクリックします。最後の点をダブルクリックすると終了し、最初の点をクリックすると閉じます。
+Click the curve's control points.	曲線の制御点をクリックします。
+Click a point on a spline to add a control point there.	スプライン上の点をクリックすると、そこに制御点を追加します。
+Click both ends, the point the end tangents meet at, then a point the curve passes through.	両端、両端の接線が交わる点、曲線が通る点の順にクリックします。
+Click the centre line's points, then a point for the width. Esc discards a slot not yet finished.	中心線の点をクリックし、次に幅を決める点をクリックします。Esc で未完成のスロットを破棄します。
+Click the centre, then a corner. The number of sides can be typed while drawing.	中心をクリックし、次に頂点をクリックします。作図中に辺の数を入力できます。
+Click the centre, then the middle of a side.	中心をクリックし、次に辺の中点をクリックします。
+Click the centre, the end of the major axis, then a point for the minor radius.	中心、長軸の端点、短半径を決める点の順にクリックします。
+Click to place a text box, then type the text.	クリックしてテキストボックスを置き、テキストを入力します。
+**Shift+F**. Click a corner, or drag from it, to round it. The radius stays for the next fillet; type a value to change it.	**Shift+F**。コーナーをクリックするか、そこからドラッグすると、丸みが付きます。半径は次のフィレットにも使われます。変えるには値を入力します。
+Click a corner, or drag from it, to bevel it. The distances stay for the next chamfer.	コーナーをクリックするか、そこからドラッグすると、面取りされます。距離は次の面取りにも使われます。
+**M**. Click a piece of a curve, or drag across several, to cut it back to the nearest intersections.	**M**。曲線の一部をクリックするか、複数の曲線を横切るようにドラッグすると、最も近い交点まで切り取ります。
+**X**. Click near a curve's end to extend it to the next curve.	**X**。曲線の端の近くをクリックすると、次の曲線まで延長します。
+Click a curve where it should be cut in two.	曲線を 2 つに分けたい位置でクリックします。
+**O**. Select curves, then drag or type the distance; Enter makes the offset.	**O**。曲線を選択し、ドラッグするか距離を入力します。Enter でオフセットを作成します。
+Select the mirror line, then each curve to mirror.	対称線を選択し、次にミラーする曲線を選択します。
+Select curves, then set the directions, counts and distances. A click on empty space makes the pattern.	曲線を選択し、方向、個数、距離を設定します。何もない場所をクリックするとパターンが作成されます。
+Select curves, then the centre, count and angle. A click on empty space makes the pattern.	曲線を選択し、中心、個数、角度を設定します。何もない場所をクリックするとパターンが作成されます。
+Select curves, then drag the arrows and rings to move or rotate them.	曲線を選択し、矢印やリングをドラッグして移動または回転します。
+**U**. Click model edges or faces to project them into the sketch, linked to the model.	**U**。モデルのエッジや面をクリックすると、モデルにリンクしたままスケッチに投影します。
+Click faces or parts to add their intersection with the sketch plane, linked to the model.	面やパーツをクリックすると、スケッチ平面との交差が、モデルにリンクしたまま追加されます。
+Places the curves of a DXF or DWG file in the sketch.	DXF または DWG ファイルの曲線をスケッチに配置します。
+Places a picture in the sketch, to trace over.	なぞるための画像をスケッチに配置します。
+**D**. Click one or two curves or points, place the dimension, then type its value.	**D**。1 つまたは 2 つの曲線や点をクリックし、寸法を配置して値を入力します。
+**I**. The selected points share one place, or a point lies on a curve.	**I**。選択した点が同じ位置になるか、点が曲線上に乗ります。
+**Shift+O**. Circles, arcs and ellipses share a centre.	**Shift+O**。円、円弧、楕円の中心が同じになります。
+**B**. The selected lines are parallel.	**B**。選択した線が平行になります。
+**T**. A curve touches another without crossing it.	**T**。曲線が、交差せずに別の曲線に接します。
+**H**. Lines, or two points, are horizontal.	**H**。線、または 2 点が水平になります。
+**V**. Lines, or two points, are vertical.	**V**。線、または 2 点が垂直になります。
+**Shift+M**. A point stays at the middle of a line or between two points.	**Shift+M**。点が、線の中点または 2 点の中間に保たれます。
+**Shift+L**. Two lines meet at a right angle.	**Shift+L**。2 本の線が直角に交わります。
+**E**. Lines are of equal length, or circles and arcs of equal radius.	**E**。線の長さ、または円と円弧の半径が等しくなります。
+**Shift+Q**. Two curves or points are mirrored about a line.	**Shift+Q**。2 つの曲線または点が、線を挟んで対称になります。
+**Shift+J**. A curve or point keeps its place.	**Shift+J**。曲線または点がその位置に固定されます。
+**Shift+K**. A line is normal to a curve.	**Shift+K**。線が曲線に対して法線方向になります。
+**Shift+G**. A point lies where a model curve crosses the sketch plane.	**Shift+G**。点が、モデルの曲線がスケッチ平面を通る位置に置かれます。
+**Shift+U**. Two curves meet with the same curvature.	**Shift+U**。2 つの曲線が同じ曲率でつながります。
+A spline's end flows along a model face's direction.	スプラインの端が、モデルの面の方向に沿います。
+The **?** at the foot of a panel or dialog opens this guide at its section.	パネルやダイアログの下にある **?** で、このガイドの該当箇所が開きます。
+**Alt+C** opens a search over the tools of the tab you are in. Type part of a name, move with the arrow keys and press Enter to start the tool. With **Highlight tool in toolbar** on, the found tool's button is marked too.	**Alt+C** で、使用中のタブのツールを検索できます。名前の一部を入力し、矢印キーで移動して、Enter でツールを起動します。**ツールバーのハイライトツール** がオンのときは、見つかったツールのボタンにも印が付きます。
+Select one or two things (a face, an edge, a point, a part) and the panel shows their size and the distance and angle between them. **Measure type** narrows it to one kind of value; the two unit lists change only what is shown here.	1 つか 2 つの要素 (面、エッジ、点、パーツ) を選択すると、その大きさと、要素間の距離や角度がパネルに表示されます。**測定の種類** で 1 種類の値に絞り込めます。2 つの単位リストは、ここでの表示だけを変えます。
+Select parts to see their mass, volume, surface area, center of mass and inertia. A part needs a material for its mass. **Override**, in an assembly's panel and in a part's properties, lets you type a value in place of the computed one.	パーツを選択すると、質量、体積、表面積、重心、慣性が表示されます。質量を求めるには、パーツに材料が必要です。アセンブリのパネルとパーツのプロパティにある **オーバーライド** で、計算値の代わりに値を入力できます。
+Select a plane or a flat face to cut the view there, then drag the arrow to move the cut. Only the view is cut; the parts stay whole.	平面または平らな面を選択すると、そこでビューが切断されます。矢印をドラッグすると切断位置が動きます。切断されるのはビューだけで、パーツはそのままです。
+Colors, stripes and combs over the parts show how their faces run: stripes that break at an edge mean the faces meet there without a smooth transition, and a comb shows how much a curve bends along its length. Close the panel to see the parts as before.	パーツ上の色、縞、コームで、面の流れがわかります。縞がエッジで途切れていれば、面は滑らかにつながっていません。コームは、曲線の曲がり具合を長さに沿って示します。パネルを閉じると、元の表示に戻ります。
+Shows the selected parts alone and fades or hides the rest. Close the panel to bring everything back.	選択したパーツだけを表示し、残りを薄くするか非表示にします。パネルを閉じるとすべて元に戻ります。
+Keeps the way you look at the model now under a name: type the name and press **+**. Pick a name from the list to look at the model that way again.	現在のモデルの見え方を名前を付けて保存します。名前を入力して **+** を押します。リストから名前を選ぶと、同じ見え方に戻ります。
+How the 3D view is drawn: light and shadow, the lines of phantom edges and meshes, and how a sketch looks. They are yours, for every document.	3D ビューの描き方です。光と影、仮想エッジとメッシュの線、スケッチの見え方を設定します。すべてのドキュメントに使われる、あなたの設定です。
+The color and see-through of a part, a face or a feature. A face's own appearance is drawn over its part's.	パーツ、面、フィーチャーの色と透明度です。面自体の外観は、パーツの外観より優先されます。
+A material gives a part its density, which its mass is computed from. Search the list, or add your own materials in a Material Library tab.	材料はパーツに密度を与え、そこから質量が計算されます。リストを検索するか、マテリアルライブラリタブで独自の材料を追加します。
+Lists everything under the pointer, front to back. Move over a row to see it light up in the view and click the one you want.	ポインターの下にあるものを、手前から奥の順にすべて表示します。行にポインターを合わせるとビューで強調表示され、クリックすると選択されます。
+Selects many faces or edges at once from one you pick: a pocket, a boss, a hole, its fillets, whatever runs on smoothly from it, or every edge of the same length or radius.	選んだ 1 つの面やエッジから、多くの面やエッジを一度に選択します。ポケット、ボス、穴、そのフィレット、滑らかに続く面やエッジ、同じ長さや半径のすべてのエッジなどです。
+Lists the versions this tab uses, of this document and of others. Update them all to the latest, or choose the rows and their versions under **Selective update**.	このタブが使っているバージョンを、このドキュメントとほかのドキュメントの両方について表示します。すべてを最新に更新するか、**選択的アップデート** で行とそのバージョンを選びます。
+Shows this Part Studio beside the model as it was at an earlier point of its history, so that you can see what a broken feature used to refer to and select it again. Open it with **View in repair** in the menu of an entry of the history. **Synchronize view** turns both views together.	この Part Studio を、履歴の以前の時点のモデルと並べて表示します。エラーになったフィーチャーが何を参照していたかを確かめ、選択し直せます。履歴の項目のメニューにある **修復を表示** で開きます。**ビューを同期** をオンにすると、両方のビューが一緒に回転します。
+Edits a Part Studio while the assembly it stands in is shown around it, so that a sketch or feature can use the other parts. What it uses is kept as it was when the context was made, until you update the context.	Part Studio を、それが置かれているアセンブリを周りに表示したまま編集します。スケッチやフィーチャーで、ほかのパーツを使えます。使ったものは、コンテキストを更新するまで、コンテキストを作成した時点のまま保たれます。
+Keeps an instance in the assembly only while an expression holds: type it at **Unsuppressed if**, such as `#length < 20 mm`.	式が成り立つ間だけ、インスタンスをアセンブリに残します。**抑制解除の条件:** に、`#length < 20 mm` のような式を入力します。
+Pick a part, Part Studio or assembly from this document or another one, then click in the view to place it. The check mark places it at the origin.	このドキュメントまたは別のドキュメントから、パーツ、Part Studio、アセンブリを選び、ビューをクリックして配置します。チェックマークを押すと原点に配置されます。
+A mate holds two instances together at a mate connector on each, and its type says how they can still move. Limits stop a movement at a distance or angle. A group holds several instances as they stand.	合致は、2 つのインスタンスをそれぞれの合致コネクターでつなぎ、その種類によって動ける方向が決まります。制限を付けると、決めた距離や角度で動きが止まります。グループは、複数のインスタンスを今の位置関係のまま保ちます。
+A mate connector is a point with directions on a part, where mates take hold. Pick where it sits, then flip or turn it.	合致コネクターは、パーツ上の向きを持った点で、合致はここに付きます。位置を選び、反転または回転します。
+A relation ties two mates' movements together: gears, a rack and its gear, a screw, or two sliders.	関係は、2 つの合致の動きを連動させます。歯車、ラックとピニオン、ねじ、2 つのスライダーなどです。
+Moves one mate through the values you give it, once or over and over, to see how the assembly runs.	1 つの合致を、指定した値の範囲で 1 回または繰り返し動かして、アセンブリの動きを確かめます。
+Repeat instances in a row, around an axis, or in the places of a feature's own pattern. The copies follow the first one's changes.	インスタンスを、直線状、軸の周り、またはフィーチャーのパターンの位置に繰り返します。コピーは最初のインスタンスの変更に従います。
+Swaps the selected instances for another part or assembly. Mates are kept where the new one has a matching place for them.	選択したインスタンスを、別のパーツやアセンブリに置き換えます。新しいほうに対応する場所がある合致は残ります。
+Select instances to find where they run into each other. Each row is one pair: rest the pointer on it to see the shared volume in the view and its size.	インスタンスを選択すると、互いに食い込んでいる箇所が見つかります。1 行が 1 組です。ポインターを合わせると、重なった体積がビューに表示され、その大きさがわかります。
+Lists the assembly's parts and how many there are of each. Click a cell to edit it, or a column's title for its menu. It can also be put on a drawing.	アセンブリのパーツとその個数を表示します。セルをクリックすると編集でき、列の見出しをクリックするとメニューが開きます。図面にも配置できます。
+Bolts, nuts, washers and other standard parts by standard and size. Select holes first and one is fastened in each.	ボルト、ナット、ワッシャーなどの標準部品を、規格とサイズで選びます。先に穴を選択すると、それぞれの穴に 1 つずつ取り付けられます。
+The sheet's standard, units, text, lines and arrowheads. Every dimension and note follows them unless it has its own.	シートの規格、単位、文字、線、矢印の設定です。寸法や注記は、個別の設定がない限り、これに従います。
+Text on a drawing sheet, with or without a leader to a view. Its style, size and color can differ within one note.	図面シート上のテキストです。ビューへの引出線は、付けても付けなくてもかまいません。1 つの注記の中で、スタイル、サイズ、色を変えられます。
+Lists the sketch's constraints and which of them conflict. Rest the pointer on one to see it in the sketch, or click it to select it. **Delete all** removes the selected ones.	スケッチの拘束と、競合している拘束を表示します。ポインターを合わせるとスケッチで示され、クリックすると選択されます。**すべてを削除** は、選択した拘束を削除します。
+Lists a sketch's loose ends: the points where its outline is open, so that a region can't be extruded. Click a row, or **Previous** and **Next**, to go from one to the other.	スケッチの開いた端、つまり輪郭が閉じていないために領域を押し出せない点を表示します。行をクリックするか、**前の** と **次へ** で順に移動します。
+**Versions and history** (the clock on the left rail) lists versions, workspaces and every change.	**バージョンと履歴** (左のバーの時計) には、バージョン、ワークスペース、すべての変更が表示されます。
+**Create version…** keeps the current state. Right-click a version to open it, branch a workspace from it, compare, or restore it.	**バージョンを作成…** で現在の状態を保存します。バージョンを右クリックすると、開く、ワークスペースを分岐する、比較する、復元することができます。
+Right-click another workspace to merge it into the current one.	別のワークスペースを右クリックすると、現在のワークスペースにマージできます。
+Right-click a version or workspace › **Compare** shows the differences with the current workspace: changed features in the list (> only in the first, < only in the second), the geometry blended with the slider, and each feature's parameters side by side. Assemblies and drawings can't be compared.	バージョンまたはワークスペースを右クリック › **比較** で、現在のワークスペースとの違いを表示します。リストには変更されたフィーチャー (> は最初のものだけ、< は 2 番目のものだけ)、スライダーで重ね合わせた形状、各フィーチャーのパラメータが並んで表示されます。アセンブリと図面は比較できません。
+Right-click another workspace › **Merge into current workspace…** brings its changes in: per tab, keep this workspace's, merge both, or replace with the other's.	別のワークスペースを右クリック › **現在のワークスペースにマージ…** で、その変更を取り込みます。タブごとに、このワークスペースのものを残す、両方をマージする、相手のもので置き換える、のいずれかを選べます。
+**Workspace protection** limits a workspace to merges: geometry, drawing and metadata changes and new tabs come only from merging another workspace in, while versions, branching and release management stay allowed.	**ワークスペースの保護** は、ワークスペースの変更をマージだけに制限します。形状、図面、メタデータの変更と新しいタブは、別のワークスペースのマージでのみ取り込まれます。バージョン、分岐、リリース管理は引き続き使えます。
+A release gives parts, assemblies and drawings a revision and freezes them in a version. **Company settings › Release management** sets who approves, how part numbers are made and the order of the revisions.	リリースは、パーツ、アセンブリ、図面にリビジョンを付け、バージョンとして固定します。**会社の設定 › リリース管理** で、承認者、部品番号の付け方、リビジョンの順序を設定します。
+Import STEP, IGES, Parasolid, STL, DXF, DWG, images and other files from **+ › Import…** or the documents page's **Create ▾ › Import files…**.	STEP、IGES、Parasolid、STL、DXF、DWG、画像などのファイルは、**+ › インポート…**、またはドキュメントページの **作成 ▾ › ファイルをインポート…** でインポートします。
+Export parts, Part Studios and Assemblies from a tab's or a part's **Export…**; drawings from the drawing tab's menu.	パーツ、Part Studio、アセンブリは、タブまたはパーツの **エクスポート…** で、図面は図面タブのメニューからエクスポートします。
+In a Part Studio or an Assembly, **☰ › Print…** opens **Print setup** beside the feature list and draws a dashed frame over the graphics area: what is inside the frame is printed. Pick the **paper** (Letter, Legal, Tabloid, A0–A10, ANSI C–E) and the **orientation**; the frame takes the paper's shape. You can still rotate and zoom the view while the panel is open. **Download image** saves the framed view as a PNG at about 300 dpi, named after the tab; **Print** opens it on a page of that paper for your system's print dialog. The paper and orientation you chose last come back next time. In a drawing, **☰ › Print…** prints the sheets.	Part Studio またはアセンブリで **☰ › 印刷…** を選ぶと、フィーチャーリストの横に **印刷設定** が開き、グラフィック領域に破線の枠が表示されます。枠の中が印刷されます。**用紙** (Letter、Legal、Tabloid、A0–A10、ANSI C–E) と **向き** を選ぶと、枠が用紙の形になります。パネルを開いたまま、ビューの回転やズームができます。**画像をダウンロード** は、枠内のビューを約 300 dpi の PNG としてタブの名前で保存します。**印刷** は、それを選んだ用紙のページに配置し、システムの印刷ダイアログ用に開きます。最後に選んだ用紙と向きは次回も使われます。図面では、**☰ › 印刷…** でシートを印刷します。
+On the documents page, **your name ▾ › Preferences…** sets the units of new documents, the language, the theme, mouse controls, keyboard shortcuts, the shortcut toolbars, material libraries and export rules.	ドキュメントページの **あなたの名前 ▾ › 設定…** で、新しいドキュメントの単位、言語、テーマ、マウス操作、キーボードショートカット、ショートカットツールバー、マテリアルライブラリ、エクスポートの規則を設定します。
+Preferences › Units sets the units new documents start with. A document's own units are in its ☰ › Workspace units…; changing them shows every value in the new unit.	設定 › 単位 で、新しいドキュメントの最初の単位を設定します。ドキュメント自体の単位は、その ☰ › ワークスペースの単位… にあります。変更すると、すべての値が新しい単位で表示されます。
+Press **?** (Shift+/) or use Help › Keyboard shortcuts for the list of the tab you are in. Preferences › Keyboard shortcuts changes them.	**?** (Shift+/) を押すか、ヘルプ › キーボード ショートカット を選ぶと、使用中のタブのショートカットが表示されます。設定 › キーボード ショートカット で変更できます。
+**Help › Install command line tool…** adds the `noshape` command: everything the app does, from a terminal or a script.	**ヘルプ › コマンドラインツールをインストール…** で `noshape` コマンドが追加され、アプリでできることをすべて、ターミナルやスクリプトから行えます。
+**Help › Connect to coding agents…** lets an agent (Claude, Codex and others) work on your documents through the same commands.	**ヘルプ › コーディングエージェントに接続…** で、エージェント (Claude、Codex など) が同じコマンドを使ってドキュメントで作業できるようになります。
+**Help › System check** shows your graphics, memory and disk, and whether Noshape runs on your graphics card or in software.	**ヘルプ › システムチェック** で、グラフィック、メモリ、ディスクの状態と、Noshape がグラフィックカードとソフトウェアのどちらで描画しているかがわかります。
+**Help › About** shows the version.	**ヘルプ › バージョン情報** で、バージョンが表示されます。

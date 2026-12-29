@@ -96,7 +96,7 @@ impl Render for GuideView {
                     .flex_1()
                     .min_h_0()
                     .map(noshape_ui::page_alone)
-                    .child(div().id("guide-text").flex_1().min_h_0().overflow_y_scroll().p(noshape_ui::spaced(16.)).child(crate::doc_panels::markdown(text).w_full()))
+                    .child(div().id("guide-text").flex_1().min_h_0().overflow_y_scroll().p(noshape_ui::spaced(16.)).child(crate::doc_panels::markdown(&crate::i18n::guide(text)).w_full()))
                     .children(whole),
             )
     }
@@ -125,7 +125,7 @@ pub fn open_section(section: &str, cx: &mut App) {
     };
     let mut made = None;
     match crate::os_menu::open_window(options, cx, |window, cx| {
-        window.set_window_title("Help — Noshape");
+        window.set_window_title(&format!("{} — Noshape", crate::i18n::tr("Help")));
         let view = cx.new(|_| GuideView { section });
         made = Some(view.clone());
         view
@@ -136,5 +136,50 @@ pub fn open_section(section: &str, cx: &mut App) {
             }
         }
         Err(e) => log::error!("could not open the help window: {e:#}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::i18n;
+    use noshape_ops::about::USER_GUIDE;
+    use std::collections::HashSet;
+
+    fn words(line: &str) -> &str {
+        line.trim_start_matches(['#', '-', ' '])
+    }
+
+    #[test]
+    fn the_guide_is_translated_line_by_line() {
+        let lines: HashSet<&str> = USER_GUIDE.lines().map(words).filter(|l| !l.is_empty()).collect();
+        let mut faults = Vec::new();
+        for (code, _) in i18n::LANGUAGES.iter().filter(|(c, _)| *c != i18n::DEFAULT) {
+            for line in &lines {
+                let Some(text) = i18n::guide_line(code, line) else {
+                    faults.push(format!("{code}: no translation of: {line}"));
+                    continue;
+                };
+                for mark in ["**", "`", "›"] {
+                    if text.matches(mark).count() != line.matches(mark).count() {
+                        faults.push(format!("{code}: not as many {mark} as in: {line}"));
+                    }
+                }
+            }
+            let file = format!("{}/assets/i18n/guide-{code}.tsv", env!("CARGO_MANIFEST_DIR"));
+            for row in std::fs::read_to_string(&file).unwrap_or_default().lines() {
+                let english = row.split('\t').next().unwrap_or_default();
+                if !lines.contains(english) {
+                    faults.push(format!("{code}: not in the guide any more: {english}"));
+                }
+            }
+        }
+        assert!(faults.is_empty(), "guide-<code>.tsv, one line of assets/help/user-guide.md per row:\n{}", faults.join("\n"));
+    }
+
+    #[test]
+    fn a_line_keeps_its_mark() {
+        assert_eq!(i18n::guide(USER_GUIDE).lines().count(), USER_GUIDE.lines().count());
+        assert_eq!(words("### Document notes"), "Document notes");
+        assert_eq!(words("- **Alt+C** opens"), "**Alt+C** opens");
     }
 }

@@ -325,18 +325,10 @@ pub fn type_name(english: &str) -> String {
 /// text. Render the result with [`crate::ui::spec_text`] (never looked up
 /// again).
 pub fn spec(english: &str) -> String {
-    static SPECS: OnceLock<RwLock<HashMap<&'static str, &'static HashMap<String, String>>>> = OnceLock::new();
-    let code = current();
-    if code == DEFAULT {
+    if current() == DEFAULT {
         return english.to_string();
     }
-    let specs = SPECS.get_or_init(Default::default);
-    let cached = specs.read().unwrap_or_else(|e| e.into_inner()).get(code).copied();
-    let table = cached.unwrap_or_else(|| {
-        let parsed: &'static HashMap<String, String> = Box::leak(Box::new(load(&format!("specs-{code}"))));
-        specs.write().unwrap_or_else(|e| e.into_inner()).insert(code, parsed);
-        parsed
-    });
+    let table = side_table("specs", current());
     match table.get(english) {
         Some(t) => t.clone(),
         None => lookup(english).unwrap_or(english).to_string(),
@@ -348,16 +340,39 @@ pub fn spec(english: &str) -> String {
 /// as their mate type, see `scripts/gen-i18n-tables.py`); also the entity
 /// words of selection chips ("Edge"); None: English.
 fn default_name(english: &str) -> Option<&'static str> {
-    static NAMES: OnceLock<RwLock<HashMap<&'static str, &'static HashMap<String, String>>>> = OnceLock::new();
+    side_table("names", current()).get(english).map(|s| s.as_str())
+}
+
+/// The user guide's line `english`, without its list or heading mark, in the language `code` (`guide-<code>.tsv`; a
+/// heading that is one of the app's words stands in the app's table).
+pub fn guide_line(code: &'static str, english: &str) -> Option<&'static str> {
+    side_table("guide", code).get(english).map(String::as_str).or_else(|| entry(code, english))
+}
+
+/// The user guide's `text` (Markdown) in the current language.
+pub fn guide(text: &str) -> String {
     let code = current();
-    let names = NAMES.get_or_init(Default::default);
-    let cached = names.read().unwrap_or_else(|e| e.into_inner()).get(code).copied();
-    let table = cached.unwrap_or_else(|| {
-        let parsed: &'static HashMap<String, String> = Box::leak(Box::new(load(&format!("names-{code}"))));
-        names.write().unwrap_or_else(|e| e.into_inner()).insert(code, parsed);
-        parsed
-    });
-    table.get(english).map(|s| s.as_str())
+    if code == DEFAULT {
+        return text.to_string();
+    }
+    let line = |line: &str| {
+        let (mark, words) = line.split_at(line.len() - line.trim_start_matches(['#', '-', ' ']).len());
+        format!("{mark}{}", guide_line(code, words).unwrap_or(words))
+    };
+    text.lines().map(line).collect::<Vec<_>>().join("\n")
+}
+
+/// The table `<kind>-<code>.tsv`, read when first asked for.
+fn side_table(kind: &'static str, code: &'static str) -> &'static HashMap<String, String> {
+    type Tables = HashMap<(&'static str, &'static str), &'static HashMap<String, String>>;
+    static SIDE: OnceLock<RwLock<Tables>> = OnceLock::new();
+    let tables = SIDE.get_or_init(Default::default);
+    if let Some(t) = tables.read().unwrap_or_else(|e| e.into_inner()).get(&(kind, code)) {
+        return t;
+    }
+    let parsed: &'static HashMap<String, String> = Box::leak(Box::new(load(&format!("{kind}-{code}"))));
+    tables.write().unwrap_or_else(|e| e.into_inner()).insert((kind, code), parsed);
+    parsed
 }
 
 fn table(code: &'static str) -> &'static HashMap<String, String> {

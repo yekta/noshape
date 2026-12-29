@@ -64,6 +64,7 @@ Click where the point goes.	点を置く位置をクリックします。
 Click where the text goes.	テキストを置く位置をクリックします。
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	サーフェスで隙間をふさぎます。周囲のエッジや曲線と、それぞれにサーフェスを接続する滑らかさを選択します。
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	フレームのセグメントの開いた端を、チューブの内側または外側のプレートでふさぎます。厚さ、サイズ、角を設定できます。
+Company settings	会社の設定
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	2 つの点を滑らかな曲線でつなぎます。両端のつながり方の滑らかさを選べます。
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	面やサーフェスを指定の距離にコピーします。距離を 0 にすると、そのままのコピーになります。
 Copy a mated part, such as a screw, to every other place with the same geometry.	ねじなど合致済みのパーツを、同じジオメトリを持つほかのすべての場所にコピーします。
@@ -163,6 +164,7 @@ In the dialog, select the file to bring in.	ダイアログで、取り込むフ
 In the file, dimensions may be out of scale in views whose scale isn't the sheet's.	ファイルでは、シートと縮尺が異なるビューの寸法の縮尺が合わないことがあります。
 In the section dialog, pick horizontal, vertical or angular.	断面のダイアログで、水平、垂直、角度付きのいずれかを選びます。
 In the table dialog set the rows and columns, and a title row and header row if you want them.	テーブルのダイアログで行と列を設定し、必要ならタイトル行とヘッダー行も設定します。
+Inspection	検査
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	スプラインや円錐曲線を隣の曲線につなぎ、両側の曲がり方が等しくなるようにします。
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	スプラインや円錐曲線を隣の曲線に最も滑らかにつなぎます。曲率の変化の割合も両側で等しくなります。
 Join connected edges, sketch lines and curves into one curve.	つながったエッジ、スケッチの線、曲線を 1 本の曲線に結合します。
@@ -349,6 +351,9 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	メニューでテキストのプロパティを設定します。
 Shorten or extend a curve by a distance, or up to other geometry.	曲線を指定の距離だけ、またはほかのジオメトリまで短縮または延長します。
 Shortens a view on the sheet by taking out a part of it with a regular break.	シート上のビューの一部を破断で取り除き、短くします。
+Show in Explorer	エクスプローラーで表示
+Show in Finder	Finder で表示
+Show in folder	フォルダで表示
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	パーツの公差、寸法、注釈を表示します。スケッチやフィーチャー、または上のツールで追加します。
 Sketch a closed profile, or select one.	閉じた輪郭をスケッチするか、選択します。
 Spin a sketch or a flat face around an axis to add or remove material. Lines and curves make surfaces or thin walls.	スケッチや平らな面を軸の周りに回転して、材料を追加または除去します。線や曲線からはサーフェスや薄い壁ができます。
@@ -385,6 +390,7 @@ Variables hold values that sketches and features can share.	変数は、スケ�
 When the model's geometry changes, the broken view follows.	モデルの形状が変わると、破断ビューも変わります。
 When the model's geometry changes, the detail view follows.	モデルの形状が変わると、詳細ビューも変わります。
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	リリース候補の作成者が承認者とオブザーバーを選びます。オブザーバーには各段階が通知され、指定は任意です。承認者が必須かどうかは設定で決まります。
+Whole guide	ガイド全体
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	スケッチや面を円柱または円錐に巻き付けます。材料の追加や除去、サーフェスの作成、面の分割ができます。
 You created this release, so you can reject it now without waiting for the other approvers.	このリリースの作成者なので、他の承認者を待たずに今すぐ拒否できます。
 Your company requires approvers. As an administrator you can release without them.	会社の設定では承認者が必要です。管理者は承認者なしでリリースできます。
