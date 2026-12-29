@@ -12974,6 +12974,51 @@ fn use_near_a_model_edges_midpoint_makes_a_point_there(cx: &mut TestAppContext) 
     assert_eq!((lines, message, used(cx)), (1, None, (3, 1)), "20 px from the midpoint: the edge (and its ends)");
 }
 
+/// Live2 hm1220-edgepick-use-iso (two takes, qa USE-EDGE-MIDDLE-9PX-BELOW): the pointer on an edge's middle keeps it over
+/// the face beside it, so a Use click 9 px off makes the point; reached over the face, or after leaving the middle, the
+/// face is used.
+#[gpui::test]
+fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut TestAppContext) {
+    let (window, view, rim) = sketch_on_shelled_rim(cx, "use-beside-middle");
+    let mid = glam::DVec3::new(0.0, 0.02, 0.03);
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (r, _) = body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| pl.iter().all(|p| p[0].abs() < 1e-7 && (p[2] - 0.03).abs() < 1e-7)).expect("the rim's outer edge at x = 0");
+        r.clone()
+    });
+    // Near enough that the 2 mm rim is wider than the moves below, and the pointer in the view.
+    let origin = cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.fit_sphere(mid, 0.006, size.x / size.y);
+        vp.request_frame(cx);
+        vp.origin()
+    })));
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(origin + gpui_kit::point(gpui_kit::px(4.), gpui_kit::px(4.)), None, Modifiers::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).viewport.read(cx).pointer_inside()), "the pointer is in the view");
+    let px_per_m = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        vp.project(mid + glam::DVec3::X * 0.001).unwrap().distance(vp.project(mid).unwrap()) / 0.001
+    });
+    let beside = |px: f64| mid + glam::DVec3::X * (px / px_per_m);
+    assert!(beside(30.0).x < 0.002, "30 px off is still on the rim ({px_per_m} px/m)");
+    let used = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let n = |k| d.sketch.entities().filter(|e| e.external && e.kind() == k).count();
+        (n(noshape_sketch::EntityKind::Point), n(noshape_sketch::EntityKind::Line))
+    });
+    point_at(cx, window, &view, mid, &edge);
+    let (_, message, hovered) = use_at(cx, window, &view, beside(8.0), &rim);
+    assert!(hovered.starts_with("hover Some(Face"), "only the face lights: {hovered}");
+    assert_eq!((used(cx), message), ((1, 0), None), "from the edge's middle to 8 px off it: (points, lines) used");
+    point_at(cx, window, &view, mid, &edge);
+    point_at(cx, window, &view, beside(30.0), &rim);
+    let (outline, message, _) = use_at(cx, window, &view, beside(8.0), &rim);
+    assert_eq!((outline, message), (8, None), "back over the face: the rim's outer loop");
+}
+
 /// A sketch on the rim of qa's enclosure (60 x 40 x 30 box, vertical edges R5, shelled 2 mm with its top removed), in
 /// the Use tool; and the rim's reference.
 fn sketch_on_shelled_rim(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Reference) {
@@ -13002,9 +13047,8 @@ fn sketch_on_shelled_rim(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandl
     (window, view, rim)
 }
 
-/// Use clicked at model point `at` with `target` hovered there (tests get no GPU picks): the used lines and arcs, the
-/// sketch's message, and what was hovered.
-fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, target: &Reference) -> (usize, Option<String>, String) {
+/// The pointer at model point `at` with `target` hovered there; its place in the view.
+fn point_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, target: &Reference) -> DVec2 {
     let (p, pick) = cx.update(|cx| {
         let v = view.read(cx);
         let p = v.viewport.read(cx).project(at).unwrap();
@@ -13018,6 +13062,13 @@ fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartSt
     }))
     .unwrap();
     draw(cx, window);
+    p
+}
+
+/// Use clicked at model point `at` with `target` hovered there (tests get no GPU picks): the used lines and arcs, the
+/// sketch's message, and what was hovered.
+fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, target: &Reference) -> (usize, Option<String>, String) {
+    let p = point_at(cx, window, view, at, target);
     let hovered = cx.update(|cx| format!("hover {:?} (target {target:?})", view.read(cx).hover));
     click(cx, window, view, (p.x, p.y));
     let (used, message) = cx.update(|cx| {

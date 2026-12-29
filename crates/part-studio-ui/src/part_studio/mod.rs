@@ -3357,6 +3357,7 @@ impl PartStudioView {
                 if self.sketch.as_ref().is_none_or(|s| s.tool == crate::sketch_mode::Tool::Select || behaviors::takes_edge_midpoints(s.tool)) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
                     self.refresh_scene(false, cx);
                 }
+                self.follow_use_middle(cx);
                 // Hovering a manipulator arrow outlines it (Onshape).
                 let on_manip = vp.read(cx).manipulator_index_at(*position).filter(|_| !self.manip_hover_silent(cx));
                 if on_manip != self.ui.manip_hover {
