@@ -2176,6 +2176,7 @@ impl Render for HistoryPanel {
                                                         .child(
                                                             div()
                                                                 .id("hist-filter-caret")
+                                                                .debug_selector(|| "hist-filter-caret".into())
                                                                 .map(|d| crate::ui_script::mark(d, || "button:Search history filter".into()))
                                                                 .w(noshape_ui::length::slot_md())
                                                                 .h_full()

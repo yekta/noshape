@@ -645,6 +645,24 @@ fn a_sweep_over_the_versions_leaves_only_the_resting_ones_tooltip(cx: &mut TestA
     noshape_ui_test_support::tips::sweep(cx, window, &stops, point(px(900.), px(700.)), &read);
 }
 
+/// Live ver-filter-reset: the arrow in "Search history" opens the filter and leaves the keyboard where it was; a click
+/// beside it, still in the field, types there.
+#[gpui::test]
+fn the_arrow_in_search_history_leaves_the_keyboard_where_it_was(cx: &mut TestAppContext) {
+    // (This run is Classic's, the two it starts are the new look's.)
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_arrow_in_search_history_leaves_the_keyboard_where_it_was", crate::theme::set_dark);
+    let (window, panel, _) = panel(cx, "filter-arrow-focus");
+    let typed = |cx: &mut TestAppContext| panel.read_with(cx, |p, cx| p.search.read(cx).value().to_string());
+    let arrow = bounds(cx, window, "hist-filter-caret");
+    click(cx, window, arrow.center(), 1);
+    assert!(panel.read_with(cx, |p, cx| p.filter.read(cx).is_open()), "the arrow opens the filter");
+    VisualTestContext::from_window(window, cx).simulate_input("xyz");
+    assert_eq!(typed(cx), "", "typed after a click on the arrow");
+    click(cx, window, point(arrow.left() - px(20.), arrow.center().y), 1);
+    VisualTestContext::from_window(window, cx).simulate_input("xyz");
+    assert_eq!(typed(cx), "xyz", "typed after a click in the field");
+}
+
 /// Every item of the history panel, its page and their menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {

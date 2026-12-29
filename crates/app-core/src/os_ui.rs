@@ -187,7 +187,15 @@ pub fn search_field_cleared(typed: &Entity<gpui_kit::component::input::InputStat
     if noshape_ui::floating() { search_row("search", clears(gpui_kit::component::input::Input::new(typed), 0., noshape_ui::t().search.right), None, cx) } else { own.into_any_element() }
 }
 
-/// The new look's [`search_field`] with `end` at its right, a [`search_more`].
+/// The new look's [`search_field`] with a [`search_more`] at its right, whose click leaves the keyboard where it is.
+pub fn search_field_more(typed: &Entity<gpui_kit::component::input::InputState>, more: Stateful<Div>, cx: &App) -> AnyElement {
+    let gap = px(noshape_ui::t().search.gap);
+    let typed = search_typed("search", gpui_kit::component::input::Input::new(typed), cx);
+    let typed = div().flex().flex_1().min_w_0().h_full().items_center().gap(gap).pl(px(noshape_ui::t().search.left)).pr(gap).children(typed);
+    noshape_ui::search_box(div()).w_full().pl(px(0.)).gap(px(0.)).child(gpui_kit::base::input::input_frame(typed)).child(more).into_any_element()
+}
+
+/// The new look's [`search_field`] with `end`, a [`search_x`], at its right.
 pub fn search_field_with(typed: &Entity<gpui_kit::component::input::InputState>, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {
     search_row("search", gpui_kit::component::input::Input::new(typed), end, cx)
 }
@@ -236,17 +244,22 @@ pub fn search_x(cell: Stateful<Div>) -> Stateful<Div> {
 }
 
 fn search_row(sign: &'static str, input: gpui_kit::component::input::Input, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {
-    let t = noshape_ui::t();
-    let input = input.appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
-    let field = noshape_ui::search_box(div()).w_full().child(noshape_ui::tree_sign(div()).child(crate::assets::icon(sign, t.size.icon_small, cx))).child(div().flex_1().min_w_0().child(input)).children(end);
+    let field = noshape_ui::search_box(div()).w_full().children(search_typed(sign, input, cx)).children(end);
     gpui_kit::base::input::input_frame(field).into_any_element()
 }
 
-/// The arrow in a [`search_field_with`] that opens more to search by, `on` while some of it is set.
+/// The sign of a search field and what is typed in it.
+fn search_typed(sign: &'static str, input: gpui_kit::component::input::Input, cx: &App) -> [Div; 2] {
+    let t = noshape_ui::t();
+    let input = input.appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
+    [noshape_ui::tree_sign(div()).child(crate::assets::icon(sign, t.size.icon_small, cx)), div().flex_1().min_w_0().child(input)]
+}
+
+/// The arrow in a [`search_field_more`] that opens more to search by, `on` while some of it is set.
 pub fn search_more(id: &'static str, on: bool) -> Stateful<Div> {
     let t = noshape_ui::t();
     let ink = if on { t.text.link } else { t.text.secondary };
-    noshape_ui::search_end(div().id(id)).child(glyph(GLYPH_CARET, 8., noshape_ui::paint(ink)))
+    noshape_ui::search_end(div().id(id)).debug_selector(move || id.into()).child(glyph(GLYPH_CARET, 8., noshape_ui::paint(ink)))
 }
 
 /// [`noshape_ui::icon_toggle`] with one of the app's icons.

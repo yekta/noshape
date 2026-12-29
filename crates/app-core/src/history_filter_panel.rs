@@ -73,7 +73,7 @@ pub fn history_search(id: &'static str, typed: &Entity<InputState>, filter: &Ent
         .flex_1()
         .min_w_0()
         .relative()
-        .child(crate::ui_script::mark(div(), || "field:Search history".into()).child(os::search_field_with(typed, Some(more), cx)))
+        .child(crate::ui_script::mark(div(), || "field:Search history".into()).child(os::search_field_more(typed, more, cx)))
         .when(open, |d| d.child(deferred(div().absolute().top(under).right_0().child(filter.clone())).with_priority(2)))
 }
 
