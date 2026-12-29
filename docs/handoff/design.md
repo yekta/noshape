@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 10:38 UTC)
+# design: current state (2026-12-29 10:58 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -14,15 +14,16 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 In this order, one branch after the other (`git rebase origin/main <top> --update-refs` first):
 - agent/design-names: SWITCH-NAMES-CUT. agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END,
   PS-MEASURE-CUTS-STRIP. agent/design-small. agent/design-help: every "?" opens our own guide, Labs is gone.
-- agent/design-tall 66c93bf251: Views tab's three faults; the size test sees every row of a long tab, and what it found is fixed (number fields of the
+- agent/design-tall 199c4cd232: Views tab's three faults; the size test sees every row of a long tab, and what it found is fixed (number fields of the
   analysis tools, list box in a feature dialog, value boxes beside a 3D handle (`handle_width`), a part's name while renaming).
-- agent/design-helpcards 3bc2b610f0, its own change: the drawing's help cards in all nine languages, with a guard test.
-- agent/design-sketchvals 9ad1f18ea7: SKETCH-VALUES-8-NOT-12 (`value_width`). Not compiled or tested yet, no picture yet.
-- agent/design-i18nprune 31c74f1ebb (checked out in design-next): I18N-TABLES-UNUSED-ONSHAPE-TEXTS, 788 rows out of each table; crates/app/tests/i18n_in_use.rs
+- agent/design-helpcards 3a07c06613, its own change: the drawing's help cards in all nine languages, with a guard test.
+- agent/design-sketchvals 012bec0575: SKETCH-VALUES-8-NOT-12 (`value_width`). Not compiled or tested yet, no picture yet.
+- agent/design-i18nprune 862194ee50 (checked out in design-next): I18N-TABLES-UNUSED-ONSHAPE-TEXTS, 788 rows out of each table; crates/app/tests/i18n_in_use.rs
   is new and meant, and passed when compiled alone. Needs: i18n tests of app-core, clippy.
-- Tests of b4e2feb118 (10:21): green but for three, fixed above and in helpcards; the rerun of 3bc2b610f0 is going. Proof of the size test is good (10:29):
+- UI crates and app tests up to helpcards: 2,718 green, 0 failed (10:56). The style guard then found a typed-in width in design-tall: fixed. The whole stack is
+  tested again now. Proof of the size test is good (10:29):
   the last switch of Dimensions moved 12 px in was named (`dp-radlines`). The first proof (mut3) was void, it moved nothing.
-- Going on without a session, only read the files. spark ~/tmp/design: uistack3.out ("UISTACK2 exit", log uistack2.log; until then never sync
+- Going on without a session, only read the files. spark ~/tmp/design: uistack4.out ("UISTACK4 exit", log uistack4.log; until then never sync
   ~/agents/design-next/src), nib/picsall.log ("PICS-ALL-DONE": shots29, shots30; the app is b4e2feb118's). Clippy of 3bc2b610f0 on ymini2: a session's
   task, /tmp/design-clip.txt ("CLIPPY-EXIT 0"); start again if the session is gone.
 - Then: clippy and UI tests of the two new branches, pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the
