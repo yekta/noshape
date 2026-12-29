@@ -1551,7 +1551,7 @@ impl PartStudioView {
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().map(noshape_ui::named_row).when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
+                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
                 }
                 body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().when(!floating, |d| d.h(noshape_ui::md(27.))).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx).when(floating, |d| d.w_full())));
                 if o.threshold {
@@ -1559,7 +1559,6 @@ impl PartStudioView {
                         let Some(st) = t.tolerance_inputs.get(i) else { continue };
                         body = body.child(
                             h_flex()
-                                .map(noshape_ui::named_row)
                                 .h(noshape_ui::pane_row(36.))
                                 .gap(noshape_ui::between(5.))
                                 .text_size(noshape_ui::pane_text(12.))

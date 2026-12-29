@@ -206,7 +206,7 @@ impl DrawingEditor {
                     v_flex()
                         .p(noshape_ui::spaced(4.))
                         .gap(noshape_ui::between(6.))
-                        .child(noshape_ui::named_row(h_flex().gap(noshape_ui::between(4.))).child(div().ml(noshape_ui::text_inset()).when(noshape_ui::floating(), |d| d.flex_1()).child("Direction")).child(dropdown("ec-direction", s.direction.label(), 103., directions)))
+                        .child(h_flex().gap(noshape_ui::between(4.)).child(div().ml(noshape_ui::text_inset()).when(noshape_ui::floating(), |d| d.flex_1()).child("Direction")).child(dropdown("ec-direction", s.direction.label(), 103., directions)))
                         .child(h_flex().gap(noshape_ui::between(4.)).child(div().w(noshape_ui::text_width(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::between(6.)).child(row(0)).child(row(1))))
                         .child(
                             h_flex()

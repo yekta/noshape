@@ -47,19 +47,9 @@ fn item<E: Styled>(row: E) -> E {
 }
 
 /// How far before the end of its row a switch ends.
-pub(crate) fn switch_inset() -> Pixels {
+fn switch_inset() -> Pixels {
     let size = &t().size;
     px((size.row - size.xs.height) / 2.)
-}
-
-/// Makes the box around a switch as wide as it takes for the switch to end `end` px from the box's start.
-pub fn to_switch_end<E: Styled>(around: E, end: f32) -> E {
-    around.w(px(end) + switch_inset())
-}
-
-/// A line of a dialog that holds a name and its field, among switches: the field ends where they do.
-pub fn named_row<E: Styled>(row: E) -> E {
-    if floating() { row.mr(switch_inset()) } else { row }
 }
 
 /// Lights an [`item`] up under the pointer and while it is pressed, as a button; Classic's rows don't.

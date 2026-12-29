@@ -4823,13 +4823,12 @@ impl FeatureDialog {
                     .mx(noshape_ui::inset(1.))
                     .mt(noshape_ui::spaced(5.))
                     .mb(noshape_ui::spaced(5.))
-                    .p(noshape_ui::spaced(4.))
                     .gap(noshape_ui::between(4.))
-                    .map(|d| noshape_ui::group_box(d, false, false, blamed))
+                    .map(|d| noshape_ui::list_box(d, 4., blamed))
                     .child(
                         h_flex()
                             .justify_between()
-                            .child(div().px(noshape_ui::box_title_side(2., 4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child(crate::ui::spec_text(s.label)))
+                            .child(div().px(noshape_ui::box_title_side(2., 3.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child(crate::ui::spec_text(s.label)))
                             // CLEAR ("Clear all items") once it holds an item (live 1722: Routing curve's Points; ec67-override s10:
                             // Edit curve's Points overrides).
                             .when(items > 0, |d| {

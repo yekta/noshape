@@ -371,7 +371,7 @@ impl DrawingEditor {
         let editing = d.edit.is_some();
         let picked = d.sections.as_ref().is_some_and(|l| !l.is_empty());
         let none = pattern == NO_PATTERN;
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).map(noshape_ui::named_row).pl(noshape_ui::inset(5.)).child(div().flex_none().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).text_size(noshape_ui::text_step(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::inset(5.)).child(div().flex_none().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(56.)).text_size(noshape_ui::text_step(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
         // Profile tools (live: circle ▾, rectangle ▾, spline, polygon).
         let cur = match &self.tool {
             Tool::Sketch { tool, .. } => Some(*tool),

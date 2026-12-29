@@ -790,7 +790,7 @@ pub(crate) fn line_side() -> gpui_kit::Pixels {
     px(t().row.side + t().space.sm)
 }
 
-/// How far in the name, the fields and the texts of a panel beside the rail start; Classic's `own`.
+/// How far in the name and the fields of a panel beside the rail start, and how far from its edge the fields end; Classic's `own`.
 pub fn panel_side(own: f32) -> gpui_kit::Pixels {
     if floating() { line_side() } else { px(own) }
 }
@@ -798,11 +798,6 @@ pub fn panel_side(own: f32) -> gpui_kit::Pixels {
 /// How far in the bare texts of such a panel start: as far as the label of a switch, further in than the row that lights up.
 pub fn panel_text(own: f32) -> gpui_kit::Pixels {
     if floating() { line_side() + crate::text_inset() } else { px(own) }
-}
-
-/// How far from such a panel's edge the fields beside their names end: where the switches between them do.
-pub fn panel_field_end(own: f32) -> gpui_kit::Pixels {
-    if floating() { line_side() + crate::switch_inset() } else { px(own) }
 }
 
 /// How far in the fills of a list's rows start, and a search field over them; Classic's `own`.

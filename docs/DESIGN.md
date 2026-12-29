@@ -87,7 +87,8 @@ text in a field or a lit row all start at one line. The shared parts do this (`f
 screen never types it. Where a page already gives text and fills one start, it stays so.
 - **A row whose text can be clicked** (a switch, a check box with its words, a group's header) is an item: as wide as its card allows, 32 high, corner 8,
   its text 8 inside and its switch 6 from the right end. It lights up over that whole shape, and the whole shape takes the click. A disabled one stays dark.
-  In a panel with such rows every other name starts on the same line, 8 in, and a field beside its name ends where the switches do.
+  In a panel with such rows every other name starts on the same line, 8 in, and a field beside its name ends where the lit rows, the
+  buttons and the lines do, never at the switch (lead, 12-29).
   A name too long for its row takes a second line, and the row is then 40 high; it is never cut off.
   A deliberate difference from Onshape (lead, 12-28), where only the box and its words take the click: our switch stands at the row's right
   end, and no space between the words and the switch may be dead. What lights up and what takes the click are always the same area. Classic
@@ -124,8 +125,8 @@ component never brings a number of its own, and none is left to the UI library's
 - **Small marks** (user, 12-28): a drawn box of 20 px or less beside a name, as the two letters of a custom feature, is 3 (`radius.mark`,
   `mark_corner`), at every place it is shown. A button's or a menu's corner on it makes it look like a pill.
 - **Concentric only where two rounded shapes stand close to each other at a corner**, 8 px of room or less: a menu or dropdown around its items,
-  a segmented control around its tabs, a field around its chips, a toolbar around its buttons (6 + 6 = 12), a document's tile around its picture, the focus
-  ring. There the outer radius is the inner one plus the room, a line between them included (a menu around `md` items: 8 + 4 = 12, a tile
+  a segmented control around its tabs, a field around its chips, a toolbar around its buttons (6 + 6 = 12), a document's tile around its picture, a list's box
+  around its "Add" button (8 + 4 = 12), the focus ring. There the outer radius is the inner one plus the room, a line between them included (a menu around `md` items: 8 + 4 = 12, a tile
   around its picture: 8 + 8 = 16), and the room is the same on all sides. Lying in something rounded, or having only text and an icon
   inside, is no reason for a bigger corner.
 - **Dialogs and messages**, large and standing free, are `lg`, 12. A feature dialog and a side panel are 16: their rows and buttons stand 8 px from

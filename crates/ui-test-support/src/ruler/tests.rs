@@ -1,7 +1,7 @@
 //! What the ruler leaves out, and that the same fault in plain sight is still a fault.
 
 use super::*;
-use gpui::{ContentMask, Corners, Edges, ScaledPixels, white};
+use gpui::{ContentMask, Edges, white};
 
 const FIELD: [f32; 4] = [8., 40., 284., 32.];
 
@@ -149,6 +149,22 @@ fn a_list_with_less_than_two_rows_is_a_fault_unless_a_scrolled_box_cuts_it() {
     assert_eq!(low(&[([8., 100., 280., 56.], 90.)]), 0, "two rows");
     assert_eq!(low(&[([8., 100., 280., 20.], 0.)]), 0, "nothing out of sight");
     assert_eq!(low(&[([8., 380., 280., 20.], 90.), ([0., 60., 300., 340.], 200.)]), 0, "cut by the box it scrolls in");
+}
+
+#[test]
+fn a_box_around_a_button_from_side_to_side_has_its_corner_and_the_room() {
+    let corners = |corner: f32, button: [f32; 4]| {
+        let mut ruler = ruler();
+        ruler.measure_corners(&[card(), shape(1, [16., 40., 268., 200.], corner), shape(2, button, 8.)], 1., &[], "test");
+        ruler.corners.len()
+    };
+    let foot = [20., 204., 260., 32.];
+    assert_eq!(corners(8., foot), 1, "as round as the button, 4 px from its foot");
+    assert_eq!(corners(12., foot), 0, "the button's 8 and 4 px of room");
+    assert_eq!(corners(8., [20., 44., 260., 32.]), 1, "a field at its top");
+    assert_eq!(corners(8., [20., 120., 260., 32.]), 0, "far from its corners");
+    assert_eq!(corners(8., [120., 204., 160., 32.]), 0, "at one corner only");
+    assert_eq!(corners(8., [16., 208., 268., 32.]), 0, "a joined row without room");
 }
 
 #[test]

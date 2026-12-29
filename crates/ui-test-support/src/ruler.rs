@@ -1,6 +1,6 @@
 //! Measures what a screen draws against the design system's five item sizes (docs/DESIGN.md).
 
-use gpui::{AnyWindowHandle, AppContext as _, Bounds, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, ScrollDelta, ScrollWheelEvent, Size, TestAppContext, VisualTestContext, point, px, size};
+use gpui::{AnyWindowHandle, AppContext as _, Bounds, Corners, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, ScaledPixels, ScrollDelta, ScrollWheelEvent, Size, TestAppContext, VisualTestContext, point, px, size};
 use gpui_base::input::TextBoxLook;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -34,6 +34,8 @@ pub struct Ruler {
     sources: BTreeSet<String>,
     /// Switches that end elsewhere than the fields of their card.
     switches: BTreeSet<String>,
+    /// Boxes whose corner isn't the one of what goes from side to side in them, and the room between.
+    corners: BTreeSet<String>,
     /// Items that touch the one beside or under them, or share a line with one of another size or height on it.
     neighbours: BTreeSet<String>,
     /// What was measured in the smallest window already, and what ran out of it.
@@ -103,6 +105,8 @@ fn typed_fields(quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)]) 
 const NAME_GAP: f32 = 4.;
 /// What a dialog's line keeps free above and below it (less the line itself, and half a pixel where a row is centred).
 const LINE_ROOM: f32 = 8.;
+/// Two rounded shapes no further apart than this turn round one centre.
+const CORNER_ROOM: f32 = 8.1;
 /// The least room between a field and the name of the next setting (`form.gap`, less what a name's line has over its letters).
 const NAME_ROOM: f32 = 6.4;
 /// Two ends further apart than this are two columns; what is closer was meant to be one.
@@ -169,7 +173,7 @@ fn docked([left, _, right, bottom]: [f32; 4]) -> bool {
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -306,8 +310,8 @@ impl Ruler {
     }
 
     /// Notes every switch whose row ends elsewhere than the fields over and under it, all of them near the card's right side.
-    /// The row takes the click as a whole; the switch stands as far from its end as from its top. A field beside its name ends
-    /// where the switch itself does: both are what stands at the end of a line of text. Those in a box of their own don't count.
+    /// The row takes the click as a whole; the switch stands as far from its end as from its top. Every field ends where the
+    /// rows do, also one beside its name. Those in a box of their own don't count.
     fn measure_switches(&mut self, items: &[PaintedItem], quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
         let place = |q: &Quad| {
             let seen = q.bounds.intersect(&q.content_mask.bounds);
@@ -339,18 +343,8 @@ impl Ruler {
             let ends = quads.iter().filter(filled).filter(|f| f.order >= card.order).map(place).filter(|field| group(*field) == own).filter(|&[l, t, r, b]| {
                 (27.5..=40.5).contains(&(b - t)) && r - l >= 50. && l >= from && t >= over && b <= under && (8. ..=30.).contains(&(to - r))
             });
-            let named = |[l, t, _, b]: [f32; 4]| items.iter().any(|item| {
-                let PaintedItem::Text { bounds, .. } = item else { return false };
-                let [start, end, middle] = [bounds.left(), bounds.right(), bounds.center().y].map(f32::from);
-                (0. ..=24.).contains(&(start - from)) && end <= l && t < middle && middle < b
-            });
-            // One without a name of its own under a named one stands in the same column.
-            let columns: Vec<f32> = ends.clone().filter(|field| !lit_row(*field) && named(*field)).map(|field| field[0]).collect();
-            let (mut beside, wide): (Vec<_>, Vec<_>) = ends.partition(|field| columns.iter().any(|left| (left - field[0]).abs() < 0.6));
-            // Not the lit one of a wide field's choices.
-            beside.retain(|&[l, t, r, b]| !wide.iter().any(|&[from, over, to, under]| from <= l && over <= t && to >= r && under >= b));
-            let nearest = |ends: Vec<[f32; 4]>, line: f32| ends.into_iter().map(|field| (line - field[2], field)).min_by(|a, b| a.0.abs().total_cmp(&b.0.abs())).filter(|(off, _)| (0.6..24.).contains(&off.abs()));
-            let Some((off, [l, t, r, b])) = nearest(wide, right + inside).or_else(|| nearest(beside, right)) else { continue };
+            let nearest = ends.map(|field| (right + inside - field[2], field)).min_by(|a, b| a.0.abs().total_cmp(&b.0.abs())).filter(|(off, _)| (0.6..24.).contains(&off.abs()));
+            let Some((off, [l, t, r, b])) = nearest else { continue };
             let middle = point(px((left + right) / 2.), px((top + bottom) / 2.));
             let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
             let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
@@ -640,6 +634,40 @@ impl Ruler {
         }
     }
 
+    /// Notes every box with a field or button from side to side that stands [`CORNER_ROOM`] or less from its corner, where the
+    /// box's corner isn't that one's and the room between them (docs/DESIGN.md "Concentric").
+    fn measure_corners(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+        let place = |q: &Quad| [q.bounds.left(), q.bounds.top(), q.bounds.right(), q.bounds.bottom()].map(|v| v.0 / scale);
+        let drawn = |q: &&Quad| !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0. && q.border_widths.left.0 > 0.);
+        let round: Vec<_> = quads.iter().filter(drawn).filter(|q| q.bounds.intersect(&q.content_mask.bounds) == q.bounds).collect();
+        for inner in &round {
+            let [left, top, right, bottom] = place(inner);
+            if !(17.5..=58.).contains(&(bottom - top)) || right - left < 50. {
+                continue;
+            }
+            for outer in round.iter().filter(|o| o.order <= inner.order) {
+                let [from, over, to, under] = place(outer);
+                let (before, after) = (left - from, to - right);
+                if !(0.5..=CORNER_ROOM).contains(&before) || (before - after).abs() > 0.6 || inner.background == outer.background && inner.border_color.a == 0. {
+                    continue;
+                }
+                let ends = [(top - over, inner.corner_radii.top_left, outer.corner_radii.top_left, "top"), (under - bottom, inner.corner_radii.bottom_left, outer.corner_radii.bottom_left, "foot")];
+                for (room, own, around, end) in ends {
+                    let (own, around) = (own.0 / scale, around.0 / scale);
+                    if own == 0. || around == 0. || !(0.5..=CORNER_ROOM).contains(&room) {
+                        continue;
+                    }
+                    if [before, room].iter().all(|r| (own + r - around).abs() > 0.6) {
+                        let middle = point(px((left + right) / 2.), px((top + bottom) / 2.));
+                        let size = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+                        let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| size(&a.1).total_cmp(&size(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
+                        self.corners.insert(format!("{what}: {named}, {:.0} by {:.0} with corner {own:.0}, is {before:.1} from the sides and {room:.1} from the {end} of a box {:.0} by {:.0} with corner {around:.0}", right - left, bottom - top, to - from, under - over));
+                    }
+                }
+            }
+        }
+    }
+
     /// Notes every two items on one card whose shapes touch, and those side by side that are of two sizes or not on one middle line.
     /// (Joined halves have square corners between them, also under the fill of a pressed one; the smallest step, key chips and count marks, stands beside any size.)
     fn measure_neighbours(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
@@ -736,9 +764,20 @@ impl Ruler {
         // Drawn anew, so that no cached view leaves its texts and names out.
         cx.update_window(window, |_, w, _| w.refresh()).unwrap();
         cx.run_until_parked();
-        let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+        let (scale, mut quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
         self.measure_sides(&quads, scale, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
+        self.measure_corners(&quads, scale, &names, what);
+        // A list's box is as round as a card but no card: its texts and switches are in line with those around it.
+        let corner = Corners::all(ScaledPixels(self.steps[2].1 * scale));
+        let as_a_group = |q: &mut Quad| {
+            let place = q.bounds.map(|v| px(v.0 / scale));
+            let is = |b: &Bounds<Pixels>| [b.left() - place.left(), b.top() - place.top(), b.right() - place.right(), b.bottom() - place.bottom()].iter().all(|d| d.abs() < px(0.6));
+            if names.iter().any(|(n, b)| n.starts_with("list-box-") && is(b)) {
+                q.corner_radii = corner;
+            }
+        };
+        quads.iter_mut().for_each(as_a_group);
         let hidden = scrolled(cx, window);
         self.measure_main_buttons(&quads, scale, &names, &hidden, what);
         self.measure_names(&quads, scale, &names, &hidden, what);
@@ -750,7 +789,8 @@ impl Ruler {
             Some((*card, drawn.corner_radii.top_left.0 / scale))
         });
         self.measure_neighbours(&quads, scale, &names, what);
-        let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
         self.measure_switches(&items, &quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
         self.measure_flush(&items, scale, &names, what);
@@ -1070,12 +1110,13 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
-        let faults: [(String, Vec<String>); 17] = [
+        let faults: [(String, Vec<String>); 18] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("bare texts in line with their card's fields and buttons, not further in, or not in line with its switches' texts".into(), self.flush.into_iter().take(60).collect()),
             ("lines of a dialog with a document switch, not as wide as it or without their room".into(), self.sources.into_iter().take(40).collect()),
             ("switches that end elsewhere than their card's fields".into(), self.switches.into_iter().take(40).collect()),
+            ("a box whose corner isn't that of what lies in it and the room between".into(), self.corners.into_iter().take(40).collect()),
             ("items that touch, or share a line with one of another size".into(), self.neighbours.into_iter().take(40).collect()),
             ("fields, buttons and names that begin or end a little apart".into(), self.ends.into_iter().take(60).collect()),
             ("a name right under the field before it, or a line right by a box".into(), self.tight.into_iter().take(60).collect()),

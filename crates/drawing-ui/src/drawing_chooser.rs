@@ -1068,8 +1068,7 @@ impl DrawingEditor {
                         .map(noshape_ui::line_box)
                         .text_color(noshape_ui::role::border_control())
                         .child(div().flex_1().child(value))
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if focused { noshape_ui::role::drawing_caret_on() } else { noshape_ui::role::drawing_caret() }))
-                        .map(noshape_ui::named_row),
+                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if focused { noshape_ui::role::drawing_caret_on() } else { noshape_ui::role::drawing_caret() })),
                 )
         };
         v_flex()

@@ -38,22 +38,42 @@ const LABEL_RIGHT: f32 = 250.;
 const ROW_LEFT: f32 = 152.;
 const BOX: f32 = 50.;
 const ROW: f32 = 35.;
+/// Between the switches at the left and what stands beside them, and between the fields of a row.
+fn field_gap() -> f32 {
+    if noshape_ui::floating() { noshape_ui::t().space.sm } else { 2. }
+}
+
+/// Where the joint's row begins; in the new look every name of the right column too.
+fn row_left() -> f32 {
+    if noshape_ui::floating() { ROW_LEFT + field_gap() } else { ROW_LEFT }
+}
+
 /// Where the joint's picker stands in its row of fields; in the new look every single field stands under it.
-const PICKER: f32 = ROW_LEFT + 2. * (BOX + 2.);
+fn picker_left() -> f32 {
+    row_left() + 2. * (BOX + field_gap())
+}
 
 /// A row of fields, with room between it and the next.
 fn row_height() -> Pixels {
     if noshape_ui::floating() { px(noshape_ui::t().size.control + noshape_ui::t().space.xs) } else { noshape_ui::md(ROW) }
 }
 
-/// The first of two settings in a line, as wide as it takes for the second to stand where the fields begin.
-fn first_width(inset: f32, own: f32) -> Pixels {
-    if noshape_ui::floating() { px(ROW_LEFT) - noshape_ui::spaced(inset) } else { noshape_ui::text_width(own) }
+/// The first of two settings in a line that begins `inset` px in: the second stands at [`row_left`].
+fn first(setting: Div, inset: f32, own: f32) -> Div {
+    if !noshape_ui::floating() {
+        return setting.w(noshape_ui::text_width(own));
+    }
+    setting.w(px(ROW_LEFT) - noshape_ui::spaced(inset)).mr(px(field_gap()))
 }
 
-/// A switch among the fields: it ends where they do.
+/// A switch of the right column: its row ends where the single fields do.
 fn among_fields(switch: Div) -> Div {
-    if noshape_ui::floating() { noshape_ui::to_switch_end(switch, PICKER + BOX - ROW_LEFT) } else { switch }
+    if noshape_ui::floating() { switch.w(px(picker_left() + BOX - row_left())) } else { switch }
+}
+
+/// The name before a field of the right column, on the line of the switches' names.
+fn field_name(name: Div) -> Div {
+    name.w(px(picker_left() - row_left())).pl(noshape_ui::text_inset()).pr(noshape_ui::spaced(8.))
 }
 
 /// Weld dialog state.
@@ -310,7 +330,11 @@ impl DrawingEditor {
         };
         let boxed = |i: usize| div().w(px(BOX)).h(noshape_ui::md(30.)).child(Input::new(&inputs[i]).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field));
         // A labelled row: the label right-aligned before the control.
-        let row = |l: &'static str, body: AnyElement| h_flex().h(row_height()).child(div().w(px(if noshape_ui::floating() { PICKER } else { LABEL_RIGHT })).pr(noshape_ui::spaced(8.)).flex().justify_end().text_size(noshape_ui::text_step(12.)).child(l)).child(body).into_any_element();
+        let row = |l: &'static str, body: AnyElement| {
+            let name = div().text_size(noshape_ui::text_step(12.)).child(l);
+            let name = if noshape_ui::floating() { field_name(name).ml(px(row_left())) } else { name.w(px(LABEL_RIGHT)).pr(noshape_ui::spaced(8.)).flex().justify_end() };
+            h_flex().h(row_height()).child(name).child(body).into_any_element()
+        };
         let no_spacer = s.spacer == JointSpacer::None;
         // One side's rows; `other`: above the line (listed outermost first).
         let side_rows = |other: bool| -> Vec<AnyElement> {
@@ -337,9 +361,9 @@ impl DrawingEditor {
                 div().w(px(BOX)).h(noshape_ui::md(30.)).flex().items_center().justify_center().children(picker_icon(joint).map(|i| crate::ui::glyph(&i, 20., noshape_ui::role::text_hint()))).into_any_element()
             };
             if joint == WeldJoint::None {
-                return vec![h_flex().h(row_height()).pl(px(PICKER)).child(picker).into_any_element()];
+                return vec![h_flex().h(row_height()).pl(px(picker_left())).child(picker).into_any_element()];
             }
-            let main = h_flex().h(row_height()).pl(px(ROW_LEFT)).gap(noshape_ui::between(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
+            let main = h_flex().h(row_height()).pl(px(row_left())).gap(px(field_gap())).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
             let contours: Vec<(Option<String>, String, bool, SetSpec)> = WeldContour::ALL.iter().map(|&c| (None, c.name().to_string(), c == side.contour, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.contour = c } else { s.arrow.contour = c }) as SetSpec)).collect();
             let finishes: Vec<(Option<String>, String, bool, SetSpec)> = FINISHES.iter().map(|&(f, n)| (None, n.to_string(), side.finish == f, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.finish = f.into() } else { s.arrow.finish = f.into() }) as SetSpec)).collect();
             let c_label = if side.contour == WeldContour::None { String::new() } else { side.contour.name().to_string() };
@@ -392,13 +416,13 @@ impl DrawingEditor {
         let st = if s.stagger { if s.stagger_right { 6. } else { -6. } } else { 0. };
         let glyph_at = |icon: Option<String>, x: f32| div().absolute().left(px(x - 24.)).top(noshape_ui::spaced(18.)).children(icon.map(|i| crate::ui::glyph(&i, 48., ink)));
         // Beside the flags there is no room for a switch and its name: it stands under Symmetric, on Reference's line.
-        let all_around = |d: Div| if noshape_ui::floating() { d.left(px(ROW_LEFT)).top(noshape_ui::spaced(66.)) } else { d.left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)) };
+        let all_around = |d: Div| if noshape_ui::floating() { d.left(px(row_left())).top(noshape_ui::spaced(66.)) } else { d.left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)) };
         let middle = div()
             .relative()
             .w(px(WIDTH))
             .h(noshape_ui::spaced(66.) + if noshape_ui::floating() { px(noshape_ui::t().size.row + noshape_ui::t().size.item_gap) } else { noshape_ui::text_line(18.) })
             .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.))))
-            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).when(noshape_ui::floating(), |d| d.w(first_width(6., 0.))).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").inline().label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
+            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).when(noshape_ui::floating(), |d| first(d, 6., 0.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").inline().label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
             .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
             .when(iso && !s.symmetric, |m| m.child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
             .child(div().absolute().left(noshape_ui::spaced(405.)).top(noshape_ui::spaced(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
@@ -436,28 +460,26 @@ impl DrawingEditor {
         let settings = v_flex()
             .pb(noshape_ui::spaced(8.))
             .child(
-                h_flex()
-                    .h(noshape_ui::md(30.))
+                noshape_ui::switch_row(h_flex(), 30.)
                     .pl(noshape_ui::spaced(6.))
-                    .child(div().w(first_width(6., 145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
-                    .when(iso, |r| r.child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx)))
-                    .when(!iso, |r| r.child(div().pr(noshape_ui::spaced(6.)).when(noshape_ui::floating(), |d| d.w(px(PICKER - ROW_LEFT)).pl(noshape_ui::text_inset())).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
+                    .child(first(div(), 6., 145.).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
+                    .when(iso, |r| r.child(among_fields(div()).child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx))))
+                    .when(!iso, |r| r.child(div().map(|d| if noshape_ui::floating() { field_name(d) } else { d.pr(noshape_ui::spaced(6.)) }).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
             )
             .child(
-                h_flex()
-                    .h(noshape_ui::md(30.))
+                noshape_ui::switch_row(h_flex(), 30.)
                     .pl(noshape_ui::spaced(6.))
-                    .child(div().w(first_width(6., 149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
+                    .child(first(div(), 6., 149.).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
                     .child(among_fields(div()).when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.))).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
             )
             .when(s.stagger, |v| {
                 v.child(
                     h_flex()
                         .h(noshape_ui::lg(44.))
-                        .px(noshape_ui::spaced(20.))
-                        .child(div().when(noshape_ui::floating(), |d| d.w(first_width(20., 0.))).child(side("weld-stagger-l", "Left", !s.stagger_right, |s| s.stagger_right = false, cx)))
+                        .px(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 20. }))
+                        .child(div().when(noshape_ui::floating(), |d| first(d, 6., 0.).pl(noshape_ui::text_inset())).child(side("weld-stagger-l", "Left", !s.stagger_right, |s| s.stagger_right = false, cx)))
                         .when(!noshape_ui::floating(), |d| d.child(div().flex_1()))
-                        .child(side("weld-stagger-r", "Right", s.stagger_right, |s| s.stagger_right = true, cx)),
+                        .child(div().pl(noshape_ui::text_inset()).child(side("weld-stagger-r", "Right", s.stagger_right, |s| s.stagger_right = true, cx))),
                 )
             })
             .children(upper)

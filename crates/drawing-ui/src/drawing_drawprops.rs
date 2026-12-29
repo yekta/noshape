@@ -260,7 +260,7 @@ fn arrowhead_glyph(t: noshape_model::drawing::sheet::ArrowType) -> impl IntoElem
 /// `side` in and `gap` apart.
 fn picture_pair(names: f32, side: f32, gap: f32) -> Div {
     if noshape_ui::floating() {
-        return h_flex().pl(noshape_ui::panel_text(13.) + px(names - 14.)).pr(noshape_ui::panel_field_end(0.)).gap(noshape_ui::between(8.));
+        return h_flex().pl(noshape_ui::panel_text(13.) + px(names - 14.)).pr(noshape_ui::panel_side(0.)).gap(noshape_ui::between(8.));
     }
     h_flex().pl(noshape_ui::spaced(side)).gap(noshape_ui::between(gap))
 }
@@ -1003,7 +1003,7 @@ impl DrawingEditor {
         // below the previous group's last one.
         let row = |label: &'static str, body: AnyElement| {
             rec_label(label);
-            h_flex().h(px(noshape_ui::line_row(33.))).flex_none().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_field_end(10.)).child(div().flex_1().when(noshape_ui::floating(), |d| d.min_w_0()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().mb(px(noshape_ui::padded_side(3., 0.))).child(body)).into_any_element()
+            h_flex().h(px(noshape_ui::line_row(33.))).flex_none().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_side(10.)).child(div().flex_1().when(noshape_ui::floating(), |d| d.min_w_0()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().mb(px(noshape_ui::padded_side(3., 0.))).child(body)).into_any_element()
         };
         // A table row (live 1710's Dimensions tab): each group lays its
         // controls out from its own column `col` (px from the panel's
@@ -1017,7 +1017,7 @@ impl DrawingEditor {
             let one_line = noshape_ui::floating() && h < 40.;
             let h = if one_line { noshape_ui::line_row(h) } else { h };
             let col = if in_line(col) { names } else { col };
-            div().h(px(h)).flex_none().flex().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_field_end(0.)).child(div().w(px(col - 14.)).flex_none().h_full().flex().items_center().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(crate::ui_script::mark_first(div().map(|d| if one_line { d.h_full().flex().items_center().when(noshape_ui::floating(), |d| d.flex_1().min_w_0()) } else { d.pt(px(top)) }), move || format!("field:{label}")).child(body)).into_any_element()
+            div().h(px(h)).flex_none().flex().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_side(0.)).child(div().w(px(col - 14.)).flex_none().h_full().flex().items_center().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(crate::ui_script::mark_first(div().map(|d| if one_line { d.h_full().flex().items_center().when(noshape_ui::floating(), |d| d.flex_1().min_w_0()) } else { d.pt(px(top)) }), move || format!("field:{label}")).child(body)).into_any_element()
         };
         // The arrowhead control: the style's glyph and a caret, 28 px.
         // Live "ui2 (10-26) arrowhead picker": a 28 x 158 list right under
@@ -2023,7 +2023,6 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .h(noshape_ui::xl(if template.is_some() { 33. } else { 30. }))
-                    .map(noshape_ui::named_row)
                     .pt(noshape_ui::inset(4.))
                     .pr(noshape_ui::panel_side(7.))
                     .gap(noshape_ui::spaced(if noshape_ui::floating() { 8. } else { 19. }))
@@ -2041,7 +2040,6 @@ impl DrawingEditor {
                     .h(noshape_ui::lg(41.))
                     .pb(noshape_ui::spaced(4.))
                     .pl(noshape_ui::panel_side(9.))
-                    .map(noshape_ui::named_row)
                     .pr(noshape_ui::panel_side(9.))
                     .when(noshape_ui::floating(), |d| d.gap(noshape_ui::between(8.)))
                     .child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("dp-lock").native().label("Lock drawing properties").checked(locked).disabled(template.is_none()).on_click(cx.listener(|this, v: &bool, _, cx| {

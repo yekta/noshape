@@ -1469,6 +1469,21 @@ pub fn group_box<E: Styled>(group: E, picks: bool, focused: bool, error: bool) -
     group.rounded(px(if filled { t.radius.control } else { t.radius.small })).border(px(t.size.border)).border_color(paint(outline)).bg(paint(fill))
 }
 
+/// The [`group_box`] around a list whose "Add …" goes from side to side, `own` px around them in Classic: its corner is the
+/// button's and the room between them.
+pub fn list_box(list: Div, own: f32, error: bool) -> Div {
+    let list = group_box(list, false, false, error);
+    if !floating() {
+        return list.p(spaced(own));
+    }
+    let t = t();
+    let room = t.space.xs;
+    list.p(px(room - t.size.border)).rounded(px(t.radius.control + room)).debug_selector(|| {
+        static BOXES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        format!("list-box-{}", BOXES.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+    })
+}
+
 /// A button as wide as the settings it stands among, such as "Add direction".
 pub fn wide_button(button: Stateful<Div>) -> Stateful<Div> {
     let t = t();
