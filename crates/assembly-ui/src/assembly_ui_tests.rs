@@ -2452,7 +2452,7 @@ fn another_documents_part_pins_its_reference(cx: &mut TestAppContext) {
     // A linked document that can't be opened (the test's hook refuses) says so.
     for row in ["Open linked document", "Where used…"] {
         let act = cx.update(|cx| view.read(cx).instance_menu(p1, false, cx).into_iter().find_map(|e| match e {
-            MenuEntry::Item { label, act, .. } if label == row => Some(act),
+            super::MenuEntry::Item { label, act, .. } if label == row => Some(act),
             _ => None,
         }));
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| act.expect(row)(v, w, cx))).unwrap();
