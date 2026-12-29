@@ -882,23 +882,44 @@ struct ShadowFragmentInput {
 StructuredBuffer<Shadow> shadows: register(t1);
 
 ShadowVertexOutput shadow_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
-    float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
     uint shadow_id = batch_start_index + instance_id;
     Shadow shadow = shadows[shadow_id];
 
     Bounds bounds;
+    // NOSHAPE PATCH: a frame round what no pixel of a drop shadow can show in,
+    // the element's inside (drawn as a strip: outer, inner corner, in turns).
+    float2 hole_min;
+    float2 hole_max;
     if (shadow.inset != 0u) {
         bounds = shadow.element_bounds;
+        hole_min = bounds.origin;
+        hole_max = bounds.origin;
     } else {
         // Leave room for the gaussian tail outside the shadow rect.
         float margin = 3.0 * shadow.blur_radius;
         bounds = shadow.bounds;
         bounds.origin -= margin;
         bounds.size += 2.0 * margin;
+
+        Corners radii = shadow.element_corner_radii;
+        float radius = max(max(radii.top_left, radii.top_right), max(radii.bottom_left, radii.bottom_right));
+        // A corner's arc leaves its rect 0.293 of the radius deep.
+        float depth = 0.3 * radius + 1.0;
+        float2 element_max = shadow.element_bounds.origin + shadow.element_bounds.size;
+        float2 middle = shadow.element_bounds.origin + shadow.element_bounds.size / 2.0;
+        float2 bounds_max = bounds.origin + bounds.size;
+        hole_min = clamp(min(shadow.element_bounds.origin + depth, middle), bounds.origin, bounds_max);
+        hole_max = clamp(max(element_max - depth, middle), bounds.origin, bounds_max);
     }
 
-    float4 device_position = to_device_position(unit_vertex, bounds);
-    float4 clip_distance = distance_from_clip_rect(unit_vertex, bounds, shadow.content_mask);
+    uint corner = (vertex_id / 2u) % 4u;
+    float2 unit = float2(corner == 1u || corner == 2u ? 1.0 : 0.0, corner >= 2u ? 1.0 : 0.0);
+    float2 position = (vertex_id & 1u) == 1u
+        ? lerp(hole_min, hole_max, unit)
+        : bounds.origin + unit * bounds.size;
+
+    float4 device_position = to_device_position_impl(position);
+    float4 clip_distance = distance_from_clip_rect_impl(position, shadow.content_mask);
     float4 color = hsla_to_rgba(shadow.color);
 
     ShadowVertexOutput output;

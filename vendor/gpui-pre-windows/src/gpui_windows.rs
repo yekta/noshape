@@ -39,6 +39,8 @@ pub(crate) use window::*;
 pub(crate) use wrapper::*;
 
 pub use platform::WindowsPlatform;
+#[cfg(any(test, feature = "test-support"))]
+pub use directx_renderer::DirectXHeadlessRenderer;
 
 
 pub(crate) use windows::Win32::Foundation::HWND;

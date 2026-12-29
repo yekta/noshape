@@ -1,8 +1,11 @@
-//! What GPUI draws in a window (vendor/gpui-pre-wgpu's shaders), drawn without a screen.
-#![cfg(target_os = "linux")]
+//! What GPUI draws in a window (vendor/gpui-pre-wgpu's shaders, on Windows vendor/gpui-pre-windows'), without a screen.
+#![cfg(any(target_os = "linux", target_os = "windows"))]
 
 use gpui::{Bounds, ContentMask, Corners, DevicePixels, Edges, Hsla, PlatformHeadlessRenderer as _, Point, Quad, ScaledPixels, Scene, Shadow, Size};
-use gpui_wgpu::WgpuHeadlessRenderer;
+#[cfg(target_os = "linux")]
+use gpui_wgpu::WgpuHeadlessRenderer as HeadlessRenderer;
+#[cfg(target_os = "windows")]
+use gpui_windows::DirectXHeadlessRenderer as HeadlessRenderer;
 
 type Rect = [f32; 4];
 
@@ -118,7 +121,7 @@ fn a_shadow_is_the_same_all_round_what_casts_it() {
         ("drawn in", Cast { spread: -14., down: 20., blur: 3., ..SOFT }),
         ("a speck", Cast { under: [100., 80., 3., 2.], radii: [1.; 4], down: 4., blur: 3., ..SOFT }),
     ];
-    let Some(mut renderer) = noshape_render::gpu_or_skip(WgpuHeadlessRenderer::new()) else { return };
+    let Some(mut renderer) = noshape_render::gpu_or_skip(HeadlessRenderer::new()) else { return };
     let (w, h) = (240, 200);
     let all = [0., 0., w as f32, h as f32];
     for (name, cast) in cases {
@@ -156,7 +159,7 @@ fn each_part_of_the_window() {
         ("shadows of the cards", Box::new(move |s| cards.iter().flat_map(|c| panel(*c)).for_each(|c| s.insert_primitive(c.shadow(all))))),
         ("shadow of a dialog", Box::new(move |s| popup([320., 60., 320., 560.]).iter().for_each(|c| s.insert_primitive(c.shadow(all))))),
     ];
-    let Some(mut renderer) = noshape_render::gpu_or_skip(WgpuHeadlessRenderer::new()) else { return };
+    let Some(mut renderer) = noshape_render::gpu_or_skip(HeadlessRenderer::new()) else { return };
     let mut times = vec![Vec::new(); parts.len()];
     for round in 0..24 {
         for (i, (_, fill)) in parts.iter().enumerate() {

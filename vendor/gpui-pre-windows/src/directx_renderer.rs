@@ -56,6 +56,34 @@ pub(crate) struct DirectXRenderer {
     skip_draws: bool,
 }
 
+/// NOSHAPE PATCH: draws scenes to pictures with no window, for tests.
+#[cfg(any(test, feature = "test-support"))]
+pub struct DirectXHeadlessRenderer(DirectXRenderer);
+
+#[cfg(any(test, feature = "test-support"))]
+impl DirectXHeadlessRenderer {
+    pub fn new() -> Result<Self> {
+        Ok(Self(DirectXRenderer::offscreen(&DirectXDevices::new()?)?))
+    }
+}
+
+#[cfg(any(test, feature = "test-support"))]
+impl gpui::PlatformHeadlessRenderer for DirectXHeadlessRenderer {
+    fn render_scene_to_image(&mut self, scene: &Scene, size: Size<DevicePixels>) -> Result<image::RgbaImage> {
+        self.0.resize(size)?;
+        self.0.render_to_image(scene, WindowBackgroundAppearance::Opaque)
+    }
+
+    fn render_scene(&mut self, scene: &Scene, size: Size<DevicePixels>) -> Result<()> {
+        self.0.resize(size)?;
+        self.0.render(scene, WindowBackgroundAppearance::Opaque)
+    }
+
+    fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
+        self.0.sprite_atlas()
+    }
+}
+
 /// Direct3D objects
 #[derive(Clone)]
 pub(crate) struct DirectXRendererDevices {
@@ -190,6 +218,25 @@ impl DirectXRenderer {
             globals,
             pipelines,
             direct_composition,
+            font_info: Self::get_font_info(),
+            width: 1,
+            height: 1,
+            skip_draws: false,
+        })
+    }
+
+    /// NOSHAPE PATCH: draws into its own swap chain, for no window (`render_to_image`).
+    #[cfg(any(test, feature = "test-support"))]
+    fn offscreen(directx_devices: &DirectXDevices) -> Result<Self> {
+        let devices = DirectXRendererDevices::new(directx_devices, false)?;
+        Ok(DirectXRenderer {
+            hwnd: HWND::default(),
+            atlas: Arc::new(DirectXAtlas::new(&devices.device, &devices.device_context)),
+            resources: Some(DirectXResources::new(&devices, 1, 1, HWND::default(), false)?),
+            globals: DirectXGlobalElements::new(&devices.device)?,
+            pipelines: DirectXRenderPipelines::new(&devices.device)?,
+            devices: Some(devices),
+            direct_composition: None,
             font_info: Self::get_font_info(),
             width: 1,
             height: 1,
@@ -585,7 +632,7 @@ impl DirectXRenderer {
             return Ok(());
         }
         let devices = self.devices.as_ref().context("devices missing")?;
-        self.pipelines.shadow_pipeline.draw_range(
+        self.pipelines.shadow_pipeline.draw_strips(
             &devices.device_context,
             self.globals
                 .batch_params_buffer
@@ -593,6 +640,8 @@ impl DirectXRenderer {
                 .context("batch params buffer missing")?,
             start as u32,
             len as u32,
+            // NOSHAPE PATCH: a frame (shadow_vertex).
+            10,
         )
     }
 
@@ -1213,6 +1262,18 @@ impl<T> PipelineState<T> {
         first_instance: u32,
         instance_count: u32,
     ) -> Result<()> {
+        self.draw_strips(device_context, batch_params_buffer, first_instance, instance_count, 4)
+    }
+
+    /// One triangle strip of `vertex_count` vertices for each instance.
+    fn draw_strips(
+        &self,
+        device_context: &ID3D11DeviceContext,
+        batch_params_buffer: &ID3D11Buffer,
+        first_instance: u32,
+        instance_count: u32,
+        vertex_count: u32,
+    ) -> Result<()> {
         anyhow::ensure!(
             first_instance as usize + instance_count as usize <= self.buffer_size,
             "DirectX instance range exceeds the {} buffer",
@@ -1228,7 +1289,7 @@ impl<T> PipelineState<T> {
             &self.blend_state,
         );
         unsafe {
-            device_context.DrawInstanced(4, instance_count, 0, 0);
+            device_context.DrawInstanced(vertex_count, instance_count, 0, 0);
         }
         Ok(())
     }
