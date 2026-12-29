@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 04:48 UTC)
+# design: current state (2026-12-29 05:35 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -8,12 +8,18 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Guard: git ignores *.tmp.*; land.sh refuses a change with a commit that adds a *.tmp.* file or a new file at the repo's root unless named in LAND_NEW_FILES.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
 
-## 2. NO-TINY-ICON-BUTTONS and even sizes: QUEUED as 1f73cfa9 (branch agent/design-icons3, worktree design-even)
-- The lead accepted the pictures (04:38 UTC); it is for 0.4.122. No more commits on that branch. If the queue's check is red because of it: fix that first.
+## 2. NO-TINY-ICON-BUTTONS and even sizes: FIRST, before anything else (branch agent/design-icons3, worktree design-even, head 7fb7d0922c)
+- 1f73cfa9 was red in the queue: ruler.rs `measure_switches` took a hovered switch's own lit row for a field (Configuration visibility conditions).
+  The test was wrong, the dialog is in line. Fixed in 7fb7d0922c (`lit_row`), rebased on main of 05:33.
+- Running (all from spark ~/agents/design-next/src = this branch): vis1.sh (the one test), uiall.sh (every UI crate, ~/tmp/design/uiall.log),
+  then mut.sh (two switches moved 6 px on purpose, in Visibility conditions and Drawing properties: the test MUST fail and name both, away and hovered).
+  Clippy: cl7.tmp.sh on ymini2.
+- All good: rebase on main, `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-even, send the lead the sha, the counts
+  and the result of the two moved switches. 0.4.122 if in time, else 0.4.123. Then restack names, mass, small, help onto it.
 - When landed: tell look (also the rows of the analysis panels), tick NEW-LOOK-REPAIR-MENU-LIT (pictures one/nib24b: opens unlit, light and dark).
 
 ## 3. The 0.4.123 stack. Queue NOTHING of it until the lead says the 0.4.122 cut is made. Then one branch after the other, in this order:
-- agent/design-names (worktree design-even, on 1f73cfa9): SWITCH-NAMES-CUT. A long switch name takes a second line (toggle.rs `name_lines`, `switch_row`);
+- agent/design-names (not checked out, still on the old 1f73cfa9): SWITCH-NAMES-CUT. A long switch name takes a second line (toggle.rs `name_lines`, `switch_row`);
   Tables' "2 Characters" fits; Indicator arrowhead has the other rows' gap.
 - agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END, PS-MEASURE-CUTS-STRIP.
 - agent/design-small, then agent/design-help (worktree design-next, the top): the default tolerances' search; every "?" opens our own guide, Labs is gone.
