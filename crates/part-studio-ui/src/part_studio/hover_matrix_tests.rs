@@ -5866,6 +5866,11 @@ fn clip_is_whole(cx: &mut TestAppContext, m: &Matrix, clip: &Clip, own: &[(&'sta
     for ((name, now), (_, was)) in clip.own(&data).iter().zip(own) {
         assert!(now.iter().zip(was).all(|(a, b)| (a - b).abs() < 1e-7), "{when}: the {name}'s label keeps {was:?} in its dimension: {now:?}");
     }
+    let texts = |s: &noshape_sketch::Sketch| s.constraints().filter(|c| !c.driving).map(|c| c.kind.value().map(|v| (v * 1e9).round())).collect::<Vec<_>>();
+    let mut measured = data.sketch.clone();
+    measured.update_driven_dimensions();
+    assert_eq!(texts(&data.sketch), texts(&measured), "{when}: the driven dimensions say what they measure");
+    assert!(!texts(&measured).is_empty());
     let c = shown.point(clip.centre).unwrap();
     let far = cx.update(|cx| {
         let v = m.view.read(cx);
