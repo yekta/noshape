@@ -374,6 +374,12 @@ impl TangentLinks {
         })
     }
 
+    /// Whether every one of `edges` that isn't smooth, and one at least, turns by less than 0.1 degrees.
+    fn as_good_as_smooth(&self, edges: &[usize]) -> bool {
+        let mut turned = edges.iter().filter(|&&e| self.convexity(e) != 0).peekable();
+        turned.peek().is_some() && turned.all(|&e| self.turn(e).is_some_and(|t| t < 0.1f64.to_radians()))
+    }
+
     fn share_a_face(&self, a: usize, b: usize) -> bool {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
     }
@@ -1538,6 +1544,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail. Along a spline only once OCCT's
         // round is made: its two splines took 1 s more to fail, a circle beside its lofts 0.3 s.)
         let links = TangentLinks::new(&body.shape).filter(|_| !width && chain.len() <= super::blend_section::MANY_LOFTS);
+        // (As good as smooth to live at 0.05 degrees, rounded from 0.3 on: before a way of building it that would.)
+        if links.as_ref().is_some_and(|l| l.as_good_as_smooth(&chain)) {
+            return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
+        }
         let runs_on = links.as_ref().is_some_and(|l| l.ends_at_slight_corner(&chain, radius));
         let along_spline = runs_on && links.is_some_and(|l| !chain.iter().all(|&e| l.line_or_circle(e) && l.edge_faces[e].iter().all(|&f| super::blend_section::plain_face(&l.faces[f as usize]))));
         if runs_on && !along_spline && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
@@ -1808,10 +1818,6 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             if let Some(rest) = shallow_first(ev, bi, &edges, &turned, &unpropagated(radius))? {
                 work.push((bi, rest, false));
                 continue;
-            }
-            // (Nothing else picked and nothing rounded: as good as smooth, live's words at 0.05 degrees.)
-            if others.is_empty() {
-                return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
             }
             // (A round of a turn this small lies within the kernel's own precision of the edge it takes off. Not where the
             // others' rounds don't meet at it: 0.05 mm3 off at 1 degree and 1 mm, with an Ok.)
