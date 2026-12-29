@@ -152,6 +152,8 @@ wgpu-hal = { path = "vendor/wgpu-hal" }
 # unless `gpui::set_pen_as_mouse` (src/events.rs `pen_touch`).
 # NOSHAPE PATCH (agent psui): mouse button events note their NSEvent
 # timestamps (`gpui::note_mouse_button_time`, src/events.rs).
+# NOSHAPE PATCH (agent psui): the app is asked before the system ends it
+# (`on_should_terminate`, `terminate_now`, src/platform.rs).
 gpui-pre-macos = { path = "vendor/gpui-pre-macos" }
 # NOSHAPE PATCH (agent nav): gpui core routes raw multi-touch to elements:
 # `TouchEvent` is a mouse event for `Window::on_mouse_event`, and a listener

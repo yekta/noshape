@@ -41,6 +41,22 @@ pub fn quit(cx: &mut App) {
     when_stored(cx, |cx| cx.quit());
 }
 
+/// Whether the app may end at once. If not, `then` runs once it may, as in [`when_stored`].
+pub fn may_end(cx: &mut App, then: impl FnOnce(&mut App) + 'static) -> bool {
+    if !is_coming(cx) {
+        return true;
+    }
+    when_stored(cx, then);
+    false
+}
+
+/// The Dock's Quit, logging out and shutting down end the app on a Mac without its own Quit: they wait as it does.
+#[cfg(target_os = "macos")]
+pub fn answer_the_system(cx: &App) {
+    let cx = cx.to_async();
+    gpui_macos::on_should_terminate(move || cx.update(|cx| may_end(cx, |_| gpui_macos::terminate_now())));
+}
+
 /// Runs `then` (it ends the app) at once, or when no change is on its way any more, at the latest after [`LIMIT`].
 /// Asked again meanwhile, the newer `then` runs.
 pub fn when_stored(cx: &mut App, then: impl FnOnce(&mut App) + 'static) {

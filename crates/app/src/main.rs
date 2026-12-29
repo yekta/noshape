@@ -569,6 +569,8 @@ fn main() {
         units_prefs::apply();
         cx.set_global(gpu::GpuGlobal(gpu.clone()));
         cx.on_action(|_: &actions::Quit, cx| quit::quit(cx));
+        #[cfg(target_os = "macos")]
+        quit::answer_the_system(cx);
         noshape_render::perf::milestone("preferences and keys set");
 
         files::init(cx);
