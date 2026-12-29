@@ -3763,3 +3763,42 @@ fn an_offset_stopped_at_its_bound_only_refuses() {
     }
     assert!((10..40).contains(&stopped), "{stopped} of 40 stopped");
 }
+
+/// A tube on a floor (28 mm across, its bore 20 mm), `holes` holes of `r` mm round it, their edges on the cylinder of `at` mm rounded.
+fn tube_with_rounded_windows(holes: usize, first: f64, r: f64, at: f64, rounding: f64) -> Shape {
+    let mm = 1e-3;
+    let mut s = cut(&cyl_z(0.0, 0.0, 0.0, 14.0 * mm, 40.0 * mm), &cyl_z(0.0, 0.0, 4.0 * mm, 10.0 * mm, 40.0 * mm)).unwrap().shape;
+    for i in 0..holes {
+        let a = first.to_radians() + std::f64::consts::TAU * i as f64 / holes as f64;
+        let way = DVec3::new(a.cos(), a.sin(), 0.0);
+        let hole = make_cylinder(&Plane::from_normal(DVec3::new(0.0, 0.0, 20.0 * mm), way), r * mm, 40.0 * mm, std::f64::consts::TAU).unwrap();
+        s = cut(&s, &hole).unwrap().shape;
+    }
+    let rims = edges_where(&s, |e| e.closed && (e.start.truncate().length() - at * mm).abs() < 0.01 * mm && (e.start.z - 20.0 * mm).abs() < 1.01 * r * mm);
+    assert_eq!(rims.len(), holes);
+    fillet(&s, &rims, rounding * mm).unwrap().shape
+}
+
+/// A tube with rounded windows shelled from its top (once "shell failed" at every rounding: a window's ring goes round its
+/// rounding but not round the wall, and it is saddle-shaped). Less than the wall, as much as it and more, and in the bore; by
+/// the sheets and by the slabs the same.
+#[test]
+fn a_tube_with_rounded_windows_is_hollow() {
+    set_working_scale(1000.0).unwrap();
+    let cases = [
+        (4, 0.0, 5.0, 14.0, 0.5, 6317.105),
+        (1, 90.0, 5.0, 14.0, 1.5, 6565.138),
+        (2, 90.0, 5.0, 14.0, 1.5, 6451.250),
+        (4, 0.0, 5.0, 14.0, 1.0, 6278.982),
+        (4, 0.0, 5.0, 14.0, 2.0, 6163.394),
+        (4, 0.0, 4.0, 10.0, 1.5, 6496.823),
+    ];
+    for (holes, first, r, at, rounding, want) in cases {
+        let s = tube_with_rounded_windows(holes, first, r, at, rounding);
+        let top = faces_where(&s, |p| p.z > 39.999e-3);
+        assert_eq!(top.len(), 1);
+        let r = shell_solid(&s, &top, 1e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let v = vol(&r) * 1e9;
+        assert!((v - want).abs() < 0.1, "{holes} windows, {rounding} mm at {at}: {v} for {want} by {}", last_shell_path());
+    }
+}

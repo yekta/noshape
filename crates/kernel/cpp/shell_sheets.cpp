@@ -138,11 +138,79 @@ struct Sheet
   bool                      rim   = false; // where a wall ends beside a removed face it runs into smoothly
 };
 
-// OCCT's own, which offsets a cone in a left-handed frame (a mirrored part's) to the wrong side.
+// The most a B-spline surface's normal turns over one of its knots where it is only C0.
+double knots_bend(const Geom_BSplineSurface& s)
+{
+  double most = 0;
+  for (int w = 0; w < 2; ++w)
+  {
+    const int first = (w == 0 ? s.FirstUKnotIndex() : s.FirstVKnotIndex()) + 1, last = (w == 0 ? s.LastUKnotIndex() : s.LastVKnotIndex()) - 1;
+    const int over  = w == 0 ? s.FirstVKnotIndex() : s.FirstUKnotIndex(), end = w == 0 ? s.LastVKnotIndex() : s.LastUKnotIndex();
+    for (int k = first; k <= last; ++k)
+    {
+      if ((w == 0 ? s.UMultiplicity(k) : s.VMultiplicity(k)) < (w == 0 ? s.UDegree() : s.VDegree()))
+        continue;
+      const double at = w == 0 ? s.UKnot(k) : s.VKnot(k);
+      for (int j = over; j < end; ++j)
+      {
+        const double o = w == 0 ? 0.5 * (s.VKnot(j) + s.VKnot(j + 1)) : 0.5 * (s.UKnot(j) + s.UKnot(j + 1));
+        gp_Pnt       q;
+        gp_Vec       du, dv, n[2];
+        for (int side = 0; side < 2; ++side)
+        {
+          if (w == 0)
+            s.LocalD1(at, o, k - 1 + side, k + side, j, j + 1, q, du, dv);
+          else
+            s.LocalD1(o, at, j, j + 1, k - 1 + side, k + side, q, du, dv);
+          n[side] = du.Crossed(dv);
+        }
+        if (n[0].Magnitude() > 1e-14 && n[1].Magnitude() > 1e-14)
+          most = std::max(most, n[0].Angle(n[1]));
+      }
+    }
+  }
+  return most;
+}
+
+// OCCT's own, which offsets a cone in a left-handed frame (a mirrored part's) to the wrong side, and throws at a B-spline
+// surface's C0 knots that bend by any 1e-12: none only where the offset would part there.
 occ::handle<Geom_Surface> offset_of(const occ::handle<Geom_Surface>& on, const double by, BRepOffset_Status& st)
 {
   const auto cone = occ::down_cast<Geom_ConicalSurface>(on);
-  return BRepOffset::Surface(on, !cone.IsNull() && !cone->Position().Direct() ? -by : by, st);
+  const auto free = occ::down_cast<Geom_BSplineSurface>(on);
+  const bool kinks = !free.IsNull() && free->Continuity() == GeomAbs_C0;
+  st               = BRepOffset_Unknown;
+  if (kinks && knots_bend(*free) * std::abs(by) > Precision::Confusion())
+    return {};
+  try
+  {
+    return BRepOffset::Surface(on, !cone.IsNull() && !cone->Position().Direct() ? -by : by, st, kinks);
+  }
+  catch (const Standard_Failure&)
+  {
+    return {};
+  }
+}
+
+// An edge that a face has twice. (Where two faces lie on one closed surface, an edge between them can be that surface's seam.)
+bool seam_in(const TopoDS_Edge& e, const TopoDS_Face& f)
+{
+  if (!BRep_Tool::IsClosed(e, f))
+    return false;
+  int n = 0;
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    n += x.Current().IsSame(e) ? 1 : 0;
+  return n != 1;
+}
+
+// An edge's curve on a face: on such a seam the face's own of the two.
+occ::handle<Geom2d_Curve> curve_in(const TopoDS_Edge& e, const TopoDS_Face& f, double& a, double& b)
+{
+  if (BRep_Tool::IsClosed(e, f) && !seam_in(e, f))
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+      if (x.Current().IsSame(e))
+        return BRep_Tool::CurveOnSurface(TopoDS::Edge(x.Current()), f, a, b);
+  return BRep_Tool::CurveOnSurface(e, f, a, b);
 }
 
 // A sheet on a surface closed round on itself where another sheet's edge lies too, on a copy of its own: the fuse takes
@@ -264,7 +332,7 @@ bool past_its_neighbour(const TopoDS_Edge& e, const TopoDS_Face& f, double at, c
     return false;
   const TopoDS_Face &a = TopoDS::Face(beside.faces->FindFromKey(e).First()), &b = TopoDS::Face(beside.faces->FindFromKey(e).Last()), &g = a.IsSame(f) ? b : a;
   double                          s0, s1;
-  const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, g, s0, s1);
+  const occ::handle<Geom2d_Curve> c = curve_in(e, g, s0, s1);
   if (c.IsNull() || turn_at(e, f, g, (at - s0) / (s1 - s0)) > -1e-2)
     return false;
   gp_Pnt         p;
@@ -294,7 +362,7 @@ bool on_its_side(const BRepExtrema_DistShapeShape& d, const TopoDS_Face& f, cons
         break;
       case BRepExtrema_IsOnEdge: {
         double                          a, b;
-        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(d.SupportOnShape2(i)), f, a, b);
+        const occ::handle<Geom2d_Curve> c = curve_in(TopoDS::Edge(d.SupportOnShape2(i)), f, a, b);
         if (c.IsNull())
           return true;
         d.ParOnEdgeS2(i, u);
@@ -378,6 +446,13 @@ struct Kept
     return q;
   }
   double first = 0; // (its own start)
+  // (Where the two halves of the sheet of one closed one way part.)
+  double parted = 1e300;
+  double middle() const
+  {
+    const int c = closed[0] ? 0 : 1;
+    return parted < 1e299 ? parted : 0.5 * (own[2 * c] + own[2 * c + 1]);
+  }
 };
 
 // The greatest length a parameter of U goes at one end, over V from v0 to v1.
@@ -424,6 +499,55 @@ occ::handle<Geom_Curve> longer_curve(const occ::handle<Geom_SweptSurface>& s, Le
   return on;
 }
 
+// Whether a surface's part shrinks to a curve when offset: a rounding whose radius is the wall's thickness.
+bool offset_is_a_curve(const occ::handle<Geom_Surface>& g, double d, const double own[4])
+{
+  constexpr int    N      = 8;
+  constexpr double NARROW = 5e-6;
+  const double     long_u = own[1] - own[0], long_v = own[3] - own[2];
+  const auto       off    = [&](double u, double v, gp_Pnt& p) {
+    gp_Vec du, dv;
+    g->D1(u, v, p, du, dv);
+    const gp_Vec n = du.Crossed(dv);
+    if (n.Magnitude() == 0 || n.Magnitude() < 1e-12 * std::max(du.SquareMagnitude(), dv.SquareMagnitude()))
+      return false;
+    p.Translate(n * (d / n.Magnitude()));
+    return true;
+  };
+  const auto at = [&](int w, double along, double across, gp_Pnt& p) {
+    return off(own[0] + long_u * (w == 0 ? across : along), own[2] + long_v * (w == 0 ? along : across), p);
+  };
+  for (int w = 0; w < 2; ++w) // (across the way `w`; its sections may slide a little along the curve)
+  {
+    bool   thin = true;
+    gp_Pnt first, half, p, q;
+    if (!at(w, 0, 0, first) || !at(w, 0.5, 0, half))
+      return false;
+    for (int j = 0; j <= N && thin; ++j)
+    {
+      const double s = double(j) / N;
+      if (!at(w, std::max(0.0, s - 1e-4), 0, p) || !at(w, std::min(1.0, s + 1e-4), 0, q))
+        return false;
+      const gp_Vec t(p, q);
+      if (t.Magnitude() < 1e-9)
+        return false;
+      gp_Pnt on;
+      if (!at(w, s, 0, on))
+        return false;
+      for (int i = 1; i <= N && thin; ++i)
+      {
+        if (!at(w, s, double(i) / N, p))
+          return false;
+        const gp_Vec to(on, p);
+        thin = to.Magnitude() < 20 * NARROW && to.Crossed(t).Magnitude() <= NARROW * t.Magnitude();
+      }
+    }
+    if (thin && first.Distance(half) > 100 * NARROW)
+      return true;
+  }
+  return false;
+}
+
 // A surface of revolution whose free-form meridian runs on straight by `run` past both its ends (not to its axis), or an
 // extrusion whose free-form curve does (as live's); null where it doesn't.
 occ::handle<Geom_Surface> longer_sweep(const occ::handle<Geom_SweptSurface>& s, double run)
@@ -460,10 +584,10 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
   for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
   {
     const TopoDS_Edge& e = TopoDS::Edge(x.Current());
-    if (!BRep_Tool::IsClosed(e, f))
+    if (!seam_in(e, f))
       continue;
     double                          a, b;
-    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+    const occ::handle<Geom2d_Curve> c = curve_in(e, f, a, b);
     k.closed[std::abs(c->Value(a).X() - c->Value(b).X()) < std::abs(c->Value(a).Y() - c->Value(b).Y()) ? 0 : 1] = true;
   }
   if (auto bs = occ::down_cast<Geom_BSplineSurface>(g); !bs.IsNull())
@@ -535,6 +659,8 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
     return k.gone = k.dead = true;
   if (k.off.IsNull() || st == BRepOffset_Degenerated)
     return why = "a face's offset degenerate", false;
+  if (!occ::down_cast<Geom_BSplineSurface>(g).IsNull() && offset_is_a_curve(g, d, k.own))
+    return k.gone = k.dead = true;
   return true;
 }
 
@@ -661,7 +787,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
   for (int k = 0; k < 2; ++k)
   {
     double a, b;
-    from[k] = BRep_Tool::CurveOnSurface(e, K[k]->face, a, b);
+    from[k] = curve_in(e, K[k]->face, a, b);
     if (from[k].IsNull() || c.IsNull())
       return why = "a smooth edge without its curves", false;
   }
@@ -816,7 +942,26 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       std::fprintf(stderr, "sheets:   nearest at s %.6f of %.6f..%.6f: gap %.2e at %.3f %.3f %.3f\n", s, w.s0, w.s1, x.gap, x.p.X() * 1e3, x.p.Y() * 1e3, x.p.Z() * 1e3);
     return false;
   };
-  return fitted(w, K, at, 2e-8, why);
+  if (fitted(w, K, at, 2e-8, why))
+    return true;
+  // (Offsets that touch along the edge without ending on it cross to either side of it in turns: then its own line.)
+  auto own_line = [&](double s, Pt& x) {
+    const double at_edge = ring && s > end ? s - whole : s;
+    gp_Pnt       P[2];
+    x.s = s;
+    for (int k = 0; k < 2; ++k)
+      x.uv[k] = K[k]->on(from[k]->Value(at_edge)), P[k] = K[k]->off->Value(x.uv[k].X(), x.uv[k].Y());
+    x.p   = gp_Pnt(0.5 * (P[0].XYZ() + P[1].XYZ()));
+    x.gap = P[0].Distance(P[1]);
+    return x.gap < 1e-6;
+  };
+  w.gap = 0;
+  std::string own_why;
+  if (why == SPENT || !fitted(w, K, own_line, 2e-8, own_why))
+    return false;
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "sheets:   along the edge itself, gap %.2e\n", w.gap);
+  return true;
 }
 
 // The line two folding faces' offsets meet on, from one common vertex of their sheets to the other: followed by the
@@ -890,15 +1035,17 @@ bool corner_of(const Kept& A, const Kept& B, const TopoDS_Face sheets[2], const 
   return fitted(w, K, at, 2e-7, why);
 }
 
-// A weld going round both its faces, in parts from side line to side line of either.
+// A weld in parts from side line to side line of the faces it goes round (of one that doesn't close: a loop on it).
 bool cut_weld(Weld& w, const Kept& A, const Kept& B)
 {
   const Kept* K[2] = {&A, &B};
   w.cuts           = {w.s0, w.s1};
   for (int k = 0; k < 2; ++k)
   {
+    if (!K[k]->closed[0] && !K[k]->closed[1])
+      continue;
     const int    c   = K[k]->closed[0] ? 0 : 1;
-    const double mid = 0.5 * (K[k]->own[2 * c] + K[k]->own[2 * c + 1]);
+    const double mid = K[k]->middle();
     double       lo = w.s0, hi = w.s1;
     auto         f = [&](double s) { return w.pc[k]->Value(s).Coord(c + 1) - mid; };
     if (f(lo) * f(hi) >= 0)
@@ -909,12 +1056,21 @@ bool cut_weld(Weld& w, const Kept& A, const Kept& B)
     w.cuts.push_back(0.5 * (lo + hi));
   }
   std::sort(w.cuts.begin(), w.cuts.end());
-  w.cuts.erase(std::unique(w.cuts.begin(), w.cuts.end(), [&](double a, double b) { return b - a < 1e-6 * (w.s1 - w.s0); }), w.cuts.end());
+  double merged = 0;
+  w.cuts.erase(std::unique(w.cuts.begin(), w.cuts.end(), [&](double a, double b) {
+    if (b - a >= 1e-2 * (w.s1 - w.s0))
+      return false;
+    const double apart = w.c3->Value(a).Distance(w.c3->Value(b));
+    if (b - a >= 1e-6 * (w.s1 - w.s0) && apart >= 5e-7)
+      return false;
+    merged = std::max(merged, apart);
+    return true;
+  }), w.cuts.end());
   BRep_Builder bld;
   for (size_t i = 0; i < w.cuts.size(); ++i)
   {
     TopoDS_Vertex v;
-    bld.MakeVertex(v, w.c3->Value(w.cuts[i]), 1e-7);
+    bld.MakeVertex(v, w.c3->Value(w.cuts[i]), 1e-7 + merged);
     w.ends.push_back(i + 1 == w.cuts.size() ? w.ends.front() : v);
   }
   for (size_t i = 0; i + 1 < w.cuts.size(); ++i)
@@ -1004,7 +1160,7 @@ occ::handle<Geom2d_Curve> line_in(const occ::handle<Geom_Surface>& s, const std:
 bool halves_of(const Kept& K, const Weld* rim[2], const int side[2], std::vector<Sheet>& out, std::string& why)
 {
   const int    c = K.closed[0] ? 0 : 1, o = 1 - c; // (the closed way, the other)
-  const double lo = K.own[2 * c], hi = K.own[2 * c + 1], mid = 0.5 * (lo + hi), on[3] = {lo, mid, hi};
+  const double lo = K.own[2 * c], hi = K.own[2 * c + 1], mid = K.middle(), on[3] = {lo, mid, hi};
   BRep_Builder bld;
   auto         uv = [&](double along, double across) { return c == 0 ? gp_Pnt2d(along, across) : gp_Pnt2d(across, along); };
   // Each end's vertices on the side lines (lo, mid) and its edges from one to the next, in order along `c`.
@@ -1663,7 +1819,9 @@ bool open_at_fold(Kept& K, std::string& why, bool parts = false, const std::func
 // A face closed one way (`c`) opened at `at` there.
 bool open_at(Kept& K, int c, double at, std::string& why)
 {
-  const double period = K.own[2 * c + 1] - K.own[2 * c];
+  const bool   round  = c == 0 ? K.base->IsUPeriodic() : K.base->IsVPeriodic(); // (it runs on by itself)
+  // (Its own turn: the face's edges can be drawn a hair past it, and a sheet as wide would be that hair.)
+  const double period = !round ? K.own[2 * c + 1] - K.own[2 * c] : c == 0 ? K.base->UPeriod() : K.base->VPeriod();
   while (at >= K.own[2 * c + 1])
     at -= period;
   while (at < K.own[2 * c])
@@ -1673,7 +1831,6 @@ bool open_at(Kept& K, int c, double at, std::string& why)
   if (there)
     at = K.own[2 * c];
   occ::handle<Geom_Surface> g;
-  const bool                round = c == 0 ? K.base->IsUPeriodic() : K.base->IsVPeriodic(); // (it runs on by itself)
   if (round || there)
     g = K.base;
   else if (auto b = occ::down_cast<Geom_BSplineSurface>(K.base); !b.IsNull())
@@ -2063,8 +2220,8 @@ struct Flat
   size_t                          cut; // (past the last: a side)
   std::function<gp_Pnt2d(double)> at;
   double                          a, b, tol = 1e-7;
-  occ::handle<Geom_Curve>         c3;
-  occ::handle<Geom2d_Curve>       c2;
+  occ::handle<Geom_Curve>         c3 = {};
+  occ::handle<Geom2d_Curve>       c2 = {};
   TopoDS_Edge                     one = {}, flat = {};
 };
 
@@ -2309,7 +2466,9 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
     return why = "a closed face folds or ends smoothly", false;
   if (!F.any && cuts.empty())
   {
-    const int nu = K.closed[0] ? 2 : 1, nv = K.closed[1] ? 2 : 1;
+    // (Open on a line all round, its two sides are one place, where the splitter loses its way: in two halves too.)
+    const auto parts = [&](int c) { return K.closed[c] || (K.opened == c && K.box[2 * c + 1] - K.box[2 * c] > K.period * (1 - 1e-6)) ? 2 : 1; };
+    const int  nu = parts(0), nv = parts(1);
     for (int i = 0; i < nu; ++i)
       for (int j = 0; j < nv; ++j)
       {
@@ -2697,7 +2856,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
         {
           double                          a, b;
           const TopoDS_Edge&              e = TopoDS::Edge(es(i));
-          const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, own, a, b);
+          const occ::handle<Geom2d_Curve> c = curve_in(e, own, a, b);
           if (!c.IsNull())
             bld.UpdateEdge(e, occ::down_cast<Geom2d_Curve>(c->Translated(by)), own, BRep_Tool::Tolerance(e));
         }
@@ -2712,7 +2871,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
 gp_Vec outward_at(const TopoDS_Edge& e, const TopoDS_Face& f, double at)
 {
   double a, b;
-  const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+  const occ::handle<Geom2d_Curve> c = curve_in(e, f, a, b);
   const gp_Pnt2d q = c->Value(at);
   gp_Pnt p;
   gp_Vec du, dv;
@@ -2991,7 +3150,7 @@ void without_stray_poles(const TopoDS_Face& f)
         continue;
       }
       double                          a, b;
-      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+      const occ::handle<Geom2d_Curve> c = curve_in(e, f, a, b);
       for (int i = 0; i <= 16 && !c.IsNull(); ++i)
         sides.Add(c->Value(a + (b - a) * i / 16));
     }
@@ -3001,7 +3160,7 @@ void without_stray_poles(const TopoDS_Face& f)
   for (auto& [w, e] : poles)
   {
     double                          a, b;
-    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(e), f, a, b);
+    const occ::handle<Geom2d_Curve> c = curve_in(TopoDS::Edge(e), f, a, b);
     if (c.IsNull() || !sides.IsOut(c->Value(0.5 * (a + b))))
       continue;
     const bool free = w.Free();
@@ -3022,7 +3181,7 @@ double turn_at(const TopoDS_Edge& e, const TopoDS_Face& A, const TopoDS_Face& B,
   for (const TopoDS_Face& f : {A, B})
   {
     double a, b;
-    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+    const occ::handle<Geom2d_Curve> c = curve_in(e, f, a, b);
     if (c.IsNull())
       return 0;
     gp_Pnt2d q;
@@ -3082,7 +3241,7 @@ void end_at_corners(Kept& K, double run, const std::function<TopoDS_Face(const T
     if (!f.IsNull() && outward_edge(e, K.face, f))
       continue;
     double                          a, b;
-    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, K.face, a, b);
+    const occ::handle<Geom2d_Curve> c = curve_in(e, K.face, a, b);
     if (c.IsNull())
       return;
     for (int i = 0; i <= 16; ++i)
@@ -3230,9 +3389,9 @@ void on_their_own(std::vector<Sheet>& sheets, const std::vector<Kept>& kept)
       {
         const TopoDS_Edge               e = TopoDS::Edge(seen(i)), f = TopoDS::Edge(e.Oriented(TopAbs_FORWARD));
         double                          a, b;
-        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, on[k], a, b);
+        const occ::handle<Geom2d_Curve> c = curve_in(e, on[k], a, b);
         if (twice.Contains(e))
-          bld.UpdateEdge(f, BRep_Tool::CurveOnSurface(f, on[k], a, b), BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_REVERSED)), on[k], a, b), g, none, BRep_Tool::Tolerance(e));
+          bld.UpdateEdge(f, curve_in(f, on[k], a, b), curve_in(TopoDS::Edge(e.Oriented(TopAbs_REVERSED)), on[k], a, b), g, none, BRep_Tool::Tolerance(e));
         else
           bld.UpdateEdge(f, c, g, none, BRep_Tool::Tolerance(e));
       }
@@ -3241,20 +3400,22 @@ void on_their_own(std::vector<Sheet>& sheets, const std::vector<Kept>& kept)
   }
 }
 
-// Where a closed edge of an opened face crosses the line it is opened on.
-bool opened_on(const TopoDS_Edge& e, const Kept& K, double& at)
+// Where a closed edge of a face closed one way (`c`) crosses its line at `from` there.
+bool crosses_at(const TopoDS_Edge& e, const Kept& K, int c, double from, double period, double& at)
 {
   double                          s0, s1;
-  const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, K.face, s0, s1);
-  if (pc.IsNull() || K.opened < 0)
+  const occ::handle<Geom2d_Curve> pc = curve_in(e, K.face, s0, s1);
+  if (pc.IsNull())
     return false;
-  auto side = [&](double s) { return std::remainder(pc->Value(s).Coord(K.opened + 1) - K.from, K.period); };
+  auto side = [&](double s) { return std::remainder(pc->Value(s).Coord(c + 1) - from, period); };
   constexpr int N = 96;
   for (int i = 0; i < N; ++i)
   {
     double       a = s0 + (s1 - s0) * i / N, b = s0 + (s1 - s0) * (i + 1) / N;
     const double x = side(a), y = side(b);
-    if (x * y > 0 || std::abs(x - y) > 0.25 * K.period)
+    if (std::min(std::abs(x), std::abs(y)) < 1e-9 * period) // (at the edge's own ends rounding hides it)
+      return at = std::abs(x) <= std::abs(y) ? a : b, true;
+    if (x * y > 0 || std::abs(x - y) > 0.25 * period)
       continue;
     for (int k = 0; k < 60; ++k)
     {
@@ -3265,6 +3426,80 @@ bool opened_on(const TopoDS_Edge& e, const Kept& K, double& at)
     return true;
   }
   return false;
+}
+
+// Where a closed edge of an opened face crosses the line it is opened on.
+bool opened_on(const TopoDS_Edge& e, const Kept& K, double& at)
+{
+  return K.opened >= 0 && crosses_at(e, K, K.opened, K.from, K.period, at);
+}
+
+// Which end of a closed face a ring round it is, by the side of it the face lies on (a ring in a curved face may run far
+// from end to end, so not by where one of its points is): 0 the lower, 1 the upper.
+int end_at(const TopoDS_Edge& e, const Kept& K)
+{
+  const int         c = K.closed[0] ? 0 : 1;
+  const TopoDS_Face f = TopoDS::Face(K.face.Oriented(TopAbs_FORWARD));
+  double            a, b;
+  const occ::handle<Geom2d_Curve> pc = curve_in(e, f, a, b);
+  bool                            up = pc->Value(a).Coord(c + 1) < pc->Value(b).Coord(c + 1);
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    if (x.Current().IsSame(e))
+    {
+      up = up == (x.Current().Orientation() == TopAbs_FORWARD);
+      break;
+    }
+  // (A face lies to the left of its edges.)
+  return up == (c == 0) ? 0 : 1;
+}
+
+// Two closed faces' sheets part into halves half-way round each, on their ring sometimes a hair apart (a blend's
+// parameter isn't quite the cylinder's): the next one is parted where the first is.
+void part_alike(std::vector<Kept>& faces, const TopTools_IndexedDataMapOfShapeListOfShape& ef)
+{
+  const auto        round = [](const Kept& K) { return !K.dead && K.opened < 0 && K.closed[0] != K.closed[1]; };
+  std::vector<bool> done(faces.size(), false);
+  for (size_t first = 0; first < faces.size(); ++first)
+  {
+    std::vector<size_t> next;
+    if (!done[first] && round(faces[first]))
+      done[first] = true, next.push_back(first);
+    while (!next.empty())
+    {
+      const Kept& A = faces[next.back()];
+      next.pop_back();
+      const int ca = A.closed[0] ? 0 : 1;
+      for (TopExp_Explorer x(A.face, TopAbs_EDGE); x.More(); x.Next())
+      {
+        const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+        double             at, s0, s1;
+        if (BRep_Tool::Degenerated(e) || !TopExp::FirstVertex(e).IsSame(TopExp::LastVertex(e)) || ef.FindFromKey(e).Extent() != 2)
+          continue;
+        const TopoDS_Shape& other = ef.FindFromKey(e).First().IsSame(A.face) ? ef.FindFromKey(e).Last() : ef.FindFromKey(e).First();
+        for (size_t k = 0; k < faces.size(); ++k)
+        {
+          Kept& B = faces[k];
+          if (done[k] || !round(B) || !B.face.IsSame(other) || !smooth_somewhere(e, A.face, B.face, 8)
+              || !crosses_at(e, A, ca, A.middle(), A.own[2 * ca + 1] - A.own[2 * ca], at))
+            continue;
+          done[k] = true, next.push_back(k);
+          const gp_Pnt2d             a = curve_in(e, A.face, s0, s1)->Value(at);
+          GeomAPI_ProjectPointOnSurf to(A.off->Value(a.X(), a.Y()), B.base);
+          if (to.NbPoints() == 0)
+            continue;
+          const int c = B.closed[0] ? 0 : 1;
+          double    q[2], m[2];
+          to.LowerDistanceParameters(q[0], q[1]);
+          m[c] = B.middle(), m[1 - c] = q[1 - c];
+          const double apart = B.off->Value(m[0], m[1]).Distance(B.off->Value(q[0], q[1]));
+          if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+            std::fprintf(stderr, "sheets:   two closed faces' halves part %.3g m apart on their ring\n", apart);
+          if (apart < 1e-4 && std::abs(q[c] - m[c]) < 0.1 * (B.own[2 * c + 1] - B.own[2 * c]))
+            B.parted = q[c];
+        }
+      }
+    }
+  }
 }
 
 // A sheet's pieces from the edges the fuse split it by, traced in its parameters as a flat unit square: by a fold or
@@ -3284,7 +3519,7 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
   const TopoDS_Face own  = TopoDS::Face(sheet.Oriented(TopAbs_FORWARD));
   auto              path = [&](const TopoDS_Edge& e, std::vector<gp_Pnt2d>& p, bool back = false) {
     double                    a, b;
-    occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(back ? TopAbs_REVERSED : TopAbs_FORWARD)), own, a, b);
+    occ::handle<Geom2d_Curve> c = curve_in(TopoDS::Edge(e.Oriented(back ? TopAbs_REVERSED : TopAbs_FORWARD)), own, a, b);
     if (c.IsNull())
     {
       double tol;
@@ -3307,7 +3542,7 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
     if (once.Contains(e))
       return true;
     once.Add(e);
-    if (BRep_Tool::Degenerated(e) || BRep_Tool::IsClosed(e, own))
+    if (BRep_Tool::Degenerated(e) || seam_in(e, own))
       return false;
     lines.push_back({e, {}, {-1, -1}});
     return path(e, lines.back().p);
@@ -3325,7 +3560,7 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
     {
       const size_t n = lines.size();
       // (Where the sheet comes back to itself on it: each way its own line.)
-      if (BRep_Tool::IsClosed(TopoDS::Edge(s), own))
+      if (seam_in(TopoDS::Edge(s), own))
       {
         once.Add(s.Oriented(TopAbs_FORWARD));
         std::vector<gp_Pnt2d> p[2];
@@ -3810,7 +4045,7 @@ std::vector<char> cells_by_edges(const TopoDS_Face& f, int nu, int nv)
   for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
   {
     double                          a, b;
-    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(x.Current()), f, a, b);
+    const occ::handle<Geom2d_Curve> c = curve_in(TopoDS::Edge(x.Current()), f, a, b);
     if (c.IsNull())
       return std::vector<char>((size_t)(nu * nv), 1);
     // (Steps under a cell, halved where the curve goes quicker.)
@@ -4056,7 +4291,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     const TopoDS_Face         f;
     const BRepAdaptor_Surface on;
     occ::handle<Geom2d_Curve> pc;
-    Side(const TopoDS_Edge& e, const TopoDS_Face& f_) : f(f_), on(f_, false), pc(BRep_Tool::CurveOnSurface(e, f_, a, b)) {}
+    Side(const TopoDS_Edge& e, const TopoDS_Face& f_) : f(f_), on(f_, false), pc(curve_in(e, f_, a, b)) {}
     bool into(double w, gp_Vec& n) const
     {
       if (pc.IsNull())
@@ -4630,7 +4865,7 @@ TopoDS_Face whole_of(const std::vector<TopoDS_Face>& half, const occ::handle<Geo
       if (e.Orientation() == TopAbs_INTERNAL)
         continue;
       double                          a, b;
-      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, h, a, b);
+      const occ::handle<Geom2d_Curve> pc = curve_in(e, h, a, b);
       if (pc.IsNull())
         return {};
       const size_t i  = (size_t)edges.Add(e);
@@ -4709,11 +4944,11 @@ TopoDS_Face past_its_fold(const std::vector<TopoDS_Face>& offs, const std::vecto
       if (!mine.Contains(e) || e.Orientation() == TopAbs_INTERNAL)
         continue;
       double                          a, b, a2, b2;
-      const occ::handle<Geom2d_Curve> on_a = BRep_Tool::CurveOnSurface(e, f, a, b);
+      const occ::handle<Geom2d_Curve> on_a = curve_in(e, f, a, b);
       occ::handle<Geom2d_Curve>       on_b;
       for (const TopoDS_Face& l : lines)
         if (on_b.IsNull())
-          on_b = BRep_Tool::CurveOnSurface(e, l, a2, b2);
+          on_b = curve_in(e, l, a2, b2);
       if (on_a.IsNull() || on_b.IsNull())
         return why = "no curve on a sheet", TopoDS_Face();
       const double m = 0.5 * (a + b), alike = 1e-5 * (b1 - b0);
@@ -4877,7 +5112,7 @@ TopoDS_Face past_its_fold(const std::vector<TopoDS_Face>& offs, const std::vecto
       if (e.Orientation() == TopAbs_INTERNAL || shared.Contains(e))
         continue;
       double                          a, b;
-      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b);
+      const occ::handle<Geom2d_Curve> pc = curve_in(e, f, a, b);
       if (pc.IsNull())
         return false;
       const bool up = e.Orientation() == TopAbs_FORWARD;
@@ -4990,7 +5225,7 @@ struct Outline
     for (TopExp_Explorer w(f.Oriented(TopAbs_FORWARD), TopAbs_EDGE); w.More(); w.Next())
     {
       double                          a, b;
-      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(w.Current()), f, a, b);
+      const occ::handle<Geom2d_Curve> c = curve_in(TopoDS::Edge(w.Current()), f, a, b);
       if (c.IsNull())
         continue;
       const int n    = c->IsKind(STANDARD_TYPE(Geom2d_Line)) ? 1 : 256;
@@ -5148,7 +5383,7 @@ static void loops_in_turn(const TopoDS_Shape& shape)
         for (const TopoDS_Shape& g : at.FindFromKey(e.Current()))
         {
           TopLoc_Location there;
-          ok = ok && (g.IsSame(f) || BRep_Tool::Surface(TopoDS::Face(g), there) != on || !there.IsEqual(place)) && !BRep_Tool::IsClosed(TopoDS::Edge(e.Current()), f);
+          ok = ok && (g.IsSame(f) || BRep_Tool::Surface(TopoDS::Face(g), there) != on || !there.IsEqual(place)) && !seam_in(TopoDS::Edge(e.Current()), f);
         }
       if (!ok)
         continue;
@@ -5158,7 +5393,7 @@ static void loops_in_turn(const TopoDS_Shape& shape)
       {
         double                          from, to;
         const TopoDS_Edge&              e = TopoDS::Edge(edges(i));
-        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, from, to);
+        const occ::handle<Geom2d_Curve> c = curve_in(e, f, from, to);
         if (c.IsNull())
           continue;
         const occ::handle<Geom2d_Curve> moved = occ::down_cast<Geom2d_Curve>(c->Copy());
@@ -5366,7 +5601,7 @@ static bool opening_sheets(const TopoDS_Shape& solid, const TopoDS_Face& f, doub
     {
       const TopoDS_Edge&              x = TopoDS::Edge(e.Current());
       double                          a, b;
-      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(x, f, a, b);
+      const occ::handle<Geom2d_Curve> c = curve_in(x, f, a, b);
       const int                       i = by.FindIndex(x);
       if (c.IsNull() || i == 0 || by(i).Extent() != 2 || std::abs(c->Value(a).X() - c->Value(b).X()) > 1e-6)
         continue;
@@ -5426,7 +5661,7 @@ static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const
   if (c.GetType() != GeomAbs_Circle)
     return false;
   double                          s0, s1;
-  const occ::handle<Geom2d_Curve> on = BRep_Tool::CurveOnSurface(e, kept, s0, s1);
+  const occ::handle<Geom2d_Curve> on = curve_in(e, kept, s0, s1);
   const BRepAdaptor_Surface       k(kept, false);
   const gp_Ax2                    ax = c.Circle().Position();
   const double                    r  = c.Circle().Radius();
@@ -5486,7 +5721,7 @@ static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const
       er = TopoDS::Edge(x.Current());
   const BRepAdaptor_Surface rs(removed);
   double                    r0, r1;
-  const gp_Pnt2d            q = BRep_Tool::CurveOnSurface(e, removed, r0, r1)->Value(0.5 * (s0 + s1));
+  const gp_Pnt2d            q = curve_in(e, removed, r0, r1)->Value(0.5 * (s0 + s1));
   gp_Pnt                    p;
   gp_Vec                    du, dv, d1;
   rs.D1(q.X(), q.Y(), p, du, dv);
@@ -5582,7 +5817,7 @@ static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
         const TopoDS_Edge   e = TopoDS::Edge(x.Value());
         const TopoDS_Vertex a = TopExp::FirstVertex(e, true), b = TopExp::LastVertex(e, true);
         double              p = 0, q = 0;
-        const auto          c = BRep_Tool::CurveOnSurface(e, f, p, q);
+        const auto          c = curve_in(e, f, p, q);
         if (c.IsNull() || BRep_Tool::Degenerated(e))
           continue;
         const bool back = e.Orientation() == TopAbs_REVERSED;
@@ -5738,7 +5973,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         {
           ++kept_ones;
           double                          s0, s1;
-          const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, K.face, s0, s1);
+          const occ::handle<Geom2d_Curve> c = curve_in(e, K.face, s0, s1);
           for (int j = 0; j <= 16 && regular; ++j)
           {
             const gp_Pnt2d x = K.on(c->Value(s0 + (s1 - s0) * j / 16));
@@ -5774,7 +6009,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         double                          s0, s1;
         const int                       ck = K.closed[0] ? 0 : 1, cb = B.closed[0] ? 0 : 1;
         const double                    pk = K.own[2 * ck + 1] - K.own[2 * ck], pb = B.own[2 * cb + 1] - B.own[2 * cb];
-        const occ::handle<Geom2d_Curve> on = BRep_Tool::CurveOnSurface(e, K.face, s0, s1), to = BRep_Tool::CurveOnSurface(e, B.face, s0, s1);
+        const occ::handle<Geom2d_Curve> on = curve_in(e, K.face, s0, s1), to = curve_in(e, B.face, s0, s1);
         const auto                      was = clear;
         clear                               = [=](double x) {
           double near_by = was ? was(x) : 1e300, off = 1e300, at = 0;
@@ -5822,7 +6057,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         continue;
       double                          s0, s1;
       const int                       c = B.closed[0] ? 0 : 1;
-      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, B.face, s0, s1);
+      const occ::handle<Geom2d_Curve> pc = curve_in(e, B.face, s0, s1);
       if (!open_at(B, c, pc->Value(at).Coord(c + 1), why))
         return broke_at({&B});
       more = true;
@@ -5838,18 +6073,25 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         // (One that ends smoothly along a part of its way opens where that is furthest off.)
         const int           c      = K.closed[0] ? 0 : 1;
         const double        period = K.own[2 * c + 1] - K.own[2 * c];
+        // (To a face whose offset bounds nothing no sheet runs on.)
+        const auto gone_in = [&](const TopoDS_Shape& f) {
+          return std::any_of(faces_kept.begin(), faces_kept.end(), [&](const Kept& X) { return X.dead && X.face.IsSame(f); });
+        };
         std::vector<double>              at;
         std::vector<std::vector<double>> ways; // (each smooth edge's, not taken back into the turn)
         for (int i = 1; i <= ef.Extent(); ++i)
         {
           const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
-          if (ef.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(e) || TopExp::FirstVertex(e).IsSame(TopExp::LastVertex(e)))
+          if (ef.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(e))
             continue;
           const TopoDS_Shape &a = ef.FindFromIndex(i).First(), &b = ef.FindFromIndex(i).Last();
-          if (a.IsSame(b) || (!a.IsSame(K.face) && !b.IsSame(K.face)) || !smooth_somewhere(e, TopoDS::Face(a), TopoDS::Face(b), 8))
+          if (a.IsSame(b) || (!a.IsSame(K.face) && !b.IsSame(K.face)) || gone_in(a) || gone_in(b) || !smooth_somewhere(e, TopoDS::Face(a), TopoDS::Face(b), 8))
             continue;
           double                          s0, s1;
-          const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, K.face, s0, s1);
+          const occ::handle<Geom2d_Curve> pc = curve_in(e, K.face, s0, s1);
+          // (Of a ring only one round a window in it.)
+          if (TopExp::FirstVertex(e).IsSame(TopExp::LastVertex(e)) && (pc.IsNull() || std::abs(pc->Value(s1).Coord(c + 1) - pc->Value(s0).Coord(c + 1)) > 0.5 * period))
+            continue;
           ways.emplace_back();
           for (int j = 0; j <= 64 && !pc.IsNull(); ++j)
           {
@@ -5884,11 +6126,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           if (clear != ends.end())
             mid = *clear;
         }
+        if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+          std::fprintf(stderr, "sheets:   opened off its smooth edges at %.4f, gap %.4f\n", mid, gap);
         if (!open_at(K, c, mid, why))
           return broke_at({&K});
         more = K.opened >= 0;
       }
   }
+  part_alike(faces_kept, ef);
   for (Kept& K : faces_kept)
   {
     Folds F;
@@ -5946,7 +6191,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (!B.face.IsSame(two.First()) && !B.face.IsSame(two.Last()))
           continue;
         double         s0, s1;
-        const auto     a = BRep_Tool::CurveOnSurface(e, A.face, s0, s1), b = BRep_Tool::CurveOnSurface(e, B.face, s0, s1);
+        const auto     a = curve_in(e, A.face, s0, s1), b = curve_in(e, B.face, s0, s1);
         const gp_Vec2d da(a->Value(s0), a->Value(s1)), db(b->Value(s0), b->Value(s1));
         const int      c = std::abs(da.X()) > std::abs(da.Y()) ? 0 : 1, w = std::abs(db.X()) > std::abs(db.Y()) ? 0 : 1;
         if (std::abs(da.Coord(2 - c)) > 1e-6 * std::abs(da.Coord(c + 1)) || std::abs(db.Coord(2 - w)) > 1e-6 * std::abs(db.Coord(w + 1)))
@@ -6021,7 +6266,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (at[k] >= 0)
         {
           const Kept&                     K = faces_kept[(size_t)at[k]];
-          const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, K.face, s0, s1);
+          const occ::handle<Geom2d_Curve> c = curve_in(e, K.face, s0, s1);
           for (int j = 0; j <= 16 && regular; ++j)
           {
             const gp_Pnt2d x = K.on(c->Value(s0 + (s1 - s0) * j / 16));
@@ -6036,7 +6281,15 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         // (Each at its own points off the edge: apart by what the faces' normals differ there.)
         std::function<gp_Pnt2d(double)> c[2];
         for (int k = 0; k < 2; ++k)
-          c[k] = run_on(BRep_Tool::CurveOnSurface(e, faces_kept[(size_t)at[k]].face, s0, s1), s0, s1);
+        {
+          const Kept&                     K = faces_kept[(size_t)at[k]];
+          const occ::handle<Geom2d_Curve> l = curve_in(e, K.face, s0, s1);
+          const gp_Pnt2d                  m = l->Value(0.5 * (s0 + s1));
+          c[k]                              = run_on(l, s0, s1);
+          // (Where its face is opened past it, a turn on.)
+          if (const gp_Vec2d turn(m, K.on(m)); turn.Magnitude() > 0)
+            c[k] = [l = c[k], turn](double s) { return l(s).Translated(turn); };
+        }
         const BRepAdaptor_Curve edge(e);
         double                  gap = 0;
         for (int j = 0; j <= 64; ++j)
@@ -6129,7 +6382,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       // (By the opening: a wall from the edge, as deep as the shell's.)
       const size_t                    k = (size_t)(at[0] >= 0 ? at[0] : at[1]);
       const Kept&                     K = faces_kept[k];
-      const auto                      c = run_on(BRep_Tool::CurveOnSurface(e, K.face, s0, s1), s0, s1);
+      const auto                      c = run_on(curve_in(e, K.face, s0, s1), s0, s1);
       cuts[k].push_back({c, s0 - more, s1 + more});
       if (Cut2d line{{}, s0 - more, s1 + more}; !K.folds && space_around_walls(faces_kept, removed, t) && back_behind(K, c, s0, s1, TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First()), t, line))
       {
@@ -6167,7 +6420,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         gp_Vec            du, dv, eu, ev, d1;
         BRepAdaptor_Surface rs(R);
         double              r0, r1;
-        const gp_Pnt2d      ra = BRep_Tool::CurveOnSurface(e, R, r0, r1)->Value(0.5 * (s0 + s1));
+        const gp_Pnt2d      ra = curve_in(e, R, r0, r1)->Value(0.5 * (s0 + s1));
         rs.D1(ra.X(), ra.Y(), y, eu, ev);
         gp_Vec n = eu.Crossed(ev);
         if (n.Magnitude() < 1e-20)
@@ -6200,11 +6453,17 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (at[0] < 0 || at[1] < 0 || !smooth_somewhere(e, faces_kept[(size_t)at[0]].face, faces_kept[(size_t)at[1]].face, 8))
       continue;
     const Kept &A = faces_kept[(size_t)at[0]], &B = faces_kept[(size_t)at[1]];
+    auto        rim_of = [&](Weld& w, int k) {
+      const Kept&  K = k == 0 ? A : B;
+      const int    r = end_at(e, K);
+      rims[(size_t)at[k]][(size_t)r]     = &w;
+      rim_side[(size_t)at[k]][(size_t)r] = k;
+    };
     if (A.opened >= 0 || B.opened >= 0)
     {
       // Where either folds, each stretch between folds ends on its own.
       double                    s0, s1;
-      occ::handle<Geom2d_Curve> pc[2] = {BRep_Tool::CurveOnSurface(e, A.face, s0, s1), BRep_Tool::CurveOnSurface(e, B.face, s0, s1)};
+      occ::handle<Geom2d_Curve> pc[2] = {curve_in(e, A.face, s0, s1), curve_in(e, B.face, s0, s1)};
       const double              whole = s1 - s0;
       auto                      regular = [&](double s) {
         s = s > s1 ? s - whole : s;
@@ -6220,6 +6479,23 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       for (const Kept* K : {&A, &B})
         if (double x; opened_on(e, *K, x))
           breaks.push_back(x);
+      if (dbg)
+        std::fprintf(stderr, "sheets:   ring of faces %d %d: opened %d %d, closed %d%d %d%d, first %d, %zu breaks %.5f %.5f of %.5f..%.5f\n", at[0], at[1], A.opened, B.opened, (int)A.closed[0], (int)A.closed[1], (int)B.closed[0], (int)B.closed[1], first,
+                     breaks.size(), breaks.empty() ? 0.0 : breaks.front(), breaks.empty() ? 0.0 : breaks.back(), s0, s1);
+      // (Round one of them and off the other's line: the one's end, a loop in the other's sheet.)
+      if (const int k = A.closed[0] != A.closed[1] ? 0 : 1, o = 1 - k; first == N && breaks.empty() && (k == 0 ? A : B).closed[0] != (k == 0 ? A : B).closed[1] && !(k == 0 ? B : A).closed[0] && !(k == 0 ? B : A).closed[1])
+      {
+        welds.emplace_back();
+        Weld& w = welds.back();
+        if (!weld_of(e, A, B, w, why))
+          return broke_at({&A, &B});
+        if (!cut_weld(w, A, B))
+          return why = "a smooth ring not round its faces", broke_at({&A, &B});
+        rim_of(w, k);
+        for (size_t j = 0; j < w.parts.size(); ++j)
+          cuts[(size_t)at[o]].push_back({run_on(w.pc[o], w.cuts[j], w.cuts[j + 1]), w.cuts[j], w.cuts[j + 1], 1.5 * w.gap + 2e-7, w.parts[j], w.pc[o], w.cuts[j], w.cuts[j + 1], {false, false}});
+        continue;
+      }
       if (first == N && (breaks.empty() || std::abs(breaks.front() - breaks.back()) > 1e-6 * whole))
         return why = "a closed face folds off its smooth end", broke_at({&A, &B});
       auto edge_of = [&](double in, double out) {
@@ -6300,14 +6576,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (!cut_weld(w, A, B))
       return why = "a smooth ring not round its faces", broke_at({&A, &B});
     for (int k = 0; k < 2; ++k)
-    {
-      const Kept&  K = k == 0 ? A : B;
-      const int    o = K.closed[0] ? 1 : 0;
-      const double v = w.pc[k]->Value(0.5 * (w.s0 + w.s1)).Coord(o + 1);
-      const int    r = v < 0.5 * (K.own[2 * o] + K.own[2 * o + 1]) ? 0 : 1;
-      rims[(size_t)at[k]][(size_t)r]     = &w;
-      rim_side[(size_t)at[k]][(size_t)r] = k;
-    }
+      rim_of(w, k);
   }
   // (One not ended past its end no longer bounds the sheet: the next one from its other end does, run on there.)
   for (std::vector<Cut2d>& of : cuts)
@@ -6388,7 +6657,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       if (e.Orientation() != TopAbs_FORWARD && e.Orientation() != TopAbs_REVERSED)
         continue;
       double                          a, b;
-      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, face, a, b);
+      const occ::handle<Geom2d_Curve> c = curve_in(e, face, a, b);
       if (c.IsNull())
         continue;
       const Geom2dAdaptor_Curve  on(c, a, b);
