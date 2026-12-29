@@ -208,6 +208,94 @@ impl Sketch {
         Some((outline, still))
     }
 
+    /// Whether `cid` is the width of a slot round a closed path of lines and arcs.
+    pub(crate) fn is_closed_arc_width(&self, cid: ConstraintId) -> bool {
+        self.closed_slot(cid).is_some_and(|(path, _)| {
+            path.iter().all(|m| matches!(self.kind(*m), Some(EntityKind::Line | EntityKind::Arc))) && path.iter().any(|m| self.kind(*m) == Some(EntityKind::Arc))
+        })
+    }
+
+    /// A slot round a closed tangent path without sizes, a line picked first: every radius goes with the width, the lines keep
+    /// their length and direction, the first one stays (live2 hm1229-sk-closedstay A, -slotstays: R 13.9059 at 20, 0.8344 at
+    /// 1.2). Not where the path wouldn't close again, or where something else is tied to it.
+    pub(crate) fn scale_closed_path_slot(&mut self, cid: ConstraintId) -> bool {
+        let Some((path, outlines)) = self.closed_slot(cid) else { return false };
+        let Some(ConstraintKind::Distance { a, value, .. }) = self.constraint(cid).map(|c| c.kind.clone()) else { return false };
+        let Some(now) = self.constraint(cid).and_then(|c| self.measure_kind(&c.kind, &c.hints)).filter(|m| *m > 1e-12) else { return false };
+        let copies: Vec<(EntityId, EntityId)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, master_copy, .. } if master_copy == a => Some((source, copy)),
+            _ => None,
+        }).collect();
+        let Some(first) = self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { master_source, master_copy, .. } if master_copy == a => Some(master_source),
+            _ => None,
+        }) else { return false };
+        let k = value / now;
+        if self.kind(first) != Some(EntityKind::Line) || self.is_sized(&path) || !k.is_finite() || k <= 0.0 || (k - 1.0).abs() < 1e-12 {
+            return false;
+        }
+        let points = |sk: &Sketch, ids: &[EntityId]| -> HashSet<EntityId> { ids.iter().flat_map(|m| sk.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect() };
+        let (own, slot) = (points(self, &path), points(self, &outlines));
+        let tied = self.constraints().filter(|c| c.driving).any(|c| {
+            let es = c.kind.entities();
+            es.iter().any(|e| own.contains(e)) && (!es.iter().all(|e| own.contains(e) || slot.contains(e)) || !matches!(c.kind, ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::OffsetPair { .. }))
+        });
+        if tied {
+            return false;
+        }
+        // The path walked round from the first line's end: each piece's end points and centre where they go.
+        let Some((start, mut at)) = self.endpoints(first).and_then(|(p, q)| Some((self.point(p)?, self.point(q)?))) else { return false };
+        let mut to = at;
+        let mut placed: Vec<(EntityId, DVec2)> = Vec::new();
+        let mut left: Vec<EntityId> = path.iter().copied().filter(|m| *m != first).collect();
+        while !left.is_empty() {
+            let next = left.iter().enumerate().find_map(|(i, m)| {
+                let (p, q) = self.endpoints(*m)?;
+                let (pp, qq) = (self.point(p)?, self.point(q)?);
+                if pp.distance(at) < JOINT { Some((i, *m, p, q, qq)) } else if qq.distance(at) < JOINT { Some((i, *m, q, p, pp)) } else { None }
+            });
+            let Some((i, piece, near, far, end)) = next else { return false };
+            left.swap_remove(i);
+            let grow = match self.entity(piece).map(|e| &e.geometry) {
+                Some(Geometry::Arc { center, .. }) => {
+                    let Some(c) = self.point(*center) else { return false };
+                    placed.push((*center, to + (c - at) * k));
+                    k
+                }
+                _ => 1.0,
+            };
+            placed.push((near, to));
+            to += (end - at) * grow;
+            placed.push((far, to));
+            at = end;
+        }
+        if at.distance(start) > JOINT || to.distance(start) > JOINT {
+            return false;
+        }
+        // The outlines: as far from their pieces as the new width asks, on the side they are on.
+        let moved = |p: EntityId| placed.iter().find(|m| m.0 == p).map(|m| m.1).or_else(|| self.point(p));
+        let mut sides: Vec<(EntityId, DVec2)> = Vec::new();
+        for (source, copy) in copies.iter().copied().chain([(first, a)]) {
+            let (Some((s, e)), Some((cs, ce))) = (self.endpoints(source), self.endpoints(copy)) else { return false };
+            let (Some(sp), Some(ep), Some(csp)) = (self.point(s), self.point(e), self.point(cs)) else { return false };
+            let swapped = csp.distance(sp) > csp.distance(ep);
+            for (mine, its) in [(cs, if swapped { e } else { s }), (ce, if swapped { s } else { e })] {
+                let (Some(p), Some(q), Some(q1)) = (self.point(mine), self.point(its), moved(its)) else { return false };
+                sides.push((mine, q1 + (p - q) * k));
+            }
+            if let (Some(Geometry::Arc { center: c, .. }), Some(Geometry::Arc { center: cc, .. })) = (self.entity(source).map(|e| &e.geometry), self.entity(copy).map(|e| &e.geometry)) {
+                let Some(c1) = moved(*c) else { return false };
+                sides.push((*cc, c1));
+            }
+        }
+        for (p, pos) in placed.into_iter().chain(sides) {
+            if let Some(Geometry::Point { pos: at }) = self.entity_mut_silent(p).map(|e| &mut e.geometry) {
+                *at = pos;
+            }
+        }
+        true
+    }
+
     /// A slot round a circle without a size: circle and outlines grow about its centre as the width does (live2
     /// hm1228-sk-slotcirc: 20 to 10 halves r 30.0148, the sketch's first dimension or not).
     pub(crate) fn scale_circle_slot(&mut self, cid: ConstraintId) -> bool {

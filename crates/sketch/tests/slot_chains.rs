@@ -878,3 +878,45 @@ fn a_distance_between_two_caps_slides_the_free_end() {
         }
     }
 }
+
+/// An unsized closed path, its lower line picked first, a new width typed (live2 hm1229-sk-closedstay A): the radii go with
+/// the width, the lines keep their length, the first one stays; with no other dimension in the sketch everything scales
+/// (hm1228-sk-slotclosedw2, 20 to 30).
+#[test]
+fn an_unsized_closed_path_scales_its_arcs_with_the_width() {
+    let r = 13.9059;
+    let (x0, x1, y) = (30.2902, 50.1165, -69.8051);
+    for other in [true, false] {
+        let mut pieces = vec![
+            Piece::Line(v(x0, y), v(x1, y)),
+            Piece::Arc { centre: v(x1, y + r), a: v(x1, y), b: v(x1, y + 2.0 * r), clockwise: false },
+            Piece::Line(v(x1, y + 2.0 * r), v(x0, y + 2.0 * r)),
+            Piece::Arc { centre: v(x0, y + r), a: v(x0, y + 2.0 * r), b: v(x0, y), clockwise: false },
+        ];
+        if other {
+            pieces.push(Piece::Line(v(-100.0, 90.0), v(-60.0, 90.0)));
+        }
+        let (mut sk, ids) = draw(&pieces, true);
+        if other {
+            sk.add_constraint(ConstraintKind::Length { curve: ids[4], value: 40.0 * MM }).unwrap();
+        }
+        let ids = &ids[..4];
+        let (curves, _) = sk.slot_chains(ids, 20.0 * MM).unwrap();
+        let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Distance { .. })).unwrap().id;
+        let (drawn, outlines) = (points(&sk, ids), points(&sk, &curves));
+        for w in if other { vec![1.2, 0.3, 0.8, 4.0, 1.2, 30.0, 20.0] } else { vec![30.0, 20.0] } {
+            sk.set_dimension_value(width, w * MM).unwrap();
+            assert!(sk.scale_for_edit(width), "{w} mm");
+            assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{w} mm");
+            let k = w / 20.0;
+            let mid = v((x0 + x1) / 2.0, y + r) * MM;
+            let want = |p: DVec2| if other { v(p.x / MM, y + (p.y / MM - y) * k) * MM } else { mid + (p - mid) * k };
+            for (p, q) in points(&sk, ids).into_iter().zip(&drawn) {
+                assert!(p.distance(want(*q)) < 1e-9, "other {other}, {w} mm: {} for {}", p / MM, want(*q) / MM);
+            }
+            for (p, q) in points(&sk, &curves).into_iter().zip(&outlines) {
+                assert!(p.distance(want(*q)) < 1e-9, "other {other}, {w} mm, an outline: {} for {}", p / MM, want(*q) / MM);
+            }
+        }
+    }
+}

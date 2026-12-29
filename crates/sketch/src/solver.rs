@@ -2078,13 +2078,15 @@ impl Sketch {
             ConstraintKind::Angle { .. } => return self.turn_free_angle_line(cid),
             _ => return false,
         };
-        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) {
+        let first = !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension());
+        if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && self.scale_closed_path_slot(cid)) {
             return true;
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a
         // whole loop's, which only the other sides' offsets name (live2 hm1221-userflow4 s178): that
-        // one may be placed (`place_offset_loop`).
+        // one may be placed (`place_offset_loop`). A slot's width round a closed path is one (live2 hm1228-sk-slotclosedw2).
         if let ConstraintKind::Distance { a, b, .. } = c.kind
+            && !(first && self.is_closed_arc_width(cid))
             && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a)))
         {
             return self.place_offset_loop(cid);
@@ -2096,7 +2098,7 @@ impl Sketch {
         }
         // The sketch's first dimension: no other, nothing fixed (live 2022: once one is there, the next only moves its
         // own geometry).
-        if self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension()) {
+        if !first {
             return false;
         }
         // One Fixed point is the pivot (live sk34-fixed-corner-first-dim: a rectangle's fixed corner holds, ×1.666 about it).
