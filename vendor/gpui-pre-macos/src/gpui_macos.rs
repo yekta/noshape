@@ -46,6 +46,8 @@ pub(crate) use platform::*;
 pub(crate) use window::*;
 
 pub use platform::MacPlatform;
+// NOSHAPE PATCH: the app answers when the system ends it (see `platform.rs`).
+pub use platform::{on_should_terminate, terminate_now};
 // NOSHAPE PATCH: whether the newest right-button press is a converted
 // Ctrl+left click (see `window.rs`); noshape's viewport treats it like
 // Chrome on macOS does (button 0 with Ctrl: no view navigation).

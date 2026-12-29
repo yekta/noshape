@@ -3,7 +3,7 @@
 
 use crate::doc_model::DocModel;
 use gpui_kit::{AppContext as _, TestAppContext};
-use noshape_app_core::quit::{coming, waiting, when_stored, LIMIT};
+use noshape_app_core::quit::{coming, may_end, waiting, when_stored, LIMIT};
 use noshape_model::Document;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -103,4 +103,23 @@ fn a_change_that_never_comes_holds_a_quit_no_longer_than_the_limit(cx: &mut Test
     cx.executor().advance_clock(LIMIT / 2 + LIMIT / 100);
     assert_eq!((first.get(), second.get()), (0, 1), "the newer request, once");
     drop(held);
+}
+
+/// The system ends the app (on a Mac the Dock's Quit, logging out): at once, or told to once the change is stored.
+#[gpui::test]
+fn the_system_is_told_to_wait_for_a_change_on_its_way(cx: &mut TestAppContext) {
+    let told = Rc::new(Cell::new(0));
+    let ask = |cx: &mut TestAppContext| {
+        let t = told.clone();
+        cx.update(|cx| may_end(cx, move |_| t.set(t.get() + 1)))
+    };
+    assert!(ask(cx), "nothing on its way");
+    let held = cx.update(coming);
+    assert!(!ask(cx));
+    cx.executor().advance_clock(LIMIT / 2);
+    assert_eq!(told.get(), 0);
+    drop(held);
+    cx.executor().advance_clock(LIMIT / 100);
+    assert_eq!(told.get(), 1, "once, and only after it was asked to wait");
+    assert!(ask(cx));
 }

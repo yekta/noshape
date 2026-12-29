@@ -55,7 +55,7 @@ use parking_lot::Mutex;
 use ptr::null_mut;
 use semver::Version;
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     ffi::{CStr, OsStr, c_void},
     os::{raw::c_char, unix::ffi::OsStrExt},
     path::{Path, PathBuf},
@@ -103,6 +103,11 @@ unsafe fn build_classes() {
             decl.add_method(
                 sel!(applicationWillTerminate:),
                 will_terminate as extern "C" fn(&mut Object, Sel, id),
+            );
+            // NOSHAPE PATCH: see `on_should_terminate`.
+            decl.add_method(
+                sel!(applicationShouldTerminate:),
+                should_terminate as extern "C" fn(&mut Object, Sel, id) -> NSUInteger,
             );
             decl.add_method(
                 sel!(handleGPUIMenuItem:),
@@ -603,6 +608,8 @@ impl Platform for MacPlatform {
         }
 
         extern "C" fn quit(_: *mut c_void) {
+            // NOSHAPE PATCH: the app's own quit isn't asked about: a wait here would block the main queue.
+            SHOULD_TERMINATE.take();
             unsafe {
                 let app = NSApplication::sharedApplication(nil);
                 let _: () = msg_send![app, terminate: nil];
@@ -1376,6 +1383,41 @@ extern "C" fn should_handle_reopen(this: &mut Object, _: Sel, _: id, has_open_wi
             platform.0.lock().reopen.get_or_insert(callback);
         }
     }
+}
+
+// NOSHAPE PATCH: what the app answers when the system ends it (the Dock's Quit, logging out, shutting down).
+thread_local! {
+    static SHOULD_TERMINATE: RefCell<Option<Box<dyn FnMut() -> bool>>> = const { RefCell::new(None) };
+}
+
+/// NOSHAPE PATCH: `ask` says whether the app may end at once when the system ends it. After a `false` the system waits
+/// for [`terminate_now`].
+pub fn on_should_terminate(ask: impl FnMut() -> bool + 'static) {
+    SHOULD_TERMINATE.set(Some(Box::new(ask)));
+}
+
+/// NOSHAPE PATCH: ends the app the system waits for, once the caller has let go of the app's state.
+pub fn terminate_now() {
+    extern "C" fn reply(_: *mut c_void) {
+        unsafe {
+            let app = NSApplication::sharedApplication(nil);
+            let _: () = msg_send![app, replyToApplicationShouldTerminate: YES];
+        }
+    }
+    unsafe {
+        DispatchQueue::main().exec_async_f(ptr::null_mut(), reply);
+    }
+}
+
+extern "C" fn should_terminate(_: &mut Object, _: Sel, _: id) -> NSUInteger {
+    const NOW: NSUInteger = 1;
+    const LATER: NSUInteger = 2;
+    let Some(mut ask) = SHOULD_TERMINATE.take() else {
+        return NOW;
+    };
+    let now = ask();
+    SHOULD_TERMINATE.set(Some(ask));
+    if now { NOW } else { LATER }
 }
 
 extern "C" fn will_terminate(this: &mut Object, _: Sel, _: id) {
