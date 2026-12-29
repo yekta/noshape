@@ -1208,16 +1208,19 @@ pub fn marked_icon(name: &str, size: f32, cell: f32, mark: Option<IconMark>, cx:
 
 /// The place `mark` takes from an icon in the middle of a cell `cell` wide.
 pub fn mark_cut(size: f32, cell: f32, mark: IconMark) -> assets::Cut {
-    let bottom = if mark == IconMark::Open { 0. } else { noshape_ui::spaced(ERROR_LOW).into() };
-    let side = if mark == IconMark::ErrorWithin { ERROR_WITHIN } else { noshape_ui::mark_size() };
-    assets::Cut { right: MARK_IN - (cell - size) / 2., bottom, side }
+    let (right, bottom) = match mark {
+        IconMark::Open => (MARK_IN, 0.),
+        IconMark::Error => (MARK_IN, noshape_ui::spaced(ERROR_LOW).into()),
+        IconMark::ErrorWithin => (0., noshape_ui::spaced(ERROR_WITHIN_LOW).into()),
+    };
+    assets::Cut { right: right - (cell - size) / 2., bottom, side: noshape_ui::mark_size() }
 }
 
 /// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.
 const MARK_IN: f32 = 2.;
 const ERROR_LOW: f32 = -3.;
-/// The arrow disc's box, the gap around it included.
-const ERROR_WITHIN: f32 = 12.;
+/// The arrow disc stands further out: an assembly's icon keeps its three blocks beside it.
+const ERROR_WITHIN_LOW: f32 = -6.;
 
 /// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
 pub fn warning_mark(cx: &App) -> Div {
@@ -1246,8 +1249,11 @@ pub fn error_mark(out: f32, cx: &App) -> Div {
 
 /// The mark over an icon with an error below it: the red ⬇ disc (live request 1559, cf-6; Classic: 3 px out).
 pub fn error_within_mark(cx: &App) -> Div {
-    let right = if noshape_ui::floating() { MARK_IN } else { ERROR_LOW };
-    div().absolute().right(px(right)).bottom(noshape_ui::spaced(ERROR_LOW)).child(assets::icon("regen-error", ERROR_WITHIN, cx))
+    let mark = div().absolute();
+    if noshape_ui::floating() {
+        return mark.right_0().bottom(noshape_ui::spaced(ERROR_WITHIN_LOW)).child(assets::icon("regen-error", noshape_ui::mark_size(), cx));
+    }
+    mark.right(px(ERROR_LOW)).bottom(noshape_ui::spaced(ERROR_LOW)).child(assets::icon("regen-error", 12., cx))
 }
 
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).

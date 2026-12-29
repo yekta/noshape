@@ -19,6 +19,11 @@ const HEAD_LINE: f32 = 18.;
 const BODY_X: f32 = 11.;
 const FIELD_W: f32 = 212.;
 
+/// A read-only field's width: the flyout's in the new look, whose title may be wider than live's field.
+fn field_width(field: Div) -> Div {
+    if noshape_ui::floating() { field.w_full().min_w(px(FIELD_W)) } else { field.w(px(FIELD_W)) }
+}
+
 /// One read-only row of the flyout's body.
 #[derive(Clone, Debug, PartialEq)]
 pub enum FlyRow {
@@ -59,8 +64,9 @@ impl Render for MateFlyout {
         let body = (!self.rows.is_empty()).then(|| {
             div().py(noshape_ui::spaced(PAD)).pl(noshape_ui::tip_side(BODY_X)).pr(noshape_ui::tip_side(PAD)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::tip_under).flex().flex_col().children(self.rows.iter().map(|r| match r {
                 FlyRow::Text(t) => div()
+                    .debug_selector(|| "mate-flyout-field".into())
                     .h(noshape_ui::item_height(ROW_H))
-                    .w(px(FIELD_W))
+                    .map(field_width)
                     .flex()
                     .items_center()
                     .border_b_1()
@@ -71,7 +77,7 @@ impl Render for MateFlyout {
                     .into_any_element(),
                 FlyRow::Value(name, value) => div()
                     .h(noshape_ui::item_height(ROW_H))
-                    .w(px(FIELD_W))
+                    .map(field_width)
                     .flex()
                     .items_center()
                     .gap(noshape_ui::spaced(6.))

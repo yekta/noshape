@@ -2870,6 +2870,10 @@ fn a_long_title_wraps_in_the_mates_flyout(cx: &mut TestAppContext) {
     assert!(tip.size.width <= px(400.), "{tip:?}");
     assert!(title.left() >= tip.left() + side && title.right() <= tip.right() - side, "{title:?} inside {tip:?}");
     assert!(title.size.height >= noshape_ui::text_line(18.) * 2., "on two lines: {title:?}");
+    // Its fields' lines run its full width; Classic's stop at live's 212 px.
+    let field = w.debug_bounds("mate-flyout-field").expect("the type's field");
+    let width = if noshape_ui::floating() { tip.size.width - side * 2. } else { px(212.) };
+    assert_eq!(field.size.width, width, "{field:?} in {tip:?}");
 }
 
 /// Interaction-feel "Graphics → list (2)": a part hovered in the graphics area lights nothing in the instance list
