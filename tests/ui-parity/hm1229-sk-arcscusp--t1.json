@@ -1,0 +1,1336 @@
+{
+ "name": "hm1229-sk-arcscusp--t1",
+ "about": "Two arcs leaving their common end in the same direction (r 17.5 about the Origin, r 10 about (-23.816, 13.75)): hovers on one, on the other and between them, about 10 px a mm; then the other one drawn first (skasm, SKETCH-ARCS-AT-A-CUSP-REACH)",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "sketch",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     -14.5,
+     11
+    ]
+   },
+   "dy": -120,
+   "times": 11,
+   "after_ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "3 point arc",
+    "menu": "Center point arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     17.5,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     17.5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     13.4058,
+     11.2488
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0.0,
+     17.5
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -11.2488,
+     13.4058
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Center point arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -23.816,
+     13.75
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -23.816,
+     13.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.816,
+     13.75
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.156,
+     16.338
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -14.156,
+     16.338
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "LS"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.986,
+     9.055
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "S1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.828,
+     9.366
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "S2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.611,
+     9.843
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "S3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.419,
+     10.33
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "S4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.156,
+     11.162
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "S5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.854,
+     12.878
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "S6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.982,
+     9.053
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "M1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.811,
+     9.357
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "M2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.559,
+     9.814
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "M3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.314,
+     10.272
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "M4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.919,
+     11.036
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "M5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.189,
+     12.55
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "M6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.978,
+     9.05
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "L1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.794,
+     9.349
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "L2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.508,
+     9.786
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "L3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.21,
+     10.214
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "L4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.682,
+     10.911
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "L5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -12.525,
+     12.222
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "L6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -5
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Center point arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -23.816,
+     13.75
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -23.816,
+     13.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.816,
+     13.75
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.156,
+     16.338
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -14.156,
+     16.338
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Center point arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     17.5,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     17.5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     13.4058,
+     11.2488
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0.0,
+     17.5
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -11.2488,
+     13.4058
+    ]
+   },
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -15.155,
+     8.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "SL"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.982,
+     9.053
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "N1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.811,
+     9.357
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "N2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.559,
+     9.814
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "N3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.314,
+     10.272
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "N4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.919,
+     11.036
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "N5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -19,
+     13
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.189,
+     12.55
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "N6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.982,
+     9.053
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "NW1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.811,
+     9.357
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "NW2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.559,
+     9.814
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "NW3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14.314,
+     10.272
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "NW4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.919,
+     11.036
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "NW5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -13.189,
+     12.55
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "NW6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  }
+ ]
+}
