@@ -215,3 +215,11 @@ fn a_main_button_in_what_scrolls_is_a_fault() {
     assert_eq!(away(white(), place, list, &named([100., 340., 90., 32.]), 80.), 1, "a plain button by its name");
     assert_eq!(away(white(), place, list, &named([100., 410., 90., 32.]), 80.), 0, "a plain one under the list");
 }
+
+#[test]
+fn a_pages_sheet_is_no_dialog_but_a_menu_over_it_is_a_card() {
+    let (sheet, menu) = (at([0., 0., 1200., 800.]), at([300., 200., 180., 240.]));
+    assert_eq!(over_the_sheet(vec![menu, sheet]), [menu]);
+    assert!(over_the_sheet(vec![sheet]).is_empty());
+    assert!(over_the_sheet(vec![]).is_empty());
+}

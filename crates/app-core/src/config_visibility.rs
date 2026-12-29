@@ -109,6 +109,9 @@ pub fn open(cfg: Configuration, values: ConfigValues, input: Option<String>, on_
     window.open_dialog(cx, move |dialog, _, _| dialog.w(noshape_ui::text_width(1145.)).margin_top(noshape_ui::modal_from_top(40.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(view.clone()));
 }
 
+/// The title and the buttons over and under the conditions in the new look.
+const AROUND_BODY: f32 = 172.;
+
 fn blank() -> Condition {
     Condition { input: String::new(), test: ConditionTest::Is(Vec::new()) }
 }
@@ -996,7 +999,7 @@ impl VisibilityDialog {
 }
 
 impl Render for VisibilityDialog {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let always = self.always_visible();
         crate::ui_script::note_dialog(|| self.ui_state(&always));
@@ -1103,7 +1106,7 @@ impl Render for VisibilityDialog {
             left = left.child(self.render_input(k, cx));
         }
         let body = h_flex()
-            .h(noshape_ui::text_line(372.))
+            .h(noshape_ui::modal_scrolled(noshape_ui::text_line(372.), AROUND_BODY, window))
             .items_start()
             .child(div().id("vis-left").w(relative(0.75)).h_full().overflow_y_scroll().border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).child(left))
             .child(self.render_preview(cx));

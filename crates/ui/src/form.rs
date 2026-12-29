@@ -433,6 +433,15 @@ pub fn card_gap(own: f32) -> Pixels {
     px(if floating() { t().shell.gap } else { own })
 }
 
+/// A dialog at `at` in the graphics area. In the new look one that is `held` moves up where the area ends before it does.
+pub fn placed_dialog(dialog: Stateful<Div>, at: Point<Pixels>, held: bool) -> AnyElement {
+    if !floating() || !held {
+        return dialog.absolute().left(at.x).top(at.y).into_any_element();
+    }
+    let above = div().h(at.y).min_h_0();
+    div().absolute().left(at.x).top_0().bottom_0().flex().flex_col().child(above).child(dialog.flex_none()).into_any_element()
+}
+
 /// The left edge of a panel beside the feature dialog, `own` where that dialog is 220 px wide at the area's left.
 pub fn beside_form(own: f32) -> Pixels {
     let t = t();

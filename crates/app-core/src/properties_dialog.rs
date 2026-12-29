@@ -1082,7 +1082,8 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
 }
 
 impl Render for MetaForm {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let form_high = noshape_ui::modal_scrolled(px(props_size().1 - 163.5), AROUND_FORM + if self.multi.is_some() { FORM_HEADER } else { 0. }, window);
         let pal = p();
         let dirty = self.dirty(cx);
         self.edited = self.edited_fields(cx);
@@ -1400,12 +1401,12 @@ impl Render for MetaForm {
             // The item's name under the title, over a #ccc rule (several parts: over the form, beside their list).
             .when(self.multi.is_none(), |d| d.child(header))
             .child({
-                let scroll = div().id("meta-scroll").h(px(props_size().1 - 163.5)).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::modal_side(15.)).child(form);
+                let scroll = div().id("meta-scroll").h(form_high).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::modal_side(15.)).child(form);
                 match (&self.multi, &self.card) {
                     (Some(m), _) => v_flex()
                         .w_full()
                         .when(!noshape_ui::floating(), |d| d.child(div().w_full().h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_rule()))))
-                        .child(parts_list(m, dirty, v_flex().w_full().child(form_header).child(scroll), cx))
+                        .child(parts_list(m, dirty, v_flex().w_full().child(form_header).child(scroll), form_high + px(FORM_HEADER), cx))
                         .into_any_element(),
                     (None, None) => scroll.into_any_element(),
                     (None, Some(card)) => {
@@ -1434,7 +1435,7 @@ impl Render for MetaForm {
                         h_flex()
                             .w_full()
                             .items_start()
-                            .child(div().w(noshape_ui::length::pane()).h(px(props_size().1 - 163.5)).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).map(noshape_ui::modal_list).child(row))
+                            .child(div().w(noshape_ui::length::pane()).h(form_high).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).map(noshape_ui::modal_list).child(row))
                             .child(div().flex_1().min_w_0().child(scroll))
                             .into_any_element()
                     }
@@ -1493,9 +1494,7 @@ impl Render for MetaForm {
 
 /// Several parts' left list (live q2962): 300 px, a 55 px row per part with its picture, its name and "Part" in
 /// italics; the form's rows highlighted.
-fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<MetaForm>) -> AnyElement {
-    // The form's height and its 41 px header.
-    let h = px(props_size().1 - 122.5);
+fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, h: Pixels, cx: &mut Context<MetaForm>) -> AnyElement {
     let rows = m.names.iter().enumerate().map(|(i, name)| {
         let picture = match m.thumbs.get(i).cloned().flatten() {
             Some(image) => img(ImageSource::Render(image)).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
@@ -1887,6 +1886,10 @@ thread_local! {
             .unwrap_or(PROPS_MIN),
     );
 }
+
+/// The title, the item's name and the buttons over and under what scrolls in the new look, and the header over several parts' form.
+const AROUND_FORM: f32 = 212.;
+const FORM_HEADER: f32 = 41.;
 
 pub fn props_size() -> (f32, f32) {
     PROPS_SIZE.with(|s| s.get())

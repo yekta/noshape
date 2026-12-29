@@ -25,6 +25,18 @@ pub fn modal_width(width: f32) -> Pixels {
     px(width + 2. * (t().modal.pad - 10.))
 }
 
+/// How high a dialog's scrolled part is, `own` px where the window is high enough: a low one makes it lower, so that the
+/// title and the buttons, `around` px together, stay in sight.
+pub fn modal_scrolled(own: Pixels, around: f32, window: &gpui_kit::Window) -> Pixels {
+    if !floating() {
+        return own;
+    }
+    own.min(window.viewport_size().height - px(around + 2. * MODAL_MARGIN)).max(px(0.))
+}
+
+/// What the library's dialogs keep free of the window above and below them.
+const MODAL_MARGIN: f32 = 16.;
+
 /// The line that takes its title, a help mark and the ✕.
 pub fn modal_header() -> Div {
     let t = t();

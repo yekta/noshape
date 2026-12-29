@@ -21,6 +21,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 /// A workspace's description (store meta; the branches table has none).
+/// The title and the buttons over and under the form in the new look.
+const AROUND_BODY: f32 = 124.;
 pub const WORKSPACE_DESCRIPTION_KEY: &str = noshape_ops::versions::WORKSPACE_DESCRIPTION_KEY;
 
 #[derive(Clone, Copy)]
@@ -359,7 +361,7 @@ impl ItemProperties {
 }
 
 impl Render for ItemProperties {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let dirty = self.dirty(cx);
         let (icon, kind, category) = match self.item {
@@ -446,14 +448,14 @@ impl Render for ItemProperties {
                 .tooltip(crate::ui::tooltip(tip))
                 .child(svg().path(crate::assets::icon_path(icon)).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
         };
-        let body_h = props_size().1 - 121.;
+        let body_h = noshape_ui::modal_scrolled(px(props_size().1 - 121.), AROUND_BODY, window);
         v_flex()
             .w_full()
             .text_color(pal.text)
             .child(
                 h_flex()
                     .w_full()
-                    .h(px(body_h))
+                    .h(body_h)
                     .items_start()
                     .child(div().w(noshape_ui::length::pane()).h_full().flex_none().bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(tree))
                     .child(

@@ -962,7 +962,7 @@ fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     let view = view.expect("the studio opened");
     draw(cx, window);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).above_tabs(noshape_ui::tabs_height());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).above_tabs(px(noshape_ui::page_end()));
     ruler.measure(cx, window, "the studio");
     ruler.measure_hovered(cx, window, "hovered", draw);
     ruler.measure_tools(cx, window, draw);

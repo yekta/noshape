@@ -54,6 +54,8 @@ pub struct Ruler {
     /// What was measured down to its last row already, with how much of it was out of sight.
     whole: BTreeSet<String>,
     out: BTreeSet<String>,
+    /// Whether the window is a page, whose sheet is no dialog.
+    page: bool,
     /// How a dialog's main button is filled, and those that scroll away.
     main: Vec<Hsla>,
     away: BTreeSet<String>,
@@ -151,6 +153,15 @@ fn dialogs(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<Bounds<Pixel
     shadows.iter().filter(|s| s.inset == 0).map(|s| s.element_bounds.map(|v| px(v.0 / scale))).collect()
 }
 
+/// The cards of a page but the largest, its sheet.
+fn over_the_sheet(mut cards: Vec<Bounds<Pixels>>) -> Vec<Bounds<Pixels>> {
+    let area = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+    if let Some(sheet) = (0..cards.len()).max_by(|a, b| area(&cards[*a]).total_cmp(&area(&cards[*b]))) {
+        cards.remove(sheet);
+    }
+    cards
+}
+
 fn holds(outer: &Bounds<Pixels>, inner: &Bounds<Pixels>) -> bool {
     outer.left() <= inner.left() && outer.top() <= inner.top() && outer.right() >= inner.right() && outer.bottom() >= inner.bottom()
 }
@@ -178,7 +189,7 @@ fn same_colour(a: Hsla, b: Hsla) -> bool {
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -789,7 +800,7 @@ impl Ruler {
         };
         quads.iter_mut().for_each(as_a_group);
         let hidden = scrolled(cx, window);
-        self.measure_main_buttons(&quads, scale, &names, &hidden, &dialogs(cx, window), what);
+        self.measure_main_buttons(&quads, scale, &names, &hidden, &self.dialogs(cx, window), what);
         self.measure_names(&quads, scale, &names, &hidden, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
@@ -914,6 +925,17 @@ impl Ruler {
         self
     }
 
+    /// For a window that is a page (Preferences, Company settings): its largest card is the sheet its sections stand on.
+    pub fn is_a_page(mut self) -> Self {
+        self.page = true;
+        self
+    }
+
+    fn dialogs(&self, cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<Bounds<Pixels>> {
+        let cards = dialogs(cx, window);
+        if self.page { over_the_sheet(cards) } else { cards }
+    }
+
     /// How the app fills a dialog's main button, for [`Self::measure_main_buttons`].
     pub fn main_buttons(mut self, fills: Vec<Hsla>) -> Self {
         self.main = fills;
@@ -921,7 +943,8 @@ impl Ruler {
     }
 
     /// Notes a dialog's main button that lies in what scrolls: one with the main button's fill, or a plain one whose area
-    /// is named `main-button …`. (`dialogs` are the cards with a shadow: a page's sections scroll with their buttons.)
+    /// is named `main-button …`. (`dialogs` are the cards with a shadow but the sheet of a window that [`Self::is_a_page`]: a page's sections
+    /// scroll with their buttons.)
     fn measure_main_buttons(&mut self, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)], boxes: &[(Bounds<Pixels>, Pixels)], dialogs: &[Bounds<Pixels>], what: &str) {
         let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
         let tall = self.steps[1].0 - self.gap..=self.steps[3].0 + self.gap;
@@ -1021,7 +1044,7 @@ impl Ruler {
         let look = |ruler: &mut Self, cx: &mut TestAppContext| {
             let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
             let (names, boxes) = (VisualTestContext::from_window(window, cx).named_areas(), scrolled(cx, window));
-            ruler.measure_main_buttons(&quads, scale, &names, &boxes, &dialogs(cx, window), what);
+            ruler.measure_main_buttons(&quads, scale, &names, &boxes, &ruler.dialogs(cx, window), what);
         };
         look(self, cx);
         for (seen, most) in scrolled(cx, window) {

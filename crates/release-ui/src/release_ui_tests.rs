@@ -407,7 +407,7 @@ fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
     use crate::company_settings::{Section, show};
     cx.update(gpui_kit::init);
     register_hooks();
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).is_a_page();
     for section in Section::ALL {
         cx.update(|cx| show(section, cx));
         let window = *cx.windows().first().expect("its window");

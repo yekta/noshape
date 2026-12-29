@@ -617,7 +617,7 @@ impl AssemblyView {
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::note_box).child("Property changes apply company/user wide."));
+                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).when(newer, |d| d.mb(px(noshape_ui::row_gap(0.) / 2.))).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::note_box).child("Property changes apply company/user wide."));
             if newer { under = Some(foot(buttons)) } else { body = body.child(buttons) }
             body = body.child(rule());
         } else {

@@ -799,7 +799,7 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
         refresh_start_window: |_| {},
         apply_kit_theme: |_| {},
     });
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).is_a_page();
     for page in [Page::Profile, Page::Preferences] {
         cx.update(|cx| show(page, cx));
         let window = *cx.windows().first().expect("its window");

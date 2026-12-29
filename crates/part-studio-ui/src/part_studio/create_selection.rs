@@ -60,6 +60,8 @@ pub struct CreateSelection {
     /// The Selection field: it takes the keyboard after Add selection (live mirror-face-create-selection).
     pub focus: FocusHandle,
     grab: Arc<parking_lot::Mutex<Point<Pixels>>>,
+    /// Its header was dragged: it stays where it was left, also over the area's foot.
+    moved: bool,
 }
 
 /// What [Add selection] fills.
@@ -113,6 +115,7 @@ impl PartStudioView {
             list_open: false,
             focus: cx.focus_handle(),
             grab: Default::default(),
+            moved: false,
         });
         self.refresh_scene(false, cx);
         cx.notify();
@@ -472,13 +475,11 @@ impl PartStudioView {
             .map(noshape_ui::pane_button)
             .child("Add selection");
         let grab = cs.grab.clone();
-        Some(
+        let (at, held) = (cs.pos, !cs.moved);
+        Some(noshape_ui::placed_dialog(
             v_flex()
                 .id("create-selection")
                 .occlude()
-                .absolute()
-                .left(cs.pos.x)
-                .top(cs.pos.y)
                 .bg(pal.dialog_bg)
                 .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
@@ -530,9 +531,10 @@ impl PartStudioView {
                         .pr(noshape_ui::spaced(4.))
                         .justify_end()
                         .child(crate::ui::help_mark_or("Create selection", div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(pal.text, 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(pal.dialog_bg).child("?"))),
-                )
-                .into_any_element(),
-        )
+                ),
+            at,
+            held,
+        ))
     }
 
     /// The criterion select: a native `<select>` (live
@@ -622,6 +624,7 @@ impl PartStudioView {
         let max_x = (e.bounds.size.width - KEPT_IN.width).max(px(0.));
         let max_y = (e.bounds.size.height - KEPT_IN.height).max(px(0.));
         if let Some(cs) = &mut self.ui.create_selection {
+            cs.moved = true;
             cs.pos = point(p.x.clamp(px(0.), max_x), p.y.clamp(px(0.), max_y));
         }
         cx.notify();

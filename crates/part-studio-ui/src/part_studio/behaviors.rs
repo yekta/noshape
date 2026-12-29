@@ -4590,11 +4590,9 @@ impl PartStudioView {
         // Nothing found: the list is one row and the dialog 83 px tall (live feel/chrome.json "select_other").
         let empty = so.hits.is_empty();
         let (rows_h, height) = if empty { (f32::from(noshape_ui::md(24.)), SELECT_OTHER_EMPTY_H) } else { (noshape_ui::padded_side(90., 96.), SELECT_OTHER_SIZE.1) };
-        // The new look's rows and lines are higher.
-        let height = if noshape_ui::floating() { rows_h + SELECT_OTHER_AROUND } else { height };
         let left = (so.at.x as f32 + SELECT_OTHER_OFFSET.0).min(size.x as f32 - f32::from(noshape_ui::card_gap(0.)) - SELECT_OTHER_SIZE.0).max(0.);
-        let wanted = so.at.y as f32 + SELECT_OTHER_OFFSET.1;
-        let top = wanted.min(size.y as f32 - height).max(0.);
+        let top = so.at.y as f32 + SELECT_OTHER_OFFSET.1;
+        let top = if noshape_ui::floating() { top } else { top.min(size.y as f32 - height).max(0.) };
         // The runner's `{"select_other_row": text, "index": n}`: the nth row with that text (live 08:01).
         let mut seen: std::collections::HashMap<String, usize> = Default::default();
         let mut rows: Vec<AnyElement> = so
@@ -4655,39 +4653,37 @@ impl PartStudioView {
             this.refresh_scene(false, cx);
             cx.notify();
         });
-        let panel = v_flex()
-            .id("select-other")
-            .occlude()
-            .w(px(SELECT_OTHER_SIZE.0))
-            .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
-            .text_color(pal.text)
-            .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
-                    .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
-            )
-            .child(
-                div()
-                    .id("so-list")
-                    .relative()
-                    .h(px(noshape_ui::framed_height(rows_h)))
-                    .flex_none()
-                    .border_1()
-                    .border_color(pal.border)
-                    .rounded(noshape_ui::corner(2.))
-                    .map(noshape_ui::page_frame)
-                    .map(noshape_ui::framed_inset)
-                    .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
-            )
-            // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
-            .child(crate::ui::help_under_list());
-        if noshape_ui::floating() {
-            // As high as its rows and lines are: the room over it gives way where the page ends.
-            let room = div().h(px(wanted.max(0.))).min_h_0().flex_shrink(1.);
-            return Some(v_flex().absolute().top_0().bottom_0().left(px(left)).child(room).child(panel.flex_none()).into_any_element());
-        }
-        Some(panel.absolute().left(px(left)).top(px(top)).into_any_element())
+        Some(noshape_ui::placed_dialog(
+            v_flex()
+                .id("select-other")
+                .occlude()
+                .w(px(SELECT_OTHER_SIZE.0))
+                .bg(pal.dialog_bg)
+                .map(noshape_ui::form_edge)
+                .text_color(pal.text)
+                .child(
+                    noshape_ui::form_header()
+                        .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
+                        .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
+                )
+                .child(
+                    div()
+                        .id("so-list")
+                        .relative()
+                        .h(px(noshape_ui::framed_height(rows_h)))
+                        .flex_none()
+                        .border_1()
+                        .border_color(pal.border)
+                        .rounded(noshape_ui::corner(2.))
+                        .map(noshape_ui::page_frame)
+                        .map(noshape_ui::framed_inset)
+                        .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
+                )
+                // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
+                .child(crate::ui::help_under_list()),
+            point(px(left), px(top)),
+            true,
+        ))
     }
 
     /// Dialog picks that the feature's preview consumed (the edges of a
