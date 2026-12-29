@@ -3509,6 +3509,8 @@ void say_work(const char* what, const ScopedWork& work)
 // The offset sheets' work bound (op_shell_solid_unbudgeted), over all threads: a hose cup's 2.5 mm, the most of those
 // that build, takes 2.3 M steps.
 constexpr uint64_t SHEET_WORK = 4000000;
+// Before the slabs, where nothing folds: the ones they build take 17,000 to 162,000 steps.
+constexpr uint64_t EARLY_SHEET_WORK = 400000;
 // All of a large part's at last, where the ones that may bound the cavity made no body.
 constexpr uint64_t LARGE_SHEET_WORK = 150000;
 // Theirs before the slabs, for an outward wall past its opening: those that build take up to 211,000 steps (a box with
@@ -18310,14 +18312,17 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // and once: where the sheets can't, the slabs' body stays.)
   bool       rims_tried   = false;
   const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
-  const auto by_sheets = [&](SheetTry which) {
-    if (outward && method != 5 && (!past_opening || which != SheetTry::Late || std::exchange(rims_tried, true)))
+  // (And by a sharp corner where a hollow wall runs on bent: a waisted turned block's lacked 42 of 1137 mm3 by the slabs.)
+  const bool bent_corner = outward && method == 0 && !removed.empty() && !past_opening && corner_runs_on_bent(base, removed, thickness);
+  const auto by_sheets = [&](SheetTry which, uint64_t limit = SHEET_WORK) {
+    if (outward && method != 5 && (!(past_opening || bent_corner) || which != SheetTry::Late || std::exchange(rims_tried, true)))
       return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? LARGE_SHEET_WORK : SHEET_WORK);
+    const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
+    const SheetTries before = sheets_left;
     const OwnTime    own(300);
     // (Outward the walls inward of the space around the part.)
     std::vector<TopoDS_Shape> open = removed;
@@ -18326,7 +18331,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     if (outward)
       sheets_left = {}; // (what comes after them is as without them)
     else if (work.w.hit)
-      sheets_left = {false, false, {}};
+      sheets_left = limit < SHEET_WORK ? before : SheetTries{false, false, {}};
     t_last_sheet_work += work.w.used;
     if (dbg)
       std::fprintf(stderr, "sheets: work %llu steps%s, %.1f s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "", own.took());
@@ -18334,6 +18339,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "sheets: %s\n", why.c_str());
+      if (!work.w.hit && sheets_left.nothing)
+        fail_op("shell failed (the walls fill the part: nothing left to hollow)");
       return false;
     }
     from_unjoined = false;
@@ -18371,6 +18378,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                      })) ||
                     nothing_left(simple ? 7000000 : 3500000) ||
                     (method == 0 && outward && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
+                    (bent_corner && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
+                    // (The slabs' fuse is the slowest way: 25 s against 3 for a body both build, or no end.)
+                    (method == 0 && !outward && sheets_left.all && !sheets_left.large && timed("sheets", [&] { return by_sheets(SheetTry::Early, EARLY_SHEET_WORK); })) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
