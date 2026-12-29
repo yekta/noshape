@@ -196,8 +196,8 @@ pub struct LateChange {
     /// False once Undo took it back before it came (✓ alone stored nothing to undo).
     wanted: std::rc::Rc<std::cell::Cell<bool>>,
     branch: noshape_store::BranchId,
-    /// Keeps the studio until the answer is stored, also when its window closes.
-    keeps: Option<Entity<PartStudioView>>,
+    /// Keeps the studio until the answer is stored, also when its window closes; quitting waits for it.
+    keeps: Option<(Entity<PartStudioView>, noshape_app_core::quit::Coming)>,
     _task: Task<()>,
 }
 
@@ -1279,7 +1279,7 @@ impl PartStudioView {
         if !stepped {
             self.doc.update(cx, |doc, cx| doc.push_coming(&wanted, cx));
         }
-        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, keeps: Some(cx.entity()), _task: task });
+        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped, wanted, branch, keeps: Some((cx.entity(), noshape_app_core::quit::coming(cx))), _task: task });
     }
 
     /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. While ✓ is undone it waits

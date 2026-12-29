@@ -312,6 +312,33 @@ fn redo_brings_the_typed_and_the_dragged_value(cx: &mut TestAppContext) {
     assert_eq!(a.stored(cx).as_ref(), Some(&before), "undone again");
 }
 
+/// The app quit right after ✓: it waits for the arrow's value, and the file has it.
+#[gpui::test]
+fn quitting_right_after_the_tick_keeps_the_arrows_value(cx: &mut TestAppContext) {
+    let a = Arrows::open(cx, "late-quit", "Helix 1");
+    a.edit(cx);
+    a.act(cx, |v, w, cx| {
+        pull(v, 0, w, cx);
+        v.accept_edit(false, w, cx);
+    });
+    let quits = std::rc::Rc::new(std::cell::Cell::new(false));
+    let q = quits.clone();
+    let waits = cx.update(|cx| {
+        noshape_app_core::quit::when_stored(cx, move |_| q.set(true));
+        noshape_app_core::quit::waiting(cx).is_some()
+    });
+    assert!(waits && !quits.get(), "the value is still being worked out");
+    wait_until(cx, a.window, |_| quits.get());
+    let (path, id) = (a.path.clone(), a.feature);
+    cx.quit();
+    let session = crate::session::Session::open(&path).unwrap();
+    let height = session.doc.tabs.iter().find_map(|t| match &t.content {
+        noshape_model::document::TabContent::PartStudio(ps) => ps.feature(id).and_then(|f| f.params.expr("height").map(|e| e.text.clone())),
+        _ => None,
+    });
+    assert_eq!(height.as_deref(), Some("23 mm"));
+}
+
 /// The document closed right after ✓: nothing hangs, and the file has the dialog's value and the one the arrow was let go at.
 #[gpui::test]
 fn closing_right_after_the_tick_keeps_the_arrows_value(cx: &mut TestAppContext) {

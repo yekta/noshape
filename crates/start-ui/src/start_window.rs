@@ -4672,6 +4672,7 @@ impl Render for StartView {
                     .with_priority(1),
                 )
             })
+            .children(noshape_app_core::quit::waiting(cx))
             // Onshape right-click menus (`os_context_menu`).
             .children(cx.try_global::<StartToast>().and_then(|t| t.0.clone()).filter(|(w, _)| *w == window.window_handle().window_id()).map(|(_, t)| {
                 // Onshape: top center, 8 px from the top of the page (over the top bar).

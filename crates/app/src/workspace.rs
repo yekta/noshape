@@ -2782,6 +2782,7 @@ impl Render for Workspace {
                     cx,
                 ))
             }))
+            .children(crate::quit::waiting(cx))
             // Onshape right-click menus opened with `os_context_menu`.
     }
 }

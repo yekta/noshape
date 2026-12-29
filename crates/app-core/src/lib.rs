@@ -62,6 +62,7 @@ pub mod tab_thumbnail;
 pub mod theme;
 pub mod tool_synonyms;
 pub mod tool_text;
+pub mod quit;
 pub mod toasts;
 pub mod toolbar_customize;
 pub mod touch;

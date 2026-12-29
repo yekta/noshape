@@ -1172,3 +1172,20 @@ fn in_the_new_look_workspace_units_line_is_as_wide_as_its_settings(cx: &mut Test
     assert_eq!((line.left(), line.right()), (unit.left(), decimals.right()));
     assert_eq!(at("wu-name-Length default unit").left(), unit.left() + noshape_ui::text_inset());
 }
+
+/// A quit that waits for a change still being worked out says so over the workspace.
+#[gpui::test]
+fn a_waiting_quit_says_so(cx: &mut TestAppContext) {
+    let (w, _, _) = workspace(cx, "quit-waits");
+    let held = cx.update(crate::quit::coming);
+    let quits = std::rc::Rc::new(std::cell::Cell::new(false));
+    let q = quits.clone();
+    cx.update(|cx| crate::quit::when_stored(cx, move |_| q.set(true)));
+    let mut v = VisualTestContext::from_window(w, cx);
+    draw(&mut v, w);
+    assert!(v.debug_bounds("quit-waits").is_some() && !quits.get());
+    drop(held);
+    v.executor().advance_clock(std::time::Duration::from_millis(50));
+    draw(&mut v, w);
+    assert!(quits.get() && v.debug_bounds("quit-waits").is_none());
+}
