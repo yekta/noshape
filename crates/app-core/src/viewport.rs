@@ -1474,9 +1474,10 @@ impl Viewport {
     }
 
     /// Tests: a renderer that hasn't answered yet. Nothing is known of what the pointer is on, and every answer waits
-    /// for [`Self::release_picks`].
+    /// for [`Self::release_picks`]. As slow as it is, a fast move's hover waits its longest for the pointer to rest.
     pub fn hold_picks(&mut self) {
         self.held_picks.get_or_insert_default();
+        self.avg_pick_ms = PAUSED_PREHIGHLIGHT_MAX_MS;
         (self.pick_cache, self.hover_buf) = (None, None);
     }
 
