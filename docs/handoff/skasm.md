@@ -1,24 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-29 21:20
+## State 12-29 23:47
 
-**1. P0, the user's clip: a sketch open while a variable changes** (SKETCH-OPEN-VARIABLE-LEFT-BEHIND): agent/skasm-dimbehind, 28f127ce26, alone. Five of its seven tests fail without the fix; sketch, part-studio-ui (1591) and clippy green, no recorded take changed. In land.sh since 21:11 (unit skasm-land, /root/tmp/skasm/land.txt). On main: the sha and one release-note sentence to the lead, one line to qa; wanted by 02:30 UTC for the 04:57 release.
+**Order from the lead (23:46):** nothing of 4 and 7 goes into the queue before the lead says the 04:57 release's commit is fixed (about 03:00 on 12-30). 1 to 3 have to be on main by 02:30: red and mine is the first job, queued again from the same worktree. Then: agent/skasm-arm; the slot rule alone; SKETCH-SECOND-LINE-VERTICAL-TWICE (agent/skasm-desk) and SKETCH-UNSOLVABLE-LINE-STRETCHED (waits for live2's four short cases).
 
-**2. An angle's label beside its corner** (SKETCH-ANGLE-LABEL-BESIDE-CORNER): agent/skasm-anglelabel, one commit, tests queued on ymini (unit skasm-lab, lab.txt, ends LABDONE). Lands alone, after the P0.
+**1. P0, the user's clip: a sketch open while a variable changes** (SKETCH-OPEN-VARIABLE-LEFT-BEHIND): agent/skasm-dimbehind, d3529154, in the land queue. On main: the sha to the lead and psui, one line to qa. Red: before everything else.
 
-**3. agent/skasm-level** is on main (423e5ca99f).
+**2. Reference dimensions after reopening** (SKETCH-DRIVEN-OLD-ON-OPENING): agent/skasm-driven, stands on the P0's commit, checks green (part-studio-ui, sketch, clippy; opening as fast as before with 100 and 600 lines); in the land queue since 23:45 as b2d3a99fe4.
 
-**4. agent/skasm-arm** (worktree skasm-next, 2825a6f547): a dimension's click on a curve's own point (SKETCH-DIM-CURVE-OWN-POINT) and the take player's plane picked in the open Sketch dialog (PLAYER-PLANE-UNDO). Last check: unit skasm-fin on ymini2 (fin.txt, FINDONE). Green: rebase on main after the P0, test again, queue.
+**3. An angle's label beside its corner** (SKETCH-ANGLE-LABEL-BESIDE-CORNER): agent/skasm-anglelabel, c1ec06ad, in the land queue. One line to qa when landed.
 
-**5. agent/skasm-desk** (worktree skasm-desk, b7aaff7388 on arm): test not run yet (unit skasm-desk waits for skasm-fin; desk.txt). Lands after arm.
+**4. agent/skasm-arm** (worktree skasm-next: SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO) and **agent/skasm-desk** (one commit on top: a line's end isn't woken by a rest on its other end) stand on 1 to 3. Checked together on ymini: unit skasm-stack, /root/tmp/skasm/stack.txt, ends STACKDONE. Green and 1 to 3 on main: rebase, remove the tmp files, queue arm, then desk.
 
-**6. Infento 1dc32b:** unit skasm-infento on ymini with arm's program (infento.txt, INFDONE). Judge what is left, a ticket for each difference before code.
+**5. SKETCH-VALUE-BESIDE-LINE:** old (v0.4.122 the same); P2 if live picks the line, asked in REQUESTS.md.
 
-**7. agent/skasm-slotrule** (4b712605a3, the open slot path rule) lands alone: slotbreak1 and 3 t2 agree with t1; slotbreak5 t2 to come.
+**6. Infento 1dc32b:** a fresh ticket once the P0s are on main; a ticket for each difference left, before code.
 
-**8. Next on the P0's subject:** two arcs meeting at a cusp (SKETCH-ARCS-AT-A-CUSP-REACH: compare with live), the angle's extension under 60 degrees, drag and box selection in the clip. psui's parked/psui-varsketch touches the same files: whoever is green first lands, the other rebases.
+**7. agent/skasm-slotrule** (7d603153e3, the open slot path rule) lands alone; live2's second takes agree in every number. Checked on ymini2: unit skasm-sr, /root/tmp/skasm/sr.txt, ends SRDONE.
 
-**9. Waiting:** live2: slotbreak5 t2, closedstay t2, beadslot2 t2, slotwide2, slotpin2, arcrim, overd4, tilerows t2, dropgrid, slotside, behindside, behinddrag; cs-deviation (no code before the REST poles of 12-30); qa: plumbcorner2 s102 on vibe2 (no trace before its result).
+**8. Next on the P0's subject:** two arcs meeting at a cusp (SKETCH-ARCS-AT-A-CUSP-REACH: live's t1 read: the common end to about 9 px along, then the large arc, drawn first or second, once with the small one 2 px nearer; hm1229-sk-arcscusp is in both checks to compare ours), the angle's extension under 60 degrees, drag and box selection in the clip. psui's parked/psui-varsketch touches the same files: whoever is green first lands, the other rebases.
+
+**9. Waiting:** live2: arcscusp t2, closedstay t2, beadslot2 t2, arcrim, overd4, tilerows t2, dropgrid, slotside. hm1229-dim-behinddrag t1 stopped halfway in its last drag: use t2; cs-deviation (no code before the REST poles of 12-30); qa: plumbcorner2 s102 on vibe2 (no trace before its result).
 
 **10. spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
