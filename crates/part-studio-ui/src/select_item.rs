@@ -2588,10 +2588,15 @@ impl Render for SelectItemPanel {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(noshape_ui::medium()).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
-                .map(|d| if three { noshape_ui::named_tab(d, on) } else { noshape_ui::pane_tab(d, on) })
-                // Classic's three tabs: a two-word label on two lines (live D134 f15: "Current / document").
-                .when(stacked, |d| d.child(v_flex().items_center().line_height(noshape_ui::text_line(21.6)).children(label.split(' ').map(|w| div().child(w)))))
-                .when(!stacked, |d| d.child(label))
+                .map(|d| if stacked {
+                    // Classic's three tabs: a two-word label on two lines (live D134 f15: "Current / document").
+                    let words = label.split(' ').map(|w| div().child(w));
+                    d.child(v_flex().items_center().line_height(noshape_ui::text_line(21.6)).children(words))
+                } else if three {
+                    noshape_ui::named_tab(d, on, label)
+                } else {
+                    noshape_ui::pane_tab(d, on).child(label)
+                })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let to_other = id == "sel-other";
                     let to_libraries = id == "sel-libraries";

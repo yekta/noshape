@@ -242,8 +242,7 @@ impl AssemblyView {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(noshape_ui::medium()).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
-                .map(|d| noshape_ui::named_tab(d, on))
-                .child(label)
+                .map(|d| noshape_ui::named_tab(d, on, label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = this.ui.reflection_dialog.as_mut().and_then(|d| d.picker.as_mut()) {
                         p.0 = i;
