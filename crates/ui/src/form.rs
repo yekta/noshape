@@ -830,6 +830,12 @@ pub fn outlined(button: Button) -> Button {
     if floating() { input_box(button.ghost()).label_size(typed_size(0.)) } else { button.outline() }
 }
 
+/// An [`outlined`] button that holds only a word, with a button's room beside it.
+pub fn outlined_word(button: Button) -> Button {
+    let button = outlined(button);
+    if floating() { button.px(px(t().space.md)) } else { button }
+}
+
 /// A button of the kit's as high as a field, whose own corner is a lower button's.
 pub fn tall_button(button: Button) -> Button {
     if floating() { button.rounded(px(t().radius.control)) } else { button }

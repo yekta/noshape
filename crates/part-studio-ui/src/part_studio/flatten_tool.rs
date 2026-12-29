@@ -455,8 +455,8 @@ impl PartStudioView {
                 .pt(noshape_ui::spaced(2.))
                 .joined()
                 .gap(noshape_ui::room(7.))
-                .child(Button::new("fl-run").label("Flatten").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run_flatten(cx))))
-                .when(export, |d| d.child(Button::new("fl-export-btn").label("Export").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.export_flattened(window, cx))))),
+                .child(Button::new("fl-run").label("Flatten").map(noshape_ui::outlined_word).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run_flatten(cx))))
+                .when(export, |d| d.child(Button::new("fl-export-btn").label("Export").map(noshape_ui::outlined_word).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.export_flattened(window, cx))))),
         );
         Some(body.into_any_element())
     }

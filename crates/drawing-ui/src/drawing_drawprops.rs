@@ -1394,7 +1394,7 @@ impl DrawingEditor {
             // `h` high, the control `top` px down; a pen select up to `end`
             // and its colour at `sw`.
             let pen_at = |label: &'static str, col: f32, end: f32, sw: f32, h: f32, top: f32, ids: (&'static str, &'static str), pen: &noshape_model::drawing::PenProps, set: fn(&mut DrawingProps, f64), set_color: crate::drawing_color::ColorSet| {
-                trow(label, col, h, top, controls().child(thick_sel(ids.0, pen.thickness, set, end - col + 1.)).child(div().ml(if noshape_ui::floating() { noshape_ui::between(6.) } else { px(sw - end - 1.) }).child(swatch(ids.1, pen.color, set_color))).into_any_element())
+                trow(label, col, h, top, controls().child(thick_sel(ids.0, pen.thickness, set, end - col + 1.)).child(div().ml(if noshape_ui::floating() { noshape_ui::spaced(6.) } else { px(sw - end - 1.) }).child(swatch(ids.1, pen.color, set_color))).into_any_element())
             };
             let arrow_at = |col: f32, h: f32, id: &'static str, field_i: usize, kind: noshape_model::drawing::sheet::ArrowType, set: fn(&mut DrawingProps, noshape_model::drawing::sheet::ArrowType)| {
                 let items: Vec<(String, bool, Act)> = noshape_model::drawing::sheet::ArrowType::ALL.iter().map(|&t| (t.name().to_string(), t == kind, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, t)) as Act)).collect();

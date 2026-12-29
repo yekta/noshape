@@ -1490,21 +1490,24 @@ impl PartStudioView {
                     }
                 };
                 let picking = self.ui.env_picker.is_some();
-                body = body.child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Environment")).child(
-                    h_flex()
-                        .id("at-env")
-                        .h(noshape_ui::pane_row(28.))
-                        .px(noshape_ui::spaced(6.))
-                        .gap(noshape_ui::between(6.))
-                        .border_1()
-                        .rounded(px(noshape_ui::t().radius.small))
-                        .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
-                        .map(noshape_ui::input_box)
-                        .cursor_pointer()
-                        .child(crate::assets::icon("image", 16., cx))
-                        .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).text_color(if r.image.is_some() { pal.text } else { pal.text_muted }).child(r.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
-                        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_env_picker(window, cx))),
-                );
+                let image = h_flex()
+                    .id("at-env")
+                    .h(noshape_ui::pane_row(28.))
+                    .px(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::between(6.))
+                    .border_1()
+                    .rounded(px(noshape_ui::t().radius.small))
+                    .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
+                    .map(noshape_ui::input_box)
+                    .cursor_pointer()
+                    .child(crate::assets::icon("image", 16., cx))
+                    .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).text_color(if r.image.is_some() { pal.text } else { pal.text_muted }).child(r.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
+                    .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_env_picker(window, cx)));
+                body = if floating {
+                    body.child(setting_row(h_flex(), "Environment", image, Vec::new()))
+                } else {
+                    body.child(div().text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Environment")).child(image)
+                };
                 if let Some(st) = t.tolerance_inputs.first() {
                     let flip = div()
                         .id("at-rot-opp")

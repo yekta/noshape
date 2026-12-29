@@ -4987,7 +4987,7 @@ impl FeatureDialog {
                 .text_size(noshape_ui::text_step(10.5))
                 .text_color(pal.info)
                 .child(div().flex_1().child(format!("Newer version available: {}", newer.label)))
-                .child(Button::new("derived-update").label("Update").xsmall().map(noshape_ui::outlined).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(Button::new("derived-update").label("Update").xsmall().map(noshape_ui::outlined_word).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let to = crate::derived::ExternalRef { microversion: newer.microversion, ..r.clone() };
                     this.set_value("partStudio", ParamValue::Text(to.key()), cx);
                 })))
