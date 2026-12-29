@@ -6567,10 +6567,10 @@ fn a_new_view_shows_its_source_as_it_is_now() {
     assert_eq!(shown(&mut ctx, &whole), (280.0, false));
 }
 
-/// Two tabs change, then a drawing of the first gets a view of the second: the new view shows its tab as it is now and
-/// keeps that until Update, the older one the state it was made from.
+/// Insert view on an out-of-date drawing updates it (H:updating_a_drawing). Replace… doesn't: the replaced view shows its
+/// new tab as it is now and keeps that until Update, the older one the state it was made from.
 #[test]
-fn a_view_added_to_an_out_of_date_drawing_keeps_the_state_it_was_added_at() {
+fn a_view_replaced_on_an_out_of_date_drawing_keeps_the_state_it_was_replaced_at() {
     let mut ctx = Ctx::new();
     block_with_hole(&mut ctx, "drawing_added_out_of_date.noshape");
     let tab = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3" }))["drawing"].clone();
@@ -6582,24 +6582,32 @@ fn a_view_added_to_an_out_of_date_drawing_keeps_the_state_it_was_added_at() {
         let size = |i: usize| ((num(&v["bounds"]["max"][i]) - num(&v["bounds"]["min"][i])) / num(&v["scale"])).round();
         ([size(0), size(1)], g["out_of_date"].as_bool().unwrap())
     };
-    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let [first, second] = ["Assembly 1", "Assembly 2"];
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": second }));
+    let add = |ctx: &mut Ctx, tab: &str, x: f64| {
+        let b = call(ctx, "assembly_insert", json!({ "tab": tab, "source": "Part Studio 1" }))["instance"].clone();
+        call(ctx, "assembly_transform", json!({ "tab": tab, "instance": b, "translation": [x, 0, 0] }));
+    };
+    let deepen = |ctx: &mut Ctx, depth: &str| call(ctx, "feature_edit", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "params": { "depth": depth } }));
+    add(&mut ctx, first, 0.0);
+    add(&mut ctx, second, 0.0);
     let part = insert(&mut ctx, "Part Studio 1", 80.0);
     assert_eq!(shown(&mut ctx, &part), ([80.0, 20.0], false));
-    let second = |ctx: &mut Ctx, x: f64| {
-        let b = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
-        call(ctx, "assembly_transform", json!({ "instance": b, "translation": [x, 0, 0] }));
-    };
-    second(&mut ctx, 200.0);
-    call(&mut ctx, "feature_edit", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "params": { "depth": "40 mm" } }));
-    let whole = insert(&mut ctx, "Assembly 1", 300.0);
-    assert_eq!(shown(&mut ctx, &whole), ([280.0, 40.0], true), "the assembly as it is now");
-    assert_eq!(shown(&mut ctx, &part), ([80.0, 20.0], true), "the older view waits for Update");
-    second(&mut ctx, 400.0);
-    assert_eq!(shown(&mut ctx, &whole), ([280.0, 40.0], true), "the new view waits for Update too");
+    deepen(&mut ctx, "40 mm");
+    assert_eq!(shown(&mut ctx, &part), ([80.0, 20.0], true));
+    let whole = insert(&mut ctx, first, 300.0);
+    assert_eq!((shown(&mut ctx, &whole), shown(&mut ctx, &part)), (([80.0, 40.0], false), ([80.0, 40.0], false)), "Insert view updates the drawing");
+    deepen(&mut ctx, "60 mm");
+    add(&mut ctx, second, 200.0);
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": whole, "source": second }));
+    assert_eq!(shown(&mut ctx, &whole), ([280.0, 60.0], true), "the other assembly as it is now");
+    assert_eq!(shown(&mut ctx, &part), ([80.0, 40.0], true), "the older view waits for Update");
+    add(&mut ctx, second, 400.0);
+    assert_eq!(shown(&mut ctx, &whole), ([280.0, 60.0], true), "the replaced view waits for Update too");
     call(&mut ctx, "drawing_note", json!({ "drawing": tab, "text": "A", "position": [30, 30] }));
-    assert_eq!(shown(&mut ctx, &whole), ([280.0, 40.0], true), "also after an edit of the drawing");
+    assert_eq!(shown(&mut ctx, &whole), ([280.0, 60.0], true), "also after an edit of the drawing");
     call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
-    assert_eq!((shown(&mut ctx, &whole), shown(&mut ctx, &part)), (([480.0, 40.0], false), ([80.0, 40.0], false)));
+    assert_eq!((shown(&mut ctx, &whole), shown(&mut ctx, &part)), (([480.0, 60.0], false), ([80.0, 60.0], false)));
 }
 
 /// A title block field's cell is a note edited in place, with the formats

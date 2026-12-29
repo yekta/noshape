@@ -3000,7 +3000,8 @@ fn a_typed_limit_turns_the_edited_mates_preview_into_range(cx: &mut TestAppConte
 /// part's outward axis, either way up, and an Undo step (hm1229-asm-ballreorientc t1 and t2 s32, s33, s50).
 #[gpui::test]
 fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
-    let (window, view) = pattern_assembly(cx, "ball-flip");
+    let path = pattern_document(cx, "ball-flip");
+    let (window, view) = open_assembly_with_front(cx, &path);
     let settle = |cx: &mut TestAppContext| {
         cx.executor().advance_clock(std::time::Duration::from_millis(100));
         cx.run_until_parked();
@@ -3079,6 +3080,7 @@ fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.read(cx).pick_history().0);
     assert!(!undo(cx));
     let reorient = |cx: &mut TestAppContext| {
+        draw(cx, window);
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         let at = vcx.debug_bounds("mate-reorient").expect("Reorient secondary axis in the dialog").center();
         vcx.simulate_click(at, gpui_kit::Modifiers::default());

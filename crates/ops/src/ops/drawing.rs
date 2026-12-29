@@ -1049,6 +1049,10 @@ fn place_view(od: &mut OpenDoc, a: &Args, tool: Tool, mut opts: ViewOptions, ext
     let id = v.id;
     let mut d = d;
     if matches!(tool, Tool::InsertView { .. }) {
+        // Inserting a view on an out-of-date drawing updates it, as in the app.
+        if !dr::old_state(&od.session, &d).is_empty() {
+            d.made_from(od.session.head().ok().map(|m| m.to_string()));
+        }
         noshape_model::drawing::create::push_inserted_view(&mut d.sheets[sheet], v);
     } else {
         d.sheets[sheet].views.push(v);
