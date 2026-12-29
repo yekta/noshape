@@ -247,7 +247,7 @@ Studio, or the panel's bottom button: by their shared tooltip), `{"config_more":
 Live 11-27 (depth batch 10): `{"config_cell": "<row>:<column>"}` a List input table's cell, the row by its name (`""`
 the add row below the last), the column by its header (`"Name"`, a configured parameter's `"Depth"`, a configured
 suppression's `"Extrude 2"`, `""` the row's gutter); `"input": "<input name>"` picks the table when there are several
-(else the first). `{"config_param": "<input>", "pick": "<row>"}` an input in the Configurations box above the feature
+(else the first), `"Configured properties"` that tab's table (rows from 1). `{"config_param": "<input>", "pick": "<row>"}` an input in the Configurations box above the feature
 list (shown once the Part Studio is configured): a List's select and the row picked (switches the configuration), a
 Checkbox's box (toggles it), a Configuration variable's value field (click, then type and Enter).
 
