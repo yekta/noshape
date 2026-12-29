@@ -298,7 +298,9 @@ impl Render for Ends {
 /// high as the line and reaches its edge, and what the pointer lights is a square 2 px inside.
 #[gpui::test]
 fn a_button_at_a_lines_end_fills_it(cx: &mut TestAppContext) {
-    const LINES: [(&str, fn() -> Stateful<Div>, &str, bool); 5] = [
+    /// A button's name, the button, what lights up in it, and whether it stands at the line's start.
+    type Line = (&'static str, fn() -> Stateful<Div>, &'static str, bool);
+    const LINES: [Line; 5] = [
         ("pick_x", || pick_x(cell("b"), px(8.), div()), "end-button-lit", false),
         ("take_out", || take_out(cell("b"), px(8.)), "end-button-lit", false),
         ("head_button", || head_button(cell("b"), 20., px(8.), div()), "row-end-lit", false),
