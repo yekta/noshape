@@ -3,7 +3,10 @@
 
 use crate::doc_model::DocModel;
 use gpui_kit::{AppContext as _, TestAppContext};
+use noshape_app_core::quit::{coming, waiting, when_stored, LIMIT};
 use noshape_model::Document;
+use std::cell::Cell;
+use std::rc::Rc;
 
 #[gpui::test]
 fn quitting_commits_a_pending_edit(cx: &mut TestAppContext) {
@@ -60,4 +63,44 @@ fn quitting_closes_an_open_document(cx: &mut TestAppContext) {
     }
     drop(doc);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn asked(cx: &mut TestAppContext) -> Rc<Cell<u32>> {
+    let ran = Rc::new(Cell::new(0));
+    let r = ran.clone();
+    cx.update(|cx| when_stored(cx, move |_| r.set(r.get() + 1)));
+    ran
+}
+
+#[gpui::test]
+fn nothing_on_its_way_quits_at_once(cx: &mut TestAppContext) {
+    drop(cx.update(coming));
+    assert_eq!(asked(cx).get(), 1);
+    assert!(cx.update(|cx| waiting(cx).is_none()));
+}
+
+#[gpui::test]
+fn a_quit_waits_for_every_change_on_its_way(cx: &mut TestAppContext) {
+    let (a, b) = cx.update(|cx| (coming(cx), coming(cx)));
+    let ran = asked(cx);
+    cx.executor().advance_clock(LIMIT / 4);
+    drop(a);
+    cx.executor().advance_clock(LIMIT / 4);
+    assert_eq!(ran.get(), 0);
+    assert!(cx.update(|cx| waiting(cx).is_some()), "said meanwhile");
+    drop(b);
+    cx.executor().advance_clock(LIMIT / 100);
+    assert_eq!(ran.get(), 1);
+    assert!(cx.update(|cx| waiting(cx).is_none()));
+}
+
+#[gpui::test]
+fn a_change_that_never_comes_holds_a_quit_no_longer_than_the_limit(cx: &mut TestAppContext) {
+    let held = cx.update(coming);
+    let (first, second) = (asked(cx), asked(cx));
+    cx.executor().advance_clock(LIMIT / 2);
+    assert_eq!((first.get(), second.get()), (0, 0));
+    cx.executor().advance_clock(LIMIT / 2 + LIMIT / 100);
+    assert_eq!((first.get(), second.get()), (0, 1), "the newer request, once");
+    drop(held);
 }

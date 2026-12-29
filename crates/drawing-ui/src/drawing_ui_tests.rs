@@ -611,8 +611,8 @@ fn a_view_placed_while_out_of_date_stays_as_it_was_placed(cx: &mut TestAppContex
         doc.update(cx, |d, cx| {
             d.edit_tab(studio, "Edit : Extrude 1", cx, |c| {
                 let noshape_model::TabContent::PartStudio(ps) = c else { unreachable!() };
-                let depth = noshape_model::ParamValue::Expr(noshape_model::ExprValue::new("30 mm"));
-                ps.features.last_mut().unwrap().params.insert("depth".into(), depth);
+                let depth = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("30 mm"));
+                ps.features.last_mut().unwrap().params.0.insert("depth".into(), depth);
             });
         });
     });
