@@ -14,8 +14,20 @@ fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
     registry::run(ctx, op, &args).unwrap_or_else(|e| panic!("{tool} failed: {}", e.to_json())).value
 }
 
+/// In a process of its own: the author is the whole process's, and the tests beside this one read it.
 #[test]
 fn drawn_by_survives_save_and_reopen() {
+    const ALONE: &str = "NOSHAPE_TEST_DRAWN_BY_ALONE";
+    if std::env::var_os(ALONE).is_none() {
+        let run = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["drawing_drawn_by::drawn_by_survives_save_and_reopen", "--exact", "--nocapture"])
+            .env(ALONE, "1")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&run.stdout);
+        assert!(run.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&run.stderr));
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("noshape-drawn-by-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("drawn.noshape");
@@ -43,5 +55,4 @@ fn drawn_by_survives_save_and_reopen() {
     let texts: Vec<&str> = built.geometry.texts.iter().map(|t| t.text.as_str()).collect();
     assert!(texts.contains(&"ALICE DRAFTER"), "{texts:?}");
     assert!(!texts.contains(&"BOB VIEWER"), "{texts:?}");
-    noshape_store::set_default_author(None);
 }
