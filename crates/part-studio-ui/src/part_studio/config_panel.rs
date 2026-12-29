@@ -550,6 +550,7 @@ impl PartStudioView {
                                 .when(active, |d| d.border_b_2().border_color(pal.accent).font_weight(noshape_ui::medium()).text_color(pal.emphasis))
                                 .when(!active, |d| d.border_b_1().border_color(pal.border).text_color(pal.text))
                                 .map(|d| noshape_ui::pane_tab(d, active))
+                                .map(|d| crate::ui_script::mark(d, move || format!("button:{label}")))
                                 .child(label)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     this.ui.cfg_properties_tab = props;
@@ -2470,6 +2471,7 @@ impl PartStudioView {
             let probe = bounds.clone();
             h_flex()
                 .id("cp-add-property")
+                .map(|d| crate::ui_script::mark(d, || "button:Add property".into()))
                 .relative()
                 .h(noshape_ui::md(24.))
                 .px(noshape_ui::spaced(10.))
@@ -2730,6 +2732,7 @@ impl PartStudioView {
                             .when(mass && empty, |d| d.child(div().absolute().left(noshape_ui::field_side(7.)).top_0().bottom_0().flex().items_center().italic().text_color(pal.text_faint).child("Computed")))
                     }
                 };
+                let el = crate::ui_script::mark(el, move || format!("config_cell:Configured properties|{}:{prop}", ri + 1));
                 r = r.child(delete_column(el, prop));
             }
             rows.push(r.into_any_element());
