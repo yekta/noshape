@@ -435,6 +435,10 @@ pub struct Hints {
     /// are whole; one cut since (Trim, Split, a piece deleted) stays as it was cut.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offset_mark: Option<(u32, bool)>,
+    /// The distance of a loop's offset whose copies went on alone, the original having no room to follow: the signed distance
+    /// (left of the first line) it last followed to. It takes its place from there again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset_stood: Option<f64>,
     /// The parts of the spline (0 to 1 over its domain) whose copy the user has cut away, where a tight bend had cut it into
     /// pieces already.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -466,6 +470,7 @@ impl Default for Hints {
             offset_side: None,
             offset_chain: Vec::new(),
             offset_mark: None,
+            offset_stood: None,
             offset_cut: Vec::new(),
             on_cutter: false,
             offset_folded: false,

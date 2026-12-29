@@ -52,6 +52,15 @@ impl Side {
 /// A side's entity with the ends it starts and ends at, the loop walked counter-clockwise.
 type Walked = (EntityId, EntityId, EntityId);
 
+/// A closed loop's originals, all of them and those with a copy, and its copies.
+struct LoopPose {
+    whole: Vec<Walked>,
+    whole_sides: Vec<Side>,
+    walk: Vec<Walked>,
+    sides: Vec<Side>,
+    copy_walk: Vec<Walked>,
+}
+
 impl Sketch {
     /// Moves an offset loop onto its distance's new value as live does, the sketch solved with it; false (nothing
     /// changed) for a loop live2 OFFLOOP doesn't cover: `Sketch::dimension_edit_options` solves that one.
@@ -60,13 +69,25 @@ impl Sketch {
     /// copy lies and the first side picked (`free_level_moves`); originals without a copy go with those beside them. A loop with its bottom
     /// left corner on the Origin: `pinned_moves`.
     pub(crate) fn place_offset_loop(&mut self, cid: ConstraintId) -> bool {
-        self.offset_loop_placed(cid).or_else(|| self.open_offset_placed(cid)).is_some_and(|sk| {
-            *self = sk;
-            true
-        })
+        match self.offset_loop_placed(cid) {
+            Some(Ok(sk)) => *self = sk,
+            // (The copies go on alone, by the solver.)
+            Some(Err(stood)) => {
+                if let Some(c) = self.constraint_mut_silent(cid) {
+                    c.hints.offset_stood = Some(stood);
+                }
+                return false;
+            }
+            None => match self.open_offset_placed(cid) {
+                Some(sk) => *self = sk,
+                None => return false,
+            },
+        }
+        true
     }
 
-    fn offset_loop_placed(&self, cid: ConstraintId) -> Option<Sketch> {
+    /// The loop with its new distance, or how far off the original stands when it can't follow there.
+    fn offset_loop_placed(&self, cid: ConstraintId) -> Option<Result<Sketch, f64>> {
         let c = self.constraint(cid)?;
         let ConstraintKind::Distance { a, b, value, mode: DistanceMode::Minimum } = c.kind else { return None };
         if self.constraints().any(|k| k.driving && k.id != cid && (k.kind.is_dimension() || matches!(k.kind, ConstraintKind::Fix { .. }))) {
@@ -101,26 +122,43 @@ impl Sketch {
         let n = walk.len();
         let corner_held: Vec<bool> = (0..n).map(|i| self.on_outside_point(walk[i].1) || self.on_outside_point(walk[(i + n - 1) % n].2)).collect();
         let pinned: Vec<bool> = (0..n).map(|i| corner_held[i] || corner_held[(i + 1) % n]).collect();
-        let (new, new_copy) = if pinned.contains(&true) {
-            // (Copies turned inside out, or with no width left and about to be, move alone: the originals moved away from
-            // them, not for them.)
-            let room = self.area(&copy_walk) / self.area(&whole);
-            if whole.len() > n || room < -1e-9 || room < 1e-9 && want.abs() > now.abs() {
-                return None;
-            }
-            pinned_moves(&sides, &copy_sides, &pinned, first, now, want)?
-        } else {
-            if self.held_outside(&whole) || self.held_outside(&copy_walk) {
-                return None;
-            }
-            free_level_moves(&sides, &copy_sides, first, now, want)?
+        let pose = LoopPose { whole, whole_sides, walk, sides, copy_walk };
+        let held = pinned.contains(&true);
+        if held && pose.whole.len() > n || !held && (self.held_outside(&pose.whole) || self.held_outside(&pose.copy_walk)) {
+            return None;
+        }
+        let moves = |now: f64, copy_sides: &[Side], want: f64| {
+            if held { pinned_moves(&pose.sides, copy_sides, &pinned, first, now, want) } else { free_level_moves(&pose.sides, copy_sides, first, now, want) }
         };
+        moves(now, &copy_sides, want)?;
+        let follow = |now: f64, copy_sides: &[Side], want: f64| {
+            let (new, new_copy) = moves(now, copy_sides, want)?;
+            self.loop_moved(&pose, copy_sides, &new, &new_copy)
+        };
+        // Copies gone on alone: the original takes its place from where it stood, unless it was pulled to where they are.
+        if let Some(stood) = c.hints.offset_stood.map(|d| d * outward) {
+            let there: Vec<Side> = pose.sides.iter().map(|s| s.out(stood)).collect();
+            if follow(stood, &there, now).is_none() {
+                let placed = follow(stood, &there, want).map(|mut sk| {
+                    if let Some(c) = sk.constraint_mut_silent(cid) {
+                        c.hints.offset_stood = None;
+                    }
+                    sk
+                });
+                return Some(placed.ok_or(stood * outward));
+            }
+        }
+        Some(follow(now, &copy_sides, want).ok_or(now_left))
+    }
 
-        let whole_new = self.uncopied_moved(&whole, &whole_sides, &walk, &sides, &new)?;
+    /// The sketch with a loop's originals and copies at their new sides, the rest of it following.
+    fn loop_moved(&self, pose: &LoopPose, copy_sides: &[Side], new: &[Side], new_copy: &[Side]) -> Option<Sketch> {
+        let LoopPose { whole, whole_sides, walk, sides, copy_walk } = pose;
+        let whole_new = self.uncopied_moved(whole, whole_sides, walk, sides, new)?;
 
         let mut sk = self.clone();
         let mut placed: Vec<(EntityId, DVec2)> = Vec::new();
-        for (walk, old, sides) in [(&whole, &whole_sides, &whole_new), (&copy_walk, &copy_sides, &new_copy)] {
+        for (walk, old, sides) in [(whole, &whole_sides[..], &whole_new[..]), (copy_walk, copy_sides, new_copy)] {
             let n = walk.len();
             // (Two sides in line keep the corner where it is along them.)
             let corner = |i: usize, j: usize| sides[i].corner(sides[j]).or_else(|| in_line_corner([old[i], old[j]], [sides[i], sides[j]], self.point(walk[i].2)?));
@@ -139,12 +177,12 @@ impl Sketch {
             sk.set_point(*p, *at).ok()?;
         }
         let after = |walk: &[Walked], old: &[Side], new: &[Side]| walk.iter().zip(old).zip(new).map(|((w, o), n)| (w.0, *o, *n)).collect::<Vec<_>>();
-        let moved = [after(&whole, &whole_sides, &whole_new), after(&copy_walk, &copy_sides, &new_copy)].concat();
+        let moved = [after(whole, whole_sides, &whole_new), after(copy_walk, copy_sides, new_copy)].concat();
         for (p, by) in self.hanging_moves(&moved) {
             sk.set_point(p, self.point(p)? + by).ok()?;
         }
         // The rest of the sketch follows the loops.
-        let loops: HashSet<EntityId> = placed.iter().map(|p| p.0).chain(whole.iter().chain(&copy_walk).map(|w| w.0)).collect();
+        let loops: HashSet<EntityId> = placed.iter().map(|p| p.0).chain(whole.iter().chain(copy_walk).map(|w| w.0)).collect();
         let light = sk.entities().filter(|e| !e.external && !loops.contains(&e.id)).map(|e| e.id).collect();
         let still = placed.iter().map(|p| p.0).collect();
         let solved = sk.solve_with(&SolveOptions { light, still, allow_collapse: true, constructive: true, ..Default::default() }).is_solved();
@@ -369,7 +407,7 @@ fn free_level_moves(sides: &[Side], copies: &[Side], first: usize, now: f64, wan
 }
 
 /// A loop with its bottom left corner on the Origin, the bottom picked first: the copies of the two sides there move.
-/// Copy inside (live2 OFFLOOP e): the other originals move. Outside (a, c, d, f, h3, hm1221-userflow4 s178): a level
+/// Copy inside: a level loop's as a free one's (hm1228-sk-ofsnotchorig), else the other originals move (live2 OFFLOOP e). Outside (a, c, d, f, h3, hm1221-userflow4 s178): a level
 /// side's original moves; the line beside it keeps their corner's x, its copy taking the rest; an arc off a
 /// held side goes with that side's copy, which keeps its radius, and the line after the arc follows.
 fn pinned_moves(sides: &[Side], copies: &[Side], pinned: &[bool], first: usize, now: f64, want: f64) -> Option<(Vec<Side>, Vec<Side>)> {
@@ -383,6 +421,9 @@ fn pinned_moves(sides: &[Side], copies: &[Side], pinned: &[bool], first: usize, 
     }
     let mut new: Vec<Option<(Side, Side)>> = (0..n).map(|i| pinned[i].then(|| (sides[i], copies[i].out(by)))).collect();
     if now < 0.0 {
+        if let Some(level) = free_level_moves(sides, copies, first, now, want) {
+            return Some(level);
+        }
         for i in 0..n {
             sides[i].normal()?;
             new[i].get_or_insert((sides[i].out(-by), copies[i]));
