@@ -861,7 +861,7 @@ impl AssemblyView {
                     fields.push(other("Mirror strategy…"));
                 }
                 PatternDialogKind::PartPattern | PatternDialogKind::Replicate => {
-                    fields.push(query("Mate to be matched", s.mate.map(mate_name).into_iter().collect(), false, false));
+                    fields.push(query("Mate to be matched", s.mate.map(mate_name).into_iter().collect(), false, !s.scope_refs.is_empty() && self.mate_missing(s, cx)));
                     if s.kind == PatternDialogKind::Replicate {
                         let scope = self.replicate_scope(s, cx);
                         fields.push(choice(scope.label()));

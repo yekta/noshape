@@ -516,6 +516,16 @@ fn matching_end_edge(b: &crate::regen::context::Body, fi: usize, seed: &CircleOw
     })
 }
 
+/// Live's words for a Replicate without a mate to match.
+pub const MISSING_MATE: &str = "Missing mate to be matched.";
+
+/// Whether both parts of `mate` are among a pattern's seeds: no part of it is left to match (live rp517-reedit-add s14:
+/// the block picked into Instances beside its pin turns "Mate to be matched" red).
+pub fn mate_within_seeds(asm: &Assembly, mate: super::MateId, seeds: &[InstanceId]) -> bool {
+    let part = |r: &MateConnectorRef| r.connector.and_then(|id| asm.connectors.iter().find(|c| c.id == id)).map_or(r.instance, |c| c.on.instance);
+    asm.mate(mate).is_some_and(|m| [&m.a, &m.b].iter().all(|r| seeds.contains(&part(r))))
+}
+
 /// Targets of a part pattern / replicate: one connector per matching
 /// geometry on the seed mate's target instance (code, target connector,
 /// initial placement for the copy). The seed's own target is excluded.
@@ -527,6 +537,9 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
     };
     let seed = *pattern.seeds.first().ok_or("Select a seed instance")?;
     let mate = asm.mate(mate_id).ok_or("The seed mate no longer exists")?;
+    if mate_within_seeds(asm, mate_id, &pattern.seeds) {
+        return Err(MISSING_MATE.into());
+    }
     let target = if mate.a.instance == seed {
         &mate.b
     } else if mate.b.instance == seed {

@@ -2013,6 +2013,48 @@ fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppCon
     assert_eq!(listed, Some(2), "the script's state lists the preview's copies");
 }
 
+/// Live rp517-reedit-add s14 to s16: the mate's other part picked into a re-edited Replicate's Instances leaves nothing
+/// to match: the mate field, the title and the row red, ✓ on, and no copy once it is pressed.
+#[gpui::test]
+fn a_replicate_with_both_parts_of_its_mate_picked_is_in_error(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-both-parts");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            v.open_pattern_edit(pat, w, cx);
+        })
+    })
+    .unwrap();
+    let settle = |cx: &mut TestAppContext| {
+        for _ in 0..20 {
+            draw(cx, window);
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            cx.run_until_parked();
+        }
+        cx.update(|cx| view.read(cx).ui_state(cx))
+    };
+    let field = |state: &Value| state["dialog"]["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Mate to be matched").cloned().unwrap();
+    let row = |state: &Value| state["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Replicate 1").cloned().unwrap();
+    let before = settle(cx);
+    assert_eq!((&field(&before)["state"], &before["dialog"]["titleState"], &row(&before)["state"]), (&json!("ok"), &json!("ok"), &json!("ok")));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.selected = vec![instance(v, "Part 2 <1>", cx), instance(v, "Part 1 <1>", cx)];
+            cx.notify();
+        })
+    });
+    let picked = settle(cx);
+    assert_eq!(picked["dialog"]["fields"][0]["items"], json!(["Part 2 <1>", "Part 1 <1>"]));
+    assert_eq!((&field(&picked)["state"], &picked["dialog"]["titleState"], &row(&picked)["state"]), (&json!("error"), &json!("error"), &json!("error")));
+    assert_eq!(field(&picked)["items"], field(&before)["items"], "the mate stays named");
+    assert_eq!(picked["dialog"]["ok"], json!("enabled"));
+    cx.update(|cx| view.update(cx, |v, cx| v.accept_pattern(cx)));
+    let after = settle(cx);
+    assert_eq!(row(&after)["state"], json!("error"));
+    assert_eq!(after["assembly"]["instances"].as_array().map(Vec::len), Some(2), "no copies");
+}
+
 /// Live rp517-repick-removes s12: a face picked on the preview's copy, not yet an instance, names the copy ("Face of
 /// Part 2 <2>").
 #[gpui::test]
