@@ -259,6 +259,13 @@ fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
     edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.turn(e).filter(|t| *t < 0.1).map(|t| (e, t))).collect()
 }
 
+/// The convex ones of the `shallow_edges`, from 0.1 degrees on (below that an edge is as good as smooth).
+fn shallow_convex_edges(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
+    let shallow = shallow_edges(shape, edges);
+    let Some(links) = TangentLinks::new(shape).filter(|_| !shallow.is_empty()) else { return vec![] };
+    shallow.into_iter().filter(|&(e, turn)| turn >= 0.1f64.to_radians() && links.convexity(e) > 0).map(|(e, _)| e).collect()
+}
+
 /// The `shallow` ones of `edges` rounded alone, before the others: the others' numbers on that body, with the new rounds'
 /// ends between them. None, the body as it was, where either round fails, an edge isn't found again or a shallow one is
 /// sharp again beside the others. (OCCT's round first: past one cut by its section the others went by it as if it were
@@ -2816,6 +2823,13 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         // Chamfer 2 failed.)
         let shape = blend_edge_senses(&shape, &face_names, ev.feature).ok().flatten().filter(|s| s.is_valid()).unwrap_or(shape);
         ev.replace_body(bi, shape, face_names);
+        // (Live's, however slight the turn; what can't be cut stays sharp, as OCCT's.)
+        if let k::ChamferSpec::Equal(d) = spec {
+            let shallow = shallow_convex_edges(&body.shape, &edges);
+            if !shallow.is_empty() && !super::shallow_chamfer::cut_shallow(ev, bi, &body, &edges, &shallow, d).unwrap_or(false) {
+                log::debug!("{}: a shallow edge left sharp beside the others", ev.name);
+            }
+        }
     }
     if let Some(e) = failed {
         return Err(e);

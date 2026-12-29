@@ -2786,6 +2786,42 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
     assert!(body.shape.edges().iter().any(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5).distance(upright) < 1e-6)));
 }
 
+/// The same picks with a chamfer: the slight corner is chamfered as any other (live hm1228-chamfer-shallow's volumes and
+/// faces; it was left sharp with an Ok).
+#[test]
+fn a_blocks_edges_with_a_slight_corner_among_them_are_all_chamfered() {
+    for (degrees, all, volume, faces) in [(2.0f64, true, 7796.0182, 32), (2.0, false, 7871.6664, 14), (5.0, true, 7691.6415, 32), (5.0, false, 7766.7726, 14)] {
+        let out = 20.0 * degrees.to_radians().tan();
+        let corners = [(0.0, 0.0), (20.0, 0.0), (40.0, out), (40.0, 20.0), (0.0, 20.0)].map(|p| DVec2::new(p.0, p.1));
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        for i in 0..5 {
+            sk.add_line(corners[i] * 1e-3, corners[(i + 1) % 5] * 1e-3);
+        }
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = t.regions(id).pop().unwrap();
+        t.extrude(region, "10 mm", "NEW");
+        let body = t.ok().context.bodies[0].clone();
+        let edge = |p: DVec2, z: f64| edge_near(&body, DVec3::new(p.x, p.y, z) * 1e-3);
+        let mut picks = Vec::new();
+        for i in 0..5 {
+            let middle = (corners[i] + corners[(i + 1) % 5]) / 2.0;
+            picks.push(edge(middle, 10.0));
+            if all {
+                picks.push(edge(middle, 0.0));
+            }
+            if all || i == 1 {
+                picks.push(edge(corners[i], 5.0));
+            }
+        }
+        t.add("chamfer", &[("entities", q(picks)), ("width", e("1 mm")), ("tangentPropagation", b(false))]);
+        let shape = &t.ok().context.bodies[0].shape;
+        assert!(shape.is_valid(), "{degrees} degrees, all {all}");
+        let made = (shape.volume().unwrap() * 1e9, shape.faces().len());
+        assert!((made.0 - volume).abs() < 1e-3 && made.1 == faces, "{degrees} degrees, all {all}: {made:?}, live {volume} with {faces} faces");
+    }
+}
+
 /// Every edge of a block, one of its sides turned by a few degrees halfway, and its top edges with the edge at that turn:
 /// that edge is rounded too (v0.4.113 left it sharp with an Ok up to 5.7 degrees, OCCT's bound for tangent faces; v0.4.120
 /// refused the fillet). The volumes are exact, and live's (shallow-pick-1228). That edge alone is smooth to live at 0.05
