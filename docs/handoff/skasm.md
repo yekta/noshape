@@ -1,14 +1,14 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-29 18:05
+## State 12-29 19:11
 
-**1. agent/skasm-picks-land is on main** (12-29 afternoon: a ring round a hole keeps the hole, a slot's kept side, a plane's edge reach, a cut's face halves, the translator's arc side, loose box and ring); tickets ticked.
+**1. Landed 12-29 17:50** (193fc937b6): agent/skasm-picks-land and 4440040cc7. SKETCH-EDGE-BEHIND-EDGE: vibe2 plays hm1224-edgecoin t1 with that build (unit skasm-ec, waits for vibe2's slot; /root/tmp/skasm/ec.txt, ends ECDONE): s206 as live closes the ticket.
 
-**2. The next stack: agent/skasm-level**, four fixes (lead: stop at these four): a level line whose end lies on a line keeps that end; a line level with a midpoint shifts with it; the take player starts a take without a camera from its first click; the translator takes the named one of two equal discs (PARITY-DISC-IN-TWO-SKETCHES). Testing on ymini2 (unit skasm-ties, /root/tmp/skasm/ties.txt; logs ~/noshape-host/skasm-keep/ties). Queue it when green, clippy is clean, no recording is worse than /root/tmp/skasm/cmp/picksland.txt and ten welding runs agree; from a clean worktree. The held-point fix (1cc9f153b0) is dropped: its test passed without it and no recording changed.
+**2. agent/skasm-level**, four fixes (lead: stop at these four), being queued (unit skasm-land, /root/tmp/skasm/land.txt): a level line whose end lies on a line keeps that end; a line level with a midpoint shifts with it; the take player starts a take without a camera from its first click; the translator takes the named one of two equal discs. Green on ymini2 19:04; ten welding runs the same, two models better, no recording worse. The fix for a plane picked in the dialog was dropped: its test passed without it (now PLAYER-PLANE-UNDO, P3). After landing: tick PARITY-DISC-IN-TWO-SKETCHES, the horizmove ticket and the player's.
 
-**3. agent/skasm-arm** (worktree skasm-next, on the level stack, already on main's new base): a click on a spline handle's lit tip takes the handle. Testing on ymini (unit skasm-arm, /root/tmp/skasm/arm.txt), with a new run of Infento 1dc32b at its end. Next on it: SKETCH-DIM-CURVE-OWN-POINT (feel-hook s240, `dimension_click` in crates/scene/src/sketch_mode.rs), from the trace ymini2's run writes.
+**3. agent/skasm-arm** (worktree skasm-next, on the level stack): a dimension's click on a curve's own point (SKETCH-DIM-CURVE-OWN-POINT; hm1223-feel-hook now matches, no recording worse), and a click on a spline handle's lit tip (f8e2140de3). The second's test passed without the fix, so it isn't proven: the test now presses without a move first; run tip.tmp.sh on ymini. The same vibe2 run plays hm1218-armdrag2-e5: s31 with the tool "Construction" there means the fix isn't needed; then drop it and close SKETCH-SPLINE-HANDLE-BY-CLICK. After the level stack lands: rebase, tests again, queue.
 
-**4. Infento 1dc32b:** Extrude 41's cause is the ring rule, now on main; 43, 45, 47 and the patterns follow it. Judge what is left from the new run, a ticket for each before code.
+**4. Infento 1dc32b:** a new run on ymini is the last part of unit skasm-arm (/root/tmp/skasm/arm.txt, ends ARMDONE). Judge what is left, a ticket for each difference before code.
 
 **5. agent/skasm-slotrule** (4b712605a3, the open slot path rule) lands alone, once live2's slotbreak1, 3 and 5 t2 agree with t1.
 
