@@ -134,6 +134,12 @@ pub(crate) fn select_caret(up: bool) -> &'static [u8] {
     }
 }
 
+/// The row of a check box, `own` high with `under` below it in Classic.
+fn check_row(own: f32, under: f32) -> Div {
+    let row = div().flex_none().flex().items_center().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.));
+    noshape_ui::switch_row(row, own).when(!noshape_ui::floating(), |d| d.pb(noshape_ui::spaced(under)))
+}
+
 /// Where the fields of the Inspection tab start in the new look.
 const INSPECTION_NAMES: f32 = 106.;
 
@@ -988,7 +994,7 @@ impl DrawingEditor {
         // border), the row `h` high, the control `top` px down, the label
         // centred.
         // The new look's fields of a page start in one line and end in one; a name that is wider keeps its own.
-        let names = [0., 165., 147., 173., 155., 112., 139., INSPECTION_NAMES][self.drawing_props.tab.min(7)];
+        let names = [0., 165., 147., 173., 155., 112., 145., INSPECTION_NAMES][self.drawing_props.tab.min(7)];
         let in_line = |col: f32| noshape_ui::floating() && col < 200.;
         let trow = |label: &'static str, col: f32, h: f32, top: f32, body: AnyElement| {
             rec_label(label);
@@ -1089,7 +1095,7 @@ impl DrawingEditor {
             // Live (1710): the box 9 px in and 11 px down a 37 px row, a 13.33 px #666 label.
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(noshape_ui::md(37.)).flex_none().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.)).pb(noshape_ui::spaced(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                check_row(37., 2.).child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1141,7 +1147,7 @@ impl DrawingEditor {
             ];
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(noshape_ui::md(37.)).flex_none().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.)).pb(noshape_ui::spaced(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                check_row(37., 2.).child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1207,7 +1213,7 @@ impl DrawingEditor {
                 .collect();
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(noshape_ui::md(37.)).flex_none().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.)).pb(noshape_ui::spaced(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                check_row(37., 2.).child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1309,7 +1315,7 @@ impl DrawingEditor {
         } else if self.drawing_props.tab == 3 {
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(noshape_ui::md(37.)).flex_none().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.)).pb(noshape_ui::spaced(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                check_row(37., 2.).child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1521,7 +1527,7 @@ impl DrawingEditor {
                 .collect();
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(noshape_ui::md(44.)).flex_none().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.)).pb(noshape_ui::spaced(3.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                check_row(44., 3.).child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1687,7 +1693,7 @@ impl DrawingEditor {
                             144.,
                             32.,
                             1.,
-                            controls().child(sel("dp-rcshape", ts.revision_callout_shape.name().into(), shapes, 98.)).child(div().ml(noshape_ui::spaced(6.)).child(sel("dp-rcfit", border_chars_label(ts.revision_callout_chars), fits, 97.))).into_any_element(),
+                            controls().child(sel("dp-rcshape", ts.revision_callout_shape.name().into(), shapes, 98.)).child(div().ml(noshape_ui::spaced(6.)).child(sel("dp-rcfit", border_chars_label(ts.revision_callout_chars), fits, if noshape_ui::floating() { 114. } else { 97. }))).into_any_element(),
                         ))
                         .child(trow("", 145., 32., 2., font_row(FontOf::RevisionCallout, ts.revision_callout_font.clone(), 199.)))
                         .child(trow("", 144., 33., 2., text_row(18, 7, &ts.revision_callout_text, ("dp-rcb", "dp-rci", "dp-rcc"), cx)));
@@ -1696,7 +1702,7 @@ impl DrawingEditor {
         } else if self.drawing_props.tab == 7 {
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(noshape_ui::md(37.)).flex_none().pl(noshape_ui::panel_side(8.)).pr(noshape_ui::panel_side(0.)).pb(noshape_ui::spaced(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                check_row(37., 2.).child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, noshape_ui::role::text_secondary()).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))

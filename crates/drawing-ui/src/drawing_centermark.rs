@@ -171,7 +171,7 @@ impl DrawingEditor {
                 }))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut CentermarkDlg, bool), cx: &mut Context<Self>| {
-            div().h(noshape_ui::md(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().map(|d| noshape_ui::switch_row(d, 26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg {
                     f(d, *v);
                 }

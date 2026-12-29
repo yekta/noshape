@@ -139,7 +139,8 @@ impl RenderOnce for DrCheckbox {
             // Without a name it picks a row of a list.
             Some(label) if noshape_ui::switches() => {
                 let state = if self.disabled { noshape_ui::State::Disabled } else { noshape_ui::State::Idle };
-                let row = noshape_ui::toggle(self.id, label, checked, false, state);
+                let name = self.id.to_string();
+                let row = noshape_ui::toggle(self.id, label, checked, false, state).debug_selector(move || name);
                 let row = if self.inline { noshape_ui::toggle_inline(row) } else { row };
                 return row
                     .map(|d| match mark {

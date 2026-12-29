@@ -223,7 +223,7 @@ impl DrawingEditor {
                                     }))),
                             )
                         })
-                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().map(|d| noshape_ui::switch_row(d, 26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some((_, d)) = &mut this.aux_edit {
                                 d.show_ref = *v;
                             }
@@ -371,7 +371,7 @@ impl DrawingEditor {
                                     ),
                             )
                         })
-                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().map(|d| noshape_ui::switch_row(d, 26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.aux_dlg {
                                 d.show_ref = *v;
                             }

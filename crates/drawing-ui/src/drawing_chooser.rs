@@ -1528,7 +1528,7 @@ impl DrawingEditor {
                         // released revisions instead of its tree.
                         let released = self.chooser.other_released && !d.released.is_empty();
                         let view_released = (!d.released.is_empty()).then(|| {
-                            div().h(noshape_ui::md(28.)).flex().items_center().px(px(noshape_ui::side_room(7.))).child(crate::drawing_chrome::DrCheckbox::new("dr-ch-released").label("View released items").checked(released).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            div().map(|d| noshape_ui::switch_row(d, 28.)).flex().items_center().px(px(noshape_ui::side_room(7.))).child(crate::drawing_chrome::DrCheckbox::new("dr-ch-released").label("View released items").checked(released).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 this.chooser.other_released = *v;
                                 cx.notify();
                             })))

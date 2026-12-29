@@ -466,7 +466,7 @@ impl DrawingEditor {
             let ext_row = self.style_spin(2, first.id, own.extension.unwrap_or(props.dim_extension), |s, v| s.extension = Some(v), window, cx);
             let linear = sel.iter().all(|a| matches!(a.kind, AnnotationKind::LinearDimension { .. }));
             let ext_check = |k: usize, label: &'static str, cx: &mut Context<Self>| {
-                div().h(noshape_ui::md(24.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().map(|d| noshape_ui::switch_row(d, 24.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let show = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.style.get_or_insert_with(Default::default).hide_ext[k] = !show), cx);
                 })))
@@ -514,11 +514,11 @@ impl DrawingEditor {
                 // Radius and diameter dimensions have no Geometry gap / Extension past line rows (live drw-styles-radial s12).
                 .when(!radii, |b| b.child(row("Geometry gap", unit(geo_row))).child(row("Extension past line", unit(ext_row))))
                 .when(linear, |b| b.child(ext_check(0, "Show first extension line", cx)).child(ext_check(1, "Show second extension line", cx)))
-                .child(div().h(noshape_ui::md(33.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .child(div().map(|d| noshape_ui::switch_row(d, 33.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.unbroken = !v), cx);
                 }))))
-                .when(radii, |b| b.child(div().h(noshape_ui::md(33.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .when(radii, |b| b.child(div().map(|d| noshape_ui::switch_row(d, 33.)).px(px(noshape_ui::padded_side(10., 12.))).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     if !radial {
                         return;
                     }

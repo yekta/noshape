@@ -944,7 +944,7 @@ impl VisibilityDialog {
             .h_full()
             .child(div().id("vis-preview").flex_1().overflow_y_scroll().child(col))
             .child(
-                h_flex().h(noshape_ui::md(25.)).px(noshape_ui::modal_side(35.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::border_control())).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                noshape_ui::switch_row(h_flex(), 25.).px(noshape_ui::modal_side(35.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::border_control())).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.show_hidden = !this.show_hidden;
                     cx.notify();
                 }))),

@@ -20,12 +20,18 @@ pub(crate) fn hover_ink(modal: bool) -> noshape_theme::Color {
     if modal || t.boolean.style == BooleanStyle::Switch { t.text.primary } else { t.boolean.ink_hover }
 }
 
+/// A setting's name: two lines of it make their row one of the rows of two lines.
+fn name_lines(name: Div) -> Div {
+    let font = &t().font;
+    name.line_height(px((font.size.body * font.line.normal).round()))
+}
+
 fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State, modal: bool) -> Stateful<Div> {
     let t = t();
     let drop = if modal { 0. } else { t.size.border };
     let row = line(0.).min_h(px(t.size.row)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
-        BooleanStyle::Switch => item(row).gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, state)),
+        BooleanStyle::Switch => item(row).py(px(t.space.xxs)).gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(name_lines(div().flex_1().min_w_0()).child(label)).child(switch(on, state)),
         BooleanStyle::Checkbox => row.flex_none().pl(px(t.space.xs)).when(!modal, |d| d.pr(px(t.space.xs))).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state).mt(px(drop))).child(label),
     };
     let row = if switches() { ring_around(row, focused) } else { row };
@@ -79,6 +85,11 @@ pub fn toggle_inline(row: Stateful<Div>) -> Stateful<Div> {
         BooleanStyle::Switch => row.w_auto().flex_none(),
         BooleanStyle::Checkbox => row,
     }
+}
+
+/// The height of a row around a [`toggle`], `own` in Classic: a name of two lines makes the new look's higher.
+pub fn switch_row<E: Styled>(row: E, own: f32) -> E {
+    if floating() { row.min_h(crate::md(own)) } else { row.h(crate::md(own)) }
 }
 
 /// Whether a setting that is on or off is a switch.

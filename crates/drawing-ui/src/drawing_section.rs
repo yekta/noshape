@@ -501,7 +501,7 @@ impl DrawingEditor {
                                         })),
                                 ),
                         )
-                        .when(d.depth.is_none(), |e| e.child(div().h(noshape_ui::item_height(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-only").label("Show cut geometry only").checked(d.cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .when(d.depth.is_none(), |e| e.child(div().min_h(noshape_ui::item_height(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-only").label("Show cut geometry only").checked(d.cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.section_dlg {
                                 d.cut_only = *v;
                             }
@@ -562,7 +562,7 @@ impl DrawingEditor {
                             )
                         })
                         .when(of_section, |e| {
-                            e.child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-from").label("Cut from section").checked(d.cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().map(|d| noshape_ui::switch_row(d, 26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-from").label("Cut from section").checked(d.cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.section_dlg {
                                     d.cut_from = *v;
                                 }
@@ -572,7 +572,7 @@ impl DrawingEditor {
                         })
                         // Live (behaviours "Section view, Vertical"): Section depth
                         // goes once the cut has a jog.
-                        .when(!jogged && !d.cut_only, |e| e.child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-depth").label("Section depth").checked(d.depth.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_depth(*v, w, cx))))))
+                        .when(!jogged && !d.cut_only, |e| e.child(div().map(|d| noshape_ui::switch_row(d, 26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-depth").label("Section depth").checked(d.depth.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_depth(*v, w, cx))))))
                         .when(d.depth.is_some() && !jogged, |e| {
                             let up_to = d.up_to;
                             // Live request 1737: an End type select [Up to entity | Blind].
@@ -677,7 +677,7 @@ impl DrawingEditor {
                             })
                         })
                         .when(assembly, |e| {
-                            e.child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-exclude-on").label("Exclude from cut").checked(d.exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().map(|d| noshape_ui::switch_row(d, 26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-exclude-on").label("Exclude from cut").checked(d.exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.section_dlg {
                                     // Ticked, its Excluded parts field takes the clicks; unticked, nothing is excluded.
                                     d.exclude_on = *v;

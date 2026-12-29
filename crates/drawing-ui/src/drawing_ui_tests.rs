@@ -4477,6 +4477,47 @@ fn in_the_new_look_drawing_properties_help_is_under_the_middle_of_the_button(cx:
     assert_eq!(at("dp-help"), at("dp-dwt-box"));
 }
 
+/// Drawing properties' longest switch name goes on in a second line, and the switches below it move down.
+#[gpui::test]
+fn in_the_new_look_a_long_switch_name_takes_a_second_line(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_long_switch_name_takes_a_second_line", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "drawprops-long-name");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.open_drawing_props(cx);
+            e.drawing_props.tab = 1;
+        })
+    });
+    draw(cx, window);
+    let height = |id: &'static str| f32::from(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).size.height);
+    let (one, two) = (height("dp-dunder"), height("dp-djog45"));
+    assert_eq!((one, two), (noshape_ui::t().size.row + noshape_ui::t().size.item_gap, noshape_ui::t().size.lg.height));
+}
+
+/// Tables: "2 Characters" fits before its arrow, and the shape beside it gives up the room.
+#[gpui::test]
+fn in_the_new_look_the_revision_callouts_size_has_room_for_its_longest_choice(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_revision_callouts_size_has_room_for_its_longest_choice", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "drawprops-callout-size");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.open_drawing_props(cx);
+            e.drawing_props.tab = 6;
+        })
+    });
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (shape, size, font) = (at("dp-rcshape"), at("dp-rcfit"), at("dp-rcfont"));
+    assert_eq!((shape.left(), size.right()), (font.left(), font.right()), "both end where the font below them does");
+    assert!(size.size.width >= px(114.) && size.left() > shape.right(), "{shape:?} {size:?}");
+}
+
 /// A panel over the rounded Measure button would show the button's edge and shadow round its own corner.
 #[gpui::test]
 fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut TestAppContext) {

@@ -442,7 +442,7 @@ impl DrawingEditor {
         });
         let settings = v_flex()
             .child(
-                h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
+                h_flex().px(px(noshape_ui::padded_side(8., 4.))).map(|d| noshape_ui::switch_row(d, 26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
                     if let Some(d) = &mut this.hole_dlg {
                         d.show_location = *on;
                     }
@@ -451,7 +451,7 @@ impl DrawingEditor {
             )
             .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, if noshape_ui::floating() { 132. } else { 85. }, precisions).into_any_element())))
             .when(!show, |v| {
-                v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
+                v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).map(|d| noshape_ui::switch_row(d, 26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
                     if let Some(d) = &mut this.hole_dlg {
                         d.collapse_tags = *on;
                     }
