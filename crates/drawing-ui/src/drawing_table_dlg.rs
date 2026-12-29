@@ -467,7 +467,7 @@ impl DrawingEditor {
             // Inserting a BOM: its source (live workflows-1123 10 s1).
             let focused = if editing { id == if bom { "table-dlg-template" } else { "table-dlg-order" } } else { bom && id == "table-dlg-source" };
             let value = div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(label.clone());
-            Button::new(id).accessibility_label(label).child(value).ghost().small().w(px(w)).when(noshape_ui::floating() && id != "table-dlg-source", |b| b.w_full()).h(noshape_ui::md(25.)).dropdown_caret(true).text_color(noshape_ui::role::text_primary()).rounded_none().map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())) }).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
+            Button::new(id).accessibility_label(label).child(value).ghost().small().w(px(w)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).dropdown_caret(true).text_color(noshape_ui::role::text_primary()).rounded_none().map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())) }).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -523,6 +523,8 @@ impl DrawingEditor {
         let sel_w = if editing { 208. } else { 120. };
         // Live b-ok-panel: labels at 9 px, values at 85 (selects 4 px further left), text rows 25 px, select rows 28.
         let names = if editing { NAMES } else { NAMES - 20. };
+        // An Insert button as wide as the names, so that the source beside it begins where the fields do.
+        let beside_source = noshape_ui::text_inset() + px(names) - noshape_ui::between(4.);
         let row = |label: &'static str, body: AnyElement| noshape_ui::table_setting(label, names, [26., 9., 6., 76., 11.], body).into_any_element();
         let srow = |label: &'static str, body: AnyElement| noshape_ui::table_field(label, names, [28., 9., 6., 72., 11.], body).into_any_element();
         let value = || noshape_ui::table_value(12.);
@@ -666,11 +668,12 @@ impl DrawingEditor {
                 // A cut list: Insert opens Select a composite part (live2 2278).
                 .when(!editing && !bom, |v| {
                     let picked = d.cut_source.is_some().then(|| source_label.clone());
+                    let in_column = noshape_ui::floating() && picked.is_some();
                     v.child(
                         h_flex().joined().px(px(noshape_ui::side_room(4.))).pt(noshape_ui::spaced(2.)).gap(noshape_ui::between(4.)).when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().form.gap))).child(
                             h_flex()
                                 .id("table-dlg-insert-composite")
-                                .flex_1()
+                                .map(|d| if in_column { d.flex_none().w(beside_source) } else { d.flex_1() })
                                 .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
                                 .h(noshape_ui::md(26.))
                                 .justify_center()
@@ -691,7 +694,7 @@ impl DrawingEditor {
                             h.child(
                                 h_flex()
                                     .id("table-dlg-composite-source")
-                                    .w(noshape_ui::text_width(110.))
+                                    .map(|d| if in_column { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(110.)) })
                                     .h(noshape_ui::md(26.))
                                     .px(noshape_ui::spaced(4.))
                                     .border_b_1()
@@ -718,7 +721,7 @@ impl DrawingEditor {
                                 h_flex()
                                     .id("table-dlg-insert-bom")
                                     .debug_selector(|| "table-dlg-insert-bom".into())
-                                    .flex_1()
+                                    .map(|d| if noshape_ui::floating() { d.flex_none().w(beside_source) } else { d.flex_1() })
                                     .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
                                     .h(noshape_ui::md(26.))
                                     .justify_center()
@@ -734,7 +737,10 @@ impl DrawingEditor {
                                     .child("Insert")
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_bom_chooser(cx))),
                             )
-                            .child(select("table-dlg-source", source_label.clone(), 120., source_items)),
+                            .map(|row| {
+                                let source = select("table-dlg-source", source_label.clone(), 120., source_items);
+                                if noshape_ui::floating() { row.child(div().flex_1().min_w_0().child(source)) } else { row.child(source) }
+                            }),
                     )
                 })
                 .when_some(d.table.filter(|_| editing), |v, id| {

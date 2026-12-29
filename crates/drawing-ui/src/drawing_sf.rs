@@ -110,7 +110,7 @@ impl DrawingEditor {
         let around = (!kind.iso()).then(|| check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
         let brackets = check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx);
         let mut rows = if noshape_ui::floating() {
-            let kind = h_flex().map(noshape_ui::named_row).child(name.ml(noshape_ui::text_inset()).flex_1()).child(picker);
+            let kind = h_flex().mb(px(noshape_ui::row_gap(0.))).map(noshape_ui::named_row).child(name.ml(noshape_ui::text_inset()).flex_1()).child(picker);
             vec![v_flex().child(kind).children(around).child(brackets).into_any_element()]
         } else {
             vec![h_flex().gap(noshape_ui::room(7.)).items_center().child(name).child(picker).children(around).child(brackets).into_any_element()]

@@ -178,7 +178,7 @@ impl Ruler {
     }
 
     /// Notes every setting's name whose field doesn't begin [`NAME_GAP`] below it.
-    fn measure_names(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], what: &str) {
+    fn measure_names(&mut self, quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)], hidden: &[(Bounds<Pixels>, Pixels)], what: &str) {
         // A name scrolled out of its dialog has none of the boxes that show there.
         let cut: BTreeSet<&str> = areas.iter().filter_map(|(n, _)| n.strip_prefix("cut-")).collect();
         for (_, name) in areas.iter().filter(|(n, b)| n.starts_with("form-label-") && b.size.height > px(1.) && !cut.contains(n.as_str())) {
@@ -201,8 +201,11 @@ impl Ruler {
                 l <= left && r >= right && t <= f32::from(name.top()) && (b > end + 14. || (b - t >= 60. && b >= end))
             };
             let card = quads.iter().filter(|q| !q.background.is_transparent()).filter(holds).max_by_key(|q| q.order);
+            // What stands over a scrolled list has its settings pass under it.
+            let list = hidden.iter().map(|(seen, _)| seen).find(|seen| seen.contains(&name.center()));
+            let beyond = |q: &&Quad| list.is_some_and(|seen| q.bounds.bottom().0 / scale <= f32::from(seen.top()) + 0.1);
             // The last box over it is the setting's before it.
-            let above = quads.iter().filter(drawn).filter(|q| card.is_none_or(|c| q.order > c.order && q.bounds.top() >= c.bounds.top())).filter(|q| !tooltip(q)).filter(|q| {
+            let above = quads.iter().filter(drawn).filter(|q| !beyond(q)).filter(|q| card.is_none_or(|c| q.order > c.order && q.bounds.top() >= c.bounds.top())).filter(|q| !tooltip(q)).filter(|q| {
                 let [l, r, h] = [q.bounds.left(), q.bounds.right(), q.bounds.size.height].map(|v| v.0 / scale);
                 l < right && r > left && (17.5..=58.).contains(&h) && q.bounds.intersect(&q.content_mask.bounds) == q.bounds
             });
@@ -406,7 +409,18 @@ impl Ruler {
             }
             // The card on top there: what was painted before it lies behind.
             let Some((card_at, card, ground)) = cards.iter().rfind(|(_, c, _)| c.contains(&middle)) else { continue };
-            let (before, after) = (f32::from(bounds.left() - card.left()), f32::from(card.right() - bounds.right()));
+            // In the middle of a tab as wide as its neighbours a text's own width counts, which a test's wide letters exceed.
+            // (A box made to measure keeps 8 px and more beside its text.)
+            let spare = match item {
+                PaintedItem::Text { text, .. } => {
+                    let tab = items[..at].iter().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q.bounds.map(|v| px(v.0 / scale))) } else { None });
+                    let tab = tab.filter(|b| b.contains(&middle) && b.size.height <= px(58.)).min_by(|a, b| a.size.width.total_cmp(&b.size.width));
+                    let centred = tab.is_some_and(|b| (b.center().x - middle.x).abs() < px(0.6) && b.size.width < bounds.size.width + px(16.));
+                    if centred { f32::from(bounds.size.width) * (1. - as_drawn(text)) / 2. } else { 0. }
+                }
+                PaintedItem::Quad(_) => 0.,
+            };
+            let (before, after) = (f32::from(bounds.left() - card.left()) + spare, f32::from(card.right() - bounds.right()) + spare);
             // What reaches out of the card is another's, or cut there.
             if *card_at >= at || before < -0.6 || after < -0.6 || fill.is_some_and(|f| f == *ground) || before.min(after) >= need - 0.6 {
                 continue;
@@ -697,7 +711,8 @@ impl Ruler {
         let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
         self.measure_sides(&quads, scale, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
-        self.measure_names(&quads, scale, &names, what);
+        let hidden = scrolled(cx, window);
+        self.measure_names(&quads, scale, &names, &hidden, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
         self.measure_source_lines(&quads, scale, &names, what);
@@ -710,7 +725,6 @@ impl Ruler {
         self.measure_switches(&items, &quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
         self.measure_flush(&items, scale, &names, what);
-        let hidden = scrolled(cx, window);
         let around = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
         self.measure_ends(&items, scale, [around.width, around.height].map(f32::from), &names, &hidden, what);
         for q in &quads {

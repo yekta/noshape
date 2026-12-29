@@ -10,7 +10,7 @@ use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::input::{Input, InputState};
+use gpui_kit::component::input::{Input, InputState, InputToken};
 use gpui_kit::component::{Selectable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -280,12 +280,12 @@ impl DrawingEditor {
         let boxed = |i: usize, w: f32, h: f32, cx: &mut Context<Self>| {
             let text = match (i == CENTRE, &shown) {
                 (true, Some(t)) => h_flex().h(noshape_ui::xs(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_strong()).child(t.clone())).into_any_element(),
-                _ => Input::new(&inputs[i]).appearance(false).text_align(TextAlign::Center).h(noshape_ui::xs(20.)).xsmall().into_any_element(),
+                _ => Input::new(&inputs[i]).token(|t, _, _| InputToken::new(t).when(noshape_ui::floating(), |d| d.rounded(noshape_ui::corner(4.)))).appearance(false).text_align(TextAlign::Center).h(noshape_ui::xs(20.)).xsmall().into_any_element(),
             };
             div()
                 .w(px(w))
                 .h(px(h))
-                .px(noshape_ui::field_side(3.))
+                .px(noshape_ui::typed_side(3.))
                 .py(noshape_ui::spaced(2.))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()

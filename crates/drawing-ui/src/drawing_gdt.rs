@@ -577,8 +577,8 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                        .children(palette.map(|p| p.mt(noshape_ui::spaced(6.))))
-                        .child(div().mt(noshape_ui::spaced(6.)).child(text_box(1, &lower, "Lower text", cx))),
+                        .children(palette.map(|p| p.mt(noshape_ui::line_room(6.))))
+                        .child(div().mt(noshape_ui::line_room(6.)).child(text_box(1, &lower, "Lower text", cx))),
                 )
                 .into_any_element(),
         )
