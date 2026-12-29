@@ -7695,8 +7695,9 @@ impl SketchEditor {
                     Some(Curve2::Line { a, b }) => one("Length", len((b - a).length())),
                     Some(Curve2::Circle { radius, .. }) => one("Diameter", len(radius * 2.0)),
                     Some(Curve2::Arc { radius, .. }) => one("Radius", len(radius)),
-                    // Live sk38-ellipse-rim-dim-then-drag s29: "Min radius 7.159", not the rim's length.
-                    Some(Curve2::Ellipse { major, minor, .. }) => one("Min radius", len(minor.min(major.length()))),
+                    // Live sk38-ellipse-rim-dim-then-drag s29: "Min radius 7.159", not the rim's length; an arc of one too
+                    // (hm1228-sk-ofsellarc s54).
+                    Some(Curve2::Ellipse { major, minor, .. } | Curve2::EllipticalArc { major, minor, .. }) => one("Min radius", len(minor.min(major.length()))),
                     Some(c) => one("Length", len(c.length())),
                     None => Vec::new(),
                 }
@@ -22316,6 +22317,7 @@ mod tests {
         let l4 = d.sketch.add_line(v(0.0, 0.0), v(0.0, 0.02));
         let (h, slant) = (d.sketch.add_line(v(0.0, -0.1), v(0.030_014_8, -0.1)), d.sketch.add_line(v(0.030_014_8, -0.1), v(0.045_159_9, -0.079_760_7)));
         let e = d.sketch.add_ellipse(v(0.02, 0.015), DVec2::new(0.015, 0.0), 0.007_159);
+        let ea = d.sketch.add_elliptical_arc(v(0.02, 0.055), DVec2::new(0.04, 0.0), 0.014_87, 0.3, 2.9);
         let readout = |ed: &SketchEditor, sel: &[EntityId]| {
             let mut ed2 = SketchEditor::new(ed.feature, ed.frame);
             ed2.selection = sel.to_vec();
@@ -22325,6 +22327,7 @@ mod tests {
         assert_eq!(readout(&ed, &[l1]).as_deref(), Some("Length: 20.000 mm"));
         assert_eq!(readout(&ed, &[c]).as_deref(), Some("Diameter: 10.000 mm"));
         assert_eq!(readout(&ed, &[e]).as_deref(), Some("Min radius: 7.159 mm"));
+        assert_eq!(readout(&ed, &[ea]).as_deref(), Some("Min radius: 14.870 mm"));
         assert_eq!(readout(&ed, &[l1, l2]).as_deref(), Some("Parallel dist: 10.000 mm"));
         assert!(readout(&ed, &[l1, l3]).is_some_and(|t| t.starts_with("Angle: 45") && t.ends_with(" deg")));
         assert_eq!(readout(&ed, &[l1, l4]).as_deref(), Some("Perp lines angle: 90.000 deg"));
