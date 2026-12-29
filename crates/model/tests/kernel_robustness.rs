@@ -5829,7 +5829,7 @@ fn a_variable_round_of_a_closed_loop_changes_all_the_way_round() {
         let f = t.add("fillet", &[("entities", q(edge)), ("radius", e("9.5 mm")), ("tangentPropagation", ParamValue::Bool(true)), ("isVariable", ParamValue::Bool(true)), ("vertexSettings", ParamValue::Array(rows))]);
         let (state, message, got) = status(&mut t, f);
         let n = t.regen().context.bodies[0].shape.count(noshape_kernel::ShapeType::Face);
-        if state != FeatureStatus::Ok || (got - want).abs() > 0.5 || n != faces {
+        if state != FeatureStatus::Ok || (got - want).abs() > 0.2 || n != faces {
             bad.push(format!("R{corner} r{under} top: {state:?} {message:?} {got:.4} for {want:.4}, {n} faces for {faces}"));
         }
     }
