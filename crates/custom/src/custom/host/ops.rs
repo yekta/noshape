@@ -343,6 +343,39 @@ impl Bounds {
     }
 }
 
+/// Tells whether a point lies on one of some faces or edges (within 1e-7), measuring only those whose box holds it: a
+/// distance to all of a board's 328 faces' edges at once took 0.9 s per split (cf-fix-pcb), one to the goggles' shell
+/// 0.06 s a point.
+struct OnAny {
+    shapes: Vec<Shape>,
+    /// The edges' middles: an edge an operation left whole keeps its own.
+    middles: Vec<DVec3>,
+    boxes: std::cell::OnceCell<Vec<Option<k::BoundingBox>>>,
+}
+
+impl OnAny {
+    fn new(shapes: Vec<Shape>) -> Self {
+        let middles = shapes.iter().filter_map(edge_middle).collect();
+        Self { shapes, middles, boxes: Default::default() }
+    }
+
+    fn holds(&self, p: DVec3) -> bool {
+        if self.middles.iter().any(|m| m.distance(p) < 1e-9) {
+            return true;
+        }
+        let Ok(v) = k::make_vertex(p) else { return false };
+        let boxes = self.boxes.get_or_init(|| self.shapes.iter().map(|s| s.bounding_box(false).ok()).collect());
+        let inside = |b: &k::BoundingBox| p.cmpge(b.min - 1e-7).all() && p.cmple(b.max + 1e-7).all();
+        self.shapes.iter().zip(boxes).any(|(s, b)| b.as_ref().is_none_or(inside) && k::distance(&v, s).is_ok_and(|d| d.distance <= 1e-7))
+    }
+}
+
+/// An edge's point at the middle of its parameters.
+fn edge_middle(e: &Shape) -> Option<DVec3> {
+    let info = e.edge_info().ok()?;
+    e.point_at((info.first_param + info.last_param) * 0.5).ok()
+}
+
 /// Shell `p` with its faces agreeing, facing the way of the first of `sides` (a point and normal) that lies on it.
 fn oriented_piece(p: &Shape, sides: &[(DVec3, DVec3)]) -> Shape {
     let Ok(fixed) = p.faces_oriented_consistently() else { return p.clone() };
@@ -690,10 +723,9 @@ fn op_boolean(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 let res = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body.shape), &[local.shape], &k::BooleanOptions::default())?;
                 // What it made (Parasolid's created by the Boolean): the edges off every old edge (one it trimmed
                 // keeps its identity) and the vertices that weren't there.
-                let old_edges = body.shape.edges();
-                let on_old = |p: DVec3| k::make_vertex(p).is_ok_and(|v| old_edges.iter().any(|e| k::distance(&v, e).is_ok_and(|d| d.distance < 1e-7)));
+                let old_edges = OnAny::new(body.shape.edges());
                 let old_points = vertex_points(&body.shape);
-                made.1.extend(edge_midpoints(&res.shape).into_iter().filter(|p| !on_old(*p)));
+                made.1.extend(edge_midpoints(&res.shape).into_iter().filter(|p| !old_edges.holds(*p)));
                 made.2.extend(vertex_points(&res.shape).into_iter().filter(|p| !old_points.iter().any(|o| o.distance(*p) < 1e-7)));
                 made.0.push(ev.ctx.bodies[bi].id.clone());
                 let names = ev.name_result(&[&body.names], &res.history, &res.shape, &BTreeMap::new(), None);
@@ -910,7 +942,7 @@ fn copy_attributes(st: &mut super::CtxState, from: &BodyId, piece: &BodyId) {
 
 /// Each edge's middle.
 fn edge_midpoints(s: &Shape) -> Vec<DVec3> {
-    s.edges().iter().filter_map(|e| e.edge_info().ok().and_then(|i| e.point_at((i.first_param + i.last_param) * 0.5).ok())).collect()
+    s.edges().iter().filter_map(edge_middle).collect()
 }
 
 /// Each vertex's point.
@@ -2074,28 +2106,14 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 }
                 slit = true;
             }
-            // The old edges with their boxes: a middle is measured only against the edges whose box holds it (a
-            // distance to all of a 328-face board's edges at once took 0.9 s per split, cf-fix-pcb).
-            // An edge the split left whole keeps its middle: only the others are measured.
-            let mid = |e: &Shape| e.edge_info().ok().and_then(|info| e.point_at((info.first_param + info.last_param) * 0.5).ok());
-            let old: Vec<Shape> = body.shape.edges();
-            let old_mids: Vec<DVec3> = old.iter().filter_map(mid).collect();
-            let boxes = std::cell::OnceCell::new();
-            let on_old = |m: DVec3| {
-                if old_mids.iter().any(|p| p.distance(m) < 1e-9) {
-                    return true;
-                }
-                let Ok(v) = k::make_vertex(m) else { return false };
-                let boxes: &Vec<(&Shape, k::BoundingBox)> = boxes.get_or_init(|| old.iter().filter_map(|e| e.bounding_box(false).ok().map(|b| (e, b))).collect());
-                boxes.iter().any(|(e, b)| (0..3).all(|i| m[i] >= b.min[i] - 1e-7 && m[i] <= b.max[i] + 1e-7) && k::distance(&v, e).is_ok_and(|d| d.distance <= 1e-7))
-            };
+            let old = OnAny::new(body.shape.edges());
             let made: Vec<bool> = res
                 .shape
                 .edges()
                 .iter()
                 .map(|edge| {
-                    let Some(m) = edge.edge_info().ok().and_then(|info| edge.point_at((info.first_param + info.last_param) * 0.5).ok()) else { return false };
-                    let new = !on_old(m);
+                    let Some(m) = edge_middle(edge) else { return false };
+                    let new = !old.holds(m);
                     if new {
                         mids.push(m);
                     }
@@ -2619,7 +2637,7 @@ fn op_split_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     // Parasolid's split keeps a face's attributes on every piece (std Bend's imprint splits the wall it bends: its
     // WALL attribute stays on the walls each side; without it c2-sm-rocker-enclosure-sm's Extrude 1 read "Removal
     // destroys sheet metal part").
-    let attributed: Vec<(Shape, Vec<Value>)> = {
+    let attributed: Vec<(OnAny, Vec<Value>)> = {
         let st = cx.state.lock();
         let q = super::query::QueryCx::new(&st);
         targets
@@ -2627,7 +2645,7 @@ fn op_split_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             .filter_map(|r| {
                 let attrs: Vec<Value> = st.attributes_of(r).into_iter().cloned().collect();
                 let face = q.from_ref(r).into_iter().next().and_then(|e| q.shape(&e))?;
-                (!attrs.is_empty()).then_some((face, attrs))
+                (!attrs.is_empty()).then(|| (OnAny::new(vec![face]), attrs))
             })
             .collect()
     };
@@ -2646,10 +2664,10 @@ fn op_split_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let new_edges = run_op_with(i, &cx, &id, "CANNOT_SPLIT_FACE", &p, |ev| {
         // The target bodies' edges before the split.
         let owners: Vec<BodyId> = ev.resolve_faces(ev.query("faceTargets")).into_iter().map(|(b, _)| ev.ctx.bodies[b].id.clone()).collect();
-        let before: Vec<(BodyId, Shape)> = ev.ctx.bodies.iter().filter(|b| owners.contains(&b.id)).map(|b| (b.id.clone(), Shape::compound(&b.shape.edges()))).collect();
+        let before: Vec<(BodyId, OnAny)> = ev.ctx.bodies.iter().filter(|b| owners.contains(&b.id)).map(|b| (b.id.clone(), OnAny::new(b.shape.edges()))).collect();
         let targets: Vec<Shape> = ev.resolve_faces(ev.query("faceTargets")).into_iter().filter_map(|(b, f)| ev.face_shape(b, f).ok()).collect();
         let n_targets = targets.len();
-        let targets = Shape::compound(&targets);
+        let targets = OnAny::new(targets);
         match crate::regen::features::split::split_part(ev) {
             // Owning existing imprints (std Jog splits up front): nothing new
             // to split is fine; the edges already there are this split's.
@@ -2666,7 +2684,7 @@ fn op_split_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             for f in b.shape.faces() {
                 let Ok([u0, u1, v0, v1]) = f.uv_bounds() else { continue };
                 let Some(p) = f.point_at_uv((u0 + u1) * 0.5, (v0 + v1) * 0.5).ok().and_then(|p| f.project_point(p).ok()).map(|p| p.point) else { continue };
-                if k::make_vertex(p).ok().and_then(|v| k::distance(&v, &targets).ok()).is_some_and(|d| d.distance < 1e-7) {
+                if targets.holds(p) {
                     pieces.push(p);
                 }
             }
@@ -2681,11 +2699,9 @@ fn op_split_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         for (bid, old) in &before {
             let Some(b) = ev.ctx.bodies.iter().find(|b| &b.id == bid) else { continue };
             for (e, edge) in b.shape.edges().iter().enumerate() {
-                let Ok(info) = edge.edge_info() else { continue };
-                let mid = edge.point_at((info.first_param + info.last_param) * 0.5).ok().and_then(|p| k::make_vertex(p).ok());
-                if let Some(v) = mid.filter(|v| k::distance(v, old).is_ok_and(|d| d.distance > 1e-7)) {
+                if let Some(m) = edge_middle(edge).filter(|m| !old.holds(*m)) {
                     made.push(Reference::Edge((*b.edges[e]).clone()));
-                    mids.extend(v.vertex_point().ok());
+                    mids.push(m);
                 }
             }
         }
@@ -2732,11 +2748,10 @@ fn op_split_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             for f in 0..b.faces.len() {
                 let e = Ent::Face(bi, f);
                 let Some(m) = q.shape(&e).and_then(|s| q.face_point(&s)) else { continue };
-                let Ok(v) = k::make_vertex(m) else { continue };
                 let r = q.to_ref(&e);
                 let has = st.attributes_of(&r);
                 for (old, attrs) in &attributed {
-                    if k::distance(&v, old).is_ok_and(|d| d.distance < 1e-7) {
+                    if old.holds(m) {
                         add.extend(attrs.iter().filter(|a| !has.contains(a)).map(|a| (r.clone(), a.clone())));
                     }
                 }
