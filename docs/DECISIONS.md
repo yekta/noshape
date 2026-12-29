@@ -890,3 +890,9 @@ holds the change that made it so.
   ticket SHELL-REFUSAL-SOONER (P2), which brings each back to main's time in the release after. Any other refusal ≥ 20 % and ≥ 0.1 s slower comes to the lead by name.
   (b) **cli-delete-crash Shell 2** may go from Ok to Error: Shell 1 before it now builds rightly, so Shell 2 gets another part, and main's builder refuses that part too.
   The document is made up and has no live record. The rule "never Ok to Error" stands for everything else.
+
+- 12-29 12:03 (lead; psui's ASM-BALL-LIMIT-TURN) **A Ball mate dragged past its limit isn't scored against live's end pose.** Live doesn't repeat itself there: the same
+  drag from the same rest pose ended 118° and 101° apart in two plays of one take. Checked instead, in every step past the limit: the ball's centre stays put, the lean
+  stays within the limit, one Undo restores the rest pose. Ours must also be steady: the same drag gives the same pose, however many pointer moves it came in, with no jump
+  between neighbouring pointer positions, and the part follows the pointer again once it is back within the limit. A drag within the limit is scored as before. The smooth
+  upward drag (live leans 11-22° away from ours, one take) is a P3 until a second take shows a rule.
