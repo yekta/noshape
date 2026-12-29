@@ -1,26 +1,32 @@
-# design: current state (2026-12-29 00:06 UTC)
+# design: current state (2026-12-29 01:41 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 1. One landing (branch agent/design-inset, worktree design-next, tip 16ca34812a): toolbar set, look pick, text inset, Measure
-- Order (lead 23:47): queue it as one change as soon as the assembly and theme tests and clippy are green and Measure and Mass properties look right at 200 %; still open at 02:00 UTC: tell the lead what.
-- Part Studio Measure and Mass properties are right (one/m4shots). An assembly's Measure ran over the tabs and left 1 px of the bar: fixed in 16ca34812a (`noshape_ui::measure_hung`), two tests.
-- Runs of 16ca34812a: ymini hung.tmp.sh (one/hung.log, ends HUNG-DONE), ymini2 clippy clip4.tmp.sh (one/clip5.log, ends CLIP4-DONE), spark ~/tmp/one/m5.sh pid 2527983
-  (~/tmp/one/m5-build.log, ends M5-DONE; shots ~/tmp/one/pic3/shots/{light,dark}/ins-measure-asm).
-- Then `LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`, at most 8 picture paths (/root/lead-scratch/design/next-16b) to the lead in the same message.
-  Tell look: Measure, section_dialog, isolate, analysis. qa plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED.
+## 1. One landing (branch agent/design-inset, worktree design-next, QUEUED 98be9dc0 at 01:38; lead and look told): toolbar set, look pick, text inset, Measure
+- Order (lead 00:07, 00:30, 00:41): one change, queued once tests, clippy and pictures are right; still open at 02:00 UTC: tell the lead what. Release waits until 03:00-04:00 UTC.
+- An open Measure covers the three small buttons and ends on their lower edge; the covered bar isn't drawn (`cover`, `unless_covered` in crates/ui/src/cover.rs) and is back
+  when the panel closes, another tool takes its place or the selection is cleared (tests in assembly-ui, part-studio-ui, ui).
+- The assembly's panel is in a cached layer that isn't laid out again with the bar: `cover` keeps its place as long as the panel is on the screen. It ends 12 px above
+  the bar or covers all of it (`hung`, crates/ui/src/hung.rs), at any window height. No other place in the assembly depends on a new layout this way.
+- Tests (ymini), clippy (ymini2) and pictures (spark, app of 01:25:54, looked at in light, dark, Classic and a 600 px window) are right.
+  Pictures: /root/lead-scratch/design/next-16b (measure-*, mass-properties-*). land.sh started 01:28 (log one/land.log).
+- When it is on main:
+  qa plays lookpick122.py and ticks LOOK-PICK-NOT-RECORDED.
+- In a 600 px low window the New panel hangs 279 px down, so about 75 px of rows are left; they scroll.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
 
-## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3, worktree design-even, tip db2c368709 on 1's tip; before the rebase: tag design-icons3-pre8)
-Tests of the older tip 12ea7086bb green on ymini. New since: the drawings' names stand further in, a ruler rule for names over fields (`measure_flush`), an assembly's Measure
-scrolls in a low window (ASM-MEASURE-RUNS-OFF-LOW-WINDOW), Workspace units. Its run of 23:57 found names in line with their fields in a part's properties, the release settings, Documents' Details and Deviation: fixed in db2c368709; run even-flush.tmp.sh again on ymini (ends FLUSH-DONE), then even.tmp.sh. After 1 lands: `git rebase --onto origin/main 16ca34812a`.
+## 2. NO-TINY-ICON-BUTTONS and even sizes (branch agent/design-icons3 3706836d85, worktree design-even, on 296a9a7e85, not yet on the queued 98be9dc0: `bash /root/design-scratch/one/stack.sh 296a9a7e85`)
+A drawing's open right panel lay over its Measure button (seen at 300 %): the button now stands beside it (`beside_panel`), 12 px off it, with a test; pictures nib-drwmeasure.
+4c2c6aa60a: every UI crate's tests, clippy and coverage green; the app crate found two faults (Tab manager's header, Import's Units), fixed in 3706836d85: app crate running on ymini (one/app1.log),
+pictures on spark (pid 3276143, NIB2-DONE in ~/tmp/design/nib2.log, shots ~/tmp/design/nib/shots). New since: the drawings' names stand further in, a ruler rule for names over fields (`measure_flush`), an assembly's Measure
+scrolls in a low window (ASM-MEASURE-RUNS-OFF-LOW-WINDOW), Workspace units, and nine places whose names or fields stood out of line (View properties, which also scrolls in a low window, Break view, Revision table, Inspection, Exploded views, Insert's configuration). even2.tmp.sh runs on ymini (one/even3.log, EVEN-DONE), clippy on ymini2 (one/clipe2.log, CLIPE-DONE).
 Spark ~/agents/design-even/src is synced for job 3143442 (~/tmp/design/icons3b.sh, ends ICONS3-DONE).
-Then `coverage::`, clippy, Classic comparison, pictures (~/tmp/design/nib/run.sh through slot), land, tick.
+Then `coverage::`, clippy, Classic comparison, pictures (~/tmp/design/nib/run.sh and dlg.sh through slot), land, tick.
 one/arity.py and one/byname.py <tree> find calls that pass a changed function wrongly without a compiler.
 
-## 3. Small tickets and help (0.4.123; worktree design-noclassic: agent/design-small 8087d3004a, on it agent/design-help 9412a05181)
-On 2's tip db2c368709 (when 2 moves: `git rebase --onto agent/design-icons3 db2c368709 agent/design-small`, then `git rebase --onto agent/design-small 8087d3004a agent/design-help`).
+## 3. Small tickets and help (0.4.123; worktree design-noclassic: agent/design-small, on it agent/design-help)
+On 2's tip (help is 95b6431b4b); stack.sh moves them too.
 DEFAULT-TOLERANCES-SEARCH-DEAD and the Chinese Draft are done and ticked (new: DEFAULT-TOLERANCES-TABS-EMPTY); every "?" opens our guide at its tool, Labs is gone. Tests: small.tmp.sh on ymini, all green 22:13. Cargo.lock changes at the first build. Touches preferences-ui, release-ui, history-ui (look's).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 - New against Classic, UI audit, 3 rounds: first frame median 14.4 / 14.5 ms, UI cpu 7.0 / 7.3 ms; only opening Hole costs over 5 ms more cpu (15.5 to 23.4, same first frame). (One step of the
@@ -49,5 +55,3 @@ leaves Description, random ids in a configuration's settings, 3D scenes that dif
 - psui: INSERT-RESULTS-AS-LIST-DEAD (P2), APPEARANCE-CUSTOM-COLOR-DEAD (P3), PLAYER-EMPTY-PIXEL-NEW-LOOK. look: the magenta line at
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
 
-
-Lead 23:50: 01:00 is no longer hard; land 1 as ONE change (never the version without the four fixes), once assembly + theme tests, clippy and the pictures are right. Open at 02:00: tell the lead.
