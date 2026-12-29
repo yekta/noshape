@@ -1049,6 +1049,8 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     });
     let camera = |i: usize| seen.get(i).map(|s| &s["state"]["camera"]).filter(|c| c["orthographic"].as_bool() == Some(true)).or(home.as_ref());
     let (mut command, mut plane, mut out, mut left, mut stopped) = (false, None, Vec::new(), Vec::new(), Value::Null);
+    // (Sketch clicked before its plane: the plane is picked in the open dialog, which is an undo step.)
+    let mut in_dialog = false;
     for (i, s) in steps.iter().enumerate() {
         let live = seen.get(i).unwrap_or(&Value::Null);
         let played = if !(command && plane.is_some()) {
@@ -1064,6 +1066,9 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
                     }
                 }),
                 Some((c, pl)) => {
+                    if c {
+                        in_dialog = plane.is_none();
+                    }
                     command |= c;
                     plane = plane.or(pl);
                     // (A part the player couldn't build: what differs from here on isn't the sketch's.)
@@ -1073,7 +1078,7 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
                         if ours < parts {
                             Err(format!("{ours} parts, {parts} in live, as the sketch opens"))
                         } else {
-                            sketch_on(cx, window, &view, pl);
+                            sketch_on(cx, window, &view, pl, in_dialog);
                             Ok(())
                         }
                     } else {
@@ -1085,9 +1090,20 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
         } else if p.shift == (0.0, 0.0) && s["on"].get("sketch_point").is_some() {
             Err("the take has no camera".into())
         } else {
-            let played = p.step(cx, s, live);
+            let waits = |cx: &TestAppContext| view.read_with(cx, |v, _| v.sketch.is_none() && v.edit.is_some());
+            // (Undone to its dialog without a plane: one picked by name goes there.)
+            let picked = if waits(cx) { cx.update(|cx| opening(s, view.read(cx))).and_then(|(_, pl)| pl) } else { None };
+            let played = if let Some(pl) = picked {
+                pick_plane(cx, window, &view, pl);
+                Ok(())
+            } else {
+                p.step(cx, s, live)
+            };
+            if waits(cx) {
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            }
             // (Its sketch closed: the next one starts anew.)
-            if view.read_with(cx, |v, _| v.sketch.is_none()) {
+            if view.read_with(cx, |v, _| v.sketch.is_none() && v.edit.is_none()) {
                 (command, plane) = (false, None);
             }
             played
@@ -1111,19 +1127,32 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     json!({ "steps": out, "left_out": left, "stopped": stopped })
 }
 
-/// A new sketch on `plane`, the canvas focused, with no tool.
-fn sketch_on(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, plane: Reference) {
+/// A new sketch on `plane`, selected before or picked in the dialog, the canvas focused, with no tool.
+fn sketch_on(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, plane: Reference, in_dialog: bool) {
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
-            v.selection = vec![plane];
+            v.selection = if in_dialog { Vec::new() } else { vec![plane.clone()] };
             v.start_feature("sketch", w, cx);
         });
         w.activate_window();
     })
     .unwrap();
     draw(cx, window);
+    if in_dialog {
+        pick_plane(cx, window, view, plane);
+    }
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
     sketch_in_tool(cx, window, view.clone(), Tool::Select);
+}
+
+/// `plane` picked in the open Sketch dialog.
+fn pick_plane(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, plane: Reference) {
+    cx.update_window(window, |_, _, cx| {
+        let dialog = view.read(cx).edit.as_ref().map(|e| e.dialog.clone());
+        dialog.expect("no dialog for the plane").update(cx, |d, cx| d.add_pick(plane, cx));
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
 }
 
 /// The takes named in NOSHAPE_TAKES (a file, one a line), from NOSHAPE_TAKES_DIR (tests/ui-parity), every n-th from
@@ -1191,6 +1220,19 @@ fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
         let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
         assert_eq!((&last["step"], &last["state"]["selection"]["count"]), (&json!(124), &json!(1)), "stalled {stall}: {}", played["stopped"]);
     }
+}
+
+/// Undone past the pick of its plane, a sketch waits in its dialog and Midpoint stays off (hm1224-edgecoin s213).
+#[gpui::test]
+fn undo_takes_the_plane_picked_after_sketch_out_again(cx: &mut TestAppContext) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
+    let read = |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
+    let (mut take, live) = (read("hm1224-edgecoin--t1.json"), read("live/hm1224-edgecoin--t1.json"));
+    take["steps"].as_array_mut().unwrap().truncate(213);
+    let played = play(cx, None, &take, &live);
+    let tool = |n: usize| &played["steps"][n - 1]["state"]["sketch"]["tool"];
+    assert_eq!((tool(201), tool(213)), (&json!("Midpoint"), &Value::Null), "{}", played["stopped"]);
+    assert_eq!(played["stopped"], Value::Null);
 }
 
 /// The constraints a take's clicks give are live's. hm1217-dimreach-c1: a grid of circles, then one between each two of a
