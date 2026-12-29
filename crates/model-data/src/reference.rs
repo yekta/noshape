@@ -124,18 +124,30 @@ impl TopoName {
         TopoName::Vertex { faces: faces.into(), ordinal }
     }
 
+    /// The splits that made this piece, the newest first.
+    pub fn splits(&self) -> impl Iterator<Item = (FeatureId, u16)> + '_ {
+        let mut cur = self;
+        std::iter::from_fn(move || {
+            let TopoName::Split { parent, by, ordinal } = cur else { return None };
+            cur = parent;
+            Some((*by, *ordinal))
+        })
+    }
+
+    /// The name before its newest `n` splits.
+    pub fn before_splits(&self, n: usize) -> &TopoName {
+        let mut cur = self;
+        for _ in 0..n {
+            let TopoName::Split { parent, .. } = cur else { break };
+            cur = parent;
+        }
+        cur
+    }
+
     /// Whether `self` is `ancestor` or descends from it through splits.
     pub fn descends_from(&self, ancestor: &TopoName) -> bool {
-        let mut cur = self;
-        loop {
-            if cur == ancestor {
-                return true;
-            }
-            match cur {
-                TopoName::Split { parent, .. } => cur = parent,
-                _ => return false,
-            }
-        }
+        let Some(since) = self.splits().count().checked_sub(ancestor.splits().count()) else { return false };
+        self.before_splits(since) == ancestor
     }
 
     /// `self` with every face name `f` maps somewhere in it put in its place (through splits, an edge's or vertex's

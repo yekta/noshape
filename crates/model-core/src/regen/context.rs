@@ -89,20 +89,12 @@ fn same_surface(a: &Shape, b: &Shape) -> bool {
 /// Halka Round: its picks name the wall's piece split by Rib Halka, which an earlier cut had split before): the
 /// same face, and `refd`'s splits among `cand`'s in their order.
 fn split_again(cand: &TopoName, refd: &TopoName) -> bool {
-    fn splits(n: &TopoName) -> (&TopoName, Vec<(FeatureId, u16)>) {
-        let (mut cur, mut v) = (n, Vec::new());
-        while let TopoName::Split { parent, by, ordinal } = cur {
-            v.push((*by, *ordinal));
-            cur = parent;
-        }
-        (cur, v)
-    }
-    let ((a, cs), (b, rs)) = (splits(cand), splits(refd));
-    if a != b || rs.is_empty() || cs.len() <= rs.len() {
+    let (cs, rs) = (cand.splits().count(), refd.splits().count());
+    if rs == 0 || cs <= rs {
         return false;
     }
-    let mut it = cs.iter();
-    rs.iter().all(|r| it.any(|c| c == r))
+    let mut it = cand.splits();
+    refd.splits().all(|r| it.any(|c| c == r)) && cand.before_splits(cs) == refd.before_splits(rs)
 }
 
 impl Body {
@@ -263,6 +255,15 @@ impl Body {
         let whole = self.edges_related(n, |cand, refd| refd.descends_from(cand));
         if !whole.is_empty() {
             return whole;
+        }
+        let split = |f: &Arc<TopoName>| matches!(**f, TopoName::Split { .. });
+        let names_a_piece = match n {
+            TopoName::Edge { faces, .. } => faces.iter().any(split),
+            TopoName::Boundary { face, .. } => split(face),
+            _ => false,
+        };
+        if !names_a_piece {
+            return Vec::new();
         }
         self.edges_related(n, |cand, refd| cand.descends_from(refd) || split_again(cand, refd))
     }

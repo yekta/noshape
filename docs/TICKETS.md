@@ -6,7 +6,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-29: slower in 0.4.122, accepted for the release
 
-- [ ] P2 **CHAMFER-54-SLOWER (core, 0.4.123)** (side: ours; qa 12-29, the shipped Linux CLIs in turns, 7 turns, alone on vibe2, processor time) one Chamfer, feature 54 of a private
+- [x] (lands with this fix; on vibe2 in turns 1.38 to 1.56 s, v0.4.120 1.46 to 1.54, v0.4.122 1.65 to 2.01: a pick whose edge is gone compared every name of every body by lists made anew) P2 **CHAMFER-54-SLOWER (core, 0.4.123)** (side: ours; qa 12-29, the shipped Linux CLIs in turns, 7 turns, alone on vibe2, processor time) one Chamfer, feature 54 of a private
   document (the file is named in qa's featalone-rel122.txt), takes longer with the same body: v0.4.120 1.49 s (1.40 to 1.70), v0.4.121 1.72 s (1.66 to 1.87, +15 %), v0.4.122 1.77 s
   (1.64 to 2.04, +19 %). Most of it came in with v0.4.121; under the 20 % limit, so it doesn't hold 0.4.122 (lead). Private: time it on vibe2 only, with ~/keep/qa/featcands2.py there.
 
