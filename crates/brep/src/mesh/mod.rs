@@ -356,6 +356,16 @@ impl Rim {
         }
     }
 
+    /// Whether the other is another part of the same circle.
+    fn beside(&self, o: &Rim) -> bool {
+        (self.radius - o.radius).abs() <= 2.0 * RIM_OFF && self.center.distance(o.center) <= 2.0 * RIM_OFF
+    }
+
+    /// How far apart (a turn) one place on both may read.
+    fn near(&self, o: &Rim) -> f64 {
+        if self.spline.is_none() && o.spline.is_none() { 1e-9 } else { (10.0 * RIM_OFF / self.radius.min(o.radius)).min(1e-3) }
+    }
+
     /// Its nodes' turns the axis's way, as parts of a rim that turns by `span`.
     fn along(&self, edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], span: f64) -> Vec<f64> {
         let ts: Vec<f64> = match &self.spline {
@@ -409,7 +419,7 @@ impl Rim {
 /// Two rims that turn the same from the same place: the nodes of those that are to have others, for
 /// both to have them at the same turns.
 fn alike(vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurbs, [a, b]: [&Rim; 2]) -> Vec<(u32, EdgeNodes)> {
-    let near = if a.spline.is_none() && b.spline.is_none() { 1e-9 } else { (10.0 * RIM_OFF / a.radius.min(b.radius)).min(1e-3) };
+    let near = a.near(b);
     let apart = a.from - b.from;
     if a.edge == b.edge || (a.span - b.span).abs() > near || (apart - (apart / TAU).round() * TAU).abs() > near {
         return Vec::new();
@@ -424,21 +434,133 @@ fn alike(vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nu
     [a, b].into_iter().zip(&own).filter(|(_, ts)| **ts != both).filter_map(|(r, _)| Some((r.edge, r.split(vertices, edges, nodes, nurbs, &both, span)?))).collect()
 }
 
+/// The parts of one circle end to end: each with where it starts, from the first's start on.
+struct Chain<'a> {
+    parts: Vec<(&'a Rim, f64)>,
+    lo: f64,
+    hi: f64,
+}
+
+impl<'a> Chain<'a> {
+    fn of(mut rims: Vec<&'a Rim>, near: f64) -> Option<Chain<'a>> {
+        let first = rims.pop()?;
+        let mut c = Chain { parts: vec![(first, first.from)], lo: first.from, hi: first.from + first.span };
+        let same = |a: f64, b: f64| (a - b - ((a - b) / TAU).round() * TAU).abs() <= near;
+        while !rims.is_empty() {
+            if let Some(k) = rims.iter().position(|r| same(r.from, c.hi)) {
+                let r = rims.swap_remove(k);
+                c.parts.push((r, c.hi));
+                c.hi += r.span;
+            } else {
+                let r = rims.swap_remove(rims.iter().position(|r| same(r.from + r.span, c.lo))?);
+                c.lo -= r.span;
+                c.parts.insert(0, (r, c.lo));
+            }
+        }
+        (c.hi - c.lo <= TAU + near).then_some(c)
+    }
+
+    /// Its nodes, and the places in between that are its parts' ends.
+    fn nodes(&self, edges: &[MeshEdge], nodes: &[Option<EdgeNodes>]) -> (Vec<f64>, Vec<f64>) {
+        let mut all = vec![self.lo];
+        for (r, from) in &self.parts {
+            all.extend(r.along(edges, nodes, r.span).iter().skip(1).map(|t| from + t));
+        }
+        (all, self.parts[1..].iter().map(|p| p.1).collect())
+    }
+}
+
+/// Two rims of one or more edges each (a round whose one side is cut where another face begins, or whose ends are
+/// mitred): where both run, their nodes at the same turns, each one's ends too. `sides`: the turns of its ends' nodes;
+/// `apart`: its rows.
+fn alike_chains(vertices: &[DVec3], edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurbs, rims: &[Rim], sides: &[f64], apart: f64) -> Vec<(u32, EdgeNodes)> {
+    let near = rims.iter().map(|r| r.near(&rims[0])).fold(1e-9, f64::max);
+    let (a, b): (Vec<&Rim>, Vec<&Rim>) = rims.iter().partition(|r| r.beside(&rims[0]));
+    let mut seen = HashSet::default();
+    if !b.iter().all(|r| r.beside(b[0])) || !rims.iter().all(|r| seen.insert(r.edge) && nodes[r.edge as usize].as_ref().is_some_and(|n| n.params.len() > 1)) {
+        return Vec::new();
+    }
+    let (Some(a), Some(mut b)) = (Chain::of(a, near), Chain::of(b, near)) else { return Vec::new() };
+    let turns = (0.5 * (a.lo + a.hi - b.lo - b.hi) / TAU).round() * TAU;
+    b.parts.iter_mut().for_each(|p| p.1 += turns);
+    (b.lo, b.hi) = (b.lo + turns, b.hi + turns);
+    let (lo, hi) = (a.lo.max(b.lo), a.hi.min(b.hi));
+    if hi - lo <= near {
+        return Vec::new();
+    }
+    let ((of_a, ends_a), (of_b, ends_b)) = (a.nodes(edges, nodes), b.nodes(edges, nodes));
+    let within = |ts: &[f64]| [&[lo], &ts.iter().copied().filter(|t| *t > lo + near && *t < hi - near).collect::<Vec<_>>()[..], &[hi]].concat();
+    let mut both = finer_steps(&within(&of_a), &within(&of_b));
+    let fixed = within(&[ends_a, ends_b].concat());
+    for &f in &fixed[1..fixed.len() - 1] {
+        let k = both.partition_point(|t| *t < f).clamp(1, both.len() - 1);
+        let close = CLOSE * (both[k] - both[k - 1]);
+        both.retain(|&t| (t - f).abs() > near.max(close) || t == lo || t == hi || fixed.iter().any(|o| (o - t).abs() <= near && (t - f).abs() > near));
+        both.insert(both.partition_point(|t| *t < f), f);
+    }
+    let step = both.windows(2).map(|w| w[1] - w[0]).fold(0.0, f64::max);
+    // (From an end that isn't straight across, chords of a whole step sag by more or less than the row: they start
+    // from nodes across from each other, close to it.)
+    for (end, out, way) in [(lo, a.lo.min(b.lo), 1.0), (hi, a.hi.max(b.hi), -1.0)] {
+        let turns = sides.iter().map(|t| t - ((t - end) / TAU).round() * TAU).filter(|t| (t - end).abs() < 0.5 * step).chain([end, out]).map(|t| way * (t - end));
+        let (least, most) = turns.fold((0.0, 0.0), |(l, m): (f64, f64), t| (l.min(t), m.max(t)));
+        let first = if end == lo { both[1] - lo } else { hi - both[both.len() - 2] };
+        let at = most + (most - least).max(apart / rims[0].radius);
+        if rims[0].radius * first * (most - least) / 4.0 > NARROW * apart && at < 0.5 * first {
+            let at = end + way * at;
+            both.insert(both.partition_point(|t| *t < at), at);
+        }
+    }
+    let mut split = Vec::new();
+    for (chain, own) in [(&a, &of_a), (&b, &of_b)] {
+        for (r, from) in &chain.parts {
+            let to = from + r.span;
+            let outside = own.iter().copied().filter(|t| *t < lo - CLOSE * step || *t > hi + CLOSE * step);
+            let across = both.iter().copied().filter(|&t| (t > lo || lo - chain.lo > CLOSE * step) && (t < hi || chain.hi - hi > CLOSE * step));
+            let mut want: Vec<f64> = outside.chain(across).filter(|t| *t > from + near && *t < to - near).map(|t| t - from).collect();
+            want.sort_by(f64::total_cmp);
+            let want = [&[0.0], &want[..], &[r.span]].concat();
+            let had = r.along(edges, nodes, r.span);
+            if want.len() != had.len() || want.iter().zip(&had).any(|(s, t)| (s - t).abs() > near) {
+                split.extend(r.split(vertices, edges, nodes, nurbs, &want, r.span).map(|n| (r.edge, n)));
+            }
+        }
+    }
+    split
+}
+
 /// How far `b` is turned from `a` round `axis`, half a turn at most.
 fn turn_between(a: DVec3, b: DVec3, axis: DVec3) -> f64 {
     axis.dot(a.cross(b)).atan2(a.reject_from_normalized(axis).dot(b.reject_from_normalized(axis)))
 }
 
-/// The two rims of a narrow round, cone or cylinder in as many steps, one's nodes across from the other's: a step more on
-/// the larger, and the triangles between them stood up all the way round.
+/// The middle of a flat face's longest arc, where another of its edges is an arc of another size round it.
+fn ring_center(edges: &[MeshEdge], face: &MeshFace) -> Option<DVec3> {
+    let arcs = || face.loops.iter().flatten().filter_map(|u| match edges[u.edge as usize] {
+        MeshEdge { curve: Some(Curve::Circle { center, radius, .. }), t0, t1, .. } => Some((center, radius, radius * (t1 - t0))),
+        _ => None,
+    });
+    let (center, radius, _) = arcs().max_by(|a, b| a.2.total_cmp(&b.2))?;
+    arcs().any(|(c, r, _)| (r - radius).abs() > 2.0 * RIM_OFF && c.distance(center) <= 1e-9 * radius.max(1e-3)).then_some(center)
+}
+
+/// The two rims of a narrow round, cone, cylinder or flat ring in as many steps, one's nodes across from the other's: a
+/// step more on the larger, and the triangles between them stood up all the way round.
 fn rims_alike(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], nurbs: MeshNurbs, nodes: &mut [Option<EdgeNodes>], mut cut: Option<&mut std::collections::BTreeSet<u32>>) {
     let steps = |nodes: &[Option<EdgeNodes>], e: u32| nodes.get(e as usize).and_then(|n| n.as_ref()).map_or(0, |n| n.params.len().saturating_sub(1));
     // (Again while a finer rim is the next narrow face's coarser one.)
-    for _ in 0..ALIKE_ROUNDS {
+    for round in 0..ALIKE_ROUNDS {
         let mut changed = false;
-        for f in faces {
+        // (There and back: a stack's faces may be listed either way.)
+        for k in 0..faces.len() {
+            let f = &faces[if round % 2 == 0 { k } else { faces.len() - 1 - k }];
             let (origin, axis) = match f.surface {
-                MeshSurface::Torus { origin, axis, .. } | MeshSurface::Cone { origin, axis, .. } => (origin, axis),
+                MeshSurface::Torus { origin, axis, .. } | MeshSurface::Cone { origin, axis, .. } | MeshSurface::Cylinder { origin, axis, .. } => (origin, axis),
+                // (A flat ring, or a part of one, between two circles round one place.)
+                MeshSurface::Plane { normal, .. } => match ring_center(edges, f) {
+                    Some(center) => (center, normal),
+                    None => continue,
+                },
                 _ => continue,
             };
             if cut.as_ref().is_some_and(|c| !f.loops.iter().flatten().any(|u| c.contains(&u.edge))) {
@@ -453,18 +575,25 @@ fn rims_alike(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], nurbs:
                     None => sides.push(u.edge),
                 }
             }
-            let [a, b] = &rims[..] else { continue };
+            if rims.len() < 2 {
+                continue;
+            }
+            let (a, b) = (&rims[0], rims[1..].iter().find(|r| !r.beside(&rims[0])).unwrap_or(&rims[1]));
             let across = sides.iter().map(|&e| steps(nodes, e)).fold(1, usize::max);
             let longest = |r: &Rim| {
                 let ts = r.along(edges, nodes, r.span);
                 ts.windows(2).map(|w| w[1] - w[0]).fold(0.0, f64::max)
             };
-            let sag = [a, b].map(|r| r.radius * (1.0 - (0.5 * longest(r)).cos())).into_iter().fold(0.0, f64::max);
+            let sag = rims.iter().map(|r| r.radius * (1.0 - (0.5 * longest(r)).cos())).fold(0.0, f64::max);
             let apart = (a.radius - b.radius).hypot(a.center.distance(b.center)) / across as f64;
             if sag <= NARROW * apart {
                 continue;
             }
-            let mut split = alike(vertices, edges, nodes, nurbs, [a, b]);
+            let mut split = if let [a, b] = &rims[..] && (a.span - b.span).abs() <= a.near(b) { alike(vertices, edges, nodes, nurbs, [a, b]) } else {
+                let turn = |p: &DVec3| (p - origin).dot(axis.cross(zero)).atan2((p - origin).dot(zero));
+                let turns: Vec<f64> = sides.iter().filter_map(|&e| nodes[e as usize].as_ref()).flat_map(|n| n.points.iter().map(turn)).collect();
+                alike_chains(vertices, edges, nodes, nurbs, &rims, &turns, apart)
+            };
             // (A fillet's two ends as well, where one is a spline: its rows run from one's nodes to the other's.)
             if let (&[c, d], MeshSurface::Torus { radius, .. }) = (&sides[..], &f.surface) && [c, d].iter().any(|&e| matches!(edges[e as usize].curve, Some(Curve::Nurbs { .. }))) {
                 let end = |e: u32| {
@@ -489,9 +618,17 @@ fn rims_alike(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], nurbs:
     }
 }
 
-/// The steps of the rim of more of them, and the other's where those are clearly shorter.
+/// The steps of the rim whose own are shorter, and the other's where those are clearly shorter still.
 fn finer_steps(a: &[f64], b: &[f64]) -> Vec<f64> {
-    let (fine, other) = if a.len() >= b.len() { (a, b) } else { (b, a) };
+    // (By the usual step, not the count: a few nodes by one's ends would let two next faces choose in turns.)
+    let usual = |ts: &[f64]| {
+        let mut gaps: Vec<f64> = ts.windows(2).map(|w| w[1] - w[0]).collect();
+        gaps.sort_by(f64::total_cmp);
+        gaps.get(gaps.len() / 2).copied().unwrap_or(0.0)
+    };
+    let (of_a, of_b) = (usual(a), usual(b));
+    let first = if (of_a - of_b).abs() <= 1e-9 { a.len() >= b.len() } else { of_a < of_b };
+    let (fine, other) = if first { (a, b) } else { (b, a) };
     let mut out = Vec::with_capacity(fine.len());
     let mut j = 1;
     for w in fine.windows(2) {
@@ -903,7 +1040,9 @@ const RIM_OFF: f64 = 1e-7;
 /// How near a spline rim's node is put to the turn it is to have.
 const SAME_TURN: f64 = 1e-11;
 /// How often [`rims_alike`] goes over the faces.
-const ALIKE_ROUNDS: usize = 4;
+const ALIKE_ROUNDS: usize = 8;
+/// A node this part of a step beside one that stays (an edge's end) goes.
+const CLOSE: f64 = 0.3;
 /// How often steps that cut off too much of a face are: one whose outline crossed has its area only once it doesn't.
 const COARSE_ROUNDS: usize = 8;
 /// The part of a face's budget its edges' steps are cut to when they go over it.
@@ -1255,7 +1394,7 @@ fn may_lose(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], de
 
 /// The area of a part of a cylinder, cone or torus between two circles round its axis, all the way round or from side to
 /// side.
-fn strip_area(edges: &[MeshEdge], face: &MeshFace, m: &FaceMesh) -> Option<f64> {
+fn strip_area(edges: &[MeshEdge], face: &MeshFace, m: &FaceMesh, bends: &Bends, nodes: &[Option<EdgeNodes>]) -> Option<f64> {
     let s = match face.surface {
         MeshSurface::Cylinder { origin, axis, xdir, direct, radius } => Revolved::new(origin, axis, xdir, direct, radius, 0.0, 0.0),
         MeshSurface::Cone { origin, axis, xdir, direct, radius, angle } => Revolved::new(origin, axis, xdir, direct, radius, angle, 0.0),
@@ -1275,12 +1414,168 @@ fn strip_area(edges: &[MeshEdge], face: &MeshFace, m: &FaceMesh) -> Option<f64> 
             let along = uv.windows(2).map(|w| if s.torus() { wrap(w[1].y - w[0].y) } else { w[1].y - w[0].y }).sum::<f64>();
             side = side.or(Some((first.y, along)));
         } else {
-            return None;
+            return band_area(face, m, &s, bends, nodes);
         }
     }
-    let ([a, b], (v, along)) = (spans[..].try_into().ok()?, side?);
+    let (Ok([a, b]), Some((v, along))) = (<[f64; 2]>::try_from(&spans[..]), side) else { return band_area(face, m, &s, bends, nodes) };
     let width = if s.torus() { s.minor * (s.radius * along + s.minor * ((v + along).sin() - v.sin())) } else { s.radius * along + s.angle.0 * along * (v + 0.5 * along) };
-    (f64::abs(a - b) <= 1e-9).then_some((a * width).abs())
+    if f64::abs(a - b) > 1e-9 {
+        return band_area(face, m, &s, bends, nodes);
+    }
+    Some((a * width).abs())
+}
+
+/// The area of a narrow [`Band`], along its edges' curves.
+fn band_area(face: &MeshFace, m: &FaceMesh, s: &Revolved, bends: &Bends, nodes: &[Option<EdgeNodes>]) -> Option<f64> {
+    let ([uses], [ids]) = (&face.loops[..], &m.edge_nodes[..]) else { return None };
+    let wrap = |d: f64| d - (d / TAU).round() * TAU;
+    let after = |q: DVec2, p: DVec3| {
+        let r = s.uv(p);
+        DVec2::new(q.x + wrap(r.x - q.x), if s.torus() { q.y + wrap(r.y - q.y) } else { r.y })
+    };
+    // What lies between v and 0, for each turn round the axis.
+    let below = |v: f64| if s.torus() { s.minor * (s.radius * v + s.minor * v.sin()) } else { s.radius * v + 0.5 * s.angle.0 * v * v };
+    let (first, last) = (|u: &Use, ids: &[u32]| if u.reversed { ids[ids.len() - 1] } else { ids[0] }, |u: &Use, ids: &[u32]| if u.reversed { ids[0] } else { ids[ids.len() - 1] });
+    let mut order: Vec<(&Use, &[u32])> = uses.iter().zip(ids.iter().map(|ids| &ids[..])).collect();
+    // (A loop may list its edges against the way they run.)
+    if let [(u, a), (w, b), ..] = order[..] && last(u, a) != first(w, b) {
+        order.reverse();
+    }
+    let (u, ids) = order.first()?;
+    let mut at = s.uv(m.points[first(u, ids) as usize]);
+    let (mut ring, mut area) = (vec![at], 0.0);
+    for (u, ids) in order {
+        let steps = ids.len() - 1;
+        for k in 0..steps {
+            let k = if u.reversed { steps - 1 - k } else { k };
+            let halfway = || {
+                let n = nodes[u.edge as usize].as_ref().filter(|n| n.params.len() == ids.len())?;
+                on_curve(&bends.edges[u.edge as usize], bends.nurbs, 0.5 * (n.params[k] + n.params[k + 1]))
+            };
+            let mid = halfway().unwrap_or_else(|| 0.5 * (m.points[ids[k] as usize] + m.points[ids[k + 1] as usize]));
+            let end = m.points[ids[if u.reversed { k } else { k + 1 }] as usize];
+            let mid = after(at, mid);
+            let end = after(mid, end);
+            // (Simpson's rule in the step's own parameter.)
+            area += (below(at.y) * (4.0 * mid.x - 3.0 * at.x - end.x) + 4.0 * below(mid.y) * (end.x - at.x) + below(end.y) * (at.x + 3.0 * end.x - 4.0 * mid.x)) / 6.0;
+            at = end;
+            ring.push(at);
+        }
+    }
+    if ring.pop()?.distance(ring[0]) > 1e-6 {
+        return None;
+    }
+    Band::of(&ring, s)?.narrow(s).then_some(area.abs())
+}
+
+/// A round (or cone, or cylinder) between two rims, its ends of any shape: its outline's places on it.
+struct Band {
+    /// The v of each rim, and the u's of its nodes.
+    rims: [(f64, Vec<f64>); 2],
+    /// Each end's nodes between them, up: where u is least, and where it is most.
+    ends: [Vec<DVec2>; 2],
+}
+
+impl Band {
+    fn of(ring: &[DVec2], s: &Revolved) -> Option<Band> {
+        let (lo, hi) = ring.iter().fold((f64::MAX, f64::MIN), |(a, b), q| (a.min(q.y), b.max(q.y)));
+        let tol = (RIM_OFF / if s.torus() { s.minor } else { 1.0 }).min(1e-3);
+        if hi - lo <= 10.0 * tol {
+            return None;
+        }
+        // The first node of the lower rim.
+        let n = ring.len();
+        let on = |k: usize, v: f64| (ring[k % n].y - v).abs() <= tol;
+        let start = (0..n).find(|&k| on(k, lo) && !on(k + n - 1, lo))?;
+        let mut k = start;
+        let mut run = |is: &dyn Fn(usize) -> bool| {
+            let from = k;
+            while k < start + n && is(k) {
+                k += 1;
+            }
+            (from..k).map(|k| ring[k % n]).collect::<Vec<DVec2>>()
+        };
+        let low = run(&|k| on(k, lo));
+        let up = run(&|k| !on(k, lo) && !on(k, hi));
+        let high = run(&|k| on(k, hi));
+        let mut down = run(&|k| !on(k, lo) && !on(k, hi));
+        down.reverse();
+        if k != start + n || low.len() < 2 || high.len() < 2 || ![&up, &down].iter().all(|r| r.windows(2).all(|w| w[1].y > w[0].y)) {
+            return None;
+        }
+        let forth = low[low.len() - 1].x > low[0].x;
+        let rim = |r: &[DVec2]| {
+            let mut us: Vec<f64> = r.iter().map(|q| q.x).collect();
+            if us[us.len() - 1] < us[0] {
+                us.reverse();
+            }
+            us.windows(2).all(|w| w[1] > w[0]).then_some(us)
+        };
+        Some(Band { rims: [(lo, rim(&low)?), (hi, rim(&high)?)], ends: if forth { [down, up] } else { [up, down] } })
+    }
+
+    /// Whether its rims' steps sag a good part of the way from one of its ends' nodes to the next.
+    fn narrow(&self, s: &Revolved) -> bool {
+        let steps = self.ends.iter().map(|e| e.len() + 1).max().unwrap_or(1) as f64;
+        let apart = (self.rims[1].0 - self.rims[0].0) * if s.torus() { s.minor } else { 1.0 } / steps;
+        let sag = |(v, us): &(f64, Vec<f64>)| s.ring(*v).abs() * (1.0 - (0.5 * us.windows(2).map(|w| w[1] - w[0]).fold(0.0, f64::max)).cos());
+        self.rims.iter().map(sag).fold(0.0, f64::max) > NARROW * apart
+    }
+
+    /// The v's between its rims to have a row of nodes, `most` apart: of the end's of more nodes.
+    fn rows(&self, s: &Revolved, most: f64) -> Vec<f64> {
+        let [a, b] = &self.ends;
+        let end = if a.len() >= b.len() { a } else { b };
+        let mut rows: Vec<f64> = Vec::new();
+        if !s.torus() {
+            return rows;
+        }
+        let mut last = self.rims[0].0;
+        for (k, q) in end.iter().enumerate() {
+            if end.get(k + 1).map_or(self.rims[1].0, |q| q.y) - last > most {
+                last = q.y;
+                rows.push(last);
+            }
+        }
+        rows
+    }
+
+    /// The u's of its rows' nodes, across from its rims'.
+    fn along(&self) -> Vec<f64> {
+        let mut us = self.rims.iter().flat_map(|r| r.1[1..r.1.len() - 1].iter().copied()).collect::<Vec<f64>>();
+        us.sort_by(f64::total_cmp);
+        let gaps = self.rims.iter().flat_map(|r| r.1.windows(2).map(|w| w[1] - w[0]));
+        let least = gaps.fold(f64::MAX, f64::min);
+        us.dedup_by(|b, a| *b - *a <= 0.1 * least);
+        us
+    }
+
+    /// Its rows' nodes, and how far each is from the next and from its outline (`size`: how long a step of u and of v is).
+    fn nodes(&self, rows: &[f64], size: DVec2) -> Vec<(DVec2, f64)> {
+        let us = self.along();
+        let [Some(&first), Some(&last)] = [us.first(), us.last()] else { return Vec::new() };
+        let vs = [&[self.rims[0].0], rows, &[self.rims[1].0]].concat();
+        let column = |u: f64, wide: f64, vs: &[f64]| {
+            let side = move |w: &[f64]| (wide * size.x).min((w[1] - w[0]).min(w[2] - w[1]) * size.y);
+            vs.windows(3).map(|w| (DVec2::new(u, w[1]), side(w))).collect::<Vec<_>>()
+        };
+        let mut all = Vec::with_capacity(us.len() * rows.len());
+        for (k, &u) in us.iter().enumerate() {
+            let gap = |o: Option<&f64>| o.map(|o| (o - u).abs());
+            let (before, after) = (gap(k.checked_sub(1).and_then(|k| us.get(k))), gap(us.get(k + 1)));
+            let wide = before.unwrap_or(f64::MAX).min(after.unwrap_or(f64::MAX));
+            // (Close to an end, across from each of its nodes.)
+            let end = [(first, after), (last, before)].into_iter().zip(&self.ends).find_map(|((at, next), end)| {
+                let off = end.iter().map(|q| (q.x - u).abs()).fold(f64::MAX, f64::min);
+                (u == at && !end.is_empty() && next.is_some_and(|n| off < CLOSE * n)).then_some((end, off))
+            });
+            match end {
+                Some((end, off)) => all.extend(column(u, off, &[&[vs[0]], &end.iter().map(|q| q.y).collect::<Vec<_>>()[..], &[vs[vs.len() - 1]]].concat())),
+                None => all.extend(column(u, wide, &vs)),
+            }
+        }
+        all
+    }
 }
 
 /// What lies between a step's chord and its curve.
@@ -1350,7 +1645,7 @@ fn coarse_steps(bends: &Bends, face: &MeshFace, m: &FaceMesh, nodes: &[Option<Ed
         return Vec::new();
     }
     // (Its rows sag together: what one rim loses along the face the next row gives back.)
-    let strip = strip_area(edges, face, m);
+    let strip = strip_area(edges, face, m, bends, nodes);
     if strip.is_some_and(|own| before || (area - own).abs() <= own * area_off(defl)) {
         return Vec::new();
     }
@@ -1389,6 +1684,8 @@ fn coarse_steps(bends: &Bends, face: &MeshFace, m: &FaceMesh, nodes: &[Option<Ed
             more[k] += (flat - way * under(t) - bend * flat).max(0.0);
         }
     }
+    // (A flat ring's two rims bend the same way: a chord past the other's curve isn't past its chord.)
+    let ring = matches!(face.surface, MeshSurface::Plane { .. }) && ring_center(edges, face).is_some();
     let mut over: Vec<Step> = Vec::new();
     let lost: Vec<(Step, f64)> = steps
         .iter()
@@ -1406,7 +1703,7 @@ fn coarse_steps(bends: &Bends, face: &MeshFace, m: &FaceMesh, nodes: &[Option<Ed
             let (high, long, off) = (inward.length(), a.distance(b), 0.5 * (a + b) - mid);
             let sag = off.dot(inward.normalize_or_zero());
             // (Its curve comes that near to the other side of a narrow face: a chord past it turns triangles over.)
-            if -sag > OVER * high && -sag * long * 2.0 / 3.0 > OVER_AREA * area {
+            if !ring && -sag > OVER * high && -sag * long * 2.0 / 3.0 > OVER_AREA * area {
                 over.push((e, k));
             }
             Some(((e, k), cut.dot(up) - if before { 0.0 } else { more }))
@@ -2762,6 +3059,10 @@ trait GridSurface: Sync {
     fn degenerate_edges_run_along_u(&self) -> bool {
         false
     }
+    /// The surface as one turned round an axis, if it is.
+    fn revolved(&self) -> Option<&Revolved> {
+        None
+    }
 }
 
 /// A B-spline surface for [`mesh_grid`], whether it closes round u read once (18 points; it was read for every
@@ -2968,6 +3269,9 @@ impl GridSurface for GridOffset<'_> {
 }
 
 impl GridSurface for Revolved {
+    fn revolved(&self) -> Option<&Revolved> {
+        Some(self)
+    }
     fn degenerate_edges_run_along_u(&self) -> bool {
         true
     }
@@ -3554,6 +3858,14 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         outline.steps = Some(steps_over(s, lo, hi, defl)?);
     }
     let Some(&Steps { lo: from, hi: to, su, sv, nu, nv, stretch, ref field }) = outline.steps.as_ref() else { return Err("no steps") };
+    // (A narrow round's rows sag as its rims do only with their nodes across from the rims'.)
+    let band = s.revolved().filter(|_| rings.len() == 1 && !has_pole).and_then(|r| {
+        let band = Band::of(&rings[0].iter().map(|&k| uv[k]).collect::<Vec<_>>(), r)?;
+        // (An edge's steps are half as long as the surface allows: those of its ends stay, finer ones don't.)
+        let most = 0.75 * field.iter().map(|f| f.1).fold(defl.angular * sv, f64::min) / sv;
+        band.narrow(r).then(|| (band.rows(r, most), band))
+    });
+    let stretch = band.as_ref().map_or(stretch, |(rows, band)| ((hi.y - lo.y) / (rows.len() + 1) as f64 * sv) / ((hi.x - lo.x) / (band.along().len() + 1) as f64 * su));
     let (w, h) = ((hi.x - lo.x) * su, (hi.y - lo.y) * sv);
     let flat = |q: DVec2| DVec2::new(q.x * su, q.y * sv / stretch);
     let raster = |a: f64, b: f64, lo: f64, hi: f64, n: usize| {
@@ -3574,7 +3886,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     };
     let mut leaves: Vec<[f64; 4]> = Vec::new();
     let mut queue = std::collections::VecDeque::from([[lo.x, hi.x, lo.y, hi.y]]);
-    while let Some(c) = queue.pop_front() {
+    while let Some(c) = queue.pop_front().filter(|_| band.is_none()) {
         if leaves.len() % 4096 == 4095 && crate::cancelled() {
             return Err("cancelled");
         }
@@ -3609,6 +3921,9 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         }
     }
     let mut candidates: Vec<(DVec2, f64)> = corners.into_iter().map(|((x, y), side)| (DVec2::new(x as f64 * snap / su, y as f64 * snap * stretch / sv), side)).collect();
+    if let Some((rows, band)) = &band {
+        candidates.extend(band.nodes(rows, DVec2::new(su, sv / stretch)));
+    }
     // By rows (each row's boundary crossings once), in a fixed order whatever the hashing.
     candidates.sort_by(|a, b| a.0.y.total_cmp(&b.0.y).then(a.0.x.total_cmp(&b.0.x)));
     // Interior nodes: inside the boundary (even-odd), at least a third of their cells' side from it. The boundary's
@@ -3732,7 +4047,8 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         *triangles = cut_sides(triangles, sides, first);
         first
     };
-    for _ in 0..if refine { BENT_ROUNDS } else { 0 } {
+    // (A narrow round's nodes stand across from its rims' and near enough already: one between two of them stands up.)
+    for _ in 0..if refine && band.is_none() { BENT_ROUNDS } else { 0 } {
         let angular = if too_flat(&d1, &normals, &triangles, defl.angular) { SMALL_TURN * defl.angular } else { defl.angular };
         let more = too_bent(s, &nodes, &d1, &normals, &triangles, angular);
         if more.is_empty() {

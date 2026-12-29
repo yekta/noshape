@@ -1033,17 +1033,116 @@ fn a_thin_round_between_splines_is_meshed_as_between_circles() {
                 let of = |out: &BodyMesh, k: usize| out.faces[k].as_ref().map(|m| (area_of(m) / areas[k] - 1.0, m.triangles.len()));
                 let own = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { curves: &curves, ..Default::default() });
                 let like = of(&mesh_body(&circles.0, &circles.1, &circles.2, defl), 1);
-                let (Some((off, count)), Some((_, most))) = (of(&own, 1), like) else {
+                let (Some((off, count)), Some((round_off, most))) = (of(&own, 1), like) else {
                     wrong.push(format!("{rim:?} {radius} {round} at {q}: not meshed"));
                     continue;
                 };
-                if off.abs() > 0.2 * area_off(defl) || count > 6 * most {
-                    wrong.push(format!("{rim:?} {radius} {round} at {q}: {:+.2} %, {count} triangles, {most} between circles", 100.0 * off));
+                if off.abs() > 1.1 * round_off.abs() || off.abs() > area_off(defl) || count > 2 * most {
+                    wrong.push(format!("{rim:?} {radius} {round} at {q}: {:+.3} %, {count} triangles, {:+.3} % and {most} between circles", 100.0 * off, 100.0 * round_off));
                 }
                 for k in [0, 2] {
                     match of(&own, k) {
                         Some((off, _)) if off.abs() <= 1.1 * area_off(defl) => {}
                         got => wrong.push(format!("{rim:?} {radius} {round} at {q}: beside it, face {k}: {got:?}")),
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+type Shape<const F: usize> = (Vec<DVec3>, Vec<MeshEdge>, [MeshFace; F], [crate::nurbs::NurbsCurve; 2], [f64; F]);
+
+/// A quarter round on a boss, `span` round it at its foot from `from`, its ends mitred (longer at the top by `lean` of the
+/// round) and its top rim in two arcs, a low wall under it and a flat ring on it, cut straight at its ends; and their areas.
+fn mitred_round(radius: f64, round: f64, from: f64, span: f64, lean: f64) -> Shape<3> {
+    let inner = radius - round;
+    let more = |v: f64| lean * round / radius * (1.0 - v.cos());
+    let at = |u: f64, v: f64| DVec3::new((inner + round * v.cos()) * u.cos(), (inner + round * v.cos()) * u.sin(), round * v.sin());
+    let end = |side: f64, v: f64| at(from + if side > 0.0 { span + more(v) } else { -more(v) }, v);
+    // Cubic pieces through the end's places, a hair off it at most.
+    let pieces = 12;
+    let curve = |side: f64| {
+        let step = TAU / 4.0 / pieces as f64;
+        let slope = |v: f64| (end(side, v + 1e-5) - end(side, v - 1e-5)) / 2e-5 * step / 3.0;
+        let mut poles = vec![end(side, 0.0)];
+        let mut knots = vec![0.0; 4];
+        for k in 0..pieces {
+            let (a, b) = (k as f64 * step, (k + 1) as f64 * step);
+            poles.extend([end(side, a) + slope(a), end(side, b) - slope(b), end(side, b)]);
+            knots.extend([(k + 1) as f64 / pieces as f64; 3]);
+        }
+        knots.push(1.0);
+        crate::nurbs::NurbsCurve { degree: 3, knots, weights: vec![1.0; poles.len()], poles, spans: Default::default() }
+    };
+    let top = TAU / 4.0;
+    let (first, last, cut) = (from - more(top), from + span + more(top), from + 0.37 * span);
+    // (The ring's inner rim ends a little further on than its outer one; the wall is lower than the round.)
+    let (within, low, on) = (inner - 1.3 * round, 0.2 * round, 0.6 * round / radius);
+    let flat = |a: f64| DVec3::new(within * a.cos(), within * a.sin(), round);
+    let mut v = vec![at(from, 0.0), at(from + span, 0.0), at(first, top), at(cut, top), at(last, top)];
+    v.extend([v[0] - low * DVec3::Z, v[1] - low * DVec3::Z, flat(first + on), flat(last - on)]);
+    let arc = |ends: [u32; 2], radius: f64, z: f64, a: f64, b: f64| {
+        let xdir = DVec3::new(a.cos(), a.sin(), 0.0);
+        MeshEdge { curve: Some(Curve::Circle { center: DVec3::Z * z, normal: DVec3::Z, xdir, radius }), v: ends, t0: 0.0, t1: b - a }
+    };
+    let spline = |index: usize, ends: [u32; 2]| MeshEdge { curve: Some(Curve::Nurbs { index: index as _, t0: 0.0, t1: 1.0 }), v: ends, t0: 0.0, t1: 1.0 };
+    let line = |ends: [u32; 2]| MeshEdge { curve: Some(Curve::Line), v: ends, t0: 0.0, t1: v[ends[1] as usize].distance(v[ends[0] as usize]) };
+    let mut e = vec![arc([0, 1], radius, 0.0, from, from + span), arc([2, 3], inner, round, first, cut), arc([3, 4], inner, round, cut, last), spline(0, [0, 2]), spline(1, [1, 4])];
+    e.extend([arc([5, 6], radius, -low, from, from + span), line([0, 5]), line([1, 6]), arc([7, 8], within, round, first + on, last - on), line([2, 7]), line([4, 8])]);
+    let outline = |uses: &[(u32, bool)]| vec![uses.iter().map(|&(edge, reversed)| Use { edge, reversed }).collect::<Vec<_>>()];
+    let (axis, xdir) = (DVec3::Z, DVec3::X);
+    let faces = [
+        MeshFace { surface: MeshSurface::Torus { origin: DVec3::ZERO, axis, xdir, direct: true, radius: inner, minor: round }, loops: outline(&[(0, false), (4, false), (2, true), (1, true), (3, true)]) },
+        MeshFace { surface: MeshSurface::Cylinder { origin: DVec3::ZERO, axis, xdir, direct: true, radius }, loops: outline(&[(5, false), (7, true), (0, true), (6, false)]) },
+        MeshFace { surface: MeshSurface::Plane { origin: DVec3::Z * round, normal: DVec3::Z, xdir }, loops: outline(&[(1, false), (2, false), (10, false), (8, true), (9, true)]) },
+    ];
+    let ends = v[4].cross(v[8]).z + v[7].cross(v[2]).z;
+    let ring = 0.5 * (inner * inner * (last - first) - within * within * (last - first - 2.0 * on) + ends);
+    let n = 2000;
+    let area = (0..n).map(|k| (k as f64 + 0.5) * top / n as f64).map(|v| (span + 2.0 * more(v)) * (inner + round * v.cos()) * round * top / n as f64).sum();
+    (v, e, faces, [curve(-1.0), curve(1.0)], [area, radius * span * low, ring])
+}
+
+#[test]
+fn a_thin_round_with_mitred_ends_keeps_its_area_with_few_triangles() {
+    // (Its rims' steps, or the thin faces' beside it, not across from each other, were halved until each sagged little of
+    // the round: forty times the triangles in the 3D view.)
+    let mut wrong = Vec::new();
+    for (radius, round) in [(0.03, 3e-4), (0.05, 2e-4)] {
+        for (from, span, lean) in [(0.3, 5.9, 1.0), (-1.2, 5.9, -1.0), (2.0, 1.7, 0.6)] {
+            let (v, e, mut faces, curves, areas) = mitred_round(radius, round, from, span, lean);
+            if lean < 0.0 {
+                // (Listed against the way its edges run, as an imported face's may be.)
+                faces[0].loops[0].reverse();
+            }
+            let (view, exports) = (Deflection { linear: 0.1, angular: TAU / 36.0 }, [6.0, 3.0, 1.0, 0.3].map(|q| Deflection { linear: 1e-4 * q, angular: TAU / 36.0 * q }));
+            for defl in [view].into_iter().chain(exports) {
+                let name = format!("{radius} {round} from {from} by {span}, ends {lean}, at {:.0e} and {:.0}\u{b0}", defl.linear, defl.angular.to_degrees());
+                let steps = edge_nodes(&v, &e[0], defl).expect("a circle").points.len() - 1;
+                let out = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { curves: &curves, ..Default::default() });
+                for ((m, area), kind) in out.faces.iter().zip(areas).zip(["round", "wall", "ring"]) {
+                    let Some(m) = m else {
+                        wrong.push(format!("{name}, {kind}: not meshed"));
+                        continue;
+                    };
+                    let mut sides: HashMap<(u32, u32), i32> = HashMap::default();
+                    for t in &m.triangles {
+                        for k in 0..3 {
+                            let (a, b) = (t[k], t[(k + 1) % 3]);
+                            *sides.entry((a.min(b), a.max(b))).or_default() += if a < b { 1 } else { -1 };
+                        }
+                    }
+                    let open = sides.values().filter(|n| **n != 0).count();
+                    let outline: usize = m.edge_nodes.iter().flatten().map(|ids| ids.len() - 1).sum();
+                    let off = area_of(m) / area - 1.0;
+                    // Two triangles for each step the widest rim has on its own, a tenth more and a few by the ends.
+                    let ends = faces[0].loops[0].iter().zip(&m.edge_nodes[0]).filter(|(u, _)| kind == "round" && u.edge >= 3);
+                    let rows = ends.map(|(_, ids)| ids.len() - 1).max().unwrap_or(1);
+                    let most = 2 * (steps + steps / 10 + 6) * rows;
+                    if off.abs() > area_off(defl) || open != outline || m.triangles.len() > most {
+                        wrong.push(format!("{name}, {kind}: {:+.2} %, {open} open sides of {outline}, {} triangles of {most}", 100.0 * off, m.triangles.len()));
                     }
                 }
             }
