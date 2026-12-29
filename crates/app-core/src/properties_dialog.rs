@@ -812,7 +812,7 @@ impl MetaForm {
 /// A bold 14 px label, with a red "*" for required fields.
 pub fn label(text: impl Into<SharedString>, required: bool) -> Div {
     let text: SharedString = text.into();
-    h_flex()
+    noshape_ui::bare_text(h_flex())
         .h(noshape_ui::xs(21.))
         .gap(noshape_ui::between(3.))
         .text_size(noshape_ui::text_step(14.))
@@ -1388,7 +1388,7 @@ impl Render for MetaForm {
                 .when(beside_list, |d| d.flex().items_center())
                 .px(noshape_ui::modal_side(15.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_field()))
-                .child(noshape_ui::modal_word(div().when(!noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
+                .child(noshape_ui::modal_word(div().map(|d| if noshape_ui::floating() { noshape_ui::bare_text(d) } else { d.pl(noshape_ui::spaced(4.)) }).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
         };
         let (header, form_header) = (header_row(false), header_row(true));
         v_flex()
@@ -1831,7 +1831,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                             v_flex()
                                 .px(noshape_ui::spaced(16.))
                                 .gap(noshape_ui::between(5.))
-                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Reference designator"))
+                                .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Reference designator"))
                                 .child(noshape_ui::page_input(Input::new(&st).h(noshape_ui::item_height(34.)).text_size(noshape_ui::text_step(14.)), false)),
                         ),
                 )

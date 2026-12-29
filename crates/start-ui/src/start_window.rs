@@ -969,7 +969,7 @@ impl StartView {
         let pal = p();
         let items = self.frame_selection_items();
         let view = cx.entity();
-        let heading = |label: String| h_flex().h(noshape_ui::md(32.)).gap(px(noshape_ui::icon_gap(8.))).text_size(noshape_ui::text_step(17.33)).font_weight(noshape_ui::semibold()).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
+        let heading = |label: String| noshape_ui::bare_text(h_flex()).h(noshape_ui::md(32.)).gap(px(noshape_ui::icon_gap(8.))).text_size(noshape_ui::text_step(17.33)).font_weight(noshape_ui::semibold()).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
         // Only the rows in sight are built (2,000 selected took ~15 ms of layout a frame); the others are one spacer.
         let sel_row_h = f32::from(noshape_ui::md(36.));
         let built = rows_of(self.sel_clip.get(), 100., sel_row_h);
@@ -2242,6 +2242,7 @@ impl StartView {
             h_flex()
                 .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::start_panel_side(15.)))
+                .ml(noshape_ui::text_inset())
                 .mt(noshape_ui::room(11.))
                 .gap(px(noshape_ui::icon_gap(4.)))
                 .child(noshape_ui::start_panel_icon(div()).flex_none().child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx)))
@@ -2268,7 +2269,7 @@ impl StartView {
                 } else {
                     v_flex()
                         .child(name_row(d.name.clone()))
-                        .child(v_flex().px(px(noshape_ui::start_panel_side(15.))).pt(noshape_ui::room(15.)).gap(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).children(d.notes.lines().map(|l| div().child(l.to_string()))))
+                        .child(v_flex().px(px(noshape_ui::start_panel_side(15.))).ml(noshape_ui::text_inset()).pt(noshape_ui::room(15.)).gap(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).children(d.notes.lines().map(|l| div().child(l.to_string()))))
                         .into_any_element()
                 }
             }
@@ -2307,7 +2308,7 @@ impl StartView {
             (Some(e), Some(d)) if panel == DocPanel::Details => v_flex()
                 .px(px(noshape_ui::start_panel_side(14.)))
                 .child(
-                    h_flex()
+                    noshape_ui::bare_text(h_flex())
                         .h(noshape_ui::md(32.))
                         .mt(noshape_ui::room(13.))
                         .gap(px(noshape_ui::icon_gap(4.)))
@@ -2329,7 +2330,7 @@ impl StartView {
                 .child(section("Owner", vec!["me".into()]))
                 .child(section("Document description", if d.description.is_empty() { vec![] } else { vec![d.description.clone()] }))
                 // Where the file is on this computer: a link that shows it in its folder.
-                .child(section("Location", vec![]).child(div().text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(20.)).child(folder_link("details-location", e.path.clone(), true))))
+                .child(section("Location", vec![]).child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(20.)).child(folder_link("details-location", e.path.clone(), true))))
                 .child(
                     v_flex()
                         .py(noshape_ui::room(6.))
@@ -2589,7 +2590,7 @@ impl StartView {
                 v_flex()
                     .px(px(noshape_ui::start_panel_side(10.)))
                     .child(
-                        h_flex()
+                        noshape_ui::bare_text(h_flex())
                             .h(noshape_ui::md(32.))
                             .gap(px(noshape_ui::icon_gap(4.)))
                             .child(os::page_icon(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text, cx))

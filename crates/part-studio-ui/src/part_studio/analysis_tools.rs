@@ -1285,7 +1285,7 @@ impl PartStudioView {
             let (c1, c2) = if o.surface { ("Source", "To measure") } else { ("Chain 1", "Chain 2") };
             let tabs = [tab("Curve", false, !o.surface, cx), tab("Surface", true, o.surface, cx)];
             body = body
-                .child(h_flex().map(noshape_ui::page_tabs).children(tabs))
+                .child(h_flex().map(noshape_ui::page_tabs).when(floating, |d| d.mx_0()).children(tabs))
                 .child(field("at-sel", c1, &t.selection, false, !t.second_active, cx))
                 .child(field("at-sel2", c2, &t.selection2, true, t.second_active, cx));
             // Live (qdev/b): read-only Max / Min, the label left, the value right on an underline; Surface adds two

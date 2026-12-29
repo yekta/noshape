@@ -258,7 +258,7 @@ impl Render for ReleasePrefsView {
         let changed = self.edited != self.saved;
         let save = |id: &'static str, cx: &mut Context<Self>| os::primary_button(id, "Save release settings").disabled(!changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx)));
         let (save_top, save_bottom) = (save("save-release-settings-top", cx), save("save-release-settings", cx));
-        let label = |t: &'static str| div().pt(noshape_ui::room(12.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(t);
+        let label = |t: &'static str| noshape_ui::bare_text(div()).pt(noshape_ui::room(12.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(t);
         let toggle = |id: &'static str, label: &str, on: bool, set: fn(&mut ReleaseSettings), cx: &mut Context<Self>| {
             check(id, label.to_string(), on, true).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 set(&mut this.edited);
@@ -399,7 +399,7 @@ impl Render for ReleasePrefsView {
                         h_flex()
                             .pt(noshape_ui::room(10.))
                             .gap(noshape_ui::room(6.))
-                            .child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
+                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
                             .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),
                     )
@@ -410,6 +410,7 @@ impl Render for ReleasePrefsView {
                 .child(
                     div()
                         .id("rm-numbering-link")
+                        .map(noshape_ui::bare_text)
                         .mt(noshape_ui::room(18.))
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.accent)
@@ -509,7 +510,7 @@ impl Render for ReleasePrefsView {
 
         v_flex()
             .w_full()
-            .child(div().pt(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 16. })).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(format!("Release management settings for objects in documents owned by {owner}.")))
+            .child(noshape_ui::bare_text(div()).pt(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 16. })).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(format!("Release management settings for objects in documents owned by {owner}.")))
             .child(h_flex().mt(noshape_ui::room(18.)).child(save_top))
             .child(workflows)
             .child(revisions)
