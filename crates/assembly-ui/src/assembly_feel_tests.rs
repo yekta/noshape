@@ -1924,16 +1924,22 @@ fn a_hovered_cylinder_side_is_outlined_round_its_image(cx: &mut TestAppContext) 
     // (asm-revolute-limits-values-ok took the middle).
     let unanswered = |cx: &mut TestAppContext, moves: &[DVec2]| {
         move_to(cx, window, &view, side + (silhouette - side) * 3.0);
+        cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.hold_picks()));
         for at in moves {
             let position = at_window(cx, &view, *at);
             cx.update_window(window, |_, w, cx| w.dispatch_event(gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() }), cx)).unwrap();
             assert_eq!(cx.update(|cx| view.read(cx).viewport.read(cx).pick_under_pointer()), None, "no answer yet");
-            std::thread::sleep(std::time::Duration::from_millis(60));
+            cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+            draw(cx, window);
         }
+    };
+    let answered = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, cx| vp.release_picks(cx)));
+        settle(cx, window, &view);
     };
     for (moves, z) in [(&[low][..], 10.0), (&[low, low + DVec2::X], 0.0)] {
         unanswered(cx, moves);
-        settle(cx, window, &view);
+        answered(cx);
         let chosen = cx.update(|cx| {
             let v = view.read(cx);
             v.infer.as_ref().zip(v.infer_choice).map(|((_, _, c), i)| (c[i].frame.origin.z * 1e3).round())
@@ -1951,7 +1957,7 @@ fn a_hovered_cylinder_side_is_outlined_round_its_image(cx: &mut TestAppContext) 
         };
         cx.update_window(window, |_, w, cx| w.dispatch_event(e, cx)).unwrap();
     }
-    settle(cx, window, &view);
+    answered(cx);
     let picked = cx.update(|cx| {
         let v = view.read(cx);
         let taken = v.mate.as_ref().unwrap().dialog.read(cx).connectors().into_iter().cloned().collect::<Vec<_>>();

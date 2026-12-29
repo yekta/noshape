@@ -446,6 +446,7 @@ struct Move {
 
 /// Moves kept while the hover's answer is out.
 const MAX_UNANSWERED_MOVES: usize = 64;
+type PickAnswer = Result<Arc<PickBuffer>, String>;
 
 pub struct Viewport {
     gpu: Gpu,
@@ -520,6 +521,8 @@ pub struct Viewport {
     /// Outstanding pick queries: token -> (epoch, layout epoch, purpose, asked at, the frame seq then or `None` with a
     /// frame in flight: the render thread draws the frames before the pick).
     pick_requests: HashMap<u64, (u64, u64, PickPurpose, Instant, Option<u64>)>,
+    /// [`Self::hold_picks`]: the answers kept back.
+    held_picks: Option<Vec<(u64, PickAnswer)>>,
     /// Clicks and context menus made while the camera or scene was ahead of the last frame sent: the render thread
     /// picks in that frame's view, so they are asked once the next one is sent (Windows CI 12-05: a click after a camera
     /// move took the plane the old view showed there).
@@ -995,6 +998,7 @@ impl Viewport {
             pick_layout_epoch: 0,
             next_pick_token: 1,
             pick_requests: HashMap::new(),
+            held_picks: None,
             picks_after_frame: Vec::new(),
             click_orders: (0, 0),
             held_clicks: Vec::new(),
@@ -1467,6 +1471,20 @@ impl Viewport {
     /// Tests: how many hover picks have been answered.
     pub fn hover_answers(&self) -> u64 {
         self.hover_answers
+    }
+
+    /// Tests: a renderer that hasn't answered yet. Nothing is known of what the pointer is on, and every answer waits
+    /// for [`Self::release_picks`].
+    pub fn hold_picks(&mut self) {
+        self.held_picks.get_or_insert_default();
+        (self.pick_cache, self.hover_buf) = (None, None);
+    }
+
+    /// Tests: the answers [`Self::hold_picks`] kept back arrive, in their order.
+    pub fn release_picks(&mut self, cx: &mut Context<Self>) {
+        for (token, result) in self.held_picks.take().into_iter().flatten() {
+            self.on_pick(token, result, cx);
+        }
     }
 
     /// A frame submitted hasn't come back yet.
@@ -2125,7 +2143,10 @@ impl Viewport {
         PickRect { x: margin.left as i32, y: margin.top as i32, width, height, depth_samples: 0 }
     }
 
-    fn on_pick(&mut self, token: u64, result: Result<Arc<PickBuffer>, String>, cx: &mut Context<Self>) {
+    fn on_pick(&mut self, token: u64, result: PickAnswer, cx: &mut Context<Self>) {
+        if let Some(held) = &mut self.held_picks {
+            return held.push((token, result));
+        }
         let Some((epoch, layout_epoch, purpose, asked, alone)) = self.pick_requests.remove(&token) else { return };
         let took = self.exec.now().saturating_duration_since(asked);
         crate::gpu::frame_log("pick_answered");

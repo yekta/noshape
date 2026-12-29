@@ -2536,12 +2536,15 @@ fn the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live(cx: &m
     }
     // The hover's answer only after both moves (a busy machine): the second still counts.
     m.park(cx);
+    cx.update(|cx| m.pointer.vp.update(cx, |vp, _| vp.hold_picks()));
     for x in [1.0, 0.0] {
         let position = m.pointer.window_point(cx, low + DVec2::new(x, 0.0));
         cx.update_window(m.window, |_, w, cx| w.dispatch_event(gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() }), cx)).unwrap();
         assert_eq!(cx.update(|cx| m.view.read(cx).viewport.read(cx).pick_under_pointer()), None, "no answer yet");
-        std::thread::sleep(std::time::Duration::from_millis(60));
+        cx.update_window(m.window, |_, w, _| w.refresh()).unwrap();
+        draw(cx, m.window);
     }
+    cx.update(|cx| m.pointer.vp.update(cx, |vp, cx| vp.release_picks(cx)));
     m.pointer.settle(cx, &m.view);
     let late = chosen(cx).0.map(|c| c.z.round());
     if late != Some(nearest(low)) {
