@@ -1,0 +1,1047 @@
+{
+ "name": "hm1229-sk-plumbcorner8--t1",
+ "about": "skasm 12-28 05:22 (1), eighth script: a Point clicked 4 px beside a corner's line: how long the corner must be lit (60, 150, 300 ms), whether an older lit corner still counts after a second, a third, an edge, a placed Point, 5 s, or when lit before the tool",
+ "source": "live2 12-29 09:30, synthetic boss-block",
+ "area": "sketch",
+ "start": "boss-block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 60,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ms60"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 150,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ms150"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 300,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ms300"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "LR-LL-R"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "LR-LL-L"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -20,
+     15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "LR-LL-UL-R"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -20,
+     8,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "LR-edge-R"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     32,
+     -45,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "second-point"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "wait5s"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     -15,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -60,
+     0
+    ]
+   },
+   "ms": 200,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     21,
+     -28,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "lit-before-tool"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  }
+ ]
+}
