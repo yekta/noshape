@@ -30,6 +30,8 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 5. The third change: agent/design-third (worktree design-even), on the second one's tip
 - qa's six faults in dark and in the smallest window: HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT,
   DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW; and the image lists of Reflection scroll in a low window. Each has a size test; Classic unchanged by `floating()`.
+- HISTORY-FILTER-ARROW-TAKES-FOCUS (a3fa0d7865): the arrow stands beside the frame that takes the keyboard (`os_ui::search_field_more`), with a test
+  in Classic and New. The cross in Insert's search field acts as Classic's: nothing to fix there.
 - To run: clippy first on ymini2 (/root/design-scratch/m2third.sh), then one ticket on spark, tests and clippy:
   `~/bin/slot bash ~/tmp/design/nib/three1.sh src-b t1` (ends "THREE-t1 exit a b c"). It lands after the second change.
 
