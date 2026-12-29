@@ -10285,8 +10285,13 @@ impl SketchEditor {
             return EditOutcome::redraw();
         }
         // Live2 hm1217-dim-circ: an arc and one of its own end points, placed: the warning, the picks clear, nothing made.
+        // An end it was drawn on from is the earlier curve's (hm1223-feel-hook s240: a dimension of 0).
+        let own_end = |c: EntityId, q: EntityId| {
+            let first = data.sketch.entities().find(|x| x.endpoints().is_some_and(|(s, e)| q == s || q == e));
+            first.is_some_and(|x| x.id == c && x.kind() == EntityKind::Arc)
+        };
         if let [a, b] = ids[..]
-            && [(a, b), (b, a)].into_iter().any(|(c, q)| data.sketch.kind(c) == Some(EntityKind::Arc) && data.sketch.endpoints(c).is_some_and(|(s, e)| q == s || q == e))
+            && (own_end(a, b) || own_end(b, a))
         {
             self.toast = Some(CURVE_AND_OWN_POINT.into());
             return EditOutcome::redraw();
@@ -30920,22 +30925,30 @@ mod tests {
     /// end, but another point), placed on the arc's other end: a linear dimension, its box open with 0 mm, no warning.
     #[test]
     fn an_arc_and_the_end_of_the_line_joined_to_it_take_a_dimension_of_0() {
-        let (mut ed, mut d) = editor(Tool::Dimension);
-        let c = v(0.035, 0.045);
-        let line = d.sketch.add_line(v(0.1, 0.02), v(0.035, 0.02));
-        let arc = d.sketch.add_arc(c, v(0.035, 0.07), v(0.035, 0.02));
-        let corner = d.sketch.endpoints(line).unwrap().1;
-        let own = d.sketch.endpoints(arc).unwrap().1;
-        d.sketch.add_constraint(ConstraintKind::Coincident { a: corner, b: own }).unwrap();
-        click(&mut ed, &mut d, v(0.01, 0.045));
-        click(&mut ed, &mut d, v(0.035, 0.02));
-        assert_eq!(ed.picks.iter().map(|x| x.0).collect::<Vec<_>>(), vec![arc, corner]);
-        click(&mut ed, &mut d, v(0.035, 0.07));
-        assert_eq!(ed.toast, None, "no warning");
-        let cid = ed.dim_edit.as_ref().expect("its value box").constraint;
-        let kind = d.sketch.constraint(cid).unwrap().kind.clone();
-        assert!(matches!(kind, ConstraintKind::Distance { mode: DistanceMode::Minimum, .. }), "{kind:?}");
-        assert!(kind.value().unwrap().abs() < 1e-9);
+        for shared in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            let c = v(0.035, 0.045);
+            let line = d.sketch.add_line(v(0.1, 0.02), v(0.035, 0.02));
+            let corner = d.sketch.endpoints(line).unwrap().1;
+            let arc = if shared {
+                let (centre, top) = (d.sketch.add_point(c), d.sketch.add_point(v(0.035, 0.07)));
+                d.sketch.add_arc_between(centre, top, corner).unwrap()
+            } else {
+                let arc = d.sketch.add_arc(c, v(0.035, 0.07), v(0.035, 0.02));
+                let own = d.sketch.endpoints(arc).unwrap().1;
+                d.sketch.add_constraint(ConstraintKind::Coincident { a: corner, b: own }).unwrap();
+                arc
+            };
+            click(&mut ed, &mut d, v(0.01, 0.045));
+            click(&mut ed, &mut d, v(0.035, 0.02));
+            assert_eq!(ed.picks.iter().map(|x| x.0).collect::<Vec<_>>(), vec![arc, corner]);
+            click(&mut ed, &mut d, v(0.035, 0.07));
+            assert_eq!(ed.toast, None, "no warning, shared {shared}");
+            let cid = ed.dim_edit.as_ref().expect("its value box").constraint;
+            let kind = d.sketch.constraint(cid).unwrap().kind.clone();
+            assert!(matches!(kind, ConstraintKind::Distance { mode: DistanceMode::Minimum, .. }), "{kind:?}");
+            assert!(kind.value().unwrap().abs() < 1e-9);
+        }
     }
 
     /// Live2 hm1217-dim-circ: an arc, then one of its end points, then a click to place: the warning, nothing made, the
