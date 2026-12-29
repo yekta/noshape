@@ -644,7 +644,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
     // opened from a shell).
     let here = doc.read(cx).session.path.clone();
     let here = std::fs::canonicalize(&here).unwrap_or(here);
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         let pal = p();
         let q = search.read(cx).value().to_lowercase();
         let st = state.read(cx);
@@ -838,7 +838,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .map(noshape_ui::page_dialog)
             .child(
                 v_flex()
-                    .h(noshape_ui::text_line(584.))
+                    .h(noshape_ui::page_dialog_height(584., window))
                     .child(header)
                     .child(tabs)
                     .when(!other, |d| d.child(document_row))
