@@ -1737,7 +1737,7 @@ impl PartStudioView {
             None => d.sketch.distance_to(e, p),
         };
         let curve = d.sketch.entities().map(|e| e.id).filter(|e| d.sketch.point(*e).is_none() && d.text_of_entity(*e).is_none() && self.in_sketch_reach(*e, p, cx));
-        let nearest = curve.filter_map(|e| Some((dist(e)?, e))).min_by(|a, b| a.0.total_cmp(&b.0))?.1;
+        let nearest = d.sketch.curve_taken(curve, ed.world_per_px * 10.0, dist)?;
         built.picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: nearest.0 }).first().copied()
     }
 

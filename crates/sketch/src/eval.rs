@@ -149,13 +149,26 @@ impl Sketch {
             }
         }
         let (_, d, id) = best?;
-        // A circle and a line about as near: the construction one, else the circle, though the line is nearer (live2
-        // hm1223-circleoverside2, 32 of 34 clicks at a polygon side's middle: 1.6 px between them).
-        let taken = self.entity(id)?;
+        Some(self.of_circle_and_line(id, d, radius, &near))
+    }
+
+    /// Of a circle and a line about as near a click the construction one, else the circle, though the line is nearer (live2
+    /// hm1223-circleoverside2, 32 of 34 clicks at a polygon side's middle: 1.6 px between them). `taken` is `d` off, `near`
+    /// the circles and lines in reach.
+    fn of_circle_and_line(&self, taken: EntityId, d: f64, radius: f64, near: &[(f64, &Entity)]) -> EntityId {
+        let Some(t) = self.entity(taken).filter(|t| matches!(t.kind(), EntityKind::Circle | EntityKind::Line)) else { return taken };
         let rank = |e: &Entity| (e.construction, e.kind() == EntityKind::Circle);
-        let over = near.iter().filter(|(x, e)| e.kind() != taken.kind() && !(e.construction && taken.construction) && x - d <= radius * CIRCLE_OVER_LINE && rank(e) > rank(taken)).min_by(|a, b| a.0.total_cmp(&b.0));
-        let curve = matches!(taken.kind(), EntityKind::Circle | EntityKind::Line);
-        Some(over.filter(|_| curve).map_or(id, |(_, e)| e.id))
+        let over = |(x, e): &&(f64, &Entity)| e.kind() != t.kind() && !(e.construction && t.construction) && x - d <= radius * CIRCLE_OVER_LINE && rank(e) > rank(t);
+        near.iter().filter(over).min_by(|a, b| a.0.total_cmp(&b.0)).map_or(taken, |(_, e)| e.id)
+    }
+
+    /// Of `curves`, all in reach of a click, the one it takes by their distances `off`: the nearest, or the circle or line
+    /// that wins over it, `radius` the click's reach.
+    pub fn curve_taken(&self, curves: impl IntoIterator<Item = EntityId>, radius: f64, off: impl Fn(EntityId) -> Option<f64>) -> Option<EntityId> {
+        let near: Vec<(f64, &Entity)> = curves.into_iter().filter_map(|e| Some((off(e)?, self.entity(e)?))).collect();
+        let (d, e) = near.iter().min_by(|a, b| a.0.total_cmp(&b.0))?;
+        let round: Vec<(f64, &Entity)> = near.iter().filter(|(_, e)| matches!(e.kind(), EntityKind::Circle | EntityKind::Line)).copied().collect();
+        Some(self.of_circle_and_line(e.id, *d, radius, &round))
     }
 }
 
@@ -203,6 +216,20 @@ mod tests {
                 assert_eq!(sk.pick(DVec2::new(38.0 + x, 11.0), 7.8), Some(if circle_wins { circle } else { line }), "{circle_cons} {line_cons} {x}");
             }
             assert_eq!(sk.pick(DVec2::new(38.0, 20.0), 7.8), Some(line), "4.9 px off the circle, on the line");
+        }
+    }
+
+    /// The same for Offset's click on a point: of the curves there, the polygon's circle over the side the pointer is on
+    /// (live ev1214-probe-sketch-offset-how s41: 0.7 px off the circle), the side with its circle farther off.
+    #[test]
+    fn of_the_curves_at_a_point_the_circle_is_taken() {
+        let mut sk = Sketch::new();
+        let made = sk.polygon(DVec2::new(-29.7394, -19.964), DVec2::new(-19.8263, -19.964), 6, false).unwrap();
+        let (side, circle) = (made.curves[0], made.construction[0]);
+        let px = 0.275365;
+        for (y, taken) in [(-22.0, circle), (-24.5, side)] {
+            let p = DVec2::new(-19.8263, y);
+            assert_eq!(sk.curve_taken([side, circle], 10.0 * px, |e| sk.distance_to(e, p)), Some(taken), "{y}");
         }
     }
 }

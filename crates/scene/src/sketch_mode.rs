@@ -5551,7 +5551,6 @@ impl SketchEditor {
                 // the polygon's construction midpoint on its side, where its circle touches it, picks the circle.)
                 let curve_at = |h: EntityId| match is_point(&data.sketch, h) {
                     true => {
-                        let near = |c: EntityId| data.sketch.distance_to(c, p).filter(|d| *d <= self.world_per_px * 6.5).map(|d| (d, c));
                         // (With the curves it's held on: live2 hm1221-userflow4 s162, an upright picked 1 px from the end of a
                         // line extended onto it.)
                         let mut users = data.sketch.users_of_point(h);
@@ -5563,7 +5562,8 @@ impl SketchEditor {
                             }));
                         }
                         let curves = if users.is_empty() { data.sketch.entities().filter(|e| !is_point(&data.sketch, e.id)).map(|e| e.id).collect() } else { users };
-                        curves.into_iter().filter_map(near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+                        let reach = self.world_per_px * 6.5;
+                        data.sketch.curve_taken(curves, reach, |c| data.sketch.distance_to(c, p).filter(|d| *d <= reach))
                     }
                     false => Some(h),
                 };
@@ -27419,6 +27419,18 @@ mod tests {
         d.sketch.add_point(mm(-19.8263, -19.964));
         click(&mut ed, &mut d, mm(-20.0, -20.0));
         assert_eq!(ed.offset_pending, Some(vec![circle]));
+    }
+
+    /// Live ev1214-probe-sketch-offset-how s41: 7 px along a polygon's side from its middle point, the pointer on the side,
+    /// 0.7 px off the construction circle: Offset takes the circle.
+    #[test]
+    fn an_offset_click_by_a_polygon_sides_middle_takes_its_circle() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Offset);
+        ed.world_per_px = 0.275365e-3;
+        let made = d.sketch.polygon(mm(-29.7394, -19.964), mm(-19.8263, -19.964), 6, false).unwrap();
+        click(&mut ed, &mut d, mm(-19.8263, -21.89));
+        assert_eq!(ed.offset_pending, Some(vec![made.construction[0]]));
     }
 
     /// Live2 ev1214-probe-sketch-offset-how s41-s79, ev1215-probe-offset-click-space-c (t1 = t2): a hexagon's circle
