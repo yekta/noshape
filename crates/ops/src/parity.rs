@@ -3783,7 +3783,10 @@ impl<'a> Translator<'a> {
         // the sliver beside one piece.)
         let pieces = |r: &Value, e: &str| r["boundary"].as_array().into_iter().flatten().filter(|b| b.as_str() == Some(e)).count();
         let named_pieces = |e: &str| own_edges.iter().filter(|o| self.sketch_entities.get(&(sk.clone(), (*o).clone())).is_some_and(|x| x == e)).count();
-        if !own.is_empty() && own.len() == own_edges.iter().collect::<std::collections::BTreeSet<_>>().len() && !derived {
+        // (Outside the one circle it names, never the circle's own disc: asm-infento-subs 1dc32b's Extrude 28.)
+        let is_circle = |id: &String| g["entities"].as_array().into_iter().flatten().any(|e| e["id"] == id.as_str() && e["type"] == "circle");
+        let round_circle = own.len() == 1 && own.iter().all(is_circle) && packed_side.as_ref().is_some_and(|q| q.vertex.is_none() && q.side < 0.0);
+        if !own.is_empty() && !round_circle && own.len() == own_edges.iter().collect::<std::collections::BTreeSet<_>>().len() && !derived {
             let exact: Vec<&Value> = all.iter().filter(|r| r["boundary"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect::<std::collections::BTreeSet<_>>() == own && own.iter().all(|e| pieces(r, e) >= named_pieces(e))).collect();
             if let [only] = exact.as_slice() {
                 return Ok(only["id"].as_str().map(whole));

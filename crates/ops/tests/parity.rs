@@ -6269,14 +6269,23 @@ fn packed_beside(sketch: &str, edge: &str, side: &str) -> Value {
 }
 
 /// Live asm-infento-subs 1dc32b's Extrude 3: a packed region query naming one circle, its number the region's side of it:
-/// 1 the disc inside (with a hole in it), -1 the ring round it.
+/// 1 the disc inside (with a hole in it), -1 the ring round it. Its Extrude 28's too, round a disc without a hole, which
+/// that circle alone bounds.
 #[test]
 fn a_packed_region_named_by_a_circle_and_its_side() {
     let sketch = "FsdfEUd4SQ3i1wH_0";
-    let entities = json!([circle("Z9hlJmrpWrFI", 0.025, (0.0, 0.0)), circle("KsdrS9IrBbQi", 0.035, (0.0, 0.0)), circle("8JhyrxqBMmd7", 0.0035, (0.0175, 0.0))]);
     let area = |r: f64| std::f64::consts::PI * r * r;
-    for (name, side, area) in [("packed-circle-inside", "1", area(0.025) - area(0.0035)), ("packed-circle-outside", "-1", area(0.035) - area(0.025))] {
-        let (features, live) = one_extrude(sketch, entities.clone(), packed_beside(sketch, "Z9hlJmrpWrFI", side), json!({ "name": "Part 1", "bodyType": "SOLID", "faces": 4, "edges": 4, "vertices": 0, "volume": area * 0.01 }));
+    let ring = area(0.035) - area(0.025);
+    for (name, hole, side, area, sides) in [
+        ("packed-circle-inside", Some(0.0035), "1", area(0.025) - area(0.0035), 2),
+        ("packed-circle-outside", Some(0.0035), "-1", ring, 2),
+        ("packed-disc-inside", None, "1", area(0.025), 1),
+        ("packed-disc-outside", None, "-1", ring, 2),
+    ] {
+        let mut entities = vec![circle("Z9hlJmrpWrFI", 0.025, (0.0, 0.0)), circle("KsdrS9IrBbQi", 0.035, (0.0, 0.0))];
+        entities.extend(hole.map(|r| circle("8JhyrxqBMmd7", r, (0.0175, 0.0))));
+        let part = json!({ "name": "Part 1", "bodyType": "SOLID", "faces": sides + 2, "edges": 2 * sides, "vertices": 0, "volume": area * 0.01 });
+        let (features, live) = one_extrude(sketch, json!(entities), packed_beside(sketch, "Z9hlJmrpWrFI", side), part);
         let r = run_model(name, &features, &live, "");
         assert_eq!((r.matching, r.compared), (2, 2), "{name}: first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
     }
