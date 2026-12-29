@@ -10,26 +10,24 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b; goes out in 0.4.123 (0.4.122 was cut before it)
 
-## 3. The 0.4.123 stack: QUEUED on vibe2 29 Dec 13:02, from worktree design-noclassic
-- Two jobs: 8639cafbc8 (agent/design-names … design-sketchvals, 25 commits) and 7793d0d991 on it (agent/design-i18nprune).
-- Clippy ran on ymini2 before the rebase: green but for one line in crates/app/tests/i18n_in_use.rs, fixed (clippy-driver on that file alone is clean).
-- Queue a fix from the same worktree. LAND_BIG_DELETE=1, `--no-precheck` (lead 12:42).
+## 3. The 0.4.123 stack: QUEUED on vibe2 from worktree design-noclassic: 8639cafbc8, then 7793d0d991 on it (agent/design-i18nprune)
+- If one fails: fix it in the same worktree and queue again from there.
 - After landing: tick SWITCH-NAMES-CUT, PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END, PS-MEASURE-CUTS-STRIP, DEAD-HELP,
-  LONG-HELP-OUR-OWN-WORDS, SKETCH-VALUES-8-NOT-12, I18N-TABLES-UNUSED-ONSHAPE-TEXTS, DRW-PROPS-LOCK-INSET (one/tick.py). Tell look that design-tall
-  landed, and that the number fields in the analysis panels, the section's value box and Reflection's Environment row changed.
+  LONG-HELP-OUR-OWN-WORDS, SKETCH-VALUES-8-NOT-12, I18N-TABLES-UNUSED-ONSHAPE-TEXTS (one/tick.py). Tell look that design-tall landed (and the
+  number fields in the analysis panels, the section's value box and Reflection's Environment row changed). Tell qa: it leaves out Drawing
+  properties, Mass, Measure and help until then.
 
 ## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), on the stack's tip
-- Tip c04eff026f, rebased onto 7793d0d991. Holds the lead's nine faults, qa's five drawing dialogs (WELD-ALL-AROUND-OUTSIDE,
-  HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP), Add point's gap, Import variables' rows,
-  and a size test that also finds what lies over its neighbour or beyond its card. Reword the WIP commit before landing.
-- Nothing after c7ccf717bb is compiled yet. Clippy waits on ymini2: /tmp/design-clip2.txt, "CLIPPY-EXIT".
-- Size tests on spark, detached: ~/tmp/design/two.out "TWO-DONE" (a4: src-a with the old weld, hole table, section and drawprops files must fail),
-  then three.out "THREE-DONE" (b2: everything, with DUMP lines; log nine-b2.log). To read there: Mass properties (lines 282, 286, 320),
-  the drawing's tool at 536.
-- Then: the app from the tip (~/tmp/design/nib/appde.sh), `~/bin/slot bash ~/tmp/design/nib/pics33.sh`, look at 200 %, four pictures to the lead:
-  Drawing properties' Views tab in dark, Routing curve light and dark, the pointer on the x. App tests, Classic unchanged
-  (~/tmp/one/cls-run-line.sh), land.
-- Tickets to write and tick with it: GUIDE-WINDOW-ENGLISH, CLI-DIALOG-ENGLISH (P3).
+- Written: the lead's nine faults of 11:29, qa's five drawing dialogs, Weld symbol scrolls in a small window, the guide window and the command line
+  dialog in nine languages, and the size test that also measures scrolled lists, what lies under the pointer and letters at their real width.
+- Running since 13:26: the size tests on spark (~/tmp/design/nine-c5.log, end mark "NINE-c5 exit" in nine2-c5.out; "DUMP" lines are a probe that
+  exists only in agents/design-next/src-b), clippy on ymini2 (/tmp/design-clip3.txt, "CLIPPY-EXIT").
+- Then: app tests (help_menu, agent_setup, doc_panels, `--test all`), Classic unchanged (~/tmp/one/cls-run-line.sh), rebase on main, reword the
+  "WIP" commits, land. A size test that fails in a crate not touched: look at main first; fix a small one, a ticket for the others.
+- The app from the landed commit, `~/bin/slot bash ~/tmp/design/nib/pics33.sh`; to the lead, checked at 200 % first: Drawing properties' Views tab dark,
+  Routing curve light and dark, the pointer on the x, Weld symbol light and dark.
+- Tick WELD-ALL-AROUND-OUTSIDE, HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP, GUIDE-WINDOW-ENGLISH,
+  CLI-DIALOG-ENGLISH. After that the speed audit New against Classic (/root/design-scratch/audlook.sh).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
 - On spark `~/bin/slot` has no options: `--help` or `--status` takes a place in the queue as a job.
