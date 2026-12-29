@@ -15,13 +15,13 @@ thiserror.workspace = true
 serde.workspace = true
 log.workspace = true
 noshape-brep.workspace = true
+rayon.workspace = true
 noshape-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [build-dependencies]
 cxx-build.workspace = true
 
 [dev-dependencies]
-rayon.workspace = true
 zstd.workspace = true
 
 # Integration tests (tools/tiers/merge-tests.py): tests/all.rs holds every file but the standalone ones.

@@ -200,26 +200,27 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
     const UP: f64 = 1000.0;
     let big = shape.transformed(&crate::Transform::Scale { center: glam::DVec3::ZERO, factor: UP })?;
     let mut t = tessellate_raw(&big, &MeshOptions { linear_deflection: linear_deflection * UP, angular_deflection, relative: false, parallel: true, exact: true, min_size: min_size * UP })?;
+    // (`linear_deflection` is twice the chord tolerance asked for.)
+    let within = |shape: &Shape, t: &mut Tessellation, up: f64| crate::mesh_repair::cut_strays(shape, t, linear_deflection / 2.0 * up);
     crate::mesh_repair::drop_pinched_triangles(&mut t);
+    // (Before the pairs: over a thin round's end a triangle lies on the next face's, and without both the end is flat.)
+    within(&big, &mut t, UP);
     crate::mesh_repair::drop_cancelling_pairs(&mut t);
-    crate::mesh_repair::repair_folded_faces(&big, &mut t);
+    if crate::mesh_repair::repair_folded_faces(&big, &mut t) > 0 {
+        within(&big, &mut t, UP);
+    }
     crate::mesh_repair::orient_by_neighbours(&mut t);
     // BRepMesh leaves a face it can't triangulate out, or part of it (a closed B-spline wall, a slit narrower than its
-    // steps), cuts a narrow one short (a fillet's end, a seventh of it), or spans a thin round from rim to rim past its
-    // own rows of points: by the display's mesher then.
-    let ours = tessellate_closed(shape, linear_deflection, angular_deflection)?;
-    let (open, ours_open) = (crate::mesh_repair::open_sides(&t), crate::mesh_repair::open_sides(&ours));
-    let short = || crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
-    // (`linear_deflection` is twice the chord tolerance asked for.)
-    let strays = || crate::mesh_repair::strays(&t, UP, linear_deflection / 2.0, &ours);
-    let better = match ours_open.cmp(&open) {
-        std::cmp::Ordering::Less => true,
-        std::cmp::Ordering::Equal if ours.rust_faces == ours.faces.len() => short() || strays(),
-        std::cmp::Ordering::Equal => !short() && strays(),
-        std::cmp::Ordering::Greater => false,
-    };
-    if better {
-        return Ok(ours);
+    // steps), or cuts a narrow one short (a fillet's end, a seventh of it): by the display's mesher then.
+    let open = crate::mesh_repair::open_sides(&t);
+    if open > 0 || crate::mesh_repair::areas_off(shape, &t, UP * UP) {
+        let mut ours = tessellate_closed(shape, linear_deflection, angular_deflection)?;
+        let ours_open = crate::mesh_repair::open_sides(&ours);
+        let short = || ours.rust_faces == ours.faces.len() && crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
+        if ours_open < open || (ours_open == open && short()) {
+            within(shape, &mut ours, 1.0);
+            return Ok(ours);
+        }
     }
     // (Divided in f64: the f32 a mesh at size would have, 20.0 → 0.02 exactly as written.)
     for p in t.positions.iter_mut().chain(t.edge_points.iter_mut()).chain(t.vertices.iter_mut()) {
