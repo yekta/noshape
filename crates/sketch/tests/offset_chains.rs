@@ -852,3 +852,23 @@ fn an_outline_with_nothing_left_inside_gets_one_copy_as_in_live() {
         }
     }
 }
+
+/// Live's takes hm1228-sk-rectthin, rectthinrev and rectthintop: the first line picked, cut at its own start.
+#[test]
+fn an_outline_with_nothing_left_inside_copies_the_first_pick_from_its_start() {
+    let joints = [(20.135, 20.138), (80.098, 20.138), (80.098, 30.029), (20.135, 30.029)];
+    let (bottom, top) = ([(28.135, 28.138), (80.098, 28.138)], [(72.098, 22.029), (20.135, 22.029)]);
+    for (order, ends) in [([0, 1, 2, 3], bottom), ([0, 3, 2, 1], bottom), ([2, 3, 0, 1], top), ([2, 1, 0, 3], top)] {
+        let mut sk = Sketch::new();
+        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+        let ids: Vec<EntityId> = (0..4).map(|k| sk.add_line_between(p[k], p[(k + 1) % 4]).unwrap()).collect();
+        let picks = order.map(|k| ids[k]);
+        let inside = [8.0, -8.0].into_iter().find_map(|d| {
+            let mut sk = sk.clone();
+            sk.offset(&picks, d * MM).unwrap();
+            (copies(&sk, &ids).len() == 1).then_some(sk)
+        });
+        let sk = inside.unwrap_or_else(|| panic!("{order:?}: no single copy"));
+        assert!(ends.iter().all(|q| ends_at(&sk, &ids, *q)), "{order:?}: {:?}", copies(&sk, &ids));
+    }
+}
