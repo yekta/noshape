@@ -673,6 +673,13 @@ fn ops_leave_their_input_as_it_was() {
     let circle = |z: f64| make_circle(DVec3::new(20.0 * mm, 25.0 * mm, z), DVec3::Z, 3.0 * mm).unwrap();
     let profile = make_face_from_wire(&make_wire(&[circle(30.0 * mm)]).unwrap(), true).unwrap();
     let plane = Plane::from_normal(DVec3::new(0.0, 0.0, 5.0 * mm), DVec3::Z);
+    let beside = Plane::from_normal(DVec3::new(0.0, 0.0, -1.5e-7), DVec3::Z);
+    let square: Vec<Shape> = [(-10.0, -10.0), (90.0, -10.0), (90.0, 60.0), (-10.0, 60.0), (-10.0, -10.0)]
+        .windows(2)
+        .map(|w| make_line(DVec3::new(w[0].0 * mm, w[0].1 * mm, -1.5e-7), DVec3::new(w[1].0 * mm, w[1].1 * mm, -1.5e-7)).unwrap())
+        .collect();
+    let lid = make_face_from_wire(&make_wire(&square).unwrap(), true).unwrap();
+    let line = make_line(DVec3::new(-10.0 * mm, -1.5e-7, 30.0 * mm), DVec3::new(90.0 * mm, -1.5e-7, 30.0 * mm)).unwrap();
     type Op<'a> = (&'a str, Box<dyn Fn(&Shape) + 'a>);
     let ops: Vec<Op> = vec![
         ("fuse", Box::new(|s| drop(fuse(s, &tool)))),
@@ -681,6 +688,12 @@ fn ops_leave_their_input_as_it_was() {
         ("boolean", Box::new(|s| drop(boolean(BooleanOp::Fuse, std::slice::from_ref(s), std::slice::from_ref(&tool), &BooleanOptions::default())))),
         ("split_by_plane", Box::new(|s| drop(split_by_plane(s, &plane)))),
         ("section_plane", Box::new(|s| drop(section_plane(s, &plane)))),
+        // (A plane 0.15 micrometres off the bottom's corners: OCCT widens what it finds that near.)
+        ("section_plane beside its corners", Box::new(|s| drop(section_plane(s, &beside)))),
+        ("section_caps", Box::new(|s| drop(section_caps(s, &plane)))),
+        ("section_caps beside its corners", Box::new(|s| drop(section_caps(s, &beside)))),
+        ("enclose", Box::new(|s| drop(enclose(&[s.clone(), lid.clone()])))),
+        ("project_curves of a line", Box::new(|s| drop(project_curves(&line, s, Some(-DVec3::Z))))),
         ("unify_same_domain", Box::new(|s| drop(unify_same_domain(s)))),
         ("fillet_checked", Box::new(|s| drop(fillet_checked(s, &edges_where(s, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9), &[1.0 * mm])))),
         ("chamfer_checked", Box::new(|s| drop(chamfer_checked(s, &edges_where(s, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9), ChamferSpec::Equal(1.0 * mm), &[])))),

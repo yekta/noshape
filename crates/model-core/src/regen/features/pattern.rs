@@ -1410,7 +1410,6 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
             && !groups.is_empty()
             && groups.iter().all(|(id, fs)| index_of_body(ev, id).is_some_and(|bi| cap_stays_in_its_plane(&ev.ctx.bodies[bi], fs, inst)))
         {
-            found = true;
             continue;
         }
         let targets: Vec<usize> = groups.iter().filter_map(|(id, _)| index_of_body(ev, id)).collect();
