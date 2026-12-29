@@ -11,6 +11,7 @@ const STEP: f64 = PI / 180.0;
 const LANDED: f64 = 1e-7;
 /// A slide seen this near end on (its length on screen per unit) doesn't follow the pointer.
 const END_ON: f64 = 0.05;
+const UNDER_POINTER_FIRST: f64 = 1e3;
 
 /// The one dragged part, held to a fixed one by `m` alone.
 pub(super) struct LimitedDrag {
@@ -26,13 +27,23 @@ pub(super) struct LimitedDrag {
 
 struct Reach {
     miss: f64,
+    slid: f64,
     values: DVec3,
     pose: Frame,
 }
 
+/// What the mate leaves free: its turn from the start and its slides, each within the limits.
+struct Free {
+    turns: bool,
+    slides: [bool; 3],
+    start: DVec3,
+    range: (f64, f64),
+    bounds: [(f64, f64); 3],
+}
+
 impl LimitedDrag {
-    /// `None`: the mate has no numeric limit, or the nearest pose isn't at one.
-    pub fn nearest(&self) -> Option<Frame> {
+    /// `None`: the mate has no numeric limit, or a type or part this doesn't cover.
+    fn free(&self) -> Option<Free> {
         let (turns, slides): (bool, [bool; 3]) = match self.m.kind {
             MateType::Revolute => (true, [false; 3]),
             MateType::Slider => (false, [false, false, true]),
@@ -53,13 +64,32 @@ impl LimitedDrag {
         };
         let bounds: [(f64, f64); 3] = std::array::from_fn(|i| if slides[i] { limit(i + 1) } else { (start[i + 1], start[i + 1]) });
         let range = if turns { self.turn_range(start[0], limit(0)) } else { (0.0, 0.0) };
-        let at = |turn: f64| self.reach(turn, DVec3::new(start[1], start[2], start[3]), &bounds);
+        Some(Free { turns, slides, start: DVec3::new(start[1], start[2], start[3]), range, bounds })
+    }
+
+    /// `None`: the mate has no numeric limit, or the nearest pose isn't at one.
+    pub fn nearest(&self) -> Option<Frame> {
+        let Free { turns, slides, start, range, bounds } = self.free()?;
+        let at = |turn: f64| self.reach(turn, start, &bounds);
         let turn = descend(|t| at(t).miss, range);
         let best = at(turn);
         let stopped = |v: f64, (lo, hi): (f64, f64)| (v - lo).abs() < 1e-9 || (v - hi).abs() < 1e-9;
         let turn_stopped = turns && self.m.limits.iter().any(|l| l.0 == 0) && stopped(turn, range);
         let slide_stopped = (0..3).any(|i| slides[i] && stopped(best.values[i], bounds[i]));
         (turn_stopped || slide_stopped).then_some(best.pose)
+    }
+
+    /// The part moved on from `poses` by `slide`, in the plane of the screen: its mate point goes as near there as the
+    /// limits and the held point under the pointer let it, the turn free (live hm1228-asm-draglim-parallel).
+    pub fn slid_on(&self, slide: DVec3) -> Option<Frame> {
+        let Free { range, bounds, .. } = self.free()?;
+        let at = |turn: f64| {
+            let pose = self.turned(turn).0;
+            let v = self.values(Frame::new(pose.origin + slide, pose.rotation));
+            self.reach(turn, DVec3::new(v[1], v[2], v[3]), &bounds)
+        };
+        let turn = descend(|t| { let r = at(t); r.slid + UNDER_POINTER_FIRST * r.miss }, range);
+        Some(at(turn).pose)
     }
 
     fn turned(&self, turn: f64) -> (Frame, DVec3) {
@@ -108,9 +138,9 @@ impl LimitedDrag {
                 best = Some((miss, by.length(), by));
             }
         }
-        let (miss, _, by) = best.unwrap_or((off.length(), 0.0, DVec3::ZERO));
+        let (miss, slid, by) = best.unwrap_or((off.length(), 0.0, DVec3::ZERO));
         let values = start + by;
-        Reach { miss, values, pose: Frame::new(pose.origin + per_value * (values - base), pose.rotation) }
+        Reach { miss, slid, values, pose: Frame::new(pose.origin + per_value * (values - base), pose.rotation) }
     }
 }
 
@@ -179,4 +209,71 @@ fn first_zero(miss: &impl Fn(f64) -> f64, mut off: f64, mut on: f64) -> f64 {
         if miss(mid) <= LANDED { on = mid } else { off = mid }
     }
     on
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MM: f64 = 1e-3;
+    const PIXEL: f64 = 0.064755 * MM;
+
+    /// The pointer's whole pixels from the press, the mate point's move in mm and the turn in degrees, as live had them.
+    type Seen = (i32, i32, f64, f64, f64, f64);
+
+    /// Drags a block on a Parallel mate, X within 0 to 10 mm and Y within -10 to 0, by a point beside its mate's axis.
+    fn assert_follows(steps: &[Seen], turn_within: f64) {
+        let view = DVec3::new(-0.75f64.sqrt() / 2.0, 0.75, -0.5);
+        let up = DVec3::new(-0.25, 0.75f64.sqrt() / 2.0, 0.75f64.sqrt());
+        let right = view.cross(up);
+        let m = SolverMate {
+            kind: MateType::Parallel,
+            a: 0,
+            b: 1,
+            limits: vec![(1, Some(-10.0 * MM), Some(0.0)), (2, Some(0.0), Some(10.0 * MM))],
+            ..Default::default()
+        };
+        let grabbed = DVec3::new(-1.07, 1.91, 0.0) * MM;
+        let mut drag = LimitedDrag { m, poses: [Frame::default(), Frame::default()], held: grabbed, target: grabbed, view };
+        let mut asked = DVec3::ZERO;
+        for &(px, py, x, y, z, turn) in steps {
+            let to = (right * f64::from(px) - up * f64::from(py)) * PIXEL;
+            drag.held = drag.poses[1].transform_point(grabbed);
+            drag.target = grabbed + to;
+            let part = drag.slid_on(to - asked).expect("the mate has limits");
+            let off = (part.origin / MM - DVec3::new(x, y, z)).length();
+            assert!(off < 0.3, "{px}, {py}: the mate point is {off:.2} mm from live's, at {} mm", part.origin / MM);
+            let ahead = part.rotation * DVec3::X;
+            let turned = ahead.y.atan2(ahead.x).to_degrees();
+            assert!((turned - turn).abs() < turn_within, "{px}, {py}: turned {turned:.1} deg, live {turn}");
+            (drag.poses[1], asked) = (part, to);
+        }
+    }
+
+    /// Live hm1228-asm-draglim-parallel t1 s48 to s66: Y stays at its limit, the part turns, then stops at X's too.
+    #[test]
+    fn a_parallel_drag_slides_along_its_limit_and_turns_as_live() {
+        assert_follows(&[
+            (27, 8, 1.60, 0.00, -0.12, -10.0), (36, 10, 2.11, 0.00, -0.10, -13.0), (45, 13, 2.65, 0.00, -0.15, -17.0), (54, 16, 3.18, 0.00, -0.20, -20.0),
+            (63, 18, 3.75, 0.00, -0.16, -22.0), (72, 21, 4.30, 0.00, -0.20, -26.0), (82, 23, 4.88, 0.00, -0.14, -30.0), (91, 26, 5.42, 0.00, -0.16, -33.0),
+            (100, 29, 5.96, 0.00, -0.18, -37.0), (109, 31, 6.48, 0.00, -0.12, -41.0), (118, 34, 7.02, 0.00, -0.12, -46.0), (127, 37, 7.72, 0.00, -0.16, -45.0),
+            (136, 39, 8.29, 0.00, -0.08, -49.0), (145, 42, 8.87, 0.00, -0.09, -52.0), (154, 45, 9.47, 0.00, -0.09, -55.0), (164, 47, 10.00, 0.00, 0.11, -64.0),
+            (173, 50, 10.00, 0.00, 0.41, -89.0), (182, 52, 10.00, 0.00, 0.26, -89.0), (191, 55, 10.00, 0.00, -0.13, -89.0),
+        ], 4.0);
+    }
+
+    /// The same take's s124 to s128: X at its limit. Live's own turn jumps about there, by up to 12 deg a step.
+    #[test]
+    fn a_parallel_drag_the_other_way_leaves_the_limit_as_live() {
+        assert_follows(&[
+            (-25, -7, 0.00, -0.43, 1.02, 40.0), (-33, -10, 0.00, -0.60, 1.60, 56.0), (-42, -12, 0.00, -1.03, 2.51, 83.0), (-50, -14, 0.00, -2.29, 3.03, 71.0),
+            (-58, -17, 0.00, -3.11, 3.91, 83.0),
+        ], 13.0);
+    }
+
+    /// Inside the limits it slides without turning (the same take's s158, s162).
+    #[test]
+    fn a_parallel_drag_inside_its_limits_only_slides() {
+        assert_follows(&[(12, 27, 1.10, -0.35, -1.53, 0.0), (28, 63, 2.52, -0.83, -3.54, 0.0)], 0.01);
+    }
 }
