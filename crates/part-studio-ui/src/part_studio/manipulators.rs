@@ -5,7 +5,9 @@
 use super::PartStudioView;
 use crate::viewport::{MANIP_REACH_ACROSS_PX, ViewportEvent};
 use glam::{DVec2, DVec3};
-use noshape_model::params::ParamValue;
+use noshape_model::configuration::ConfigValues;
+use noshape_model::params::{ParamValue, ParamValues};
+use noshape_model::partstudio::Feature;
 use noshape_model::reference::Reference;
 use noshape_render::camera_geometry::ARROW_END_ON_DEG;
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
@@ -171,6 +173,33 @@ pub(super) struct ManipDrag {
     /// Arcs: the cursor's angle at the grab minus the handle's (its stem
     /// and head sit past the arc's end).
     pub delta: f64,
+}
+
+/// The undo list's length and newest state.
+pub(super) type UndoMark = (usize, Option<noshape_store::MicroversionId>);
+
+pub(super) fn undo_mark(session: &noshape_ops::session::Session) -> UndoMark {
+    (session.undo_len(), session.undo_tops().0)
+}
+
+/// A feature stored by ✓ while the change function of the arrow just let go still ran.
+pub struct LateChange {
+    dialog: EntityId,
+    feature: noshape_model::reference::FeatureId,
+    /// Its values as its dialog had them, and as the studio holds them since.
+    accepted: ParamValues,
+    stored: ParamValues,
+    config: ConfigValues,
+    /// The undo list's newest state after ✓, and whether ✓ made it.
+    top: Option<noshape_store::MicroversionId>,
+    stepped: bool,
+    branch: noshape_store::BranchId,
+    _task: Task<()>,
+}
+
+/// None of the values in `changes` differs between `a` and `b`.
+fn untouched(changes: &[(String, ParamValue)], a: &ParamValues, b: &ParamValues) -> bool {
+    changes.iter().all(|(k, _)| a.get(k) == b.get(k))
 }
 
 impl PartStudioView {
@@ -1195,29 +1224,87 @@ impl PartStudioView {
         self.refresh_scene(false, cx);
         let units = self.doc.read(cx).session.doc.settings.units;
         let sent = params.clone();
-        self.ui.std_manip_task = Some(cx.spawn(async move |this, cx| {
+        self.ui.std_manip_task = Some((dialog.entity_id(), cx.spawn(async move |this, cx| {
             let changed = cx.background_spawn(async move { noshape_model::custom::std_feature::manipulator_change_in((*ctx).clone(), &ty, id, &name, &units, &sent, &key, &moved) }).await;
-            let Some(changed) = changed else { return };
+            let changes: Vec<(String, ParamValue)> = changed.into_iter().flat_map(|c| c.0).filter(|(k, v)| params.get(k) != Some(v)).collect();
             let _ = this.update(cx, |this: &mut Self, cx| {
-                if dialog.read(cx).feature.params != params {
-                    return;
+                if this.edit.as_ref().is_some_and(|e| e.dialog == dialog) {
+                    this.ui.std_manip_task = None;
+                    this.std_manip_changed(&params, &changes, cx);
+                } else if let Some(i) = this.ui.late_changes.iter().position(|l| l.dialog == dialog.entity_id()) {
+                    let late = this.ui.late_changes.swap_remove(i);
+                    this.store_late_change(late, &params, &changes, cx);
                 }
-                let changes: Vec<(String, ParamValue)> = changed.0.into_iter().filter(|(k, v)| params.get(k) != Some(v)).collect();
-                if changes.is_empty() {
-                    return;
-                }
-                let mut next = params;
-                for (k, v) in &changes {
-                    next.set(k, v.clone());
-                }
-                this.ui.std_edit_old = Some(next);
-                dialog.update(cx, |d, cx| {
-                    for (k, v) in changes {
-                        d.set_value_logic(&k, v, cx);
-                    }
-                });
             });
-        }));
+        })));
+    }
+
+    /// The change function's `changes` of `params` go into the open dialog, unless one of those values was changed since.
+    fn std_manip_changed(&mut self, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
+        let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return };
+        let mut next = dialog.read(cx).feature.params.clone();
+        if changes.is_empty() || !untouched(changes, params, &next) {
+            return;
+        }
+        for (k, v) in changes {
+            next.set(k, v.clone());
+        }
+        // (std's editing logic still running for another value runs again with these.)
+        if self.ui.std_edit_task.is_none() {
+            self.ui.std_edit_old = Some(next);
+        }
+        dialog.update(cx, |d, cx| {
+            for (k, v) in changes {
+                d.set_value_logic(k, v.clone(), cx);
+            }
+        });
+    }
+
+    /// `accepted` was stored from `dialog` while its last arrow's change function still ran: the answer joins it later.
+    /// `undo` is the undo list before that.
+    pub(super) fn keep_late_change(&mut self, dialog: EntityId, accepted: Feature, config: ConfigValues, undo: UndoMark, cx: &App) {
+        let Some((_, task)) = self.ui.std_manip_task.take().filter(|(of, _)| *of == dialog) else { return };
+        let Some(stored) = self.studio(cx).and_then(|s| Some(s.configuration.for_editing(s.feature(accepted.id)?, &config).params)) else { return };
+        let session = &self.doc.read(cx).session;
+        let now = undo_mark(session);
+        self.ui.late_changes.push(LateChange { dialog, feature: accepted.id, accepted: accepted.params, stored, config, top: now.1, stepped: now != undo, branch: session.branch, _task: task });
+    }
+
+    /// An arrow's change that came in after ✓ is added to the stored feature, in ✓'s undo step. Dropped when ✓ was undone,
+    /// the feature deleted or one of those values changed since.
+    fn store_late_change(&mut self, late: LateChange, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) {
+        let session = &self.doc.read(cx).session;
+        if changes.is_empty() || !untouched(changes, params, &late.accepted) || session.branch != late.branch || session.read_only() || late.top.is_some_and(|t| !session.holds_step(t)) {
+            return;
+        }
+        let units = session.doc.settings.units;
+        let before = session.undo_tops().0;
+        let Some((index, mut next)) = self.studio(cx).and_then(|s| {
+            let index = s.features.iter().position(|f| f.id == late.feature)?;
+            Some((index, s.configuration.for_editing(&s.features[index], &late.config)))
+        }) else {
+            return;
+        };
+        if !untouched(changes, &late.stored, &next.params) {
+            return;
+        }
+        for (k, v) in changes {
+            next.params.set(k, v.clone());
+        }
+        self.remember_values(&next, &units);
+        let description = noshape_ops::studio::edit_description(&next.name);
+        let undo = noshape_ops::session::Undo::Late(late.top.filter(|_| late.stepped));
+        self.doc.update(cx, |doc, cx| doc.edit_studio_as(self.tab, &description, undo, cx, |ps| noshape_ops::studio::edit_feature(ps, index, next, &late.config)));
+        // A dialog opened since counts the change as made before it, and shows it when it's this feature's.
+        let top = self.doc.read(cx).session.undo_tops().0;
+        let Some(e) = &mut self.edit else { return };
+        if e.doc_undo_at_open == before {
+            e.doc_undo_at_open = top;
+        }
+        if e.dialog.read(cx).feature.id == late.feature {
+            e.history.absorb = true;
+            self.std_manip_changed(params, changes, cx);
+        }
     }
 
     /// End of a FeatureScript manipulator's drag: the drawn one follows the

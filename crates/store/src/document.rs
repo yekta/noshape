@@ -1,7 +1,7 @@
 //! The `.noshape` document file.
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -422,6 +422,9 @@ fn mv_from_row(r: &Row<'_>) -> rusqlite::Result<MicroversionInfo> {
         manifest_hash: r.get(8)?,
     })
 }
+
+/// Metadata: `history_joined:<microversion>` names the edit whose history row shows it.
+const JOINED_KEY: &str = "history_joined:";
 
 const BRANCH_COLS: &str = "id, name, head, created, created_from, is_default, deleted";
 
@@ -1009,6 +1012,11 @@ impl Document {
         mv: MicroversionId,
         limit: Option<usize>,
     ) -> Result<Vec<MicroversionInfo>> {
+        self.in_joined_rows(self.first_parents(mv, limit)?)
+    }
+
+    /// [`Self::history_from`] with every microversion, those shown in another's row too.
+    pub(crate) fn first_parents(&self, mv: MicroversionId, limit: Option<usize>) -> Result<Vec<MicroversionInfo>> {
         let limit = limit.map(|l| l as i64).unwrap_or(i64::MAX);
         if limit == 0 {
             return Ok(Vec::new());
@@ -1030,6 +1038,50 @@ impl Document {
             return Err(StoreError::UnknownMicroversion(mv));
         }
         Ok(out)
+    }
+
+    /// Shows `late`, the rest of the edit that made `step`, in that edit's history row, when nothing else follows `step`.
+    pub(crate) fn join_in_history(&mut self, late: MicroversionId, step: MicroversionId) -> Result<()> {
+        let alone: bool = self.conn()?.query_row(
+            "SELECT EXISTS(SELECT 1 FROM microversions WHERE id = ?1 AND parent1 = ?2)
+                AND EXISTS(SELECT 1 FROM microversions WHERE id = ?2 AND parent1 IS NOT NULL)
+                AND NOT EXISTS(SELECT 1 FROM microversions WHERE id != ?1 AND (parent1 = ?2 OR parent2 = ?2))",
+            params![late, step],
+            |r| r.get(0),
+        )?;
+        if alone { self.set_meta(&format!("{JOINED_KEY}{late}"), Some(step.to_string().as_bytes())) } else { Ok(()) }
+    }
+
+    /// `rows` with each edit and its late rest as one row: the edit's words, author and time, the late state. An edit that
+    /// a version or a workspace was made from keeps its row.
+    fn in_joined_rows(&self, mut rows: Vec<MicroversionInfo>) -> Result<Vec<MicroversionInfo>> {
+        let mut joined: HashMap<MicroversionId, MicroversionId> = self
+            .meta_with_prefix(JOINED_KEY)?
+            .into_iter()
+            .filter_map(|(late, step)| Some((late.strip_prefix(JOINED_KEY)?.parse().ok()?, std::str::from_utf8(&step).ok()?.parse().ok()?)))
+            .collect();
+        if joined.is_empty() {
+            return Ok(rows);
+        }
+        let versions = self.list_versions()?;
+        let branches = self.all_branches()?;
+        joined.retain(|_, step| !versions.iter().any(|v| v.microversion == *step) && !branches.iter().any(|b| b.head == *step || b.created_from == Some(*step)));
+        let mut shown = HashSet::new();
+        for m in &mut rows {
+            let Some(step) = joined.get(&m.id) else { continue };
+            let step = self.microversion(*step)?;
+            shown.insert(step.id);
+            *m = MicroversionInfo { id: m.id, seq: m.seq, manifest_hash: m.manifest_hash, ..step };
+        }
+        rows.retain(|m| !shown.contains(&m.id));
+        Ok(rows)
+    }
+
+    fn all_branches(&self) -> Result<Vec<BranchInfo>> {
+        let c = self.conn()?;
+        let mut stmt = c.prepare_cached(&format!("SELECT {BRANCH_COLS} FROM branches ORDER BY is_default DESC, created, rowid"))?;
+        let rows = stmt.query_map([], branch_from_row)?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
     /// True if `ancestor` is `of` or one of its (transitive) parents.
@@ -1085,15 +1137,9 @@ impl Document {
         let microversions = stmt
             .query_map([], mv_from_row)?
             .collect::<rusqlite::Result<Vec<_>>>()?;
-        let mut stmt = c.prepare_cached(&format!(
-            "SELECT {BRANCH_COLS} FROM branches ORDER BY is_default DESC, created, rowid"
-        ))?;
-        let branches = stmt
-            .query_map([], branch_from_row)?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(VersionGraph {
-            microversions,
-            branches,
+            microversions: self.in_joined_rows(microversions)?,
+            branches: self.all_branches()?,
             versions: self.list_versions()?,
         })
     }

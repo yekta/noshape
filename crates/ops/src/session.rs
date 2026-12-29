@@ -197,6 +197,8 @@ pub enum Undo {
     Yes,
     /// A step even when it changes nothing.
     EvenUnchanged,
+    /// A value that came in after its edit was stored: part of the step that produced this state while it is the newest.
+    Late(Option<MicroversionId>),
 }
 
 impl Session {
@@ -482,6 +484,12 @@ impl Session {
         self.commit_tabs(tabs, false, description, Undo::EvenUnchanged)
     }
 
+    /// [`Self::commit`] of a value that came in after its edit (`step`) was stored: see
+    /// [`noshape_store::UndoStack::commit_late`].
+    pub fn commit_late(&mut self, tabs: &[TabId], description: &str, step: Option<MicroversionId>) -> Result<MicroversionId> {
+        self.commit_tabs(tabs, false, description, Undo::Late(step))
+    }
+
     /// Hold the following tab commits back as one microversion, written by [`Self::release_commits`] under the first
     /// one's description (the ui-parity start documents: one history entry per sketch, as live's).
     pub fn hold_commits(&mut self) {
@@ -543,6 +551,7 @@ impl Session {
             let r = match undo {
                 _ if !undoable => self.undo.commit_not_undoable(&mut self.store, &merged, description),
                 Undo::EvenUnchanged => self.undo.commit_step(&mut self.store, &merged, description),
+                Undo::Late(step) => self.undo.commit_late(&mut self.store, &merged, description, step),
                 _ => self.undo.commit(&mut self.store, &merged, description),
             };
             self.store.expect_head(None);
@@ -715,6 +724,11 @@ impl Session {
         (self.undo.undo_top(), self.undo.redo_top())
     }
 
+    /// The edit that produced `step` wasn't undone since.
+    pub fn holds_step(&self, step: MicroversionId) -> bool {
+        self.undo.holds(step)
+    }
+
     pub fn can_redo(&self) -> bool {
         match self.tab_scope() {
             Some(scope) => self.undo.can_redo_in(&self.store, &scope),
@@ -744,8 +758,8 @@ impl Session {
         let doc = &self.doc;
         let keep = |name: &str, v: Option<Vec<u8>>| keep_tab_bar(doc, name, v, true);
         let mv = match self.tab_scope() {
-            Some(scope) => self.undo.redo_in_merging(&mut self.store, &scope, &keep, &three_way_tab)?,
-            None => self.undo.redo_in_merging(&mut self.store, &|_| true, &keep, &three_way_tab)?,
+            Some(scope) => self.undo.redo_in_merging(&mut self.store, &scope, &keep, &three_way_tab, &redo_with_late)?,
+            None => self.undo.redo_in_merging(&mut self.store, &|_| true, &keep, &three_way_tab, &redo_with_late)?,
         };
         match mv {
             Some(mv) => {
@@ -932,6 +946,11 @@ impl Session {
 /// Undo / redo of an edit a merge came after: a tab's blob merged per feature, other names as the edit left them.
 fn three_way_tab(name: &str, base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
     if name.starts_with("tab/") { noshape_model::merge::merge_tab_blobs(base, ours, theirs) } else { theirs.map(<[u8]>::to_vec) }
+}
+
+/// Redo of an edit undone when a late value came in: the tab as the edit left it, with that value.
+fn redo_with_late(name: &str, base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
+    if name.starts_with("tab/") { noshape_model::merge::with_late_values(base, ours, theirs) } else { theirs.map(<[u8]>::to_vec) }
 }
 
 #[cfg(test)]

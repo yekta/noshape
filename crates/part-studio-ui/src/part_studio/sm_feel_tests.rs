@@ -3,7 +3,7 @@
 //! view panel open. A row ours doesn't match yet is a gap; the test fails when a row's status moves either way.
 
 use super::*;
-use gpui_kit::{MouseButton, MouseDownEvent, MouseUpEvent, Pixels, ScrollDelta, ScrollWheelEvent, point};
+use gpui_kit::{Context, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, ScrollDelta, ScrollWheelEvent, point};
 
 const NONE: Modifiers = Modifiers { shift: false, control: false, alt: false, platform: false, function: false };
 
@@ -895,4 +895,163 @@ fn a_forms_location_click_fills_its_target_face(cx: &mut TestAppContext) {
         (p.query("locations").len(), p.query("targetFaces").len())
     });
     assert_eq!(counts, (1, 1), "(Location(s), Target face(s)) after the point's click");
+}
+
+/// Flange 1's [bound, angle, distance] as stored.
+fn flange_values(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Option<[String; 3]> {
+    cx.update(|cx| {
+        let flange = view.read(cx).studio(cx)?.features.iter().find(|f| f.name == "Flange 1")?;
+        Some(["firstBoundOffset", "bendAngle", "distance"].map(|k| flange.params.expr(k).map(|e| e.text.clone()).unwrap_or_default()))
+    })
+}
+
+fn set_flange(v: &mut PartStudioView, key: &str, text: &str, cx: &mut Context<PartStudioView>) {
+    let tab = v.tab;
+    let value = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(text));
+    v.doc.update(cx, |d, cx| {
+        d.edit_studio(tab, "Edit : Flange 1", cx, |ps| {
+            if let Some(f) = ps.features.iter_mut().find(|f| f.name == "Flange 1") {
+                f.params.set(key, value);
+            }
+        })
+    });
+}
+
+/// Flange 1 (partial, 10 mm in at one end, 90°, 25 mm) open, its angle set to 80° and that end's arrow let go at 20 mm,
+/// then ✓ and `after` at once, before the arrow's change function answers; returns once it has.
+fn accepted_before_its_arrows_answer(cx: &mut TestAppContext, name: &str, after: impl FnOnce(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    use noshape_model::display::FeatureManipulator::Linear;
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let mut start = starts["sm-box"].clone();
+    let params = &mut start["features"][2]["params"];
+    for (k, v) in [("isPartialFlange", serde_json::json!(true)), ("firstBoundOffset", "10 mm".into()), ("bendAngle", "90 deg".into()), ("distance", "25 mm".into())] {
+        params[k] = v;
+    }
+    let (window, view) = part_studio_from(cx, name, Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    assert_eq!(flange_values(cx, &view), Some(["10 mm", "90 deg", "25 mm"].map(String::from)));
+    let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Flange 1").map(|f| f.id))).expect("Flange 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.before_context.is_some() && !view.read(cx).feature_manipulators(cx).is_empty());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("bendAngle", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("80 deg")), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let (i, mut moved) = v.feature_manipulators(cx).into_iter().enumerate().find_map(|(i, (_, m))| matches!(&m, Linear { primary: Some(p), .. } if p == "firstBoundOffset").then_some((i, m))).expect("the end's arrow");
+        if let Linear { offset, .. } = &mut moved {
+            *offset = 0.02;
+        }
+        v.std_manip_change(i, moved, cx);
+        v.std_manip_end(None, w, cx);
+        v.accept_edit(false, w, cx);
+        assert!(v.edit.is_none() && v.ui.late_changes.len() == 1, "✓ closes the dialog at once, the arrow's answer still to come");
+    }))
+    .unwrap();
+    assert_eq!(flange_values(cx, &view), Some(["10 mm", "80 deg", "25 mm"].map(String::from)), "✓ stores what the dialog held");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| after(v, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).ui.late_changes.is_empty() && !view.read(cx).ui_busy());
+    (window, view)
+}
+
+fn undo_or_redo(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, undo: bool) -> Option<[String; 3]> {
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    flange_values(cx, view)
+}
+
+/// ✓ right after a feature's arrow is let go stores the feature at once; the value the arrow was let go at joins it when
+/// its change function answers, in the same undo step.
+#[gpui::test]
+fn an_arrows_value_joins_the_accepted_feature(cx: &mut TestAppContext) {
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-joins", |_, _, _| {});
+    let values = |v: [&str; 3]| Some(v.map(String::from));
+    assert_eq!(flange_values(cx, &view), values(["20 mm", "80 deg", "25 mm"]));
+    let edits = cx.update(|cx| {
+        let session = &view.read(cx).doc.read(cx).session;
+        session.store.history(session.branch).unwrap().iter().filter(|m| m.description == noshape_ops::studio::edit_description("Flange 1")).count()
+    });
+    assert_eq!(edits, 1, "one row in the history for the edit and its late value");
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "90 deg", "25 mm"]), "one Undo takes both back");
+    assert_eq!(undo_or_redo(cx, window, &view, false), values(["20 mm", "80 deg", "25 mm"]), "and Redo brings both");
+}
+
+/// The next feature started at once: the arrow's value still reaches the one before it, and the new dialog stays open.
+#[gpui::test]
+fn an_arrows_value_reaches_its_feature_under_the_next_dialog(cx: &mut TestAppContext) {
+    let (_, view) = accepted_before_its_arrows_answer(cx, "sm-late-next", |v, w, cx| v.start_feature("extrude", w, cx));
+    assert_eq!(flange_values(cx, &view), Some(["20 mm", "80 deg", "25 mm"].map(String::from)));
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.edit.as_ref().is_some_and(|e| e.is_new && e.dialog.read(cx).feature.type_id == "extrude"), "Extrude's dialog is open");
+        assert!(!v.doc_edited_in_dialog(cx), "the value isn't an edit made in Extrude's dialog");
+    });
+}
+
+/// The feature opened again at once: its dialog shows the arrow's value too, and ✓ keeps it.
+#[gpui::test]
+fn an_arrows_value_shows_in_its_reopened_dialog(cx: &mut TestAppContext) {
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-again", |v, w, cx| {
+        let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Flange 1").map(|f| f.id)).expect("Flange 1");
+        v.edit_feature(id, w, cx);
+    });
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let shown = cx.update(|cx| view.read(cx).edit.as_ref().and_then(|e| e.dialog.read(cx).feature.params.expr("firstBoundOffset").map(|e| e.text.clone())));
+    assert_eq!(shown.as_deref(), Some("20 mm"));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(flange_values(cx, &view), Some(["20 mm", "80 deg", "25 mm"].map(String::from)));
+}
+
+/// Undone or deleted before the arrow's value arrives: the value is dropped, and Redo stays.
+#[gpui::test]
+fn an_arrows_value_brings_nothing_back(cx: &mut TestAppContext) {
+    let values = |v: [&str; 3]| Some(v.map(String::from));
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-undone", |v, _, cx| v.doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(flange_values(cx, &view), values(["10 mm", "90 deg", "25 mm"]), "the undone edit stays undone");
+    assert_eq!(undo_or_redo(cx, window, &view, false), values(["10 mm", "80 deg", "25 mm"]), "Redo is still there");
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-deleted", |v, _, cx| {
+        let (tab, id) = (v.tab, v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Flange 1").map(|f| f.id)).expect("Flange 1"));
+        v.doc.update(cx, |d, cx| d.edit_studio(tab, "Delete : Flange 1", cx, |ps| noshape_ops::studio::delete_features(ps, &[id])));
+    });
+    assert_eq!(flange_values(cx, &view), None, "the deleted feature stays deleted");
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "80 deg", "25 mm"]), "one Undo takes the Delete back");
+}
+
+/// Another value of the feature changed meanwhile: the arrow's is still added, as a step of its own. The arrow's own
+/// value changed meanwhile: that one stays.
+#[gpui::test]
+fn an_arrows_value_gives_way_only_to_its_own_field(cx: &mut TestAppContext) {
+    let values = |v: [&str; 3]| Some(v.map(String::from));
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-other", |v, _, cx| set_flange(v, "distance", "30 mm", cx));
+    assert_eq!(flange_values(cx, &view), values(["20 mm", "80 deg", "30 mm"]));
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "80 deg", "30 mm"]));
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "80 deg", "25 mm"]));
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-same", |v, _, cx| set_flange(v, "firstBoundOffset", "12 mm", cx));
+    assert_eq!(flange_values(cx, &view), values(["12 mm", "80 deg", "25 mm"]));
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "80 deg", "25 mm"]));
+}
+
+/// A later edit undone before the arrow's value arrives: Redo is kept and brings that edit back with the value in it,
+/// of the same feature too, and its Delete.
+#[gpui::test]
+fn an_arrows_value_keeps_redo(cx: &mut TestAppContext) {
+    let values = |v: [&str; 3]| Some(v.map(String::from));
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-redo", |v, _, cx| {
+        set_flange(v, "distance", "30 mm", cx);
+        v.doc.update(cx, |d, cx| d.undo(cx));
+    });
+    assert_eq!(flange_values(cx, &view), values(["20 mm", "80 deg", "25 mm"]));
+    assert_eq!(undo_or_redo(cx, window, &view, false), values(["20 mm", "80 deg", "30 mm"]), "redone with the arrow's value");
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["20 mm", "80 deg", "25 mm"]));
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["10 mm", "90 deg", "25 mm"]));
+    let (window, view) = accepted_before_its_arrows_answer(cx, "sm-late-redo-delete", |v, _, cx| {
+        let (tab, id) = (v.tab, v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Flange 1").map(|f| f.id)).expect("Flange 1"));
+        v.doc.update(cx, |d, cx| {
+            d.edit_studio(tab, "Delete : Flange 1", cx, |ps| noshape_ops::studio::delete_features(ps, &[id]));
+            d.undo(cx);
+        });
+    });
+    assert_eq!(flange_values(cx, &view), values(["20 mm", "80 deg", "25 mm"]));
+    assert_eq!(undo_or_redo(cx, window, &view, false), None, "the Delete is redone");
+    assert_eq!(undo_or_redo(cx, window, &view, true), values(["20 mm", "80 deg", "25 mm"]), "and undone with the arrow's value");
 }

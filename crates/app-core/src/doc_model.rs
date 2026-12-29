@@ -254,6 +254,7 @@ impl DocModel {
             Undo::Yes => self.session.commit(&tabs, false, &desc),
             Undo::No => self.session.commit_not_undoable(&tabs, &desc),
             Undo::EvenUnchanged => self.session.commit_step(&tabs, &desc),
+            Undo::Late(step) => self.session.commit_late(&tabs, &desc, step),
         };
         if let Err(e) = done {
             cx.emit(DocEvent::Error(format!("Could not save change: {e:#}")));

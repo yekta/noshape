@@ -130,6 +130,36 @@ fn merge_configuration_from_source(base: &crate::configuration::Configuration, t
     }
 }
 
+/// A Part Studio as `theirs` has it, with the feature values `ours` changed since `base` (what `theirs` changed too stays
+/// theirs).
+pub fn with_late_values(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
+    let as_is = || theirs.map(<[u8]>::to_vec);
+    let parse = |b: Option<&[u8]>| b.and_then(|b| serde_json::from_slice::<Tab>(b).ok());
+    let (Some(b), Some(o), Some(mut t)) = (parse(base), parse(ours), parse(theirs)) else { return as_is() };
+    let (TabContent::PartStudio(bp), TabContent::PartStudio(op), TabContent::PartStudio(tp)) = (&b.content, &o.content, &mut t.content) else { return as_is() };
+    let mut any = false;
+    for of in &op.features {
+        let (Some(bf), Some(tf)) = (bp.feature(of.id), tp.features.iter_mut().find(|f| f.id == of.id)) else { continue };
+        for (k, v) in &of.params.0 {
+            if bf.params.get(k) != Some(v) && bf.params.get(k) == tf.params.get(k) {
+                tf.params.set(k, v.clone());
+                any = true;
+            }
+        }
+    }
+    let configured = |ps: &PartStudio, c: &crate::configuration::ConfiguredParam| ps.configuration.configured.iter().find(|x| x.feature == c.feature && x.param == c.param).cloned();
+    for oc in &op.configuration.configured {
+        let (Some(bc), Some(tc)) = (configured(bp, oc), tp.configuration.configured.iter_mut().find(|x| x.feature == oc.feature && x.param == oc.param)) else { continue };
+        for (row, v) in &oc.values {
+            if bc.values.get(row) != Some(v) && bc.values.get(row) == tc.values.get(row) {
+                tc.values.insert(row.clone(), v.clone());
+                any = true;
+            }
+        }
+    }
+    if any { serde_json::to_vec(&t).ok() } else { as_is() }
+}
+
 /// Merge serialized tabs; returns merged bytes (None = deleted).
 pub fn merge_tab_blobs(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
     merge_tab_blobs_with(base, ours, theirs, false)
@@ -286,6 +316,35 @@ mod tests {
             ps.features.push(f);
         }
         ps
+    }
+
+    /// Redo of an edit undone when an arrow's value came in: the edit's own changes, and that value where it changed none.
+    #[test]
+    fn a_late_value_goes_into_what_the_redone_edit_left() {
+        use crate::configuration::ConfiguredParam;
+        use crate::params::ParamValue;
+        let mut base = studio_with(2);
+        let (a, b) = (base.features[0].id, base.features[1].id);
+        base.configuration.configured.push(ConfiguredParam { input: "size".into(), feature: b, param: "late".into(), values: [("Large".to_string(), ParamValue::Bool(false))].into() });
+        let blob = |ps: &PartStudio| serde_json::to_vec(&Tab { id: noshape_model_data::document::TabId(1), name: "Part Studio 1".into(), content: TabContent::PartStudio(ps.clone()) }).unwrap();
+        let mut ours = base.clone();
+        ours.features[0].params.set("late", ParamValue::Bool(true));
+        ours.features[0].params.set("both", ParamValue::Text("late".into()));
+        ours.configuration.configured[0].values.insert("Large".into(), ParamValue::Bool(true));
+        let mut theirs = base.clone();
+        theirs.features[0].params.set("both", ParamValue::Text("edit".into()));
+        theirs.features[0].name = "Renamed".into();
+        let redone = |theirs: &PartStudio| {
+            let tab: Tab = serde_json::from_slice(&with_late_values(Some(&blob(&base)), Some(&blob(&ours)), Some(&blob(theirs))).unwrap()).unwrap();
+            let TabContent::PartStudio(ps) = tab.content else { panic!("a Part Studio") };
+            ps
+        };
+        let ps = redone(&theirs);
+        let f = ps.feature(a).unwrap();
+        assert_eq!((f.name.as_str(), f.params.bool("late"), f.params.text("both")), ("Renamed", true, "edit"));
+        assert_eq!(ps.configuration.configured[0].values["Large"], ParamValue::Bool(true));
+        theirs.features.remove(0);
+        assert!(redone(&theirs).feature(a).is_none(), "a redone Delete deletes");
     }
 
     #[test]

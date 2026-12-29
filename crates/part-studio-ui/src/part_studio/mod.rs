@@ -4354,6 +4354,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         self.remember_values(&feature, &units);
         let config_values = self.config_values.clone();
+        let (accepted, undo_before) = (feature.clone(), manipulators::undo_mark(&self.doc.read(cx).session));
         self.doc.update(cx, |doc, cx| {
             let desc = if is_new { noshape_ops::studio::insert_description(&name) } else { noshape_ops::studio::edit_description(&name) };
             // A sketch closed with ✓ is an undo step even with no change (live behaviours: "Closing a sketch with OK and
@@ -4372,6 +4373,7 @@ impl PartStudioView {
                 }
             });
         });
+        self.keep_late_change(e.dialog.entity_id(), accepted, config_values, undo_before, cx);
         // The feature may be the first on a context's geometry (its regeneration can reuse the dialog's preview).
         self.note_new_contexts(cx);
         window.focus(&self.focus, cx);
