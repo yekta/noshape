@@ -8357,6 +8357,44 @@ fn a_long_measure_of_the_assembly_covers_the_bar_and_ends_above_the_tabs(cx: &mu
     assert!((low.height - panel.bottom() - px(shell.tabs)).abs() < px(0.51), "{panel:?} in a window {:?} high", low.height);
 }
 
+/// A Measure with more results than a low window holds ends above the tabs, and the wheel brings its last result into view.
+#[gpui::test]
+fn a_long_measure_of_the_assembly_scrolls_to_its_last_result(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_long_measure_of_the_assembly_scrolls_to_its_last_result", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-measure-results");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let face = |name: &str| {
+                let id = instance(v, name, cx);
+                (vec![id], v.result.occurrences.iter().find(|o| o.top() == id).unwrap().face_refs[0].clone())
+            };
+            v.ui.entity_sel = vec![face("Part 1 <1>"), face("Part 2 <1>")];
+            v.toggle_measure(cx);
+        })
+    });
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let results: Vec<&'static str> = (0..40).map(|i| &*format!("measure-result-{i}").leak()).take_while(|name| cx.debug_bounds(name).is_some()).collect();
+    assert!(results.len() >= 5, "two faces give many results: {results:?}");
+    let last = results[results.len() - 1];
+    let whole = cx.debug_bounds(last).unwrap();
+    let low = size(px(1200.), whole.top() - px(40.));
+    cx.simulate_resize(low);
+    draw(&mut cx, window);
+    let (panel, body) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("measure-body").unwrap());
+    assert!(panel.bottom() <= low.height - px(noshape_ui::t().shell.tabs) + px(0.51), "{panel:?} above the tabs of a window {:?} high", low.height);
+    assert!(cx.debug_bounds(last).is_none_or(|row| row.top() >= body.bottom()), "the last result begins out of sight");
+    let wheel = gpui_kit::ScrollWheelEvent { position: body.center(), delta: gpui_kit::ScrollDelta::Pixels(gpui_kit::point(px(0.), px(-2000.))), ..Default::default() };
+    cx.simulate_event(wheel);
+    draw(&mut cx, window);
+    let row = cx.debug_bounds(last).unwrap();
+    assert!(row.top() >= body.top() && row.bottom() <= body.bottom() + px(0.51), "{last} at {row:?} in {body:?}");
+    assert_eq!(row.size, whole.size, "no row is pressed together");
+}
+
 /// The same of the dialogs that no tool opens, each in a window of its own.
 #[gpui::test]
 fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {

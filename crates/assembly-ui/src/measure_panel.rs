@@ -227,7 +227,8 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
     let mut parent = String::new();
     let result_rows: Vec<AnyElement> = rows
         .into_iter()
-        .map(|r| {
+        .enumerate()
+        .map(|(i, r)| {
             if r.axis.is_none() {
                 parent = r.label.clone();
             }
@@ -235,7 +236,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             let (num, unit) = r.value.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((r.value.clone(), String::new()));
             let value = h_flex().gap(noshape_ui::spaced(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(noshape_ui::text_step(12.)).child(unit));
             // Live (part-studio/82): labels, values and units all `#666`.
-            let row = noshape_ui::measure_row(r.axis.is_some(), false);
+            let row = noshape_ui::measure_row(r.axis.is_some(), false).debug_selector(move || format!("measure-result-{i}"));
             match r.axis {
                 // Live (part-studio/495): the letter, then a glyph in the axis
                 // colour: arrows under a distance, converging arrows under Min
