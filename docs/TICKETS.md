@@ -62,6 +62,20 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   and mate connectors, in assemblies and Part Studios. Nothing in a saved document moves. Measure and the other picks have no first-move rule. Coded on
   psui-entry: moves count when they are made.
 
+## skasm 12-29: Offset of lines and arcs, edited: three of live2's takes still differ with core's fix; owner core
+
+Played with main's Offset (9f0eadd47c); live's two takes agree in each. All synthetic, in mm.
+
+- [ ] P1 **SKETCH-OFFSET-EDIT-PAST-RADIUS (core)** (side: ours; hm1228-sk-ofsfix s106) line (-89.77, -29.88) (-49.84, -29.88), a tangent arc of radius 9.913 about (-49.84, -19.96)
+  and a line on up to (-39.93, 10.05), all three fixed; offset at -2, then the distance set to -12, more than the arc's radius. Live's copy goes through the arc's centre:
+  line at y -17.88, arc of radius 2.087 on the other side of the centre, line at x -51.93. Ours shows -12 mm and leaves the copy at -2 (line y -27.88, radius 7.913).
+- [ ] P2 **SKETCH-OFFSET-EDIT-MOVES-ORIGINAL (core)** (side: ours; hm1228-sk-ofschain s69) the same three curves, free, offset 5 to the outside, then set to -2. Live keeps the copy's
+  line at y -34.88 and moves the original as a whole by 7 mm, its radius still 9.913: line y -36.88, centre (-49.84, -26.96), the copy's arc 7.913 about it. Ours keeps the
+  relations too, but spreads the change over everything: line y -29.95, centre (-50.69, -20.76), radius 9.19, the copy's line y -31.95.
+- [ ] P2 **SKETCH-OFFSET-MIXED-CORNER, the first copy (core)** (side: ours; hm1228-sk-ofssameside s56) line (-119.78, -19.96) (-79.86, -19.96) and a fit spline
+  on from its end, offset 5 to the outer side. Live's corner is sharp from the start: the line's copy runs on to (-77.52, -24.96) and the spline's copy is carried straight back
+  to it (its recorded control points go on in the same line to (-79.02, -26.75); whether that end is drawn the take doesn't say). Ours puts an arc of radius 5 about the corner, from (-79.86, -24.96) to (-76.02, -23.18). To make with SKETCH-OFFSET-MIXED-CORNER.
+
 ## core 12-29: Offset just past a rounded bend's radius, and an Extrude on a copy that splits
 
 - [ ] P1 **SKETCH-OFFSET-BEND-RADIUS (core)** (0.4.122's new Offset; v0.4.120 made the inside ones it was asked) a closed curve with a rounded bend, offset to the bend's inner
