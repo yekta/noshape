@@ -30,38 +30,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 17:55 UTC; older history: git log of this file)
-- **Landed 08:07: Redo** (083ed4393c, ARROW-REDO-AFTER-EARLY-UNDO; the ticket stays open until qa has played it). Still to do for it: measure the window
+## NOW (12-29 22:12 UTC; older history: git log of this file)
+- **Landed 12-29, shas and notes with the lead:** Redo 083ed4393c (its ticket waits for qa), psui-nx5 213c0cf93c, drag limits c9f5f05c48, nx6 34e47150c4, usemid a0d07eb943, Ball + Undo baeb875c03, Replicate error 9ba72063ef,
+  linked documents 7df5201bc0, **variables added over an open sketch 8af234736e (the user's P0)**, **desk 5f24a14f85** (✓ right after a pick, press beside an outline, drawing's resting pointer, Undo while a ✓ still runs).
+- **Land order:**
+  1. psui-dockquit f164599f35 (the Mac's Dock Quit waits for an arrow's late value): unit psui-landdq, rdm/land-dq.log; green on ymini (DQ3). On main: sha + the release note to the lead.
+  2. psui-varwalk 69cf631434 (parked is older; Create variable from a field: the first Enter takes the value over, the second makes the variable, live2 hm1229-var-infield; two tests): vw1.sh 56391 on ymini2
+     (out/vw1.log "VW1-DONE"), then or8.sh runs the popup's test without the change. Then land as its own change. live2's hm1229-var-undocancel may correct it.
+  3. **psui-dimorigin b1b68b7203 (on main, parked): lands only AFTER the 04:57 release of 12-30, without asking** (DECISIONS DIM-ORIGIN-WINS-UNDER-POINTER; the ticket names the takes where live took the other point).
+     or7: own tests 53 passed, whole crate 1584 passed, 2 failed only for missing recordings; or8.sh (rdm/or8.sh, packed by org8-pack.sh, takes in rdm/takes8) runs those two with their recordings, and clippy. Then sha to lead and qa
+     (qa replays hm1223-userflow6 s416 to s430 and its own case).
+  4. psui-fskeep, see below.
+- **Variables with skasm's fix:** once `skasm-dimbehind` is on main (skasm sends the sha): `table_in_edit` tests on main with both, result to the lead. `take_solved_draft` and `rebase` are skasm's; `render_list_toggle` is design's.
+- Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
+  and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
+- Owed after desk: REST-POINTER-AFTER-LOAD with qa's restload2.py, empty cache, with and without the fix in turns (local machine, only when its load is low); replay hm1224-edgemid2.
+- Test host: ymini2 ~/noshape-host/agents/psui-m2 (one running, one waiting ticket). `Properties…` of a linked assembly waits for live2's reading of 12-30. Origin on Use stays out until its own take.
+- Pin slot set anew moves a part 7.45 mm: hm1229-asm-pinslot-anew asked; if live differs, a P2 ticket. The Replicate error's tooltip waits for hm1229-asm-replicate-redtips.
   on a slow custom feature with a release build (also whether the 7 s quit limit fits).
-- **Test queue on ymini (~/noshape-host/agents/psui-next4/rdm, logs in out/, the lead's order, never restart):** um11, bst3, dk1, dk2 done and green (but the held Origin fix's Use test); dk3: the outline test lacked gpui_kit::init + register_for_tests (fixed), its "all" still counts; left: lum (18650: lu2, lu4, lu3), bst4 (37086), dk4 (51935: outline red/own, clippy, whole part-studio-ui crate; then psui-desk cae0a29de9 lands).
-- **Landed today:** psui-nx5 213c0cf93c; psui-parlim c9f5f05c48 (drag limits, Ball, Parallel, Pin slot). ASM-PATTERN-COPY-DRAG-TURNS done (44 of 44).
-- **Land order, each sha and its release note to the lead:**
-  1. **psui-nx6: landed 34e47150c4, 16:06** (section line stop, quit, Windows helper, out-of-date drawing, Insert Redo, resting pointer, Ball Reorient); its tickets are marked. Owed: restload2.py for qa: empty cache, with and without the fix in turns; the ballreorientc takes.
-  2. **psui-usemid: LANDED a0d07eb943, 12-29 17:11** (USE-EDGE-MIDDLE-9PX-BELOW ticked). Worktree, branch and the copies on vibe2 and ymini deleted 17:18. Left: the eight edgepick takes in A2/A3 on spark; a miss opens the ticket again.
-  2b. **psui-dimorigin 4231c1d4a2: HELD** (parked, never run in this form; DIM-ORIGIN-TAKES-ARC-MIDDLE, all of live's counts in the ticket). It switches at 5 px between the Origin
-      and the edge's middle, and live's zoomed 2 mm corner (4.3 px) gives the middle, so that is no rule of live's. The Origin at 2-4 mm was only seen in the view as the sketch opens;
-      slowly across a 3 mm edge the middle lights there too. live2 18:33: that view had been turned one wheel step out (about 6 %) before the circle was drawn, so "zoomed at all" is not the switch. Queued there: origincmp (4 against 8 mm), slowclick, originmoved (never touched / moved / turned), originsharp, originside (in and back). live2 18:41: zoomed out and back, the 2 mm corner gives the edge's END 4 of 4, so "never the end" does NOT land alone either.
-      CANDIDATE (live2 18:44, five views): the answer goes by how far the Origin falls below the pointer's whole pixel (0.56, 0.97 the Origin; 0.09, 0.29 never); originmoved tests it on nine pixels. Our two tests put the pointer exactly on the Origin: use whole pixels.
-      LEAD'S LIMIT: live2 ends its current takes, then stops. Clear rule: build, sha to the lead. No rule: Origin wins over a middle OR end up to 6 px away, in every view; land without asking AFTER the 04:57 release (30 Dec), name in the ticket the takes it differs from and why, sha to the lead (DECISIONS). No desk time before live2's takes are in.
-      A new rule goes to the lead first, checked against the takes of edge ends and middles. Release note: "In a sketch, a dimension clicked on the Origin goes to the Origin, not to the
-      middle of a small round edge beside it."
-  3. **LANDED 18:41, ticked, copies deleted:** Ball + Undo baeb875c03, Replicate error 9ba72063ef (its tooltip text waits for live2's hm1229-asm-replicate-redtips). The Pin slot set anew moves a part 7.45 mm onto the slot: hm1229-asm-pinslot-anew asked of live2; if live differs, a P2 ticket.
-  4. **psui-linkused 0b087b25bb: QUEUED 18:45**, lead told; LU5 green (clippy 0, drawing-ui 303, assembly-ui 391, 0 failed). `Properties…` waits for live2 12-30.
-  5. **psui-dockquit ff9038e4ce** (parked; QUIT-LOSES-LATE-ARROW-VALUE): the Mac's Dock Quit / log out waits for an arrow's late value; dq.sh on ymini after lu5 (out/dq.log "DQ-DONE"). Green: tick the row, rebase, land.
-  6. **Lead's order, 18:4x:** ASM-PRESS-AT-OUTLINE-EDGE, ASM-PARALLEL-LIMIT-BESIDE-POINTER (DONE 19:11: compared with both takes, set to P3, nothing to build; scripts in /root/psui-scratch/par2), REST-POINTER-AFTER-LOAD, ACCEPT-BEFORE-EDITING-LOGIC (1, 3 and 4 are on psui-desk, dk5). One running and one waiting ticket on ymini.
-  7. **psui-dimtool 2ebaab89b2** (parked; SKETCH-TOOL-CLICK-KEEPS-FIELD-FOCUS): a press on the dimmed sketch toolbar takes the keyboard from the Sketch plane field; test written, never run. Joins the next ymini2 ticket after dk5 and late7: `--lib picking_the_sketch_plane_is_an_undo_step`, once without the fix, then clippy.
-      17:5x: the outline press (ASM-PRESS-AT-OUTLINE-EDGE) mended once more: the lit part follows the pointer along one edge (HoverMoved). dk5.sh on ymini2 after the timing run (out/dk5.log, "DK5-DONE"); green = land. Then ASM-PARALLEL-LIMIT-BESIDE-POINTER (the lead's order).
-  5. **psui-desk 00ba2b314d** (7 commits on main; same code as the copy dkm tests; parked; never compiled): ✓ right after a pick gives the feature a moment's wait gives; a press beside a part's outline takes the part drawn there (ASM-PRESS-AT-OUTLINE-EDGE, live2 hm1229-asm-pressedge t1; dk3.sh); a drawing's resting pointer lights after a slow load. dk1.sh, dk2.sh, then the
-     whole crate; land after nx6 (live2 hm1229-extrude-ok-fast2 t1, 14:3x: Enter 0.23 s after the ✓ shows stores Add / Part 1 as after 2.7 s, Remove stays Remove: the same as ours is meant to be; the dialog took 3.6 s to show there, so Add may have been set by then). ASM-PRESS-AT-OUTLINE-EDGE comes here once live2's hm1229-asm-pressedge is in.
 - **Joint replay (spark, rdm/allp.log, "ALLP-DONE"; psui-all c9976f33ac, a trial merge, never landed):** right: planar, linear-pattern-drag, ballquarter, ballfixfirst, slidersign-facing, insert-esc2, use13-iso,
   dimframe-esc / -second. To play again with 600 s: cfg-mass4, asm-cfginst t1 + t2 (230 s was too short). ballreorientc clicks a pixel of live's dialog: play it with the button's name.
  Three long limit takes played 12:45, no step went from right to wrong (pinslot-limits4 t2: 23-106 mm before, 1 mm now). Then with ~/bin/slot: psui-bbgo (rdm/bb.log "BB-DONE": Ball and the long takes without
   the change), psui-tdgo, psui-a2 (rdm/a2.log "A2-DONE": 28 takes on psui-all2 = nx6 + usemid + linkused, never landed).
 - spark: psui-bom and psui-all share one target; touch the sources (`find crates -type f -exec touch -c {} +`) before building one after the other.
-- **ASM-LINKED-SUBASM-MENU-ROWS:** Where used… and a drawing view's Open linked document / View properties (live draw3) on psui-linkused 74faa523fc (not compiled yet; after LU-DONE and LU2-DONE copy AGENT_API.md, land); `Properties…` waits for live2's REST reading (12-30).
 - **Replays owed for what is on main:** hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more, rp517-parts-pin, -copy-row-tip, -unsuppress.
 - **psui-fskeep (12-29 19:17: rebased on main as 36ca4d9cde, parked; the C++ is the same as bool read; worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
-- **psui-desk is at 689cb7ef17** (19:14): an Undo pressed while an unchanged ✓'s logic still runs takes the step before (it did nothing); its Mac run DK5 began 19:16 with that in it. Owed: the new test once without the fix.
   - Replays owed for tickets closed 12-29: hm1229-asm-ballreorientc, hm1229-asm-ballfixfirst, hm1225-drw-breakdrag (s27, s34).
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
@@ -85,7 +78,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
 - **How to run:** tests on ymini (one ticket, at most 40 min, target psui-undo), pictures and takes on spark through ~/bin/slot, nothing new on vibe2.
   Worktrees psui-bom, psui-next3 (code), psui-handoff (docs).
-- **ACCEPT-BEFORE-EDITING-LOGIC (P2):** live2 asked at 22:21 (relay file). If live waits for the logic, `accept_edit`'s guard takes `std_edit_task` in as well.
 - **live2 10:5x, cfgasm5 t1 (CONFIRMED 13:08, built on psui-linkused e38964c73f; whether the other row's views are set too: three-value take from 12-30), the Sheets panel's configuration rows:** Change configuration… opens at that row's own value; when two rows end at one
   configuration they become one at once, the changed row's views last beneath it; one Undo brings both back, the undone group's row first. NOT proven: whether a row's change sets
   the other row's views too (a take with three values comes); don't build on either.
