@@ -135,7 +135,7 @@ fn a_quick_tick_after_remove_cuts_into_the_part(cx: &mut TestAppContext) {
     same_as_waited_for(cx, "late-logic-remove", Some(("operationType", "REMOVE")), "oppositeDirection");
 }
 
-/// A value of Extrude 1 changed and put back, then ✓: no step of its own, whatever its logic is still doing.
+/// A value of Extrude 1 changed and undone in the dialog, then ✓: no step of its own, whatever its logic is still doing.
 #[gpui::test]
 fn a_quick_tick_that_changes_nothing_leaves_undo_and_redo_as_they_were(cx: &mut TestAppContext) {
     let (window, view) = part_studio_with(cx, "late-logic-unchanged", |p| {
@@ -153,16 +153,17 @@ fn a_quick_tick_that_changes_nothing_leaves_undo_and_redo_as_they_were(cx: &mut 
     let open_and_tick = |cx: &mut TestAppContext| {
         a.act(cx, |v, w, cx| v.edit_feature(block, w, cx));
         a.settle(cx);
-        for to in ["ADD", "NEW"] {
-            a.act(cx, |v, _, cx| {
-                let dialog = v.edit.as_ref().expect("the dialog").dialog.clone();
-                dialog.update(cx, |d, cx| d.set_value("operationType", ParamValue::Enum(to.into()), cx));
-            });
-        }
+        a.act(cx, |v, _, cx| {
+            let dialog = v.edit.as_ref().expect("the dialog").dialog.clone();
+            dialog.update(cx, |d, cx| d.set_value("operationType", ParamValue::Enum("ADD".into()), cx));
+        });
+        a.act(cx, |v, w, cx| v.draft_undo(false, w, cx));
+        let before = a.undo_steps(cx);
         a.act(cx, |v, w, cx| {
             v.accept_edit(false, w, cx);
             assert!(!v.ui.late_changes.is_empty(), "its logic still runs");
         });
+        assert_eq!(a.undo_steps(cx), before, "✓ stores no step");
     };
 
     open_and_tick(cx);
