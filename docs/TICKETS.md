@@ -15,11 +15,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] (core 12-29: no slow edit) P2 **OFFSET-CROSSING-SPLINE-8MM-SLOW (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version) an open spline that crosses itself, (0, 0) (25, 18) (15, 30)
   (5, 18) (30, 0) mm, is offset by 5 mm to the outside and the distance changed to 8 mm: right now (6 pieces), but the regeneration takes 20.0 s. v0.4.120 took 4.3 s and put one
   copy up to 2.9 mm off. The same spline made at 0.5, 2 or 5 mm and changed from 0.5 or 2 mm is quick and within 0.01 mm. File: /root/keep/qa/crossing-spline-5mm-side1.noshape (this machine).
+  Not Noshape: qa's file changed from 5 to 8 mm takes 0.02 s (release CLI on a Mac: 0.4.122's offset code, and this one). The 20 s is the check script's own: its clock stops after it has compared
+  each copy with the curve, about 3 s a copy (17.0 s for the 6 copies alone, 3.5 s for one). In the app the step takes 1.2 s, v0.4.120 1.4 s (qa's crosstime.txt).
 - [ ] P2 **OFFSET-CROSSING-SPLINE-OTHER-SIDE-REFUSED (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version; live not looked at) the same open spline offset to the
   other side is right at 0.5 to 8 mm and refused at 12, 15, 18 and 20 mm: "Offset failed. Nothing of the curve is left at this distance." No copy comes out and the sketch stays as
   it was. v0.4.120 made one at all four, up to 0.08 mm (12 and 15), 0.6 mm (18) and 4.0 mm (20) off the distance; those saved copies open unchanged in 0.4.122.
-  Not Noshape: qa's file changed from 5 to 8 mm takes 0.02 s (release CLI on a Mac: 0.4.122's offset code, and this one). The 20 s is the check script's own: its clock stops after it has compared
-  each copy with the curve, about 3 s a copy (17.0 s for the 6 copies alone, 3.5 s for one). In the app the step takes 1.2 s, v0.4.120 1.4 s (qa's crosstime.txt).
+  Core 12-29: what keeps its distance to the whole curve shrinks to nothing on that side (11.8 mm of copy at 9 mm, 2.9 at 10, 0.7 at 11, none at 12), and v0.4.120's copy
+  is the whole offset with its folds. Refused until live's answer is there (asked in live2's relay).
 - [ ] P0 **SKETCH-OFFSET-MIXED-CORNER (core)** (known difference in 0.4.122, in v0.4.120 too; core's next, for 0.4.123) a spline, a Bezier or a part of an ellipse offset
   together with a line or an arc: after a new distance the copy is wrong, or the original moves, and the sketch says it is fine. Made with any distance the offset
   is right. Of 198 edits 145 are wrong (v0.4.120: 176 of 201). Shapes in mm; "f" is the other side; the edits are 1.5, 0.5 and 1 times a distance of 2, 8 or 25.
