@@ -68,10 +68,9 @@ pub fn when_stored(cx: &mut App, then: impl FnOnce(&mut App) + 'static) {
     }
     cx.refresh_windows();
     cx.spawn(async move |cx| {
-        let mut waited = Duration::ZERO;
-        while waited < LIMIT && cx.update(|cx| is_coming(cx)) {
+        let end = cx.background_executor().now() + LIMIT;
+        while cx.background_executor().now() < end && cx.update(|cx| is_coming(cx)) {
             cx.background_executor().timer(LOOK_AGAIN).await;
-            waited += LOOK_AGAIN;
         }
         cx.update(|cx| {
             if is_coming(cx) {
