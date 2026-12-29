@@ -117,14 +117,24 @@ fn has_cusp(c: &Curve2) -> bool {
 
 /// The parts of `c` (0 to 1) whose offset runs forward and turns less than a right angle, so none crosses itself.
 fn plain_parts(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
+    parts_seen(c, d, 12)
+}
+
+/// [`plain_parts`], seeing also where the offset runs backwards only briefly, at a bend that is tight in one point.
+fn fine_parts(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
+    parts_seen(c, d, 240)
+}
+
+/// [`plain_parts`], looked for at `steps` places in each of the curve's spans.
+fn parts_seen(c: &Curve2, d: f64, steps: usize) -> Vec<(f64, f64)> {
     let mut at: Vec<f64> = match c {
         Curve2::Nurbs(n) => {
             let (a, b) = n.domain();
             let mut k: Vec<f64> = n.knots.iter().map(|k| (k - a) / (b - a)).filter(|k| (0.0..=1.0).contains(k)).collect();
             k.dedup_by(|p, q| *p - *q < 1e-12);
-            k.windows(2).flat_map(|w| (0..12).map(move |i| w[0] + (w[1] - w[0]) * f64::from(i) / 12.0)).collect()
+            k.windows(2).flat_map(|w| (0..steps).map(move |i| w[0] + (w[1] - w[0]) * i as f64 / steps as f64)).collect()
         }
-        _ => (0..96).map(|i| f64::from(i) / 96.0).collect(),
+        _ => (0..8 * steps).map(|i| i as f64 / (8 * steps) as f64).collect(),
     };
     at.push(1.0);
     let mut cuts = vec![0.0];
@@ -155,7 +165,14 @@ fn plain_parts(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
 
 /// [`plain_parts`], each only to where it crosses the next one beside the fold between them.
 fn parts_to_crossings(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
-    let mut out = plain_parts(c, d);
+    to_crossings(c, d, plain_parts(c, d))
+}
+
+fn fine_parts_to_crossings(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
+    to_crossings(c, d, fine_parts(c, d))
+}
+
+fn to_crossings(c: &Curve2, d: f64, mut out: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
     let dir = |u: f64| frame(c, u).1;
     let off = |u: f64| frame(c, u).0 + frame(c, u).1 * d;
     for k in 1..out.len() {
@@ -353,6 +370,18 @@ fn cut_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
         return vec![Run { pieces: vec![Piece { from: From::Link(0), curve: Curve2::Nurbs(fit), forward: l.forward, part: (0.0, 1.0) }], closed }];
     }
     offset_runs(chain, closed, d)
+}
+
+/// [`cut_runs`], but for a spline whose copy would stray, cut another way if one of them doesn't.
+fn spline_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
+    let runs = cut_runs(chain, closed, d);
+    let [l] = chain else { return runs };
+    let holds = |runs: &[Run]| runs.iter().flat_map(|r| &r.pieces).all(|p| !matches!(&p.curve, Curve2::Nurbs(n) if strays(&l.curve, n, d)));
+    if holds(&runs) {
+        return runs;
+    }
+    let ways: [PartsOf; 2] = [fine_parts, fine_parts_to_crossings];
+    ways.into_iter().map(|way| runs_of(chain, closed, d, way)).find(|r| !r.is_empty() && holds(r)).unwrap_or(runs)
 }
 
 /// The offset of a chain `d` to its left (negative: right), each corner outside it sharp between two lines, else rounded.
@@ -644,7 +673,7 @@ impl Sketch {
         if chain.iter().any(|l| has_cusp(&l.curve)) {
             return Err(SketchError::OperationFailed("The curve turns back on itself in a sharp point: it can't be offset.".into()));
         }
-        let runs = cut_runs(&chain, closed || (chain.len() == 1 && chain[0].curve.is_closed()), d);
+        let runs = self.own_offset(&chain, closed || (chain.len() == 1 && chain[0].curve.is_closed()), d);
         if runs.is_empty() {
             return Err(SketchError::OperationFailed("Nothing of the curve is left at this distance.".into()));
         }
@@ -1108,11 +1137,19 @@ impl Sketch {
         Some(side * g.value)
     }
 
+    fn own_offset(&self, chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
+        if chain.first().is_some_and(|l| self.is_spline(l.id)) { spline_runs(chain, closed, d) } else { cut_runs(chain, closed, d) }
+    }
+
+    fn is_spline(&self, id: EntityId) -> bool {
+        matches!(self.entity(id).map(|e| &e.geometry), Some(Geometry::BSpline { .. } | Geometry::FitSpline { .. }))
+    }
+
     /// The offset of `g`'s source, `curve`, `d` to its left, as nobody had cut it.
     fn runs_at(&self, g: &Copies, curve: &Curve2, d: f64) -> Vec<Run> {
         match self.chain_of(g) {
             Some((chain, round, forward)) => own_runs(offset_runs(&chain, round, if forward { d } else { -d }), &chain, g.source),
-            None => cut_runs(&[Link { id: g.source, curve: curve.clone(), forward: true }], curve.is_closed(), d),
+            None => self.own_offset(&[Link { id: g.source, curve: curve.clone(), forward: true }], curve.is_closed(), d),
         }
     }
 
@@ -1198,7 +1235,7 @@ impl Sketch {
             if (master_source, master_copy) != (a, b) && (master_source, master_copy) != (b, a) {
                 return false;
             }
-            if !matches!(self.entity(source).map(|e| &e.geometry), Some(Geometry::BSpline { .. } | Geometry::FitSpline { .. })) {
+            if !self.is_spline(source) {
                 return false;
             }
             let (Some(source), Some(Curve2::Nurbs(n))) = (self.curve(source), self.curve(copy)) else { return false };
