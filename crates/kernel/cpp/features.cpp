@@ -10360,12 +10360,14 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     return result(*loose);
   }
   // (The same volume: the loose one stays, a document's references hold.)
-  // (By the faces they changed: three whole parts' volumes took half of motor-mount-jack's 0.1 s.)
-  const OcShape was(input);
-  const double  kept = volume_change(was, OcShape(loose->first));
-  if (std::abs(volume_change(was, OcShape(b->first)) - kept) > 1e-4 * std::abs(kept))
-    return result(*b);
-  return result(*loose);
+  // (By the faces they don't share, against a quick measure of the round where that tells: three whole parts' volumes
+  // took half of motor-mount-jack's 0.1 s.)
+  const OcShape was(input), old(loose->first);
+  const double  apart = std::abs(volume_change(old, OcShape(b->first)));
+  const auto    about = volume_change_within(was, old, 0, std::numeric_limits<size_t>::max());
+  const bool    told  = !about.empty() && std::abs(apart - 1e-4 * std::abs(about[0])) > 1e-3 * about[1];
+  const double  kept  = std::abs(told ? about[0] : volume_change(was, old));
+  return result(apart > 1e-4 * kept ? *b : *loose);
 }
 
 // Images of `x` through `h` (null: unchanged), or nothing when removed.

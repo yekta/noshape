@@ -1971,6 +1971,15 @@ fn concave_run_faces(shape: &Shape, faces: &[Shape], ef: &[Vec<u32>], edges: &[u
     Ok(None)
 }
 
+/// Whether the part gained or lost less than `most` between two bodies (exactly measured only where a quick measure
+/// leaves it open).
+fn changed_less(before: &Shape, after: &Shape, most: f64) -> bool {
+    match k::props::volume_change_within(before, after, 0.0, usize::MAX) {
+        Ok(Some((change, error))) if (change.abs() - most).abs() > 10.0 * error => change.abs() < most,
+        _ => k::volume_change(before, after).is_ok_and(|change| change.abs() < most),
+    }
+}
+
 /// Whether a stretch of a round of size `r` is missing from `after`: an edge ends short of its corner by a tenth of the
 /// round, and the part gained or lost another volume than its mesh did. OCCT's checker lets such a body by
 /// (c2-surf-workshop-knifehandle's face at 1 mm: the round of a 26 degree edge missing over 104 of its 246 mm, one
@@ -1980,9 +1989,8 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     if gap <= 0.1 * r || gap <= 2.0 * before.map_or(0.0, |b| b.largest_end_gap()) || after.count(ShapeType::Solid) == 0 {
         return false;
     }
-    let change = before.map_or_else(|| Ok(0.0), |b| k::volume_change(b, after));
-    let (Ok(change), Ok(area), Ok(at)) = (change, k::area_estimate(after), after.bounding_box(false)) else { return false };
-    let least = (1e-4 * r * area).max(0.05 * change.abs());
+    let (Ok(area), Ok(at)) = (k::area_estimate(after), after.bounding_box(false)) else { return false };
+    let least = 1e-4 * r * area;
     // Of the faces at a loose corner alone: the others' meshes are off by more than a round takes (a part of a user's,
     // 25 mm³ of 24,000), and fine ones take their time (74 s).
     let loose = Shape::compound(&after.faces().into_iter().filter(|f| f.largest_end_gap() > 0.1 * r).collect::<Vec<_>>());
@@ -1990,10 +1998,15 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     let Ok(own) = k::faces_volume_about(&loose, o) else { return false };
     let off = |mesh: k::Result<k::Tessellation>| mesh.ok().map(|m| (own - m.volume_about(o)).abs()).filter(|&off| off > least);
     let Some(rough) = off(k::tessellate(&loose, 0.05 * r, 0.2, true)) else { return false };
-    // A mesh's own error shrinks with its deflection, a missing stretch doesn't.
-    let missing = off(k::tessellate(&loose, 0.0125 * r, 0.05, true)).is_some_and(|fine| fine > 0.5 * rough);
+    if before.is_some_and(|b| !changed_less(b, after, 20.0 * rough)) {
+        return false;
+    }
+    // A mesh's own error shrinks with its deflection, a missing stretch doesn't. (Off by more than its deflection over
+    // all its faces, it can't be its own: a fine one took 0.18 s of motor-mount-jack's 0.5.)
+    let beyond = k::area_estimate(&loose).is_ok_and(|area| rough > 2.0 * 0.05 * r * area);
+    let missing = beyond || off(k::tessellate(&loose, 0.0125 * r, 0.05, true)).is_some_and(|fine| fine > 0.5 * rough);
     if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-        eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, volume off by {:.6} mm³ (at most {:.6}), missing {missing}", r * 1e3, gap * 1e3, rough * 1e9, least * 1e9);
+        eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, volume off by {:.6} mm³ (at most {:.6}), missing {missing}, beyond {beyond}", r * 1e3, gap * 1e3, rough * 1e9, least * 1e9);
     }
     missing
 }
@@ -2034,8 +2047,8 @@ pub(super) const ONE_BOOLEAN_WORK: u64 = 150_000;
 
 /// The most edges rolling balls are tried along: c2-config-parts-sprockets' outline of 159 took 2.6 s more to fail.
 const MANY_BALLS: usize = 128;
-/// The most edges whose balls may touch past their faces where a face's side of its edge is only told by the exact test
-/// ([`off_their_faces`]).
+/// The most edges rounded where a face's side of one is only told by the exact test
+/// ([`sides_untold`]).
 const MANY_OFF: usize = 32;
 
 /// A try with a work limit and more lofts than this ends before it makes them (25 along a loft's wall at 3 mm didn't end
@@ -4978,31 +4991,22 @@ fn side_by_distance(f: &Shape, p: DVec3, dir: DVec3, step: f64) -> Side {
     }
 }
 
-/// Whether, on a chain of over [`MANY_OFF`] edges, one's ball touches past its face and a face's side of its edge isn't
-/// told by its distance: a gear's outline at a radius its teeth can't take, all its tools made to be declined
-/// (sprockets, 80 edges: 3 s).
-fn off_their_faces(chain: &[ChainEdge], edges: &[BallEdge], faces: &[Shape], rr: Radii, scale: f64) -> FResult<bool> {
+/// Whether, on a chain of over [`MANY_OFF`] edges, a face's side of its edge isn't told by its distance: a gear's
+/// outline whose tools were all made to be declined (sprockets, 80 edges: 3 s at 3 mm, 0.2 s at 1 mm).
+fn sides_untold(chain: &[ChainEdge], edges: &[BallEdge], faces: &[Shape], scale: f64) -> FResult<bool> {
     if chain.len() <= MANY_OFF {
         return Ok(false);
     }
-    let mut middles = Vec::with_capacity(chain.len());
-    for c in chain {
+    for (c, e) in chain.iter().zip(edges) {
         let info = c.shape.edge_info()?;
         let t = info.first_param + (info.last_param - info.first_param) * 0.5;
-        middles.push((c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize(), (info.length * 1e-3).max(scale * 1e-5)));
+        let (p, d, step) = (c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize(), (info.length * 1e-3).max(scale * 1e-5));
+        let untold = |f: usize| faces[f].normal_at_point(p).is_ok_and(|n| side_by_distance(&faces[f], p, n.normalize().cross(d).normalize(), step) == Side::Neither);
+        if e.faces.iter().any(|&f| untold(f)) {
+            return Ok(true);
+        }
     }
-    let untold = |((p, d, step), e): (&(DVec3, DVec3, f64), &BallEdge)| {
-        e.faces.iter().any(|&f| faces[f].normal_at_point(*p).is_ok_and(|n| side_by_distance(&faces[f], *p, n.normalize().cross(*d).normalize(), *step) == Side::Neither))
-    };
-    if !middles.iter().zip(edges).any(untold) {
-        return Ok(false);
-    }
-    let r = rr[0].max(rr[1]);
-    Ok(middles.iter().zip(edges).filter(|(_, e)| e.convex).any(|((p, d, _), e)| {
-        let sup = [e.sup[0].fresh(), e.sup[1].fresh()];
-        let Ok((_, touch)) = rolling_ball(*p, *d, &sup, e.radii(rr), *p + e.inward * r) else { return false };
-        (0..2).any(|j| faces[e.faces[j]].contains_point(touch[j], r * 1e-3).is_ok_and(|on| !on))
-    }))
+    Ok(false)
 }
 
 /// The ball touching the three faces of two chain edges meeting at `q` (one face common, each support carried on past
@@ -5341,8 +5345,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             ball_edge(c, [fs[0] as usize, fs[1] as usize], [&faces[fs[0] as usize], &faces[fs[1] as usize]], scale)
         })
         .collect::<FResult<Vec<_>>>()?;
-    if off_their_faces(chain, &edges, faces, rr, scale)? {
-        return Err(fail("too many edges whose balls touch past their faces"));
+    if sides_untold(chain, &edges, faces, scale)? {
+        return Err(fail("too many edges, and a side of one its face lies on isn't told"));
     }
     for s in edges.iter_mut().flat_map(|e| e.sup.iter_mut()) {
         if let Support::Extruded { own, .. } = s {
@@ -7429,7 +7433,7 @@ fn changed_faces(before: &Shape, after: &Shape) -> [Vec<Shape>; 2] {
     [gone.into_iter().map(|(_, f)| f).collect(), made]
 }
 
-fn plain_face(f: &Shape) -> bool {
+pub(super) fn plain_face(f: &Shape) -> bool {
     matches!(f.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
 }
 
@@ -11700,7 +11704,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{off_their_faces, NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, holds_point, holds_points, into_face, keep_loop_tools, kept_loop_tools, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
+    use super::{sides_untold, NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, holds_point, holds_points, into_face, keep_loop_tools, kept_loop_tools, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
 
@@ -11740,11 +11744,11 @@ mod tests {
         let scale = body.bounding_box(false).unwrap().diagonal();
         let edges: Vec<_> = chain.iter().map(|c| ball_edge(c, [ef[c.index][0] as usize, ef[c.index][1] as usize], [&faces[ef[c.index][0] as usize], &faces[ef[c.index][1] as usize]], scale).unwrap()).collect();
         // (Its sides told by their distance: the tools are made.)
-        assert!(!off_their_faces(&chain, &edges, &faces, [1.0; 2], scale).unwrap());
-        // The faces a little off the outline: no side of it is told, and the balls touch past them.
+        assert!(!sides_untold(&chain, &edges, &faces, scale).unwrap());
+        // The faces a little off the outline: no side of it is told.
         let off: Vec<Shape> = faces.iter().map(|f| f.translated(DVec3::Z * 3e-3).unwrap()).collect();
-        assert!(off_their_faces(&chain, &edges, &off, [1.0; 2], scale).unwrap());
-        assert!(!off_their_faces(&chain[..32], &edges[..32], &off, [1.0; 2], scale).unwrap());
+        assert!(sides_untold(&chain, &edges, &off, scale).unwrap());
+        assert!(!sides_untold(&chain[..32], &edges[..32], &off, scale).unwrap());
     }
 
     /// A loft through a round's sections leaves them as they were: trunk-hanger "1.5"'s round fading to a point ends at
