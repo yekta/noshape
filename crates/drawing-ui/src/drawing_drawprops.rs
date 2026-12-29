@@ -134,6 +134,9 @@ pub(crate) fn select_caret(up: bool) -> &'static [u8] {
     }
 }
 
+/// Where the fields of the Inspection tab start in the new look.
+const INSPECTION_NAMES: f32 = 106.;
+
 /// A field or a line of them in its row: it takes what room the others leave in the new look.
 fn lined(row: Div) -> Div {
     if noshape_ui::floating() { row.flex_1().min_w_0() } else { row }
@@ -143,6 +146,14 @@ fn lined(row: Div) -> Div {
 fn controls() -> Div {
     let row = h_flex();
     if noshape_ui::floating() { lined(row) } else { row.items_start() }
+}
+
+/// Where Solid fill's colour stands: in the line of the other fields in the new look.
+fn fill_at(colour: Div) -> Div {
+    if !noshape_ui::floating() {
+        return colour.left(noshape_ui::spaced(104.)).top(noshape_ui::hairline());
+    }
+    colour.left(noshape_ui::panel_text(13.) + px(INSPECTION_NAMES - 14.)).top_0().bottom_0().flex().items_center()
 }
 
 /// A field `w` px wide; in a line of the new look it ends where the line does.
@@ -977,7 +988,7 @@ impl DrawingEditor {
         // border), the row `h` high, the control `top` px down, the label
         // centred.
         // The new look's fields of a page start in one line and end in one; a name that is wider keeps its own.
-        let names = [0., 165., 147., 165., 155., 112., 145., 106.][self.drawing_props.tab.min(7)];
+        let names = [0., 165., 147., 173., 155., 112., 139., INSPECTION_NAMES][self.drawing_props.tab.min(7)];
         let in_line = |col: f32| noshape_ui::floating() && col < 200.;
         let trow = |label: &'static str, col: f32, h: f32, top: f32, body: AnyElement| {
             rec_label(label);
@@ -1317,8 +1328,8 @@ impl DrawingEditor {
                     // Live (live2 drw-drawprops-*): First angle, Third angle.
                     m.item(crate::os_menu::OsMenuItem::new("First angle").checked(proj == Projection::FirstAngle).on_click(move |_, _, cx| b.update(cx, |t, cx| t.edit("Projection angle", cx, |d| noshape_model::drawing::views::change_projection(d, Projection::FirstAngle)))))
                         .item(crate::os_menu::OsMenuItem::new("Third angle").checked(proj == Projection::ThirdAngle).on_click(move |_, _, cx| a.update(cx, |t, cx| t.edit("Projection angle", cx, |d| noshape_model::drawing::views::change_projection(d, Projection::ThirdAngle)))))
-                })
-                .into_any_element();
+                });
+            let proj_btn = fills(div(), 223.).child(proj_btn).into_any_element();
             // A label's two rows: its font; its 100 px height, Bold / Italic 7 px after the unit (6 apart), the colour `apart` px
             // on. The new look has the colour after the font: with the buttons it would run off the panel.
             let label_at = |label: &'static str, col: f32, apart: f32, field_i: usize, w: FontOf, font: Option<noshape_model::drawing::sheet::TextFont>, ids: (&'static str, &'static str, &'static str), color: Option<[u8; 3]>, set_color: crate::drawing_color::ColorSet, cx: &mut Context<Self>| {
@@ -1725,8 +1736,9 @@ impl DrawingEditor {
                 .child(
                     div()
                         .relative()
+                        .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::line_row(37.))).flex_none().flex().flex_col().justify_center())
                         .child(check("dp-isolid", "Solid fill", props.inspection_solid_fill, |p, v| p.inspection_solid_fill = v, cx))
-                        .child(div().absolute().left(noshape_ui::spaced(104.)).top(noshape_ui::hairline()).child(swatch(
+                        .child(fill_at(div().absolute()).child(swatch(
                             "dp-ifcolor",
                             Some(props.inspection_fill_color.unwrap_or(noshape_model::drawing::sheet::INSPECTION_FILL)),
                             std::rc::Rc::new(|p: &mut DrawingProps, c| p.inspection_fill_color = c),
@@ -1796,7 +1808,7 @@ impl DrawingEditor {
                 .top_0()
                 .right_0()
                 .bottom_0()
-                .w(noshape_ui::text_width(370.))
+                .w(noshape_ui::text_width(crate::drawing_panels::panel_w()))
                 .bg(noshape_ui::sheet(noshape_ui::role::surface_stripe()))
                 // Live 1710: a #d1d1d1 line at the left, #dbdbdb at the right
                 // (drawn in the 1 px right padding).
