@@ -1115,7 +1115,7 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .relative()
-                    .h(noshape_ui::lg(37.))
+                    .h(noshape_ui::xl(37.))
                     .flex_none()
                     .map(noshape_ui::centred)
                     .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(blue).map(noshape_ui::centred_title).child(format!("Sheets ({})", self.drawing.sheets.len())))
@@ -1125,7 +1125,7 @@ impl DrawingEditor {
                             .map(|d| crate::ui_script::mark(d, || "button:Insert sheet".into()))
                             .absolute()
                             .right(px(noshape_ui::padded_side(2., noshape_ui::t().shell.list_side)))
-                            .top((noshape_ui::lg(37.) - noshape_ui::sm(29.)) / 2.)
+                            .top((noshape_ui::xl(37.) - noshape_ui::sm(29.)) / 2.)
                             .size(noshape_ui::sm(29.))
                             .flex()
                             .items_center()
