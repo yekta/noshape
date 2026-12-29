@@ -2194,7 +2194,7 @@ fn a_plate_split_by_a_curved_face_as_occts_splitter() {
     assert_eq!(rel(&ours), rel(&occt));
 }
 
-/// A plate split by a much larger wavy sheet of thousands of B-spline spans (a user's goggles' Rear chamfer splits
+/// A plate split by a much larger wavy sheet of thousands of B-spline spans (a housing's chamfer splits
 /// so): the sections are looked for on the spans near the plate alone, the split is ours, its halves as OCCT's.
 #[test]
 fn a_plate_split_by_a_large_wavy_sheet_as_occts_splitter() {
@@ -4475,15 +4475,16 @@ fn a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads() {
 }
 
 /// A bar with uprights split across by a curved face: the half-space is swept whichever way its walls miss the solid
-/// (a user's goggles' Goggles shells splits so), the side of its surface's normal first either way; walled in on both sides, OCCT's.
+/// (a housing's shells split so), the side of its surface's normal first either way; walled in on both sides, OCCT's.
 #[test]
 fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
     let _ = k::set_working_scale(1000.0);
     let opts = k::BooleanOptions::default();
     let bx = |x0: f64, x1: f64, z: f64| k::make_box_corners(DVec3::new(x0, 0.0, 0.0), DVec3::new(x1, 0.02, z)).unwrap();
     let bar = bx(0.0, 0.06, 0.006);
-    let hook = k::fuse(&bar, &bx(0.05, 0.06, 0.03)).unwrap().shape;
-    let cup = k::fuse(&hook, &bx(0.0, 0.01, 0.03)).unwrap().shape;
+    let joined = |a: &k::Shape, b: &k::Shape| k::fuse(a, b).unwrap().shape.solids().pop().expect("one solid");
+    let hook = joined(&bar, &bx(0.05, 0.06, 0.03));
+    let cup = joined(&hook, &bx(0.0, 0.01, 0.03));
     // (A strip of a 0.1 m cylinder along y, bulging to x = 30 mm at the bar's middle.)
     let a = 0.075f64;
     let frame = k::Plane::new(DVec3::new(-0.07, -0.005, 0.003), DVec3::Y, DVec3::new(a.cos(), 0.0, a.sin()));
@@ -4506,11 +4507,9 @@ fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
             if ours.is_err() {
                 assert!(why.contains("both ways"), "{why}");
             }
-            if let Ok(o) = &ours {
-                eprintln!("OURS turned {} {:?}", std::ptr::eq(sheet, &back), o.shape.solids().iter().map(|h| h.centroid().unwrap().x).collect::<Vec<_>>());
-            }
             let r = k::split(std::slice::from_ref(solid), std::slice::from_ref(sheet), &opts).unwrap().shape;
-            eprintln!("NORMAL {:?} why {:?}", r.solids().iter().map(|h| h.centroid().unwrap().x).collect::<Vec<_>>(), k::last_rust_decline());
+            let why = k::last_rust_decline();
+            assert_eq!(why.is_empty(), more == 0.0, "whole {whole}: {why}");
             assert!(r.is_valid());
             let mut halves = r.solids();
             assert_eq!(halves.len(), 2);
