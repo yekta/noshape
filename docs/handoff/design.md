@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 19:24 UTC)
+# design: current state (2026-12-29 19:58 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -28,16 +28,19 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Pictures: ~/tmp/design/nib/shots34/{light,dark,de-light}; `python3 meas34.py shots34 -v` in ~/tmp/design/nib; every one looked at in 200 %, Mass,
   Measure and the eight points too; then the folder and one line on anything unsure to the lead, who has them reviewed before the user sees any.
 - With the landing's sha the lead wants release-note sentences: draft /root/design-scratch/one/notes-third.txt.
-- Ready on spark, each one ticket, after the pictures (in ~/tmp/design/nib, sources in /root/design-scratch/one):
-  `aud38.sh src-b` New against Classic in speed (step 5, 14); `pics38.sh <app>` compare, hole callout, print, PDF in New, never looked at so far
-  (shots38); `base39.sh src-b` the app's tests with New as the base (step 5, 13): what fails is the list for the switch.
+- Queued on spark by the lead's order, after qa's release recordings, each at most 40 minutes (in ~/tmp/design/nib, sources in
+  /root/design-scratch/one): 3173471 base39.sh, the app's tests with New as the base (step 5, 13; base39.out, base39.log): two lists for the lead, real
+  faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
+  (shots38), then the optimised app. 3173515 aud38.sh, New against Classic by turns, five rounds or more, processor time (step 5, 14; aud38.out).
 
-## 6. The next branch: agent/design-lit (worktree design-next), last commit 3f577ee093, lands after the third change as its own change
+## 6. The next branch: agent/design-lit (worktree design-next), last commit 91470dd958, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
   crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
 - When it lands tell look (79032dce): look then lights its own rows and links with `fold_title`, `word_button`, `link_words`.
 - IMPORT-DIALOG-CHECKBOXES-HIGH: check boxes centred on their first line (`check_lines`), every dialog with such rows; tick when landed.
-- Not compiled yet: Mac clippy m2lit.sh, spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
+- From reading compare, hole callout, print and PDF: compare's names, fields and lit rows on the list's lines (`compare_side`, `lined_row`), the PDF
+  list's page frame rounded (`viewer_page`). Look at them once in New on this branch's app (pics38 shows the state before).
+- Not compiled yet: Mac clippy m2lit.sh (/tmp/design-m2lit.log), spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
 
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
