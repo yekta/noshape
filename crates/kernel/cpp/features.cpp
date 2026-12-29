@@ -10298,7 +10298,7 @@ static double other_scale()
 }
 
 // How far a loose round's faces may be from closing, of the volume it changes, for it to stay as built.
-static constexpr double LOOSE_ROUND_CLOSES = 3e-3;
+static constexpr double LOOSE_ROUND_CLOSES = 6e-4;
 
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
                    const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})

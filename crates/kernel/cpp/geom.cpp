@@ -10,6 +10,7 @@
 #include <Poly_Triangulation.hxx>
 
 #include <BRepAdaptor_Curve.hxx>
+#include <BRepAdaptor_Curve2d.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <BRep_Builder.hxx>
 #include <algorithm>
@@ -2153,47 +2154,86 @@ rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, doubl
   return out;
 }
 
-// What a face adds to the integrals of n and of x n (x from `o`) over a body's boundary, each edge in at most 16 `fine`
-// pieces of 4 points, at most 8 `fine` across.
+// `from` to `to` in pieces that end at `knots` (ascending, thinned to 256), at least four of them, `fine` times as many.
+static void smooth_pieces(double from, double to, const std::vector<double>& knots, int fine, std::vector<double>& ends)
+{
+  ends.assign(1, from);
+  const double least = 1e-9 * std::abs(to - from);
+  for (size_t k = 0; k < knots.size(); k += knots.size() / 256 + 1)
+    if (knots[k] > ends.back() + least && knots[k] < to - least)
+      ends.push_back(knots[k]);
+  ends.push_back(to);
+  const size_t spans = ends.size() - 1, parts = (size_t)fine * std::max<size_t>(1, (3 + spans) / spans);
+  std::vector<double> out(1, from);
+  for (size_t k = 0; k < spans; ++k)
+    for (size_t i = 1; i <= parts; ++i)
+      out.push_back(ends[k] + (ends[k + 1] - ends[k]) * (double)i / (double)parts);
+  ends.swap(out);
+}
+
+template <class C>
+static std::vector<double> knots_of(int count, const C& fill)
+{
+  TColStd_Array1OfReal at(1, count + 1);
+  fill(at);
+  return std::vector<double>(at.begin(), at.end());
+}
+
+// What a face adds to the integrals of n and of x n (x from `o`) over a body's boundary: 4 points in each piece of an edge
+// and across, the pieces ending at the curve's and the surface's knots (a jack's slot rim was 2 % open for its round's).
 static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign, int fine, std::array<double, 12>& sum)
 {
   static constexpr double at[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
   static constexpr double wt[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
-  BRepGProp_Face   face(f);
-  BRepGProp_Domain domain(f);
-  double           u0, u1, v0, v1;
+  BRepGProp_Face      face(f);
+  BRepGProp_Domain    domain(f);
+  BRepAdaptor_Surface surface(f, false);
+  double              u0, u1, v0, v1;
   face.Bounds(u0, u1, v0, v1);
-  const int across = 2 * fine * std::clamp(face.SUIntSubs(), 2, 4);
+  const auto us = knots_of(surface.NbUIntervals(GeomAbs_CN), [&](TColStd_Array1OfReal& k) { surface.UIntervals(k, GeomAbs_CN); });
+  const auto vs = knots_of(surface.NbVIntervals(GeomAbs_CN), [&](TColStd_Array1OfReal& k) { surface.VIntervals(k, GeomAbs_CN); });
+  std::vector<double> along, across;
   for (domain.Init(); domain.More(); domain.Next())
   {
-    if (!face.Load(domain.Value()))
+    const TopoDS_Edge& edge = domain.Value();
+    if (!face.Load(edge))
       continue;
-    const double l0 = face.FirstParameter(), l1 = face.LastParameter();
-    const int    along = 2 * fine * std::clamp(face.LIntSubs(), 2, 8);
-    const double half  = (l1 - l0) / (2 * along);
-    for (int k = 0; k < 4 * along; ++k)
+    const BRepAdaptor_Curve2d line(edge, f);
+    auto ls = knots_of(line.NbIntervals(GeomAbs_CN), [&](TColStd_Array1OfReal& k) { line.Intervals(k, GeomAbs_CN); });
+    if (line.GetType() == GeomAbs_Line && std::abs(line.Line().Direction().Y()) > 1e-9)
     {
+      for (double v : vs)
+        ls.push_back((v - line.Line().Location().Y()) / line.Line().Direction().Y());
+      std::sort(ls.begin(), ls.end());
+    }
+    const double l0 = face.FirstParameter(), l1 = face.LastParameter();
+    smooth_pieces(l0, l1, ls, fine, along);
+    for (size_t k = 0; k < 4 * (along.size() - 1); ++k)
+    {
+      const double half = 0.5 * (along[k / 4 + 1] - along[k / 4]);
       gp_Pnt2d p;
       gp_Vec2d d;
-      face.D12d(l0 + half * (2 * (k / 4) + 1 + at[k % 4]), p, d);
-      const double v = std::clamp(p.Y(), v0, v1), to = std::clamp(p.X(), u0, u1), step = (to - u0) / (2 * across);
+      face.D12d(along[k / 4] + half * (1 + at[k % 4]), p, d);
+      const double v = std::clamp(p.Y(), v0, v1), to = std::clamp(p.X(), u0, u1);
+      smooth_pieces(u0, to, us, fine, across);
       std::array<double, 12> row{};
-      for (int j = 0; j < 4 * across; ++j)
+      for (size_t j = 0; j < 4 * (across.size() - 1); ++j)
       {
+        const double step = 0.5 * (across[j / 4 + 1] - across[j / 4]);
         gp_Pnt x;
         gp_Vec n;
-        face.Normal(u0 + step * (2 * (j / 4) + 1 + at[j % 4]), v, x, n);
+        face.Normal(across[j / 4] + step * (1 + at[j % 4]), v, x, n);
         const gp_XYZ q = x.XYZ() - o;
         for (int a = 0; a < 3; ++a)
         {
-          const double w = wt[j % 4] * n.Coord(a + 1);
+          const double w = step * wt[j % 4] * n.Coord(a + 1);
           row[(size_t)a] += w;
           for (int b = 0; b < 3; ++b)
             row[(size_t)(3 + 3 * a + b)] += w * q.Coord(b + 1);
         }
       }
       for (size_t a = 0; a < 12; ++a)
-        sum[a] += sign * wt[k % 4] * half * d.Y() * step * row[a];
+        sum[a] += sign * wt[k % 4] * half * d.Y() * row[a];
     }
   }
 }
