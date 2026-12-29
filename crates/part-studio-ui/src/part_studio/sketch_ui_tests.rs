@@ -1130,6 +1130,16 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     // The sketch's model was reached: its state lists an empty sketch, not the unreached one's nulls (live s30).
     let sketch = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["sketch"].clone();
     assert_eq!(sketch["entities"], serde_json::json!([]), "{sketch}");
+    // A press on the dimmed toolbar takes the keyboard from the field too (live hm1224-edgemid2 s495).
+    let mut screen = gpui_kit::VisualTestContext::from_window(window, cx);
+    let toolbar = screen.debug_bounds("sk-toolbar-off").expect("the dimmed toolbar");
+    screen.simulate_click(toolbar.center(), Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focus(cx).1, None, "a press on the toolbar takes the keyboard");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_emptied_plane(false, w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(focus(cx).1.as_deref(), Some("Sketch plane"));
     // A tool pressed there leaves the field, which stays the one a pick fills (live2 hm1224-edgecoin s213, s215).
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(crate::sketch_mode::ConstraintTool::Midpoint), w, cx))).unwrap();
     draw(cx, window);

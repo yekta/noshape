@@ -9082,7 +9082,15 @@ impl PartStudioView {
             .children(crate::ui::search_tools_line())
             .child(crate::ui::search_tools_toggle("sk-search", self.palette.is_some()).ml(crate::ui::search_tools_margin()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))));
         if disabled {
-            return div().relative().child(toolbar.opacity(noshape_ui::faded(0.25))).child(div().id("sk-toolbar-off").absolute().inset_0().occlude()).into_any_element();
+            // (A press on it takes the keyboard from the Sketch plane field, live hm1224-edgemid2 s495.)
+            let off = div()
+                .id("sk-toolbar-off")
+                .debug_selector(|| "sk-toolbar-off".into())
+                .absolute()
+                .inset_0()
+                .occlude()
+                .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| window.focus(&this.focus, cx)));
+            return div().relative().child(toolbar.opacity(noshape_ui::faded(0.25))).child(off).into_any_element();
         }
         toolbar.into_any_element()
     }
