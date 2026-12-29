@@ -566,6 +566,87 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
     }
 }
 
+/// A view of another tab placed while the drawing waits for Update shows that tab as it is now, also when the chooser had
+/// read it before it changed, and still does in the drawing opened again; the older views wait for Update.
+#[gpui::test]
+fn a_view_placed_while_out_of_date_stays_as_it_was_placed(cx: &mut TestAppContext) {
+    use noshape_model::drawing::views::{SourceKey, front_extent};
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    }));
+    let (window, editor) = drawing(cx, "placed-out-of-date");
+    real_sheet(cx, window, &editor);
+    let [studio, assembly] = ["Part Studio 1", "Assembly 1"].map(|name| cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == name).unwrap().id));
+    // The heights the drawing's views of the two tabs show (mm), and whether it is out of date.
+    let shown = |cx: &mut TestAppContext, editor: &Entity<DrawingEditor>| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let height = |tab| front_extent(&e.sources, &SourceKey::studio(tab), None).map(|s| s[1].round());
+            (height(studio), height(assembly), e.out_of_date)
+        })
+    };
+    let settle = |cx: &mut TestAppContext, window, editor: &Entity<DrawingEditor>| {
+        for _ in 0..1500 {
+            draw(cx, window);
+            if cx.update(|cx| editor.read(cx).regenerating.is_empty()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        }
+    };
+    let choose = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, cx| {
+            e.open_insert_chooser(cx);
+            e.choose_source(assembly, None, cx);
+        }));
+        settle(cx, window, &editor);
+    };
+    choose(cx);
+    assert_eq!(shown(cx, &editor), (Some(10.0), Some(10.0), false));
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+    cx.update(|cx| {
+        let doc = editor.read(cx).doc.clone();
+        doc.update(cx, |d, cx| {
+            d.edit_tab(studio, "Edit : Extrude 1", cx, |c| {
+                let noshape_model::TabContent::PartStudio(ps) = c else { unreachable!() };
+                let depth = noshape_model::ParamValue::Expr(noshape_model::ExprValue::new("30 mm"));
+                ps.features.last_mut().unwrap().params.insert("depth".into(), depth);
+            });
+        });
+    });
+    settle(cx, window, &editor);
+    choose(cx);
+    assert_eq!(shown(cx, &editor), (Some(10.0), Some(30.0), true), "the assembly as it is now");
+    click_sheet(cx, window, &editor, [330.0, 60.0]);
+    settle(cx, window, &editor);
+    let placed = |cx: &mut TestAppContext, editor: &Entity<DrawingEditor>| cx.update(|cx| noshape_model::drawing::views::referenced_sources(&editor.read(cx).drawing).iter().any(|k| k.tab == assembly));
+    assert!(placed(cx, &editor), "a view of the assembly");
+    assert_eq!(shown(cx, &editor), (Some(10.0), Some(30.0), true));
+    let reopen = |cx: &mut TestAppContext| {
+        noshape_ops::drawing::drop_cached_views();
+        let path = cx.update(|cx| editor.read(cx).doc.read(cx).session.path.clone());
+        let (window, again) = open_drawing(cx, &path);
+        settle(cx, window, &again);
+        again
+    };
+    let again = reopen(cx);
+    assert!(placed(cx, &again));
+    assert_eq!(shown(cx, &again), (Some(10.0), Some(30.0), true), "opened again");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    settle(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (Some(30.0), Some(30.0), false), "updated");
+    let again = reopen(cx);
+    assert_eq!(shown(cx, &again), (Some(30.0), Some(30.0), false), "opened again after Update");
+    cx.update(|cx| {
+        let doc = editor.read(cx).doc.clone();
+        doc.update(cx, |d, cx| d.undo(cx));
+    });
+    settle(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (Some(10.0), Some(30.0), true), "Update undone");
+}
+
 /// Live release-gaps-1118: a released configuration of another document's part is a row of its own under View released items, and the view
 /// placed from it shows that configuration.
 #[gpui::test]

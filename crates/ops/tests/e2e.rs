@@ -6567,6 +6567,41 @@ fn a_new_view_shows_its_source_as_it_is_now() {
     assert_eq!(shown(&mut ctx, &whole), (280.0, false));
 }
 
+/// Two tabs change, then a drawing of the first gets a view of the second: the new view shows its tab as it is now and
+/// keeps that until Update, the older one the state it was made from.
+#[test]
+fn a_view_added_to_an_out_of_date_drawing_keeps_the_state_it_was_added_at() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_added_out_of_date.noshape");
+    let tab = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3" }))["drawing"].clone();
+    let insert = |ctx: &mut Ctx, source: &str, x: f64| call(ctx, "drawing_insert_view", json!({ "drawing": tab, "source": source, "orientation": "front", "scale": 0.5, "position": [x, 150] }))["view"].clone();
+    // A view's size in the model (mm), and whether the drawing is out of date.
+    let shown = |ctx: &mut Ctx, view: &Value| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let v = g["views"].as_array().unwrap().iter().find(|v| v["id"] == *view).unwrap().clone();
+        let size = |i: usize| ((num(&v["bounds"]["max"][i]) - num(&v["bounds"]["min"][i])) / num(&v["scale"])).round();
+        ([size(0), size(1)], g["out_of_date"].as_bool().unwrap())
+    };
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let part = insert(&mut ctx, "Part Studio 1", 80.0);
+    assert_eq!(shown(&mut ctx, &part), ([80.0, 20.0], false));
+    let second = |ctx: &mut Ctx, x: f64| {
+        let b = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+        call(ctx, "assembly_transform", json!({ "instance": b, "translation": [x, 0, 0] }));
+    };
+    second(&mut ctx, 200.0);
+    call(&mut ctx, "feature_edit", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "params": { "depth": "40 mm" } }));
+    let whole = insert(&mut ctx, "Assembly 1", 300.0);
+    assert_eq!(shown(&mut ctx, &whole), ([280.0, 40.0], true), "the assembly as it is now");
+    assert_eq!(shown(&mut ctx, &part), ([80.0, 20.0], true), "the older view waits for Update");
+    second(&mut ctx, 400.0);
+    assert_eq!(shown(&mut ctx, &whole), ([280.0, 40.0], true), "the new view waits for Update too");
+    call(&mut ctx, "drawing_note", json!({ "drawing": tab, "text": "A", "position": [30, 30] }));
+    assert_eq!(shown(&mut ctx, &whole), ([280.0, 40.0], true), "also after an edit of the drawing");
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+    assert_eq!((shown(&mut ctx, &whole), shown(&mut ctx, &part)), (([480.0, 40.0], false), ([80.0, 40.0], false)));
+}
+
 /// A title block field's cell is a note edited in place, with the formats
 /// locked too (live qa4 round 5 s11 (4)): the TITLE cell's middle field
 /// replaced by typed text, the other two fields kept.

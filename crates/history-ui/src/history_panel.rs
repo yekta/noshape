@@ -1024,7 +1024,7 @@ pub fn stale_drawings(session: &crate::session::Session) -> Vec<(TabId, String)>
         .ordered_tabs()
         .into_iter()
         .filter_map(|t| match &t.content {
-            TabContent::Drawing(d) if noshape_ops::drawing::old_state(session, d).is_some() => Some((t.id, t.name.clone())),
+            TabContent::Drawing(d) if !noshape_ops::drawing::old_state(session, d).is_empty() => Some((t.id, t.name.clone())),
             _ => None,
         })
         .collect()
@@ -1075,7 +1075,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
                 d.edit_document("Update drawings", cx, |doc| {
                     for t in &tabs {
                         if let Some(TabContent::Drawing(dr)) = doc.tab_mut(*t).map(|t| &mut t.content) {
-                            dr.sources_at = Some(head.to_string());
+                            dr.made_from(Some(head.to_string()));
                         }
                     }
                 });

@@ -377,7 +377,7 @@ pub struct DrawingEditor {
     pub out_of_date: bool,
     /// Opened after its sources changed: the document at the drawing's
     /// `sources_at` and the sources still made from it until Update (qa5 D17).
-    old_state: Option<(noshape_model::Document, Vec<SourceKey>)>,
+    old_state: Vec<(noshape_model::Document, Vec<SourceKey>)>,
     pub cache: Arc<ViewCache>,
     /// When the views' pending work started (perf log).
     work_since: Option<std::time::Instant>,
@@ -834,7 +834,7 @@ impl DrawingEditor {
             sketch_dim_edit: None,
             info: SheetInfo::default(),
             out_of_date: false,
-            old_state: None,
+            old_state: Vec::new(),
             cache: Arc::new(ViewCache::new()),
             work_since: None,
             geoms: HashMap::new(),
@@ -1060,7 +1060,7 @@ impl DrawingEditor {
 
     fn reload(&mut self, cx: &mut Context<Self>) {
         self.update_info(cx);
-        let sources_at = self.drawing.sources_at.clone();
+        let made_from = views::source_states(&self.drawing);
         let places: Vec<_> = self.drawing.sheets.get(self.sheet).iter().flat_map(|s| s.views.iter().map(|v| (v.id, v.position))).collect();
         if let Some(TabContent::Drawing(d)) = self.doc.read(cx).session.doc.tab(self.tab).map(|t| &t.content) {
             // Undoing a sheet's views keeps its scale shown (live; qa5 D14).
@@ -1077,18 +1077,10 @@ impl DrawingEditor {
         }
         // The state the views are made from changed outside this editor (an
         // Update or its undo, or the agent API): remake the views from it.
-        if self.drawing.sources_at != sources_at {
-            match self.load_old_state(cx) {
-                Some(old) => {
-                    for k in &old.1 {
-                        self.sources.remove(k);
-                    }
-                    self.old_state = Some(old);
-                    self.ensure_sources(false, cx);
-                }
-                None if self.out_of_date || self.old_state.is_some() => self.ensure_sources(true, cx),
-                None => {}
-            }
+        let mut remake = views::source_states(&self.drawing);
+        remake.retain(|s| !made_from.contains(s) || !self.sources.contains_key(&s.0));
+        if !remake.is_empty() {
+            self.remake_sources(remake.into_iter().map(|(k, _)| k).collect(), cx);
         }
         // Undo / redo of a sheet switch: show the stored sheet.
         let active = self.drawing.active_sheet.min(self.drawing.sheets.len() - 1);
@@ -1149,8 +1141,11 @@ impl DrawingEditor {
             noshape_model::drawing::mbd::place_model_datums(&mut new, &self.doc.read(cx).session.doc);
         }
         // Up-to-date views were made from the current document state.
-        if !self.out_of_date && self.old_state.is_none() {
-            new.sources_at = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
+        let head = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
+        if !self.out_of_date && self.old_state.is_empty() {
+            new.made_from(head);
+        } else if let Some(at) = head {
+            views::note_added_sources(&self.drawing, &mut new, &at);
         }
         self.preview = None;
         let (tab, shown) = (self.tab, new.clone());
@@ -1166,6 +1161,9 @@ impl DrawingEditor {
         if taken.is_some() {
             self.note_references(&shown);
             self.drawing = shown;
+            if self.out_of_date {
+                self.drop_unshown_sources(cx);
+            }
         }
         self.refresh(cx);
     }
@@ -1208,6 +1206,7 @@ impl DrawingEditor {
     /// source differs from what its views were made of (an undo back to it
     /// clears it again).
     fn studio_changed(&mut self, tab: TabId, cx: &mut Context<Self>) {
+        self.drop_unshown_sources(cx);
         // Only sources built from this tab (or assemblies, which depend on
         // every studio) can have changed.
         if !self.out_of_date && !self.sources.iter().any(|(k, src)| k.tab == tab || src.assembly) {
@@ -1222,6 +1221,40 @@ impl DrawingEditor {
         }
     }
 
+    /// Forgets the sources no view shows (a chooser's, a deleted view's): the next view of one is made from the
+    /// document as it is then.
+    fn drop_unshown_sources(&mut self, cx: &mut Context<Self>) {
+        let shown = views::referenced_sources(&self.drawing);
+        let before = self.sources.len();
+        self.sources.retain(|k, _| k.version.is_some() || shown.contains(k));
+        if self.sources.len() < before {
+            self.ensure_sources(false, cx);
+        }
+    }
+
+    /// The states the views of `keys` are made from changed, or those sources are missing: made again from them.
+    fn remake_sources(&mut self, keys: Vec<SourceKey>, cx: &mut Context<Self>) {
+        let mut old = self.load_old_state(cx);
+        if old.is_empty() {
+            if self.out_of_date || !self.old_state.is_empty() {
+                self.ensure_sources(true, cx);
+            }
+            return;
+        }
+        for (_, changed) in &mut old {
+            changed.retain(|k| keys.contains(k));
+        }
+        let doc = &self.doc.read(cx).session.doc;
+        for k in &keys {
+            let of_old = old.iter().any(|(_, changed)| changed.contains(k));
+            if of_old || self.sources.get(k).is_some_and(|src| views::source_hash(doc, k) != Some(src.hash)) {
+                self.sources.remove(k);
+            }
+        }
+        self.old_state = old;
+        self.ensure_sources(false, cx);
+    }
+
     /// Whether a source the views use differs from the current document
     /// (pinned references never go out of date).
     fn sources_stale(&self, cx: &App) -> bool {
@@ -1231,7 +1264,7 @@ impl DrawingEditor {
 
     /// The document state the views were last made from, when the sources
     /// changed since (the views keep their geometry until Update).
-    fn load_old_state(&self, cx: &App) -> Option<(noshape_model::Document, Vec<SourceKey>)> {
+    fn load_old_state(&self, cx: &App) -> Vec<(noshape_model::Document, Vec<SourceKey>)> {
         noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing)
     }
 
@@ -1291,7 +1324,7 @@ impl DrawingEditor {
         }
         // Update: every view from the current document.
         if all {
-            self.old_state = None;
+            self.old_state.clear();
         }
         for key in wanted {
             if self.regenerating.contains(&key) || (!all && (self.sources.contains_key(&key) || self.failed_sources.contains(&key))) {
@@ -1299,7 +1332,7 @@ impl DrawingEditor {
             }
             // Pinned sources come from the document at their version; views
             // not updated since a change, from the state they were made of.
-            let old = self.old_state.as_mut().and_then(|(d, keys)| {
+            let old = self.old_state.iter_mut().find_map(|(d, keys)| {
                 let i = keys.iter().position(|k| *k == key)?;
                 keys.remove(i);
                 Some(d.clone())
@@ -1392,9 +1425,9 @@ impl DrawingEditor {
         self.work_since.get_or_insert_with(std::time::Instant::now);
         // The views are made from the current document from now on, also
         // when it is reopened.
-        if self.out_of_date || self.old_state.is_some() {
+        if self.out_of_date || !self.old_state.is_empty() {
             let head = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
-            self.edit("Update", cx, |d| d.sources_at = head);
+            self.edit("Update", cx, |d| d.made_from(head));
         }
         self.ensure_sources(true, cx);
         self.status = Some("Updating drawing…".into());
