@@ -5,7 +5,7 @@ use crate::entities::{Entity, EntityKind, Geometry};
 use crate::geom::{ccw_sweep, BBox, Curve2};
 use crate::ids::{ConstraintId, EntityId};
 use crate::nurbs::{clamped_uniform_knots, Nurbs};
-use crate::solver::Analysis;
+use crate::solver::{Analysis, SolveOptions};
 use glam::DVec2;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -99,6 +99,17 @@ impl From<SavedSketch> for Sketch {
         sketch.renew_saved_slots();
         sketch
     }
+}
+
+/// How the slot of an older Slot tool is held, and how today's holds it.
+struct SavedSlotLinks {
+    /// The cap with the width.
+    reference: EntityId,
+    old: Vec<ConstraintId>,
+    new: Vec<ConstraintKind>,
+    /// Each side with the path's curve it follows, and how far it belongs from it: outwards of an arc, left of a line.
+    sides: Vec<(EntityId, EntityId, f64)>,
+    askew: bool,
 }
 
 impl Sketch {
@@ -863,21 +874,81 @@ impl Sketch {
     /// its end cap as the inner half circle, the caps EQUAL to each other twice (the second one from the cap that has
     /// the width) and the sides offsets that only shared their distance, so a new width moved the path.
     fn renew_saved_slots(&mut self) {
-        for (a, b) in self.unfold_slot_caps() {
-            if let Some((old, new)) = self.saved_slot_links(a, b) {
-                for id in old {
+        for caps in self.saved_slot_caps() {
+            let links = self.saved_slot_links(caps);
+            let folded = caps.map(|cap| self.slot_cap_folds_in(cap));
+            let askew = folded.contains(&None) || links.as_ref().is_some_and(|l| l.askew);
+            if askew
+                && let Some(l) = &links
+                && let Some(straight) = self.straightened_slot(caps, l)
+            {
+                *self = straight;
+                continue;
+            }
+            if folded.contains(&None) {
+                continue;
+            }
+            for (cap, _) in caps.into_iter().zip(folded).filter(|x| x.1 == Some(true)) {
+                self.turn_slot_cap(cap);
+            }
+            if let Some(l) = links.filter(|_| !askew) {
+                for id in l.old {
                     let _ = self.remove_constraint(id);
                 }
-                for c in new {
+                for c in l.new {
                     let _ = self.add_constraint(c);
                 }
             }
         }
     }
 
-    /// The constraints of the saved slot between the caps `a` and `b`, and the ones the Slot tool gives it now. None where
-    /// the slot isn't its width all along.
-    fn saved_slot_links(&self, a: EntityId, b: EntityId) -> Option<(Vec<ConstraintId>, Vec<ConstraintKind>)> {
+    /// This sketch with a saved slot that isn't its width all along put right: a new radius of the path left one side
+    /// nearer to it, or on the other side's place (0.4 mm: 0.36 off at R 30 to 25, both sides within at 30 to 40). None
+    /// where the slot can't be its width all along, or only with the path moved further than the slot is off.
+    fn straightened_slot(&self, caps: [EntityId; 2], links: &SavedSlotLinks) -> Option<Sketch> {
+        let mut sk = self.clone();
+        let mut off = 0.0f64;
+        for &(source, copy, way) in &links.sides {
+            let beside = |p: DVec2| match self.curve(source)? {
+                Curve2::Arc { center, .. } => Some(p + (p - center).try_normalize()? * way),
+                Curve2::Line { a, b } => Some(p + (b - a).try_normalize()?.perp() * way),
+                _ => None,
+            };
+            let ((s, e), (from, to)) = (self.endpoints(source)?, self.endpoints(copy)?);
+            let (s, e) = (beside(self.point(s)?)?, beside(self.point(e)?)?);
+            let (p, q) = (self.point(from)?, self.point(to)?);
+            let (s, e) = if p.distance(s) + q.distance(e) <= p.distance(e) + q.distance(s) { (s, e) } else { (e, s) };
+            off = off.max(p.distance(s)).max(q.distance(e));
+            sk.set_point(from, s).ok()?;
+            sk.set_point(to, e).ok()?;
+        }
+        let outs = [self.slot_cap_out(caps[0])?, self.slot_cap_out(caps[1])?];
+        for (cap, out) in caps.into_iter().zip(outs) {
+            if sk.cap_bulges_against(cap, out)? {
+                sk.turn_slot_cap(cap);
+            }
+        }
+        for id in &links.old {
+            sk.remove_constraint(*id).ok()?;
+        }
+        for c in &links.new {
+            sk.add_constraint(c.clone()).ok()?;
+        }
+        let (light, still) = sk.path_slot_options(links.reference)?;
+        let path = still.clone();
+        // (The slot alone first, whatever other saved slots in the sketch still wait for.)
+        let own: std::collections::HashSet<EntityId> = light.iter().flat_map(|c| self.entity(*c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*c])).collect();
+        let unheld = sk.constraints.values().filter(|c| !c.kind.entities().iter().any(|e| own.contains(e))).map(|c| c.id).collect();
+        let alone = SolveOptions { analyze: false, light, still, unheld, ..Default::default() };
+        if !crate::solver::solve_held(&mut sk, &alone, &[]) && !sk.solve_with(&SolveOptions { unheld: Vec::new(), ..alone }).is_solved() {
+            return None;
+        }
+        let stays = path.iter().filter_map(|p| self.point(*p).zip(sk.point(*p))).all(|(a, b)| a.distance(b) <= off);
+        (stays && caps.into_iter().zip(outs).all(|(cap, out)| sk.cap_bulges_against(cap, out) == Some(false))).then_some(sk)
+    }
+
+    /// The constraints of the saved slot between the caps `a` and `b`, and the ones the Slot tool gives it now.
+    fn saved_slot_links(&self, [a, b]: [EntityId; 2]) -> Option<SavedSlotLinks> {
         const TOL: f64 = 1e-7;
         let sized = |cap: EntityId| self.constraints.values().any(|c| c.driving && matches!(c.kind, ConstraintKind::Diameter { curve, .. } | ConstraintKind::Radius { curve, .. } if curve == cap));
         let (reference, other) = if sized(b) { (b, a) } else { (a, b) };
@@ -895,7 +966,8 @@ impl Sketch {
         let mut new = vec![ConstraintKind::Offset { reference, curve: other, master_ref, master, side: 1.0, by_param: false }];
         let mut tangents = Vec::new();
         let mut arcs = false;
-        for end in ref_ends {
+        let mut sides: [Vec<(EntityId, EntityId, f64)>; 2] = Default::default();
+        for (end, out) in ref_ends.into_iter().zip(&mut sides) {
             let ends_there = |copy: EntityId, p: EntityId| self.endpoints(copy).is_some_and(|(s, e)| s == p || e == p);
             // One side of the slot: the pairs with the same first pair.
             let first = self.constraints.values().find_map(|c| match c.kind {
@@ -926,45 +998,53 @@ impl Sketch {
                     }
                     _ => return None,
                 };
-                if (way.abs() - half).abs() > TOL {
-                    return None;
-                }
-                new.push(ConstraintKind::Offset { reference, curve: copy, master_ref, master: source, side: way.signum(), by_param: false });
+                out.push((source, copy, way));
             }
         }
+        let off = |side: &[(EntityId, EntityId, f64)]| side.iter().map(|(.., way)| (way.abs() - half).abs()).fold(0.0, f64::max);
+        let askew = sides.iter().any(|side| off(side) > TOL);
+        // The side that is (nearer) half the width off says where the other one belongs.
+        if askew {
+            let [one, two] = &mut sides;
+            let (sure, other_side) = if off(one) <= off(two) { (one, two) } else { (two, one) };
+            for (.., way) in sure.iter_mut() {
+                *way = way.signum() * half;
+            }
+            for (source, _, way) in other_side {
+                *way = -sure.iter().find(|s| s.0 == *source)?.2;
+            }
+        }
+        let sides = sides.concat();
+        new.extend(sides.iter().map(|&(source, copy, way)| ConstraintKind::Offset { reference, curve: copy, master_ref, master: source, side: way.signum(), by_param: false }));
         new.splice(0..0, tangents);
-        arcs.then_some((old, new))
+        arcs.then_some(SavedSlotLinks { reference, old, new, sides, askew })
     }
 
-    /// Turns the folded cap of a saved slot outwards. Only a cap as that tool left it: centred on an end of the chain itself,
-    /// both its ends on the two offsets of the chain's last curve, EQUAL to the other cap twice. Returns the slots' caps.
-    fn unfold_slot_caps(&mut self) -> Vec<(EntityId, EntityId)> {
-        let mut equals: std::collections::BTreeMap<(EntityId, EntityId), usize> = Default::default();
+    /// The caps of the slots over chains saved by that tool: each centred on an end of the chain itself, both its ends on the
+    /// two offsets of the chain's last curve, EQUAL to the other cap twice.
+    fn saved_slot_caps(&self) -> Vec<[EntityId; 2]> {
+        let mut equals: std::collections::BTreeMap<[EntityId; 2], usize> = Default::default();
         for c in self.constraints.values() {
             if let ConstraintKind::Equal { a, b } = c.kind {
-                *equals.entry((a.min(b), a.max(b))).or_default() += 1;
+                *equals.entry([a.min(b), a.max(b)]).or_default() += 1;
             }
         }
-        let pairs: Vec<(EntityId, EntityId)> = equals.into_iter().filter(|(_, times)| *times > 1).map(|(pair, _)| pair).collect();
-        let mut slots = Vec::new();
-        for (a, b) in pairs {
-            let (Some(fa), Some(fb)) = (self.slot_cap_folds_in(a), self.slot_cap_folds_in(b)) else { continue };
-            slots.push((a, b));
-            for cap in [(a, fa), (b, fb)].into_iter().filter(|x| x.1).map(|x| x.0) {
-                let Some(mut e) = self.entities.shift_remove(&cap) else { continue };
-                if let Geometry::Arc { start, end, .. } = &mut e.geometry {
-                    std::mem::swap(start, end);
-                }
-                // Last: of curves on each other the first names a region's edge, and a circle the user drew on the open end
-                // has named the part's round end so far.
-                self.entities.insert(cap, e);
-            }
-        }
-        slots
+        equals.into_iter().filter(|(caps, times)| *times > 1 && caps.iter().all(|cap| self.slot_cap_out(*cap).is_some())).map(|(caps, _)| caps).collect()
     }
 
-    /// Whether the slot cap `cap` bulges into its chain; none for any other curve.
-    fn slot_cap_folds_in(&self, cap: EntityId) -> Option<bool> {
+    /// Turns a folded slot cap outwards.
+    fn turn_slot_cap(&mut self, cap: EntityId) {
+        let Some(mut e) = self.entities.shift_remove(&cap) else { return };
+        if let Geometry::Arc { start, end, .. } = &mut e.geometry {
+            std::mem::swap(start, end);
+        }
+        // Last: of curves on each other the first names a region's edge, and a circle the user drew on the open end
+        // has named the part's round end so far.
+        self.entities.insert(cap, e);
+    }
+
+    /// The way out of the chain at the end the slot cap `cap` is centred on; none for any other curve.
+    fn slot_cap_out(&self, cap: EntityId) -> Option<DVec2> {
         let Geometry::Arc { center, start, end } = self.entity(cap)?.geometry else { return None };
         // (The chain's first curve is only its offsets' master.)
         let source_at = |p: EntityId| {
@@ -982,12 +1062,22 @@ impl Sketch {
         let (first, last) = self.endpoints(source)?;
         let curve = self.curve(source)?;
         let (lo, hi) = curve.domain();
-        let out = match center {
+        match center {
             c if c == last => curve.tangent(hi),
             c if c == first => -curve.tangent(lo),
             _ => return None,
         }
-        .try_normalize()?;
+        .try_normalize()
+    }
+
+    /// Whether the slot cap `cap` bulges into its chain; none for any other curve, or a cap that is no half circle.
+    fn slot_cap_folds_in(&self, cap: EntityId) -> Option<bool> {
+        self.cap_bulges_against(cap, self.slot_cap_out(cap)?)
+    }
+
+    /// Whether the half circle `cap` bulges away from `out`; none for a cap that is no half circle.
+    fn cap_bulges_against(&self, cap: EntityId, out: DVec2) -> Option<bool> {
+        let Geometry::Arc { center, start, end } = self.entity(cap)?.geometry else { return None };
         let c = self.point(center)?;
         let (s, e) = (self.point(start)? - c, self.point(end)? - c);
         // A half circle, bulging along the chain's end one way or the other (askew by 24° once that app had moved

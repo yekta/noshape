@@ -462,6 +462,9 @@ fn a_chain_with_a_spline_gets_both_caps_outside() {
 /// the inner half circle.
 fn saved_folded() -> (Sketch, [EntityId; 2]) {
     let (mut sk, ids) = draw(&two_arcs(true, true), true);
+    for id in &ids {
+        sk.set_construction(*id, true).unwrap();
+    }
     let (upper, lower) = (ids[0], ids[1]);
     let sides: Vec<[EntityId; 2]> = [0.4, -0.4]
         .iter()
@@ -567,4 +570,82 @@ fn a_cap_of_the_users_own_is_left_alone() {
     }
     assert!((tip(&reopened(&own), end_cap) - tip(&sk, end_cap)).length() < 1e-12);
     assert!((tip(&reopened(&own), start_cap) - tip(&sk, start_cap)).length() < 1e-12);
+}
+
+/// The outer side of the saved slot as that app left it once the path had another radius: `way` (mm) off the path on the
+/// same circle all along, its ends still 0.4 mm from the path's.
+fn outer_side_left_at(sk: &mut Sketch, way: f64, turn: f64) {
+    let arcs: Vec<EntityId> = sk.entities().filter(|e| matches!(e.geometry, Geometry::Arc { .. })).map(|e| e.id).collect();
+    let centre = |sk: &Sketch, id: EntityId| sk.point(sk.entity(id).unwrap().center().unwrap()).unwrap();
+    let radius = |sk: &Sketch, id: EntityId| (sk.point(sk.endpoints(id).unwrap().0).unwrap() - centre(sk, id)).length();
+    let mut moved = 0;
+    for source in &arcs[..2] {
+        let (c, r) = (centre(sk, *source), radius(sk, *source));
+        let to = r + way * MM;
+        let side = *arcs[2..].iter().find(|a| centre(sk, **a).distance(c) < 1e-9 && (radius(sk, **a) - r - 0.4 * MM).abs() < 1e-9).unwrap();
+        let round = ((r * r + to * to - (0.4 * MM).powi(2)) / (2.0 * r * to)).acos() * turn;
+        let ends = |sk: &Sketch, id: EntityId| <[EntityId; 2]>::from(sk.endpoints(id).unwrap());
+        for (p, q) in ends(sk, *source).into_iter().zip(ends(sk, side)) {
+            let dir = (sk.point(p).unwrap() - c).normalize();
+            sk.set_point(q, c + DVec2::from_angle(round).rotate(dir) * to).unwrap();
+            moved += 1;
+        }
+    }
+    assert_eq!(moved, 4);
+}
+
+/// SLOT-SAVED-ASKEW-BY-A-NEW-RADIUS: v0.4.120's path R 30 typed to 25 left the outer side 0.362 mm off instead of 0.4, typed
+/// to 40 0.262 mm off inwards, beside the inner side. Both open as their width all along, and take new ones.
+#[test]
+fn a_saved_slot_left_askew_by_a_new_radius_is_put_right() {
+    for (way, turn) in [(0.36216, 1.0), (0.36216, -1.0), (-0.262396, 1.0), (-0.262396, -1.0)] {
+        let (mut sk, _) = saved_folded();
+        outer_side_left_at(&mut sk, way, turn);
+        let what = format!("{way} mm off, turned {turn}");
+        let arcs = |s: &Sketch| s.entities().filter(|e| matches!(e.geometry, Geometry::Arc { .. })).map(|e| e.id).collect::<Vec<_>>();
+        let path = arcs(&sk)[..2].to_vec();
+        let mut open = reopened(&sk);
+        let slot: Vec<EntityId> = arcs(&open).into_iter().filter(|a| !path.contains(a)).collect();
+        check(&open, &path, &slot, 0.8 * MM, 0.0, &what);
+        let width = open.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+        for w in [3.0, 0.8, 4.0] {
+            open.set_dimension_value(width, w * MM).unwrap();
+            assert!(open.solve_with(&open.dimension_edit_options(width)).is_solved(), "{what} at {w}");
+            check(&open, &path, &slot, w * MM, 0.0, &format!("{what} at {w}"));
+            let moved = points(&open, &path).iter().zip(points(&sk, &path)).map(|(a, b)| a.distance(b)).fold(0.0, f64::max);
+            assert!(moved < 1e-7, "{what} at {w}: the path moved by {} mm", moved / MM);
+        }
+    }
+}
+
+/// Several such slots in one sketch, put right one after the other: each one's free path stays where it was saved (one
+/// solve for the whole sketch moved it up to 0.14 mm while another slot was still askew).
+#[test]
+fn saved_slots_left_askew_beside_each_other_keep_their_paths() {
+    let (mut sk, _) = saved_folded();
+    outer_side_left_at(&mut sk, 0.36216, 1.0);
+    let (mut other, _) = saved_folded();
+    outer_side_left_at(&mut other, -0.262396, 1.0);
+    sk.paste(&other, v(100.0, 0.0) * MM);
+    let open = reopened(&sk);
+    let arcs: Vec<EntityId> = open.entities().filter(|e| matches!(e.geometry, Geometry::Arc { .. })).map(|e| e.id).collect();
+    assert_eq!(arcs.len(), 16);
+    let near = |right: bool| arcs.iter().copied().filter(|a| (centre_of(&sk, *a).x > 50.0 * MM) == right).collect::<Vec<_>>();
+    for right in [false, true] {
+        let all = near(right);
+        let moved = points(&open, &all[..2]).iter().zip(points(&sk, &all[..2])).map(|(a, b)| a.distance(b)).fold(0.0, f64::max);
+        assert!(moved < 1e-9, "right {right}: the path moved by {} mm", moved / MM);
+        for (at, out) in path(&open, &all[..2]).1 {
+            let cap = all[2..].iter().copied().find(|c| centre_of(&open, *c).distance(at) < 1e-8).unwrap();
+            assert!((tip(&open, cap) - (at + out * 0.4 * MM)).length() < 1e-7, "right {right}: a cap's tip at {}", tip(&open, cap) / MM);
+        }
+        let radii: Vec<f64> = all.iter().map(|a| (open.point(open.endpoints(*a).unwrap().0).unwrap() - centre_of(&open, *a)).length() / MM).collect();
+        for want in [29.6, 30.4, 32.1, 32.9] {
+            assert!(radii.iter().any(|r| (r - want).abs() < 1e-6), "right {right}: no side of R {want} in {radii:?}");
+        }
+    }
+}
+
+fn centre_of(sk: &Sketch, arc: EntityId) -> DVec2 {
+    sk.point(sk.entity(arc).unwrap().center().unwrap()).unwrap()
 }
