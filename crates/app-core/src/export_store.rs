@@ -145,9 +145,9 @@ pub fn say_exported(doc: &Entity<DocModel>, file: &str, done: Result<Written, St
     });
 }
 
-/// A reason as a sentence, without the system's error number ("No such file or directory (os error 2)").
+/// A reason as a sentence, without the system's error number ("i/o error: No such file or directory (os error 2)").
 fn reason(why: &str) -> String {
-    let why = why.split(" (os error ").next().unwrap_or(why).trim_end();
+    let why = why.split(" (os error ").next().unwrap_or(why).trim_start_matches("i/o error: ").trim_end();
     if why.ends_with(['.', '!', '?', '。']) { why.to_string() } else { format!("{why}.") }
 }
 
