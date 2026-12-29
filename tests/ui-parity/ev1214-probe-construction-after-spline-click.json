@@ -1,7 +1,7 @@
 {
  "name": "ev1214-probe-construction-after-spline-click",
  "start": "empty",
- "about": "skasm probe (jj) part 1 (lead 12-14): session-sketch-2's steps 0-94, then with no tool: click the spline at (37.5,-25) (seed s96) and read the toolbar buttons' classes (is Construction lit?) and the selection models; Escape, read again; click the hexagon's right line at (-19.83,-22), read; Escape x2. Live: with no tool, clicking the spline at (37.5,-25) selects it and lights the Construction toolbar button (class is-active; this is what the recorder's sketch.tool 'Construction' reads); clicking the hexagon's right line at (-19.83,-22) selects it (id KFAD) and leaves Construction unlit. Note: the sel.js reads (s100, s105, s114) clear the selection as a side effect, so the Escape steps after them show nothing.",
+ "about": "skasm probe (jj) part 1 (lead 12-14): session-sketch-2's steps 0-94, then with no tool: click the spline at (37.5,-25) (seed s96) and read the toolbar buttons' classes (is Construction lit?) and the selection models; Escape, read again; click the hexagon's right line at (-19.83,-22), read; Escape x2. Step 101 counts for nothing: the script itself clears live's selection there, so live has 0 selected and the app 1 (qa 12-29, the same in v0.4.122). Live: with no tool, clicking the spline at (37.5,-25) selects it and lights the Construction toolbar button (class is-active; this is what the recorder's sketch.tool 'Construction' reads); clicking the hexagon's right line at (-19.83,-22) selects it (id KFAD) and leaves Construction unlit. Note: the sel.js reads (s100, s105, s114) clear the selection as a side effect, so the Escape steps after them show nothing.",
  "steps": [
   {
    "do": "click",
