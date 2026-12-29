@@ -1236,6 +1236,8 @@ pub fn run_op_with<T>(i: &mut Interp, cx: &FsContext, id: &[Arc<str>], failure: 
                     None => (failure.to_string(), e.message.clone(), Vec::new()),
                 },
             };
+            // A studio pinned to an older library: a code that library doesn't have yet is the operation's own.
+            let (code, msg) = if library_has_error(i, &code) { (code, msg) } else { (failure.to_string(), error_text(failure)) };
             // With its faulty fields: std maps them onto its own parameters
             // (processSubfeatureStatus' featureParameterMap: hole.fs opHole
             // `targets` → Merge scope, as live).
@@ -1325,6 +1327,13 @@ pub fn std_enum(module: &str, enum_name: &str, member: &str) -> Option<Value> {
     }
     let info = noshape_featurescript::value::type_info(tag);
     info.ordinal(member).map(|o| Value::Enum(tag, o))
+}
+
+/// Whether the calling module's own library release has this `ErrorStringEnum` member.
+fn library_has_error(i: &Interp, member: &str) -> bool {
+    let Some(version) = i.module_version().map(noshape_featurescript::std_version_for).filter(|v| *v != noshape_featurescript::STD_VERSION) else { return true };
+    let tag = noshape_featurescript::compile::std_module_at(version, "errorstringenum.gen.fs").ok().and_then(|m| m.type_tag("ErrorStringEnum"));
+    tag.is_none_or(|t| noshape_featurescript::value::type_info(t).ordinal(member).is_some())
 }
 
 /// Name of an enum value (or plain string) argument.
