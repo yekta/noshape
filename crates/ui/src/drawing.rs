@@ -9,6 +9,13 @@ pub fn drawing_card<E: Styled>(card: E) -> E {
     if floating() { card.rounded(px(t().form.radius)) } else { card }
 }
 
+/// A [`drawing_card`] whose rows run to `space.xs` from its edges, as round as they are and that room.
+pub fn drawing_list_card<E: Styled>(card: E) -> E {
+    let card = drawing_card(card);
+    let t = t();
+    if floating() { card.rounded(px(t.size.md.radius + t.space.xs)) } else { card }
+}
+
 /// Its header: the name, then ✓ and ✕.
 pub fn drawing_header() -> Div {
     if floating() {

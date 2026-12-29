@@ -4590,6 +4590,8 @@ impl PartStudioView {
         // Nothing found: the list is one row and the dialog 83 px tall (live feel/chrome.json "select_other").
         let empty = so.hits.is_empty();
         let (rows_h, height) = if empty { (f32::from(noshape_ui::md(24.)), SELECT_OTHER_EMPTY_H) } else { (noshape_ui::padded_side(90., 96.), SELECT_OTHER_SIZE.1) };
+        // The new look's rows and lines are higher.
+        let height = if noshape_ui::floating() { rows_h + SELECT_OTHER_AROUND } else { height };
         let left = (so.at.x as f32 + SELECT_OTHER_OFFSET.0).min(size.x as f32 - f32::from(noshape_ui::card_gap(0.)) - SELECT_OTHER_SIZE.0).max(0.);
         let wanted = so.at.y as f32 + SELECT_OTHER_OFFSET.1;
         let top = wanted.min(size.y as f32 - height).max(0.);

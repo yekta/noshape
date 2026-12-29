@@ -1454,7 +1454,7 @@ impl DrawingEditor {
             .max_h(noshape_ui::text_line(582.))
             .flex_none()
             .bg(pal.dialog_bg)
-            .map(noshape_ui::drawing_card)
+            .map(noshape_ui::drawing_list_card)
             .text_color(pal.text)
             // Live ct-2-add / iv-2: a 30 px title row and 30 px tabs.
             .child(

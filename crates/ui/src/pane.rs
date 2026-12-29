@@ -365,6 +365,17 @@ pub fn pane_group<E: Styled>(group: E, active: bool) -> E {
     if floating() { pane_picks(group, active).px(px(0.)).py(px(0.)) } else { group }
 }
 
+/// A [`pane_group`] around `rows` made of [`pane_line`]s from side to side: as round as they are and the room around them.
+pub fn pane_rows(group: Div, active: bool, rows: impl Styled + IntoElement) -> Div {
+    if !floating() {
+        return group.child(rows);
+    }
+    let t = t();
+    // The rows' own room starts at the box's edge, its line included.
+    let rows = rows.mx(px(-t.size.border));
+    crate::form::round_list(pane_group(group, active)).child(rows)
+}
+
 /// A field of a dialog's line that holds at most one [`pane_pick`], in the look of a [`line_box`](crate::line_box) in Classic.
 pub fn pick_line<E: Styled>(field: E) -> E {
     if floating() { pane_picks(field, false).h(px(t().size.control)).text_size(px(t().font.size.body)) } else { crate::line_box(field) }

@@ -42,6 +42,7 @@ pub struct Ruler {
     small: BTreeSet<String>,
     cut: BTreeSet<String>,
     /// How high the document's tabs are that lie over the foot of the window.
+    smallest: Size<Pixels>,
     tabs: f32,
     /// Cards the tabs lie over in the smallest window, and lists that show less than two rows there.
     under: BTreeSet<String>,
@@ -144,6 +145,16 @@ fn scrolled(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<(Bounds<Pix
     boxes.filter(|(seen, most)| *most > px(0.5) && seen.size.width > px(16.) && seen.size.height > px(16.)).collect()
 }
 
+/// The cards that cast a shadow: dialogs, panels and menus.
+fn dialogs(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<Bounds<Pixels>> {
+    let (scale, shadows) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_shadows())).unwrap();
+    shadows.iter().filter(|s| s.inset == 0).map(|s| s.element_bounds.map(|v| px(v.0 / scale))).collect()
+}
+
+fn holds(outer: &Bounds<Pixels>, inner: &Bounds<Pixels>) -> bool {
+    outer.left() <= inner.left() && outer.top() <= inner.top() && outer.right() >= inner.right() && outer.bottom() >= inner.bottom()
+}
+
 fn most_hidden(boxes: &[(Bounds<Pixels>, Pixels)]) -> Pixels {
     boxes.iter().fold(px(0.), |most, (_, hidden)| most.max(*hidden))
 }
@@ -159,21 +170,15 @@ fn as_drawn(text: &str) -> f32 {
 /// A tick or a sign with the main button's fill is narrower.
 const MAIN_WIDTH: f32 = 40.;
 
+/// Alike to less than one of a channel's 255 steps.
 fn same_colour(a: Hsla, b: Hsla) -> bool {
     let (a, b) = (gpui::Rgba::from(a), gpui::Rgba::from(b));
-    [a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a].iter().all(|d| d.abs() < 0.004)
-}
-
-/// Whether a panel fills the smallest window's side down to its foot: the app gives a view only the room above the tabs,
-/// a crate's test the whole window.
-fn docked([left, _, right, bottom]: [f32; 4]) -> bool {
-    let [width, height] = [f32::from(SMALLEST.width), f32::from(SMALLEST.height)];
-    (left.abs() <= 0.5 || (right - width).abs() <= 0.5) && (bottom - height).abs() <= 0.5
+    [a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a].iter().all(|d| d.abs() < 0.002)
 }
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -784,7 +789,7 @@ impl Ruler {
         };
         quads.iter_mut().for_each(as_a_group);
         let hidden = scrolled(cx, window);
-        self.measure_main_buttons(&quads, scale, &names, &hidden, what);
+        self.measure_main_buttons(&quads, scale, &names, &hidden, &dialogs(cx, window), what);
         self.measure_names(&quads, scale, &names, &hidden, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
@@ -897,9 +902,15 @@ impl Ruler {
         redraw(cx, window);
     }
 
-    /// For a window with the document's tabs at its foot, `height` high, drawn there or not.
+    /// For a window with the document's tabs at its foot, `height` high.
     pub fn over_tabs(mut self, height: Pixels) -> Self {
         self.tabs = height.into();
+        self
+    }
+
+    /// For a view alone in its window: the app gives it only the room above the document's tabs, `height` high.
+    pub fn above_tabs(mut self, height: Pixels) -> Self {
+        self.smallest.height = SMALLEST.height - height;
         self
     }
 
@@ -910,8 +921,8 @@ impl Ruler {
     }
 
     /// Notes a dialog's main button that lies in what scrolls: one with the main button's fill, or a plain one whose area
-    /// is named `main-button …`.
-    fn measure_main_buttons(&mut self, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)], boxes: &[(Bounds<Pixels>, Pixels)], what: &str) {
+    /// is named `main-button …`. (`dialogs` are the cards with a shadow: a page's sections scroll with their buttons.)
+    fn measure_main_buttons(&mut self, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)], boxes: &[(Bounds<Pixels>, Pixels)], dialogs: &[Bounds<Pixels>], what: &str) {
         let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
         let tall = self.steps[1].0 - self.gap..=self.steps[3].0 + self.gap;
         let filled = quads.iter().filter(|q| {
@@ -926,7 +937,7 @@ impl Ruler {
                 let ([left, top, right, bottom], [l, t, r, b]) = (sides(seen), cut);
                 *hidden > px(0.5) && seen.contains(&place.center()) && l >= left - 0.6 && r <= right + 0.6 && t >= top - 0.6 && b <= bottom + 0.6
             };
-            let Some((seen, hidden)) = boxes.iter().find(scrolls) else { continue };
+            let Some((seen, hidden)) = boxes.iter().filter(|(seen, _)| dialogs.iter().any(|d| holds(d, seen))).find(scrolls) else { continue };
             let line = format!(": {name}, {:.0} by {:.0}, in what scrolls at {:.0},{:.0} ({:.0} px out of sight)", f32::from(place.size.width), f32::from(place.size.height), f32::from(seen.left()), f32::from(seen.top()), f32::from(*hidden));
             if !self.away.iter().any(|l| l.ends_with(&line)) {
                 self.away.insert(format!("{what}{line}"));
@@ -938,7 +949,9 @@ impl Ruler {
     fn measure_low(&mut self, boxes: &[(Bounds<Pixels>, Pixels)], what: &str) {
         let two = px(2. * self.steps[1].0);
         for (k, (seen, hidden)) in boxes.iter().enumerate() {
-            let held = boxes.iter().enumerate().any(|(j, (b, _))| j != k && b.size.height > seen.size.height && b.top() <= seen.top() && b.bottom() >= seen.bottom() && b.left() <= seen.left() && b.right() >= seen.right());
+            // One that starts below the window shows there once the page around it is scrolled.
+            let below = |b: &Bounds<Pixels>| seen.top() >= self.smallest.height && b.bottom() <= self.smallest.height && b.left() <= seen.left() && b.right() >= seen.right();
+            let held = boxes.iter().enumerate().any(|(j, (b, hidden))| j != k && b.size.height > seen.size.height && (holds(b, seen) || *hidden > px(0.5) && below(b)));
             if *hidden > px(0.5) && seen.size.width > px(16.) && seen.size.height < two && !held {
                 self.low.insert(format!("{what}: {:.0} px of a list at {:.0},{:.0}, {:.0} px out of sight", f32::from(seen.size.height), f32::from(seen.left()), f32::from(seen.top()), f32::from(*hidden)));
             }
@@ -947,7 +960,7 @@ impl Ruler {
 
     /// Whether the tabs lie over the foot of the card at `place`, a menu or a dialog over the whole window aside.
     fn under_tabs(&self, [left, top, right, bottom]: [f32; 4], order: u32, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)]) -> bool {
-        let [width, height] = [f32::from(SMALLEST.width), f32::from(SMALLEST.height)];
+        let [width, height] = [f32::from(self.smallest.width), f32::from(self.smallest.height)];
         let line = height - self.tabs;
         if self.tabs == 0. || top >= line || bottom <= line + 0.5 {
             return false;
@@ -972,19 +985,19 @@ impl Ruler {
                 cx.run_until_parked();
             }
         };
-        resize(cx, SMALLEST);
+        resize(cx, self.smallest);
         let (scale, shadows) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_shadows())).unwrap();
         let names = VisualTestContext::from_window(window, cx).named_areas();
         let boxes: Vec<_> = cx.update_window(window, |_, w, _| w.scrolled_boxes()).unwrap().into_iter().map(|(seen, most)| (seen, most.y)).collect();
         self.measure_low(&boxes, what);
         let quads = cx.update_window(window, |_, w, _| w.painted_quads()).unwrap();
         let edges = |b: &Bounds<gpui::ScaledPixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| v.0 / scale);
-        let (width, height) = (f32::from(SMALLEST.width), f32::from(SMALLEST.height));
+        let (width, height) = (f32::from(self.smallest.width), f32::from(self.smallest.height));
         for s in shadows.iter().filter(|s| s.inset == 0) {
             let ([left, top, right, bottom], seen) = (edges(&s.element_bounds), edges(&s.content_mask.bounds));
             // One that is scrolled is cut by what scrolls it, before the window's edge.
             let window_cuts = [seen[0] <= 0.5 && left < -0.5, seen[1] <= 0.5 && top < -0.5, seen[2] >= width - 0.5 && right > width + 0.5, seen[3] >= height - 0.5 && bottom > height + 0.5];
-            let under = !docked([left, top, right, bottom]) && self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names);
+            let under = self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names);
             if !under && !window_cuts.contains(&true) {
                 continue;
             }
@@ -1008,7 +1021,7 @@ impl Ruler {
         let look = |ruler: &mut Self, cx: &mut TestAppContext| {
             let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
             let (names, boxes) = (VisualTestContext::from_window(window, cx).named_areas(), scrolled(cx, window));
-            ruler.measure_main_buttons(&quads, scale, &names, &boxes, what);
+            ruler.measure_main_buttons(&quads, scale, &names, &boxes, &dialogs(cx, window), what);
         };
         look(self, cx);
         for (seen, most) in scrolled(cx, window) {

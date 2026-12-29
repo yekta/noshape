@@ -243,9 +243,26 @@ pub fn split_box<E: Styled>(button: E) -> E {
 /// A split tool: pointing at either half shows that they belong together, the arrow a little darker. In the new look they
 /// stay so while the arrow's menu is open.
 pub fn tool_group(name: impl Into<SharedString>, tool: impl IntoElement, caret: impl IntoElement) -> Div {
+    split_halves(name.into(), tool, caret, px(t().tool.radius))
+}
+
+/// A tool in a dialog's row, as round as the fields under it.
+pub fn form_tool(tool: Button) -> Button {
+    if crate::floating() { tool.rounded(px(t().radius.control)) } else { tool }
+}
+
+/// A [`tool_group`] of [`form_tool`]s; `on`: the tool is in use.
+pub fn form_tool_group(name: impl Into<SharedString>, tool: Button, caret: Button, on: bool) -> Div {
+    if !crate::floating() {
+        return tool_group(name, tool, caret);
+    }
+    let radius = px(t().radius.control);
+    let tool = if on { tool.rounded(radius) } else { tool.rounded(px(0.)).rounded_l(radius) };
+    split_halves(name.into(), tool, caret.rounded(px(0.)).rounded_r(radius), radius)
+}
+
+fn split_halves(name: SharedString, tool: impl IntoElement, caret: impl IntoElement, radius: Pixels) -> Div {
     let t = t();
-    let name: SharedString = name.into();
-    let radius = px(t.tool.radius);
     let (hover, arrow) = (paint(t.state.hover), paint(t.tool.arrow));
     let place = Whole::default();
     let held = |first, color| crate::floating().then(|| held(first, color, radius, &place));

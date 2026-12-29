@@ -6763,7 +6763,13 @@ impl AssemblyView {
                     // itself carries .58, so .86 here.
                     .child(Button::new(id).debug_selector(move || id.into()).ghost().child(crate::ui::glyph("close", 21., noshape_ui::role::text_primary())).map(|b| crate::ui_script::mark(b, || "button:close".into())).opacity(noshape_ui::whole(0.86)).p_0().rounded(noshape_ui::corner(0.)).map(|b| noshape_ui::header_end(noshape_ui::icon_square(b, 28., 28.))).on_click(close)),
             )
-            .child(body)
+            .map(|d| {
+                if !noshape_ui::floating() {
+                    return d.child(body);
+                }
+                // In a low window its settings scroll.
+                d.min_h_0().child(div().id("panel-settings").min_h_0().overflow_y_scroll().child(body))
+            })
     }
 
     /// Onshape's floating mate toolbar after both connectors are picked:

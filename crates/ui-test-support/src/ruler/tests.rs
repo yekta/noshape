@@ -129,12 +129,9 @@ fn a_card_that_ends_under_the_tabs_is_a_fault_unless_it_is_a_menu_or_dims_the_wi
 }
 
 #[test]
-fn only_a_panel_at_the_windows_side_and_foot_is_docked() {
-    assert!(docked([0., 52., 248., 560.]));
-    assert!(docked([640., 52., 900., 560.]));
-    assert!(!docked([8., 60., 290., 560.]), "a dialog beside the edge");
-    assert!(!docked([0., 60., 290., 548.]), "ends above the window's foot");
-    assert!(!docked([0., 60., 290., 610.]), "runs out of the window");
+fn a_view_alone_gets_only_the_room_above_the_tabs() {
+    let ruler = ruler().above_tabs(px(56.));
+    assert_eq!(ruler.smallest, size(px(900.), px(504.)));
 }
 
 #[test]
@@ -149,6 +146,10 @@ fn a_list_with_less_than_two_rows_is_a_fault_unless_a_scrolled_box_cuts_it() {
     assert_eq!(low(&[([8., 100., 280., 56.], 90.)]), 0, "two rows");
     assert_eq!(low(&[([8., 100., 280., 20.], 0.)]), 0, "nothing out of sight");
     assert_eq!(low(&[([8., 380., 280., 20.], 90.), ([0., 60., 300., 340.], 200.)]), 0, "cut by the box it scrolls in");
+    let page = ([0., 60., 300., 400.], 900.);
+    assert_eq!(low(&[([8., 3620., 280., 0.], 90.), page]), 0, "far down a page that scrolls");
+    assert_eq!(low(&[([8., 3620., 280., 0.], 90.), (page.0, 0.)]), 1, "below the window with nothing to bring it up");
+    assert_eq!(low(&[([8., 468., 280., 0.], 90.), page]), 1, "squeezed out under another list");
 }
 
 #[test]
@@ -183,17 +184,27 @@ fn every_field_ends_where_a_switchs_row_does() {
 }
 
 #[test]
+fn colours_one_step_apart_are_not_the_same() {
+    let grey = |blue: u8| gpui::rgb(0x3b3b00 + u32::from(blue)).into();
+    assert!(same_colour(grey(0x3f), grey(0x3f)));
+    assert!(!same_colour(grey(0x3e), grey(0x3f)), "dark: a button under the pointer on a tint, and a main button that is off");
+}
+
+#[test]
 fn a_main_button_in_what_scrolls_is_a_fault() {
     let ink = gpui::hsla(0., 0., 0.09, 1.);
     let list = at([0., 60., 300., 340.]);
-    let away = |fill: Hsla, place: [f32; 4], seen: Bounds<Pixels>, names: &[(String, Bounds<Pixels>)], hidden: f32| {
+    let on = |dialogs: &[Bounds<Pixels>], fill: Hsla, place: [f32; 4], seen: Bounds<Pixels>, names: &[(String, Bounds<Pixels>)], hidden: f32| {
         let mut ruler = ruler().main_buttons(vec![ink]);
         let mut button = shape(1, place, 6.);
         (button.background, button.content_mask.bounds) = (fill.into(), seen.map(|v| ScaledPixels(f32::from(v))));
-        ruler.measure_main_buttons(&[card(), button], 1., names, &[(list, px(hidden))], "test");
+        ruler.measure_main_buttons(&[card(), button], 1., names, &[(list, px(hidden))], dialogs, "test");
         ruler.away.len()
     };
     let (place, card) = ([100., 340., 90., 32.], at([0., 0., 300., 400.]));
+    let away = |fill: Hsla, place: [f32; 4], seen: Bounds<Pixels>, names: &[(String, Bounds<Pixels>)], hidden: f32| on(&[card], fill, place, seen, names, hidden);
+    assert_eq!(on(&[], ink, place, list, &[], 80.), 0, "a page's section");
+    assert_eq!(on(&[at([20., 80., 200., 60.])], ink, place, list, &[], 80.), 0, "a page with a menu over it");
     assert_eq!(away(ink, place, list, &[], 80.), 1, "in the scrolled part");
     assert_eq!(away(ink, place, list, &[], 0.), 0, "nothing out of sight");
     assert_eq!(away(ink, place, card, &[], 80.), 0, "over the scrolled part, not in it");

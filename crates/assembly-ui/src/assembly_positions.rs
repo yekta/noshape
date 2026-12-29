@@ -839,9 +839,8 @@ impl AssemblyView {
                             .border_1()
                             .border_color(noshape_ui::role::accent_fill())
                             .bg(noshape_ui::role::accent_soft())
-                            .map(|d| noshape_ui::pane_group(d, true))
                             .child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Mates to drive positions"))
-                            .child(list),
+                            .map(|d| noshape_ui::pane_rows(d, true, list)),
                     ),
                 )
                 .child(noshape_ui::help_foot(4., true).child(crate::ui::help_mark("Named positions", noshape_ui::role::icon_help_strong())))

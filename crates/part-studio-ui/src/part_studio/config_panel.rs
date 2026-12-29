@@ -3829,8 +3829,10 @@ fn cfg_box_title_h() -> f32 {
     noshape_ui::setting_row(6. + 30.)
 }
 
+/// The new looks give it a second input's row, so that what scrolls there can be read.
 fn cfg_box_one_input_h() -> f32 {
-    cfg_box_title_h() + noshape_ui::setting_row(26.) + noshape_ui::row_gap(18.) + 1.
+    let inputs = if noshape_ui::floating() { 2. } else { 1. };
+    cfg_box_title_h() + inputs * noshape_ui::setting_row(26.) + noshape_ui::row_gap(18.) + 1.
 }
 
 /// Dragging the splitter under the feature list's Configurations block.

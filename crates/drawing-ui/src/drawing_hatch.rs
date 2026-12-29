@@ -382,18 +382,19 @@ impl DrawingEditor {
         };
         let group = |id: &'static str, main: (SkTool, &'static str, &'static str), items: Vec<MenuEntry>, on: bool, cx: &mut Context<Self>| {
             let ed = ed.clone();
-            crate::ui::tool_group(
+            crate::ui::form_tool_group(
                 id,
                 crate::ui_script::mark(crate::ui::split_tool_button(SharedString::from(format!("{id}-main")), main.2, on, cx), move || format!("button:{}", main.1)).tooltip(main.1).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hatch_profile_tool(main.0, cx))),
                 crate::ui::tool_caret(SharedString::from(format!("{id}-more")), cx).tooltip(main.1).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)),
+                on,
             )
             .into_any_element()
         };
         let tool = |id: &'static str, t: SkTool, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
-            crate::ui_script::mark(crate::ui::tool_button(id, icon, cur == Some(t), cx), move || format!("button:{tip}")).tooltip(tip).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hatch_profile_tool(t, cx))).into_any_element()
+            crate::ui_script::mark(crate::ui::form_tool(crate::ui::tool_button(id, icon, cur == Some(t), cx)), move || format!("button:{tip}")).tooltip(tip).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hatch_profile_tool(t, cx))).into_any_element()
         };
         let tools = h_flex()
-            .pl(noshape_ui::spaced(4.))
+            .pl(px(noshape_ui::padded_side(4., 9.)))
             .pb(noshape_ui::spaced(3.))
             .gap(noshape_ui::between(2.))
             .child(group("hd-circle", (SkTool::Circle, "Center point circle", "circle"), menu(&[(SkTool::Circle, "Center point circle (c)", "circle"), (SkTool::Circle3, "3 point circle", "three-point-circle")]), matches!(cur, Some(SkTool::Circle | SkTool::Circle3)), cx))
@@ -575,7 +576,7 @@ impl DrawingEditor {
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .map(noshape_ui::input_box)
                 .child(div().flex_1().child(Input::new(input).text_size(noshape_ui::typed_size(13.33)).text_color(noshape_ui::role::text_primary()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))))
-                .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).on_click(move |_, window, cx| {
+                .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).when(noshape_ui::floating(), |b| b.rounded(px(noshape_ui::t().size.xs.radius))).on_click(move |_, window, cx| {
                     if was_open.take() {
                         return;
                     }
@@ -615,15 +616,17 @@ impl DrawingEditor {
                 })
             })
         };
-        let color = noshape_ui::setting_row_of(h_flex(), 34.)
-            .pl(noshape_ui::inset(5.))
-            .gap(noshape_ui::between(8.))
-            .child(div().flex_none().pl(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
-            .child(swatch)
-            .child(crate::ui::toggle_room(div()).child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
-                let v = *v;
-                this.set_hatch(|d| d.drawing_color = v, cx)
-            }))));
+        let from_drawing = crate::ui::toggle_room(div()).child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
+            let v = *v;
+            this.set_hatch(|d| d.drawing_color = v, cx)
+        })));
+        // The new look's switch has a line of its own, as every named switch.
+        let color = if noshape_ui::floating() {
+            v_flex().pb(px(noshape_ui::row_gap(0.))).child(row("Color", swatch.into_any_element())).child(noshape_ui::setting_row_of(h_flex(), 34.).child(from_drawing))
+        } else {
+            let name = div().flex_none().w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color");
+            noshape_ui::setting_row_of(h_flex(), 34.).pl(noshape_ui::inset(5.)).gap(noshape_ui::between(8.)).child(name).child(swatch).child(from_drawing)
+        };
         // The preview box (live: 150 × 100 canvas, the pattern in a framed box).
         let preview = {
             let floating = noshape_ui::floating();

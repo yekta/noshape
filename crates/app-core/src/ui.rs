@@ -296,7 +296,7 @@ pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElemen
     noshape_ui::split_tool_button(id, content, tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
-pub use noshape_ui::{toggle_room, tool_group};
+pub use noshape_ui::{form_tool, form_tool_group, toggle_room, tool_group};
 pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
     noshape_ui::sketch_split_tool_button(id, assets::icon(icon, bar_icon(), cx), tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }

@@ -1477,8 +1477,13 @@ pub fn list_box(list: Div, own: f32, error: bool) -> Div {
         return list.p(spaced(own));
     }
     let t = t();
-    let room = t.space.xs;
-    list.p(px(room - t.size.border)).rounded(px(t.radius.control + room)).debug_selector(|| {
+    round_list(list.p(px(t.space.xs - t.size.border)))
+}
+
+/// The corner of a box whose items stand `space.xs` from its edge, and its name for the size tests.
+pub(crate) fn round_list(list: Div) -> Div {
+    let t = t();
+    list.rounded(px(t.radius.control + t.space.xs)).debug_selector(|| {
         static BOXES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         format!("list-box-{}", BOXES.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
     })

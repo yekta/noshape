@@ -465,7 +465,7 @@ impl AssemblyView {
             h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
         };
         // The new look's buttons stay in sight under what scrolls.
-        let foot = |buttons: Div| noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.) / 2.))).into_any_element();
+        let foot = |buttons: Div| noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.)))).into_any_element();
         // The new look's rows have their own room, its lines half a gap to both sides.
         let room = |own: f32| if newer { px(0.) } else { noshape_ui::spaced(own) };
         let beside = px(noshape_ui::side_room(0.));
@@ -617,7 +617,7 @@ impl AssemblyView {
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).child("Property changes apply company/user wide."));
+                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::note_box).child("Property changes apply company/user wide."));
             if newer { under = Some(foot(buttons)) } else { body = body.child(buttons) }
             body = body.child(rule());
         } else {

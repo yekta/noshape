@@ -1367,7 +1367,7 @@ impl SelectItemPanel {
             inputs.push(ConfigInput { id: frame_library::ROUNDED.into(), name: frame_library::ROUNDED.into(), kind: ConfigInputKind::Checkbox { default: false }, visible_when: None, excluded: false });
         }
         let cfg = Configuration { inputs, configured: Vec::new() };
-        col = col.child(div().mx(noshape_ui::spaced(6.)).my(noshape_ui::spaced(4.)).h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_subtle()))).child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
+        col = col.child(div().mx(noshape_ui::spaced(6.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::line_room(4.)).h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_subtle()))).child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
         let (changed, editing) = self.preview_changed(&key, &cfg);
         // The preview is of the values Select would take (Generate preview updates it, live D134).
         let shown = if changed { self.lib_generated.get(&key).cloned().unwrap_or_else(|| cfg.defaults()) } else { editing.clone() };
@@ -2014,7 +2014,7 @@ impl SelectItemPanel {
             noshape_ui::taken_chip(div().h(noshape_ui::md(29.)).px(noshape_ui::spaced(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_pane()).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n)))
         });
         col.child(
-            h_flex().gap(noshape_ui::between(8.)).pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(2.)).child(
+            h_flex().gap(noshape_ui::between(8.)).pt(noshape_ui::inset(2.)).pb(noshape_ui::spaced(2.)).child(
                 div()
                     .id(SharedString::from(format!("sel-cfg-generate-{key}")))
                     .ml(noshape_ui::inset(3.))

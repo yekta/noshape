@@ -4815,7 +4815,9 @@ fn in_the_new_look_hatch_fits_the_smallest_window(cx: &mut TestAppContext) {
     let (window, editor) = drawing(cx, "hatch-small-window");
     real_sheet(cx, window, &editor);
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
-    let smallest = noshape_ui_test_support::ruler::SMALLEST;
+    // The app's tabs take the window's foot.
+    let mut smallest = noshape_ui_test_support::ruler::SMALLEST;
+    smallest.height -= noshape_ui::tabs_height();
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(smallest);
     draw(cx, window);
     draw(cx, window);
@@ -4823,7 +4825,7 @@ fn in_the_new_look_hatch_fits_the_smallest_window(cx: &mut TestAppContext) {
     let (color, preview, settings) = (at("hd-color").size, at("hd-preview").size, at("hatch-settings"));
     assert_eq!(color.width, color.height, "the colour is a square");
     assert_eq!(preview, gpui_kit::size(noshape_ui::text_width(150.), noshape_ui::text_line(100.)), "the preview keeps its size");
-    assert!(settings.bottom() <= smallest.height - noshape_ui::form_end(), "{settings:?} ends above the tabs");
+    assert!(settings.bottom() <= smallest.height, "{settings:?} ends above the tabs");
     assert!(settings.size.height >= px(200.), "{settings:?} shows several settings at once");
 }
 
@@ -4899,7 +4901,7 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, editor) = drawing(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).above_tabs(noshape_ui::tabs_height());
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the window", draw);
     ruler.measure_tools_alone(cx, window, draw, |cx| {
@@ -4963,7 +4965,7 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "new-look-filled");
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).above_tabs(noshape_ui::tabs_height());
     draw(cx, window);
     real_sheet(cx, window, &editor);
     let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));

@@ -504,7 +504,7 @@ fn every_box_of_the_document_window_stands_on_the_scale(cx: &mut TestAppContext)
     let (w, ws, [part, _, _, active]) = workspace(cx, "on-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::tabs_height());
     ruler.measure(cx, w, "a Variable Studio");
     cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(part, window, cx))).unwrap();
     draw(cx, w);
@@ -535,6 +535,31 @@ fn every_box_of_the_document_window_stands_on_the_scale(cx: &mut TestAppContext)
     ruler.assert_on_scale();
 }
 
+/// In the smallest window a studio's graphics end where the tab bar begins, and a tall dialog fills them to their foot.
+#[gpui::test]
+fn a_tall_dialog_ends_where_the_tab_bar_begins(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_tall_dialog_ends_where_the_tab_bar_begins", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (w, ws, [part, ..]) = workspace(cx, "tall-dialog");
+    cx.update_window(w, |_, window, cx| {
+        ws.update(cx, |ws, cx| {
+            ws.activate(part, window, cx);
+            let view = ws.active_part_studio().expect("the Part Studio");
+            view.update(cx, |v, cx| v.start_feature("hole", window, cx));
+        })
+    })
+    .unwrap();
+    let smallest = noshape_ui_test_support::ruler::SMALLEST;
+    VisualTestContext::from_window(w, cx).simulate_resize(smallest);
+    for _ in 0..3 {
+        draw(cx, w);
+    }
+    let foot = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(w, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).bottom();
+    let tabs = smallest.height - noshape_ui::tabs_height();
+    assert_eq!((foot(cx, "viewport-area"), foot(cx, "feature-dialog")), (tabs, tabs));
+}
+
 /// So has every item of the Import dialog, for a file of each kind and for several.
 #[gpui::test]
 fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
@@ -542,7 +567,7 @@ fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
         return;
     }
     cx.update(gpui_kit::init);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::tabs_height());
     for files in [&["a.step"][..], &["a.stl"], &["a.igs"], &["a.step", "b.stl"]] {
         let w = dialog_window(cx);
         let paths = files.iter().map(std::path::PathBuf::from).collect();
@@ -566,7 +591,7 @@ fn every_box_of_move_to_document_stands_on_the_scale(cx: &mut TestAppContext) {
     cx.update_window(w, |_, window, cx| crate::doc_dialogs::move_to_document(doc, vec![a], window, cx)).unwrap();
     cx.run_until_parked();
     draw(cx, w);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::form_end());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).over_tabs(noshape_ui::tabs_height());
     ruler.measure(cx, w, "Move to document");
     ruler.measure_sources(cx, w, "Move to document", draw);
     ruler.assert_on_scale();

@@ -587,7 +587,7 @@ mod tests {
         let class = ann::DEFAULT_TOLERANCE_CLASS;
         let all = Some((ann::TOLERANCE_TYPES.to_vec(), ann::DEFAULT_TOLERANCES.to_vec()));
         assert_eq!(lists("", class), all);
-        assert_eq!(lists(" onshape DEFAULT ", class), all, "the library's name");
+        assert_eq!(lists(" noshape DEFAULT ", class), all, "the library's name");
         assert_eq!(lists("iso 2768-1", class), Some((vec![ann::ISO_2768_1], ann::DEFAULT_TOLERANCES.to_vec())), "a type's name");
         assert_eq!(lists("2768-M", class), Some((vec![ann::ISO_2768_1], vec!["ISO 2768-c", "ISO 2768-m"])), "a grade's, beside the applied one");
         assert_eq!(lists("precision", class), Some((ann::TOLERANCE_TYPES.to_vec(), vec![class])));
