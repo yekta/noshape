@@ -233,6 +233,9 @@ impl Ruler {
             let [w, h, r] = [q.bounds.size.width.0, q.bounds.size.height.0, q.corner_radii.top_left.0].map(|v| v / scale);
             (w - track_wide).abs() < 0.1 && (h - track_high).abs() < 0.1 && r >= h / 2.
         };
+        let tracks: Vec<_> = quads.iter().filter(filled).filter(track).map(place).collect();
+        // The lit row of a switch is no field, whatever name stands beside it in the dialog's other column.
+        let lit_row = |[l, t, r, b]: [f32; 4]| tracks.iter().any(|&[left, top, right, bottom]| l <= left && t <= top && r >= right && b >= bottom);
         for q in quads.iter().filter(filled).filter(track) {
             let [left, top, right, bottom] = place(q);
             let around = |c: &&Quad| {
@@ -254,16 +257,16 @@ impl Ruler {
                 (0. ..=24.).contains(&(start - from)) && end <= l && t < middle && middle < b
             });
             // One without a name of its own under a named one stands in the same column.
-            let columns: Vec<f32> = ends.clone().filter(|field| named(*field)).map(|field| field[0]).collect();
+            let columns: Vec<f32> = ends.clone().filter(|field| !lit_row(*field) && named(*field)).map(|field| field[0]).collect();
             let (mut beside, wide): (Vec<_>, Vec<_>) = ends.partition(|field| columns.iter().any(|left| (left - field[0]).abs() < 0.6));
             // Not the lit one of a wide field's choices.
             beside.retain(|&[l, t, r, b]| !wide.iter().any(|&[from, over, to, under]| from <= l && over <= t && to >= r && under >= b));
-            let nearest = |ends: Vec<[f32; 4]>, line: f32| ends.into_iter().map(|[_, _, r, _]| line - r).min_by(|a, b| a.abs().total_cmp(&b.abs())).filter(|off| (0.6..24.).contains(&off.abs()));
-            let Some(off) = nearest(wide, right + inside).or_else(|| nearest(beside, right)) else { continue };
+            let nearest = |ends: Vec<[f32; 4]>, line: f32| ends.into_iter().map(|field| (line - field[2], field)).min_by(|a, b| a.0.abs().total_cmp(&b.0.abs())).filter(|(off, _)| (0.6..24.).contains(&off.abs()));
+            let Some((off, [l, t, r, b])) = nearest(wide, right + inside).or_else(|| nearest(beside, right)) else { continue };
             let middle = point(px((left + right) / 2.), px((top + bottom) / 2.));
             let room = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
             let named = areas.iter().filter(|(_, b)| b.contains(&middle)).min_by(|a, b| room(&a.1).total_cmp(&room(&b.1))).map_or("nothing named", |(n, _)| n.as_str());
-            self.switches.insert(format!("{what}: in {named} at {top:.0}: {off:+.1}, {:.1} from the card", to - right));
+            self.switches.insert(format!("{what}: in {named} at {top:.0}: {off:+.1}, {:.1} from the card, by a box {:.0} by {:.0} at {l:.0},{t:.0}", to - right, r - l, b - t));
         }
     }
 
