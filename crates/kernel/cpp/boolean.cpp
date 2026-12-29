@@ -13087,7 +13087,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     // (The normal's side first.)
     const bool common = (k == 0) != back;
     if (!rust_boolean(common ? 2 : 1, {a, h}, srcs, own, parts[k], hs[k], 0.0, false))
-      return rust_decline(common ? "a split's common" : "a split's cut");
+      return rust_decline(((common ? "a split's common: " : "a split's cut: ") + rust_last_decline()).c_str());
     if (!TopExp_Explorer(parts[k], TopAbs_SOLID).More())
       return rust_decline("a split's half without a solid");
   }

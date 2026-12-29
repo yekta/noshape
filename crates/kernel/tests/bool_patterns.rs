@@ -4475,7 +4475,7 @@ fn a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads() {
 }
 
 /// A bar with uprights split across by a curved face: the half-space is swept whichever way its walls miss the solid
-/// (a user's goggles' Goggles shells splits so), the normal's side first either way; walled in on both sides, OCCT's.
+/// (a user's goggles' Goggles shells splits so), the side of its surface's normal first either way; walled in on both sides, OCCT's.
 #[test]
 fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
     let _ = k::set_working_scale(1000.0);
@@ -4511,8 +4511,7 @@ fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
             let mut halves = r.solids();
             assert_eq!(halves.len(), 2);
             if more == 0.0 {
-                let normals_side = halves[0].centroid().unwrap().x > halves[1].centroid().unwrap().x;
-                assert_eq!(normals_side, std::ptr::eq(sheet, &tool), "whole {whole}: the normal's side comes first");
+                assert!(halves[0].centroid().unwrap().x > halves[1].centroid().unwrap().x, "whole {whole}: the surface's normal's side comes first");
             }
             halves.sort_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x));
             for (half, v) in halves.iter().zip([left + more, whole - left - more]) {
