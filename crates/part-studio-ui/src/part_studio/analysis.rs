@@ -163,6 +163,16 @@ impl PartStudioView {
         !self.ui.list_collapsed
     }
 
+    pub fn toggle_list(&mut self, cx: &mut Context<Self>) {
+        self.ui.list_collapsed = !self.ui.list_collapsed;
+        cx.notify();
+    }
+
+    /// The tooltip of the button that hides or shows the feature list.
+    pub fn list_tip(&self) -> &'static str {
+        "Features and parts"
+    }
+
     /// Shift+C / Shift+D / Analysis menu: toggle an analysis map.
     pub(super) fn toggle_analysis(&mut self, a: Analysis, window: &mut Window, cx: &mut Context<Self>) {
         let same = std::mem::discriminant(&a) == self.ui.analysis.as_ref().map(std::mem::discriminant).unwrap_or(std::mem::discriminant(&Analysis::Curvature)) && self.ui.analysis.is_some();

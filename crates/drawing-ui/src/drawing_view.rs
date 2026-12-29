@@ -3021,7 +3021,7 @@ impl DrawingEditor {
                 .absolute()
                 .size_full(),
             )
-            .child(self.sheets_toggle(0., cx))
+            .children(self.sheets_toggle(cx))
             .children(sheet_chips)
             .child(status)
             .children(on_paper(|| self.render_note_inplace(cx)))

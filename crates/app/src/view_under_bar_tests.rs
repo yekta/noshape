@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 const VIEWS: [&str; 3] = ["Part Studio 1", "Joined", "Sheets"];
 
-fn a_document_of_views(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 3]) {
+pub(crate) fn a_document_of_views(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 3]) {
     let (w, ws, _) = workspace_with(cx, name, |ctx| {
         call(ctx, "tab_create", json!({ "kind": "assembly", "name": VIEWS[1] }));
         call(ctx, "drawing_create", json!({ "source": VIEWS[0], "template": "ISO A3", "suggested_views": true, "name": VIEWS[2] }));
@@ -24,7 +24,7 @@ fn a_document_of_views(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle,
     (w, ws, tabs)
 }
 
-fn show(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Workspace>, tab: TabId) {
+pub(crate) fn show(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Workspace>, tab: TabId) {
     cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(tab, window, cx))).unwrap();
     // Laid out, then drawn at that place.
     draw(cx, w);
@@ -54,7 +54,7 @@ fn pointer_inside(cx: &mut TestAppContext, ws: &Entity<Workspace>) -> bool {
 }
 
 /// The view shown and what its picture is drawn over.
-fn places(cx: &mut TestAppContext, ws: &Entity<Workspace>) -> (Bounds<Pixels>, Bounds<Pixels>) {
+pub(crate) fn places(cx: &mut TestAppContext, ws: &Entity<Workspace>) -> (Bounds<Pixels>, Bounds<Pixels>) {
     cx.update(|cx| {
         let ws = ws.read(cx);
         if let Some(d) = ws.active_drawing() {

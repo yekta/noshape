@@ -3518,18 +3518,10 @@ impl AssemblyView {
 
     /// Onshape's split toggle at the viewport's left edge (as the Part
     /// Studio's): collapses or restores the Instances list.
-    fn render_list_toggle(&self, cx: &mut Context<Self>) -> AnyElement {
-        let collapsed = self.ui.list_collapsed;
-        div()
-            .id("asm-list-toggle")
-            .occlude()
-            .map(|d| noshape_ui::list_toggle(d, !collapsed, || crate::assets::icon("treelist", 20., cx).into_any_element()))
-            .tooltip(crate::ui::tooltip(if collapsed { "Show the Instances list" } else { "Collapse the Instances list" }))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.ui.list_collapsed = !this.ui.list_collapsed;
-                cx.notify();
-            }))
-            .into_any_element()
+    fn render_list_toggle(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let toggle = noshape_ui::list_toggle(div().id("asm-list-toggle").debug_selector(|| "asm-list-toggle".into()).occlude(), || crate::assets::icon("treelist", 20., cx).into_any_element())?;
+        let toggle = toggle.tooltip(crate::ui::tooltip(self.list_tip())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_list(cx)));
+        Some(div().absolute().top_0().bottom_0().left_0().flex().items_center().child(toggle))
     }
 
     /// The selected entities' measurement left of the evaluation tools (live
@@ -8427,7 +8419,7 @@ impl AssemblyView {
             .size_full()
             .relative()
             // Live assembly/10: the Part Studio's list toggle and evaluation tools.
-            .child(div().absolute().top_0().bottom_0().left_0().flex().items_center().child(self.render_list_toggle(cx)))
+            .children(self.render_list_toggle(cx))
             // The view cube and the canvas tools under the dialogs: a dialog
             // reaching the cube (the replacement picker beside Replace instance
             // with a docked pane) is drawn over it, like live.

@@ -766,6 +766,16 @@ impl AssemblyView {
         !self.ui.list_collapsed
     }
 
+    pub fn toggle_list(&mut self, cx: &mut Context<Self>) {
+        self.ui.list_collapsed = !self.ui.list_collapsed;
+        cx.notify();
+    }
+
+    /// The tooltip of the button that hides or shows the instance list.
+    pub fn list_tip(&self) -> &'static str {
+        if self.ui.list_collapsed { "Show the Instances list" } else { "Collapse the Instances list" }
+    }
+
     // ------------------------------------------------------------ targets
 
     /// Top-level instance under the cursor (graphics or instance list).
