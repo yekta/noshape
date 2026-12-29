@@ -64,6 +64,16 @@ pub fn modal_source_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     if floating() { row.mt(px(0.)) } else { row }
 }
 
+/// A row of tabs too narrow for their names' own width: high enough for two lines ([`tab_name`]). Classic's grows by itself.
+pub fn tabs_of_two_lines(row: Div) -> Div {
+    if floating() { row.h(crate::lg(0.)) } else { row }
+}
+
+/// The name of a tab, on two lines where the tab is too narrow.
+pub fn tab_name(name: impl IntoElement) -> Div {
+    div().when(floating(), |d| d.min_w_0().line_height(crate::text_line(16.))).child(name)
+}
+
 /// The room a dialog's row keeps from a line, or from the [`source_tabs`] above it; Classic's `own`.
 pub fn line_room(own: f32) -> gpui_kit::Pixels {
     if floating() { px(t().space.sm) } else { crate::spaced(own) }

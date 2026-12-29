@@ -414,7 +414,7 @@ impl Ruler {
             let spare = match item {
                 PaintedItem::Text { text, .. } => {
                     let tab = items[..at].iter().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q.bounds.map(|v| px(v.0 / scale))) } else { None });
-                    let tab = tab.filter(|b| b.contains(&middle) && b.size.height <= px(58.)).min_by(|a, b| a.size.width.total_cmp(&b.size.width));
+                    let tab = tab.filter(|b| b.contains(&middle) && b.size.height <= px(58.)).min_by(|a, b| f32::from(a.size.width).total_cmp(&f32::from(b.size.width)));
                     let centred = tab.is_some_and(|b| (b.center().x - middle.x).abs() < px(0.6) && b.size.width < bounds.size.width + px(16.));
                     if centred { f32::from(bounds.size.width) * (1. - as_drawn(text)) / 2. } else { 0. }
                 }
@@ -594,6 +594,11 @@ impl Ruler {
             let [over, under, before] = [q.border_widths.top, q.border_widths.bottom, q.border_widths.left].map(|w| w.0 > 0. && q.border_color.a > 0.);
             let flat = flat(q);
             if !flat && (over == under || before) {
+                continue;
+            }
+            // (A border's slice that ends inside its box shows no line there.)
+            let [_, from, _, to] = place(q.bounds.map(|v| px(v.0 / scale)));
+            if !flat && (if under { to > bottom + 0.1 } else { from < top - 0.1 }) {
                 continue;
             }
             let y = if flat { [top, bottom] } else if under { [bottom - 1., bottom] } else { [top, top + 1.] };
@@ -976,3 +981,6 @@ impl Ruler {
         assert!(said.is_empty(), "\n{}", said.join("\n"));
     }
 }
+
+#[cfg(test)]
+mod tests;

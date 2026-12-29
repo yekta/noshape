@@ -91,6 +91,12 @@ pub fn measure_name<E: Styled>(name: E) -> E {
     name.text_size(px(m().name)).text_color(paint(m().name_ink))
 }
 
+/// [`measure_name`] with a switch right after it.
+pub fn measure_name_beside<E: Styled>(name: E) -> E {
+    let name = measure_name(name);
+    if floating() { name.pr(px(t().space.sm)) } else { name }
+}
+
 /// A result on its line, at its row's end.
 pub fn measure_result<E: Styled + FluentBuilder>(cell: E) -> E {
     let m = m();

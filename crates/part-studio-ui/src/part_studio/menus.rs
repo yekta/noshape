@@ -2386,7 +2386,7 @@ impl PartStudioView {
                             cx.notify();
                         })), cx)))
                         // Nothing measured: Mass's Override is greyed like the others (live part-studio/2382).
-                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")).child(match &m.override_part {
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")).child(match &m.override_part {
                             // Ticking keeps the shown mass and doesn't focus the box.
                             Some((body, on, kg)) if m.mass_override_enabled() => {
                                 let (body, on, kg) = (body.clone(), *on, *kg);
@@ -2424,7 +2424,7 @@ impl PartStudioView {
                         }))
                         .child(h_flex().h(noshape_ui::measure_tall(26.)).mt(noshape_ui::spaced(2.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).pr(noshape_ui::spaced(5.)).child("Volume")).child(precise_value("volume", m.volume.clone(), cx).mr(side(5.))))
                         .child(h_flex().h(noshape_ui::measure_tall(26.)).mt(noshape_ui::spaced(2.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).pr(noshape_ui::spaced(5.)).child("Surface area")).child(precise_value("area", m.area.clone(), cx).mr(side(5.))))
-                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child("Center of mass")).child(override_check("com-override", false, "Center of mass".into(), cx)))
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child("Center of mass")).child(override_check("com-override", false, "Center of mass".into(), cx)))
                         .children(["cx", "cy", "cz"].into_iter().zip(m.center.iter()).enumerate().map(|(k, (key, v))| {
                             let value = match more.as_ref().filter(|o| o.com_on) {
                                 Some(o) => override_cell(k, key, v.clone(), o, cx),
@@ -2432,7 +2432,7 @@ impl PartStudioView {
                             };
                             h_flex().mt(noshape_ui::spaced(if k == 0 { 3. } else { 2. })).h(noshape_ui::measure_tall(29.)).child(axis(k)).child(div().flex_1().flex().mr(side(5.)).child(value))
                         }))
-                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, format!("Mass moments of inertia ({})", m.inertia_unit), cx)));
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, format!("Mass moments of inertia ({})", m.inertia_unit), cx)));
                     for (r, row_names) in MOMENT_NAMES.iter().enumerate() {
                         let mut row = h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(26.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::between(8.));
                         for (c, &n) in row_names.iter().enumerate() {

@@ -615,8 +615,7 @@ impl DrawingEditor {
                 })
             })
         };
-        let color = h_flex()
-            .h(px(noshape_ui::setting_row(34.)))
+        let color = noshape_ui::setting_row_of(h_flex(), 34.)
             .pl(noshape_ui::inset(5.))
             .gap(noshape_ui::between(8.))
             .child(div().flex_none().pl(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))

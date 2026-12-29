@@ -433,13 +433,13 @@ impl AssemblyView {
                     } else {
                         value(mass_text).into_any_element()
                     };
-                    h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")).child(check).child(shown)
+                    h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")).child(check).child(shown)
                 })
                 .child(value_row("Volume", volume_text))
                 .child(value_row("Surface area", area_text))
-                .child(h_flex().h(noshape_ui::measure_tall(30.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child("Center of mass")).child(override_check("amass-com-override", false)))
+                .child(h_flex().h(noshape_ui::measure_tall(30.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child("Center of mass")).child(override_check("amass-com-override", false)))
                 .children([("X", noshape_ui::role::assembly_axis_x(), "↘", 0), ("Y", noshape_ui::role::assembly_axis_y(), "↗", 1), ("Z", noshape_ui::role::assembly_axis_z(), "↑", 2)].into_iter().map(|(l, col, g, k)| h_flex().h(noshape_ui::measure_tall(31.)).child(axis(k, l, col, g)).child(value(with_pm(com_texts[k].clone(), var.as_ref().map(|b| b.center_of_mass[k] / units.si_factor(length)))))))
-                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
+                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
             let f = units.si_factor(length).powi(2);
             // With a reference connector: about its origin, in its axes (help).
             let i = props

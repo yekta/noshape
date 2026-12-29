@@ -439,6 +439,11 @@ pub fn beside_form(own: f32) -> Pixels {
     px(if floating() { own - 220. + t.form.left + t.form.width + t.shell.gap } else { own })
 }
 
+/// The left edge of a panel beside a dialog of `width` where the feature dialogs open, `own` in Classic.
+pub fn beside_dialog(width: f32, own: f32) -> Pixels {
+    if floating() { form_place().x + dialog_width(width) + px(t().shell.gap) } else { crate::spaced(own) }
+}
+
 /// A dropdown of one of a table's levels, e.g. a hole's type and size, with its name.
 pub fn level_field(name: impl IntoElement, control: impl IntoElement) -> Div {
     let t = t();
@@ -917,6 +922,11 @@ pub fn line_field(field: Div) -> Div {
 pub fn setting_row(own: f32) -> f32 {
     let t = t();
     if floating() { t.size.control + t.form.gap } else { own }
+}
+
+/// [`setting_row`] around a switch, higher where its name takes two lines.
+pub fn setting_row_of<E: Styled>(row: E, own: f32) -> E {
+    if floating() { row.min_h(px(setting_row(own))) } else { row.h(px(own)) }
 }
 
 /// The name in a narrow [`setting_row`]: as wide as its text, cut short where the field needs the room.

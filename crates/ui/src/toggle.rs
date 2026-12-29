@@ -100,7 +100,7 @@ pub fn switches() -> bool {
 /// Gives a [`toggle`] beside other things the room it needs: a switch stands at the far end of its row.
 pub fn toggle_room<E: Styled>(around: E) -> E {
     match t().boolean.style {
-        BooleanStyle::Switch => around.flex_1(),
+        BooleanStyle::Switch => around.flex_1().min_w_0(),
         BooleanStyle::Checkbox => around,
     }
 }

@@ -1,0 +1,112 @@
+//! What the ruler leaves out, and that the same fault in plain sight is still a fault.
+
+use super::*;
+use gpui::{ContentMask, Corners, Edges, ScaledPixels, white};
+
+const FIELD: [f32; 4] = [8., 40., 284., 32.];
+
+fn at([x, y, w, h]: [f32; 4]) -> Bounds<Pixels> {
+    Bounds { origin: point(px(x), px(y)), size: size(px(w), px(h)) }
+}
+
+/// A filled box, `order` over what is behind it.
+fn shape(order: u32, place: [f32; 4], corner: f32) -> Quad {
+    let bounds = at(place).map(|v| ScaledPixels(f32::from(v)));
+    let grey = gpui::hsla(0., 0., 1. - order as f32 / 20., 1.);
+    Quad { order, bounds, content_mask: ContentMask { bounds }, background: grey.into(), corner_radii: Corners::all(ScaledPixels(corner)), ..Default::default() }
+}
+
+/// A row with a line at its foot, of which only `seen` px are painted in this piece.
+fn lined(place: [f32; 4], seen: f32) -> Quad {
+    let [x, y, w, _] = place;
+    let mut row = shape(2, place, 0.);
+    (row.background, row.border_color) = (gpui::transparent_black().into(), gpui::black());
+    row.border_widths = Edges { bottom: ScaledPixels(1.), ..Default::default() };
+    row.content_mask.bounds = at([x, y, w, seen]).map(|v| ScaledPixels(f32::from(v)));
+    row
+}
+
+fn text(text: &str, place: [f32; 4]) -> PaintedItem {
+    PaintedItem::Text { text: text.into(), bounds: at(place), seen: at([0., 0., 300., 400.]) }
+}
+
+fn card() -> Quad {
+    let mut card = shape(0, [0., 0., 300., 400.], 12.);
+    card.background = white().into();
+    card
+}
+
+fn on_card(items: Vec<PaintedItem>) -> Vec<PaintedItem> {
+    std::iter::once(PaintedItem::Quad(card())).chain(items).collect()
+}
+
+fn ruler() -> Ruler {
+    Ruler::new([(20., 4.), (28., 6.), (32., 6.), (40., 8.), (48., 8.)], 2., 4., [px(11.), px(7.)])
+}
+
+/// The names too close under a field at 40..72, for one whose letters begin at `top`; `list` is a scrolled list's top.
+fn names(top: f32, list: Option<f32>, cut: bool) -> usize {
+    let mut ruler = ruler();
+    let mut areas = vec![("form-label-depth".to_string(), at([12., top, 100., 16.]))];
+    if cut {
+        areas.push(("cut-form-label-depth".into(), at([12., top, 100., 16.])));
+    }
+    let hidden: Vec<_> = list.map(|y| (at([0., y, 300., 400. - y]), px(200.))).into_iter().collect();
+    ruler.measure_names(&[card(), shape(1, FIELD, 6.)], 1., &areas, &hidden, "test");
+    ruler.tight.len()
+}
+
+#[test]
+fn a_name_too_close_under_a_field_is_a_fault_unless_the_list_is_scrolled_there() {
+    assert_eq!(names(74., None, false), 1, "2 px under the field");
+    assert_eq!(names(80., None, false), 0, "8 px under it");
+    assert_eq!(names(74., Some(30.), false), 1, "both in one scrolled list");
+    assert_eq!(names(74., Some(72.), false), 0, "the field stands over the list, the name passes under it");
+    assert_eq!(names(74., Some(30.), true), 0, "a name scrolled out of sight");
+}
+
+/// The texts and shapes too close to the card's side.
+fn edges(items: Vec<PaintedItem>) -> usize {
+    let mut ruler = ruler();
+    ruler.measure_edges(&on_card(items), 1., &[], "test");
+    ruler.edges.len()
+}
+
+#[test]
+fn a_text_too_close_to_its_cards_side_is_a_fault_also_in_a_tab() {
+    let tab = |left: f32| {
+        let mut tab = shape(1, [left, 40., 76., 28.], 6.);
+        tab.border_color = gpui::black();
+        PaintedItem::Quad(tab)
+    };
+    // (Ten letters of a test's 7.2 px; the app's are about 6.)
+    let name = |left: f32| text("Horizontal", [left, 46., 72., 16.]);
+    assert_eq!(edges(vec![tab(8.), name(10.)]), 0, "in the middle of its tab the real letters have room");
+    assert_eq!(edges(vec![tab(4.), name(6.)]), 1, "a tab too close to the side");
+    assert_eq!(edges(vec![tab(8.), name(8.5)]), 1, "not in the middle of its tab");
+    assert_eq!(edges(vec![name(10.)]), 1, "a bare text");
+    assert_eq!(edges(vec![PaintedItem::Quad(shape(1, [2., 40., 296., 32.], 6.))]), 1, "a field");
+    assert_eq!(edges(vec![PaintedItem::Quad(shape(1, FIELD, 6.))]), 0, "a field with its room");
+}
+
+fn ends(items: Vec<PaintedItem>) -> Ruler {
+    let mut ruler = ruler();
+    ruler.measure_ends(&on_card(items), 1., [900., 560.], &[], &[], "test");
+    ruler
+}
+
+#[test]
+fn a_line_too_close_to_a_field_is_a_fault_where_it_shows() {
+    let field = || PaintedItem::Quad(shape(1, FIELD, 6.));
+    let row = |place, seen| PaintedItem::Quad(lined(place, seen));
+    assert_eq!(ends(vec![field(), row([8., 30., 284., 45.], 45.)]).tight.len(), 1, "2 px under the field");
+    assert_eq!(ends(vec![field(), row([8., 30., 284., 52.], 52.)]).tight.len(), 0, "9 px under it");
+    assert_eq!(ends(vec![field(), row([8., 30., 284., 70.], 45.)]).tight.len(), 0, "a piece of a row whose line is further down");
+}
+
+#[test]
+fn what_runs_out_of_its_card_is_a_fault() {
+    let long = PaintedItem::Quad(shape(1, [200., 40., 120., 32.], 6.));
+    assert_eq!(ends(vec![long]).out.len(), 1);
+    assert_eq!(ends(vec![PaintedItem::Quad(shape(1, FIELD, 6.))]).out.len(), 0);
+}

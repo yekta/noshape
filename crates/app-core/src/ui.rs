@@ -1429,7 +1429,7 @@ pub fn finder_help(highlight: Stateful<Div>) -> Div {
         .map(noshape_ui::finder_foot)
         .text_size(noshape_ui::text_step(12.))
         .text_color(p().text_muted)
-        .child("Return to this dialog at any time by pressing")
+        .child(div().when(noshape_ui::floating(), |d| d.min_w_0().line_height(relative(noshape_ui::t().font.line.normal))).child("Return to this dialog at any time by pressing"))
         .child(div().w(noshape_ui::spaced(3.)))
         .child(finder_key("alt/⌥").debug_selector(|| "tool-search-key".into()))
         .child(finder_key("c"))

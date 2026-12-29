@@ -573,11 +573,19 @@ impl PartStudioView {
         }
         labels = labels.child(label(1, hi, cx));
         let range = (lo, hi);
+        let side = noshape_ui::spaced(10.);
+        // In the middle of the graphics; the new look keeps it beside the tool's dialog in a small window.
+        let left = if noshape_ui::floating() {
+            let wide = px(look.map + 2. * look.tick) + side * 2.;
+            (noshape_ui::beside_dialog(220., 0.) * 2. + wide - px(self.viewport.read(cx).size().x as f32)).max(px(0.))
+        } else {
+            px(0.)
+        };
         Some(
             div()
                 .absolute()
                 .top(px(look.top) + offset.y)
-                .left_0()
+                .left(left)
                 .right_0()
                 .flex()
                 .justify_center()
@@ -588,7 +596,7 @@ impl PartStudioView {
                         .ml(offset.x * 2.)
                         .items_center()
                         .gap(noshape_ui::between(4.))
-                        .px(noshape_ui::spaced(10.))
+                        .px(side)
                         .py(noshape_ui::spaced(6.))
                         .rounded(px(noshape_ui::t().radius.small))
                         .hover(|d| d.bg(noshape_ui::role::color_scale_hover()))
