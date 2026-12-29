@@ -842,6 +842,36 @@ fn a_rectangle_with_no_width_left_stays_on_the_origin() {
     }
 }
 
+/// Live (hm1228-sk-ofsrectorig): a rectangle with its corner on the Origin, offset 8 to the inside, then 4.8, 12.8 and 8:
+/// the original's right side moves and its copy stays, on the other sides the copies move.
+#[test]
+fn a_rectangle_on_the_origin_moves_as_live() {
+    let (right, top) = (60.0072, 40.0741);
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.entity_mut(origin).unwrap().external = true;
+    let p = [(0.0, 0.0), (right, 0.0), (right, top), (0.0, top)].map(|q| sk.add_point(at(q)));
+    let ids: Vec<EntityId> = (0..4).map(|k| sk.add_line_between(p[k], p[(k + 1) % 4]).unwrap()).collect();
+    sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
+    for (k, a) in ids.iter().copied().enumerate() {
+        sk.add_constraint(if k % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
+    }
+    let made = sk.offset(&ids, 8.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    for d in [8.0, 4.8, 12.8, 8.0] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        let x1 = right + d - 8.0;
+        for (id, want) in p.iter().zip([(0.0, 0.0), (x1, 0.0), (x1, top), (0.0, top)]) {
+            let is = sk.point(*id).unwrap() / MM;
+            assert!(is.distance(want.into()) < 1e-6, "{d}: the original's corner at {is}, live {want:?}");
+        }
+        assert_eq!(copies(&sk, &ids).len(), 4, "{d}");
+        for want in [(d, d), (right - 8.0, d), (right - 8.0, top - d), (d, top - d)] {
+            assert!(ends_at(&sk, &ids, want), "{d}: no corner at {want:?}: {:?}", copies(&sk, &ids));
+        }
+    }
+}
+
 /// Live (hm1228-sk-ofsnotchout): a notch 8.036 wide offset outwards at 5 has no copy of its walls and its floor, the two
 /// tops meet in line with the first wall's; 8, 4.8 and 12.8 typed after it only move what there is, and 8 is 8 again.
 #[test]
