@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 20:45 UTC)
+# design: current state (2026-12-29 21:15 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -18,16 +18,18 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 4b. FIRST IN LINE: agent/design-banner (worktree design-noclassic), three commits, one landing
-- Export banner (ruling EXPORT-DONE-BANNER, brief /root/lead-scratch/relay/export-banner-1229/BRIEF.md), the loading disc with 6 px room, the feature
-  list's button as a floating one (New only). Classic changes only by the banner and the disc.
-- Compile on the Mac: m2lit.sh (/tmp/design-m2lit.log). Spark ticket 3655484 (ban40.sh, ~/tmp/design/ban40.out: clippy, app nib/noshape-ban, tests,
-  THEMES.md again). Then pictures pics41.sh (mk41.py) to nib/shots41, looked at in 200 %. tools/ui-parity/test_compare.py passes on a full tree.
+## 4b. FIRST IN LINE: agent/design-banner (worktree design-noclassic): two landings
+- First landing, two commits (eec2dee25c, b4ed3ce762): the export banner (ruling EXPORT-DONE-BANNER, brief
+  /root/lead-scratch/relay/export-banner-1229/BRIEF.md) and the loading disc with 6 px room. Spark ticket 3655484 (ban40.sh, ~/tmp/design/ban40.out:
+  clippy, app nib/noshape-ban, tests, THEMES.md again). Then pictures pics41.sh (mk41.py) to nib/shots41, looked at in 200 %.
+- Second landing, commit 6ac5f7dd20: the list button is the rail's first button in New (brief /root/lead-scratch/relay/list-button-rail-1229/BRIEF.md;
+  its icons are approved). Spark ticket 3896031 (lst42.sh, ~/tmp/design/lst42.out, from src-lst); when its app is built queue pics42.sh (mk42.py, nib/shots42) and send
+  the lead the pid. May land with the first if both are green. After a rebase onto look's tab strip one type check is enough.
+- The floating card it replaces is only on the branch design-listcard-1229.
 - Green and pictures good: land at once without asking; then the sha, pictures, one release-note sentence, and /root/design-scratch/one/tiny-list.md
   (click targets under 20 px) to the lead; tell qa that a fast export's replay shows the green banner. Wanted on main by 02:30 UTC.
-- look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that the list button is at
-  mid-height and dialogs end 12 px above the strip.
-- Spark's order by the lead: 3655484, qa's 3469303, 3690884 (section 5), look's build, 3082261.
+- look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that dialogs end 12 px above the strip.
+- Spark's order by the lead: 3655484, 3896031, its pictures, qa's 3469303, 3690884 (section 5), look's build, 3082261.
 
 ## 5. The third change: agent/design-third (worktree design-even), last commit c6739d9bf8
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
