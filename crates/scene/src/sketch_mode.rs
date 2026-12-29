@@ -4287,13 +4287,20 @@ impl SketchEditor {
             if !self.clicks.is_empty() {
                 self.start_point_pending = None;
             }
-            // (A rest where the pointer was at l is none, and one on the point's own line doesn't wake it: live
-            // ev1213-sketch-second-line-reversed-both-points-under-first, -3deg-off-backwards-after-hovering-first.)
+            // (A rest where the pointer was at l is none, and one on the point's own line or that line's other end doesn't
+            // wake it: live ev1213-sketch-second-line-reversed-both-points-under-first,
+            // -3deg-off-backwards-after-hovering-first, live2 hm1229-sk-linetwice.)
             if let Some(at) = self.start_point_pending.filter(|at| last != Some(*at))
                 && let Some((_, on)) = self.last_move.filter(|(t, _)| input_now().duration_since(*t) >= POINT_AT_START_REST)
             {
                 self.start_point_pending = None;
-                let own = |pt: EntityId, e: EntityId| e == pt || data.sketch.endpoints(e).is_some_and(|(a, b)| a == pt || b == pt);
+                let other_end = |pt: EntityId, q: DVec2| {
+                    let ends = data.sketch.entities().filter_map(|l| data.sketch.endpoints(l.id));
+                    ends.filter_map(|(a, b)| if a == pt { Some(b) } else { (b == pt).then_some(a) }).any(|o| data.sketch.point(o).is_some_and(|o| (o - q).length() < 1e-9))
+                };
+                let own = |pt: EntityId, e: EntityId| {
+                    e == pt || data.sketch.endpoints(e).is_some_and(|(a, b)| a == pt || b == pt) || data.sketch.point(e).is_some_and(|q| other_end(pt, q))
+                };
                 if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX).filter(|pt| on.is_some_and(|e| !own(*pt, e))) {
                     self.wake(pt);
                     self.woken_at_start = Some(pt);
@@ -19807,6 +19814,34 @@ mod tests {
             let level = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
             assert_eq!(level, !empty_rest, "empty rest {empty_rest}: {kinds:?}");
         }
+    }
+
+    /// Live2 hm1229-sk-linetwice: after a level line from the Origin to (30, 0), `l` with the pointer on its end, a line
+    /// (0, 10)-(30, 20) is VERTICAL with the Origin only, after a rest on the Origin too; after a rest on the end, whose
+    /// point that wakes, its own end is VERTICAL as well.
+    #[test]
+    fn a_rest_on_the_lines_other_end_doesnt_wake_the_point_under_the_pointer_at_l_as_live2_linetwice() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let mut got = vec![];
+        for rest in [None, Some(mm(30.0, 0.0)), Some(mm(0.0, 0.0))] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(0.0, 0.0));
+            click(&mut ed, &mut d, mm(30.0, 0.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            if let Some(at) = rest {
+                ed.pointer_move(&mut d, at + mm(0.0, 0.5), false, false);
+                ed.pointer_move(&mut d, at, false, false);
+                ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            }
+            click(&mut ed, &mut d, mm(0.0, 10.0));
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            got.push(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { .. })).count());
+        }
+        assert_eq!(got, [1, 2, 1], "no rest, on the line's end, on the Origin");
     }
 
     /// Live2 hm1219-unwake2-chain2, -chain3: the same point, woken by a rest on line 1, is forgotten by a rest on an empty
