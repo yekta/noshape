@@ -26,6 +26,7 @@
 #include <BRepCheck_Result.hxx>
 #include <BRepCheck_Shell.hxx>
 #include <BRepCheck_Solid.hxx>
+#include <BRepCheck_Wire.hxx>
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepClass_FaceClassifier.hxx>
 #include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
@@ -8007,6 +8008,58 @@ static bool valid_after_raise(const TopoDS_Shape& out, const ShapeIMap& flagged,
   return BRepCheck_Analyzer(out, true, parallel).IsValid();
 }
 
+// A new vertex of a spline face whose edges meet at it in space but end further apart in the face's plane than the
+// wire's walk allows (twice the vertex's tolerance at the surface's fastest speed; a seam crossed 2 um off where the
+// surface runs slowly): its tolerance raised to what the walk needs, at most 50 um. Whether any was.
+static bool raise_where_open(const TopoDS_Shape& out, const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& theirs)
+{
+  constexpr double MOST = 5e-5;
+  bool             any  = false;
+  for (TopExp_Explorer fx(out, TopAbs_FACE); fx.More(); fx.Next())
+  {
+    const TopoDS_Face         f = TopoDS::Face(fx.Current().Oriented(TopAbs_FORWARD));
+    const BRepAdaptor_Surface on(f, false);
+    if (on.GetType() != GeomAbs_BSplineSurface && on.GetType() != GeomAbs_BezierSurface)
+      continue;
+    const double du = on.UResolution(1.0), dv = on.VResolution(1.0);
+    if (du <= 0 || dv <= 0)
+      continue;
+    for (TopExp_Explorer wx(f, TopAbs_WIRE); wx.More(); wx.Next())
+    {
+      if (BRepCheck_Wire(TopoDS::Wire(wx.Current())).Closed2d(f) == BRepCheck_NoError)
+        continue;
+      struct End { TopoDS_Vertex v; gp_Pnt2d p; bool leaves; };
+      std::vector<End> ends;
+      for (TopExp_Explorer ex(wx.Current(), TopAbs_EDGE); ex.More(); ex.Next())
+      {
+        const TopoDS_Edge& e = TopoDS::Edge(ex.Current());
+        double             a = 0, b = 0;
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+        if (c.IsNull())
+          continue;
+        const bool back = e.Orientation() == TopAbs_REVERSED;
+        ends.push_back({TopExp::FirstVertex(e), c->Value(a), !back});
+        ends.push_back({TopExp::LastVertex(e), c->Value(b), back});
+      }
+      for (const End& x : ends)
+      {
+        if (x.leaves || theirs.Contains(x.v))
+          continue;
+        double need = RealLast();
+        for (const End& y : ends)
+          if (y.leaves && y.v.IsSame(x.v))
+            need = std::min(need, 0.505 * std::max(std::abs(x.p.X() - y.p.X()), std::abs(x.p.Y() - y.p.Y())) / std::max(du, dv));
+        const double t = BRep_Tool::Tolerance(x.v);
+        if (need <= t || need > MOST || on.Value(x.p.X(), x.p.Y()).Distance(BRep_Tool::Pnt(x.v)) > t)
+          continue;
+        BRep_Builder().UpdateVertex(x.v, need);
+        any = true;
+      }
+    }
+  }
+  return any;
+}
+
 static bool cheaply_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& flagged)
 {
   size_t many = 0;
@@ -8904,7 +8957,8 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
       was.Bind(x.Current(), BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())));
     BOPTools_AlgoTools::CorrectTolerances(out, theirs, 0.05, t_built.f.size() > 32);
     BOPTools_AlgoTools::CorrectShapeTolerances(out, theirs, t_built.f.size() > 32);
-    if (!valid_after_raise(out, flagged, was, t_built.f.size() > 32))
+    if (!valid_after_raise(out, flagged, was, t_built.f.size() > 32)
+        && !(raise_where_open(out, theirs) && valid_after_raise(out, flagged, was, t_built.f.size() > 32)))
       return decline("an invalid result");
   }
   if (solid_has_open_edge(OcShape(out)))

@@ -81,6 +81,18 @@ impl Domain<'_> {
     }
 }
 
+/// Parameters to sample `c` at from `t0` to `t1`: 33 evenly spaced, and four in each of its knot spans (33 alone step
+/// over a sharp turn within a few short spans).
+fn samples(c: &NurbsCurve, t0: f64, t1: f64) -> Vec<f64> {
+    let mut ts: Vec<f64> = (0..=32).map(|k| t0 + (t1 - t0) * k as f64 / 32.0).collect();
+    for w in c.knots.windows(2).filter(|w| w[1] > w[0]) {
+        ts.extend((0..4).map(|k| w[0] + (w[1] - w[0]) * k as f64 / 4.0).filter(|&t| t > t0 && t < t1));
+    }
+    ts.sort_by(f64::total_cmp);
+    ts.dedup();
+    ts
+}
+
 /// Face `face` of `body` as a free-form surface, the parameter box its edges' curves on it span (grown by a
 /// hundredth, within the surface's own range), as the Boolean has it, and those curves; None for a plane, cylinder or
 /// cone, or a face with no curves on it.
@@ -100,8 +112,8 @@ pub fn face_domain(body: &crate::Body, face: usize) -> Option<Face> {
         let c = &body.nurbs_curves[p.curve as usize];
         let tol = body.edge_tol.get(p.edge as usize).copied().unwrap_or(1e-7);
         edges.push(FaceEdge { c: c.clone(), t0: p.t0.min(p.t1), t1: p.t0.max(p.t1), tol });
-        for k in 0..=32 {
-            let q = c.at(p.t0 + (p.t1 - p.t0) * k as f64 / 32.0).truncate();
+        for t in samples(c, p.t0.min(p.t1), p.t0.max(p.t1)) {
+            let q = c.at(t).truncate();
             lo = lo.min(q);
             hi = hi.max(q);
         }
@@ -194,7 +206,7 @@ struct Edge3<'a> {
 impl<'a> Edge3<'a> {
     fn new(d: Domain<'a>, e: &'a FaceEdge) -> Self {
         let (c, t0, t1) = (&e.c, e.t0, e.t1);
-        let ts: Vec<f64> = (0..=32).map(|k| t0 + (t1 - t0) * k as f64 / 32.0).collect();
+        let ts = samples(c, t0, t1);
         let pts: Vec<DVec3> = ts.iter().map(|&t| d.s.at(c.at(t).x, c.at(t).y)).collect();
         let (mut lo, mut hi) = pts.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(l, h), &q| (l.min(q), h.max(q)));
         // (Grown by the most a sample's chord sags: a sixth of the longest chord.)
@@ -959,6 +971,24 @@ mod tests {
 
     fn line(a: DVec3, b: DVec3) -> NurbsCurve {
         NurbsCurve { degree: 1, knots: vec![0.0, 0.0, 1.0, 1.0], poles: vec![a, b], weights: Vec::new(), spans: Default::default() }
+    }
+
+    /// A curve that runs out and back within a thousandth of its range, between two of the 33 even samples: its far end
+    /// is sampled too (a face's box missed it, and the marched section stopped short there).
+    #[test]
+    fn a_turn_within_short_knot_spans_is_sampled() {
+        let c = NurbsCurve {
+            degree: 1,
+            knots: vec![0.0, 0.0, 0.51, 0.5105, 0.511, 1.0, 1.0],
+            poles: vec![DVec3::ZERO, DVec3::X, DVec3::new(1.0, 5.0, 0.0), DVec3::X, DVec3::X * 2.0],
+            weights: Vec::new(),
+            spans: Default::default(),
+        };
+        let ts = samples(&c, 0.0, 1.0);
+        assert!(ts.windows(2).all(|w| w[0] < w[1]) && ts[0] == 0.0 && ts[ts.len() - 1] == 1.0, "{ts:?}");
+        assert_eq!(ts.iter().map(|&t| c.at(t).y).fold(0.0, f64::max), 5.0);
+        let part = samples(&c, 0.6, 0.9);
+        assert!(part[0] == 0.6 && part[part.len() - 1] == 0.9 && part.len() <= 37, "{part:?}");
     }
 
     /// A sphere cut by a plane (an extruded line) through it off its middle: one closed circle, every point of it on

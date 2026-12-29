@@ -1134,6 +1134,8 @@ struct Ctx<'a> {
     solids: Vec<GSolid>,
     side_cache: HashMap<(u32, usize), i8>,
     in_face_done: HashSet<(usize, usize)>,
+    /// The edges whose piece in a face ends at a vertex beside them: (edge, vertex, reach).
+    left_at: Vec<(usize, u32, f64)>,
     /// Ends of OCCT's sections taken as an edge they run along ([`Self::nurbs_pair`]): where that edge leaves the
     /// free-form face, its crossing at such an end, as OCCT's vertex there.
     crossing_hints: Vec<DVec3>,
@@ -3081,7 +3083,11 @@ impl Ctx<'_> {
     /// The greatest tolerance (past the Boolean's, up to half a millimetre) of face `f`'s edges that `p` is on within
     /// it, or 0.
     fn boundary_tol(&self, f: usize, p: DVec3) -> f64 {
-        let band = self.face_band(f);
+        self.boundary_tol_over(f, p, self.face_band(f))
+    }
+
+    /// The same of its edges looser than `band`.
+    fn boundary_tol_over(&self, f: usize, p: DVec3, band: f64) -> f64 {
         let on = |e: usize, t: f64| {
             let (u, d) = self.seg_param(&self.edge_seg(e), p);
             (0.0..=1.0).contains(&u) && d <= t
@@ -3168,14 +3174,14 @@ impl Ctx<'_> {
                 pts.push((w[1].0, w[1].2));
                 ivs.extend(pts.windows(2).map(|p| [(p[0].0, End::Point(p[0].1)), (p[1].0, End::Point(p[1].1))]));
             }
-            let (te, arg) = (self.edges[e].t, self.edges[e].arg);
-            self.in_face_from(g, &path, ivs, te, arg)?;
+            self.in_face_from(g, &path, ivs, e)?;
         }
         Ok(())
     }
 
-    /// An edge's pieces in face `f` (where `path` lies inside it; the edge's tolerance `te`): its edges there.
-    fn in_face_from(&mut self, f: usize, path: &Path, ivs: Vec<Ival>, te: f64, arg: u32) -> R<()> {
+    /// Edge `e`'s pieces in face `f` (where its `path` lies inside it): the face's edges there.
+    fn in_face_from(&mut self, f: usize, path: &Path, ivs: Vec<Ival>, e: usize) -> R<()> {
+        let (te, arg) = (self.edges[e].t, self.edges[e].arg);
         let band = self.args_band(arg, self.faces[f].arg);
         // (A point on it has its tolerance, and where it leaves the face, the tolerance of the face's edge it is on
         // too, OCCT's: an edge leaving a slab's face across its edge of 0.1 mm, 0.1 mm from another's vertex, is at
@@ -3187,7 +3193,15 @@ impl Ctx<'_> {
                 ends[k] = match iv[k].1 {
                     End::Vertex(v) => v,
                     End::Point(p) if te.max(self.boundary_tol(f, p)) > band => self.pool.add_tol(p, te.max(self.boundary_tol(f, p)))?,
-                    End::Point(p) => self.pool.add(p)?,
+                    // (The one vertex within reach there of the edge or of the face's edge it leaves across, OCCT's rule for
+                    // tolerant ends: a seam leaving across a 5 um edge 6 um from that edge's vertex of 5 um.)
+                    End::Point(p) => match self.pool.near_tol(p, te.max(self.boundary_tol_over(f, p, 0.0)))[..] {
+                        [(w, _, reach)] => {
+                            self.left_at.push((e, w, reach));
+                            w
+                        }
+                        _ => self.pool.add(p)?,
+                    },
                     End::Open => return Err(Decline("an edge's piece without ends")),
                 };
             }
@@ -5668,6 +5682,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         solids: Vec::new(),
         side_cache: HashMap::default(),
         in_face_done: Default::default(),
+        left_at: Vec::new(),
         crossing_hints: Vec::new(),
         section_ends: Default::default(),
         face_segs: Vec::new(),
@@ -6576,10 +6591,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         match p {
             Pending::Section(fs, ft, path, ..) if !ia.is_empty() => cx.section_from(fs, ft, path, ia, ib)?,
             Pending::Section(..) => {}
-            Pending::InFace(f, path, _, _, e) => {
-                let (te, arg) = (cx.edges[e].t, cx.edges[e].arg);
-                cx.in_face_from(f, &path, ia, te, arg)?
-            }
+            Pending::InFace(f, path, _, _, e) => cx.in_face_from(f, &path, ia, e)?,
         }
     }
     cx.edges_along_sections(starts)?;
@@ -7233,6 +7245,70 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             chain.insert(k, w);
         }
     }
+    // (A new vertex on a loose edge counts with that edge's tolerance where another argument's loose edge runs along
+    // it, as OCCT's sum of the two (two edges of 5 um 5.8 um apart, a crossing on the one: the other whole left a
+    // sliver between them). An edge's piece in a face that ends at a vertex beside the edge ends the edge's own piece
+    // there too (the same piece in the face beside it). And a section's end within the band of its face's seam splits the seam: the pieces beyond
+    // lie at the face's other side.)
+    {
+        let loose = |e: usize| !cx.edges[e].micro && cx.edges[e].t > cx.pool.floor && !matches!(cx.edges[e].g, Geo::Apex { .. });
+        let mut on: Vec<(u32, u32, f64)> = Vec::new();
+        for (e, chain) in edge_chains.iter().enumerate().filter(|x| x.1.len() > 2 && loose(x.0)) {
+            on.extend(chain[1..chain.len() - 1].iter().filter(|&&w| cx.pool.inputs[w as usize].is_empty()).map(|&w| (w, cx.edges[e].arg, cx.edges[e].t)));
+        }
+        let mut add: Vec<(usize, u32)> = Vec::new();
+        let mut splits = |e: usize, w: u32, reach: f64| {
+            let s = cx.edge_seg(e);
+            if s.v.contains(&w) || edge_chains[e].contains(&w) {
+                return;
+            }
+            let (t, d) = cx.seg_param(&s, cx.p(w));
+            let len = cx.seg_length(&s);
+            if d <= reach && t > 0.0 && t < 1.0 && t * len > reach && (1.0 - t) * len > reach {
+                add.push((e, w));
+            }
+        };
+        if !on.is_empty() {
+            for e in (0..cx.edges.len()).filter(|&e| loose(e)) {
+                let s = cx.edge_seg(e);
+                let (lo, hi) = match s.g {
+                    Geo::Line | Geo::Apex { .. } => (cx.p(s.v[0]).min(cx.p(s.v[1])), cx.p(s.v[0]).max(cx.p(s.v[1]))),
+                    Geo::Arc { k, .. } => (k.c - DVec3::splat(k.r), k.c + DVec3::splat(k.r)),
+                    Geo::Ell { e, t0, sweep, .. } => e.piece_box(t0, sweep),
+                    Geo::Nurbs { id, t0, t1 } => cx.nurbs_box(id, t0, t1),
+                };
+                for &(w, _, t) in on.iter().filter(|x| x.1 != cx.edges[e].arg) {
+                    let (p, r) = (cx.p(w), DVec3::splat(cx.edges[e].t + t));
+                    if p.cmpge(lo - r).all() && p.cmple(hi + r).all() {
+                        splits(e, w, cx.edges[e].t + t);
+                    }
+                }
+            }
+        }
+        cx.left_at.iter().for_each(|&(e, w, reach)| splits(e, w, reach));
+        for &(s, fs, ft) in &cx.sections {
+            for (f, other) in [(fs, ft), (ft, fs)] {
+                let es = &cx.faces[f].edges;
+                if !matches!(cx.faces[f].s, Surf::Nurbs { .. }) {
+                    continue;
+                }
+                for (i, &(e, _)) in es.iter().enumerate() {
+                    if es[..i].iter().any(|x| x.0 == e) && !cx.edges[e].micro && !matches!(cx.edges[e].g, Geo::Apex { .. }) {
+                        s.v.iter().for_each(|&w| splits(e, w, cx.band(f, other)));
+                    }
+                }
+            }
+        }
+        add.sort_unstable();
+        add.dedup();
+        for (e, w) in add {
+            let s = cx.edge_seg(e);
+            let t = cx.seg_param(&s, cx.p(w)).0;
+            let chain = &mut edge_chains[e];
+            let k = chain[1..chain.len() - 1].iter().position(|&x| cx.seg_param(&s, cx.p(x)).0 > t).map_or(chain.len() - 1, |k| k + 1);
+            chain.insert(k, w);
+        }
+    }
     let is_line = |e: usize| !cx.edges[e].micro && cx.is_straight(&cx.edge_seg(e), cx.edges[e].t);
     along_one_line(&mut edge_chains.iter_mut().enumerate().filter(|x| is_line(x.0)).map(|x| x.1).collect::<Vec<_>>());
     let mut split_lines: Vec<Vec<u32>> = edge_chains.iter().enumerate().filter(|(e, c)| c.len() > 2 && is_line(*e)).map(|x| x.1.clone()).collect();
@@ -7381,6 +7457,35 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             }
         }
     }
+    // (An input edge's own curve, along it in another's face: split where that edge is, at a vertex within its tolerance
+    // that isn't among the crossings too; else the curve lies there twice, whole and in the edge's pieces.)
+    {
+        let mut split_curves: HashMap<u32, Vec<usize>> = HashMap::default();
+        for (e, inner) in edge_inner.iter().enumerate() {
+            if let (Geo::Nurbs { id, .. }, false) = (cx.edges[e].g, inner.is_empty()) {
+                split_curves.entry(id).or_default().push(e);
+            }
+        }
+        let as_its_edge = |s: &Seg, chain: &mut Vec<u32>| -> bool {
+            let Geo::Nurbs { id, .. } = s.g else { return false };
+            let before = chain.len();
+            for &w in split_curves.get(&id).into_iter().flatten().flat_map(|&e| &edge_inner[e]) {
+                let t = cx.seg_param(s, cx.p(w)).0;
+                if chain.contains(&w) || t <= 0.0 || t >= 1.0 {
+                    continue;
+                }
+                let k = chain[1..chain.len() - 1].iter().position(|&x| cx.seg_param(s, cx.p(x)).0 > t).map_or(chain.len() - 1, |k| k + 1);
+                chain.insert(k, w);
+            }
+            chain.len() > before
+        };
+        let sections = section_chains.iter_mut().zip(&mut section_ts).enumerate().map(|(k, x)| (&cx.sections[k].0, x));
+        for (s, (chain, ts)) in sections.chain(own_chains.iter_mut().zip(&mut own_ts).enumerate().map(|(i, x)| (&extra_segs[own[i]].1, x))) {
+            if chain.as_mut().is_ok_and(|c| as_its_edge(s, c)) {
+                ts.take();
+            }
+        }
+    }
     let mut own_chains = own_chains.into_iter().zip(own_ts);
     // (Vertices to merge found at the crossings or splitting the curves: done again from the start before the pieces
     // are classified, both kinds found in one round (cf-surface-pattern's 85 tools: 16 groups at the crossings, then
@@ -7475,6 +7580,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             let mut seen = HashSet::default();
             cx.faces[f].edges.iter().filter(|&&(e, _)| !seen.insert(e)).flat_map(|&(e, _)| edge_pieces[e].iter().map(|x| x.0)).collect()
         };
+        let seam_ends: HashSet<u32> = seams.iter().flat_map(|&si| sedges[si].seg.v).collect();
         let mut local: HashMap<(u32, bool), u32> = HashMap::default();
         // The apex of a part of a cone: a point per place too.
         let apex_part: Vec<u32> = match cx.faces[f].s {
@@ -7539,7 +7645,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                     let right = match cx.faces[f].s {
                         // (Within the grey band in space too, its angle off the seam by its distance from the axis (a
                         // cone's vertex 0.6 um short of the seam, a seam edge ending at it on the left and a piece ending
-                        // at it on the right).)
+                        // at it on the right). A vertex the seam itself ends at however far it is (a seam ending at a
+                        // tolerant vertex 6 um beside it).)
+                        Surf::Cyl { r, th0, .. } if seam_ends.contains(&w) => q.x > r * (th0 + PI),
                         Surf::Cyl { r, th0, o, a, .. } => {
                             let w3 = cx.p(w) - o;
                             let rho = (w3 - a * w3.dot(a)).length();
