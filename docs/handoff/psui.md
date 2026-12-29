@@ -30,15 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 04:43 UTC; older history: git log of this file)
-- **psui-latefix e1e33cbf6c (worktree psui-arrow): queued 04:42 for 0.4.122.** An arrow's last value joins the accepted feature when it arrives (store: `store_late_change`, `Undo::Late`),
+## NOW (12-29 05:56 UTC; older history: git log of this file)
+- **psui-latefix e1e33cbf6c (worktree psui-arrow): in the land queue's check since 05:33 for 0.4.122.** An arrow's last value joins the accepted feature when it arrives (store: `store_late_change`, `Undo::Late`),
   a replaced number box no longer writes its old text back, Undo before the answer takes back that value only (`DocModel::push_coming`). Fails on main: 5 of 6 late-arrow tests, 2 of 3 box tests; 9 of 9 pass with it.
   0.4.120 / 0.4.121 open its files with the right values and one extra history row. qa's app: vibe2 ~/keep/qa/apps/latefix-7364bd39 (the same six commits; qa tests on it).
-  Open: ARROW-REDO-AFTER-EARLY-UNDO (P1, 0.4.123; accepted for 0.4.122 by the lead).
+  Next: ARROW-REDO-AFTER-EARLY-UNDO (P1, 0.4.123): psui-redo a34d41367a (parked), tests on ymini: psui-next4/rdm/out/rdm.log ("RDM-DONE"). After the cut: measure the window on a slow custom feature.
+- **psui-hoverwait e22eb118f6 (worktree psui-hoverwait): queued 05:55 for 0.4.122.** The macOS CI test the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live read the highlight before the renderer had answered;
+  the tests now wait for the answer. Tests only. Green alone and 6 of 6 under load on ymini; with the answer lost on purpose all 9 runs fail. CUSTOM-NEW-PREVIEW-STAYS is closed there as a setup fault.
 - **On main since 01:32:** the Note, Replicate and hover commits (9f321c637f, 1bc119a15d, 05e979ba6a); their replays are owed: hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more,
   rp517-parts-pin, -copy-row-tip, -unsuppress.
-- **ASM-DRAG-LIMITS / ASM-BALL-LIMIT-TURN (0.4.123):** psui-draglim2 e64bafc997 stays unqueued until the lead says the 0.4.122 cut is made. Ball: compare live's three fixed facts and poses up to 80 px (ticket). Pin slot: unit psui-ps4 (ps4/run.log).
-- **CUSTOM-NEW-PREVIEW-STAYS (0.4.123):** another cause than the arrows; reproduce with /root/qa-scratch/for-psui/setup-steps.json.
+- **ASM-DRAG-LIMITS / ASM-BALL-LIMIT-TURN (0.4.123):** psui-draglim2 e64bafc997 stays unqueued until the lead says the 0.4.122 cut is made. Ball: compare live's three fixed facts and poses up to 80 px (ticket). Pin slot: unit psui-ps4 (ps4/run.log). On it: psui-balllim bc61ff8a80 (Ball) < psui-parlim 288b74f306 (Parallel: live's rule is found, see the ticket), worktree psui-balllim; tests on ymini: psui-next4/rdm/out/bl.log, pl.log.
 - **psui-copydrag a00d43379f+ (worktree psui-bom, parked):** a dragged copy of an assembly pattern no longer turns (ASM-PATTERN-COPY-DRAG-TURNS); also closes USE-NEAR-EDGE-MIDDLE (live's dropped click, `live_defects`). Tests: cd/run.log, "CD-DONE". Lands after the 0.4.122 cut, then replay asm42-linear-pattern-drag.
 - **After the 0.4.122 cut:** psui-insgo f50f63fbcb < psui-sksync 9efbf6c089 (both freeze fixes) < psui-readfail 3a2773df86, rebased on the three above without conflicts, all green (Mac 00:40). Then
   replay cfg-mass4, cfginst, asm41-planar, slidersign-facing; tell qa and live2 the corrected takes count again.
@@ -51,7 +52,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   - bool's review of b9c452682e (21:20) asked for changes, made in b2358cf7d9 (parked): dead faces leave the mesh cache and the kept volume shares together (they held each other's); the quick answer
     refuses a face without edges, skips internal faces, needs its half-point sum above zero. Found on the way: the full check read a body with an edgeless ball backwards (OCCT skips a shell without edges).
     Mac: tag/run6.log 803 passed, the edgeless ball's test is fixed since (tag/run7.log, "TAG7-DONE"). Next: V3's result, then the new sha and the result to bool; land only after bool's OK.
-  - Proof and times: unit psui-v3 (fsk/v3.sh, fsk/v3.log, "V3-DONE"), on vibe2 from 22:45 UTC when its slot is idle: before / after x3, profiled, results kept, then every
+  - Proof and times: fsk/v3.sh (fsk/v3.log, "V3-DONE"), stopped 12-29 05:54 before it began, since it builds on vibe2 (lead: nothing built there before the cut); start it as unit psui-v3 after the cut, with the lead's OK for the build: before / after x3, profiled, results kept, then every
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
   - Private copies: /root/tmp/psui/gog here, ~/tmp/psui/gog on vibe2 (v3.sh deletes that one). Nothing more runs on the lead's machine. Delete both when done.
