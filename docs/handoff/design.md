@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 17:35 UTC)
+# design: current state (2026-12-29 19:20 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -18,20 +18,22 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 5. The third change: agent/design-third (worktree design-even), last commit 114751f998, on main 34e47150c4; merges cleanly with main of 17:35
+## 5. The third change: agent/design-third (worktree design-even), last commit 3dcfb6ce71
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
-  HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, and qa's ASM-IMAGE-SEARCH-TALL (`stiff_field`) and
-  DRW-FILE-PICKER-UNDER-TABS (`page_dialog_height` in file_tab_view.rs): tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points
-  on the second change's pictures are in it too (list boxes 12 = 8 + 4 round and in the size test, fields to the row's end, Weld's columns, Callout's gaps,
-  the image pickers' arrows, "Generate preview", German texts, "Noshape frame profiles" with the old name still found).
-- Mac clippy clean 17:26 (all changed crates and the app). Style guard green.
-- 1. Spark ticket 1593390 (three1.sh src-b t1, ~/tmp/design/three1.out): clippy, coverage docs, tests, the app, then the new tests on the old files, which
-  have to fail ("BEFORE-t1 exit 101"; the log must name Standard content's button, the history row, Frame's picker, Hatch, Insert DXF's list, Select CSV).
-  A real fault found: fix it, never loosen the rule. Requeued: send the lead the new number, start pics34q.sh and last3q.sh again.
-- 2. Green: copy docs/AGENT_API.md back if it changed, rebase, land at once (the lead: "queue the landing yourself. The pictures can follow after that.").
-- 3. Pictures: pics34q.sh queues them by itself (~/tmp/design/pics34.out, ~/tmp/design/nib/shots34). Measure corners, edges and columns by script, look at
-  200 %, then one set to the lead: the eight, thread previews, Hatch, Insert DXF, Standard content, light and dark. The user sees none before that.
-- 4. The speed audit New against Classic (/root/design-scratch/audlook.sh).
+  HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL (`stiff_field`; look at it in New
+  first) and DRW-FILE-PICKER-UNDER-TABS: tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points are in it too.
+- Spark order (lead): re-test 2902327 (~/tmp/design/three2.out: CLIPPY-t2, THREE-t2, OPS-t2, APP34), pictures 2902706 (pics35.out), qa, the three takes
+  2902736 (~/tmp/one/last35.out), then section 6's tests 2945982. A ticket queued again: its new number to the lead, or it is set aside.
+- Re-test green: rebase and land at once. Red: fix, run only that part again.
+- Pictures: ~/tmp/design/nib/shots34/{light,dark,de-light}; `python3 meas34.py shots34 -v` in ~/tmp/design/nib; every one looked at in 200 %, Mass,
+  Measure and the eight points too; then the folder and one line on anything unsure to the lead, who has them reviewed before the user sees any.
+- Then the speed audit New against Classic (/root/design-scratch/audlook.sh), one ticket.
+
+## 6. The next branch: agent/design-lit (worktree design-next), last commit e014c3e4c1, lands after the third change as its own change
+- What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
+  crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
+- IMPORT-DIALOG-CHECKBOXES-HIGH: check boxes centred on their first line (`check_lines`), every dialog with such rows; tick when landed.
+- Not compiled yet: Mac clippy m2lit.sh, spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
 
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
