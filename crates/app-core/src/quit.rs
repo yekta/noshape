@@ -9,10 +9,12 @@ use std::time::Duration;
 pub const LIMIT: Duration = Duration::from_secs(7);
 const LOOK_AGAIN: Duration = Duration::from_millis(20);
 
+type Then = Box<dyn FnOnce(&mut App)>;
+
 #[derive(Default)]
 struct Quit {
     coming: Vec<Weak<()>>,
-    then: Option<Box<dyn FnOnce(&mut App)>>,
+    then: Option<Then>,
 }
 
 impl Global for Quit {}
@@ -78,8 +80,10 @@ pub fn waiting(cx: &App) -> Option<Div> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{coming, waiting, when_stored, LIMIT, LOOK_AGAIN};
+    use gpui_kit::TestAppContext;
     use std::cell::Cell;
+    use std::rc::Rc;
 
     fn asked(cx: &mut TestAppContext) -> Rc<Cell<u32>> {
         let ran = Rc::new(Cell::new(0));
