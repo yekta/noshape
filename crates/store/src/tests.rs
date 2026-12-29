@@ -1571,6 +1571,11 @@ fn local_document_opens_from_a_network_drive() {
     let net = Document::open(&copy).unwrap();
     assert_eq!(read(&net, net.head(main).unwrap(), "tab/a").as_deref(), Some("in the log"));
     assert!(!shm.exists());
+    drop(net);
+    // One copied along with the document, its log empty and so left behind.
+    std::fs::write(&shm, [0; 32768]).unwrap();
+    drop(Document::open(&copy).unwrap());
+    assert!(!shm.exists());
     force_volume(&copy, None);
 }
 
