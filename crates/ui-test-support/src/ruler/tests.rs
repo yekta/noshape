@@ -129,6 +129,15 @@ fn a_card_that_ends_under_the_tabs_is_a_fault_unless_it_is_a_menu_or_dims_the_wi
 }
 
 #[test]
+fn only_a_panel_at_the_windows_side_and_foot_is_docked() {
+    assert!(docked([0., 52., 248., 560.]));
+    assert!(docked([640., 52., 900., 560.]));
+    assert!(!docked([8., 60., 290., 560.]), "a dialog beside the edge");
+    assert!(!docked([0., 60., 290., 548.]), "ends above the window's foot");
+    assert!(!docked([0., 60., 290., 610.]), "runs out of the window");
+}
+
+#[test]
 fn a_list_with_less_than_two_rows_is_a_fault_unless_a_scrolled_box_cuts_it() {
     let low = |boxes: &[([f32; 4], f32)]| {
         let mut ruler = ruler();

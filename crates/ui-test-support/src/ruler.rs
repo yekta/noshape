@@ -160,6 +160,13 @@ fn same_colour(a: Hsla, b: Hsla) -> bool {
     [a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a].iter().all(|d| d.abs() < 0.004)
 }
 
+/// Whether a panel fills the smallest window's side down to its foot: the app gives a view only the room above the tabs,
+/// a crate's test the whole window.
+fn docked([left, _, right, bottom]: [f32; 4]) -> bool {
+    let [width, height] = [f32::from(SMALLEST.width), f32::from(SMALLEST.height)];
+    (left.abs() <= 0.5 || (right - width).abs() <= 0.5) && (bottom - height).abs() <= 0.5
+}
+
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
         Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new() }
@@ -932,7 +939,7 @@ impl Ruler {
             let ([left, top, right, bottom], seen) = (edges(&s.element_bounds), edges(&s.content_mask.bounds));
             // One that is scrolled is cut by what scrolls it, before the window's edge.
             let window_cuts = [seen[0] <= 0.5 && left < -0.5, seen[1] <= 0.5 && top < -0.5, seen[2] >= width - 0.5 && right > width + 0.5, seen[3] >= height - 0.5 && bottom > height + 0.5];
-            let under = self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names);
+            let under = !docked([left, top, right, bottom]) && self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names);
             if !under && !window_cuts.contains(&true) {
                 continue;
             }
