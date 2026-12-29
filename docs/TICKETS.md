@@ -13250,3 +13250,11 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   error, "Shell 1 did not regenerate properly: Could not shell part with selections.", and the block stays whole (9,872.664 mm³). So ours is
   to show that error. The other states of that take that differ
   come from which face is picked on a step about 3 px wide, by the ruling of DECISIONS 12-26 21:02.
+- [ ] P3 **UPDATE-HELPER-WINDOWS-LATE-COPY (psui)** (psui 12-29, read in the code while fixing the macOS helper; not seen in a run; for 0.4.123) A copy of Noshape
+  started from the install folder while the update helper works (a coding agent starts `noshape mcp` again, a terminal's `noshape`). Installed
+  with Setup: the installer closes such copies itself, after the permission prompt and just before it replaces the files (`PrepareToInstall`), so only
+  one started after that stops the update: the old Noshape opens again and says "The update was not installed: …". The portable exe has no such
+  second look: the helper closes the copies once and copies at once, not waiting for them to end. The user would see "The update was not
+  installed: … being used by another process" and the old version back; if only `noshape.com` can't be replaced, the same message although the
+  app is already new. No old copy keeps running under a new version: Windows doesn't replace a running program. To do: the portable swap waits for the closed copies
+  to end and tries again for a few seconds, closing new ones each time; a test on GitHub's Windows runner with a copy started during the swap.
