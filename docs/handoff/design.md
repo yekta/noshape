@@ -27,7 +27,10 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Re-test green: rebase and land at once. Red: fix, run only that part again.
 - Pictures: ~/tmp/design/nib/shots34/{light,dark,de-light}; `python3 meas34.py shots34 -v` in ~/tmp/design/nib; every one looked at in 200 %, Mass,
   Measure and the eight points too; then the folder and one line on anything unsure to the lead, who has them reviewed before the user sees any.
-- Then the speed audit New against Classic (/root/design-scratch/audlook.sh), one ticket.
+- With the landing's sha the lead wants release-note sentences: draft /root/design-scratch/one/notes-third.txt.
+- Ready on spark, each one ticket, after the pictures (in ~/tmp/design/nib, sources in /root/design-scratch/one):
+  `aud38.sh src-b` New against Classic in speed (step 5, 14); `pics38.sh <app>` compare, hole callout, print, PDF in New, never looked at so far
+  (shots38); `base39.sh src-b` the app's tests with New as the base (step 5, 13): what fails is the list for the switch.
 
 ## 6. The next branch: agent/design-lit (worktree design-next), last commit 3f577ee093, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
@@ -52,6 +55,5 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Explode's outline: picture again when look's closed outline is on main. Default tolerances' picker, History icon's pixels.
 
 ## For others
-- Insert shows a configuration's number but can't take a typed one (assembly_behaviors.rs `render_insert_config`); Change configuration can.
 - psui: INSERT-RESULTS-AS-LIST-DEAD (P2), APPEARANCE-CUSTOM-COLOR-DEAD (P3), PLAYER-EMPTY-PIXEL-NEW-LOOK. look: the magenta line at
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
