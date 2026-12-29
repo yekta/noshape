@@ -221,24 +221,25 @@ mod tests {
     /// The pointer's whole pixels from the press, the mate point's move in mm and the turn in degrees, as live had them.
     type Seen = (i32, i32, f64, f64, f64, f64);
 
-    /// Drags a block on a Parallel mate, X within 0 to 10 mm and Y within -10 to 0, by a point beside its mate's axis.
+    /// Drags a block turned over on a Parallel mate, X and Y within 0 to 10 mm (its Y runs down), picked first in it, by a point beside its mate's axis.
     fn assert_follows(steps: &[Seen], turn_within: f64) {
         let view = DVec3::new(-0.75f64.sqrt() / 2.0, 0.75, -0.5);
         let up = DVec3::new(-0.25, 0.75f64.sqrt() / 2.0, 0.75f64.sqrt());
         let right = view.cross(up);
         let m = SolverMate {
             kind: MateType::Parallel,
-            a: 0,
-            b: 1,
-            limits: vec![(1, Some(-10.0 * MM), Some(0.0)), (2, Some(0.0), Some(10.0 * MM))],
+            a: 1,
+            b: 0,
+            limits: vec![(1, Some(0.0), Some(10.0 * MM)), (2, Some(0.0), Some(10.0 * MM))],
             ..Default::default()
         };
+        let over = Frame::new(DVec3::ZERO, DQuat::from_rotation_x(PI));
         let grabbed = DVec3::new(-1.07, 1.91, 0.0) * MM;
-        let mut drag = LimitedDrag { m, poses: [Frame::default(), Frame::default()], held: grabbed, target: grabbed, view };
+        let mut drag = LimitedDrag { m, poses: [Frame::default(), over], held: grabbed, target: grabbed, view };
         let mut asked = DVec3::ZERO;
         for &(px, py, x, y, z, turn) in steps {
             let to = (right * f64::from(px) - up * f64::from(py)) * PIXEL;
-            drag.held = drag.poses[1].transform_point(grabbed);
+            drag.held = drag.poses[1].transform_point(over.inverse().transform_point(grabbed));
             drag.target = grabbed + to;
             let part = drag.slid_on(to - asked).expect("the mate has limits");
             let off = (part.origin / MM - DVec3::new(x, y, z)).length();
