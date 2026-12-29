@@ -22,28 +22,6 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   it was. v0.4.120 made one at all four, up to 0.08 mm (12 and 15), 0.6 mm (18) and 4.0 mm (20) off the distance; those saved copies open unchanged in 0.4.122.
   Core 12-29: what keeps its distance to the whole curve shrinks to nothing on that side (11.8 mm of copy at 9 mm, 2.9 at 10, 0.7 at 11, none at 12), and v0.4.120's copy
   is the whole offset with its folds. Refused until live's answer is there (asked in live2's relay).
-- [ ] P0 **SKETCH-OFFSET-MIXED-CORNER (core)** (known difference in 0.4.122, in v0.4.120 too; core's next, for 0.4.123) a spline, a Bezier or a part of an ellipse offset
-  together with a line or an arc: after a new distance the copy is wrong, or the original moves, and the sketch says it is fine. Made with any distance the offset
-  is right. Of 198 edits 145 are wrong (v0.4.120: 176 of 201). Shapes in mm; "f" is the other side; the edits are 1.5, 0.5 and 1 times a distance of 2, 8 or 25.
-  1. **The original moves** (23): a Bezier (0, 0) (10, 30) (40, 30) (60, 0) and a line on to (90, 10) at 2, 8 and 25, up to 8.8 mm (8); a closed spline and line, (0, 0)
-     (10, 25) (35, 30) (60, 0) and back, at 2f, 8f and 25f, up to 8.8 mm (9); a spline (-50, 0) (-30, 12) (-15, 10) (0, 0) with a line on to (20, -16) at 8f and 25f, up
-     to 0.01 mm (4), and with an arc of radius 20 about (20, 0) at 8, 0.004 mm (2).
-  2. **The copy stays at its old distance, in whole or in part** (122): a line (-40, 0) (0, 0) and a spline (0, 0) (15, 0) (30, 8) (45, 0) turned by 30, 60, 90, 120 and 150
-     degrees (61), at 60 degrees also 3 times as large (9) and 0.002 times (4); a part of an ellipse and a line (16); the shapes of 1 at their other distances (32).
-  3. **Eight of the 13 shapes still wrong on green 0051aeb4 (qa 12-29, the other five: SKETCH-OFFSET-GAP-CLOSES and -S-ARCS)**, edits 0.6, 1.6 and 1 times the distance; each one's largest error is no larger than v0.4.120's:
-     a line (-40, 0) (0, 0) and a spline (0, 0) (7.5, 13) (8, 30) (22, 39) at 2 and 2f up to 1.2 mm off, at 8 and 8f up to 4.8 (the distance's change: the spline's copy stays); the closed spline and line of 1 at 2, 2f, 8, 8f: up to 1.8, 1.2, 7.4 and 4.9 mm.
-  Cause: the distance holds one curve's copy only; nothing ties the spline's to it. To try first: on a new distance, make the copy afresh from the original and hold the
-  original still. Tests from live's takes ofssameside and ofsmixed60 (5, 2, 5: both copies follow, the corner stays sharp), ofssplline (a spline and a line, spline
-  picked first), ofsorigbez (a Bezier and a line, 8, 12, 4, 8) and ofsorigloop (a closed spline and line, inside at the same values): in the last two no original
-  moves, free or fixed, and 8 gives the first copy again. A negative distance on such a chain: live2's ofsmixneg.
-  Worse than v0.4.120 and accepted for 0.4.122 (lead 12-28):
-  - The line and spline at 30, 60, 90, 120 and 150 degrees, 8 set to 12, 4 and 8 again: 0.22 mm of the copy is missing.
-  - Tiny shapes, 0.12 mm across: an ellipse at 0.001 mm on either side (6 edits) and at 0.01 (2), a closed spline at 0.01 set to 0.005 on either side (2): up to 0.00007 mm
-    off. The fit's 0.000075 mm has to be finer at tiny distances.
-  - The Bezier and line at 25: the original moves up to 0.012 mm more than it did. The line and spline 0.002 times as large: two edits once refused are made, up to 0.005 mm off.
-  - Two splines, made at 25: the original moves 0.00004 mm (0.000005 before). In all, making an offset moves the original in 26 of 872 (chains with a spline or a
-    Bezier), up to 0.00006 mm: a corner arc's tangent pulls by the fit's error. offset.rs `square_ends` cures it for cut copies; tools.rs `greville_offset`, which
-    slots use too, still needs it: test slots again with it.
 - [x] (lands with this fix, for 0.4.123) P0 **SKETCH-OFFSET-MIXED-CORNER (core)** (known difference in 0.4.122, in v0.4.120 too) a spline, a Bezier or a part of an ellipse offset
   together with a line or an arc: after a new distance the copy was wrong, or the original moved, and the sketch said it was fine (145 of 198 edits). Now a new distance makes the
   whole chain's copy afresh and the original stays; the outer corner of a line and a curve is sharp, as live's (ofssameside, ofsmixed60, ofssplline, ofsorigbez, ofsorigloop, ofsmixneg).
