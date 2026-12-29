@@ -3990,6 +3990,32 @@ impl SketchEditor {
         moves > 2 && self.screen_metric().map_or(d.length(), |m| m.len(d)) >= self.world_per_px * (2.0 - 1e-6)
     }
 
+    /// Of untied points in one place with `entity`, the one a pull there moves (live2 hm1229-sk-pullsame to -pullsame5): a
+    /// line's end before a circle's centre, the first drawn of two line ends, and a Point against either where the sketch
+    /// got its first Point after its first line or circle. Other points, or one selected: `entity`.
+    fn pulled_in_one_place(&self, sk: &Sketch, entity: EntityId) -> EntityId {
+        let Some(at) = sk.point(entity) else { return entity };
+        let kind_of = |p: EntityId| match sk.users_of_point(p)[..] {
+            [] => Some(EntityKind::Point),
+            [c] => sk.entity(c).map(|e| e.kind()).filter(|k| matches!(k, EntityKind::Line | EntityKind::Circle)),
+            _ => None,
+        };
+        let here = sk.entities().filter(|e| !e.external && sk.point(e.id).is_some_and(|q| q.distance(at) <= self.world_per_px * 1e-3));
+        let Some(here) = here.map(|e| Some((e.id, kind_of(e.id)?))).collect::<Option<Vec<_>>>() else { return entity };
+        let tied = |a: EntityId, b: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a: x, b: y } if (x, y) == (a, b) || (y, x) == (a, b)));
+        if here.len() < 2 || here.iter().any(|(p, _)| self.selection.contains(p) || here.iter().any(|(q, _)| tied(*p, *q))) {
+            return entity;
+        }
+        let first = |kind: EntityKind| sk.entities().filter(|e| e.kind() == kind && !e.external && (kind != EntityKind::Point || sk.users_of_point(e.id).is_empty())).map(|e| e.id.0).min();
+        let beats = |a: &(EntityId, EntityKind), b: &(EntityId, EntityKind)| match (a.1, b.1) {
+            (EntityKind::Line, EntityKind::Circle) => true,
+            (EntityKind::Circle, EntityKind::Line) => false,
+            (x, y) if x != y => first(x) > first(y),
+            _ => a.0.0 < b.0.0,
+        };
+        here.iter().find(|a| here.iter().all(|b| a.0 == b.0 || beats(a, b))).map_or(entity, |a| a.0)
+    }
+
     /// The glyphs by the pointer for the snap now ([`inference_icons`]); for a dragged point, its drop's (live: the
     /// coincident glyph under the pointer during the drag, "feel (sketch)" (3)).
     pub fn snap_icons(&self) -> Vec<&'static str> {
@@ -8222,6 +8248,7 @@ impl SketchEditor {
                 None
             }
             DragState::Pending { entity, start, .. } => {
+                let entity = self.pulled_in_one_place(sk, entity);
                 // The Origin, or a point held on it, isn't dragged: the drag box-selects (live sk28-offset-loop-drag
                 // s29-s32).
                 let on_origin = |q: EntityId| is_origin(sk, q) || sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == q && is_origin(sk, b)) || (b == q && is_origin(sk, a))));
@@ -16126,6 +16153,44 @@ mod tests {
         assert!(d.sketch.entity(p).is_some() && p != end, "the point stays its own");
         assert!(d.sketch.point(p).unwrap().distance(d.sketch.point(end).unwrap()) < 1e-9, "on the end");
         assert!(d.sketch.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, end) || (a, b) == (end, p))), "COINCIDENT");
+    }
+
+    /// Live2 hm1229-sk-pullsame4 (the sketch began with a line, a circle, a Point) and -pullsame5 (a Point, a circle, a line):
+    /// what a pull takes of two untied points in one place, whichever of the pair was drawn first.
+    #[test]
+    fn a_pull_takes_a_lines_end_a_centre_or_a_point_as_live() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let add = |d: &mut SketchData, kind: char, at: DVec2| match kind {
+            'p' => d.sketch.add_point(at),
+            'c' => {
+                let c = d.sketch.add_circle(at, 6e-3);
+                d.sketch.entity(c).unwrap().center().unwrap()
+            }
+            _ => {
+                let l = d.sketch.add_line(at + mm(-24.0, -22.0), at);
+                d.sketch.endpoints(l).unwrap().1
+            }
+        };
+        let at = mm(-60.0, 22.0);
+        for (began, wins) in [("lcp", ["pl", "pc", "lc"]), ("pcl", ["lp", "cp", "lc"])] {
+            for pair in wins {
+                let (winner, loser) = (pair.chars().next().unwrap(), pair.chars().nth(1).unwrap());
+                for order in [[winner, loser], [loser, winner]] {
+                    let (mut ed, mut d) = editor(Tool::Select);
+                    for (i, k) in began.chars().enumerate() {
+                        add(&mut d, k, mm(60.0, 40.0 * i as f64));
+                    }
+                    let pts = order.map(|k| add(&mut d, k, at));
+                    drag(&mut ed, &mut d, at, mm(-45.0, 5.0));
+                    let moved = pts.map(|p| d.sketch.point(p).unwrap().distance(at) > 1e-3);
+                    assert_eq!(moved, order.map(|k| k == winner), "began {began}, drawn {order:?}");
+                }
+            }
+        }
+        let (mut ed, mut d) = editor(Tool::Select);
+        let ends = [add(&mut d, 'l', at), add(&mut d, 'l', at)];
+        drag(&mut ed, &mut d, at, mm(-45.0, 5.0));
+        assert_eq!(ends.map(|p| d.sketch.point(p).unwrap().distance(at) > 1e-3), [true, false], "of two ends the first drawn");
     }
 
     /// Live (skasm spline-image-1125 (3)-(5)): a spline's handle swung near plumb over the Origin snaps exactly vertical
