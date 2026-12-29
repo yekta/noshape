@@ -1485,7 +1485,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail. Along a spline only once OCCT's
         // round is made: its two splines took 1 s more to fail, a circle beside its lofts 0.3 s.)
         let links = TangentLinks::new(&body.shape).filter(|_| !width && chain.len() <= super::blend_section::MANY_LOFTS);
-        let runs_on = links.as_ref().is_some_and(|l| l.ends_at_slight_corner(&chain, radius));
+        let runs_on = links.as_ref().is_some_and(|l| l.ends_at_slight_corner(&chain, radius) && chain.iter().all(|&e| l.round_clears_edge(e, radius)));
         let along_spline = runs_on && links.is_some_and(|l| !chain.iter().all(|&e| l.line_or_circle(e) && l.edge_faces[e].iter().all(|&f| super::blend_section::plain_face(&l.faces[f as usize]))));
         if runs_on && !along_spline && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
             continue;
