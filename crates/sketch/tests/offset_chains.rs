@@ -606,26 +606,115 @@ fn a_corner_at_an_arc_stays_when_its_copy_moves() {
     }
 }
 
-/// A notch exactly as wide as the distance: into it, its floor's copy is cut to nothing at the first corner; offset the
-/// other way, its walls' copies end on it. One copy per line, sharp corners, at every distance.
+/// Notches round the width where their walls run out of room: outwards past half the width only the outline has copies,
+/// everywhere else there is one per line; each at the distance from its line, and back at the first value as it was made.
 #[test]
-fn a_notch_as_wide_as_the_distance_has_no_extra_copies() {
-    for (wall, first) in [(34.0, 8.0), (34.0, -8.0), (38.8, 8.0), (38.8, -8.0), (38.8, -12.8), (42.0, -8.0), (42.0, -16.0)] {
+fn a_notch_comes_back_to_where_it_was_made() {
+    let level = [(34.0, 8.0), (34.0, -3.0), (34.0, -8.0), (38.8, 8.0), (38.8, -8.0), (38.8, -12.8), (42.0, -7.0), (42.0, -8.0), (42.0, -16.0)];
+    let slanted = [(34.0, 3.0), (34.0, -3.0), (34.0, -8.0), (42.0, -16.0)];
+    for (wall, first, turned) in level.map(|(w, d)| (w, d, 0.0_f64)).into_iter().chain(slanted.map(|(w, d)| (w, d, 20.0))) {
         let mut sk = Sketch::new();
         let joints = [(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (wall, 40.0), (wall, 20.0), (26.0, 20.0), (26.0, 40.0), (0.0, 40.0)];
-        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(DVec2::from_angle(turned.to_radians()).rotate(at(*q)))).collect();
         let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
         let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
         let made = sk.offset(&ids, first * MM).unwrap();
-        assert_eq!(moved(&sk, &before), 0.0, "{wall}, {first}: making it moved the original");
+        assert_eq!(moved(&sk, &before), 0.0, "{wall}, {first}, {turned}: making it moved the original");
         let dim = distance_of(&sk, &made);
-        for d in [first.abs(), 4.8, 12.8, first.abs()] {
-            assert!(retype(&mut sk, dim, d), "{wall}, {first}: {d}");
+        let count = if -2.0 * first >= wall - 26.0 { 5 } else { 8 };
+        let mut at_first: Option<Vec<(DVec2, DVec2)>> = None;
+        for d in [first.abs(), 4.8, 12.8, first.abs(), 12.8, first.abs()] {
+            assert!(retype(&mut sk, dim, d), "{wall}, {first}, {turned}: {d}");
             let now = copies(&sk, &ids);
-            assert_eq!(now.len(), 8, "{wall}, {first}: {d}");
-            let d = d.copysign(first);
-            let wanted = [(d, d), (60.0 - d, d), (60.0 - d, 40.0 - d), (wall + d, 40.0 - d), (wall + d, 20.0 - d), (26.0 - d, 20.0 - d), (26.0 - d, 40.0 - d), (d, 40.0 - d)];
-            assert!(wanted.iter().all(|p| ends_at(&sk, &ids, *p)), "{wall}, {first}: {d}: {now:?}");
+            assert_eq!(now.len(), count, "{wall}, {first}, {turned}: {d}");
+            if d != first.abs() {
+                continue;
+            }
+            let all: Vec<(DVec2, DVec2)> = ids.iter().map(|id| sk.curve(*id).unwrap()).chain(now).map(|c| (c.start_point(), c.end_point())).collect();
+            let was = at_first.get_or_insert_with(|| all.clone());
+            let off = all.iter().zip(was.iter()).map(|(a, b)| a.0.distance(b.0).max(a.1.distance(b.1))).fold(0.0, f64::max);
+            assert!(off < 1e-6 * MM, "{wall}, {first}, {turned}: {off} from where it was made");
+        }
+    }
+}
+
+/// Live (hm1228-sk-ofsnotchout): a notch 8.036 wide offset outwards at 5 has no copy of its walls and its floor, the two
+/// tops meet in line with the first wall's; 8, 4.8 and 12.8 typed after it only move what there is, and 8 is 8 again.
+#[test]
+fn a_notch_without_room_has_no_copies_of_its_walls() {
+    let mut sk = Sketch::new();
+    let joints = [(20.135, 20.138), (80.098, 20.138), (80.098, 60.010), (54.135, 60.010), (54.135, 40.074), (46.098, 40.074), (46.098, 60.010), (20.135, 60.010)];
+    let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+    let made = sk.offset(&ids, -5.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let corners = |x0: f64, y0: f64, x1: f64, y1: f64| [(x0, y0), (x1, y0), (x1, y1), (49.135, y1), (x0, y1)];
+    let rest = |sk: &Sketch| ids.iter().map(|id| sk.curve(*id).unwrap()).map(|c| (c.start_point() / MM, c.end_point() / MM)).collect::<Vec<_>>();
+    let check = |sk: &Sketch, d: f64, copy: [(f64, f64); 5], sources: [f64; 4]| {
+        assert_eq!(copies(sk, &ids).len(), 5, "{d}");
+        for q in copy {
+            assert!(ends_at(sk, &ids, q), "{d}: no corner at {q:?}: {:?}", copies(sk, &ids));
+        }
+        let now = rest(sk);
+        let [left, bottom, top, floor] = sources;
+        let is = [now[7].0.x, now[0].0.y, now[2].0.y, now[4].0.y, now[1].0.x, now[3].0.x, now[5].0.x];
+        for (is, want) in is.iter().zip([left, bottom, top, floor, 80.098, 54.135, 46.098]) {
+            assert!((is - want).abs() < 2e-3, "{d}: {is} for {want}");
+        }
+    };
+    check(&sk, 5.0, corners(15.135, 15.138, 85.098, 65.010), [20.135, 20.138, 60.010, 40.074]);
+    for (d, x1, by) in [(8.0, 88.098, 3.0), (4.8, 84.898, -0.2), (12.8, 92.898, 7.8), (8.0, 88.098, 3.0)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        check(&sk, d, corners(15.135, 15.138, x1, 65.010), [20.135 + by, 20.138 + by, 60.010 - by, 40.074 - by]);
+    }
+}
+
+/// A rounded rectangle offset inwards past its corners' radius: the arcs have no room, the lines meet sharp.
+#[test]
+fn a_rounded_rectangle_past_its_radius_has_sharp_corners() {
+    let mut sk = Sketch::new();
+    let joints = [(6.0, 0.0), (54.0, 0.0), (60.0, 6.0), (60.0, 34.0), (54.0, 40.0), (6.0, 40.0), (0.0, 34.0), (0.0, 6.0)];
+    let centers = [(54.0, 6.0), (54.0, 34.0), (6.0, 34.0), (6.0, 6.0)];
+    let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..4)
+        .flat_map(|k| {
+            let c = sk.add_point(at(centers[k]));
+            [sk.add_line_between(p[2 * k], p[2 * k + 1]).unwrap(), sk.add_arc_between(c, p[2 * k + 1], p[(2 * k + 2) % 8]).unwrap()]
+        })
+        .collect();
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    sk.offset(&ids, 8.0 * MM).unwrap();
+    assert_eq!(moved(&sk, &before), 0.0);
+    assert_eq!(copies(&sk, &ids).len(), 4);
+    for q in [(8.0, 8.0), (52.0, 8.0), (52.0, 32.0), (8.0, 32.0)] {
+        assert!(ends_at(&sk, &ids, q), "no corner at {q:?}: {:?}", copies(&sk, &ids));
+    }
+}
+
+/// Live (hm1228-sk-ofsstepin): a 3 mm step offset outwards at 5, then set to 8 inside, 4.8, 12.8 and 8: its six copies stay
+/// unfolded, the original or the copy of each side moves, and 8 is 8 again.
+#[test]
+fn a_free_steps_sides_move_as_in_live() {
+    let mut sk = Sketch::new();
+    let joints = [(20.135, 20.138), (80.098, 20.138), (80.098, 40.074), (60.007, 40.074), (60.007, 43.010), (20.135, 43.010)];
+    let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..6).map(|k| sk.add_line_between(p[k], p[(k + 1) % 6]).unwrap()).collect();
+    let made = sk.offset(&ids, -5.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let outline = |[left, step, right, bottom, low, high]: [f64; 6]| [(left, bottom), (right, bottom), (right, low), (step, low), (step, high), (left, high)];
+    let inside = [7.135, 60.007, 80.098, 7.138, 53.074, 56.010];
+    for (d, source, copy) in [
+        (-8.0, inside, [15.135, 52.007, 72.098, 15.138, 45.074, 48.010]),
+        (-4.8, [7.135, 56.807, 76.898, 7.138, 53.074, 56.010], [11.935, 52.007, 72.098, 11.938, 48.274, 51.210]),
+        (-12.8, [7.135, 64.807, 84.898, 7.138, 53.074, 56.010], [19.935, 52.007, 72.098, 19.938, 40.274, 43.210]),
+        (-8.0, inside, [15.135, 52.007, 72.098, 15.138, 45.074, 48.010]),
+    ] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        assert_eq!(copies(&sk, &ids).len(), 6, "{d}");
+        assert!(outline(copy).iter().all(|q| ends_at(&sk, &ids, *q)), "{d}: {:?}", copies(&sk, &ids));
+        for (q, want) in p.iter().zip(outline(source)) {
+            let is = sk.point(*q).unwrap() / MM;
+            assert!(is.distance(DVec2::new(want.0, want.1)) < 2e-3, "{d}: {is} for {want:?}");
         }
     }
 }

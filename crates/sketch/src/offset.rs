@@ -675,7 +675,7 @@ impl RunOn {
 }
 
 /// Where two whole lines or circles cross.
-fn run_on_crossings(a: &Curve2, b: &Curve2) -> Vec<DVec2> {
+pub(crate) fn run_on_crossings(a: &Curve2, b: &Curve2) -> Vec<DVec2> {
     let on_circle = |p: DVec2, dir: DVec2, center: DVec2, radius: f64| {
         let foot = p + dir * (center - p).dot(dir);
         let half = radius * radius - foot.distance_squared(center);
