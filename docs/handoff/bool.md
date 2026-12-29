@@ -2,40 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 11:50 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 22:37 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-29 11:50 UTC)
+## RESUME HERE (12-29 22:37 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-NOW. ORDER (lead): the Shell stack's gate on today's main, queue it when green, then BOOL-FOIL-LOSES-WALLS with its own gate. Write to the lead when the gate has a result.
-   GATE COPY 3200016d77 (bool-regroup, detached; tag bool-stack-gate6) = the frozen stack merged with main 0a227ce99c. Its two programs are built (08:09, vibe2
-   trim/cli-stnow and cli-mnow). THE GATE IS TWO UNITS: bool-stg7 (walk, pin, pout, times through ~/bin/slot -> c2/ss6/g4/run.out "GATE4 END", logs g4/<part>.log;
-   its own kernel part was ended by me, "kernel 143" is no result) AND the whole kernel suite, GREEN: 845 ok, 0 failed (08:43:51, g4/x86/all3.out).
-   WALK DONE 11:27, all judged (48 documents, 3,031 features): five Shells differ first, each right or allowed: cli-delete-crash 1, cli-delete-gpf 5, cli-draft-hang 3
-   (new: 25,094.67 + 10,801.45, both closed), cli-draft-hang2 1, cli-draft-segv 7; 12 more only follow. Next pin, pout, times (slot), then bool-six
-   LANDING: fill c2/ss6/landtk.txt (@GATE@, @MORE@), `bash c2/ss6/landmk.sh 3200016d77` (one commit on today's main + the ticket row; its diff against the gate copy must
-   be empty or explained), check it out, NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. After the gate delete vibe2 ~/agents/bool-lpar/target unless the next one uses it.
-   VIBE2 RULES (lead 07:10): a build runs beside landing checks at nice 19, 3 jobs, starts at 8 GB free, held below 6 GB (g4/turn.sh, the lead's pause-low.sh); it
-   waits for look's timing (slot owner cmp.sh). Untimed parts run beside a landing check too, times alone; all give way to a qa ticket (g4/first2.sh, rc 76 = try again).
-A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:52): ffd19f4525 = parked/bool-stackmend7 (d5b27e08de -> 969ca0634c ->
-   ff14f2e80e -> a T1 test, C++ the same as ff14f2e80e). Its gate copy: see THE GATE ON TODAY'S MAIN below.
-   Only a fix for something the checks find goes in; AFTER ANY CHANGE ALL ROWS AND THE WHOLE KERNEL SUITE RUN AGAIN ON THAT SHA (lead). New ideas wait for the
-   next stack. Sources c2/ss6/cpp27, shell.rs, thread.rs; edits e9..e20.py, t20.py; driver vb/ws.s38, main's is ws.gg. Worktrees bool-soon and bool-regroup
-   stand on it. ss6/mk.sh <parent> <n> <message file> makes the next one (parks it, gate copy, patches the waiting copies; bool-regroup on vibe2 by hand).
-   FOUND TODAY BY THE CHECKS: (1) mend4 kept a free-form face alive beside a mitre, its sheet can't be made: the hose cup at 3.5 mm became an error (seen on ymini,
-   not load: a Shell's sheets aren't on the 30 s). Mended in 969ca0634c. (2) mend2's first turned frame gave an invalid body: cone-side-p-6-1-2 lost, mended in
-   ff14f2e80e, T1 test a_turned_cut_of_an_outward_wall_is_a_valid_body.
-   ROWS with s38: ALL CLEAN (12-28 20:36): inward five/okrall.s38 966 rows (846 same, 120 refused as before, 0 different), outward c2/ss6/outr.s38 364 (its 4 "DIFF",
-   three-blocks_00/05/22/27_o2, are the corrected volumes 59,774.29 / 60,566.29; rule4.tsv holds the old ones), refused inward five/inr.s38 193, all refused.
-   cone-side-m-7-0-2 and -p-7-0-2: name them in the ticket as "no answer after 120 s, before and after" (lead).
-   DONE: ymini at ffd19f4525 (821 passed, 0 failed); x86 with GCC 15 829 passed, 0 failed (22:41). spark: no result, the build ran out of time twice. The final
-   program is vibe2 trim/cli-stack = five/cli-mend (label eeb583e973). The whole short check with it (R7 END 21:17, repeats 21:37): no built pick lost.
-   bool-long13, bool-p308 stay FROZEN (bool-okr39 thawed 23:21) while this machine is overloaded: heavy runs only on vibe2 (lead).
-   BOTH RULINGS ARE MADE (DECISIONS 77faf6932f): (a) six named refusals may be slower in 0.4.123 (suppress-stall, britatap, crash979, neg972, screws, f197); time them
-   in turns on a quiet host: unit bool-six starts by itself after "STACK GATE END" (c2/six/run.out "SIX END", six1..3.out, processor times); both times go into
-   ticket SHELL-REFUSAL-SOONER (P2). Any other refusal 20 % and 0.1 s slower: its name to the lead first. (b) cli-delete-crash Shell 2 may go Ok -> Error, this case
-   only; Shell 1 is built now (23,606.5014, mesh 23,603.71). Both are written into c2/ss6/landtk.txt (still to fill: @GATE@, @MORE@).
-   gate3, bool-stg5, bool-stg6 and STACK GATE END are dead (NOW, above, is the gate).
+NOW. LEAD'S ORDER (12-29 22:21; DECISIONS c5c45aa406): (1) THE STACK LANDS WHEN THE LEAD SAYS GO (~03:00 UTC 12-30, after 0.4.123's commit is fixed), alone; it is for
+   0.4.124 (12-30 17:00). (2) THE CURES (branch bool-next5) land right after as their own change through the whole gate: queued by 13:00, in by 15:00 12-30; if that won't
+   hold, tell the lead at once (then 0.4.124 is cut from before the stack). (3) Send one table: the five documents and their Shells, main against the final version, median
+   processor seconds; below it every body that changed or went back to an error. An Ok that a cure turns into an error: its name to the lead first.
+   THE STACK'S GATE IS DONE, GREEN: gate copy 3200016d77 (tag bool-stack-gate6; frozen stack + main 0a227ce99c); kernel 845 ok; walk 48 documents, 17 differ, all right or
+   allowed; pin 796 and pout 788 picks: no Ok lost, 17 + 90 newly built (89 outward judged one by one: all right, c2/jo); times 37 documents (c2/ss6/g4/times.log).
+   16 refusals of cli-delete-crash (12) and cli-draft-segv (4) look dearer, but there the part itself differs from main's: say so in the report.
+   TO LAND: `bash c2/ss6/landmk.sh 3200016d775b4785f829aad52e10f00a89b47697` prints one commit on today's main (texts filled for 0.4.124; trial 68707145f1: 50 files, clean).
+   Check what landed since in crates/kernel, `git diff origin/main...HEAD | grep -i` for the private device's name (0), check it out in bool-regroup,
+   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then the lead gets: sha, gate result, "A Shell to the outside now keeps its full wall thickness beside rounded edges."
+   FIVE DOCUMENTS SLOWER WITH THE STACK, allowed on main until 12-30 15:00 only, within 20 % or 0.1 s of main with the cures: cli-suppress-stall 3 and 7, cli-delete-crash 2
+   (a refusal: 2-3 s at most), c2-bottle-split 1, neg972-before-mirror, cli-draft-hang 2 (three rounds in turns). The other named picks: main's time one release later.
+   THE CURES = bool-next5 d828da1a91 (parked/bool-next5wip; bool-newton; sources c2/ss7/cpp38, driver vb/ws.s91; fix32-41). Drivers, cpu s main / final: bottle 0.07 / 0.07,
+   neg972 0.10 / 0.10, suppress-stall 3.8 / 1.1 and 3.6 / 0.95, delete-crash 55.8 / 11.6, draft-hang 28.2 / 31.1. All made-up cases as before (next/fin.s91).
+   RUNNING, by itself: units bool-bfin, bool-bfin2 (program vibe2 trim/cli-fin -> c2/ss6/g4/fin.out; the builds get ended when memory is short, bfin2 tries again), then on
+   vibe2 trim/d5app.sh fin (the five in the app, shcpu.py, three rounds) -> trim/d5app-fin.out "D5APP END"; bool-gfin = the gate (walk, pin, pout, times) ->
+   g4/fin/run.out "GATEFIN END"; if it ended with "no program", start g4/fin/runfin.sh again after "BUILT fin". bool-n9 = whole kernel suite on ymini -> next/n9.log;
+   bool-s91 = made-up rows -> next/fin.s91 "FIN END", next/after91.out "AFTER91 END" (then c2/holes/jow91.out against jow81.out, five/late18.out).
+   LEFT FOR THE CURES: rows against s69/s88 (/tmp/bool-svdiff.py, 0 wanted); no "N of N ... ok" in five/ok{rall,w}.s91.dead; x86 suite (g4/x86/all2.sh); ticket
+   c2/ss7/nexttk.txt (@LATE@; suppress-stall (7.45, -34.07, 19.9) out 1 mm stays 2x, luck of the pairing: ask to keep it named); rows wintk, corntk, asltk; squash.
+   VIBE2 RULES (lead 07:10): a build runs beside landing checks at nice 19, starts at 8 GB free, held below 6 GB (g4/turn.sh); times alone in the slot; all give way to qa.
+A0. THE SHELL STACK. FROZEN: ffd19f4525 = parked/bool-stackmend7; only a fix for something the checks find goes in, and then everything runs again. Main's driver is ws.gg,
+   the stack's ws.s38. bool-long13, bool-p308 stay FROZEN while this machine is overloaded: heavy runs only on vibe2 (lead). Named slower ones: DECISIONS 77faf6932f, fea12f8513,
+   353872dbe7, c5c45aa406 and ticket SHELL-REFUSAL-SOONER. cone-side-m/p-7-0-2: "no answer after 120 s, before and after". cli-delete-crash Shell 2 Ok -> Error allowed.
    EVERY PICK THAT GOES FROM ERROR TO BUILT (lead): own volume against its mesh's, mesh closed, right by points, named in the ticket (c2/ovl/mvol <deflection mm> <brep>;
    five/judge4.sh <n> with j<n>.list). JUDGED, all closed, mesh within 0.03 %: linear-rail 2 mm in at (-50, 3.6302, 4.0805) 4,489.767, RIGHT (main Error even with
    189 s; ours 9 s); motor-mount-jack 2 mm in at (0, 0, -3) 12,299.526, RIGHT by live 1752's flat rim (part less the opened ring 1 mm deep; main refuses in 0.3 s "the
@@ -54,14 +49,9 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    measured under load: suppress-stall (7.4512, -34.0748, 19.9) 1 mm out 20 -> 45 s, screws (0, 0, 0) 1 mm in 30 -> 42..50, britatap (133.7689, 0, 318.6671)
    1 mm in 49..54 -> 66..77, crash979 (43.0623, 12, -8.2487) 2 mm out 16 -> 23. The gate's times part on vibe2 has the last word. Named to the lead tonight.
    Core's gate, if its sha comes, goes before the parts not started. The stack lands with parked/bool-judged and the ticket text c2/ss6/landtk.txt (fill @GATE@, @MORE@).
-   NEXT STACK, sheets before slabs: WIP tag bool-next5wip 8a11928de0 (worktree branch parked) on bool-next4 adcfc01dd7 = sheetsfirst3 + bool-windows + bool-corner +
-   bool-aslant (SHELL-60DEG-STEP-REFUSED) + bool-gog4 + fix16-18. Rows for TICKETS: c2/ss7/{wintk,corntk,asltk}.txt. Sources c2/ss7/cpp15 (= cpp13 + fix21), driver ws.s67.
-   Suite of next4 on ymini 10:40: 824 ok, 4 red. Three cured in the driver by fix21 (exact touch limit; pocket cut with a copy; own_line's limit follows the wall) and by the
-   tube's right volume 6,478.443 (my own integral agrees; the old number came from another part). Still red: a_curved_split_sweeps_the_way_that_misses_the_solid; the test prints
-   why (TEMPORARY eprintln "OURS turned"/"NORMAL": take out), unit bool-four on ymini -> c2/next/four.log "rc n", then ymini bool-keep/four/split.log.
-   LEFT: that cure; the 5 tests on the Mac; whole suite; ALL rows with the last driver (rows63 is s63's: ss7/rows63.out "ROWS END"); hoses; x86 tests; LONG13 (thaw); one gate.
-   A SHELL COULD CRASH (SHELL-THREADS-SHARE-FACE-TEST, on main 8134b21388): one BRepTopAdaptor_FClass2d shared between threads. bool-ownface 63de3054fc = main + fix18 alone:
-   whole kernel suite green on ymini, g++-13/15 syntax clean. Main's way crashes: ovl/race, signal 11 after 1.5 M questions. Lands by itself after the stack.
+   NEXT STACK = THE CURES (above). It also holds sheetsfirst3, bool-windows, bool-corner, bool-aslant, bool-gog4's split sweeps and fix16-18. Lands before BOOL-FOIL.
+   A SHELL COULD CRASH (SHELL-THREADS-SHARE-FACE-TEST): one BRepTopAdaptor_FClass2d shared between threads. bool-ownface 63de3054fc = main + fix18 alone, kernel suite
+   green; proof ovl/race (signal 11 after 1.5 M questions). Lands by itself after the stack.
 A0b. OCCT PATCH 0057 (skasm's) IS ON MAIN (9f154c8f47) AND IN 0.4.122. Its gate is green (0 of 139 differ), the libraries on all five machines are right, CI's macOS and
    Linux kernel tests green. THE USER'S CLIP, main's program with 0057 on vibe2 (07:12): Sweep 1 a valid closed solid at 0.3, 0.5, 1.0, 1.6 mm, own volume against fine mesh
    761.782/761.499, 1,194.705/1,194.286, 2,292.176/2,291.415, 3,638.054/3,636.873 mm3; the lead: settled. WORDING: the proof is the test that crashes without the patch; an
@@ -85,27 +75,19 @@ A0d. GOGGLES-BOOLEANS-SLOW (P1, after the stack and the foil, before new Shell c
       164: fuse 27a, cuts 153a, 162a "a plane nearly along a cylinder" -> parked/bool-nearcyl. 165: 4 splits (both ways, a half without a solid), cuts 60a x3, 171a non-manifold.
       166: 42a-16t, 4a+54t, 57a+70t "a face lost"; 10a, 26a non-manifold. Top vents: 71a, 75a "a face lost" (48 s). DJI logo 6a-79t "a face lost" (28 s).
       Buttons: 6a+48t "nearly through a cone's axis", 9a+456t, 94a, 96a, 102a "a face lost". LEDs 131a-10t "a face lost" (51 s). Strap: 199a "a face lost", 205a non-manifold,
-      3 splits both ways. Antennas: 6a, 14a non-manifold, 211a x2 "a face lost", 20a+8t invalid. SO: "a face lost" and "non-manifold" first. Inputs being recorded: units
-      bool-grec -> spl/rec45 (out4.rec "REC END"), bool-grec6 -> spl/rec66 (out6.rec "REC6 END"). Replay: brep_replay with NOSHAPE_BOOL_CORPUS.
-      "a plane nearly along a cylinder": branch bool-nearcyl 4a2f148cef: brep tests green, kernel tests running on ymini (c2/next/ncyl.log); then the brep gate. 0060 (c2/o60): same samples, no speed shown.
+      3 splits both ways. Antennas: 6a, 14a non-manifold, 211a x2 "a face lost", 20a+8t invalid. 
+      MENDED on branch bool-edgesplit (worktree bool-soon, WIP d02c7e1371 + uncommitted: mends 1-15 in crates/brep and rust_boolean.cpp, sections' marcher `samples`).
+      All eight cases that took 26-200 s go to ours now (spl/rec45: b2f743bd c55ac003 5e1a2584 81b6c70a cda7ed3d 000a3b9e 1ef98c8e 353c90ce). Next: against OCCT (unit
+      bool-t24 -> /root/tmp/bool/gog/tr/t24.log "T24 END"), unit tests for mends 7, 9, 10, 12 (probes: units bool-es7 on the Mac, bool-es7s on spark -> c2/next/es7*.log, lines
+      "PR DIFF"), a_boss_on_a_plate_a_hair_off_its_foot is RED (mend 8 at 1.2e-7), then brep gate (every corpus + parity56). They remove their es-* files from bool-soon.
+      bool-nearcyl b0990ba6f7 (parked): brep and kernel tests green, brep gate left. parked/bool-splitsheet cfb464c719: a solid split by an open sheet directly
+      (cures "sweep meets the solid both ways"); suites and gate left. 0060 (c2/o60): same samples, no speed shown.
    3. FACE SPLIT: parked/bool-facesplit c2f6a734b1, green on ymini. 162: min_distance 19.8 -> 16.7 s, 161 the same. Unit bool-fspw walks the gate's documents after GATE4 END
       (gogfix/fspw.out "FSPW END <rc>", wants 0 differ). Then land by itself.
    4. Twin Boolean (Common and Cut in one run, crates/brep/src/boolean.rs 8285-8944 as an own fn): only if still worth it after 1-3. line_crossings: little to win, left.
 A0g. SMALL MENDS THAT WAIT: INSIDE-OUT-VOID-WALL: 18b9a2b2f9 (tag bool-voidwall, on psui's b2358cf7d9): land after fskeep, compile and kernel tests first (c2/void).
    OFFSET-STOPPED-CRASHES: OCCT patch 0059 in c2/o59, syntax checked only; needs a library, together with 0058 (parked/bool-planar), and a test that cancels a Shell.
 A1b. SHEETS BEFORE SLABS with the mends merged in: parked/bool-sheetsfirst2 253387d9b9 (on ffd19f4525, never compiled as a tree): c2/ss7/cpp4 (mend4's four conflicts solved, e19 and e20 in), driver ws.s39, not committed.
-A2. THE OLD STACK (before the mends; its landing notes at the end still hold): bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
-   suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). WALK GREEN 16:30: 0 lost, the same 8 of 3,031 features as at 11:45, all judged then
-   (cli-delete-gpf Shell 5 159,347.07 -> 157,783.15 is an improvement, the lead; cli-draft-hang2 Shell 1 and cli-draft-segv Shell 7 Error -> Ok, right; cli-fillet2-segv Shell 3
-   edges only). PIN RED (A0), then pout, times. Main's kernel and brep still = the gate's baseline, the stack merges clean on it (16:31): when STG3 END is
-   green, land at once: NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. The gate trial (dry2) went through every step. The plain windowed tube: 62.5 s, main 64.1.
-   Program built 15:26, its four tickets queued 15:26 behind qa's; the lead holds them in ~/.slot-aside-first until qa's last run is through (~16:45), THEN THEY FOLLOW BY THEMSELVES (cli-stack = bd2a5817fb): unit bool-stg ->
-   c2/ss2/gate/go3.out: walk, pin, pout, times, a ticket each, "STG3 END"; its program is built ahead by unit bool-pre (ss2/gate/pre.out "PRE OK"; gate copy bd2a5817fb,
-   tag bool-stack-gate). Baseline = cli-seal's stored results (main's kernel has changed since only in mesh*.cpp). The trial in small runs before it in the slot:
-   unit bool-dry2 -> c2/mc/dry/dry2.out "DRYRUN END": READ IT when it has run (the lead set its ticket and the pool's behind qa's, ~/.slot-aside-after). ymini2: unit bool-mact -> c2/stk/mg/all.out "MACT END", a bonus.
-   If a test is red: mend it first, name it to the lead. Then clippy, rebase, land.
-   After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
-   neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
 A3. SLOW MADE-UP SHELLS (GO4 END: 1,232 rows, c2/ss2/slowrow.py): covered by the ruling (DECISIONS 178a790388, 83d44a4a7e): the nine, neck_03_i1, neck_09_i2,
    neck_11_i1/_i2, three-blocks_09/16/21_i2 (inward; their walls really are too thin). Name them in SHELL-GIVE-UP-SOONER when landing. The outward four: mended (A2).
    bool-sooner (a716ff33a9, c2/ss2/soon) helps little: not in the stack.
@@ -182,9 +164,9 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 
 ## WORKTREES (exactly three)
-- bool-regroup = detached 3200016d77 (tag bool-stack-gate6): the Shell stack on main 0a227ce99c; the gate reads it.
-- bool-soon = detached 63de3054fc (bool-ownface: the face-test race mended on main alone); unit bool-own syncs it to ymini.
-- bool-newton = branch bool-facesplit c2f6a734b1 (bool-shellstack, bool-jack, bool-sewn, bool-keepvert beside it): also borrowed for handoff landings (c2/cl/hoNNN.sh).
+- bool-regroup = detached 3200016d77 (tag bool-stack-gate6): the stack's landing and handoff landings (c2/cl/hoNNN.sh) go through it, then back to that commit.
+- bool-soon = branch bool-edgesplit d02c7e1371 + UNCOMMITTED mends of our Boolean (A0d 2).
+- bool-newton = branch bool-next5 d828da1a91 (use refs/heads/bool-next5: a tag has the same name): the cures. Don't switch it while bool-n9 waits.
 
 ## BRANCHES (all pushed)
 - **parked/bool-outside**: see 00a2; also BOOL-FOIL-LOSES-WALLS (tell psui) and SOLID-NEGATIVE-VOLUME (STATUS rows of c2/pile/late3.sh on spark decide
