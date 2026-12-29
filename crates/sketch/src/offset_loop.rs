@@ -60,7 +60,7 @@ impl Sketch {
     /// copy lies and the first side picked (`free_level_moves`); originals without a copy go with those beside them. A loop with its bottom
     /// left corner on the Origin: `pinned_moves`.
     pub(crate) fn place_offset_loop(&mut self, cid: ConstraintId) -> bool {
-        self.offset_loop_placed(cid).is_some_and(|sk| {
+        self.offset_loop_placed(cid).or_else(|| self.open_offset_placed(cid)).is_some_and(|sk| {
             *self = sk;
             true
         })
