@@ -65,7 +65,8 @@ function Log($m) {"#;
     let mut helper = quiet(r"WindowsPowerShell\v1.0\powershell.exe");
     helper.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]).arg(&script).arg(app_id).arg("portable").arg(dir.join("noshape.exe")).arg(&new).arg(home.join("reopen.json")).arg("9.9.9");
     let mut helper = helper.spawn().unwrap();
-    let limit = Instant::now() + Duration::from_secs(60);
+    // Only against a hang: 3 s as a rule, 53 s once on a CI machine.
+    let limit = Instant::now() + Duration::from_secs(180);
     let mut asked = 0;
     let done = loop {
         for name in names {
