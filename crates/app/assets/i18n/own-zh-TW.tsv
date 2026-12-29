@@ -290,6 +290,7 @@ Places the Bill of Materials of an assembly as a table.	以表格形式放置組
 Places the cut list table of a composite part.	放置複合零件的切割清單表格。
 Press Enter to stop placing dimensions.	按 Enter 鍵停止放置尺寸。
 Press Escape to stop.	按 Esc 鍵停止。
+Print failed: __reason__	列印失敗：__reason__
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	將曲線投影到面上，或依據從不同方向看到的兩個草圖建立對應的 3D 曲線。
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	將草圖或平面筆直拉出，以增加或移除材料。直線和曲線會產生曲面或薄壁。
 Pull an assembly apart step by step to show how its parts fit together.	將組合件逐步拆開，展示其零件如何組合在一起。
@@ -386,6 +387,7 @@ The table lists every datum and datum target in the drawing by name.	表格按�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	表格按編號列出您標記為檢查項目的尺寸和註解。
 The table shows which of the document's MBD requirements are in the drawing.	表格顯示文件的哪些 MBD 要求已在工程圖中。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	您要移動的分頁使用了此工作區中的其他分頁。那些分頁會一起移動。
+There is nothing to export.	沒有可匯出的內容。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	這些 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	此 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	讓面相對於基準面或分模線傾斜一個角度，使零件可以脫模。
@@ -410,6 +412,10 @@ Working…	處理中…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	將草圖或面包覆到圓柱或圓錐上。可增加或移除材料、產生曲面或分割面。
 You created this release, so you can reject it now without waiting for the other approvers.	此發行由您建立，因此您可以立即拒絕它，無需等待其他核准者。
 Your company requires approvers. As an administrator you can release without them.	您的公司要求有核准者。身為管理員，您可以不經核准直接發行。
+__file__ could not be exported: __reason__	無法匯出 __file__：__reason__
+__file__ was exported successfully.	已匯出 __file__。
+__file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	已匯出 __file__，但 __part__ 的網格有縫隙，切片軟體可能會拒絕該檔案。換一種解析度可能會消除縫隙。
+__file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	已匯出 __file__，但 __parts__ 和 __part__ 的網格有縫隙，切片軟體可能會拒絕該檔案。換一種解析度可能會消除縫隙。
 checking…	檢查中…
 connected	已連接
 connecting…	連接中…

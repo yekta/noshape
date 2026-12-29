@@ -5,8 +5,10 @@
 //! document notice there or queues it, and [`ToastQueue::pump`] (from the view's render) brings the next one up once
 //! the slot is empty. A view's own message in the slot (a hint) is replaced by a notice, not waited for.
 
+use crate::doc_model::{DocModel, notice_stays_until_closed};
 use gpui_kit::*;
 use std::collections::VecDeque;
+use std::time::Duration;
 
 /// A view's queue and toast slot.
 pub type Parts<V, K> = fn(&mut V) -> (&mut ToastQueue<K>, &mut Option<(K, String)>);
@@ -16,11 +18,13 @@ pub struct ToastQueue<K> {
     waiting: VecDeque<(K, String)>,
     /// The notice the queue last put in the slot.
     shown: Option<(K, String)>,
+    /// Counts the notices put in the slot ([`ToastQueue::turn`]).
+    turn: u64,
 }
 
 impl<K> Default for ToastQueue<K> {
     fn default() -> Self {
-        Self { waiting: VecDeque::new(), shown: None }
+        Self { waiting: VecDeque::new(), shown: None, turn: 0 }
     }
 }
 
@@ -39,8 +43,26 @@ impl<K: Clone + PartialEq> ToastQueue<K> {
             self.waiting.push_back(new);
             return;
         }
+        self.show(slot, new);
+    }
+
+    fn show(&mut self, slot: &mut Option<(K, String)>, new: (K, String)) {
+        self.turn += 1;
         self.shown = Some(new.clone());
         *slot = Some(new);
+    }
+
+    /// Which notice the slot shows: a timer of an earlier one leaves a later one alone, also with the same text.
+    pub fn turn(&self) -> u64 {
+        self.turn
+    }
+
+    /// Takes the notices saying `msg` out of the slot and the queue.
+    fn drop_over(&mut self, slot: &mut Option<(K, String)>, msg: &str) {
+        self.waiting.retain(|(_, m)| m != msg);
+        if slot.as_ref().is_some_and(|(_, m)| m == msg) {
+            *slot = None;
+        }
     }
 
     /// The next waiting notice into the empty slot; whether one came up.
@@ -49,8 +71,7 @@ impl<K: Clone + PartialEq> ToastQueue<K> {
             return false;
         }
         let Some(next) = self.waiting.pop_front() else { return false };
-        self.shown = Some(next.clone());
-        *slot = Some(next);
+        self.show(slot, next);
         true
     }
 }
@@ -60,6 +81,34 @@ pub fn notice<V: 'static, K: Clone + PartialEq + 'static>(view: &mut V, parts: P
     let (queue, slot) = parts(view);
     queue.push(slot, new);
     cx.notify();
+}
+
+/// A document notice that is over ([`crate::doc_model::DocEvent::NoticeOver`]): out of `view`'s slot and queue.
+pub fn over<V: 'static, K: Clone + PartialEq + 'static>(view: &mut V, parts: Parts<V, K>, msg: &str, cx: &mut Context<V>) {
+    let (queue, slot) = parts(view);
+    queue.drop_over(slot, msg);
+    cx.notify();
+}
+
+/// Starts the time of the notice in `view`'s slot: what its link says, else `alone`. When it is up the notice is over
+/// in every view of the document.
+pub fn time<V: 'static, K: Clone + PartialEq + 'static>(view: &mut V, parts: Parts<V, K>, doc: &Entity<DocModel>, alone: Duration, cx: &mut Context<V>) {
+    let (queue, slot) = parts(view);
+    let turn = queue.turn();
+    let Some((_, msg)) = slot.clone().filter(|(_, m)| !notice_stays_until_closed(m)) else { return };
+    let stays = doc.read(cx).notice_link(&msg).map_or(alone, |l| l.stays);
+    let doc = doc.downgrade();
+    cx.spawn(async move |this, cx| {
+        cx.background_executor().timer(stays).await;
+        let up = this.update(cx, |view, _| {
+            let (queue, slot) = parts(view);
+            queue.turn() == turn && slot.as_ref().is_some_and(|(_, m)| *m == msg)
+        });
+        if up.unwrap_or_default() {
+            let _ = doc.update(cx, |d, cx| d.end_notice(&msg, cx));
+        }
+    })
+    .detach();
 }
 
 /// The slot's bubble, centred; `None` when it shows nothing.
@@ -104,5 +153,25 @@ mod tests {
         assert!(queue.pump(&mut slot));
         assert!(!queue.pump(&mut slot));
         assert_eq!((slot.unwrap().1.as_str(), queue.messages()), ("c", Vec::<&str>::new()));
+    }
+
+    /// An export's result takes the place of its "being prepared" notice, ahead of what waits; a waiting notice that
+    /// is over never comes up.
+    #[test]
+    fn a_notice_that_is_over_leaves_the_slot_and_the_queue() {
+        let mut queue = ToastQueue::default();
+        let mut slot = None;
+        queue.push(&mut slot, (0, "preparing".to_string()));
+        queue.push(&mut slot, (0, "a".into()));
+        queue.push(&mut slot, (0, "b".into()));
+        let turn = queue.turn();
+        queue.drop_over(&mut slot, "preparing");
+        queue.push(&mut slot, (0, "done".into()));
+        assert_eq!((slot.clone().unwrap().1.as_str(), queue.messages()), ("done", vec!["a", "b"]));
+        assert_ne!(queue.turn(), turn, "a new notice, a new time");
+        queue.drop_over(&mut slot, "a");
+        slot = None;
+        assert!(queue.pump(&mut slot));
+        assert_eq!((slot.unwrap().1.as_str(), queue.messages()), ("b", Vec::<&str>::new()));
     }
 }

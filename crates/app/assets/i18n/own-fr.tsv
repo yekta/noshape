@@ -292,6 +292,7 @@ Places the Bill of Materials of an assembly as a table.	Place la nomenclature d'
 Places the cut list table of a composite part.	Place le tableau de la liste de coupe d'une pièce composite.
 Press Enter to stop placing dimensions.	Appuyez sur Entrée pour ne plus placer de cotes.
 Press Escape to stop.	Appuyez sur Échap pour arrêter.
+Print failed: __reason__	Échec de l'impression : __reason__
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	Projetez une courbe sur des faces, ou créez la courbe 3D correspondant à deux esquisses vues de côtés différents.
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	Tirez une esquisse ou une face plane pour ajouter ou retirer de la matière. Lignes et courbes donnent des surfaces ou des parois minces.
 Pull an assembly apart step by step to show how its parts fit together.	Écartez les pièces d'un assemblage étape par étape pour montrer comment elles s'emboîtent.
@@ -390,6 +391,7 @@ The table lists every datum and datum target in the drawing by name.	Le tableau 
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	Le tableau liste par numéro les cotes et annotations que vous marquez comme éléments d'inspection.
 The table shows which of the document's MBD requirements are in the drawing.	Le tableau montre quelles exigences MBD du document figurent dans le dessin.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	Les onglets que vous déplacez utilisent d'autres onglets de cet espace de travail. Ceux-ci sont déplacés avec eux.
+There is nothing to export.	Il n'y a rien à exporter.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	Ces ID désignent l'entrée __inputName__ dans FeatureScript. Ne les modifiez que si une fonction personnalisée utilise __partStudioName__.
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	Cet ID désigne l'entrée __inputName__ dans FeatureScript. Ne le modifiez que si une fonction personnalisée utilise __partStudioName__.
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	Inclinez des faces d'un angle par rapport à un plan ou une ligne de séparation, pour démouler la pièce.
@@ -414,6 +416,10 @@ Working…	En cours…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Enroulez une esquisse ou face sur un cylindre ou cône : ajouter ou retirer de la matière, créer une surface ou scinder la face.
 You created this release, so you can reject it now without waiting for the other approvers.	Vous avez créé cette release : vous pouvez la rejeter maintenant sans attendre les autres approbateurs.
 Your company requires approvers. As an administrator you can release without them.	Votre société exige des approbateurs. En tant qu'administrateur, vous pouvez publier sans eux.
+__file__ could not be exported: __reason__	Impossible d'exporter __file__ : __reason__
+__file__ was exported successfully.	__file__ a été exporté.
+__file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ a été exporté, mais le maillage de __part__ a des trous et un trancheur peut refuser le fichier. Une autre résolution peut les fermer.
+__file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ a été exporté, mais les maillages de __parts__ et __part__ ont des trous et un trancheur peut refuser le fichier. Une autre résolution peut les fermer.
 checking…	vérification…
 connected	connecté
 connecting…	connexion…

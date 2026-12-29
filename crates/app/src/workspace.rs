@@ -156,6 +156,7 @@ impl Workspace {
                 }
                 cx.notify();
             }
+            DocEvent::NoticeOver(msg) => noshape_app_core::toasts::over(this, Self::toast_parts, msg, cx),
             // An agent's Switch to reference / Open Feature Studio in linked
             // document (live mode), as the menu items do.
             DocEvent::Ui(req) => this.agent_request(req.clone(), window, cx),
@@ -1479,8 +1480,7 @@ impl Workspace {
         }
     }
 
-    /// A CAD file tab › Export… (live document/94): the Export modal, then the file read and converted off the UI
-    /// thread ("Exporting <file>…" at once, then where it went or why it failed).
+    /// A CAD file tab › Export… (live document/94): the Export modal, then the file read and converted off the UI thread.
     fn export_file(&mut self, id: TabId, window: &mut Window, cx: &mut Context<Self>) {
         let Some(TabContent::File(f)) = self.doc.read(cx).session.doc.tab(id).map(|t| t.content.clone()) else { return };
         let doc = self.doc.clone();
@@ -1493,40 +1493,17 @@ impl Workspace {
             let units = doc.read(cx).session.doc.settings.units;
             let run = {
                 let (doc, f, file) = (doc.clone(), f.clone(), file.clone());
-                move |path: std::path::PathBuf, store: bool, cx: &mut App| {
-                    doc.update(cx, |_, cx| cx.emit(DocEvent::Info(format!("Exporting {file}…"))));
-                    let task = cx.background_spawn(async move { noshape_ops::export::cad_file_parts(&f, &units).and_then(|parts| noshape_ops::export::write_export(&s, &path, parts)) });
-                    cx.spawn(async move |cx| {
-                        let written = task.await;
-                        cx.update(|cx| {
-                            let msg = match written {
-                                Ok(p) => {
-                                    let mut done = format!("Exported {}", p.file.display());
-                                    if store {
-                                        done = format!("Stored {}", crate::part_studio::export::store_written(&doc, id, &p.file, cx));
-                                    }
-                                    if store && options == 2 {
-                                        noshape_ops::export::remove_store_scratch(&p.file);
-                                    }
-                                    p.gaps().map_or(DocEvent::Info(done.clone()), |gaps| DocEvent::Error(format!("{done}, but {gaps}")))
-                                }
-                                Err(e) => DocEvent::Error(format!("Export failed: {e:#}")),
-                            };
-                            doc.update(cx, |_, cx| cx.emit(msg));
-                        });
-                    })
-                    .detach();
+                move |download: Option<std::path::PathBuf>, cx: &mut App| {
+                    let job = noshape_app_core::export_store::ExportJob { name: s.name.clone(), file, options, download, running: None };
+                    let write = move |path: &std::path::Path| noshape_ops::export::cad_file_parts(&f, &units).and_then(|parts| noshape_ops::export::write_export(&s, path, parts));
+                    noshape_app_core::export_store::export_in_background(doc, id, job, write, cx);
                 }
             };
             // Options › Store file in a new tab: no download.
             if options == 2 {
-                match noshape_ops::export::store_scratch(&file) {
-                    Ok(path) => run(path, true, cx),
-                    Err(e) => doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Export failed: {e}")))),
-                }
-                return;
+                return run(None, cx);
             }
-            crate::files::request_save_path("Export", file, ext, window, cx, move |path, cx| run(path, options == 1, cx));
+            crate::files::request_save_path("Export", file, ext, window, cx, move |path, cx| run(Some(path), cx));
         }), window, cx);
     }
 
@@ -3014,21 +2991,9 @@ impl Workspace {
     /// comes up, live dx/toast-stack-1125); an error stays until ×. A notice with a link stays as long as it says (live
     /// 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).
     fn time_toast(&mut self, cx: &mut Context<Self>) {
-        let Some((crate::ui::AlertKind::Info, msg)) = self.toast.clone() else { return };
-        if crate::doc_model::notice_stays_until_closed(&msg) {
-            return;
-        }
-        let stays = self.doc.read(cx).notice_link(&msg).map_or(std::time::Duration::from_millis(4400), |l| l.stays);
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(stays).await;
-            let _ = this.update(cx, |this, cx| {
-                if this.toast.as_ref().is_some_and(|(_, m)| *m == msg) {
-                    this.toast = None;
-                    cx.notify();
-                }
-            });
-        })
-        .detach();
+        let Some((crate::ui::AlertKind::Info, _)) = self.toast else { return };
+        let doc = self.doc.clone();
+        noshape_app_core::toasts::time(self, Self::toast_parts, &doc, std::time::Duration::from_millis(4400), cx);
     }
 
     /// Whether a Feature Studio's committed source has compile errors: the last answer, compiled again in the

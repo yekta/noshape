@@ -7,7 +7,7 @@
 //! individual files, ☐ Include hidden instances in export; Export | Cancel.
 
 use super::PartStudioView;
-use crate::export_store::{ExportJob, export_in_background};
+use crate::export_store::{ExportJob, Exporting, export_in_background, say_exported};
 pub use crate::export_store::{store_export, store_written};
 use gpui_kit::component::{Disableable as _, WindowExt as _, h_flex};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -95,8 +95,8 @@ impl PartStudioView {
                 self.message = Some((noshape_model::display::FeatureStatus::Error, "Translation failed. No visible parts to export".into()));
                 cx.notify();
             }
-            Ok(parts) => self.save_parts_export(s, name, parts, window, cx),
-            Err(e) => self.flash_info(format!("Export failed: {e:#}"), cx),
+            Ok(parts) => self.save_parts_export(s, name, parts, None, window, cx),
+            Err(e) => say_exported(&self.doc, &format!("{name}.{}", s.file_ext()), Err(format!("{e:#}")), cx),
         }
     }
 
@@ -116,31 +116,25 @@ impl PartStudioView {
             self.flash_info(msg, cx);
             return;
         }
+        let file = format!("{name}.{}", s.file_ext());
         let Ok(Some(doc)) = self.doc.read(cx).session.document_at_version(&version) else {
-            self.flash_info("Export failed: the released version is no longer in the document".into(), cx);
-            return;
+            return say_exported(&self.doc, &file, Err("the released version is no longer in the document.".into()), cx);
         };
         let mut s = s;
         if let (PartFormat::InspectionList, Some(noshape_model::TabContent::PartStudio(ps))) = (s.format, doc.tab(self.tab).map(|t| &t.content)) {
             s.inspection = noshape_ops::export::inspection_list_csv(ps, &doc.settings.units);
         }
-        self.export_preparing(&name, cx);
+        let preparing = Exporting::start(&self.doc, &name, cx);
         let tab = self.tab;
         let parts = cx.background_spawn(async move { noshape_ops::export::version_parts(doc, tab, &bodies) });
         cx.spawn_in(window, async move |this, cx| {
             let parts = parts.await;
             let _ = this.update_in(cx, |this, window, cx| match parts {
-                Ok(parts) => this.save_parts_export(s, name, parts, window, cx),
-                Err(e) => this.flash_info(format!("Export failed: {e:#}"), cx),
+                Ok(parts) => this.save_parts_export(s, name, parts, Some(preparing), window, cx),
+                Err(e) => preparing.end(&file, Err(format!("{e:#}")), cx),
             });
         })
         .detach();
-    }
-
-    /// Live (live2 export-feel-1118): a blue bubble while the export is prepared, named by the file name without
-    /// its extension ("l2 exp - Part 1 is being prepared…"), shown about 5 s.
-    fn export_preparing(&mut self, name: &str, cx: &mut Context<Self>) {
-        self.flash_info(format!("{name} is being prepared for export. You will receive a notification with its status."), cx);
     }
 
     /// Save `parts` as the dialog's Options say: to a file the user picks, or stored in a new tab, written off the UI
@@ -154,7 +148,7 @@ impl PartStudioView {
         crate::export_naming::default_name(noshape_model::export_rules::ExportElement::Part, format, &values, format!("{zip} - {part}"))
     }
 
-    fn save_parts_export(&mut self, mut s: ExportSettings, name: String, parts: Vec<(String, k::Shape, [f32; 4])>, window: &mut Window, cx: &mut Context<Self>) {
+    fn save_parts_export(&mut self, mut s: ExportSettings, name: String, parts: Vec<(String, k::Shape, [f32; 4])>, running: Option<Exporting>, window: &mut Window, cx: &mut Context<Self>) {
         let name = if name.is_empty() { self.studio_name(cx) } else { name };
         s.name = name.clone();
         // Individual files with "Apply export rules to contents": each part's file through the user's Part rule (live2
@@ -167,15 +161,16 @@ impl PartStudioView {
         let file = format!("{name}.{ext}");
         // Options › Store file in a new tab: no download.
         if s.options == 2 {
-            self.export_preparing(&name, cx);
-            export_in_background(self.doc.clone(), self.tab, ExportJob { name, file, options: s.options, download: None }, move |p| write_export(&s, p, parts), cx);
+            export_in_background(self.doc.clone(), self.tab, ExportJob { name, file, options: s.options, download: None, running }, move |p| write_export(&s, p, parts), cx);
             return;
+        }
+        if let Some(running) = running {
+            running.ready(cx);
         }
         let view = cx.entity();
         crate::file_dialogs::request_save_path("Export", file.clone(), ext, window, cx, move |path, cx| {
             view.update(cx, |this, cx| {
-                this.export_preparing(&name, cx);
-                export_in_background(this.doc.clone(), this.tab, ExportJob { name, file, options: s.options, download: Some(path) }, move |p| write_export(&s, p, parts), cx);
+                export_in_background(this.doc.clone(), this.tab, ExportJob { name, file, options: s.options, download: Some(path), running: None }, move |p| write_export(&s, p, parts), cx);
             });
         });
     }

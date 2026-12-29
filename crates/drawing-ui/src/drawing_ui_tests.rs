@@ -5078,3 +5078,30 @@ fn ink_beside_the_paper_is_light_on_a_dark_desk_only() {
         });
     }
 }
+
+/// The drawing itself says how its export ended (ruling EXPORT-DONE-BANNER): where the file is, or why there is none.
+#[gpui::test]
+fn a_drawings_export_says_how_it_ended(cx: &mut TestAppContext) {
+    let (window, editor) = drawing(cx, "export-banner");
+    draw(cx, window);
+    let dir = noshape_ui_test_support::test_dir("noshape-drawing-export-banner-files");
+    std::fs::create_dir_all(&dir).unwrap();
+    let export = |cx: &mut TestAppContext, path: std::path::PathBuf| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.write_export_with(Default::default(), vec![0], "Plate Drawing 1".into(), Some(path), cx)));
+        cx.run_until_parked();
+        draw(cx, window);
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            e.notice.clone().map(|(error, msg)| (error, crate::doc_model::notice_text(&e.doc, msg, cx)))
+        })
+    };
+    let good = dir.join("Plate Drawing 1.pdf");
+    let done = format!("Plate Drawing 1.pdf was exported successfully. {}", crate::file_dialogs::show_in_folder_label());
+    assert_eq!(export(cx, good.clone()), Some((false, done)));
+    assert!(good.exists());
+    let (error, text) = export(cx, dir.join("no such folder").join("Plate Drawing 1.pdf")).expect("a banner");
+    assert!(error && text.starts_with("Plate Drawing 1.pdf could not be exported: "), "{text}");
+    cx.executor().advance_clock(std::time::Duration::from_secs(60));
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).notice.is_some()), "stays until it is closed");
+}

@@ -290,18 +290,10 @@ impl DrawingEditor {
     pub fn export_inspection_list(&mut self, all: bool, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_else(|| "Drawing".into());
         let csv = noshape_model::drawing::inspection::rows_csv(&self.drawing, &self.inspection_rows(all));
-        let this = cx.entity().downgrade();
+        let doc = self.doc.clone();
         let file = format!("{name} {}.csv", if all { "drawing definition list" } else { "inspection list" });
         crate::file_dialogs::request_save_path("Export inspection list", file, "csv", window, cx, move |path, cx| {
-            let msg = match std::fs::write(&path, csv) {
-                Ok(()) => format!("Exported {}", path.display()),
-                Err(e) => format!("Export failed: {e}"),
-            };
-            this.update(cx, |this, cx| {
-                this.status = Some(msg.into());
-                cx.notify();
-            })
-            .ok();
+            crate::export_store::say_written(&doc, &path, std::fs::write(&path, csv), cx);
         });
     }
 

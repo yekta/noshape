@@ -180,9 +180,7 @@ impl AssemblyView {
     }
 
     pub(super) fn write_bom_csv(&mut self, path: &std::path::Path, text: &str, cx: &mut Context<Self>) {
-        let Err(e) = std::fs::write(path, text) else { return };
-        self.message = Some((true, format!("The BOM table was not exported to {}: {e}", path.display())));
-        cx.notify();
+        crate::export_store::say_written(&self.doc, path, std::fs::write(path, text), cx);
     }
 
     /// Suppress from this BOM (`on`) / Unsuppress in this BOM on a row: all the instances it counts. The rows below take

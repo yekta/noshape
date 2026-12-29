@@ -5,6 +5,7 @@
 //! Results show after Flatten is pressed (Onshape).
 
 use super::PartStudioView;
+use crate::export_store::{Written, file_name, say_exported, say_written};
 use crate::theme::p;
 use glam::{DVec2, DVec3};
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
@@ -273,13 +274,12 @@ impl PartStudioView {
             // flattened face with "Export inner edges".
             let sheet = match flat_sheet(&f, &self.placed_sheet(s, &f), s.inner_edges) {
                 Ok(sh) => sh,
-                Err(e) => return self.flash_info(format!("Export failed: {e}"), cx),
+                Err(e) => return say_exported(&self.doc, "Flattened.x_t", Err(e.to_string()), cx),
             };
-            let view = cx.entity();
+            let doc = self.doc.clone();
             crate::file_dialogs::request_save_path("Export flattened surface", "Flattened.x_t".to_string(), "x_t", window, cx, move |path, cx| {
-                if let Err(e) = noshape_kernel::write_parasolid(&path, &[sheet], noshape_kernel::LengthUnit::Meter, false) {
-                    view.update(cx, |this, cx| this.flash_info(format!("Export failed: {e}"), cx));
-                }
+                let done = noshape_kernel::write_parasolid(&path, &[sheet], noshape_kernel::LengthUnit::Meter, false);
+                say_exported(&doc, &file_name(&path), done.map(|_| Written::at(&path)).map_err(|e| e.to_string()), cx);
             });
             return;
         }
@@ -293,12 +293,8 @@ impl PartStudioView {
             "DXF" => "dxf",
             _ => "svg",
         };
-        let view = cx.entity();
-        crate::file_dialogs::request_save_path("Export flattened surface", format!("Flattened.{ext}"), ext, window, cx, move |path, cx| {
-            if let Err(e) = std::fs::write(&path, text) {
-                view.update(cx, |this, cx| this.flash_info(format!("Export failed: {e}"), cx));
-            }
-        });
+        let doc = self.doc.clone();
+        crate::file_dialogs::request_save_path("Export flattened surface", format!("Flattened.{ext}"), ext, window, cx, move |path, cx| say_written(&doc, &path, std::fs::write(&path, text), cx));
     }
 
     /// The Flatten surfaces dialog body.

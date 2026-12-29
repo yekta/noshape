@@ -25,6 +25,8 @@ pub enum DocEvent {
     Error(String),
     /// A user-facing notice (not an error), e.g. a merge result.
     Info(String),
+    /// The notice with this text is over in every view that shows it or has it waiting ([`DocModel::end_notice`]).
+    NoticeOver(String),
     /// A window action an agent call asked for (live mode: Switch to
     /// reference and the like).
     Ui(noshape_ops::UiRequest),
@@ -66,6 +68,8 @@ pub struct DocModel {
     pub comparing: bool,
     /// The links of the last notices shown, newest last ([`DocModel::info_with_link`]; stacked toasts keep theirs).
     notice_links: Vec<NoticeLink>,
+    /// The banner of the last export's end, gone when the next export starts.
+    pub export_notice: Option<String>,
     /// The last input in the window while a notice with a link was set.
     pub notice_input: Option<std::time::Instant>,
     /// Commits the pending edit when the app quits (Quit, logout, shutdown, SIGTERM): Drop alone misses it while
@@ -133,6 +137,7 @@ pub type NoticeAction = std::rc::Rc<dyn Fn(&mut Window, &mut App)>;
 #[derive(Clone)]
 pub struct NoticeLink {
     pub notice: String,
+    /// Empty: the notice has no link, only a look of its own.
     pub label: SharedString,
     pub run: NoticeAction,
     /// How long the info bubble stays when left alone.
@@ -148,7 +153,7 @@ impl DocModel {
         session.forget_undo();
         let studio_cache = crate::derived::StudioCache::default();
         let assemblies = std::sync::Arc::new(parking_lot::Mutex::new(crate::derived::assembly_evaluator_with_store(studio_cache.clone(), crate::result_store::store())));
-        Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_steps: Vec::new(), window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), notice_input: None, quit_commit: None, sketch_fillet_radius: None }
+        Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_steps: Vec::new(), window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), export_notice: None, notice_input: None, quit_commit: None, sketch_fillet_radius: None }
     }
 
     /// An info notice with a link after it ([`notice_bubble`] draws it in whichever view shows the notice), gone after
@@ -164,6 +169,24 @@ impl DocModel {
         if let Some(l) = self.notice_links.last_mut() {
             l.kind = Some(crate::os_ui::BubbleKind::Success);
         }
+    }
+
+    /// A green notice without a link, gone after 5 s.
+    pub fn success(&mut self, notice: String, cx: &mut Context<Self>) {
+        self.success_with_link(notice, "", 5, |_, _| {}, cx);
+    }
+
+    /// A yellow notice that stays until ×, with a link after it (`label` empty: none).
+    pub fn warning_with_link(&mut self, notice: String, label: &str, run: impl Fn(&mut Window, &mut App) + 'static, cx: &mut Context<Self>) {
+        self.error_with_link(notice, label, run, cx);
+        if let Some(l) = self.notice_links.last_mut() {
+            l.kind = Some(crate::os_ui::BubbleKind::Warning);
+        }
+    }
+
+    /// Takes `notice` away wherever it shows or waits: it was closed, its time is up, or its result is there.
+    pub fn end_notice(&mut self, notice: &str, cx: &mut Context<Self>) {
+        cx.emit(DocEvent::NoticeOver(notice.to_string()));
     }
 
     /// An error notice (red, stays until ×) with a link after it.
@@ -601,7 +624,15 @@ pub fn compile_custom_features(doc: &Entity<DocModel>, cx: &mut App) {
 }
 
 pub fn notice_bubble(id: impl Into<ElementId>, kind: impl Into<crate::os_ui::BubbleKind>, msg: String, doc: &Entity<DocModel>, on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + Clone + 'static, cx: &App) -> Stateful<Div> {
+    let on_close = {
+        let (doc, msg) = (doc.clone(), msg.clone());
+        move |e: &ClickEvent, window: &mut Window, cx: &mut App| {
+            on_close(e, window, cx);
+            doc.update(cx, |d, cx| d.end_notice(&msg, cx));
+        }
+    };
     match doc.read(cx).notice_link(&msg) {
+        Some(link) if link.label.is_empty() => crate::os_ui::message_bubble(id, link.kind.unwrap_or_else(|| kind.into()), msg, on_close, cx),
         Some(link) => {
             let close = on_close.clone();
             let kind = link.kind.unwrap_or_else(|| kind.into());
@@ -618,8 +649,8 @@ pub fn notice_bubble(id: impl Into<ElementId>, kind: impl Into<crate::os_ui::Bub
 /// this merge").
 pub fn notice_text(doc: &Entity<DocModel>, msg: String, cx: &App) -> String {
     match doc.read(cx).notice_link(&msg) {
-        Some(link) => format!("{msg} {}", link.label),
-        None => msg,
+        Some(link) if !link.label.is_empty() => format!("{msg} {}", link.label),
+        _ => msg,
     }
 }
 

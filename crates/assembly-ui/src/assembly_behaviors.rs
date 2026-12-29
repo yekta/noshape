@@ -688,7 +688,7 @@ pub struct AsmUi {
     /// Width of the docked right pane (with its strip), set each render.
     pub dock_w: f32,
     /// The info notice whose fade-out is scheduled.
-    pub msg_fading: Option<String>,
+    pub msg_fading: Option<(String, u64)>,
     /// Interference detection dialog.
     pub interference: Option<super::interference::InterferenceDialog>,
     pub reflection: Option<crate::reflection::ReflectionSettings>,
@@ -6478,12 +6478,9 @@ impl AssemblyView {
     }
 
     /// Export instances `ids` (None: all) as `s` says, to `download` (None: Options › Store file in a new tab). Live
-    /// (live2 export-feel-1118, asm-export-1150, as a Part Studio's): the blue bubble "<name> is being prepared for
-    /// export…" while the file is written off the UI thread, then "<name> was exported successfully." (no extension)
-    /// in the Notifications bell.
+    /// (live2 export-feel-1118, asm-export-1150, as a Part Studio's): the file is written off the UI thread, then
+    /// "<name> was exported successfully." (no extension) in the Notifications bell.
     pub(crate) fn run_asm_export(&mut self, mut s: noshape_ops::export::ExportSettings, name: String, ids: Option<Vec<Vec<InstanceId>>>, download: Option<std::path::PathBuf>, cx: &mut Context<Self>) {
-        self.message = Some((false, format!("{name} is being prepared for export. You will receive a notification with its status.")));
-        cx.notify();
         let mut asm = self.export_assembly(ids.as_deref(), s.hidden, cx);
         if s.format == noshape_ops::export::PartFormat::Urdf {
             let doc = &self.doc.read(cx).session.doc;
@@ -6493,7 +6490,7 @@ impl AssemblyView {
         }
         let file = format!("{name}.{}", s.file_ext());
         s.name = name.clone();
-        crate::export_store::export_in_background(self.doc.clone(), self.tab, crate::export_store::ExportJob { name, file, options: s.options, download }, move |p| noshape_ops::export::write_assembly_export(&s, p, &asm), cx);
+        crate::export_store::export_in_background(self.doc.clone(), self.tab, crate::export_store::ExportJob { name, file, options: s.options, download, running: None }, move |p| noshape_ops::export::write_assembly_export(&s, p, &asm), cx);
     }
 
     /// Tab › Export… of an Assembly tab: the whole assembly.

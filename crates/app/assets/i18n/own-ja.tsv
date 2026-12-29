@@ -290,6 +290,7 @@ Places the Bill of Materials of an assembly as a table.	アセンブリの部品
 Places the cut list table of a composite part.	複合パーツのカットリストのテーブルを配置します。
 Press Enter to stop placing dimensions.	Enter キーを押すと寸法の配置を終了します。
 Press Escape to stop.	Esc キーを押すと終了します。
+Print failed: __reason__	印刷できませんでした: __reason__
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	曲線を面に投影するか、異なる方向から見た 2 つのスケッチに一致する 3D 曲線を作成します。
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	スケッチや平らな面をまっすぐ押し出して、材料を追加または除去します。線や曲線からはサーフェスや薄い壁ができます。
 Pull an assembly apart step by step to show how its parts fit together.	アセンブリを段階的に分解して、パーツの組み合わさり方を示します。
@@ -386,6 +387,7 @@ The table lists every datum and datum target in the drawing by name.	テーブ�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	テーブルには、検査項目にした寸法と注記が番号順に並びます。
 The table shows which of the document's MBD requirements are in the drawing.	テーブルには、ドキュメントの MBD 要件のうち図面にあるものが表示されます。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	移動するタブは、このワークスペースの他のタブを使用しています。それらのタブも一緒に移動します。
+There is nothing to export.	エクスポートするものがありません。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	これらの ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	この ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	パーツが金型から抜けるように、平面またはパーティングラインを基準に面を角度で傾けます。
@@ -410,6 +412,10 @@ Working…	処理中…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	スケッチや面を円柱または円錐に巻き付けます。材料の追加や除去、サーフェスの作成、面の分割ができます。
 You created this release, so you can reject it now without waiting for the other approvers.	このリリースの作成者なので、他の承認者を待たずに今すぐ拒否できます。
 Your company requires approvers. As an administrator you can release without them.	会社の設定では承認者が必要です。管理者は承認者なしでリリースできます。
+__file__ could not be exported: __reason__	__file__ をエクスポートできませんでした: __reason__
+__file__ was exported successfully.	__file__ をエクスポートしました。
+__file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
+__file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__parts__ と __part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
 checking…	確認中…
 connected	接続済み
 connecting…	接続中…

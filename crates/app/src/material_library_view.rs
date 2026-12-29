@@ -64,9 +64,7 @@ pub fn export(doc: Entity<DocModel>, tab: TabId, window: &mut Window, cx: &mut A
     let TabContent::MaterialLibrary(lib) = &t.content else { return };
     let (csv, name) = (lib.to_csv(), t.name.clone());
     crate::files::request_save_path("Export", format!("{name}.csv"), "csv", window, cx, move |path, cx| {
-        if let Err(e) = std::fs::write(&path, csv) {
-            doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Export failed: {e}"))));
-        }
+        noshape_app_core::export_store::say_written(&doc, &path, std::fs::write(&path, csv), cx);
     });
 }
 
@@ -173,9 +171,7 @@ impl Render for MaterialLibraryView {
                         let doc = sample_doc.clone();
                         let csv = MaterialLibrary::sample().to_csv();
                         crate::files::request_save_path("Download sample", "Material library sample.csv".into(), "csv", window, cx, move |path, cx| {
-                            if let Err(e) = std::fs::write(&path, csv) {
-                                doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Could not save the sample: {e}"))));
-                            }
+                            noshape_app_core::export_store::say_written(&doc, &path, std::fs::write(&path, csv), cx);
                         });
                     })),
             );

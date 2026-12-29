@@ -943,7 +943,7 @@ impl DrawingEditor {
             "features": { "rows": [], "rollbackAfter": null },
             "parts": [],
             // The message bubble shown (live2 drw-canvas-paste-as-table: "Clipboard is empty.").
-            "message": self.toast.as_ref().map(|t| t.to_string()),
+            "message": self.notice.as_ref().map(|(_, m)| crate::doc_model::notice_text(&self.doc, m.clone(), cx)).or_else(|| self.toast.as_ref().map(|t| t.to_string())),
             "tooltip": null,
             "undo": { "undo": undo, "redo": redo },
             "sketch": null,

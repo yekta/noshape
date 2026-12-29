@@ -29,9 +29,9 @@ impl DrawingEditor {
         {
             parts.push(format!("{} dangling annotation(s)", b.dangling.len()));
         }
-        // Messages ("Exported …", errors) are Onshape's message bubble at the
-        // top center (os_ui::message_bubble), closed with its ×.
-        let bubble = self.status.clone().map(|msg| {
+        // Messages (errors, prompts) are Onshape's message bubble at the
+        // top center (os_ui::message_bubble), closed with its ×; a document's notice shows in its place.
+        let bubble = self.status.clone().filter(|_| self.notice.is_none()).map(|msg| {
             let kind = if msg.contains("failed") || msg.contains("Error") { crate::ui::AlertKind::Error } else { crate::ui::AlertKind::Info };
             let ed = cx.entity();
             div().absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(crate::os_ui::message_bubble("dr-toast", kind, msg, move |_, _, cx| {

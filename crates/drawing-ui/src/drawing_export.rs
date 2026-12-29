@@ -8,6 +8,7 @@
 //! sheet (live drw2 l).
 
 use crate::drawing_view::*;
+use crate::export_store::{Exporting, Written, say_exported};
 use gpui_kit::component::{Disableable as _, WindowExt as _};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -204,7 +205,7 @@ impl DrawingEditor {
 
     /// Download (write to `path`) and / or store the exported file in a new
     /// file tab after the drawing (Options).
-    fn deliver(&mut self, file_name: String, bytes: Vec<u8>, path: Option<&PathBuf>, store: bool, cx: &mut Context<Self>) -> Result<String, String> {
+    fn deliver(&mut self, file_name: String, bytes: Vec<u8>, path: Option<&PathBuf>, store: bool, cx: &mut Context<Self>) -> Result<Written, String> {
         if let Some(p) = path {
             std::fs::write(p, &bytes).map_err(|e| e.to_string())?;
         }
@@ -216,11 +217,7 @@ impl DrawingEditor {
                 })
             });
         }
-        Ok(match (path, store) {
-            (Some(p), true) => format!("Export completed: {} (also stored in a new tab)", p.display()),
-            (Some(p), false) => format!("Export completed: {}", p.display()),
-            _ => format!("Export completed: {file_name} stored in a new tab"),
-        })
+        Ok(path.map_or_else(Written::stored, Written::at))
     }
 
     /// The ui-parity runner's export of every sheet in `label`'s format with the dialog's defaults (a scenario's
@@ -241,17 +238,16 @@ impl DrawingEditor {
         Ok(noshape_ops::drawing_export::bundle(files, "export", f))
     }
 
-    fn write_export_with(&mut self, s: ExportSettings, sheets: Vec<usize>, name: String, path: Option<PathBuf>, cx: &mut Context<Self>) {
+    pub(crate) fn write_export_with(&mut self, s: ExportSettings, sheets: Vec<usize>, name: String, path: Option<PathBuf>, cx: &mut Context<Self>) {
         let f = s.format;
         let store = s.options >= 1;
         let zip = noshape_ops::drawing_export::zipped(f, sheets.len());
         let file_name = format!("{name}.{}", if zip { "zip" } else { f.ext() });
+        let shown = path.as_deref().map_or_else(|| file_name.clone(), crate::export_store::file_name);
         if f.csv() {
             let csv = noshape_model::drawing::inspection::rows_csv(&self.drawing, &self.inspection_rows(f == DrawingFormat::DefinitionList));
             let done = self.deliver(file_name, csv.into_bytes(), path.as_ref(), store, cx);
-            self.status = Some(done.unwrap_or_else(|e| format!("Export failed: {e}")).into());
-            cx.notify();
-            return;
+            return say_exported(&self.doc, &shown, done, cx);
         }
         // What only the editor has: the shaded views' pictures and the
         // release watermark (shared writers: noshape_ops::drawing_export).
@@ -264,12 +260,9 @@ impl DrawingEditor {
         let sources = self.sources.clone();
         let cache = self.cache.clone();
         let info = self.info.clone();
-        // Live (qa4 r5 s11): a blue banner, closed after about 2–3 s
-        // whether or not the file is ready; none for Print, which opens the PDF (live2 manual-4, pop-ups allowed: the
-        // PDF in a new tab ~1 s after the click; the blocked pop-up's bubble is the browser's, not copied).
-        if !s.print {
-            self.show_message(format!("{name} is being prepared for export. You will receive a notification with its status."), crate::os_ui::BubbleKind::Info, Some(std::time::Duration::from_millis(2500)), cx);
-        }
+        // No banner for Print, which opens the PDF (live2 manual-4, pop-ups allowed: the PDF in a new tab ~1 s after the
+        // click; the blocked pop-up's bubble is the browser's, not copied).
+        let exporting = (!s.print).then(|| Exporting::start(&self.doc, &name, cx));
         cx.notify();
         let settings = s.clone();
         cx.spawn(async move |this, cx| {
@@ -286,11 +279,11 @@ impl DrawingEditor {
                 })
                 .await;
             this.update(cx, |this, cx| {
-                let done = result.and_then(|files| -> Result<String, String> {
+                let done = result.and_then(|files| -> Result<Written, String> {
                     let bytes = noshape_ops::drawing_export::bundle(files, &name, f);
                     this.deliver(file_name.clone(), bytes, path.as_ref(), store, cx)
                 });
-                if s.print {
+                let Some(exporting) = exporting else {
                     this.status = match done {
                         Ok(_) => {
                             if let Some(p) = &path {
@@ -302,14 +295,13 @@ impl DrawingEditor {
                     };
                     cx.notify();
                     return;
-                }
+                };
                 // Live: the result goes to the Notifications bell (EX11).
                 match &done {
                     Ok(_) => crate::notifications::push(cx, "Export completed", format!("{file_name} was exported successfully."), false),
                     Err(e) => crate::notifications::push(cx, "Export failed", format!("{file_name} could not be exported: {e}"), true),
                 }
-                this.status = Some(done.unwrap_or_else(|e| format!("Export failed: {e}")).into());
-                cx.notify();
+                exporting.end(&shown, done, cx);
             })
             .ok();
         })
