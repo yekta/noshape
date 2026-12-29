@@ -454,7 +454,7 @@ impl Near<'_> {
     /// to a sharp corner.
     fn foot(&self, p: DVec2, d: f64) -> (f64, DVec2, f64) {
         let near = self.closest(p);
-        if self.curve.is_closed() || near.2 < d {
+        if near.2 < d {
             return near;
         }
         let (a, b) = self.curve.domain();

@@ -492,3 +492,26 @@ fn a_held_profiles_corner_goes_through_its_centre() {
     ];
     past_an_arcs_radius(&mut sk, &ids, 3.0, &[(6.0, slanted[1]), (8.0, slanted[2]), (12.0, slanted[3]), (3.0, slanted[0])]);
 }
+
+/// A closed spline and one that ends on it: the closed one's copy too runs straight on to their sharp outer corner.
+#[test]
+fn a_closed_spline_with_a_tail_is_offset() {
+    for d in [3.0, 8.0, 18.0, -3.0, -8.0, -18.0] {
+        let mut sk = Sketch::new();
+        let point = |sk: &mut Sketch, p: (f64, f64)| sk.add_point(at(p));
+        let mut around = [(0.0, 0.0), (20.0, 12.0), (40.0, 0.0), (20.0, -12.0)].map(|p| point(&mut sk, p)).to_vec();
+        around.push(around[0]);
+        let mut tail = [(-20.0, 12.0), (-40.0, 0.0), (-20.0, -12.0)].map(|p| point(&mut sk, p)).to_vec();
+        tail.push(around[0]);
+        let handles = [(-30.0 - 2.0 / 9.0, 8.0 + 8.0 / 15.0), (-5.0 - 7.0 / 9.0, -6.0 - 2.0 / 15.0)].map(|p| point(&mut sk, p));
+        let closed = sk.add_entity(Geometry::FitSpline { points: around, handles: None }, false, false).unwrap();
+        let open = sk.add_entity(Geometry::FitSpline { points: tail, handles: Some((handles[0], handles[1])) }, false, false).unwrap();
+        let ids = [closed, open];
+        let before: Vec<_> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+        let made = sk.offset(&ids, d * MM);
+        assert!(made.is_ok(), "{d}: {:?}", made.err());
+        assert!(sk.solve().is_solved(), "{d}");
+        assert!(moved(&sk, &before) < 1e-9, "{d}");
+        assert!(!copies(&sk, &ids).is_empty(), "{d}");
+    }
+}
