@@ -20,10 +20,10 @@ use std::f64::consts::TAU;
 /// Two ends closer than this (m) are one joint.
 pub(crate) const JOINT: f64 = 5e-7;
 /// The fit of a curve's offset keeps this near it (m), as live's (om190-offset-spline).
-pub(crate) const FIT: f64 = 7.45e-8;
+const FIT: f64 = 7.45e-8;
 
 /// [`FIT`], finer for an offset by next to nothing.
-fn fit_tol(d: f64) -> f64 {
+pub(crate) fn fit_tol(d: f64) -> f64 {
     FIT.min(0.01 * d.abs())
 }
 
@@ -1425,7 +1425,7 @@ impl Sketch {
             if runs.is_empty() || runs.iter().flat_map(|r| &r.pieces).any(|p| !matches!(p.curve, Curve2::Nurbs(_))) {
                 return Err(NothingLeft);
             }
-            if self.same_shape(&g.copies, &runs) || (!cut.is_empty() && self.at_distance(&curve, &g.copies, d) && self.same_ends(&g.copies, &runs)) {
+            if self.same_shape(&g.copies, &runs, d) || (!cut.is_empty() && self.at_distance(&curve, &g.copies, d) && self.same_ends(&g.copies, &runs)) {
                 continue;
             }
             self.put_copies(&g, &runs);
@@ -1555,11 +1555,12 @@ impl Sketch {
             && copies.iter().zip(pieces).all(|(c, p)| self.curve(*c).is_some_and(|c| c.start_point().distance(p.start_point()).max(c.end_point().distance(p.end_point())) < JOINT))
     }
 
-    fn same_shape(&self, copies: &[EntityId], runs: &[Run]) -> bool {
+    fn same_shape(&self, copies: &[EntityId], runs: &[Run], d: f64) -> bool {
+        let tol = JOINT.min(0.01 * d.abs());
         let new: Vec<&Curve2> = runs.iter().flat_map(|r| &r.pieces).map(|p| &p.curve).collect();
         new.len() == copies.len()
             && copies.iter().zip(new).all(|(id, new)| match (self.curve(*id), new) {
-                (Some(Curve2::Nurbs(a)), Curve2::Nurbs(b)) => a.ctrl.len() == b.ctrl.len() && a.ctrl.iter().zip(&b.ctrl).all(|(p, q)| p.distance(*q) < JOINT) && a.knots.iter().zip(&b.knots).all(|(p, q)| (p - q).abs() < 1e-9),
+                (Some(Curve2::Nurbs(a)), Curve2::Nurbs(b)) => a.ctrl.len() == b.ctrl.len() && a.ctrl.iter().zip(&b.ctrl).all(|(p, q)| p.distance(*q) < tol) && a.knots.iter().zip(&b.knots).all(|(p, q)| (p - q).abs() < 1e-9),
                 _ => false,
             })
     }

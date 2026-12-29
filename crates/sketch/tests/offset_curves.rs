@@ -1002,3 +1002,37 @@ fn a_beans_copy_is_whole_at_its_tip() {
         }
     }
 }
+
+/// Curves 0.06 to 0.12 mm across: the fit is finer at a tiny distance, new or typed later.
+#[test]
+fn a_tiny_curves_copy_keeps_its_distance() {
+    let s = 0.002;
+    let at = |p: &[(f64, f64)]| p.iter().map(|&(x, y)| (x * s, y * s)).collect::<Vec<_>>();
+    let open = at(&[(0.0, 0.0), (20.0, 15.0), (40.0, 0.0), (60.0, 15.0)]);
+    let round = at(&[(0.0, 0.0), (30.0, 10.0), (60.0, 0.0), (45.0, 35.0), (15.0, 35.0)]);
+    for d in [0.001, 0.004, 0.015, -0.001, -0.004, -0.015] {
+        for kind in ["ellipse", "open spline", "closed spline", "line and spline"] {
+            let mut sk = Sketch::new();
+            let id = match kind {
+                "ellipse" => sk.add_ellipse(DVec2::ZERO, DVec2::new(30.0 * MM * s, 0.0), 18.0 * MM * s),
+                "closed spline" => closed_spline(&mut sk, &round),
+                _ => spline(&mut sk, &open),
+            };
+            let mut ids = vec![id];
+            if kind == "line and spline" {
+                ids.push(sk.add_line(DVec2::new(-30.0, -40.0) * MM * s, DVec2::ZERO));
+            }
+            let sources: Vec<Curve2> = ids.iter().filter_map(|i| sk.curve(*i)).collect();
+            let near: Vec<_> = sources.iter().map(|c| nearest(c, 2000)).collect();
+            let made = sk.offset(&ids, d * MM).unwrap_or_else(|e| panic!("{kind} {d}: {e}"));
+            let dist = distance_of(&sk, &made);
+            for d in [d.abs(), 0.5 * d.abs()] {
+                sk.set_dimension_value(dist, d * MM).unwrap();
+                assert!(sk.solve().is_solved(), "{kind} {d}");
+                let copies: Vec<DVec2> = made.created.iter().filter_map(|i| sk.curve(*i)).flat_map(|c| samples(&c, 200)).collect();
+                let off = copies.iter().map(|p| (near.iter().map(|n| n(*p)).fold(f64::INFINITY, f64::min) - d * MM).abs()).fold(0.0, f64::max);
+                assert!(!copies.is_empty() && off < (0.015 * d * MM).min(8e-8), "{kind} {d}: {:.7} mm off", off / MM);
+            }
+        }
+    }
+}
