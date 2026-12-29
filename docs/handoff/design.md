@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 09:07 UTC)
+# design: current state (2026-12-29 10:38 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -14,18 +14,20 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 In this order, one branch after the other (`git rebase origin/main <top> --update-refs` first):
 - agent/design-names: SWITCH-NAMES-CUT. agent/design-mass (worktree design-noclassic): PS-MASS-OVER-LIST, ASM-MEASURE-CUTS-RAIL, MEASURE-SWITCH-END,
   PS-MEASURE-CUTS-STRIP. agent/design-small. agent/design-help: every "?" opens our own guide, Labs is gone.
-- agent/design-tall 157af69910: Views tab's three faults; the size test (`ruler.rs measure_whole`) sees every row of a long tab; four guide sentences;
-  a loaded template's name box at Drawing properties' foot (no picture of it yet). 07:45: the part studio's two faults of the size test fixed: number
-  fields of the analysis tools (`setting_row` in analysis_tools.rs, QuantitySpec::tall gone) and the list box in a feature dialog (1 px short of its
-  fields); the ruler compares a switch in a box with that box's fields (it compared with fields outside) and redraws before every measure.
-- agent/design-helpcards b4e2feb118 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
-- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy of the whole stack (b4e2feb118): green 08:48 on ymini2, no error in its output.
-- The size test has NOT run yet on 157af69910 and b4e2feb118 (scale.sh ran out of time in the queue, 08:55). Detached on spark since 09:06, they go on
-  without a session; only read their files in ~/tmp/design: uistack2.out ("UISTACK2 exit": all UI crates' and the app's tests, size tests included),
-  mut3.out ("MUT exit": the proof, in ~/agents/design-even/src, source put back at its end), nib/picsall.log ("PICS-ALL-DONE": shots29 and shots30:
-  Drawing properties, Preferences, Hole table, analysis panels, Routing curve, German help cards; the app was built 08:26 from b4e2feb118).
-- Then: fix what the size test finds, no exceptions; proof mut3 (last switch of Dimensions and last row of Tables moved: must be named); pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the list, Measure, the
-  Views fixes; tick with one/tick.py, also DEAD-HELP; tell look when agent/design-tall has landed (look waits with `measure_low`).
+- agent/design-tall 66c93bf251: Views tab's three faults; the size test sees every row of a long tab, and what it found is fixed (number fields of the
+  analysis tools, list box in a feature dialog, value boxes beside a 3D handle (`handle_width`), a part's name while renaming).
+- agent/design-helpcards 3bc2b610f0, its own change: the drawing's help cards in all nine languages, with a guard test.
+- agent/design-sketchvals 9ad1f18ea7: SKETCH-VALUES-8-NOT-12 (`value_width`). Not compiled or tested yet, no picture yet.
+- agent/design-i18nprune 31c74f1ebb (checked out in design-next): I18N-TABLES-UNUSED-ONSHAPE-TEXTS, 788 rows out of each table; crates/app/tests/i18n_in_use.rs
+  is new and meant, and passed when compiled alone. Needs: i18n tests of app-core, clippy.
+- Tests of b4e2feb118 (10:21): green but for three, fixed above and in helpcards; the rerun of 3bc2b610f0 is going. Proof of the size test is good (10:29):
+  the last switch of Dimensions moved 12 px in was named (`dp-radlines`). The first proof (mut3) was void, it moved nothing.
+- Going on without a session, only read the files. spark ~/tmp/design: uistack3.out ("UISTACK2 exit", log uistack2.log; until then never sync
+  ~/agents/design-next/src), nib/picsall.log ("PICS-ALL-DONE": shots29, shots30; the app is b4e2feb118's). Clippy of 3bc2b610f0 on ymini2: a session's
+  task, /tmp/design-clip.txt ("CLIPPY-EXIT 0"); start again if the session is gone.
+- Then: clippy and UI tests of the two new branches, pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the
+  list, Measure, the Views fixes; tick with one/tick.py, also DEAD-HELP and LONG-HELP-OUR-OWN-WORDS; look at DRW-PROPS-LOCK-INSET in the picture (745c735ffa
+  should have fixed it); tell look when agent/design-tall has landed (look waits with `measure_low`).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
 - On spark `~/bin/slot` has no options: `--help` or `--status` takes a place in the queue as a job.
