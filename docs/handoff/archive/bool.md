@@ -8614,3 +8614,25 @@ NOW. The landing stop is over (lead 07:03): 0.4.122 is cut from cand/0.4.122 (44
    slow fuse. FIRST: do our own fillets (features.cpp) make such an edge on a windowed tube, and does the private part have it? If so mend it there or on the way into Shell.
    A true fault of ours found on the way, in ss5/cpp (driver ws.s14, NOT in the branch): own_curve() (a half of a closed surface was cut at the other half's side) with
    ss4/halfface.patch (such a half isn't closed); without the two debug prints they can go into the branch after the rows are run again.
+
+## Taken out of the handoff 12-28 11:50 UTC (finished or replaced)
+   THE GATE ON THE MAIN THAT HAS 0057: started 06:03 UTC 12-29 on main b3ad4a43b2, gate copy 3162dbd721, by `bash /root/bool-scratch/c2/ss6/mk5.sh <full sha of that main>`: it makes the gate copy (tag
+   bool-stack-gate5 = main + ffd19f4525 + parked/bool-judged; writes ss6/main4.sha, gate4.sha), starts unit bool-bld4 (g4/build.out "BUILD4 END": vibe2 trim/cli-stnow, cli-mnow)
+   and writes g4/GO; unit bool-stg6 (g4/run4.sh) then runs the whole kernel suite, walk, pin, pout, times -> g4/run.out "GATE4 END"; bool-six (the six refusals' times) after it.
+   DON'T QUEUE THE STACK until the lead says the 0.4.122 cut is made. gate3, bool-stg5 and STACK GATE END are dead.   NEXT STACK, sheets before slabs: tag bool-next3 d43197b180 (test merge: sheetsfirst3 + bool-windows + bool-corner + bool-aslant 0ca4a1cec0 (SHELL-60DEG-STEP-REFUSED, row
+   c2/ss7/asltk.txt) + bool-gog3). Its kernel suite on ymini was RED (09:30), five tests and a crash. The five are explained: a_cup_with_a_bent_hose_shells_where_live_does_not
+   = a real loss, mended by c2/ss7/fix16.py (small islands get finer rows); the others are the tests' own faults: c2/ss7/{sptests,sf3tests,wintests}.py <file> mend them.
+   fix17.py joins a hose's two halves again when a small fold cuts them (1.5 mm: 39 faces for 33). Sources with both: c2/ss7/cpp10, driver ws.s62 (hose cups checked).
+   THE CRASH, FOUND (10:13): SIGSEGV on the Mac in a_block_nothing_joins_to_the_opening_is_hollowed_too. Spread (shell_sheets.cpp) shares one BRepTopAdaptor_FClass2d between
+   the pool's threads; its sequence writes the outline it last read, without a lock (NCollection_Sequence::Value const), so a face with holes can follow a null pointer. Mended
+   by c2/ss7/fix18.py (class OnFace: each thread borrows a test of its own). MAIN HAS IT TOO since v0.4.118 or before, on free-form faces only: tag bool-ownface 63de3054fc on
+   main, lands by itself after the stack (ticket SHELL-THREADS-SHARE-FACE-TEST). Tool: c2/rec/hg.sh (valgrind --tool=helgrind on a Shell driver) + /tmp/bool-hg.py's grouping.
+   bool-next4 adcfc01dd7 = next3 + fixes 16-18 + tests + bool-gog4. THEN: whole kernel suite on ymini, all made-up rows with the final driver (ss6/okrall.py, ss6/outr.py; ws.s63 = cpp11,
+   which has fix18; bool-rows62 ran without it), x86 tests, LONG13 (unit frozen: thaw), one gate with housing2 + sheetfast. touch-bossed-10-0-2: same body, 0.70 -> 1.22 s: note it.   One build slot, first come (~/.build-q): turn.sh must not hold a build whose ticket others wait behind (a standstill at 08:22). T2 has the slot from 20:00 UTC.
+   2. SPLITS: bool-gog2 a9cc152a74 (sections only near the other face, halves by centre and tolerance, every refusal says why) and on it bool-gog3 64bb69e8d5 = parked/bool-gog3
+      (the tool face swept to either side; its test needs c2/ss7/sptests.py). gsp4 = gog2 with prints: cpu 161: 153.9, 162: 236, 163: 104, 164: 140, 165: 458 under load, bodies as
+      main; no gain yet, ours refuses splits 0, 4, 8 (a sweep left a wall), 2, 3 (the cut), 5 (the common). bool-gsp5 = gog3: 161: 116, 162: 238, 163: 90 s, bodies as main
+      (gogfix/gsp5.log "GSP5 END"); parked/bool-gog4 f62f7917ba = gog3 + the inner reason in a split's refusal; bool-gsp6 =
+      gog3 + a print of the reason of every Boolean that goes to OCCT, 161-174 (gsp6.log "GSP6 END", spl/err6.gsp6 or err4.gsp6): THE LIST THE LEAD ASKED FOR. Then tests, own gate.
+      OCCT'S SECONDS ("boolean.build", calls): Top vents 444 (2), Antennas 200 (7), Notch and handle 193 (4), Frame and foam 173 (4), Battery pack 150 (18), Shell creases 149 (4),
+      Buttons 62 (7), DJI logo 61 (1), Grille pods 61 (3). OURS SLOW: Top vents 377 (26), Battery pack 179 (213), Lenses 116 (81), Antennas 112 (28), LEDs 111 (41).
