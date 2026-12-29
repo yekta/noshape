@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 01:47 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 04:32 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-29 01:47 UTC)
+## RESUME HERE (12-29 04:32 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:52): ffd19f4525 = parked/bool-stackmend7 (d5b27e08de -> 969ca0634c ->
    ff14f2e80e -> a T1 test, C++ the same as ff14f2e80e). Its gate copy: see THE GATE ON TODAY'S MAIN below.
@@ -25,9 +25,10 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    in turns on a quiet host: unit bool-six starts by itself after "STACK GATE END" (c2/six/run.out "SIX END", six1..3.out, processor times); both times go into
    ticket SHELL-REFUSAL-SOONER (P2). Any other refusal 20 % and 0.1 s slower: its name to the lead first. (b) cli-delete-crash Shell 2 may go Ok -> Error, this case
    only; Shell 1 is built now (23,606.5014, mesh 23,603.71). Both are written into c2/ss6/landtk.txt (still to fill: @GATE@, @MORE@).
-   THE GATE ON TODAY'S MAIN: gate copy 76e5e5a51f (tag bool-stack-gate4) = main 0a3a0e1598 + ffd19f4525 + parked/bool-judged. c2/ss6/g4: AFTER 0057's library is installed
-   start unit bool-bld4 (g4/build.sh > build.out "BUILD4 END": vibe2 trim/cli-stnow and cli-mnow) and write g4/GO; unit bool-stg6 (run4.sh, waits for both) then runs the
-   whole kernel suite, walk, pin, pout, times -> g4/run.out "GATE4 END"; bool-six (the six refusals' times) starts after that. gate3, bool-stg5 and STACK GATE END are dead.
+   THE GATE ON THE MAIN THAT HAS 0057 (lead 03:50): once 0057 has landed run `bash /root/bool-scratch/c2/ss6/mk5.sh <full sha of that main>`: it makes the gate copy (tag
+   bool-stack-gate5 = main + ffd19f4525 + parked/bool-judged; writes ss6/main4.sha, gate4.sha), starts unit bool-bld4 (g4/build.out "BUILD4 END": vibe2 trim/cli-stnow, cli-mnow)
+   and writes g4/GO; unit bool-stg6 (g4/run4.sh) then runs the whole kernel suite, walk, pin, pout, times -> g4/run.out "GATE4 END"; bool-six (the six refusals' times) after it.
+   DON'T QUEUE THE STACK until the lead says the 0.4.122 cut is made. gate3, bool-stg5 and STACK GATE END are dead.
    EVERY PICK THAT GOES FROM ERROR TO BUILT (lead): own volume against its mesh's, mesh closed, right by points, named in the ticket (c2/ovl/mvol <deflection mm> <brep>;
    five/judge4.sh <n> with j<n>.list). JUDGED, all closed, mesh within 0.03 %: linear-rail 2 mm in at (-50, 3.6302, 4.0805) 4,489.767, RIGHT (main Error even with
    189 s; ours 9 s); motor-mount-jack 2 mm in at (0, 0, -3) 12,299.526, RIGHT by live 1752's flat rim (part less the opened ring 1 mm deep; main refuses in 0.3 s "the
@@ -48,19 +49,13 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    Core's gate, if its sha comes, goes before the parts not started. The stack lands with parked/bool-judged and the ticket text c2/ss6/landtk.txt (fill @GATE@, @MORE@).
    NEXT STACK, sheets before slabs: parked/bool-sheetsfirst2 253387d9b9 (driver s39) refuses 14 made-up rows the frozen stack builds: cone-ring-m/p-0-0-2 and
    neck-to-a-folding-block_{00..06,11..15}_i2. Mend in c2/ss7/cpp5 and cpp6 (not committed); c2/ss7/b41.sh (unit bool-b41, start after 0057) builds s41 and runs the 14.
-A0b. OCCT PATCH 0057 (skasm's), ITS GATE GOES FIRST; 0.4.122 WAITS FOR IT (lead, 23:46 and 00:01). Whole, alone in vibe2's slot, never started with under 9 GB free. Install
-   nothing before the lead says so; the result goes at once to the lead AND skasm. Library sha1 47440038a0423ce433aad13ff752163500bd6db3. c2/p57 here, vibe2 ~/tmp/bool/p57.
-   GREEN SO FAR: x86 kernel suite 805 passed, 0 failed; pipe tests with the malloc checker 66 passed; 43 documents with a pipe, 112 states: old/new 0 differ, new/check 0
-   differ; skasm's bead test, valgrind and the user's clip at 27 widths clean. 103 of the 104 single studios are walked (01:41 UTC 12-29).
-   LEFT: asm-infento-subs__1dc32b5117a43e3600d77826 (349 features, 26 sweeps). Its save runs on vibe2 since 01:15 (one2.sh, one3.out "ONE2 ... rc"; 121 features at 01:47).
-   Then by itself: walk2.sh <studio> (a waiter of mine: start it again if it ran out) -> auto.sh (unit bool-p57a) writes GO57 -> fin2.sh (unit bool-p57g): old, new, check,
-   both diffs into diff.last.out, "P57 GATE END rc" in gate.out. rc can be 1 when green: judge by the two "0 differ" lines and FAILED / NOT WALKED / NOT MEASURED. part.sh
-   stops a document at 900 s (LIM). If memory kills the save: one2.sh again with 9 GB free. Slower copy of the same save here: units bool-p57l, bool-p57w. st.sh = state.
-   d7ea is saved from m2/ (one copy of the recordings) into docs2/ to show that gives the same document: walk it by hand with the absolute path of cli-trace, compare.
-   LANDING, ready since 01:47: /root/keep/bool/occt57/LAND.md. On the lead's word: go.sh install (all five hosts, puts back if one fails; "go.sh dry" = GO READY), cherry-pick
-   671e5bd984 alone on main in bool-newton, verify57.sh on vibe2 ("VERIFY57 OK") BEFORE queueing, land.sh, then the other hosts and CI. Back: go.sh back (after a landing
-   only once the revert is on main). ASKED THE LEAD, no answer: CI "Kernel (macOS, Windows)" on a branch now; g++-13's object on x86; the land queue on one slot meanwhile.
-   look's mesh gate waits for the text "P57 GATE END" in gate.out: write it even if the gate fails; leave vibe2's look-mesh-gate-gate alone.
+A0b. OCCT PATCH 0057 (skasm's): GATE GREEN 03:48 UTC 12-29 (44 documents with a pipe, 139 states: before/after 0 differ, malloc checker 0 differ; kernel suite 805 passed, 0
+   failed; macOS and Windows compile it). Installed on all five hosts 04:13:42, verify57 OK on vibe2 04:30, queued 04:30 as 594d2f8c (batch 1229-043047-4002185; the hold is off). 0.4.122 waits for it.
+   LANDING: /root/keep/bool/occt57/LAND.md (steps, proofs, way back). On the hosts libTKBO.a = 0057's, libTKBO.a.pre0057 = the one before. Once it's on main: send the lead the FULL sha
+   (the lead starts CI on all three systems), tick SWEEP-CORNER-TRIM-CRASH in a docs commit (mine, skasm agreed), then verify57.sh on spark, ymini2, ymini and proof.sh here.
+   WAY BACK: before it's on main go.sh back; after that FIRST revert through land.sh, only then go.sh back.
+   gate.out's "P57 GATE END" comes by itself (fin2.sh = unit bool-p57g, last pass only re-reads; it waits in vibe2's slot); look's mesh gate waits for that text. Tell the lead only
+   if it disagrees. A long studio's pipes: c2/p57/jw2.py jumps from sweep to sweep (same pipes as step by step on 8 studios). Leave vibe2's look-mesh-gate-gate alone.
    No data at all (live skipped them): cf-full-round-fillet, cf-linear-pattern, cf-pocket-holes-2.
    My own patch is 0058: parked/bool-planar 8635c1f60c. bool-corpus-judged (parked/bool-judged 4a0c5c5d2b) is NOT TESTED and lands with the stack.
 A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out answer; for 0.4.123): eede31362b READ, all my points fixed; b2358cf7d9 = that + a
@@ -68,18 +63,14 @@ A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out a
 A0d. GOGGLES-BOOLEANS-SLOW (P1, mine, right after the stack, before new Shell cases): for the slowest calls, Rear chamfer's 3 splits of 14 s first, which bodies
    go to OCCT and why ours doesn't take them. Then Goggles shells, Frame and foam, Shell creases, Grille pods, Top vents, Notch, Battery pack, Strap brackets,
    Antennas, Lenses. The file is private: vibe2 ~/lead-private/goggles-1227 and this machine's /root/keep/lead only.
-   SO FAR: /root/tmp/bool/gog/spl holds the split inputs of features 161-163 (dmp/split-0..21; Rear chamfer's are 19-21) and the profile (err). Rear chamfer: 3 splits
-   63 s, of it 45 s in split.ours, of the feature's 107 s 68.5 s in our own brep (31 of it sections_ahead); two splits were ours, one went to OCCT. The tools are free-form
-   sheets (bsurf), so ours makes a half-space of each and runs a whole common AND a whole cut. Running: d2.py (unit bool-gspl2, out2 "END", err2) with
-   NOSHAPE_BOOL_DEBUG for the reason the third is declined. No driver has our Rust Boolean in it: use the CLI. perf wasn't started (the sed missed).
-A. CORE'S FILLET CHANGE: 4ee11193c5 and 7894548644 ARE DEAD (nothing of either was measured). The new one is 6be893c3ae (parked/core-all9; core 18:20): NOT compiled or
-   tested yet, DON'T START until core gives the go with its pick lists (relay file core-to-bool-1228.md; no waiter runs on it now). Lead: core sends it by ~21:00 UTC
-   12-28, its gate goes BEFORE everything else of mine; TELL THE LEAD WHEN ITS TICKETS ARE IN, they are put first then. As no results of 4ee11193c5 exist the gate
-   is whole. Its seven tickets were withdrawn 19:20 on the lead's word. AT THE GO: `bash c2/mc/again.sh
-   <full sha> main` (late/on is set); if the sha is the same the tickets stay. bool-mcb2 is still building 7894548644 as cli-mc under an old name (2d3847e5df): useless
-   but for its compiled crates; bool-stb2 waits for its end.
-   Judge by core's lists. FOR EVERY PICK Error -> Ok compare the part's own volume with its mesh's volume. Five named picks may be slower in 0.4.122 (DECISIONS 17:12).
-   Units bool-mc -> c2/mc/gate.out "MC END", logs c2/mc/<part>.log. Then land (~02:30, for the 05:00 cut). Tell core keepvert goes with bool-sewn's gate.
+   FOUND SO FAR (/root/tmp/bool/gog/spl: dmp/split-0..21, Rear chamfer's are 19-21, each one solid by one B-spline face; err2 = profile; perf162/163.data):
+   1. The inside-out check integrates a volume adaptively: 10.7 and 13.7 s on two of the bodies. psui's fskeep (A0c) cures it (volume_surely_positive, kept once a shape).
+      Don't mend it twice; only if fskeep doesn't land: c2/gogfix/rb1.cpp (three lines through the body, 0.25 s; ovl/inq: 748 of 750 bodies same, 2 unsure, 0 wrong).
+   2. The third split: ovl/hsp says the half-space is made for all three, so ours declines later, without a word. Guess, not checked: the two halves' cut faces are matched
+      by area within 1e-9. Next: prints at every "return false" of split_by_plane_tried after the two Booleans, a kernel built with them, the CLI on feature 162.
+   3. Sections: ovl/ffp times each pair. The faces of 390x256 poles take 0.3 to 2.4 s each, all of one split's 3.9 to 6.5 s. Both halves share them already.
+   4. query_parts computes volume and area apart, each over the same big faces (16 % of the Notch step's samples).
+   5. The rest of our own Boolean (about 30 s in 8 calls): perf's frame pointers stop inside OCCT; take --call-graph dwarf. No driver has our Rust Boolean in it: use the CLI.
 A1b. SHEETS BEFORE SLABS with the mends merged in: parked/bool-sheetsfirst2 253387d9b9 (on ffd19f4525, never compiled as a tree): c2/ss7/cpp4 (mend4's four conflicts solved, e19 and e20 in), driver ws.s39, not committed.
 A2. THE OLD STACK (before the mends; its landing notes at the end still hold): bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
    suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). WALK GREEN 16:30: 0 lost, the same 8 of 3,031 features as at 11:45, all judged then
