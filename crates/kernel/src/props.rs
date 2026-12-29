@@ -71,8 +71,8 @@ pub fn volume_change_within(a: &Shape, b: &Shape, eps: f64, most: usize) -> Resu
 }
 
 /// How far the faces `b` has for `a`'s are from closing it, as a volume (0 where they close): quick, no mesh.
-pub fn closing_error(a: &Shape, b: &Shape) -> Result<f64> {
-    ck(ffi::closing_error(a.raw(), b.raw(), 1))
+pub fn closing_error(a: &Shape, b: &Shape, fine: i32) -> Result<f64> {
+    ck(ffi::closing_error(a.raw(), b.raw(), fine))
 }
 
 /// [`volume_change`] by plain Gauss integration: loose on B-spline faces, quick where every face is new (a whole

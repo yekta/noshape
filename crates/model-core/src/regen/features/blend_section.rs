@@ -1993,11 +1993,14 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     let least = 1e-4 * r * area;
     // Faces that close the part have no stretch missing, whatever an edge's end is short of (motor-mount-jack's slot rims at
     // 1 mm, 0.42 mm short: right, where the mesh of the bore beside them is off by 1 % of its area).
-    let open = before.and_then(|b| k::props::closing_error(b, after).ok());
+    // (Measured finer where the rough measure says open: it reads 5 mm³ on those rims, the fine one 0.006.)
+    let measured = |fine| before.and_then(|b| k::props::closing_error(b, after, fine).ok());
+    let closed = |open: &f64| *open < 0.25 * least;
+    let open = measured(1).filter(closed).or_else(|| measured(4));
     if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
         eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, open by {:.6?} mm³ of {:.6}", r * 1e3, gap * 1e3, open.map(|o| o * 1e9), least * 1e9);
     }
-    if open.is_some_and(|open| open < 0.25 * least) {
+    if open.as_ref().is_some_and(closed) {
         return false;
     }
     // Of the faces at a loose corner alone: the others' meshes are off by more than a round takes (a part of a user's,
