@@ -3066,6 +3066,51 @@ fn a_plane_seen_edge_on_over_a_face_is_taken_a_pixel_farther_left(cx: &mut TestA
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live hm1227-sk-planeedge2 s88, s148: with a point tied to that plane already, the next point takes it no farther off:
+/// the line the sketch keeps for the plane isn't picked by itself.
+#[gpui::test]
+fn a_plane_tied_before_is_taken_no_farther_off(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let mut wrong = Vec::new();
+    for (tool, name) in [(Tool::Constraint(ConstraintTool::Coincident), "coin"), (Tool::Dimension, "dim")] {
+        for (px, hovered) in [(4.5, true), (5.5, true), (-6.5, true), (-7.5, true), (4.5, false), (5.5, false), (-6.5, false), (-7.5, false)] {
+            let on = (-6.5..=4.5).contains(&px);
+            let (window, view, pointer) = sketch_at_block(cx, &format!("plane-kept-{name}-{px}-{hovered}"), Some(Reference::Plane(DatumPlane::Top)), noshape_render::StandardView::Top, &[(9.0, -9.0), (12.0, -5.0)]);
+            let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x * 1e-3, y * 1e-3, 0.005)).unwrap());
+            let ties = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().count());
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Coincident), w, cx))).unwrap();
+            draw(cx, window);
+            let (first, second, trace) = (at(cx, 9.0, -9.0), at(cx, 12.0, -5.0), at(cx, 0.0, 20.0));
+            for to in [first, trace] {
+                pointer.move_to(cx, &view, to);
+                pointer.click(cx, &view, to);
+            }
+            assert_eq!(ties(cx), 1, "{name} {px} px: the first point's tie");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| if v.sketch.as_ref().unwrap().tool != tool { v.activate_tool(tool, w, cx) })).unwrap();
+            draw(cx, window);
+            pointer.move_to(cx, &view, second);
+            pointer.click(cx, &view, second);
+            let to = trace + DVec2::new(px, 0.0);
+            if hovered {
+                pointer.move_to(cx, &view, to);
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+            }
+            pointer.click(cx, &view, to);
+            let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+            let taken = if tool == Tool::Dimension { picks == 2 } else { ties(cx) == 2 };
+            let kept = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().external_refs.len());
+            if taken != on || kept != 1 {
+                wrong.push(format!("{name} {px} px, hovered {hovered}: taken {taken}, {picks} picked, {kept} kept lines"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live2 hm1224-edgemid2 s487: a sketch on a block's top face seen from below, a constraint tool over the long edge's
 /// middle: the edge in front, the bottom one, gives it, never the top one behind it.
 #[gpui::test]
