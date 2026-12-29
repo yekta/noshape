@@ -50,6 +50,33 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   and mate connectors, in assemblies and Part Studios. Nothing in a saved document moves. Measure and the other picks have no first-move rule. Coded on
   psui-entry: moves count when they are made.
 
+## core 12-29: Offset just past a rounded bend's radius, and an Extrude on a copy that splits
+
+- [ ] P1 **SKETCH-OFFSET-BEND-RADIUS (core)** (0.4.122's new Offset; v0.4.120 made the inside ones it was asked) a closed curve with a rounded bend, offset to the bend's inner
+  side by a distance just past that bend's radius, is refused: "Nothing of the curve is left at this distance." The sketch stays as it was, no copy comes out wrong, and a
+  distance slightly smaller or larger works. Any shape can have it; the range is about 0.3 to 0.5 % of the radius wide and starts 0.6 to 1.8 % above it. Closed splines
+  through (mm), lobes 30 mm from the middle with the hollows between them at the second number:
+
+  | shape | side | refused (mm) | v0.4.120 |
+  |---|---|---|---|
+  | two lobes, 30 / 14 | inside | about 4.93 | not tried |
+  | three lobes, 30 / 12 | inside | 0.4978 to 0.5003 | right |
+  | three lobes, 30 / 12 | outside | 48.88 to 49.12 | takes all memory |
+  | five lobes, 30 / 14 | outside | 10.37 to 10.38 | takes all memory |
+  | six lobes, 30 / 16 | outside | 7.29 to 7.305 | takes all memory |
+  | (0, 0) (30, -10) (50, 15) (25, 18) (10, 35) (-10, 20) | inside | 2.444 to 2.449 | right |
+
+  Cause: there the offset folds over by less than the fit's tolerance, so its two fitted pieces miss their crossing, no loop closes and all of it is dropped. Fix (core-bend,
+  being checked for 0.4.122, else 0.4.123): the crossing is looked for on the exact offset. Done when two to six lobes and the lopsided loop are right on both sides from 1 % below
+  the tightest bend's radius to 3 % above it, and an offset with really nothing left is still refused.
+- [ ] P2 **EXTRUDE-SPLIT-COPY-ONE-LOOP (core)** (side: ours, the same in v0.4.120; for 0.4.123; waits for live2's `ofsextr`, no code before it) an Extrude of the region inside an
+  offset copy keeps ONE loop when a new distance splits the copy in several, and says it is fine. Two 30 mm squares joined by a neck 10 long and 6 wide, 1 mm inside: 1616 mm²; set
+  to 4 mm the copy is two squares of 484 mm² and the Extrude takes one of them. A closed spline with a waist (60, 0) (45, 12) (22, 22) (2.5, 4) (-22, 22) (-45, 12) (-60, 0) and
+  the same below, 1 mm -> 5 mm: one loop of 1080.5 mm² of two (3358.7 before). Back at 1 mm, or with Undo, the first volume returns. The whole sketch picked is right: it takes the
+  ring between the curve and the copy.
+  - **The error that stays:** an Extrude on the SECOND loop of that waist at 5 mm, the distance set to 1 mm, where the loops join: Error. Set back to 5 mm, where its loop is there
+    again, it stays in Error; only Undo clears it. With the straight-sided shape it keeps going (v0.4.120 too).
+
 ## lead 12-27: bugs from the user's agent modelling goggles in FeatureScript (0.4.113; next cut, none new in v0.4.118)
 
 Repro files: vibe2 `~/lead-private/goggles-1227` and local `/root/keep/lead/goggles-1227` (private: these two machines only, work on a
