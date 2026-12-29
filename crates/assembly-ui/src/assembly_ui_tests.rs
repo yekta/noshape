@@ -6299,7 +6299,8 @@ fn another_documents_assembly_has_where_used(cx: &mut TestAppContext) {
     })
     .unwrap();
     cx.run_until_parked();
-    assert_eq!(*got.borrow(), ["Assembly 1 of noshape-asm-ui-linked-used-src"]);
+    let folder = src.parent().unwrap().file_name().unwrap().to_string_lossy();
+    assert_eq!(*got.borrow(), [format!("Assembly 1 of {folder}")]);
 }
 
 /// Live hm1227-asm-insert-otherdoc-config: Change configuration… of another document's part opens on the values it has,
