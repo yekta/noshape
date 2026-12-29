@@ -286,6 +286,32 @@ fn mutual_trim_flips_are_kept(cx: &mut TestAppContext) {
     every_arrow_is_kept(cx, "late-trim", "Mutual trim 1", 2);
 }
 
+/// A value typed and the arrow dragged, then ✓ and Undo at once: Redo brings both back in one step.
+#[gpui::test]
+fn redo_brings_the_typed_and_the_dragged_value(cx: &mut TestAppContext) {
+    let a = Arrows::open(cx, "late-redo", "Helix 1");
+    let (before, steps) = (a.stored(cx).expect("the feature"), a.undo_steps(cx));
+    a.edit(cx);
+    a.act(cx, |v, w, cx| {
+        let dialog = v.edit.as_ref().expect("the dialog").dialog.clone();
+        dialog.update(cx, |d, cx| d.set_value("helicalPitch", ParamValue::Expr(noshape_units::ExprValue::new("6 mm")), cx));
+        pull(v, 0, w, cx);
+        v.accept_edit(false, w, cx);
+        v.doc.update(cx, |d, cx| d.undo(cx));
+    });
+    for _ in 0..50 {
+        wait_a_bit(cx, a.window);
+    }
+    a.settle(cx);
+    assert_eq!(a.stored(cx).as_ref(), Some(&before), "undone");
+    a.undo(cx, false);
+    let texts = |p: &ParamValues| ["helicalPitch", "height"].map(|k| p.expr(k).map(|e| e.text.clone()));
+    assert_eq!(texts(&a.stored(cx).expect("the feature")), [Some("6 mm".to_string()), Some("23 mm".to_string())]);
+    assert_eq!(a.undo_steps(cx), steps + 1, "one undo step");
+    a.undo(cx, true);
+    assert_eq!(a.stored(cx).as_ref(), Some(&before), "undone again");
+}
+
 /// The document closed right after ✓: nothing hangs, and the file has the dialog's value and the one the arrow was let go at.
 #[gpui::test]
 fn closing_right_after_the_tick_keeps_the_arrows_value(cx: &mut TestAppContext) {
