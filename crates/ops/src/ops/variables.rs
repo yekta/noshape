@@ -141,7 +141,7 @@ pub fn ops() -> Vec<Op> {
             group: "variable",
             verb: "create",
             summary: "Create a variable (#name) in a Part Studio or a Variable Studio",
-            description: "Part Studio: the Variable table's add row, a Variable feature at the rollback bar; a name an earlier Variable feature assigns is redefined from there on (a second `#name = …`, as the Variable dialog allows). Variable Studio: the table's last row (\"Add variable\", a Length variable), then its type, value and description cells, one edit each, as typed in the table; a name the studio has becomes `<name>_0` (`renamed`, with Onshape's `message`). Use it in any expression as #name.",
+            description: "Part Studio: the Variable table's add row, a Variable feature at the rollback bar, or right above the feature `before` (where the table puts it while that feature is edited: the feature can then use it); a name an earlier Variable feature assigns is redefined from there on (a second `#name = …`, as the Variable dialog allows). Variable Studio: the table's last row (\"Add variable\", a Length variable), then its type, value and description cells, one edit each, as typed in the table; a name the studio has becomes `<name>_0` (`renamed`, with Onshape's `message`). Use it in any expression as #name.",
             fields: vec![
                 doc_field(),
                 var_tab(),
@@ -149,6 +149,7 @@ pub fn ops() -> Vec<Op> {
                 req("value", json!({ "type": ["string", "number"] }), "Expression (\"20 mm\", \"#a * 2\"); a bare number takes the workspace unit."),
                 opt("kind", kind.clone(), "LENGTH, ANGLE, NUMBER or ANY; by default the value's own (`15 deg` ANGLE, `2 mm^2` ANY), else LENGTH."),
                 opt("description", s(), "Description."),
+                opt("before", s(), "Part Studio: the feature (name or id) it goes right above. Default: the rollback bar."),
             ],
             mutates: true,
             destructive: false,
@@ -624,6 +625,9 @@ fn assembly_list(ctx: &mut Ctx, a: &Args) -> Result<Option<Value>, OpError> {
 fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = match table(ctx, a)? {
         (od, Table::Vs(tab)) => {
+            if a.opt_str("before")?.is_some() {
+                return Err(OpError::param("before", "a Part Studio's: a Variable Studio has no features (variable_move moves its rows)"));
+            }
             let given = a.str("name")?.trim().trim_start_matches('#');
             if !vt::is_identifier(given) {
                 return Err(name_error(NameError::Invalid, given));
@@ -667,10 +671,15 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         return Err(OpError::param("kind", "LENGTH, ANGLE, NUMBER or ANY"));
     }
     let description = a.opt_str("description")?.unwrap_or("").to_string();
+    let ps = doc::studio(od.doc(), tab)?;
+    let at = match a.opt_str("before")? {
+        Some(f) => ps.index_of(doc::find_feature(ps, f).map_err(|e| e.with_param("before"))?),
+        None => None,
+    };
     // A name an earlier Variable feature uses: a later `#w = …` redefining
     // it from there on, as the Variable dialog allows (API-VAR-REDEFINE).
-    let (_, repaired) = edit_table(od, tab, "Create variable", |ps| match vt::create(ps, &name, &kind, &value, &description, None, &units) {
-        Err(NameError::Duplicate) => vt::redefine(ps, &name, &kind, &value, &description, &units),
+    let (_, repaired) = edit_table(od, tab, "Create variable", |ps| match vt::create(ps, &name, &kind, &value, &description, at, &units) {
+        Err(NameError::Duplicate) => vt::redefine(ps, &name, &kind, &value, &description, at, &units),
         r => r,
     }
     .map_err(|e| name_error(e, &name)))?;

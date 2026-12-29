@@ -12602,6 +12602,8 @@ mod sketchtools;
 mod editing;
 #[path = "history_tests.rs"]
 mod history;
+#[path = "table_in_edit_tests.rs"]
+mod table_in_edit;
 #[path = "dialogs_feel_tests.rs"]
 mod dialogs;
 #[path = "latency_tests.rs"]

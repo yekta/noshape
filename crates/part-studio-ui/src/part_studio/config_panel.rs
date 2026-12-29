@@ -93,8 +93,20 @@ impl PartStudioView {
                 repaired = ps.configuration.repair_visibility();
             });
         });
+        self.place_edit(cx);
         if !repaired.is_empty() {
             self.flash_info(format!("Visibility conditions for {} were updated", repaired.join(", ")), cx);
+        }
+    }
+
+    /// An edit of the Part Studio's own variables: with a sketch or dialog open it is one of that one's Undo steps.
+    pub(super) fn edit_variables(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut PartStudio)) {
+        let undo_top = self.doc.read(cx).session.undo_tops().0;
+        self.edit_config(desc, cx, f);
+        if self.doc.read(cx).session.undo_tops().0 != undo_top
+            && let Some(e) = &mut self.edit
+        {
+            e.history.doc_step(&e.dialog.read(cx).feature);
         }
     }
 
@@ -616,16 +628,10 @@ impl PartStudioView {
                 noshape_ops::config::add_variable_input(ps, name, kind, value, range);
             });
         } else {
-            // A new feature is drafted at `index` too, so the variable takes
-            // that place and the draft moves after it.
-            let at = self.edit.as_ref().map(|e| e.index);
+            let at = self.new_variable_place();
             let mut res = Ok(noshape_model::FeatureId(0));
-            self.edit_config("Create variable", cx, |ps| res = noshape_model::variable_table::create(ps, name, kind, value, description, at, &units));
+            self.edit_variables("Create variable", cx, |ps| res = noshape_model::variable_table::create(ps, name, kind, value, description, at, &units));
             self.variable_name_error(res.err(), name, cx);
-            // The edited feature moved down one place.
-            if let (Some(_), Some(e)) = (at, self.edit.as_mut()) {
-                e.index += 1;
-            }
         }
         self.config_dirty(cx);
     }
@@ -857,7 +863,7 @@ impl PartStudioView {
                     return;
                 }
                 let mut renamed = false;
-                this.edit_config("Rename variable", cx, |ps| {
+                this.edit_variables("Rename variable", cx, |ps| {
                     renamed = noshape_model::variable_table::rename(ps, fid, &v).is_ok();
                 });
                 // Live skasm variables-1125 (1b): the references follow, and a toast says so.
@@ -873,7 +879,7 @@ impl PartStudioView {
             let value_st = self.cell_input(format!("pvar-value-{fid}"), r.value.clone(), window, cx, move |this, v, cx| {
                 let units = this.doc.read(cx).session.doc.settings.units;
                 let config = this.studio(cx).map(|s| this.current_config(s)).unwrap_or_default();
-                this.edit_config("Edit variable", cx, |ps| noshape_model::variable_table::set_value_in(ps, fid, &v, &units, &config));
+                this.edit_variables("Edit variable", cx, |ps| noshape_model::variable_table::set_value_in(ps, fid, &v, &units, &config));
                 this.config_dirty(cx);
             });
             // An expression Description (live 652–656) shows a string
@@ -882,7 +888,7 @@ impl PartStudioView {
             let desc_error = r.description_expr && noshape_model::variable_table::string_literal(&r.description).is_none() && !r.description.trim().is_empty() && noshape_units::evaluate(&r.description, &self.display.variables).is_err();
             let desc_shown = if desc_error { String::new() } else { noshape_model::variable_table::string_literal(&r.description).filter(|_| r.description_expr).map(str::to_string).unwrap_or_else(|| r.description.clone()) };
             let desc_st = self.cell_input(format!("pvar-desc-{fid}"), desc_shown, window, cx, move |this, v, cx| {
-                this.edit_config("Edit variable", cx, |ps| noshape_model::variable_table::set_description(ps, fid, &v));
+                this.edit_variables("Edit variable", cx, |ps| noshape_model::variable_table::set_description(ps, fid, &v));
             });
             // Live part-studio/558.
             const KINDS: [(&str, &str); 6] = [("LENGTH", "Length"), ("ANGLE", "Angle"), ("NUMBER", "Number"), ("ANY", "Any"), ("MEASURED", "Measured"), ("TABLE", "From import")];
@@ -896,7 +902,7 @@ impl PartStudioView {
                     window.focus(&this.panel_row_focus, cx);
                     this.ui.pvar_unlit = true;
                     let units = this.doc.read(cx).session.doc.settings.units;
-                    this.edit_config("Edit variable", cx, |ps| noshape_model::variable_table::set_kind(ps, fid, kind, &units));
+                    this.edit_variables("Edit variable", cx, |ps| noshape_model::variable_table::set_kind(ps, fid, kind, &units));
                     this.config_dirty(cx);
                 })
             })
@@ -1024,7 +1030,7 @@ impl PartStudioView {
                         let to = this.ui.var_row_drop.take().unwrap_or(k);
                         let before = ids.get(to).copied();
                         let feature = d.feature;
-                        this.edit_config("Move variable", cx, |ps| noshape_model::variable_table::move_row_to(ps, feature, before));
+                        this.edit_variables("Move variable", cx, |ps| noshape_model::variable_table::move_row_to(ps, feature, before));
                         this.config_dirty(cx);
                     }))
                     // Onshape: hovering a variable highlights the features that use it, through keys pressed with the
@@ -1084,7 +1090,7 @@ impl PartStudioView {
                                     .item(crate::os_menu::OsMenuItem::new("Copy").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))))
                                     .item(crate::os_menu::OsMenuItem::new(if expr { "Convert to text" } else { "Convert to expression" }).on_click(move |_, _, cx| {
                                         v.update(cx, |this, cx| {
-                                            this.edit_config("Edit variable", cx, |ps| noshape_model::variable_table::toggle_description_expr(ps, fid));
+                                            this.edit_variables("Edit variable", cx, |ps| noshape_model::variable_table::toggle_description_expr(ps, fid));
                                             this.config_dirty(cx);
                                         })
                                     }))
@@ -1104,11 +1110,12 @@ impl PartStudioView {
                 return;
             }
             let units = this.doc.read(cx).session.doc.settings.units;
+            let at = this.new_variable_place();
             let (mut renamed, mut added) = (false, None);
-            this.edit_config("Add variable", cx, |ps| {
+            this.edit_variables("Add variable", cx, |ps| {
                 let unique = noshape_model::variable_table::unique_name(ps, &name);
                 renamed = unique != name.trim_start_matches('#');
-                added = noshape_model::variable_table::create(ps, &unique, "LENGTH", &noshape_model::variable_table::default_value("LENGTH", &units), "", None, &units).ok();
+                added = noshape_model::variable_table::create(ps, &unique, "LENGTH", &noshape_model::variable_table::default_value("LENGTH", &units), "", at, &units).ok();
             });
             // The new variable's name cell is the selected one (live vt469-open-close-sort s6: its row lit).
             if let Some(f) = added {
@@ -3754,7 +3761,7 @@ fn var_row_menu(menu: crate::os_menu::OsMenu, view: Entity<PartStudioView>, fid:
         let view = view.clone();
         crate::os_menu::OsMenuItem::new(label).on_click(move |_, _, cx| {
             view.update(cx, |this, cx| {
-                this.edit_config(undo, cx, |ps| f(ps, fid));
+                this.edit_variables(undo, cx, |ps| f(ps, fid));
                 this.config_dirty(cx);
             })
         })

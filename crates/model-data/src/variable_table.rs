@@ -163,7 +163,7 @@ fn taken(ps: &PartStudio, name: &str, except: Option<FeatureId>) -> bool {
 }
 
 /// Create a Variable feature `#name = value` at feature index `at` (the
-/// inline popup: before the feature being edited) or, with `None`, at the
+/// inline popup and the table while a feature is edited: before that feature) or, with `None`, at the
 /// rollback bar (the table).
 pub fn create(ps: &mut PartStudio, name: &str, kind: &str, value: &str, description: &str, at: Option<usize>, units: &UnitPrefs) -> Result<FeatureId, NameError> {
     create_feature(ps, name, kind, value, description, at, units, false)
@@ -173,8 +173,8 @@ pub fn create(ps: &mut PartStudio, name: &str, kind: &str, value: &str, descript
 /// new `#name = value` redefines it from there on, as the Variable dialog
 /// allows (live, parity workflow-variable-studios 13; the agent API's
 /// variable_create).
-pub fn redefine(ps: &mut PartStudio, name: &str, kind: &str, value: &str, description: &str, units: &UnitPrefs) -> Result<FeatureId, NameError> {
-    create_feature(ps, name, kind, value, description, None, units, true)
+pub fn redefine(ps: &mut PartStudio, name: &str, kind: &str, value: &str, description: &str, at: Option<usize>, units: &UnitPrefs) -> Result<FeatureId, NameError> {
+    create_feature(ps, name, kind, value, description, at, units, true)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -199,9 +199,13 @@ fn create_feature(ps: &mut PartStudio, name: &str, kind: &str, value: &str, desc
         }
         Some(i) => {
             let i = i.min(ps.features.len());
+            if i < ps.features.len() {
+                ps.keep_made_order();
+            }
             ps.features.insert(i, f);
+            // (A new feature drafted at the bar: the variable is above both.)
             if let Some(r) = ps.rollback
-                && i < r
+                && i <= r
             {
                 ps.rollback = Some(r + 1);
             }
@@ -421,6 +425,26 @@ pub fn move_row_to(ps: &mut PartStudio, feature: FeatureId, before: Option<Featu
 mod tests {
     use super::*;
 
+    /// A new feature is drafted at the rollback bar: a variable made above it is above the bar too, in the order made.
+    #[test]
+    fn a_variable_made_at_the_bar_is_above_it() {
+        let mut ps = PartStudio::default();
+        let mm = UnitPrefs::default();
+        create(&mut ps, "a", "LENGTH", "1 mm", "", None, &mm).unwrap();
+        create(&mut ps, "later", "LENGTH", "2 mm", "", None, &mm).unwrap();
+        ps.rollback = Some(1);
+        create(&mut ps, "gap", "LENGTH", "3 mm", "", Some(1), &mm).unwrap();
+        assert_eq!(ps.rollback, Some(2));
+        create(&mut ps, "gap_2", "LENGTH", "#gap * 2", "", Some(2), &mm).unwrap();
+        assert_eq!(ps.rollback, Some(3));
+        assert_eq!(rows(&ps).into_iter().map(|r| r.name).collect::<Vec<_>>(), ["a", "gap", "gap_2", "later"]);
+        // One made well above the bar moves the bar with it; the made order stays known.
+        create(&mut ps, "first", "LENGTH", "3 mm", "", Some(0), &mm).unwrap();
+        assert_eq!(ps.rollback, Some(4));
+        let rank = |n: &str| ps.made_rank(rows(&ps).into_iter().find(|r| r.name == n).unwrap().feature);
+        assert!(rank("later") < rank("gap") && rank("gap_2") < rank("first"));
+    }
+
     #[test]
     fn a_dragged_row_moves_its_feature() {
         let mut ps = PartStudio::default();
@@ -493,7 +517,7 @@ mod tests {
         assert_eq!(ps.features[1].id, a);
         assert_eq!(create(&mut ps, "width", "LENGTH", "1 mm", "", None, &mm()), Err(NameError::Duplicate));
         // API-VAR-REDEFINE: a later `#width = …` is a second Variable feature.
-        let again = redefine(&mut ps, "width", "LENGTH", "30 mm", "", &mm()).expect("redefined");
+        let again = redefine(&mut ps, "width", "LENGTH", "30 mm", "", None, &mm()).expect("redefined");
         assert_eq!(rows(&ps).iter().filter(|r| r.name == "width").count(), 2);
         assert_eq!(ps.features.last().map(|f| f.id), Some(again));
         assert_eq!(create(&mut ps, "2wide", "LENGTH", "1 mm", "", None, &mm()), Err(NameError::Invalid));

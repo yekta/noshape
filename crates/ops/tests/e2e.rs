@@ -16287,6 +16287,25 @@ fn a_variable_without_a_kind_takes_its_values() {
     assert_eq!(r["variable"]["type"], "Angle", "{r}");
 }
 
+/// User P0 12-29: a variable for a sketch that has features after it goes right above that sketch (the app's Variable
+/// table while the sketch is edited), so its dimensions can use it.
+#[test]
+fn a_variable_goes_right_above_the_feature_named() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("variable-before.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "pitch", "value": "31 mm" }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "variable_create", json!({ "name": "last", "value": "1 mm" }));
+    let r = call(&mut ctx, "variable_create", json!({ "name": "gap", "value": "0.7 mm", "before": "Sketch 1" }));
+    assert_eq!(r["regeneration"]["failed"], json!([]), "{r}");
+    call(&mut ctx, "variable_create", json!({ "name": "gap_2", "value": "#pitch + #gap", "before": sk }));
+    let names: Vec<String> = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().iter().map(|f| f["name"].as_str().unwrap().to_string()).collect();
+    let at = |n: &str| names.iter().position(|x| x.contains(n)).unwrap_or_else(|| panic!("{n} in {names:?}"));
+    assert_eq!((at("pitch"), at("gap"), at("gap_2"), at("Sketch 1"), at("last")), (0, 1, 2, 3, 4), "{names:?}");
+    let e = try_call(&mut ctx, "variable_create", json!({ "name": "x", "value": "1 mm", "before": "Sketch 9" })).unwrap_err().to_json();
+    assert!(e.to_string().contains("before"), "{e}");
+}
+
 /// User P0 12-08: a Through all Remove sketched on Front, the part extruded from Front behind it. The dialog's
 /// direction for a new Remove points away from it (std's flip, as live frontcut-1208 G), so the cut misses; the reply
 /// gives a `hint` naming `oppositeDirection`, which cuts it. A part on both sides is cut and gets no hint.

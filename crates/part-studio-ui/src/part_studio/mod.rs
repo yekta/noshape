@@ -323,6 +323,13 @@ impl DraftHistory {
         }
     }
 
+    /// The draft went from `before` to `now` by itself, its variables changed.
+    fn followed(&mut self, before: &Feature, now: Feature) {
+        if self.last == *before {
+            self.last = now;
+        }
+    }
+
     /// A step of its own for `current` though nothing changed (Enter applying a retyped value).
     pub fn step_unchanged(&mut self, current: &Feature) {
         if *current != self.last {
@@ -601,9 +608,9 @@ pub struct PartStudioView {
     message: Option<(FeatureStatus, String)>,
     /// Notices `message` showed before the newest, still open (live: toasts stack).
     toasts: crate::toasts::ToastQueue<FeatureStatus>,
-    /// A sketch cancelled with ✕: its draft, index and whether it was new,
+    /// A sketch cancelled with ✕: its draft and whether it was new,
     /// for the toast's Restore link (live sketch/68), with the toast text.
-    canceled_edit: Option<(Feature, usize, bool, String)>,
+    canceled_edit: Option<(Feature, bool, String)>,
     sketch: Option<SketchEditor>,
     /// Sketch dialog options toggled before the sketch plane is picked (the
     /// editor opens with them).
@@ -704,6 +711,12 @@ impl PartStudioView {
             *this.list_cache.get_mut() = ListCache::default();
             match ev {
                 DocEvent::TabChanged(t) if *t == this.tab => {
+                    if this.edited_is_gone(cx) {
+                        this.cancel_edit(window, cx);
+                        this.canceled_edit = None;
+                        this.message = None;
+                    }
+                    this.place_edit(cx);
                     this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
                 }
@@ -736,6 +749,7 @@ impl PartStudioView {
                     if !this.edit.as_mut().is_some_and(|e| std::mem::take(&mut e.history.reloading)) {
                         this.cancel_edit(window, cx);
                     }
+                    this.place_edit(cx);
                     this.store_undone_changes(cx);
                     this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
@@ -892,6 +906,41 @@ impl PartStudioView {
     }
 
     // ------------------------------------------------------------ regeneration
+
+    /// Where a variable made now goes: right above the feature being edited, else the rollback bar.
+    fn new_variable_place(&self) -> Option<usize> {
+        self.edit.as_ref().map(|e| e.index)
+    }
+
+    /// The edited feature's place after the list changed under its dialog: its own row's, or a new one's, the
+    /// rollback bar.
+    fn place_edit(&mut self, cx: &App) {
+        let Some(e) = &self.edit else { return };
+        let id = e.dialog.read(cx).feature.id;
+        let is_new = e.is_new;
+        let Some(at) = self.studio(cx).and_then(|ps| if is_new { Some(ps.rollback_index()) } else { ps.index_of(id) }) else { return };
+        if let Some(e) = &mut self.edit {
+            e.index = at;
+        }
+    }
+
+    /// The Part Studio's variables changed under the open sketch: its dimensions take the new values, not a step of
+    /// its own to undo.
+    fn follow_variables(&mut self, cx: &mut Context<Self>) {
+        let draft = |this: &Self, cx: &App| this.edit.as_ref().map(|e| e.dialog.read(cx).feature.clone());
+        let before = draft(self, cx);
+        if self.reevaluate_draft_dimensions(cx)
+            && let (Some(before), Some(now)) = (before, draft(self, cx))
+            && let Some(e) = &mut self.edit
+        {
+            e.history.followed(&before, now);
+        }
+    }
+
+    /// Whether the edited feature was deleted under its dialog (its own row, in the Variable table).
+    fn edited_is_gone(&self, cx: &App) -> bool {
+        self.edit.as_ref().filter(|e| !e.is_new).is_some_and(|e| self.studio(cx).is_some_and(|ps| ps.index_of(e.dialog.read(cx).feature.id).is_none()))
+    }
 
     /// Studio to evaluate: the document's, with the feature being edited
     /// applied as a draft (live preview).
@@ -1457,7 +1506,10 @@ impl PartStudioView {
         // one defining `#wall_thickness` finished offered only "New variable…").
         if let Some(e) = &self.edit {
             let vars = self.scope_variables(Some(e.index), cx);
-            e.dialog.update(cx, |d, _| d.variables = vars);
+            let changed = e.dialog.update(cx, |d, _| std::mem::replace(&mut d.variables, vars.clone()) != vars);
+            if changed {
+                self.follow_variables(cx);
+            }
         }
         // Before building: the scene draws the edited sketch in its editing
         // colors only once `opts.editing_sketch` is set (otherwise an
@@ -4482,7 +4534,7 @@ impl PartStudioView {
         {
             let feature = e.dialog.read(cx).feature.clone();
             let text = format!("{} has been canceled.", feature.name);
-            self.canceled_edit = Some((feature, e.index, e.is_new, text.clone()));
+            self.canceled_edit = Some((feature, e.is_new, text.clone()));
             // Live vw395-orient-normal: still there at 28 s, gone at 31; Escape leaves it.
             self.flash_for(FeatureStatus::Info, text, Duration::from_secs(30), cx);
             self.ui.flashed = None;
@@ -4572,7 +4624,7 @@ impl PartStudioView {
 
     /// Restore link of the "has been canceled" toast: reopen the draft.
     fn restore_canceled_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((feature, index, is_new, _)) = self.canceled_edit.take() else { return };
+        let Some((feature, is_new, _)) = self.canceled_edit.take() else { return };
         self.message = None;
         if self.edit.is_some() {
             self.cancel_edit(window, cx);
@@ -4580,7 +4632,7 @@ impl PartStudioView {
             self.canceled_edit = None;
         }
         let Some(studio) = self.studio(cx) else { return };
-        let index = if is_new { index.min(studio.features.len()) } else {
+        let index = if is_new { studio.rollback_index() } else {
             match studio.index_of(feature.id) {
                 Some(i) => i,
                 None => return,
@@ -8913,7 +8965,7 @@ impl PartStudioView {
                 // A notice with a link stays as long as it says (live 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).
                 let link = self.doc.read(cx).notice_link(&msg).map(|l| l.stays);
                 // A canceled sketch's Restore stays about 30 s too (live vw395-orient-normal: 25 s on, gone by 32 s).
-                let restore = self.canceled_edit.as_ref().is_some_and(|c| c.3 == msg);
+                let restore = self.canceled_edit.as_ref().is_some_and(|c| c.2 == msg);
                 let stays = link.unwrap_or(Duration::from_secs(if restore { 30 } else { 5 }));
                 self.ui.message_until = Some((cx.background_executor().now() + stays, link));
                 cx.spawn(async move |this, cx| {
@@ -8949,7 +9001,7 @@ impl PartStudioView {
                     })
                 }
             };
-            let bubble = if self.canceled_edit.as_ref().is_some_and(|c| c.3 == msg) {
+            let bubble = if self.canceled_edit.as_ref().is_some_and(|c| c.2 == msg) {
                 crate::os_ui::message_bubble_with_link("toast", kind, msg, "Restore", move |_, window, cx| view.update(cx, |this, cx| this.restore_canceled_edit(window, cx)), close, cx)
             } else {
                 crate::doc_model::notice_bubble("toast", kind, msg.to_string(), &self.doc, close, cx)
