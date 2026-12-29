@@ -1,7 +1,8 @@
 UI string tables: `<code>.tsv` (an `i18n::LANGUAGES` code), one `English\tTranslation`
 per line (`\n`, `\t` and `\\` escaped). Keys are the English UI texts (`crate::i18n::tr`
 and the render-time lookup). Generated from Onshape's locale files by
-`scripts/gen-i18n-tables.py`; don't edit by hand.
+`scripts/gen-i18n-tables.py`; don't edit by hand. Only one thing is taken out: a long text, or one naming Onshape, that
+no source file has (the app's test `i18n_in_use` names such rows).
 
 `own-<code>.tsv` is written by hand: the translations of our own texts (the tools' descriptions), in the same format.
 They win over the generated tables. A changed English text changes its key here too, in every language.
