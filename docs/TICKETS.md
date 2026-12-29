@@ -13240,5 +13240,5 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   answer below 1 mm isn't recorded (asked live2 12-29). File, before the Shell: /root/keep/psui/shell-narrow-steps.noshape (made with main f0bf1cbae6, synthetic).
 - [ ] P3 **SHELL-STEP-NARROWER-THAN-WALL (bool; live2: a capture)** (psui 12-29, hm1226-strip-face5 s172, s185; not a regression) The same block, 2.5 mm inwards with the floor of the upright or the 30 degree step removed (1 mm wide, so
   the walls beside it cover it whole): live says error. Ours says Ok: the floor stays whole and a closed hollow is left inside (5,905.02 and 5,846.18 mm³; hollowed without a face 5,928.36). DECISIONS 12-24 15:58 and
-  18:11 allow such a sealed hollow, after live's sleeve on a block; here live refuses it. For the lead: keep ours, or an error as live's. Until then the takes' title differs there. The other states of that take that differ
+  18:11 allow such a sealed hollow, after live's sleeve on a block; here live refuses it. **Ruling (lead 12-29):** keep ours until live2's take; if live refuses there too, show its error in its words, 0.4.123 at the earliest, and only when at least one picked face stays completely closed. The other states of that take that differ
   come from which face is picked on a step about 3 px wide, by the ruling of DECISIONS 12-26 21:02.
