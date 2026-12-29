@@ -19509,12 +19509,14 @@ mod tests {
             (ed, d)
         };
         let xs = |d: &SketchData| -> Vec<f64> { d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).filter(|q| q.y > 21e-3).map(|q| q.x).collect() };
-        for (off, want) in [(0.5, true), (1.5, true), (1.75, false), (2.0, false), (2.5, false)] {
+        // (In the whole pixels live clicked: 1.5 mm is 6 px, 1.75 mm 7.)
+        for (px, want) in [(-9.0, false), (-7.0, true), (2.0, true), (6.0, true), (7.0, false), (8.0, false)] {
+            let off = px / 3.6;
             let (mut ed, mut d) = base(Tool::Line);
             click(&mut ed, &mut d, mm(-5.0, 32.0));
             click(&mut ed, &mut d, mm(10.19 + off, 22.0));
             ed.cancel();
-            assert_eq!(xs(&d).iter().any(|x| (x - 10.19e-3).abs() < 1e-9), want, "end {off} right: {:?}", xs(&d));
+            assert_eq!(xs(&d).iter().any(|x| (x - 10.19e-3).abs() < 1e-9), want, "end {px} px right: {:?}", xs(&d));
         }
         // A line drawn and Escape: the next line's end 0.5 right stays.
         let (mut ed, mut d) = base(Tool::Line);
@@ -20074,7 +20076,7 @@ mod tests {
             ed.hover = d.sketch.pick(p, wpp * 4.0);
         }
         click(&mut ed, &mut d, mm(-4.9566, 32.08));
-        click(&mut ed, &mut d, mm(11.95, 22.0));
+        click(&mut ed, &mut d, mm(12.1161, 22.1669));
         let square = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Perpendicular { .. } | ConstraintKind::Parallel { .. }));
         assert!(!square, "no PERPENDICULAR: {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
         // (Live: nothing on the third line at all, its end where clicked: no MIDPOINT with the last line's middle.)

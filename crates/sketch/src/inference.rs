@@ -369,9 +369,7 @@ const NEAR_TANGENT_PX: f64 = 2.5;
 pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inference> {
     let r = ctx.snap_radius.max(1e-15);
     let (r_point, r_mid) = (r * POINT_REACH, r * MIDPOINT_REACH);
-    // (Exactly at the band's top edge counts: live2 ev1212-sketch-two-crossing-lines s9 and ev1214-session-hover-on-selected
-    // s29 click a whole pixel row 7.5 px above the Origin's half-pixel level and take HORIZONTAL; ours measured 7.5 plus
-    // rounding. The bottom edge: `in_h`.)
+    // (The band's edges count: live2 ev1212-sketch-two-crossing-lines s9, ev1214-session-hover-on-selected s29.)
     let (ra_h, ra_v) = match ctx.align_radius {
         Some(a) => (a, a),
         None => (r * HORIZONTAL_REACH, r * VERTICAL_REACH),
@@ -387,24 +385,20 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         None => v.perp_dot(along).abs(),
     };
     let off_x = |v: DVec2| off(v, DVec2::Y);
-    // The vertical through a woken point to the pointer's left reaches as a point does there (live2 a3528b86c8,
-    // ebc93c7a0f ev1213-sketch-hover-first-line-start-then-end-*-right-of-it: 1.5 mm right of it, 5.4 px, aligns; 1.75,
-    // 6.3 px, doesn't).
-    let reach_v_of = |pos: DVec2| match ctx.screen {
-        Some(m) if (m.0 * (pos - cursor)).x < 0.0 => ra_v - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX,
-        _ => ra_v,
+    // Seen plumb or level, the band a pixel's click falls in stands a pixel left of the vertical and half a pixel above the
+    // level, 15 px across: 8 px left of a start's vertical or a lit corner's takes it, 8.6 and 9 don't, 6.4 px right does, 7
+    // doesn't; 7.97 px above a level does, 8 doesn't, 7 below does, 7.97 doesn't (live2 hm1224-axisreach s13-s134,
+    // hm1223-tanv s164, hm1229-sk-plumbcorner6 and 7, ev1213-sketch-hover-first-line-start-then-end-*).
+    let px = r / SNAP_RADIUS_PX;
+    let in_v = |v: DVec2, reach: f64| {
+        let plumb = ctx.screen.map(|m| (m.0 * v, m.0 * DVec2::Y)).filter(|(_, up)| up.x.abs() <= 1e-9 * up.length());
+        plumb.map_or(off_x(v), |(w, _)| (w.x + px).abs()) <= reach
     };
     let off_y = |v: DVec2| off(v, DVec2::X);
-    // A level's band (15 px tall) has its top edge in and its bottom edge out, as the pick pass fills a pixel whose
-    // centre is on an edge (live2 ev1215-probe-wake-stop-vs-walk a-d, ev1213-sketch-hover-line-middle-then-end-above-it
-    // s26: an end 7.5 px below a woken midpoint's level stays free; ev1212-sketch-two-crossing-lines s9,
-    // ev1214-session-hover-on-selected s29: 7.5 px above the Origin's, HORIZONTAL).
     let in_h = |v: DVec2, reach: f64| {
-        let bottom = ctx.screen.is_some_and(|m| {
-            let (w, t) = (m.0 * v, m.0 * DVec2::X);
-            t.y.abs() <= 1e-9 * t.length() && w.y > 0.0 && off_y(v) >= reach * (1.0 - 2e-9)
-        });
-        off_y(v) <= reach && !bottom
+        let level = ctx.screen.map(|m| (m.0 * v, m.0 * DVec2::X)).filter(|(_, along)| along.y.abs() <= 1e-9 * along.length());
+        let shifted = level.map_or(off_y(v), |(w, _)| w.y + 0.5 * px);
+        shifted <= reach && shifted > -reach * (1.0 - 2e-9)
     };
     // A point (an end, a centre, a midpoint, the origin) is a 15 px square on screen round it, the pointer's pixel in
     // it (live/feel/sketch-snaps.json: INFERENCE_POINT_SIZE_PX 15; 7 px straight out, 9–10 diagonally, not 8 / 11).
@@ -479,7 +473,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     }
                     d < b.0 || (d == b.0 && ctx.woken.contains(&e.id) && !ctx.woken.contains(&b.1)) || (ctx.origin_woken && pos.length() < 1e-12 && d <= b.0 + 1e-9)
                 };
-                if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| beats(dx, b)) {
+                if in_v(cursor - *pos, ra_v) && !on_point && best_v.is_none_or(|b| beats(dx, b)) {
                     best_v = Some((dx, e.id, *pos));
                 }
                 if in_h(cursor - *pos, ra_h) && !on_point && best_h.is_none_or(|b| beats(dy, b)) {
@@ -569,7 +563,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     let tie = |b: &(f64, EntityId, DVec2), reach: f64| if sk.entity(b.1).is_some() { reach * 1e-6 } else { 0.0 };
     for &(id, pos) in &ctx.woken_at {
         let (dx, dy) = (off_x(cursor - pos), off_y(cursor - pos));
-        if dx <= reach_v_of(pos) && best_v.is_none_or(|b| dx < b.0 - tie(&b, ra_v)) {
+        if in_v(cursor - pos, ra_v) && best_v.is_none_or(|b| dx < b.0 - tie(&b, ra_v)) {
             best_v = Some((dx, id, pos));
         }
         if in_h(cursor - pos, ra_h) && best_h.is_none_or(|b| dy < b.0 - tie(&b, ra_h)) {
@@ -587,7 +581,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         } else {
             let (dx, dy) = (off_x(cursor), off_y(cursor));
             let beats = |d: f64, b: f64| d < b || (ctx.origin_woken && d <= b + 1e-9);
-            if dx <= ra_v && best_v.is_none_or(|b| beats(dx, b.0)) {
+            if in_v(cursor, ra_v) && best_v.is_none_or(|b| beats(dx, b.0)) {
                 best_v = Some((dx, ORIGIN, DVec2::ZERO));
             }
             if in_h(cursor, ra_h) && best_h.is_none_or(|b| beats(dy, b.0)) {
@@ -779,11 +773,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             // distance on screen, not an angle.
             let (reach_h, reach_v) = (ra_h, ra_v);
             let (to_h, to_v) = (off_y(d), off_x(d));
-            // The vertical's band stands a pixel left of the start where it's plumb on screen: 8 px left of it takes it,
-            // 9 doesn't, 6 px right does, 7 doesn't (live2 hm1224-axisreach s13-s134, hm1223-tanv s164).
-            let in_v = ctx.screen.map(|m| (m.0 * d, m.0 * DVec2::Y)).filter(|(_, up)| up.x.abs() <= 1e-9 * up.length());
-            let in_v = in_v.map_or(to_v, |(w, _)| (w.x + r / SNAP_RADIUS_PX).abs()) <= reach_v;
-            let near_axis = |horizontal: bool| if horizontal { in_h(d, reach_h) && to_h < to_v } else { in_v && to_v <= to_h };
+            let near_axis = |horizontal: bool| if horizontal { in_h(d, reach_h) && to_h < to_v } else { in_v(d, reach_v) && to_v <= to_h };
             // A horizontal / vertical line ending on another curve takes both (live feel/sketch.json, interaction-feel.md
             // "Two at once"): where the line through the start meets a curve within a point's reach of the pointer (not 8.2 px
             // off: live2 hm1218-vperp2 s429, two takes).
@@ -1788,11 +1778,28 @@ mod tests {
     #[test]
     fn a_plumb_end_7p5_px_off_the_origins_level_takes_it() {
         let sk = Sketch::new();
-        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(73.0, 54.5)), snap_radius: 7.5, origin: true, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(73.0, 54.5)), snap_radius: 7.5, origin: true, screen: Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0)))), ..Default::default() };
         let r = infer(&sk, v(73.0, 7.4998), &ctx);
         let first = r.first().expect("an inference");
         assert!((first.position - v(73.0, 0.0)).length() < 1e-9, "{r:?}");
         assert!(first.constraints.contains(&AutoConstraint::HorizontalWith(ORIGIN)), "{:?}", first.constraints);
+    }
+
+    /// Live2 hm1229-sk-plumbcorner6 and 7 (two takes each), ev1213-sketch-hover-first-line-start-then-end-*: how far beside
+    /// a woken corner's vertical and level a click still takes it, in px from the corner to the point as live placed it.
+    #[test]
+    fn a_woken_points_vertical_reaches_a_pixel_farther_left_than_right_and_its_level_higher_than_lower() {
+        let sk = Sketch::new();
+        let (corner, at) = (EntityId(u32::MAX - 6), v(72.6, -54.5));
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
+        let ctx = InferenceContext { tool: SketchTool::Point, snap_radius: 7.5, screen, woken_at: vec![(corner, at)], ..Default::default() };
+        let takes = |off: DVec2, c: AutoConstraint| infer(&sk, at + off, &ctx).iter().any(|i| i.constraints.contains(&c));
+        for (x, taken) in [(-9.0, false), (-8.63, false), (-7.63, true), (-7.37, true), (6.0, true), (6.37, true), (7.0, false), (7.37, false), (7.63, false)] {
+            assert_eq!(takes(v(x, -46.0), AutoConstraint::VerticalWith(corner)), taken, "{x} px right of its vertical");
+        }
+        for (y, taken) in [(8.03, false), (8.0, false), (7.97, true), (6.0, true), (-6.03, true), (-7.0, true), (-7.97, false), (-8.03, false)] {
+            assert_eq!(takes(v(-90.0, y), AutoConstraint::HorizontalWith(corner)), taken, "{y} px above its level");
+        }
     }
 
     /// Live2 ev1215-probe-wake-stop-vs-walk a-d, ev1213-sketch-hover-line-middle-then-end-above-it s26 (Top): a Line's end
@@ -1808,7 +1815,7 @@ mod tests {
         assert!(!level(24.5 - 7.5), "below");
         assert!(level(24.5 - 7.0), "7 px below");
         assert!(level(24.5 + 7.5), "above");
-        assert!(!level(24.5 + 8.0), "8 px above");
+        assert!(!level(24.5 + 8.5), "8.5 px above");
         let ctx = InferenceContext { origin: true, woken_at: Vec::new(), ..ctx };
         let origin = |y: f64| infer(&sk, v(20.0, y), &ctx).iter().any(|i| i.constraints.contains(&AutoConstraint::HorizontalWith(ORIGIN)));
         assert!(origin(7.5) && !origin(-7.5));
