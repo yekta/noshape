@@ -5775,6 +5775,29 @@ fn a_bead_round_a_kinked_slot_is_a_body_or_an_error() {
     }
 }
 
+/// motor-mount-jack's slot rims: a tall elliptic window through a tube's wall, its rim in the bore rounded 1 mm. Exact by
+/// sections across the ball's path: 7.2261 mm³ taken off.
+#[test]
+fn a_windows_rim_in_a_bore_is_rounded() {
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 14.35)]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("100 mm")), ("operationType", en("NEW"))]);
+    t.holes(&[((0.0, 0.0), 12.1)]);
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_ellipse(DVec2::new(0.0, 0.05), DVec2::new(0.0, 22.5e-3), 7.5e-3);
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let window = t.regen().display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+    t.add("extrude", &[("entities", q(window)), ("depth", e("30 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+    let whole = volume(&t.regen());
+    let in_bore = |p: glam::DVec3| (p.truncate().length() - 0.0121).abs() < 1e-6 && (0.02..0.08).contains(&p.z);
+    let rim = t.edges_where(|i| in_bore(i.start) && in_bore(i.end));
+    assert!(!rim.is_empty());
+    let f = t.fillet(rim, "1 mm");
+    let (state, message, got) = status(&mut t, f);
+    assert_eq!(state, FeatureStatus::Ok, "{message:?}");
+    assert!((whole - got - 7.2261).abs() < 0.01, "{:.4} mm³ taken off", whole - got);
+}
+
 /// Blocks of 60 x 23 x 40 mm with one to three leaning walls (mm over the 23, inwards below when positive), the face
 /// they end at rounded all round, against the exact volumes (by sections). A round ends deeper on a leaning wall than on
 /// its neighbour, so each corner between two different walls has one edge more. Built in metres, OCCT joined them at one

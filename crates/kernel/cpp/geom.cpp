@@ -2153,6 +2153,92 @@ rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, doubl
   return out;
 }
 
+// What a face adds to the integrals of n and of x n (x from `o`) over a body's boundary, each edge in at most 16 pieces of 4
+// points, at most 8 across.
+static void add_face_moments(const TopoDS_Face& f, const gp_XYZ& o, double sign, std::array<double, 12>& sum)
+{
+  static constexpr double at[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
+  static constexpr double wt[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
+  BRepGProp_Face   face(f);
+  BRepGProp_Domain domain(f);
+  double           u0, u1, v0, v1;
+  face.Bounds(u0, u1, v0, v1);
+  const int across = 2 * std::clamp(face.SUIntSubs(), 2, 4);
+  for (domain.Init(); domain.More(); domain.Next())
+  {
+    if (!face.Load(domain.Value()))
+      continue;
+    const double l0 = face.FirstParameter(), l1 = face.LastParameter();
+    const int    along = 2 * std::clamp(face.LIntSubs(), 2, 8);
+    const double half  = (l1 - l0) / (2 * along);
+    for (int k = 0; k < 4 * along; ++k)
+    {
+      gp_Pnt2d p;
+      gp_Vec2d d;
+      face.D12d(l0 + half * (2 * (k / 4) + 1 + at[k % 4]), p, d);
+      const double v = std::clamp(p.Y(), v0, v1), to = std::clamp(p.X(), u0, u1), step = (to - u0) / (2 * across);
+      std::array<double, 12> row{};
+      for (int j = 0; j < 4 * across; ++j)
+      {
+        gp_Pnt x;
+        gp_Vec n;
+        face.Normal(u0 + step * (2 * (j / 4) + 1 + at[j % 4]), v, x, n);
+        const gp_XYZ q = x.XYZ() - o;
+        for (int a = 0; a < 3; ++a)
+        {
+          const double w = wt[j % 4] * n.Coord(a + 1);
+          row[(size_t)a] += w;
+          for (int b = 0; b < 3; ++b)
+            row[(size_t)(3 + 3 * a + b)] += w * q.Coord(b + 1);
+        }
+      }
+      for (size_t a = 0; a < 12; ++a)
+        sum[a] += sign * wt[k % 4] * half * d.Y() * step * row[a];
+    }
+  }
+}
+
+// How far the faces `b` has for `a`'s are from closing it, as a volume: a closed boundary's normals sum to nothing, and x n to
+// its volume along all three axes (Gauss), whatever its shape. Quick, and good to 1e-5 of the changed faces' own volume.
+double closing_error(const OcShape& a, const OcShape& b)
+{
+  require_non_null(a.shape, "a");
+  require_non_null(b.shape, "b");
+  std::vector<TopoDS_Shape> faces, added;
+  unshared_faces(a, b, faces, added);
+  const size_t gone = faces.size();
+  faces.insert(faces.end(), added.begin(), added.end());
+  Bnd_Box box;
+  for (const TopoDS_Shape& f : faces)
+    BRepBndLib::AddClose(f, box);
+  if (box.IsVoid())
+    return 0.0;
+  const gp_XYZ o = 0.5 * (box.CornerMin().XYZ() + box.CornerMax().XYZ());
+  const double reach = 0.5 * std::sqrt(box.SquareExtent());
+  std::vector<std::array<double, 12>> terms(faces.size(), std::array<double, 12>{});
+  std::atomic<bool> failed = false;
+  OSD_Parallel::For(0, (int)faces.size(), [&](int i) {
+    try
+    {
+      add_face_moments(TopoDS::Face(faces[(size_t)i]), o, (size_t)i < gone ? -1.0 : 1.0, terms[(size_t)i]);
+    }
+    catch (const Standard_Failure&)
+    {
+      failed = true;
+    }
+  }, faces.size() < 2);
+  if (failed)
+    throw std::runtime_error("a face can't be integrated");
+  std::array<double, 12> m{};
+  for (const auto& t : terms)
+    for (size_t k = 0; k < 12; ++k)
+      m[k] += t[k];
+  double off = std::max({m[3], m[7], m[11]}) - std::min({m[3], m[7], m[11]});
+  for (size_t k : {4, 5, 6, 8, 9, 10})
+    off = std::max(off, std::abs(m[k]));
+  return std::max(off, reach * std::hypot(m[0], m[1], m[2]));
+}
+
 PropsF props_volume_precise(const OcShape& s)
 {
   require_non_null(s.shape, "shape");
