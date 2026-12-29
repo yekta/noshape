@@ -213,8 +213,25 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
     // BRepMesh leaves a face it can't triangulate out, or part of it (a closed B-spline wall, a slit narrower than its
     // steps), or cuts a narrow one short (a fillet's end, a seventh of it): by the display's mesher then.
     let open = crate::mesh_repair::open_sides(&t);
-    if open > 0 || crate::mesh_repair::areas_off(shape, &t, UP * UP) {
-        let mut ours = tessellate_closed(shape, linear_deflection, angular_deflection)?;
+    let mut wrong = Vec::new();
+    if open == 0 {
+        // (Its own area may be what is off, trims that leave the surface: so the face meshed alone tells.)
+        let faces = shape.faces();
+        for fi in crate::mesh_repair::areas_off(shape, &t, UP, linear_deflection / 2.0) {
+            let alone = second(tessellate_closed(&faces[fi], linear_deflection, angular_deflection))?;
+            wrong.extend(alone.filter(|alone| alone.rust_faces == 1).map(|alone| (fi, alone)));
+        }
+        let differs = |t: &Tessellation, (fi, alone): &(usize, Tessellation)| crate::mesh_repair::area_differs((t, *fi), UP * UP, (alone, 0));
+        wrong.retain(|face| differs(&t, face));
+        // (A sliver's triangles folded over: again from its own nodes, the rest of the part as it is.)
+        let these: Vec<usize> = wrong.iter().map(|(fi, _)| *fi).collect();
+        if crate::mesh_repair::redo_faces(&big, &mut t, &these) > 0 {
+            within(&big, &mut t, UP);
+            crate::mesh_repair::orient_by_neighbours(&mut t);
+            wrong.retain(|face| differs(&t, face));
+        }
+    }
+    if let Some(mut ours) = if open > 0 || !wrong.is_empty() { second(tessellate_closed(shape, linear_deflection, angular_deflection))? } else { None } {
         let ours_open = crate::mesh_repair::open_sides(&ours);
         let short = || ours.rust_faces == ours.faces.len() && crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
         if ours_open < open || (ours_open == open && short()) {
@@ -323,4 +340,25 @@ pub fn tidy_triangles(t: &mut Tessellation) -> (usize, usize) {
     }
     t.indices = out;
     (turned, dropped)
+}
+
+/// A second mesh, made to do better than one there is: none when it failed or took too long, unless it was cancelled.
+fn second(mesh: Result<Tessellation>) -> Result<Option<Tessellation>> {
+    match mesh {
+        Err(KernelError::OperationFailed(why)) if why.contains("cancelled") => Err(KernelError::OperationFailed(why)),
+        mesh => Ok(mesh.ok()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_second_mesh_that_fails_leaves_the_first() {
+        let failed = |why: &str| second(Err(KernelError::OperationFailed(why.into())));
+        assert!(matches!(failed("the display mesh took too long"), Ok(None)));
+        assert!(matches!(second(Ok(Tessellation::default())), Ok(Some(_))));
+        assert!(failed("cancelled").is_err(), "a cancelled export stops");
+    }
 }

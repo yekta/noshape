@@ -64,41 +64,48 @@ fn covered(t: &Tessellation, f: &FaceRange) -> f64 {
     t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].as_chunks::<3>().0.iter().map(under).sum()
 }
 
+/// The area of a face's triangles.
+fn flat(t: &Tessellation, f: &FaceRange) -> f64 {
+    let at = |i: u32| DVec3::from(t.positions[i as usize].map(f64::from));
+    let area = |&[a, b, c]: &[u32; 3]| 0.5 * (at(b) - at(a)).cross(at(c) - at(a)).length();
+    t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].as_chunks::<3>().0.iter().map(area).sum()
+}
+
 /// How much of a face's area its triangles may miss, or have too much, by the outline's steps.
 const MISSED: f64 = 0.02;
 
-/// Whether a face's area in `a` (`scale` times too large) is off its area in `b` by more than [`MISSED`].
-pub fn areas_differ(a: &Tessellation, scale: f64, b: &Tessellation) -> bool {
-    let differ = |(f, g)| (covered(a, f) / scale - covered(b, g)).abs() > MISSED * covered(b, g);
-    a.faces.len() != b.faces.len() || a.faces.iter().zip(&b.faces).any(differ)
+/// Whether a face's area in one mesh (`scale` times too large) is off its area in another by more than [`MISSED`].
+pub fn area_differs((a, f): (&Tessellation, usize), scale: f64, (b, g): (&Tessellation, usize)) -> bool {
+    let own = covered(b, &b.faces[g]);
+    (covered(a, &a.faces[f]) / scale - own).abs() > MISSED * own
 }
 
-/// The most area a face's triangles may have lost, or gained, between its curved outline and its straight sides: per side a
-/// circular segment's, by how much the outline turns within the face at its ends (a real corner turns more than `SMOOTH`).
-fn trimmed(t: &Tessellation, f: &FaceRange) -> f64 {
-    const SMOOTH: f64 = 0.6;
-    let at = |v: &[[f32; 3]], i: u32| DVec3::from(v[i as usize].map(f64::from));
+/// Whether any face's does, of two meshes of the same shape.
+pub fn areas_differ(a: &Tessellation, scale: f64, b: &Tessellation) -> bool {
+    a.faces.len() != b.faces.len() || (0..a.faces.len()).any(|f| area_differs((a, f), scale, (b, f)))
+}
+
+/// The length of a face's outline: the sides that only one of its triangles has.
+fn outline_length(t: &Tessellation, f: &FaceRange) -> f64 {
+    let at = |i: u32| DVec3::from(t.positions[i as usize].map(f64::from));
     let tris = t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].as_chunks::<3>().0;
     let sides: HashSet<(u32, u32)> = tris.iter().flat_map(|&[a, b, c]| [(a, b), (b, c), (c, a)]).collect();
-    let next: HashMap<u32, u32> = sides.iter().filter(|(a, b)| !sides.contains(&(*b, *a))).copied().collect();
-    let lost = |(&a, &b): (&u32, &u32)| {
-        let (from, to) = (at(&t.positions, b) - at(&t.positions, a), at(&t.positions, *next.get(&b)?) - at(&t.positions, b));
-        let turn = from.try_normalize()?.cross(to.try_normalize()?).dot(at(&t.normals, b)).abs();
-        (turn < SMOOTH && from.dot(to) > 0.0).then_some((from.length_squared() + to.length_squared()) / 2.0 * turn / 12.0)
-    };
-    next.iter().filter_map(lost).sum()
+    sides.iter().filter(|(a, b)| !sides.contains(&(*b, *a))).map(|(a, b)| at(*a).distance(at(*b))).sum()
 }
 
-/// Whether a face of `t` (the tessellation of `shape`, `scale` times too large in area) is off its own area by more than
-/// [`MISSED`] and its outline's steps, or its area isn't known.
-pub fn areas_off(shape: &Shape, t: &Tessellation, scale: f64) -> bool {
+/// The faces of `t` (the tessellation of `shape`, `up` times its size) with more or less than their own area, or whose
+/// area isn't known. By [`MISSED`], or what an outline up to `chord` off its curves cuts off (a segment of a circle per
+/// step, two thirds of its height; at most a quarter of the face: more is a part left out).
+pub fn areas_off(shape: &Shape, t: &Tessellation, up: f64, chord: f64) -> Vec<usize> {
     let faces = shape.faces();
     let off = |(face, f): (&Shape, &FaceRange)| {
         let Ok(area) = face.area() else { return true };
-        let off = (covered(t, f) / scale - area).abs() - MISSED * area;
-        off > 0.0 && off > trimmed(t, f) / scale
+        let (flat, most) = (flat(t, f) / (up * up), covered(t, f) / (up * up));
+        // (Between its triangles' area and what they lost at the most by cutting its curve short: as it should be.)
+        let off = (flat - area).max(area - most);
+        off > MISSED * area && off > (2.0 / 3.0 * chord * outline_length(t, f) / up).min(area / 4.0)
     };
-    faces.len() != t.faces.len() || faces.iter().zip(&t.faces).any(off)
+    faces.iter().zip(&t.faces).enumerate().filter(|(_, both)| off(*both)).map(|(fi, _)| fi).collect()
 }
 
 /// How far the surface bulges over a side, from the normals at its ends (exact for an arc, and across a round).
@@ -121,6 +128,45 @@ fn most_off([a, b, c]: [f64; 3]) -> f64 {
     4.0 * a * b * c / (2.0 * (a * b + b * c + c * a) - (a * a + b * b + c * c))
 }
 
+/// A round's own surface, which tells how far a point is off it.
+#[derive(Clone, Copy)]
+struct Round {
+    center: DVec3,
+    axis: DVec3,
+    major: f64,
+    minor: f64,
+}
+
+impl Round {
+    fn of(face: &Shape) -> Option<Round> {
+        match face.face_surface() {
+            Ok(Surface::Torus { center, axis, major_radius, minor_radius }) => Some(Round { center, axis, major: major_radius, minor: minor_radius }),
+            _ => None,
+        }
+    }
+
+    /// The middle of the tube nearest a point.
+    fn tube(&self, p: DVec3) -> Option<DVec3> {
+        Some(self.center + self.major * (p - self.center).reject_from_normalized(self.axis).try_normalize()?)
+    }
+
+    /// How far a point is outside the tube, or inside (below 0).
+    fn off(&self, p: DVec3) -> f64 {
+        self.tube(p).map_or(0.0, |tube| p.distance(tube) - self.minor)
+    }
+
+    /// How far it is off a triangle at the farthest: at its sides' middles, at points between them (over a quarter turn
+    /// from rim to rim the normals tell a sixth too little), or at the peak its sides tell, which the points may miss by
+    /// a thirtieth.
+    fn most_off(&self, [a, b, c]: [DVec3; 3]) -> f64 {
+        let sides = [a + b, b + c, c + a].map(|p| self.off(0.5 * p));
+        let inside = [a, b, c].map(|p| self.off(0.25 * (a + b + c + p)));
+        let one_way = sides.iter().all(|off| *off < 0.0) || sides.iter().all(|off| *off > 0.0);
+        let peak = if one_way { most_off(sides.map(f64::abs)) } else { 0.0 };
+        sides.into_iter().chain(inside).chain([self.off((a + b + c) / 3.0)]).map(f64::abs).fold(peak, f64::max)
+    }
+}
+
 /// How often a side is halved, and how many times a face's triangles may multiply, to come within a tolerance.
 const HALVINGS: usize = 16;
 const MANY: usize = 64;
@@ -132,9 +178,16 @@ pub fn cut_strays(shape: &Shape, t: &mut Tessellation, most: f64) -> usize {
     let at = |v: &[[f32; 3]], i: u32| DVec3::from(v[i as usize].map(f64::from));
     let sag = |a: u32, b: u32| sag([a, b].map(|i| at(&t.positions, i)), [a, b].map(|i| at(&t.normals, i)));
     let tris = |f: &FaceRange| t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].as_chunks::<3>().0;
-    let strays = |f: &FaceRange| tris(f).iter().any(|&[a, b, c]| most_off([sag(a, b), sag(b, c), sag(c, a)]) > most);
-    let faces = std::sync::OnceLock::new();
-    let cut: Vec<Option<Patch>> = t.faces.par_iter().enumerate().map(|(fi, f)| strays(f).then(|| Patch::of(t, f).within(most, || faces.get_or_init(|| shape.faces()).get(fi))).flatten()).collect();
+    let off = |round: Option<Round>, tri: [u32; 3]| match (round, tri) {
+        (Some(round), tri) => round.most_off(tri.map(|i| at(&t.positions, i))),
+        (None, [a, b, c]) => most_off([sag(a, b), sag(b, c), sag(c, a)]),
+    };
+    let faces = shape.faces();
+    let cut_face = |(f, face): (&FaceRange, &Shape)| {
+        let round = Round::of(face);
+        tris(f).iter().any(|tri| off(round, *tri) > most).then(|| Patch::of(t, f, round).within(most, face)).flatten()
+    };
+    let cut: Vec<Option<Patch>> = t.faces.par_iter().zip(&faces).map(cut_face).collect();
     let many = cut.iter().flatten().count();
     if many == 0 {
         return 0;
@@ -168,20 +221,24 @@ struct Patch {
     points: Vec<DVec3>,
     normals: Vec<DVec3>,
     triangles: Vec<[u32; 3]>,
+    round: Option<Round>,
 }
 
 impl Patch {
-    fn of(t: &Tessellation, f: &FaceRange) -> Patch {
+    fn of(t: &Tessellation, f: &FaceRange, round: Option<Round>) -> Patch {
         let vertices = f.first_vertex as usize..(f.first_vertex + f.vertex_count) as usize;
         let own = |v: &[[f32; 3]]| v[vertices.clone()].iter().map(|p| DVec3::from(p.map(f64::from))).collect();
         let indices = &t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize];
         let triangles = indices.as_chunks::<3>().0.iter().map(|tri| tri.map(|i| i - f.first_vertex)).collect();
-        Patch { points: own(&t.positions), normals: own(&t.normals), triangles }
+        Patch { points: own(&t.positions), normals: own(&t.normals), triangles, round }
     }
 
-    /// How far the surface bulges over a side: as `found`, or by the normals at its ends.
+    /// How far the surface bulges over a side: by a round itself, as `found`, or by the normals at its ends.
     fn sag(&self, side: (u32, u32), found: &HashMap<(u32, u32), f64>) -> f64 {
         let ends = [side.0 as usize, side.1 as usize];
+        if let Some(round) = self.round {
+            return round.off(0.5 * (self.points[ends[0]] + self.points[ends[1]])).abs();
+        }
         found.get(&side).copied().unwrap_or_else(|| sag(ends.map(|i| self.points[i]), ends.map(|i| self.normals[i])))
     }
 
@@ -199,19 +256,20 @@ impl Patch {
 
     /// Per triangle further than `most` off, its side inside the face with the most bulge; in order, each once.
     fn far(&self, most: f64, outline: &HashSet<(u32, u32)>, found: &HashMap<(u32, u32), f64>) -> Vec<(u32, u32)> {
-        let worst = |sides: [(u32, u32); 3]| {
+        let worst = |(tri, sides): (&[u32; 3], [(u32, u32); 3])| {
             let bulges = sides.map(|side| self.sag(side, found));
             let inside = sides.into_iter().zip(bulges).filter(|(side, bulge)| *bulge > 0.0 && !outline.contains(side));
-            (most_off(bulges) > most).then(|| inside.max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))).flatten().map(|(side, _)| side)
+            let off = self.round.map_or_else(|| most_off(bulges), |round| round.most_off(tri.map(|i| self.points[i as usize])));
+            (off > most).then(|| inside.max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))).flatten().map(|(side, _)| side)
         };
-        let mut far: Vec<_> = self.sides().filter_map(worst).collect();
+        let mut far: Vec<_> = self.triangles.iter().zip(self.sides()).filter_map(worst).collect();
         far.sort_unstable();
         far.dedup();
         far
     }
 
     /// The face cut until no triangle is further than `most` off, or than its outline is; `None` when none was.
-    fn within<'a>(mut self, most: f64, face: impl Fn() -> Option<&'a Shape>) -> Option<Patch> {
+    fn within(mut self, most: f64, face: &Shape) -> Option<Patch> {
         let (outline, mut found) = (self.outline(), HashMap::new());
         let rim = outline.iter().map(|side| self.sag(*side, &found)).fold(0.0, f64::max);
         // (A little to spare, for what the normals don't tell and the rounding to f32.)
@@ -219,7 +277,7 @@ impl Patch {
         if self.far(most, &outline, &found).is_empty() {
             return None;
         }
-        let mut feet = Feet::of(face()?, self.points.len());
+        let mut feet = Feet::of(face, self.round, self.points.len());
         let many = MANY * self.triangles.len();
         for _ in 0..HALVINGS {
             let (mut sides, first) = (Vec::new(), self.points.len());
@@ -254,7 +312,7 @@ impl Patch {
 /// The feet on a face of the middles of its triangles' sides.
 struct Feet<'a> {
     face: &'a Shape,
-    torus: Option<(DVec3, DVec3, f64, f64)>,
+    round: Option<Round>,
     /// Per node, the parameters of a point near it, once one is known.
     near: Vec<Option<DVec2>>,
     /// The feet found so far, with their parameters.
@@ -262,20 +320,16 @@ struct Feet<'a> {
 }
 
 impl<'a> Feet<'a> {
-    fn of(face: &'a Shape, nodes: usize) -> Feet<'a> {
-        let torus = match face.face_surface() {
-            Ok(Surface::Torus { center, axis, major_radius, minor_radius }) => Some((center, axis, major_radius, minor_radius)),
-            _ => None,
-        };
-        Feet { face, torus, near: vec![None; nodes], known: Vec::new() }
+    fn of(face: &'a Shape, round: Option<Round>, nodes: usize) -> Feet<'a> {
+        Feet { face, round, near: vec![None; nodes], known: Vec::new() }
     }
 
     /// The foot of the `middle` between two nodes: the next node.
     fn foot(&mut self, middle: DVec3, ends: [usize; 2], points: &[DVec3], bulge: f64) -> Option<DVec3> {
-        if let Some((center, axis, major, minor)) = self.torus {
-            let tube = center + major * (middle - center).reject_from_normalized(axis).try_normalize()?;
+        if let Some(round) = self.round {
+            let tube = round.tube(middle)?;
             self.near.push(None);
-            return Some(tube + minor * (middle - tube).try_normalize()?);
+            return Some(tube + round.minor * (middle - tube).try_normalize()?);
         }
         // (Newton's method from a point known nearby: a search over the whole face takes 1 ms.)
         let reach = (0.5 * points[ends[0]].distance(points[ends[1]])).min(2.0 * bulge);
@@ -297,8 +351,8 @@ impl<'a> Feet<'a> {
 
     /// The normals at the nodes from `first` on.
     fn normals(&self, first: usize, points: &[DVec3]) -> Option<Vec<DVec3>> {
-        if let Some((center, axis, major, _)) = self.torus {
-            let normal = |p: &DVec3| (p - center - major * (p - center).reject_from_normalized(axis).try_normalize()?).try_normalize();
+        if let Some(round) = self.round {
+            let normal = |p: &DVec3| (*p - round.tube(*p)?).try_normalize();
             return points[first..].iter().map(normal).collect();
         }
         let uvs: Vec<_> = self.near[first..].iter().copied().collect::<Option<_>>()?;
@@ -487,9 +541,21 @@ pub fn repair_folded_faces(shape: &Shape, t: &mut Tessellation) -> usize {
             keys.windows(2).any(|p| p[0] == p[1] && used(p[0]) > used(p[0].rotate_left(32)) + 1)
         })
         .collect();
-    if folded.is_empty() {
+    retriangulate_faces(shape, t, &folded, &weld)
+}
+
+/// The faces `these` of `t` (the tessellation of `shape`, its faces in order) triangulated again from their own nodes;
+/// returns how many could be.
+pub fn redo_faces(shape: &Shape, t: &mut Tessellation, these: &[usize]) -> usize {
+    let weld = weld(t);
+    retriangulate_faces(shape, t, these, &weld)
+}
+
+fn retriangulate_faces(shape: &Shape, t: &mut Tessellation, these: &[usize], weld: &[u32]) -> usize {
+    if these.is_empty() {
         return 0;
     }
+    let tris_of = |r: &crate::mesh::FaceRange| &t.indices[r.first_index as usize..(r.first_index + r.index_count) as usize];
     // Each directed welded edge: the faces using it.
     let mut faces_of: HashMap<u64, Vec<usize>, Fast> = HashMap::default();
     for (fi, r) in t.faces.iter().enumerate() {
@@ -504,11 +570,11 @@ pub fn repair_folded_faces(shape: &Shape, t: &mut Tessellation) -> usize {
         }
     }
     let mut fixed: Vec<(usize, Vec<u32>)> = Vec::new();
-    for fi in folded {
+    for &fi in these {
         let tris = tris_of(&t.faces[fi]);
         let Ok(face) = shape.sub_shape(ShapeType::Face, fi) else { continue };
         let others = |a: u32, b: u32| faces_of.get(&edge(a, b)).is_some_and(|f| f.iter().any(|&g| g != fi));
-        if let Some(new) = retriangulate(&face, t, tris, &weld, &others) {
+        if let Some(new) = retriangulate(&face, t, tris, weld, &others) {
             fixed.push((fi, new));
         }
     }
@@ -603,4 +669,31 @@ fn retriangulate(face: &Shape, t: &Tessellation, tris: &[u32], weld: &[u32], oth
     }
     let new = out.iter().flat_map(|tri| if flip { [tri[0], tri[2], tri[1]] } else { *tri }).map(|k| verts[k as usize]).collect();
     Some(new)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Plane, Segment2d, extrude, make_face_from_wire, make_wire_2d, tessellate_export};
+
+    /// A face whose triangles lie over each other (an L's end fanned from a corner that doesn't see them all) is closed
+    /// and counts one side once: its area tells, and its own nodes triangulated again mend it.
+    #[test]
+    fn a_folded_face_is_found_by_its_area_and_mended() {
+        let corners = [(0.0, 0.0), (20.0, 0.0), (20.0, 8.0), (8.0, 8.0), (8.0, 20.0), (0.0, 20.0)].map(|(x, y)| DVec2::new(x, y) * 1e-3);
+        let sides: Vec<_> = (0..6).map(|k| Segment2d::Line { a: corners[k], b: corners[(k + 1) % 6] }).collect();
+        let wire = make_wire_2d(&Plane { origin: DVec3::ZERO, normal: DVec3::Z, x_dir: DVec3::X }, &sides).unwrap();
+        let shape = extrude(&make_face_from_wire(&wire, true).unwrap(), DVec3::Z * 5e-3).unwrap().shape;
+        let mut t = tessellate_export(&shape, 2e-4, 0.2, 0.0).unwrap();
+        assert_eq!((open_sides(&t), areas_off(&shape, &t, 1.0, 1e-4)), (0, vec![]));
+        let end = t.faces.iter().position(|f| f.index_count == 12).unwrap();
+        let first = t.faces[end].first_index as usize;
+        let node = |c: DVec2| t.indices[first..first + 12].iter().copied().find(|&i| DVec3::from(t.positions[i as usize].map(f64::from)).truncate().distance(c) < 1e-6).unwrap();
+        let nodes = corners.map(node);
+        let fan = [2, 3, 4, 5].map(|k| [nodes[1], nodes[k], nodes[(k + 1) % 6]]);
+        t.indices[first..first + 12].copy_from_slice(fan.as_flattened());
+        assert_eq!(areas_off(&shape, &t, 1.0, 1e-4), [end]);
+        assert_eq!(redo_faces(&shape, &mut t, &[end]), 1);
+        assert_eq!((open_sides(&t), areas_off(&shape, &t, 1.0, 1e-4)), (0, vec![]));
+    }
 }
