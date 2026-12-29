@@ -291,7 +291,7 @@ fn thread_tiles(style: ThreadStyle) -> AnyElement {
                 }
                 // Live's hairlines: 1 px, grey by their coverage (0.5 units
                 // ≈ rgb 155); straight ones on pixel centres.
-                let ink = gpui_kit::rgba(((w * 0.8).clamp(0.0, 1.0) * 255.0) as u32);
+                let ink = noshape_ui::picture_ink().opacity((w * 0.8).clamp(0.0, 1.0));
                 let snap = |v: Pixels| px(f32::from(v).floor() + 0.5);
                 for piece in pieces.iter().filter(|p| p.len() >= 2) {
                     let mut pts: Vec<Point<Pixels>> = piece.iter().map(|q| at(*q)).collect();
@@ -1483,7 +1483,7 @@ impl DrawingEditor {
                 // Live 10-26 d: Dashes only for ANSI; the style's two
                 // previews under it (the tiles 33 px higher without it).
                 .when(thread_style == ThreadStyle::Ansi, |d| d.child(trow("Dashes", 105., 32., 1., self.wt_field_w(14, &ed, Some(200.)))))
-                .child(div().pl(noshape_ui::spaced(77.)).pt(noshape_ui::spaced(if thread_style == ThreadStyle::Ansi { 2. } else { 1. })).pb(noshape_ui::spaced(5.)).child(thread_tiles(thread_style)))
+                .child(div().pl(if noshape_ui::floating() { noshape_ui::panel_text(13.) + px(names - 14.) } else { noshape_ui::spaced(77.) }).pt(noshape_ui::spaced(if thread_style == ThreadStyle::Ansi { 2. } else { 1. })).pb(noshape_ui::spaced(5.)).child(thread_tiles(thread_style)))
                 .child(section("Flat pattern views"))
                 .child(trow("All bend lines", 131., 32., 1., thick_sel("dp-bendall", vt.bend_lines_thickness, |p, v| p.view_tab.bend_lines_thickness = v, 214.)))
                 .child(style_row("Up bend lines", 131., ("dp-bup", "dp-bupc"), vt.bend_up_line, std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.bend_up_line = v), vt.bend_up_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.bend_up_color = c)))
@@ -1842,7 +1842,7 @@ impl DrawingEditor {
                         .min_h_0()
                         .flex()
                         .flex_col()
-                        .child(body)
+                        .child(body.children(noshape_ui::scroll_end()))
                         .map(|d| if noshape_ui::floating() { d.vertical_scrollbar(&self.drawing_props.scroll) } else { d.when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.drawing_props.scroll, cx))) })
                         .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
                             gpui_kit::component::menu::native_scrollbar_drag(&this.drawing_props.scroll, e.event.position.y);

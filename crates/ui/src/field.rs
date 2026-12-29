@@ -1,4 +1,4 @@
-use crate::{Glyph, glyph, inside, line, medium, paint, t};
+use crate::{Glyph, field_fill, glyph, inside, line, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 use noshape_theme::FieldLabel;
@@ -10,7 +10,7 @@ pub fn field(focused: bool, error: bool) -> Div {
     let outline = match (error, focused) {
         (true, _) => t.danger.fill,
         (false, true) => t.border.focus,
-        (false, false) => t.surface.control,
+        (false, false) => field_fill(),
     };
     line(t.space.xs)
         .w_full()
@@ -19,7 +19,7 @@ pub fn field(focused: bool, error: bool) -> Div {
         .rounded(px(t.radius.control))
         .border(px(t.size.border))
         .border_color(paint(outline))
-        .bg(paint(if focused { t.surface.panel } else { t.surface.control }))
+        .bg(paint(if focused { t.surface.panel } else { field_fill() }))
         .text_size(px(t.font.size.body))
         .text_color(paint(t.text.primary))
 }
@@ -32,7 +32,7 @@ pub fn field_text(value: impl Into<SharedString>, placeholder: bool) -> Div {
 /// A field that opens a list.
 pub fn dropdown_field(id: impl Into<ElementId>, value: impl Into<SharedString>, open: bool, error: bool) -> Stateful<Div> {
     let t = t();
-    let hover = paint(t.state.hover.over(t.surface.control));
+    let hover = paint(t.state.hover.over(field_fill()));
     field(open, error).id(id).cursor_pointer().when(!open, |d| d.hover(move |d| d.bg(hover))).child(field_text(value, false)).child(glyph(Glyph::ChevronDown, t.size.icon_small, paint(t.text.secondary)))
 }
 

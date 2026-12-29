@@ -4,6 +4,36 @@ use gpui_kit::component::input::Input;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AbsoluteLength, AnyElement, BoxShadow, DefiniteLength, Div, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, Length, ParentElement, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
+use std::cell::Cell;
+
+thread_local! {
+    static ON_TINT: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Draws `what`, which stands on the colour of an error while `tinted`: its fields get the panel's own surface there.
+pub fn on_tint<R>(tinted: bool, what: impl FnOnce() -> R) -> R {
+    let before = ON_TINT.replace(tinted && floating());
+    let drawn = what();
+    ON_TINT.set(before);
+    drawn
+}
+
+/// Whether what is drawn now stands on the colour of an error ([`on_tint`]).
+pub fn tinted() -> bool {
+    ON_TINT.get()
+}
+
+/// The fill of a field at rest.
+pub fn field_fill() -> Color {
+    let t = t();
+    if ON_TINT.get() { t.surface.panel } else { t.surface.control }
+}
+
+/// The fill of a button that stands among the fields, at rest.
+pub fn button_fill() -> Color {
+    let t = t();
+    if ON_TINT.get() { t.surface.panel } else { t.button.secondary }
+}
 
 /// A feature dialog's frame.
 pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
@@ -222,6 +252,16 @@ pub fn form_item(row: AnyElement, gap: f32, after: bool, before: bool) -> AnyEle
     let (joined, own) = (px(-gap), -apart(0.));
     // Not `flex_none`: taffy counts a stiff item with a negative margin as less than nothing in the height of its box.
     div().w_full().mt(if after { joined } else { own }).when(!before, |d| d.mb(own)).child(row).into_any_element()
+}
+
+/// The settings of one item of a list, as far apart as the dialog's.
+pub fn item_settings<E: Styled>(item: E) -> E {
+    if floating() { item.gap(px(t().form.gap)) } else { item }
+}
+
+/// Beside the title of a box with a line that keeps `pad` px around what it holds: as far in as the name over a field.
+pub fn box_title_side(own: f32, pad: f32) -> Pixels {
+    px(if floating() { t().form.text_inset - t().size.border - pad } else { own })
 }
 
 /// The room beside the settings of a dialog that has `own` there.
@@ -526,7 +566,10 @@ pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
     let row = div().flex().flex_wrap().joined().w_full().min_w_0().children(tabs);
     match t.form.tabs {
         TabStyle::Underlined => row.items_center(),
-        TabStyle::Segmented => row.min_h(px(t.size.control)).py(px(t.space.xxs)).px(px(t.space.xxs) - crate::apart(0.)).gap_y(px(t.size.item_gap)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
+        TabStyle::Segmented => {
+            let track = if ON_TINT.get() { t.surface.panel } else { t.segment.track };
+            row.min_h(px(t.size.control)).py(px(t.space.xxs)).px(px(t.space.xxs) - crate::apart(0.)).gap_y(px(t.size.item_gap)).rounded(px(t.radius.control)).bg(paint(track))
+        }
     }
 }
 
@@ -555,7 +598,7 @@ pub fn read_field(mark: Option<Hsla>) -> Div {
         .rounded(px(t.radius.control))
         .border(px(t.size.border))
         .border_color(mark.unwrap_or_else(gpui_kit::transparent_black))
-        .bg(paint(t.surface.control))
+        .bg(paint(field_fill()))
         .text_size(px(t.select.text))
         .text_color(paint(t.text.primary))
 }
@@ -587,7 +630,7 @@ fn choice(tab: Stateful<Div>, taken: bool, free: bool, name: impl IntoElement) -
                 .h(px(t.size.sm.height))
                 .rounded(px(t.size.sm.radius))
                 .text_color(paint(if taken { t.text.primary } else { t.text.secondary }))
-                .when(taken, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
+                .when(taken, |d| d.bg(paint(if ON_TINT.get() { t.surface.control } else { t.segment.thumb })).shadow(shadow(|s| &s.control)))
                 .when(!taken, |d| d.font_weight(medium()))
                 .when(free && !taken, |d| d.hover(move |d| d.bg(hover)))
                 .child(name)
@@ -720,7 +763,7 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     let field = if joined_right { field.rounded_l(radius) } else { field.rounded(radius) };
     let field = if low { field.items_center() } else { field };
     let field = on_step_middle(field);
-    let field = if tinted { field } else { field.bg(paint(t.surface.control)) };
+    let field = if tinted { field } else { field.bg(paint(field_fill())) };
     let field = if tight { field.pl(px(t.space.xs)) } else { field };
     let field = if tight_end { field.pr(px(t.space.xs)) } else { field };
     field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
@@ -998,12 +1041,13 @@ fn field_box(value: Stateful<Div>, focused: bool, error: bool, marks_hover: bool
                 .when(focused && !error, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.border)).bg(accent)))
         }
         FieldStyle::Filled => {
-            let hover = paint(t.state.hover.over(t.surface.control));
+            let (rest, fill) = (field_fill(), if focused { t.surface.panel } else { field_fill() });
+            let hover = paint(t.state.hover.over(rest));
             value
                 .rounded(px(t.radius.control))
                 .border(px(t.size.border))
-                .border_color(paint(if error { t.form.error } else if focused { t.border.focus } else { t.surface.control }))
-                .bg(paint(if focused { t.surface.panel } else { t.surface.control }))
+                .border_color(paint(if error { t.form.error } else if focused { t.border.focus } else { rest }))
+                .bg(paint(fill))
                 .when(!focused, |d| d.hover(move |d| d.bg(hover)))
         }
     }
@@ -1293,10 +1337,11 @@ fn end_cell(cell: Stateful<Div>, group: &'static str, wide: f32) -> Stateful<Div
     cell.group(group).flex().flex_shrink_1().items_center().justify_center().w(px(wide)).min_w(px(wide)).cursor_pointer()
 }
 
-/// What the pointer lights in an [`end_cell`]: 2 px inside a shape `side` high with corners of `radius`.
+/// What the pointer lights in an [`end_cell`]: 2 px inside a shape `side` high with corners of `radius`, never sharper than
+/// the smallest shape's.
 fn end_shape(group: &'static str, side: f32, radius: f32, hover: Hsla) -> Div {
     let inset = t().space.xxs;
-    div().flex().items_center().justify_center().size(px(side - 2. * inset)).rounded(px((radius - inset).max(0.))).group_hover(group, move |d| d.bg(hover))
+    div().flex().items_center().justify_center().size(px(side - 2. * inset)).rounded(px((radius - inset).max(t().radius.small))).group_hover(group, move |d| d.bg(hover))
 }
 
 /// A field that had no height of its own, on the scale in the new look.
@@ -1386,7 +1431,7 @@ pub fn group_box<E: Styled>(group: E, picks: bool, focused: bool, error: bool) -
 /// A button as wide as the settings it stands among, such as "Add direction".
 pub fn wide_button(button: Stateful<Div>) -> Stateful<Div> {
     let t = t();
-    let hover = paint(t.button.secondary_hover.over(t.button.secondary));
+    let hover = paint(t.button.secondary_hover.over(button_fill()));
     button
         .flex()
         .flex_none()
@@ -1396,7 +1441,7 @@ pub fn wide_button(button: Stateful<Div>) -> Stateful<Div> {
         .rounded(px(t.radius.control))
         .border(px(t.size.border))
         .border_color(paint(t.button.outline))
-        .bg(paint(t.button.secondary))
+        .bg(paint(button_fill()))
         .hover(move |d| d.bg(hover))
         .cursor_pointer()
         .text_size(px(t.font.size.body))

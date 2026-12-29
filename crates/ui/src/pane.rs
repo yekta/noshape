@@ -194,7 +194,7 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     let style = button.style();
     let line = style.border_color.filter(|line| line.s > 0.25);
     let plain = style.background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid())).is_none_or(|fill| fill.s < 0.25);
-    let button = if plain { button.bg(paint(t.button.secondary)) } else { button };
+    let button = if plain { button.bg(paint(crate::button_fill())) } else { button };
     button_scale(button).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
@@ -973,6 +973,16 @@ pub fn drop_zone<E: Styled>(zone: E) -> E {
 pub fn preview_box<E: Styled>(preview: E) -> E {
     let t = t();
     if floating() { preview.mx(px(t.space.xs)).px(px(t.space.sm)).rounded(px(t.radius.control)) } else { preview }
+}
+
+/// The lines of a picture drawn by a screen; Classic's are black.
+pub fn picture_ink() -> Hsla {
+    if floating() { paint(t().text.primary) } else { gpui_kit::black() }
+}
+
+/// The room between a list that scrolls and the line under it, after its last row.
+pub fn scroll_end() -> Option<Div> {
+    floating().then(|| div().h(px(t().space.sm)).flex_none())
 }
 
 /// A picture of a choice in a form.

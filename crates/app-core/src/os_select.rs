@@ -81,6 +81,8 @@ pub struct OsSelect {
     /// The labels are already in the UI language (a feature dialog's
     /// options, [`crate::i18n::spec`]): drawn as they are.
     translated: bool,
+    /// It stands on the colour of an error ([`noshape_ui::on_tint`]).
+    tinted: bool,
     current: SharedString,
     /// Shown red and italic while the current item isn't among the items (live 2497: "Library not available").
     missing: Option<SharedString>,
@@ -119,8 +121,13 @@ impl OsSelect {
         self.translated = on;
     }
 
+    /// Whether it stands on the colour of an error.
+    pub fn set_tinted(&mut self, on: bool) {
+        self.tinted = on;
+    }
+
     pub fn new(id: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), items: Vec::new(), pictures: Default::default(), translated: false, current: SharedString::default(), missing: None, height: FIELD_H, search: None, query: String::new(), highlight: 0, return_focus: None, focus: None, bounds: Default::default(), list_bounds: Default::default(), list_overflow: Default::default(), scroll: ScrollHandle::new(), hover_underline: true, on_pick: None, _subs: Vec::new() }
+        Self { id: id.into(), items: Vec::new(), pictures: Default::default(), translated: false, tinted: false, current: SharedString::default(), missing: None, height: FIELD_H, search: None, query: String::new(), highlight: 0, return_focus: None, focus: None, bounds: Default::default(), list_bounds: Default::default(), list_overflow: Default::default(), scroll: ScrollHandle::new(), hover_underline: true, on_pick: None, _subs: Vec::new() }
     }
 
     /// Hovering changes nothing (the Insert dialog's configuration selects,
@@ -310,7 +317,7 @@ impl OsSelect {
                 }));
         }
         let shown = label.to_string();
-        noshape_ui::dropdown_box(crate::ui_script::mark_first(el, || format!("dropdown:{shown}")), self.height, focused, false, self.hover_underline)
+        noshape_ui::on_tint(self.tinted, || noshape_ui::dropdown_box(crate::ui_script::mark_first(el, || format!("dropdown:{shown}")), self.height, focused, false, self.hover_underline))
             .cursor_pointer()
             .child(div().flex_1().min_w_0().text_size(px(noshape_ui::t().font.size.body)).text_color(if missing.is_some() { pal.error } else { pal.text }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
             // Live: the 8x4 bootstrap caret, 6 px from the end.

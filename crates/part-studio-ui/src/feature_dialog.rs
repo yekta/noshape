@@ -1871,8 +1871,10 @@ impl FeatureDialog {
         let current = current.to_string();
         // The options as the feature specs have them in the UI language.
         let items = items.into_iter().map(|(id, l)| (id, SharedString::from(crate::i18n::spec(&l)))).collect();
+        let tinted = noshape_ui::tinted();
         sel.update(cx, |s, _| {
             s.set_translated(true);
+            s.set_tinted(tinted);
             s.set_items(items, current)
         });
         sel
@@ -3471,7 +3473,7 @@ impl FeatureDialog {
         // guide ends in a 10 px foot (`node-indent-line-end`).
         let depths: Vec<usize> = rows.iter().map(|r| r.1).collect();
         let items: Vec<bool> = rows.iter().map(|r| r.2).collect();
-        let gap = noshape_ui::t().form.gap / if prefix.is_some() { 2. } else { 1. };
+        let gap = noshape_ui::t().form.gap;
         rows.into_iter()
             .enumerate()
             .map(|(k, (row, depth, item))| {
@@ -3780,7 +3782,7 @@ impl FeatureDialog {
                     button(c, cpath, cx)
                 });
                 let first = button(s, path.to_string(), cx);
-                h_flex().w_full().px(noshape_ui::spaced(1.)).py(noshape_ui::spaced(3.)).gap(noshape_ui::between(6.)).child(first).children(second).into_any_element()
+                h_flex().w_full().px(noshape_ui::inset(1.)).py(noshape_ui::inset(3.)).gap(noshape_ui::between(6.)).child(first).children(second).into_any_element()
             }
             ParamKind::Bool { .. } if s.hints.has(Hints::GROUP_LABEL) => {
                 // A plain collapsible group title (live variable.fs "Axis
@@ -4568,7 +4570,7 @@ impl FeatureDialog {
                         .when(items == 0 && noshape_ui::floating(), |d| d.justify_center())
                         .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
                         .cursor_pointer()
-                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(noshape_ui::spaced(6.)).when(items == 0, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33))).when(items > 0, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
+                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(noshape_ui::box_title_side(6., 0.)).when(items == 0, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33))).when(items > 0, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
                     // once they have 2+ items: the reorder button and mode.
                     let can_reorder = items >= 2 && !s.hints.has(Hints::PREVENT_ARRAY_REORDER);
@@ -4699,9 +4701,9 @@ impl FeatureDialog {
                             continue;
                         }
                         if open {
-                            let inner = self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx);
+                            let inner = noshape_ui::on_tint(error && !active, || self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx));
                             // Clicks inside stay with the entry's own fields.
-                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
+                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).map(noshape_ui::item_settings).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
                         }
                         if collapse {
                             field = field.child(div().h(noshape_ui::spaced(2.)));
@@ -4774,7 +4776,7 @@ impl FeatureDialog {
                                 cx.notify();
                             }))
                     });
-                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(noshape_ui::between(2.)).px(noshape_ui::spaced(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
+                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(noshape_ui::between(2.)).px(noshape_ui::inset(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
                 }
                 // Live (dialogs/fillet-12): a bordered box captioned with the
                 // array's name, its items, and a full-width "Add <item>" button.
@@ -4791,7 +4793,7 @@ impl FeatureDialog {
                     .child(
                         h_flex()
                             .justify_between()
-                            .child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child(crate::ui::spec_text(s.label)))
+                            .child(div().px(noshape_ui::box_title_side(2., 4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child(crate::ui::spec_text(s.label)))
                             // CLEAR ("Clear all items") once it holds an item (live 1722: Routing curve's Points; ec67-override s10:
                             // Edit curve's Points overrides).
                             .when(items > 0, |d| {
@@ -4824,7 +4826,7 @@ impl FeatureDialog {
                 for k in self.shown_items(arr_id, items) {
                     let key = format!("{arr_id}.{k}");
                     let closed = self.closed_items.contains(&key);
-                    let inner = if closed { Vec::new() } else { self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx) };
+                    let inner = if closed { Vec::new() } else { noshape_ui::on_tint(blamed, || self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx)) };
                     let title = match (s.item_template, values.array(arr_id).get(k)) {
                         (Some(t), Some(it)) => self.item_label(t, it, item_specs, arr_id, k),
                         // No label template: the item's name alone (live iso72-two-curves: two "Curve" entries).
@@ -4836,6 +4838,7 @@ impl FeatureDialog {
                             .pl(noshape_ui::spaced(6.))
                             .border_l_1()
                             .border_color(pal.border)
+                            .map(noshape_ui::item_settings)
                             .child(
                                 h_flex()
                                     .justify_between()
@@ -4886,7 +4889,7 @@ impl FeatureDialog {
                     div()
                         .id(SharedString::from(format!("add-{path}")))
                         .debug_selector(|| format!("add-{path}"))
-                        .map(noshape_ui::wide_button)
+                        .map(|d| noshape_ui::on_tint(blamed, || noshape_ui::wide_button(d)))
                         .child(format!("Add {item_label}"))
                         .map(|d| crate::ui_script::mark(d, || format!("button:Add {item_label}")))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
