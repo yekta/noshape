@@ -716,6 +716,13 @@ Side: not looked at yet unless the row says so. The step and both values are the
   dialog does, and put the translations into crates/app/assets/i18n/own-<code>.tsv (all eight languages); take the old rows out of
   the main tables. Errors and one-line tooltips on the list stay. Starts once lead-toolsearch is on main.
 
+- [ ] P3 **I18N-TABLES-UNUSED-ONSHAPE-TEXTS (design)** (side: ours; design 12-29, read from the source) The generated translation tables
+  (crates/app/assets/i18n/<code>.tsv, 8,922 rows each, 5 MB in all, inside the app) carry Onshape texts that we never show: about 590 of
+  70 letters or more stand nowhere in our source ("Buy now to continue working with your team…", "Your Student subscription has ended…"),
+  among them the old explanations we have reworded. Nobody sees them, but they ship. Take: `scripts/gen-i18n-tables.py` leaves out a row
+  whose English text no source file has (texts put together at run time are matched by their fixed parts; when in doubt the row stays), and
+  a test that every long key is in use. Rough count: /root/design-scratch/one/deadrows.py.
+
 ## design 12-28: buttons that do nothing when clicked
 
 - [x] (look 12-28, this commit: numbers and texts are fields in Insert, as live2 recorded them twice: typed values are applied by Generate, a part clicked before that comes as last generated; an op's source_config takes them too, and values outside an assembly's limits are refused; tests `inserts_number_and_text_inputs_apply_with_generate` and the ops e2e) P2 **ASM-INSERT-CONFIG-NUMBER-FIXED (look)** (side: ours, both looks; design 12-28, read from the source, not played in live) Insert in an assembly shows a configured Part Studio's or assembly's inputs. A list and a checkbox can be set there; a configuration variable (a number) is only shown as text, and a text input isn't shown at all (`render_insert_config` in assembly_behaviors.rs). So a part can't be inserted at another length; Change configuration afterwards can do it (`os_ui::config_typed` is its field). A live take of a typed number in Insert is needed first. psui 12-28: no take we have shows a number or a text there; asked live2 (relay 12-28 13:23).
