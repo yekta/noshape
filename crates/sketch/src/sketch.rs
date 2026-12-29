@@ -1743,14 +1743,17 @@ impl Sketch {
         Ok(())
     }
 
-    /// Updates the measured value of driven (reference) dimensions.
-    pub fn update_driven_dimensions(&mut self) {
+    /// Updates the measured value of driven (reference) dimensions; whether any changed.
+    pub fn update_driven_dimensions(&mut self) -> bool {
         let ids: Vec<ConstraintId> = self.constraints.values().filter(|c| !c.driving).map(|c| c.id).collect();
+        let mut changed = false;
         for id in ids {
             if let Some(v) = self.measure(id) {
-                self.constraints.get_mut(&id).unwrap().kind.set_value(v);
+                let kind = &mut self.constraints.get_mut(&id).unwrap().kind;
+                changed |= kind.value() != Some(v) && kind.set_value(v);
             }
         }
+        changed
     }
 }
 

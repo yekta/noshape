@@ -1012,10 +1012,9 @@ impl PartStudioView {
             carrying_labels(data, |data| {
                 let values = data.sketch.adopt_values_where(&solved.sketch, same);
                 let changed = ((first || of_draft) && data.sketch.adopt_geometry(&solved.sketch)) || values;
-                if changed && of_draft {
-                    data.sketch.update_driven_dimensions();
-                }
-                changed
+                // (On opening too: a driven value otherwise stayed the one from before a variable's change.)
+                let measured = (first || (changed && of_draft)) && data.sketch.update_driven_dimensions();
+                changed || measured
             })
         };
         // (The draft's starting state, as the handle arms: not an undo step.)
