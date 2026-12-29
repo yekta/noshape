@@ -30,12 +30,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 05:56 UTC; older history: git log of this file)
-- **psui-latefix e1e33cbf6c (worktree psui-arrow): in the land queue's check since 05:33 for 0.4.122.** An arrow's last value joins the accepted feature when it arrives (store: `store_late_change`, `Undo::Late`),
-  a replaced number box no longer writes its old text back, Undo before the answer takes back that value only (`DocModel::push_coming`). Fails on main: 5 of 6 late-arrow tests, 2 of 3 box tests; 9 of 9 pass with it.
-  0.4.120 / 0.4.121 open its files with the right values and one extra history row. qa's app: vibe2 ~/keep/qa/apps/latefix-7364bd39 (the same six commits; qa tests on it).
-  Next: ARROW-REDO-AFTER-EARLY-UNDO (P1, 0.4.123): psui-redo a34d41367a (parked), tests on ymini: psui-next4/rdm/out/rdm.log ("RDM-DONE"). After the cut: measure the window on a slow custom feature.
-- **psui-hoverwait e22eb118f6 (worktree psui-hoverwait): queued 05:55 for 0.4.122.** The macOS CI test the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live read the highlight before the renderer had answered;
+## NOW (12-29 06:07 UTC; older history: git log of this file)
+- **On main since 06:02 for 0.4.122: psui-latefix (b9dd824e7a, six commits).** An arrow's last value joins the accepted feature when it arrives; Undo before it takes back that value only.
+  Next: ARROW-REDO-AFTER-EARLY-UNDO (P1, 0.4.123, not queued before the cut): psui-redo a34d41367a (parked), tests on ymini: psui-next4/rdm/out/rdm.log ("RDM-DONE"). After the cut: measure the window on a slow custom feature.
+- **psui-viewwait 4b9cc7324c (for 0.4.122, NOT queued yet):** the Windows CI test the_pointer_between_the_toolbar_and_the_view_is_over_the_view never let the model load; past 0.5 s the loading state covers the view.
+  Proof on ymini: psui-next4/vw/out/vw.log ("VW-GREEN", "VW-DONE"). Green: land.sh from that worktree, sha to the lead. If ..._waiting_over_a_loading_view_... fails it is the app: tell the lead first, queue nothing.
+- **psui-hoverwait e22eb118f6 (worktree psui-hoverwait): in its landing check since 06:02 for 0.4.122.** The macOS CI test the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live read the highlight before the renderer had answered;
   the tests now wait for the answer. Tests only. Green alone and 6 of 6 under load on ymini; with the answer lost on purpose all 9 runs fail. CUSTOM-NEW-PREVIEW-STAYS is closed there as a setup fault.
 - **On main since 01:32:** the Note, Replicate and hover commits (9f321c637f, 1bc119a15d, 05e979ba6a); their replays are owed: hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more,
   rp517-parts-pin, -copy-row-tip, -unsuppress.
