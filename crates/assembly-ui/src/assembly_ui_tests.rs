@@ -8648,7 +8648,7 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         return;
     }
     type Open = fn(&mut AssemblyView, InstanceId, noshape_model::assembly::MateId, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
-    let dialogs: [(&str, Open); 32] = [
+    let dialogs: [(&str, Open); 33] = [
         ("Instance's name", |v, i, _, w, cx| v.start_row_rename(super::behaviors::RenameRow::Instance(i), w, cx)),
         ("Mate's name", |v, _, m, w, cx| v.start_row_rename(super::behaviors::RenameRow::Feature(m), w, cx)),
         ("Insert", |v, _, _, w, cx| v.toggle_insert(w, cx)),
@@ -8658,6 +8658,10 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         }),
         ("Interference", |v, _, _, _, cx| v.open_interference_whole(cx)),
         ("Environment", |v, _, _, w, cx| v.open_reflection(w, cx)),
+        ("Environment's image", |v, _, _, w, cx| {
+            v.open_reflection(w, cx);
+            v.toggle_env_picker(w, cx);
+        }),
         ("Instance's metadata", |v, i, _, w, cx| v.open_instance_metadata(i, w, cx)),
         ("Assembly's properties", |v, _, _, w, cx| v.open_assembly_properties(v.tab, w, cx)),
         ("Instance's properties", |v, i, _, w, cx| v.open_instance_properties(i, w, cx)),

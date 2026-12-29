@@ -208,7 +208,7 @@ impl AssemblyView {
         Some(h_flex().items_start().gap(noshape_ui::between(6.)).child(dialog).children(picker).into_any_element())
     }
 
-    fn toggle_env_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn toggle_env_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(d) = &mut self.ui.reflection_dialog else { return };
         if d.picker.take().is_none() {
             let search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search by name, folder, or configuration"));
