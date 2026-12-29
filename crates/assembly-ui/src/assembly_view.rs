@@ -6083,11 +6083,19 @@ impl AssemblyView {
 
     /// Read-only description of a mate's offsets and limits (row tooltip).
     fn mate_tooltip(&self, m: &Mate) -> String {
+        self.mate_tooltip_with(m, self.mate_fault(m.id))
+    }
+
+    /// Why a mate failed or is inactive (true).
+    fn mate_fault(&self, id: MateId) -> Option<(bool, String)> {
+        self.result.mates.iter().find(|s| s.id == id).and_then(|s| s.message.clone().map(|e| (s.inactive, e)))
+    }
+
+    fn mate_tooltip_with(&self, m: &Mate, fault: Option<(bool, String)>) -> String {
         // Live: "<name> (Hidden)" / "<name> has error: <message> (Hidden)",
         // then the mate's parameter summary.
         // Live E4: "Revolute 2 (Inactive: One or more instances is suppressed) (Hidden)".
-        let st = self.result.mates.iter().find(|s| s.id == m.id);
-        let mut head = match st.and_then(|s| s.message.clone().map(|e| (s.inactive, e))) {
+        let mut head = match fault {
             Some((true, e)) => format!("{} (Inactive: {e})", m.name),
             Some((false, e)) => format!("{} has error: {e}", m.name),
             None => m.name.clone(),
@@ -6130,15 +6138,19 @@ impl AssemblyView {
     /// are all at their defaults and the mate regenerates (Revolute: "Revolute"; with Limits ticked: the type, Offset, Limits, each limit or "No
     /// minimum" / "No maximum"; Simulation is left out).
     fn mate_flyout(&self, m: &Mate) -> (String, Vec<crate::assembly_flyout::FlyRow>) {
+        self.mate_flyout_with(m, self.mate_fault(m.id))
+    }
+
+    fn mate_flyout_with(&self, m: &Mate, fault: Option<(bool, String)>) -> (String, Vec<crate::assembly_flyout::FlyRow>) {
         use crate::assembly_flyout::FlyRow;
-        let head = self.mate_tooltip(m).lines().next().unwrap_or_default().to_string();
+        let flagged = fault.is_some();
+        let head = self.mate_tooltip_with(m, fault).lines().next().unwrap_or_default().to_string();
         let t = m.mate_type;
         let mut rows = vec![FlyRow::Text(t.name().to_string())];
         let set = |e: &Option<ExprValue>| e.as_ref().is_some_and(|e| !e.text.trim().is_empty());
         let offset = set(&m.offset_x) || set(&m.offset_y) || set(&m.offset_z) || set(&m.rotation);
         // (A Fastened lists its two at their defaults too: live errors-1118 tips, 10-24 "Fastened 1 (Hidden)"; so does a
         // failing or inactive mate, every row unticked: live errors-1123 mates.)
-        let flagged = self.result.mates.iter().any(|s| s.id == m.id && s.message.is_some());
         if !(offset || !m.limits.is_empty() || t == MateType::Fastened || flagged) {
             return (head, rows);
         }
@@ -6552,8 +6564,13 @@ impl AssemblyView {
         if let Some((id, mate_type, name, complete, _, same, red)) = new_mate.clone() {
             let message = if same { Some(crate::assembly_mate_dialog::SAME_INSTANCE.to_string()) } else { (!complete).then(|| "Mate cannot resolve mate connectors.".to_string()) };
             let target = format!("mate:{name}");
+            // Its tooltip is a saved mate's once both connectors are picked (live mistake-asm-spline-mate-same-part s7).
+            let picked = self.mate.as_ref().and_then(|m| m.dialog.read(cx).picked_mate(cx));
+            let fault = message.clone().map(|e| (false, e));
+            let tooltip = picked.as_ref().map(|m| self.mate_tooltip_with(m, fault.clone()));
+            let flyout = picked.as_ref().map(|m| self.mate_flyout_with(m, fault));
             // Live errors-1123 mates: red with its "!" while its title is (bad limits while creating).
-            let row = self.feature_row(FeatureRow { id, open: true, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
+            let row = self.feature_row(FeatureRow { id, open: true, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip, flyout, implicit: vec![] }, cx);
             // (Hoverable as the list's other mates: live mistake-asm-spline-mate-same-part s7 hovers it in error.)
             mate_rows.push(crate::ui_script::wrap_row(row, move || target));
             mate_ids.push(id);
