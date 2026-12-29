@@ -760,8 +760,6 @@ pub struct UiState {
     /// preview catches up), and the run of its change function.
     pub std_manip_live: Option<(usize, noshape_model::display::FeatureManipulator)>,
     pub std_manip_task: Option<Task<()>>,
-    /// ✓ pressed while that run was still out (its `repeat`): taken once its values are in the dialog.
-    pub accept_waits: Option<bool>,
     /// The Decal dialog's face and image when they last were both set
     /// (onDecalFeatureChange sizes the decal when they first are).
     pub decal_sized: Option<(noshape_model::reference::FeatureId, String)>,
@@ -1305,7 +1303,6 @@ impl UiState {
             std_logic_first: None,
             std_manip_live: None,
             std_manip_task: None,
-            accept_waits: None,
             preview_task: None,
             preview_cancel: Default::default(),
             scene_task: None,
