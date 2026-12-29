@@ -283,7 +283,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(h_flex().map(noshape_ui::named_row).h(noshape_ui::pane_row(26.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
                 .child(super::analysis_tools::panel_check("dr-undercut", "Show undercut regions", d.undercut, cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {
