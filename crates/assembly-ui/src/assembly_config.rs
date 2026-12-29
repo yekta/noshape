@@ -328,7 +328,7 @@ impl AssemblyView {
             .pt(noshape_ui::spaced(8.))
             .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
-            .child(crate::ui::empty_words(18., "Make variants of an assembly, with other parts, mates or patterns, or without some of them.", "Learn more about assembly configurations.", "Configurations"))
+            .child(crate::ui::empty_words(18., (14., 21.), "Make variants of an assembly, with other parts, mates or patterns, or without some of them.", "Learn more about assembly configurations.", "Configurations"))
             .into_any_element()
     }
 

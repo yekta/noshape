@@ -613,7 +613,7 @@ impl VariableStudioView {
         let empty_art = v_flex()
             .items_center()
             .child(div().mt(px(noshape_ui::empty_top(90.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
-            .child(crate::ui::empty_words(18., "Make sets of values for this Variable Studio and choose between them.", "Learn more about Variable Studio configurations.", "Variable Studios"));
+            .child(crate::ui::empty_words(18., (14., 21.), "Make sets of values for this Variable Studio and choose between them.", "Learn more about Variable Studio configurations.", "Variable Studios"));
         let body: AnyElement = if studio.insert_into_all && studio.configuration.is_empty() {
             // Help config-panel-02: configuring needs "Insert into all" off.
             v_flex()
