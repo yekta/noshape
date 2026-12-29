@@ -2949,7 +2949,7 @@ impl PartStudioView {
                     });
                     return true;
                 }
-                self.std_manip_change(mi, moved, window, cx);
+                self.std_manip_change(mi, moved, cx);
                 self.std_manip_end(None, window, cx);
                 true
             }
@@ -4284,11 +4284,6 @@ impl PartStudioView {
     }
 
     fn accept_edit(&mut self, repeat: bool, window: &mut Window, cx: &mut Context<Self>) {
-        // A manipulator just let go: its change function's values come first.
-        if self.ui.std_manip_task.is_some() && self.edit.is_some() {
-            self.ui.accept_waits = Some(repeat);
-            return;
-        }
         self.end_sketch_solve(window, cx);
         // Live (ui (10-26 c), VAR-INVALID): a value of the wrong type keeps
         // the dialog open; nothing is created. Nor does one out of range (live errors-1123: Hole depth 0).
@@ -4433,7 +4428,6 @@ impl PartStudioView {
             // The dialog's own background work goes with it: nothing it delivers late is applied, and std's editing
             // logic doesn't start a held preview (user P1 11-05: the spinner kept on after Esc).
             self.drop_std_edit_run();
-            (self.ui.std_manip_task, self.ui.accept_waits) = (None, None);
             self.ui.std_logic_first = None;
             self.ui.std_edit_old = None;
             self.ui.std_remembered.clear();

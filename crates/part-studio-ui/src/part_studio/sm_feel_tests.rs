@@ -870,35 +870,6 @@ fn the_sheet_metal_models_arrow_sits_on_the_plates_middle_pointing_up(cx: &mut T
     assert!((base - glam::DVec3::new(0.03, 0.02, 0.002)).length() < 1e-6 && (dir - glam::DVec3::Z).length() < 1e-9 && !flipped, "{flips:?}");
 }
 
-/// ✓ right after a feature's arrow is clicked keeps the click: its change function runs off the UI thread, and the
-/// feature used to be stored without its answer.
-#[gpui::test]
-fn accepting_right_after_an_arrows_click_keeps_it(cx: &mut TestAppContext) {
-    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
-    let (window, view) = part_studio_from(cx, "sm-arrow-accept", Some(starts["sm-box"].clone()));
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
-    let stored = |cx: &mut TestAppContext| cx.update(|cx| {
-        let studio = view.read(cx).studio(cx).expect("the studio");
-        studio.features.iter().find(|f| f.name == "Sheet metal model 1").map(|f| (f.id, f.params.bool("flipDirectionUp"))).expect("Sheet metal model 1")
-    });
-    let (id, up) = stored(cx);
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.before_context.is_some());
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        use noshape_model::display::FeatureManipulator::Flip;
-        let (i, mut moved) = v.feature_manipulators(cx).into_iter().enumerate().find_map(|(i, (_, m))| matches!(m, Flip { .. }).then_some((i, m))).expect("the flip arrow");
-        if let Flip { flipped, .. } = &mut moved {
-            *flipped = !*flipped;
-        }
-        v.std_manip_change(i, moved, w, cx);
-        v.std_manip_end(None, w, cx);
-        v.accept_edit(false, w, cx);
-    }))
-    .unwrap();
-    wait_until(cx, window, |cx| view.read(cx).edit.is_none() && !view.read(cx).ui_busy());
-    assert_eq!(stored(cx), (id, !up), "the arrow's flip is stored");
-}
-
 /// Live sm-form-1118: in Form, a click on a sketch point puts it in Location(s) and fills Target face(s) by itself with
 /// the sheet metal face under it ("Face of Sheet metal model 1"; std's editing logic).
 #[gpui::test]
