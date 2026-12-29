@@ -677,31 +677,77 @@ fn a_notch_comes_back_to_where_it_was_made() {
     }
 }
 
-/// A notch whose corner is on the Origin, its copy inside: 12.8 turns the copies inside out, and going back to 8 moves
-/// only them.
+/// Live (hm1228-sk-ofsnotchorig): a notch with its corner on the Origin, offset 8 to the inside, then 4.8, 12.8 and 8. The
+/// right side and the notch's left wall move, their copies stay; elsewhere the copies move, folded at 12.8.
 #[test]
-fn a_folded_copy_goes_back_without_its_pinned_original() {
-    for steps in [vec![4.8, 12.8, 8.0], vec![12.8, 8.0]] {
-        let mut sk = Sketch::new();
-        let joints = [(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (34.0, 40.0), (34.0, 20.0), (26.0, 20.0), (26.0, 40.0), (0.0, 40.0)];
-        let origin = sk.add_point(DVec2::ZERO);
-        sk.entity_mut(origin).unwrap().external = true;
-        let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
-        let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
-        sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
-        for (k, a) in ids.iter().copied().enumerate() {
-            sk.add_constraint(if k % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
-        }
-        let made = sk.offset(&ids, 8.0 * MM).unwrap();
-        let dim = distance_of(&sk, &made);
-        let mut pose = Vec::new();
-        for d in steps.iter().copied() {
-            assert!(retype(&mut sk, dim, d), "{steps:?}: {d}");
-            pose.push(ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect::<Vec<_>>());
-        }
-        let went = moved(&sk, &pose[pose.len() - 2]);
-        assert!(went < 1e-9, "{steps:?}: the original went {} mm", went / MM);
+fn a_notch_on_the_origin_moves_as_live() {
+    let (right, top, wall, floor, other) = (60.0072, 40.0741, 34.0439, 20.1380, 26.0077);
+    let joints = [(0.0, 0.0), (right, 0.0), (right, top), (wall, top), (wall, floor), (other, floor), (other, top), (0.0, top)];
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.entity_mut(origin).unwrap().external = true;
+    let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q))).collect();
+    let ids: Vec<EntityId> = (0..8).map(|k| sk.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+    sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
+    for (k, a) in ids.iter().copied().enumerate() {
+        sk.add_constraint(if k % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
     }
+    let made = sk.offset(&ids, 8.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let loop_of = |x0: f64, y0: f64, x1: f64, y1: f64, wall: f64, floor: f64, other: f64| {
+        [(x0, y0), (x1, y0), (x1, y1), (wall, y1), (wall, floor), (other, floor), (other, y1), (x0, y1)]
+    };
+    for d in [4.8, 12.8, 8.0, 12.8, 8.0] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        let by = d - 8.0;
+        for (id, want) in p.iter().zip(loop_of(0.0, 0.0, right + by, top, wall, floor, other + by)) {
+            let is = sk.point(*id).unwrap() / MM;
+            assert!(is.distance(want.into()) < 1e-6, "{d}: the original's corner at {is}, live {want:?}");
+        }
+        assert_eq!(copies(&sk, &ids).len(), 8, "{d}");
+        for want in loop_of(d, d, right - 8.0, top - d, wall + d, floor - d, other - 8.0) {
+            assert!(ends_at(&sk, &ids, want), "{d}: no corner at {want:?}: {:?}", copies(&sk, &ids));
+        }
+    }
+}
+
+/// An offset set further than its shape has room for, whatever was typed before, comes back to where it was made: the
+/// originals and the copies, on the Origin and off it, on both sides.
+#[test]
+fn an_offset_set_too_far_comes_back() {
+    let notch = vec![(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (34.0, 40.0), (34.0, 20.0), (26.0, 20.0), (26.0, 40.0), (0.0, 40.0)];
+    let slit = vec![(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (34.0, 40.0), (34.0, 35.0), (26.0, 35.0), (26.0, 40.0), (0.0, 40.0)];
+    let step = vec![(0.0, 0.0), (60.0, 0.0), (60.0, 20.0), (40.0, 20.0), (40.0, 23.0), (0.0, 23.0)];
+    let low = vec![(0.0, 0.0), (60.0, 0.0), (60.0, 20.0), (0.0, 20.0)];
+    let slant = vec![(0.0, 0.0), (50.0, 0.0), (40.0, 20.0), (0.0, 20.0)];
+    let mut bad = Vec::new();
+    for (name, joints) in [("notch", notch), ("slit", slit), ("step", step), ("low", low), ("slant", slant)] {
+        for (on, side) in [(true, 1.0), (true, -1.0), (false, 1.0), (false, -1.0)] {
+            for steps in [vec![12.8, 8.0], vec![4.8, 12.8, 8.0], vec![4.8, 12.8, 18.0, 12.8, 8.0], vec![12.8, 4.8, 8.0]] {
+                let mut sk = Sketch::new();
+                let origin = sk.add_point(DVec2::ZERO);
+                sk.entity_mut(origin).unwrap().external = true;
+                let n = joints.len();
+                let p: Vec<EntityId> = joints.iter().map(|q| sk.add_point(at(*q) + if on { DVec2::ZERO } else { at((7.0, 5.0)) })).collect();
+                let ids: Vec<EntityId> = (0..n).map(|k| sk.add_line_between(p[k], p[(k + 1) % n]).unwrap()).collect();
+                if on {
+                    sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
+                }
+                for (k, a) in ids.iter().copied().enumerate().filter(|(k, _)| name != "slant" || *k != 1) {
+                    sk.add_constraint(if k % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
+                }
+                let made = sk.offset(&ids, side * 8.0 * MM).unwrap();
+                let dim = distance_of(&sk, &made);
+                let first: Vec<(EntityId, Curve2)> = sk.entities().filter_map(|e| Some((e.id, sk.curve(e.id)?))).collect();
+                let solved = steps.iter().all(|d| retype(&mut sk, dim, *d));
+                let went = moved(&sk, &first) / MM;
+                if !solved || went > 1e-6 {
+                    bad.push(format!("{name}, on the Origin {on}, side {side}, {steps:?}: solved {solved}, {went:.4} mm off"));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// A 60 x 10 rectangle on the Origin, 5 inside: nothing is left, so it gets one copy, and no value moves the original.
