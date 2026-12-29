@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 08:50 UTC)
+# design: current state (2026-12-29 09:07 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -20,10 +20,11 @@ In this order, one branch after the other (`git rebase origin/main <top> --updat
   fields); the ruler compares a switch in a box with that box's fields (it compared with fields outside) and redraws before every measure.
 - agent/design-helpcards b4e2feb118 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
 - All UI crates' tests up to design-help: green 06:57 (2,630). Clippy of the whole stack (b4e2feb118): green 08:48 on ymini2, no error in its output.
-- Running on spark since 07:45: scale.sh -- on_the_scale help_cards_are_short i18n (scale.log "SCALE exit"); app of b4e2feb118 (build28.log), then pics29
-  (Drawing properties, Preferences, Hole table) and pics30 (analysis panels, Routing curve, German help cards): ~/tmp/design/nib/shots29, shots30.
-- Then: fix what the size test finds, no exceptions; proof mut2.sh (last switch of Dimensions and last row of Tables moved: must be named); all UI crates'
-  and the app's tests (uistack.sh); pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the list, Measure, the
+- The size test has NOT run yet on 157af69910 and b4e2feb118 (scale.sh ran out of time in the queue, 08:55). Detached on spark since 09:06, they go on
+  without a session; only read their files in ~/tmp/design: uistack2.out ("UISTACK2 exit": all UI crates' and the app's tests, size tests included),
+  mut3.out ("MUT exit": the proof, in ~/agents/design-even/src, source put back at its end), nib/picsall.log ("PICS-ALL-DONE": shots29 and shots30:
+  Drawing properties, Preferences, Hole table, analysis panels, Routing curve, German help cards; the app was built 08:26 from b4e2feb118).
+- Then: fix what the size test finds, no exceptions; proof mut3 (last switch of Dimensions and last row of Tables moved: must be named); pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the list, Measure, the
   Views fixes; tick with one/tick.py, also DEAD-HELP; tell look when agent/design-tall has landed (look waits with `measure_low`).
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
