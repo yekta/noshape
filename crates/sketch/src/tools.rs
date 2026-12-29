@@ -2394,7 +2394,7 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
         return None;
     }
     let approx = Curve2::Nurbs(Nurbs::conic(s, ctrl, e, rho));
-    let ok = (1..32).all(|i| approx.distance(off(a + (b - a) * i as f64 / 32.0).0) <= crate::offset::FIT);
+    let ok = (1..32).all(|i| approx.distance(off(a + (b - a) * i as f64 / 32.0).0) <= crate::offset::fit_tol(d));
     if !ok {
         return None;
     }
@@ -2403,7 +2403,7 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
 
 /// Offset of an open spline or conic as live builds it (live om190-offset-spline, om204-slot-spline, om204-offset-conic: its poles to 1e-4 mm): a
 /// clamped cubic over the source's parameter through the true offset at its Greville points, its spans halved till it
-/// keeps within 7.45e-8 m of the offset ([`crate::offset::MAX_SPANS`] at most). Returned in traversal order.
+/// keeps within [`crate::offset::fit_tol`] of the offset ([`crate::offset::MAX_SPANS`] at most). Returned in traversal order.
 fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs> {
     if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. } | Geometry::Conic { .. } | Geometry::EllipticalArc { .. }) || c.is_periodic() {
         return None;
@@ -2420,7 +2420,7 @@ fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs>
             .windows(2)
             .map(|w| (1..32).any(|i| {
                 let u = w[0] + (w[1] - w[0]) * f64::from(i) / 32.0;
-                fit.point(u).distance(off(u)) > crate::offset::FIT
+                fit.point(u).distance(off(u)) > crate::offset::fit_tol(d)
             }))
             .collect();
         if !strays.contains(&true) || breaks.len() > crate::offset::MAX_SPANS {
