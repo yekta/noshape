@@ -1309,8 +1309,14 @@ impl PartStudioView {
     pub(super) fn late_change_came(&mut self, dialog: EntityId, from: LateFrom, params: &ParamValues, changes: &[(String, ParamValue)], cx: &mut Context<Self>) -> bool {
         let Some(i) = self.ui.late_changes.iter().position(|l| l.dialog == dialog && l.from == from) else { return false };
         let late = self.ui.late_changes.swap_remove(i);
+        // Undo took back a change that never was: it belongs to the step before.
+        let undo_before = changes.is_empty() && !late.wanted.get() && std::rc::Rc::strong_count(&late.wanted) == 1;
+        let top_then = late.top;
         if let Some(top) = self.store_late_change(late, params, changes, cx) {
             self.ui.late_changes.iter_mut().for_each(|l| l.follow(dialog, top));
+        }
+        if undo_before && self.edit.is_none() && self.doc.read(cx).session.undo_tops().0 == top_then {
+            self.doc.update(cx, |doc, cx| doc.undo(cx));
         }
         true
     }

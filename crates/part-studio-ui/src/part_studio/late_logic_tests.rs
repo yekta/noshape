@@ -134,3 +134,38 @@ fn a_quick_tick_on_a_parts_face_adds(cx: &mut TestAppContext) {
 fn a_quick_tick_after_remove_cuts_into_the_part(cx: &mut TestAppContext) {
     same_as_waited_for(cx, "late-logic-remove", Some(("operationType", "REMOVE")), "oppositeDirection");
 }
+
+/// Extrude 1 opened and ✓'d as it was: no step of its own, whatever its logic is still doing.
+#[gpui::test]
+fn a_quick_tick_that_changes_nothing_leaves_undo_and_redo_as_they_were(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_with(cx, "late-logic-unchanged", |p| {
+        let start: serde_json::Value = serde_json::from_str(START).unwrap();
+        noshape_ops::ui_parity::build_start(&mut noshape_ops::Ctx::new(), p, &start).unwrap();
+        crate::session::Session::open(p).unwrap()
+    });
+    let a = Studio { window, view };
+    a.settle(cx);
+    let steps = a.undo_steps(cx);
+    a.extrude(cx, None, Tick::Settled);
+    a.settle(cx);
+    let made = a.made(cx).expect("the Extrude");
+    let block = cx.update(|cx| a.view.read(cx).studio(cx).unwrap().features[1].id);
+    let open_and_tick = |cx: &mut TestAppContext| {
+        a.act(cx, |v, w, cx| v.edit_feature(block, w, cx));
+        a.act(cx, |v, w, cx| {
+            v.accept_edit(false, w, cx);
+            assert!(!v.ui.late_changes.is_empty(), "its logic still runs");
+        });
+    };
+
+    open_and_tick(cx);
+    a.act(cx, |v, _, cx| v.doc.update(cx, |d, cx| d.undo(cx)));
+    a.settle(cx);
+    assert_eq!((a.made(cx), a.undo_steps(cx)), (None, steps), "one Undo takes the step before");
+
+    open_and_tick(cx);
+    a.settle(cx);
+    a.act(cx, |v, _, cx| v.doc.update(cx, |d, cx| d.redo(cx)));
+    a.settle(cx);
+    assert_eq!((a.made(cx), a.undo_steps(cx)), (Some(made), steps + 1), "Redo is still there");
+}
