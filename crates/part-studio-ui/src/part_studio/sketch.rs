@@ -1036,13 +1036,17 @@ impl PartStudioView {
         {
             ed.link_edge_snap(id);
         }
-        // A perpendicular to a woken model edge uses the edge (live sketch-gaps 1c).
-        if let Some(r) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.needs_woken_edge().cloned())
+        // A perpendicular to a woken model edge uses the edge (live sketch-gaps 1c); a place plumb with one woken corner
+        // and level with another uses both.
+        while let Some(r) = self.sketch.as_ref().filter(|s| s.tool.draws()).and_then(|s| s.needs_woken_edge().cloned())
             && let Some(id) = self.external_entity(&r, false, true, cx)
             && let Some(data) = self.sketch_data(cx)
             && let Some(ed) = &mut self.sketch
         {
             ed.link_woken_edge(&data.sketch, id);
+            if ed.needs_woken_edge() == Some(&r) {
+                break;
+            }
         }
     }
 

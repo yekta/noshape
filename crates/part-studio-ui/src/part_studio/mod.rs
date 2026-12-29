@@ -2082,7 +2082,7 @@ impl PartStudioView {
             }
             // A woken model vertex keeps its hover look while the pointer keeps to its levels, as an acquired sketch
             // point (live hms1215-line-h).
-            if let Some((r, _)) = ed.woken_point.as_ref().filter(|(_, q)| ed.tool.draws() && ed.keeps_level_of(*q)) {
+            if let Some((r, _)) = ed.woken_points.first().filter(|(_, q)| ed.tool.draws() && ed.keeps_level_of(*q)) {
                 for &id in built.picks.ids_for(r) {
                     scene.add_flag(id, noshape_render::state::HOVER);
                 }

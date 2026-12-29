@@ -599,9 +599,11 @@ const WOKEN_KEPT: usize = 5;
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
 /// Stand for the woken model edge's ends in an inference's alignments until the click uses the edge.
 const WOKEN_EDGE_ENDS: [EntityId; 2] = [EntityId(u32::MAX - 2), EntityId(u32::MAX - 3)];
-/// Stands for the woken point outside the sketch (another sketch's point, a model vertex) in an inference's alignments
-/// until the click uses it.
-const WOKEN_POINT: EntityId = EntityId(u32::MAX - 4);
+/// Stand for the woken points outside the sketch ([`SketchEditor::woken_points`], counted down from here) in an
+/// inference's alignments until the click uses the point.
+const WOKEN_POINT: u32 = u32::MAX - 100;
+/// As many of them as are kept.
+const WOKEN_POINTS_KEPT: usize = 64;
 /// Stand for the midpoints of lines woken while drawing ([`SketchEditor::woken_mids`]) in an inference's alignments until
 /// the click makes a point there.
 const WOKEN_MIDS: [EntityId; 4] = [EntityId(u32::MAX - 5), EntityId(u32::MAX - 6), EntityId(u32::MAX - 7), EntityId(u32::MAX - 8)];
@@ -1498,9 +1500,10 @@ pub struct SketchEditor {
     edge_held: bool,
     /// Whether a Line was drawn since the sketch opened.
     line_drawn: bool,
-    /// The point outside the sketch woken last: snapped onto while drawing (an external vertex snap; live 11-17
-    /// sketch-snap-1117, Sketch 2's point then offers its horizontal / vertical alignment, as a point of the sketch does).
-    pub woken_point: Option<(noshape_model::reference::Reference, DVec2)>,
+    /// The points outside the sketch woken, the newest first: snapped onto while drawing (an external vertex snap; live
+    /// 11-17 sketch-snap-1117, Sketch 2's point then offers its horizontal / vertical alignment, as a point of the sketch
+    /// does). The Point tool keeps every one until it goes off (live2 hm1229-sk-plumbcorner8), the others the last.
+    pub woken_points: Vec<(noshape_model::reference::Reference, DVec2)>,
     /// The line end or circle centre a drawing tool acquired: lit as hovered while the pointer keeps to its
     /// horizontal or vertical (live line-linger-1124; [`Self::track_acquired`]).
     pub acquired: Option<EntityId>,
@@ -2597,7 +2600,7 @@ impl SketchEditor {
             woken_edge: None,
             edge_held: false,
             line_drawn: false,
-            woken_point: None,
+            woken_points: Vec::new(),
             acquired: None,
             woken_edge_mid: None,
             press: None,
@@ -2768,7 +2771,7 @@ impl SketchEditor {
         self.snapped_point = self.hover;
         self.edge_acquiring = None;
         self.woken_edge = None;
-        self.woken_point = None;
+        self.woken_points.clear();
         self.acquired = None;
         self.woken_edge_mid = None;
         self.press = None;
@@ -3114,7 +3117,7 @@ impl SketchEditor {
             origin: true,
             origin_woken: self.origin_woke,
             woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).chain(self.tool_points.iter().copied()).collect(),
-            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).collect(),
+            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_points.iter().zip(0..).map(|((_, q), k)| (EntityId(WOKEN_POINT - k), *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).collect(),
             passed: self.passed_to_start.clone(),
             constraints_shown: self.show_constraints,
             screen: self.screen_metric(),
@@ -4698,8 +4701,12 @@ impl SketchEditor {
         }
         if let ExternalSnap::Vertex { reference, position } = &snap
             && self.held_vertex_at.is_none_or(|h| self.screen_len(*position - h) > INFERENCE_PX)
+            && self.woken_points.first().is_none_or(|w| w.0 != *reference || w.1 != *position)
         {
-            self.woken_point = Some((reference.clone(), *position));
+            let all = self.tool == Tool::Point;
+            self.woken_points.retain(|w| all && w.0 != *reference);
+            self.woken_points.insert(0, (reference.clone(), *position));
+            self.woken_points.truncate(WOKEN_POINTS_KEPT);
         }
         // A model edge's midpoint the pointer passes wakes for any click after (live
         // ev1212-bool-subtract-cylinder-through s6: a circle's centre VERTICAL with the block's edge midpoint passed on
@@ -5120,9 +5127,11 @@ impl SketchEditor {
             return;
         }
         if sk.point(id).is_some() {
-            if let Some(inf) = &mut self.inference {
+            if let Some(inf) = &mut self.inference
+                && let Some(woken) = inf.constraints.iter().filter_map(auto_target).find(|t| self.woken_points.get(woken_point_index(*t)).is_some())
+            {
                 for c in &mut inf.constraints {
-                    *c = retarget_auto(*c, WOKEN_POINT, id);
+                    *c = retarget_auto(*c, woken, id);
                 }
             }
             return;
@@ -5143,8 +5152,8 @@ impl SketchEditor {
     /// The inference about to be clicked needs the woken model edge (or the woken point outside the sketch) used.
     pub fn needs_woken_edge(&self) -> Option<&noshape_model::reference::Reference> {
         let i = self.inference.as_ref()?;
-        if i.constraints.iter().any(|c| auto_target(c) == Some(WOKEN_POINT)) {
-            return self.woken_point.as_ref().map(|w| &w.0);
+        if let Some(w) = i.constraints.iter().filter_map(auto_target).find_map(|t| self.woken_points.get(woken_point_index(t))) {
+            return Some(&w.0);
         }
         if i.constraints.iter().any(|c| auto_target(c) == Some(WOKEN_EDGE_MID)) {
             return self.woken_edge_mid.as_ref().map(|w| &w.0);
@@ -12234,7 +12243,7 @@ impl SketchEditor {
                 .iter()
                 .filter_map(|c| match c {
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == noshape_sketch::ORIGIN => Some(DVec2::ZERO),
-                    AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == WOKEN_POINT => self.woken_point.as_ref().map(|w| w.1),
+                    AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if self.woken_points.get(woken_point_index(*p)).is_some() => self.woken_points.get(woken_point_index(*p)).map(|w| w.1),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == WOKEN_EDGE_MID => self.woken_edge_mid.as_ref().map(|w| w.1),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_MIDS.contains(p) || WOKEN_QUADS.contains(p) => self.woken_mid_points(&data.sketch).find(|(k, _)| k == p).map(|(_, q)| q),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_EDGE_ENDS.contains(p) => {
@@ -12955,6 +12964,11 @@ pub fn origin_point(sk: &mut Sketch) -> EntityId {
 }
 
 /// Entity an automatic constraint refers to.
+/// Which of [`SketchEditor::woken_points`] `id` stands for; past their end for any other id.
+fn woken_point_index(id: EntityId) -> usize {
+    WOKEN_POINT.checked_sub(id.0).map_or(usize::MAX, |k| k as usize)
+}
+
 fn auto_target(c: &AutoConstraint) -> Option<EntityId> {
     use AutoConstraint::*;
     match *c {
@@ -18482,16 +18496,16 @@ mod tests {
         };
         let (mut ed, mut d) = editor(Tool::Line);
         over(&mut ed, &mut d, corner);
-        assert!(ed.woken_point.is_some(), "woken by the pointer coming onto it");
+        assert!(!ed.woken_points.is_empty(), "woken by the pointer coming onto it");
         ed.cancel();
         ed.cancel();
         ed.set_tool(Tool::Line);
         over(&mut ed, &mut d, corner);
-        assert!(ed.woken_point.is_none(), "the pointer still on it");
+        assert!(ed.woken_points.is_empty(), "the pointer still on it");
         over(&mut ed, &mut d, v(0.0, 0.0351));
-        assert!(ed.woken_point.is_none(), "the pointer gone elsewhere");
+        assert!(ed.woken_points.is_empty(), "the pointer gone elsewhere");
         over(&mut ed, &mut d, corner);
-        assert!(ed.woken_point.is_some(), "come back onto it");
+        assert!(!ed.woken_points.is_empty(), "come back onto it");
     }
 
     /// Live2 hm1219-unwake2 (Top, 3.6 px/mm): line A (20, -12)-(28, -18), another line, Escape twice, `l`; a rest on A's
@@ -29549,7 +29563,7 @@ mod tests {
         ed.pointer_move(&mut d, w, false, false);
         ed.apply_external_snap(ExternalSnap::Vertex { position: w, reference: other.clone() });
         ed.pointer_move(&mut d, w + v(PX, 0.0), false, false);
-        assert_eq!(ed.woken_point.as_ref().map(|p| &p.0), Some(&other), "woken by the snap onto it");
+        assert_eq!(ed.woken_points.first().map(|p| &p.0), Some(&other), "woken by the snap onto it");
         click(&mut ed, &mut d, v(0.0, 0.0));
         ed.pointer_move(&mut d, w + v(6.0 * PX, -60.0 * PX), false, false);
         let i = ed.inference.clone().expect("an inference");
@@ -29558,6 +29572,36 @@ mod tests {
         let used = d.sketch.add_point(w);
         ed.link_woken_edge(&d.sketch, used);
         assert!(ed.inference.as_ref().unwrap().constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(p) if *p == used)), "aligned with the used point");
+    }
+
+    /// Live2 hm1229-sk-plumbcorner8: every model corner the pointer lit since the Point tool was picked offers its
+    /// vertical, also after another corner and after a Point placed elsewhere; the tool picked anew starts with none.
+    #[test]
+    fn the_point_tool_aligns_with_every_corner_lit_since_it_was_picked() {
+        let (mut ed, mut d) = editor(Tool::Point);
+        let corners = [v(0.02, -0.015), v(-0.02, -0.015), v(-0.02, 0.015)];
+        let reference = |k: usize| noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: k as u32 };
+        let lit = |ed: &mut SketchEditor, d: &mut SketchData, k: usize| {
+            ed.pointer_move(d, corners[k], false, false);
+            ed.apply_external_snap(ExternalSnap::Vertex { position: corners[k], reference: reference(k) });
+            ed.pointer_move(d, v(0.05, 0.05), false, false);
+        };
+        (0..3).for_each(|k| lit(&mut ed, &mut d, k));
+        click(&mut ed, &mut d, v(0.043, 0.037));
+        let below = corners[0] + v(4.0 * PX, -0.013);
+        ed.pointer_move(&mut d, below, false, false);
+        let i = ed.inference.clone().expect("an inference");
+        assert!(i.kind == InferenceKind::AlignVertical && (i.position.x - 0.02).abs() < 1e-12, "plumb with the first corner lit: {i:?}");
+        assert_eq!(ed.needs_woken_edge(), Some(&reference(0)), "the click uses it");
+        let used = d.sketch.add_point(corners[0]);
+        ed.link_woken_edge(&d.sketch, used);
+        assert_eq!(ed.inference.as_ref().unwrap().constraints, vec![AutoConstraint::VerticalWith(used)]);
+        let beside = v(corners[1].x + 4.0 * PX, corners[0].y - 0.02);
+        ed.pointer_move(&mut d, beside, false, false);
+        assert_eq!(ed.needs_woken_edge(), Some(&reference(2)), "of two corners in line the last one lit");
+        ed.set_tool(Tool::Select);
+        ed.set_tool(Tool::Point);
+        assert!(ed.woken_points.is_empty());
     }
 
     /// Live 11-17 sketch-snap-1117 (2) and (4): a line's own horizontal is a 7 px band at any length (40 to 320 px from
