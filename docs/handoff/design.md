@@ -18,9 +18,9 @@ In this order, one branch after the other (`git rebase origin/main <top> --updat
   a loaded template's name box at Drawing properties' foot (no picture of it yet). 07:45: the part studio's two faults of the size test fixed: number
   fields of the analysis tools (`setting_row` in analysis_tools.rs, QuantitySpec::tall gone) and the list box in a feature dialog (1 px short of its
   fields); the ruler compares a switch in a box with that box's fields (it compared with fields outside) and redraws before every measure.
-- agent/design-helpcards 2a92cf8616 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
-- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy of the stack before 157af69910: green 07:42; of the new top: running on ymini2.
-- Running on spark since 07:45: scale.sh -- on_the_scale help_cards_are_short i18n (scale.log "SCALE exit"); app of 2a92cf8616 (build28.log), then pics29
+- agent/design-helpcards b4e2feb118 (checked out in design-next), its own change, last: the drawing's help cards in all nine languages, with a guard test.
+- All UI crates' tests up to design-help: green 06:57 (2,630). Clippy: NOT green yet: both runs so far stopped at the help card test (fixed in b4e2feb118); running again on ymini2.
+- Running on spark since 07:45: scale.sh -- on_the_scale help_cards_are_short i18n (scale.log "SCALE exit"); app of b4e2feb118 (build28.log), then pics29
   (Drawing properties, Preferences, Hole table) and pics30 (analysis panels, Routing curve, German help cards): ~/tmp/design/nib/shots29, shots30.
 - Then: fix what the size test finds, no exceptions; proof mut2.sh (last switch of Dimensions and last row of Tables moved: must be named); all UI crates'
   and the app's tests (uistack.sh); pictures light and dark at 200 % to the lead, at most 8: Drawing properties, the mass panel over the list, Measure, the
