@@ -1831,8 +1831,8 @@ impl Sketch {
         chain.map_or(Room::Whole, |chain| room(&chain, closed, round, d))
     }
 
-    /// An outline of lines with nothing left at `d`: live copies the first line picked alone, from the last one's copy to
-    /// beside its own end (hm1228-sk-ofsstepdragin, rectthin).
+    /// An outline of lines with nothing left at `d`: live copies the first line picked alone, cut where the copy of the
+    /// line at its own start would meet it, whatever the pick order (hm1228-sk-ofsstepdragin, rectthin, rectthinrev, rectthintop).
     fn offset_first_line(&mut self, items: &[(EntityId, bool)], d: f64, res: &mut EditResult) -> Result<()> {
         let along = |(id, forward): (EntityId, bool)| match self.curve(id) {
             Some(Curve2::Line { a, b }) => {
@@ -1842,14 +1842,17 @@ impl Sketch {
             }
             _ => None,
         };
-        let (first, last) = (items[0], items[items.len() - 1]);
-        let (Some((from, to)), Some((p, q))) = (along(first), along(last)) else {
+        let first = items[0];
+        let before = if first.1 { items[items.len() - 1] } else { items[1] };
+        let (Some((from, to)), Some((p, q))) = (along(first), along(before)) else {
             return Err(SketchError::OperationFailed("Nothing of the outline is left at this distance.".into()));
         };
-        let turn = (to - from).perp_dot(q - p);
-        let start = if turn.abs() > 1e-9 * (to - from).length() * (q - p).length() { from + (to - from) * ((p - from).perp_dot(q - p) / turn) } else { from };
-        let (start, end) = (self.add_point(start), self.add_point(to));
-        let copy = if first.1 { self.add_line_between(start, end)? } else { self.add_line_between(end, start)? };
+        let (own_start, own_end) = if first.1 { (from, to) } else { (to, from) };
+        let run = own_end - own_start;
+        let turn = run.perp_dot(q - p);
+        let cut = if turn.abs() > 1e-9 * run.length() * (q - p).length() { own_start + run * ((p - own_start).perp_dot(q - p) / turn) } else { own_start };
+        let (start, end) = (self.add_point(cut), self.add_point(own_end));
+        let copy = self.add_line_between(start, end)?;
         res.created.extend([start, end, copy]);
         self.link_offset_copies(&[(first.0, copy)], d, res);
         Ok(())
