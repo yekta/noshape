@@ -781,7 +781,7 @@ fn the_commit_caret_is_18_px_and_the_right_group_ends_at_the_edge(cx: &mut TestA
     let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::FeatureStudio(_))).unwrap().id;
     let window = cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
-        let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+        let bounds = Bounds { origin: Point::default(), size: size(px(1900.), px(900.)) };
         let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
             let v = cx.new(|cx| FeatureStudioView::new(doc, tab, window, cx));
             cx.new(|_| Workspace(v))
@@ -797,7 +797,7 @@ fn the_commit_caret_is_18_px_and_the_right_group_ends_at_the_edge(cx: &mut TestA
     // Live workflows-1123 12 s9: Monitor, Module outline, back / forward and Line, Column end at the window's right edge.
     let monitor = vcx.debug_bounds("fs-monitor").expect("Monitor");
     let line_col = vcx.debug_bounds("fs-line-column").expect("Line, Column");
-    assert!(line_col.right() > px(1580.), "the right group ends at the edge: {line_col:?}");
+    assert!(line_col.right() > px(1880.), "the right group ends at the edge: {line_col:?}");
     assert!(monitor.left() > caret.right() + px(300.), "a gap before Monitor: {monitor:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }

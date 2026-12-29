@@ -469,7 +469,7 @@ impl Render for GraphicsPrefsDialog {
                     .child(
                         div()
                             .id("gp-reset")
-                            .h(noshape_ui::item_height(24.))
+                            .h(noshape_ui::md(24.))
                             .px(noshape_ui::spaced(10.))
                             .flex()
                             .items_center()
