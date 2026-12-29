@@ -729,3 +729,53 @@ fn off_its_stretch(source: &Curve2, copy: &Curve2, d: f64) -> f64 {
         })
         .fold(0.0, f64::max)
 }
+
+/// A spline that bends tighter than the distance over a hair of its length only: its offset runs backwards there so briefly
+/// that it is easily passed over, and a copy not cut there would come nearer than the distance.
+#[test]
+fn a_spline_with_one_short_tight_bend_is_cut_there() {
+    type Drawn = (&'static str, fn(&mut Sketch, &[(f64, f64)]) -> EntityId, f64, &'static [(f64, f64)]);
+    let round: fn(&mut Sketch, &[(f64, f64)]) -> EntityId = |sk, p| sk.add_closed_fit_spline(&mm(p)).unwrap();
+    let sets: [Drawn; 8] = [
+        ("one", round, 1.0, &[(56.41, 39.96), (59.82, 33.09), (14.9, 29.93), (10.77, 19.94), (25.36, 22.24), (51.86, 25.56), (10.88, 32.9), (56.41, 39.96)]),
+        ("two", round, 0.3, &[(23.57, 35.51), (40.32, 31.94), (23.32, 11.06), (20.38, 40.38), (10.11, 5.13), (23.57, 35.51)]),
+        ("three", spline, 0.3, &[(21.33, 24.02), (14.93, 22.83), (24.62, 43.9), (6.96, 8.17), (35.61, 42.15)]),
+        ("four", round, 0.3, &[(53.21, 43.85), (18.76, 30.35), (42.08, 9.52), (1.4, 15.65), (11.53, 3.77), (18.79, 23.08), (53.21, 43.85)]),
+        ("five", round, 0.3, &[(25.92, 43.23), (47.82, 11.36), (9.54, 15.73), (21.1, 2.37), (8.12, 26.11), (25.92, 43.23)]),
+        ("six", round, 0.3, &[(28.79, 19.87), (19.3, 7.33), (59.85, 26.8), (41.91, 15.27), (33.29, 20.16), (58.06, 30.55), (28.79, 19.87)]),
+        ("seven", spline, 0.3, &[(28.46, 0.06), (59.67, 33.16), (39.44, 15.78), (13.13, 40.74), (55.23, 32.94), (34.17, 1.2)]),
+        ("eight", poles, 1.0, &[(28.59, 27.7), (10.41, 2.97), (22.78, 38.69), (27.68, 43.98)]),
+    ];
+    let mut wrongs = Vec::new();
+    for (name, draw, d, points) in sets {
+        for d in [d, -d] {
+            let mut sk = Sketch::new();
+            let s = draw(&mut sk, points);
+            let source = sk.curve(s).unwrap();
+            let made = match sk.offset(&[s], d * MM) {
+                Ok(made) => made.constraints_added,
+                Err(e) => { wrongs.push(format!("{name} {d}: {e}")); continue }
+            };
+            let distance = made.into_iter().find(|c| matches!(sk.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Distance { .. }))).unwrap();
+            let on_source = samples(&source, 8000);
+            for new in [1.0, 1.1, 1.0] {
+                sk.set_dimension_value(distance, d.abs() * new * MM).unwrap();
+                if !sk.solve().is_solved() {
+                    wrongs.push(format!("{name} {d} to {new}"));
+                    continue;
+                }
+                let own = copies(&sk, s);
+                // (One in one piece crosses itself as its source does.)
+                let near = |p: DVec2| (on_source.iter().map(|q| p.distance(*q)).fold(f64::INFINITY, f64::min) - d.abs() * new * MM).abs();
+                let off = match &own[..] {
+                    [whole] => off_its_stretch(&source, whole, d * new * MM),
+                    cut => cut.iter().flat_map(|c| samples(c, 60)).map(near).fold(0.0, f64::max),
+                };
+                if own.is_empty() || off > 2e-3 * MM || moved(&sk, s, &source) > 1e-8 {
+                    wrongs.push(format!("{name} {d} at {new}: {} copies, {:.4} mm off", own.len(), off / MM));
+                }
+            }
+        }
+    }
+    assert!(wrongs.is_empty(), "{wrongs:#?}");
+}
