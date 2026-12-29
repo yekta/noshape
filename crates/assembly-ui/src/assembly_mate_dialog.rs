@@ -890,6 +890,11 @@ impl MateDialog {
         self.mate_with(self.a.clone()?, self.b.clone()?, cx)
     }
 
+    /// The mate as picked, also with both connectors on one instance.
+    pub fn picked_mate(&self, cx: &App) -> Option<Mate> {
+        self.mate_with(self.a.clone()?, self.b.clone()?, cx)
+    }
+
     fn mate_with(&self, a: MateConnectorRef, b: MateConnectorRef, cx: &App) -> Option<Mate> {
         let extra = if self.mate_type == MateType::Width { std::iter::once(self.c.clone()?).chain(self.d.clone()).collect() } else { vec![] };
         let (ox, oy, oz, orot) = offset_axes(self.mate_type);

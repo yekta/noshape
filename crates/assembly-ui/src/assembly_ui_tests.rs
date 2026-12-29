@@ -354,6 +354,33 @@ fn a_complete_new_mate_keeps_its_check_after_a_chip_x(cx: &mut TestAppContext) {
     .unwrap();
 }
 
+/// Live mistake-asm-spline-mate-same-part s7: a new Fastened with both connectors on one part, its row hovered while
+/// the dialog is open: the error, then "(Hidden)" and the mate's rows, as a saved mate's.
+#[gpui::test]
+fn a_new_mates_tooltip_in_error_is_a_saved_mates(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "new-mate-tip");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Fastened, w, cx);
+            for top in [true, false] {
+                v.deliver_connector(face_connector(v, "Part 1 <1>", top, cx), w, cx);
+            }
+            assert!(v.mate.as_ref().unwrap().dialog.read(cx).same_instance());
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    crate::ui_script::clear_tooltip();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("mate-row Fastened 1").expect("Fastened 1's row");
+    vcx.simulate_mouse_move(b.center(), None, gpui_kit::Modifiers::default());
+    cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+    draw(cx, window);
+    let tip = crate::ui_script::shown_tooltip().unwrap_or_default();
+    let words: Vec<&str> = tip.split_whitespace().collect();
+    assert_eq!(words.join(" "), "Fastened 1 has error: Mate connectors are on same instance. (Hidden) Fastened Offset");
+}
+
 /// Live asm371-chip-x-repick s8: the × on one chip of a new Fastened's two leaves the moved part at its preview pose;
 /// ✗ then puts it back.
 #[gpui::test]
