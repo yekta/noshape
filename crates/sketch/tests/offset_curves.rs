@@ -983,3 +983,22 @@ fn a_conics_or_an_ellipses_copy_keeps_its_distance() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// The copy of a bean's outline is whole up to the tip where it is cut at its hollow, when made and at a new distance.
+#[test]
+fn a_beans_copy_is_whole_at_its_tip() {
+    for made_at in [25.0, 37.5] {
+        let mut sk = Sketch::new();
+        let s = closed_spline(&mut sk, &[(0.0, 0.0), (30.0, -10.0), (50.0, 15.0), (25.0, 18.0), (10.0, 35.0), (-10.0, 20.0), (0.0, 0.0)]);
+        let source = sk.curve(s).unwrap();
+        let made = sk.offset(&[s], -made_at * MM).unwrap();
+        let dim = distance_of(&sk, &made);
+        assert_eq!(wrong(&source, &copies(&sk, s), -made_at * MM, 3e-7), None, "{made_at}");
+        for d in [37.5, 25.0, 3.0, 30.0] {
+            sk.set_dimension_value(dim, d * MM).unwrap();
+            assert!(sk.solve().is_solved(), "{made_at} to {d}");
+            assert_eq!(wrong(&source, &curves_of(&sk, s, dim), -d * MM, 3e-7), None, "{made_at} to {d}");
+            assert!(moved(&sk, s, &source) < 1e-9, "{made_at} to {d}");
+        }
+    }
+}
