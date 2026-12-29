@@ -3447,7 +3447,7 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
         let r = shell_solid(part, open, mm, ShellSide::Inside, ShellMethod::Auto);
         let ways = last_shell_ways();
         assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{name}: {:?} by {ways}", r.map(|r| vol(&r.shape) * 1e9));
-        assert!(if before { !ways.contains("offset") } else { ways.ends_with("slabs") }, "{name}: seen only after {ways}");
+        assert!(!ways.contains(if before { "offset" } else { "slabs" }), "{name}: seen only after {ways}");
     }
 }
 
@@ -3526,12 +3526,13 @@ fn a_part_thinner_than_the_wall_everywhere_is_refused_and_a_small_hollow_stays()
 fn a_shallow_recess_is_no_proof_that_the_walls_fill_the_part() {
     set_working_scale(1000.0).unwrap();
     let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * 1e-3), b.map(|x| x * 1e-3));
-    let recessed = cut(&b([0.0; 3], [60.0, 40.0, 12.0]), &b([2.0, 2.0, 9.0], [58.0, 38.0, 50.0])).unwrap().shape;
-    for (name, part, told) in [("plain", b([0.0; 3], [60.0, 40.0, 9.0]), true), ("recess 3 deep", recessed, false)] {
+    let recessed = |floor: f64| cut(&b([0.0; 3], [60.0, 40.0, floor + 3.0]), &b([2.0, 2.0, floor], [58.0, 38.0, 50.0])).unwrap().shape;
+    for (name, part, told, left) in [("plain", b([0.0; 3], [60.0, 40.0, 9.0]), true, None), ("floor 9", recessed(9.0), false, None), ("floor 12", recessed(12.0), false, Some(26_452.0))] {
         let front = faces_where(&part, |c| c.y.abs() < 1e-9);
         assert_eq!(front.len(), 1, "{name}");
         let r = shell_solid(&part, &front, 5e-3, ShellSide::Inside, ShellMethod::Auto);
-        assert_eq!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), told, "{name}: {:?}", r.map(|r| vol(&r.shape) * 1e9));
+        assert_eq!(last_shell_ways().is_empty(), told, "{name}: told before anything is built");
+        assert_eq!(r.as_ref().ok().map(|r| (vol(&r.shape) * 1e9).round()), left, "{name}: {:?}", r.err());
     }
 }
 
@@ -3774,8 +3775,10 @@ fn tube_with_rounded_windows(holes: usize, first: f64, r: f64, at: f64, rounding
         let hole = make_cylinder(&Plane::from_normal(DVec3::new(0.0, 0.0, 20.0 * mm), way), r * mm, 40.0 * mm, std::f64::consts::TAU).unwrap();
         s = cut(&s, &hole).unwrap().shape;
     }
-    let rims = edges_where(&s, |e| e.closed && (e.start.truncate().length() - at * mm).abs() < 0.01 * mm && (e.start.z - 20.0 * mm).abs() < 1.01 * r * mm);
-    assert_eq!(rims.len(), holes);
+    // (The rim on the tube's seam is in two pieces.)
+    let on_rim = |p: DVec3| (p.truncate().length() - at * mm).abs() < 0.01 * mm && (p.z - 20.0 * mm).abs() < 1.01 * r * mm;
+    let rims = edges_where(&s, |e| on_rim(e.start) && on_rim(e.end));
+    assert!((holes..=holes + 1).contains(&rims.len()), "{} rims", rims.len());
     fillet(&s, &rims, rounding * mm).unwrap().shape
 }
 

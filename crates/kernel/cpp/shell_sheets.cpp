@@ -1508,18 +1508,42 @@ bool islands_of(const Kept& K, Folds& F, std::string& why)
   }
   for (std::vector<Gap>& f : found)
     done.push_back(std::move(f));
-  for (const std::vector<Gap>& f : done)
+  for (std::vector<Gap>& f : done)
   {
     if (f.back().w < K.own[2 * o] || f.front().w > K.own[2 * o + 1])
       continue; // (past the face)
-    if (f.front().w <= b0 + 0.5 * step || f.back().w >= b1 - 0.5 * step || f.size() < 3)
+    if (f.front().w <= b0 + 0.5 * step || f.back().w >= b1 - 0.5 * step)
       return why = "a face's offset folds over part of its way, to its end", false;
+    // (A fold about as short as the rows are apart gets rows of its own.)
+    double apart = step;
+    for (int k = 0; k < 3 && f.size() < 8; ++k)
+    {
+      constexpr int    ROW = 16;
+      const double     w0 = f.front().w - apart, w1 = f.back().w + apart;
+      const Gap        near_to = *std::max_element(f.begin(), f.end(), [](const Gap& a, const Gap& b) { return a.hi - a.lo < b.hi - b.lo; });
+      const double     wide = near_to.hi - near_to.lo;
+      std::vector<Gap> finer;
+      if (work_steps(10))
+        return why = SPENT, false;
+      for (int i = 1; i < ROW; ++i)
+      {
+        const double w = w0 + (w1 - w0) * i / ROW;
+        const auto   g = gaps_at(w, std::max(c0, near_to.lo - wide), std::min(c1, near_to.hi + wide));
+        if (!g.empty())
+          finer.push_back({w, g.front().lo, g.back().hi});
+      }
+      if (finer.size() < f.size())
+        break;
+      f = std::move(finer), apart = (w1 - w0) / ROW;
+    }
+    if (f.size() < 3)
+      return why = "a fold too short to follow", false;
     // (Its ends: its width falls as the square root of the way left.)
     double tip[2], mid[2];
     for (int e = 0; e < 2; ++e)
     {
       Gap    in  = e == 0 ? f.front() : f.back();
-      double out = in.w + (e == 0 ? -step : step);
+      double out = in.w + (e == 0 ? -apart : apart);
       Gap    before = in;
       for (int k = 0; k < 40 && in.hi - in.lo > 1e-3 * (c1 - c0); ++k)
       {
@@ -2685,7 +2709,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       if (!pieces_of(K, all, groups, own, along, why))
         return false;
       for (const TopoDS_Face& f : own)
-        out.push_back({f, K.face, outward});
+        out.push_back({f, K.face, outward, false, groups.size() > 1 ? K.off : occ::handle<Geom_Surface>()});
       // (What runs on past a fold from the very edge this ends on there: over its stretches, one after another.)
       BRep_Builder bld;
       for (Ext& x : exts)
