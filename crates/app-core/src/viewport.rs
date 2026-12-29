@@ -186,6 +186,8 @@ pub fn angular_snap_deg(deg: f64, radius_px: f64, shift: bool) -> f64 {
 #[derive(Clone, Debug)]
 pub enum ViewportEvent {
     Hover(Option<u32>),
+    /// The pointer moved over the thing that is lit.
+    HoverMoved(u32),
     /// The OS's click count (2 for a double-click's second) of the Click that follows: sent with it, as a count
     /// read later would be a newer click's when two are answered at once.
     ClickCount(usize),
@@ -2323,7 +2325,8 @@ impl Viewport {
             self.hover_held = true;
             return;
         }
-        self.hover_at = id.map(|_| self.last_pos);
+        let at = id.map(|_| self.last_pos);
+        let moved = std::mem::replace(&mut self.hover_at, at) != at;
         // (After the scene's geometry changed the same id may stand for something else: said again.)
         if self.hover != id || std::mem::take(&mut self.hover_id_stale) {
             self.hover = id;
@@ -2334,6 +2337,8 @@ impl Viewport {
             // waits for it: UIP-ASM-FASTENED-FLAKY).
             self.hover_unconfirmed = false;
             cx.emit(ViewportEvent::Hover(None));
+        } else if let Some(id) = id.filter(|_| moved) {
+            cx.emit(ViewportEvent::HoverMoved(id));
         }
         // (After the event: who follows it counts the moves.)
         self.moves_answered(id, cx);

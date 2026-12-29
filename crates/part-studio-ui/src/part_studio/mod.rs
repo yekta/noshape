@@ -2863,6 +2863,9 @@ impl PartStudioView {
             self.ui.click_count = *n;
             return;
         }
+        if matches!(ev, ViewportEvent::HoverMoved(_)) {
+            return;
+        }
         // Clicking the graphics area takes the keyboard focus from any text
         // field (a panel cell, which then commits, the feature-list filter, a
         // dialog value), so shortcuts like F or Shift+E don't type into it and

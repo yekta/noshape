@@ -4065,6 +4065,21 @@ impl AssemblyView {
                     self.refresh_scene(false, cx);
                 }
             }
+            // (Along one edge the part drawn at the pointer changes too.)
+            ViewportEvent::HoverMoved(id) => {
+                if self.drag.is_some() || self.hover.is_none() || self.overlay(Some(*id)).is_some() {
+                    return;
+                }
+                let at = self.viewport.read(cx).pointer_position();
+                let Some(edge) = self.pick(Some(*id)).filter(|t| matches!(t.kind, PickKind::Edge | PickKind::Vertex)) else { return };
+                let t = self.coplanar_tie(self.part_at_pixel(edge, at, cx), at, cx);
+                if self.hover.as_ref().is_some_and(|h| h.path == t.path && h.reference == t.reference) {
+                    return;
+                }
+                self.hover = Some(t);
+                self.update_capture(cx);
+                self.refresh_scene(false, cx);
+            }
             ViewportEvent::PointerMove { position, modifiers } => {
                 if self.ui.placed_at.is_some_and(|p| p != *position) {
                     self.ui.placed_at = None;

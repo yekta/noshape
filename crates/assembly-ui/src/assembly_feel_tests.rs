@@ -3905,7 +3905,7 @@ fn a_press_beside_a_parts_outline_takes_the_part_drawn_there(cx: &mut TestAppCon
     std::fs::create_dir_all(&dir).unwrap();
     let mut starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
     let mut wrong = Vec::new();
-    for (pin_x, cases) in [(10.0, vec![(-1.2, "Part 2 <1>"), (1.2, "Part 1 <1>"), (4.0, "Part 1 <1>")]), (60.0, vec![(-1.2, "Part 2 <1>"), (3.5, "Part 2 <1>")])] {
+    for (pin_x, cases) in [(10.0, vec![(-1.2, "Part 2 <1>"), (1.2, "Part 1 <1>"), (4.0, "Part 1 <1>"), (-1.2, "Part 2 <1>")]), (60.0, vec![(-1.2, "Part 2 <1>"), (3.5, "Part 2 <1>")])] {
         let path = dir.join(format!("asm-{pin_x}.noshape"));
         for ext in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
