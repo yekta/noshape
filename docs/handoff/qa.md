@@ -75,7 +75,7 @@ Core keeps both round113 folders. skasm's SPLIT-PIECE-NAME-COLOUR (bde015f377): 
 7. **Install and update check:** qa-rel0119 is stopped. For the next release, once its tag is pushed: `systemd-run -q --unit qa-relnext -E HOME=/root -E PATH=$PATH /bin/bash
    /root/qa-scratch/bin/relnext.sh <version> <full sha>` (films from 0.4.117, 0.4.118 and fresh, 3 OSes; CLI to vibe2; ends RELNEXT-DONE). Not mac-smoke.sh.
 
-**All timings: each version starts first equally often** (the first start is slower).
+**All timings: each version starts first equally often** (the first start is slower). **Both sides must be release builds from CI**: our own build on vibe2 is up to 40 % slower (12-29); the cut's Linux CLI is an artifact of the release run about 50 minutes after the tag.
 
 **Tickets:** tick FS-FOLD-AFTER-SPLIT-FAILS when 832eaaff87 is on main.
 
