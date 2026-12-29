@@ -286,9 +286,9 @@ fn mutual_trim_flips_are_kept(cx: &mut TestAppContext) {
     every_arrow_is_kept(cx, "late-trim", "Mutual trim 1", 2);
 }
 
-/// The document closed right after ✓: nothing hangs, and the feature is in the file as ✓ stored it.
+/// The document closed right after ✓: nothing hangs, and the file has the dialog's value and the one the arrow was let go at.
 #[gpui::test]
-fn closing_right_after_the_tick_keeps_the_feature(cx: &mut TestAppContext) {
+fn closing_right_after_the_tick_keeps_the_arrows_value(cx: &mut TestAppContext) {
     let a = Arrows::open(cx, "late-close", "Helix 1");
     a.edit(cx);
     let (path, id) = (a.path.clone(), a.feature);
@@ -304,9 +304,10 @@ fn closing_right_after_the_tick_keeps_the_feature(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(t.elapsed().as_secs() < 5, "closed at once");
     let session = crate::session::Session::open(&path).unwrap();
-    let pitch = session.doc.tabs.iter().find_map(|t| match &t.content {
-        noshape_model::document::TabContent::PartStudio(ps) => ps.feature(id).and_then(|f| f.params.expr("helicalPitch").map(|e| e.text.clone())),
+    let params = session.doc.tabs.iter().find_map(|t| match &t.content {
+        noshape_model::document::TabContent::PartStudio(ps) => ps.feature(id).map(|f| f.params.clone()),
         _ => None,
     });
-    assert_eq!(pitch.as_deref(), Some("6 mm"));
+    let text = |k: &str| params.as_ref().and_then(|p| p.expr(k)).map(|e| e.text.clone());
+    assert_eq!((text("helicalPitch").as_deref(), text("height").as_deref()), (Some("6 mm"), Some("23 mm")));
 }
