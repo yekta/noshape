@@ -262,6 +262,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .id("measure-panel")
         .debug_selector(|| "measure-panel".into())
         .occlude()
+        .child(noshape_ui::cover())
         .max_h_full()
         .w(noshape_ui::measure_width())
         .bg(pal.dialog_bg)
@@ -272,6 +273,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                 // Live (part-studio/82): a thin `#999` ×, not the dialogs' red ✕.
                 div()
                     .id("measure-close")
+                    .debug_selector(|| "measure-close".into())
                     .map(|d| crate::ui_script::mark(d, || "button:close:measure".into()))
                     .map(|d| noshape_ui::cancel_box(d, true))
                     .cursor(CursorStyle::Arrow)

@@ -1435,4 +1435,15 @@ fn the_measure_panel_keeps_its_room_and_covers_the_bar(cx: &mut TestAppContext) 
     }
     let (panel, bar) = (at("measure-panel"), at("eval-tools"));
     assert!(panel.contains(&bar.origin) && panel.right() == bar.right() && panel.bottom() == bar.bottom(), "{bar:?} shows beside {panel:?}");
+    let drawn = |cx: &mut gpui_kit::VisualTestContext| cx.update(|window, _| window.painted_quads().iter().any(|q| q.bounds == bar.scale(window.scale_factor())));
+    assert!(!drawn(&mut cx), "the bar shows around the panel's rounder corner");
+    b.panel(&mut cx, false);
+    assert!(drawn(&mut cx), "the bar is back once the panel closes");
+    b.panel(&mut cx, true);
+    assert!(!drawn(&mut cx), "the bar shows around the panel's rounder corner");
+    cx.update(|_, cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
+    draw(&mut cx, b.window);
+    assert!(cx.debug_bounds("measure-panel").is_none() && drawn(&mut cx), "the bar is back once Mass properties takes the panel's place");
+    b.click_on(&mut cx, "eval-measure-button").unwrap();
+    assert!(cx.debug_bounds("measure-panel").is_some(), "the bar's Measure opens it");
 }

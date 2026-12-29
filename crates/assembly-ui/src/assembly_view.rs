@@ -3566,7 +3566,7 @@ impl AssemblyView {
     fn render_evaluation_tools(&self, cx: &mut Context<Self>) -> AnyElement {
         let btn = |id: &'static str, icon: &'static str, on: bool, cx: &App| crate::ui::icon_button(id, icon, 30., on, cx);
         // Their tooltips above them, as the Part Studio's (the parity suite clicks them by it: "button:Mass properties").
-        let tip = |id: &'static str, b: Button, text: &'static str| crate::ui::with_tip(div().id(id).child(b), text, crate::ui::TipSide::Above);
+        let tip = |id: &'static str, b: Button, text: &'static str| crate::ui::with_tip(div().id(id).debug_selector(|| id.replace("-tip", "-button")).child(b), text, crate::ui::TipSide::Above);
         h_flex()
             .id("asm-eval-tools")
             .debug_selector(|| "asm-eval-tools".into())
@@ -3578,7 +3578,7 @@ impl AssemblyView {
             // section properties toggles the Mass properties dialog.
             .child(tip("asm-eval-analysis-tip", btn("asm-eval-analysis", "analysis-tools", false, cx).on_click(cx.listener(|this, ev: &ClickEvent, window, cx| this.open_analysis_menu(ev.position(), window, cx))), "Show analysis tools"))
             .child(tip("asm-eval-mass-tip", btn("asm-eval-mass", "mass-properties", self.ui.mass.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_mass(window, cx))), "Display mass and section properties"))
-            .into_any_element()
+            .map(|bar| if self.ui.measure.is_some() { noshape_ui::unless_covered(bar).into_any_element() } else { bar.into_any_element() })
     }
 
     // ------------------------------------------------------------ interference

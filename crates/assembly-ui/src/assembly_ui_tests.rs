@@ -8335,6 +8335,15 @@ fn the_assemblys_measure_lists_end_together_with_their_arrows(cx: &mut TestAppCo
     assert!(ends.iter().all(|end| *end == ends[0]), "{ends:?}");
 }
 
+/// Whether the view shows the bar of Measure, Analysis tools and Mass properties.
+fn bar_drawn(cx: &mut gpui_kit::VisualTestContext) -> bool {
+    let bar = cx.debug_bounds("asm-eval-tools").unwrap();
+    cx.update(|window, _| {
+        let bar = bar.scale(window.scale_factor());
+        window.painted_quads().iter().any(|q| q.bounds == bar)
+    })
+}
+
 /// In the new look a long Measure ends with the bar it covers, inside the view, which ends above the tabs.
 #[gpui::test]
 fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
@@ -8347,13 +8356,72 @@ fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
     draw(cx, window);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     let whole = cx.debug_bounds("measure-panel").unwrap();
+    let beside = cx.debug_bounds("asm-eval-tools").unwrap();
+    assert!(whole.bottom() < beside.top() && bar_drawn(&mut cx), "{beside:?} stays under the short {whole:?}");
     let low = size(px(1200.), whole.bottom() - px(20.));
     cx.simulate_resize(low);
     draw(&mut cx, window);
     let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
     assert_eq!(panel.top(), whole.top(), "hung from the same place");
     assert!(panel.contains(&bar.origin) && panel.bottom_right() == bar.bottom_right(), "{bar:?} shows beside {panel:?}");
+    assert!(!bar_drawn(&mut cx), "the bar shows around the panel's rounder corner");
     assert!(panel.bottom() <= low.height, "{panel:?} in a window {:?} high", low.height);
+}
+
+/// The bar a long Measure covers is back, and takes clicks, once nothing is measured any more and once the panel closes.
+#[gpui::test]
+fn the_bar_is_back_once_the_measure_of_the_assembly_is_off_it(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_bar_is_back_once_the_measure_of_the_assembly_is_off_it", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-measure-bar-back");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let (empty, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
+    let below = cx.update(|window, _| window.viewport_size().height) - bar.top();
+    cx.simulate_resize(size(px(1200.), empty.bottom() + below + px(2.)));
+    let two_faces = |v: &mut AssemblyView, cx: &mut gpui_kit::Context<AssemblyView>| {
+        let picks = ["Part 1 <1>", "Part 2 <1>"].map(|name| {
+            let id = instance(v, name, cx);
+            (vec![id], v.result.occurrences.iter().find(|o| o.top() == id).unwrap().face_refs[0].clone())
+        });
+        v.ui.measure = Some(picks.to_vec());
+        v.measure_in_background(picks.to_vec(), cx);
+        cx.notify();
+    };
+    let click = |cx: &mut gpui_kit::VisualTestContext, name: &'static str| {
+        let at = cx.debug_bounds(name).unwrap().center();
+        cx.simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    draw(&mut cx, window);
+    assert!(bar_drawn(&mut cx), "the empty panel ends above the bar");
+    cx.update(|_, cx| view.update(cx, two_faces));
+    draw(&mut cx, window);
+    assert!(!bar_drawn(&mut cx), "the results cover the bar");
+    cx.update(|_, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.measure = Some(Vec::new());
+            v.measure_in_background(Vec::new(), cx);
+            cx.notify();
+        })
+    });
+    draw(&mut cx, window);
+    assert!(bar_drawn(&mut cx), "with nothing measured the bar is back");
+    let mass = |cx: &mut gpui_kit::VisualTestContext| cx.update(|_, cx| view.read(cx).ui.mass.is_some());
+    click(&mut cx, "asm-eval-mass-button");
+    assert!(mass(&mut cx), "Mass properties opens beside the panel");
+    click(&mut cx, "asm-eval-mass-button");
+    assert!(!mass(&mut cx), "and closes");
+    cx.update(|_, cx| view.update(cx, two_faces));
+    draw(&mut cx, window);
+    assert!(!bar_drawn(&mut cx), "the results cover the bar again");
+    click(&mut cx, "measure-close");
+    assert!(cx.debug_bounds("measure-panel").is_none() && bar_drawn(&mut cx), "the closed panel leaves the bar");
+    click(&mut cx, "asm-eval-measure-button");
+    assert!(cx.debug_bounds("measure-panel").is_some(), "the bar's Measure opens it");
 }
 
 /// A Measure with more results than a low window holds ends inside its view, and the wheel brings its last result into view.

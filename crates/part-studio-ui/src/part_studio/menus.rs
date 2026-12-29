@@ -1682,7 +1682,7 @@ impl PartStudioView {
             .children(readout)
             // Live (part-studio/22): the tooltips sit over the buttons.
             .children(self.eval_buttons("eval", true, cx))
-            .into_any_element()
+            .map(|bar| if measure_on { noshape_ui::unless_covered(bar).into_any_element() } else { bar.into_any_element() })
     }
 
     /// The Measure, Analysis tools and (`mass`) Mass and section properties
@@ -1704,7 +1704,7 @@ impl PartStudioView {
             None => d,
         };
         let mut out = vec![
-            stop(div().id(id("measure-tip")), 0)
+            stop(div().id(id("measure-tip")).debug_selector(|| format!("{prefix}-measure-button")), 0)
                 .child(btn(id("measure"), "measure", measure_on, cx))
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     if this.sketch.as_ref().is_some_and(|s| s.offset_pending.is_some()) {
@@ -2565,6 +2565,7 @@ impl PartStudioView {
                 .debug_selector(|| "measure-panel".into())
                 .occlude()
                 .child(crate::ui::panel_probe("ps-measure"))
+                .child(noshape_ui::cover())
                 // Live (part-studio/82, at 1×; behaviours "psui Measure panel position"): 220 px, flush with the
                 // graphics area's bottom-right corner (2 px above its bottom) until moved, over the panel strip and the
                 // measure buttons.
