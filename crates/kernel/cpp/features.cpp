@@ -9086,6 +9086,8 @@ static void rim_seams_off_joints(const TopoDS_Shape& input, TopoDS_Shape& r, HHi
 
 // set_fillet_work's (tests): this thread's bound instead (0: FILLET_WORK).
 thread_local uint64_t t_fillet_work = 0;
+// The work of this thread's last bounded fillet build.
+thread_local uint64_t t_fillet_used = 0;
 
 uint64_t set_fillet_work(uint64_t steps)
 {
@@ -10133,6 +10135,7 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
       throw;
   }
   t_fillet_spent = work.w.hit;
+  t_fillet_used  = work.w.used;
   if (std::getenv("NOSHAPE_WORK_TRACE"))
     std::fprintf(stderr, "work: fillet %llu steps%s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "");
   return !work.w.hit && mk.IsDone();
@@ -10237,6 +10240,22 @@ struct RetriesOff
   RetriesOff& operator=(const RetriesOff&) = delete;
 };
 
+// A loose round's new try costs about what the round did, its walk being the same: twice its work, or it won't come out
+// (c2-opt-loft-continuity's edge spent the whole bound, eight times the round's, half of the fillet's time).
+constexpr uint64_t LEAST_RETRY_WORK = 4000;
+struct RetryWork
+{
+  const uint64_t was = t_fillet_work;
+  explicit RetryWork(uint64_t used)
+  {
+    if (used != 0)
+      t_fillet_work = std::min(was != 0 ? was : FILLET_WORK, std::max(2 * used, LEAST_RETRY_WORK));
+  }
+  ~RetryWork() { t_fillet_work = was; }
+  RetryWork(const RetryWork&) = delete;
+  RetryWork& operator=(const RetryWork&) = delete;
+};
+
 // The same where it comes out valid and tight, and may replace the loose round `loose` (`unclean`: tight, but it may not).
 static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double factor, const TopoDS_Shape& input, double size, const char* what,
                                                                     const MakeBuild& make, const std::function<bool(bool)>& hopeless,
@@ -10283,6 +10302,8 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
 {
   bool as_is_failed = false;
   std::optional<std::pair<TopoDS_Shape, HHist>> loose;
+  uint64_t loose_work = 0;
+  t_fillet_used       = 0;
   // (Where the as-is round wouldn't be kept, its build is skipped: the working scale's is the result either way.)
   const bool scale_first = step_beside && working_scale() != 1.0;
   if (checked && !scale_first)
@@ -10299,8 +10320,9 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     catch (const Standard_Failure&)
     {
     }
-    as_is_failed = !ok;
-    bool valid = false;
+    as_is_failed        = !ok;
+    const uint64_t used = t_fillet_used;
+    bool           valid = false;
     {
       const KernelTimer timer("blend.as_is_check");
       valid = ok && valid_changed(input, r);
@@ -10339,7 +10361,8 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
         // (A chamfer has no mitre to walk: as built, rings-loft's overlapping ones are refused from it.)
         if (working_scale() == 1.0 || std::strcmp(what, "chamfer") == 0 || !worth_building_again(new_tolerance(input, r), size))
           return as_is.finish(r, h);
-        loose = {r, h};
+        loose      = {r, h};
+        loose_work = used;
       }
     }
   }
@@ -10350,8 +10373,9 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   if (std::getenv("NOSHAPE_BLEND_DEBUG"))
     std::fprintf(stderr, "loose %s built again: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
   // (Tight with more faces at the working scale: the other scale's has them too, a user's dock's 0.5 mm round.)
-  bool unclean = false;
-  auto b       = tight_blend_at(working_scale(), input, size, what, make, hopeless, loose->first, &unclean);
+  const RetryWork bound(loose_work);
+  bool            unclean = false;
+  auto            b       = tight_blend_at(working_scale(), input, size, what, make, hopeless, loose->first, &unclean);
   if (!b && !unclean)
     b = tight_blend_at(other_scale(), input, size, what, make, hopeless, loose->first);
   if (!b)
