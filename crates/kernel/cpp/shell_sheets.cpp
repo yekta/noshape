@@ -6752,8 +6752,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       std::fprintf(stderr, " %.4f", volume_of(c) * 1e9);
     std::fprintf(stderr, " mm3), %d with both\n", mixed);
   }
-  if (torn && tried.early)
-    return why = "a hollow no sheet parts from its wall", false;
+  if (torn && tried.early) // (after the slabs these same sheets may build it: a holed cone's ring)
+    return tried.waits = true, why = "a hollow no sheet parts from its wall", false;
   if (cavity.empty())
     return tried.nothing = !less && !outside && mixed == 0 && !too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t), why = "no cavity", false;
   // (A boss over a rounded side of the part, a crack below it: by its tip no face's offset bounds the hollow.)
@@ -6838,7 +6838,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   for (const TopoDS_Face& f : own)
     if (const auto k = sheet_of.find(split.FindIndex(f)); k != sheet_of.end() && sheets[(size_t)k->second].source.IsNull())
       openings.push_back(f);
-  if ((torn && openings.empty() && !removed.empty()) || left_closed(removed, openings, faces_kept, inward, open_parts, t))
+  if (left_closed(removed, openings, faces_kept, inward, open_parts, t))
     return why = "a removed face left closed", false;
   // (A closed face's two halves that touch: one face.)
   std::vector<TopoDS_Face> in_whole = own;
