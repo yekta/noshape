@@ -4494,7 +4494,8 @@ fn in_the_new_look_a_long_switch_name_takes_a_second_line(cx: &mut TestAppContex
     draw(cx, window);
     let height = |id: &'static str| f32::from(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).size.height);
     let (one, two) = (height("dp-dunder"), height("dp-djog45"));
-    assert_eq!((one, two), (noshape_ui::t().size.row + noshape_ui::t().size.item_gap, noshape_ui::t().size.lg.height));
+    let size = &noshape_ui::t().size;
+    assert_eq!((one, two), (size.row + size.item_gap, size.lg.height + size.item_gap), "each lights up a gap lower than it is");
 }
 
 /// Tables: "2 Characters" fits before its arrow, and the shape beside it gives up the room.

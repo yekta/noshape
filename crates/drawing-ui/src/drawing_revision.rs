@@ -406,7 +406,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, 250., 3.))
+                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 260. } else { 250. }, 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

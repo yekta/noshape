@@ -362,7 +362,7 @@ impl DrawingEditor {
                             }))))
                         })
                         .child(
-                            div().h(noshape_ui::md(30.)).px(noshape_ui::inset(4.)).flex().items_center().child(
+                            div().map(|d| noshape_ui::switch_row(d, 30.)).px(noshape_ui::inset(4.)).flex().items_center().child(
                                 crate::drawing_chrome::DrCheckbox::new("da-cut-only").native().label("Show cut geometry only").checked(check_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                     if let Some(d) = &mut this.aligned_dlg {
                                         d.cut_only = *v;
