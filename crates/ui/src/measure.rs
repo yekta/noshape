@@ -19,10 +19,10 @@ pub fn measure_place<E: Styled>(panel: E) -> E {
 }
 
 /// The room of a Measure panel hung from a fixed top, `right` from the window's side in Classic: it ends with the bar it
-/// covers, above the tabs.
+/// covers. The view it hangs in ends above the tabs.
 pub fn measure_hung<E: Styled>(room: E, right: f32) -> E {
     let room = room.absolute();
-    if floating() { room.right(px(m().right)).bottom(px(t().shell.tabs + m().bottom)) } else { room.right(px(right)).bottom_0() }
+    if floating() { room.right(px(m().right)).bottom(px(m().bottom)) } else { room.right(px(right)).bottom_0() }
 }
 
 /// Room at a row's side, `own` where the rows aren't aligned with each other.

@@ -3569,6 +3569,7 @@ impl AssemblyView {
         let tip = |id: &'static str, b: Button, text: &'static str| crate::ui::with_tip(div().id(id).child(b), text, crate::ui::TipSide::Above);
         h_flex()
             .id("asm-eval-tools")
+            .debug_selector(|| "asm-eval-tools".into())
             .occlude()
             .map(noshape_ui::corner_tools)
             .children(self.selection_readout(cx))

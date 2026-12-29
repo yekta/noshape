@@ -287,20 +287,26 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                 .w_full()
                 .min_h_0()
                 .overflow_y_scroll()
-                .child(field)
-                .child(noshape_ui::measure_settings(vec![
-                    ("Measure type:", select("measure-type", current.to_string(), type_items, cx)),
-                    ("Length unit:", select("measure-length-unit", length_name, length_items, cx)),
-                    ("Angle unit:", select("measure-angle-unit", angle_name, angle_items, cx)),
-                ]))
-                .child(noshape_ui::measure_toggle(div(), None).child(crate::ui_script::mark(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false), || "checkbox:Reference coordinate system".into())))
-                .child(div().h(noshape_ui::spaced(5.)))
-                // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
-                .when(nothing, |d| {
-                    let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
-                    d.child(div().mt(noshape_ui::spaced(6.)).mb(noshape_ui::spaced(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(outline).bg(fill).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(7.)).px(noshape_ui::spaced(11.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(text).child("No measurements available for current selection."))
-                })
-                .children(result_rows),
+                // In a box of their own: a scroll measures from its first child's top, without the field's margin.
+                .child(
+                    v_flex()
+                        .flex_none()
+                        .w_full()
+                        .child(field)
+                        .child(noshape_ui::measure_settings(vec![
+                            ("Measure type:", select("measure-type", current.to_string(), type_items, cx)),
+                            ("Length unit:", select("measure-length-unit", length_name, length_items, cx)),
+                            ("Angle unit:", select("measure-angle-unit", angle_name, angle_items, cx)),
+                        ]))
+                        .child(noshape_ui::measure_toggle(div(), None).child(crate::ui_script::mark(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false), || "checkbox:Reference coordinate system".into())))
+                        .child(div().h(noshape_ui::spaced(5.)))
+                        // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
+                        .when(nothing, |d| {
+                            let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
+                            d.child(div().mt(noshape_ui::spaced(6.)).mb(noshape_ui::spaced(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(outline).bg(fill).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(7.)).px(noshape_ui::spaced(11.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(text).child("No measurements available for current selection."))
+                        })
+                        .children(result_rows),
+                ),
         )
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.
         .child(div().flex_none().h(noshape_ui::spaced(6.)))

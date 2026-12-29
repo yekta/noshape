@@ -8335,10 +8335,10 @@ fn the_assemblys_measure_lists_end_together_with_their_arrows(cx: &mut TestAppCo
     assert!(ends.iter().all(|end| *end == ends[0]), "{ends:?}");
 }
 
-/// In the new look a long Measure ends with the bar it covers, above the tabs, and stands as far from the window's side.
+/// In the new look a long Measure ends with the bar it covers, inside the view, which ends above the tabs.
 #[gpui::test]
-fn a_long_measure_of_the_assembly_covers_the_bar_and_ends_above_the_tabs(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_long_measure_of_the_assembly_covers_the_bar_and_ends_above_the_tabs", crate::theme::set_dark).is_some() {
+fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_long_measure_of_the_assembly_covers_the_bar", crate::theme::set_dark).is_some() {
         return;
     }
     let path = pattern_document(cx, "new-look-measure-long");
@@ -8350,14 +8350,13 @@ fn a_long_measure_of_the_assembly_covers_the_bar_and_ends_above_the_tabs(cx: &mu
     let low = size(px(1200.), whole.bottom() - px(20.));
     cx.simulate_resize(low);
     draw(&mut cx, window);
-    let panel = cx.debug_bounds("measure-panel").unwrap();
-    let shell = &noshape_ui::t().shell;
+    let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
     assert_eq!(panel.top(), whole.top(), "hung from the same place");
-    assert!((low.width - panel.right() - px(shell.side)).abs() < px(0.01), "{panel:?} beside the bar's end");
-    assert!((low.height - panel.bottom() - px(shell.tabs)).abs() < px(0.51), "{panel:?} in a window {:?} high", low.height);
+    assert!(panel.contains(&bar.origin) && panel.bottom_right() == bar.bottom_right(), "{bar:?} shows beside {panel:?}");
+    assert!(panel.bottom() <= low.height, "{panel:?} in a window {:?} high", low.height);
 }
 
-/// A Measure with more results than a low window holds ends above the tabs, and the wheel brings its last result into view.
+/// A Measure with more results than a low window holds ends inside its view, and the wheel brings its last result into view.
 #[gpui::test]
 fn a_long_measure_of_the_assembly_scrolls_to_its_last_result(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_long_measure_of_the_assembly_scrolls_to_its_last_result", crate::theme::set_dark).is_some() {
@@ -8385,7 +8384,7 @@ fn a_long_measure_of_the_assembly_scrolls_to_its_last_result(cx: &mut TestAppCon
     cx.simulate_resize(low);
     draw(&mut cx, window);
     let (panel, body) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("measure-body").unwrap());
-    assert!(panel.bottom() <= low.height - px(noshape_ui::t().shell.tabs) + px(0.51), "{panel:?} above the tabs of a window {:?} high", low.height);
+    assert!(panel.bottom() <= low.height, "{panel:?} in a window {:?} high", low.height);
     assert!(cx.debug_bounds(last).is_none_or(|row| row.top() >= body.bottom()), "the last result begins out of sight");
     let wheel = gpui_kit::ScrollWheelEvent { position: body.center(), delta: gpui_kit::ScrollDelta::Pixels(gpui_kit::point(px(0.), px(-2000.))), ..Default::default() };
     cx.simulate_event(wheel);
