@@ -517,7 +517,7 @@ impl DrawingEditor {
                         .flex_1()
                         .border_b_1()
                         .border_color(blue)
-                        .when(noshape_ui::floating(), |e| e.h(noshape_ui::md(0.)))
+                        .when(noshape_ui::floating(), |e| e.h(noshape_ui::md(0.)).flex().items_center())
                         .map(noshape_ui::input_box)
                         .when(empty, |e| e.border_b_2().border_color(gpui_kit::rgb(sheet_marks().dangling.hex())).bg(noshape_ui::role::drawing_invalid()))
                         .child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))),

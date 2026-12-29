@@ -386,10 +386,12 @@ impl DrawingEditor {
         };
         let st = if s.stagger { if s.stagger_right { 6. } else { -6. } } else { 0. };
         let glyph_at = |icon: Option<String>, x: f32| div().absolute().left(px(x - 24.)).top(noshape_ui::spaced(18.)).children(icon.map(|i| crate::ui::glyph(&i, 48., ink)));
+        // Beside the flags there is no room for a switch and its name: it stands under Symmetric, on Reference's line.
+        let all_around = |d: Div| if noshape_ui::floating() { d.left(px(ROW_LEFT)).top(noshape_ui::spaced(66.)) } else { d.left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)) };
         let middle = div()
             .relative()
             .w(px(WIDTH))
-            .h(noshape_ui::spaced(66.) + noshape_ui::text_line(18.))
+            .h(noshape_ui::spaced(66.) + if noshape_ui::floating() { px(noshape_ui::t().size.row + noshape_ui::t().size.item_gap) } else { noshape_ui::text_line(18.) })
             .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.))))
             .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").inline().label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
             .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
@@ -398,7 +400,7 @@ impl DrawingEditor {
             .child(glyph_at(joint_icon(up_joint, false), 270. + st))
             .child(glyph_at(joint_icon(down_joint, true), 270. - st))
             .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(9.)).child(flag("weld-flag-up", WeldFlag::Up, cx)))
-            .child(div().absolute().left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)).child(check("weld-all", "All around", s.all_around, true, |s| s.all_around = !s.all_around, cx)))
+            .child(div().absolute().map(all_around).child(check("weld-all", "All around", s.all_around, true, |s| s.all_around = !s.all_around, cx)))
             .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(60.)).child(flag("weld-flag-down", WeldFlag::Down, cx)));
         let upper = side_rows(true);
         let lower = side_rows(false);

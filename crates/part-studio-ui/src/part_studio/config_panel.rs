@@ -3432,8 +3432,7 @@ impl PartStudioView {
             .ml(noshape_ui::spaced(-7.))
             .mr(noshape_ui::spaced(-6.))
             .h(noshape_ui::xl(46.))
-            .pt(noshape_ui::spaced(11.))
-            .items_start()
+            .map(|d| if noshape_ui::floating() { d.items_center() } else { d.pt(noshape_ui::spaced(11.)).items_start() })
             // The scrolling panel body clips the band at x 1207 (live 1206);
             // the first tool still starts at live's x (ink 1217).
             .pl(noshape_ui::spaced(5.))
@@ -3447,7 +3446,7 @@ impl PartStudioView {
             .child(h_flex().ml(noshape_ui::spaced(3.)).child(tool("insp-dimension", "dimension", "Dimension", cx)).child(dim_caret))
             .child(div().ml(noshape_ui::spaced(7.)).child(tool("insp-gtol", "insp-gtol", "Geometric tolerance", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-weld", "insp-weld", "Weld symbol", cx)))
-            .child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).mt(noshape_ui::spaced(5.)).ml(noshape_ui::spaced(3.)).bg(pal.border))
+            .child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).mt(noshape_ui::inset(5.)).ml(noshape_ui::spaced(3.)).bg(pal.border))
             .child(div().ml(noshape_ui::spaced(4.)).child(tool("insp-coincident", "coincident", "Set coincident", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-parallel", "parallel", "Set parallel", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-align", "insp-text-align", "Set text alignment", cx)))

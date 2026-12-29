@@ -215,7 +215,7 @@ impl FeatureDialog {
         }
         let path_s = path.to_string();
         v_flex()
-            .mx(noshape_ui::spaced(1.))
+            .mx(noshape_ui::inset(1.))
             .mt(noshape_ui::spaced(5.))
             .child(div().h(noshape_ui::xs(22.)).px(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).text_color(noshape_ui::role::text_secondary()).child(label))
             .child(

@@ -45,6 +45,7 @@ pub struct Ruler {
     tight: BTreeSet<String>,
     /// What was measured down to its last row already, with how much of it was out of sight.
     whole: BTreeSet<String>,
+    out: BTreeSet<String>,
 }
 
 /// The tallest window `measure_whole` makes; what is longer is scrolled through.
@@ -137,7 +138,7 @@ fn most_hidden(boxes: &[(Bounds<Pixels>, Pixels)]) -> Pixels {
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -514,6 +515,28 @@ impl Ruler {
                 self.ends.insert(format!("{what}: {text:?} at {:.0},{:.0} begins {:+.1} beside the name at {:.0},{:.0}", t[0], t[1], t[0] - name[0], name[0], name[1]));
             }
         }
+        // A name ends before the field it stands beside.
+        for (text, t, _) in &texts {
+            let middle = (t[1] + t[3]) / 2.;
+            let field = boxes.iter().find(|(b, on)| {
+                let beside = t[0] < b[0] - 1. && t[2] > b[0] - NAME_GAP + 0.6 && t[2] < b[2] && middle > b[1] && middle < b[3];
+                beside && on.is_some_and(|(on, _)| on[3] - on[1] > 48.5 && inside(*t, on))
+            });
+            if let Some((b, _)) = field {
+                self.tight.insert(format!("{what}: {text:?} at {:.0},{:.0} ends {:.1} before the box at {:.0}", t[0], t[1], b[0] - t[2], b[0]));
+            }
+        }
+        // What begins on a card ends on it.
+        for (at, item) in items.iter().enumerate() {
+            let (own, corner) = match item {
+                PaintedItem::Quad(q) if !q.background.is_transparent() || q.border_color.a > 0. => (place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale))), q.corner_radii.top_left.0 / scale),
+                PaintedItem::Text { bounds, seen, .. } => (place(bounds.intersect(seen)), 0.),
+                PaintedItem::Quad(_) => continue,
+            };
+            let under = shapes.iter().rfind(|(on, c, _, round)| *on < at && *round > 11. && own[0] > c[0] + 1. && own[0] < c[2] - 1. && own[1] >= c[1] - 0.1 && own[3] <= c[3] + 0.1);
+            let Some((_, card, ..)) = under.filter(|(_, c, ..)| corner <= 11. && own[2] > c[2] + 0.6 && own[3] - own[1] > 2.1 && !tooltip(own)) else { continue };
+            self.out.insert(format!("{what}: {:.0} by {:.0} at {:.0},{:.0} ends {:.1} beyond its card", own[2] - own[0], own[3] - own[1], own[0], own[1], own[2] - card[2]));
+        }
         // A box midway between the line and the next one over or under it is at home in a bar or a row.
         let lies = |q: &Quad| place(q.bounds.intersect(&q.content_mask.bounds).map(|v| px(v.0 / scale)));
         let flat = |q: &Quad| !q.background.is_transparent() && (0.4..=2.1).contains(&f32::from(q.bounds.size.height.0 / scale));
@@ -528,7 +551,9 @@ impl Ruler {
             let room = if p[1] >= y[1] - 0.1 { p[1] - y[1] } else { y[0] - p[3] };
             beyond.filter(|r| *r >= -0.1).min_by(f32::total_cmp).is_some_and(|r| (r - room).abs() <= 1.5)
         };
-        let cut = |p: [f32; 4]| hidden.iter().any(|(seen, _)| inside(p, place(*seen)));
+        // A list at its end shows its last row whole, over the line under it.
+        let at_end = hidden.len() == 1 && what.ends_with("scrolled to its end");
+        let cut = |p: [f32; 4], y: f32| !(at_end && p[1] < y) && hidden.iter().any(|(seen, _)| inside(p, place(*seen)));
         for (at, item) in items.iter().enumerate() {
             let PaintedItem::Quad(q) = item else { continue };
             let [left, top, right, bottom] = lies(q);
@@ -542,7 +567,7 @@ impl Ruler {
             let card = shapes.iter().filter(|(on, p, _, corner)| *on <= at && *corner > 11. && inside(line, *p)).map(|(on, p, ..)| (*on, *p)).max_by_key(|(on, _)| *on);
             let Some((card_at, card)) = card.filter(|(_, c)| right - left >= (c[2] - c[0]) * 0.6 && right - left >= 100.) else { continue };
             for (on, p, whole, _) in &shapes {
-                if *on < card_at || !*whole || !step(p[3] - p[1]) || p[2] - p[0] < 16. || !inside(*p, card) || p[0] >= right || p[2] <= left || tooltip(*p) || cut(*p) || midway(*p, y) {
+                if *on < card_at || !*whole || !step(p[3] - p[1]) || p[2] - p[0] < 16. || !inside(*p, card) || p[0] >= right || p[2] <= left || tooltip(*p) || cut(*p, y[0]) || midway(*p, y) {
                     continue;
                 }
                 let room = if p[1] >= y[1] - 0.1 { p[1] - y[1] } else { y[0] - p[3] };
@@ -583,7 +608,10 @@ impl Ruler {
                 let shared = |from: usize, to: usize| (a[to].min(b[to]) - a[from].max(b[from])) / (a[to] - a[from]).min(b[to] - b[from]);
                 let (beside, under) = (b[0] - a[2], if a[1] <= b[1] { b[1] - a[3] } else { a[1] - b[3] });
                 let close = self.gap - 0.1;
-                let fault = if shared(1, 3) >= 0.5 && (-0.5..=12.).contains(&beside) {
+                let over = |at: &[f32; 4]| areas.iter().any(|(n, b)| matches!(n.as_str(), "placed-tooltip" | "kit-tip" | "tip-text") && b.contains(&point(px((at[0] + at[2]) / 2.), px((at[1] + at[3]) / 2.))));
+                let fault = if a_card.is_some() && beside < -1. && under < -1. && !over(a) && !over(b) {
+                    format!("{:.1} by {:.1} px of one over the other", -beside, -under)
+                } else if shared(1, 3) >= 0.5 && (-0.5..=12.).contains(&beside) {
                     let square = |at: &[f32; 4], corners: [usize; 2]| items.iter().any(|(p, c, ..)| p.iter().zip(at).all(|(p, a)| (p - a).abs() < 0.1) && corners.iter().all(|i| c[*i] == 0.));
                     let joined = square(a, [1, 2]) && square(b, [0, 3]);
                     // A button inside a field stands beside the field's end, not beside the button joined to the field.
@@ -903,6 +931,7 @@ impl Ruler {
             ("items that touch, or share a line with one of another size".into(), self.neighbours.into_iter().take(40).collect()),
             ("fields, buttons and names that begin or end a little apart".into(), self.ends.into_iter().take(60).collect()),
             ("a name right under the field before it, or a line right by a box".into(), self.tight.into_iter().take(60).collect()),
+            ("beyond the card they stand on".into(), self.out.into_iter().take(40).collect()),
             ("cut off in a window of 900 × 560".into(), self.cut.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),

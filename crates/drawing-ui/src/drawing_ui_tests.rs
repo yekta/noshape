@@ -4609,6 +4609,7 @@ fn an_edit_in_a_version_leaves_the_sheet_as_it_was(cx: &mut TestAppContext) {
 #[gpui::test]
 fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
     use crate::drawing_view::{TableTool, Tool};
+    use noshape_model::drawing::weld::WeldJoint;
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawings_filled_dialogs_stands_on_the_scale", crate::theme::set_dark).is_some() {
         return;
     }
@@ -4628,16 +4629,40 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
         ("Datum target", Tool::DatumTarget { anchor: None }),
         ("Break view", Tool::Break { parent: view, first: None, vertical: true }),
         ("Revision table", Tool::Table { kind: TableTool::Revision, view: None, origin: None }),
+        ("BOM table", Tool::Table { kind: TableTool::Bom, view, origin: None }),
+        ("Cut list table", Tool::Table { kind: TableTool::CutList, view, origin: None }),
+        ("Section view", Tool::Section { parent: view, p0: None, line: None, partial: false, jogs: vec![] }),
+        ("Auxiliary view", Tool::Auxiliary { parent: None }),
+        ("Crop view", Tool::Crop { parent: view, first: None, circle: false }),
+        ("Centermark", Tool::Centermark),
+        ("Callout", Tool::Balloon { anchor: None }),
+        ("Geometric tolerance", Tool::Gdt),
+        ("Surface finish", Tool::SurfaceFinish),
+        ("Edge condition symbol", Tool::EdgeCondition),
+        ("Weld symbol", Tool::Weld),
     ];
     for (name, tool) in tools {
         cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(tool, cx)));
         draw(cx, window);
         let open = cx.update(|cx| {
             let e = editor.read(cx);
-            [e.hole_dlg.is_some(), e.detail_dlg.is_some(), e.aligned_dlg.is_some(), e.datum_dlg.is_some(), e.break_dlg.is_some(), e.revision_dlg.is_some()].contains(&true)
+            let views = [e.detail_dlg.is_some(), e.aligned_dlg.is_some(), e.break_dlg.is_some(), e.section_dlg.is_some(), e.aux_dlg.is_some(), e.crop_dlg.is_some()];
+            let marks = [e.datum_dlg.is_some(), e.centermark_dlg.is_some(), e.callout_dlg.is_some(), e.gdt_dlg.is_some(), e.panel.is_some(), e.edge_condition_dlg.is_some(), e.weld_dlg.is_some()];
+            views.contains(&true) || marks.contains(&true) || [e.hole_dlg.is_some(), e.revision_dlg.is_some(), e.table_dlg.is_some()].contains(&true)
         });
         assert!(open, "{name}'s dialog is open");
         ruler.measure_hovered(cx, window, name, draw);
+        if name == "Weld symbol" {
+            cx.update(|cx| {
+                editor.update(cx, |e, cx| {
+                    let spec = &mut e.weld_dlg.as_mut().unwrap().spec;
+                    (spec.arrow.joint, spec.other.joint, spec.stagger) = (WeldJoint::Fillet, WeldJoint::Fillet, true);
+                    cx.notify();
+                })
+            });
+            draw(cx, window);
+            ruler.measure_hovered(cx, window, "Weld symbol, a joint on both sides", draw);
+        }
         cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
         draw(cx, window);
     }

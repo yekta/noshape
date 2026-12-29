@@ -1338,10 +1338,11 @@ fn end_cell(cell: Stateful<Div>, group: &'static str, wide: f32) -> Stateful<Div
 }
 
 /// What the pointer lights in an [`end_cell`]: 2 px inside a shape `side` high with corners of `radius`, never sharper than
-/// the smallest shape's.
+/// a shape of its size.
 fn end_shape(group: &'static str, side: f32, radius: f32, hover: Hsla) -> Div {
     let inset = t().space.xxs;
-    div().flex().items_center().justify_center().size(px(side - 2. * inset)).rounded(px((radius - inset).max(t().radius.small))).group_hover(group, move |d| d.bg(hover))
+    let least = if side > t().size.control_small { t().radius.small } else { t().size.xs.radius };
+    div().flex().items_center().justify_center().size(px(side - 2. * inset)).rounded(px((radius - inset).max(least))).group_hover(group, move |d| d.bg(hover))
 }
 
 /// A field that had no height of its own, on the scale in the new look.

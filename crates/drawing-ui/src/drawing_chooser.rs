@@ -1109,7 +1109,11 @@ impl DrawingEditor {
             .child(row("View orientation", "Front", false))
             .child(row("View scale", "", true))
             .child(row("View simplification", "Auto", false))
-            .child(h_flex().h(noshape_ui::md(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(noshape_ui::check_gap(6.)).text_size(noshape_ui::text_step(12.)).child(noshape_ui::check_frame(div().size(noshape_ui::glyph_step(12.)).border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(2.)), false)).child("Show sketch appearances"))
+            .child(if noshape_ui::switches() {
+                div().px(px(noshape_ui::side_room(6.))).child(crate::drawing_chrome::DrCheckbox::new("dr-insert-sketch-app").label("Show sketch appearances").disabled(true)).into_any_element()
+            } else {
+                h_flex().h(noshape_ui::md(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(noshape_ui::check_gap(6.)).text_size(noshape_ui::text_step(12.)).child(noshape_ui::check_frame(div().size(noshape_ui::glyph_step(12.)).border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(2.)), false)).child("Show sketch appearances").into_any_element()
+            })
             .into_any_element()
     }
 

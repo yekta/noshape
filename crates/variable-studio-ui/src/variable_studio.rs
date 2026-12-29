@@ -977,7 +977,7 @@ impl VariableStudioView {
         let probe = self.footer_bounds.clone();
         let help_probe = self.help_bounds.clone();
         h_flex()
-            .h(noshape_ui::lg(40.))
+            .h(noshape_ui::xl(40.))
             .flex_none()
             .justify_center()
             .bg(noshape_ui::role::surface_well())

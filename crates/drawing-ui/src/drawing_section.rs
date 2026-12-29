@@ -501,7 +501,7 @@ impl DrawingEditor {
                                         })),
                                 ),
                         )
-                        .when(d.depth.is_none(), |e| e.child(div().min_h(noshape_ui::item_height(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-only").label("Show cut geometry only").checked(d.cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .when(d.depth.is_none(), |e| e.child(div().map(|d| if noshape_ui::floating() { noshape_ui::switch_row(d, 26.) } else { d.min_h(noshape_ui::item_height(26.)) }).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-only").label("Show cut geometry only").checked(d.cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.section_dlg {
                                 d.cut_only = *v;
                             }

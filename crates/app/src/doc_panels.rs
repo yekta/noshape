@@ -189,7 +189,7 @@ impl Render for NotesPanel {
 }
 
 /// The Markdown subset the notes show: headings, bullet and numbered
-/// lists, paragraphs, **bold** and *italic*.
+/// lists, paragraphs, **bold**, *italic* and `code`.
 pub(crate) fn markdown(src: &str) -> Div {
     let pal = p();
     let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(noshape_ui::spaced(15.)).gap(noshape_ui::between(8.)).text_color(pal.text);
@@ -225,8 +225,13 @@ pub(crate) fn markdown(src: &str) -> Div {
     flush(out, &mut para)
 }
 
-/// `**bold**` and `*italic*` runs of one line.
+/// `**bold**`, `*italic*` and `` `code` `` runs of one line.
 fn inline(src: &str) -> StyledText {
+    let (text, runs) = runs(src);
+    StyledText::new(text).with_highlights(runs)
+}
+
+fn runs(src: &str) -> (String, Vec<(std::ops::Range<usize>, HighlightStyle)>) {
     let mut text = String::new();
     let mut runs: Vec<(std::ops::Range<usize>, HighlightStyle)> = Vec::new();
     let mut rest = src;
@@ -235,8 +240,10 @@ fn inline(src: &str) -> StyledText {
             ("**", HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })
         } else if rest.starts_with('*') {
             ("*", HighlightStyle { font_style: Some(FontStyle::Italic), ..Default::default() })
+        } else if rest.starts_with('`') {
+            ("`", HighlightStyle { font_weight: Some(noshape_ui::medium()), ..Default::default() })
         } else {
-            let next = rest.find('*').unwrap_or(rest.len());
+            let next = rest.find(['*', '`']).unwrap_or(rest.len());
             text.push_str(&rest[..next]);
             rest = &rest[next..];
             continue;
@@ -254,7 +261,7 @@ fn inline(src: &str) -> StyledText {
             }
         }
     }
-    StyledText::new(text).with_highlights(runs)
+    (text, runs)
 }
 
 pub use crate::part_studio::TabPerf;
@@ -592,5 +599,17 @@ impl Render for WhereUsedPanel {
             );
         }
         v_flex().size_full().bg(pal.panel).map(noshape_ui::side_body).child(panel_header("Where used").child(close)).child(body)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::runs;
+
+    #[test]
+    fn code_loses_its_quotes_and_keeps_its_stars() {
+        let (text, marked) = runs("type `#w * 2` in **Value**, a ` alone stays");
+        assert_eq!(text, "type #w * 2 in Value, a ` alone stays");
+        assert_eq!(marked.iter().map(|(at, _)| &text[at.clone()]).collect::<Vec<_>>(), ["#w * 2", "Value"]);
     }
 }

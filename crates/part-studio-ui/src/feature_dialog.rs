@@ -3453,7 +3453,7 @@ impl FeatureDialog {
                     rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth, false)));
                 }
                 (prev_query, prev_depth) = (is_query, depth);
-                rows.push((row, depth, matches!(s.kind, ParamKind::Bool { .. })));
+                rows.push((row, depth, matches!(s.kind, ParamKind::Bool { .. }) && !s.hints.has(Hints::BUTTON)));
                 if prefix.is_none() && s.id == "name"
                     && let Some(row) = self.render_update_references(window, cx)
                 {
@@ -4619,7 +4619,7 @@ impl FeatureDialog {
                             if k > 0 {
                                 field = field.child(div().h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::part_studio_field_rule())));
                             }
-                            field = field.child(div().h(noshape_ui::spaced(if k == 0 { 10. } else { 4. })));
+                            field = field.child(div().h(noshape_ui::line_room(if k == 0 { 10. } else { 4. })));
                         }
                         let row = h_flex()
                             .id(SharedString::from(format!("dq-{path}-{k}")))
@@ -4703,10 +4703,10 @@ impl FeatureDialog {
                         if open {
                             let inner = noshape_ui::on_tint(error && !active, || self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx));
                             // Clicks inside stay with the entry's own fields.
-                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).map(noshape_ui::item_settings).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
+                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(if collapse { noshape_ui::inset(4.) } else { noshape_ui::spaced(4.) }).map(noshape_ui::item_settings).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
                         }
                         if collapse {
-                            field = field.child(div().h(noshape_ui::spaced(2.)));
+                            field = field.child(div().h(noshape_ui::line_room(2.)));
                         }
                     }
                     let path_s = path.to_string();

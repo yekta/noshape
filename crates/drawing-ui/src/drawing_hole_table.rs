@@ -471,7 +471,7 @@ impl DrawingEditor {
             .left(px(0.))
             .pb(px(noshape_ui::side_room(8.)))
             .bg(pal.dialog_bg)
-            .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 252. } else { 200. }, 4.))
+            .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 268. } else { 200. }, 4.))
             .map(noshape_ui::drawing_card)
             .text_color(ink)
             .text_size(noshape_ui::text_step(12.))
