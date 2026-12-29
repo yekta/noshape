@@ -1,0 +1,1356 @@
+{
+ "name": "hm1228-asm-draglim-pin--t1",
+ "about": "Pin slot without limits, the pin pressed beside its axis: a slow half circle close round it and on to a point the pressed face cannot reach, then right and across the slot and back, 10 px at a time; the last two again in one jump",
+ "source": "live2 12-28 (ASM-DRAG-LIMITS), synthetic start",
+ "area": "assembly",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Pin slot mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "flipped"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "offset"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "",
+    "index": 0
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "o5"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     62,
+     2,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     8.92,
+     -1.85
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    16.57,
+    -4.78
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    22.45,
+    -8.61
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    26.14,
+    -13.07
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    27.4,
+    -17.86
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    26.14,
+    -22.64
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    22.45,
+    -27.1
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    16.57,
+    -30.93
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    8.92,
+    -33.87
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0.0,
+    -35.71
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -9.57,
+    -36.34
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -19.14,
+    -35.71
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "arc-half-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -7.66,
+    -14.29
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -11.48,
+    -21.43
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -15.31,
+    -28.57
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -19.14,
+    -35.71
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -12.6,
+    -41.37
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -6.07,
+    -47.03
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0.47,
+    -52.69
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    7.01,
+    -58.35
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    13.54,
+    -64.01
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    20.08,
+    -69.67
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    26.61,
+    -75.34
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    33.15,
+    -81.0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "arc-beyond-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    7.37,
+    -18.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    11.05,
+    -27.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    14.73,
+    -36.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    18.42,
+    -45.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    22.1,
+    -54.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    25.78,
+    -63.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    29.47,
+    -72.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    33.15,
+    -81.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    26.61,
+    -75.34
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    20.08,
+    -69.67
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    13.54,
+    -64.01
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    7.01,
+    -58.35
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0.47,
+    -52.69
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -6.07,
+    -47.03
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -12.6,
+    -41.37
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -19.14,
+    -35.71
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "arc-back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "arc"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "arc-undone"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     62,
+     2,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     9.47,
+     0.0
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    18.95,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    28.42,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    37.89,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    47.37,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    56.84,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    66.32,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    75.79,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    85.26,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    94.74,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    104.21,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    113.68,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    123.16,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    132.63,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    142.11,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    151.58,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    161.05,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    170.53,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    180.0,
+    0.0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "right-far-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    18.95,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    28.42,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    37.89,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    47.37,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    56.84,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    66.32,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    75.79,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    85.26,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    94.74,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    104.21,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    113.68,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    123.16,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    132.63,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    142.11,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    151.58,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    161.05,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    170.53,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    180.0,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    170.53,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    161.05,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    151.58,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    142.11,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    132.63,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    123.16,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    113.68,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    104.21,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    94.74,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    85.26,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    75.79,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    66.32,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    56.84,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    47.37,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    37.89,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    28.42,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    18.95,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    9.47,
+    0.0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "right-back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right-undone"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     62,
+     2,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -7.26,
+     6.29
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -14.52,
+    12.58
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -21.79,
+    18.87
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -29.05,
+    25.16
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -36.31,
+    31.45
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -43.57,
+    37.74
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -50.84,
+    44.02
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -58.1,
+    50.31
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -65.36,
+    56.6
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "across-far-held"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -14.52,
+    12.58
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -21.79,
+    18.87
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -29.05,
+    25.16
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -36.31,
+    31.45
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -43.57,
+    37.74
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -50.84,
+    44.02
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -58.1,
+    50.31
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -65.36,
+    56.6
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -58.1,
+    50.31
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -50.84,
+    44.02
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -43.57,
+    37.74
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -36.31,
+    31.45
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -29.05,
+    25.16
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -21.79,
+    18.87
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -14.52,
+    12.58
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    -7.26,
+    6.29
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "across-back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "across"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "across-undone"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     62,
+     2,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     180,
+     0
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "rightjump-far-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "rightjump"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "rightjump-undone"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     62,
+     2,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -65.359477124183,
+     56.603006535947706
+    ]
+   },
+   "hold": true,
+   "moves": 1,
+   "end_ms": 100
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "acrossjump-far-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "acrossjump"
+  }
+ ]
+}
