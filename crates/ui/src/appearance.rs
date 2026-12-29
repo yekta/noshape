@@ -104,12 +104,12 @@ pub fn appearance_chosen(width: Pixels, height: Pixels) -> Div {
         return frame.w(width).h(height).rounded(appearance_corner());
     }
     let step = &t().size.md;
-    frame.size(px(step.height)).rounded(px(step.radius))
+    frame.size(px(step.height)).rounded(px(step.radius)).border(px(t().size.border)).border_color(paint(t().border.control))
 }
 
-/// The corners of the colour that fills [`appearance_chosen`].
+/// The corners of the colour that fills [`appearance_chosen`], inside its outline.
 pub fn appearance_chosen_corner() -> Pixels {
-    if floating() { px(t().size.md.radius) } else { appearance_corner() }
+    if floating() { px(t().size.md.radius - t().size.border) } else { appearance_corner() }
 }
 
 /// The row of the chosen colour, a gap below the swatches.

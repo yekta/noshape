@@ -151,6 +151,19 @@ fn an_appearances_yellow_is_darker_in_dark() {
     });
 }
 
+/// A colour like the dialog's own ground would vanish without it.
+#[test]
+fn the_chosen_colour_has_an_outline_in_the_new_look() {
+    let chosen = || outline(&mut appearance_chosen(px(66.), px(22.)));
+    themes(|dark| assert_eq!(chosen(), None, "Classic, dark: {dark}"));
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(chosen(), Some(paint(t().border.control)), "{theme}");
+            assert_eq!(appearance_chosen_corner(), px(t().size.md.radius - t().size.border), "{theme}");
+        });
+    }
+}
+
 fn top(cx: &mut VisualTestContext, side: f32) -> Pixels {
     let row = cx.debug_bounds("it").unwrap().top();
     cx.filled_shapes().iter().find(|(b, _)| b.size == size(px(side), px(side))).expect("the box is drawn").0.top() - row
