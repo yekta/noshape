@@ -386,7 +386,8 @@ pub fn corner_tool(cell: Stateful<Div>) -> Stateful<Div> {
 
 /// A [`corner_tool`] or its [`corner_shade`] beside an open panel `panel` px wide, over which Classic draws it.
 pub fn beside_panel<E: Styled>(corner: E, panel: f32) -> E {
-    if floating() { corner.right(px(panel + t().shell.side)) } else { corner }
+    // The panel stands off the window's edge too.
+    if floating() && panel > 0. { corner.right(px(panel + 2. * t().shell.side)) } else { corner }
 }
 
 /// The shadow of the [`corner_tool`] of a view that clips it, for under that view: what falls below the view shows.
