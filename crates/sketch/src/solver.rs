@@ -1824,17 +1824,21 @@ impl Sketch {
                         || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
                 })
             };
-            let sources: Vec<EntityId> = self
-                .constraints()
-                .filter_map(|o| match o.kind {
-                    ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a) => {
-                        Some(if joined(source) { copy } else { source })
+            let mut kept: Vec<EntityId> = Vec::new();
+            for o in self.constraints() {
+                if let ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } = o.kind
+                    && ((master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a))
+                {
+                    for (source, copy) in [(source, copy), (master_source, master_copy)] {
+                        let (moves, stays) = if joined(source) { (copy, source) } else { (source, copy) };
+                        opts.light.push(moves);
+                        kept.push(stays);
                     }
-                    _ => None,
-                })
-                .collect();
-            if !sources.is_empty() {
-                opts.light = sources;
+                }
+            }
+            // (An arc and its copy have one centre: it stays.)
+            opts.still = kept.iter().filter_map(|id| self.entity(*id)).flat_map(|e| e.point_refs()).collect();
+            if !opts.light.is_empty() {
                 return opts;
             }
         }

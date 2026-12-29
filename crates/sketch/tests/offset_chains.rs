@@ -581,3 +581,27 @@ fn drawn_at_random_every_copy_keeps_its_distance() {
     }
     assert!(bad.is_empty() && refused.is_empty(), "{} wrong\n{}\nrefused: {refused:#?}", bad.len(), bad.join("\n"));
 }
+
+/// Only the copy moves when the distance of a line and an arc's copy is set, whatever their corner's angle.
+#[test]
+fn a_corner_at_an_arc_stays_when_its_copy_moves() {
+    for degrees in [30.0f64, 60.0, 90.0, 120.0, 150.0] {
+        for side in [-1.0, 1.0] {
+            let mut sk = Sketch::new();
+            let on = |a: f64| DVec2::from_angle(a.to_radians()) * 20.0 * MM;
+            let c = on(degrees + 90.0);
+            let line = sk.add_line(DVec2::new(-40.0 * MM, 0.0), DVec2::ZERO);
+            let arc = sk.add_arc(c, DVec2::ZERO, c + on(degrees + 100.0));
+            let (a, b) = (sk.endpoints(line).unwrap().1, sk.endpoints(arc).unwrap().0);
+            sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+            let before: Vec<_> = [line, arc].map(|id| (id, sk.curve(id).unwrap())).to_vec();
+            let made = sk.offset(&[line, arc], side * 2.0 * MM).unwrap();
+            let dim = distance_of(&sk, &made);
+            for d in [3.0, 1.0, 2.0] {
+                assert!(retype(&mut sk, dim, d), "{degrees} {side} {d}");
+                let by = moved(&sk, &before);
+                assert!(by < 1e-6 * MM, "{degrees} {side} {d}: moved {by}");
+            }
+        }
+    }
+}
