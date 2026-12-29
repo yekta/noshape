@@ -81,6 +81,7 @@ use noshape_model::params::{Hints, ParamKind, ParamValue, ParamValues, QueryFilt
 use noshape_model::partstudio::{Feature, PartStudio};
 use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
 use noshape_model::regen::{RegenOptions, Regenerator};
+use noshape_model::sketch_feature::SketchData;
 use noshape_render::StandardView;
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -320,6 +321,20 @@ impl DraftHistory {
         if self.undo.is_empty() {
             self.opened = f.clone();
             self.last = f.clone();
+        }
+    }
+
+    /// The draft's sketch went from `was` to `now` by no step of the user's: `take` (what changed it) on the recorded
+    /// states too, so the next step holds only what the user did.
+    pub fn take_solve(&mut self, was: &Arc<SketchData>, now: &Arc<SketchData>, take: impl Fn(&mut SketchData) -> bool) {
+        let opened = self.undo.is_empty().then_some(&mut self.opened);
+        for f in opened.into_iter().chain([&mut self.last]) {
+            let Some(ParamValue::Sketch(d)) = f.params.0.get_mut("sketch") else { continue };
+            if Arc::ptr_eq(d, was) || **d == **was {
+                *d = now.clone();
+            } else {
+                take(Arc::make_mut(d));
+            }
         }
     }
 

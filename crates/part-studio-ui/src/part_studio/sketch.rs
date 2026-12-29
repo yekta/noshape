@@ -975,7 +975,9 @@ impl PartStudioView {
     /// its stored place after an upstream change: its line lit with the pointer 30 px beside it, a click on it took the
     /// region), once, before any edit; and on every regeneration its dimensions' values, their expressions evaluated
     /// (user 12-17 strong-hook: #inner_width 50 -> 48 mm, the draft kept 50, and its first edit solved the slot's wall
-    /// back 2 mm from the one shown: the "50" drawn off it, its corner dark under the pointer).
+    /// back 2 mm from the one shown: the "50" drawn off it, its corner dark under the pointer). A run of the draft as it
+    /// is now gives it its places too: a variable changed with the sketch open moved the curves shown, while the pointer,
+    /// the dimensions and the icons stayed with the old ones (user 12-29, a clip's flap).
     /// `input` is the studio the regeneration ran on (none: the one the draft was opened from, before any edit).
     pub(super) fn take_solved_draft(&mut self, input: Option<&noshape_model::partstudio::PartStudio>, cx: &mut Context<Self>) {
         let Some(ed) = self.sketch.as_mut() else { return };
@@ -999,24 +1001,30 @@ impl PartStudioView {
         let stale = |sk: &noshape_sketch::Sketch| {
             sk.constraints().any(|c| c.driving && solved.sketch.constraint(c.id).is_some_and(|s| std::mem::discriminant(&s.kind) == std::mem::discriminant(&c.kind) && s.kind.value() != c.kind.value()))
         };
-        if !first && !self.sketch_data(cx).is_some_and(|d| stale(&d.sketch)) {
+        let dragging = self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());
+        let of_draft = !dragging && matches!((&input, &draft), (Some(i), Some(d)) if std::sync::Arc::ptr_eq(i, d) || i.sketch.same_content(&d.sketch));
+        let behind = draft.as_ref().is_some_and(|d| stale(&d.sketch) || (of_draft && d.sketch.stands_off(&solved.sketch)));
+        if !first && !behind {
             return;
         }
         let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return };
-        // (The draft's starting state, as the handle arms: not an undo step.)
-        let changed = dialog.update(cx, |d, _| {
-            d.sketch_data_mut().is_some_and(|data| {
-                carrying_labels(data, |data| {
-                    let values = data.sketch.adopt_values_where(&solved.sketch, same);
-                    (first && data.sketch.adopt_geometry(&solved.sketch)) || values
-                })
+        let take = |data: &mut SketchData| {
+            carrying_labels(data, |data| {
+                let values = data.sketch.adopt_values_where(&solved.sketch, same);
+                let changed = ((first || of_draft) && data.sketch.adopt_geometry(&solved.sketch)) || values;
+                if changed && of_draft {
+                    data.sketch.update_driven_dimensions();
+                }
+                changed
             })
-        });
-        if changed {
-            let f = dialog.read(cx).feature.clone();
-            if let Some(e) = &mut self.edit {
-                e.history.rebase(&f);
-            }
+        };
+        // (The draft's starting state, as the handle arms: not an undo step.)
+        if !dialog.update(cx, |d, _| d.sketch_data_mut().is_some_and(&take)) {
+            return;
+        }
+        let (Some(was), Some(now)) = (&draft, self.sketch_data(cx)) else { return };
+        if let Some(e) = &mut self.edit {
+            e.history.take_solve(was, &now, take);
         }
     }
 
@@ -4763,7 +4771,7 @@ impl PartStudioView {
         dialog.update(cx, |d, cx| d.open_external_create_variable(field, window, cx));
     }
 
-    fn open_dim_edit(&mut self, cid: noshape_sketch::ConstraintId, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_dim_edit(&mut self, cid: noshape_sketch::ConstraintId, window: &mut Window, cx: &mut Context<Self>) {
         let units = self.doc.read(cx).session.doc.settings.units;
         let text = self
             .edit

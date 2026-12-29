@@ -116,6 +116,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   and mate connectors, in assemblies and Part Studios. Nothing in a saved document moves. Measure and the other picks have no first-move rule. Coded on
   psui-entry: moves count when they are made.
 
+## skasm 12-29: a sketch left at its old place when a variable changes with it open
+
+- [x] (lands with this fix, 12-29) P0 **SKETCH-OPEN-VARIABLE-LEFT-BEHIND (skasm)** (side: ours; the user 12-29, a clip whose flap turns by variables) A variable changed with the sketch open moved the curves shown; the draft kept their old places. An angle was drawn round the old centre, and the curves lit and were taken only where they had been. Closing and opening the sketch put it right. The same for a Variable Studio, a configuration input, Undo of a variable and an edge used from an earlier feature. Now the open sketch takes the solved places when they changed; a drag under way, unsaved curves, the selection, an open size field, Undo and Redo stay. Each dimension keeps its own place in what it measures, as live does (live2 hm1229-dim-behindmain t1; four more takes to come). Tests: hover_matrix_tests, `a_variable_changed_with_the_sketch_open_*`, `a_value_changed_from_elsewhere_takes_the_open_sketch_along`, `an_edge_used_in_the_open_sketch_moves_with_its_source`.
+- [ ] P2 **SKETCH-ARCS-AT-A-CUSP-REACH (skasm)** (side: open; live not measured) Two arcs that meet and leave in the same direction (the clip's large and small one) nearly cover each other by their common end: which one lights and is taken there.
+- [ ] P3 **SKETCH-ANGLE-UNDER-60-EXTENSION (skasm)** (side: open; read from the code, live not looked at) An angle of 60 degrees or less whose arc runs past its lines: both extension lines are measured from the first line, as `dim_segments` takes a line for a ray within 60 degrees.
+
 ## skasm 12-29: Offset of lines and arcs, edited: three of live2's takes still differ with core's fix; owner core
 
 Played with main's Offset (9f0eadd47c); live's two takes agree in each. All synthetic, in mm.

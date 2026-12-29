@@ -509,6 +509,24 @@ impl Sketch {
         changed
     }
 
+    /// Whether this has `other`'s entities and constraints, each as it is there.
+    pub fn same_content(&self, other: &Sketch) -> bool {
+        self.entities().eq(other.entities()) && self.constraints().eq(other.constraints())
+    }
+
+    /// Whether an entity shared with `other` stands more than a nanometre from its place there.
+    pub fn stands_off(&self, other: &Sketch) -> bool {
+        const FAR: f64 = 1e-9;
+        self.entities().any(|e| match (&e.geometry, other.entity(e.id).map(|o| &o.geometry)) {
+            (Geometry::Point { pos: a }, Some(Geometry::Point { pos: b })) => a.distance(*b) > FAR,
+            (Geometry::Circle { radius: a, .. }, Some(Geometry::Circle { radius: b, .. })) => (a - b).abs() > FAR,
+            (Geometry::Ellipse { major: a, minor: m, .. }, Some(Geometry::Ellipse { major: b, minor: n, .. }))
+            | (Geometry::EllipticalArc { major: a, minor: m, .. }, Some(Geometry::EllipticalArc { major: b, minor: n, .. })) => a.distance(*b) > FAR || (m - n).abs() > FAR,
+            (Geometry::Conic { rho: a, .. }, Some(Geometry::Conic { rho: b, .. })) => (a - b).abs() > FAR,
+            _ => false,
+        })
+    }
+
     /// The regeneration's solve as it shows it: its geometry, its dimensions' values and the driven dimensions measured
     /// on it; whether anything changed.
     pub fn adopt_solved(&mut self, solved: &Sketch) -> bool {

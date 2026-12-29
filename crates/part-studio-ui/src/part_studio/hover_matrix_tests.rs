@@ -5,6 +5,8 @@
 use super::feel::{Pointer, gpu_pointer};
 use super::*;
 use glam::DVec3;
+use noshape_model::ParamValue;
+use noshape_model::sketch_feature::SketchData;
 
 /// Live's camera for the matrix: orthographic, looking along (-0.433, 0.75, -0.5), 0.2845 mm per px.
 fn live_camera(height_px: f64) -> noshape_render::Camera {
@@ -5651,4 +5653,518 @@ fn matrix_window_flat(cx: &mut TestAppContext, window: AnyWindowHandle, view: En
     let pointer = Pointer::new(cx, window, &view);
     pointer.frames(cx, &view);
     Matrix { window, view, pointer }
+}
+
+/// The user's clip (12-29): a large arc about the Origin, a small one standing on its end, its centre on a spoke turned
+/// by `#angle`, and a flap line from that centre to its end at `#flap_angle`; a placed dimension of every kind on them.
+struct Clip {
+    origin: noshape_sketch::EntityId,
+    centre: noshape_sketch::EntityId,
+    foot: noshape_sketch::EntityId,
+    end: noshape_sketch::EntityId,
+    tip: noshape_sketch::EntityId,
+    spoke: noshape_sketch::EntityId,
+    large: noshape_sketch::EntityId,
+    small: noshape_sketch::EntityId,
+    flap: noshape_sketch::EntityId,
+    tick: noshape_sketch::EntityId,
+    flap_angle: noshape_sketch::ConstraintId,
+    tick_length: noshape_sketch::ConstraintId,
+    outer: noshape_sketch::ConstraintId,
+    sweep: noshape_sketch::ConstraintId,
+    across: noshape_sketch::ConstraintId,
+    up: noshape_sketch::ConstraintId,
+    apart: noshape_sketch::ConstraintId,
+}
+
+impl Clip {
+    fn build() -> (Self, SketchData) {
+        use noshape_sketch::{ConstraintKind as K, DistanceMode};
+        let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+        let turn = |deg: f64, r: f64| DVec2::from_angle(deg.to_radians()) * r * 1e-3;
+        let mut data = SketchData::default();
+        let sk = &mut data.sketch;
+        let c = turn(150.0, 27.5);
+        let points = [DVec2::ZERO, mm(20.0, 0.0), mm(17.5, 0.0), c, turn(150.0, 17.5), c + turn(15.0, 10.0), c + mm(0.0, 5.0)].map(|p| sk.add_point(p));
+        let [origin, far, start, centre, foot, end, tip] = points;
+        let base = sk.add_line_between(far, origin).unwrap();
+        let spoke = sk.add_line_between(centre, origin).unwrap();
+        let large = sk.add_arc_between(origin, start, foot).unwrap();
+        let small = sk.add_arc_between(centre, foot, end).unwrap();
+        let flap = sk.add_line_between(centre, end).unwrap();
+        let tick = sk.add_line_between(centre, tip).unwrap();
+        for k in [
+            K::Fix { entity: origin },
+            K::Horizontal { a: base, b: None },
+            K::Length { curve: base, value: 0.020 },
+            K::Coincident { a: start, b: base },
+            K::Coincident { a: foot, b: spoke },
+            K::Vertical { a: tick, b: None },
+        ] {
+            sk.add_constraint(k).unwrap();
+        }
+        let named = [
+            (K::Angle { a: base, b: spoke, value: 150f64.to_radians() }, "#angle"),
+            (K::Length { curve: spoke, value: 0.0275 }, "#outer_diameter / 2 + 10 mm"),
+            (K::Diameter { curve: large, value: 0.035 }, "#outer_diameter"),
+            (K::Angle { a: spoke, b: flap, value: 45f64.to_radians() }, "#flap_angle"),
+        ]
+        .map(|(k, text)| (sk.add_constraint(k).unwrap(), text));
+        let tick_length = sk.add_constraint(K::Length { curve: tick, value: 0.005 }).unwrap();
+        let [sweep, across, up, apart] = [
+            K::ArcAngle { arc: small, value: 45f64.to_radians() },
+            K::HorizontalDistance { a: origin, b: end, value: 0.0142 },
+            K::VerticalDistance { a: origin, b: centre, value: 0.01375 },
+            K::Distance { a: origin, b: tip, value: 0.03, mode: DistanceMode::Center },
+        ]
+        .map(|k| sk.add_reference(k).unwrap());
+        assert!(sk.solve().is_solved());
+        let [(turned, _), (reach, _), (outer, _), (flap_angle, _)] = named;
+        for (id, text) in named {
+            data.dimension_exprs.insert(id.0, noshape_units::ExprValue::new(text));
+        }
+        let at = [
+            (turned, turn(75.0, 8.0)),
+            (reach, turn(150.0, 12.0) + turn(240.0, 5.0)),
+            (flap_angle, c + turn(-7.0, 14.0)),
+            (tick_length, c + mm(-6.0, 2.0)),
+            (outer, turn(60.0, 24.0)),
+            (sweep, c + turn(5.0, 18.0)),
+            (across, mm(-5.0, -12.0)),
+            (up, mm(-34.0, 6.0)),
+            (apart, mm(-16.0, 2.0)),
+        ];
+        data.dimension_labels = at.into_iter().map(|(id, p)| (id.0, p.to_array())).collect();
+        (Self { origin, centre, foot, end, tip, spoke, large, small, flap, tick, flap_angle, tick_length, outer, sweep, across, up, apart }, data)
+    }
+
+    /// Each label by its own two numbers in its dimension, which live keeps (live2 hm1222-dimfollow, -dimfollow3).
+    fn own(&self, d: &SketchData) -> Vec<(&'static str, [f64; 2])> {
+        let p = |e| d.sketch.point(e).unwrap();
+        let l = |c: noshape_sketch::ConstraintId| DVec2::from_array(d.dimension_labels[&c.0]);
+        let (o, c, end, tip) = (p(self.origin), p(self.centre), p(self.end), p(self.tip));
+        let round = |at: DVec2, ray: DVec2, l: DVec2| [ray.angle_to(l - at), l.distance(at)];
+        let along = |a: DVec2, b: DVec2, l: DVec2| [(l - a).dot(b - a) / (b - a).length_squared(), (b - a).normalize().perp_dot(l - a)];
+        let flap = round(c, o - c, l(self.flap_angle));
+        let outer = round(o, DVec2::X, l(self.outer));
+        vec![
+            ("angle", [flap[0], flap[1] - (o.distance(c) + end.distance(c)) / 4.0]),
+            ("length", along(c, tip, l(self.tick_length))),
+            ("diameter", [outer[0], outer[1] / o.distance(p(self.foot))]),
+            ("arc angle", round(c, p(self.foot) - c, l(self.sweep))),
+            ("horizontal distance", [(l(self.across).x - o.x) / (end.x - o.x), l(self.across).y - o.y]),
+            ("vertical distance", [(l(self.up).y - o.y) / (c.y - o.y), l(self.up).x - o.x]),
+            ("distance", along(o, tip, l(self.apart))),
+        ]
+    }
+
+    /// Where the pointer goes for each curve (mm), off its ends and its middle.
+    fn curves(&self, sk: &noshape_sketch::Sketch) -> Vec<(&'static str, noshape_sketch::EntityId, [f64; 3])> {
+        let on = |e| {
+            let c = sk.curve(e).unwrap();
+            let (t0, t1) = c.domain();
+            let p = c.point(t0 + (t1 - t0) * 0.63) * 1e3;
+            [p.x, p.y, 0.0]
+        };
+        [("small arc", self.small), ("large arc", self.large), ("flap line", self.flap), ("spoke", self.spoke), ("tick", self.tick)].into_iter().map(|(n, e)| (n, e, on(e))).collect()
+    }
+}
+
+/// The clip's Part Studio seen from above; its Sketch 1 not open.
+fn clip_studio(cx: &mut TestAppContext, name: &str) -> (Matrix, Clip, noshape_model::FeatureId) {
+    let (clip, data) = Clip::build();
+    let (m, id) = studio_of_clip(cx, name, data);
+    (m, clip, id)
+}
+
+fn studio_of_clip(cx: &mut TestAppContext, name: &str, data: SketchData) -> (Matrix, noshape_model::FeatureId) {
+    let angle = |name: &str, value: &str| serde_json::json!({ "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "ANGLE", "name": name, "angleValue": value } });
+    let start = serde_json::json!({ "units": "mm", "features": [
+        angle("angle", "150 deg"),
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "outer_diameter", "lengthValue": "35 mm" } },
+        angle("flap_angle", "45 deg"),
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[4, 40], [4, -10]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, name, Some(start));
+    let id = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id;
+            v.edit_config("Sketch 1", cx, |ps| {
+                let f = ps.features.iter_mut().find(|f| f.id == id).unwrap();
+                f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+            });
+            id
+        })
+    });
+    let m = matrix_window_flat(cx, window, view);
+    // The whole clip clear of the sketch's dialog, at every size the tests give it.
+    m.view.update(cx, |v, cx| {
+        v.viewport.update(cx, |vp, cx| {
+            vp.camera.target = DVec3::new(-0.015, 0.012, 0.0);
+            vp.request_frame(cx);
+        })
+    });
+    m.pointer.frames(cx, &m.view);
+    (m, id)
+}
+
+fn open_clip(cx: &mut TestAppContext, m: &Matrix, id: noshape_model::FeatureId) {
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.draft_solved));
+    cx.update_window(m.window, |_, w, _| w.activate_window()).unwrap();
+    m.pointer.frames(cx, &m.view);
+}
+
+/// `#name`'s value committed in the Variable table.
+fn set_in_variable_table(cx: &mut TestAppContext, m: &Matrix, name: &str, value: &str) {
+    cx.update(|cx| {
+        m.view.update(cx, |v, cx| {
+            let units = v.doc.read(cx).session.doc.settings.units;
+            let config = v.config_values.clone();
+            let id = v.studio(cx).unwrap().features.iter().find(|f| f.params.text("name") == name).unwrap().id;
+            v.edit_config("Edit variable", cx, |ps| noshape_model::variable_table::set_value_in(ps, id, value, &units, &config));
+        })
+    });
+    draw(cx, m.window);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    m.pointer.frames(cx, &m.view);
+}
+
+fn line_ends(sk: &noshape_sketch::Sketch, line: noshape_sketch::EntityId) -> [DVec2; 2] {
+    let c = sk.curve(line).unwrap();
+    let (a, b) = c.domain();
+    [c.point(a), c.point(b)]
+}
+
+fn clip_draft(cx: &mut TestAppContext, m: &Matrix) -> std::sync::Arc<SketchData> {
+    cx.update(|cx| m.view.read(cx).sketch_data(cx).unwrap())
+}
+
+/// The regeneration's Sketch 1, every point of the draft on its own.
+#[track_caller]
+fn draft_as_drawn(cx: &mut TestAppContext, m: &Matrix, when: &str) -> noshape_sketch::Sketch {
+    let data = clip_draft(cx, m);
+    let shown = cx.update(|cx| {
+        let v = m.view.read(cx);
+        let id = v.sketch.as_ref().unwrap().feature;
+        v.context.as_ref().unwrap().sketches.iter().find(|s| s.feature == id).unwrap().sketch.clone()
+    });
+    for e in data.sketch.entities() {
+        let (Some(d), Some(s)) = (data.sketch.point(e.id), shown.point(e.id)) else { continue };
+        assert!(d.distance(s) < 1e-8, "{when}: the draft's point {d:?} where it is drawn, {s:?}");
+    }
+    shown
+}
+
+/// The open sketch is one with what is drawn: the draft stands where the regeneration put it, each dimension keeps its
+/// own numbers, the flap's angle is drawn round the small arc's centre, every curve lights and is picked where it is
+/// drawn, and the small arc's old place (`gone`) gives nothing.
+#[track_caller]
+fn clip_is_whole(cx: &mut TestAppContext, m: &Matrix, clip: &Clip, own: &[(&'static str, [f64; 2])], gone: Option<[f64; 3]>, when: &str) {
+    let data = clip_draft(cx, m);
+    let shown = draft_as_drawn(cx, m, when);
+    for ((name, now), (_, was)) in clip.own(&data).iter().zip(own) {
+        assert!(now.iter().zip(was).all(|(a, b)| (a - b).abs() < 1e-7), "{when}: the {name}'s label keeps {was:?} in its dimension: {now:?}");
+    }
+    let c = shown.point(clip.centre).unwrap();
+    let far = cx.update(|cx| {
+        let v = m.view.read(cx);
+        let drawn = v.sketch.as_ref().unwrap().dimension_graphics(&data, &Default::default());
+        let angle = drawn.into_iter().find(|g| g.constraint == clip.flap_angle).unwrap();
+        angle.segments.into_iter().flatten().map(|p| p.distance(c)).fold(0.0, f64::max)
+    });
+    assert!(far < 0.030, "{when}: the flap's angle is drawn round the small arc's centre, not {} mm off", far * 1e3);
+    let hover = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover));
+    for (name, e, at) in clip.curves(&shown) {
+        m.reset(cx);
+        let p = m.exact(cx, at);
+        m.pointer.move_to(cx, &m.view, p);
+        let on = cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint));
+        assert_eq!(hover(cx), Some(e), "{when}: the {name} lights where it is drawn (dimension under the pointer: {on:?})");
+        m.pointer.click(cx, &m.view, p);
+        let picked = cx.update(|cx| m.view.read(cx).sketch.as_ref().unwrap().selection.to_vec());
+        assert_eq!(picked, [e], "{when}: a click on the {name} takes it");
+    }
+    m.reset(cx);
+    if let Some(at) = gone {
+        let p = m.exact(cx, at);
+        m.pointer.move_to(cx, &m.view, p);
+        assert_eq!(hover(cx), None, "{when}: nothing lights at the small arc's old place");
+        m.reset(cx);
+    }
+}
+
+/// User P0 12-29: variables changed from the Variable table with the sketch open. The curves moved, the angle's drawing
+/// stayed at the small arc's old place, and the arc didn't light under the pointer.
+#[gpui_kit::test]
+fn a_variable_changed_with_the_sketch_open_takes_its_dimensions_and_the_pointer_along(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (m, clip, id) = clip_studio(cx, "clip-var-open");
+    open_clip(cx, &m, id);
+    let start = clip_draft(cx, &m);
+    let (own, old) = (clip.own(&start), clip.curves(&start.sketch)[0].2);
+    clip_is_whole(cx, &m, &clip, &own, None, "opened");
+    set_in_variable_table(cx, &m, "angle", "90 deg");
+    clip_is_whole(cx, &m, &clip, &own, Some(old), "#angle 150 -> 90 deg");
+    let old = clip.curves(&clip_draft(cx, &m).sketch)[0].2;
+    set_in_variable_table(cx, &m, "outer_diameter", "60 mm");
+    clip_is_whole(cx, &m, &clip, &own, Some(old), "#outer_diameter 35 -> 60 mm");
+    // The variable's own Undo, the sketch still open.
+    keys(cx, m.window, &["secondary-z"]);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    if cx.update(|cx| m.view.read(cx).sketch.is_some()) {
+        clip_is_whole(cx, &m, &clip, &own, None, "after Undo");
+    }
+}
+
+/// The same with the sketch closed, then opened.
+#[gpui_kit::test]
+fn a_variable_changed_with_the_sketch_closed_takes_its_dimensions_and_the_pointer_along(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (m, clip, id) = clip_studio(cx, "clip-var-closed");
+    let (_, built) = Clip::build();
+    let (own, old) = (clip.own(&built), clip.curves(&built.sketch)[0].2);
+    set_in_variable_table(cx, &m, "angle", "90 deg");
+    set_in_variable_table(cx, &m, "outer_diameter", "60 mm");
+    open_clip(cx, &m, id);
+    clip_is_whole(cx, &m, &clip, &own, Some(old), "changed, then opened");
+}
+
+/// A size typed in the sketch, and its Undo.
+#[gpui_kit::test]
+fn a_typed_size_takes_the_other_dimensions_along(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (m, clip, id) = clip_studio(cx, "clip-typed");
+    open_clip(cx, &m, id);
+    let start = clip_draft(cx, &m);
+    let (own, old) = (clip.own(&start), clip.curves(&start.sketch)[0].2);
+    let turn = noshape_sketch::ConstraintId(*start.dimension_exprs.iter().find(|(_, e)| e.text == "#angle").unwrap().0);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.commit_dimension(turn, "95 deg", w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    clip_is_whole(cx, &m, &clip, &own, Some(old), "typed 95 deg");
+    let old = clip.curves(&clip_draft(cx, &m).sketch)[0].2;
+    keys(cx, m.window, &["secondary-z"]);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    clip_is_whole(cx, &m, &clip, &own, Some(old), "undone to 150 deg");
+}
+
+/// What is unsaved in the open sketch stays when a variable changes: a line drawn, one half drawn, the selection, an open
+/// size field, and the sketch's own Undo and Redo, which take back only the line.
+#[gpui_kit::test]
+fn a_variable_changed_with_the_sketch_open_keeps_what_is_unsaved(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (m, clip, id) = clip_studio(cx, "clip-unsaved");
+    open_clip(cx, &m, id);
+    let own = clip.own(&clip_draft(cx, &m));
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).draft_history_state());
+    let click = |cx: &mut TestAppContext, at: [f64; 3]| {
+        let p = m.exact(cx, at);
+        m.pointer.move_to(cx, &m.view, p);
+        m.pointer.click(cx, &m.view, p);
+        wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    };
+    // The line of the user's own: its ends in mm, or none.
+    let known: Vec<_> = clip_draft(cx, &m).sketch.entities().map(|e| e.id).collect();
+    let line = |cx: &mut TestAppContext| {
+        let d = clip_draft(cx, &m);
+        let new = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line && !known.contains(&e.id))?;
+        Some(line_ends(&d.sketch, new.id).map(|p| p * 1e3))
+    };
+    let (from, to) = ([26.0, -14.0, 0.0], [37.0, -21.0, 0.0]);
+    let there = |l: Option<[DVec2; 2]>| l.is_some_and(|[a, b]| a.distance(DVec2::new(from[0], from[1])) < 0.12 && b.distance(DVec2::new(to[0], to[1])) < 0.12);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    click(cx, from);
+    set_in_variable_table(cx, &m, "angle", "120 deg");
+    draft_as_drawn(cx, &m, "a line half drawn");
+    click(cx, to);
+    keys(cx, m.window, &["escape", "escape"]);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    let drawn = line(cx);
+    assert!(there(drawn), "the half drawn line goes on from its first click: {drawn:?}");
+    assert_eq!(steps(cx), (true, false), "the line is a step");
+
+    let small = clip.curves(&clip_draft(cx, &m).sketch)[0].2;
+    click(cx, small);
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).sketch.as_ref().unwrap().selection.to_vec());
+    assert_eq!(selected(cx), [clip.small]);
+    set_in_variable_table(cx, &m, "angle", "90 deg");
+    draft_as_drawn(cx, &m, "a line unsaved");
+    assert_eq!((selected(cx), there(line(cx)), steps(cx)), (vec![clip.small], true, (true, false)), "the selected arc, the line and its step stay");
+
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.open_dim_edit(clip.tick_length, w, cx))).unwrap();
+    draw(cx, m.window);
+    let field = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).dim_input.as_ref().map(|(_, st, _)| st.read(cx).value().to_string()));
+    let text = field(cx);
+    assert!(text.is_some(), "the size field is open");
+    set_in_variable_table(cx, &m, "outer_diameter", "60 mm");
+    assert_eq!(field(cx), text, "the size field stays open");
+    keys(cx, m.window, &["escape"]);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+
+    let undo = |cx: &mut TestAppContext, redo: bool| {
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.draft_undo(redo, w, cx))).unwrap();
+        wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+        m.pointer.frames(cx, &m.view);
+    };
+    assert_eq!(steps(cx), (true, false), "still the line's one step");
+    undo(cx, false);
+    assert_eq!((line(cx), steps(cx)), (None, (false, true)), "Undo takes the line back and nothing else");
+    draft_as_drawn(cx, &m, "undone");
+    set_in_variable_table(cx, &m, "angle", "110 deg");
+    assert_eq!(steps(cx), (false, true), "a variable changed leaves Redo");
+    undo(cx, true);
+    assert!(there(line(cx)), "Redo: the line back at its place");
+    clip_is_whole(cx, &m, &clip, &own, None, "redone");
+}
+
+/// A value the sketch can't be solved with: the curves, the clicks and the dimensions all stay with the shape shown, and
+/// come right with the next value.
+#[gpui_kit::test]
+fn a_variable_the_open_sketch_cant_be_solved_with_leaves_it_whole(cx: &mut TestAppContext) {
+    use noshape_sketch::ConstraintKind as K;
+    RENDERING.set(true);
+    let (clip, mut data) = Clip::build();
+    let sk = &mut data.sketch;
+    // A triangle of sides 20, 25 and #outer_diameter: none at 60 mm.
+    let [a, b, c] = [[0.05, 0.0], [0.085, 0.0], [0.0643, 0.0140]].map(|p| sk.add_point(DVec2::from_array(p)));
+    let sides = [(a, b), (a, c), (c, b)].map(|(p, q)| sk.add_line_between(p, q).unwrap());
+    sk.add_constraint(K::Fix { entity: a }).unwrap();
+    sk.add_constraint(K::Horizontal { a: sides[0], b: None }).unwrap();
+    let base = sk.add_constraint(K::Length { curve: sides[0], value: 0.035 }).unwrap();
+    sk.add_constraint(K::Length { curve: sides[1], value: 0.020 }).unwrap();
+    sk.add_constraint(K::Length { curve: sides[2], value: 0.025 }).unwrap();
+    assert!(sk.solve().is_solved());
+    data.dimension_exprs.insert(base.0, noshape_units::ExprValue::new("#outer_diameter"));
+    let (m, id) = studio_of_clip(cx, "clip-unsolvable", data);
+    open_clip(cx, &m, id);
+    let own = clip.own(&clip_draft(cx, &m));
+    let failed = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).display.feature_state(id).is_some_and(|s| s.status == noshape_model::display::FeatureStatus::Error));
+    assert!(!failed(cx));
+    set_in_variable_table(cx, &m, "outer_diameter", "60 mm");
+    assert!(failed(cx), "no such triangle");
+    clip_is_whole(cx, &m, &clip, &own, None, "unsolvable");
+    set_in_variable_table(cx, &m, "outer_diameter", "40 mm");
+    assert!(!failed(cx));
+    clip_is_whole(cx, &m, &clip, &own, None, "solvable again");
+}
+
+/// The same change from a Variable Studio, from a configuration, and by the document's Undo and Redo.
+#[gpui_kit::test]
+fn a_value_changed_from_elsewhere_takes_the_open_sketch_along(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (m, clip, id) = clip_studio(cx, "clip-elsewhere");
+    let model = cx.update(|cx| m.view.read(cx).doc.clone());
+    let mut studio = None;
+    cx.update(|cx| {
+        model.update(cx, |d, cx| {
+            d.edit_document_not_undoable("Insert tab", cx, |doc| {
+                let turn = noshape_model::variables::VariableDef {
+                    name: "turn".into(),
+                    expr: noshape_units::ExprValue::new("150 deg"),
+                    kind: Some(noshape_model::variables::VarKind::Angle),
+                    description: String::new(),
+                    description_expr: false,
+                    import: None,
+                    other_values: Default::default(),
+                };
+                let vs = noshape_model::variables::VariableStudio { variables: vec![turn], insert_into_all: true, ..Default::default() };
+                studio = Some(doc.add_tab("Variable Studio 1", noshape_model::document::TabContent::VariableStudio(vs)));
+            })
+        })
+    });
+    let studio = studio.unwrap();
+    set_in_variable_table(cx, &m, "angle", "#turn");
+    let (input, second) = cx.update(|cx| {
+        m.view.update(cx, |v, cx| {
+            let var = v.studio(cx).unwrap().features.iter().find(|f| f.params.text("name") == "outer_diameter").unwrap().id;
+            let (mut input, mut second) = (String::new(), None);
+            v.edit_config("Configure", cx, |ps| {
+                input = noshape_ops::config::add_input(ps, "List");
+                second = noshape_ops::config::add_option(ps, &input, "B".into());
+                noshape_ops::config::configure_parameter(ps, var, "lengthValue", &input);
+                noshape_ops::config::set_configured_text(ps, 0, second.as_ref().unwrap(), "50 mm".into());
+            });
+            (input, second.unwrap())
+        })
+    });
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    open_clip(cx, &m, id);
+    let own = clip.own(&clip_draft(cx, &m));
+    let settled = |cx: &mut TestAppContext| {
+        draw(cx, m.window);
+        wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+        m.pointer.frames(cx, &m.view);
+    };
+    let centre = |cx: &mut TestAppContext| {
+        let c = clip_draft(cx, &m).sketch.point(clip.centre).unwrap();
+        [c.y.atan2(c.x).to_degrees(), c.length() * 1e3].map(|x| (x * 1e6).round() / 1e6)
+    };
+    cx.update(|cx| {
+        model.update(cx, |d, cx| {
+            d.edit_tab(studio, "Variable Studio 1 :: Edit #turn", cx, |t| {
+                if let noshape_model::document::TabContent::VariableStudio(s) = t {
+                    s.variables[0].expr = noshape_units::ExprValue::new("100 deg");
+                }
+            })
+        })
+    });
+    settled(cx);
+    assert_eq!(centre(cx), [100.0, 27.5], "the Variable Studio's value");
+    clip_is_whole(cx, &m, &clip, &own, None, "a Variable Studio's");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.set_config_value(&input, second.clone(), w, cx))).unwrap();
+    settled(cx);
+    assert_eq!(centre(cx), [100.0, 35.0], "the configuration's value");
+    clip_is_whole(cx, &m, &clip, &own, None, "a configuration's");
+    set_in_variable_table(cx, &m, "angle", "70 deg");
+    assert_eq!(centre(cx), [70.0, 35.0]);
+    for (redo, turn) in [(false, 100.0), (true, 70.0)] {
+        cx.update(|cx| model.update(cx, |d, cx| if redo { d.redo(cx) } else { d.undo(cx) }));
+        settled(cx);
+        if cx.update(|cx| m.view.read(cx).sketch.is_none()) {
+            open_clip(cx, &m, id);
+        }
+        assert_eq!(centre(cx), [turn, 35.0], "the document's {}", if redo { "Redo" } else { "Undo" });
+        clip_is_whole(cx, &m, &clip, &own, None, if redo { "a variable's Redo" } else { "a variable's Undo" });
+    }
+}
+
+/// An edge used from an earlier sketch, that sketch's size changed with this one open: the line used, and what is
+/// constrained to its end, light where they are drawn.
+#[gpui_kit::test]
+fn an_edge_used_in_the_open_sketch_moves_with_its_source(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "w", "lengthValue": "40 mm" } },
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "#w", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_with(cx, "clip-used", |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        call("sketch_create", serde_json::json!({ "plane": "plane:front", "name": "Sketch 2" }));
+        let top = call("query_entities", serde_json::json!({ "kind": "edges", "near": [20., 0., 40.], "limit": 1 }))["edges"][0]["id"].clone();
+        call("sketch_use", serde_json::json!({ "sketch": "Sketch 2", "references": [top] }));
+        crate::session::Session::open(path).unwrap()
+    });
+    let m = matrix_window(cx, window, view);
+    let id = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 2").unwrap().id);
+    open_clip(cx, &m, id);
+    let height = |cx: &mut TestAppContext| {
+        let sk = draft_as_drawn(cx, &m, "the used edge");
+        let line = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+        (line_ends(&sk, line).map(|p| (p.y * 1e6).round() / 1e3), line)
+    };
+    assert_eq!(height(cx).0, [40.0, 40.0]);
+    set_in_variable_table(cx, &m, "w", "25 mm");
+    let (at, line) = height(cx);
+    assert_eq!(at, [25.0, 25.0]);
+    let p = m.screen(cx, [14.0, 0.0, 25.0]);
+    m.pointer.move_to(cx, &m.view, p);
+    let draft = clip_draft(cx, &m);
+    assert_eq!(line_ends(&draft.sketch, line).map(|p| (p.y * 1e6).round() / 1e3), [25.0, 25.0], "the draft's own line");
+    assert_eq!(cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover)), Some(line), "the used line lights at its new place");
 }
