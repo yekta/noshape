@@ -140,7 +140,7 @@ pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
 /// A [`pane_tab`] as wide as its name, on one line, where the names beside it differ in length.
 pub fn named_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let tab = pane_tab(tab, on);
-    if floating() { tab.flex_auto().px(px(t().space.sm)).whitespace_nowrap() } else { tab }
+    if floating() { tab.flex_auto().px(px(t().space.sm)).text_size(px(t().font.size.label)).whitespace_nowrap() } else { tab }
 }
 
 /// The width of a dialog with three [`named_tab`]s in its [`source_tabs`], `own` at least, `left` px from the start of an
