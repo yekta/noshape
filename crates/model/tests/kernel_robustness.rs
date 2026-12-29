@@ -708,7 +708,7 @@ fn a_rib_as_wide_as_its_wall_joins_the_wall() {
         let b = &made.context.bodies[0].shape;
         assert!(b.is_valid(), "{w} mm, {deg}, {op}");
         // (Watertight as drawn: the mesh's volume within 0.1 %.)
-        let m = noshape_kernel::tessellate(b, 2e-6, 0.05, false).unwrap();
+        let m = noshape_kernel::tessellate(b, 2e-5, 0.05, false).unwrap();
         let at = |i: u32| glam::DVec3::from(m.positions[i as usize].map(f64::from)) * 1e3;
         let drawn: f64 = m.indices.as_chunks::<3>().0.iter().map(|t| at(t[0]).dot(at(t[1]).cross(at(t[2]))) / 6.0).sum();
         assert!((drawn - want).abs() < 1e-3 * want, "{w} mm, {deg}, {op}: {drawn} mm³ drawn, not {want}");
