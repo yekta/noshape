@@ -571,6 +571,9 @@ Side: not looked at yet unless the row says so. The step and both values are the
 
 ## lead 12-28: texts copied from Onshape
 
+- [ ] P2 **ASM-MEASURE-CUTS-RAIL (design)** (side: ours, new look; lead 12-29) In a low window an open Measure lies over half of the assembly's right-hand icon rail (600 px high window with many results: the 5th icon is cut). The rail is to be either fully free or fully covered, as the bar at the bottom right already is (`cover`, `hung` in crates/ui).
+- [ ] P3 **MEASURE-SWITCH-END (design)** (side: ours, new look; lead 12-29: for the lead to rule) In Measure and Mass the switch ends 6 px further in than the dropdowns and the × above it. Meant so far (`toggle.rs` `item`): the whole row is the button and lights up as wide as the dropdowns, and the switch stands in it as far from the lit area's end as from its top. In line with the dropdowns, the switch would touch the lit area's edge.
+- [ ] P2 **PS-MASS-OVER-LIST (design)** (side: ours, new look; lead 12-29) In a Part Studio, Mass and section properties opens 32 px over the feature list's right edge: it keeps live's place (measure-mass-1118: x 214, the graphics at 246), also in the new look. docs/DESIGN.md "Where a dialog stands" puts it beside the list, where the assembly's already is. Fix: `form_left` in the new look; Classic stays at live's place.
 - [ ] P1 **NO-TINY-ICON-BUTTONS (design)** (side: ours; user 12-28: "don't put tiny no padding icon buttons like this on my interface
   anywhere") New look only; clicks, keys and Classic stay. The fields' × and the lists' eyes are done in lead-toolsearch (`field_x`,
   `row_end`, `row_eye`). Left, each a bare icon or one lit by a square no larger than itself: `take_out` (drawing_hide_parts.rs,
