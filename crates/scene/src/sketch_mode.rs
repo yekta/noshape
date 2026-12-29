@@ -2165,6 +2165,10 @@ pub const SPLIT_SECOND_POINT: &str = "Select a second point to split closed curv
 /// Delete with only regions selected (live2 hm1216-gsel s230, hm1223-tileblue s148): it stays until an undo.
 pub const NOTHING_DELETED: &str = "None of the selected entities could be deleted.";
 pub const CONSTRAINT_NEEDS_SKETCH: &str = "A constraint must involve something from the sketch.";
+/// A picked curve that the offset gives no copy.
+pub const NO_COPY: &str = "Offset failed. No corresponding offset for reference curve.";
+/// The arrow dragged past a picked arc's radius (live rnddrag), or a pick that leaves nothing to make (live ofsmiss).
+pub const NOT_AT_DISTANCE: &str = "Offset could not be created at this distance.";
 /// Slot on a closed curve (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
 
@@ -5623,8 +5627,13 @@ impl SketchEditor {
                     None => self.start_offset(&data.sketch, ids),
                 }
                 self.selection = self.offset_pending.clone().unwrap_or_default();
-                // Live shows no prompt for it.
-                self.message = None;
+                // Live shows no prompt for it, only that a curve has no copy (hm1228-sk-ofsnotchout: from the pick that
+                // brings it until the offset is made, whatever the distance is dragged to).
+                self.message = match self.offset_result(&data.sketch) {
+                    None if self.offset_pending.is_some() => Some(NOT_AT_DISTANCE.into()),
+                    Some((_, made)) if made.len() < self.offset_pending.as_ref().map_or(0, Vec::len) => Some(NO_COPY.into()),
+                    _ => self.message.take().filter(|m| m == NO_COPY),
+                };
                 EditOutcome::redraw()
             }
             Tool::Mirror => {
@@ -6253,6 +6262,14 @@ impl SketchEditor {
         Some((tmp, created))
     }
 
+    /// Whether an arc of the pending offset gets no copy at its distance (lines without one bring no message in a drag,
+    /// live rectthin).
+    fn offset_loses_arc(&self, sk: &Sketch) -> bool {
+        let arcs = |sk: &Sketch, of: &[EntityId]| of.iter().filter(|e| sk.kind(**e) == Some(EntityKind::Arc)).count();
+        let picked = self.offset_pending.as_ref().map_or(0, |ids| arcs(sk, ids));
+        picked > 0 && self.offset_result(sk).is_none_or(|(after, made)| arcs(&after, &made) < picked)
+    }
+
     /// Midpoint of the first pending curve and its left normal.
     fn offset_frame(&self, sk: &Sketch) -> Option<(DVec2, DVec2)> {
         let first = *self.offset_pending.as_ref()?.first()?;
@@ -6526,6 +6543,7 @@ impl SketchEditor {
             Ok(r) => {
                 // The tool ends with it, by Enter or a click (live sketch-tools-1123 offset.md); its value box stays.
                 self.tool = Tool::Select;
+                self.message = None;
                 self.finish_create(data, &r.created);
                 // Live (qa4 OFF-BOX): Enter creates the offset and opens its
                 // distance's value box, the value pre-selected.
@@ -8415,6 +8433,9 @@ impl SketchEditor {
                     if d.abs() > self.world_per_px {
                         self.offset_distance = d.abs();
                         self.offset_flip = ((d < 0.0) != self.offset_flip_base(&data.sketch)) != self.offset_out;
+                        if self.message.as_deref() != Some(NO_COPY) {
+                            self.message = self.offset_loses_arc(&data.sketch).then(|| NOT_AT_DISTANCE.into());
+                        }
                     }
                 }
                 EditOutcome::redraw()
@@ -27570,6 +27591,57 @@ mod tests {
             assert!(ed.offset_pending.is_some(), "{at}: previewing");
             assert_eq!(ed.selection, vec![e], "{at}: the picked curve is selected");
         }
+    }
+
+    /// Live (hm1228-sk-ofsnotchout): a notch 8.036 wide, offset outwards at 5; the pick of its second wall brings the
+    /// message, Enter makes the offset and takes it away.
+    #[test]
+    fn an_offsets_pick_without_a_copy_says_so_until_it_is_made() {
+        let (mut ed, mut d) = editor(Tool::Offset);
+        let joints = [(20.135, 20.138), (80.098, 20.138), (80.098, 60.010), (54.135, 60.010), (54.135, 40.074), (46.098, 40.074), (46.098, 60.010), (20.135, 60.010)];
+        let p: Vec<EntityId> = joints.iter().map(|q| d.sketch.add_point(v(q.0 * 1e-3, q.1 * 1e-3))).collect();
+        let lines: Vec<EntityId> = (0..8).map(|k| d.sketch.add_line_between(p[k], p[(k + 1) % 8]).unwrap()).collect();
+        for (k, line) in lines.iter().enumerate() {
+            let c = d.sketch.curve(*line).unwrap();
+            click(&mut ed, &mut d, c.start_point().lerp(c.end_point(), 0.3));
+            assert_eq!(ed.offset_pending.as_ref().map(Vec::len), Some(k + 1));
+            assert_eq!(ed.message.as_deref(), (k >= 5).then_some(NO_COPY), "pick {}", k + 1);
+        }
+        assert!(ed.commit_offset(&mut d).changed);
+        assert_eq!(ed.message, None);
+        assert_eq!(count(&d, EntityKind::Line), 8 + 5);
+    }
+
+    /// Live (rnddrag): a rectangle with corners of 6, the arrow dragged to 8.1 inside, past them: the message comes, Enter
+    /// makes four lines all the same and takes it away.
+    #[test]
+    fn an_offsets_drag_past_a_corners_radius_says_so_until_it_is_made() {
+        let (mut ed, mut d) = editor(Tool::Offset);
+        let p: Vec<EntityId> = [(20.0, 20.0), (80.0, 20.0), (80.0, 60.0), (20.0, 60.0)].iter().map(|q| d.sketch.add_point(v(q.0 * 1e-3, q.1 * 1e-3))).collect();
+        let lines: Vec<EntityId> = (0..4).map(|k| d.sketch.add_line_between(p[k], p[(k + 1) % 4]).unwrap()).collect();
+        for k in 0..4 {
+            d.sketch.fillet(lines[k], lines[(k + 1) % 4], 0.006).unwrap();
+        }
+        let curves: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() != EntityKind::Point).map(|e| e.id).collect();
+        assert_eq!(curves.len(), 8);
+        for c in curves {
+            let c = d.sketch.curve(c).unwrap();
+            let (a, b) = c.domain();
+            click(&mut ed, &mut d, c.point(a + 0.3 * (b - a)));
+        }
+        assert_eq!((ed.offset_pending.as_ref().map(Vec::len), ed.message.as_deref()), (Some(8), None));
+        let (base, tip) = ed.offset_arrow(&d.sketch).unwrap();
+        let to = |y: f64| tip + v(0.0, base.y + y - tip.y);
+        ed.pointer_move(&mut d, tip, false, false);
+        ed.tool_down(&mut d, tip, None, false, false);
+        for (y, says) in [(0.004, None), (0.0081, Some(NOT_AT_DISTANCE)), (0.004, None), (0.0081, Some(NOT_AT_DISTANCE))] {
+            ed.tool_drag(&mut d, to(y));
+            assert_eq!(ed.message.as_deref(), says, "{} mm inside", y * 1e3);
+        }
+        ed.tool_up(&mut d, to(0.0081));
+        assert!(ed.commit_offset(&mut d).changed);
+        assert_eq!(ed.message, None);
+        assert_eq!((count(&d, EntityKind::Line), count(&d, EntityKind::Arc)), (4 + 4, 4));
     }
 
     #[test]
