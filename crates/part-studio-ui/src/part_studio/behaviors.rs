@@ -622,6 +622,8 @@ pub struct UiState {
     pub mass_state: Option<serde_json::Value>,
     /// The Measure panel as the ui-parity state reads it: its `dialog` and `measure` (kept only while the driver runs).
     pub measure_panel_state: Option<(serde_json::Value, serde_json::Value)>,
+    /// Where the panel strip at the right edge was drawn: Measure covers all of it or none.
+    pub rail_at: noshape_ui::StripPlace,
     /// The measured parts the no-material notice last looked at (it looks again only when they change).
     pub material_checked: Vec<BodyId>,
     /// The Mass properties tab not shown's picks (Part, Face), back when it is (live2 ev1214-session-mass-properties-tool).
@@ -1247,6 +1249,7 @@ impl UiState {
             mass_variance: false,
             mass_state: None,
             measure_panel_state: None,
+            rail_at: Default::default(),
             material_checked: Vec::new(),
             mass_tab_picks: Default::default(),
             mass_tab_switched: None,

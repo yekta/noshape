@@ -8476,6 +8476,21 @@ fn bar_drawn(cx: &mut gpui_kit::VisualTestContext) -> bool {
     })
 }
 
+/// Opens Measure on two faces, which give many results.
+fn measure_two_faces(v: &mut AssemblyView, cx: &mut gpui_kit::Context<AssemblyView>) {
+    let picks = ["Part 1 <1>", "Part 2 <1>"].map(|name| {
+        let id = instance(v, name, cx);
+        (vec![id], v.result.occurrences.iter().find(|o| o.top() == id).unwrap().face_refs[0].clone())
+    });
+    v.ui.entity_sel = picks.to_vec();
+    v.toggle_measure(cx);
+}
+
+/// The window's height at which `upper`, on the rail in the view's middle, stands `room` above `lower`, at the view's end.
+fn height_with(cx: &mut gpui_kit::VisualTestContext, room: gpui_kit::Pixels, upper: gpui_kit::Pixels, lower: gpui_kit::Pixels) -> gpui_kit::Pixels {
+    cx.update(|window, _| window.viewport_size().height) + (room - (lower - upper)) * 2.
+}
+
 /// In the new look a long Measure ends with the bar it covers, inside the view, which ends above the tabs.
 #[gpui::test]
 fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
@@ -8484,13 +8499,14 @@ fn a_long_measure_of_the_assembly_covers_the_bar(cx: &mut TestAppContext) {
     }
     let path = pattern_document(cx, "new-look-measure-long");
     let (window, view) = open_assembly_with_front(cx, &path);
-    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
-    draw(cx, window);
+    cx.update(|cx| view.update(cx, measure_two_faces));
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1200.), px(1200.)));
+    draw(&mut cx, window);
     let whole = cx.debug_bounds("measure-panel").unwrap();
     let beside = cx.debug_bounds("asm-eval-tools").unwrap();
-    assert!(whole.bottom() < beside.top() && bar_drawn(&mut cx), "{beside:?} stays under the short {whole:?}");
-    let low = size(px(1200.), whole.bottom() - px(20.));
+    assert!(whole.bottom() < beside.top() && bar_drawn(&mut cx), "{beside:?} stays under {whole:?} in a high window");
+    let low = size(px(1200.), height_with(&mut cx, px(-20.), whole.bottom(), beside.top()));
     cx.simulate_resize(low);
     draw(&mut cx, window);
     let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
@@ -8513,15 +8529,15 @@ fn the_measure_of_the_assembly_never_covers_half_the_bar(cx: &mut TestAppContext
     }
     let path = pattern_document(cx, "new-look-measure-half-bar");
     let (window, view) = open_assembly_with_front(cx, &path);
-    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
-    draw(cx, window);
+    cx.update(|cx| view.update(cx, measure_two_faces));
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1200.), px(1200.)));
+    draw(&mut cx, window);
     let (whole, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
-    let below = cx.update(|window, _| window.viewport_size().height) - bar.top();
     let gap = px(noshape_ui::t().shell.side);
     // How far under the end of the whole panel the bar begins.
     let rooms = [gap + px(1.), gap - px(1.), px(0.), bar.size.height * -0.5, -bar.size.height, bar.size.height * -2.];
-    let heights = rooms.map(|room| whole.bottom() + room + below).into_iter().chain([noshape_ui::length::least_window().height]);
+    let heights = rooms.map(|room| height_with(&mut cx, room, whole.bottom(), bar.top())).into_iter().chain([noshape_ui::length::least_window().height]);
     for (i, height) in heights.enumerate() {
         cx.simulate_resize(size(px(1200.), height));
         draw(&mut cx, window);
@@ -8545,12 +8561,13 @@ fn the_bar_is_back_once_the_measure_of_the_assembly_is_off_it(cx: &mut TestAppCo
     }
     let path = pattern_document(cx, "new-look-measure-bar-back");
     let (window, view) = open_assembly_with_front(cx, &path);
-    cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
-    draw(cx, window);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1200.), px(1200.)));
+    cx.update(|_, cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
+    draw(&mut cx, window);
     let (empty, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
-    let below = cx.update(|window, _| window.viewport_size().height) - bar.top();
-    cx.simulate_resize(size(px(1200.), empty.bottom() + below + px(noshape_ui::t().shell.side + 2.)));
+    let height = height_with(&mut cx, px(noshape_ui::t().shell.side + 2.), empty.bottom(), bar.top());
+    cx.simulate_resize(size(px(1200.), height));
     let two_faces = |v: &mut AssemblyView, cx: &mut gpui_kit::Context<AssemblyView>| {
         let picks = ["Part 1 <1>", "Part 2 <1>"].map(|name| {
             let id = instance(v, name, cx);
@@ -8601,23 +8618,16 @@ fn a_long_measure_of_the_assembly_scrolls_to_its_last_result(cx: &mut TestAppCon
     }
     let path = pattern_document(cx, "new-look-measure-results");
     let (window, view) = open_assembly_with_front(cx, &path);
-    cx.update(|cx| {
-        view.update(cx, |v, cx| {
-            let face = |name: &str| {
-                let id = instance(v, name, cx);
-                (vec![id], v.result.occurrences.iter().find(|o| o.top() == id).unwrap().face_refs[0].clone())
-            };
-            v.ui.entity_sel = vec![face("Part 1 <1>"), face("Part 2 <1>")];
-            v.toggle_measure(cx);
-        })
-    });
-    draw(cx, window);
+    cx.update(|cx| view.update(cx, measure_two_faces));
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1200.), px(1200.)));
+    draw(&mut cx, window);
     let results: Vec<&'static str> = (0..40).map(|i| &*format!("measure-result-{i}").leak()).take_while(|name| cx.debug_bounds(name).is_some()).collect();
     assert!(results.len() >= 5, "two faces give many results: {results:?}");
     let last = results[results.len() - 1];
     let whole = cx.debug_bounds(last).unwrap();
-    let low = size(px(1200.), whole.top() - px(40.));
+    let (panel, bar) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("asm-eval-tools").unwrap());
+    let low = size(px(1200.), height_with(&mut cx, whole.top() - panel.bottom(), panel.bottom(), bar.bottom()));
     cx.simulate_resize(low);
     draw(&mut cx, window);
     let (panel, body) = (cx.debug_bounds("measure-panel").unwrap(), cx.debug_bounds("measure-body").unwrap());

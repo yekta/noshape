@@ -1,7 +1,7 @@
 use crate::{StripPlace, choice_value, floating, form_tab, form_tabs, help_foot, input_box, medium, paint, t, text_inset};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::component::button::Button;
-use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Point, Stateful, Styled, div, px};
 use noshape_theme::{MeasureLook, NumberFace, TabStyle};
 
 fn m() -> &'static MeasureLook {
@@ -13,9 +13,14 @@ pub fn measure_width() -> Pixels {
     px(m().width)
 }
 
-/// The Measure panel's place in the graphics area until it is moved.
-pub fn measure_place<E: Styled>(panel: E) -> E {
-    panel.absolute().bottom(px(m().bottom)).right(px(m().right))
+/// A Measure panel at the bottom right of the graphics area, over the bar there. In the new look it never ends over the
+/// `strip` at the area's right: it covers all of it or stands clear of it. `moved` is how far its title was dragged.
+pub fn measure_low(panel: Stateful<Div>, strip: StripPlace, moved: Point<Pixels>) -> AnyElement {
+    let (right, bottom) = (px(m().right), px(m().bottom));
+    if !floating() {
+        return panel.absolute().bottom(bottom).right(right).into_any_element();
+    }
+    div().absolute().top_0().right(right).bottom(bottom).w(measure_width()).child(crate::hung::standing(panel, strip, moved)).into_any_element()
 }
 
 /// A Measure panel hung `top` into its view, `right` from the window's side in Classic. In the new look it hangs from the

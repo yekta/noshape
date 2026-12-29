@@ -2565,140 +2565,146 @@ impl PartStudioView {
         let mut parent = String::new();
         // Moved by its title, it opens where it was left, after closing and in later sessions (live behaviours "psui
         // Measure panel position": panelLayoutManager's measure-dialog rect).
-        vec![crate::ui::moved_panel(
-            v_flex()
-                .id("measure-panel")
-                .debug_selector(|| "measure-panel".into())
-                .occlude()
-                .child(crate::ui::panel_probe("ps-measure"))
-                .child(noshape_ui::cover())
-                // Live (part-studio/82, at 1×; behaviours "psui Measure panel position"): 220 px, flush with the
-                // graphics area's bottom-right corner (2 px above its bottom) until moved, over the panel strip and the
-                // measure buttons.
-                .map(noshape_ui::measure_place)
-                .w(noshape_ui::measure_width())
-                .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
-                .text_color(pal.text)
-                .child(noshape_ui::form_header().child(crate::ui::panel_title("ps-measure", div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
-                // It takes no whole parts (live 2463).
-                .child(field("Select entities to measure", measured_names, true, false, true).mt(noshape_ui::spaced(5.)).mb(noshape_ui::spaced(5.)))
-                .child(noshape_ui::measure_settings(vec![("Measure type:", type_menu), ("Length unit:", length_menu), ("Angle unit:", angle_menu)]))
-                .child(noshape_ui::measure_toggle(div(), None).child(crate::ui_script::mark(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false), || "checkbox:Reference coordinate system".into())))
-                .child(div().h(noshape_ui::spaced(5.)))
-                // Live (part-studio/2244, at 1×): a 202 px info box (`#def1fb`,
-                // 1 px `#b2ddf6`) 5 px in, 14 px `#094174` text on 21 px lines
-                // wrapping after "for"; 15 px above the footer line.
-                .when(nothing, |d| {
-                    let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
-                    d.child(
-                        div()
-                            .mt(noshape_ui::spaced(6.))
-                            .mb(noshape_ui::spaced(9.))
-                            .ml(side(5.))
-                            .w(noshape_ui::measure_width() - side(5.) - side(13.))
-                            .rounded(px(noshape_ui::t().radius.small))
-                            .border_1()
-                            .border_color(outline)
-                            .bg(fill)
-                            .pt(noshape_ui::spaced(4.))
-                            .pb(noshape_ui::spaced(7.))
-                            .px(noshape_ui::spaced(11.))
-                            .text_size(noshape_ui::text_step(14.))
-                            .line_height(noshape_ui::text_line(21.))
-                            .text_color(text)
-                            .child("No measurements available for current selection."),
-                    )
-                })
-                .children(mrows.into_iter().enumerate().map(|(n, (k, v, axis, var, five))| {
-                    if axis.is_none() {
-                        parent = k.to_string();
-                    }
-                    // "12.5 in" -> monospace number on an underline and the unit.
-                    let (num, unit) = v.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((v, String::new()));
-                    // A value clicked (live workflow 36): its row light blue, its 5 decimals selected white on blue, for
-                    // Ctrl+C; another click goes back.
-                    let key = format!("panel:{n}");
-                    let picked = five.is_some() && precise_rows.contains(&key);
-                    let shown = if picked { five.clone().unwrap_or_default() } else { num.clone() };
-                    let number = noshape_ui::measure_number(shown, picked);
-                    let pick_view = view_rows.clone();
-                    // The runner's value, as the readout's (qa UIS-MEASURE-PANEL-VALUE-MARK, maker flow 36): an axis row
-                    // under its measurement's name.
-                    let mark = if axis.is_some() { format!("measure_value:{parent} {k}") } else { format!("measure_value:{k}") };
-                    let value = h_flex()
-                        .gap(noshape_ui::between(2.))
-                        .child(match five {
-                            Some(five) => div()
-                                .id(SharedString::from(format!("measure-panel-value-{n}")))
-                                .debug_selector(move || format!("measure-panel-value-{n}"))
-                                .child(number)
-                                .tooltip(crate::ui::tooltip(five.clone()))
-                                .on_click(move |_, _, cx| {
-                                    let (key, five, num) = (key.clone(), five.clone(), num.clone());
-                                    pick_view.update(cx, |this, cx| {
-                                        if this.ui.measure_precise.0 != this.selection {
-                                            this.ui.measure_precise = (this.selection.clone(), Default::default());
-                                        }
-                                        let set = &mut this.ui.measure_precise.1;
-                                        let on = !set.remove(&key);
-                                        if on {
-                                            set.insert(key);
-                                        }
-                                        this.ui.measure_text = Some((this.selection.clone(), if on { five } else { num }));
-                                        cx.notify();
-                                    });
+        let panel = v_flex()
+            .id("measure-panel")
+            .debug_selector(|| "measure-panel".into())
+            .occlude()
+            .child(crate::ui::panel_probe("ps-measure"))
+            .child(noshape_ui::cover())
+            // Live (part-studio/82, at 1×; behaviours "psui Measure panel position"): 220 px, flush with the
+            // graphics area's bottom-right corner (2 px above its bottom) until moved, over the panel strip and the
+            // measure buttons.
+            .w(noshape_ui::measure_width())
+            .bg(pal.dialog_bg)
+            .map(noshape_ui::form_edge)
+            .text_color(pal.text)
+            .child(noshape_ui::form_header().child(crate::ui::panel_title("ps-measure", div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
+            // In a window too low for its rows they scroll, in a box of their own: a scroll measures from its first child's top.
+            .child(
+                v_flex().id("measure-body").debug_selector(|| "measure-body".into()).w_full().min_h_0().flex_grow_1().overflow_y_scroll().child(
+                    v_flex()
+                        .flex_none()
+                        .w_full()
+                        // It takes no whole parts (live 2463).
+                        .child(field("Select entities to measure", measured_names, true, false, true).mt(noshape_ui::spaced(5.)).mb(noshape_ui::spaced(5.)))
+                        .child(noshape_ui::measure_settings(vec![("Measure type:", type_menu), ("Length unit:", length_menu), ("Angle unit:", angle_menu)]))
+                        .child(noshape_ui::measure_toggle(div(), None).child(crate::ui_script::mark(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false), || "checkbox:Reference coordinate system".into())))
+                        .child(div().h(noshape_ui::spaced(5.)))
+                        // Live (part-studio/2244, at 1×): a 202 px info box (`#def1fb`,
+                        // 1 px `#b2ddf6`) 5 px in, 14 px `#094174` text on 21 px lines
+                        // wrapping after "for"; 15 px above the footer line.
+                        .when(nothing, |d| {
+                            let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
+                            d.child(
+                                div()
+                                    .mt(noshape_ui::spaced(6.))
+                                    .mb(noshape_ui::spaced(9.))
+                                    .ml(side(5.))
+                                    .w(noshape_ui::measure_width() - side(5.) - side(13.))
+                                    .rounded(px(noshape_ui::t().radius.small))
+                                    .border_1()
+                                    .border_color(outline)
+                                    .bg(fill)
+                                    .pt(noshape_ui::spaced(4.))
+                                    .pb(noshape_ui::spaced(7.))
+                                    .px(noshape_ui::spaced(11.))
+                                    .text_size(noshape_ui::text_step(14.))
+                                    .line_height(noshape_ui::text_line(21.))
+                                    .text_color(text)
+                                    .child("No measurements available for current selection."),
+                            )
+                        })
+                        .children(mrows.into_iter().enumerate().map(|(n, (k, v, axis, var, five))| {
+                            if axis.is_none() {
+                                parent = k.to_string();
+                            }
+                            // "12.5 in" -> monospace number on an underline and the unit.
+                            let (num, unit) = v.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((v, String::new()));
+                            // A value clicked (live workflow 36): its row light blue, its 5 decimals selected white on blue, for
+                            // Ctrl+C; another click goes back.
+                            let key = format!("panel:{n}");
+                            let picked = five.is_some() && precise_rows.contains(&key);
+                            let shown = if picked { five.clone().unwrap_or_default() } else { num.clone() };
+                            let number = noshape_ui::measure_number(shown, picked);
+                            let pick_view = view_rows.clone();
+                            // The runner's value, as the readout's (qa UIS-MEASURE-PANEL-VALUE-MARK, maker flow 36): an axis row
+                            // under its measurement's name.
+                            let mark = if axis.is_some() { format!("measure_value:{parent} {k}") } else { format!("measure_value:{k}") };
+                            let value = h_flex()
+                                .gap(noshape_ui::between(2.))
+                                .child(match five {
+                                    Some(five) => div()
+                                        .id(SharedString::from(format!("measure-panel-value-{n}")))
+                                        .debug_selector(move || format!("measure-panel-value-{n}"))
+                                        .child(number)
+                                        .tooltip(crate::ui::tooltip(five.clone()))
+                                        .on_click(move |_, _, cx| {
+                                            let (key, five, num) = (key.clone(), five.clone(), num.clone());
+                                            pick_view.update(cx, |this, cx| {
+                                                if this.ui.measure_precise.0 != this.selection {
+                                                    this.ui.measure_precise = (this.selection.clone(), Default::default());
+                                                }
+                                                let set = &mut this.ui.measure_precise.1;
+                                                let on = !set.remove(&key);
+                                                if on {
+                                                    set.insert(key);
+                                                }
+                                                this.ui.measure_text = Some((this.selection.clone(), if on { five } else { num }));
+                                                cx.notify();
+                                            });
+                                        })
+                                        .into_any_element(),
+                                    None => number.into_any_element(),
                                 })
-                                .into_any_element(),
-                            None => number.into_any_element(),
-                        })
-                        .child(div().text_size(noshape_ui::text_step(12.)).child(unit))
-                        .map(|d| crate::ui_script::mark(d, move || mark));
-                    // Live (part-studio/82): labels, values and units all `#666`.
-                    // The (x) 9 px from the panel's edge.
-                    let row = noshape_ui::measure_row(axis.is_some(), picked);
-                    let row = match axis {
-                        // Live (part-studio/495): the letter, then a glyph in the axis
-                        // colour: arrows under a distance, converging arrows under
-                        // Min dist, an I-beam under Max dist.
-                        Some(i) => {
-                            let ((name, color), arrow) = (noshape_ui::measure_axis(i), ["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i]);
-                            let glyph = if parent.starts_with("Min") { crate::ui::glyph("measure-min-dist", 16., color) } else if parent.starts_with("Max") { crate::ui::glyph("measure-max-dist", 16., color) } else { crate::ui::glyph(arrow, 14., color) };
-                            row.child(h_flex().gap(noshape_ui::measure_axis_gap(0.)).child(name.debug_selector(move || format!("measure-letter-{n}"))).child(div().child(glyph).debug_selector(move || format!("measure-arrow-{n}")))).child(value)
-                        }
-                        None => row.child(div().child(format!("{k}:"))).child(value),
-                    };
-                    // A distance row shows its dashed line while hovered (live ui 10-23 a), its X / Y / Z rows the
-                    // legs (live feel/measure.json "hover_component_row").
-                    let distance = var.is_some_and(|v| v.0 == "DISTANCE");
-                    let hover_view = view_rows.clone();
-                    let hover = super::behaviors::MeasureHover { label: if axis.is_some() { parent.clone() } else { k.to_string() }, legs: axis.is_some(), bar: false };
-                    let row = row.id(SharedString::from(format!("measure-row-{n}"))).debug_selector(move || format!("measure-row-{n}")).when(distance, |d| {
-                        d.on_hover(move |h: &bool, _, cx| {
-                            let (hover, h) = (hover.clone(), *h);
-                            hover_view.update(cx, |this, cx| this.set_measure_hover(hover, h, cx));
-                        })
-                    });
-                    // Live (behaviours.md: each row has an (x) "create variable"
-                    // icon at the right).
-                    let view = view_rows.clone();
-                    row.child(div().flex_1()).children(var.map(|var| {
-                        div()
-                            .id(SharedString::from(format!("measure-var-{n}")))
-                            .debug_selector(move || format!("measure-var-{n}"))
-                            .map(noshape_ui::measure_button)
-                            .child(crate::assets::icon("variable", 14., cx))
-                            .cursor_pointer()
-                            .tooltip(crate::ui::tooltip("Add variable for this measurement"))
-                            .on_click(move |_, window, cx| view.update(cx, |this, cx| this.create_variable_from_measure(var, axis, window, cx)))
-                    }))
-                }))
-                // Live (feel/measure/meas-panel.png): 4 px below the last row a 1 px `#d7d7d7` line over a 21 px
-                // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
-                .child(div().h(noshape_ui::spaced(4.)))
-                .child(noshape_ui::measure_foot(4.).child(help().debug_selector(|| "measure-help".into()))),
-            self.ui.panels.get("ps-measure"),
-        )]
+                                .child(div().text_size(noshape_ui::text_step(12.)).child(unit))
+                                .map(|d| crate::ui_script::mark(d, move || mark));
+                            // Live (part-studio/82): labels, values and units all `#666`.
+                            // The (x) 9 px from the panel's edge.
+                            let row = noshape_ui::measure_row(axis.is_some(), picked);
+                            let row = match axis {
+                                // Live (part-studio/495): the letter, then a glyph in the axis
+                                // colour: arrows under a distance, converging arrows under
+                                // Min dist, an I-beam under Max dist.
+                                Some(i) => {
+                                    let ((name, color), arrow) = (noshape_ui::measure_axis(i), ["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i]);
+                                    let glyph = if parent.starts_with("Min") { crate::ui::glyph("measure-min-dist", 16., color) } else if parent.starts_with("Max") { crate::ui::glyph("measure-max-dist", 16., color) } else { crate::ui::glyph(arrow, 14., color) };
+                                    row.child(h_flex().gap(noshape_ui::measure_axis_gap(0.)).child(name.debug_selector(move || format!("measure-letter-{n}"))).child(div().child(glyph).debug_selector(move || format!("measure-arrow-{n}")))).child(value)
+                                }
+                                None => row.child(div().child(format!("{k}:"))).child(value),
+                            };
+                            // A distance row shows its dashed line while hovered (live ui 10-23 a), its X / Y / Z rows the
+                            // legs (live feel/measure.json "hover_component_row").
+                            let distance = var.is_some_and(|v| v.0 == "DISTANCE");
+                            let hover_view = view_rows.clone();
+                            let hover = super::behaviors::MeasureHover { label: if axis.is_some() { parent.clone() } else { k.to_string() }, legs: axis.is_some(), bar: false };
+                            let row = row.id(SharedString::from(format!("measure-row-{n}"))).debug_selector(move || format!("measure-row-{n}")).when(distance, |d| {
+                                d.on_hover(move |h: &bool, _, cx| {
+                                    let (hover, h) = (hover.clone(), *h);
+                                    hover_view.update(cx, |this, cx| this.set_measure_hover(hover, h, cx));
+                                })
+                            });
+                            // Live (behaviours.md: each row has an (x) "create variable"
+                            // icon at the right).
+                            let view = view_rows.clone();
+                            row.child(div().flex_1()).children(var.map(|var| {
+                                div()
+                                    .id(SharedString::from(format!("measure-var-{n}")))
+                                    .debug_selector(move || format!("measure-var-{n}"))
+                                    .map(noshape_ui::measure_button)
+                                    .child(crate::assets::icon("variable", 14., cx))
+                                    .cursor_pointer()
+                                    .tooltip(crate::ui::tooltip("Add variable for this measurement"))
+                                    .on_click(move |_, window, cx| view.update(cx, |this, cx| this.create_variable_from_measure(var, axis, window, cx)))
+                            }))
+                        }))
+                ),
+            )
+            // Live (feel/measure/meas-panel.png): 4 px below the last row a 1 px `#d7d7d7` line over a 21 px
+            // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
+            .child(div().flex_none().h(noshape_ui::spaced(4.)))
+            .child(noshape_ui::measure_foot(4.).flex_none().child(help().debug_selector(|| "measure-help".into())));
+        let moved = self.ui.panels.get("ps-measure");
+        vec![crate::ui::moved_panel(noshape_ui::measure_low(panel, self.ui.rail_at.clone(), moved), moved)]
     }
 
     /// The menus' Clear selection: the graphics selection, and in a feature dialog the active field's picks too (as

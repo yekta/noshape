@@ -1476,3 +1476,49 @@ fn the_measure_panel_keeps_its_room_and_covers_the_bar(cx: &mut TestAppContext) 
     b.click_on(&mut cx, "eval-measure-button").unwrap();
     assert!(cx.debug_bounds("measure-panel").is_some(), "the bar's Measure opens it");
 }
+
+/// In the new look the panel lies over all of the panel strip or stands clear of it, whatever the window's height, and
+/// never leaves the graphics area.
+#[gpui::test]
+fn the_measure_panel_never_ends_over_the_strip(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_measure_panel_never_ends_over_the_strip", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let b = Bench::open(cx, "measure-strip", 1.0);
+    b.panel(cx, true);
+    let mut cx = gpui_kit::VisualTestContext::from_window(b.window, cx);
+    let resize = |cx: &mut gpui_kit::VisualTestContext, height: gpui_kit::Pixels| {
+        cx.simulate_resize(gpui_kit::size(px(1200.), height));
+        draw(cx, b.window);
+        ["measure-panel", "panel-strip", "eval-tools", "measure-help"].map(|name| cx.debug_bounds(name).expect(name))
+    };
+    let shown = |cx: &mut gpui_kit::VisualTestContext| {
+        let strip = cx.debug_bounds("panel-strip").expect("the strip");
+        cx.update(|window, _| window.painted_quads().iter().any(|q| q.bounds == strip.scale(window.scale_factor())))
+    };
+    let high = px(1400.);
+    let [whole, strip, ..] = resize(&mut cx, high);
+    let gap = px(noshape_ui::t().shell.side);
+    assert!(whole.top() >= strip.bottom() + gap && shown(&mut cx), "{whole:?} stands under {strip:?} in a high window");
+    let tall = strip.size.height;
+    // How far under the strip's upper end the panel would begin: the strip, in the area's middle, moves half as much as the window.
+    for (under, clear) in [(tall + gap + px(1.), true), (tall + gap - px(1.), false), (tall, false), (tall * 0.5, false), (px(1.), false), (px(-1.), false)] {
+        let height = high + (under - (whole.top() - strip.top())) * 2.;
+        let [panel, strip, bar, _] = resize(&mut cx, height);
+        assert_eq!(shown(&mut cx), clear, "{strip:?} under {panel:?} in a window {height:?} high");
+        assert_eq!(panel.bottom_right(), bar.bottom_right(), "over the bar in a window {height:?} high");
+        if clear || under < px(0.) {
+            assert_eq!(panel.size, whole.size, "as high as its rows in a window {height:?} high");
+        } else {
+            assert_eq!(panel.top(), strip.top(), "up to the strip's upper end in a window {height:?} high");
+        }
+    }
+    b.readout(&mut cx, &[V40, V60_TOP], &[]).expect("a distance");
+    wait_until(&mut cx, b.window, |cx| !b.view.read(cx).ui_busy());
+    let low = noshape_ui::length::least_window().height;
+    let [panel, _, bar, help] = resize(&mut cx, low);
+    assert!(panel.size.height > whole.size.height && panel.top() >= px(crate::ui::toolbar_h()), "{panel:?} in the lowest window");
+    assert!(panel.bottom_right() == bar.bottom_right() && help.bottom() <= panel.bottom(), "{help:?} in {panel:?} over {bar:?}");
+    b.panel(&mut cx, false);
+    assert!(shown(&mut cx), "the strip is back once the panel closes");
+}

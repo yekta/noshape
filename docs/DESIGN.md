@@ -145,7 +145,8 @@ With no room for all of it under or over the button it stands beside it, 4 px aw
 
 **Where a dialog stands.** A feature dialog and what belongs to it (Insert variable, a file's flyout) stand in one place, beside the lists and under
 the toolbar (`form.left`, `form.top`; `form_place_in_window` for one that hangs in the window). Whatever stands over the view leaves `shell.tabs`
-free at the bottom and scrolls inside when it is too tall. Behind a modal dialog the window is dimmed by `opacity.backdrop`.
+free at the bottom and scrolls inside when it is too tall. A panel that opens over a bar or a strip of buttons covers all of it or stands clear
+of it, never half (`cover`, `unless_covered`, `measure_hung`, `measure_low`). Behind a modal dialog the window is dimmed by `opacity.backdrop`.
 
 **Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
 `[size]`. A component picks a step; it never has a height of its own, and there is no height between two steps.

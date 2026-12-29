@@ -3678,7 +3678,8 @@ impl PartStudioView {
                 .tip(tip, crate::ui::TipSide::Bar(noshape_ui::TipBar::Strip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.toggle_panel(panel, w, cx)))
         };
-        v_flex()
+        let strip = v_flex()
+            .debug_selector(|| "panel-strip".into())
             // Chrome over the graphics (with a panel open the strip sits over
             // them): its clicks and hover never reach the model (live,
             // STRIP-CLICK-THROUGH).
@@ -3714,7 +3715,8 @@ impl PartStudioView {
                         .on_click(move |_, _, cx| crate::part_studio_hooks::repair_close(&doc, cx)),
                 )
             })
-            .into_any_element()
+            .child(noshape_ui::strip_place(self.ui.rail_at.clone()));
+        if self.ui.measure_pinned { noshape_ui::unless_covered(strip).into_any_element() } else { strip.into_any_element() }
     }
 }
 
