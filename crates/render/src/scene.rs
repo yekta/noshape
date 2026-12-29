@@ -930,6 +930,40 @@ pub struct Style {
     pub look: crate::look::Look,
     /// How far the picture runs on round the view.
     pub margin: Margin,
+    /// What of the picture nobody sees.
+    pub hidden: Hidden,
+}
+
+/// Parts of the picture (x0, y0, x1, y1 in its device px) that lie under something opaque: nothing is worked out there but
+/// the background. Empty ones count for nothing.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Hidden(pub [[u32; 4]; 6]);
+
+impl Hidden {
+    /// The parts that lie in a picture of `width` x `height`, `room` px in from their edges.
+    pub(crate) fn parts(self, width: u32, height: u32, room: u32) -> impl Iterator<Item = [u32; 4]> {
+        let shrunk = move |[x0, y0, x1, y1]: [u32; 4]| [x0 + room, y0 + room, x1.min(width).saturating_sub(room), y1.min(height).saturating_sub(room)];
+        self.0.into_iter().map(shrunk).filter(|[x0, y0, x1, y1]| x0 < x1 && y0 < y1)
+    }
+}
+
+/// `whole` without the `hidden` parts, in rectangles that don't overlap.
+pub(crate) fn around(whole: [u32; 4], hidden: impl Iterator<Item = [u32; 4]>) -> Vec<[u32; 4]> {
+    let mut seen = vec![whole];
+    for [a, b, c, d] in hidden {
+        seen = seen
+            .into_iter()
+            .flat_map(|[x0, y0, x1, y1]| {
+                let (a, b, c, d) = (a.clamp(x0, x1), b.clamp(y0, y1), c.clamp(x0, x1), d.clamp(y0, y1));
+                if a >= c || b >= d {
+                    return [[x0, y0, x1, y1], [0; 4], [0; 4], [0; 4]];
+                }
+                [[c, y0, x1, y1], [x0, y0, a, y1], [a, y0, c, b], [a, d, c, y1]]
+            })
+            .filter(|[x0, y0, x1, y1]| x0 < x1 && y0 < y1)
+            .collect();
+    }
+    seen
 }
 
 /// Device px drawn round a view, on its left, top, right and bottom: its picture runs on behind the panels that float
@@ -1129,6 +1163,7 @@ impl Default for Style {
             software: false,
             look: Default::default(),
             margin: Margin::default(),
+            hidden: Hidden::default(),
         }
     }
 }
@@ -1429,5 +1464,25 @@ impl Scene {
         (self.hover_outline, self.hover_outline_rgb, self.body_outline, self.body_outline_rgb, self.no_occlusion, self.no_ground_shadow, self.clip_selected, self.clip_hovered, self.section_interference).hash(&mut h);
         format!("{:?}{:?}{:?}{:?}", self.clip, self.clip_extra, self.compare, self.preview_mix).hash(&mut h);
         h.finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Hidden, around};
+
+    #[test]
+    fn what_is_left_round_hidden_parts_covers_the_rest_once() {
+        let hidden = Hidden([[3, 2, 9, 12], [7, 8, 40, 11], [0, 0, 2, 2], [50, 50, 60, 60], [5, 5, 5, 9], [0; 4]]);
+        let (width, height) = (20, 15);
+        for room in [0, 1] {
+            let parts: Vec<_> = hidden.parts(width, height, room).collect();
+            let seen = around([1, 0, width, height], parts.iter().copied());
+            let holding = |all: &[[u32; 4]], x: u32, y: u32| all.iter().filter(|[x0, y0, x1, y1]| (*x0..*x1).contains(&x) && (*y0..*y1).contains(&y)).count();
+            for (x, y) in (0..height).flat_map(|y| (0..width).map(move |x| (x, y))) {
+                let shows = x >= 1 && holding(&parts, x, y) == 0;
+                assert_eq!(holding(&seen, x, y), usize::from(shows), "({x}, {y}), {room} px in");
+            }
+        }
     }
 }

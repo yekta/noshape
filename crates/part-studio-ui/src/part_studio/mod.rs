@@ -10228,11 +10228,11 @@ impl Render for PartStudioView {
             }))
             // Customizing: drawn every frame (a dragged tool leaves the bar
             // while the drag runs, and nothing notifies the cached slice).
-            .child(if self.ui.tb_custom.is_some() {
-                noshape_ui::toolbar_slot(div()).child(slices.toolbar.clone()).into_any_element()
+            .child(crate::ui::studio_toolbar(if self.ui.tb_custom.is_some() {
+                slices.toolbar.clone().into_any_element()
             } else {
-                slices.toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default())).into_any_element()
-            })
+                slices.toolbar.clone().cached(StyleRefinement::default().size_full()).into_any_element()
+            }))
             .child(
                 h_flex()
                     .flex_1()
@@ -10270,6 +10270,7 @@ impl Render for PartStudioView {
                             }))
                             .child(
                                 noshape_ui::list_panel()
+                                    .children(noshape_app_core::picture_area::covers_view())
                                     .children(list_head)
                                     .child(slices.features.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0()))
                                     // Drag the separator to share space between features and parts.

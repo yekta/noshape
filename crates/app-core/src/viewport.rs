@@ -584,6 +584,8 @@ pub struct Viewport {
     last_submitted_view: Option<(Camera, u32, u32, Margin)>,
     /// How far the picture goes on past the view, behind the cards round it ([`Self::draw_on_at`]).
     room: Edges<Pixels>,
+    /// What of the picture lies under cards.
+    hidden: noshape_render::Hidden,
     /// The sides it may do so at.
     open_sides: Edges<bool>,
     /// The view's hitbox in the frame shown: it reaches over the picture's room, but for the cards there.
@@ -1030,6 +1032,7 @@ impl Viewport {
             retry_scheduled: false,
             last_submitted_view: None,
             room: Edges::default(),
+            hidden: Default::default(),
             open_sides: Edges::default(),
             hitbox: None,
             last_layout: None,
@@ -1245,6 +1248,13 @@ impl Viewport {
         self.bounds
     }
 
+    /// What of the window isn't drawn, as cards cover it.
+    pub fn left_out(&self, window: &Window) -> Vec<Bounds<Pixels>> {
+        let (at, px) = (self.picture_place(window).0.origin, |v: u32| px(v as f32 / self.scale));
+        let parts = self.hidden.0.into_iter().filter(|[x0, y0, x1, y1]| x0 < x1 && y0 < y1);
+        parts.map(|[x0, y0, x1, y1]| Bounds::from_corners(at + point(px(x0), px(y0)), at + point(px(x1), px(y1)))).collect()
+    }
+
     /// The part of the window the picture is drawn over: the view, and what it runs on over behind the cards.
     pub fn picture_area(&self) -> Bounds<Pixels> {
         self.bounds.extend(self.room)
@@ -1259,6 +1269,15 @@ impl Viewport {
         if self.room != room {
             self.room = room;
             self.pick_dirty = true;
+            self.request_frame(cx);
+        }
+    }
+
+    /// What the cards round the view cover. A graphics card draws that faster than it would leave it out.
+    fn set_hidden(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let hidden = crate::picture_area::picture_hidden(window, self.picture_place(window).0, self.scale);
+        if self.hidden != hidden && self.gpu.is_software() {
+            self.hidden = hidden;
             self.request_frame(cx);
         }
     }
@@ -2384,7 +2403,7 @@ impl Viewport {
         self.style.software = self.gpu.is_software();
         // Interactive frames draw what the detail manager leaves in
         // (benchmarks can keep full detail: `NOSHAPE_PERF_DETAIL=full`).
-        let full = Style { margin, ..self.style };
+        let full = Style { margin, hidden: self.hidden, ..self.style };
         let style = if interactive && !perf_full_detail() {
             self.detail.update(&mut self.frame_timer);
             if noshape_render::perf::enabled() {
@@ -4335,6 +4354,7 @@ impl Render for Viewport {
                                 this.sync_overlay(cx);
                             }
                             this.set_room(past, cx);
+                            this.set_hidden(window, cx);
                             // Hitboxes can only be inserted during prepaint.
                             let hitbox = window.insert_hitbox(bounds, HitboxBehavior::Normal);
                             if room != Edges::default() {

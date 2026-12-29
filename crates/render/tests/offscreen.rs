@@ -3019,6 +3019,39 @@ fn occlusion_worked_out_round_the_parts_alone_gives_the_same_picture() {
     }
 }
 
+/// Nothing is worked out where cards hide the picture, and what shows round them is the picture drawn whole.
+#[test]
+fn what_shows_round_the_cards_is_the_picture_drawn_whole() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let floor = r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.01], [0.05, 0.05, 0.0], 1));
+    let block = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, 0.0], [0.01, 0.01, 0.02], 100));
+    let grey = |m: &noshape_render::scene::MeshHandle| Instance::new(Drawable::Mesh(m.clone())).with_color([0.6, 0.6, 0.6, 1.0]);
+    let mut scene = Scene { instances: vec![grey(&floor), grey(&block)], ..Default::default() };
+    scene.set_state(100, state::HOVER | state::OUTLINE);
+    scene.hover_outline = true;
+    let (w, h) = (600u32, 400u32);
+    // One card over the block's corner, one over the floor's edge, one that only touches the picture's end.
+    let cards = [[260, 150, 361, 263], [20, 30, 151, 390], [560, 340, 900, 900]];
+    let hidden = noshape_render::Hidden([cards[0], cards[1], cards[2], [0; 4], [0; 4], [0; 4]]);
+    for projection in [Projection::Orthographic, Projection::Perspective] {
+        let mut cam = Camera { projection, rotation: Camera::rotation_for(StandardView::Isometric), ..Default::default() };
+        cam.fit_box(glam::DVec3::splat(-0.03), glam::DVec3::splat(0.03), f64::from(w) / f64::from(h));
+        for msaa in [1, 4] {
+            let style = Style { ambient_occlusion: 0.375, msaa, software: true, ..Style::default() };
+            let mut picture = |style: &Style| r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style, pick: false }).unwrap().bgra;
+            let (whole, seen) = (picture(&style), picture(&Style { hidden, ..style }));
+            let unlike = |under: bool| {
+                let covered = |x: u32, y: u32| cards.iter().any(|&[x0, y0, x1, y1]| (x0..x1).contains(&x) && (y0..y1).contains(&y));
+                let at = |x: u32, y: u32| ((y * w + x) * 4) as usize;
+                (0..h).flat_map(|y| (0..w).map(move |x| (x, y))).filter(|&(x, y)| covered(x, y) == under && whole[at(x, y)..][..4] != seen[at(x, y)..][..4]).count()
+            };
+            assert_eq!(unlike(false), 0, "{projection:?} {msaa}x: pixels round the cards unlike the whole picture's");
+            assert!(unlike(true) > 5000, "{projection:?} {msaa}x: the picture is worked out under the cards");
+        }
+    }
+}
+
 /// A point on a face leaves no shade round it in the new look, in the face's own ink too; as Onshape's it does.
 #[test]
 fn a_point_shades_nothing_round_it_in_the_new_look() {

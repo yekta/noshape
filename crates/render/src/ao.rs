@@ -28,6 +28,8 @@ pub(crate) struct AoFrame<'a> {
     pub extent: f32,
     /// The part of the picture (x0, y0, x1, y1) anything solid can lie in: nothing outside it is darkened.
     pub reach: [u32; 4],
+    /// Parts of the picture nobody sees ([`crate::scene::Style::hidden`]).
+    pub hidden: crate::scene::Hidden,
     /// GPU timing of the frame (`NOSHAPE_PERF`).
     pub timestamp_writes: Option<wgpu::RenderPassTimestampWrites<'a>>,
 }
@@ -48,6 +50,18 @@ pub(crate) struct AoPass {
     uniform: wgpu::Buffer,
     sampler: wgpu::Sampler,
     buffers: Mutex<Option<Buffers>>,
+}
+
+/// The rings' radius in the half-size buffer.
+fn ring_radius(view: (u32, u32)) -> f32 {
+    (0.01 * (view.0.div_ceil(2) as f32).hypot(view.1.div_ceil(2) as f32)).max(2.0)
+}
+
+/// How far past a pixel its darkening reads the filtered buffer, the raw one, and the picture's depth.
+const FILTERED_ROOM: u32 = 4;
+const RAW_ROOM: u32 = 8;
+pub(crate) fn depth_room(view: (u32, u32)) -> u32 {
+    RAW_ROOM + 2 * ring_radius(view).ceil() as u32 + 4
 }
 
 const OCCLUSION_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R16Float;
@@ -95,7 +109,7 @@ impl AoPass {
         let half = (f.width.div_ceil(2).max(1), f.height.div_ceil(2).max(1));
         let view = f.margin.view(f.width, f.height);
         // The rings' radius: 1 % of the buffer's diagonal (the view's part of it), at least 2 px (AMBIENT_OCCLUSION_RADIUS_NEAR / _FAR).
-        let radius = (0.01 * (view.0.div_ceil(2) as f32).hypot(view.1.div_ceil(2) as f32)).max(2.0);
+        let radius = ring_radius(view);
         let u = AoUniform {
             inv_view_proj: f.view_proj.inverse().to_cols_array_2d(),
             params: [f.width as f32, f.height as f32, half.0 as f32, half.1 as f32],
@@ -134,10 +148,9 @@ impl AoPass {
                 ],
             })
         };
-        let [x0, y0, x1, y1] = f.reach;
-        let whole = (x0, y0, x1.saturating_sub(x0), y1.saturating_sub(y0));
-        let halved = (x0 / 2, y0 / 2, (x1.div_ceil(2)).saturating_sub(x0 / 2), (y1.div_ceil(2)).saturating_sub(y0 / 2));
-        let mut run = |pipeline: &wgpu::RenderPipeline, input: &wgpu::TextureView, out: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>, (x, y, w, h): (u32, u32, u32, u32), timestamp_writes| {
+        let seen = |room: u32| crate::scene::around(f.reach, f.hidden.parts(f.width, f.height, room));
+        let halved = |areas: Vec<[u32; 4]>| areas.into_iter().map(|[x0, y0, x1, y1]| [x0 / 2, y0 / 2, x1.div_ceil(2), y1.div_ceil(2)]).collect::<Vec<_>>();
+        let mut run = |pipeline: &wgpu::RenderPipeline, input: &wgpu::TextureView, out: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>, areas: &[[u32; 4]], timestamp_writes| {
             let group = bind(input);
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("ao"),
@@ -147,17 +160,16 @@ impl AoPass {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            if w == 0 || h == 0 {
-                return;
-            }
-            pass.set_scissor_rect(x, y, w, h);
             pass.set_pipeline(pipeline);
             pass.set_bind_group(0, &group, &[]);
-            pass.draw(0..3, 0..1);
+            for &[x0, y0, x1, y1] in areas.iter().filter(|[x0, y0, x1, y1]| x0 < x1 && y0 < y1) {
+                pass.set_scissor_rect(x0, y0, x1 - x0, y1 - y0);
+                pass.draw(0..3, 0..1);
+            }
         };
         let clear = wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT);
-        run(&self.occlusion, &b.filtered, &b.raw, clear, halved, None);
-        run(&self.filter, &b.raw, &b.filtered, clear, halved, None);
-        run(&self.apply, &b.filtered, target, wgpu::LoadOp::Load, whole, f.timestamp_writes);
+        run(&self.occlusion, &b.filtered, &b.raw, clear, &halved(seen(RAW_ROOM)), None);
+        run(&self.filter, &b.raw, &b.filtered, clear, &halved(seen(FILTERED_ROOM)), None);
+        run(&self.apply, &b.filtered, target, wgpu::LoadOp::Load, &seen(0), f.timestamp_writes);
     }
 }

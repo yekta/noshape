@@ -30,6 +30,11 @@ fn quad(rect: Rect, color: Hsla, radius: f32, border: f32) -> Quad {
     }
 }
 
+fn sprite(rect: Rect, tile: gpui::AtlasTile) -> gpui::PolychromeSprite {
+    let bounds = bounds(rect);
+    gpui::PolychromeSprite { order: 0, pad: 0, grayscale: false.into(), opacity: 1., bounds, content_mask: ContentMask { bounds }, corner_radii: Default::default(), tile }
+}
+
 #[derive(Clone, Copy)]
 struct Cast {
     under: Rect,
@@ -147,19 +152,27 @@ fn a_shadow_is_the_same_all_round_what_casts_it() {
 fn each_part_of_the_window() {
     let (w, h) = (1440, 900);
     let all = [0., 0., w as f32, h as f32];
+    let Some(mut renderer) = noshape_render::gpu_or_skip(HeadlessRenderer::new()) else { return };
+    let picture = |w: i32, h: i32| {
+        let key = gpui::RenderImageParams { image_id: gpui::ImageId(w as usize), frame_index: 0 };
+        let mut pixels = || Ok(Some((window(w, h), vec![200u8; (w * h * 4) as usize].into())));
+        renderer.sprite_atlas().get_or_insert_with(key.into(), &mut pixels).expect("an atlas").expect("a tile")
+    };
+    let (behind, between) = (picture(1440, 900), picture(818, 794));
     let cards: [Rect; 4] = [[8., 8., 1424., 44.], [8., 60., 300., 790.], [1130., 60., 302., 500.], [8., 858., 1424., 34.]];
     let panel = |under: Rect| [(1., 2., 0.04), (4., 16., 0.05)].map(|(down, blur, alpha)| Cast { under, radii: [10.; 4], down, blur, spread: 0., alpha });
     let popup = |under: Rect| [(1., 3., 0.08), (8., 24., 0.12)].map(|(down, blur, alpha)| Cast { under, radii: [10.; 4], down, blur, spread: 0., alpha });
     type Fill = Box<dyn Fn(&mut Scene)>;
     let parts: Vec<(&str, Fill)> = vec![
         ("nothing", Box::new(|_| {})),
+        ("the view's picture, behind the cards", Box::new(move |s| s.insert_primitive(sprite(all, behind)))),
+        ("the view's picture, between Classic's panels", Box::new(move |s| s.insert_primitive(sprite([310., 58., 818., 794.], between)))),
         ("flat panels", Box::new(move |s| cards.iter().for_each(|c| s.insert_primitive(quad(*c, gpui::white(), 0., 0.))))),
         ("flat panels, a border", Box::new(move |s| cards.iter().for_each(|c| s.insert_primitive(quad(*c, gpui::white(), 0., 1.))))),
         ("cards", Box::new(move |s| cards.iter().for_each(|c| s.insert_primitive(quad(*c, gpui::white(), 10., 1.))))),
         ("shadows of the cards", Box::new(move |s| cards.iter().flat_map(|c| panel(*c)).for_each(|c| s.insert_primitive(c.shadow(all))))),
         ("shadow of a dialog", Box::new(move |s| popup([320., 60., 320., 560.]).iter().for_each(|c| s.insert_primitive(c.shadow(all))))),
     ];
-    let Some(mut renderer) = noshape_render::gpu_or_skip(HeadlessRenderer::new()) else { return };
     let mut times = vec![Vec::new(); parts.len()];
     for round in 0..24 {
         for (i, (_, fill)) in parts.iter().enumerate() {

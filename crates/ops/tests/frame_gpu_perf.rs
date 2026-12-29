@@ -128,7 +128,7 @@ fn processor_ms() -> f64 {
 
 /// What each part of the new look costs beside Classic, drawn in turns, on a renderer without a graphics card too:
 /// `cargo test -p noshape-ops --test all frame_gpu_perf::each_part_of_the_look -- --ignored --nocapture`
-/// (NOSHAPE_PARTS picks the cases whose name holds it, NOSHAPE_MSAA the samples).
+/// (NOSHAPE_PARTS picks the cases whose name holds it, NOSHAPE_MSAA the samples, NOSHAPE_CLOSER brings the model nearer).
 #[test]
 #[ignore = "bench: prints the frame times, run by hand"]
 fn each_part_of_the_look_small() {
@@ -177,7 +177,7 @@ fn parts_of_the_look(file: &str) {
         let new_lines = only(&new_scene, |d| matches!(d, Drawable::Lines(_)));
         let lit = noshape_render::Look { light: new.light, soft_light: new.soft_light, ..classic };
         let edged = noshape_render::Look { edge_width: new.edge_width, edge_ink: new.edge_ink, solid_marks: new.solid_marks, ..classic };
-        let whole = Margin { left: 300, top: 54, right: 60, bottom: 46 };
+        let whole = Margin { left: 300, top: 54, right: 60, bottom: 12 };
         let hover = |of: &Arc<Scene>| {
             Arc::new({
                 let mut s = (**of).clone();
@@ -188,23 +188,34 @@ fn parts_of_the_look(file: &str) {
         };
         let (hovered, new_hovered) = (hover(&scene), hover(&new_scene));
         let view = Margin::default();
+        // The toolbar's and the list's cards, within their round corners.
+        let cards = noshape_render::Hidden([[16, 4, 1584, 40], [16, 58, 284, 890], [0; 4], [0; 4], [0; 4], [0; 4]]);
         let cases = [
             ("nothing", &empty, classic, 0.0, view),
             ("nothing, larger picture", &empty, classic, 0.0, whole),
             ("faces", &faces, classic, 0.0, view),
+            ("faces, larger picture", &faces, classic, 0.0, whole),
+            ("faces, larger picture, cards hide", &faces, classic, 0.0, whole),
             ("faces, new light", &faces, lit, 0.0, view),
+            ("faces, new light, larger picture", &faces, lit, 0.0, whole),
             ("lines", &lines, classic, 0.0, view),
+            ("lines, larger picture", &lines, classic, 0.0, whole),
             ("lines, new", &new_lines, edged, 0.0, view),
+            ("lines, new, larger picture", &new_lines, edged, 0.0, whole),
+            ("lines, new, larger picture, cards hide", &new_lines, edged, 0.0, whole),
             ("all", &scene, classic, 0.0, view),
+            ("all, larger picture", &scene, classic, 0.0, whole),
             ("all, new", &new_scene, new, 0.0, view),
             ("all, new, larger picture", &new_scene, new, 0.0, whole),
             ("all + occlusion", &scene, classic, 0.375, view),
             ("all + occlusion, larger picture", &scene, classic, 0.375, whole),
             ("all + occlusion, new", &new_scene, new, 0.375, view),
             ("all + occlusion, new, larger picture", &new_scene, new, 0.375, whole),
+            ("all + occlusion, new, larger picture, cards hide", &new_scene, new, 0.375, whole),
             ("hovered + occlusion", &hovered, classic, 0.375, view),
             ("hovered + occlusion, new", &new_hovered, new, 0.375, view),
             ("hovered + occlusion, new, larger picture", &new_hovered, new, 0.375, whole),
+            ("hovered + occlusion, new, larger picture, cards hide", &new_hovered, new, 0.375, whole),
         ];
         let wanted = std::env::var("NOSHAPE_PARTS").unwrap_or_default();
         let cases: Vec<_> = cases.into_iter().filter(|(name, ..)| name.contains(&wanted)).collect();
@@ -212,14 +223,18 @@ fn parts_of_the_look(file: &str) {
         let (lo, hi) = scene.bounds().expect("something to draw");
         let software = off.renderer.is_software();
         let (width, height) = (1240, 840);
+        let rounds = std::env::var("NOSHAPE_ROUNDS").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(4);
+        let closer = std::env::var("NOSHAPE_CLOSER").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(1.0);
         for msaa in [1, 4].into_iter().filter(|m| samples.is_none_or(|s| s == *m)) {
             let mut spent = vec![(Vec::new(), Vec::new()); cases.len()];
-            for round in 0..5u64 {
-                for (i, (_, scene, look, occlusion, margin)) in cases.iter().enumerate() {
+            for round in 0..=rounds {
+                for (i, (name, scene, look, occlusion, margin)) in cases.iter().enumerate() {
                     let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: *occlusion, ..Default::default() });
                     (style.look, style.margin, style.msaa, style.software) = (*look, *margin, msaa, software);
+                    style.hidden = if name.ends_with("cards hide") { cards } else { Default::default() };
                     let mut camera = Camera::default();
                     camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), f64::from(width) / f64::from(height));
+                    camera.distance /= closer;
                     let target = 100 + i as u64;
                     off.renderer.set_present(target, Present::Texture);
                     let (cpu, wall) = (processor_ms(), std::time::Instant::now());

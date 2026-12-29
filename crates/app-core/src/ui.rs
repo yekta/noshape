@@ -988,6 +988,12 @@ pub fn toolbar() -> Div {
     noshape_ui::toolbar_card()
 }
 
+/// A studio's `toolbar` over its view.
+pub fn studio_toolbar(toolbar: impl IntoElement) -> Div {
+    let card = crate::picture_area::covers_view().map(|c| c.bottom_auto().h(px(noshape_ui::t().size.toolbar)));
+    noshape_ui::toolbar_slot(div()).children(card).child(toolbar)
+}
+
 /// The line between groups of tools.
 pub fn tool_separator() -> Div {
     noshape_ui::toolbar_separator()

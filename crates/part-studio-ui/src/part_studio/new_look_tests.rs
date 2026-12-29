@@ -317,6 +317,38 @@ fn hovered_and_selected_show_at_once(cx: &mut TestAppContext) {
 
 /// The new look's lines between tools are wider than Onshape's: the tool sets must collapse before the last is cut off
 /// (it was the custom features' button at 1600).
+/// The view leaves out what lies under the toolbar and the list, and no more; the whole picture is there again beside a list
+/// that went.
+#[gpui::test]
+fn the_view_leaves_out_what_its_cards_cover(cx: &mut TestAppContext) {
+    if !in_theme("the_view_leaves_out_what_its_cards_cover") {
+        return;
+    }
+    let (window, view) = part_studio(cx, "new-look-cards");
+    let left_out = |cx: &mut TestAppContext| {
+        // The place a workspace gives its views.
+        cx.update_window(window, |_, w, cx| noshape_app_core::picture_area::set_picture_area(w, Bounds::new(point(px(0.), px(0.)), w.viewport_size()), cx)).unwrap();
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| view.read(cx).viewport.read(cx).left_out(w)).unwrap()
+    };
+    let first = left_out(cx);
+    let mut shown = VisualTestContext::from_window(window, cx);
+    let (bar, graphics) = (shown.debug_bounds("toolbar-card").unwrap(), shown.debug_bounds("viewport-area").unwrap());
+    let [toolbar, list] = first[..] else { panic!("{first:?}") };
+    let corner = px(6.);
+    assert!(bar.intersect(&toolbar) == toolbar && toolbar.intersect(&bar.inset(corner)) == bar.inset(corner), "{toolbar:?} of {bar:?}");
+    assert!(list.right() < graphics.left() && list.right() > graphics.left() - px(noshape_ui::t().shell.gap) - corner, "{list:?} beside {graphics:?}");
+    assert!(list.top() >= graphics.top() && list.bottom() <= graphics.bottom() && list.size.height > graphics.size.height * 0.9, "{list:?} beside {graphics:?}");
+    // The toolbar is kept from draw to draw.
+    cx.update(|cx| view.update(cx, |_, cx| cx.notify()));
+    assert_eq!(left_out(cx), first);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.ui.list_collapsed = true;
+        cx.notify();
+    }));
+    assert_eq!(left_out(cx), [toolbar]);
+}
+
 #[gpui::test]
 fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
     if !in_theme("the_toolbar_never_cuts_a_tool_off") {

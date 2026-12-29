@@ -2551,6 +2551,8 @@ impl Pipe for Lazy {
 
 struct Pipelines {
     background: wgpu::RenderPipeline,
+    /// Depth only, compiled when parts are first covered ([`Self::cover_parts`]).
+    cover: Lazy,
     mesh_opaque: wgpu::RenderPipeline,
     /// Silhouettes of outlined parts (state OUTLINE), after the opaque faces.
     mesh_outline: Lazy,
@@ -2642,6 +2644,21 @@ struct Pipelines {
 static SHARED_PIPELINES: std::sync::Mutex<Vec<(u32, bool, Arc<Pipelines>)>> = std::sync::Mutex::new(Vec::new());
 
 impl Pipelines {
+    /// Close `parts` of a picture of `size` off: what is drawn after lies behind them, and isn't worked out.
+    fn cover_parts(&self, pass: &mut wgpu::RenderPass, parts: &[[u32; 4]], (width, height): (u32, u32)) {
+        if parts.is_empty() {
+            return;
+        }
+        pass.set_viewport(0., 0., width as f32, height as f32, 1., 1.);
+        pass.set_pipeline(&self.cover);
+        for &[x0, y0, x1, y1] in parts {
+            pass.set_scissor_rect(x0, y0, x1 - x0, y1 - y0);
+            pass.draw(0..3, 0..1);
+        }
+        pass.set_scissor_rect(0, 0, width, height);
+        pass.set_viewport(0., 0., width as f32, height as f32, 0., 1.);
+    }
+
     /// Compile the pipelines the first frame didn't need.
     fn start_deferred(&self) {
         if self.deferred_started.swap(true, Ordering::AcqRel) {
@@ -3364,6 +3381,7 @@ impl Renderer {
             Lazy::new(move || m.make(layout, p, x))
         };
         let mesh_outline = lazy(LayoutKind::Main, P { label: "mesh-outline", vs: "vs_outline", fs: "fs_outline", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, ge)), bias: face, samples: msaa }, PLAIN);
+        let cover = lazy(LayoutKind::Main, P { label: "cover", vs: "vs_background", fs: "fs_background", buffers: &[], format: COLOR_FORMAT, blend: None, depth: Some((true, wgpu::CompareFunction::Always)), bias: none, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), ..PLAIN });
         let mesh_outline_depth = lazy(LayoutKind::Main, P { label: "mesh-outline-depth", vs: "vs_mesh", fs: "fs_outline_depth", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((true, ge)), bias: face, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::Off });
         // Every kept surface of a cut part adds its color, without depth
         // test or culling.
@@ -3422,6 +3440,7 @@ impl Renderer {
             mesh_solid,
             mesh_solid_closed,
             mesh_outline,
+            cover,
             mesh_outline_depth,
             section_mask,
             section_cap,
@@ -3897,6 +3916,10 @@ impl Renderer {
             }
         }
         let reach = |lists: &DrawLists| solid_reach(lists, &req.scene.instances, &req.camera, f64::from(req.height) / f64::from(dpr.max(1e-3)), &globals, (width, height));
+        // Without a graphics card a pixel nobody sees costs as much as any other.
+        let hidden = if req.style.software { req.style.hidden } else { Default::default() };
+        // In by all the occlusion pass reads beside a pixel that shows.
+        let covered: Vec<_> = hidden.parts(width, height, crate::ao::depth_room((req.width, req.height))).collect();
         let ao_strength = if req.scene.no_occlusion { 0.0 } else { req.style.ambient_occlusion };
         let ao_extent = onshape_near_far(&req.camera, req.scene.bounds()).map_or(1.0, |(_, near, far)| (far - near) as f32);
         if ao_strength > 0.001 && self.ao.as_ref().is_none_or(|a| a.msaa != msaa) {
@@ -4059,13 +4082,14 @@ impl Renderer {
             pass.set_pipeline(&pipelines.background);
             pass.draw(0..3, 0..1);
             draw_ground(&mut pass, ground.as_ref(), bind_color);
+            pipelines.cover_parts(&mut pass, &covered, (width, height));
             draw_lists(&mut pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { caps, outline, points_flat, ..Default::default() });
         }
         if ao_strength > 0.001
             && let Some(ao) = ao.as_ref()
         {
             let timestamp_writes = timer.as_ref().zip(timer_slot).and_then(|(t, i)| t.writes(i, false, true));
-            let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(&lists), timestamp_writes };
+            let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(&lists), hidden, timestamp_writes };
             ao.encode(device, queue, &mut encoder, &tex.depth_sample, color_view, frame);
         }
         let hover_rgb = match req.scene.hover_outline_rgb {
@@ -4220,10 +4244,11 @@ impl Renderer {
                 pass.set_pipeline(&pipelines.background);
                 pass.draw(0..3, 0..1);
                 draw_ground(&mut pass, ground.as_ref(), bind_color);
+                pipelines.cover_parts(&mut pass, &covered, (width, height));
                 draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, points_flat, ..Default::default() });
             }
             if let Some(ao) = ao.as_ref().filter(|_| ao_on) {
-                let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(over), timestamp_writes: None };
+                let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(over), hidden: Default::default(), timestamp_writes: None };
                 ao.encode(device, queue, &mut encoder, &c.over.depth_sample, &c.over.resolve_view, frame);
             }
             // A preview's highlights on the "with" layer, against the frame's

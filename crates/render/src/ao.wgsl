@@ -57,6 +57,14 @@ fn occlusion_from(px: vec2<i32>, c: vec3<f32>, n: vec3<f32>) -> f32 {
     return INTENSITY * max(0.0, (dot(n, diff) - MIN_RESOLUTION * u.q.y) / len - BIAS) / (1.0 + dist * dist);
 }
 
+// The cosine and sine of a fifth of a turn, and of half that backwards.
+const STEP: vec2<f32> = vec2(0.30901699, 0.95105652);
+const HALF_BACK: vec2<f32> = vec2(0.80901699, -0.58778525);
+
+fn turned(v: vec2<f32>, by: vec2<f32>) -> vec2<f32> {
+    return vec2(v.x * by.x - v.y * by.y, v.x * by.y + v.y * by.x);
+}
+
 // The occlusion buffer: five rings of five samples, each ring turned half a step on, all turned by a random angle.
 @fragment
 fn fs_occlusion(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
@@ -78,19 +86,19 @@ fn fs_occlusion(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     n = normalize(n);
     if (dot(n, toward) < 0.0) { n = -n; }
     let random = fract(sin(dot(floor(pos.xy) - u.o.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    let radius_max = u.q.x;
-    let radius_min = radius_max / 5.0;
-    let step = 6.2831853 / 5.0;
-    var angle = 6.2831853 * random;
+    let radius_min = u.q.x / 5.0;
+    let turn = 6.2831853 * random;
+    // The next sample of a ring and the next ring are fixed turns of the one before: one sine and cosine for all 25.
+    var ring = vec2(cos(turn), sin(turn));
     var occ = 0.0;
     for (var i = 0; i < 5; i = i + 1) {
-        let radius = radius_min * f32(i + 1);
+        let reach = radius_min * f32(i + 1) * scale;
+        var way = ring;
         for (var j = 0; j < 5; j = j + 1) {
-            let o = radius * vec2(cos(angle), sin(angle)) * scale;
-            occ = occ + occlusion_from(p + vec2<i32>(round(o)), c, n);
-            angle = angle + step;
+            occ = occ + occlusion_from(p + vec2<i32>(round(way * reach)), c, n);
+            way = turned(way, STEP);
         }
-        angle = angle - step / 2.0;
+        ring = turned(ring, HALF_BACK);
     }
     return vec4(occ / 25.0, 0.0, 0.0, 1.0);
 }

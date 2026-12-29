@@ -8831,11 +8831,11 @@ impl Render for AssemblyView {
             }))
             // Customizing: drawn every frame (a dragged tool leaves the bar
             // while the drag runs, and nothing notifies the cached slice).
-            .child(if self.ui.tb_custom.is_some() {
-                noshape_ui::toolbar_slot(div()).child(slices.toolbar.clone()).into_any_element()
+            .child(crate::ui::studio_toolbar(if self.ui.tb_custom.is_some() {
+                slices.toolbar.clone().into_any_element()
             } else {
-                slices.toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default())).into_any_element()
-            })
+                slices.toolbar.clone().cached(StyleRefinement::default().size_full()).into_any_element()
+            }))
             .child(
                 h_flex()
                     .flex_1()
@@ -8850,6 +8850,7 @@ impl Render for AssemblyView {
                         d.child(
                             div().w(px(crate::ui::left_panel_w(self.tab))).h_full().flex_none().child(
                                 noshape_ui::list_panel()
+                                    .children(noshape_app_core::picture_area::covers_view())
                                     .when(!noshape_ui::floating(), |d| d.border_t_0().border_b_0())
                                     .children(list_head)
                                     .child(slices.rows.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0())),
