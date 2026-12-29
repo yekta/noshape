@@ -179,7 +179,7 @@ impl PartStudioView {
                 .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
-        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
+        let mut body = v_flex().id("envp-body").flex_1().when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).p(px(noshape_ui::side_room(6.))).gap(noshape_ui::between(6.)).child(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx));
         match tab {
             2 => {
                 let view = cx.entity();
@@ -204,7 +204,7 @@ impl PartStudioView {
                     body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img_source(img).w(noshape_ui::text_width(240.)).h(noshape_ui::text_line(120.))));
                 }
                 body = body.child(div().flex_1()).child(
-                    h_flex().justify_center().pb(noshape_ui::spaced(6.)).child(
+                    h_flex().flex_none().justify_center().pb(noshape_ui::spaced(6.)).child(
                         div()
                             .id("envp-select")
                             .px(noshape_ui::spaced(12.))
@@ -231,6 +231,7 @@ impl PartStudioView {
                     body = body.child(
                         h_flex()
                             .id(SharedString::from(format!("envp-doc-{i}")))
+                            .flex_none()
                             .h(noshape_ui::md(26.))
                             .px(noshape_ui::spaced(6.))
                             .gap(noshape_ui::room(7.))

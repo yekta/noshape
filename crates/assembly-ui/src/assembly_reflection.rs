@@ -294,7 +294,7 @@ impl AssemblyView {
                 if let Some(preview) = self.env_preview(choice) {
                     body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img(ImageSource::Render(preview)).w(noshape_ui::spaced(240.)).h(noshape_ui::spaced(120.))));
                 }
-                body = body.child(div().flex_1()).child(h_flex().justify_center().pb(noshape_ui::spaced(6.)).child(button("arefl-select", "Select").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_environment(EnvImageRef::Library(choice), true, cx)))));
+                body = body.child(div().flex_1()).child(h_flex().flex_none().justify_center().pb(noshape_ui::spaced(6.)).child(button("arefl-select", "Select").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_environment(EnvImageRef::Library(choice), true, cx)))));
             }
             0 => {
                 let images: Vec<EnvImageRef> = self.document_images(cx).into_iter().filter(|i| query.is_empty() || i.name().to_lowercase().contains(&query)).collect();
@@ -305,6 +305,7 @@ impl AssemblyView {
                     body = body.child(
                         h_flex()
                             .id(SharedString::from(format!("arefl-doc-{i}")))
+                            .flex_none()
                             .h(noshape_ui::md(26.))
                             .px(noshape_ui::spaced(6.))
                             .gap(noshape_ui::room(7.))
