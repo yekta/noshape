@@ -487,6 +487,7 @@ mod tab_user_tests {
     fn the_users_are_in_the_tab_bars_order_whatever_the_ids() {
         for flip in [false, true] {
             let mut doc = Document::default();
+            let own: Vec<TabId> = doc.tabs.iter().map(|t| t.id).collect();
             let vs = doc.add_tab("Sizes", TabContent::VariableStudio(crate::variables::VariableStudio { insert_into_all: true, ..Default::default() }));
             let src = doc.add_tab("Source", TabContent::PartStudio(PartStudio::new()));
             let mut users = Vec::new();
@@ -495,7 +496,7 @@ mod tab_user_tests {
             }
             doc.tabs.sort_by_key(|t| if flip { u64::MAX - t.id.0 } else { t.id.0 });
             assert_eq!(doc.tab_users(src), users, "flip {flip}");
-            assert_eq!(doc.tab_users(vs), [vec![src], users].concat(), "flip {flip}");
+            assert_eq!(doc.tab_users(vs), [own, vec![src], users].concat(), "flip {flip}");
         }
     }
 
