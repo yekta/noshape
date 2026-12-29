@@ -303,25 +303,6 @@ impl TangentLinks {
         c
     }
 
-    /// Whether a round of radius `r` goes three times as deep under the edge as the edge lies off its faces: no deeper,
-    /// the cut of its tool loses the ends (c2-surf-workshop-knifehandle's 26 degree edge at 1 mm: 0.026 and 0.013 mm).
-    fn round_clears_edge(&self, ei: usize, r: f64) -> bool {
-        let clears = || {
-            let (edge, fs) = (self.edges.get(ei)?, self.edge_faces.get(ei)?);
-            let (a, b) = (self.faces.get(*fs.first()? as usize)?, self.faces.get(*fs.get(1)? as usize)?);
-            let info = edge.edge_info().ok()?;
-            let (mut depth, mut off) = (f64::MAX, 0.0f64);
-            for i in 1..8 {
-                let p = edge.point_at(info.first_param + (info.last_param - info.first_param) * f64::from(i) / 8.0).ok()?;
-                let turn = a.normal_at_point(p).ok()?.normalize_or_zero().dot(b.normal_at_point(p).ok()?.normalize_or_zero());
-                depth = depth.min(r * ((2.0 / (1.0 + turn).max(1e-9)).sqrt() - 1.0));
-                off = off.max((a.project_point(p).ok()?.point - p).length()).max((b.project_point(p).ok()?.point - p).length());
-            }
-            Some(depth > 3.0 * off)
-        };
-        clears().unwrap_or(true)
-    }
-
     fn share_a_face(&self, a: usize, b: usize) -> bool {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
     }
@@ -421,12 +402,13 @@ impl TangentLinks {
 /// top arc of a filleted corner, alone or with its straight neighbour). A
 /// curved edge whose neighbour lies between other faces runs on (live 2227:
 /// cf-surface-pattern's ellipse between its top and its nose), and with `rolls_on` a spline whose neighbour bends
-/// into the part from its end (`rolls_on`: not a spline shorter than the round's radius `r` twice, whose round never came out,
-/// nor one the round barely reaches past).
+/// into the part from its end (`rolls_on`, the round's radius: not a spline shorter than it twice, whose round never came out,
+/// nor along an edge between two curved sides, as c2-surf-workshop-knifehandle's blade: its round never came out right).
 fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], rolls_on: Option<f64>) -> bool {
     let Some(mut links) = TangentLinks::new(shape) else { return false };
     links.any_convexity = rolls_on.is_some();
-    let rolls = |e: usize| rolls_on.is_some_and(|r| links.edges[e].length().is_ok_and(|l| l >= 2.0 * r) && links.round_clears_edge(e, r));
+    let on_a_plane = |e: usize| links.edge_faces.get(e).is_some_and(|fs| fs.iter().any(|&f| links.faces[f as usize].is_planar()));
+    let rolls = |e: usize| rolls_on.is_some_and(|r| links.edges[e].length().is_ok_and(|l| l >= 2.0 * r)) && edges.iter().all(|&o| on_a_plane(o));
     edges.iter().any(|&e| {
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
         let left = links.neighbours(e).into_iter().filter(|&o| !edges.contains(&o) && links.share_a_face(e, o)).collect::<Vec<_>>();
@@ -1485,7 +1467,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail. Along a spline only once OCCT's
         // round is made: its two splines took 1 s more to fail, a circle beside its lofts 0.3 s.)
         let links = TangentLinks::new(&body.shape).filter(|_| !width && chain.len() <= super::blend_section::MANY_LOFTS);
-        let runs_on = links.as_ref().is_some_and(|l| l.ends_at_slight_corner(&chain, radius) && chain.iter().all(|&e| l.round_clears_edge(e, radius)));
+        let runs_on = links.as_ref().is_some_and(|l| l.ends_at_slight_corner(&chain, radius));
         let along_spline = runs_on && links.is_some_and(|l| !chain.iter().all(|&e| l.line_or_circle(e) && l.edge_faces[e].iter().all(|&f| super::blend_section::plain_face(&l.faces[f as usize]))));
         if runs_on && !along_spline && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
             continue;
