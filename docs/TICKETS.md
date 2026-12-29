@@ -15,7 +15,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   2. **The copy stays at its old distance, in whole or in part** (122): a line (-40, 0) (0, 0) and a spline (0, 0) (15, 0) (30, 8) (45, 0) turned by 30, 60, 90, 120 and 150
      degrees (61), at 60 degrees also 3 times as large (9) and 0.002 times (4); a part of an ellipse and a line (16); the shapes of 1 at their other distances (32).
   Cause: the distance holds one curve's copy only; nothing ties the spline's to it. To try first: on a new distance, make the copy afresh from the original and hold the
-  original still. Tests from live's takes ofssameside and ofsmixed60 (5, 2, 5: both copies follow, the corner stays sharp).
+  original still. Tests from live's takes ofssameside and ofsmixed60 (5, 2, 5: both copies follow, the corner stays sharp), ofssplline (a spline and a line, spline
+  picked first), ofsorigbez (a Bezier and a line, 8, 12, 4, 8) and ofsorigloop (a closed spline and line, inside at the same values): in the last two no original
+  moves, free or fixed, and 8 gives the first copy again. A negative distance on such a chain: live2's ofsmixneg.
   Worse than v0.4.120 and accepted for 0.4.122 (lead 12-28):
   - The line and spline at 30, 60, 90, 120 and 150 degrees, 8 set to 12, 4 and 8 again: 0.22 mm of the copy is missing.
   - Tiny shapes, 0.12 mm across: an ellipse at 0.001 mm on either side (6 edits) and at 0.01 (2), a closed spline at 0.01 set to 0.005 on either side (2): up to 0.00007 mm
@@ -33,8 +35,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Bezier or an ellipse the user has cut (trim, split, delete, extend). (a) A copy that was one piece: a new distance moves the ORIGINAL by about the
   change (S spline 2 -> 1.5 mm: 0.53 mm), as v0.4.120; one in several pieces (cut at a tight bend) is right and the original stays. Do both that way. (b) A
   copy in several pieces trimmed at the end point of a fixed line can't reach another distance and stays on that point: refused, the sketch kept (S 8 -> 6 and
-  10, Bezier -2 -> -1.5 and -2.5, wave 3 -> 2.25 and 3.75; v0.4.120 said Ok with the original 0.7 to 2.5 mm off). The ellipse 60 x 16 at 5 -> 3.75 and 6.25
-  is Ok with the original moved, as v0.4.120. What live does is not recorded.
+  10, Bezier -2 -> -1.5 and -2.5, wave 3 -> 2.25 and 3.75; v0.4.120 said Ok with the original 0.7 to 2.5 mm off). What live does is not recorded.
+  (c) The ellipse 60 x 16 at 5, its one-piece copy trimmed the same way, set to 3.75 or 6.25: Ok, but the ORIGINAL moves 1.4 mm at 3.75 (v0.4.120: 1.3). Wrong: an
+  original never moves without the user being told. Refuse it as (b), or do as live once recorded.
 - [ ] P1 **SKETCH-OFFSET-CUSP (core)** (was SKETCH-OFFSET-ENDLESS-MEMORY, qa 12-28; known limit in 0.4.122; made with SKETCH-OFFSET-MIXED-CORNER for 0.4.123) a curve that turns
   back on itself in an exact point can't be offset: the closed spline with four lobes (mm) (0, 0) (18, 9) (36, 0) (27, 18) (36, 36) (18, 27) (0, 36) (9, 18) (0, 0), and a Bezier
   (0, 0) (30, 20) (0, 20) (30, 0). It took all memory (v0.4.120: 3 GB after 7 s); now it is refused at once with "The curve turns back on itself in a sharp point: it can't
@@ -43,7 +46,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P2 **SKETCH-OFFSET-BEAN-TIP (core)** (known difference in 0.4.122; v0.4.120 bent the curve instead) a closed spline through (0, 0), (30, -10), (50, 15), (25, 18),
   (10, 35), (-10, 20), offset by 25 mm: the copy lacks 0.02 mm at a tip where it is cut, and 0.025 mm at 37.5 mm (made, and two edits).
 - A Bezier that crosses itself, (0, 0) (60, 20) (0, 20) (40, 0): its copy crosses the curve, so it is nearer than its distance there (11 new offsets, 16 edits). Accepted
-  (lead 12-28): the curve now stays put. Live is asked; if it builds something cleaner, that is its own ticket.
+  (lead 12-28): the curve now stays put. Live has no answer: it can't draw a spline that crosses itself ("Could not create spline through selected points.", live2
+  ofsxbez2).
 
 ## psui 12-28: the user's word on the New look's 3D view
 - [x] P1 **VIEW-UNDER-BAR (psui)** (user 12-28) In the New look the 3D view's picture stops 8 px under the toolbar, so a part running up there is cut by a straight line. The picture must run on behind the toolbar, the side panels and the tabs bar, out to the window's edges, in Part Studio, sketch, assembly, a version's view and drawings; camera, fit, clicks, marks and overlays stay where they are. Classic unchanged. Done with a test on the drawn rectangle, equal replays, no slower turn of a big part, and whole-window pictures in light and dark.
