@@ -4506,12 +4506,17 @@ fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
             if ours.is_err() {
                 assert!(why.contains("both ways"), "{why}");
             }
+            if let Ok(o) = &ours {
+                eprintln!("OURS turned {} {:?}", std::ptr::eq(sheet, &back), o.shape.solids().iter().map(|h| h.centroid().unwrap().x).collect::<Vec<_>>());
+            }
             let r = k::split(std::slice::from_ref(solid), std::slice::from_ref(sheet), &opts).unwrap().shape;
+            eprintln!("NORMAL {:?} why {:?}", r.solids().iter().map(|h| h.centroid().unwrap().x).collect::<Vec<_>>(), k::last_rust_decline());
             assert!(r.is_valid());
             let mut halves = r.solids();
             assert_eq!(halves.len(), 2);
             if more == 0.0 {
-                assert!(halves[0].centroid().unwrap().x > halves[1].centroid().unwrap().x, "whole {whole}: the surface's normal's side comes first");
+                let at: Vec<f64> = halves.iter().map(|h| h.centroid().unwrap().x).collect();
+                assert!(at[0] > at[1], "whole {whole}, turned {}: the surface's normal's side comes first, {at:?}", std::ptr::eq(sheet, &back));
             }
             halves.sort_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x));
             for (half, v) in halves.iter().zip([left + more, whole - left - more]) {

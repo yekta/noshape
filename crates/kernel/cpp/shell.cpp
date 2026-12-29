@@ -929,7 +929,7 @@ bool opens_between_its_outlines(BRepClass3d_SolidClassifier& in, const TopoDS_Fa
       if (k.second.Distance(b) > t)
         return false;
       const BRepExtrema_DistShapeShape d(v, k.first);
-      return !d.IsDone() || d.Value() < t - tol;
+      return !d.IsDone() || d.Value() <= t * (1 + 1e-7); // (walls that just touch leave nothing between them)
     });
   };
   const int                              n    = 7;
@@ -17725,15 +17725,17 @@ void fill_touch_pockets(const TopoDS_Shape& solid, Built& b)
 {
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   BRepAlgoAPI_Cut cut;
-  build_stoppable(cut, solid, b.result);
+  // (Of a copy: what the walls share with the solid leaves the wall itself among the pieces.)
+  build_stoppable(cut, solid, BRepBuilderAPI_Copy(b.result).Shape());
   if (cut.HasErrors() || !cut.IsDone())
     return;
   std::vector<std::pair<double, TopoDS_Shape>> pieces;
+  double                                       left = volume_of(solid) - volume_of(b.result);
   for (TopExp_Explorer x(cut.Shape(), TopAbs_SOLID); x.More(); x.Next())
-    pieces.emplace_back(volume_of(x.Current()), x.Current());
+    pieces.emplace_back(volume_of(x.Current()), x.Current()), left -= pieces.back().first;
   if (dbg)
     std::fprintf(stderr, "shell: touch: %d cavity pieces\n", (int)pieces.size());
-  if (pieces.size() < 2)
+  if (pieces.size() < 2 || std::abs(left) > 1e-6 * volume_of(solid))
     return;
   std::sort(pieces.begin(), pieces.end(), [](const auto& a, const auto& c) { return a.first > c.first; });
   ShapeIMap big_edges;
@@ -18227,7 +18229,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   Pinches                         pinches;
   base = joined_pinches(base, removed, joined, pinches);
   through(joined);
-  bool from_unjoined = false, from_sheets = false;
+  bool from_unjoined = false;
   const double sign = outward ? 1.0 : -1.0;
   if (!outward && in_onshape_mitre_band(base, removed, thickness))
     fail_op("shell failed (Parasolid can't build this wall: live G51)");
@@ -18328,7 +18330,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a kept face without its wall\n", what);
-      ok = from_sheets = from_unjoined = false;
+      ok = from_unjoined = false;
       no_wall                          = true;
       b                                = Built();
       tolerances.put_back();
@@ -18338,7 +18340,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a wall that sticks out\n", what);
-      ok = from_sheets = from_unjoined = false;
+      ok = from_unjoined = false;
       b                                = Built();
       tolerances.put_back();
     }
@@ -18349,7 +18351,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s opened none of the removed faces and hollowed nothing\n", what);
-      ok = from_sheets = from_unjoined = false;
+      ok = from_unjoined = false;
       b                                = Built();
       tolerances.put_back();
       // (By the slabs of a simple part, exact there: no other way finds more, rust-mirror-min's 0.1 mm walls at 1 mm.)
@@ -18404,7 +18406,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       return false;
     }
     from_unjoined = false;
-    return from_sheets = true;
+    return true;
   };
   const bool done = (method == 0 && removed.empty() && !outward && timed("inversion", [&] { return by_inversion(base, thickness, b); })) ||
                     (method == 0 && timed("regions", [&] { return by_regions(base, removed, thickness, sign, b); })) ||
@@ -18463,8 +18465,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
-  // (Not the offset sheets': they decide each cell of the cavity themselves.)
-  if (gap <= 1e-8 && !from_sheets)
+  if (gap <= 1e-8)
     fill_touch_pockets(from_unjoined ? unjoined : base, b);
   if (!joined.IsNull() && !from_unjoined)
   {

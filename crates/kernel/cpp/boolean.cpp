@@ -12925,7 +12925,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
   gp_Vec               d;
   sf.Normal(0.5 * (u0 + u1), 0.5 * (v0 + v1), q, d);
   if (d.Magnitude() <= 1e-30)
-    return false;
+    return rust_decline("a split by a face without a normal");
   d.Normalize();
   // (Where the face's edges lie on the solid's planar faces (a parting sheet ending on a part's end walls), swept within
   // their planes: else its walls cut into the solid there; c2-parting-line-draft-parting-line's Split 3.)
@@ -12955,7 +12955,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
     }
   }
   if (walls.size() > 2)
-    return false;
+    return rust_decline("a split's sheet ends on three walls");
   if (walls.size() == 1)
     d -= gp_Vec(walls[0]) * d.Dot(gp_Vec(walls[0]));
   if (walls.size() == 2)
@@ -12964,7 +12964,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
     d                  = along * (along.Dot(d) < 0 ? -1.0 : 1.0);
   }
   if (d.Magnitude() <= 0.1)
-    return false;
+    return rust_decline("a split's sheet leans along its walls");
   d.Normalize();
   constexpr int N = 8;
   for (int i = 0; i <= N; ++i)
@@ -12973,7 +12973,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
       gp_Vec m;
       sf.Normal(u0 + (u1 - u0) * i / N, v0 + (v1 - v0) * j / N, q, m);
       if (m.Magnitude() <= 1e-30 || m.Dot(d) < 0.1 * m.Magnitude())
-        return false;
+        return rust_decline("a split's sheet turns too far to sweep");
     }
   // (Swept the way its walls miss the solid; a wall on a planar face can't be told by lines.)
   back = false;
@@ -12990,10 +12990,10 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
   BRepBndLib::Add(a, bb, false);
   BRepBndLib::Add(f, bb, false);
   if (bb.IsVoid())
-    return false;
+    return rust_decline("a split without a box");
   BRepPrimAPI_MakePrism hp(f, d * (2 * std::sqrt(bb.SquareExtent()) + 1e-3), false, true);
   if (!hp.IsDone())
-    return false;
+    return rust_decline("a split's sweep");
   h     = hp.Shape();
   hbase = TopoDS::Face(hp.FirstShape());
   return !hbase.IsNull();
@@ -13017,18 +13017,18 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     ShapeIMap wires;
     TopExp::MapShapes(f, TopAbs_WIRE, wires);
     if (wires.Extent() != 1)
-      return false;
+      return rust_decline("a split by a plane with holes");
     const gp_Pln        pl = su.Plane();
     const gp_Dir        n  = pl.Axis().Direction();
     std::vector<gp_Pnt> poly;
     for (BRepTools_WireExplorer w(TopoDS::Wire(wires(1)), f); w.More(); w.Next())
     {
       if (BRepAdaptor_Curve(w.Current()).GetType() != GeomAbs_Line)
-        return false;
+        return rust_decline("a split by a plane with a bent edge");
       poly.push_back(BRep_Tool::Pnt(w.CurrentVertex()));
     }
     if (poly.size() < 3)
-      return false;
+      return rust_decline("a split by a plane without corners");
     int turn = 0;
     for (size_t i = 0; i < poly.size(); ++i)
     {
@@ -13038,14 +13038,14 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
         continue;
       const int sg = c > 0 ? 1 : -1;
       if (turn != 0 && sg != turn)
-        return false;
+        return rust_decline("a split by a plane not convex");
       turn = sg;
     }
     // The solid's box, its corners on the plane inside the polygon.
     Bnd_Box bb;
     BRepBndLib::Add(a, bb, false);
     if (bb.IsVoid())
-      return false;
+      return rust_decline("a split without a box");
     double x0, y0, z0, x1, y1, z1;
     bb.Get(x0, y0, z0, x1, y1, z1);
     for (int k = 0; k < 8; ++k)
@@ -13054,7 +13054,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
       const gp_Pnt q = c.Translated(gp_Vec(n) * -gp_Vec(pl.Location(), c).Dot(gp_Vec(n)));
       BRepClass_FaceClassifier fc(f, q, Precision::Confusion());
       if (fc.State() != TopAbs_IN && fc.State() != TopAbs_ON)
-        return false;
+        return rust_decline("a split by a plane that ends inside the box");
     }
     // The half-space: a square on the plane past the box, swept along the normal past it.
     const double size = 2 * std::sqrt(bb.SquareExtent()) + 1;
@@ -13064,7 +13064,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     const TopoDS_Face base = BRepBuilderAPI_MakeFace(sq, -size, size, -size, size).Face();
     BRepPrimAPI_MakePrism hp(base, gp_Vec(n) * size, false, true);
     if (!hp.IsDone())
-      return false;
+      return rust_decline("a split's sweep");
     h = hp.Shape();
     for (TopExp_Explorer e(h, TopAbs_FACE); e.More(); e.Next())
     {
@@ -13074,7 +13074,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
         hbase = TopoDS::Face(e.Current());
     }
     if (hbase.IsNull())
-      return false;
+      return rust_decline("a split's sweep without its base");
   }
   TopoDS_Shape                          parts[2];
   HHist                                 hs[2];

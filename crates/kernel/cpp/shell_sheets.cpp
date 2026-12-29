@@ -954,7 +954,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       x.uv[k] = K[k]->on(from[k]->Value(at_edge)), P[k] = K[k]->off->Value(x.uv[k].X(), x.uv[k].Y());
     x.p   = gp_Pnt(0.5 * (P[0].XYZ() + P[1].XYZ()));
     x.gap = P[0].Distance(P[1]);
-    return x.gap < 1e-6;
+    return x.gap < std::max(1e-6, 0.005 * std::abs(A.d)); // (0.3 degrees between the faces there)
   };
   w.gap = 0;
   std::string own_why;

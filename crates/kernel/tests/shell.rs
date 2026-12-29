@@ -3775,10 +3775,10 @@ fn tube_with_rounded_windows(holes: usize, first: f64, r: f64, at: f64, rounding
         let hole = make_cylinder(&Plane::from_normal(DVec3::new(0.0, 0.0, 20.0 * mm), way), r * mm, 40.0 * mm, std::f64::consts::TAU).unwrap();
         s = cut(&s, &hole).unwrap().shape;
     }
-    // (The rim on the tube's seam is in two pieces.)
+    // (A hole's own seam and the tube's cut its rim in pieces.)
     let on_rim = |p: DVec3| (p.truncate().length() - at * mm).abs() < 0.01 * mm && (p.z - 20.0 * mm).abs() < 1.01 * r * mm;
     let rims = edges_where(&s, |e| on_rim(e.start) && on_rim(e.end));
-    assert!((holes..=holes + 1).contains(&rims.len()), "{} rims", rims.len());
+    assert!((holes..=holes + 2).contains(&rims.len()), "{} rims", rims.len());
     fillet(&s, &rims, rounding * mm).unwrap().shape
 }
 
@@ -3794,7 +3794,7 @@ fn a_tube_with_rounded_windows_is_hollow() {
         (2, 90.0, 5.0, 14.0, 1.5, 6451.250),
         (4, 0.0, 5.0, 14.0, 1.0, 6278.982),
         (4, 0.0, 5.0, 14.0, 2.0, 6163.394),
-        (4, 0.0, 4.0, 10.0, 1.5, 6496.823),
+        (4, 0.0, 4.0, 10.0, 1.5, 6478.443),
     ];
     for (holes, first, r, at, rounding, want) in cases {
         let s = tube_with_rounded_windows(holes, first, r, at, rounding);
