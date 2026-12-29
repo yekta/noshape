@@ -30,11 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 01:32 UTC; older history: git log of this file)
-- **01:32, newest first:** the landing of 0cbd4a88 failed at 01:09 on my own timing-dependent hover test. psui-late-hover (worktree psui-bom, 5943d914fe) = test fix < notes < replicate, one stack; lands
-  when unit psui-hv is green (hv/run.log, "HV-DONE": 20 runs of both tests, a red run that must fail, the old test's cause). A failure means: wait until after the 0.4.122 cut.
-- **psui-arrowlate b0f8697286 (parked, 0.4.123):** a late arrow value is stored, one History row; unit psui-late (late/run.log, "LATE-DONE"); waits for live2's answer of 01:18.
-- **View change (VIEW-UNDER-BAR) cleared by the lead for 0.4.122:** sides, takes and long show nothing worse than v0.4.120. strip-face5's differences: SHELL-60DEG-STEP-REFUSED, SHELL-STEP-NARROWER-THAN-WALL.
+## NOW (12-29 04:43 UTC; older history: git log of this file)
+- **psui-latefix e1e33cbf6c (worktree psui-arrow): queued 04:42 for 0.4.122.** An arrow's last value joins the accepted feature when it arrives (store: `store_late_change`, `Undo::Late`),
+  a replaced number box no longer writes its old text back, Undo before the answer takes back that value only (`DocModel::push_coming`). Fails on main: 5 of 6 late-arrow tests, 2 of 3 box tests; 9 of 9 pass with it.
+  0.4.120 / 0.4.121 open its files with the right values and one extra history row. qa's app: vibe2 ~/keep/qa/apps/latefix-7364bd39 (the same six commits; qa tests on it).
+  Open: ARROW-REDO-AFTER-EARLY-UNDO (P1, 0.4.123; accepted for 0.4.122 by the lead).
+- **On main since 01:32:** the Note, Replicate and hover commits (9f321c637f, 1bc119a15d, 05e979ba6a); their replays are owed: hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more,
+  rp517-parts-pin, -copy-row-tip, -unsuppress.
+- **ASM-DRAG-LIMITS / ASM-BALL-LIMIT-TURN (0.4.123):** psui-draglim2 e64bafc997 stays unqueued until the lead says the 0.4.122 cut is made. Ball: compare live's three fixed facts and poses up to 80 px (ticket). Pin slot: unit psui-ps4 (ps4/run.log).
+- **CUSTOM-NEW-PREVIEW-STAYS (0.4.123):** another cause than the arrows; reproduce with /root/qa-scratch/for-psui/setup-steps.json.
 - **psui-copydrag a00d43379f+ (worktree psui-bom, parked):** a dragged copy of an assembly pattern no longer turns (ASM-PATTERN-COPY-DRAG-TURNS); also closes USE-NEAR-EDGE-MIDDLE (live's dropped click, `live_defects`). Tests: cd/run.log, "CD-DONE". Lands after the 0.4.122 cut, then replay asm42-linear-pattern-drag.
 - **After the 0.4.122 cut:** psui-insgo f50f63fbcb < psui-sksync 9efbf6c089 (both freeze fixes) < psui-readfail 3a2773df86, rebased on the three above without conflicts, all green (Mac 00:40). Then
   replay cfg-mass4, cfginst, asm41-planar, slidersign-facing; tell qa and live2 the corrected takes count again.
