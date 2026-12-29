@@ -1402,8 +1402,9 @@ fn the_note_panel_never_opens_half_under_the_toolbar(cx: &mut TestAppContext) {
     real_sheet(cx, window, &editor);
     let (top_mm, step_mm) = cx.update(|cx| {
         let e = editor.read(cx);
-        let top = e.current_sheet().size.size_mm().1;
-        (top, 3.0 / (e.sheet_to_local([60.0, top - 1.0])[1] - e.sheet_to_local([60.0, top])[1]).abs())
+        let (at_zero, at_one) = (e.sheet_to_local([60.0, 0.0])[1], e.sheet_to_local([60.0, 1.0])[1]);
+        let px_per_mm = at_zero - at_one;
+        (at_zero / px_per_mm, 3.0 / px_per_mm)
     });
     let mut above = Vec::new();
     for y in (0..100).map(|i| top_mm - step_mm * f64::from(i)) {
@@ -1424,6 +1425,7 @@ fn the_note_panel_never_opens_half_under_the_toolbar(cx: &mut TestAppContext) {
             assert!(top >= note, "a note at {y} mm ({note}): the panel is over it, {top} to {bottom}");
         }
     }
+    assert!(above.len() < 100, "the notes at the window's top have it below");
     let least = above.iter().copied().reduce(f32::min).expect("a note low enough has it above");
     assert!(least < 6.0, "above as soon as it fits: {least} px were left");
 }
