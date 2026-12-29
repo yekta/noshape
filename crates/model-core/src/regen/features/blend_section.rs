@@ -1991,16 +1991,17 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     }
     let (Ok(area), Ok(at)) = (k::area_estimate(after), after.bounding_box(false)) else { return false };
     let least = 1e-4 * r * area;
+    let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
     // Faces that close the part have no stretch missing, whatever an edge's end is short of (motor-mount-jack's slot rims at
     // 1 mm, 0.42 mm short: right, where the mesh of the bore beside them is off by 1 % of its area).
-    // (Measured finer where the rough measure says open: it reads 5 mm³ on those rims, the fine one 0.006.)
-    let measured = |fine| before.and_then(|b| k::props::closing_error(b, after, fine).ok());
-    let closed = |open: &f64| *open < 0.25 * least;
-    let open = measured(1).filter(closed).or_else(|| measured(4));
-    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-        eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, open by {:.6?} mm³ of {:.6}", r * 1e3, gap * 1e3, open.map(|o| o * 1e9), least * 1e9);
-    }
-    if open.as_ref().is_some_and(closed) {
+    let closed = |fine| {
+        let open = before.and_then(|b| k::props::closing_error(b, after, fine).ok());
+        if debug {
+            eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, open by {:.6?} mm³ of {:.6} at {fine}", r * 1e3, gap * 1e3, open.map(|o| o * 1e9), least * 1e9);
+        }
+        open.is_some_and(|open| open < 0.25 * least)
+    };
+    if closed(1) {
         return false;
     }
     // Of the faces at a loose corner alone: the others' meshes are off by more than a round takes (a part of a user's,
@@ -2008,16 +2009,28 @@ pub(super) fn stretch_missing(before: Option<&Shape>, after: &Shape, r: f64) -> 
     let loose = Shape::compound(&after.faces().into_iter().filter(|f| f.largest_end_gap() > 0.1 * r).collect::<Vec<_>>());
     let o = 0.5 * (at.min + at.max);
     let Ok(own) = k::faces_volume_about(&loose, o) else { return false };
-    let off = |mesh: k::Result<k::Tessellation>| mesh.ok().map(|m| (own - m.volume_about(o)).abs()).filter(|&off| off > least);
-    let Some(rough) = off(k::tessellate(&loose, 0.05 * r, 0.2, true)) else { return false };
-    if before.is_some_and(|b| !changed_less(b, after, 20.0 * rough)) {
+    let off = |deflection: f64, angle: f64| k::tessellate(&loose, deflection * r, angle, true).ok().map(|m| own - m.volume_about(o));
+    let Some(rough) = off(0.05, 0.2).filter(|off| off.abs() > least) else { return false };
+    if before.is_some_and(|b| !changed_less(b, after, 20.0 * rough.abs())) {
         return false;
     }
     // A mesh's own error shrinks with its deflection, a missing stretch doesn't. (Off by more than its deflection over
-    // all its faces, it can't be its own: a fine one took 0.18 s of motor-mount-jack's 0.5.)
-    let beyond = k::area_estimate(&loose).is_ok_and(|area| rough > 2.0 * 0.05 * r * area);
-    let missing = beyond || off(k::tessellate(&loose, 0.0125 * r, 0.05, true)).is_some_and(|fine| fine > 0.5 * rough);
-    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+    // all its faces, it can't be its own: a fine one took 0.18 s of motor-mount-jack's 0.5. Nor beside an edge's end ten
+    // radii off its corner: 2.4 s of c2-surf-workshop-knifehandle's 3.8.)
+    let beyond = gap > 10.0 * r || k::area_estimate(&loose).is_ok_and(|area| rough.abs() > 2.0 * 0.05 * r * area);
+    // (A stretch as short as the gap has no volume to miss: only such a mesh tells. The fine one took 0.8 s of
+    // c2-surf-workshop-split's 1.)
+    if !beyond && r * r * gap < least {
+        return false;
+    }
+    // (Measured finer where the rough measure says open: it reads 5 mm³ on the jack's rims, the fine one 0.006.)
+    if closed(4) {
+        return false;
+    }
+    // Four times as rough a mesh is off by four times as much where the error is the mesh's own: none is left without it.
+    let own_error = || off(0.2, 0.4).is_some_and(|coarse| (4.0 * rough - coarse).abs() < 0.75 * rough.abs());
+    let missing = beyond || !own_error() && off(0.0125, 0.05).is_some_and(|fine| fine.abs() > least.max(0.5 * rough.abs()));
+    if debug {
         eprintln!("round of {:.4} mm: an edge ends {:.6} mm short, volume off by {:.6} mm³ (at most {:.6}), missing {missing}, beyond {beyond}", r * 1e3, gap * 1e3, rough * 1e9, least * 1e9);
     }
     missing
@@ -2337,13 +2350,16 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let partial = spec.partial.is_some() || ranges.len() > 1;
     // Running on into a tangent neighbour: the section carries on until it leaves the part (a chamfer's prism, G7),
     // not a fixed distance.
+    let is_off = |at: DVec3, fr: &Frame, side1_first: bool| -> FResult<bool> {
+        let (f, _, _) = section_face(at, fr, spec, side1_first)?;
+        Ok(k::distance(&f, shape)?.distance > scale * 1e-9 && shape.classify_point(f.centroid()?, scale * 1e-9)? == k::PointClass::Outside)
+    };
     let off_the_part = |end: DVec3, out: DVec3, ext: f64, fr: &Frame, side1_first: bool| -> FResult<f64> {
         let bb = shape.bounding_box(false)?;
         let limit = (bb.max - bb.min).length() + ext;
         let mut e = ext;
         while e < limit {
-            let (f, _, _) = section_face(end + out * e, fr, spec, side1_first)?;
-            if k::distance(&f, shape)?.distance > scale * 1e-9 && shape.classify_point(f.centroid()?, scale * 1e-9)? == k::PointClass::Outside {
+            if is_off(end + out * e, fr, side1_first)? {
                 return Ok(e);
             }
             e *= 1.5;
@@ -2784,7 +2800,17 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     }
                     None if at_slight => {
                         let out = if k == 0 { -tangent } else { tangent };
-                        Some(out * off_the_part(p, out, 2.0 * here.r1.max(here.r2), &fr, side1_first)?)
+                        let least = 2.0 * here.r1.max(here.r2);
+                        let far = off_the_part(p, out, least, &fr, side1_first)?;
+                        // (Hardly further than it must: at three times its radius c2-surf-workshop-split's 3 mm loft folds.)
+                        let mut e = far;
+                        for near in [1.1, 1.2, 1.35].map(|f| f * far / 1.5) {
+                            if near > least && is_off(p + out * near, &fr, side1_first)? {
+                                e = near;
+                                break;
+                            }
+                        }
+                        Some(out * e)
                     }
                     // A round's line ending free (no other chain edge there) on a face not square to it runs on while that's
                     // off the part, as a line's round alone does: that face trims it (c2-genesis-trunk-hanger's 3.7 rounds into
@@ -4707,6 +4733,10 @@ fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], (c, e): (&ChainEdge, &BallEdge), 
     let tol = scale * 1e-7;
     let corners: Vec<DVec3> = (0..8).map(|i| DVec3::new([tb.min.x, tb.max.x][i & 1], [tb.min.y, tb.max.y][(i >> 1) & 1], [tb.min.z, tb.max.z][i >> 2])).collect();
     let edges = shape.edges();
+    // (Along the edge, not at its ends alone: prize-wheel's dipped edge has both on the wall's plane.)
+    let ci = c.shape.edge_info()?;
+    let along = (0..=4).map(|i| c.shape.point_at(ci.first_param + (ci.last_param - ci.first_param) * f64::from(i) / 4.0)).collect::<Result<Vec<_>, _>>()?;
+    let edge_behind = |m: DVec3, n: DVec3| along.iter().any(|q| n.dot(m - *q) > tol);
     let mut walls: Vec<(DVec3, DVec3)> = Vec::new();
     for (j, fs) in ef.iter().enumerate() {
         let [a, b] = fs[..] else { continue };
@@ -4738,7 +4768,7 @@ fn ledge_walls(shape: &Shape, ef: &[Vec<u32>], (c, e): (&ChainEdge, &BallEdge), 
         let Some((u, _)) = into_face(&faces[s], m, edges[j].tangent_at(mid)?.normalize(), scale * 1e-5)? else { continue };
         if u.dot(n) < -0.05 && crosses(n) {
             walls.push((m, n));
-        } else if u.dot(n) > 0.05 && crosses(-n) && [c.start, c.end].iter().all(|q| n.dot(m - *q) <= tol) && comes_out_past(shape, tool, (m, -n), tol) {
+        } else if u.dot(n) > 0.05 && crosses(-n) && !edge_behind(m, n) && comes_out_past(shape, tool, (m, -n), tol) {
             let foot = matches!(edges[j].edge_curve(), Ok(k::Curve::Line { .. })).then_some(edges[j].tangent_at(mid)?.normalize());
             let over = |q: DVec3| foot.filter(|_| e.straight).and_then(|t| passes_over(shape, tool, (q, -n), (m, t), tol));
             if over(m) != Some(true) {

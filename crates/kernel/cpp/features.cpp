@@ -10378,8 +10378,12 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   const OcShape was(input), old(loose->first);
   const auto    about = volume_change_within(was, old, 0, all);
   // (Loose by its tolerance only, its faces close: nothing to build again for, motor-mount-jack's 1 mm rims.)
-  const auto closes = [&](int fine) { return closing_error(was, old, fine) <= LOOSE_ROUND_CLOSES * std::abs(about[0]); };
-  if (!about.empty() && (closes(1) || closes(4)))
+  // (Measured finer where the quick measure leaves it open: not where it says open by more than the round itself.)
+  const auto closes = [&] {
+    const double round = std::abs(about[0]), open = closing_error(was, old, 1);
+    return open <= LOOSE_ROUND_CLOSES * round || (open < round && closing_error(was, old, 4) <= LOOSE_ROUND_CLOSES * round);
+  };
+  if (!about.empty() && closes())
   {
     if (debug)
       std::fprintf(stderr, "loose %s closes: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);

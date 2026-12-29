@@ -303,6 +303,25 @@ impl TangentLinks {
         c
     }
 
+    /// Whether a round of radius `r` goes three times as deep under the edge as the edge lies off its faces: no deeper,
+    /// the cut of its tool loses the ends (c2-surf-workshop-knifehandle's 26 degree edge at 1 mm: 0.026 and 0.013 mm).
+    fn round_clears_edge(&self, ei: usize, r: f64) -> bool {
+        let clears = || {
+            let (edge, fs) = (self.edges.get(ei)?, self.edge_faces.get(ei)?);
+            let (a, b) = (self.faces.get(*fs.first()? as usize)?, self.faces.get(*fs.get(1)? as usize)?);
+            let info = edge.edge_info().ok()?;
+            let (mut depth, mut off) = (f64::MAX, 0.0f64);
+            for i in 1..8 {
+                let p = edge.point_at(info.first_param + (info.last_param - info.first_param) * f64::from(i) / 8.0).ok()?;
+                let turn = a.normal_at_point(p).ok()?.normalize_or_zero().dot(b.normal_at_point(p).ok()?.normalize_or_zero());
+                depth = depth.min(r * ((2.0 / (1.0 + turn).max(1e-9)).sqrt() - 1.0));
+                off = off.max((a.project_point(p).ok()?.point - p).length()).max((b.project_point(p).ok()?.point - p).length());
+            }
+            Some(depth > 3.0 * off)
+        };
+        clears().unwrap_or(true)
+    }
+
     fn share_a_face(&self, a: usize, b: usize) -> bool {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
     }
@@ -402,16 +421,17 @@ impl TangentLinks {
 /// top arc of a filleted corner, alone or with its straight neighbour). A
 /// curved edge whose neighbour lies between other faces runs on (live 2227:
 /// cf-surface-pattern's ellipse between its top and its nose), and with `rolls_on` a spline whose neighbour bends
-/// into the part from its end (`rolls_on`: not a spline shorter than the round's radius `r` twice, whose round never came out).
+/// into the part from its end (`rolls_on`: not a spline shorter than the round's radius `r` twice, whose round never came out,
+/// nor one the round barely reaches past).
 fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], rolls_on: Option<f64>) -> bool {
     let Some(mut links) = TangentLinks::new(shape) else { return false };
     links.any_convexity = rolls_on.is_some();
-    let long = |e: usize| rolls_on.is_some_and(|r| links.edges[e].length().is_ok_and(|l| l >= 2.0 * r));
+    let rolls = |e: usize| rolls_on.is_some_and(|r| links.edges[e].length().is_ok_and(|l| l >= 2.0 * r) && links.round_clears_edge(e, r));
     edges.iter().any(|&e| {
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
         let left = links.neighbours(e).into_iter().filter(|&o| !edges.contains(&o) && links.share_a_face(e, o)).collect::<Vec<_>>();
         // (One such neighbour: the end tested is that one's.)
-        !straight && !left.is_empty() && !(left.len() == 1 && long(e) && links.free_ends(e, edges).iter().any(|(at, end)| super::blend_section::spline_leaves_side(&links.edges, at, &links.faces, &links.edge_faces, e, *end)))
+        !straight && !left.is_empty() && !(left.len() == 1 && rolls(e) && links.free_ends(e, edges).iter().any(|(at, end)| super::blend_section::spline_leaves_side(&links.edges, at, &links.faces, &links.edge_faces, e, *end)))
     })
 }
 
