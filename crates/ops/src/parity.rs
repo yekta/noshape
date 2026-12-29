@@ -9543,6 +9543,7 @@ pub fn differences(live: &[PartState], ours: &[PartState]) -> Vec<String> {
         let slack = |b: [[f64; 3]; 2]| if freeform { (2e-4 * (0..3).map(|j| (b[1][j] - b[0][j]).powi(2)).sum::<f64>().sqrt()).max(1e-6) } else { 1e-6 };
         if let (Some(a), Some(b)) = (o.bbox, l.bbox)
             && (0..3).any(|j| off(a, b, j) > slack(b))
+            && !loose_box(o, l, a, b)
         {
             out.push(format!("{who}: box {:?} mm, live {:?}", a.map(|p| p.map(|c| c * 1e3)), b.map(|p| p.map(|c| c * 1e3))));
         }
@@ -9553,6 +9554,19 @@ pub fn differences(live: &[PartState], ours: &[PartState]) -> Vec<String> {
         out.push(format!("not in live: \"{name}\" ({} body, {}/{}/{} faces/edges/vertices, volume {:.6} mm³)", o.body_type, o.faces, o.edges, o.vertices, o.volume.unwrap_or(f64::NAN) * 1e9));
     }
     out
+}
+
+/// Live's box reaching past ours by more than the part's material can: the same faces, edges and vertices, and a volume
+/// and area too near ours for anything to stand out that far (asm-infento-subs 1dc32b's Large wheel tyre: live's box is
+/// ±169 mm until Boolean 2 cuts its treads, ±171.77 after it).
+fn loose_box(ours: &PartState, live: &PartState, a: [[f64; 3]; 2], b: [[f64; 3]; 2]) -> bool {
+    let past: Vec<f64> = (0..3).flat_map(|j| [a[0][j] - b[0][j], b[1][j] - a[1][j]]).collect();
+    if past.iter().any(|&h| h < -1e-6) || (ours.faces, ours.edges, ours.vertices) != (live.faces, live.edges, live.vertices) {
+        return false;
+    }
+    let reach = past.into_iter().filter(|&h| h > 1e-6).fold(f64::INFINITY, f64::min);
+    let near = |x: Option<f64>, y: Option<f64>, most: f64| x.zip(y).is_some_and(|(x, y)| (x - y).abs() <= most);
+    near(ours.volume, live.volume, reach.powi(3)) && near(ours.area, live.area, reach.powi(2) / 10.0)
 }
 
 /// One assembly rebuilt from live's files (docs/PARITY-SUITES.md §1,

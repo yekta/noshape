@@ -4121,6 +4121,13 @@ fn differences_use_lives_bands() {
     assert!(differences(std::slice::from_ref(&loose), &[round(-0.015, 0.015)]).is_empty());
     assert!(differences(&[loose], &[round(-0.016, 0.015)]).iter().any(|d| d.contains("box")));
     assert!(differences(&[round(-0.0154005, 0.0153382)], &[round(-0.015, 0.015)]).iter().any(|d| d.contains("box")));
+    // A box live reads too large (asm-infento-subs 1dc32b's Large wheel tyre after Boolean 2): nothing of the part can
+    // stand out that far at the same faces, volume and area. An area that leaves room for it, or ours outside, is told.
+    let tyre = |r: f64, area: f64| PartState { bbox: Some([[-0.034, -r, -r], [0.034, r, r]]), area: Some(area), volume_band: Some([2.8022738696e-3, 2.8032980565e-3]), area_band: Some([0.193504962, 0.193536024]), ..part(2.8027859630585625e-3, 391) };
+    let ours = |r: f64, area: f64| PartState { volume: Some(2.80279340514e-3), ..tyre(r, area) };
+    assert_eq!(differences(&[tyre(0.17177482, 0.19352049336)], &[ours(0.169, 0.193520716312)]), Vec::<String>::new());
+    assert!(differences(&[tyre(0.17177482, 0.19352049336)], &[ours(0.169, 0.193530)]).iter().any(|d| d.contains("box")));
+    assert!(differences(&[tyre(0.169, 0.19352049336)], &[ours(0.17177482, 0.193520716312)]).iter().any(|d| d.contains("box")));
     // A free-form part (B-spline faces): live's box is its poles' and display mesh's bounds (cf-surface-pattern's
     // Thicken 1): ours inside it within 2e-4 of its diagonal is no difference; past that, or a part without, is.
     let free = |s: PartState| PartState { face_types: kinds(&[("plane", 5), ("other", 1)]), ..s };
