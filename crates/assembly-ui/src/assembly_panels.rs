@@ -5633,6 +5633,14 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// The Insert dialog's other document in a window of its own (Create version…).
+    fn open_other_document(&mut self, path: std::path::PathBuf, cx: &mut Context<Self>) {
+        if let Err(e) = crate::assembly_hooks::open_document_window(path, self.gpu.clone(), cx) {
+            self.message = Some((true, format!("{e:#}")));
+            cx.notify();
+        }
+    }
+
     pub(super) fn pick_other_document(&mut self, path: std::path::PathBuf, cx: &mut Context<Self>) {
         match OtherDoc::open(&path) {
             Ok(d) => self.ui.insert_other_doc = Some(d),
@@ -5856,10 +5864,7 @@ impl AssemblyView {
                     })))
                     .child(square("ins-other-create-version", "version", "Create version…", false, cx).on_click({
                         let path = d.path.clone();
-                        let gpu = self.gpu.clone();
-                        move |_, _, cx| {
-                            let _ = crate::assembly_hooks::open_document_window(path.clone(), gpu.clone(), cx);
-                        }
+                        cx.listener(move |this, _: &ClickEvent, _, cx| this.open_other_document(path.clone(), cx))
                     }))
                     .child(square("ins-other-graph", "version-graph", "Version graph", d.graph, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.ui.insert_other_doc {
@@ -5979,7 +5984,6 @@ impl AssemblyView {
             // Unversioned work in the document (live 612).
             if d.changes > 0 {
                 let path = d.path.clone();
-                let gpu = self.gpu.clone();
                 col = col.child(
                     v_flex()
                         .mx(noshape_ui::spaced(4.))
@@ -6004,9 +6008,7 @@ impl AssemblyView {
                                 .underline()
                                 .cursor_pointer()
                                 .child(format!("Create a version in {}.", d.name))
-                                .on_click(move |_, _, cx| {
-                                    let _ = crate::assembly_hooks::open_document_window(path.clone(), gpu.clone(), cx);
-                                }),
+                                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.open_other_document(path.clone(), cx))),
                         ),
                 );
             }

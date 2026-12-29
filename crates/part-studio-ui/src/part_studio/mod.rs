@@ -626,6 +626,8 @@ pub struct PartStudioView {
     perf_script: Option<perf_script::Script>,
     /// When the last regeneration was asked for: a burst (typing) waits a little to coalesce (`schedule_regen`).
     last_regen_request: Option<std::time::Instant>,
+    /// Since when one background regeneration or another runs.
+    regen_busy_since: Option<std::time::Instant>,
     _subs: Vec<Subscription>,
 }
 
@@ -801,6 +803,7 @@ impl PartStudioView {
             ui: behaviors::UiState::new(cx),
             perf_script: perf_script::from_env(),
             last_regen_request: None,
+            regen_busy_since: None,
             _subs: subs,
         };
         // Graphics preferences apply live (camera and render options dialog).
@@ -956,6 +959,9 @@ impl PartStudioView {
         // finishes its features into the cache when this one only extends it.
         let studio = Arc::new(studio);
         let cancel = noshape_model::regen::RegenCancel::default();
+        if self.regen_runs.running() == 0 {
+            self.regen_busy_since = Some(cx.background_executor().now());
+        }
         self.regen_runs.start(noshape_model::regen::runs::Run { cancel: cancel.clone(), studio: studio.clone(), upto, config: config.clone(), doc_vars: doc_vars.clone(), editing_sketch });
         // Whether a run this one needs (it extends its features) still holds the Regenerator: wait for it then.
         let waits = self.regen_runs.newest_waits_for_another();
@@ -3973,11 +3979,22 @@ impl PartStudioView {
         }
     }
 
+    /// The name and content of a file picked with Import…; a bubble says why one can't be read.
+    pub(super) fn read_import(&mut self, file: &std::path::Path, cx: &mut Context<Self>) -> Option<(String, Vec<u8>)> {
+        let name = file.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+        match std::fs::read(file) {
+            Ok(bytes) => Some((name, bytes)),
+            Err(e) => {
+                self.flash(FeatureStatus::Error, format!("Could not read {name}: {e}"), cx);
+                None
+            }
+        }
+    }
+
     /// A reference parameter's "Import…": the file becomes a tab (Onshape
     /// uploads it into the document) and the parameter points at it.
     fn import_reference_file(&mut self, param: String, file: std::path::PathBuf, cx: &mut Context<Self>) {
-        let Ok(bytes) = std::fs::read(&file) else { return };
-        let name = file.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+        let Some((name, bytes)) = self.read_import(&file, cx) else { return };
         let tab = noshape_model::file_tab::FileTab::new(&name, &bytes, noshape_model::file_tab::now());
         let mut added = None;
         self.doc.update(cx, |d, cx| d.edit_document(&format!("Import {name}"), cx, |d| added = Some(noshape_ops::import::add_file_tab(d, tab, None, None))));
@@ -4114,7 +4131,7 @@ impl PartStudioView {
             // Create version…: this document's dialog, or another document opened in its window.
             DialogEvent::CreateVersion(None) => crate::part_studio_hooks::create_version(this.doc.clone(), window, cx),
             DialogEvent::CreateVersion(Some(path)) => {
-                let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
+                this.open_linked_document(path.clone(), cx);
             }
             DialogEvent::PreviewOpacity(v) => {
                 this.ui.preview_opacity = *v;
@@ -7064,6 +7081,13 @@ impl PartStudioView {
         m.separator().item(item("Delete", Box::new(move |this, _, cx| this.delete_features(t.clone(), cx))).icon_name("menu-delete"))
     }
 
+    /// Open linked document: that document in its own window, or why it can't be opened.
+    fn open_linked_document(&mut self, path: std::path::PathBuf, cx: &mut Context<Self>) {
+        if let Err(e) = crate::part_studio_hooks::open_document_window(path, self.gpu.clone(), cx) {
+            self.doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Error(format!("{e:#}"))));
+        }
+    }
+
     /// Open linked document on a Frame: its profile's library document in its own window.
     fn open_library_document(&mut self, link: LibraryLink, cx: &mut Context<Self>) {
         let gpu = self.gpu.clone();
@@ -8561,9 +8585,7 @@ impl PartStudioView {
                     let doc = view.read(cx).doc.clone();
                     m = m.item(item("Update linked document…", Box::new(move |_, _, cx| doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Ui(noshape_ops::UiRequest::ReferenceManager))))));
                 }
-                m = m.item(item("Open linked document", Box::new(move |this, _, cx| {
-                    let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
-                })));
+                m = m.item(item("Open linked document", Box::new(move |this, _, cx| this.open_linked_document(path.clone(), cx))));
             }
             if used_sketches.len() > 1 {
                 m = edit_sketches_submenu(m, used_sketches.clone(), view.clone(), |this, _, cx| {

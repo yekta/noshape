@@ -936,7 +936,7 @@ impl PartStudioView {
             ed.draft_solved = true;
         }
         // A slow sketch (fuzz fz211: its regeneration ~0.4 s) regenerates off the UI thread.
-        if self.sketch_solves_slowly(cx) {
+        if self.sketch_solves_slowly(cx) || self.model_still_computes(cx) {
             self.schedule_regen(window, cx);
             return;
         }
@@ -4465,6 +4465,13 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| self.display.feature_state(ed.feature).is_some_and(|s| s.time_ms >= 50.0))
     }
 
+    /// The model computes in the background and isn't done in a moment (a sketch opened while a large document still
+    /// loads): the UI thread never waits for it.
+    fn model_still_computes(&self, cx: &App) -> bool {
+        let now = cx.background_executor().now();
+        self.regen_runs.running() > 0 && self.regen_busy_since.is_some_and(|t| now.saturating_duration_since(t) >= std::time::Duration::from_millis(50))
+    }
+
     /// A solve off the UI thread owns the sketch: a typed dimension's, a drop's, or a released drag's last step.
     fn sketch_solving(&self) -> bool {
         self.ui.sketch_solve.is_some() || self.ui.drag_release.is_some()
@@ -6303,7 +6310,7 @@ impl PartStudioView {
                     E::ImportFile => this.import_insert_file(image, window, cx),
                     E::CreateVersion(None) => crate::part_studio_hooks::create_version(this.doc.clone(), window, cx),
                     E::CreateVersion(Some(path)) => {
-                        let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
+                        this.open_linked_document(path.clone(), cx);
                     }
                 }
                 cx.notify();
@@ -6405,8 +6412,7 @@ impl PartStudioView {
             cx.defer(move |cx| {
                 let _ = win.update(cx, |_, window, cx| {
                     view.update(cx, |this, cx| {
-                        let Ok(bytes) = std::fs::read(&path) else { return };
-                        let name = path.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+                        let Some((name, bytes)) = this.read_import(&path, cx) else { return };
                         let tab = noshape_model::file_tab::FileTab::new(&name, &bytes, noshape_model::file_tab::now());
                         this.doc.update(cx, |d, cx| d.edit_document(&format!("Import {name}"), cx, |d| {
                             noshape_ops::import::add_file_tab(d, tab, None, None);

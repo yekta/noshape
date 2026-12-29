@@ -354,6 +354,33 @@ fn a_complete_new_mate_keeps_its_check_after_a_chip_x(cx: &mut TestAppContext) {
     .unwrap();
 }
 
+/// Live mistake-asm-spline-mate-same-part s7: a new Fastened with both connectors on one part, its row hovered while
+/// the dialog is open: the error, then "(Hidden)" and the mate's rows, as a saved mate's.
+#[gpui::test]
+fn a_new_mates_tooltip_in_error_is_a_saved_mates(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "new-mate-tip");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Fastened, w, cx);
+            for top in [true, false] {
+                v.deliver_connector(face_connector(v, "Part 1 <1>", top, cx), w, cx);
+            }
+            assert!(v.mate.as_ref().unwrap().dialog.read(cx).same_instance());
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    crate::ui_script::clear_tooltip();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("mate-row Fastened 1").expect("Fastened 1's row");
+    vcx.simulate_mouse_move(b.center(), None, gpui_kit::Modifiers::default());
+    cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+    draw(cx, window);
+    let tip = crate::ui_script::shown_tooltip().unwrap_or_default();
+    let words: Vec<&str> = tip.split_whitespace().collect();
+    assert_eq!(words.join(" "), "Fastened 1 has error: Mate connectors are on same instance. (Hidden) Fastened Offset");
+}
+
 /// Live asm371-chip-x-repick s8: the × on one chip of a new Fastened's two leaves the moved part at its preview pose;
 /// ✗ then puts it back.
 #[gpui::test]
@@ -2505,8 +2532,18 @@ fn another_documents_part_pins_its_reference(cx: &mut TestAppContext) {
         call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
         call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "document": src.to_str().unwrap(), "version": "V1" }));
     }
-    let (_window, view) = open_assembly(cx, &top);
+    let (window, view) = open_assembly(cx, &top);
     let p1 = cx.update(|cx| instance(view.read(cx), "Part 1 <1>", cx));
+    // A linked document that can't be opened (the test's hook refuses) says so.
+    for row in ["Open linked document", "Where used…"] {
+        let act = cx.update(|cx| view.read(cx).instance_menu(p1, false, cx).into_iter().find_map(|e| match e {
+            super::MenuEntry::Item { label, act, .. } if label == row => Some(act),
+            _ => None,
+        }));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| act.expect(row)(v, w, cx))).unwrap();
+        let said = cx.update(|cx| view.update(cx, |v, _| v.message.take()));
+        assert!(said.as_ref().is_some_and(|(error, m)| *error && m.starts_with("The linked document could not be opened")), "{row}: {said:?}");
+    }
     let menu = cx.update(|cx| labels(&view.read(cx).instance_menu(p1, false, cx)));
     let at = |l: &str| menu.iter().position(|x| x == l).unwrap_or_else(|| panic!("{l} in {menu:?}"));
     assert!(at("Update linked document…") < at("Open linked document") && at("Open linked document") < at("Pin reference"), "{menu:?}");
@@ -8928,4 +8965,29 @@ fn a_new_result_keeps_the_connector_under_a_resting_pointer(cx: &mut TestAppCont
         })
     })
     .unwrap();
+}
+
+/// Insert and go to assembly puts the parts in while the assembly it opens is still being evaluated: the click never
+/// waits for that.
+#[gpui::test]
+fn parts_from_a_studio_in_context_go_in_while_the_assembly_is_evaluated(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "insert-go-busy", |_| {});
+    let (_window, view) = open_assembly_with_front(cx, &path);
+    let (evaluator, studio, body) = cx.update(|cx| {
+        let v = view.read(cx);
+        let noshape_model::assembly::InstanceSource::Part { studio, body, .. } = &v.assembly(cx).unwrap().instances[0].source else { panic!("a part") };
+        (v.evaluator.clone(), *studio, body.clone())
+    });
+    let (held, holding) = std::sync::mpsc::channel();
+    let (done, finished) = std::sync::mpsc::channel::<()>();
+    let evaluation = std::thread::spawn(move || {
+        let _busy = evaluator.lock();
+        held.send(()).unwrap();
+        finished.recv_timeout(std::time::Duration::from_secs(4)).is_ok()
+    });
+    holding.recv().unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| v.insert_from_context(studio, vec![(body, "Lid".into())], Vec::new(), Default::default(), cx)));
+    let _ = done.send(());
+    assert!(evaluation.join().unwrap(), "the parts go in before the evaluation ends");
+    cx.update(|cx| assert_eq!(view.read(cx).assembly(cx).unwrap().instances.last().unwrap().name, "Lid <1>"));
 }
