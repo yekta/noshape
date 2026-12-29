@@ -323,13 +323,6 @@ impl DraftHistory {
         }
     }
 
-    /// The draft went from `before` to `now` by itself, its variables changed.
-    fn followed(&mut self, before: &Feature, now: Feature) {
-        if self.last == *before {
-            self.last = now;
-        }
-    }
-
     /// A step of its own for `current` though nothing changed (Enter applying a retyped value).
     pub fn step_unchanged(&mut self, current: &Feature) {
         if *current != self.last {
@@ -924,19 +917,6 @@ impl PartStudioView {
         }
     }
 
-    /// The Part Studio's variables changed under the open sketch: its dimensions take the new values, not a step of
-    /// its own to undo.
-    fn follow_variables(&mut self, cx: &mut Context<Self>) {
-        let draft = |this: &Self, cx: &App| this.edit.as_ref().map(|e| e.dialog.read(cx).feature.clone());
-        let before = draft(self, cx);
-        if self.reevaluate_draft_dimensions(cx)
-            && let (Some(before), Some(now)) = (before, draft(self, cx))
-            && let Some(e) = &mut self.edit
-        {
-            e.history.followed(&before, now);
-        }
-    }
-
     /// Whether the edited feature was deleted under its dialog (its own row, in the Variable table).
     fn edited_is_gone(&self, cx: &App) -> bool {
         self.edit.as_ref().filter(|e| !e.is_new).is_some_and(|e| self.studio(cx).is_some_and(|ps| ps.index_of(e.dialog.read(cx).feature.id).is_none()))
@@ -1506,10 +1486,7 @@ impl PartStudioView {
         // one defining `#wall_thickness` finished offered only "New variable…").
         if let Some(e) = &self.edit {
             let vars = self.scope_variables(Some(e.index), cx);
-            let changed = e.dialog.update(cx, |d, _| std::mem::replace(&mut d.variables, vars.clone()) != vars);
-            if changed {
-                self.follow_variables(cx);
-            }
+            e.dialog.update(cx, |d, _| d.variables = vars);
         }
         // Before building: the scene draws the edited sketch in its editing
         // colors only once `opts.editing_sketch` is set (otherwise an
