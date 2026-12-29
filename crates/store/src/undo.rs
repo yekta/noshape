@@ -53,6 +53,11 @@ pub fn purges_undo(description: &str) -> bool {
     !description.contains(" :: ") && NOT_UNDOABLE_PURGING.iter().any(|p| description.starts_with(p))
 }
 
+/// Marks a late change ([`UndoStack::commit_late`]) for a reopened document: the step it belongs to, if any.
+fn late_key(after: MicroversionId) -> String {
+    format!("undo_late:{after}")
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Entry {
     /// State before the edit.
@@ -67,6 +72,8 @@ struct Entry {
     origin: Option<String>,
     /// A merge came after it: undone (and redone) as a three-way merge onto the head, so the merge's changes stay.
     merged_since: bool,
+    /// Undone when a late change came in ([`UndoStack::commit_late`]): redone with it.
+    late_since: bool,
 }
 
 /// Undo/redo for one branch during one editing session.
@@ -123,7 +130,7 @@ impl UndoStack {
         let mut stack = UndoStack::new(branch).with_limit(limit);
         // Undo/redo pairs can push and pop many times; look back further than `limit`.
         let window = limit.saturating_mul(4).max(64);
-        let mut hist = doc.history_from(doc.head(branch)?, Some(window))?;
+        let mut hist = doc.first_parents(doc.head(branch)?, Some(window))?;
         hist.reverse();
         for m in &hist {
             let Some(&parent) = m.parents.first() else { continue };
@@ -149,13 +156,16 @@ impl UndoStack {
                 stack.expected_head = Some(m.id);
             } else if let Some(i) = redo_at.filter(|_| stack.expected_head == Some(parent)) {
                 let e = stack.redo.remove(i);
-                stack.undo.push(e);
+                stack.undo.push(if e.late_since { Entry { before: parent, after: m.id, late_since: false, ..e } } else { e });
                 stack.expected_head = Some(m.id);
+            } else if let Some(step) = doc.get_meta(&late_key(m.id))? {
+                let step = std::str::from_utf8(&step).ok().and_then(|s| s.parse().ok());
+                stack.record_late(doc, parent, m.id, d, step)?;
             } else if stack.redo.is_empty() {
                 stack.record(parent, m.id, d);
             } else {
                 let changed = doc.diff(parent, m.id)?.into_iter().map(|c| c.name).collect();
-                stack.push(Entry { before: parent, after: m.id, description: d.to_string(), changed: Some(changed), origin: None, merged_since: false });
+                stack.push(Entry { before: parent, after: m.id, description: d.to_string(), changed: Some(changed), origin: None, merged_since: false, late_since: false });
             }
         }
         stack.expected_head = Some(doc.head(branch)?);
@@ -349,12 +359,12 @@ impl UndoStack {
 
     /// [`Self::redo_in`] with `keep` as in [`Self::undo_in_keeping`].
     pub fn redo_in_keeping(&mut self, doc: &mut Document, in_scope: &dyn Fn(&[String]) -> bool, keep: &KeepBlob<'_>) -> Result<Option<MicroversionId>> {
-        self.redo_in_merging(doc, in_scope, keep, &|_, _, _, theirs| theirs.map(<[u8]>::to_vec))
+        self.redo_in_merging(doc, in_scope, keep, &|_, _, _, theirs| theirs.map(<[u8]>::to_vec), &|_, _, _, theirs| theirs.map(<[u8]>::to_vec))
     }
 
     /// [`Self::redo_in_keeping`], an edit a merge came after redone with `three` (base: what was before it, ours:
     /// the head, theirs: what the edit produced).
-    pub fn redo_in_merging(&mut self, doc: &mut Document, in_scope: &dyn Fn(&[String]) -> bool, keep: &KeepBlob<'_>, three: &ThreeWay<'_>) -> Result<Option<MicroversionId>> {
+    pub fn redo_in_merging(&mut self, doc: &mut Document, in_scope: &dyn Fn(&[String]) -> bool, keep: &KeepBlob<'_>, three: &ThreeWay<'_>, late: &ThreeWay<'_>) -> Result<Option<MicroversionId>> {
         self.check_fresh(doc)?;
         let mut found = None;
         for i in (0..self.redo.len()).rev() {
@@ -369,12 +379,17 @@ impl UndoStack {
         let mut changes: Vec<(String, Option<Vec<u8>>)> = Vec::new();
         for n in names {
             let after = doc.read(e.after, &n)?;
-            let v = if e.merged_since { three(&n, doc.read(e.before, &n)?.as_deref(), doc.read(head, &n)?.as_deref(), after.as_deref()) } else { after };
+            let v = if e.merged_since || e.late_since {
+                let merge = if e.merged_since { three } else { late };
+                merge(&n, doc.read(e.before, &n)?.as_deref(), doc.read(head, &n)?.as_deref(), after.as_deref())
+            } else {
+                after
+            };
             changes.push((n.clone(), keep(&n, v)));
         }
         let mv = doc.commit(self.branch, &changes, &format!("Redo {}", e.description))?;
         self.expected_head = Some(mv);
-        self.undo.push(e);
+        self.undo.push(if e.late_since { Entry { before: head, after: mv, late_since: false, ..e } } else { e });
         Ok(Some(mv))
     }
 
@@ -396,7 +411,7 @@ impl UndoStack {
             return Ok(after);
         }
         let changed = doc.diff(before, after)?.into_iter().map(|c| c.name).collect();
-        self.push(Entry { before, after, description: description.to_string(), changed: Some(changed), origin: None, merged_since: false });
+        self.push(Entry { before, after, description: description.to_string(), changed: Some(changed), origin: None, merged_since: false, late_since: false });
         Ok(after)
     }
 
@@ -409,8 +424,48 @@ impl UndoStack {
             return Ok(after);
         }
         let changed = changes.iter().map(|(n, _)| n.as_ref().to_string()).collect();
-        self.push(Entry { before, after, description: description.to_string(), changed: Some(changed), origin: None, merged_since: false });
+        self.push(Entry { before, after, description: description.to_string(), changed: Some(changed), origin: None, merged_since: false, late_since: false });
         Ok(after)
+    }
+
+    /// [`Self::commit`] of a change that belongs to the edit that produced `step` but came in after it was stored: undone
+    /// and redone with it while it's the newest, a step of its own otherwise. What can be redone stays redoable.
+    pub fn commit_late<N: AsRef<str>, B: AsRef<[u8]>>(&mut self, doc: &mut Document, changes: &[(N, Option<B>)], description: &str, step: Option<MicroversionId>) -> Result<MicroversionId> {
+        let before = doc.head(self.branch)?;
+        let after = doc.commit(self.branch, changes, description)?;
+        if before == after {
+            return Ok(after);
+        }
+        doc.set_meta(&late_key(after), Some(step.map(|s| s.to_string()).unwrap_or_default().as_bytes()))?;
+        if self.record_late(doc, before, after, description, step)? && step == Some(before) {
+            doc.join_in_history(after, before)?;
+        }
+        Ok(after)
+    }
+
+    /// Whether the change joined its edit's step.
+    fn record_late(&mut self, doc: &Document, before: MicroversionId, after: MicroversionId, description: &str, step: Option<MicroversionId>) -> Result<bool> {
+        let mut changed: Vec<String> = doc.diff(before, after)?.into_iter().map(|c| c.name).collect();
+        let redo = if self.expected_head.is_none_or(|h| h == before) { std::mem::take(&mut self.redo) } else { Vec::new() };
+        let joins = step.is_some() && self.expected_head == Some(before) && self.undo_top() == step;
+        if joins && let Some(first) = self.undo.pop() {
+            for n in Self::changed_names(doc, &first)? {
+                if !changed.contains(&n) {
+                    changed.push(n);
+                }
+            }
+            self.undo.push(Entry { after, changed: Some(changed), ..first });
+            self.expected_head = Some(after);
+        } else {
+            self.push(Entry { before, after, description: description.to_string(), changed: Some(changed), origin: None, merged_since: false, late_since: false });
+        }
+        self.redo = redo.into_iter().map(|e| Entry { late_since: true, ..e }).collect();
+        Ok(joins)
+    }
+
+    /// The edit that produced `step` is still done (not undone since).
+    pub fn holds(&self, step: MicroversionId) -> bool {
+        self.undo.iter().any(|e| e.after == step)
     }
 
     /// Records an edit performed by other means (e.g. a restore or merge
@@ -428,6 +483,7 @@ impl UndoStack {
             changed: None,
             origin: None,
             merged_since: false,
+            late_since: false,
         });
     }
 
