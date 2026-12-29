@@ -740,7 +740,7 @@ impl Render for TabManager {
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
                     // 0.2), then the 20 px ×, 5 px from the edge.
-                    .child(os::icon_toggle("tm-search", "search", self.show_search, cx).mr(noshape_ui::toggle_gap(6.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Search tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::icon_toggle("tm-search", "search", self.show_search, cx).map(noshape_ui::header_switch).mr(noshape_ui::toggle_gap(6.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Search tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.show_search = !this.show_search;
                         cx.notify();
                     })))
@@ -749,7 +749,7 @@ impl Render for TabManager {
                         div()
                             .relative()
                             .mr(noshape_ui::toggle_gap(6.))
-                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).map(noshape_ui::header_switch).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.set_sort_open(!this.sort_open, cx);
                                 if this.sort_open {
                                     window.focus(&this.sort_focus, cx);
@@ -757,15 +757,15 @@ impl Render for TabManager {
                             })))
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     })
-                    .child(os::icon_toggle("tm-filter", "tm-filter", self.show_filters, cx).mr(noshape_ui::spaced(9.)).tooltip(crate::ui::tooltip("Filter tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Filter tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::icon_toggle("tm-filter", "tm-filter", self.show_filters, cx).map(noshape_ui::header_switch).mr(noshape_ui::spaced(9.)).tooltip(crate::ui::tooltip("Filter tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Filter tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.show_filters = !this.show_filters;
                         cx.notify();
                     })))
-                    .child(div().id("tm-list").cursor_pointer().mr(noshape_ui::toggle_gap(3.)).when(!self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, self.compact)).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-list").cursor_pointer().mr(noshape_ui::toggle_gap(3.)).when(!self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, self.compact)).map(noshape_ui::header_switch).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = true;
                         cx.notify();
                     })))
-                    .child(div().id("tm-detailed").cursor_pointer().mr(noshape_ui::spaced(9.)).when(self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, !self.compact)).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-detailed").cursor_pointer().mr(noshape_ui::spaced(9.)).when(self.compact, |d| d.opacity(noshape_ui::whole(0.2))).map(|d| noshape_ui::bare_toggle(d, !self.compact)).map(noshape_ui::header_switch).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = false;
                         cx.notify();
                     })))

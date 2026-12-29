@@ -561,6 +561,11 @@ pub fn icon_square<E: Styled>(button: E, width: f32, height: f32) -> E {
     button.flex().items_center().justify_center().size(px(step.height)).rounded(px(step.radius))
 }
 
+/// A switch in a panel's header, as small as the header's ✕; Classic's keeps its own size.
+pub fn header_switch<E: Styled>(switch: E) -> E {
+    if floating() { icon_square(switch, 0., 0.) } else { switch }
+}
+
 /// A button that is only an icon and that Classic leaves bare: it answers the pointer as every other small button.
 pub fn quiet_icon(button: Stateful<Div>) -> Stateful<Div> {
     if !floating() {
