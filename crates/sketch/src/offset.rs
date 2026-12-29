@@ -273,13 +273,20 @@ impl<'a> Near<'a> {
         if self.samples.is_empty() {
             return self.curve.closest(p);
         }
+        let step = self.samples.windows(2).map(|w| w[0].1.distance(w[1].1)).fold(0.0, f64::max);
+        let start = (self.samples[0].0, self.samples[0].1, f64::INFINITY);
+        self.feet(p, step).into_iter().fold(start, |out, foot| if foot.2 < out.2 { foot } else { out })
+    }
+
+    /// The nearest place of each stretch whose samples come within `more` of the nearest one's distance.
+    fn feet(&self, p: DVec2, more: f64) -> Vec<(f64, DVec2, f64)> {
         let far: Vec<f64> = self.samples.iter().map(|s| s.1.distance(p)).collect();
         let best = far.iter().copied().fold(f64::INFINITY, f64::min);
-        let (last, step) = (far.len() - 1, self.samples.windows(2).map(|w| w[0].1.distance(w[1].1)).fold(0.0, f64::max));
-        let mut out = (self.samples[0].0, self.samples[0].1, f64::INFINITY);
+        let last = far.len() - 1;
+        let mut out = Vec::new();
         for i in 0..=last {
             let low = (i == 0 || far[i] <= far[i - 1]) && (i == last || far[i] <= far[i + 1]);
-            if !low || far[i] > best + step {
+            if !low || far[i] > best + more {
                 continue;
             }
             let (lo, hi) = (self.samples[i.saturating_sub(1)].0, self.samples[(i + 1).min(last)].0);
@@ -298,15 +305,31 @@ impl<'a> Near<'a> {
                     break;
                 }
             }
-            for t in [t, self.samples[i].0] {
-                let q = self.curve.point(t);
-                if q.distance(p) < out.2 {
-                    out = (t, q, q.distance(p));
-                }
-            }
+            out.extend([t, self.samples[i].0].map(|t| (t, self.curve.point(t))).map(|(t, q)| (t, q, q.distance(p))));
         }
         out
     }
+
+    /// All of `points` lie where `right` says of their place on the curve, which is the nearest one, or where the curve
+    /// crosses itself, that of any of its stretches.
+    fn all_right(&self, points: &[DVec2], right: impl Fn(DVec2, (f64, DVec2, f64)) -> bool) -> bool {
+        let mut rest = points.iter().filter(|p| !right(**p, self.closest(**p))).peekable();
+        if rest.peek().is_none() {
+            return true;
+        }
+        !self.samples.is_empty() && crosses_itself(self.curve) && rest.all(|p| self.feet(*p, f64::INFINITY).into_iter().any(|foot| right(*p, foot)))
+    }
+}
+
+/// `copy` is somewhere more than 0.01 mm from being `d` away from `source`.
+fn strays(source: &Curve2, copy: &Nurbs, d: f64) -> bool {
+    const MOST: f64 = 1e-5;
+    !Near::new(source).all_right(&along(copy), |_, foot| (foot.2 - d.abs()).abs() <= MOST)
+}
+
+/// Places all along `n`, some in each of its spans.
+fn along(n: &Nurbs) -> Vec<DVec2> {
+    n.knots.windows(2).filter(|w| w[1] > w[0]).flat_map(|w| [0.0, 0.21, 0.5, 0.79, 1.0].map(|f| n.point(w[0] + (w[1] - w[0]) * f))).collect()
 }
 
 /// A curve that crosses itself.
@@ -1134,17 +1157,16 @@ impl Sketch {
     fn at_distance(&self, source: &Curve2, copies: &[EntityId], d: f64) -> bool {
         let source_at = Near::new(source);
         let tol = (3.0 * FIT).min(0.3 * d.abs());
-        let right = |p: DVec2| {
-            let (t, foot, far) = source_at.closest(p);
-            (far - d.abs()).abs() < tol && (p - foot).dot(source.tangent(t).perp()) * d > 0.0
-        };
+        let right = |p: DVec2, (t, foot, far): (f64, DVec2, f64)| (far - d.abs()).abs() < tol && (p - foot).dot(source.tangent(t).perp()) * d > 0.0;
         let curves: Vec<Curve2> = copies.iter().filter_map(|c| self.curve(*c)).collect();
         let on = |id: &EntityId, c: &Curve2| match self.entity(*id).map(|e| &e.geometry) {
             // (An ellipse's copy is only as near as its points.)
-            Some(Geometry::FitSpline { points, .. }) => points.iter().all(|p| self.point(*p).is_some_and(right)),
+            Some(Geometry::FitSpline { points, .. }) => {
+                points.iter().map(|p| self.point(*p)).collect::<Option<Vec<DVec2>>>().is_some_and(|p| source_at.all_right(&p, right))
+            }
             _ => {
                 let Curve2::Nurbs(n) = c else { return false };
-                n.knots.windows(2).filter(|w| w[1] > w[0]).all(|w| [0.0, 0.21, 0.5, 0.79, 1.0].iter().all(|f| right(n.point(w[0] + (w[1] - w[0]) * f))))
+                source_at.all_right(&along(n), right)
             }
         };
         curves.len() == copies.len() && copies.iter().zip(&curves).all(|(id, c)| on(id, c))
@@ -1167,7 +1189,6 @@ impl Sketch {
     /// A spline's copy held by `distance` leaves it by more than 0.01 mm somewhere (a conic's or an ellipse's is looser:
     /// SKETCH-OFFSET-CONIC-FIT).
     pub(crate) fn copies_stray(&self, distance: ConstraintId) -> bool {
-        const MOST: f64 = 1e-5;
         let Some(c) = self.constraint(distance) else { return false };
         // (One the user cut is solved with its source, as near as that comes.)
         let (ConstraintKind::Distance { a, b, value, .. }, true) = (&c.kind, c.hints.offset_mark.is_none_or(|m| m.1)) else { return false };
@@ -1181,8 +1202,7 @@ impl Sketch {
                 return false;
             }
             let (Some(source), Some(Curve2::Nurbs(n))) = (self.curve(source), self.curve(copy)) else { return false };
-            let near = Near::new(&source);
-            n.knots.windows(2).filter(|w| w[1] > w[0]).any(|w| [0.0, 0.21, 0.5, 0.79, 1.0].iter().any(|f| (near.closest(n.point(w[0] + (w[1] - w[0]) * f)).2 - value.abs()).abs() > MOST))
+            strays(&source, &n, value)
         })
     }
 
@@ -1291,3 +1311,33 @@ impl Sketch {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bezier(p: [(f64, f64); 4]) -> Curve2 {
+        Curve2::Nurbs(Nurbs { degree: 3, knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], ctrl: p.map(|(x, y)| DVec2::new(x, y) * 1e-3).to_vec(), weights: None })
+    }
+
+    #[test]
+    fn a_bad_copy_of_a_curve_that_crosses_itself_strays() {
+        let wide = bezier([(0.0, 0.0), (80.0, 60.0), (-50.0, 60.0), (30.0, 0.0)]);
+        // (A tiny loop: its sharp bend is right beside the crossing.)
+        let tiny = bezier([(0.0, 0.0), (33.0, 20.0), (-3.0, 20.0), (30.0, 0.0)]);
+        for (c, d) in [(&wide, 2e-3), (&wide, -2e-3), (&tiny, 0.02e-3), (&tiny, -5e-3)] {
+            assert!(crosses_itself(c));
+            let good = fit_offset_part(c, d, (0.0, 1.0)).unwrap();
+            assert!(!strays(c, &good, d), "{d}");
+            assert!(strays(c, &good, 1.02 * d.abs() + 2e-5), "{d}: at another distance");
+            for k in [1, good.ctrl.len() / 2, good.ctrl.len() - 2] {
+                let mut bent = good.clone();
+                bent.ctrl[k] += (good.ctrl[k + 1] - good.ctrl[k - 1]).normalize().perp() * 1e-4;
+                assert!(strays(c, &bent, d), "{d}: pole {k} moved");
+            }
+        }
+        // Folded over where the bend is tighter than the distance.
+        for (c, d) in [(&tiny, 1e-3), (&tiny, 5e-3), (&wide, 18e-3)] {
+            assert!(strays(c, &fit_offset_part(c, d, (0.0, 1.0)).unwrap(), d), "{d}: folded");
+        }
+    }
+}

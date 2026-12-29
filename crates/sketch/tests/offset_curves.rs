@@ -676,3 +676,56 @@ fn a_distance_a_fixed_end_forbids_is_refused() {
         still(&sk, "a line elsewhere");
     }
 }
+
+/// An open curve that crosses itself is offset whole, as v0.4.120 did, though near the crossing its copy comes closer to the
+/// other stretch than the distance.
+#[test]
+fn a_curve_that_crosses_itself_is_offset_whole() {
+    const SPLINES: [&[(f64, f64)]; 3] = [
+        &[(0.0, 0.0), (25.0, 18.0), (15.0, 30.0), (5.0, 18.0), (30.0, 0.0)],
+        &[(0.0, 0.0), (40.0, 30.0), (20.0, 55.0), (0.0, 30.0), (40.0, 0.0)],
+        &[(-30.0, 5.0), (0.0, 0.0), (25.0, 18.0), (15.0, 30.0), (5.0, 18.0), (30.0, 0.0), (60.0, 5.0)],
+    ];
+    let mut wrongs = Vec::new();
+    for (k, points) in SPLINES.iter().enumerate() {
+        for d in [0.5, -0.5, 2.0, -2.0, 5.0, -5.0] {
+            let mut sk = Sketch::new();
+            let s = spline(&mut sk, points);
+            let source = sk.curve(s).unwrap();
+            let made = match sk.offset(&[s], d * MM) {
+                Ok(made) => made.constraints_added,
+                Err(e) => { wrongs.push(format!("{k} {d}: {e:?}")); continue }
+            };
+            let distance = made.into_iter().find(|c| matches!(sk.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Distance { .. }))).unwrap();
+            for new in [1.0, 1.2, 0.8] {
+                if new != 1.0 {
+                    sk.set_dimension_value(distance, d.abs() * new * MM).unwrap();
+                    if !sk.solve().is_solved() { wrongs.push(format!("{k} {d} to {new}")); }
+                }
+                let own = copies(&sk, s);
+                let off = own.iter().map(|c| off_its_stretch(&source, c, d * new * MM)).fold(0.0, f64::max);
+                if own.len() != 1 || off > 1e-3 * MM || moved(&sk, s, &source) > 1e-8 {
+                    wrongs.push(format!("{k} {d} at {new}: {} copies, {:.4} mm off", own.len(), off / MM));
+                }
+            }
+        }
+    }
+    assert!(wrongs.is_empty(), "{wrongs:#?}");
+}
+
+/// How far `copy` is from the offset by `d` of the stretch of `source` it lies along, whatever else of it is near.
+fn off_its_stretch(source: &Curve2, copy: &Curve2, d: f64) -> f64 {
+    let (a, b) = source.domain();
+    let offset: Vec<(DVec2, DVec2)> = (0..=4000)
+        .map(|k| a + (b - a) * f64::from(k) / 4000.0)
+        .map(|t| (source.point(t), source.tangent(t).normalize().perp()))
+        .map(|(q, n)| (q + n * d, n))
+        .collect();
+    samples(copy, 50)
+        .into_iter()
+        .map(|p| {
+            let (q, n) = offset.iter().min_by(|x, y| p.distance(x.0).total_cmp(&p.distance(y.0))).unwrap();
+            if p.distance(*q) < 0.1 * MM { (p - *q).dot(*n).abs() } else { p.distance(*q) }
+        })
+        .fold(0.0, f64::max)
+}
