@@ -162,8 +162,8 @@ impl PartStudioView {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(noshape_ui::medium()).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
-                .map(|d| noshape_ui::pane_tab(d, on))
-                .child(noshape_ui::tab_name(label))
+                .map(|d| noshape_ui::named_tab(d, on))
+                .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(pk) = &mut this.ui.env_picker {
                         pk.tab = i;
@@ -271,7 +271,7 @@ impl PartStudioView {
             noshape_ui::picker_held(v_flex()
                 .id("env-picker")
                 .occlude()
-                .w(noshape_ui::length::pane())
+                .w(noshape_ui::sources_width(noshape_ui::length::pane()))
                 .h(noshape_ui::text_line(558.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
@@ -299,7 +299,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().map(noshape_ui::tabs_of_two_lines).map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
+                .child(h_flex().map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body), noshape_ui::beside_dialog(220., 226.))
                 .into_any_element(),
         )

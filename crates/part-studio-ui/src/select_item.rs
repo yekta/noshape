@@ -2571,6 +2571,7 @@ impl Render for SelectItemPanel {
         let line = noshape_ui::rule(noshape_ui::role::surface_well());
         let tab_w = if self.libraries { 100. } else { 150. };
         let three = self.libraries;
+        let stacked = three && !noshape_ui::floating();
         let tab = |id: &'static str, label: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
@@ -2587,10 +2588,10 @@ impl Render for SelectItemPanel {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(noshape_ui::medium()).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
-                .map(|d| noshape_ui::pane_tab(d, on))
-                // Three tabs: a two-word label on two lines (live D134 f15: "Current / document").
-                .when(three, |d| d.child(v_flex().items_center().line_height(noshape_ui::text_line(if noshape_ui::floating() { 16. } else { 21.6 })).children(label.split(' ').map(|w| div().child(w)))))
-                .when(!three, |d| d.child(label))
+                .map(|d| if three { noshape_ui::named_tab(d, on) } else { noshape_ui::pane_tab(d, on) })
+                // Classic's three tabs: a two-word label on two lines (live D134 f15: "Current / document").
+                .when(stacked, |d| d.child(v_flex().items_center().line_height(noshape_ui::text_line(21.6)).children(label.split(' ').map(|w| div().child(w)))))
+                .when(!stacked, |d| d.child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let to_other = id == "sel-other";
                     let to_libraries = id == "sel-libraries";
@@ -2768,6 +2769,7 @@ impl Render for SelectItemPanel {
             })
             .occlude()
             .map(|d| noshape_ui::padded(d, 300., 6.))
+            .when(self.libraries, |d| d.w(noshape_ui::sources_width(noshape_ui::length::pane())))
             .h(noshape_ui::picker_height(noshape_ui::form_height(if features { 552. } else { 530. }), window))
             .when(noshape_ui::floating(), |d| d.min_h_0())
             .bg(pal.dialog_bg)
@@ -2802,7 +2804,7 @@ impl Render for SelectItemPanel {
             )
             .child(
                 h_flex()
-                    .h(if !three { noshape_ui::text_line(32.) } else if noshape_ui::floating() { noshape_ui::lg(54.) } else { noshape_ui::text_line(54.) })
+                    .h(noshape_ui::text_line(if stacked { 54. } else { 32. }))
                     .flex_none()
                     .border_t_1()
                     .border_color(line)

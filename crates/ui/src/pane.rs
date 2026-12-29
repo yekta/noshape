@@ -64,16 +64,6 @@ pub fn modal_source_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     if floating() { row.mt(px(0.)) } else { row }
 }
 
-/// A row of tabs too narrow for their names' own width: high enough for two lines ([`tab_name`]). Classic's grows by itself.
-pub fn tabs_of_two_lines(row: Div) -> Div {
-    if floating() { row.h(crate::lg(0.)) } else { row }
-}
-
-/// The name of a tab, on two lines where the tab is too narrow.
-pub fn tab_name(name: impl IntoElement) -> Div {
-    div().when(floating(), |d| d.min_w_0().line_height(crate::text_line(16.))).child(name)
-}
-
 /// The room a dialog's row keeps from a line, or from the [`source_tabs`] above it; Classic's `own`.
 pub fn line_room(own: f32) -> gpui_kit::Pixels {
     if floating() { px(t().space.sm) } else { crate::spaced(own) }
@@ -145,6 +135,17 @@ pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
         .text_color(paint(if on { t.text.primary } else { t.text.secondary }))
         .when(on, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
         .when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// A [`pane_tab`] as wide as its name, on one line, where the names beside it differ in length.
+pub fn named_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
+    let tab = pane_tab(tab, on);
+    if floating() { tab.flex_auto().px(px(t().space.sm)).whitespace_nowrap() } else { tab }
+}
+
+/// The width of a dialog with three [`named_tab`]s in its [`source_tabs`]; Classic's `own`.
+pub fn sources_width(own: gpui_kit::Pixels) -> gpui_kit::Pixels {
+    if floating() { crate::length::form() } else { own }
 }
 
 /// A filter or switch of a pane, `on` while it holds.
