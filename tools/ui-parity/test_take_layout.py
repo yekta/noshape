@@ -41,6 +41,27 @@ if (got := run.take_layout(1194, 813)) != {"NOSHAPE_UI_WINDOW_WIDTH": "1440"}:
     print(f"a 1440 px window: {got}")
 if (got := run.take_layout(1292, 992)) != {"NOSHAPE_UI_LEFT_PANEL_W": "587"}:
     print(f"a 587 px list: {got}")
+# No camera in a take: its first click on the sketch's Origin is the area's middle (sketch-split-at-crossing: 190 px right of the
+# app's, where each approach started, and a new line came out Vertical, not Perpendicular to the one it crossed).
+for x, start, want in ((1273, "empty", 1292), (1082, "empty", None), (1273, "a document", None)):
+    live = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump({"live": {"start": start}, "steps": [{"do": {"do": "key", "key": "l"}}, {"do": {"do": "click", "on": {"sketch_point": [0, 0]}}, "at": [x, 562]}]}, live)
+    live.close()
+    if (got := run.recorded_canvas_width(live.name)) != want:
+        print(f"the Origin at {x} px, {start}: {got}, want {want}")
+    Path(live.name).unlink()
+# Such a take had another zoom: the moves after a sketch point's click go on from our own pixel of it, the others from live's.
+points = [{"step": 1, "do": {"do": "click", "on": {"sketch_point": [0, 0]}}, "at": [1273, 562]}, {"step": 2, "do": {"do": "click", "on": {"sketch_point": [40, 0]}}, "at": [1403, 600]},
+          {"step": 3, "do": {"do": "key", "key": "l"}, "pointer": {"at": [1403, 599]}}, {"step": 4, "do": {"do": "click", "on": {"tool": "Line"}}, "at": [536, 58]}, {"step": 5, "do": {"do": "key", "key": "l"}}]
+lives = [[1403, 600], [1403, 599], [536, 58]]
+for x, camera, want in ((1273, None, [None, None, None, None, [536, 58]]), (1082, None, [None, [1082, 562], *lives]), (1273, {"mmPerPixel": 0.25}, [None, [1273, 562], *lives])):
+    points[0].update(at=[x, 562], state={"camera": camera})
+    live = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump({"live": {"start": "empty"}, "steps": points}, live)
+    live.close()
+    if (got := run.live_pointer_from(live.name)) != want:
+        print(f"the moves' starts with the Origin at {x} px, camera {camera}: {got}, want {want}")
+    Path(live.name).unlink()
 # The move triad: a press goes to live's pixel, a right-click stays on ours' own handle (asm-triad-axis-menu: live's pointer
 # lay between two pixels, over the menu's last row).
 triad = [{"do": d, "on": {"triad": "x"}} for d in ("click", "rclick")]

@@ -286,12 +286,19 @@ def live_pointer_from(live):
         return None
     xy = lambda a: a if isinstance(a, list) and len(a) == 2 and all(isinstance(x, (int, float)) for x in a) else None
     out, last = [], None
+    # (A take without a camera, its area's width told by the Origin alone, had another zoom (0.265 mm a pixel, ours 0.251):
+    # live's pixel of a sketch point lies beside ours, near enough to wake it for the restarted tool
+    # (sketch-dim-parallel-lines s9), so the moves go on from ours.)
+    other_zoom, clicked = origin_canvas_width(d) is not None, None
     for s in d.get("steps") or []:
         n = s.get("step")
         if not isinstance(n, int) or n < 1:
             continue
+        ours = clicked and last and max(abs(a - b) for a, b in zip(last, clicked)) <= 1
         out += [last] * (n - len(out))
-        out[n - 1] = last
+        out[n - 1] = None if ours else last
+        if other_zoom and isinstance((s.get("do") or {}).get("on"), dict) and "sketch_point" in s["do"]["on"]:
+            clicked = xy(s.get("at"))
         timed = (s.get("liveTiming") or {}).get("at") if isinstance(s.get("liveTiming"), dict) else None
         # With the keyboard in a drawing's iframe the recorder's pointer is stale: its top-window mousemove listener
         # never sees the moves inside the iframe (dp142-tol-back-none s14: "(830, 33)" on the navbar, the pointer on
@@ -413,6 +420,23 @@ def recorded_canvas_width(live):
         cam = (o or {}).get("camera") if isinstance(o, dict) and not o.get("drawing") else None
         if isinstance(cam, dict) and isinstance(cam.get("width_mm"), (int, float)) and cam.get("mmPerPixel"):
             return round(cam["width_mm"] / cam["mmPerPixel"])
+    return origin_canvas_width(d)
+
+
+def origin_canvas_width(take):
+    """The same from a take without cameras, begun in an empty document: its first click on a sketch's Origin is the
+    area's middle. None within 20 px of the app's own middle (the pixel doesn't tell the width's parity)."""
+    steps = take.get("steps") or []
+    if (take.get("live") or {}).get("start") != "empty" or any(isinstance((s.get("state") or {}).get("camera"), dict) for s in steps if isinstance(s.get("state"), dict)):
+        return None
+    for s in steps:
+        do, at = s.get("do") or {}, s.get("at")
+        if do.get("do") in ("drag", "scroll", "wheel", "orbit", "pan", "zoom"):
+            return None
+        on = do.get("on")
+        if isinstance(on, dict) and on.get("sketch_point") == [0, 0] and isinstance(at, list) and len(at) == 2 and all(isinstance(x, (int, float)) for x in at):
+            width = round(2 * (1919 - at[0]))
+            return width if abs(width - APP_CANVAS_WIDTH) > 40 else None
     return None
 
 
