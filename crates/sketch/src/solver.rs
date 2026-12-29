@@ -1225,6 +1225,27 @@ pub(crate) fn solve_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarge
     ok
 }
 
+/// New widths with the path where it is and no distance from the slot held, then those distances by `slide`: the two at once
+/// may not converge (1.6 to 1 mm with 2.4 mm between two caps). The sketch is left as it was where either doesn't solve.
+fn solve_widths_first(sk: &mut Sketch, opts: &SolveOptions, slide: &SolveOptions, drag: &[DragTarget]) -> bool {
+    let own: HashSet<EntityId> = opts.light.iter().filter_map(|id| sk.entity(*id)).flat_map(|e| e.point_refs().into_iter().chain([e.id])).collect();
+    let mut unheld = opts.unheld.clone();
+    unheld.extend(sk.constraints().filter(|c| {
+        c.driving && !opts.widths.contains(&c.id)
+            && matches!(c.kind, ConstraintKind::Distance { .. } | ConstraintKind::HorizontalDistance { .. } | ConstraintKind::VerticalDistance { .. })
+            && c.kind.entities().iter().any(|e| own.contains(e))
+    }).map(|c| c.id));
+    if unheld.len() == opts.unheld.len() {
+        return false;
+    }
+    let before = sk.clone();
+    let solved = solve_held(sk, &SolveOptions { unheld, ..opts.clone() }, drag) && solve_held(sk, slide, drag);
+    if !solved {
+        *sk = before;
+    }
+    solved
+}
+
 /// Runs the solver on a sketch.
 pub(crate) fn run(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) -> SolveReport {
     run_ext(sk, opts, drag, true)
@@ -1235,7 +1256,16 @@ pub(crate) fn run_ext(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget],
         // First try to move `light` alone (everything else held; a drag's
         // dimensioned geometry, `Sketch::drag_weights`); the weighted solve
         // then only analyses the result.
-        solve_held(sk, opts, drag);
+        if !solve_held(sk, opts, drag)
+            && !opts.widths.is_empty()
+            && let Some(still) = sk.free_ends_slide(&opts.still)
+        {
+            let light = opts.light.iter().chain(opts.still.iter().filter(|e| !still.contains(e))).copied().collect();
+            let slide = SolveOptions { light, still, ..opts.clone() };
+            if !solve_held(sk, &slide, drag) {
+                solve_widths_first(sk, opts, &slide, drag);
+            }
+        }
     }
     run_weighted(sk, opts, drag, allow_exclusion)
 }
@@ -1814,6 +1844,10 @@ impl Sketch {
         let Some(c) = self.constraint(cid).filter(|c| !self.is_whole_chain(c)) else { return opts };
         if let Some((light, still)) = self.closed_slot_options(cid) {
             (opts.light, opts.still) = (light, still);
+            return opts;
+        }
+        if let Some((light, still)) = self.slot_corner_options(&c.kind) {
+            (opts.light, opts.still, opts.widths) = (light, still, vec![cid]);
             return opts;
         }
         // An offset's distance: free sources take the change, the copies stay (live psb 10-24 j (c): 5 -> 3 on a free

@@ -71,6 +71,26 @@ impl Sketch {
         Some((slot.curves().collect(), path.into_iter().collect()))
     }
 
+    /// The slot's path with an arc's end that joins nothing let go: a width or a distance from a cap that the path where it
+    /// is can't meet slides that end along its circle, centre and radius stay (live2 hm1228-sk-slotpin2; hm1229-sk-slotwide2:
+    /// the radius changes only where the end alone doesn't get there).
+    pub(crate) fn free_ends_slide(&self, still: &[EntityId]) -> Option<Vec<EntityId>> {
+        let arcs: Vec<EntityId> = still.iter().copied().filter(|e| self.kind(*e) == Some(EntityKind::Arc)).collect();
+        let place = |p: EntityId| self.point(p);
+        let joined = |p: EntityId, own: EntityId| {
+            still.iter().filter(|m| **m != own).filter_map(|m| self.endpoints(*m)).flat_map(|(a, b)| [a, b]).any(|q| q == p || place(q).zip(place(p)).is_some_and(|(q, p)| q.distance(p) < JOINT))
+        };
+        let free: HashSet<EntityId> = arcs.iter().filter_map(|a| Some((*a, self.endpoints(*a)?))).flat_map(|(a, (s, e))| [(a, s), (a, e)]).filter(|(a, p)| !joined(*p, *a)).map(|(_, p)| p).collect();
+        (!free.is_empty()).then(|| still.iter().copied().filter(|e| !free.contains(e)).collect())
+    }
+
+    /// How a distance from a corner of a slot's cap is met: the slot and the path's free ends move, the rest of it stays.
+    pub(crate) fn slot_corner_options(&self, kind: &ConstraintKind) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+        let (ConstraintKind::HorizontalDistance { a, b, .. } | ConstraintKind::VerticalDistance { a, b, .. } | ConstraintKind::Distance { a, b, .. }) = *kind else { return None };
+        let slot = self.arc_slots().into_iter().find(|s| s.round.iter().filter_map(|c| self.endpoints(*c)).any(|(p, q)| [a, b].iter().any(|e| *e == p || *e == q)))?;
+        self.path_slot_options(slot.round[0])
+    }
+
     /// Several dimensions with a new value at once (a variable), widths of slots round closed paths or paths with an arc
     /// among them: each path stays, as with one. The other dimensions are left out (`unheld`), to be solved after.
     pub fn slot_widths_options(&self, changed: &[ConstraintId]) -> Option<SolveOptions> {

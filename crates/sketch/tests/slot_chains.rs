@@ -834,3 +834,47 @@ fn a_much_larger_width_is_taken_in_one_go() {
         assert!((points(&sk, &[upper])[2] - v(0.0, 0.0)).length() < 1e-9, "{w}");
     }
 }
+
+/// A level distance from the near cap to the far one (live2 hm1228-sk-slotpin2, -slotwide2): the path's free end slides along
+/// its circle to meet it, at every width it can; the lower arc's centre and radius stay.
+#[test]
+fn a_distance_between_two_caps_slides_the_free_end() {
+    let cases = [
+        (30.0, -2.5301, 32.5301, v(-31.3916, 15.0074), 2.4, vec![(1.6, v(-29.0522, 18.8357)), (1.0, v(-28.4992, 19.5913)), (2.0, v(-29.4268, 18.2969)), (1.6, v(-29.0522, 18.8357))]),
+        (15.0, -1.6109, 16.6109, v(-17.055, 6.1156), -1.2, vec![(0.8, v(-16.9699, 6.3263))]),
+    ];
+    for (big, cx, r, far, level, ends) in cases {
+        let c = v(cx, 0.0);
+        let far = c + (far - c).normalize() * r;
+        let pieces = [Piece::Arc { centre: v(0.0, 0.0), a: v(big, 0.0), b: v(-big, 0.0), clockwise: true }, Piece::Arc { centre: c, a: far, b: v(big, 0.0), clockwise: true }];
+        let (mut sk, ids) = draw(&pieces, true);
+        let ((joint, near), centre) = (sk.endpoints(ids[0]).unwrap(), sk.entity(ids[0]).unwrap().center().unwrap());
+        for k in [
+            ConstraintKind::Fix { entity: centre },
+            ConstraintKind::Horizontal { a: centre, b: Some(near) },
+            ConstraintKind::Horizontal { a: centre, b: Some(joint) },
+            ConstraintKind::Radius { curve: ids[0], value: big * MM },
+        ] {
+            sk.add_constraint(k).unwrap();
+        }
+        let w = ends[0].0;
+        let (curves, caps) = sk.slot_chains(&ids, w * MM).unwrap();
+        assert_eq!((curves.len(), caps.len()), (6, 1));
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: w * MM }).unwrap();
+        let corner = |p: DVec2| curves.iter().flat_map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap())).min_by(|a, b| sk.point(*a).unwrap().distance(p * MM).total_cmp(&sk.point(*b).unwrap().distance(p * MM))).unwrap();
+        let (a, b) = (corner(v(-big - w / 2.0, 0.0)), corner(c + (far - c).normalize() * (r - w / 2.0)));
+        let gap = sk.add_constraint(ConstraintKind::HorizontalDistance { a, b, value: f64::abs(level) * MM }).unwrap();
+        for (i, (w, end)) in ends.into_iter().enumerate() {
+            let edited = if i == 0 { gap } else { width };
+            if i > 0 {
+                sk.set_dimension_value(width, w * MM).unwrap();
+            }
+            assert!(sk.solve_with(&sk.dimension_edit_options(edited)).is_solved(), "{w} mm");
+            let (centre, end_at) = (sk.point(sk.entity(ids[1]).unwrap().center().unwrap()).unwrap() / MM, points(&sk, &ids[1..]).into_iter().map(|p| p / MM).find(|p| p.x < c.x - 1.0).unwrap());
+            assert!(centre.distance(c) < 1e-6 && (end_at.distance(centre) - r).abs() < 1e-6, "{w} mm: the lower arc moved to {centre}, r {}", end_at.distance(centre));
+            assert!(end_at.distance(end) < 2e-3, "{w} mm: its end at {end_at}, live's {end}");
+            let read = (sk.point(b).unwrap().x - sk.point(a).unwrap().x) / MM;
+            assert!((read - level).abs() < 1e-6, "{w} mm: the distance reads {read}");
+        }
+    }
+}
