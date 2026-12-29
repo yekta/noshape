@@ -981,7 +981,7 @@ impl DrawingEditor {
         // below the previous group's last one.
         let row = |label: &'static str, body: AnyElement| {
             rec_label(label);
-            h_flex().h(px(noshape_ui::line_row(33.))).flex_none().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_field_end(10.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().mb(px(noshape_ui::padded_side(3., 0.))).child(body)).into_any_element()
+            h_flex().h(px(noshape_ui::line_row(33.))).flex_none().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_field_end(10.)).child(div().flex_1().when(noshape_ui::floating(), |d| d.min_w_0()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().mb(px(noshape_ui::padded_side(3., 0.))).child(body)).into_any_element()
         };
         // A table row (live 1710's Dimensions tab): each group lays its
         // controls out from its own column `col` (px from the panel's
