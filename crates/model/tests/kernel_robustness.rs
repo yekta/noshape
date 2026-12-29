@@ -2927,6 +2927,29 @@ fn a_cut_tangent_to_a_face_fails_as_non_manifold() {
     assert!((v - 48000.0).abs() < 1e-6, "{v}");
 }
 
+/// A through cut that leaves a disc standing beside the part's new flat side, touching it along a line: two parts, the
+/// side one face (live Infento 1dc32b's Extrude 13: 7 faces, 15 edges, 10 vertices; ours had it in halves, 8, 18, 12).
+#[test]
+fn a_cut_that_leaves_a_disc_touching_the_new_side_keeps_the_side_whole() {
+    let mut t = T::new();
+    t.block(60.0, 40.0, 20.0);
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.corner_rectangle(mm(20.0, -10.0), mm(80.0, 50.0));
+    sk.add_circle(mm(30.0, 20.0), 0.01);
+    sk.add_line(mm(40.0, 20.0), mm(80.0, 20.0));
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let regions = &r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions;
+    let around: Vec<Reference> = regions.iter().filter(|g| g.area > 1e-3).map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+    assert_eq!((regions.len(), around.len()), (3, 2));
+    let cut = t.add("extrude", &[("entities", q(around)), ("endBound", en("THROUGH_ALL")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.ok(cut);
+    use noshape_kernel::ShapeType::{Edge, Face, Vertex};
+    let part = r.context.bodies.iter().map(|b| &b.shape).find(|b| (b.volume().unwrap() / MM3 - 16000.0).abs() < 1e-6).expect("the 20 mm slab");
+    assert_eq!((r.context.bodies.len(), part.count(Face), part.count(Edge), part.count(Vertex)), (2, 6, 12, 8));
+}
+
 /// Live b33-reg-face-circles-add-unpick-lens: two overlapping circles' crescents (the lens left out) Added onto a block
 /// meet along two lines; Onshape refuses the non-manifold part and the block stays (12000 mm³).
 #[test]

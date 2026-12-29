@@ -1163,6 +1163,19 @@ impl<'a> EvalCtx<'a> {
         names
     }
 
+    /// Parts of one cut that touch along an edge: with their four faces there the unify of all of them kept a side a tool
+    /// touched in two halves (live Infento 1dc32b's Extrude 13: one face). Each part again, alone.
+    fn unify_alone(&mut self, pieces: &mut [NamedShape], args: &[&ShapeNames]) -> FResult<()> {
+        for p in pieces.iter_mut() {
+            let unified = k::unify_same_domain_whole(&p.shape)?;
+            if unify_merged(&p.shape, &unified.shape) {
+                let names = self.name_unified(args, p.names.faces.clone(), &unified);
+                *p = NamedShape::new(unified.shape, names);
+            }
+        }
+        Ok(())
+    }
+
     /// Bounding diagonal of everything (for "through all").
     pub fn model_extent(&self) -> f64 {
         self.ctx.bounds().map(|(a, b)| (b - a).length() + a.length().max(b.length())).unwrap_or(0.0).max(1.0) * 2.0
@@ -1533,6 +1546,8 @@ impl<'a> EvalCtx<'a> {
             let arg_refs: Vec<&ShapeNames> = args.iter().collect();
             let face_names = self.name_result(&arg_refs, &res.history, &res.shape, &BTreeMap::new(), None);
             let t_named0 = t0.elapsed();
+            // (Before the unify, which can merge a cylinder's halves across such an edge.)
+            let touching = op == k::BooleanOp::Cut && target.kind == BodyKind::Solid && solids(&res.shape) > 1 && res.shape.edge_faces()?.iter().any(|f| f.len() > 2);
             // Like Parasolid, merge faces left coplanar (or on one cylinder...) by
             // the boolean: a block added flush with a face leaves one face.
             let unified = k::unify_same_domain(&res.shape)?;
@@ -1548,6 +1563,9 @@ impl<'a> EvalCtx<'a> {
             }
             let t_named = t0.elapsed();
             let mut pieces = split_solids(&res.shape, &face_names, Some(self.feature));
+            if touching {
+                self.unify_alone(&mut pieces, &arg_refs)?;
+            }
             // A cut's piece under 2 um thick on average is what um-off tools leave of the part, not a part (asm-isaac-ball's
             // a04711 Extrude 23: a crescent between two r1.6 holes 1.6 um apart, not in live).
             if op == k::BooleanOp::Cut && target.kind == BodyKind::Solid && pieces.iter().any(|p| is_thin(&p.shape)) {
