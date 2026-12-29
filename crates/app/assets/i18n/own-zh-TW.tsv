@@ -65,7 +65,13 @@ Click where the text goes.	按一下要放置文字的位置。
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	用曲面封住缺口。選取缺口周圍的邊線或曲線，以及曲面與各邊銜接的平滑程度。
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	用板件封住框架區段的開口端，可位於管內或管外。可設定厚度、大小和角落。
 Company settings	公司設定
+Connect Claude Code	連接 Claude Code
+Connect Claude Desktop	連接 Claude Desktop
+Connect Codex CLI	連接 Codex CLI
+Connect to coding agents	連接程式設計代理
+Connect to coding agents…	連接程式設計代理…
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	用平滑曲線連接兩個點。可選擇兩端銜接的平滑程度。
+Connected agents can use Noshape through its MCP server (noshape mcp): ask them to model a part, edit a drawing or export files.	已連接的代理可透過 MCP 伺服器（noshape mcp）使用 Noshape：可以請它們建立零件模型、編輯工程圖或匯出檔案。
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	以設定的距離複製面或曲面。距離為 0 時會產生完全相同的複本。
 Copy a mated part, such as a screw, to every other place with the same geometry.	將已結合的零件（例如螺絲）複製到所有其他幾何相同的位置。
 Copy lines and curves at a set distance from the originals.	以設定的距離複製直線和曲線。
@@ -165,6 +171,9 @@ In the file, dimensions may be out of scale in views whose scale isn't the sheet
 In the section dialog, pick horizontal, vertical or angular.	在剖面對話方塊中，選取水平、垂直或帶角度。
 In the table dialog set the rows and columns, and a title row and header row if you want them.	在表格對話方塊中設定列和欄，如有需要，還可設定標題列和表頭列。
 Inspection	檢查
+Install command line tool	安裝命令列工具
+Install command line tool…	安裝命令列工具…
+Install the noshape command	安裝 noshape 指令
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	將樣條曲線或圓錐曲線接到相鄰曲線，使兩側的彎曲程度相同。
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	以最平滑的過渡將樣條曲線或圓錐曲線接到相鄰曲線。兩側曲率的變化率也相同。
 Join connected edges, sketch lines and curves into one curve.	將相連的邊線、草圖線段和曲線合併為一條曲線。
@@ -232,8 +241,11 @@ Move, turn or offset faces of a part. Handy for imported parts.	移動、旋轉�
 Move, turn or scale sketch geometry with handles.	用控制點移動、旋轉或縮放草圖幾何。
 Move, turn, copy or scale parts.	移動、旋轉、複製或縮放零件。
 Name exported files automatically. A rule makes the name from the object's properties.	自動為匯出的檔案命名。規則根據物件的屬性產生名稱。
+No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	找不到程式設計代理（Claude Code、Codex CLI、Claude Desktop）。請先安裝一個，然後使用「說明 › 連接程式設計代理…」。
+Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape 可以在終端機中使用，也可由程式設計代理透過 MCP 伺服器（noshape mcp）使用。
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape 透過這些 ID 尋找輸入 __inputName__ 及其列。
 Noshape finds the input __inputName__ by this ID.	Noshape 透過此 ID 尋找輸入 __inputName__。
+Not now	暫時不要
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	沒有與此搜尋相符的內容。請嘗試其他字詞，或使用搜尋方塊中的箭頭進行更精確的搜尋。
 Only its properties have changed since its last revision.	自上次修訂以來只有屬性發生變更。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	自上次修訂以來只有屬性發生變更。公司原則要求新的修訂。
@@ -349,6 +361,8 @@ Set the depth.	設定深度。
 Set the pattern's scale, angle and color.	設定樣式的比例、角度和顏色。
 Set the properties here that differ between configurations. For one value in all of them, right-click the part and set it there.	在此設定各組態之間不同的屬性。如果所有組態使用同一個值，請在零件上按右鍵並在那裡設定。
 Set the text's properties from the menu.	在功能表中設定文字的屬性。
+Set up	設定
+Set up Noshape	設定 Noshape
 Shorten or extend a curve by a distance, or up to other geometry.	將曲線縮短或延長一段距離，或到其他幾何為止。
 Shortens a view on the sheet by taking out a part of it with a regular break.	用一般斷裂去掉圖頁上視圖的一部分，使其縮短。
 Show in Explorer	在檔案總管中顯示
@@ -363,6 +377,7 @@ Swap parts or subassemblies in this assembly for another one.	將此組合件中
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	讓整個零件帶有斜度，以便脫模。可選取它的邊線、面或零件本身。
 The Release candidate is discarded. Its items go back to the state they had before.	發行候選將被捨棄。其中的項目會恢復到之前的狀態。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	檔案將獲得的名稱。寫入 ${propertyName} 可加入屬性。藍色表示有效；紅色表示不存在或未啟用。
+The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape 指令可在終端機中執行應用程式的所有操作，也可執行供程式設計代理使用的 MCP 伺服器（noshape mcp）。
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影遵循工程圖的標準：ANSI 為第三角投影，ISO 為第一角投影。
 The rule is used for exports in this file format.	該規則用於以此檔案格式進行的匯出。
 The rule is used for objects of this type.	該規則用於此類型的物件。
@@ -391,6 +406,13 @@ When the model's geometry changes, the broken view follows.	模型的幾何變�
 When the model's geometry changes, the detail view follows.	模型的幾何變更時，詳細視圖會隨之變更。
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	建立發行候選的人選擇其核准者和觀察者。觀察者會收到每個步驟的通知，且為選用；核准者是否為選用由設定決定。
 Whole guide	完整指南
+Working…	處理中…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	將草圖或面包覆到圓柱或圓錐上。可增加或移除材料、產生曲面或分割面。
 You created this release, so you can reject it now without waiting for the other approvers.	此發行由您建立，因此您可以立即拒絕它，無需等待其他核准者。
 Your company requires approvers. As an administrator you can release without them.	您的公司要求有核准者。身為管理員，您可以不經核准直接發行。
+checking…	檢查中…
+connected	已連接
+connecting…	連接中…
+installing…	安裝中…
+not connected	未連接
+not installed	未安裝

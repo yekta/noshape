@@ -65,7 +65,13 @@ Click where the text goes.	Haga clic donde va el texto.
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	Cierre un hueco con una superficie. Seleccione las aristas o curvas que lo rodean y con qué suavidad se une a cada una.
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	Cierre con una placa los extremos abiertos de los segmentos, por dentro o por fuera del tubo. Defina espesor, tamaño y esquinas.
 Company settings	Configuración de la empresa
+Connect Claude Code	Conectar Claude Code
+Connect Claude Desktop	Conectar Claude Desktop
+Connect Codex CLI	Conectar Codex CLI
+Connect to coding agents	Conectar con agentes de programación
+Connect to coding agents…	Conectar con agentes de programación…
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	Conecte dos puntos con una curva suave. Usted elige la suavidad de la unión en cada extremo.
+Connected agents can use Noshape through its MCP server (noshape mcp): ask them to model a part, edit a drawing or export files.	Los agentes conectados usan Noshape a través de su servidor MCP (noshape mcp): pídales que modelen una pieza, editen un dibujo o exporten archivos.
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	Copie una cara o superficie a una distancia fija. Con distancia 0 se obtiene una copia exacta.
 Copy a mated part, such as a screw, to every other place with the same geometry.	Copie una pieza relacionada, como un tornillo, a todos los demás sitios con la misma geometría.
 Copy lines and curves at a set distance from the originals.	Copie líneas y curvas a una distancia fija de las originales.
@@ -165,6 +171,9 @@ In the file, dimensions may be out of scale in views whose scale isn't the sheet
 In the section dialog, pick horizontal, vertical or angular.	En el cuadro de diálogo de sección, elija horizontal, vertical o angular.
 In the table dialog set the rows and columns, and a title row and header row if you want them.	En el cuadro de diálogo de la tabla, defina las filas y columnas y, si quiere, una fila de título y otra de encabezado.
 Inspection	Inspección
+Install command line tool	Instalar herramienta de línea de comandos
+Install command line tool…	Instalar herramienta de línea de comandos…
+Install the noshape command	Instalar el comando noshape
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	Junte una spline o cónica con su vecina de modo que la curva se doble por igual a ambos lados.
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	Junte una spline o cónica con su vecina con la transición más suave. La curvatura además cambia al mismo ritmo a ambos lados.
 Join connected edges, sketch lines and curves into one curve.	Una aristas, líneas de boceto y curvas conectadas en una sola curva.
@@ -232,8 +241,11 @@ Move, turn or offset faces of a part. Handy for imported parts.	Mueva, gire o de
 Move, turn or scale sketch geometry with handles.	Mueva, gire o escale geometría de boceto con controles.
 Move, turn, copy or scale parts.	Mueva, gire, copie o escale piezas.
 Name exported files automatically. A rule makes the name from the object's properties.	Dé nombre a los archivos exportados de forma automática. Una regla forma el nombre con las propiedades del objeto.
+No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	No se ha encontrado ningún agente de programación (Claude Code, Codex CLI, Claude Desktop). Instale uno y use después Ayuda › Conectar con agentes de programación…
+Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape se puede usar desde un terminal y, a través de su servidor MCP (noshape mcp), con agentes de programación.
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape encuentra la entrada __inputName__ y sus filas por estos ID.
 Noshape finds the input __inputName__ by this ID.	Noshape encuentra la entrada __inputName__ por este ID.
+Not now	Ahora no
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	Nada coincide con esta búsqueda. Pruebe otras palabras o use la flecha del cuadro de búsqueda para afinarla.
 Only its properties have changed since its last revision.	Desde la última revisión solo han cambiado sus propiedades.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Desde la última revisión solo han cambiado sus propiedades. La política de su compañía exige una revisión nueva.
@@ -349,6 +361,8 @@ Set the depth.	Defina la profundidad.
 Set the pattern's scale, angle and color.	Defina la escala, el ángulo y el color del patrón.
 Set the properties here that differ between configurations. For one value in all of them, right-click the part and set it there.	Defina aquí las propiedades que cambian de una configuración a otra. Para un mismo valor en todas, haga clic con el botón derecho en la pieza y defínalo allí.
 Set the text's properties from the menu.	Defina las propiedades del texto en el menú.
+Set up	Configurar
+Set up Noshape	Configurar Noshape
 Shorten or extend a curve by a distance, or up to other geometry.	Acorte o alargue una curva una distancia, o hasta otra geometría.
 Shortens a view on the sheet by taking out a part of it with a regular break.	Acorta una vista de la hoja quitando una parte con una rotura regular.
 Show in Explorer	Mostrar en el Explorador
@@ -364,6 +378,7 @@ Swap parts or subassemblies in this assembly for another one.	Cambie piezas o su
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	Incline las caras de una pieza entera para que salga del molde. Seleccione sus aristas, sus caras o la pieza.
 The Release candidate is discarded. Its items go back to the state they had before.	El candidato de lanzamiento se descarta. Sus elementos vuelven al estado que tenían antes.
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	El nombre que recibe el archivo. Escriba ${propertyName} para incluir una propiedad. Las azules funcionan; las rojas no existen o no están activas.
+The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	El comando noshape ejecuta cualquier operación de la aplicación desde un terminal, así como su servidor MCP (noshape mcp) para agentes de programación.
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	La proyección sigue la norma del dibujo: tercer ángulo en ANSI y primer ángulo en ISO.
 The rule is used for exports in this file format.	La regla se usa al exportar en este formato de archivo.
 The rule is used for objects of this type.	La regla se usa para objetos de este tipo.
@@ -392,6 +407,13 @@ When the model's geometry changes, the broken view follows.	Si cambia la geometr
 When the model's geometry changes, the detail view follows.	Si cambia la geometría del modelo, la vista de detalle también cambia.
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	Quien crea un candidato de lanzamiento elige a sus aprobadores y observadores. Los observadores reciben aviso de cada paso y son opcionales; los ajustes deciden si los aprobadores lo son.
 Whole guide	Guía completa
+Working…	En curso…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Envuelva un boceto o una cara en un cilindro o cono. Puede añadir o quitar material, crear una superficie o partir la cara.
 You created this release, so you can reject it now without waiting for the other approvers.	Usted creó este lanzamiento, así que puede rechazarlo ahora sin esperar a los demás aprobadores.
 Your company requires approvers. As an administrator you can release without them.	Su compañía exige aprobadores. Como administrador, puede lanzar la versión sin ellos.
+checking…	comprobando…
+connected	conectado
+connecting…	conectando…
+installing…	instalando…
+not connected	no conectado
+not installed	no instalado

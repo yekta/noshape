@@ -65,7 +65,13 @@ Click where the text goes.	テキストを置く位置をクリックします�
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	サーフェスで隙間をふさぎます。周囲のエッジや曲線と、それぞれにサーフェスを接続する滑らかさを選択します。
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	フレームのセグメントの開いた端を、チューブの内側または外側のプレートでふさぎます。厚さ、サイズ、角を設定できます。
 Company settings	会社の設定
+Connect Claude Code	Claude Code を接続
+Connect Claude Desktop	Claude Desktop を接続
+Connect Codex CLI	Codex CLI を接続
+Connect to coding agents	コーディングエージェントに接続
+Connect to coding agents…	コーディングエージェントに接続…
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	2 つの点を滑らかな曲線でつなぎます。両端のつながり方の滑らかさを選べます。
+Connected agents can use Noshape through its MCP server (noshape mcp): ask them to model a part, edit a drawing or export files.	接続したエージェントは、MCP サーバー（noshape mcp）を通じて Noshape を使用できます。パーツのモデリング、図面の編集、ファイルのエクスポートなどを依頼してください。
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	面やサーフェスを指定の距離にコピーします。距離を 0 にすると、そのままのコピーになります。
 Copy a mated part, such as a screw, to every other place with the same geometry.	ねじなど合致済みのパーツを、同じジオメトリを持つほかのすべての場所にコピーします。
 Copy lines and curves at a set distance from the originals.	線や曲線を、元から指定の距離にコピーします。
@@ -165,6 +171,9 @@ In the file, dimensions may be out of scale in views whose scale isn't the sheet
 In the section dialog, pick horizontal, vertical or angular.	断面のダイアログで、水平、垂直、角度付きのいずれかを選びます。
 In the table dialog set the rows and columns, and a title row and header row if you want them.	テーブルのダイアログで行と列を設定し、必要ならタイトル行とヘッダー行も設定します。
 Inspection	検査
+Install command line tool	コマンドラインツールをインストール
+Install command line tool…	コマンドラインツールをインストール…
+Install the noshape command	noshape コマンドをインストール
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	スプラインや円錐曲線を隣の曲線につなぎ、両側の曲がり方が等しくなるようにします。
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	スプラインや円錐曲線を隣の曲線に最も滑らかにつなぎます。曲率の変化の割合も両側で等しくなります。
 Join connected edges, sketch lines and curves into one curve.	つながったエッジ、スケッチの線、曲線を 1 本の曲線に結合します。
@@ -232,8 +241,11 @@ Move, turn or offset faces of a part. Handy for imported parts.	パーツの面�
 Move, turn or scale sketch geometry with handles.	ハンドルを使ってスケッチのジオメトリを移動、回転、拡大縮小します。
 Move, turn, copy or scale parts.	パーツを移動、回転、コピー、拡大縮小します。
 Name exported files automatically. A rule makes the name from the object's properties.	エクスポートしたファイルに自動で名前を付けます。ルールはオブジェクトのプロパティから名前を作ります。
+No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	コーディングエージェント（Claude Code、Codex CLI、Claude Desktop）が見つかりません。インストールしてから、ヘルプ › コーディングエージェントに接続…を使用してください。
+Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape は、ターミナルからも、MCP サーバー（noshape mcp）を通じてコーディングエージェントからも使用できます。
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape は、これらの ID で入力 __inputName__ とその行を識別します。
 Noshape finds the input __inputName__ by this ID.	Noshape は、この ID で入力 __inputName__ を識別します。
+Not now	後で
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	この検索に一致するものはありません。別の言葉を試すか、検索ボックスの矢印で条件を絞り込んでください。
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	前回のリビジョン以降、プロパティのみが変更されています。会社のポリシーにより新しいリビジョンが必要です。
@@ -349,6 +361,8 @@ Set the depth.	深さを設定します。
 Set the pattern's scale, angle and color.	パターンの尺度、角度、色を設定します。
 Set the properties here that differ between configurations. For one value in all of them, right-click the part and set it there.	コンフィギュレーションごとに異なるプロパティをここで設定します。すべてで同じ値にする場合は、パーツを右クリックして設定します。
 Set the text's properties from the menu.	メニューでテキストのプロパティを設定します。
+Set up	セットアップ
+Set up Noshape	Noshape のセットアップ
 Shorten or extend a curve by a distance, or up to other geometry.	曲線を指定の距離だけ、またはほかのジオメトリまで短縮または延長します。
 Shortens a view on the sheet by taking out a part of it with a regular break.	シート上のビューの一部を破断で取り除き、短くします。
 Show in Explorer	エクスプローラーで表示
@@ -363,6 +377,7 @@ Swap parts or subassemblies in this assembly for another one.	このアセンブ
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	金型から抜けるようにパーツ全体にテーパーを付けます。エッジ、面、またはパーツ自体を選択します。
 The Release candidate is discarded. Its items go back to the state they had before.	リリース候補は破棄されます。含まれるアイテムは以前の状態に戻ります。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	ファイルに付く名前です。${propertyName} と書くとプロパティが入ります。青は有効、赤は存在しないかアクティブではありません。
+The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape コマンドを使うと、アプリのすべての操作をターミナルから実行でき、コーディングエージェント用の MCP サーバー（noshape mcp）も起動できます。
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影は図面の規格に従います。ANSI は第三角法、ISO は第一角法です。
 The rule is used for exports in this file format.	ルールはこのファイル形式でのエクスポートに使われます。
 The rule is used for objects of this type.	ルールはこの種類のオブジェクトに使われます。
@@ -391,6 +406,13 @@ When the model's geometry changes, the broken view follows.	モデルの形状�
 When the model's geometry changes, the detail view follows.	モデルの形状が変わると、詳細ビューも変わります。
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	リリース候補の作成者が承認者とオブザーバーを選びます。オブザーバーには各段階が通知され、指定は任意です。承認者が必須かどうかは設定で決まります。
 Whole guide	ガイド全体
+Working…	処理中…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	スケッチや面を円柱または円錐に巻き付けます。材料の追加や除去、サーフェスの作成、面の分割ができます。
 You created this release, so you can reject it now without waiting for the other approvers.	このリリースの作成者なので、他の承認者を待たずに今すぐ拒否できます。
 Your company requires approvers. As an administrator you can release without them.	会社の設定では承認者が必要です。管理者は承認者なしでリリースできます。
+checking…	確認中…
+connected	接続済み
+connecting…	接続中…
+installing…	インストール中…
+not connected	未接続
+not installed	未インストール

@@ -65,7 +65,13 @@ Click where the text goes.	Klicken Sie dort, wo der Text stehen soll.
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	Schließen Sie eine Lücke mit einer Oberfläche. Wählen Sie die umgebenden Kanten oder Kurven und wie glatt die Oberfläche anschließt.
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	Verschließen Sie offene Enden von Rahmensegmenten mit einer Platte, innerhalb oder außerhalb des Rohrs. Dicke, Größe und Ecken sind einstellbar.
 Company settings	Unternehmenseinstellungen
+Connect Claude Code	Claude Code verbinden
+Connect Claude Desktop	Claude Desktop verbinden
+Connect Codex CLI	Codex CLI verbinden
+Connect to coding agents	Mit Coding-Agenten verbinden
+Connect to coding agents…	Mit Coding-Agenten verbinden …
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	Verbinden Sie zwei Punkte mit einer glatten Kurve. Sie wählen, wie glatt der Übergang an jedem Ende ist.
+Connected agents can use Noshape through its MCP server (noshape mcp): ask them to model a part, edit a drawing or export files.	Verbundene Agenten nutzen Noshape über den MCP-Server (noshape mcp): Lassen Sie sie ein Bauteil modellieren, eine Zeichnung bearbeiten oder Dateien exportieren.
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	Kopieren Sie eine Fläche oder Oberfläche in festem Abstand. Abstand 0 ergibt eine exakte Kopie.
 Copy a mated part, such as a screw, to every other place with the same geometry.	Kopieren Sie ein verknüpftes Bauteil, etwa eine Schraube, an alle anderen Stellen mit gleicher Geometrie.
 Copy lines and curves at a set distance from the originals.	Kopieren Sie Linien und Kurven in festem Abstand zu den Originalen.
@@ -166,6 +172,9 @@ In the file, dimensions may be out of scale in views whose scale isn't the sheet
 In the section dialog, pick horizontal, vertical or angular.	Wählen Sie im Schnittdialog horizontal, vertikal oder abgewinkelt.
 In the table dialog set the rows and columns, and a title row and header row if you want them.	Legen Sie im Tabellendialog Zeilen und Spalten fest, bei Bedarf auch eine Titelzeile und eine Kopfzeile.
 Inspection	Prüfung
+Install command line tool	Befehlszeilentool installieren
+Install command line tool…	Befehlszeilentool installieren …
+Install the noshape command	Den Befehl noshape installieren
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	Verbinden Sie Spline oder Kegelschnitt so mit der Nachbarkurve, dass die Krümmung auf beiden Seiten gleich ist.
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	Verbinden Sie Spline oder Kegelschnitt mit dem glattesten Übergang zur Nachbarkurve. Auch die Krümmung ändert sich beidseitig gleich schnell.
 Join connected edges, sketch lines and curves into one curve.	Fügen Sie verbundene Kanten, Skizzenlinien und Kurven zu einer Kurve zusammen.
@@ -233,8 +242,11 @@ Move, turn or offset faces of a part. Handy for imported parts.	Verschieben, dre
 Move, turn or scale sketch geometry with handles.	Verschieben, drehen oder skalieren Sie Skizzengeometrie mit Ziehpunkten.
 Move, turn, copy or scale parts.	Verschieben, drehen, kopieren oder skalieren Sie Bauteile.
 Name exported files automatically. A rule makes the name from the object's properties.	Benennen Sie exportierte Dateien automatisch. Eine Regel bildet den Namen aus den Eigenschaften des Objekts.
+No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	Kein Coding-Agent gefunden (Claude Code, Codex CLI, Claude Desktop). Installieren Sie einen und wählen Sie dann Hilfe › Mit Coding-Agenten verbinden …
+Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape lässt sich im Terminal und über den MCP-Server (noshape mcp) von Coding-Agenten nutzen.
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape findet die Eingabe __inputName__ und ihre Zeilen über diese IDs.
 Noshape finds the input __inputName__ by this ID.	Noshape findet die Eingabe __inputName__ über diese ID.
+Not now	Nicht jetzt
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	Nichts entspricht dieser Suche. Versuchen Sie andere Wörter oder suchen Sie mit dem Pfeil im Suchfeld genauer.
 Only its properties have changed since its last revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert. Die Richtlinie Ihres Unternehmens verlangt eine neue Revision.
@@ -350,6 +362,8 @@ Set the depth.	Legen Sie die Tiefe fest.
 Set the pattern's scale, angle and color.	Legen Sie Skalierung, Winkel und Farbe des Musters fest.
 Set the properties here that differ between configurations. For one value in all of them, right-click the part and set it there.	Legen Sie hier die Eigenschaften fest, die sich je Konfiguration unterscheiden. Soll ein Wert für alle gelten, klicken Sie mit der rechten Maustaste auf das Bauteil und legen Sie ihn dort fest.
 Set the text's properties from the menu.	Legen Sie die Eigenschaften des Texts im Menü fest.
+Set up	Einrichten
+Set up Noshape	Noshape einrichten
 Shorten or extend a curve by a distance, or up to other geometry.	Verkürzen oder verlängern Sie eine Kurve um eine Länge oder bis zu anderer Geometrie.
 Shortens a view on the sheet by taking out a part of it with a regular break.	Verkürzt eine Ansicht auf dem Blatt, indem ein Teil mit einem regelmäßigen Bruch herausgenommen wird.
 Show in Explorer	Im Explorer anzeigen
@@ -365,6 +379,7 @@ Swap parts or subassemblies in this assembly for another one.	Tauschen Sie Baute
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	Schrägen Sie ein ganzes Bauteil an, damit es sich entformen lässt. Wählen Sie seine Kanten, Flächen oder das Bauteil selbst.
 The Release candidate is discarded. Its items go back to the state they had before.	Der Freigabe-Kandidat wird verworfen. Seine Elemente erhalten wieder den Status, den sie vorher hatten.
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	Der Name, den die Datei bekommt. Mit ${propertyName} setzen Sie eine Eigenschaft ein. Blaue funktionieren; rote gibt es nicht oder sie sind nicht aktiv.
+The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	Der Befehl noshape führt jede Funktion der App im Terminal aus und startet den MCP-Server (noshape mcp) für Coding-Agenten.
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	Die Projektion folgt der Norm der Zeichnung: Projektionsmethode 3 bei ANSI, Projektionsmethode 1 bei ISO.
 The rule is used for exports in this file format.	Die Regel gilt für Exporte in diesem Dateiformat.
 The rule is used for objects of this type.	Die Regel gilt für Objekte dieses Typs.
@@ -393,6 +408,13 @@ When the model's geometry changes, the broken view follows.	Ändert sich die Geo
 When the model's geometry changes, the detail view follows.	Ändert sich die Geometrie des Modells, folgt die Detailansicht.
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	Wer einen Freigabe-Kandidaten erstellt, wählt dessen Genehmigende und Beobachter. Beobachter werden über jeden Schritt informiert und sind optional; ob Genehmigende es sind, legen die Einstellungen fest.
 Whole guide	Ganze Anleitung
+Working…	Wird ausgeführt …
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Wickeln Sie Skizze oder Fläche um Zylinder oder Kegel: Material hinzufügen oder entfernen, Oberfläche erzeugen oder Fläche teilen.
 You created this release, so you can reject it now without waiting for the other approvers.	Sie haben diese Freigabe erstellt und können sie jetzt ablehnen, ohne auf die anderen Genehmigenden zu warten.
 Your company requires approvers. As an administrator you can release without them.	Ihr Unternehmen verlangt Genehmiger. Als Administrator können Sie auch ohne sie freigeben.
+checking…	wird geprüft …
+connected	verbunden
+connecting…	wird verbunden …
+installing…	wird installiert …
+not connected	nicht verbunden
+not installed	nicht installiert
