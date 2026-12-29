@@ -116,12 +116,20 @@ fn lines(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> usize {
     cx.update(|cx| view.read(cx).sketch_data(cx).expect("the sketch is open").sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count())
 }
 
-/// A line drawn in the open sketch; `typed` in its value box.
-fn draw_line(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, typed: &[&str]) {
-    sketch_in_tool(cx, window, view.clone(), Tool::Line);
-    click(cx, window, view, (300., 200.));
-    click(cx, window, view, (380., 150.));
+/// A line drawn in the open sketch from `from`, `typed` in its value box, the chain ended.
+fn draw_line(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, from: (f64, f64), typed: &[&str]) {
+    if !cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Line)) {
+        sketch_in_tool(cx, window, view.clone(), Tool::Line);
+    }
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    click(cx, window, view, from);
+    click(cx, window, view, (from.0 + 80., from.1 - 50.));
     keys(cx, window, typed);
+    keys(cx, window, &["escape"]);
     settle(cx, window, view);
 }
 
@@ -147,7 +155,7 @@ fn variables_made_while_a_sketch_is_edited_go_right_above_it(cx: &mut TestAppCon
     let (window, view) = table_open(cx, "vte-sketch");
     edit(cx, window, &view, "Sketch 1");
     let before = lines(cx, &view);
-    draw_line(cx, window, &view, &[]);
+    draw_line(cx, window, &view, (300., 200.), &[]);
     let drawn = lines(cx, &view);
     assert!(drawn > before, "a line was drawn");
     add_row(cx, window, &view, "gap");
@@ -160,7 +168,7 @@ fn variables_made_while_a_sketch_is_edited_go_right_above_it(cx: &mut TestAppCon
     let seen = |cx: &mut TestAppContext| cx.update(|cx| (value(view.read(cx), "gap"), value(view.read(cx), "gap_2")));
     assert_eq!(seen(cx), (Some(3.), Some(34.)), "computed with the sketch open");
     assert_eq!(lines(cx, &view), drawn);
-    draw_line(cx, window, &view, &["=", "#", "g", "a", "p", "_", "2", "enter"]);
+    draw_line(cx, window, &view, (330., 330.), &["=", "#", "g", "a", "p", "_", "2", "enter"]);
     assert!(dimensions(cx, &view).iter().any(|d| (d - 0.034).abs() < 1e-9), "a dimension takes it: {:?}", dimensions(cx, &view));
     set_value(cx, window, &view, "gap", "4 mm");
     assert!(dimensions(cx, &view).iter().any(|d| (d - 0.035).abs() < 1e-9), "and follows it: {:?}", dimensions(cx, &view));
@@ -190,7 +198,7 @@ fn variables_made_while_a_sketch_is_edited_go_right_above_it(cx: &mut TestAppCon
 fn undo_in_an_open_sketch_takes_a_made_variable_back(cx: &mut TestAppContext) {
     let (window, view) = table_open(cx, "vte-undo");
     edit(cx, window, &view, "Sketch 1");
-    draw_line(cx, window, &view, &[]);
+    draw_line(cx, window, &view, (300., 200.), &[]);
     let drawn = lines(cx, &view);
     add_row(cx, window, &view, "gap");
     draft_undo(cx, window, &view, false);
@@ -216,7 +224,7 @@ fn variables_made_while_a_new_feature_is_open_go_right_above_it(cx: &mut TestApp
     });
     settle(cx, window, &view);
     sketch_in(cx, window, view.clone(), Tool::Line);
-    draw_line(cx, window, &view, &[]);
+    draw_line(cx, window, &view, (300., 200.), &[]);
     add_row(cx, window, &view, "gap");
     set_value(cx, window, &view, "gap", "3 mm");
     assert_eq!(cx.update(|cx| value(view.read(cx), "gap")), Some(3.));
