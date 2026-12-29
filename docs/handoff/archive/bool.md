@@ -8576,3 +8576,27 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
    "SP END". bool-judge3 = j12..j14 then jo1..jo10 with s34: five/judge3.out, judgeo3.out. bool-judge4 = exercise-jan 1 mm, new Ok 31,496.704 (main Error):
    five/judge4.out "JUDGE END", it counts only if right by points. bool-okr39 = rows of the sheets-first merge: five/okrall.s39 (next stack, not this gate).   FULL GATE when R7 END, the rows and the kernel suites are clean and the lead has been told: `bash c2/ss2/gate/go4.sh eeb583e973e921f843e3361893eb263e859b61bd`
    (walk, pin, pout, times, a ticket each; it reads ss6/x86c/all.out). Order on vibe2: T2 (to ~22:40), core's gate if its sha comes by 21:00, then these four.
+## Taken out of the handoff 12-28 08:37 UTC (finished or replaced)
+NOW. The landing stop is over (lead 07:03): 0.4.122 is cut from cand/0.4.122 (44b25a658a), main is open for 0.4.123. ORDER: the Shell stack's gate on today's main,
+   queue it when green; then BOOL-FOIL-LOSES-WALLS with its own gate. Tell the lead the gate's result, or if the build isn't through by 09:00.
+   GATE COPY 3200016d77 (bool-regroup, detached; tag bool-stack-gate6) = the frozen stack merged with main 0a227ce99c. Units: bool-bld4 (c2/ss6/g4/build.sh: cli-stnow,
+   cli-mnow on vibe2 -> build.out "BUILD4 END"), bool-stg7 (g4/run6.sh: x86 kernel suite, walk, pin, pout, times -> run.out "GATE4 END", logs g4/<part>.log),
+   bool-six (the six refusals timed -> c2/six/run.out "SIX END").
+   VIBE2 RULES (lead 07:10): the build runs beside landing checks at nice 19, 3 jobs, starts at 8 GB free, held below 6 GB (g4/turn.sh, the lead's pause-low.sh); it
+   waits for look's timing (slot owner cmp.sh). Untimed parts run beside a landing check too, times alone; all give way to a qa ticket (g4/first2.sh, rc 76 = try again).A0e. BOOL-FOIL-LOSES-WALLS (P1): parked/bool-foil be6e1fe2cd (= 5ca9556ca1 + its interference test adapted to main's Checked). On ymini: kernel tests green, custom's
+   running (bool-foilt, c2/foil/t.out), then model-core again (bool-foilt2, t2.out "FOIL TESTS END <rc>"); only if green bool-foilw compares 169 public models (cli2.sh,
+   w.out "FOIL WALK END"; it switches worktree bool-soon: don't touch it). Then the full gate on vibe2 after the stack's (outs/g2/go.sh <sha>, on main as it is then).A0d. GOGGLES-BOOLEANS-SLOW (P1, after the stack and the foil, before new Shell cases). Private file: vibe2 ~/lead-private/goggles-1227 and this machine only. Work in
+   /root/tmp/bool/gog/spl (dmp/split-19..21 = Rear chamfer's splits) and c2/gogfix. Features 0-160 cost nothing, 161-176 all the time.
+   WHERE THE TIME IS (gdb samples of feature 162, 264 s cpu): OCCT edge/face 115, ours 57, OCCT face/face 49, op_split other 43, volume 37, area 11.
+   1. The inside-out check: psui's fskeep (A0c) cures it, don't mend it twice. Reserve if fskeep doesn't land: gogfix/mkrb4.py (237 of 237 bodies right, 0.45 s for 23.8).
+   2. DONE, NOT COMPILED: ec3a6620af (tag bool-gog1, on the old gate copy): sections only near the other face (3.5-4.1 -> 1.8 s, 2.0 -> 0.5, 0.2 -> 0.14), op_split's halves
+      matched by centre and tolerance, every refusal says why, a T1 test. Its trial with prints c4bda473bf: unit bool-gsp after BUILD4 END -> gsp.out "GSP END"; then d4 again
+      with NOSHAPE_WHOLE=1. Rebase on main, compile, tests, own gate.
+   3. FACE SPLIT: parked/bool-facesplit 503c29025c on main d7af1aa195: op_split_face and three others measure a point only against the old edges and faces whose box holds it
+      (min_distance: 261 calls, 17.6 s in Shell creases). Tests on ymini: unit bool-fs -> gogfix/fs.out "FS END". Then a comparison of public models, land by itself.
+   4. WHY OURS DECLINES per feature: unit bool-d8 (d8.sh seal) -> out8.seal (time a feature), err8.seal (profile and reasons between "MARK start i" lines).
+   5. line_crossings (3,200 calls, about 52 s) is cut_differs' 48 lines a cut (kernel boolean.rs): little to win, left. Twin Boolean (Common and Cut in one run,
+      crates/brep/src/boolean.rs 8285-8944 as an own fn): only if still worth it after 1-3.   ROUNDED WINDOWS: our own Fillet makes a sound tube (driver vb/fil, ss4/j/own15.brep, case own15.txt; no point edge), so SHELL-ROUNDED-WINDOWS's part is that one now;
+   its Shell gives up after 80 s of slabs. The sheets refuse it needlessly: "a closed face folds off its smooth end" (shell_sheets.cpp, the opened-face branch) for a
+   ring round a window that never folds nor crosses the opened line (first 96, 0 breaks). It needs a closed cut in both sheets. One private part, 2ada6f4312b79476, has
+   a 1.4 mm rounding edge marked as a point (ovl/degs finds them, ovl/degl prints them); its Shell is Ok. ss5/cpp has two more debug prints.
