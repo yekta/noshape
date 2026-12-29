@@ -53,27 +53,50 @@ fn loose(name: &str) -> f64 {
     if name == "ellipse" { 6e-6 } else { 2e-7 }
 }
 
+/// The distance to `c`: the least of those from its three nearest stretches between `n` samples (at a fold two are all but
+/// as near, and `closest` can take the farther).
+fn nearest(c: &Curve2, n: usize) -> impl Fn(DVec2) -> f64 {
+    let (a, b) = c.domain();
+    let line = samples(c, n);
+    move |p| {
+        let far: Vec<f64> = line.iter().map(|q| q.distance_squared(p)).collect();
+        let mut dips: Vec<usize> = (0..=n).filter(|&k| (k == 0 || far[k] <= far[k - 1]) && (k == n || far[k] <= far[k + 1])).collect();
+        dips.sort_by(|&i, &j| far[i].total_cmp(&far[j]));
+        let from = |k: usize| {
+            let at = |k: f64| a + (b - a) * k.clamp(0.0, n as f64) / n as f64;
+            let (mut lo, mut hi) = (at(k as f64 - 1.0), at(k as f64 + 1.0));
+            for _ in 0..30 {
+                let (s, t) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+                if c.point(s).distance_squared(p) < c.point(t).distance_squared(p) { hi = t } else { lo = s }
+            }
+            c.point(0.5 * (lo + hi)).distance(p)
+        };
+        dips.into_iter().take(3).map(from).fold(c.closest(p).2, f64::min)
+    }
+}
+
 /// What is wrong with `copies` as the offset `d` of `source`, if anything.
 fn wrong(source: &Curve2, copies: &[Curve2], d: f64, tol: f64) -> Option<String> {
-    // (By a fine polyline too: at a tight bend `closest` can take the farther side.)
-    let line = samples(source, 4000);
-    let near = |p: DVec2| {
-        line.windows(2).map(|w| Curve2::Line { a: w[0], b: w[1] }.closest(p).2).fold(source.closest(p).2, f64::min)
-    };
+    let near = nearest(source, 1000);
     for p in copies.iter().flat_map(|c| samples(c, 200)) {
         let off = near(p) - d.abs();
         if off.abs() > tol {
             return Some(format!("a point of the copy is {:.4} mm off its distance", off / MM));
         }
     }
+    let copies: Vec<_> = copies.iter().map(|c| nearest(c, 200)).collect();
     let (a, b) = source.domain();
     for i in 1..200 {
         let t = a + (b - a) * f64::from(i) / 200.0;
+        // (At a tip it has no normal.)
+        if source.ders(t)[1].length() * (b - a) < 1e-9 {
+            continue;
+        }
         let p = source.point(t) + source.tangent(t).normalize().perp() * d;
         if near(p) < d.abs() - 1e-8 {
             continue;
         }
-        let miss = copies.iter().map(|c| c.closest(p).2).fold(f64::INFINITY, f64::min);
+        let miss = copies.iter().map(|near| near(p)).fold(f64::INFINITY, f64::min);
         if miss > tol {
             return Some(format!("the copy misses {:.4} mm of the offset at {:.3}, {:.3}", miss / MM, p.x / MM, p.y / MM));
         }
@@ -316,6 +339,85 @@ fn area_and_length(c: &Curve2) -> (f64, f64) {
     let line: Vec<DVec2> = n.knots.windows(2).filter(|w| w[1] > w[0]).flat_map(|w| (0..400).map(|i| n.point(w[0] + (w[1] - w[0]) * f64::from(i) / 400.0))).collect();
     let pairs = || (0..line.len()).map(|i| (line[i], line[(i + 1) % line.len()]));
     (0.5 * pairs().map(|(p, q)| p.perp_dot(q)).sum::<f64>().abs(), pairs().map(|(p, q)| p.distance(q)).sum())
+}
+
+/// A spline through `p`, whose last point is its first.
+fn closed_spline(sk: &mut Sketch, p: &[(f64, f64)]) -> EntityId {
+    let mut points: Vec<EntityId> = mm(&p[1..]).into_iter().map(|q| sk.add_point(q)).collect();
+    points.insert(0, points[points.len() - 1]);
+    sk.add_entity(Geometry::FitSpline { points, handles: None }, false, false).unwrap()
+}
+
+/// The curvatures of the tightest bends to the left and to the right of `c`.
+fn tightest(c: &Curve2) -> [f64; 2] {
+    let (a, b) = c.domain();
+    let bend = |u: f64| { let d = c.ders(a + (b - a) * u); d[1].perp_dot(d[2]) / d[1].length().powi(3) };
+    [1.0, -1.0].map(|side| {
+        let k = (0..4000).max_by(|&i, &j| (side * bend(f64::from(i) / 4000.0)).total_cmp(&(side * bend(f64::from(j) / 4000.0)))).unwrap();
+        let (mut lo, mut hi) = ((f64::from(k) - 1.0).max(0.0) / 4000.0, f64::from(k + 1) / 4000.0);
+        for _ in 0..60 {
+            let (p, q) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+            if side * bend(p) < side * bend(q) { lo = p } else { hi = q }
+        }
+        side * bend(0.5 * (lo + hi))
+    })
+}
+
+/// `n` round lobes, 30 and `inner` mm from the middle.
+fn lobes(n: i32, inner: f64) -> Vec<(f64, f64)> {
+    let turn = |i: i32| f64::from(180 * (i % (2 * n))).to_radians() / f64::from(n);
+    (0..=2 * n).map(|i| { let r = if i % 2 == 0 { 30.0 } else { inner }; (r * turn(i).cos(), r * turn(i).sin()) }).collect()
+}
+
+/// Just past the radius of a loop's tightest bend its copy folds over by less than the fit's tolerance: three round lobes
+/// refused 0.4978 to 0.5003 mm inside and 48.88 to 49.12 mm outside as nothing left.
+#[test]
+fn a_loops_copy_is_made_at_the_radius_of_its_tightest_bend() {
+    let lopsided = vec![(0.0, 0.0), (30.0, -10.0), (50.0, 15.0), (25.0, 18.0), (10.0, 35.0), (-10.0, 20.0), (0.0, 0.0)];
+    offset_at_the_tightest_bend(&[("two", lobes(2, 14.0)), ("three", lobes(3, 12.0)), ("four", lobes(4, 12.0)), ("lopsided", lopsided)]);
+}
+
+#[test]
+fn a_many_lobed_loops_copy_is_made_at_the_radius_of_its_tightest_bend() {
+    offset_at_the_tightest_bend(&[("five", lobes(5, 14.0)), ("six", lobes(6, 16.0))]);
+}
+
+fn offset_at_the_tightest_bend(shapes: &[(&str, Vec<(f64, f64)>)]) {
+    let mut bad = Vec::new();
+    for (name, points) in shapes {
+        let mut plain = Sketch::new();
+        let s = closed_spline(&mut plain, points);
+        let source = plain.curve(s).unwrap();
+        for (side, bend) in [1.0, -1.0].into_iter().zip(tightest(&source)) {
+            if bend <= 0.0 {
+                continue;
+            }
+            for k in -2..=8 {
+                let d = side * (1.0 + 0.004 * f64::from(k)) / bend;
+                let mut sk = plain.clone();
+                let fault = match sk.offset(&[s], d) {
+                    Ok(_) => wrong(&source, &copies(&sk, s), d, 3e-7),
+                    Err(e) => Some(e.to_string()),
+                };
+                if let Some(fault) = fault {
+                    bad.push(format!("{name} {:.5} mm ({k}): {fault}", d / MM));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// Farther inside than the loop is wide, nothing is left.
+#[test]
+fn an_offset_with_nothing_left_is_refused() {
+    let mut sk = Sketch::new();
+    let s = closed_spline(&mut sk, &[(30.0, 0.0), (0.0, 20.0), (-30.0, 0.0), (0.0, -20.0), (30.0, 0.0)]);
+    let before = sk.entities().count();
+    assert!([25.0, -25.0].into_iter().any(|d| sk.clone().offset(&[s], d * MM).is_err_and(|e| e.to_string().contains("Nothing of the curve is left"))));
+    let inside = if sk.clone().offset(&[s], 25.0 * MM).is_err() { 25.0 } else { -25.0 };
+    assert!(sk.offset(&[s], inside * MM).is_err());
+    assert_eq!(sk.entities().count(), before);
 }
 
 /// A closed spline whose four tips are nearly points (live2 ofsfourccw: one closed copy outside, 658 poles at 5 mm): its copy

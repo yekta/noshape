@@ -78,7 +78,7 @@ Played with main's Offset (9f0eadd47c); live's two takes agree in each. All synt
 
 ## core 12-29: Offset just past a rounded bend's radius, and an Extrude on a copy that splits
 
-- [ ] P1 **SKETCH-OFFSET-BEND-RADIUS (core)** (0.4.122's new Offset; v0.4.120 made the inside ones it was asked) a closed curve with a rounded bend, offset to the bend's inner
+- [x] (lands with this fix, 12-29) P1 **SKETCH-OFFSET-BEND-RADIUS (core)** (0.4.122's new Offset; v0.4.120 made the inside ones it was asked) a closed curve with a rounded bend, offset to the bend's inner
   side by a distance just past that bend's radius, is refused: "Nothing of the curve is left at this distance." The sketch stays as it was, no copy comes out wrong, and a
   distance slightly smaller or larger works. Any shape can have it; the range is about 0.3 to 0.5 % of the radius wide and starts 0.6 to 1.8 % above it. Closed splines
   through (mm), lobes 30 mm from the middle with the hollows between them at the second number:
@@ -88,13 +88,14 @@ Played with main's Offset (9f0eadd47c); live's two takes agree in each. All synt
   | two lobes, 30 / 14 | inside | about 4.93 | not tried |
   | three lobes, 30 / 12 | inside | 0.4978 to 0.5003 | right |
   | three lobes, 30 / 12 | outside | 48.88 to 49.12 | takes all memory |
+  | four lobes, 30 / 12 | outside | 17.01 to 17.03 | not tried |
   | five lobes, 30 / 14 | outside | 10.37 to 10.38 | takes all memory |
   | six lobes, 30 / 16 | outside | 7.29 to 7.305 | takes all memory |
   | (0, 0) (30, -10) (50, 15) (25, 18) (10, 35) (-10, 20) | inside | 2.444 to 2.449 | right |
 
-  Cause: there the offset folds over by less than the fit's tolerance, so its two fitted pieces miss their crossing, no loop closes and all of it is dropped. Fix (core-bend,
-  being checked for 0.4.122, else 0.4.123): the crossing is looked for on the exact offset. Done when two to six lobes and the lopsided loop are right on both sides from 1 % below
-  the tightest bend's radius to 3 % above it, and an offset with really nothing left is still refused.
+  Cause: there the offset folds over by less than the fit's tolerance, so its two fitted pieces miss their crossing, no loop closes and all of it is dropped. Fix: where nothing
+  is left, the crossing is looked for on the exact offset; every other offset is made as before. Two to six lobes and the lopsided loop are right from 1 % below the tightest
+  bend's radius to 3 % above it, on every side with such a bend (451 distances), and an offset with really nothing left is still refused.
 - [ ] P2 **EXTRUDE-SPLIT-COPY-ONE-LOOP (core)** (side: ours, the same in v0.4.120; for 0.4.123; waits for live2's `ofsextr`, no code before it) an Extrude of the region inside an
   offset copy keeps ONE loop when a new distance splits the copy in several, and says it is fine. Two 30 mm squares joined by a neck 10 long and 6 wide, 1 mm inside: 1616 mm²; set
   to 4 mm the copy is two squares of 484 mm² and the Extrude takes one of them. A closed spline with a waist (60, 0) (45, 12) (22, 22) (2.5, 4) (-22, 22) (-45, 12) (-60, 0) and

@@ -153,6 +153,61 @@ fn plain_parts(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
     cuts.windows(2).map(|w| (w[0], w[1])).filter(|(a, b)| speed(c, 0.5 * (a + b), d) > 0.0).collect()
 }
 
+/// [`plain_parts`], each only to where it crosses the next one beside the fold between them.
+fn parts_to_crossings(c: &Curve2, d: f64) -> Vec<(f64, f64)> {
+    let mut out = plain_parts(c, d);
+    let dir = |u: f64| frame(c, u).1;
+    let off = |u: f64| frame(c, u).0 + frame(c, u).1 * d;
+    for k in 1..out.len() {
+        if out[k].0 > out[k - 1].1
+            && let Some((end, start)) = fold_crossing(off, dir(0.5 * (out[k - 1].1 + out[k].0)).perp(), out[k - 1], out[k])
+        {
+            (out[k - 1].1, out[k].0) = (end, start);
+        }
+    }
+    // (A fold round a closed curve's own start.)
+    let (first, last) = (0, out.len().saturating_sub(1));
+    if last > 0
+        && c.is_closed()
+        && (out[first].0 > 0.0 || out[last].1 < 1.0)
+        && dir(0.0).distance(dir(1.0)) < 1e-6
+        && let Some((end, start)) = fold_crossing(off, dir(0.0).perp(), out[last], out[first])
+    {
+        (out[last].1, out[first].0) = (end, start);
+    }
+    out
+}
+
+/// Where the parts `a` and `b` of an offset cross beside the fold between them, which both run into along `dir` (or
+/// against it): found on the offset itself, since the fitted pieces of a fold hardly larger than their tolerance may miss.
+/// `None` when the fold is larger than a part.
+fn fold_crossing(off: impl Fn(f64) -> DVec2, dir: DVec2, a: (f64, f64), b: (f64, f64)) -> Option<(f64, f64)> {
+    let along = |u: f64| off(u).dot(dir);
+    let up = (along(a.1) - along(a.0)).signum();
+    let (low, high) = (up * along(b.0), up * along(a.1));
+    if low >= high || up * along(a.0) > low || up * along(b.1) < high {
+        return None;
+    }
+    let param = |(mut lo, mut hi): (f64, f64), x: f64| {
+        for _ in 0..52 {
+            let m = 0.5 * (lo + hi);
+            if up * along(m) < x { lo = m } else { hi = m }
+        }
+        0.5 * (lo + hi)
+    };
+    let gap = |x: f64| (off(param(a, x)) - off(param(b, x))).perp_dot(dir);
+    let (mut lo, mut hi, before) = (low, high, gap(low) > 0.0);
+    if (gap(high) > 0.0) == before {
+        return None;
+    }
+    for _ in 0..52 {
+        let m = 0.5 * (lo + hi);
+        if (gap(m) > 0.0) == before { lo = m } else { hi = m }
+    }
+    let x = 0.5 * (lo + hi);
+    Some((param(a, x), param(b, x)))
+}
+
 /// The offset `d` to the left of `c` over its part `u0` to `u1`, run as `c`: a clamped cubic through the true offset at its
 /// Greville points, its spans halved till it keeps to it (live om190-offset-spline: its poles to 1e-4 mm).
 pub(crate) fn fit_offset_part(c: &Curve2, d: f64, (u0, u1): (f64, f64)) -> Option<Nurbs> {
@@ -280,14 +335,22 @@ fn cut_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
 /// The offset of a chain `d` to its left (negative: right), each corner outside it sharp between two lines, else rounded.
 /// Empty when nothing of it is as far as `d` from the whole chain.
 pub(crate) fn offset_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
-    let pieces = raw_pieces(chain, closed, d);
+    let runs = runs_of(chain, closed, d, plain_parts);
+    // (Just past the radius of a bend the fold is so small that its fitted pieces may miss their crossing: nothing closes.)
+    if runs.is_empty() { runs_of(chain, closed, d, parts_to_crossings) } else { runs }
+}
+
+type PartsOf = fn(&Curve2, f64) -> Vec<(f64, f64)>;
+
+fn runs_of(chain: &[Link], closed: bool, d: f64, parts_of: PartsOf) -> Vec<Run> {
+    let pieces = raw_pieces(chain, closed, d, parts_of);
     // (The fitted pieces lie up to `FIT` off the true offset.)
     let far = d.abs() - (2.0 * FIT).min(0.2 * d.abs()) - 1e-6 * d.abs();
     let links: Vec<Near> = chain.iter().map(|l| Near::new(&l.curve)).collect();
     let clear = |p: DVec2| links.iter().all(|l| l.closest(p).2 >= far);
     let caps: Vec<DVec2> = if closed { Vec::new() } else { chain_ends(chain).into() };
     // Where it runs into the offset on the chain's other side, it ends too.
-    let across = if chain.iter().all(|l| exact(&l.curve)) { Vec::new() } else { raw_pieces(chain, closed, -d) };
+    let across = if chain.iter().all(|l| exact(&l.curve)) { Vec::new() } else { raw_pieces(chain, closed, -d, parts_of) };
     let other: Vec<Prepared> = across.iter().map(|p| Prepared::new(&p.curve)).collect();
     let mut stops: Vec<DVec2> = Vec::new();
     let prepared: Vec<Prepared> = pieces.iter().map(|p| Prepared::new(&p.curve)).collect();
@@ -359,7 +422,7 @@ impl Piece {
 }
 
 /// Every link's own offset and the corners between them, uncut, in the chain's order.
-fn raw_pieces(chain: &[Link], closed: bool, d: f64) -> Vec<Piece> {
+fn raw_pieces(chain: &[Link], closed: bool, d: f64, parts_of: PartsOf) -> Vec<Piece> {
     let mut lines: Vec<Vec<Piece>> = Vec::with_capacity(chain.len());
     for (n, l) in chain.iter().enumerate() {
         let own = if l.forward { d } else { -d };
@@ -375,7 +438,7 @@ fn raw_pieces(chain: &[Link], closed: bool, d: f64) -> Vec<Piece> {
             Curve2::Circle { center, radius } if radius - own > JOINT => vec![piece(Curve2::Circle { center: *center, radius: radius - own }, (0.0, 1.0))],
             c if exact(c) => Vec::new(),
             c => {
-                let mut parts: Vec<Piece> = plain_parts(c, own).into_iter().filter_map(|p| Some(piece(Curve2::Nurbs(fit_offset_part(c, own, p)?), p))).collect();
+                let mut parts: Vec<Piece> = parts_of(c, own).into_iter().filter_map(|p| Some(piece(Curve2::Nurbs(fit_offset_part(c, own, p)?), p))).collect();
                 if !l.forward {
                     parts.reverse();
                 }
