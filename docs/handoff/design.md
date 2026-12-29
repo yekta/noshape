@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 19:58 UTC)
+# design: current state (2026-12-29 20:45 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -18,12 +18,23 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 5. The third change: agent/design-third (worktree design-even), last commit 8288cbe287
+## 4b. FIRST IN LINE: agent/design-banner (worktree design-noclassic), three commits, one landing
+- Export banner (ruling EXPORT-DONE-BANNER, brief /root/lead-scratch/relay/export-banner-1229/BRIEF.md), the loading disc with 6 px room, the feature
+  list's button as a floating one (New only). Classic changes only by the banner and the disc.
+- Compile on the Mac: m2lit.sh (/tmp/design-m2lit.log). Spark ticket 3655484 (ban40.sh, ~/tmp/design/ban40.out: clippy, app nib/noshape-ban, tests,
+  THEMES.md again). Then pictures pics41.sh (mk41.py) to nib/shots41, looked at in 200 %. tools/ui-parity/test_compare.py passes on a full tree.
+- Green and pictures good: land at once without asking; then the sha, pictures, one release-note sentence, and /root/design-scratch/one/tiny-list.md
+  (click targets under 20 px) to the lead; tell qa that a fast export's replay shows the green banner. Wanted on main by 02:30 UTC.
+- look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that the list button is at
+  mid-height and dialogs end 12 px above the strip.
+- Spark's order by the lead: 3655484, qa's 3469303, 3690884 (section 5), look's build, 3082261.
+
+## 5. The third change: agent/design-third (worktree design-even), last commit c6739d9bf8
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL (`stiff_field`; look at it in New
   first) and DRW-FILE-PICKER-UNDER-TABS: tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points are in it too.
-- Re-test 2902327 did not compile (a missing import, fixed). Asked for this spark order: re-test 3081643 (~/tmp/design/three2.out: CLIPPY-t3, THREE-t3, OPS-t3, APP34), pictures 3082261 (pics35.out), the three takes
-  2902736 (~/tmp/one/last35.out), then section 6's tests 2945982. A ticket queued again: its new number to the lead, or it is set aside.
+- Test 3081643: clippy, ops and the app's tests green, four size tests red; fixed (low windows: dialogs' fields scroll) and queued again as 3690884
+  (size41.sh, ~/tmp/design/size41.out: CLIPPY-41, SIZE-41). Then pictures 3082261 (pics35.out) and the three takes 2902736 (~/tmp/one/last35.out).
 - Re-test green: rebase and land at once. Red: fix, run only that part again.
 - Pictures: ~/tmp/design/nib/shots34/{light,dark,de-light}; `python3 meas34.py shots34 -v` in ~/tmp/design/nib; every one looked at in 200 %, Mass,
   Measure and the eight points too; then the folder and one line on anything unsure to the lead, who has them reviewed before the user sees any.
