@@ -30,17 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 12:52 UTC; older history: git log of this file)
+## NOW (12-29 13:42 UTC; older history: git log of this file)
 - **Landed 08:07: Redo** (083ed4393c, ARROW-REDO-AFTER-EARLY-UNDO; the ticket stays open until qa has played it). Still to do for it: measure the window
   on a slow custom feature with a release build (also whether the 7 s quit limit fits).
-- **Test queue on ymini (~/noshape-host/agents/psui-next4/rdm, one ticket at a time, logs in out/):** bst.sh ("BST-DONE"), nx6f.sh ("NX6F-DONE": writes out/AGENT_API-nx6.md, then
-  drawing-ui, drawing, ops), um7.sh ("UM7-DONE": red on old behaviour, own tests, the crate, clippy), lu.sh, lu2.sh, lu3.sh (scene, drawing, the section scale line red and green).
+- **Test queue on ymini (~/noshape-host/agents/psui-next4/rdm, every ticket under 40 minutes, logs in out/):** nx6g.sh, bst2.sh, lu.sh, lu2.sh, lu3.sh, um8.sh, each ending in "<NAME>-DONE".
 - **Landed today:** psui-nx5 213c0cf93c; psui-parlim c9f5f05c48 (drag limits, Ball, Parallel, Pin slot). ASM-PATTERN-COPY-DRAG-TURNS done (44 of 44).
 - **Land order, each sha and its release note to the lead:**
   1. **psui-nx6 b6e52beff6** (rebased 13:10): section line stop, quit, Windows helper, out-of-date drawing, Insert Redo, resting pointer, Ball Reorient. NX6E green (638 tests); NX6F had one red, an older ops test that said Insert view leaves the older views (the op updates them, as the app); corrected, nx6g.sh ("NX6G-DONE") reruns ops; then land by /root/psui-scratch/rdm/land-nx6.sh
      (AGENT_API unchanged). Then restload2.py for qa: empty cache, with and without the fix in turns, counts for both.
-  2. **psui-usemid da49bf026b** (USE-EDGE-MIDDLE-9PX-BELOW, rebased 12:22): the edge stays lit within the click's own reach (11.5 px) of its middle, as live shows in both iso takes. Open: the tilt takes at
-     -4, -2, -1 px (ours uses the top face) and +12 (nothing); the dump replay psui-tdgo (rdm/td.log, "TDR-DONE") shows why. Then the eight edgepick takes on a new app build.
+  2. **psui-usemid ba0c70577f** (USE-EDGE-MIDDLE-9PX-BELOW, rebased 13:41): the edge stays lit within the click's own reach (11.5 px) of its middle (UM7: whole crate 1574 passed, 0 failed, clippy clean), and a click on
+     a used edge's own tile takes the edge's middle (the tilt take's -4, -2, -1 and +12 px). um8.sh on ymini ("UM8-DONE"): red without the tile rule, use_, sketch, clippy. Then land; the eight edgepick takes on an app with both parts.
   3. **psui-ballsteady** (worktree psui-balllim, one wip commit on main ee21851e6c): the lead's steadiness tests, the older-file Pin slot question, and ASM-RETURNED-DRAG-UNDO (a part dragged (13:15: the away-and-back step needed `edit_step`; bst2.sh "BST2-DONE" reruns; the older e2e still holds the probe panic: read it from out/bst2-older.out, then real assertions.)
      away and back is an Undo step, as live). bst.sh. e2e.rs holds a probe panic: replace it with assertions first. See the returned drag's test fail with `d.moved` taken out. All green: close
      ASM-BALL-LIMIT-TURN (text in rdm/ball-1229.md), P3 for the upward drag (second take asked at live2). Ticket rows are written (tk7.py).
