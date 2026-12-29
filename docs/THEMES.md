@@ -1862,7 +1862,7 @@ What shows that something is loading or how far it is.
 | `progress.text` | Text size. | `font.size.body` |  |
 | `progress.ink` | Text and icons. | `text.secondary` |  |
 | `progress.pill` | Under the ring over the 3D view. | `surface.raised` |  |
-| `progress.pill-size` | Pill: size. | `48` |  |
+| `progress.pill-room` | Around the ring over the 3D view. | `6` |  |
 | `progress.pill-radius` | Pill: corner radius. | `24` |  |
 | `progress.pill-shadow` | Pill: shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
 | `progress.bar-width` | Bar: width. | `96` |  |

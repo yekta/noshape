@@ -1497,7 +1497,8 @@ tokens! {
         ink: Color,
         /// Under the ring over the 3D view.
         pill: Color,
-        pill_size: f32,
+        /// Around the ring over the 3D view.
+        pill_room: f32,
         pill_radius: f32,
         pill_shadow: Vec<ShadowLayer>,
         bar_width: f32,
