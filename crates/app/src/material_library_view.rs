@@ -135,7 +135,7 @@ impl Render for MaterialLibraryView {
                 mats.reverse();
             }
         }
-        let doc = self.doc.clone();
+        let (doc, sample_doc) = (self.doc.clone(), self.doc.clone());
         let bullet = |t: AnyElement| h_flex().items_start().gap(noshape_ui::spaced(8.)).child("•").child(t);
         let link = |id: &'static str, t: &'static str| div().id(id).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child(t);
         // Live's recorder reads the box as the page's message (doc-plus-create-material-library).
@@ -165,7 +165,7 @@ impl Render for MaterialLibraryView {
                     .pt(noshape_ui::spaced(24.))
                     .child(div().flex_1().font_weight(noshape_ui::semibold()).child(link("ml-learn", "Learn more about custom materials").on_click(|_, _, cx| noshape_app_core::help::open("Custom materials", cx))))
                     .child(os::primary_button("ml-sample", "Download sample").on_click(move |_, window, cx| {
-                        let doc = doc.clone();
+                        let doc = sample_doc.clone();
                         let csv = MaterialLibrary::sample().to_csv();
                         crate::files::request_save_path("Download sample", "Material library sample.csv".into(), "csv", window, cx, move |path, cx| {
                             if let Err(e) = std::fs::write(&path, csv) {
