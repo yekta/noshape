@@ -16541,6 +16541,28 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       std::fprintf(stderr, "slabs: OCCT's Boolean failed: our Boolean's result kept\n");
     return true;
   };
+  // `r`, broken by unify, healed and unified again: taken where that is valid with the volume there was before (unify
+  // can break the common's own edges in place, so `split` no longer tells it).
+  double     before_unify = 0;
+  const auto healed_again = [&] {
+    if (hs.IsNull())
+      return false;
+    ShapeFix_Shape fix(r);
+    fix.Perform();
+    ShapeUpgrade_UnifySameDomain again(fix.Shape(), true, true, false);
+    again.SetLinearTolerance(1e-7);
+    again.SetAngularTolerance(1e-10);
+    again.Build();
+    const TopoDS_Shape healed = single_solid(again.Shape());
+    const double       v0     = before_unify;
+    if (!valid_solid(healed) || std::abs(volume_of(healed) - v0) > 1e-5 * std::abs(v0))
+      return false;
+    if (!fix.Context().IsNull() && !fix.Context()->History().IsNull())
+      hs->Merge(fix.Context()->History());
+    hs->Merge(again.History());
+    r = healed;
+    return true;
+  };
   // (The union's tolerances before a widened vertex was put back: restored where the common needs them.)
   std::vector<std::pair<TopoDS_Shape, double>> put_back;
   // (OCCT's union in the first round serves the second too, unless the first one's unify broke it in place:
@@ -17007,6 +17029,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
     HHist framed;
     const TopoDS_Shape unframed = r;
+    before_unify = volume_of(r);
     r = cylinders_on_one_frame(r, solid, framed);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
@@ -17033,6 +17056,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     if (unframe)
     {
       const TopoDS_Shape on_frames = r;
+      // (A copy of the framed result: the unframed unify breaks the edges they share in place.)
+      TopoDS_Shape first;
+      HHist        first_history;
+      if (!threw && which == QuickWhich::Either && !pocket && rust_boolean_on())
+      {
+        BRepBuilderAPI_Copy copy(usd.Shape(), false);
+        NCollection_List<TopoDS_Shape> from;
+        from.Append(usd.Shape());
+        first         = copy.Shape();
+        first_history = new BRepTools_History();
+        first_history->Merge(framed);
+        first_history->Merge(usd.History());
+        first_history->Merge(new BRepTools_History(from, copy));
+      }
       usd.Initialize(unframed, true, true, false);
       try
       {
@@ -17055,6 +17092,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       {
         if (dbg)
           std::fprintf(stderr, "slabs: unify broke the unframed cylinders too: framed\n");
+        // (Healed first: OCCT's Boolean takes several times as long, SHELL-COMPAT-PATTERN-SLOWER.)
+        if (!first.IsNull())
+        {
+          r  = first;
+          hs = first_history;
+          if (healed_again() && !unmerged_neighbours(r))
+          {
+            split = r;
+            if (dbg)
+              std::fprintf(stderr, "slabs: the framed one healed and unified again\n");
+            break;
+          }
+          r = on_frames;
+        }
         usd.Initialize(on_frames, true, true, false);
         usd.Build();
       }
@@ -17097,23 +17148,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // macOS and Windows builds' unify left a seam edge in three faces, SHELL-DISC-BOSS-CI-MAC-WIN), else the split one.
   if (!valid_solid(r) && valid_solid(split))
   {
-    ShapeFix_Shape fix(r);
-    fix.Perform();
-    ShapeUpgrade_UnifySameDomain again(fix.Shape(), true, true, false);
-    again.SetLinearTolerance(1e-7);
-    again.SetAngularTolerance(1e-10);
-    again.Build();
-    const TopoDS_Shape healed = single_solid(again.Shape());
-    const double       v0     = volume_of(split);
-    const HHist        fh     = fix.Context().IsNull() ? HHist() : fix.Context()->History();
-    if (!hs.IsNull() && valid_solid(healed) && std::abs(volume_of(healed) - v0) <= 1e-5 * std::abs(v0))
-    {
-      if (!fh.IsNull())
-        hs->Merge(fh);
-      hs->Merge(again.History());
-      r = healed;
-    }
-    else
+    if (!healed_again())
     {
       r  = split;
       hs = HHist();
@@ -18416,6 +18451,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // free-form sharp edges, a twisted hexagon vase, 1.4-2.4 s against 3.7); where it can't, it says so in
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
+                    (method == 0 && simple && nothing_left(7000000)) || // (before the sheets' fuse; it ends at the first point a wall away)
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
                     (past_opening && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     (!simple && nothing_left(3500000)) ||
