@@ -3573,9 +3573,11 @@ constexpr uint64_t SHEET_WORK = 4000000;
 constexpr uint64_t EARLY_SHEET_WORK = 400000;
 // All of a large part's at last, where the ones that may bound the cavity made no body.
 constexpr uint64_t LARGE_SHEET_WORK = 150000;
-// Theirs before the slabs, for an outward wall past its opening: those that build take up to 211,000 steps (a box with
+// Theirs before the slabs, for an outward wall past its opening: those that build take up to 219,000 steps (a box with
 // filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
-constexpr uint64_t RIM_WORK = 450000;
+constexpr uint64_t RIM_WORK = 240000;
+// Making the sheets alone, before they are joined: those that build take up to 5,000 of these steps.
+constexpr uint64_t RIM_MAKING = 15000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -16955,11 +16957,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           std::fprintf(stderr, "slabs: the cut lost a wall%s\n", cut_off ? " behind an opening's plane" : ": again in a turned frame");
         cut = false;
         // (A small turn first: the faces' boxes stay thin. A body that isn't valid is taken where no other frame's is.)
+        // (Nor where nothing is left of the wall, or less: that union is broken in every frame.)
         const double                                  left = volume_of(cu_out);
         std::optional<std::pair<TopoDS_Shape, HHist>> spare;
         for (const double turn : {0.01, 0.1, 0.2})
         {
-          if (cut_off)
+          if (cut_off || left <= 0)
             break;
           ScaledInputs turned(1);
           turned.S.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(1, 2, 3)), turn);
@@ -18419,6 +18422,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
+    if (outward && method != 5)
+      sheets_left.making = RIM_MAKING;
     const SheetTries before = sheets_left;
     const OwnTime    own(300);
     // (Outward the walls inward of the space around the part.)

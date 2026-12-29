@@ -428,6 +428,7 @@ struct Kept
   bool                      closed[2] = {false, false};
   bool                      folds     = false;
   bool                      curls     = false; // (its offset folds over itself)
+  bool                      tipped    = false; // (a cone's, its sheet ended at the tip)
   bool                      dead      = false; // (its offset nowhere a cavity's side)
   bool                      gone      = false; // (a blend as tight as the wall: its offset a line or a point, where its neighbours' meet)
   // (A closed way opened at a fold, `from` on: the face's own parameters below it stand a `period` on.)
@@ -574,6 +575,23 @@ occ::handle<Geom_Surface> longer_sweep(const occ::handle<Geom_SweptSurface>& s, 
   return out;
 }
 
+// A cone's sheet run on past the tip of the cone it lies on ends there: past it is the other half, which no wall has.
+void end_at_the_tip(const occ::handle<Geom_Surface>& base, Kept& k)
+{
+  const GeomAdaptor_Surface from(base), to(k.off);
+  if (from.GetType() != GeomAbs_Cone || to.GetType() != GeomAbs_Cone)
+    return;
+  const auto   tip_at = [](const gp_Cone& c) { return -c.RefRadius() / std::sin(c.SemiAngle()); };
+  const double was = tip_at(from.Cone()), tip = tip_at(to.Cone()), least = 1e-6 * (k.own[3] - k.own[2]);
+  if (k.own[2] >= was - least)
+  {
+    if (k.own[3] > tip + least && k.box[2] < tip)
+      k.box[2] = tip, k.tipped = true;
+  }
+  else if (k.own[3] <= was + least && k.own[2] < tip - least && k.box[3] > tip)
+    k.box[3] = tip, k.tipped = true;
+}
+
 bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& why)
 {
   k.face                      = f;
@@ -658,10 +676,19 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
   const GeomAbs_SurfaceType kind = BRepAdaptor_Surface(f, false).GetType();
   if (st == BRepOffset_Degenerated && (kind == GeomAbs_Cylinder || kind == GeomAbs_Sphere || kind == GeomAbs_Torus))
     return k.gone = k.dead = true;
+  // (A whole dimple narrower than the wall: its offset, past the ball's centre, is nearer than the wall to the dimple everywhere.)
+  if (kind == GeomAbs_Sphere && (k.closed[0] || k.closed[1]))
+  {
+    const gp_Sphere ball = GeomAdaptor_Surface(g).Sphere();
+    if (ball.Radius() + (du.Crossed(dv).Dot(gp_Vec(ball.Location(), p)) > 0 ? d : -d) < 0)
+      return k.gone = k.dead = true;
+  }
   if (k.off.IsNull() || st == BRepOffset_Degenerated)
     return why = "a face's offset degenerate", false;
   if (!occ::down_cast<Geom_BSplineSurface>(g).IsNull() && offset_is_a_curve(g, d, k.own))
     return k.gone = k.dead = true;
+  if (kind == GeomAbs_Cone)
+    end_at_the_tip(g, k);
   return true;
 }
 
@@ -1638,6 +1665,8 @@ std::vector<double> least_kept(const std::vector<double>& x, const std::vector<d
 
 bool folds_of(const Kept& K, Folds& F, std::string& why)
 {
+  if (K.tipped)
+    return true;
   int                 votes[2] = {0, 0};
   constexpr int       N        = 24;
   std::vector<double> to[2], kept((N + 1) * (N + 1)), line(N + 1);
@@ -5582,6 +5611,7 @@ struct Tried
   bool                     early   = false; // (the slabs still to come)
   bool                     large = false;                // (a large part: first without the sheets that bound no cavity)
   bool                     costly = false;               // (a sheet of many spans: those that may bound the cavity, or none)
+  uint64_t                 making = UINT64_MAX;          // (given up for good when making the sheets takes more steps)
 };
 
 // A flat side of the cavity level with an outer face it meets is one face with it, as live has them (a cavity that opens
@@ -5930,7 +5960,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   auto       lap  = [&](const char* what) {
     const auto now = std::chrono::steady_clock::now();
     if (dbg)
-      std::fprintf(stderr, "sheets: %s %.0f ms\n", what, std::chrono::duration<double, std::milli>(now - last).count());
+      std::fprintf(stderr, "sheets: %s %.0f ms, %llu steps\n", what, std::chrono::duration<double, std::milli>(now - last).count(), t_work != nullptr ? (unsigned long long)t_work->used : 0ull);
     last = now;
   };
   ShapeIMap rm;
@@ -5981,6 +6011,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         && !BRep_Tool::Degenerated(TopoDS::Edge(sharp.FindKey(i)))
         && crack_between(TopoDS::Edge(sharp.FindKey(i)), TopoDS::Face(of.First()), TopoDS::Face(of.Last()), solid, t) && !space_around_walls(faces_kept, removed, t))
       return tried.settled = true, why = "a crack in the part", false;
+  uint64_t looked = 0; // (the steps that took)
   if (less)
   {
     if (tried.dead.empty())
@@ -6006,6 +6037,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       if (faces_kept[k].dead)
         std::fprintf(stderr, "sheets:   face %zu's offset bounds no cavity\n", k);
     lap("dead");
+    looked = t_work != nullptr ? t_work->used.load() : 0;
   }
   for (size_t k = 0; k < faces_kept.size(); ++k)
     if (!faces_kept[k].dead && foot_of_solid_bar(faces_kept[k].face, t))
@@ -6716,6 +6748,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       sheets[j].face = TopoDS::Face(BRepBuilderAPI_Copy(sheets[j].face, true).Shape());
   }
   lap("made");
+  if (t_work != nullptr && t_work->used - looked > tried.making)
+    return why = "the sheets take too long to make", tried.settled = true, false;
   tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
   own_surfaces(sheets);
@@ -7562,7 +7596,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // quicker, come first; after them the second try is made even with all the sheets there.)
   const bool folding = which == SheetTry::Folding;
   Tried      tried;
-  tried.early = which == SheetTry::Early;
+  tried.early  = which == SheetTry::Early;
+  tried.making = left.making;
   // (A surface OCCT throws on, one that isn't smooth or has no normal somewhere, is none this way builds.)
   const auto by = [&](bool leave) {
     try

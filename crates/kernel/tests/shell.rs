@@ -990,6 +990,53 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
 }
 
+/// A plate with rounded edges and twelve holes, a dimple cut in its top, and its bottom's faces: an outward Shell opened
+/// there has its walls go on past the opening.
+fn dimpled_plate(dimple: &Shape) -> (Shape, Vec<Shape>) {
+    let b = bx([0.0; 3], [0.12, 0.08, 0.012]);
+    let round = fillet(&b, &edges_where(&b, |i| (i.start.z - i.end.z).abs() > 0.005), 0.003).unwrap().shape;
+    let mut s = fillet(&round, &edges_where(&round, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9), 0.003).unwrap().shape;
+    for k in 0..12 {
+        let (i, j) = ((k % 4) as f64, (k / 4) as f64);
+        s = cut(&s, &cyl_z(0.008 + 0.026 * (i + 0.5), 0.008 + 0.064 / 3.0 * (j + 0.5), -0.001, 0.002, 0.014)).unwrap().shape;
+    }
+    s = cut(&s, dimple).unwrap().shape;
+    let bottom = faces_where(&s, |c| c.z.abs() < 1e-9);
+    (s, bottom)
+}
+
+/// An outward wall fills a dimple narrower than itself: its offset ends in a cone's tip, or is nowhere on the wall's outer
+/// side (a ball's). The volumes are worked out by hand; the slabs' wall ended in the opening's plane, 4 % short.
+#[test]
+fn an_outward_wall_fills_a_dimple_narrower_than_itself() {
+    let top = DVec3::new(0.06, 0.04, 0.012);
+    let cone = make_cone(&Plane::from_normal(top - DVec3::Z * 0.0015, DVec3::Z), 0.0, 0.003, 0.003, std::f64::consts::TAU).unwrap();
+    let ball = make_sphere(&Plane::from_normal(top, DVec3::Z), 0.0008, std::f64::consts::TAU).unwrap();
+    for (name, dimple, want) in [("cone", &cone, 17038.5091), ("ball", &ball, 17037.3876)] {
+        let (s, bottom) = dimpled_plate(dimple);
+        let r = shell_solid(&s, &bottom, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid(), "{name}");
+        let v = vol(&r) * 1e9;
+        assert!((v - want).abs() < 0.01, "{name}: {v}");
+    }
+}
+
+/// A dimple with no offset at its bottom: the faces' offsets make no body, and trying them first costs only a little
+/// before the slabs build theirs.
+#[test]
+fn an_outward_wall_whose_offsets_fail_is_built_by_the_slabs_soon() {
+    let top = DVec3::new(0.06, 0.04, 0.012);
+    let ball = make_sphere(&Plane::from_normal(top, DVec3::Z), 0.0015, std::f64::consts::TAU).unwrap();
+    let deep = transform(&ball, &Transform::ScaleXyz { center: top, factors: DVec3::new(1.0, 1.0, 2.0) }, true).unwrap().shape;
+    let (s, bottom) = dimpled_plate(&deep);
+    let r = shell_solid(&s, &bottom, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let v = vol(&r) * 1e9;
+    assert!((v - 16349.197).abs() < 0.05, "{v}");
+    assert!(last_shell_ways().contains("slabs"), "{}", last_shell_ways());
+    assert!(last_sheet_work() < 15_000, "{} steps", last_sheet_work());
+}
+
 /// Three walls meet up to 1.73 times their thickness from a corner: no sign of a wall too thick, whose body then came from
 /// the slabs, cut off at the opening's smooth edge (396 mm³ short). The volume is worked out by hand.
 #[test]
