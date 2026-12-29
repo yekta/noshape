@@ -1,6 +1,6 @@
 //! Slots round chains with arcs in them (SKETCH-SLOT-CAP-FOLDS-IN, the user's document of 2026-12-28).
 
-use noshape_sketch::{ConstraintKind, Curve2, DVec2, DragHandle, EntityId, EntityKind, Geometry, Sketch};
+use noshape_sketch::{ConstraintId, ConstraintKind, Curve2, DVec2, DragHandle, EntityId, EntityKind, Geometry, Sketch};
 use std::f64::consts::PI;
 
 fn v(x: f64, y: f64) -> DVec2 {
@@ -454,6 +454,40 @@ fn a_closed_paths_new_width_moves_only_a_free_circle() {
         typed(&mut sk, width, w);
         let off = drawn.iter().zip(places(&sk)).map(|(a, b)| a.distance(b)).fold(0.0, f64::max);
         assert!(off < 1e-9, "{w} mm: the stadium moved by {} mm", off / MM);
+    }
+}
+
+/// A slot saved before 0.4.123 has half its width on each outline: both typed anew at once (a variable), a sized path
+/// stays (qa's stadium, 12-28; live2 hm1229-sk-closedstay B; at 70, -210 mm it stayed before, too).
+#[test]
+fn a_closed_path_with_two_half_widths_stays() {
+    for at in [v(30.0, -70.0), v(70.0, -210.0)] {
+        let p = |x: f64, y: f64| at + v(x, y);
+        let pieces = [
+            Piece::Line(p(0.0, 0.0), p(20.0, 0.0)),
+            Piece::Arc { centre: p(20.0, 14.0), a: p(20.0, 0.0), b: p(20.0, 28.0), clockwise: false },
+            Piece::Line(p(20.0, 28.0), p(0.0, 28.0)),
+            Piece::Arc { centre: p(0.0, 14.0), a: p(0.0, 28.0), b: p(0.0, 0.0), clockwise: false },
+        ];
+        let (mut sk, ids) = draw(&pieces, true);
+        let sides = [0.6, -0.6].map(|d| sk.offset(&ids, d * MM).unwrap());
+        let sizes = [ConstraintKind::Length { curve: ids[0], value: 20.0 * MM }, ConstraintKind::Radius { curve: ids[1], value: 14.0 * MM }].map(|k| sk.add_constraint(k).unwrap());
+        assert!(sk.solve().is_solved());
+        let halves: Vec<ConstraintId> = sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::Distance { .. }) && !sizes.contains(&c.id)).map(|c| c.id).collect();
+        assert_eq!(halves.len(), 2);
+        let drawn = points(&sk, &ids);
+        for w in [0.3, 0.8, 4.0, 1.2] {
+            for id in &halves {
+                sk.set_dimension_value(*id, w / 2.0 * MM).unwrap();
+            }
+            assert!(sk.solve_with(&sk.slot_widths_options(&halves).expect("a slot's halves")).is_solved(), "{w} mm");
+            let moved = points(&sk, &ids).iter().zip(&drawn).map(|(a, b)| a.distance(*b)).fold(0.0, f64::max);
+            assert!(moved < 1e-9, "{w} mm at {at}: the path moved by {} mm", moved / MM);
+            for (side, out) in sides.iter().zip([1.0, -1.0]) {
+                let radii: Vec<f64> = side.created.iter().filter_map(|c| if let Some(Curve2::Arc { radius, .. }) = sk.curve(*c) { Some(radius / MM) } else { None }).collect();
+                assert!(radii.len() == 2 && radii.iter().all(|r| ((r - 14.0).abs() - w / 2.0).abs() < 1e-6), "{w} mm, side {out}: {radii:?}");
+            }
+        }
     }
 }
 

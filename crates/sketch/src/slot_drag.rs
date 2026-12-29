@@ -78,7 +78,7 @@ impl Sketch {
         for id in changed {
             let slot = match self.constraint(*id)?.kind {
                 ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => self.path_slot_options(curve),
-                _ => self.closed_slot_options(*id),
+                _ => self.closed_slot_options(*id).or_else(|| self.halved_slot_options(*id, changed)),
             };
             let Some((light, still)) = slot else {
                 opts.unheld.push(*id);
@@ -153,7 +153,7 @@ impl Sketch {
     }
 
     /// How the slot round a circle or a sized closed path takes a new width: the path stays, both outlines move (live2
-    /// hm1228-sk-slotfree: a Ø 50 circle; -slotclosedw3).
+    /// hm1228-sk-slotfree: a Ø 50 circle; -slotclosedw3, hm1229-sk-closedstay B).
     pub(crate) fn closed_slot_options(&self, cid: ConstraintId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let (path, outlines) = self.closed_slot(cid)?;
         let circle = path.len() == 1 && self.kind(path[0]) == Some(EntityKind::Circle);
@@ -161,6 +161,31 @@ impl Sketch {
             let still = path.iter().flat_map(|m| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
             (outlines, still)
         })
+    }
+
+    /// A sized closed path's slot saved with half its width per outline (before 0.4.123), both halves with a new value at
+    /// once: the path stays (qa 12-28: a stadium's path moved half of what the width changed by; live2 hm1229-sk-closedstay B).
+    fn halved_slot_options(&self, cid: ConstraintId, changed: &[ConstraintId]) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+        let half = |id: ConstraintId| match self.constraint(id)?.kind {
+            ConstraintKind::Distance { a, b, .. } => Some((a, b)),
+            _ => None,
+        };
+        let (first, copy) = half(cid)?;
+        changed.iter().filter(|id| **id != cid).filter_map(|id| half(*id)).find(|(a, b)| *a == first && *b != copy)?;
+        let (mut path, mut outline) = (vec![first], vec![copy]);
+        for c in self.constraints() {
+            if let ConstraintKind::OffsetPair { source, copy: to, master_source, master_copy, .. } = c.kind
+                && (master_source, master_copy) == (first, copy)
+            {
+                path.push(source);
+                outline.push(to);
+            }
+        }
+        if !self.is_sized(&path) {
+            return None;
+        }
+        let still = path.iter().flat_map(|m| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+        Some((outline, still))
     }
 
     /// A slot round a circle without a size: circle and outlines grow about its centre as the width does (live2
