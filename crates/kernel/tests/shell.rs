@@ -3802,3 +3802,17 @@ fn a_tube_with_rounded_windows_is_hollow() {
         assert!((v - want).abs() < 0.1, "{holes} windows, {rounding} mm at {at}: {v} for {want} by {}", last_shell_path());
     }
 }
+
+/// Outside a turned block with a waist the wall's corner runs on along the hollow side's own offset, not straight: 3.5 mm
+/// out for a wall of 1, where the slabs alone stopped at 2.3.
+#[test]
+fn an_outward_shells_corner_follows_a_hollow_side() {
+    set_working_scale(1000.0).unwrap();
+    let ring = make_torus(&Plane::from_normal(DVec3::new(0.0, 0.0, 5e-3), DVec3::Z), 15.25e-3, 7.25e-3, std::f64::consts::TAU).unwrap();
+    let s = cut(&cyl_z(0.0, 0.0, 0.0, 10e-3, 10e-3), &ring).unwrap().shape;
+    let top = faces_where(&s, |p| p.z > 9.999e-3);
+    assert_eq!(top.len(), 1);
+    let r = shell_solid(&s, &top, 1e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    let v = vol(&r) * 1e9;
+    assert!((v - 1136.668).abs() < 0.05, "{v} by {}", last_shell_path());
+}

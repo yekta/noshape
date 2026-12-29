@@ -31,6 +31,10 @@ TopoDS_Shape without_inner_edges(const TopoDS_Shape& face);
 // Whether a kept face runs on smoothly into a removed one.
 bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed);
 
+// Whether a hollow face that is no cylinder ends at a sharp outer corner of two kept faces: its outward wall runs on
+// bent there, which the slabs, going straight on, end short.
+bool corner_runs_on_bent(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed, double t);
+
 // Whether an outward wall reaches further off the part than it is thick where no sharp edge lets it.
 bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed, const TopoDS_Shape& wall, double t);
 
