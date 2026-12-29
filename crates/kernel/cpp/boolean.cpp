@@ -10913,7 +10913,11 @@ static TopoDS_Shape without_slits(const TopoDS_Shape& s, HHist& hist)
         continue;
       gp_Trsf back;
       back.SetTranslation(gp_Vec(n0) * -g);
-      BRepAlgoAPI_Common common(f0.f, BRepBuilderAPI_Transform(b.f, back, true).Shape());
+      BRepAlgoAPI_Common common; // (not the two-shape constructor: it builds at once)
+      common.SetArguments(to_list({f0.f}));
+      common.SetTools(to_list({BRepBuilderAPI_Transform(b.f, back, true).Shape()}));
+      common.SetNonDestructive(true);
+      common.Build();
       if (!common.IsDone() || common.HasErrors())
         return s;
       for (TopExp_Explorer c(common.Shape(), TopAbs_FACE); c.More(); c.Next())
@@ -10939,6 +10943,7 @@ static TopoDS_Shape without_slits(const TopoDS_Shape& s, HHist& hist)
   fuse.SetArguments(args);
   fuse.SetTools(prisms);
   fuse.SetRunParallel(false);
+  fuse.SetNonDestructive(true);
   fuse.Build();
   if (!fuse.IsDone() || fuse.HasErrors())
     return s;
@@ -16567,11 +16572,14 @@ static TopoDS_Shape volumes_between(const std::vector<TopoDS_Shape>& shapes, dou
   return res;
 }
 
-OpOut op_enclose(const OcShapeList& shapes)
+OpOut op_enclose(const OcShapeList& given)
 {
-  if (shapes.items.empty())
+  if (given.items.empty())
     fail_invalid("enclose needs shapes");
-  check_all(shapes.items, "enclose input");
+  check_all(given.items, "enclose input");
+  // (MakerVolume raises tolerances and adds curves on the shapes it is given: not on the parts' own.)
+  const OwnCopies    own({&given});
+  const OcShapeList& shapes = own[0];
   HHist              hist;
   std::string        why;
   const TopoDS_Shape res = volumes_between(shapes.items, 1.0, hist, why);

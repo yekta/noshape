@@ -2660,3 +2660,163 @@ fn faces_on_the_same_wire_are_valid_on_the_pool_each_time() {
     assert!(sheets.is_valid() && sheets.edges().len() == SIDES + 8 * 8, "{} edges", sheets.edges().len());
     assert_eq!(refused_on_pool(&sheets, 400), 0, "of 400 checks");
 }
+
+type Step<'a> = (&'a str, Box<dyn Fn() -> Result<OpResult> + 'a>);
+
+/// A shape's text less the flags a look at it or a use of it sets (free, modified, checked).
+fn text_of(s: &Shape) -> Vec<String> {
+    let flags = |l: &str| l.len() == 7 && l.bytes().all(|b| b == b'0' || b == b'1');
+    let all = String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+    all.lines().map(|l| if flags(l) { format!("---{}", &l[3..]) } else { l.to_string() }).collect()
+}
+
+/// What a text of [`text_of`] says of the vertices' points, the edges' ranges and everything's tolerances.
+fn measures_of(text: &[String]) -> Vec<String> {
+    let at = text.iter().position(|l| l.starts_with("TShapes ")).unwrap();
+    let mut out = Vec::new();
+    let mut lines = text[at..].iter().filter(|l| !l.trim().is_empty());
+    let mut kind = "";
+    while let Some(l) = lines.next() {
+        let w: Vec<&str> = l.split_whitespace().collect();
+        match w[..] {
+            ["Ve"] => out.extend(lines.by_ref().take(2).cloned()),
+            ["Ed"] => out.extend(lines.by_ref().take(1).cloned()),
+            ["Fa"] => out.extend(lines.by_ref().take(1).map(|l| l.split_whitespace().take(2).collect::<Vec<_>>().join(" "))),
+            ["1", _, _, from, to] if kind == "Ed" => out.push(format!("{from} {to}")),
+            _ => {}
+        }
+        if let ["Ve" | "Ed" | "Wi" | "Fa" | "Sh" | "So" | "CS" | "Co"] = w[..] {
+            kind = if w[0] == "Ed" { "Ed" } else { "" };
+        }
+    }
+    out
+}
+
+/// The operations on a face or an edge of the part in `brep` (or those on the whole of it) that write into it: the feature
+/// before still holds that part, and what comes next would depend on what the session did before.
+fn no_operation_writes_into(name: &str, brep: &str, whole: bool) {
+    let mut bad = std::collections::BTreeSet::new();
+    let fresh = || Shape::from_brep_bytes(brep.as_bytes()).unwrap();
+    let mut part = fresh();
+    let (was, measures) = (text_of(&part), measures_of(&text_of(&part)));
+    let bb = part.bounding_box(true).unwrap();
+    let (mid, size) = ((bb.min + bb.max) / 2.0, bb.max - bb.min);
+    let (nf, ne) = (part.faces().len(), part.edges().len());
+    let tool = make_box_corners(mid, bb.max + size * 0.1).unwrap();
+    let across = Plane::new(mid, DVec3::Z, DVec3::X);
+    let sheet = make_plane_face(&across, -size.length(), size.length(), -size.length(), size.length()).unwrap();
+    let d = 1e-4;
+    for i in 0..if whole { 1 } else { 3 } {
+        let (fi, ei) = (i * nf / 3, i * ne / 3);
+        for k in 0.. {
+            let (f, e) = (part.faces()[fi].clone(), part.edges()[ei].clone());
+            let (fs, es) = (std::slice::from_ref(&f), std::slice::from_ref(&e));
+            let p = std::slice::from_ref(&part);
+            let t = std::slice::from_ref(&tool);
+            let opts = BooleanOptions::default();
+            let unify = BooleanOptions { unify: true, ..opts };
+            let steps: Vec<Step> = if whole {
+                vec![
+                    ("fuse", Box::new(|| boolean(BooleanOp::Fuse, p, t, &opts))),
+                    ("cut", Box::new(|| boolean(BooleanOp::Cut, p, t, &opts))),
+                    ("common", Box::new(|| boolean(BooleanOp::Common, p, t, &opts))),
+                    ("fuse unify", Box::new(|| boolean(BooleanOp::Fuse, p, t, &unify))),
+                    ("cut unify", Box::new(|| boolean(BooleanOp::Cut, p, t, &unify))),
+                    ("cut with it", Box::new(|| boolean(BooleanOp::Cut, t, p, &opts))),
+                    ("fuse_all", Box::new(|| fuse_all(&[part.clone(), tool.clone()], &opts))),
+                    ("split", Box::new(|| split(p, std::slice::from_ref(&sheet), &opts))),
+                    ("split_by_plane", Box::new(|| split_by_plane(&part, &across))),
+                    ("section", Box::new(|| section(&part, &sheet))),
+                    ("section of solids", Box::new(|| section(&part, &tool))),
+                    ("imprint", Box::new(|| imprint(&part, &section(&part, &sheet)?.shape.edges()))),
+                    ("imprint_kept", Box::new(|| imprint_kept(&part, &section(&part, &sheet)?.shape.edges()))),
+                    ("split_on", Box::new(|| split_on(&part, &section(&part, &sheet)?.shape.edges(), 1e-6))),
+                    ("enclose", Box::new(|| enclose(&part.faces()))),
+                    ("sew all", Box::new(|| sew(&part.faces(), 1e-6, true))),
+                    ("sew_closing", Box::new(|| sew_closing(&part.faces(), 1e-6))),
+                    ("unify_same_domain", Box::new(|| unify_same_domain(&part))),
+                    ("join_edges", Box::new(|| join_edges(&part))),
+                    ("unify_edges", Box::new(|| unify_edges(&part))),
+                    ("remove_strip_faces", Box::new(|| noshape_kernel::boolean::remove_strip_faces(&part, 1e-5))),
+                    ("divide_closed", Box::new(|| divide_closed(&part))),
+                    ("merge_coincident_revolutions", Box::new(|| merge_coincident_revolutions(&part))),
+                    ("offset_shape", Box::new(|| offset_shape(&part, d, JoinType::Intersection))),
+                    ("offset_shape, arc", Box::new(|| offset_shape(&part, d, JoinType::Arc))),
+                    ("offset_solid", Box::new(|| offset_solid(&part, &part.faces(), &vec![d; nf], 1000))),
+                    ("shell closed", Box::new(|| shell(&part, &[], d, ShellSide::Inside, JoinType::Intersection))),
+                    ("shell outside", Box::new(|| shell(&part, fs, d, ShellSide::Outside, JoinType::Arc))),
+                    ("cut_holes", Box::new(|| cut_holes(&part, &[DVec2::ZERO, DVec2::new(d, 0.0), DVec2::new(d, size.z), DVec2::new(0.0, size.z)], &[across]))),
+                ]
+            } else {
+                vec![
+                    ("offset_faces", Box::new(|| offset_faces(&part, fs, d))),
+                    ("offset_faces in", Box::new(|| offset_faces(&part, fs, -d))),
+                    ("offset_shape of a face", Box::new(|| offset_shape(&f, d, JoinType::Intersection))),
+                    ("offset_shape of a face, arc", Box::new(|| offset_shape(&f, -d, JoinType::Arc))),
+                    ("thicken a face", Box::new(|| thicken(&f, d, 0.0))),
+                    ("thicken a face, both", Box::new(|| thicken(&f, d, d))),
+                    ("shell", Box::new(|| shell(&part, fs, d, ShellSide::Inside, JoinType::Intersection))),
+                    ("draft", Box::new(|| draft(&part, fs, DVec3::Z, &across, 0.02))),
+                    ("draft_wedges", Box::new(|| draft_wedges(&part, fs, DVec3::Z, &across, 0.02))),
+                    ("delete_faces", Box::new(|| delete_faces(&part, fs))),
+                    ("delete_faces_filling_rounds", Box::new(|| delete_faces_filling_rounds(&part, fs))),
+                    ("extrude a face", Box::new(|| extrude(&f, DVec3::Z * d))),
+                    ("extrude_up_to", Box::new(|| extrude_up_to(&f, DVec3::Z, &sheet, 0.0))),
+                    ("sew faces", Box::new(|| sew(&[f.clone(), sheet.clone()], 1e-6, false))),
+                    ("split a face", Box::new(|| split(fs, std::slice::from_ref(&sheet), &opts))),
+                    ("fillet", Box::new(|| fillet_checked(&part, es, &[d]))),
+                    ("chamfer", Box::new(|| chamfer_checked(&part, es, ChamferSpec::Equal(d), &[]))),
+                    ("chamfer two", Box::new(|| chamfer_checked(&part, es, ChamferSpec::TwoDistances(d, 2.0 * d), &[]))),
+                    ("fillet_variable", Box::new(|| fillet_variable_checked(&part, &e, &[(0.0, d), (1.0, 2.0 * d)]))),
+                ]
+            };
+            let Some((what, step)) = steps.get(k) else { break };
+            let start = std::time::Instant::now();
+            let made = with_blend_budget(5.0, step).is_ok();
+            let now = text_of(&part);
+            let what = what.to_string();
+            let does = if now == was { "" } else if measures_of(&now) == measures { ", ADDS CURVES" } else { ", WRITES" };
+            println!("DID {name} {i} {what}: {} ms, ok {made}{does}", start.elapsed().as_millis());
+            if now != was {
+                drop(steps);
+                part = fresh();
+                bad.insert(what);
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+const RIBS: &str = include_str!("../../model/tests/data/move-face-chamfered-ribs.brep");
+const BLOCK: &str = include_str!("../../model/tests/data/move-face-mirrored-block.brep");
+const ACROSS: &str = include_str!("../../model/tests/data/move-face-across-ribs.brep");
+
+#[test]
+fn no_operation_writes_into_the_ribs_it_takes_a_face_of() {
+    no_operation_writes_into("ribs", RIBS, false);
+}
+
+#[test]
+fn no_operation_writes_into_the_ribs() {
+    no_operation_writes_into("ribs", RIBS, true);
+}
+
+#[test]
+fn no_operation_writes_into_the_block_it_takes_a_face_of() {
+    no_operation_writes_into("block", BLOCK, false);
+}
+
+#[test]
+fn no_operation_writes_into_the_block() {
+    no_operation_writes_into("block", BLOCK, true);
+}
+
+#[test]
+fn no_operation_writes_into_the_ribs_across_it_takes_a_face_of() {
+    no_operation_writes_into("across", ACROSS, false);
+}
+
+#[test]
+fn no_operation_writes_into_the_ribs_across() {
+    no_operation_writes_into("across", ACROSS, true);
+}

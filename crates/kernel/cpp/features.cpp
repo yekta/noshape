@@ -1023,6 +1023,7 @@ std::vector<TopoDS_Shape> joined_pieces(const std::vector<TopoDS_Shape>& keep, H
     BRepAlgoAPI_Fuse fu;
     fu.SetArguments(single(group[0]));
     fu.SetTools(to_list(std::vector<TopoDS_Shape>(group.begin() + 1, group.end())));
+    fu.SetNonDestructive(true);
     fu.Build();
     if (fu.HasErrors())
     {
@@ -7161,10 +7162,13 @@ static bool sides_are_cylinders_or_cones(const TopoDS_Shape& s)
   return any;
 }
 
-OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
+OpOut op_loft(const OcShapeList& sections_in, bool solid, bool ruled, bool closed,
               rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
-              int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces)
+              int32_t path_count, const OcShapeList& start_faces_in, const OcShapeList& end_faces_in)
 {
+  // (A loft's finishing sets its edges' tolerances anew: a section is often an edge of a part.)
+  const OwnCopies    own({&sections_in, &start_faces_in, &end_faces_in});
+  const OcShapeList &sections = own[0], &start_faces = own[1], &end_faces = own[2];
   LoftEnds ends;
   if (conditions.size() >= 10)
   {
@@ -7234,8 +7238,10 @@ static OpOut loft_as_built(const OcShapeList& sections, rust::Slice<const double
   return HistoryBuilder({}, out).finish();
 }
 
-OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
+OpOut op_loft_tool(const OcShapeList& sections_in, bool closed, rust::Slice<const double> start_points, bool splined)
 {
+  const OwnCopies    own({&sections_in});
+  const OcShapeList& sections = own[0];
   try
   {
     return loft_impl(sections, true, false, closed, start_points, LoftEnds{}, splined, TopoDS_Shape(), 0, true);
@@ -7486,8 +7492,11 @@ static void elementary_offsets(TopoDS_Shape& r, HHist& h)
 
 bool thicken_direct(const TopoDS_Shape& sheet, double d, TopoDS_Shape& out, HHist& hist);
 
-static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
+static OpOut thicken(const OcShape& s_in, double t1, double t2, bool exact_step)
 {
+  // On its own copy: OCCT's offsets change their input, the simple one's walls add their curves to the sheet's edges.
+  const OwnCopy  own(s_in);
+  const OcShape& s = own.shape();
   for (TopExp_Explorer x(s.shape, TopAbs_FACE); x.More(); x.Next())
     if (pinched_free_form(TopoDS::Face(x.Current())))
       fail_op("thicken: a face pinched to a point has no normal there");
@@ -7593,24 +7602,22 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
   }
   // Faces meeting at an angle, thickened to one side (c2-surf-workshop-split's Thicken 1: a sheet with walls standing
   // round its hole): live's offsets meet where they cross; the simple offset keeps each face's whole, overlapping
-  // (16022 mm3 against live's 14590). On its own copy: OCCT's offset changes its input.
+  // (16022 mm3 against live's 14590).
   if ((std::abs(t1) < 1e-12 || std::abs(t2) < 1e-12) && has_sharp_inner_edge(base))
   {
-    const OwnCopy  own(s);
-    const OcShape& c = own.shape();
     TopoDS_Shape direct;
     HHist        direct_hist;
-    if (thicken_direct(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, direct, direct_hist))
-      return make_result({c.shape}, direct, direct_hist.get());
+    if (thicken_direct(s.shape, std::abs(t1) > 1e-12 ? t1 : -t2, direct, direct_hist))
+      return make_result({s.shape}, direct, direct_hist.get());
     // Not past a crease fading out along its edge: the offsets have nowhere to meet where its faces turn tangent, and
     // OCCT's intersection join ran 3.4 s to fail on c2-surf-workshop-singularities' Thicken - Successful (live 350 ms);
     // the simple thicken below makes it at once.
-    if (!has_fading_crease(c.shape))
+    if (!has_fading_crease(s.shape))
     {
       try
       {
         BRepOffset_MakeOffset mo;
-        mo.Initialize(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, 1e-7, BRepOffset_Skin, false, false, GeomAbs_Intersection, true);
+        mo.Initialize(s.shape, std::abs(t1) > 1e-12 ? t1 : -t2, 1e-7, BRepOffset_Skin, false, false, GeomAbs_Intersection, true);
         mo.MakeOffsetShape();
         if (mo.IsDone() && solid_count_of(mo.Shape()) > 0 && BRepCheck_Analyzer(mo.Shape()).IsValid())
         {
@@ -7619,7 +7626,7 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
           double             volume = 0;
           const TopoDS_Shape r      = orient_solids_outward(mo.Shape(), &volume);
           if (volume > 0)
-            return make_result({c.shape}, r, history_of({c.shape}, mo).get());
+            return make_result({s.shape}, r, history_of({s.shape}, mo).get());
         }
       }
       catch (const Standard_Failure&)
@@ -7631,14 +7638,12 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
   // 15000 mm3): each side built joined and the two fused, where the simple offsets overlap face by face (9486).
   if (std::abs(t1) > 1e-12 && std::abs(t2) > 1e-12 && has_sharp_inner_edge(base))
   {
-    const OwnCopy  own(s);
-    const OcShape& c = own.shape();
     TopoDS_Shape   out;
     HHist          h;
     auto           joined = [&]() {
       TopoDS_Shape a, b, fused;
       HHist        ha, hb, hf, hu;
-      if (!thicken_direct(c.shape, t1, a, ha) || !thicken_direct(c.shape, -t2, b, hb))
+      if (!thicken_direct(s.shape, t1, a, ha) || !thicken_direct(s.shape, -t2, b, hb))
         return false;
       ShapeList la, lb;
       la.Append(a);
@@ -7647,7 +7652,7 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
         return false;
       h = new BRepTools_History;
       ShapeIMap subs;
-      TopExp::MapShapes(c.shape, subs);
+      TopExp::MapShapes(s.shape, subs);
       for (int i = 1; i <= subs.Extent(); ++i)
         for (const HHist* side : {&ha, &hb})
         {
@@ -7666,7 +7671,7 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
       return volume > 0 && BRepCheck_Analyzer(out).IsValid();
     };
     if (joined())
-      return make_result({c.shape}, out, h.get());
+      return make_result({s.shape}, out, h.get());
   }
   if (std::abs(t2) > 1e-12)
   {
@@ -10381,6 +10386,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_past_end_faces(const TopoDS
     cm_tools.Append(input);
     cm.SetArguments(cm_args);
     cm.SetTools(cm_tools);
+    cm.SetNonDestructive(true);
     cm.SetToFillHistory(true);
     cm.Build(new_cancel_indicator()->Start());
     if (!cm.IsDone() || cm.HasErrors())
@@ -10621,6 +10627,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_by_groups(const TopoDS_Shap
       tools.Append(rounded);
       cm.SetArguments(args);
       cm.SetTools(tools);
+      cm.SetNonDestructive(true);
       cm.SetToFillHistory(true);
       cm.Build(new_cancel_indicator()->Start());
       if (!cm.IsDone() || cm.HasErrors())
@@ -10791,6 +10798,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_as_cut(const TopoDS_Shape& 
   args.Append(input);
   cut.SetArguments(args);
   cut.SetTools(tools);
+  cut.SetNonDestructive(true);
   cut.Build(new_cancel_indicator()->Start());
   if (!cut.IsDone() || cut.HasErrors() || !valid_shape(cut.Shape()))
     return std::nullopt;
@@ -10921,6 +10929,7 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> fillet_rim_as_cut(const Top
   tools.Append(rev.Shape());
   cut.SetArguments(args);
   cut.SetTools(tools);
+  cut.SetNonDestructive(true);
   cut.Build(new_cancel_indicator()->Start());
   if (!cut.IsDone() || cut.HasErrors() || !valid_shape(cut.Shape()))
     return std::nullopt;
@@ -12134,6 +12143,7 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> fillet_over_smooth_faces(
   BRepAlgoAPI_Cut cut;
   cut.SetArguments(single(input));
   cut.SetTools(to_list(tools));
+  cut.SetNonDestructive(true);
   cut.SetRunParallel(false);
   cut.Build(new_cancel_indicator()->Start());
   if (cut.HasErrors() || !valid_shape(cut.Shape()))
@@ -16306,8 +16316,11 @@ double offset_folds(const OcShape& face, double distance)
 
 OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> offsets)
 {
-  OpOut     out;
-  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_offset_faces_unbudgeted(s, faces, offsets); });
+  // On its own copy: OCCT's offset changes its input.
+  const OwnCopy     own(s);
+  const OcShapeList of = own.subs(faces);
+  OpOut             out;
+  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_offset_faces_unbudgeted(own.shape(), of, offsets); });
   if (r == 1)
     fail_op("offset face took too long");
   if (r == 2)
@@ -16315,8 +16328,11 @@ OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<co
   return out;
 }
 
-OpOut op_offset_shape(const OcShape& s, double offset, uint8_t join)
+OpOut op_offset_shape(const OcShape& s_in, double offset, uint8_t join)
 {
+  // On its own copy: OCCT's offset changes its input.
+  const OwnCopy  own(s_in);
+  const OcShape& s = own.shape();
   require_non_null(s.shape, "shape");
   if (!(std::abs(offset) > 1e-12))
     fail_invalid("offset must be non-zero");
@@ -17487,12 +17503,14 @@ static std::optional<TopoDS_Face> cylinder_fill(const OcShapeList& edges, const 
   return std::nullopt;
 }
 
-OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
+OpOut op_fill(const OcShapeList& edges_in, const OcShapeList& supports_in,
               rust::Slice<const int32_t> orders, rust::Slice<const double> points,
-              const OcShapeList& guides)
+              const OcShapeList& guides_in)
 {
-  if (edges.items.empty())
+  if (edges_in.items.empty())
     fail_invalid("fill needs boundary edges");
+  const OwnCopies    own({&edges_in, &supports_in, &guides_in});
+  const OcShapeList &edges = own[0], &supports = own[1], &guides = own[2];
   if (points.size() % 3 != 0)
     fail_invalid("fill points must be (x, y, z) triples");
   if (std::getenv("NOSHAPE_DUMP_OPS"))
