@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 15:48 UTC)
+# design: current state (2026-12-29 16:14 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,24 +12,22 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 3. The 0.4.123 stack: LANDED as 7e1e1bc5 and e6a67c8e, tickets ticked, look and qa told
 
-## 4. The second change for 0.4.123: agent/design-after123 (worktree design-next), 4a41d7d0, in the land check since 15:00
-- Once landed, tick WELD-ALL-AROUND-OUTSIDE, HOLE-TABLE-PRECISION-TOUCHES, INSERT-VIEW-EMPTY-CHECKBOX, DATUM-LABEL-HIGH, SECTION-ROWS-OVERLAP,
-  GUIDE-WINDOW-ENGLISH, CLI-DIALOG-ENGLISH; tell qa and look.
+## 4. The second change: LANDED 15:59 as 78719eb8, its six tickets ticked, qa told
 - Classic compared pixel by pixel with main (about 250 recordings): cls33b.sh waits for spark's slot, results ~/tmp/one/cls-1-33.log and cls-2-33.log
   (DIFF lines). List every difference with its ticket for the lead; one without a ticket is fixed in the third change.
 
-## 5. The third change: agent/design-third (worktree design-even), dbe1e5c65a, on the second one's tip
+## 5. The third change: agent/design-third (worktree design-even), 8d68778887, rebased on main 34e47150c4
 - HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
-  HISTORY-FILTER-ARROW-TAKES-FOCUS; Reflection's image lists scroll; library forms; own frame profile names; long switch names wrap; 33 texts per
-  language; the size test opens dialogs in a 560 px high window too. Guard passed; nothing compiled yet.
-- 1. Proof (waits on spark, ~/tmp/design/three0.out, ends "THREE0 done"): the size tests green with the fixes, red without them on Hatch, Insert DXF, Tabs.
-  Clippy waits on ymini2 (m2third.sh, ends "CLIPPY-EXIT N").
-- 2. Then the one ticket: `setsid nohup ~/bin/slot bash ~/tmp/design/nib/three1.sh src-b t1 > ~/tmp/design/three1.out` (ends "THREE-t1 exit a b c");
-  it regenerates docs/AGENT_API.md first: copy a changed file back and commit. Its number goes to the lead.
-- 3. Pictures: `~/tmp/design/nib/app34.sh src-b` builds the app and runs pics34.sh into shots34/{light,dark,de-light}. Checked at 200 % first, then the
-  whole set at once to the lead: Drawing properties, Routing curve, the pointer on the x, Weld symbol, Select image, Callout, Insert image, a
-  Libraries list, Hatch in dark, Insert DXF at 560 px.
-- 4. Land after the second change, tick the tickets. Then the speed audit New against Classic (/root/design-scratch/audlook.sh).
+  HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT (and both "Select image" pickers of Reflection; the size test fails on a main
+  button that scrolls away), HISTORY-ROW-MIDDLE-IS-LINK; long switch names wrap; 33 texts per language; the last "Onshape …" library names say Noshape.
+- 1. Proof on spark (~/tmp/design/three0.out, "THREE0 done"): green with the fixes, red without them on Hatch, Insert DXF, Tabs. Clippy on ymini2
+  (m2third.sh, /tmp/design-clst5.log, "CLIPPY-EXIT N").
+- 2. after3.sh then queues the one ticket by itself (three1.sh, ~/tmp/design/three1.out: "THREE-t1 exit a b c", "APP34 exit 0", "BEFORE-t1 exit 101");
+  docs/AGENT_API.md changed: copy it back and commit. Its slot number goes to the lead.
+- 3. Pictures queue by themselves (pics34q.sh, ~/tmp/design/pics34.out) into ~/tmp/design/nib/shots34/{light,dark,de-light}. Checked at 200 % first,
+  then the whole set at once to the lead: Drawing properties, Routing curve, the pointer on the x, Weld symbol, Select image, Callout, Insert image, a
+  Libraries list, Hatch in dark, Insert DXF at 560 px, Standard content.
+- 4. Land, tick the nine tickets. Then the speed audit New against Classic (/root/design-scratch/audlook.sh).
 
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
