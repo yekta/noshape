@@ -1796,8 +1796,12 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             let straight = curves.iter().all(|c| matches!(c, Ok(k::Curve::Line { .. })));
             let arcs = !straight && curves.iter().all(|c| matches!(c, Ok(k::Curve::Line { .. } | k::Curve::Circle { .. })));
             let meets_itself = made.is_some() && (straight || arcs) && crate::regen::features::solid_a::may_self_intersect(&p.shape, &wire, &res.shape, 1.0) && res.shape.self_intersects();
+            let touches = |made: &Option<(k::SweepMode, &k::SweepOptions)>| {
+                made.as_ref().is_some_and(|(mode, used)| crate::regen::features::solid_a::only_touches_itself(&p.shape, |s| k::sweep(s, &wire, &k::SweepOptions { mode: *mode, ..(*used).clone() })))
+            };
             let (res, made) = match meets_itself {
                 true if straight => (pieces().ok_or_else(|| super::code_error("SWEEP_SELF_INT"))?, None),
+                true if touches(&made) => (res, made),
                 true => through().map_or((res, made), |r| (r, None)),
                 false => (res, made),
             };

@@ -112,6 +112,38 @@ fn a_profile_swept_past_its_paths_bends_makes_all_it_passes_through() {
     assert!(sweep_through_itself(&disc, &corner).is_err(), "a corner isn't smooth");
 }
 
+/// A disc as wide as a slot of two tangent arcs (radii 15 and 16.7385 mm), swept round the slot's outline in pieces: the
+/// pieces only touch, and their fuse left two of six sides (126 for 435.8 mm³ at 1.6 mm) without a word. All or an error.
+#[test]
+fn a_sweep_in_pieces_never_leaves_a_piece_out() {
+    let p = |x: f64, y: f64| DVec2::new((x * 1e9).round() / 1e9, (y * 1e9).round() / 1e9) * 1e-3;
+    let arc = |c: DVec2, a: DVec2, b: DVec2| {
+        let (start, end) = ((a - c).to_angle(), (b - c).to_angle());
+        Segment2d::Arc { center: c, radius: (a - c).length(), start_angle: start, end_angle: if end <= start { end + 2.0 * PI } else { end } }
+    };
+    for (w, deg) in [(1.6, 158.95), (1.6, 159.0), (1.2, 159.0), (0.8, 150.0)] {
+        let (h, far, cx) = (w / 2.0, f64::to_radians(deg), -1.7385);
+        let r = 15.0 - cx;
+        let q = |r: f64| p(cx + r * far.cos(), r * far.sin());
+        let outline = [
+            arc(p(0.0, 0.0), p(15.0 - h, 0.0), p(h - 15.0, 0.0)),
+            arc(p(-15.0, 0.0), p(-15.0 - h, 0.0), p(h - 15.0, 0.0)),
+            arc(p(0.0, 0.0), p(15.0 + h, 0.0), p(-15.0 - h, 0.0)),
+            arc(p(cx, 0.0), q(r + h), p(15.0 + h, 0.0)),
+            arc(q(r), q(r - h), q(r + h)),
+            arc(p(cx, 0.0), q(r - h), p(15.0 - h, 0.0)),
+        ];
+        let path = make_face_2d(&Plane::xy(), &outline, &[]).unwrap().wires().remove(0);
+        let at = Plane::new(DVec3::new((h - 15.0) * 1e-3, 0.0, 0.0), DVec3::Y, DVec3::X);
+        let disc = make_face_2d(&at, &[Segment2d::Circle { center: DVec2::ZERO, radius: h * 1e-3 }], &[]).unwrap();
+        let want = PI * h * h * (2.0 * (15.0 * PI + r * (2.0 * PI - far)) + 2.0 * PI * h);
+        if let Ok(o) = sweep_through_itself(&disc, &path) {
+            let v = o.shape.volume().unwrap() * 1e9;
+            assert!((v - want).abs() < 1e-3 * want, "{w} mm, {deg} degrees: {v} mm³, not {want}");
+        }
+    }
+}
+
 /// Live (core/loft-coaxial-1206 seam): coaxial circles whose seams are 90° apart (the second sketch's x axis +y) loft to
 /// the same cone as cone2, whose seams line up: one side face, generated from both circles.
 #[test]

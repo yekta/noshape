@@ -661,6 +661,60 @@ fn a_rib_round_a_thin_walls_top_joins_the_wall() {
     assert!((volume(&r) - 867.512).abs() < 0.02, "{}", volume(&r));
 }
 
+/// SWEEP-BEAD-AS-WIDE-AS-SLOT: a round rib exactly as wide as the wall it runs round (a slot over two tangent arcs, radii
+/// 15 and 16.7385 mm): its runs touch along the wall's middle, and it turns on its own edge round the wall's ends. Joined to
+/// the wall and on its own: the volumes by Pappus.
+#[test]
+fn a_rib_as_wide_as_its_wall_joins_the_wall() {
+    let v = |x: f64, y: f64| DVec2::new((x * 1e9).round() / 1e9, (y * 1e9).round() / 1e9) * 1e-3;
+    let sketch = |sk| ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() }));
+    for (w, deg, op) in [(1.2, 158.95, "ADD"), (1.6, 159.0, "ADD"), (0.8, 157.0, "ADD"), (1.2, 150.0, "ADD"), (1.2, 158.95, "NEW"), (1.6, 159.0, "NEW")] {
+        let (h, far, cx) = (w / 2.0, f64::to_radians(deg), -1.7385);
+        let r = 15.0 - cx;
+        let q2 = |r: f64| v(cx + r * far.cos(), r * far.sin());
+        let mut t = T::new();
+        let mut outline = noshape_sketch::Sketch::new();
+        let arcs = [
+            (v(0.0, 0.0), v(15.0 - h, 0.0), v(h - 15.0, 0.0)),
+            (v(-15.0, 0.0), v(-15.0 - h, 0.0), v(h - 15.0, 0.0)),
+            (v(0.0, 0.0), v(15.0 + h, 0.0), v(-15.0 - h, 0.0)),
+            (v(cx, 0.0), q2(r + h), v(15.0 + h, 0.0)),
+            (q2(r), q2(r - h), q2(r + h)),
+            (v(cx, 0.0), q2(r - h), v(15.0 - h, 0.0)),
+        ]
+        .map(|(c, a, b)| outline.add_arc(c, a, b));
+        let top = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", sketch(outline))]);
+        let mut circle = noshape_sketch::Sketch::new();
+        circle.add_circle(v(h - 15.0, 0.0), h * 1e-3);
+        let front = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", sketch(circle))]);
+        let made = t.regen();
+        let region = |f| Reference::SketchRegion { sketch: f, key: made.display.sketches.iter().find(|x| x.feature == f).unwrap().regions[0].key.clone() };
+        let path = arcs.iter().map(|a| Reference::SketchEntity { sketch: top, entity: a.0 }).collect();
+        let join = op == "ADD";
+        if join {
+            t.add("extrude", &[("entities", q(vec![region(top)])), ("depth", e("9.6 mm")), ("operationType", en("NEW")), ("oppositeDirection", ParamValue::Bool(true))]);
+        }
+        let rib = t.add("sweep", &[("profiles", q(vec![region(front)])), ("path", q(path)), ("operationType", en(op)), ("defaultScope", ParamValue::Bool(join))]);
+        let made = t.regen();
+        let s = made.display.features.iter().find(|s| s.id == rib).unwrap();
+        assert_eq!(s.status, FeatureStatus::Ok, "{w} mm, {deg}, {op}: {:?}", s.message);
+        assert_eq!(made.display.bodies.len(), 1);
+        let (pi, run) = (std::f64::consts::PI, 15.0 * std::f64::consts::PI + r * (2.0 * std::f64::consts::PI - far));
+        let bead = pi * h * h * (2.0 * run + 2.0 * pi * h);
+        // (The rib's lower inner quarter is in the wall.)
+        let shared = pi * h * h / 4.0 * (2.0 * run + 2.0 * pi * h - 8.0 * h / 3.0);
+        let want = if join { (run * w + pi * h * h) * 9.6 + bead - shared } else { bead };
+        assert!((volume(&made) - want).abs() < 1e-4 * want, "{w} mm, {deg}, {op}: {} mm³, not {want}", volume(&made));
+        let b = &made.context.bodies[0].shape;
+        assert!(b.is_valid(), "{w} mm, {deg}, {op}");
+        // (Watertight as drawn: the mesh's volume within 0.1 %.)
+        let m = noshape_kernel::tessellate(b, 2e-6, 0.05, false).unwrap();
+        let at = |i: u32| glam::DVec3::from(m.positions[i as usize].map(f64::from)) * 1e3;
+        let drawn: f64 = m.indices.as_chunks::<3>().0.iter().map(|t| at(t[0]).dot(at(t[1]).cross(at(t[2]))) / 6.0).sum();
+        assert!((drawn - want).abs() < 1e-3 * want, "{w} mm, {deg}, {op}: {drawn} mm³ drawn, not {want}");
+    }
+}
+
 /// Live errors-1123 sweep tight-bend: a sweep refused round a bend tighter than its profile draws the body it couldn't
 /// make dark red (the tube folding through itself): G1 SW's R2 bend, the profile locked to a direction.
 #[test]

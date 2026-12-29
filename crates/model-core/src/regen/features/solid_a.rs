@@ -76,6 +76,17 @@ pub fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
     e.tangent_at(t).is_ok_and(|t| t.normalize_or_zero().dot(normal.normalize_or_zero()).abs() < 1e-6)
 }
 
+/// Whether a sweep that counts as running into itself only touches itself: the profile a micrometre smaller all round
+/// (about its middle) sweeps clear. A disc as wide as the slot it goes round: its two runs touch along the slot's middle.
+pub fn only_touches_itself(profile: &Shape, sweep: impl FnOnce(&Shape) -> k::Result<k::OpResult>) -> bool {
+    let smaller = || {
+        let b = profile.bounding_box(true)?;
+        let half = (b.max - b.min).max_element() / 2.0;
+        profile.transformed(&k::Transform::Scale { center: b.center(), factor: 1.0 - 1e-6 / half.max(1e-5) })
+    };
+    smaller().and_then(|s| sweep(&s)).is_ok_and(|r| r.shape.count(ShapeType::Solid) > 0 && r.shape.is_valid() && !r.shape.self_intersects())
+}
+
 /// Whether sweeping `profile` (scaled up to `scale` along the way) along `path` could make a solid that meets itself,
 /// on samples: only if the path bends tighter than the profile reaches from it, or comes back within twice that reach
 /// of itself further along. When neither, OCCT's self-intersection check (seconds on a helix of many turns:
@@ -887,7 +898,9 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         // OCCT sweeps a profile round a bend tighter than the profile into a
         // self-intersecting solid. (OCCT's mitred pieces overlapping where the profile reaches a polygon path's centre
         // too.) Both are built piece by piece.
-        let res = if !valid || may_self_intersect(&p.shape, &path, &res.shape, opts.scale_end) && res.shape.self_intersects() {
+        // (Not one that only touches itself, as a disc as wide as the slot it goes round.)
+        let touches = || only_touches_itself(&p.shape, |s| sweep(s, Some(&p.frame), &mitred));
+        let res = if !valid || may_self_intersect(&p.shape, &path, &res.shape, opts.scale_end) && res.shape.self_intersects() && !touches() {
             match valid.then(|| pieces().or_else(through)).flatten() {
                 Some(r) => r,
                 None => {

@@ -11729,6 +11729,74 @@ struct TurnsDivided
 
 static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShapeList& tools, const BoolOpts& opts);
 
+// A torus whose tube reaches just to its axis (a disc swept round an axis on its own edge, a bead round the end of a slot
+// as wide as it) has one point for the whole turn there. Where a cut runs through that point the new face has no edge along
+// it and isn't valid: it gets the collapsed one, from where one of its edges comes to the point to where the next leaves.
+static void close_horn_points(const TopoDS_Shape& s)
+{
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face         f = TopoDS::Face(x.Current().Oriented(TopAbs_FORWARD));
+    const BRepAdaptor_Surface a(f, false);
+    if (a.GetType() != GeomAbs_Torus)
+      continue;
+    const gp_Torus t   = a.Torus();
+    const double   tol = Precision::Confusion();
+    if (std::abs(t.MajorRadius() - t.MinorRadius()) > tol)
+      continue;
+    for (TopoDS_Iterator w(f); w.More(); w.Next())
+    {
+      if (w.Value().ShapeType() != TopAbs_WIRE)
+        continue;
+      struct End
+      {
+        gp_Pnt2d      uv;
+        TopoDS_Vertex at;
+      };
+      std::vector<End> in, out;
+      bool             collapsed = false;
+      for (TopoDS_Iterator i(w.Value()); i.More(); i.Next())
+      {
+        const TopoDS_Edge e = TopoDS::Edge(i.Value());
+        collapsed           = collapsed || BRep_Tool::Degenerated(e);
+        double                          from = 0, to = 0;
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, from, to);
+        if (c.IsNull())
+          continue;
+        const bool    back = e.Orientation() == TopAbs_REVERSED;
+        TopoDS_Vertex first, last;
+        TopExp::Vertices(e, first, last, true);
+        if (first.IsNull() || last.IsNull())
+          continue;
+        const auto at_point = [&](const TopoDS_Vertex& v) { return BRep_Tool::Pnt(v).Distance(t.Location()) < std::max(tol, BRep_Tool::Tolerance(v)); };
+        if (at_point(first))
+          out.push_back({c->Value(back ? to : from), first});
+        if (at_point(last))
+          in.push_back({c->Value(back ? from : to), last});
+      }
+      if (collapsed || in.size() != 1 || out.size() != 1 || !in[0].at.IsSame(out[0].at))
+        continue;
+      const gp_Pnt2d p = in[0].uv, q = out[0].uv;
+      if (std::abs(p.Y() - q.Y()) > 1e-6 || std::abs(p.X() - q.X()) < 1e-9)
+        continue;
+      BRep_Builder B;
+      TopoDS_Edge  e;
+      B.MakeEdge(e);
+      B.Add(e, in[0].at.Oriented(TopAbs_FORWARD));
+      B.Add(e, in[0].at.Oriented(TopAbs_REVERSED));
+      B.Degenerated(e, true);
+      B.UpdateEdge(e, new Geom2d_Line(gp_Pnt2d(0, p.Y()), gp_Dir2d(1, 0)), f, tol);
+      B.Range(e, std::min(p.X(), q.X()), std::max(p.X(), q.X()));
+      TopoDS_Wire on = TopoDS::Wire(w.Value().Oriented(TopAbs_FORWARD));
+      const bool  turned = w.Value().Orientation() == TopAbs_REVERSED;
+      const bool  free   = on.Free();
+      on.Free(true);
+      B.Add(on, e.Oriented((q.X() > p.X()) != turned ? TopAbs_FORWARD : TopAbs_REVERSED));
+      on.Free(free);
+    }
+  }
+}
+
 OpOut op_boolean(uint8_t op, const OcShapeList& args, const OcShapeList& tools,
                  const BoolOpts& opts)
 {
@@ -11745,6 +11813,7 @@ OpOut op_boolean(uint8_t op, const OcShapeList& args, const OcShapeList& tools,
       for (const TopoDS_Shape& x : l->items)
         TopExp::MapShapes(x, TopAbs_EDGE, inputs);
     circles_on_revolutions(r.shape->shape, inputs);
+    close_horn_points(r.shape->shape);
   }
   return r;
 }

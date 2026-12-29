@@ -2009,7 +2009,8 @@ OpOut op_sweep_through_itself(const OcShape& profile, const OcShape& path)
       largest = std::max(largest, std::abs(g.Mass()));
       pieces.push_back(mk.Shape());
       if (const auto p = point_in(TopoDS::Face(base)))
-        within.push_back(p->Transformed(s.along(0.5)));
+        for (const double t : {0.1, 0.3, 0.5, 0.7, 0.9})
+          within.push_back(p->Transformed(s.along(t)));
       for (int e = 1; e <= pedges.Extent(); ++e)
         for (const TopoDS_Shape& part_of : h.IsNull() ? std::vector<TopoDS_Shape>{copy.ModifiedShape(pedges(e))} : images_vec(h, copy.ModifiedShape(pedges(e))))
           for (const TopoDS_Shape& g2 : mk.Generated(part_of))
@@ -2069,7 +2070,7 @@ OpOut op_sweep_through_itself(const OcShape& profile, const OcShape& path)
   for (const gp_Pnt& p : within)
   {
     in.Perform(p, Precision::Confusion());
-    if (in.State() == TopAbs_OUT)
+    if (in.State() != TopAbs_IN)
       fail_op("a sweep in pieces: the body misses a piece");
   }
 
