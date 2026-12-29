@@ -30,18 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 22:12 UTC; older history: git log of this file)
+## NOW (12-29 23:51 UTC; older history: git log of this file)
 - **Landed 12-29, shas and notes with the lead:** Redo 083ed4393c (its ticket waits for qa), psui-nx5 213c0cf93c, drag limits c9f5f05c48, nx6 34e47150c4, usemid a0d07eb943, Ball + Undo baeb875c03, Replicate error 9ba72063ef,
   linked documents 7df5201bc0, **variables added over an open sketch 8af234736e (the user's P0)**, **desk 5f24a14f85** (✓ right after a pick, press beside an outline, drawing's resting pointer, Undo while a ✓ still runs).
-- **Land order:**
-  1. psui-dockquit f164599f35 (the Mac's Dock Quit waits for an arrow's late value): unit psui-landdq, rdm/land-dq.log; green on ymini (DQ3). On main: sha + the release note to the lead.
-  2. psui-varwalk 69cf631434 (parked is older; Create variable from a field: the first Enter takes the value over, the second makes the variable, live2 hm1229-var-infield; two tests): vw1.sh 56391 on ymini2
-     (out/vw1.log "VW1-DONE"), then or8.sh runs the popup's test without the change. Then land as its own change. live2's hm1229-var-undocancel may correct it.
-  3. **psui-dimorigin b1b68b7203 (on main, parked): lands only AFTER the 04:57 release of 12-30, without asking** (DECISIONS DIM-ORIGIN-WINS-UNDER-POINTER; the ticket names the takes where live took the other point).
-     or7: own tests 53 passed, whole crate 1584 passed, 2 failed only for missing recordings; or8.sh (rdm/or8.sh, packed by org8-pack.sh, takes in rdm/takes8) runs those two with their recordings, and clippy. Then sha to lead and qa
-     (qa replays hm1223-userflow6 s416 to s430 and its own case).
-  4. psui-fskeep, see below.
-- **Variables with skasm's fix:** once `skasm-dimbehind` is on main (skasm sends the sha): `table_in_edit` tests on main with both, result to the lead. `take_solved_draft` and `rebase` are skasm's; `render_list_toggle` is design's.
+  **Dock's Quit 167897c8dd, variables' Undo / Redo and Create variable's Enter 3a06ca95cd**.
+- **Land order (the lead says when the release commit of 12-30 is fixed, about 03:00; the first two only then):**
+  1. psui-dimorigin deddf3e510 (parked; own tests 63 passed with takes, crate 1584 + those two, clippy clean, red without the fix): rebase, tkdup, land; sha to lead and qa (qa replays hm1223-userflow6 s416 to s430 and its own case).
+  2. psui-fskeep 60dba99862: kernel suite green (804 + the 3 that lacked tests/perf's NIST files), model 112; unit psui-v3 on vibe2 (fsk/v3.log "GOG-DONE", "V3-DONE") compares every feature's volume; lands only after bool's OK.
+  3. psui-toolhelp b57f8cda71 (parked; crate 306 passed, clippy clean): lands once its test fails without the fix (ymini2 out/or10.log "OR10-DONE").
+  4. psui-varuser (parked): the user's walk as a test, on main 3a06ca95cd; runs on ymini agents/psui-fsk9 (out/mw.log "MW-DONE"); one line to the lead, then land the test.
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
 - Owed after desk: REST-POINTER-AFTER-LOAD with qa's restload2.py, empty cache, with and without the fix in turns (local machine, only when its load is low); replay hm1224-edgemid2.
