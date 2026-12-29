@@ -5,6 +5,7 @@
 //! and surface finish symbols, tables (general, BOM, hole) and the drags
 //! and context menus that go with them.
 
+use noshape_model::configuration::ConfigValues;
 use noshape_model::document::TabId;
 use crate::drawing_scene::Overlay;
 use crate::drawing_view::*;
@@ -414,6 +415,31 @@ impl DrawingEditor {
         }
     }
 
+    /// A sheet's reference rows with their views, the newest reference first: a source shown in two configurations has
+    /// a row for each, and in a row the views changed last come last (live hm1228-drw-cfgasm5).
+    pub(crate) fn sheet_references(&self, s: &Sheet, cx: &App) -> Vec<(String, Vec<DrawingView>)> {
+        type Row = ((String, Vec<(String, String)>), Vec<(Option<usize>, DrawingView)>);
+        let mut rows: Vec<Row> = Vec::new();
+        for v in s.real_views() {
+            let config = views::view_source(s, v.id).map(|(k, _)| self.config_selection(k.tab, k.version.as_deref(), &k.config, cx)).unwrap_or_default();
+            let key = (self.view_reference(s, v.id, cx), config);
+            let root = views::root_view(s, v.id);
+            let view = (self.refs_changed.iter().position(|k| Some(*k) == root.map(|r| (s.uid, r))), v.clone());
+            match rows.iter_mut().find(|(k, _)| *k == key) {
+                Some((_, vs)) => vs.push(view),
+                None => rows.push((key, vec![view])),
+            }
+        }
+        let mut rows: Vec<_> = rows.into_iter().enumerate().collect();
+        rows.sort_by_key(|(i, (_, vs))| std::cmp::Reverse((vs.iter().map(|v| v.0).max(), *i)));
+        rows.into_iter()
+            .map(|(_, ((name, _), mut vs))| {
+                vs.sort_by_key(|v| v.0);
+                (name, vs.into_iter().map(|v| v.1).collect())
+            })
+            .collect()
+    }
+
     /// The version a view's reference is pinned to (its base view's).
     fn reference_pin(&self, sheet: &Sheet, id: ViewId) -> Option<noshape_model::drawing::PinnedVersion> {
         sheet.view(views::root_view(sheet, id)?)?.pinned.clone()
@@ -449,7 +475,7 @@ impl DrawingEditor {
     /// Switch to reference | Replace... (on every sheet; the chooser) |
     /// Change configuration... (configured sources), then on a version Pin /
     /// Unpin reference and Update linked document....
-    pub(crate) fn reference_menu(&self, tab: TabId, part: Option<noshape_model::BodyId>, pin: Option<&noshape_model::drawing::PinnedVersion>, cx: &App) -> Vec<MenuEntry> {
+    pub(crate) fn reference_menu(&self, tab: TabId, part: Option<noshape_model::BodyId>, pin: Option<&noshape_model::drawing::PinnedVersion>, config: Option<&ConfigValues>, cx: &App) -> Vec<MenuEntry> {
         let other = pin.filter(|p| p.id.starts_with("ext:"));
         let shown = part.clone();
         let of = Reference { tab, part, version: pin.map(|p| p.id.clone()) };
@@ -474,7 +500,13 @@ impl DrawingEditor {
         // Live S6: on a configured source's reference row (not on view rows).
         if self.reference_configurable(tab, of.version.as_deref(), cx) {
             let Reference { part, version, .. } = of.clone();
-            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| t.open_change_config(tab, part.clone(), version.clone(), w, cx)));
+            let config = config.cloned();
+            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| {
+                t.open_change_config(tab, part.clone(), version.clone(), w, cx);
+                if let Some(config) = config.clone() {
+                    t.show_change_config(config, w, cx);
+                }
+            }));
         }
         // A version, another document's (live 2303) or this one's (live2 drw-ref-unpin-view-reference: after a
         // Selective update to V1): Pin reference (Unpin reference once pinned), Update linked document... (the
@@ -854,12 +886,12 @@ impl DrawingEditor {
                     }),
                 )
         };
-        let ref_row = |this: &Self, key: String, name: &str, src: Option<(TabId, Option<noshape_model::BodyId>)>, pin: Option<noshape_model::drawing::PinnedVersion>, config: &[(String, String)], (level, tinted): (usize, bool), cx: &mut Context<Self>| {
+        let ref_row = |this: &Self, key: String, name: &str, src: Option<(TabId, Option<noshape_model::BodyId>)>, pin: Option<noshape_model::drawing::PinnedVersion>, shown: Option<&ConfigValues>, config: &[(String, String)], (level, tinted): (usize, bool), cx: &mut Context<Self>| {
             let (name, version) = match name.split_once('\u{1}') {
                 Some((n, v)) => (n.to_string(), Some(v.to_string())),
                 None => (name.to_string(), None),
             };
-            let menu = src.map(|(tab, part)| this.reference_menu(tab, part, pin.as_ref(), cx));
+            let menu = src.map(|(tab, part)| this.reference_menu(tab, part, pin.as_ref(), shown, cx));
             let mark = name.clone();
             // Another document's version (live 2303): "In progress", ⧫ and its version name ("V1"), the ⧫ a blue
             // update icon while a newer version exists (not pinned); hovered, only the row's text in full.
@@ -963,13 +995,6 @@ impl DrawingEditor {
             }
             g
         };
-        // A sheet's own groups, the newest reference first.
-        let newest_first = |this: &Self, s: &Sheet, cx: &App| {
-            let mut g: Vec<_> = groups(this, s, cx).into_iter().enumerate().collect();
-            let changed = |vs: &[DrawingView]| vs.iter().filter_map(|v| this.refs_changed.iter().position(|k| *k == (s.uid, v.id))).max();
-            g.sort_by_key(|(i, (_, vs))| std::cmp::Reverse((changed(vs), *i)));
-            g.into_iter().map(|(_, g)| g).collect::<Vec<_>>()
-        };
         if by_ref {
             let mut refs: Vec<(String, Vec<(usize, DrawingView)>)> = Vec::new();
             for (sheet_i, s) in self.drawing.sheets.iter().enumerate() {
@@ -987,7 +1012,7 @@ impl DrawingEditor {
             for (k, (r, vs)) in refs.iter().enumerate() {
                 let src = vs.first().and_then(|(si, v)| self.reference_source(&self.drawing.sheets[*si], v.id));
                 let pin = vs.first().and_then(|(si, v)| self.reference_pin(&self.drawing.sheets[*si], v.id));
-                list = list.child(ref_row(self, format!("dr-ref-{k}"), r, src, pin, &[], (0, false), cx));
+                list = list.child(ref_row(self, format!("dr-ref-{k}"), r, src, pin, None, &[], (0, false), cx));
                 // Its sheets, with their views underneath.
                 let mut last = None;
                 for (sheet_i, v) in vs {
@@ -1017,7 +1042,7 @@ impl DrawingEditor {
                     _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
                 });
                 // Every sheet lists its references and views (live2 drw-sheet-insert / -duplicate).
-                for (k, (r, vs)) in newest_first(self, s, cx).iter().enumerate() {
+                for (k, (r, vs)) in self.sheet_references(s, cx).iter().enumerate() {
                     let src = vs.first().and_then(|v| self.reference_source(s, v.id));
                     let key = format!("dr-sheet-ref-{i}-{k}");
                     let (name, version) = r.split_once('\u{1}').unwrap_or((r.as_str(), "In progress"));
@@ -1028,6 +1053,7 @@ impl DrawingEditor {
                         None => text.extend([version.to_string(), name.to_string()]),
                     }
                     // A configured source's selection (its views' configuration).
+                    let shown = vs.first().and_then(|v| views::view_source(s, v.id)).map(|(k, _)| k.config);
                     let config = match (src.as_ref(), vs.first().and_then(|v| noshape_model::drawing::views::view_source(s, v.id))) {
                         (Some((tab, _)), Some((sk, _))) if self.reference_configurable(*tab, sk.version.as_deref(), cx) => self.config_selection(*tab, sk.version.as_deref(), &sk.config, cx),
                         _ => Vec::new(),
@@ -1045,7 +1071,7 @@ impl DrawingEditor {
                     // Live (drawing/1033, drw-shiftN-view, q2313/07): the reference of a view clicked in the tree is tinted
                     // (not of one a right-click took: 291, 1063).
                     let tinted = vs.iter().any(|w| if active { self.sheets_clicked_view == Some(w.id) && self.selection.contains(&Sel::View(w.id)) } else { self.closed_views.contains(&(i, w.id)) });
-                    list = list.child(ref_row(self, key, r, src, pin, &config, (1, tinted), cx));
+                    list = list.child(ref_row(self, key, r, src, pin, shown.as_ref(), &config, (1, tinted), cx));
                     for v in vs {
                         list = list.child(self.sheet_view_row(s, v, 75., cx));
                         text.push(self.view_row_label(s, v).0);

@@ -2458,7 +2458,7 @@ fn drawing_context_menus_are_lives(cx: &mut TestAppContext) {
         let e = editor.read(cx);
         let sheet = e.current_sheet();
         let (key, _) = noshape_model::drawing::views::view_source(sheet, sheet.views.first()?.id)?;
-        Some(full(&e.reference_menu(key.tab, None, None, cx)))
+        Some(full(&e.reference_menu(key.tab, None, None, None, cx)))
     });
     if let Some(rows) = reference {
         dump_full.insert("sheet-tree-part".into(), json!(rows));
@@ -3570,7 +3570,7 @@ fn an_assemblys_and_another_documents_reference_change_their_configuration(cx: &
     let other = start.iter().position(|(k, _, _)| k.version.is_some());
     for (i, input) in [(assembly.expect("the assembly's view"), "Variant"), (other.expect("the other document's view"), "Size")] {
         let (key, part, pin) = start[i].clone();
-        let entries = cx.update(|cx| editor.read(cx).reference_menu(key.tab, part.clone(), pin.as_ref(), cx));
+        let entries = cx.update(|cx| editor.read(cx).reference_menu(key.tab, part.clone(), pin.as_ref(), None, cx));
         let labels: Vec<String> = entries.iter().filter_map(|e| if let MenuEntry::Item { label, .. } = e { Some(label.to_string()) } else { None }).collect();
         assert!(labels.iter().any(|l| l == "Change configuration..."), "{input}: {labels:?}");
         cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(key.tab, part, key.version.clone(), w, cx))).unwrap();
@@ -3685,6 +3685,50 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     assert_eq!(shown(cx), [small; 3], "one Undo");
     change(cx, lone);
     assert_eq!(shown(cx), [small, small, large], "from the view of its own");
+
+    // Live hm1228-drw-cfgasm5: the Sheets panel has a row for each configuration, its Change configuration... opens
+    // there; with the same value they are one row, the changed views last; one Undo brings both back.
+    let rows = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        e.sheet_references(e.current_sheet(), cx).into_iter().map(|(_, vs)| vs.into_iter().map(|v| v.id).collect::<Vec<_>>()).collect::<Vec<_>>()
+    });
+    let family = cx.update(|cx| {
+        let s = editor.read(cx).current_sheet();
+        s.real_views().map(|v| v.id).filter(|v| views::root_view(s, *v) == Some(base)).collect::<Vec<_>>()
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    assert_eq!(rows(cx), [vec![lone], family.clone()], "the changed one on top");
+    let from_row = |cx: &mut TestAppContext, row: usize, opens: &str, to: &str| {
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            let first = e.sheet_references(e.current_sheet(), cx)[row].1[0].id;
+            let (key, part) = views::view_source(e.current_sheet(), first).expect("its source");
+            let entries = e.reference_menu(key.tab, part, None, Some(&key.config), cx);
+            let act = entries.into_iter().find_map(|m| match m {
+                MenuEntry::Item { label, act, .. } if label == "Change configuration..." => Some(act),
+                _ => None,
+            });
+            act.expect("the row's Change configuration...")(e, w, cx);
+            let d = e.change_config.as_ref().expect("its panel");
+            assert_eq!(e.config_summary(key.tab, None, &d.values, cx), opens, "row {row} opens at its own value");
+        }))
+        .unwrap();
+        draw(cx, window);
+        pick(cx, window, "change-config-dd-0", to);
+        press(cx, window, "change-config-ok");
+    };
+    from_row(cx, 0, large, "Default");
+    assert_eq!(shown(cx), [small; 3]);
+    assert_eq!(rows(cx), [[family.clone(), vec![lone]].concat()], "one row, the changed view last");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    assert_eq!(rows(cx), [vec![lone], family.clone()], "one Undo brings both back, the undone one on top");
+    from_row(cx, 1, small, "Large");
+    assert_eq!(shown(cx), [large; 3]);
+    assert_eq!(rows(cx), [[vec![lone], family.clone()].concat()], "one row, the changed views last");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    assert_eq!(rows(cx), [family, vec![lone]], "the undone one on top again");
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).

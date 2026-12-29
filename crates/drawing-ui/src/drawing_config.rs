@@ -127,7 +127,7 @@ impl DrawingEditor {
     }
 
     /// The open panel shows `values`, its variable and text fields too.
-    fn show_change_config(&mut self, values: ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn show_change_config(&mut self, values: ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(d) = &mut self.change_config {
             d.values = values;
         }
