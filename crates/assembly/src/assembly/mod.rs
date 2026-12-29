@@ -7,6 +7,7 @@ pub mod analysis;
 pub mod bom;
 pub mod eval;
 pub mod inference;
+mod limited_drag;
 pub mod solver;
 pub mod standard;
 #[cfg(test)]
