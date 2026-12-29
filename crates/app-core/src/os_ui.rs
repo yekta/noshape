@@ -823,7 +823,7 @@ pub fn message_bubble_with_link(
     let action = crate::ui_script::mark(div().id("bubble-link"), move || format!("button:{name}")).debug_selector(|| "bubble-link".into()).child(link).on_click(on_link);
     let action = if noshape_ui::floating() {
         let t = noshape_ui::t();
-        noshape_ui::page_row_button(action).flex_none().whitespace_nowrap().h(noshape_ui::sm(0.)).px(px(t.space.md))
+        noshape_ui::page_row_button(action).bg(noshape_ui::paint(t.state.hover)).flex_none().whitespace_nowrap().h(noshape_ui::sm(0.)).px(px(t.space.md))
     } else {
         action.ml(noshape_ui::spaced(-6.)).cursor_pointer().font_weight(noshape_ui::semibold()).underline()
     };
