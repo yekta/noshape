@@ -5173,9 +5173,17 @@ impl SketchEditor {
         // over a rectangle's glyph draws; a lit one is selected, no line: live glyph-click-line-tool-1209).
         // Mirror picks its entities through them too (its selected line's glyphs show); a lit one is selected, the line
         // dropped (live2 om204-mirror-glyph-1211).
-        let lit = !self.mid_draw() && self.pressed_glyph.is_some_and(|(cid, ..)| self.hover_constraint == Some(cid));
+        let on_lit = self.pressed_glyph.is_some_and(|(cid, ..)| self.hover_constraint == Some(cid));
+        let lit = !self.mid_draw() && on_lit;
         if self.tool.draws() {
             self.pressed_label = None;
+        }
+        // With a point down, a lit tile of Show constraints swallows the click: no curve, nothing selected, the first
+        // point stays (live2 hm1227-coinc-tile s38, two takes).
+        if self.mid_draw() && on_lit && self.show_constraints {
+            self.pressed_glyph = None;
+            self.pressed_glyph_at = None;
+            return EditOutcome::none();
         }
         // A dimension's placement passes over its picks' own glyphs, but not over the tiles Show constraints draws: a
         // press on one is a tile press, no dimension, the picks dropped (live2 ev1214-probe-dim-cutoff-showcons-t1..t3:
@@ -31129,6 +31137,31 @@ mod tests {
         }
         ed.cancel();
         assert_eq!(count(&d, EntityKind::Line), 5, "the rectangle and the new line");
+    }
+
+    /// Live2 hm1227-coinc-tile s38: with Show constraints on, a line's second click on another line's lit tile is
+    /// swallowed; the next click beside it ends the line from the same first point. Off, it draws through the tile.
+    #[test]
+    fn a_lines_second_click_on_a_shown_tile_is_swallowed() {
+        for on in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.show_constraints = on;
+            let l = d.sketch.add_line(v(0.03, 0.0), v(0.03, 0.03));
+            let up = d.sketch.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
+            click(&mut ed, &mut d, v(0.0, 0.004));
+            ed.pressed_glyph = Some((up, l, false));
+            ed.hover_constraint = Some(up);
+            click(&mut ed, &mut d, v(0.02, 0.013));
+            assert_eq!(count(&d, EntityKind::Line), if on { 1 } else { 2 }, "Show constraints {on}");
+            assert!(ed.selection.is_empty() && ed.selected_constraints.is_empty());
+            if on {
+                ed.hover_constraint = None;
+                click(&mut ed, &mut d, v(0.02, 0.021));
+                let drawn = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).find(|e| e.id != l).unwrap().id;
+                let (a, b) = d.sketch.endpoints(drawn).unwrap();
+                assert_eq!([a, b].map(|p| d.sketch.point(p).unwrap()), [v(0.0, 0.004), v(0.02, 0.021)]);
+            }
+        }
     }
 
     /// Live (ui-parity sketch-dimension-edit): the placement click lands on
