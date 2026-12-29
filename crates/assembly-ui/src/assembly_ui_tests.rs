@@ -306,7 +306,8 @@ fn the_mate_toolbars_buttons_are_never_squeezed(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_mate_toolbars_buttons_are_never_squeezed", crate::theme::set_dark).is_some() {
         return;
     }
-    let (window, view) = pattern_assembly(cx, "mate-hud-wide");
+    let path = pattern_document(cx, "mate-hud-wide");
+    let (window, view) = open_assembly_with_front(cx, &path);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             v.start_mate(MateType::Cylindrical, w, cx);
