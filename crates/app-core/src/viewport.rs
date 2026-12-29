@@ -11,6 +11,7 @@
 
 use crate::gpu::{FrameImage, Gpu};
 use crate::navigation::{self as nav, Buttons, Inertia, Keys, Mode, ModeResolver, MouseControls, RotateDir, RotationSpeed, StepRotation, Zoom};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use glam::{DVec2, DVec3};
 use noshape_render::{Camera, Frame, Margin, PickBuffer, PickRect, PresentTexture, Projection, Scene, StandardView, Style, worker::RenderJob};
@@ -599,6 +600,8 @@ pub struct Viewport {
     camera_changed_at: Option<Instant>,
     /// Viewport bounds in window coordinates (logical pixels).
     bounds: Bounds<Pixels>,
+    /// How large the view's element is ([`Self::page_size`]).
+    page: gpui_kit::Size<Pixels>,
     scale: f32,
     seq: u64,
     frames_requested: u64,
@@ -1035,6 +1038,7 @@ impl Viewport {
             hover_refresh_pending: false,
             camera_changed_at: None,
             bounds: Bounds::default(),
+            page: Default::default(),
             scale: 1.0,
             seq: 0,
             frames_requested: 0,
@@ -1278,6 +1282,11 @@ impl Viewport {
     /// Size of the viewport in logical pixels.
     pub fn size(&self) -> DVec2 {
         DVec2::new(f64::from(f32::from(self.bounds.size.width)), f64::from(f32::from(self.bounds.size.height)))
+    }
+
+    /// The part of the view what stands over it keeps to: in the new look the window's margin less than the view.
+    pub fn page_size(&self) -> DVec2 {
+        DVec2::new(f64::from(f32::from(self.page.width)), f64::from(f32::from(self.page.height)))
     }
 
     /// The camera as ui-parity's `camera` (live's recorder: where it looks from, zoom and the graphics area in mm).
@@ -4301,11 +4310,12 @@ impl Render for Viewport {
         self.rasterize_axis_labels(window, cx);
         noshape_render::perf::record_ms("v.render_count", 1.0);
         self.sync_cursor(window, cx);
+        let past_page = noshape_ui::floating() && self.open_sides.bottom;
         div()
             .id("viewport")
             .size_full()
             .relative()
-            .overflow_hidden()
+            .when(!past_page, |d| d.overflow_hidden())
             .bg(noshape_ui::ground_fill(crate::theme::p().app_bg))
             .child(
                 canvas(
@@ -4316,13 +4326,15 @@ impl Render for Viewport {
                             if let Some(t) = this.presented_at.take() {
                                 noshape_render::perf::record("v.present_to_paint", t.elapsed());
                             }
-                            if this.bounds != bounds {
-                                this.set_bounds(bounds, cx);
+                            let room = crate::picture_area::picture_room(window, bounds, this.open_sides, cx);
+                            let (view, past) = crate::picture_area::view_in(bounds, room);
+                            this.page = bounds.size;
+                            if this.bounds != view {
+                                this.set_bounds(view, cx);
                                 // The view cube is placed from the bounds.
                                 this.sync_overlay(cx);
                             }
-                            let room = crate::picture_area::picture_room(window, bounds, this.open_sides, cx);
-                            this.set_room(room, cx);
+                            this.set_room(past, cx);
                             // Hitboxes can only be inserted during prepaint.
                             let hitbox = window.insert_hitbox(bounds, HitboxBehavior::Normal);
                             if room != Edges::default() {
@@ -4400,7 +4412,10 @@ impl Render for Viewport {
                 .absolute()
                 .size_full(),
             )
-            .children(box_rect.map(|(a, b, style)| box_overlay(a, b, style)))
+            .children(box_rect.map(|(a, b, style)| {
+                let drawn = box_overlay(a, b, style);
+                if past_page { noshape_ui::view_marks(drawn).into_any_element() } else { drawn.into_any_element() }
+            }))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Middle, cx.listener(Self::on_mouse_down))

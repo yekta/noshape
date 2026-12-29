@@ -462,7 +462,7 @@ impl DrawingEditor {
         let s = self.size_px();
         let px_x = (x - self.center[0]) * self.zoom + s[0] / 2.0;
         let px_mid = (self.center[1] - (lo + hi) / 2.0) * self.zoom + s[1] / 2.0;
-        [(px_x as f32).clamp(0., (s[0] as f32 - 500.).max(0.)), ((px_mid - MAIN_ROW) as f32).clamp(0., (s[1] as f32 - 200.).max(0.))]
+        [(px_x as f32).clamp(0., (s[0] as f32 - 500.).max(0.)), ((px_mid - MAIN_ROW) as f32).clamp(0., (self.page_px()[1] as f32 - 200.).max(0.))]
     }
 
     pub fn render_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {

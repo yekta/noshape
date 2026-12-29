@@ -205,7 +205,7 @@ fn split_tools(cx: &mut TestAppContext) {
 /// The margins around the rail's and the strip's cards aren't theirs.
 #[gpui::test]
 fn rail_buttons(cx: &mut TestAppContext) {
-    walk(cx, true, 1., |log| rail().ml_0().children((0..3).map(|i| rail_cell(log.cell(i)).child(sign()))).into_any_element());
+    walk(cx, true, 1., |log| rail().ml_0().mb_0().children((0..3).map(|i| rail_cell(log.cell(i)).child(sign()))).into_any_element());
 }
 
 /// The arrow of a split button a screen draws itself stands in the middle between the line before it and the button's edge.

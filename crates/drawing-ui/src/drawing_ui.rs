@@ -170,7 +170,7 @@ impl DrawingEditor {
         let panel_h = 28.0 + f64::from(noshape_ui::drawing_bar_more(28.)) + f64::from(noshape_ui::md(30.) * 3. + flag_row + noshape_ui::spaced(8.));
         let over = b.text_top.min(b.top) - above - 6.0;
         // (Live hm1228-drw-massnone: above while all of it fits, its top on the window's edge.)
-        let (top, bottom) = if over - panel_h < -1.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.size_px()[1] - over) as f32)) };
+        let (top, bottom) = if over - panel_h < -1.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.page_px()[1] - over) as f32)) };
         // Inside the graphics area: clear of Drawing properties / the right
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
         let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { f64::from(crate::drawing_panels::panel_w()) + 35.0 } else { 0.0 };

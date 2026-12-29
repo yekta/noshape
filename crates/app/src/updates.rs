@@ -272,7 +272,9 @@ fn whats_new(window: &mut Window, cx: &mut App) {
 }
 
 /// How far the card floats above the window's bottom edge: clear of a document window's tab bar.
-const CARD_BOTTOM: f32 = 40.;
+fn card_bottom() -> f32 {
+    if noshape_ui::floating() { noshape_ui::page_end() } else { 40. }
+}
 
 /// A small button inside the card.
 fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
@@ -342,7 +344,7 @@ pub fn card(window: &Window, cx: &App) -> Option<AnyElement> {
     }, cx)
     .max_w(max_w)
     .when(!noshape_ui::floating(), |d| d.shadow(noshape_ui::popup_shadow(3., 5., 0.2)));
-    Some(div().absolute().left_0().right_0().bottom(px(CARD_BOTTOM)).flex().justify_center().child(deferred(bubble).with_priority(50)).into_any_element())
+    Some(div().absolute().left_0().right_0().bottom(px(card_bottom())).flex().justify_center().child(deferred(bubble).with_priority(50)).into_any_element())
 }
 
 #[cfg(test)]

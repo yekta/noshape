@@ -10298,7 +10298,7 @@ impl Render for PartStudioView {
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::feature_dialog::DialogMove>, _, cx| {
                                 let grab = *e.drag(cx).0.lock();
                                 let p = e.event.position - e.bounds.origin - grab;
-                                behaviors::set_feature_dialog_pos(behaviors::place_feature_dialog(point(p.x, p.y), this.ui.dialog_size.get(), size(e.bounds.size.width, e.bounds.size.height - noshape_ui::form_end())));
+                                behaviors::set_feature_dialog_pos(behaviors::place_feature_dialog(point(p.x, p.y), this.ui.dialog_size.get(), e.bounds.size));
                                 cx.notify();
                             }))
                             .on_drop(cx.listener(|_, _: &crate::feature_dialog::DialogMove, _, cx| behaviors::save_feature_dialog_pos(cx)))

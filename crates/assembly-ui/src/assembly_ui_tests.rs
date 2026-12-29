@@ -9079,7 +9079,7 @@ fn a_mate_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
     };
     let whole = end(cx, 1400.);
     let room = whole - px(40.);
-    assert_eq!(end(cx, f32::from(room) + noshape_ui::t().shell.tabs).round(), room.round(), "a window 40 px too low for the dialog");
+    assert_eq!(end(cx, f32::from(room)).round(), room.round(), "a window 40 px too low for the dialog");
 }
 
 /// docs/DESIGN.md "Tooltips" over twelve instance rows.

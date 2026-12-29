@@ -431,7 +431,7 @@ impl PartStudioView {
             self.selection = selection.iter().chain(&selection2).cloned().collect();
         }
         // Interference detection keeps the top it opened at (live psb 10-19 i).
-        let anchor_top = (kind == ToolKind::Interference).then(|| ((self.viewport.read(cx).size().y as f32) - 401.).max(0.));
+        let anchor_top = (kind == ToolKind::Interference).then(|| ((self.viewport.read(cx).page_size().y as f32) - 401.).max(0.));
         self.ui.analysis_tool = Some(AnalysisTool { kind, selection, selection2, second_active, options, result: None, slider, _slider_sub: sub, tolerance_inputs, _input_subs: input_subs, units, anchor_top, stale: false, bar: Default::default(), dim: false });
         self.recompute_analysis_tool(cx);
         if kind.is_view_mode() {
@@ -1594,16 +1594,16 @@ impl PartStudioView {
         // too; the other analysis dialogs open at the top left like feature
         // dialogs.
         let (left, top) = if kind == ToolKind::Interference {
-            let size = self.viewport.read(cx).size();
+            let size = self.viewport.read(cx).page_size();
             let top = t.anchor_top.unwrap_or(((size.y as f32) - 401.).max(0.));
             // The new look keeps it in sight when the window gets smaller.
-            let top = if floating { top.min(size.y as f32 - f32::from(noshape_ui::form_end()) - INTERFERENCE_ROOM) } else { top };
+            let top = if floating { top.min(size.y as f32 - INTERFERENCE_ROOM) } else { top };
             (((size.x as f32) - 600.).max(0.), top)
         } else if kind == ToolKind::Draft {
             // Live (part-studio/spec-an-21, 22): Draft analysis opens at the
             // bottom right of the graphics, its top-left at (W − 441, H − 202)
             // whatever its height.
-            let size = self.viewport.read(cx).size();
+            let size = self.viewport.read(cx).page_size();
             (((size.x as f32) - 441.).max(0.), ((size.y as f32) - 202.).max(0.))
         } else {
             // Live 10-27 (PANEL-BLEED): on the feature dialog's corner, 3 px under the graphics' top (page 246, 79).
@@ -1618,7 +1618,7 @@ impl PartStudioView {
             .occlude()
             .map(|d| match (held, floating && kind == ToolKind::Draft) {
                 (true, _) => d.min_h_0(),
-                (_, true) => d.absolute().left(px(left)).bottom(px(noshape_ui::t().space.sm)),
+                (_, true) => d.absolute().left(px(left)).bottom_0(),
                 _ => d.absolute().left(px(left)).top(px(top)),
             })
             .w(noshape_ui::dialog_width(220.))
