@@ -116,3 +116,173 @@ fn nist_assembly_turning() {
     }
     drop(std::fs::remove_file(&copy));
 }
+
+/// Every thread's processor time so far, ms: on a software renderer, what the frames drawn since cost, whatever else runs
+/// on the machine.
+fn processor_ms() -> f64 {
+    let stat = std::fs::read_to_string("/proc/self/stat").unwrap_or_default();
+    let fields: Vec<&str> = stat.rsplit(')').next().unwrap_or_default().split_whitespace().collect();
+    let ticks = |i: usize| fields.get(i).and_then(|v| v.parse::<f64>().ok()).unwrap_or(f64::NAN);
+    (ticks(11) + ticks(12)) * 10.0
+}
+
+/// What each part of the new look costs beside Classic, drawn in turns, on a renderer without a graphics card too:
+/// `cargo test -p noshape-ops --test all frame_gpu_perf::each_part_of_the_look -- --ignored --nocapture`
+#[test]
+#[ignore = "bench: prints the frame times, run by hand"]
+fn each_part_of_the_look() {
+    use noshape_render::Margin;
+    for file in ["live-30-features", "nist-mtc-crada-assembly"] {
+        let copy = std::env::temp_dir().join(format!("noshape-frame-parts-{}.noshape", std::process::id()));
+        std::fs::copy(format!("{}/../../tests/perf/{file}.noshape", env!("CARGO_MANIFEST_DIR")), &copy).unwrap();
+        let mut ctx = Ctx::new();
+        let od = ctx.doc(copy.to_str()).unwrap();
+        let studio = od.doc().tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let model = od.regenerate(studio, None).unwrap();
+        let _gpu = noshape_ops::doc::gpu_lock();
+        let Ok(off) = ctx.offscreen() else { return eprintln!("no GPU") };
+        let up = off.renderer.uploader();
+        let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, ..Default::default() };
+        let mut build = |theme: &str| {
+            view_look::set_new_look(theme != "classic-light");
+            palette::set_current(palette::shipped(theme).unwrap());
+            let scene = builder::build(&model.display, &options, &mut off.cache, &up).scene;
+            let look = view_look::look();
+            (Arc::new(scene), look)
+        };
+        let (new_scene, new) = build("light");
+        let (scene, classic) = build("classic-light");
+        view_look::set_new_look(false);
+        let only = |of: &Arc<Scene>, keep: fn(&Drawable) -> bool| {
+            Arc::new({
+                let mut s = (**of).clone();
+                s.instances.retain(|i| keep(&i.drawable));
+                s
+            })
+        };
+        let empty = only(&scene, |_| false);
+        let faces = only(&scene, |d| matches!(d, Drawable::Mesh(_)));
+        let lines = only(&scene, |d| matches!(d, Drawable::Lines(_)));
+        let new_lines = only(&new_scene, |d| matches!(d, Drawable::Lines(_)));
+        let lit = noshape_render::Look { light: new.light, soft_light: new.soft_light, ..classic };
+        let edged = noshape_render::Look { edge_width: new.edge_width, edge_ink: new.edge_ink, solid_marks: new.solid_marks, ..classic };
+        let whole = Margin { left: 300, top: 54, right: 60, bottom: 46 };
+        let hover = |of: &Arc<Scene>| {
+            Arc::new({
+                let mut s = (**of).clone();
+                (1..s.states.len() as u32).for_each(|id| s.set_state(id, state::HOVER | state::OUTLINE));
+                s.hover_outline = true;
+                s
+            })
+        };
+        let (hovered, new_hovered) = (hover(&scene), hover(&new_scene));
+        let view = Margin::default();
+        let cases = [
+            ("nothing", &empty, classic, 0.0, view),
+            ("nothing, larger picture", &empty, classic, 0.0, whole),
+            ("faces", &faces, classic, 0.0, view),
+            ("faces, new light", &faces, lit, 0.0, view),
+            ("lines", &lines, classic, 0.0, view),
+            ("lines, new", &new_lines, edged, 0.0, view),
+            ("all", &scene, classic, 0.0, view),
+            ("all, new", &new_scene, new, 0.0, view),
+            ("all, new, larger picture", &new_scene, new, 0.0, whole),
+            ("all + occlusion", &scene, classic, 0.375, view),
+            ("all + occlusion, larger picture", &scene, classic, 0.375, whole),
+            ("all + occlusion, new", &new_scene, new, 0.375, view),
+            ("all + occlusion, new, larger picture", &new_scene, new, 0.375, whole),
+            ("hovered + occlusion", &hovered, classic, 0.375, view),
+            ("hovered + occlusion, new", &new_hovered, new, 0.375, view),
+            ("hovered + occlusion, new, larger picture", &new_hovered, new, 0.375, whole),
+        ];
+        let (lo, hi) = scene.bounds().expect("something to draw");
+        let software = off.renderer.is_software();
+        let (width, height) = (1240, 840);
+        for msaa in [1, 4] {
+            let mut spent = vec![(Vec::new(), Vec::new()); cases.len()];
+            for round in 0..7u64 {
+                for (i, (_, scene, look, occlusion, margin)) in cases.iter().enumerate() {
+                    let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: *occlusion, ..Default::default() });
+                    (style.look, style.margin, style.msaa, style.software) = (*look, *margin, msaa, software);
+                    let mut camera = Camera::default();
+                    camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), f64::from(width) / f64::from(height));
+                    let target = 100 + i as u64;
+                    off.renderer.set_present(target, Present::Texture);
+                    let (cpu, wall) = (processor_ms(), std::time::Instant::now());
+                    const TURNS: u64 = 4;
+                    for turn in 0..TURNS {
+                        camera.rotation = glam::DQuat::from_rotation_z((round * TURNS + turn) as f64 * 0.2) * camera.rotation;
+                        let request = FrameRequest { scene: (*scene).clone(), camera, width, height, device_pixel_ratio: 1.0, style, invalidate_pick: false };
+                        off.renderer.submit_frame(target, round * TURNS + turn, request).unwrap();
+                        while off.renderer.has_pending() {
+                            off.renderer.wait_oldest();
+                            drop(off.renderer.collect());
+                        }
+                    }
+                    // The first round makes textures and pipelines.
+                    if round > 0 {
+                        spent[i].0.push(((processor_ms() - cpu) / TURNS as f64) as f32);
+                        spent[i].1.push(wall.elapsed().as_secs_f32() * 1e3 / TURNS as f32);
+                    }
+                }
+            }
+            for ((name, ..), (mut cpu, mut wall)) in cases.iter().zip(spent) {
+                cpu.sort_by(f32::total_cmp);
+                wall.sort_by(f32::total_cmp);
+                eprintln!("PARTS {file} {msaa}x | {name} | {:.0} | {:.0}", percentile(&cpu, 0.5), percentile(&wall, 0.5));
+            }
+        }
+        drop(std::fs::remove_file(&copy));
+    }
+}
+
+/// The first pictures of a view in each look, every pair on a renderer of its own: what a software renderer compiles while
+/// drawing them. Run with MESA_SHADER_CACHE_DISABLE=true.
+#[test]
+#[ignore = "bench: prints the frame times, run by hand"]
+fn the_first_pictures_of_each_look() {
+    let copy = std::env::temp_dir().join(format!("noshape-first-pictures-{}.noshape", std::process::id()));
+    std::fs::copy(format!("{}/../../tests/perf/live-30-features.noshape", env!("CARGO_MANIFEST_DIR")), &copy).unwrap();
+    for round in 0..3 {
+        for theme in ["classic-light", "light"] {
+            let mut ctx = Ctx::new();
+            let od = ctx.doc(copy.to_str()).unwrap();
+            let studio = od.doc().tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+            let model = od.regenerate(studio, None).unwrap();
+            let _gpu = noshape_ops::doc::gpu_lock();
+            let Ok(off) = ctx.offscreen() else { return eprintln!("no GPU") };
+            view_look::set_new_look(theme != "classic-light");
+            palette::set_current(palette::shipped(theme).unwrap());
+            let up = off.renderer.uploader();
+            let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, ..Default::default() };
+            let scene = Arc::new(builder::build(&model.display, &options, &mut off.cache, &up).scene);
+            let look = view_look::look();
+            view_look::set_new_look(false);
+            let hovered = Arc::new({
+                let mut s = (*scene).clone();
+                (1..s.states.len() as u32).for_each(|id| s.set_state(id, state::HOVER | state::OUTLINE));
+                s.hover_outline = true;
+                s
+            });
+            let (lo, hi) = scene.bounds().expect("something to draw");
+            let mut camera = Camera::default();
+            camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), 1240.0 / 840.0);
+            off.renderer.set_present(1, Present::Texture);
+            let mut times = Vec::new();
+            for (seq, (scene, msaa)) in [(&scene, 1), (&scene, 1), (&hovered, 1), (&hovered, 1), (&scene, 4), (&scene, 4), (&hovered, 4), (&hovered, 4)].into_iter().enumerate() {
+                let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: 0.375, ..Default::default() });
+                (style.look, style.msaa, style.software) = (look, msaa, true);
+                let start = std::time::Instant::now();
+                let request = FrameRequest { scene: scene.clone(), camera, width: 1240, height: 840, device_pixel_ratio: 1.0, style, invalidate_pick: false };
+                off.renderer.submit_frame(1, seq as u64, request).unwrap();
+                while off.renderer.has_pending() {
+                    off.renderer.wait_oldest();
+                    drop(off.renderer.collect());
+                }
+                times.push(format!("{:.0}", start.elapsed().as_secs_f32() * 1e3));
+            }
+            eprintln!("PARTS first {round} {theme} | 1x, again, hovered, again, 4x, again, hovered, again | {}", times.join(" "));
+        }
+    }
+    drop(std::fs::remove_file(&copy));
+}
