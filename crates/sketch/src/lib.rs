@@ -40,6 +40,7 @@ mod offset;
 mod offset_chain;
 mod offset_fold;
 mod offset_loop;
+mod offset_room;
 mod offset_tips;
 pub mod regions;
 pub mod select;

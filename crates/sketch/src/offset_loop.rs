@@ -56,8 +56,9 @@ impl Sketch {
     /// Moves an offset loop onto its distance's new value as live does, the sketch solved with it; false (nothing
     /// changed) for a loop live2 OFFLOOP doesn't cover: `Sketch::dimension_edit_options` solves that one.
     ///
-    /// A free rectangle: every side moves the whole change, the original or its copy, by where the copy lies and the
-    /// first side picked (`free_rectangle_moves`). A loop with its bottom left corner on the Origin: `pinned_moves`.
+    /// A free loop of level and upright lines: every side moves the whole change, the original or its copy, by where the
+    /// copy lies and the first side picked (`free_level_moves`); originals without a copy go with those beside them. A loop with its bottom
+    /// left corner on the Origin: `pinned_moves`.
     pub(crate) fn place_offset_loop(&mut self, cid: ConstraintId) -> bool {
         self.offset_loop_placed(cid).is_some_and(|sk| {
             *self = sk;
@@ -77,18 +78,14 @@ impl Sketch {
             _ => None,
         }));
         let (sources, copies): (Vec<_>, Vec<_>) = pairs.iter().copied().unzip();
-        let walk = self.walk_loop(&sources)?;
-        let copy_walk = self.walk_loop(&copies)?;
+        let whole = self.walk_loop(&sources).or_else(|| self.walk_loop(&self.with_uncopied(&sources, &copies)?))?;
+        let walk: Vec<Walked> = whole.iter().copied().filter(|w| sources.contains(&w.0)).collect();
         let copy_of = |s: EntityId| pairs.iter().find(|p| p.0 == s).map(|p| p.1);
         let first = walk.iter().position(|w| w.0 == a)?;
-        let sides = self.sides(&walk)?;
-        // The copies in their sources' order.
-        let start = copy_walk.iter().position(|w| Some(w.0) == copy_of(walk[0].0))?;
-        let copy_walk: Vec<Walked> = (0..copy_walk.len()).map(|i| copy_walk[(start + i) % copy_walk.len()]).collect();
-        if walk.iter().zip(&copy_walk).any(|(s, c)| copy_of(s.0) != Some(c.0)) {
-            return None;
-        }
-        let copy_sides = self.sides(&copy_walk)?;
+        let whole_sides = self.sides(&whole)?;
+        let sides: Vec<Side> = whole.iter().zip(&whole_sides).filter(|(w, _)| sources.contains(&w.0)).map(|(_, s)| *s).collect();
+        let copy_walk = self.walk_copies(&walk, &walk.iter().map(|w| copy_of(w.0)).collect::<Option<Vec<_>>>()?)?;
+        let copy_sides = self.copy_sides(&copy_walk, &sides)?;
 
         // How far out the copy lies, now and with the new value (its sign: which side of the first line).
         let (a0, a1) = self.line_pts(a)?;
@@ -105,19 +102,27 @@ impl Sketch {
         let corner_held: Vec<bool> = (0..n).map(|i| self.on_outside_point(walk[i].1) || self.on_outside_point(walk[(i + n - 1) % n].2)).collect();
         let pinned: Vec<bool> = (0..n).map(|i| corner_held[i] || corner_held[(i + 1) % n]).collect();
         let (new, new_copy) = if pinned.contains(&true) {
-            pinned_moves(&sides, &copy_sides, &pinned, first, now, want)?
-        } else {
-            if self.held_outside(&walk) || self.held_outside(&copy_walk) {
+            if whole.len() > n {
                 return None;
             }
-            free_rectangle_moves(&sides, &copy_sides, first, now, want)?
+            pinned_moves(&sides, &copy_sides, &pinned, first, now, want)?
+        } else {
+            if self.held_outside(&whole) || self.held_outside(&copy_walk) {
+                return None;
+            }
+            free_level_moves(&sides, &copy_sides, first, now, want)?
         };
+
+        let whole_new = self.uncopied_moved(&whole, &whole_sides, &walk, &sides, &new)?;
 
         let mut sk = self.clone();
         let mut placed: Vec<(EntityId, DVec2)> = Vec::new();
-        for (walk, sides) in [(&walk, &new), (&copy_walk, &new_copy)] {
+        for (walk, old, sides) in [(&whole, &whole_sides, &whole_new), (&copy_walk, &copy_sides, &new_copy)] {
+            let n = walk.len();
+            // (Two sides in line keep the corner where it is along them.)
+            let corner = |i: usize, j: usize| sides[i].corner(sides[j]).or_else(|| in_line_corner([old[i], old[j]], [sides[i], sides[j]], self.point(walk[i].2)?));
             for i in 0..n {
-                let (before, after) = (sides[(i + n - 1) % n].corner(sides[i])?, sides[i].corner(sides[(i + 1) % n])?);
+                let (before, after) = (corner((i + n - 1) % n, i)?, corner(i, (i + 1) % n)?);
                 placed.extend([(walk[i].1, before), (walk[i].2, after)]);
                 if let (Side::Arc { center, .. }, Some(Geometry::Arc { center: id, .. })) = (sides[i], self.entity(walk[i].0).map(|e| &e.geometry)) {
                     placed.push((*id, center));
@@ -130,17 +135,61 @@ impl Sketch {
             }
             sk.set_point(*p, *at).ok()?;
         }
-        let moved: Vec<(EntityId, Side, Side)> = (0..n).flat_map(|i| [(walk[i].0, sides[i], new[i]), (copy_walk[i].0, copy_sides[i], new_copy[i])]).collect();
+        let after = |walk: &[Walked], old: &[Side], new: &[Side]| walk.iter().zip(old).zip(new).map(|((w, o), n)| (w.0, *o, *n)).collect::<Vec<_>>();
+        let moved = [after(&whole, &whole_sides, &whole_new), after(&copy_walk, &copy_sides, &new_copy)].concat();
         for (p, by) in self.hanging_moves(&moved) {
             sk.set_point(p, self.point(p)? + by).ok()?;
         }
         // The rest of the sketch follows the loops.
-        let loops: HashSet<EntityId> = placed.iter().map(|p| p.0).chain(walk.iter().chain(&copy_walk).map(|w| w.0)).collect();
+        let loops: HashSet<EntityId> = placed.iter().map(|p| p.0).chain(whole.iter().chain(&copy_walk).map(|w| w.0)).collect();
         let light = sk.entities().filter(|e| !e.external && !loops.contains(&e.id)).map(|e| e.id).collect();
         let still = placed.iter().map(|p| p.0).collect();
         let solved = sk.solve_with(&SolveOptions { light, still, allow_collapse: true, constructive: true, ..Default::default() }).is_solved();
         let kept = placed.iter().all(|(p, at)| sk.point(*p).is_some_and(|q| q.distance(*at) < 1e-7));
         (solved && kept).then_some(sk)
+    }
+
+    /// The originals with the curves between them that have no copy (`offset_room`).
+    fn with_uncopied(&self, sources: &[EntityId], copies: &[EntityId]) -> Option<Vec<EntityId>> {
+        let mut all = sources.to_vec();
+        for _ in 0..self.entities().count() {
+            let ends: Vec<DVec2> = all.iter().filter_map(|c| self.endpoints(*c)).flat_map(|(p, q)| [p, q]).filter_map(|p| self.point(p)).collect();
+            let Some(loose) = ends.iter().find(|p| ends.iter().filter(|q| q.distance(**p) < 1e-8).count() == 1) else { return Some(all) };
+            let mut on = self.entities().filter(|e| {
+                !e.external
+                    && !all.contains(&e.id)
+                    && !copies.contains(&e.id)
+                    && self.endpoints(e.id).is_some_and(|(p, q)| [p, q].iter().any(|p| self.point(*p).is_some_and(|p| p.distance(*loose) < 1e-8)))
+            });
+            let (Some(next), None) = (on.next(), on.next()) else { return None };
+            all.push(next.id);
+        }
+        None
+    }
+
+    /// The whole loop's sides with the originals moved to `new`: those without a copy go with the two they lie between,
+    /// which move alike (live hm1228-sk-ofsnotchout: a notch's floor with the tops beside it).
+    fn uncopied_moved(&self, whole: &[Walked], old: &[Side], walk: &[Walked], sides: &[Side], new: &[Side]) -> Option<Vec<Side>> {
+        let shift = |k: usize| match (sides[k], new[k]) {
+            (Side::Line { n, at }, Side::Line { at: to, .. }) => Some(n * (to - at)),
+            _ => None,
+        };
+        let mut before = walk.len() - 1;
+        let mut out = Vec::with_capacity(whole.len());
+        for (w, side) in whole.iter().zip(old) {
+            if let Some(k) = walk.iter().position(|c| c.0 == w.0) {
+                before = k;
+                out.push(new[k]);
+                continue;
+            }
+            let by = shift(before)?;
+            let Side::Line { n, at } = *side else { return None };
+            if by.distance(shift((before + 1) % walk.len())?) > 1e-9 {
+                return None;
+            }
+            out.push(Side::Line { n, at: at + n.dot(by) });
+        }
+        Some(out)
     }
 
     /// Lines and arcs that make one closed loop, in order counter-clockwise from the first, each with the ends it is
@@ -172,6 +221,39 @@ impl Sketch {
             walk = walk.into_iter().rev().map(|(id, s, e)| (id, e, s)).collect();
         }
         Some(walk)
+    }
+
+    /// The copies in their sources' order, walked as those are (a folded one runs back).
+    fn walk_copies(&self, walk: &[Walked], copies: &[EntityId]) -> Option<Vec<Walked>> {
+        let n = walk.len();
+        let along: Vec<Walked> = walk
+            .iter()
+            .zip(copies)
+            .map(|(w, c)| {
+                let (s, e) = self.endpoints(*c)?;
+                Some(if self.endpoints(w.0)?.0 == w.1 { (*c, s, e) } else { (*c, e, s) })
+            })
+            .collect::<Option<_>>()?;
+        let joined = |i: usize| self.point(along[i].2).zip(self.point(along[(i + 1) % n].1)).is_some_and(|(p, q)| p.distance(q) < 1e-8);
+        if (0..n).all(joined) {
+            return Some(along);
+        }
+        let found = self.walk_loop(copies)?;
+        let start = found.iter().position(|w| w.0 == copies[0])?;
+        let found: Vec<Walked> = (0..n).map(|i| found[(start + i) % n]).collect();
+        found.iter().zip(copies).all(|(w, c)| w.0 == *c).then_some(found)
+    }
+
+    /// The copies' sides, facing as their sources do.
+    fn copy_sides(&self, copies: &[Walked], sides: &[Side]) -> Option<Vec<Side>> {
+        copies
+            .iter()
+            .zip(sides)
+            .map(|(w, side)| match *side {
+                Side::Line { n, .. } => Some(Side::Line { n, at: n.dot((self.point(w.1)? + self.point(w.2)?) * 0.5) }),
+                Side::Arc { .. } => self.sides(&[*w])?.pop(),
+            })
+            .collect()
     }
 
     fn sides(&self, walk: &[Walked]) -> Option<Vec<Side>> {
@@ -250,13 +332,20 @@ impl Sketch {
     }
 }
 
-/// A free level rectangle (live2 OFFLOOP b, left1, right1, order, top1, pb, pr, pt, pl, cwb, cwr, tall2, mir2, low2; neg to
+/// The corner `at` of two sides in line with each other, moved with them.
+fn in_line_corner([a, b]: [Side; 2], [to_a, to_b]: [Side; 2], at: DVec2) -> Option<DVec2> {
+    let (Side::Line { n, at: p }, Side::Line { n: m, at: q }) = (a, b) else { return None };
+    let (Side::Line { at: to_p, .. }, Side::Line { at: to_q, .. }) = (to_a, to_b) else { return None };
+    (n.distance(m) < LEVEL && (to_p - p - to_q + q).abs() < 1e-9).then(|| at + n * (to_p - p))
+}
+
+/// A free loop of level and upright lines. A rectangle (live2 OFFLOOP b, left1, right1, order, top1, pb, pr, pt, pl, cwb, cwr, tall2, mir2, low2; neg to
 /// the other side): the top and the bottom move on the inner loop. The left and the right go by the first side picked:
 /// the bottom or the top, both to the left; the left, its original and the right's copy; the right, both originals.
-fn free_rectangle_moves(sides: &[Side], copies: &[Side], first: usize, now: f64, want: f64) -> Option<(Vec<Side>, Vec<Side>)> {
+/// More sides (hm1228-sk-ofsnotchout, -ofsstepin, the bottom picked first): the same, by the way each side faces.
+fn free_level_moves(sides: &[Side], copies: &[Side], first: usize, now: f64, want: f64) -> Option<(Vec<Side>, Vec<Side>)> {
     let normals: Vec<DVec2> = sides.iter().map(|s| s.normal()).collect::<Option<_>>()?;
-    let [_, _, _, _] = normals[..] else { return None };
-    if normals.iter().any(|n| n.x.abs().min(n.y.abs()) > LEVEL) {
+    if normals.iter().any(|n| n.x.abs().min(n.y.abs()) > LEVEL) || (normals.len() > 4 && normals[first].x.abs() > 0.5) {
         return None;
     }
     let outside = now > 0.0;

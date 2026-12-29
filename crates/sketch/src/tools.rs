@@ -13,7 +13,8 @@ use crate::geom::{ccw_sweep, norm_angle, BBox, Curve2};
 use crate::ids::{ConstraintId, EntityId};
 use crate::intersect::intersect;
 use crate::nurbs::Nurbs;
-use crate::offset::RunOn;
+use crate::offset::{Link, RunOn};
+use crate::offset_room::{Room, room};
 use crate::sketch::{Result, Sketch, SketchError};
 use glam::DVec2;
 use serde::{Deserialize, Serialize};
@@ -1824,6 +1825,12 @@ impl Sketch {
         self.run_direction(a.0, a.1, true).perp_dot(self.run_direction(b.0, b.1, false)) * d > 1e-12
     }
 
+    /// Which curves of a chain of lines and arcs get a copy at `d`; none when all do.
+    fn chain_room(&self, items: &[(EntityId, bool)], closed: bool, round: bool, d: f64) -> Option<Room> {
+        let chain: Vec<Link> = items.iter().map(|&(id, forward)| Some(Link { id, curve: self.curve(id)?, forward })).collect::<Option<_>>()?;
+        room(&chain, closed, round, d)
+    }
+
     fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, tol: f64, round: bool, res: &mut EditResult) -> Result<()> {
         #[derive(Clone)]
         enum Off {
@@ -1872,6 +1879,9 @@ impl Sketch {
                 return Ok(());
             }
         }
+        let room = self.chain_room(items, closed, round, d);
+        let with_copy: Vec<(EntityId, bool)> = room.as_ref().map_or_else(|| items.to_vec(), |r| r.left.iter().map(|&k| items[k]).collect());
+        let items = &with_copy[..];
         let mut offs: Vec<(EntityId, Off, DVec2, DVec2)> = Vec::new(); // (src, geometry, start, end)
         let mut verts: Vec<Option<EntityId>> = Vec::new(); // original vertex point between item k and k+1
         for (k, &(id, fwd)) in items.iter().enumerate() {
@@ -1933,7 +1943,8 @@ impl Sketch {
         for k in 0..joints {
             let k2 = (k + 1) % n;
             let (e_k, s_k2) = (offs[k].3, offs[k2].2);
-            if (e_k - s_k2).length() <= 4.0 * tol {
+            let mut corner: Option<DVec2> = room.as_ref().and_then(|r| r.corners[k]);
+            if corner.is_none() && (e_k - s_k2).length() <= 4.0 * tol {
                 let p = self.add_point(e_k);
                 res.created.push(p);
                 end_pt[k] = Some(p);
@@ -1948,6 +1959,7 @@ impl Sketch {
             // corner, outside or inside alike (rounded outside with `round`).
             if let (Off::Line { a: a1, .. }, Off::Line { a: a2, .. }) = (&offs[k].1, &offs[k2].1)
                 && (!round || self.turns_toward(items[k], items[k2], d))
+                && corner.is_none()
             {
                 let den = t1.perp_dot(t2);
                 if den.abs() > 1e-12 {
@@ -1978,8 +1990,9 @@ impl Sketch {
                     _ => None,
                 }
             };
-            let mut corner: Option<DVec2> = None;
-            if let (Some(c1), Some(c2)) = (ext(&offs[k].1, t1), ext(&offs[k2].1, t2)) {
+            if corner.is_none()
+                && let (Some(c1), Some(c2)) = (ext(&offs[k].1, t1), ext(&offs[k2].1, t2))
+            {
                 let mut best: Option<(f64, DVec2)> = None;
                 for x in intersect(&c1, &c2, tol) {
                     let dist = (x.point - v).length();
