@@ -67,8 +67,9 @@ impl Sketch {
         }).collect()
     }
 
-    /// How a slot round a path with an arc takes a new width on its cap: the path stays where it is, sized or not, sides and
-    /// caps move (live2 hm1228-sk-slotfree: a lone arc; line, arc, line; -slotpin, -slotuser3: sized ones).
+    /// How a slot round a path with an arc takes a new width on its cap: the path stays where it is, sides and caps move
+    /// (live2 hm1228-sk-slotfree: a lone arc; line, arc, line; -slotpin, -slotuser3: sized ones). A free path of more pieces
+    /// may have moved first ([`Self::move_path_with_width`]).
     pub(crate) fn path_slot_options(&self, cap: EntityId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let slot = self.arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
         let path: HashSet<EntityId> = slot.sides.iter().flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
@@ -353,6 +354,165 @@ impl Sketch {
             }
         }
         true
+    }
+
+    /// A new width of a slot round an open path that has no sizes moves the path, as live does (live2 hm1228-sk-slotbreak1,
+    /// -slotbreak3, -slotfree2, -slotorder, -slotpick2, -slotpick3, -slotpick5): one arc keeps its inner side,
+    /// so its radius goes with half the width, the other arcs keep theirs and the lines their length. False: the path stays.
+    pub(crate) fn move_path_with_width(&mut self, cid: ConstraintId) -> bool {
+        let half = match self.constraint(cid).map(|c| c.kind.clone()) {
+            Some(ConstraintKind::Radius { curve, value }) => (curve, value),
+            Some(ConstraintKind::Diameter { curve, value }) => (curve, value / 2.0),
+            _ => return false,
+        };
+        let Some(moved) = self.path_with_width(half.0, half.1) else { return false };
+        *self = moved;
+        true
+    }
+
+    fn path_with_width(&self, cap: EntityId, half: f64) -> Option<Sketch> {
+        let slot = self.arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
+        let Curve2::Arc { radius: now, .. } = self.curve(cap)? else { return None };
+        let grow = half - now;
+        if grow.abs() < 1e-12 {
+            return None;
+        }
+        let mut pieces: Vec<EntityId> = Vec::new();
+        for (_, piece) in &slot.sides {
+            if !pieces.contains(piece) {
+                pieces.push(*piece);
+            }
+        }
+        let (keeper, about) = self.arc_that_gives(&pieces)?;
+        let Curve2::Arc { radius, .. } = self.curve(keeper)? else { return None };
+        if radius <= now || radius + grow <= 0.0 {
+            return None;
+        }
+        let k = (radius + grow) / radius;
+
+        let own: HashSet<EntityId> = slot.curves().flat_map(|c| self.with_points(c)).collect();
+        let mut bare = self.clone();
+        let slots_own: Vec<ConstraintId> = self.constraints().filter(|c| c.kind.entities().iter().any(|e| own.contains(e))).map(|c| c.id).collect();
+        for id in slots_own {
+            bare.remove_constraint(id).ok()?;
+        }
+        for p in self.entity(keeper)?.point_refs() {
+            bare.set_point(p, about + (self.point(p)? - about) * k).ok()?;
+        }
+        // The other pieces go along with the joint they hang on.
+        let (mut placed, mut left) = (vec![keeper], pieces.clone());
+        left.retain(|p| *p != keeper);
+        while !left.is_empty() {
+            let (i, by) = left.iter().enumerate().find_map(|(i, piece)| Some((i, placed.iter().find_map(|on| self.joint_shift(&bare, *on, *piece))?)))?;
+            let piece = left.swap_remove(i);
+            for p in self.entity(piece)?.point_refs() {
+                bare.set_point(p, self.point(p)? + by).ok()?;
+            }
+            placed.push(piece);
+        }
+        // Where a tie outside the path says otherwise (a joint level with the Origin), the solve turns them, sizes kept.
+        for piece in &pieces {
+            let kind = match self.curve(*piece)? {
+                Curve2::Arc { radius: r, .. } => ConstraintKind::Radius { curve: *piece, value: if *piece == keeper { r + grow } else { r } },
+                Curve2::Line { a, b } => ConstraintKind::Length { curve: *piece, value: a.distance(b) },
+                _ => return None,
+            };
+            bare.add_constraint(kind).ok()?;
+        }
+        let centre = self.entity(keeper)?.center()?;
+        let anchor = if self.point(centre)?.distance(about) < JOINT { centre } else { self.point_at(&pieces, about)? };
+        let quick = SolveOptions { analyze: false, light: pieces.iter().flat_map(|p| self.with_points(*p)).collect(), still: vec![anchor], ..SolveOptions::default() };
+        if !run(&mut bare, &quick, &[]).is_solved() || bare.point(anchor)?.distance(about) > JOINT {
+            return None;
+        }
+        self.keep_free_angles(&pieces, &mut bare)?;
+        if !run(&mut bare, &quick, &[]).is_solved() {
+            return None;
+        }
+        let mut moved = self.clone();
+        for p in pieces.iter().flat_map(|p| self.with_points(*p)) {
+            moved.entity_mut_silent(p)?.geometry = bare.entity(p)?.geometry.clone();
+        }
+        self.carry_slot(&slot, &mut moved)?;
+        Some(moved)
+    }
+
+    /// The unsized arc of an open path that gives way to a new slot width, and the place that stays: the arc with its
+    /// centre furthest left (then lowest) of all centres and free ends, about that centre; or, of two arcs with the first
+    /// one's free end furthest left, the second, about their joint.
+    fn arc_that_gives(&self, pieces: &[EntityId]) -> Option<(EntityId, DVec2)> {
+        if pieces.len() < 2 {
+            return None;
+        }
+        let mut ends: Vec<(DVec2, EntityId)> = Vec::new();
+        for piece in pieces {
+            let (a, b) = self.endpoints(*piece)?;
+            ends.extend([(self.point(a)?, *piece), (self.point(b)?, *piece)]);
+        }
+        let free = ends.iter().filter(|e| ends.iter().filter(|f| f.0.distance(e.0) < JOINT).count() == 1).map(|e| (e.0, e.1, false));
+        let centres = pieces.iter().filter_map(|p| Some((self.point(self.entity(*p)?.center()?)?, *p, true)));
+        let before = |a: DVec2, b: DVec2| if (a.x - b.x).abs() > JOINT { a.x.total_cmp(&b.x) } else { a.y.total_cmp(&b.y) };
+        let (at, piece, centre) = free.chain(centres).min_by(|a, b| before(a.0, b.0))?;
+        if centre {
+            return (!self.has_size(piece)).then_some((piece, at));
+        }
+        let [first, second] = *pieces else { return None };
+        let arcs = pieces.iter().all(|p| self.kind(*p) == Some(EntityKind::Arc));
+        if piece != first || !arcs || pieces.iter().any(|p| self.has_size(*p)) || self.is_tied_outside(pieces) {
+            return None;
+        }
+        let joint = ends.iter().find(|e| e.1 == second && ends.iter().any(|f| f.1 == first && f.0.distance(e.0) < JOINT))?.0;
+        Some((second, joint))
+    }
+
+    /// A curve and its points.
+    fn with_points(&self, curve: EntityId) -> Vec<EntityId> {
+        self.entity(curve).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([curve]).collect()
+    }
+
+    fn has_size(&self, piece: EntityId) -> bool {
+        self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } | ConstraintKind::Length { curve, .. } if curve == piece))
+    }
+
+    /// Whether something outside the path holds it: a dimension, a Fix, or anything but a slot's own curves.
+    fn is_tied_outside(&self, pieces: &[EntityId]) -> bool {
+        let path: HashSet<EntityId> = pieces.iter().flat_map(|p| self.with_points(*p)).collect();
+        let slots: HashSet<EntityId> = self.arc_slots().iter().flat_map(ArcSlot::curves).flat_map(|c| self.with_points(c)).collect();
+        self.constraints().filter(|c| c.driving).any(|c| {
+            let es = c.kind.entities();
+            es.iter().any(|e| path.contains(e)) && !es.iter().any(|e| slots.contains(e)) && (es.len() < 2 || !es.iter().all(|e| path.contains(e)))
+        })
+    }
+
+    /// How far the end of `on` that `piece` hangs on has moved in `to`.
+    fn joint_shift(&self, to: &Sketch, on: EntityId, piece: EntityId) -> Option<DVec2> {
+        let (a, b) = self.endpoints(on)?;
+        let (c, d) = self.endpoints(piece)?;
+        [a, b].into_iter().find_map(|p| {
+            let at = self.point(p)?;
+            [c, d].iter().any(|q| self.point(*q).is_some_and(|q| q.distance(at) < JOINT)).then(|| to.point(p).map(|now| now - at))?
+        })
+    }
+
+    fn point_at(&self, pieces: &[EntityId], at: DVec2) -> Option<EntityId> {
+        pieces.iter().flat_map(|p| self.with_points(*p)).find(|p| self.point(*p).is_some_and(|p| p.distance(at) < JOINT))
+    }
+
+    /// The arcs' free ends in `to` at the angle round their centres that they have here.
+    fn keep_free_angles(&self, pieces: &[EntityId], to: &mut Sketch) -> Option<()> {
+        for piece in pieces {
+            let (Some(centre), Curve2::Arc { radius, .. }) = (self.entity(*piece)?.center(), to.curve(*piece)?) else { continue };
+            let (a, b) = self.endpoints(*piece)?;
+            for p in [a, b] {
+                let at = self.point(p)?;
+                let joined = pieces.iter().filter(|q| *q != piece).filter_map(|q| self.endpoints(*q)).any(|(s, e)| [s, e].iter().any(|q| self.point(*q).is_some_and(|q| q.distance(at) < JOINT)));
+                if !joined {
+                    let out = (at - self.point(centre)?).try_normalize()?;
+                    to.set_point(p, to.point(centre)? + out * radius).ok()?;
+                }
+            }
+        }
+        Some(())
     }
 
     /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.

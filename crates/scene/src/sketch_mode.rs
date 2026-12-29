@@ -20919,7 +20919,7 @@ mod tests {
     }
 
     /// A slotted path with sizes on it stays at every width too: the user's two arcs pinned by the upper one's centre with
-    /// the lower one free or sized (live2 hm1228-sk-slotpin, -slotuser3), a line and an arc both sized or one, upright (with
+    /// the lower one free or sized (live2 hm1228-sk-slotpin, -slotuser3), a line and an arc both sized or the arc alone, upright (with
     /// Vertical too), at 45 degrees and 2.9 off level.
     #[test]
     fn a_slotted_sized_path_stays_at_every_width() {
@@ -20945,7 +20945,7 @@ mod tests {
                 d.sketch.add_constraint(ConstraintKind::Fix { entity: centre }).unwrap();
                 [ConstraintKind::Radius { curve: a, value: 0.03 }, ConstraintKind::Radius { curve: b, value: 0.0322936 }]
             } else {
-                [ConstraintKind::Length { curve: a, value: 0.02 }, ConstraintKind::Radius { curve: b, value: 0.015 }]
+                [ConstraintKind::Radius { curve: b, value: 0.015 }, ConstraintKind::Length { curve: a, value: 0.02 }]
             };
             if name == "upright line" {
                 d.sketch.add_constraint(ConstraintKind::Vertical { a, b: None }).unwrap();
