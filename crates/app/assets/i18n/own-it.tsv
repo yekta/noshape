@@ -290,6 +290,7 @@ Places the Bill of Materials of an assembly as a table.	Posiziona la distinta ba
 Places the cut list table of a composite part.	Posiziona la tabella della distinta di taglio di una parte composita.
 Press Enter to stop placing dimensions.	Premi Invio per smettere di posizionare quote.
 Press Escape to stop.	Premi Esc per smettere.
+Print failed: __reason__	Stampa non riuscita: __reason__
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	Proietta una curva sulle facce, o crea la curva 3D che corrisponde a due schizzi visti da lati diversi.
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	Estrudi in linea retta uno schizzo o una faccia piana per aggiungere o togliere materiale. Linee e curve creano superfici o pareti sottili.
 Pull an assembly apart step by step to show how its parts fit together.	Separa un assieme passo dopo passo per mostrare come si incastrano le sue parti.
@@ -387,6 +388,7 @@ The table lists every datum and datum target in the drawing by name.	La tabella 
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	La tabella elenca per numero le quote e le annotazioni contrassegnate come elementi di ispezione.
 The table shows which of the document's MBD requirements are in the drawing.	La tabella mostra quali requisiti MBD del documento sono presenti nel disegno.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	Le schede che stai spostando usano altre schede di quest'area di lavoro, che vengono spostate insieme a loro.
+There is nothing to export.	Non c'è nulla da esportare.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	Questi ID identificano l'input __inputName__ in FeatureScript. Cambiali solo se una funzione personalizzata usa __partStudioName__.
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	Questo ID identifica l'input __inputName__ in FeatureScript. Cambialo solo se una funzione personalizzata usa __partStudioName__.
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	Inclina le facce di un angolo, misurato da un piano o da una linea di separazione, perché la parte esca dallo stampo.
@@ -412,6 +414,10 @@ Working…	In corso…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Avvolgi uno schizzo o una faccia su un cilindro o cono. Puoi aggiungere o togliere materiale, creare una superficie o dividere la faccia.
 You created this release, so you can reject it now without waiting for the other approvers.	Hai creato tu questo rilascio, quindi puoi rifiutarlo ora senza aspettare gli altri approvatori.
 Your company requires approvers. As an administrator you can release without them.	La tua azienda richiede degli approvatori. Come amministratore puoi rilasciare anche senza di loro.
+__file__ could not be exported: __reason__	Impossibile esportare __file__: __reason__
+__file__ was exported successfully.	__file__ è stato esportato.
+__file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ è stato esportato, ma la mesh di __part__ ha dei buchi e uno slicer potrebbe rifiutare il file. Un'altra risoluzione può chiuderli.
+__file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ è stato esportato, ma le mesh di __parts__ e __part__ hanno dei buchi e uno slicer potrebbe rifiutare il file. Un'altra risoluzione può chiuderli.
 checking…	controllo in corso…
 connected	collegato
 connecting…	collegamento…

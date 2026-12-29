@@ -808,7 +808,7 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
 
 /// A message bubble with Onshape's action link after the message
 /// (`.osx-message-bubble-link`: 14 px, weight 600, underlined, the text
-/// color), e.g. "Sketch 2 has been canceled. **Restore**".
+/// color), e.g. "Sketch 2 has been canceled. **Restore**"; a small button in the new look.
 pub fn message_bubble_with_link(
     id: impl Into<ElementId>,
     kind: impl Into<BubbleKind>,
@@ -820,7 +820,14 @@ pub fn message_bubble_with_link(
 ) -> Stateful<Div> {
     let link: SharedString = link.into();
     let name = link.clone();
-    message_bubble(id, kind, message, on_close, cx).child(crate::ui_script::mark(div().id("bubble-link").ml(noshape_ui::spaced(-6.)).cursor_pointer().font_weight(noshape_ui::semibold()).underline().child(link), move || format!("button:{name}")).on_click(on_link))
+    let action = crate::ui_script::mark(div().id("bubble-link"), move || format!("button:{name}")).debug_selector(|| "bubble-link".into()).child(link).on_click(on_link);
+    let action = if noshape_ui::floating() {
+        let t = noshape_ui::t();
+        noshape_ui::page_row_button(action).flex_none().whitespace_nowrap().h(noshape_ui::sm(0.)).px(px(t.space.md))
+    } else {
+        action.ml(noshape_ui::spaced(-6.)).cursor_pointer().font_weight(noshape_ui::semibold()).underline()
+    };
+    message_bubble(id, kind, message, on_close, cx).child(action)
 }
 
 /// Onshape's form select (Bootstrap `form-control` select, live DOM): full

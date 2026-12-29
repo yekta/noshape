@@ -4974,7 +4974,7 @@ fn the_bom_panel_follows_the_chosen_configuration(cx: &mut TestAppContext) {
     }
 }
 
-/// A BOM's CSV that can't be written: a message, never silence.
+/// A BOM's CSV: a banner that it was written, or why not.
 #[gpui::test]
 fn a_failed_bom_export_says_so(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -4983,10 +4983,10 @@ fn a_failed_bom_export_says_so(cx: &mut TestAppContext) {
     let good = dir.join("bom.csv");
     cx.update(|cx| view.update(cx, |v, cx| v.write_bom_csv(&good, "Item\n", cx)));
     assert_eq!(std::fs::read_to_string(&good).unwrap(), "Item\n");
-    assert!(cx.update(|cx| view.read(cx).message.is_none()), "written: nothing to say");
+    assert_eq!(cx.update(|cx| view.read(cx).message.clone()), Some((false, "bom.csv was exported successfully.".to_string())));
     let bad = dir.join("no such folder").join("bom.csv");
     cx.update(|cx| view.update(cx, |v, cx| v.write_bom_csv(&bad, "Item\n", cx)));
     settle(cx, window, &view);
     let said = cx.update(|cx| view.read(cx).message.clone()).expect("a message");
-    assert!(said.0 && said.1.starts_with("The BOM table was not exported to ") && said.1.contains("no such folder"), "{said:?}");
+    assert!(said.0 && said.1.starts_with("bom.csv could not be exported: "), "{said:?}");
 }

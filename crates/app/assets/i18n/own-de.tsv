@@ -291,6 +291,7 @@ Places the Bill of Materials of an assembly as a table.	Platziert die Stücklist
 Places the cut list table of a composite part.	Platziert die Schnittliste eines zusammengesetzten Bauteils als Tabelle.
 Press Enter to stop placing dimensions.	Drücken Sie die Eingabetaste, um keine weiteren Bemaßungen zu platzieren.
 Press Escape to stop.	Drücken Sie die Esc-Taste, um aufzuhören.
+Print failed: __reason__	Drucken fehlgeschlagen: __reason__
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	Projizieren Sie eine Kurve auf Flächen oder erzeugen Sie die 3D-Kurve zu zwei Skizzen aus verschiedenen Blickrichtungen.
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	Ziehen Sie eine Skizze oder ebene Fläche gerade aus, um Material hinzuzufügen oder zu entfernen. Linien und Kurven ergeben Oberflächen oder dünne Wände.
 Pull an assembly apart step by step to show how its parts fit together.	Ziehen Sie eine Baugruppe Schritt für Schritt auseinander, um zu zeigen, wie ihre Bauteile zusammenpassen.
@@ -388,6 +389,7 @@ The table lists every datum and datum target in the drawing by name.	Die Tabelle
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	Die Tabelle listet die als Prüfpunkte markierten Bemaßungen und Beschriftungen nach ihren Nummern auf.
 The table shows which of the document's MBD requirements are in the drawing.	Die Tabelle zeigt, welche MBD-Anforderungen des Dokuments in der Zeichnung enthalten sind.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	Die Registerkarten, die Sie verschieben, verwenden andere Registerkarten dieses Arbeitsbereichs. Diese werden mit verschoben.
+There is nothing to export.	Es gibt nichts zu exportieren.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	Diese IDs bezeichnen die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	Diese ID bezeichnet die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	Neigen Sie Flächen um einen Winkel zu einer Ebene oder Trennlinie, damit sich das Bauteil entformen lässt.
@@ -412,6 +414,10 @@ Working…	Wird ausgeführt …
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Wickeln Sie Skizze oder Fläche um Zylinder oder Kegel: Material hinzufügen oder entfernen, Oberfläche erzeugen oder Fläche teilen.
 You created this release, so you can reject it now without waiting for the other approvers.	Sie haben diese Freigabe erstellt und können sie jetzt ablehnen, ohne auf die anderen Genehmigenden zu warten.
 Your company requires approvers. As an administrator you can release without them.	Ihr Unternehmen verlangt Genehmiger. Als Administrator können Sie auch ohne sie freigeben.
+__file__ could not be exported: __reason__	__file__ konnte nicht exportiert werden: __reason__
+__file__ was exported successfully.	__file__ wurde exportiert.
+__file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ wurde exportiert, aber das Netz von __part__ hat Lücken. Ein Slicer könnte die Datei ablehnen. Eine andere Auflösung kann sie schließen.
+__file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ wurde exportiert, aber die Netze von __parts__ und __part__ haben Lücken. Ein Slicer könnte die Datei ablehnen. Eine andere Auflösung kann sie schließen.
 checking…	wird geprüft …
 connected	verbunden
 connecting…	wird verbunden …

@@ -715,6 +715,9 @@ pub struct DrawingEditor {
     pub toast_gen: u64,
     /// Its colour (green success, blue info).
     pub toast_kind: crate::os_ui::BubbleKind,
+    /// The document's notice that shows (whether it is an error), and those that wait for it.
+    pub notice: Option<(bool, String)>,
+    notices: crate::toasts::ToastQueue<bool>,
     pub _subs: Vec<Subscription>,
 }
 
@@ -754,7 +757,41 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    fn render_toast(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn notice_parts(&mut self) -> (&mut crate::toasts::ToastQueue<bool>, &mut Option<(bool, String)>) {
+        (&mut self.notices, &mut self.notice)
+    }
+
+    fn show_notice(&mut self, error: bool, msg: &str, cx: &mut Context<Self>) {
+        let turn = self.notices.turn();
+        crate::toasts::notice(self, Self::notice_parts, (error, msg.to_string()), cx);
+        if self.notices.turn() != turn {
+            self.time_notice(cx);
+        }
+    }
+
+    /// As in the Part Studio: an error stays until ×.
+    fn time_notice(&mut self, cx: &mut Context<Self>) {
+        if self.notice.as_ref().is_some_and(|(error, _)| !error) {
+            let doc = self.doc.clone();
+            crate::toasts::time(self, Self::notice_parts, &doc, std::time::Duration::from_secs(5), cx);
+        }
+    }
+
+    fn render_notice(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if self.notices.pump(&mut self.notice) {
+            self.time_notice(cx);
+        }
+        let (error, msg) = self.notice.clone()?;
+        let kind = if error { crate::ui::AlertKind::Error } else { crate::ui::AlertKind::Info };
+        let bubble = crate::doc_model::notice_bubble("dr-notice", kind, msg, &self.doc, |_, _, _| {}, cx).into_any_element();
+        let toasts = crate::toasts::column(Some(bubble))?;
+        Some(div().absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(toasts).into_any_element())
+    }
+
+    fn render_toast(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if let Some(notice) = self.render_notice(cx) {
+            return Some(notice);
+        }
         let text = self.toast.clone()?;
         let entity = cx.entity().downgrade();
         let close = move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
@@ -799,6 +836,9 @@ impl DrawingEditor {
                     this.studio_changed(t, cx);
                 }
             }
+            DocEvent::Error(msg) => this.show_notice(true, msg, cx),
+            DocEvent::Info(msg) => this.show_notice(false, msg, cx),
+            DocEvent::NoticeOver(msg) => crate::toasts::over(this, Self::notice_parts, msg, cx),
             _ => {}
         })];
         let drawing = match doc.read(cx).session.doc.tab(tab).map(|t| &t.content) {
@@ -1013,6 +1053,8 @@ impl DrawingEditor {
             toast: None,
             toast_gen: 0,
             toast_kind: crate::os_ui::BubbleKind::Success,
+            notice: None,
+            notices: Default::default(),
             _subs: subs,
         };
         this.old_state = this.load_old_state(cx);

@@ -3,6 +3,7 @@
 //! and Print (that image on a page of the paper, opened for the system's print dialog). The studios keep the open
 //! panel's setup and draw [`panel`] and [`frame`] in their graphics area.
 
+use crate::doc_model::{DocEvent, DocModel};
 use crate::theme::{p, with_alpha};
 use crate::viewport::Viewport;
 use gpui_kit::component::{h_flex, v_flex};
@@ -171,8 +172,8 @@ pub fn source<V>(view: &mut V, viewport: &Entity<Viewport>, rebuild: fn(&mut V, 
 
 /// Download image (`pdf` false: a PNG saved where the user says, named after the tab) or Print (`pdf`: the page
 /// opened in the system viewer to print), rendered off the UI thread from its [`source`]; failures go to the
-/// notifications.
-pub fn export(pdf: bool, source: PrintSource, setup: &PrintSetup, tab: &str, window: &mut Window, cx: &mut App) {
+/// notifications too.
+pub fn export(doc: &Entity<DocModel>, pdf: bool, source: PrintSource, setup: &PrintSetup, tab: &str, window: &mut Window, cx: &mut App) {
     let PrintSource { gpu, scene, camera, style, area } = source;
     let (.., frame_h) = setup.frame((area.x, area.y));
     let camera = pr::frame_camera(&camera, area.y, frame_h);
@@ -185,6 +186,7 @@ pub fn export(pdf: bool, source: PrintSource, setup: &PrintSetup, tab: &str, win
         if pdf { pr::page_pdf(&png, &page) } else { Ok(png) }
     });
     let failed = |cx: &mut App, what: &str, e: String| crate::notifications::push(cx, format!("{what} failed"), e, true);
+    let doc = doc.clone();
     if pdf {
         let path = std::env::temp_dir().join("noshape-print").join(pr::file_name(tab, "pdf"));
         cx.spawn(async move |cx| {
@@ -194,7 +196,10 @@ pub fn export(pdf: bool, source: PrintSource, setup: &PrintSetup, tab: &str, win
             });
             cx.update(|cx| match written {
                 Ok(()) => cx.open_url(&format!("file://{}", path.display())),
-                Err(e) => failed(cx, "Print", e),
+                Err(e) => {
+                    doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Print failed: {e}"))));
+                    failed(cx, "Print", e)
+                }
             });
         })
         .detach();
@@ -203,9 +208,13 @@ pub fn export(pdf: bool, source: PrintSource, setup: &PrintSetup, tab: &str, win
     crate::file_dialogs::request_save_path("Download image", pr::file_name(tab, "png"), "png", window, cx, move |path, cx| {
         cx.spawn(async move |cx| {
             let written = render.await.and_then(|bytes| std::fs::write(&path, bytes).map_err(|e| e.to_string()));
-            if let Err(e) = written {
-                cx.update(|cx| failed(cx, "Download image", e));
-            }
+            cx.update(|cx| {
+                let done = written.as_ref().map(|_| crate::export_store::Written::at(&path)).map_err(String::clone);
+                crate::export_store::say_exported(&doc, &crate::export_store::file_name(&path), done, cx);
+                if let Err(e) = written {
+                    failed(cx, "Download image", e);
+                }
+            });
         })
         .detach();
     });

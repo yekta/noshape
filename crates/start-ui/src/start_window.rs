@@ -1440,6 +1440,10 @@ impl StartView {
                 Ok(_) => {
                     for file in &names {
                         crate::notifications::push(cx, format!("Import {file}"), format!("Uploaded · Translated · Post-processing done · Created {file}"), false);
+                        let text = format!("{file} has been imported.");
+                        cx.defer(move |cx| {
+                            let _ = handle.update(cx, |_, window, cx| Self::toast(window, cx, Toast { kind: os::BubbleKind::Success, bold: None, text, restore: Vec::new(), brief: false }));
+                        });
                     }
                 }
                 Err(e) => crate::notifications::push(cx, format!("Import {} failed", names.join(", ")), format!("{e:#}"), true),

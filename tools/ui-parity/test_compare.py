@@ -67,7 +67,7 @@ for live_msg, ours in (("start spline-fillet-asm Copy 1 - Part 1 is being prepar
                        ("start spline-fillet-asm asm Copy 1 is being prepared for export. You will receive a notification with its status.", "start spline-fillet-asm asm")):
     st = {"message": live_msg}
     run.normalize_live(st)
-    assert st["message"] == ours + " is being prepared for export. You will receive a notification with its status.", st
+    assert st["message"] == ours + " is being prepared for export.", st
 
 # Select ▸ open: live's recorder reads its menu with the Select row highlighted, ours the submenu; any other row stays.
 menu = {"kind": "context-menu", "rows": ["Edit Extrude 1…", "Select", "Select other…"], "highlighted": 1, "disabled": []}

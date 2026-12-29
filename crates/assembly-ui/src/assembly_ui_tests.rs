@@ -4486,9 +4486,8 @@ fn every_instance_row_tooltips_its_name(cx: &mut TestAppContext) {
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Part 2 <1> (Hidden)"));
 }
 
-/// Live asm-export-1150: an assembly's Export shows "<name> is being prepared for export…" while its file is written
-/// off the UI thread; the bell's "Export completed" and (Options › Store file in a new tab) the file's tab right after
-/// the assembly's come when it is done.
+/// Live asm-export-1150: an assembly's Export is written off the UI thread; the banner that it is done, the bell's
+/// "Export completed" and (Options › Store file in a new tab) the file's tab right after the assembly's come then.
 #[gpui::test]
 fn an_assembly_export_is_written_off_the_ui_thread(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "export-off-thread");
@@ -4496,12 +4495,12 @@ fn an_assembly_export_is_written_off_the_ui_thread(cx: &mut TestAppContext) {
     cx.update(|cx| view.update(cx, |v, cx| v.run_asm_export(s, "l2 exp asm".into(), None, None, cx)));
     let bell = |cx: &gpui_kit::App| cx.try_global::<crate::notifications::Notifications>().map(|n| n.items.iter().map(|i| (i.title.clone(), i.body.clone())).collect::<Vec<_>>()).unwrap_or_default();
     cx.update(|cx| {
-        let shown = view.read(cx).message.clone().map(|m| m.1);
-        assert_eq!(shown.as_deref(), Some("l2 exp asm is being prepared for export. You will receive a notification with its status."));
+        assert_eq!(view.read(cx).message, None, "a quick export says only its result");
         assert!(bell(cx).is_empty(), "written on the UI thread: {:?}", bell(cx));
     });
     draw(cx, window);
     assert_eq!(cx.update(|cx| bell(cx)), vec![("Export completed".to_string(), "l2 exp asm was exported successfully.".to_string())]);
+    assert_eq!(cx.update(|cx| view.read(cx).message.clone()), Some((false, "l2 exp asm.step was exported successfully.".to_string())));
     let tabs: Vec<String> = cx.update(|cx| {
         let v = view.read(cx);
         let d = &v.doc.read(cx).session.doc;

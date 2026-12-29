@@ -875,6 +875,7 @@ impl AssemblyView {
             }
             DocEvent::Error(msg) => crate::toasts::notice(this, Self::toast_parts, (true, msg.clone()), cx),
             DocEvent::Info(msg) => crate::toasts::notice(this, Self::toast_parts, (false, msg.clone()), cx),
+            DocEvent::NoticeOver(msg) => crate::toasts::over(this, Self::toast_parts, msg, cx),
             _ => {}
         }));
         let mut this = Self {
@@ -7799,7 +7800,7 @@ impl AssemblyView {
                 let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_else(|| "Assembly".into());
                 let setup = state.setup.clone();
                 let source = crate::print_setup::source(self, &self.viewport.clone(), Self::rebuild_scene_for_print, cx);
-                crate::print_setup::export(a == Action::Print, source, &setup, &name, window, cx);
+                crate::print_setup::export(&self.doc, a == Action::Print, source, &setup, &name, window, cx);
                 self.print = None;
                 window.focus(&self.focus, cx);
             }
@@ -7853,18 +7854,20 @@ impl AssemblyView {
         self.toasts.pump(&mut self.message);
         let mut top = None;
         if let Some((err, msg)) = self.message.clone() {
-            // Info notices fade after 5 s like the Part Studio's (errors stay until dismissed; qa4: a notice must not
-            // linger; live asm-export-1150: the export's bubble 4.9 s).
+            // Info notices fade after 5 s like the Part Studio's, or what their link says (errors stay until dismissed;
+            // qa4: a notice must not linger).
             // (The zoom-window prompt goes with its mode instead.)
-            if !err && msg != ZOOM_WINDOW_PROMPT && self.ui.msg_fading.as_deref() != Some(msg.as_str()) {
-                self.ui.msg_fading = Some(msg.clone());
-                let m = msg.clone();
+            let fading = (msg.clone(), self.toasts.turn());
+            if !err && msg != ZOOM_WINDOW_PROMPT && self.ui.msg_fading.as_ref() != Some(&fading) {
+                self.ui.msg_fading = Some(fading.clone());
+                let stays = self.doc.read(cx).notice_link(&msg).map_or(Duration::from_secs(5), |l| l.stays);
                 cx.spawn(async move |this, cx| {
-                    cx.background_executor().timer(Duration::from_secs(5)).await;
+                    cx.background_executor().timer(stays).await;
                     let _ = this.update(cx, |this: &mut Self, cx| {
-                        if this.message.as_ref().is_some_and(|(e, t)| !*e && *t == m) {
+                        if this.ui.msg_fading.as_ref() == Some(&fading) && this.message.as_ref().is_some_and(|(e, t)| !*e && *t == fading.0) {
                             this.message = None;
                             this.ui.msg_fading = None;
+                            this.doc.update(cx, |d, cx| d.end_notice(&fading.0, cx));
                             cx.notify();
                         }
                     });

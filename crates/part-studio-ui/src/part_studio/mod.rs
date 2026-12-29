@@ -758,6 +758,13 @@ impl PartStudioView {
                 }
                 DocEvent::Error(msg) => crate::toasts::notice(this, Self::toast_parts, (FeatureStatus::Error, msg.clone()), cx),
                 DocEvent::Info(msg) => crate::toasts::notice(this, Self::toast_parts, (FeatureStatus::Info, msg.clone()), cx),
+                DocEvent::NoticeOver(msg) => {
+                    // The same notice again gets its whole time.
+                    if this.ui.message_timed.as_ref().is_some_and(|t| t.1 == *msg) {
+                        this.ui.message_timed = None;
+                    }
+                    crate::toasts::over(this, Self::toast_parts, msg, cx)
+                }
                 _ => {}
             }
         }));
@@ -8958,6 +8965,7 @@ impl PartStudioView {
                     let _ = this.update(cx, |this, cx| {
                         if this.message.as_ref() == Some(&key) {
                             this.message = None;
+                            this.doc.update(cx, |d, cx| d.end_notice(&key.1, cx));
                             cx.notify();
                         }
                         if this.ui.message_timed.as_ref() == Some(&key) {
@@ -10358,7 +10366,7 @@ impl PartStudioView {
             Action::Print | Action::Download => {
                 let setup = state.setup.clone();
                 let source = crate::print_setup::source(self, &self.viewport.clone(), Self::rebuild_scene, cx);
-                crate::print_setup::export(a == Action::Print, source, &setup, &name, window, cx);
+                crate::print_setup::export(&self.doc, a == Action::Print, source, &setup, &name, window, cx);
                 self.print = None;
                 window.focus(&self.focus, cx);
             }

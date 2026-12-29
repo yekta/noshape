@@ -289,6 +289,7 @@ Places the Bill of Materials of an assembly as a table.	어셈블리의 BOM을 �
 Places the cut list table of a composite part.	복합 부품의 절단 목록 테이블을 배치합니다.
 Press Enter to stop placing dimensions.	Enter 키를 누르면 치수 배치를 마칩니다.
 Press Escape to stop.	Esc 키를 누르면 멈춥니다.
+Print failed: __reason__	인쇄하지 못했습니다: __reason__
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	곡선을 면에 투영하거나, 서로 다른 방향에서 본 두 스케치에 맞는 3D 곡선을 만듭니다.
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	스케치나 평평한 면을 곧게 돌출시켜 재료를 추가하거나 제거합니다. 선과 곡선으로는 곡면이나 얇은 벽을 만듭니다.
 Pull an assembly apart step by step to show how its parts fit together.	어셈블리를 단계별로 분해하여 파트가 어떻게 맞물리는지 보여 줍니다.
@@ -385,6 +386,7 @@ The table lists every datum and datum target in the drawing by name.	테이블�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	테이블에는 검사 항목으로 표시한 치수와 주석이 번호순으로 표시됩니다.
 The table shows which of the document's MBD requirements are in the drawing.	테이블에는 문서의 MBD 요구사항 중 도면에 있는 것이 표시됩니다.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	이동하는 탭이 이 작업공간의 다른 탭을 사용합니다. 해당 탭도 함께 이동합니다.
+There is nothing to export.	내보낼 항목이 없습니다.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	이 ID는 FeatureScript에서 입력 __inputName__을(를) 나타냅니다. 사용자 지정 피처가 __partStudioName__을(를) 사용할 때만 변경하십시오.
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	이 ID는 FeatureScript에서 입력 __inputName__을(를) 나타냅니다. 사용자 지정 피처가 __partStudioName__을(를) 사용할 때만 변경하십시오.
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	파트가 금형에서 빠지도록 평면이나 파팅 선을 기준으로 면을 일정 각도만큼 기울입니다.
@@ -409,6 +411,10 @@ Working…	진행 중…
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	스케치나 면을 원통 또는 원추에 감쌉니다. 재료를 추가하거나 제거하고, 곡면을 만들거나 면을 분할할 수 있습니다.
 You created this release, so you can reject it now without waiting for the other approvers.	이 릴리스를 만들었으므로 다른 승인자를 기다리지 않고 지금 거부할 수 있습니다.
 Your company requires approvers. As an administrator you can release without them.	회사 설정에서 승인자가 필요합니다. 관리자는 승인자 없이 릴리스할 수 있습니다.
+__file__ could not be exported: __reason__	__file__ 파일을 내보낼 수 없습니다: __reason__
+__file__ was exported successfully.	__file__ 파일을 내보냈습니다.
+__file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ 파일을 내보냈지만 __part__의 메시에 틈이 있어 슬라이서가 파일을 거부할 수 있습니다. 다른 해상도를 사용하면 닫힐 수 있습니다.
+__file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ 파일을 내보냈지만 __parts__ 및 __part__의 메시에 틈이 있어 슬라이서가 파일을 거부할 수 있습니다. 다른 해상도를 사용하면 닫힐 수 있습니다.
 checking…	확인 중…
 connected	연결됨
 connecting…	연결 중…

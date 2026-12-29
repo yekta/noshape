@@ -11,6 +11,7 @@
 
 use super::PartStudioView;
 use super::export::{modal_checkbox, store_export, store_written};
+use crate::export_store::{Written, say_exported, say_written};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{WindowExt as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -75,6 +76,16 @@ struct Settings {
     units: usize,
     options: usize,
     checks: [bool; 8],
+}
+
+impl Settings {
+    fn ext(&self) -> &'static str {
+        if self.dwg { "dwg" } else { "dxf" }
+    }
+
+    fn file_of(&self, name: &str) -> String {
+        format!("{name}.{}", self.ext())
+    }
 }
 
 impl PartStudioView {
@@ -236,12 +247,12 @@ impl PartStudioView {
             CadSource::Sketch(id) => self.context.as_ref().map(|ctx| noshape_ops::sketch_export::sketch_curves(ctx, *id)),
             CadSource::Face(r) => self.context.as_ref().and_then(|ctx| noshape_ops::sketch_export::face_curves(ctx, r)),
         };
-        let Some(curves) = curves.filter(|c| !c.is_empty()) else { return self.flash_info("Export failed: nothing to export".into(), cx) };
+        let Some(curves) = curves.filter(|c| !c.is_empty()) else { return say_exported(&self.doc, &s.file_of(&name), Err("There is nothing to export.".into()), cx) };
         // As live's sketch export (qa rt-1119): the flat export's tables, the curves exact on MODELSKETCH_VISIBLE.
         let o = FlatExport { insunits: units, version, ..FlatExport::default() };
         match if s.dwg { curves_dwg(&curves, &o) } else { curves_dxf(&curves, &o) } {
             Ok(bytes) => self.save_cad_export(bytes, if name.is_empty() { "Export".into() } else { name }, s, window, cx),
-            Err(e) => self.flash_info(format!("Export failed: {e}"), cx),
+            Err(e) => say_exported(&self.doc, &s.file_of(&name), Err(e.to_string()), cx),
         }
     }
 
@@ -263,14 +274,14 @@ impl PartStudioView {
                     }
                     flats.push(f)
                 }
-                Err(e) => return self.flash_info(format!("Export failed: {e}"), cx),
+                Err(e) => return say_exported(&self.doc, &s.file_of(&name), Err(e.to_string()), cx),
             }
         }
         let units = if s.workspace_units { self.workspace_insunits(cx) } else { UNITS[s.units.min(5)].1 };
         let o = FlatExport { insunits: units, version: CAD_VERSIONS[s.version.min(CAD_VERSIONS.len() - 1)].1, bend_centerlines: s.checks[CENTERLINES], tangent_lines: s.checks[3], cbore_lines: s.checks[4], form_outlines: s.checks[5], form_centermarks: s.checks[6], sketches: s.checks[7] };
         let bytes = match if s.dwg { flats_dwg(&flats, &o) } else { flats_dxf(&flats, &o) } {
             Ok(b) => b,
-            Err(e) => return self.flash_info(format!("Export failed: {e}"), cx),
+            Err(e) => return say_exported(&self.doc, &s.file_of(&name), Err(e.to_string()), cx),
         };
         LAST_CHECKS.with(|c| c.set(s.checks));
         let name = if name.is_empty() { "Flat pattern".to_string() } else { name };
@@ -279,28 +290,23 @@ impl PartStudioView {
 
     /// The written file to the OS save dialog or a new tab, as Options says.
     fn save_cad_export(&mut self, bytes: Vec<u8>, name: String, s: Settings, window: &mut Window, cx: &mut Context<Self>) {
-        let ext = if s.dwg { "dwg" } else { "dxf" };
-        let file = format!("{name}.{ext}");
-        // Options › Store file in a new tab: no download. Live (request
-        // 1665 (b)): no notice after either; the new tab or the file is all.
+        let (ext, file) = (s.ext(), s.file_of(&name));
+        // Options › Store file in a new tab: no download.
         if s.options == 2 {
-            if let Err(e) = store_export(&self.doc, self.tab, &file, |p| {
+            let done = store_export(&self.doc, self.tab, &file, |p| {
                 std::fs::write(p, &bytes)?;
                 Ok(p.to_path_buf())
-            }, cx) {
-                self.flash_info(format!("Export failed: {e:#}"), cx);
-            }
-            return;
+            }, cx);
+            return say_exported(&self.doc, &file, done.map(|_| Written::stored()).map_err(|e| format!("{e:#}")), cx);
         }
         let view = cx.entity();
         crate::file_dialogs::request_save_path("Export as DXF/DWG", file, ext, window, cx, move |path, cx| {
-            view.update(cx, |this, cx| match std::fs::write(&path, &bytes) {
-                Ok(()) => {
-                    if s.options == 1 {
-                        store_written(&this.doc, this.tab, &path, cx);
-                    }
+            view.update(cx, |this, cx| {
+                let done = std::fs::write(&path, &bytes);
+                if s.options == 1 && done.is_ok() {
+                    store_written(&this.doc, this.tab, &path, cx);
                 }
-                Err(e) => this.flash_info(format!("Export failed: {e}"), cx),
+                say_written(&this.doc, &path, done, cx);
             });
         });
     }
