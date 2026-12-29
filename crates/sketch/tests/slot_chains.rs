@@ -649,3 +649,32 @@ fn saved_slots_left_askew_beside_each_other_keep_their_paths() {
 fn centre_of(sk: &Sketch, arc: EntityId) -> DVec2 {
     sk.point(sk.entity(arc).unwrap().center().unwrap()).unwrap()
 }
+
+/// SLOT-WIDTH-FAR-ABOVE-SAVED: a distance from one cap to the slot's far end moves the path with the width, and a much
+/// larger one typed in one go didn't solve (0.8 to 18 mm and more).
+#[test]
+fn a_much_larger_width_is_taken_in_one_go() {
+    for w in [12.0, 18.0, 20.0, 30.0, 40.0] {
+        let (mut sk, ids) = draw(&two_arcs(true, true), true);
+        let upper = ids[0];
+        let of = |sk: &Sketch, id: EntityId| (sk.endpoints(id).unwrap(), sk.entity(id).unwrap().center().unwrap());
+        let ((joint, near), centre) = of(&sk, upper);
+        sk.add_constraint(ConstraintKind::Fix { entity: centre }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: centre, b: Some(near) }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: centre, b: Some(joint) }).unwrap();
+        sk.add_constraint(ConstraintKind::Radius { curve: upper, value: 30.0 * MM }).unwrap();
+        let (curves, caps) = sk.slot_chains(&ids, 0.8 * MM).unwrap();
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 0.8 * MM }).unwrap();
+        // The near cap's outer end, and the inner side's far end.
+        let far = at(v(-2.5, 0.0), 32.1, 153.0) * MM;
+        let point_at = |sk: &Sketch, p: DVec2| curves.iter().flat_map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap())).find(|q| sk.point(*q).unwrap().distance(p) < 1e-6).unwrap();
+        let (a, b) = (point_at(&sk, far), point_at(&sk, v(-30.4, 0.0) * MM));
+        sk.add_constraint(ConstraintKind::HorizontalDistance { a, b, value: (far.x + 30.4 * MM).abs() }).unwrap();
+        assert!(sk.solve().is_solved());
+        check(&sk, &ids, &curves, 0.8 * MM, 0.0, "as made");
+        sk.set_dimension_value(width, w * MM).unwrap();
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{w}");
+        check(&sk, &ids, &curves, w * MM, 0.0, &format!("{w}"));
+        assert!((points(&sk, &[upper])[2] - v(0.0, 0.0)).length() < 1e-9, "{w}");
+    }
+}

@@ -86,8 +86,51 @@ impl Sketch {
             };
             opts.light.extend(light);
             opts.still.extend(still);
+            opts.widths.push(*id);
         }
         (!opts.light.is_empty()).then_some(opts)
+    }
+
+    /// A slot width far from the one in `before` that doesn't solve in one go is taken in steps, each from the one before it
+    /// (0.8 to 40 mm round R 30 and 32.5 with a distance from one cap to the path's far end). None where a step of 1/32 of
+    /// the way doesn't solve either.
+    pub(crate) fn walk_to_widths(&mut self, before: &Sketch, opts: &SolveOptions) -> Option<SolveReport> {
+        let drawn = |id: ConstraintId| {
+            let radius = |curve: EntityId| match before.curve(curve)? {
+                Curve2::Arc { radius, .. } => Some(radius),
+                _ => None,
+            };
+            match before.constraint(id)?.kind {
+                ConstraintKind::Diameter { curve, value } => Some((id, radius(curve)? * 2.0, value)),
+                ConstraintKind::Radius { curve, value } => Some((id, radius(curve)?, value)),
+                _ => None,
+            }
+        };
+        let ways: Vec<(ConstraintId, f64, f64)> = opts.widths.iter().filter_map(|id| drawn(*id)).filter(|(_, from, to)| (from - to).abs() > JOINT).collect();
+        if ways.is_empty() {
+            return None;
+        }
+        let (mut at, mut done, mut step) = (before.clone(), 0.0, 0.5);
+        loop {
+            let to = f64::min(done + step, 1.0);
+            let mut next = at.clone();
+            for (id, a, b) in &ways {
+                next.set_dimension_value(*id, if to < 1.0 { a + (b - a) * to } else { *b }).ok()?;
+            }
+            let report = next.solve_sketch(&SolveOptions { widths: Vec::new(), analyze: opts.analyze && to == 1.0, ..opts.clone() });
+            if !report.is_solved() {
+                step /= 2.0;
+                if step < 1.0 / 32.0 {
+                    return None;
+                }
+                continue;
+            }
+            if to == 1.0 {
+                *self = next;
+                return Some(report);
+            }
+            (at, done) = (next, to);
+        }
     }
 
     /// The drag of a slotted path; none where the slot's own geometry is dragged, or something else holds it.

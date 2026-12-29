@@ -153,11 +153,13 @@ pub struct SolveOptions {
     pub unheld: Vec<ConstraintId>,
     /// The solution nearest the start (in the weighted metric), not the first the steps reach: a drag's held points.
     pub least_change: bool,
+    /// Widths of slots round paths with an arc: new values that don't solve in one go are walked to.
+    pub widths: Vec<ConstraintId>,
 }
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), least_change: false }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), least_change: false, widths: Vec::new() }
     }
 }
 
@@ -1878,7 +1880,7 @@ impl Sketch {
         let Some(Geometry::Arc { start, end, .. }) = self.entity(curve).map(|e| &e.geometry) else { return opts };
         let (start, end) = (*start, *end);
         if let Some((light, still)) = self.path_slot_options(curve) {
-            (opts.light, opts.still) = (light, still);
+            (opts.light, opts.still, opts.widths) = (light, still, vec![cid]);
             return opts;
         }
         let tangent_lines: Vec<EntityId> = self
@@ -2301,7 +2303,7 @@ impl Sketch {
         Ok(rep)
     }
 
-    fn solve_sketch(&mut self, opts: &SolveOptions) -> SolveReport {
+    pub(crate) fn solve_sketch(&mut self, opts: &SolveOptions) -> SolveReport {
         let snapshot = self.clone();
         if opts.constructive {
             self.solve_about_pattern_centres(opts);
@@ -2346,6 +2348,7 @@ impl Sketch {
         // vertex, move over; ours diverged: the Minimum distance between two sides broke once the solve sheared them).
         let rep = if rep.is_solved() { rep } else { self.carried_onto_anchors(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
+        let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let mut rep = rep;
         if let Some((_, a)) = analysis
             && rep.dof.is_none()
