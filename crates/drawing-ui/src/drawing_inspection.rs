@@ -420,7 +420,9 @@ impl DrawingEditor {
             }
             m
         });
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        // In the new look a field takes the room its row leaves it.
+        let wide = |field: AnyElement| if noshape_ui::floating() { div().flex_1().min_w_0().child(field).into_any_element() } else { field };
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(30.))).px(noshape_ui::inset(6.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(wide(body)).into_any_element();
         let mut body = v_flex().p(noshape_ui::spaced(3.)).gap(noshape_ui::card_gap(0.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;

@@ -737,6 +737,11 @@ pub fn pane_name_in<E: Styled>(title: E, left: f32) -> E {
     if floating() { pane_name(title).pl(px(t().space.md - left)) } else { title }
 }
 
+/// [`pane_name`] of a pane whose rows start with a box at its side: further in than the box, as the rows' own names.
+pub fn tree_pane_name<E: Styled>(title: E) -> E {
+    if floating() { pane_name(title).pl(px(t().space.md + t().form.text_inset)) } else { title }
+}
+
 /// The name on a tool's help card, which has a band of its own in Classic.
 pub fn help_name<E: Styled>(name: E) -> E {
     if !floating() {

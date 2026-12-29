@@ -2271,7 +2271,7 @@ impl SelectItemPanel {
         );
         if category.is_none() && query.is_none() {
             // The filters: 32 px rows, 20 px icons.
-            let mut list = v_flex().pt(noshape_ui::spaced(10.)).pl(noshape_ui::spaced(10.));
+            let mut list = v_flex().pt(noshape_ui::spaced(10.)).pl(noshape_ui::inset(10.));
             for (i, (label, icon)) in self.filters().iter().enumerate() {
                 list = list.child(
                     h_flex()

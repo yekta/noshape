@@ -1826,7 +1826,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                     v_flex()
                         .py(noshape_ui::spaced(10.))
                         .gap(noshape_ui::between(11.))
-                        .child(noshape_ui::modal_word(noshape_ui::line_below(div().px(noshape_ui::spaced(16.)).pb(noshape_ui::spaced(8.)), noshape_ui::role::border_field()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child(instance.clone()))
+                        .child(noshape_ui::modal_word(noshape_ui::line_below(div().px(noshape_ui::spaced(16.)).pl(noshape_ui::spaced(16.) + noshape_ui::text_inset()).pb(noshape_ui::spaced(8.)), noshape_ui::role::border_field()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child(instance.clone()))
                         .child(
                             v_flex()
                                 .px(noshape_ui::spaced(16.))

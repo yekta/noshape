@@ -8707,6 +8707,7 @@ fn every_box_of_a_configuration_in_insert_stands_on_the_scale(cx: &mut TestAppCo
             call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": kind, "name": name }));
         }
         call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "name": "d", "value": "10 mm", "range": ["1 mm", "100 mm"] }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "variable_kind": "TEXT", "name": "label", "value": "A1" }));
     });
     let (window, view) = open_assembly_with_front(cx, &path);
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
