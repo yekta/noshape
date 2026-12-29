@@ -2654,9 +2654,9 @@ impl<M: InputModeKind> Element for TextElement<M> {
             "a text field has no room for its text: placeholder {placeholder:?}, text {:?}, in {bounds:?}",
             text.to_string()
         );
-        // They also measure where the text begins in its box.
+        // They also measure where the text begins in its box, unless a list has scrolled the field out of sight.
         #[cfg(feature = "text-room")]
-        if !multi_line && bounds.size.width >= px(4.) {
+        if !multi_line && bounds.size.width >= px(4.) && window.content_mask().bounds.contains(&bounds.center()) {
             window.note_area(format!("typed-{}", self.state.entity_id()), bounds);
         }
 
