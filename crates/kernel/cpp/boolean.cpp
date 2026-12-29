@@ -139,6 +139,7 @@
 #include <BRepClass_FaceClassifier.hxx>
 #include <BRepTools_ReShape.hxx>
 #include <Geom_Circle.hxx>
+#include <Geom_Conic.hxx>
 #include <Geom_SurfaceOfLinearExtrusion.hxx>
 #include <gp_Ax2d.hxx>
 #include <gp_Trsf2d.hxx>
@@ -13183,6 +13184,13 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
 }
 } // namespace
 
+namespace
+{
+static bool may_meet(const occ::handle<Geom_Curve>& a, double f1, double l1, const occ::handle<Geom_Curve>& c, double f2, double l2, double tol);
+static bool other_conic(occ::handle<Geom_Curve> c);
+static std::vector<double> meetings(const occ::handle<Geom_Curve>& a, double f1, double l1, const occ::handle<Geom_Curve>& c, double f2, double l2, double tol);
+} // namespace
+
 // `shape`'s faces split along `edges`, each lying on its faces within `tol` (cut where it crosses their edges, each piece's
 // curve on its face projected) and ending on their boundaries: in 2D, no curve checked against another face (a blend's
 // touch curves on its walls: c2-impeller-loft's Fillet 1, its general split ~270 ms of 9 edge-face intersections).
@@ -13226,10 +13234,19 @@ OpOut op_split_on(const OcShape& shape, const OcShapeList& edges, double tol)
       const occ::handle<Geom_Curve> ec = BRep_Tool::Curve(pe, ef, el);
       if (ec.IsNull())
         continue;
+      const double thr = std::max({tol, etol, BRep_Tool::Tolerance(pe)});
+      if (!may_meet(c3, f, l, ec, ef, el, thr))
+        continue;
+      if (other_conic(c3) || other_conic(ec))
+      {
+        for (const double t : meetings(c3, f, l, ec, ef, el, thr))
+          if (c3->Value(t).Distance(pf) > thr && c3->Value(t).Distance(pl) > thr)
+            ts.push_back(t);
+        continue;
+      }
       GeomAPI_ExtremaCurveCurve x(c3, ec, f, l, ef, el);
       if (x.NbExtrema() == 0 || x.Extrema().IsParallel())
         continue;
-      const double thr = std::max({tol, etol, BRep_Tool::Tolerance(pe)});
       for (int k = 1; k <= x.NbExtrema(); ++k)
       {
         if (x.Distance(k) > thr)
@@ -13554,6 +13571,107 @@ static double polyline_distance(const std::vector<gp_Pnt>& p, const std::vector<
   return best;
 }
 
+// Whether two curves come within `tol` of each other as far as their chords tell: to ask before OCCT's global extremum,
+// which never ends on some pairs far apart (c2-config-parts-screws' Split 3; a circle and a hyperbola 4 mm apart). Always
+// true of lines and circles, whose extremum is analytic.
+static bool may_meet(const occ::handle<Geom_Curve>& a, double f1, double l1, const occ::handle<Geom_Curve>& c, double f2, double l2, double tol)
+{
+  if (elementary(a) && elementary(c))
+    return true;
+  Bnd_Box ba, bc;
+  BndLib_Add3dCurve::Add(GeomAdaptor_Curve(a, f1, l1), tol, ba);
+  BndLib_Add3dCurve::Add(GeomAdaptor_Curve(c, f2, l2), tol, bc);
+  if (ba.IsOut(bc))
+    return false;
+  const double defl = std::max(tol, 1e-3 * std::sqrt(std::max(ba.SquareExtent(), bc.SquareExtent())));
+  return polyline_distance(chord_points(a, f1, l1, defl), chord_points(c, f2, l2, defl)) <= tol + 4 * defl;
+}
+
+// An ellipse, hyperbola or parabola (under any trims).
+static bool other_conic(occ::handle<Geom_Curve> c)
+{
+  while (const auto t = occ::down_cast<Geom_TrimmedCurve>(c))
+    c = t->BasisCurve();
+  return !occ::down_cast<Geom_Conic>(c).IsNull() && occ::down_cast<Geom_Circle>(c).IsNull();
+}
+
+// Where `a` comes within `tol` of `c`, as `a`'s parameters in order: from the nearest pairs of evenly spaced points of the
+// two, each walked in to the least distance. None where they run along each other. For a pair with an ellipse, hyperbola
+// or parabola: OCCT's global extremum never ended on a circle and a hyperbola of a few millimetres.
+static std::vector<double> meetings(const occ::handle<Geom_Curve>& a, double f1, double l1, const occ::handle<Geom_Curve>& c, double f2, double l2, double tol)
+{
+  constexpr int       N = 128;
+  std::vector<gp_Pnt> p, q;
+  double              step = 0;
+  for (int i = 0; i <= N; ++i)
+  {
+    p.push_back(a->Value(f1 + (l1 - f1) * i / N));
+    q.push_back(c->Value(f2 + (l2 - f2) * i / N));
+    if (i > 0)
+      step = std::max({step, p[i].Distance(p[i - 1]), q[i].Distance(q[i - 1])});
+  }
+  // The least distance reached from (t, u), t held if asked for, and where on `a`.
+  const auto walk = [&](double t, double u, bool held) {
+    for (int k = 0; k < 40; ++k)
+    {
+      gp_Pnt x, y;
+      gp_Vec dx, dy;
+      a->D1(t, x, dx);
+      c->D1(u, y, dy);
+      const gp_Vec r(y, x);
+      const double aa = dx.SquareMagnitude(), cc = dy.SquareMagnitude(), ac = dx.Dot(dy), ra = r.Dot(dx), rc = r.Dot(dy);
+      const double det = aa * cc - ac * ac;
+      double       dt = 0, du = rc / cc;
+      if (!held && det > 1e-9 * aa * cc)
+        dt = (ac * rc - cc * ra) / det, du = (aa * rc - ac * ra) / det;
+      else if (!held)
+        dt = -ra / aa / 2, du /= 2;
+      const double t1 = std::clamp(t + dt, f1, l1), u1 = std::clamp(u + du, f2, l2);
+      const bool   still = std::abs(t1 - t) * std::sqrt(aa) + std::abs(u1 - u) * std::sqrt(cc) < 1e-12;
+      t = t1, u = u1;
+      if (still)
+        break;
+    }
+    return std::pair(t, a->Value(t).Distance(c->Value(u)));
+  };
+  std::vector<double> ts;
+  for (int i = 0; i <= N; ++i)
+    for (int j = 0; j <= N; ++j)
+    {
+      const double d = p[i].Distance(q[j]);
+      if (d > 2 * step + tol)
+        continue;
+      bool least = true;
+      for (int k = std::max(i - 1, 0); k <= std::min(i + 1, N) && least; ++k)
+        for (int m = std::max(j - 1, 0); m <= std::min(j + 1, N) && least; ++m)
+          least = p[k].Distance(q[m]) >= d;
+      if (!least)
+        continue;
+      const auto [t, apart] = walk(f1 + (l1 - f1) * i / N, f2 + (l2 - f2) * j / N, false);
+      if (apart <= tol)
+        ts.push_back(t);
+    }
+  std::sort(ts.begin(), ts.end());
+  std::vector<double> kept;
+  for (const double t : ts)
+  {
+    if (!kept.empty() && a->Value(t).Distance(a->Value(kept.back())) <= tol)
+      continue;
+    if (!kept.empty())
+    {
+      const double mid = (kept.back() + t) / 2;
+      int          closest = 0;
+      for (int j = 1; j <= N; ++j)
+        if (a->Value(mid).Distance(q[j]) < a->Value(mid).Distance(q[closest]))
+          closest = j;
+      if (walk(mid, f2 + (l2 - f2) * closest / N, true).second <= tol)
+        return {};
+    }
+    kept.push_back(t);
+  }
+  return kept;
+}
+
 // One shape's faces split by edges lying on them (each on one face; c2-hunting-knife's Split 4: four rings round its
 // handle, each closed on its face's seam): each edge cut where it meets its face's boundary, the boundary edges cut
 // there, and each face touched made again from its edges by OCCT's BuilderFace, as OCCT's splitter does after finding
@@ -13684,6 +13802,8 @@ bool split_by_edges_on_faces(const TopoDS_Shape& shape, const std::vector<TopoDS
         const double defl = std::max(tol, 1e-3 * std::sqrt(std::max(tool_boxes[i].SquareExtent(), tool_boxes[k].SquareExtent())));
         if (polyline_distance(chord_points(a, f1, l1, defl), chord_points(c, f2, l2, defl)) > tol + 4 * defl)
           continue;
+        if (other_conic(a) || other_conic(c))
+          return no(__LINE__);
       }
       GeomAPI_ExtremaCurveCurve ex(a, c, f1, l1, f2, l2);
       if (ex.Extrema().IsParallel())
@@ -13754,6 +13874,10 @@ bool split_by_edges_on_faces(const TopoDS_Shape& shape, const std::vector<TopoDS
         ends_met[end] = true;
       }
       // Across it.
+      if (!may_meet(c3, f, l, cb, b0, b1, tol))
+        continue;
+      if (other_conic(c3) || other_conic(cb))
+        return no(__LINE__);
       GeomAPI_ExtremaCurveCurve ex(c3, cb, f, l, b0, b1);
       if (ex.Extrema().IsParallel())
         return no(__LINE__);

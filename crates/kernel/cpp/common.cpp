@@ -4229,6 +4229,28 @@ OwnCopy::OwnCopy(const OcShape& s) : in(s)
   copy = std::move(c);
 }
 
+// The curves `from`'s edges have on faces outside it, given to their copies in `to` too: BRepBuilderAPI_Copy drops them,
+// and OCCT finds a loft's curved end face by its section's curves on it (BRepLib_FindSurface).
+static void keep_curves_on_other_faces(const TopoDS_Shape& from, const std::function<TopoDS_Shape(const TopoDS_Shape&)>& copy_of)
+{
+  ShapeIMap edges;
+  TopExp::MapShapes(from, TopAbs_EDGE, edges);
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const occ::handle<BRep_TEdge> a = occ::down_cast<BRep_TEdge>(edges(i).TShape()), b = occ::down_cast<BRep_TEdge>(copy_of(edges(i)).TShape());
+    if (a.IsNull() || b.IsNull() || a == b)
+      continue;
+    for (const occ::handle<BRep_CurveRepresentation>& r : a->Curves())
+    {
+      if (!r->IsCurveOnSurface())
+        continue;
+      const auto same = [&](const occ::handle<BRep_CurveRepresentation>& o) { return o->IsCurveOnSurface(r->Surface(), r->Location()); };
+      if (std::none_of(b->Curves().begin(), b->Curves().end(), same))
+        b->ChangeCurves().Append(r->Copy());
+    }
+  }
+}
+
 OwnCopies::OwnCopies(std::initializer_list<const OcShapeList*> lists)
 {
   TopoDS_Compound all;
@@ -4237,10 +4259,17 @@ OwnCopies::OwnCopies(std::initializer_list<const OcShapeList*> lists)
   for (const OcShapeList* l : lists)
     for (const TopoDS_Shape& x : l->items)
       if (!x.IsNull())
+      {
+        const bool free = x.Free(); // (Add marks what it is given as part of something)
         b.Add(all, x);
+        x.TShape()->Free(free);
+      }
   BRepBuilderAPI_Copy cp(all, false, false);
   if (cp.IsDone())
+  {
+    keep_curves_on_other_faces(all, [&](const TopoDS_Shape& x) { return cp.ModifiedShape(x); });
     carry_kept_marks(all, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  }
   TopoDS_Iterator at(cp.IsDone() ? cp.Shape() : TopoDS_Shape(all));
   for (const OcShapeList* l : lists)
   {
