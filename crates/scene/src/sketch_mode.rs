@@ -15631,6 +15631,14 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
             _ => false,
         };
         let held = |of: EntityId| sk.constraints().any(|k| !own(&k.kind) && !on_fixed(&k.kind) && k.kind.entities().contains(&of));
+        let on_line_only = |of: EntityId| {
+            let mut ties = sk.constraints().filter(|k| !own(&k.kind) && k.kind.entities().contains(&of));
+            let onto = |k: &ConstraintKind| match *k {
+                ConstraintKind::Coincident { a, b } => sk.kind(if a == of { b } else { a }) == Some(EntityKind::Line),
+                _ => false,
+            };
+            ties.next().is_some_and(|k| onto(&k.kind)) && ties.next().is_none()
+        };
         let shared = sk.entities().any(|x| x.id != l && x.point_refs().iter().any(|p| *p == s || *p == e));
         let d = b - a;
         if shared || held(l) || d.length() < 1e-12 {
@@ -15645,6 +15653,13 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
             (true, true) => continue,
         };
         let along = if want.dot(d) >= 0.0 { want } else { -want };
+        // (An end held on a line alone stays, and the other goes where a turn about the middle takes it, as from the
+        // Origin: live2 hm1228-sk-horizmove-a4, -a6.)
+        if let Some((kept, moves)) = [(s, a, e), (e, b, s)].into_iter().find(|x| on_line_only(x.0) && !held(x.2)).map(|x| (x.1, x.2)) {
+            let reach = (along.dot(d).abs() + d.length()) * 0.5;
+            let _ = sk.set_point(moves, kept + if moves == e { along } else { -along } * reach);
+            continue;
+        }
         let _ = sk.set_point(s, pivot - along * a.distance(pivot));
         let _ = sk.set_point(e, pivot + along * b.distance(pivot));
     }
@@ -29814,6 +29829,32 @@ mod tests {
         assert!(solve_after_constraint(&mut sk, ConstraintTool::Horizontal, &[l]));
         let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
         assert!(a.length() < 1e-9 && (b - mm(30.83, 0.0)).length() < 0.01e-3, "{a:?} {b:?}");
+    }
+
+    /// Live2 hm1228-sk-horizmove-a4, -a6: Horizontal on a line whose start lies on another line's level: the start stays, the
+    /// end lands halfway between its old x and the line's full length. The same with its two ends the other way round.
+    #[test]
+    fn horizontal_on_a_line_that_starts_on_a_line_keeps_the_start_and_takes_half_the_length() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (far, want) in [((55.0730, 4.2682), 55.3732), ((55.0730, 6.1957), 55.6926)] {
+            for start_first in [true, false] {
+                let mut sk = Sketch::new();
+                let o = origin_point(&mut sk);
+                let base = sk.add_line(mm(0.0, 0.0), mm(30.0148, 0.0));
+                let (bs, _) = sk.endpoints(base).unwrap();
+                sk.add_constraint(ConstraintKind::Coincident { a: o, b: bs }).unwrap();
+                sk.add_constraint(ConstraintKind::Horizontal { a: base, b: None }).unwrap();
+                let (start, far) = (mm(40.2033, 0.0), mm(far.0, far.1));
+                let l = if start_first { sk.add_line(start, far) } else { sk.add_line(far, start) };
+                let (s, e) = sk.endpoints(l).unwrap();
+                let (s, e) = if start_first { (s, e) } else { (e, s) };
+                sk.add_constraint(ConstraintKind::Coincident { a: s, b: base }).unwrap();
+                assert!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &[l]).is_ok_and(|n| n == 1));
+                assert!(solve_after_constraint(&mut sk, ConstraintTool::Horizontal, &[l]));
+                let (s, e) = (sk.point(s).unwrap(), sk.point(e).unwrap());
+                assert!((s - start).length() < 0.01e-3 && (e - mm(want, 0.0)).length() < 0.01e-3, "{start_first}: {s:?} {e:?}");
+            }
+        }
     }
 
     /// Live sketch-tool-conic: a conic from the Origin to a point level with it, then its shoulder: Coincident at the
