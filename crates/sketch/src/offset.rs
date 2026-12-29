@@ -20,7 +20,7 @@ use std::f64::consts::TAU;
 /// Two ends closer than this (m) are one joint.
 pub(crate) const JOINT: f64 = 5e-7;
 /// The fit of a curve's offset keeps this near it (m), as live's (om190-offset-spline).
-const FIT: f64 = 7.45e-8;
+pub(crate) const FIT: f64 = 7.45e-8;
 
 /// [`FIT`], finer for an offset by next to nothing.
 fn fit_tol(d: f64) -> f64 {
@@ -936,7 +936,8 @@ impl Sketch {
             return Err(SketchError::OperationFailed("Nothing of the curve is left at this distance.".into()));
         }
         let split_loop = chain.len() == 1 && !chain[0].curve.is_periodic() && runs[0].closed;
-        if chain.len() == 1 && whole(&runs, 1) && !split_loop && beside_bends(&chain[0].curve).is_empty() {
+        let own_fit = matches!(chain[0].curve, Curve2::Ellipse { .. });
+        if chain.len() == 1 && whole(&runs, 1) && !split_loop && !own_fit && beside_bends(&chain[0].curve).is_empty() {
             return Ok(false);
         }
         let mut copies: Vec<(EntityId, EntityId)> = Vec::new();
@@ -1527,8 +1528,8 @@ impl Sketch {
         ends.iter().enumerate().all(|(k, p)| ends.iter().enumerate().any(|(j, q)| j != k && p.distance(*q) < JOINT) || (!source.is_closed() && caps.iter().any(|c| c.distance(*p) < JOINT)))
     }
 
-    /// A spline's copy held by `distance` leaves it by more than 0.01 mm somewhere (a conic's or an ellipse's is looser:
-    /// SKETCH-OFFSET-CONIC-FIT).
+    /// A spline's copy held by `distance` leaves it by more than 0.01 mm somewhere (an older conic's or
+    /// ellipse's copy may).
     pub(crate) fn copies_stray(&self, distance: ConstraintId) -> bool {
         let Some(c) = self.constraint(distance) else { return false };
         // (One the user cut is solved with its source, as near as that comes.)

@@ -591,7 +591,7 @@ impl Sketch {
             }
             _ => None,
         })?;
-        if !matches!(self.kind_of(source)?, EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse) || !matches!(self.kind_of(copy)?, EntityKind::BSpline | EntityKind::FitSpline) {
+        if !matches!(self.kind_of(source)?, EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse | EntityKind::EllipticalArc) || !matches!(self.kind_of(copy)?, EntityKind::BSpline | EntityKind::FitSpline) {
             return None;
         }
         Some((source, copy, self.side_of(source, copy)?))

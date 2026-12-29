@@ -2303,7 +2303,7 @@ impl SlotSide {
 /// Offset of a conic approximated by a conic: the ends move along their
 /// normals, the control point is where the offset end tangents meet and rho
 /// puts the shoulder on the true offset. Exact for circular conics; `None`
-/// when the approximation deviates from the true offset (the caller then
+/// when it leaves the true offset by more than a fit may (the caller then
 /// fits a spline). Returns (start, control, end, rho) in traversal order.
 fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f64)> {
     let (a, b) = c.domain();
@@ -2328,8 +2328,7 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
         return None;
     }
     let approx = Curve2::Nurbs(Nurbs::conic(s, ctrl, e, rho));
-    let tol = ((c.size() + d.abs()) * 2e-4).max(1e-9);
-    let ok = (1..32).all(|i| approx.distance(off(a + (b - a) * i as f64 / 32.0).0) <= tol);
+    let ok = (1..32).all(|i| approx.distance(off(a + (b - a) * i as f64 / 32.0).0) <= crate::offset::FIT);
     if !ok {
         return None;
     }
@@ -2340,8 +2339,7 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
 /// clamped cubic over the source's parameter through the true offset at its Greville points, its spans halved till it
 /// keeps within 7.45e-8 m of the offset ([`crate::offset::MAX_SPANS`] at most). Returned in traversal order.
 fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs> {
-    const TOL: f64 = 7.45e-8;
-    if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. } | Geometry::Conic { .. }) || c.is_periodic() {
+    if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. } | Geometry::Conic { .. } | Geometry::EllipticalArc { .. }) || c.is_periodic() {
         return None;
     }
     let (a, b) = c.domain();
@@ -2356,7 +2354,7 @@ fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs>
             .windows(2)
             .map(|w| (1..32).any(|i| {
                 let u = w[0] + (w[1] - w[0]) * f64::from(i) / 32.0;
-                fit.point(u).distance(off(u)) > TOL
+                fit.point(u).distance(off(u)) > crate::offset::FIT
             }))
             .collect();
         if !strays.contains(&true) || breaks.len() > crate::offset::MAX_SPANS {

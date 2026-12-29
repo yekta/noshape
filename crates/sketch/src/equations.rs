@@ -1961,7 +1961,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
     /// it, the end directions being the caps' tangency; a closed copy's last parameter is its first.
     fn offset_eqs(&mut self, (rad, kind, r): (&[u32], OffsetRad, f64), curve: EntityId, master: EntityId, side: f64, by_param: bool, caps: bool) -> R {
         let arg = |b: &Self, id: EntityId| -> Result<(SplineArg, SmallVec<[u32; 8]>), String> {
-            if matches!(b.kind(id)?, EntityKind::Ellipse) {
+            if b.kind(id)?.is_elliptical() {
                 return Ok((SplineArg::Ellipse, SmallVec::from_slice(&b.ell(id)?)));
             }
             let pts = b.spline_points(id)?;
@@ -2006,7 +2006,11 @@ impl<'a, L: Lookup> Builder<'a, L> {
         // The Offset tool's copy: each of its points held off the master where it stands now, at its foot there (the
         // copy on the offset is solved as it is, the source unmoved; live om190-offset-spline / -ellipse).
         let (t0, t1) = mc.domain();
-        let foot = |q: glam::DVec2| (mc.closest(q).0 - t0) / (t1 - t0);
+        // (A part of an ellipse by its angle on the whole one.)
+        let foot = |q: glam::DVec2| match (&ma, mc.closest(q).0) {
+            (SplineArg::Ellipse, t) => t.rem_euclid(std::f64::consts::TAU) / std::f64::consts::TAU,
+            (_, t) => (t - t0) / (t1 - t0),
+        };
         // A fit copy (an ellipse's offset) holds its points: numeric gradients through the spline's fit would cost
         // its points cubed (95 points: 75 s a solve).
         if let SplineArg::Fit { .. } = ca {
@@ -2115,7 +2119,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 Ok(())
             }
             // Another piece of the same curve's offset, cut at a tight bend: as far from it as the first (their DISTANCE).
-            (EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse, EntityKind::BSpline) if source == master_source => {
+            (EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse | EntityKind::EllipticalArc, EntityKind::BSpline) if source == master_source => {
                 let (Some(v), Some(on)) = (self.sk.offset_distance(master_source, master_copy), self.sk.side_of(source, copy)) else { return Ok(()) };
                 if self.sk.copy_follows(source, master_copy) {
                     return self.held_copy(source, master_copy, copy);
