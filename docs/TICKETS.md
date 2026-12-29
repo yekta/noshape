@@ -721,7 +721,10 @@ Side: not looked at yet unless the row says so. The step and both values are the
   70 letters or more stand nowhere in our source ("Buy now to continue working with your team…", "Your Student subscription has ended…"),
   among them the old explanations we have reworded. Nobody sees them, but they ship. Take: `scripts/gen-i18n-tables.py` leaves out a row
   whose English text no source file has (texts put together at run time are matched by their fixed parts; when in doubt the row stays), and
-  a test that every long key is in use. Rough count: /root/design-scratch/one/deadrows.py.
+  a test that every long key is in use. Checked 12-29: 707 of the 912 texts of 60 letters or more, and 120 shorter ones that name Onshape.
+  Two things first: the script no longer runs (`tool_descriptions` meets a list) and the tables were changed by hand since, so prune them
+  in place; and a text that somebody adds later in live's words loses its ready translation, so the i18n test must then name it. Finder:
+  /root/design-scratch/one/prune.py (90 s).
 
 ## design 12-28: buttons that do nothing when clicked
 
