@@ -3569,7 +3569,7 @@ constexpr uint64_t SLAB_WORK = 4500000;
 constexpr uint64_t OFFSET_WORK      = 400000;   // OCCT's offset: 0.14 M
 constexpr uint64_t OFFSET_EXACT     = 15000;    // its exact searches where an edge meets a face: 1,410 (up to 0.3 ms each)
 constexpr uint64_t POCKET_WORK      = 1500000;  // the pocket cut a slab at a time: 0.1 M
-constexpr uint64_t POCKET_GROWN     = 3000000;  // the pocket grown from the openings: none of them builds so
+constexpr uint64_t POCKET_GROWN     = 250000;   // the pocket grown from the openings: none of them builds so
 constexpr uint64_t OUTER_SLABS_WORK = 14000000; // the slabs outward, their fuse and all after it: 9.1 M
 constexpr uint64_t SLABS_AFTER_OFFSET = 2000000; // the same once the offset ran out of its steps: none of them builds so
 
@@ -16484,7 +16484,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       lap("pocket fuse");
       if (dbg)
+      {
+        say_work("pocket grown", work);
         std::fprintf(stderr, "slabs: pocket union %.6g, %d solids, valid %d\n", volume_of(u), solid_count(u), (int)BRepCheck_Analyzer(u).IsValid());
+      }
       ShapeList a1, a2;
       a1.Append(solid);
       a2.Append(u);

@@ -7224,8 +7224,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       std::fprintf(stderr, " %.4f", volume_of(c) * 1e9);
     std::fprintf(stderr, " mm3), %d with both\n", mixed);
   }
-  if (torn && tried.early) // (after the slabs these same sheets may build it: a holed cone's ring)
-    return tried.waits = true, why = "a hollow no sheet parts from its wall", false;
+  // (After the slabs these same sheets may build it, a holed cone's ring; with no hollow at all only fewer of them may.)
+  if (torn && tried.early)
+    return tried.waits = !cavity.empty(), why = "a hollow no sheet parts from its wall", false;
   // (Before the slabs, all of them made: with fewer the same cells join, none of them a hollow either.)
   if (cavity.empty() && tried.early && !less && mixed == 0 && crumbs == 0)
     tried.settled = true;
@@ -7694,7 +7695,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // (A sheet that can't be made may be one the cavity never comes to. All of them first: a sheet run on past its face can
   // bound the cavity where the face's own offset doesn't. Where nothing folds the ordinary ways, a tenth of a second
   // quicker, come first; after them the second try is made even with all the sheets there.)
-  const bool folding = which == SheetTry::Folding;
+  const bool folding = which == SheetTry::Folding, fewer = left.fewer;
   Tried      tried;
   tried.early  = which == SheetTry::Early;
   tried.making = left.making;
@@ -7736,7 +7737,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
     left = {tried.waits, tried.waits || !tried.settled, {}, tried.nothing};
     left.large = tried.costly;
-    if (tried.waits || tried.settled || tried.nothing || which == SheetTry::Early)
+    // (A large part's: fewer of them were tried first.)
+    if (tried.waits || tried.settled || tried.nothing || !fewer || which == SheetTry::Early)
       return false;
   }
   tried.dead = left.dead;
