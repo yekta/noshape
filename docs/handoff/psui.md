@@ -30,24 +30,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 08:40 UTC; older history: git log of this file)
+## NOW (12-29 12:52 UTC; older history: git log of this file)
 - **Landed 08:07: Redo** (083ed4393c, ARROW-REDO-AFTER-EARLY-UNDO; the ticket stays open until qa has played it). Still to do for it: measure the window
   on a slow custom feature with a release build (also whether the 7 s quit limit fits).
-- **Test queue on ymini (~/noshape-host/agents/psui-next4/rdm, one ticket at a time, logs in out/):** nx.sh (NX-DONE), nx6a.sh (NX6A-DONE), um3.sh
-  (UM3-DONE), nx6b2.sh (NX6B-DONE). bl, pl and um are done.
-- **Land order, each sha to the lead (one landing at a time):**
-  1. **psui-parlim 9194cbf635** (worktree psui-balllim: drag limits, Ball, Parallel). Mac: assembly 209 passed, assembly-ui drag tests 37 passed, clippy
-     clean. Waits for the 42 + 4 takes on spark (unit psui-prgo, rdm/prp.log, "PRP-DONE"): no step further from live than in v0.4.120 beyond 1 mm and 1 degree.
-  2. **psui-usemid 6f4b8a3f26** (USE-EDGE-MIDDLE-9PX-BELOW). The crate's 1,560 other tests passed; its own test's pointer was not in the view (test
-     corrected, rerun in um3). Then the replay of hm1220-edgepick-use{,13}-{iso,tilt} t1/t2 on spark.
-  3. **psui-nx5 7d53c2a779** (insgo, sksync, readfail, copydrag, newmatetip) after NX-DONE; then tell qa and live2 (six takes count again) and replay
-     cfg-mass4, cfginst, asm41-planar, slidersign-facing, parallel-limits2, ev1214-asm-drag-part2-held-over-empty; asm42-linear-pattern-drag,
-     mistake-asm-spline-mate-same-part s7, mistake-asm-fastened-same-instance.
-  4. **psui-nx6 aac50995d2** (quit, Windows helper, out-of-date drawing, Insert Redo, resting pointer, Ball Reorient) after nx6a and nx6b2. Then
-     restload2.py for qa (empty cache, with and without the fix in turns); replay hm1227-asm-ballquarter, hm1229-asm-ballreorientc, -ballfixfirst,
-     hm1227-asm-insert-esc1/-esc2, hm1228-asm-insert-redo. The Ball's fixed-first path stays (live2 08:05).
-- **ASM-LINKED-SUBASM-MENU-ROWS** waits for live2 (hm1228-asm-linkedsub-rows, steps 1 and 3).
-- **Replays owed for what is on main:** hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more, rp517-parts-pin, -copy-row-tip, -unsuppress. Pin slot: unit psui-ps4 (ps4/run.log, cmp.py).
+- **Test queue on ymini (~/noshape-host/agents/psui-next4/rdm, one ticket at a time, logs in out/):** bst.sh ("BST-DONE"), nx6f.sh ("NX6F-DONE": writes out/AGENT_API-nx6.md, then
+  drawing-ui, drawing, ops), um7.sh ("UM7-DONE": red on old behaviour, own tests, the crate, clippy), lu.sh, lu2.sh, lu3.sh (scene, drawing, the section scale line red and green).
+- **Landed today:** psui-nx5 213c0cf93c; psui-parlim c9f5f05c48 (drag limits, Ball, Parallel, Pin slot). ASM-PATTERN-COPY-DRAG-TURNS done (44 of 44).
+- **Land order, each sha and its release note to the lead:**
+  1. **psui-nx6 b6e52beff6** (rebased 13:10): section line stop, quit, Windows helper, out-of-date drawing, Insert Redo, resting pointer, Ball Reorient. NX6E green (638 tests); NX6F had one red, an older ops test that said Insert view leaves the older views (the op updates them, as the app); corrected, nx6g.sh ("NX6G-DONE") reruns ops; then land by /root/psui-scratch/rdm/land-nx6.sh
+     (AGENT_API unchanged). Then restload2.py for qa: empty cache, with and without the fix in turns, counts for both.
+  2. **psui-usemid da49bf026b** (USE-EDGE-MIDDLE-9PX-BELOW, rebased 12:22): the edge stays lit within the click's own reach (11.5 px) of its middle, as live shows in both iso takes. Open: the tilt takes at
+     -4, -2, -1 px (ours uses the top face) and +12 (nothing); the dump replay psui-tdgo (rdm/td.log, "TDR-DONE") shows why. Then the eight edgepick takes on a new app build.
+  3. **psui-ballsteady** (worktree psui-balllim, one wip commit on main ee21851e6c): the lead's steadiness tests, the older-file Pin slot question, and ASM-RETURNED-DRAG-UNDO (a part dragged (13:15: the away-and-back step needed `edit_step`; bst2.sh "BST2-DONE" reruns; the older e2e still holds the probe panic: read it from out/bst2-older.out, then real assertions.)
+     away and back is an Undo step, as live). bst.sh. e2e.rs holds a probe panic: replace it with assertions first. See the returned drag's test fail with `d.moved` taken out. All green: close
+     ASM-BALL-LIMIT-TURN (text in rdm/ball-1229.md), P3 for the upward drag (second take asked at live2). Ticket rows are written (tk7.py).
+  4. **psui-linkused e38964c73f** after lu.sh, lu2.sh, lu3.sh; it now holds DRW-SECTION-SCALE-LINE and DRW-VIEW-MENU-CHANGE-CONFIGURATION too and the Sheets panel's row for each configuration (cfgasm5; confirmed by live2 12:5x; its takes: rdm/a3.log, "A3-DONE").
+- **Joint replay (spark, rdm/allp.log, "ALLP-DONE"; psui-all c9976f33ac, a trial merge, never landed):** right: planar, linear-pattern-drag, ballquarter, ballfixfirst, slidersign-facing, insert-esc2, use13-iso,
+  dimframe-esc / -second. To play again with 600 s: cfg-mass4, asm-cfginst t1 + t2 (230 s was too short). ballreorientc clicks a pixel of live's dialog: play it with the button's name.
+ Three long limit takes played 12:45, no step went from right to wrong (pinslot-limits4 t2: 23-106 mm before, 1 mm now). Then with ~/bin/slot: psui-bbgo (rdm/bb.log "BB-DONE": Ball and the long takes without
+  the change), psui-tdgo, psui-a2 (rdm/a2.log "A2-DONE": 28 takes on psui-all2 = nx6 + usemid + linkused, never landed).
+- spark: psui-bom and psui-all share one target; touch the sources (`find crates -type f -exec touch -c {} +`) before building one after the other.
+- **ASM-LINKED-SUBASM-MENU-ROWS:** Where used… and a drawing view's Open linked document / View properties (live draw3) on psui-linkused 74faa523fc (not compiled yet; after LU-DONE and LU2-DONE copy AGENT_API.md, land); `Properties…` waits for live2's REST reading (12-30).
+- **Replays owed for what is on main:** hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more, rp517-parts-pin, -copy-row-tip, -unsuppress.
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
@@ -58,8 +62,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
   - Private copies: /root/tmp/psui/gog here, ~/tmp/psui/gog on vibe2 (v3.sh deletes that one). Nothing more runs on the lead's machine. Delete both when done.
-- **Coded, tested, parked, each waits for live2's second take:** psui-sectend 2497efe530 (hm1228-drw-sectend-half) on psui-heldlook (-drw-heldlook t2) on psui-chooserpics
-  (-drw-choosercfg3 repeat); psui-draglim 60087b9586 (ASM-DRAG-LIMITS: draglim-pin / -pinlim / -planar t2, -parallel, -ball) on psui-p3s (-asm-insert-redo repeat).
+- **Coded, tested, parked, each waits for live2's second take:** psui-heldlook (-drw-heldlook t2) on psui-chooserpics
+  (-drw-choosercfg3 repeat); psui-p3s (-asm-insert-redo repeat).
 - **On main today:** VIEW-UNDER-BAR (966a428c), entry (956de9be), asmlook, lk2, notecust, hatchorder, frameline, winplace (its ticket stays open until qa has seen the first update from 0.4.122).
 - **Rulings:** a new Gear moves with the first drag (live's dead first drag is its fault; note live2's typed "1" take in live_defects). INSERT-RESULTS-AS-LIST-DEAD
   and ASM-INSERT-CONFIG-NUMBER-FIXED are look's. Older files' Pin slots and X/Y-limited mates keep their old axes until type or connectors change.
@@ -68,7 +72,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Also open at live2:** hm1228-asm-linkedsub-rows, -draw, -used; DRW-OUT-OF-DATE-OTHER-TAB; drw-inversion2; paneledit4 t2, panelsketch / panelrect t2; appsel3 t2;
   fblend-side2; rp517-*; hm1229-drw-twops; whether Replace… clears a version picked before.
 - **Replays still owed:** hm1225-drw-breakdrag (s27, s34), hm1226-asm42-seed58, boxhist -n0 -n1 -pp1 -pp2, pointpick, tk3's, hm1221-userflow3 (s109 too), hm1227-cfg-mass4 s8;
-  7797533200 after cfgasm4 t2. SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
+  SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
 - **How to run:** tests on ymini (one ticket, at most 40 min, target psui-undo), pictures and takes on spark through ~/bin/slot, nothing new on vibe2.
   Worktrees psui-bom, psui-next3 (code), psui-handoff (docs).
 - **ACCEPT-BEFORE-EDITING-LOGIC (P2):** live2 asked at 22:21 (relay file). If live waits for the logic, `accept_edit`'s guard takes `std_edit_task` in as well.
+- **live2 10:5x, cfgasm5 t1 (CONFIRMED 13:08, built on psui-linkused e38964c73f; whether the other row's views are set too: three-value take from 12-30), the Sheets panel's configuration rows:** Change configuration… opens at that row's own value; when two rows end at one
+  configuration they become one at once, the changed row's views last beneath it; one Undo brings both back, the undone group's row first. NOT proven: whether a row's change sets
+  the other row's views too (a take with three values comes); don't build on either.
+- **live2 10:38, first view of another document's part:** firstother t1 1:5 where first_part_view_scale gives 1:4; change nothing until the table of firstscale / firsttall.
+- **live2 10:51 / 11:0x, linkedsub-rows, -rows2 t1 (one take each), ASM-LINKED-SUBASM-MENU-ROWS:** `Properties…` of a linked assembly is editable (grey: Name, Category, Not revision managed,
+  Mass and Override); Apply, Save, Close; Save makes no Undo entry. The text isn't kept on the instance or in the assembly (a second copy of the assembly shows it); linked version or this
+  document: REST read, 12-30 at the earliest. No code before that. `Create Drawing of Assembly 1…` + OK: tab "Assembly 1 Drawing 1" in THIS
+  document, empty sheet, Insert view open on Assembly 1. By the code ours does the same, its view on the linked version; live2 still checks which version live's view gets. Then Where used.
