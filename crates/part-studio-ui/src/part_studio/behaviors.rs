@@ -262,6 +262,8 @@ pub struct UiState {
     /// The hovered edge whose midpoint marker shows: its midpoint can
     /// become the hover target ([`PartStudioView::update_hover`]).
     pub midpoint_armed: Option<Reference>,
+    /// The Use tool's edge whose middle a click takes, off the edge too ([`PartStudioView::follow_use_middle`]).
+    pub use_middle: Option<Reference>,
     /// What the last click took, until the pointer hovers something else.
     pub clicked_still_hovered: Option<Reference>,
     /// The last [`PartStudioView::sketch_midpoint_hidden`] answer: the curve, its midpoint on screen, hidden.
@@ -1070,6 +1072,7 @@ impl UiState {
             alt_held: false,
             hover_pick: None,
             midpoint_armed: None,
+            use_middle: None,
             clicked_still_hovered: None,
             midpoint_hidden: None,
             midpoint_band: false,
@@ -5338,7 +5341,27 @@ impl PartStudioView {
             noshape_render::perf::arm_frame_milestone(noshape_render::perf::HOVER_DRAWN);
         }
         self.hover = target;
+        self.follow_use_middle(cx);
         changed
+    }
+
+    /// With Use an edge lit at its middle keeps that middle for a click, over the faces beside it too, until the pointer
+    /// leaves the middle's window; only the edge ever lights (live2 hm1220-edgepick-use-iso/-tilt, two takes each: 9 px
+    /// below the middle, reached from the edge, the point; 9 px above, reached from the face, the face).
+    pub(super) fn follow_use_middle(&mut self, cx: &App) {
+        if self.sketch.as_ref().is_none_or(|s| s.tool != crate::sketch_mode::Tool::Use) {
+            self.ui.use_middle = None;
+            return;
+        }
+        let edge = match &self.hover {
+            Some(e @ Reference::Edge(_)) => Some(e.clone()),
+            _ => self.ui.use_middle.take(),
+        };
+        self.ui.use_middle = edge.filter(|e| {
+            let vp = self.viewport.read(cx);
+            let mid = self.edge_midpoint(e).and_then(|m| vp.project(m));
+            vp.pointer_inside() && mid.zip(self.ui.pointer).is_some_and(|(m, p)| at_tool_midpoint(m, p))
+        });
     }
 
     // ------------------------------------------------------------ S toolbar

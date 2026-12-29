@@ -3012,7 +3012,8 @@ impl PartStudioView {
                     // Live (skasm use-mid-1128): within ~11.5 px of an edge's midpoint Use makes a point there, though
                     // only the edge lights (a line 11.4 px off: the point, 11.7 px: the line; an arc 24.8 px: the arc). So
                     // does a used edge's lit glyph on its middle (live2 hm1219-sktools3-use s70: a used point).
-                    if let Some(edge @ Reference::Edge(_)) = self.hover.clone()
+                    let on_middle = self.ui.use_middle.clone().filter(|_| matches!(self.hover, None | Some(Reference::Face(_) | Reference::Plane(_) | Reference::SketchRegion { .. })));
+                    if let Some(edge @ Reference::Edge(_)) = on_middle.or_else(|| self.hover.clone())
                         && let Some(m) = self.edge_midpoint(&edge).and_then(|m| vp.read(cx).project(m))
                         && m.distance(pointer_pixel_point(vp.read(cx).pointer_position())) <= USE_MIDPOINT_REACH_PX
                     {
