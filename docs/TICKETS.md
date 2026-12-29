@@ -756,7 +756,6 @@ Side: not looked at yet unless the row says so. The step and both values are the
   Goes with it (design 12-29): in a drawing the open right panel lay over the rounded Measure button, whose edge and shadow showed
   around the panel's lower corner; the button and its shadow now stand beside the panel (`beside_panel`). Part Studio and assembly
   dialogs stand beside their bars; Measure over the assembly's and Part Studio's bar is done in the Measure change (`cover`).
-- [ ] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
 - [x] P2 **LONG-HELP-OUR-OWN-WORDS (design)** (design 12-28: done; errors and one-line notes stay) (side: ours; user 12-28) About 40 explanations are still Onshape's paragraphs word for
   word: preferences, import, export rules, workspace protection, releases, variable studios, empty assembly lists, configurations.
   List with files: /root/keep/lead/long-texts-1228.tsv. Rewrite each as DESIGN.md "Words" says, check its facts against what the
@@ -773,6 +772,12 @@ Side: not looked at yet unless the row says so. The step and both values are the
   in place; and a text that somebody adds later in live's words loses its ready translation, so the i18n test must then name it. Finder:
   /root/design-scratch/one/prune.py (90 s).
 - [ ] P3 **SKETCH-VALUES-8-NOT-12 (design)** (side: ours, new look; design 12-29, read from the source) The values typed in the graphics area of a sketch (a dimension's offset, a pattern's count and spacing, a transform's value) have 8 px beside their text, every other field 12 (`value_side` in `crates/ui/src/dimension.rs`). Take: 12, and each box 8 px wider so that the same value fits; the size test then opens them. Classic is right.
+- [x] P2 **DRAWING-HELP-CARDS-ENGLISH (design)** (design 12-29: done, with a test that fails when a card has no translation) (side: ours;
+  both looks; found by design 12-29) With the app in another language the help cards of a drawing's toolbar (they show when the pointer
+  rests on a tool for 3 s) were partly or wholly English: 160 of their 203 texts had no translation in one or more languages. Checked
+  the other tabs too: Part Studio, sketch and assembly tool descriptions are all translated and have such a test; other tabs have no
+  help cards. An ordinate dimension's menu row "Add to ordinate dimension group" was English as well.
+- [ ] P3 **GUIDE-WINDOW-ENGLISH (design)** (side: ours; found by design 12-29) The guide that "?" opens is English in every language.
 
 ## design 12-28: buttons that do nothing when clicked
 

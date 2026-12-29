@@ -405,10 +405,15 @@ pub fn tr(english: &str) -> String {
     table(code).get(english).cloned().unwrap_or_else(|| english.to_string())
 }
 
+/// The entry of `english` in the table of `code`; for tests that guard a screen's texts.
+pub fn entry(code: &'static str, english: &str) -> Option<&'static str> {
+    table(code).get(english).map(String::as_str).filter(|t| !t.is_empty())
+}
+
 /// `english` has its own entry in the table of `code`.
 #[cfg(test)]
 pub(crate) fn translated(code: &'static str, english: &str) -> bool {
-    table(code).get(english).is_some_and(|t| !t.is_empty() && t != english)
+    entry(code, english).is_some_and(|t| t != english)
 }
 
 #[cfg(test)]

@@ -44,7 +44,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         intro: "Places a projected view of a view already on the sheet.",
         steps: &[
             "Select the existing view.",
-            "Drag the new view into place.",
+            "Drag the view into place.",
             "The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.",
         ],
     }),
@@ -110,7 +110,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         ],
     }),
     ("Dimension", ToolHelp {
-        intro: "Dimensions any kind of curve.",
+        intro: "Adds a dimension to any kind of curve.",
         steps: &[
             "Select two points or edges, or an arc or circle.",
             "Move the pointer and click where the dimension goes.",
@@ -123,7 +123,7 @@ static HELP: &[(&str, ToolHelp)] = &[
             "Drag, then click where the origin's text goes.",
             "Select more points to add them to the group.",
             "Press Enter to stop placing dimensions.",
-            "To change a group later, right-click any of its ordinates and pick Add to ordinate.",
+            "To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.",
             "Deleting the origin deletes the whole group.",
         ],
     }),
@@ -135,10 +135,10 @@ static HELP: &[(&str, ToolHelp)] = &[
         ],
     }),
     ("Datum", ToolHelp {
-        intro: "Places a datum attached to an entity.",
+        intro: "Places a datum on a part's geometry.",
         steps: &[
             "Pick datum or datum target.",
-            "Select the entity the datum attaches to.",
+            "Select the edge or other geometry the datum belongs to.",
             "Click to place the datum.",
             "For a datum target, set its origin, its X and Y directions and its distance.",
         ],
@@ -162,7 +162,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         intro: "Places a weld symbol.",
         steps: &[
             "Fill in the weld symbol in the dialog.",
-            "Select the entity the symbol belongs to.",
+            "Select the edge or other geometry the symbol belongs to.",
             "Click to place the symbol.",
         ],
     }),
@@ -207,7 +207,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         ],
     }),
     ("BOM table", ToolHelp {
-        intro: "Places a Bill of Materials table, from an Assembly, from a BOM app tab or from a BOM data tab.",
+        intro: "Places the Bill of Materials of an assembly as a table.",
         steps: &[
             "Select the BOM to insert.",
             "If you want, set a Template, Type, Order or Fixed corner.",
@@ -280,7 +280,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         ],
     }),
     ("Line", ToolHelp {
-        intro: "Draws a line from two clicks, or a chain of lines.",
+        intro: "Draw a line, or several connected lines.",
         steps: &[
             "Click the start point.",
             "Click the end point.",
@@ -297,7 +297,7 @@ static HELP: &[(&str, ToolHelp)] = &[
         ],
     }),
     ("Tangent arc", ToolHelp {
-        intro: "Draws an arc tangent to a selected line or arc.",
+        intro: "Draw an arc that continues smoothly from the end of a line or arc.",
         steps: &[],
     }),
     ("Corner rectangle", ToolHelp {
@@ -333,11 +333,11 @@ static HELP: &[(&str, ToolHelp)] = &[
         ],
     }),
     ("Trim", ToolHelp {
-        intro: "Cuts a line or curve back to where it first meets another entity or a boundary. With nothing to meet, the whole entity is deleted.",
+        intro: "Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.",
         steps: &[],
     }),
     ("Horizontal", ToolHelp {
-        intro: "Makes one or more lines, or a set of points, horizontal.",
+        intro: "Make lines horizontal, or line points up horizontally.",
         steps: &[],
     }),
     ("Insert DXF or DWG", ToolHelp {
@@ -465,5 +465,28 @@ impl DrawingEditor {
                 .child(body)
                 .into_any_element(),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::HELP;
+    use crate::i18n::{entry, DEFAULT, LANGUAGES};
+
+    /// A card shows in the app's language: its name (which may be the same word) and each of its texts.
+    #[test]
+    fn help_cards_are_short_and_translated() {
+        let mut missing = vec![];
+        for (title, help) in HELP {
+            for text in help.steps.iter().chain(std::iter::once(&help.intro)).filter(|t| !t.is_empty()) {
+                assert!(text.chars().count() <= 150 && text.ends_with('.'), "{title}: {text}");
+            }
+            for (code, _) in LANGUAGES.iter().filter(|(c, _)| *c != DEFAULT) {
+                missing.extend(entry(code, title).is_none().then(|| format!("{code}: {title}")));
+                let texts = help.steps.iter().chain(std::iter::once(&help.intro)).filter(|t| !t.is_empty());
+                missing.extend(texts.filter(|t| entry(code, t).is_none_or(|own| own == **t)).map(|t| format!("{code}: {title}: {t}")));
+            }
+        }
+        assert!(missing.is_empty(), "add these to crates/app/assets/i18n/own-<code>.tsv:\n{}", missing.join("\n"));
     }
 }

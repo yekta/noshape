@@ -1,5 +1,7 @@
  shows only the inputs that affect Extrude 1.	 仅显示影响 Extrude 1 的输入。
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 显示影响 Extrude 1 的输入，以及影响 Extrude 10、Extrude 11 等的输入。
+2 point centerline	两点中心线
+A cutting line can have jogs.	剖切线可以带折弯。
 A part number belongs to one type of object. Resetting that type:	零件编号属于一种对象类型。重置该类型会：
 A profile keeps the display settings for this computer. The one you select is used at once.	配置文件保存此计算机的显示设置。所选配置文件会立即生效。
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	受保护的工作区不能直接编辑。变更需从另一个工作区合并进来：
@@ -14,23 +16,52 @@ Add mirrored copies of parts or subassemblies across a plane. You choose how eac
 Add parts, assemblies, sketches or surfaces from this document or another one, or standard parts such as screws.	添加本文档或其他文档中的零件、装配体、草图或曲面，或螺钉等标准件。
 Add the drawing in a DXF or DWG file to this sketch.	将 DXF 或 DWG 文件中的图形添加到此草图。
 Add the line where a face or surface crosses the sketch plane.	添加面或曲面与草图平面相交处的线。
+Add to ordinate dimension group	添加到坐标尺寸组
 Add, change or remove materials in the file, then save it.	在文件中添加、更改或移除材料，然后保存。
+Adds a dimension to any kind of curve.	为任意类型的曲线添加尺寸。
 All earlier revisions become obsolete and can be released again. You can still see their history.	所有较早的修订版都将作废，并可重新发布。您仍可查看其历史记录。
+An angular section needs two points for its cutting line.	带角度的剖视图需要两个点来确定剖切线。
+An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	装配体文件不包含其零件。请将它与所用的全部文件一起放入 zip，然后导入该 zip。
+BOM table	物料清单表格
 Bend a sheet metal part along a line.	沿一条直线折弯钣金零件。
 Bring points and curves together so they touch.	使点和曲线重合接触。
+Brings a DXF or DWG file's contents into the drawing as drawing entities.	将 DXF 或 DWG 文件的内容作为工程图实体导入工程图。
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	沿直线和边扫过管材或梁等轮廓，搭建框架。可选择拐角的连接方式和端部的修剪位置。
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	使零件在两个面之间居中，例如槽中的凸片。先选择该零件的两个面，再选择槽的两个面。
 Change the radius of rounded edges, or remove the rounding. Handy for imported parts.	更改圆角边的半径，或移除圆角。适合处理导入的零件。
 Change the shape and size of the cutout at one sheet metal corner.	更改一个钣金拐角处切口的形状和大小。
 Change the shape and size of the cutout at the end of one bend.	更改一处折弯末端切口的形状和大小。
+Change the value in the dialog if needed.	如有需要，在对话框中更改数值。
 Check their results before you rely on them.	使用其结果前，请先检查。
 Click a spline or a Bezier's control lines to add another point to shape it with.	单击样条或贝塞尔曲线的控制线，可再添加一个用于塑形的点。
+Click and drag to set the image's size and position.	单击并拖动以设定图像的大小和位置。
 Click both ends of the arc, then a point it passes through.	单击圆弧的两个端点，再单击它经过的一点。
+Click on the sheet to place the BOM.	在图纸上单击以放置物料清单。
+Click on the sheet to place the custom table.	在图纸上单击以放置自定义表格。
+Click on the sheet to place the cut list.	在图纸上单击以放置切割清单。
+Click on the sheet to place the detail view.	在图纸上单击以放置详细视图。
+Click on the sheet to place the hole table.	在图纸上单击以放置孔表格。
+Click on the sheet to place the view.	在图纸上单击以放置视图。
 Click one corner of the rectangle, then the opposite one.	单击矩形的一个角，再单击对角。
+Click one corner.	单击一个角。
+Click points to set where the cutting line runs.	单击各点以设定剖切线的走向。
 Click the center of the arc, then its start and its end.	单击圆弧的圆心，再单击起点和终点。
 Click the center of the circle, then a point on it.	单击圆心，再单击圆上一点。
 Click the center of the ellipse, then set its length and its width.	单击椭圆中心，再设定长度和宽度。
 Click the center of the rectangle, then a corner.	单击矩形中心，再单击一个角点。
+Click the center point.	单击中心点。
+Click the check to keep the note.	单击复选标记以保留注释。
+Click the end point.	单击终点。
+Click the opposite corner.	单击对角。
+Click the start point.	单击起点。
+Click to place the datum.	单击以放置基准。
+Click to place the section view.	单击以放置剖视图。
+Click to place the symbol.	单击以放置符号。
+Click to place the table.	单击以放置表格。
+Click to set the circle's radius.	单击以设定圆的半径。
+Click where the callout goes.	单击要放置引出标注的位置。
+Click where the point goes.	单击要放置点的位置。
+Click where the text goes.	单击要放置文本的位置。
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	用曲面封闭缺口。选择缺口周围的边或曲线，以及曲面与每条边的连接光滑程度。
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	用板封住框架段的开口端，可位于管内或管外。可设置厚度、大小和拐角。
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	用光滑曲线连接两个点。可选择两端连接的光滑程度。
@@ -40,22 +71,35 @@ Copy lines and curves at a set distance from the originals.	按设定距离复�
 Copy parts, faces or features to the other side of a plane.	将零件、面或特征复制到平面的另一侧。
 Copy sketch geometry to the other side of a line or plane.	将草图几何图元复制到直线或平面的另一侧。
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	将零件的边、面或其他草图复制到此草图中。它们与原件保持关联。
+Crops a view on the sheet to a closed profile.	将图纸上的视图修剪为封闭轮廓。
 Custom tables show information from this Part Studio, worked out in FeatureScript. A table you add here is there in all your documents.	自定义表格显示由 FeatureScript 计算出的此 Part Studio 的信息。在此添加的表格可在您的所有文档中使用。
 Cut a curve into pieces. An open curve needs one point, a closed one needs two.	将曲线切成几段。开放曲线需要一个点，封闭曲线需要两个点。
 Cut a flat bevel along edges. Set it by one distance, two distances, or a distance and an angle.	沿边切出平直的斜面。可用一个距离、两个距离，或距离加角度来设定。
 Cut a part, surface or face into pieces with a plane, face, surface or curve.	用平面、面、曲面或曲线将零件、曲面或面切成几块。
 Cut a standard thread into a cylinder, starting from the edge you select. You can add a chamfer or an undercut.	从所选的边开始，在圆柱上切出标准螺纹。可添加倒角或退刀槽。
 Cut off the corner between two lines. Select the lines or the corner point.	切掉两条直线之间的角。选择两条线或角点。
+Cuts a closed profile out of a view on the sheet, down to a set depth.	从图纸上的视图中切出封闭轮廓，直到设定的深度。
 Dark mode is on for now. To keep it, set it in your preferences.	深色模式目前已开启。要保留它，请在首选项中设置。
 Dark mode isn't finished yet. A drawing's sheet stays light.	深色模式尚未完成。工程图的图纸保持浅色。
 Dark text on a light background.	浅色背景上的深色文字。
 Delete parts or surfaces. A composite part can also be split back into its pieces.	删除零件或曲面。复合零件也可以拆回原来的组成部分。
+Deleting the origin deletes the whole group.	删除原点会删除整个组。
 Describe your document here, or leave notes for others. You can use Markdown.	在此描述您的文档，或为他人留下备注。可以使用 Markdown。
 Design a new part inside this assembly, with the parts around it as a reference.	在此装配体内设计新零件，以周围的零件作参考。
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	“距离”测量两个图元之间的直线距离。“长度”将所选图元的长度相加。
+Double-click a cell to change its note.	双击单元格以更改其注释。
+Double-click to finish at a point.	双击以在某点结束。
+Double-click to finish the spline.	双击以完成样条。
 Draft	拔模
 Drag a box and type. You can choose the font and style.	拖出文本框并输入文字。可选择字体和样式。
 Drag a part onto another one to join them. They snap together at their mate connectors with the mate type you choose.	将一个零件拖到另一个零件上即可连接。它们会在各自的配合连接器处按您选择的配合类型吸附在一起。
+Drag its handle points to reshape the spline.	拖动控制点以改变样条的形状。
+Drag its handles to resize the image, or its middle to move it.	拖动控点可调整图像大小，拖动中间可移动图像。
+Drag the callout into place.	将引出标注拖到合适的位置。
+Drag the grips at its ends to change the centerline's length.	拖动两端的夹点以更改中心线的长度。
+Drag the point to move it.	拖动点以移动它。
+Drag the view into place.	将视图拖到合适的位置。
+Drag, then click where the origin's text goes.	拖动，然后单击要放置原点文本的位置。
 Draw a circle through three points.	过三点绘制圆。
 Draw a curve where surfaces or faces cross.	在曲面或面相交处绘制曲线。
 Draw a line from its middle outward to both sides.	从中点向两侧绘制直线。
@@ -76,16 +120,32 @@ Draw helper lines, or turn existing lines into them. They guide the sketch but d
 Draw in 2D on a plane, a flat face or a mate connector. Most parts start with a sketch.	在平面、零件平面或配合连接器上绘制二维图形。大多数零件都从草图开始。
 Draw one side at any angle, then set how wide the rectangle is.	以任意角度画出一条边，再设定矩形的宽度。
 Draw part of an ellipse. Set its center, length and width, then where the arc starts and ends.	绘制椭圆的一部分。先设定中心、长度和宽度，再设定弧的起点和终点。
+Draw the profile inside the view you want to detail.	在要详细显示的视图内绘制轮廓。
+Draws a centerline between two points.	在两点之间绘制中心线。
+Draws a centerline from two edges.	根据两条边绘制中心线。
+Draws a circle from two clicks.	通过两次单击绘制圆。
+Draws a circular centerline from two points.	通过两点绘制圆形中心线。
+Draws a circular centerline through a bolt circle.	绘制穿过螺栓圆的圆形中心线。
+Draws a rectangle from two corner clicks.	通过单击两个角绘制矩形。
+Draws a spline through several points.	绘制穿过多个点的样条。
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	此工作区中的每个 Part Studio 和装配体都可以使用这些变量，新建的也可以。
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	每个零件和装配体都会成为单独的文档。大型装配体可能会产生多到难以管理的文档。
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	所有使用 __partStudioName__ 的位置都会将 __inputName__ 恢复为默认值“__valueOfDefault__”。
+Fill in the control frames in the dialog.	在对话框中填写公差框。
+Fill in the edge condition in the dialog.	在对话框中填写边条件。
+Fill in the surface finish in the dialog.	在对话框中填写表面粗糙度。
+Fill in the weld symbol in the dialog.	在对话框中填写焊接符号。
 Fill the space closed off by faces, surfaces and parts to make a solid.	填充由面、曲面和零件围成的空间，生成实体。
+Fills closed areas with a hatch.	用剖面线填充封闭区域。
 Finish the flexible PCB so you can go on with other features. You can also show it unfolded.	完成柔性 PCB，以便继续使用其他特征。也可以将其展开显示。
 Finish the sheet metal so you can go on with other features. What you add afterwards doesn't show in the flat pattern or the table.	完成钣金模型，以便继续使用其他特征。之后添加的内容不会出现在展开图样或表格中。
 Fit a smooth surface to points or a mesh, within a tolerance you set.	在设定的公差内，用光滑曲面拟合点或网格。
 Fits the size to a hole. Turn it on, then select the hole's edge or its round face.	使尺寸与孔匹配。打开后，选择孔的边线或圆柱面。
 Fix two parts together so they can't move against each other.	将两个零件固定在一起，使它们无法相对移动。
 Fold over the edge of a sheet metal part to make it stiffer and safe to touch.	将钣金零件的边缘折回，使其更坚固且不割手。
+For a datum target, set its origin, its X and Y directions and its distance.	对于基准目标，设置其原点、X 和 Y 方向以及距离。
+For a leader, select an edge or other geometry to anchor it.	要添加引线，请选择用来固定它的边或其他几何图形。
+For a note without a leader, click an empty spot.	要放置不带引线的注释，请单击空白处。
 For an exact name, use quotation marks: :part "Part 1 <1>". Filters combine: :part :hidden finds hidden parts.	要精确查找名称，请使用引号：:part "Part 1 <1>"。筛选器可以组合：:part :hidden 查找隐藏的零件。
 For example, 	例如，
 Give a selection a name so other features in this Part Studio can use it.	为所选内容命名，以便此 Part Studio 中的其他特征使用。
@@ -93,17 +153,26 @@ Give a surface or a face thickness to make it solid.	为曲面或面增加厚度
 Give a value a name. Type # and the name in any number field to use it.	为一个值命名。在任意数值框中输入 # 和名称即可使用。
 Give circles and arcs the same center, or put a point at the center.	使圆和圆弧同心，或将点放在圆心上。
 Group parts, surfaces, curves, points or meshes so they act as one part. A closed group hides its pieces, an open one keeps them usable.	将零件、曲面、曲线、点或网格组合起来，作为一个零件使用。封闭组会隐藏其组成部分，开放组则保持它们可用。
+Hides the drawing's inspection items.	隐藏工程图的检验项。
 Hollow out a part. Select the faces to open and set the wall thickness.	将零件抽空。选择要开口的面并设置壁厚。
+Hover an annotation and click to place its inspection item. Or pick Automatic and a scope, and click to place them all.	将指针悬停在标注上并单击，以放置其检验项。或选取“自动”和范围，然后单击以放置全部检验项。
 Hover over a part or select it to see its mates.	将指针悬停在零件上或选择零件，即可查看其配合。
+If you want, set a Template, Type, Order or Fixed corner.	如有需要，可设置模板、类型、顺序或固定角。
+Import the DXF or DWG file into a document.	将 DXF 或 DWG 文件导入文档。
+In the dialog, select the file to bring in.	在对话框中，选择要导入的文件。
 In the file, dimensions may be out of scale in views whose scale isn't the sheet's.	在文件中，比例与图纸不同的视图里的尺寸可能不成比例。
+In the section dialog, pick horizontal, vertical or angular.	在剖视图对话框中，选取水平、垂直或带角度。
+In the table dialog set the rows and columns, and a title row and header row if you want them.	在表格对话框中设置行和列，如有需要，还可设置标题行和表头行。
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	将样条或圆锥曲线与相邻曲线连接，使两侧的弯曲程度相同。
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	以最光滑的过渡将样条或圆锥曲线与相邻曲线连接。两侧曲率的变化率也相同。
 Join connected edges, sketch lines and curves into one curve.	将相连的边、草图线和曲线合并为一条曲线。
 Join parts or surfaces, cut one from another, or keep only where they overlap.	合并零件或曲面、用一个切除另一个，或只保留重叠部分。
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	使零件贴在平面上，可在其上滑动和转动。先选的零件移动，后选的保持不动。
+Keep clicking to chain more lines.	继续单击以连续绘制更多直线。
 Keep two parts parallel. They can still slide in any direction and turn while parallel.	使两个零件保持平行。它们仍可向任意方向滑动，并在保持平行的情况下转动。
 Keep two parts touching at the faces, edges or points you select.	使两个零件在您选择的面、边或点处保持接触。
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	对于来自 Y 轴朝上的程序（如 SOLIDWORKS、Creo 或 Inventor）的模型，保持其直立方向。
+Labels a hole or thread with a dimensional callout.	用尺寸标注为孔或螺纹添加说明。
 Length of the first dash in construction lines.	构造线中第一段短划的长度。
 Length of the first gap in construction lines.	构造线中第一个间隙的长度。
 Length of the second dash in construction lines.	构造线中第二段短划的长度。
@@ -118,6 +187,7 @@ Let searches for published FeatureScript find this version's custom features and
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	让此工作区中的每个 Part Studio 和装配体（包括新建的）都能使用这些变量，无需逐个插入。
 Lets you release the part number again with another type	允许以另一种类型重新发布该零件编号
 Light text on a dark background.	深色背景上的浅色文字。
+Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	设计在上次更新后有更改时会亮起。单击它可更新每张图纸上的视图和属性。
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	将转动配合与滑动配合关联起来，如同齿轮沿齿条滚动。
 Link two sliding mates: when one slides, the other slides at a set ratio.	关联两个滑动配合：一个滑动时，另一个按设定的比例滑动。
 Link two turning mates like gears: when one turns, the other turns at a set ratio.	像齿轮一样关联两个转动配合：一个转动时，另一个按设定的比例转动。
@@ -146,9 +216,16 @@ Make two lines meet at a right angle.	使两条直线成直角相交。
 Make two points, lines or curves mirror each other across a line or plane.	使两个点、直线或曲线关于直线或平面互为镜像。
 Make variants of a Part Studio, with other dimensions or without some of its features.	创建 Part Studio 的变体，使用不同的尺寸或去掉某些特征。
 Make variants of an assembly, with other parts, mates or patterns, or without some of them.	创建装配体的变体：换用其他零件、配合或阵列，或去掉其中一些。
+Makes a detail view of one region of a view on the sheet.	为图纸上视图的某个区域创建详细视图。
+Makes a horizontal, vertical or angular section of a view on the sheet.	为图纸上的视图创建水平、垂直或带角度的剖视图。
+Makes a view normal to, in line with or aligned to an axis along a selected edge.	创建垂直于所选边、与其成一直线或与沿该边的轴对齐的视图。
 Makes all earlier revisions with the old type obsolete	使旧类型的所有较早修订版作废
+Makes an aligned section of a view on the sheet.	为图纸上的视图创建旋转剖视图。
 Mark a part as a frame profile, a form tool, a PCB hole or standard content, and give it properties.	将零件标记为框架轮廓、成型工具、PCB 孔或标准内容，并为其指定属性。
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	沿路径移动轮廓，以添加或去除材料。轮廓可在途中扭转或改变大小。
+Move from cell to cell with Tab and the other navigation keys.	用 Tab 键和其他导航键在单元格之间移动。
+Move the pointer and click where the dimension goes.	移动指针，然后单击要放置尺寸的位置。
+Move the pointer out of the view to see a preview.	将指针移出视图即可看到预览。
 Move, turn or offset faces of a part. Handy for imported parts.	移动、旋转或偏移零件的面。适合处理导入的零件。
 Move, turn or scale sketch geometry with handles.	用操纵器移动、旋转或缩放草图几何图元。
 Move, turn, copy or scale parts.	移动、旋转、复制或缩放零件。
@@ -158,11 +235,47 @@ Noshape finds the input __inputName__ by this ID.	Noshape 通过此 ID 查找输
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	没有与此搜索匹配的内容。请尝试其他词语，或使用搜索框中的箭头进行更精确的搜索。
 Only its properties have changed since its last revision.	自上次修订以来只有属性发生了更改。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	自上次修订以来只有属性发生了更改。公司策略要求新的修订版本。
+Or take a part from what is already selected.	或使用已选中的零件。
 Other shortcuts already use this combination. If you confirm, they stop working.	其他快捷键已使用此组合。如果确认，它们将失效。
 Part numbers also go into all of the version's workspaces.	零件编号也会应用于该版本的所有工作区。
 Part numbers also go into the version's workspace, if it has only one.	如果版本只有一个工作区，零件编号也会应用于该工作区。
 Part numbers go only into the version being released.	零件编号仅应用于正在发布的版本。
+Pick a hatch pattern.	选取剖面线图案。
+Pick a horizontal or a vertical break.	选取水平或垂直断裂。
+Pick a part, sheet metal flat pattern, sketch or assembly from this workspace, from a version or from another document.	从此工作区、某个版本或其他文档中选取零件、钣金展开图、草图或装配体。
+Pick a view of the chosen reference.	选取所选参考的一个视图。
+Pick an end condition.	选取终止形态。
+Pick datum or datum target.	选取基准或基准目标。
+Pick the Insert DXF or DWG tool.	选取“插入 DXF 或 DWG”工具。
+Pick the Sketch point tool.	选取草图点工具。
+Pick the break line style and the gap.	选取断裂线样式和间隙。
+Pick the fixed corner.	选取固定角。
+Pick the order rows are shown in.	选取各行的显示顺序。
+Pick the profile's shape: circle, rectangle, closed spline or closed polygon.	选取轮廓的形状：圆、矩形、封闭样条或封闭多边形。
+Pick the view's scale.	选取视图的比例。
 Place an image on a flat or cylindrical face, with the position, size and angle you want.	将图像放置在平面或圆柱面上，位置、大小和角度随您设定。
+Place the break lines in the view.	在视图中放置断裂线。
+Places a callout on its own or attached to geometry.	单独放置引出标注，或将其附着到几何图形。
+Places a centermark, or a pattern of them, at the center of an arc or circle.	在圆弧或圆的中心放置中心符号线或其阵列。
+Places a custom table.	放置自定义表格。
+Places a datum on a part's geometry.	在零件的几何图形上放置基准。
+Places a feature control frame for a geometric tolerance.	放置几何公差的形位公差框。
+Places a group of ordinate dimensions on a drawing view.	在工程图视图上放置一组坐标尺寸。
+Places a hole table for one view or several.	为一个或多个视图放置孔表格。
+Places a note, with a leader or without.	放置带引线或不带引线的注释。
+Places a projected view of a view already on the sheet.	放置图纸上已有视图的投影视图。
+Places a sketch point.	放置草图点。
+Places a surface finish symbol.	放置表面粗糙度符号。
+Places a table whose cells hold notes.	放置单元格中可填写注释的表格。
+Places a view of a Part Studio or Assembly.	放置 Part Studio 或装配体的视图。
+Places a virtual sharp where two straight edges would meet.	在两条直边将会相交的位置放置虚拟交点。
+Places a weld symbol.	放置焊接符号。
+Places an edge condition symbol (ISO 13715).	放置边条件符号 (ISO 13715)。
+Places an image in the drawing.	在工程图中放置图像。
+Places the Bill of Materials of an assembly as a table.	以表格形式放置装配体的物料清单。
+Places the cut list table of a composite part.	放置复合零件的切割清单表格。
+Press Enter to stop placing dimensions.	按 Enter 键停止放置尺寸。
+Press Escape to stop.	按 Esc 键停止。
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	将曲线投影到面上，或根据从不同方向看到的两个草图生成对应的三维曲线。
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	将草图或平面沿垂直方向拉出，以添加或去除材料。直线和曲线可生成曲面或薄壁。
 Pull an assembly apart step by step to show how its parts fit together.	将装配体逐步拆开，展示其零件如何组合在一起。
@@ -194,12 +307,50 @@ Round the edges of a part. The radius can stay the same or change along the edge
 Round the space between two sets of faces, even where they share no edge.	在两组面之间生成圆角过渡，即使它们没有公共边。
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	用名称保存装配体中零件所在的位置，以便随时返回该位置。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	保存零件、子装配体和配合的显示或隐藏状态，并按名称在这些视图间切换。
+Select a Part Studio.	选择一个 Part Studio。
+Select a circle that belongs to a hole or thread feature.	选择属于孔或螺纹特征的圆。
+Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	选择视图边上的点以开始引线，或选择远离边的位置以单独放置公差框。
+Select a point on the circle.	选择圆上的一个点。
+Select a point that places the cutting line's part on the revolved plane.	选择一个点，确定剖切线在旋转平面上的部分。
+Select a point that places the cutting line's part on the viewing plane.	选择一个点，确定剖切线在视图平面上的部分。
+Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	选择符号所属的直边、曲线边上的点或图纸上的位置。
+Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	选择直边、等轴测圆或圆角边、中心线或草图线。
+Select an annotation to take its style, tolerance and precision, and content, then select the annotations to give them to.	选择一个标注以获取其样式、公差、精度和内容，然后选择要应用它们的标注。
+Select an edge, a corner, a sketch entity or a spot on the sheet.	选择边、角、草图实体或图纸上的位置。
+Select an image from this workspace, or browse documents for another.	从此工作区选择图像，或浏览其他文档查找。
+Select arcs or circles, one at a time or as a pattern.	逐个或以阵列方式选择圆弧或圆。
+Select geometry, or a spot on the sheet.	选择几何图形或图纸上的位置。
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	选择孔或带孔的平面，然后单击“插入”，在每个孔中固定一个零件。也可先单击“插入”，再将零件拖到位。
+Select more points for the spline to pass through.	选择样条要穿过的更多点。
+Select more points to add them to the group.	选择更多点以将其添加到组中。
+Select one or more cells to change their properties.	选择一个或多个单元格以更改其属性。
 Select parts in the view or in the list, then move or turn them with the triad.	在视图或列表中选择零件，然后用三重轴移动或旋转它们。
+Select the BOM to insert.	选择要插入的物料清单。
+Select the center point of the cutting line.	选择剖切线的中心点。
+Select the center point.	选择中心点。
+Select the centers of three circle or arc edges.	选择三条圆边或圆弧边的中心。
+Select the custom table to insert.	选择要插入的自定义表格。
+Select the cut list to insert.	选择要插入的切割清单。
+Select the edge or other geometry the datum belongs to.	选择基准所属的边或其他几何图形。
+Select the edge or other geometry the symbol belongs to.	选择符号所属的边或其他几何图形。
+Select the existing view.	选择现有视图。
+Select the origin point: it gets the zero dimension.	选择原点：它的尺寸为零。
+Select the start point.	选择起点。
+Select the two points.	选择两个点。
+Select the two straight edges.	选择两条直边。
+Select the views the table covers and, if you want, an origin within a view.	选择表格包含的视图，如有需要，再选择视图内的原点。
+Select two lines, or two concentric arcs.	选择两条直线或两个同心圆弧。
+Select two points or edges, or an arc or circle.	选择两个点或两条边，或者一个圆弧或圆。
 Set a length, distance, angle or radius.	设置长度、距离、角度或半径。
+Set a view depth if you want one.	如有需要，可设置视图深度。
+Set the depth.	设置深度。
+Set the pattern's scale, angle and color.	设置图案的比例、角度和颜色。
 Set the properties here that differ between configurations. For one value in all of them, right-click the part and set it there.	在此设置各配置之间不同的属性。如果所有配置使用同一个值，请右键单击零件并在那里设置。
+Set the text's properties from the menu.	在菜单中设置文本的属性。
 Shorten or extend a curve by a distance, or up to other geometry.	将曲线缩短或延长一段距离，或直到其他几何图元。
+Shortens a view on the sheet by taking out a part of it with a regular break.	用常规断裂去掉图纸上视图的一部分，使其缩短。
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	显示零件的公差、尺寸和注释。可在草图和特征中添加，也可用上方的工具添加。
+Sketch a closed profile, or select one.	绘制一个封闭轮廓，或选择一个。
 Spin a sketch or a flat face around an axis to add or remove material. Lines and curves make surfaces or thin walls.	将草图或平面绕轴旋转，以添加或去除材料。直线和曲线可生成曲面或薄壁。
 Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	将库中的形状（如百叶窗或凹坑）冲压到钣金上。
 Step a sheet metal wall to the side with two opposite bends along a line.	沿一条直线做两个方向相反的折弯，使钣金壁向一侧错开。
@@ -207,6 +358,7 @@ Swap parts or subassemblies in this assembly for another one.	将此装配体中
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	使整个零件带有锥度，便于脱模。可选择它的边、面或零件本身。
 The Release candidate is discarded. Its items go back to the state they had before.	发布候选将被放弃。其中的项目会恢复到之前的状态。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	文件将获得的名称。写入 ${propertyName} 可加入属性。蓝色表示有效；红色表示不存在或未激活。
+The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影遵循工程图的标准：ANSI 为第三角投影，ISO 为第一角投影。
 The rule is used for exports in this file format.	该规则用于以此文件格式进行的导出。
 The rule is used for objects of this type.	该规则用于此类型的对象。
 The style you choose replaces the one from the drawing properties.	您选择的样式将替代工程图属性中的样式。
@@ -218,15 +370,21 @@ These IDs name the input __inputName__ in FeatureScript. Change them only if a c
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	此 ID 在 FeatureScript 中表示输入 __inputName__。仅当自定义特征使用 __partStudioName__ 时才更改。
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	将面相对于平面或分型线倾斜一定角度，使零件便于脱模。
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	要添加配置，请先关闭“插入所有 Part Studio 和装配体”。使用这些变量的模型可能会改变。
+To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	以后要更改组，请右键单击其中任一坐标尺寸，然后选取“添加到坐标尺寸组”。
+To change its note later, double-click the callout.	以后要更改其注释，请双击该引出标注。
+To change its text later, double-click the note.	以后要更改文本，请双击该注释。
 To find them, use Published FeatureScript in the advanced search.	要查找它们，请在高级搜索中使用“已发布的 FeatureScript”。
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	在框架段相交处修剪。先建的组切割后建的组，或用一个面切割全部并保留最长的一段。
 Trim two crossing surfaces against each other. You can merge them into one.	用两个相交的曲面互相修剪。可将它们合并为一个。
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	将草图线变为加强零件的薄壁。它们会一直延伸到零件为止。
 Turn the edge between two sheet metal walls into a bend or an open seam.	将两个钣金壁之间的边改为折弯或开放接缝。
+Type and style text in the cell that is active.	在活动单元格中键入文本并设置样式。
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	将所有链接的零件更新到最新版本或修订版本。已钉选的保持不变。
+Update from this workspace	从此工作区更新
 Variables hold values that sketches and features can share.	变量保存草图和特征可以共用的值。
+When the model's geometry changes, the broken view follows.	模型的几何图形更改时，断裂视图会随之更改。
+When the model's geometry changes, the detail view follows.	模型的几何图形更改时，详细视图会随之更改。
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	创建发布候选的人选择其审批人和观察者。观察者会收到每个步骤的通知，且为可选；审批人是否可选由设置决定。
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	将草图或面包覆到圆柱或圆锥上。可添加或去除材料、生成曲面或分割面。
 You created this release, so you can reject it now without waiting for the other approvers.	此发布由您创建，因此您可以立即拒绝它，无需等待其他审批人。
 Your company requires approvers. As an administrator you can release without them.	您的公司要求有核准者。作为管理员，您可以不经核准直接发布。
-An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	装配体文件不包含其零件。请将它与所用的全部文件一起放入 zip，然后导入该 zip。
