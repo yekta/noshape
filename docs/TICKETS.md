@@ -748,6 +748,7 @@ Side: not looked at yet unless the row says so. The step and both values are the
   Two things first: the script no longer runs (`tool_descriptions` meets a list) and the tables were changed by hand since, so prune them
   in place; and a text that somebody adds later in live's words loses its ready translation, so the i18n test must then name it. Finder:
   /root/design-scratch/one/prune.py (90 s).
+- [ ] P3 **SKETCH-VALUES-8-NOT-12 (design)** (side: ours, new look; design 12-29, read from the source) The values typed in the graphics area of a sketch (a dimension's offset, a pattern's count and spacing, a transform's value) have 8 px beside their text, every other field 12 (`value_side` in `crates/ui/src/dimension.rs`). Take: 12, and each box 8 px wider so that the same value fits; the size test then opens them. Classic is right.
 
 ## design 12-28: buttons that do nothing when clicked
 
