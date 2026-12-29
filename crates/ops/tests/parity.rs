@@ -6300,6 +6300,38 @@ fn a_packed_region_named_by_a_spline_and_its_side() {
     }
 }
 
+/// Live asm-infento-subs 1dc32b's Extrude 14: a packed region query naming one arc of a slot wider than the arc's circle,
+/// 1 the slot's inside, -1 what lies round it; the fork outside the wheel's slot was cut away instead of the slot.
+#[test]
+fn a_packed_region_named_by_an_arc_and_its_side() {
+    let sketch = "FhMUrQsMwIOnNgT_2";
+    let arc = |id: &str, x: f64, from: f64| {
+        let mut e = circle(id, 0.003, (x, 0.017));
+        e["btType"] = json!("BTMSketchCurveSegment-155");
+        e["startParam"] = json!(from);
+        e["endParam"] = json!(from + std::f64::consts::FRAC_PI_2);
+        e
+    };
+    let entities = json!([
+        segment("bottomAAAAAA", (-0.02, 0.0), (0.02, 0.0)),
+        segment("rightAAAAAAA", (0.02, 0.0), (0.02, 0.04)),
+        segment("topAAAAAAAAA", (0.02, 0.04), (-0.02, 0.04)),
+        segment("leftAAAAAAAA", (-0.02, 0.04), (-0.02, 0.0)),
+        segment("slotRightAAA", (0.012, 0.0), (0.012, 0.017)),
+        arc("ZK6GGi1RLAgO", 0.009, 0.0),
+        segment("slotTopAAAAA", (0.009, 0.02), (-0.009, 0.02)),
+        arc("srCbY4xoApwh", -0.009, std::f64::consts::FRAC_PI_2),
+        segment("slotLeftAAAA", (-0.012, 0.017), (-0.012, 0.0)),
+    ]);
+    let slot = 0.024 * 0.02 - (2.0 - std::f64::consts::FRAC_PI_2) * 0.003 * 0.003;
+    for (name, side, area, sides) in [("packed-arc-inside", "1", slot, 6), ("packed-arc-outside", "-1", 0.04 * 0.04 - slot, 10)] {
+        let part = json!({ "name": "Part 1", "bodyType": "SOLID", "faces": sides + 2, "edges": 3 * sides, "vertices": 2 * sides, "volume": area * 0.01 });
+        let (features, live) = one_extrude(sketch, entities.clone(), packed_beside(sketch, "ZK6GGi1RLAgO", side), part);
+        let r = run_model(name, &features, &live, "");
+        assert_eq!((r.matching, r.compared), (2, 2), "{name}: first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
+    }
+}
+
 /// A polygon (Onshape's: a construction circle, a `.seed` side and its
 /// `.pattern.0.i.0` copies) named by five of its sides, inside a rectangle
 /// whose region has those sides too: the hexagon, its sixth side its own

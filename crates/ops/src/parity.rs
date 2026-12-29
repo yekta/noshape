@@ -3661,11 +3661,18 @@ impl<'a> Translator<'a> {
             };
             Some(to_ours(poly.last()?) - to_ours(poly.first()?))
         };
+        // +1 where live's arc runs counterclockwise.
+        let live_turn = match (edge, self.curves.get(&(sk.to_string(), q.edge.clone())).map(Vec::as_slice)) {
+            (C::Circle(_, _, Some(_)), Some([a, b, c, ..])) => (DVec2::from(*b) - DVec2::from(*a)).perp_dot(DVec2::from(*c) - DVec2::from(*b)).signum(),
+            _ => 0.0,
+        };
         let side = match (edge, &q.vertex) {
             (C::Line(a, b), None) if live_dir().is_some_and(|d| d.dot(b - a) < 0.0) => -q.side,
             (C::Line(..), _) | (_, Some(_)) => q.side,
             // (A whole spline's samples run as live's curve does.)
             (C::Poly(p), None) if p.first() != p.last() => q.side,
+            // (An arc's too, live's may run clockwise: Infento 1dc32b's Extrude 14, a slot wider than its arcs' circles.)
+            (C::Circle(..), None) if live_turn != 0.0 => live_turn * q.side,
             _ if q.whole_line_only => return None,
             _ => q.side,
         };
