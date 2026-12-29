@@ -4905,6 +4905,12 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.measure_tools_alone(cx, window, draw, |cx| {
         cx.update(|cx| editor.update(cx, |e, cx| (e.cancel_hatch(cx), e.cancel_inspection(cx))));
     });
+    // The bar of the test's window has no room for Hatch region's button.
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).hatch_dlg.is_some()), "Hatch region is open");
+    ruler.measure_hovered(cx, window, "Hatch region", draw);
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel_hatch(cx)));
     // The rows with a menu are the sheet list's: its sheet, view and reference.
     real_sheet(cx, window, &editor);
     cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
