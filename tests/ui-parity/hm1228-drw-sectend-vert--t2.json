@@ -1,0 +1,311 @@
+{
+ "name": "hm1228-drw-sectend-vert--t2",
+ "about": "Drawing: a VERTICAL section line's ends pulled 120 px out (the part is 30 mm there, 40 mm in hm1225-drw-sectend): is the stop the same distance",
+ "source": "live2 (psui DRW-SECTION-CUT-TO-LINE: the limit)",
+ "area": "drawing",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Vertical"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     25,
+     160
+    ]
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     25,
+     160
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      20,
+      36.1,
+      10
+     ]
+    },
+    "dpx": [
+     0,
+     2
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -120
+    ]
+   },
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "up-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "up-away"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "drag",
+   "from": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      20,
+      -6.1,
+      10
+     ]
+    },
+    "dpx": [
+     0,
+     -2
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     120
+    ]
+   },
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "down-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "down"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "down-away"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

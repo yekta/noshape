@@ -1,0 +1,145 @@
+{
+ "name": "hm1227-drw-dimframe-second--t2",
+ "about": "Dimension tool, the frame's inner left line, the Front view's left edge, placed at (35,125), read 0.3, 1.5 and 5 s after it; then a second click elsewhere at (60,150), then Escape",
+ "area": "drawing",
+ "source": "live2 12-27 (skasm 20:3x)",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     9.8,
+     120
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     35,
+     125
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "p03"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p15"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "p50"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     60,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "q03"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "q15"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "q50"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
