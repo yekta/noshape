@@ -12547,6 +12547,8 @@ mod list_bench;
 mod toolbar_highlight;
 #[path = "sm_feel_tests.rs"]
 mod sm;
+#[path = "late_arrow_tests.rs"]
+mod late_arrow;
 #[path = "sketchtools_feel_tests.rs"]
 mod sketchtools;
 #[path = "editing_feel_tests.rs"]
