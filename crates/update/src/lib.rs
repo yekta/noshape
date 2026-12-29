@@ -513,20 +513,24 @@ log() {
 }
 # Until it has ended (a zombie its parent hasn't reaped yet counts as ended).
 while kill -0 "$pid" 2>/dev/null && ! ps -o stat= -p "$pid" | grep -q Z; do sleep 0.2; done
-# Other copies running from the bundle (a coding agent's `noshape mcp`, a terminal's `noshape`): closed once the new
-# one is in place, so the agents start that one when they need it.
-others="$(/usr/sbin/lsof -a -d txt -t "$bundle/Contents/MacOS/noshape" 2>/dev/null)"
 old="$bundle.old.$$"
+exe="$old/Contents/MacOS/noshape"
+file="$(stat -f %i "$bundle/Contents/MacOS/noshape")"
 if mv "$bundle" "$old" 2>/dev/null && mv "$new" "$bundle" 2>/dev/null; then
+  others="$(/usr/sbin/lsof -a -d txt -t "$exe" 2>/dev/null)"
   rm -rf "$old"
 else
   [ -d "$bundle" ] || mv "$old" "$bundle"
   # Applications not writable by this user: the system's password prompt.
-  /usr/bin/osascript -e "do shell script \"rm -rf '$old' && mv '$bundle' '$old' && mv '$new' '$bundle' && rm -rf '$old'\" with administrator privileges" || { log "swap failed"; open -n "$bundle" --args --update-failed "The update was not installed: noshape could not be replaced in its folder (the password prompt was declined or failed). Restart from the update card to try again." --reopen "$list"; exit 1; }
+  others=$(/usr/bin/osascript -e "do shell script \"rm -rf '$old' && mv '$bundle' '$old' && mv '$new' '$bundle' && { /usr/sbin/lsof -a -d txt -t '$exe' 2>/dev/null | /usr/bin/xargs; rm -rf '$old'; }\" with administrator privileges") || { log "swap failed"; open -n "$bundle" --args --update-failed "The update was not installed: noshape could not be replaced in its folder (the password prompt was declined or failed). Restart from the update card to try again." --reopen "$list"; exit 1; }
 fi
 log "swapped $bundle"
+# Other copies still running the replaced file (a coding agent's `noshape mcp`, a terminal's `noshape`) are closed; the
+# agents start the new one when they need it. A process's first `txt` file is its program: a debugger that only maps
+# noshape's stays.
 for p in $others; do
-  case "$(ps -o comm= -p "$p")" in noshape | */noshape) kill "$p" 2>/dev/null && log "closing $bundle ($p)" ;; esac
+  [ "$(/usr/sbin/lsof -a -p "$p" -d txt -F i 2>/dev/null | sed -n 's/^i//p' | head -n 1)" = "$file" ] || continue
+  kill "$p" 2>/dev/null && log "closing $bundle ($p)"
 done
 if [ -n "$NOSHAPE_UPDATE_LOG" ]; then
   open -n "$bundle" --env "NOSHAPE_UPDATE_LOG=$NOSHAPE_UPDATE_LOG" --args --reopen "$list"
@@ -659,34 +663,107 @@ pub fn apply(staged: &Staged, list: &Path, pid: u32) -> Result<(), String> {
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;
+    use std::io::{BufRead, BufReader};
+    use std::os::unix::{fs::PermissionsExt, process::CommandExt};
+    use std::process::Child;
 
-    /// The macOS helper with a stand-in for `open`: the bundle is swapped, the copy still running from the old one is
-    /// closed, and the log lies beside the download.
+    const EXE: &str = "Contents/MacOS/noshape";
+
+    /// Not a check: the program the tests below run as noshape. It says that it runs, then waits for its input to end.
     #[test]
-    fn the_mac_helper_swaps_the_bundle_and_closes_the_other_copies() {
-        let home = std::env::temp_dir().canonicalize().unwrap().join(format!("noshape-mac-helper-{}", std::process::id()));
-        let (bundle, new, stub, cache) = (home.join("noshape.app"), home.join("cache/noshape.app"), home.join("stub"), home.join("cache"));
-        let exe = Path::new("Contents/MacOS/noshape");
-        for dir in [bundle.join("Contents/MacOS"), new.join("Contents/MacOS"), stub.clone()] {
+    fn stand_in() {
+        if std::env::var_os("NOSHAPE_STAND_IN").is_none() {
+            return;
+        }
+        println!("\nrunning");
+        std::io::stdin().read_line(&mut String::new()).unwrap();
+    }
+
+    /// `program` (a copy of this test's own binary) under the name `name`, once it runs: before that, macOS still
+    /// checks the new file, and ends it by itself when the file moves.
+    fn started(program: &Path, name: &str) -> Child {
+        let mut c = Command::new(program).arg0(name).args(["--exact", "tests::stand_in", "--nocapture"]).env("NOSHAPE_STAND_IN", "1").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let mut lines = BufReader::new(c.stdout.take().unwrap()).lines();
+        assert!(lines.any(|l| l.unwrap() == "running"), "{name} didn't start");
+        c
+    }
+
+    fn script(path: &Path, text: &str) {
+        std::fs::write(path, format!("#!/bin/sh\n{text}\n")).unwrap();
+        std::fs::set_permissions(path, PermissionsExt::from_mode(0o755)).unwrap();
+    }
+
+    /// The macOS helper with stand-ins for `open` and, when `locked` (a folder this user can't write to), for the
+    /// password prompt: the bundle is swapped and the log lies beside the download. Every copy running the replaced
+    /// file is closed, whatever name it was started under and also when it started during the swap; a noshape
+    /// installed elsewhere and a program that only has the file open stay.
+    fn swaps_and_closes(name: &str, locked: bool) {
+        let home = std::env::temp_dir().canonicalize().unwrap().join(format!("noshape-mac-helper-{name}-{}", std::process::id()));
+        let (apps, new, stub, cache) = (home.join("apps"), home.join("cache/noshape.app"), home.join("stub"), home.join("cache"));
+        let (bundle, elsewhere, at_swap, go) = (apps.join("noshape.app"), home.join("other/noshape.app"), home.join("at-swap"), home.join("go"));
+        for dir in [bundle.join("Contents/MacOS"), new.join("Contents/MacOS"), elsewhere.join("Contents/MacOS"), stub.clone()] {
             std::fs::create_dir_all(dir).unwrap();
         }
-        std::fs::copy("/bin/sh", bundle.join(exe)).unwrap();
-        std::fs::write(new.join(exe), "new").unwrap();
-        let open = stub.join("open");
-        std::fs::write(&open, format!("#!/bin/sh\necho \"$*\" > '{}'\n", home.join("opened").display())).unwrap();
-        std::fs::set_permissions(&open, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-        std::fs::write(cache.join("update-helper.sh"), MAC_HELPER).unwrap();
-        let mut mcp = Command::new(bundle.join(exe)).args(["-c", "read line"]).stdin(Stdio::piped()).spawn().unwrap();
+        let program = bundle.join(EXE);
+        for copy in [&program, &elsewhere.join(EXE)] {
+            std::fs::copy(std::env::current_exe().unwrap(), copy).unwrap();
+        }
+        std::fs::write(new.join(EXE), "new").unwrap();
+        script(&stub.join("open"), &format!("echo \"$*\" > '{}'", home.join("opened").display()));
+        let wait = format!("touch '{}'; while [ ! -e '{}' ]; do sleep 0.05; done", at_swap.display(), go.display());
+        let helper = if locked {
+            let prompt = stub.join("osascript");
+            let script_only = r#"s="${2#do shell script \"}"; s="${s%\" with administrator privileges}""#;
+            script(&prompt, &format!("{wait}\n{script_only}\nchmod 755 '{0}'; /bin/sh -c \"$s\"; r=$?; chmod 555 '{0}'; exit $r", apps.display()));
+            MAC_HELPER.replace("/usr/bin/osascript", prompt.to_str().unwrap())
+        } else {
+            script(&stub.join("mv"), &format!("{wait}\nexec /bin/mv \"$@\""));
+            MAC_HELPER.to_string()
+        };
+        std::fs::write(cache.join("update-helper.sh"), helper).unwrap();
+
+        let mut old = vec![started(&program, program.to_str().unwrap()), started(&program, "my-agent")];
+        let mut others = [started(&elsewhere.join(EXE), "noshape"), Command::new("/usr/bin/tail").arg("-f").arg(&program).stdout(Stdio::null()).spawn().unwrap()];
+        if locked {
+            std::fs::set_permissions(&apps, PermissionsExt::from_mode(0o555)).unwrap();
+        }
         let mut app = Command::new("/usr/bin/true").spawn().unwrap();
         let path = format!("{}:/usr/bin:/bin:/usr/sbin", stub.display());
-        let done = Command::new("/bin/sh").arg(cache.join("update-helper.sh")).arg(app.id().to_string()).arg(&bundle).arg(&new).arg(home.join("reopen.json")).env("PATH", path).status().unwrap();
+        let mut helper = Command::new("/bin/sh").arg(cache.join("update-helper.sh")).arg(app.id().to_string()).arg(&bundle).arg(&new).arg(home.join("reopen.json")).env("PATH", path).spawn().unwrap();
+        while !at_swap.exists() {
+            assert!(helper.try_wait().unwrap().is_none(), "the helper ended before the swap");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        old.push(started(&program, "noshape"));
+        std::fs::write(&go, "").unwrap();
+        let done = helper.wait().unwrap();
         app.wait().unwrap();
-        assert!(done.success());
-        assert_eq!(std::fs::read_to_string(bundle.join(exe)).unwrap(), "new");
+        std::fs::set_permissions(&apps, PermissionsExt::from_mode(0o755)).unwrap();
+
         let log = std::fs::read_to_string(cache.join("update-helper.log")).unwrap();
-        assert!(log.contains("helper: swapped") && log.contains(&format!("({})", mcp.id())), "{log}");
-        assert!(!mcp.wait().unwrap().success());
+        let closed = old.iter().map(|c| log.contains(&format!("({})", c.id()))).collect::<Vec<_>>();
+        let stayed = others.iter_mut().map(|c| c.try_wait().unwrap().is_none()).collect::<Vec<_>>();
+        for c in old.iter_mut().chain(&mut others) {
+            // Those still running, so that a failed test leaves none behind.
+            let _ = c.kill();
+            c.wait().unwrap();
+        }
+        assert!(done.success() && log.contains("helper: swapped"), "{log}");
+        assert_eq!(std::fs::read_to_string(bundle.join(EXE)).unwrap(), "new");
+        assert_eq!(closed, [true; 3], "closed: started plainly, under another name, during the swap\n{log}");
+        assert_eq!(stayed, [true; 2], "stayed: a noshape elsewhere, a program with the file open\n{log}");
+        assert_eq!(std::fs::read_dir(&apps).unwrap().count(), 1);
         assert!(std::fs::read_to_string(home.join("opened")).unwrap().contains("--reopen"));
         std::fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn the_mac_helper_swaps_the_bundle_and_closes_the_other_copies() {
+        swaps_and_closes("own", false);
+    }
+
+    #[test]
+    fn the_mac_helper_closes_the_other_copies_after_the_password_prompt() {
+        swaps_and_closes("locked", true);
     }
 }
