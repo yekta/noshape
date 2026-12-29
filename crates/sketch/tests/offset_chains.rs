@@ -370,6 +370,45 @@ fn an_outer_corner_that_cant_meet_is_rounded() {
     assert_eq!((copies(&sk, &ids).len(), round), (3, 1));
 }
 
+/// Live's numbers (hm1228-sk-splclosed): a line and a spline round a closed outline, offset outwards: both tips sharp, the
+/// spline's copy run straight on to them, at each distance and back.
+#[test]
+fn a_line_and_a_spline_round_an_outline_meet_in_sharp_tips_as_in_live() {
+    let mut sk = Sketch::new();
+    let ids = chain(&mut sk, &[(75.1301, 22.1386), (15.0127, 22.1386)], &[Draw::Line, Draw::Spline(vec![(25.0581, 47.0201), (50.0941, 52.12)])]);
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let made = sk.offset(&ids, 2.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let two = [(12.5815, 20.1386), (78.5552, 20.1386)];
+    for (d, live) in [(2.0, two), (8.0, [(5.2877, 14.1386), (88.8305, 14.1386)]), (2.0, two)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        let had = copies(&sk, &ids);
+        assert_eq!(had.len(), 2, "{d}");
+        assert!(live.iter().all(|p| ends_at(&sk, &ids, *p)), "{d}: {:?}", had.iter().map(|c| [c.start_point() / MM, c.end_point() / MM]).collect::<Vec<_>>());
+        assert!(moved(&sk, &before) < 1e-9, "{d}: the original moved");
+    }
+}
+
+/// Live's numbers (hm1228-sk-linespl): a line and a spline, offset to the corner's inside: the copies meet where they
+/// cross, their free ends stay square to the originals', at each distance and back.
+#[test]
+fn a_line_and_a_spline_meet_where_their_copies_cross_as_in_live() {
+    let mut sk = Sketch::new();
+    let joints = [(10.0673, 20.1295), (50.0941, 20.1295), (72.0393, 59.0745)];
+    let ids = chain(&mut sk, &joints, &[Draw::Line, Draw::Spline(vec![(57.5122, 33.1112), (58.1303, 50.111)])]);
+    let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+    let made = sk.offset(&ids, 2.0 * MM).unwrap();
+    let dim = distance_of(&sk, &made);
+    let two = [(10.0673, 22.1295), (49.1706, 22.1295), (71.3413, 60.9487)];
+    for (d, live) in [(2.0, two), (8.0, [(10.0673, 28.1295), (46.3485, 28.1296), (69.2472, 66.5715)]), (2.0, two)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        let had = copies(&sk, &ids);
+        assert_eq!(had.len(), 2, "{d}");
+        assert!(live.iter().all(|p| ends_at(&sk, &ids, *p)), "{d}: {:?}", had.iter().map(|c| [c.start_point() / MM, c.end_point() / MM]).collect::<Vec<_>>());
+        assert!(moved(&sk, &before) < 1e-9, "{d}: the original moved");
+    }
+}
+
 /// Two arcs, an arc and a spline, and round a closed outline: each joint sharp, each copy its distance off, a new distance too.
 /// A free original of only lines and arcs shares the new distance with its copy, as live's.
 #[test]
