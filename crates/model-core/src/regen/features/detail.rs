@@ -1851,14 +1851,14 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             if shallow.is_empty() || super::blend_section::left_sharp(&body.shape, &res.shape, &others) {
                 return err("Failed to fillet selections.");
             }
+            // (Nothing else picked: as good as smooth to live at 0.05 degrees, rounded from 0.3 on.)
+            if others.is_empty() && shallow.iter().all(|(_, turn)| *turn < 0.1f64.to_radians()) {
+                return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
+            }
             let turned: Vec<usize> = shallow.iter().map(|(e, _)| *e).collect();
             if let Some(rest) = shallow_first(ev, bi, &edges, &turned, &unpropagated(radius))? {
                 work.push((bi, rest, false));
                 continue;
-            }
-            // (Nothing else picked and nothing rounded: as good as smooth, live's words at 0.05 degrees.)
-            if others.is_empty() {
-                return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
             }
             // (A round of a turn this small lies within the kernel's own precision of the edge it takes off. Not where the
             // others' rounds don't meet at it: 0.05 mm3 off at 1 degree and 1 mm, with an Ok.)
