@@ -203,13 +203,23 @@ impl Sketch {
     /// Turns an angle's rays to the sector holding `at` (both rays flipped: the same angle, the opposite sector), so
     /// its drawing keeps the sector picked at placement (live sketch-edit-feel-1122). The solve doesn't change.
     pub fn orient_angle_sector(&mut self, id: ConstraintId, at: glam::DVec2) {
-        let Some(c) = self.constraints.get(&id) else { return };
-        let crate::ConstraintKind::Angle { a, b, .. } = c.kind else { return };
-        let (Some((a0, a1)), Some((b0, b1))) = (self.line_pts(a), self.line_pts(b)) else { return };
+        let Some((flip_a, flip_b)) = self.angle_flips(id, at) else { return };
+        if let Some(c) = self.constraints.get_mut(&id) {
+            c.hints.flip_a = flip_a;
+            c.hints.flip_b = flip_b;
+            c.hints.sector = true;
+        }
+    }
+
+    /// Which of an angle's lines are measured backwards in its sector that holds `at`.
+    pub fn angle_flips(&self, id: ConstraintId, at: glam::DVec2) -> Option<(bool, bool)> {
+        let c = self.constraints.get(&id)?;
+        let crate::ConstraintKind::Angle { a, b, .. } = c.kind else { return None };
+        let ((a0, a1), (b0, b1)) = (self.line_pts(a)?, self.line_pts(b)?);
         let (da, db) = (a1 - a0, b1 - b0);
         let den = da.perp_dot(db);
         if den.abs() < 1e-18 {
-            return;
+            return None;
         }
         let vertex = a0 + da * ((b0 - a0).perp_dot(db) / den);
         let h = &c.hints;
@@ -223,11 +233,7 @@ impl Sketch {
             if x.perp_dot(y) >= 0.0 { x.perp_dot(w) >= 0.0 && w.perp_dot(y) >= 0.0 } else { x.perp_dot(w) >= 0.0 || w.perp_dot(y) >= 0.0 }
         };
         let flip = !inside(x, y) && inside(-x, -y);
-        if let Some(c) = self.constraints.get_mut(&id) {
-            c.hints.flip_a ^= flip;
-            c.hints.flip_b ^= flip;
-            c.hints.sector = true;
-        }
+        Some((h.flip_a ^ flip, h.flip_b ^ flip))
     }
 
     pub fn constraints(&self) -> impl Iterator<Item = &Constraint> {

@@ -3,7 +3,7 @@
 
 use glam::{DMat2, DVec2};
 use noshape_model::sketch_feature::SketchData;
-use noshape_sketch::{Constraint, ConstraintId, ConstraintKind, Curve2, DistanceMode, EntityId, EntityKind, Sketch};
+use noshape_sketch::{ConstraintId, ConstraintKind, Curve2, DistanceMode, EntityId, EntityKind, Sketch};
 
 use crate::sketch_mode::{line_of, rep_point};
 
@@ -28,7 +28,8 @@ impl Frame {
         Self::linear(centre, ray, ray.perp())
     }
 
-    fn of(sk: &Sketch, k: &ConstraintKind) -> Option<Self> {
+    /// `flips`: an angle's lines measured backwards ([`Sketch::angle_flips`]).
+    fn of(sk: &Sketch, k: &ConstraintKind, flips: (bool, bool)) -> Option<Self> {
         let along = |a: DVec2, b: DVec2| Some(Self::linear(a, b - a, (b - a).try_normalize()?.perp()));
         match *k {
             ConstraintKind::Distance { a, b, mode: DistanceMode::Centerline, .. } => {
@@ -89,14 +90,16 @@ impl Frame {
                 _ => None,
             },
             // The angle from the first line, the distance from the vertex less the mean of the lines' midpoints' (live2
-            // hm1222-dimfollow3: a line of 40.2 dragged to 56.8 takes the label from 25.1 to 29.3; a typed angle leaves it).
+            // hm1222-dimfollow3: a line of 40.2 dragged to 56.8 takes the label from 25.1 to 29.3; a typed angle leaves it),
+            // a midpoint behind the vertex as the angle measures its line counting less (hm1229-dim-behindcorner).
             ConstraintKind::Angle { a, b, .. } => {
                 let ((a0, a1), (b0, b1)) = (line_of(sk, a)?, line_of(sk, b)?);
                 let (da, db) = ((a1 - a0).try_normalize()?, (b1 - b0).try_normalize()?);
                 let den = da.perp_dot(db);
                 (den.abs() > 1e-9).then(|| {
                     let corner = a0 + da * ((b0 - a0).perp_dot(db) / den);
-                    let reach = (((a0 + a1) / 2.0).distance(corner) + ((b0 + b1) / 2.0).distance(corner)) / 2.0;
+                    let out = |mid: DVec2, d: DVec2, flip: bool| if flip { (corner - mid).dot(d) } else { (mid - corner).dot(d) };
+                    let reach = (out((a0 + a1) / 2.0, da, flips.0) + out((b0 + b1) / 2.0, db, flips.1)) / 2.0;
                     Self { reach, ..Self::round(corner, da) }
                 })
             }
@@ -132,18 +135,33 @@ fn radius(sk: &Sketch, e: EntityId) -> f64 {
 
 /// The placed labels of a sketch and the dimensions they sit on, before an edit.
 #[derive(Clone, Debug, Default)]
-pub struct LabelPlaces(Vec<(ConstraintId, [f64; 2], Frame)>);
+pub struct LabelPlaces(Vec<Place>);
+
+#[derive(Clone, Debug)]
+struct Place {
+    dimension: ConstraintId,
+    label: [f64; 2],
+    /// [`Frame::of`]'s.
+    flips: (bool, bool),
+    frame: Frame,
+}
 
 impl LabelPlaces {
     pub fn of(data: &SketchData) -> Self {
-        let frame = |c: &Constraint| Frame::of(&data.sketch, &c.kind);
-        Self(data.dimension_labels.iter().filter_map(|(id, l)| Some((ConstraintId(*id), *l, frame(data.sketch.constraint(ConstraintId(*id))?)?))).collect())
+        let sk = &data.sketch;
+        let place = |(id, l): (&u32, &[f64; 2])| {
+            let c = sk.constraint(ConstraintId(*id))?;
+            let set = (c.hints.flip_a, c.hints.flip_b);
+            let flips = if c.hints.sector { set } else { sk.angle_flips(c.id, DVec2::from_array(*l)).unwrap_or(set) };
+            Some(Place { dimension: c.id, label: *l, flips, frame: Frame::of(sk, &c.kind, flips)? })
+        };
+        Self(data.dimension_labels.iter().filter_map(place).collect())
     }
 
     /// Moves each label with its dimension, now as in `data`. One moved since (dragged, or carried already) stays.
     pub fn carry(&self, data: &mut SketchData) {
-        for (id, was, before) in &self.0 {
-            let Some(now) = data.sketch.constraint(*id).and_then(|c| Frame::of(&data.sketch, &c.kind)) else { continue };
+        for Place { dimension: id, label: was, flips, frame: before } in &self.0 {
+            let Some(now) = data.sketch.constraint(*id).and_then(|c| Frame::of(&data.sketch, &c.kind, *flips)) else { continue };
             if now.at == before.at && now.axes == before.axes && now.reach == before.reach {
                 continue;
             }
@@ -261,6 +279,34 @@ mod tests {
         near(after(&mut d, cid, &[(v(0.0, 30.0), v(18.0, 24.0))]), 12.0, 5.0);
         near(after(&mut d, cid, &[(v(40.0, 0.0), v(56.0, 0.0))]), 12.0 * 17.0 / 13.0, 5.0 * 17.0 / 13.0);
         near(after(&mut d, cid, &[(v(56.0, 0.0), v(0.0, 56.0))]), -5.0 * 17.0 / 13.0, 12.0 * 17.0 / 13.0);
+    }
+
+    /// Live2 hm1229-dim-behindcorner: the first line of 40 typed 70 and 15 scales the second (35.4) along; then the second
+    /// alone pulled to 63.6. Inside the corner and behind it (315) both midpoints count out, beside it the one of the
+    /// line measured past its end counts in.
+    #[test]
+    fn an_angles_label_beside_its_corner_goes_in_as_the_line_behind_grows() {
+        let from_first = |deg: f64| DVec2::from_angle((deg - 90.0).to_radians());
+        let end = |mid: f64| (DVec2::new(1.0, -1.0) * std::f64::consts::FRAC_1_SQRT_2 * mid * 2.0 + DVec2::new(0.0, 40.0)) * MM;
+        for (corner, measured, deg, at, places) in [
+            ("inside", 45.0, 22.58, 27.96, [42.10, 16.19, 35.02]),
+            ("right", 135.0, 112.66, 28.05, [27.18, 28.77, 35.11]),
+            ("behind", 315.0, 201.96, 27.98, [42.11, 16.20, 35.04]),
+            ("left", 135.0, -67.37, 27.74, [28.61, 27.02, 20.68]),
+        ] {
+            let build = |s: &mut Sketch| {
+                let (a, b) = (s.add_line(v(0.0, 40.0), v(0.0, 0.0)), s.add_line(v(0.0, 40.0), end(17.69)));
+                ConstraintKind::Angle { a, b, value: f64::to_radians(measured) }
+            };
+            let vertex = DVec2::new(0.0, 40.0);
+            let place = vertex + from_first(deg) * at;
+            for ((first, second), want) in [(35.0, 30.96), (7.5, 6.63), (20.0, 31.81)].into_iter().zip(places) {
+                let (mut d, cid) = labelled(build, place * MM);
+                d.sketch.orient_angle_sector(cid, place * MM);
+                let to = after(&mut d, cid, &[(v(0.0, 0.0), v(0.0, 40.0 - 2.0 * first)), (end(17.69), end(second))]) - vertex;
+                assert!(to.distance(from_first(deg) * want) < 0.03, "{corner}: {} mm out, not {want}", to.length());
+            }
+        }
     }
 
     /// Live2 hm1222-dimfollow3: an arc length's label keeps its angle from the arc's start and its mm from the centre.
