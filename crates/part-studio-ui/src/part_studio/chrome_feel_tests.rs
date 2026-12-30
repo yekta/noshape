@@ -586,7 +586,7 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     let button = cx.debug_bounds("panel-config").expect("the strip").center();
     cx.simulate_click(button, Modifiers::default());
     kept(&mut cx, before, classic, "a panel opened");
-    before = next(&mut cx, "a panel opened");
+    next(&mut cx, "a panel opened");
     let panel = cx.debug_bounds("right-panel").expect("the panel");
     let (grip, y) = (f32::from(panel.left()) + 2., panel.center().y);
     cx.simulate_mouse_move(point(px(grip), y), None, Modifiers::default());
