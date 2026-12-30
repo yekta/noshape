@@ -1160,6 +1160,35 @@ fn a_free_lines_slot_keeps_its_left_side() {
     }
 }
 
+/// Live2 hm1228-sk-slotpick: a slotted line with one end above the Origin (Vertical), its width typed 20 to 1.2 to 4 mm: the
+/// line stays at every width. Ours went half the change up on the way to 4.
+#[test]
+fn a_line_with_an_end_above_the_origin_stays_in_its_slot() {
+    let mut sk = Sketch::new();
+    let beside = sk.add_line(v(-34.8697, 88.2545) * MM, v(5.1303, 88.2545) * MM);
+    sk.add_constraint(ConstraintKind::Length { curve: beside, value: 40.0 * MM }).unwrap();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    let line = sk.add_line(v(-40.0, -44.75) * MM, v(0.0, -44.75) * MM);
+    let (start, end) = sk.endpoints(line).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Vertical { a: end, b: Some(origin) }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: line, value: 40.0 * MM }).unwrap();
+    let (curves, caps) = sk.slot_chains(&[line], 20.0 * MM).unwrap();
+    let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+    assert!(sk.solve().is_solved());
+    for w in [1.2, 4.0, 20.0, 0.8, 30.0] {
+        sk.set_dimension_value(width, w * MM).unwrap();
+        sk.scale_for_edit(width);
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{w} mm");
+        let at = [start, end].map(|p| sk.point(p).unwrap() / MM);
+        assert!(at[0].distance(v(-40.0, -44.75)) < 1e-6 && at[1].distance(v(0.0, -44.75)) < 1e-6, "{w} mm: {at:?}");
+        let mut sides: Vec<f64> = curves.iter().filter(|c| sk.kind(**c) == Some(EntityKind::Line)).map(|c| sk.point(sk.endpoints(*c).unwrap().0).unwrap().y / MM).collect();
+        sides.sort_by(f64::total_cmp);
+        assert!(sides.len() == 2 && (sides[0] + 44.75 + w / 2.0).abs() < 1e-6 && (sides[1] + 44.75 - w / 2.0).abs() < 1e-6, "{w} mm: sides {sides:?}");
+    }
+}
+
 /// Live2's free open paths, each slotted at 20 mm beside a sized line, then 1.2 and 4 mm: where each piece's ends come to.
 /// An arc without a size gives way (hm1228-sk-slotbreak1 and -slotwhy: an upright line and an arc; -slotbreak3: one of them
 /// sized; -slotfree2: an S, and a C with its joint level with the Origin; -slotorder, -slotpick2, -slotpick3: two arcs, the
