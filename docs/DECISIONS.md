@@ -915,3 +915,10 @@ holds the change that made it so.
   notification with its status." The bell item stays. Live leaves this to the browser's download display, which we don't
   have. The same goes for any other background job whose end showed only in the bell.
 - **DIM-ORIGIN-WINS-UNDER-POINTER (12-29):** Dimension clicked with the pointer on the Origin takes the Origin, not the middle or end of an edge up to 6 px away, in every view. Live gives either answer for the same click, by which part of a pixel the Origin falls on (hm1229-dim-slowclick: the middle 12 of 12 in one view, the Origin 12 of 12 in the other), so only the Origin is what the user pointed at. When the pointer is nearer the middle or end than the Origin, that point wins as in live. Recordings where live took the other point count as passed when ours took the Origin; the ticket names each one. Not before the 12-30 04:57 release.
+
+**NEW-LOOK-SPEED-ENOUGH (lead, 12-30).** The New look's 3D view is fast enough to become the default. Drawn at the same size it costs what
+Classic costs (-7 % to +7 %); it takes more time only because its picture is larger (39 % more pixels, 12 % more of the model to see). With a
+graphics card the average frame is the same. Without one, zoomed in 2.5 times, a large document takes 495 -> 610 ms once, when it comes to rest:
+accepted, by name. The 5 % goal is dropped for computers without a graphics card; no smaller or coarser picture there. Still to show: the slowest
+frame of the small document with a graphics card (24.5 -> 30.9 ms in one run) over three more rounds in turns. From here on New may not get
+slower than New of the release before (20 % and 0.1 s, as for everything else).
