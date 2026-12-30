@@ -104,6 +104,7 @@
 #include <NCollection_Array1.hxx>
 #include <BRepLib.hxx>
 #include <BOPTools_AlgoTools.hxx>
+#include <IntCurvesFace_Intersector.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
 #include <IntTools_Context.hxx>
 #include <GeomAPI_ProjectPointOnSurf.hxx>
@@ -12871,10 +12872,120 @@ bool on_edge(const TopoDS_Edge& e, const gp_Pnt& p, double tol)
   return pr.NbPoints() > 0 && pr.LowerDistance() <= tol;
 }
 
-// The half-space of a curved face: the face swept past the solid along its surface's normal at its middle, where every
-// normal of its surface leans that way (one sheet over the sweep's plane). Its walls and far end must miss the solid,
-// checked on the Booleans' histories.
-bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& h, TopoDS_Face& hbase)
+// Whether lines from a face's edges, all one way, meet a solid (a sweep's walls would cut into it).
+class SweepWalls
+{
+public:
+  SweepWalls(const TopoDS_Shape& solid, const TopoDS_Face& f)
+  {
+    for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+      myFaces.emplace_back(TopoDS::Face(x.Current()));
+    constexpr int N = 8;
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+      if (BRep_Tool::Degenerated(e))
+        continue;
+      const BRepAdaptor_Curve c(e);
+      myStart = std::max(myStart, BRep_Tool::Tolerance(e) + 1e-6);
+      for (int i = 0; i < N; ++i)
+        myFrom.push_back(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * (i + 0.47) / N));
+    }
+  }
+
+  bool meet(const gp_Dir& d)
+  {
+    for (const gp_Pnt& p : myFrom)
+      for (Face& g : myFaces)
+        if (g.meets(gp_Lin(p, d), myStart))
+          return true;
+    return false;
+  }
+
+private:
+  struct Face
+  {
+    TopoDS_Face                                face;
+    std::vector<Bnd_Box>                       boxes;
+    std::unique_ptr<IntCurvesFace_Intersector> exact;
+
+    // (A B-spline face by its knot spans' poles: few lines need the surface itself.)
+    explicit Face(const TopoDS_Face& f) : face(f)
+    {
+      TopLoc_Location                        l;
+      const occ::handle<Geom_BSplineSurface> s = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(f, l));
+      const double                           tol = BRep_Tool::Tolerance(f) + Precision::Confusion();
+      if (s.IsNull() || s->IsUPeriodic() || s->IsVPeriodic())
+      {
+        boxes.resize(1);
+        BRepBndLib::Add(f, boxes[0], false);
+        boxes[0].Enlarge(tol);
+        return;
+      }
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      int pu = 0;
+      for (int i = 1; i < s->NbUKnots(); ++i)
+      {
+        pu += s->UMultiplicity(i);
+        if (s->UKnot(i + 1) <= u0 || s->UKnot(i) >= u1)
+          continue;
+        int pv = 0;
+        for (int j = 1; j < s->NbVKnots(); ++j)
+        {
+          pv += s->VMultiplicity(j);
+          if (s->VKnot(j + 1) <= v0 || s->VKnot(j) >= v1)
+            continue;
+          Bnd_Box b;
+          for (int m = pu - s->UDegree(); m <= pu; ++m)
+            for (int n = pv - s->VDegree(); n <= pv; ++n)
+              b.Add(s->Pole(m, n).Transformed(l.Transformation()));
+          b.Enlarge(tol);
+          boxes.push_back(b);
+        }
+      }
+    }
+
+    bool meets(const gp_Lin& line, double from)
+    {
+      if (std::all_of(boxes.begin(), boxes.end(), [&](const Bnd_Box& b) { return b.IsVoid() || misses(line, b); }))
+        return false;
+      if (!exact)
+        exact = std::make_unique<IntCurvesFace_Intersector>(face, Precision::Confusion());
+      exact->Perform(line, from, Precision::Infinite());
+      return exact->IsDone() && exact->NbPnt() > 0;
+    }
+
+    static bool misses(const gp_Lin& line, const Bnd_Box& b)
+    {
+      double lo[3], hi[3], t0 = 0, t1 = Precision::Infinite();
+      b.Get(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
+      for (int k = 0; k < 3; ++k)
+      {
+        const double p = line.Location().Coord(k + 1), d = line.Direction().Coord(k + 1);
+        if (std::abs(d) < 1e-14)
+        {
+          if (p < lo[k] || p > hi[k])
+            return true;
+          continue;
+        }
+        const double x = (lo[k] - p) / d, y = (hi[k] - p) / d;
+        t0 = std::max(t0, std::min(x, y));
+        t1 = std::min(t1, std::max(x, y));
+      }
+      return t0 > t1;
+    }
+  };
+
+  std::vector<Face>   myFaces;
+  std::vector<gp_Pnt> myFrom;
+  double              myStart = 0;
+};
+
+// The half-space of a curved face: the face swept past the solid along its surface's normal at its middle, or against it
+// (`back`), where every normal of its surface leans that way (one sheet over the sweep's plane). Its walls and far end
+// must miss the solid, checked on the Booleans' histories.
+bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& h, TopoDS_Face& hbase, bool& back)
 {
   double u0, u1, v0, v1;
   BRepTools::UVBounds(f, u0, u1, v0, v1);
@@ -12883,7 +12994,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
   gp_Vec               d;
   sf.Normal(0.5 * (u0 + u1), 0.5 * (v0 + v1), q, d);
   if (d.Magnitude() <= 1e-30)
-    return false;
+    return rust_decline("a split by a face without a normal");
   d.Normalize();
   // (Where the face's edges lie on the solid's planar faces (a parting sheet ending on a part's end walls), swept within
   // their planes: else its walls cut into the solid there; c2-parting-line-draft-parting-line's Split 3.)
@@ -12913,7 +13024,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
     }
   }
   if (walls.size() > 2)
-    return false;
+    return rust_decline("a split's sheet ends on three walls");
   if (walls.size() == 1)
     d -= gp_Vec(walls[0]) * d.Dot(gp_Vec(walls[0]));
   if (walls.size() == 2)
@@ -12922,7 +13033,7 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
     d                  = along * (along.Dot(d) < 0 ? -1.0 : 1.0);
   }
   if (d.Magnitude() <= 0.1)
-    return false;
+    return rust_decline("a split's sheet leans along its walls");
   d.Normalize();
   constexpr int N = 8;
   for (int i = 0; i <= N; ++i)
@@ -12931,16 +13042,27 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
       gp_Vec m;
       sf.Normal(u0 + (u1 - u0) * i / N, v0 + (v1 - v0) * j / N, q, m);
       if (m.Magnitude() <= 1e-30 || m.Dot(d) < 0.1 * m.Magnitude())
-        return false;
+        return rust_decline("a split's sheet turns too far to sweep");
     }
+  // (Swept the way its walls miss the solid; a wall on a planar face can't be told by lines.)
+  back = false;
+  if (walls.empty())
+  {
+    SweepWalls sweep(a, f);
+    back = sweep.meet(gp_Dir(d));
+    if (back && sweep.meet(gp_Dir(d.Reversed())))
+      return rust_decline("a split's sweep meets the solid both ways");
+    if (back)
+      d.Reverse();
+  }
   Bnd_Box bb;
   BRepBndLib::Add(a, bb, false);
   BRepBndLib::Add(f, bb, false);
   if (bb.IsVoid())
-    return false;
+    return rust_decline("a split without a box");
   BRepPrimAPI_MakePrism hp(f, d * (2 * std::sqrt(bb.SquareExtent()) + 1e-3), false, true);
   if (!hp.IsDone())
-    return false;
+    return rust_decline("a split's sweep");
   h     = hp.Shape();
   hbase = TopoDS::Face(hp.FirstShape());
   return !hbase.IsNull();
@@ -12955,7 +13077,8 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
   TopoDS_Shape        h;
   TopoDS_Face         hbase;
   const bool          planar = su.GetType() == GeomAbs_Plane;
-  if (!planar && !free_half_space(a, f, h, hbase))
+  bool                back   = false;
+  if (!planar && !free_half_space(a, f, h, hbase, back))
     return false;
   if (planar)
   {
@@ -12963,18 +13086,18 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     ShapeIMap wires;
     TopExp::MapShapes(f, TopAbs_WIRE, wires);
     if (wires.Extent() != 1)
-      return false;
+      return rust_decline("a split by a plane with holes");
     const gp_Pln        pl = su.Plane();
     const gp_Dir        n  = pl.Axis().Direction();
     std::vector<gp_Pnt> poly;
     for (BRepTools_WireExplorer w(TopoDS::Wire(wires(1)), f); w.More(); w.Next())
     {
       if (BRepAdaptor_Curve(w.Current()).GetType() != GeomAbs_Line)
-        return false;
+        return rust_decline("a split by a plane with a bent edge");
       poly.push_back(BRep_Tool::Pnt(w.CurrentVertex()));
     }
     if (poly.size() < 3)
-      return false;
+      return rust_decline("a split by a plane without corners");
     int turn = 0;
     for (size_t i = 0; i < poly.size(); ++i)
     {
@@ -12984,14 +13107,14 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
         continue;
       const int sg = c > 0 ? 1 : -1;
       if (turn != 0 && sg != turn)
-        return false;
+        return rust_decline("a split by a plane not convex");
       turn = sg;
     }
     // The solid's box, its corners on the plane inside the polygon.
     Bnd_Box bb;
     BRepBndLib::Add(a, bb, false);
     if (bb.IsVoid())
-      return false;
+      return rust_decline("a split without a box");
     double x0, y0, z0, x1, y1, z1;
     bb.Get(x0, y0, z0, x1, y1, z1);
     for (int k = 0; k < 8; ++k)
@@ -13000,7 +13123,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
       const gp_Pnt q = c.Translated(gp_Vec(n) * -gp_Vec(pl.Location(), c).Dot(gp_Vec(n)));
       BRepClass_FaceClassifier fc(f, q, Precision::Confusion());
       if (fc.State() != TopAbs_IN && fc.State() != TopAbs_ON)
-        return false;
+        return rust_decline("a split by a plane that ends inside the box");
     }
     // The half-space: a square on the plane past the box, swept along the normal past it.
     const double size = 2 * std::sqrt(bb.SquareExtent()) + 1;
@@ -13010,7 +13133,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     const TopoDS_Face base = BRepBuilderAPI_MakeFace(sq, -size, size, -size, size).Face();
     BRepPrimAPI_MakePrism hp(base, gp_Vec(n) * size, false, true);
     if (!hp.IsDone())
-      return false;
+      return rust_decline("a split's sweep");
     h = hp.Shape();
     for (TopExp_Explorer e(h, TopAbs_FACE); e.More(); e.Next())
     {
@@ -13020,7 +13143,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
         hbase = TopoDS::Face(e.Current());
     }
     if (hbase.IsNull())
-      return false;
+      return rust_decline("a split's sweep without its base");
   }
   TopoDS_Shape                          parts[2];
   HHist                                 hs[2];
@@ -13030,10 +13153,12 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
   std::vector<std::unique_ptr<OcShape>> own;
   for (int k = 0; k < 2; ++k)
   {
-    if (!rust_boolean(k == 0 ? 2 : 1, {a, h}, srcs, own, parts[k], hs[k], 0.0, false))
-      return false;
+    // (The normal's side first.)
+    const bool common = (k == 0) != back;
+    if (!rust_boolean(common ? 2 : 1, {a, h}, srcs, own, parts[k], hs[k], 0.0, false))
+      return rust_decline(((common ? "a split's common: " : "a split's cut: ") + rust_last_decline()).c_str());
     if (!TopExp_Explorer(parts[k], TopAbs_SOLID).More())
-      return false;
+      return rust_decline("a split's half without a solid");
   }
   // (A curved face's sweep: its walls and far end gone from both, the solid split by the face alone.)
   // (A wall lying on one of the solid's planar faces (swept within it): kept only as that face's image.)
@@ -13056,7 +13181,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     if (!e.Current().IsSame(hbase))
       for (const HHist& x : hs)
         if (x.IsNull() || !(x->IsRemoved(e.Current()) || as_solids(x, e.Current())))
-          return false;
+          return rust_decline("a split's sweep left a wall");
   // The halves share their cut faces, edges and vertices, as OCCT's Splitter's (the display meshes faces shared between
   // bodies once, and names go by them): the cut's replaced by the common's, matched by place.
   occ::handle<BRepTools_History> moved;
@@ -13070,7 +13195,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     // (Each of the common's matched in the cut's; the cut's others are the solid's own faces on the plane (a board's top
     // around the parts standing on it: cf-fix-pcb), not shared.)
     if (cuts[0].empty() || cuts[0].size() > cuts[1].size())
-      return false;
+      return rust_decline("a split's cut faces, their number");
     auto props = [](const TopoDS_Face& x) {
       GProp_GProps g;
       BRepGProp::SurfaceProperties(x, g);
@@ -13085,12 +13210,17 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     for (const TopoDS_Face& f1 : cuts[0])
     {
       const auto [a1, c1] = props(f1);
-      size_t     found = cuts[1].size();
+      // (On a curved face the two halves' borders are fitted apart: as much area as the band between them holds.)
+      GProp_GProps rim;
+      if (!planar)
+        BRepGProp::LinearProperties(f1, rim);
+      const double band  = std::min(rim.Mass() * BRep_Tool::MaxTolerance(f1, TopAbs_EDGE), 1e-3 * a1);
+      size_t       found = cuts[1].size();
       for (size_t i = 0; i < cuts[1].size() && found == cuts[1].size(); ++i)
-        if (!used[i] && std::abs(p2[i].first - a1) <= 1e-9 * std::max(a1, p2[i].first) && p2[i].second.Distance(c1) <= tol_of(f1, cuts[1][i]))
+        if (!used[i] && std::abs(p2[i].first - a1) <= std::max(1e-9 * std::max(a1, p2[i].first), band) && p2[i].second.Distance(c1) <= tol_of(f1, cuts[1][i]))
           found = i;
       if (found == cuts[1].size())
-        return false;
+        return rust_decline("a split's cut faces, no match");
       used[found]           = 1;
       const TopoDS_Face& f2 = cuts[1][found];
       const double       tol = tol_of(f1, f2);
@@ -13110,7 +13240,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
           if (const double d = BRep_Tool::Pnt(TopoDS::Vertex(v1s(i))).Distance(p); d <= best)
             found = i, best = d;
         if (found == 0)
-          return false;
+          return rust_decline("a split's vertex, no match");
         vmap.Bind(x.Current(), v1s(found));
         rs->Replace(x.Current().Oriented(TopAbs_FORWARD), v1s(found).Oriented(TopAbs_FORWARD));
       }
@@ -13140,7 +13270,7 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
             found = i, same = false;
         }
         if (found == 0)
-          return false;
+          return rust_decline("a split's edge, no match");
         rs->Replace(e2, e1s(found).Oriented(same ? TopAbs_FORWARD : TopAbs_REVERSED));
       }
       // (Its normal the way the cut's own face's was.)
@@ -15541,8 +15671,9 @@ static occ::handle<Geom_Surface> fit_analytic(const occ::handle<Geom_Surface>& s
       continue;
     // The seam in the widest gap that the surface leaves round the axis; at its middle when it goes all the way round
     // (its own seam's edges then away from it: 2ada6f's halves merge).
-    const auto [e1, e2] = square_to(m.a);
-    const auto angle    = [&](const gp_XYZ& p) { return std::atan2((p - m.q).Dot(e2), (p - m.q).Dot(e1)); };
+    const auto   square = square_to(m.a);
+    const gp_XYZ e1 = square.first, e2 = square.second;
+    const auto   angle = [&](const gp_XYZ& p) { return std::atan2((p - m.q).Dot(e2), (p - m.q).Dot(e1)); };
     std::vector<double> th;
     for (const gp_XYZ& p : pts)
       th.push_back(angle(p));

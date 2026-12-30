@@ -1893,6 +1893,41 @@ Moments inner(const BRepAdaptor_Surface& s, double a, double b, double v, double
   return out;
 }
 
+// `inner` round a torus or sphere: there the integrands are sums of sin and cos of up to 4u, which 9 points round the turn
+// tell exactly, however far the row runs (`inner` takes 64 and more).
+Moments inner_round(const BRepAdaptor_Surface& s, double a, double b, double v, bool volume, const gp_XYZ& o)
+{
+  static const auto table = [] {
+    std::array<std::array<double, 9>, 9> t{}; // (the points' part in the mean, then in the cos and the sin of u, 2u ...)
+    for (int k = 0; k < 9; ++k)
+    {
+      t[0][(size_t)k] = 1 / 9.0;
+      for (int m = 1; m <= 4; ++m)
+        t[(size_t)(2 * m - 1)][(size_t)k] = std::cos(2 * M_PI * m * k / 9) * 2 / 9, t[(size_t)(2 * m)][(size_t)k] = std::sin(2 * M_PI * m * k / 9) * 2 / 9;
+    }
+    return t;
+  }();
+  const double w = b - a;
+  double       by[9] = {w};
+  for (int m = 1; m <= 4; ++m)
+  {
+    const double half = std::sin(m * w / 2);
+    by[2 * m - 1] = std::sin(m * w) / m, by[2 * m] = 2 * half * half / m;
+  }
+  Moments out{};
+  for (int k = 0; k < 9; ++k)
+  {
+    double weight = 0;
+    for (int m = 0; m < 9; ++m)
+      weight += table[(size_t)m][(size_t)k] * by[m];
+    Moments g;
+    integrand(s, a + 2 * M_PI * k / 9, v, volume, o, g);
+    for (int j = 0; j < 10; ++j)
+      out[(size_t)j] += g[(size_t)j] * weight;
+  }
+  return out;
+}
+
 // `inner` on a B-spline surface of many u spans from one start, at the same points and with the same sums: a row's
 // poles (v fixed) are reduced once and each span's basis functions are kept, where the surface's own evaluation starts
 // anew at every span (c2-hunting-knife's lofts: 0.9 s of volumes).
@@ -2379,8 +2414,9 @@ Moments face_moments(const TopoDS_Face& face, bool volume, const gp_XYZ& o = gp_
   std::unique_ptr<SpanRows> rows;
   if (s.GetType() == GeomAbs_BSplineSurface && ubreaks.size() > 2)
     rows = std::make_unique<SpanRows>(s.BSpline(), u0, uper ? u0 + period : u1, ust, ubreaks);
+  const bool round = s.GetType() == GeomAbs_Torus || s.GetType() == GeomAbs_Sphere;
   const auto along = [&](double to, double v) {
-    return rows && to > u0 ? rows->to(to, v, volume, o) : inner(s, u0, to, v, ust, volume, o, ubreaks);
+    return round ? inner_round(s, u0, to, v, volume, o) : rows && to > u0 ? rows->to(to, v, volume, o) : inner(s, u0, to, v, ust, volume, o, ubreaks);
   };
   const auto G = [&](double u, double v) {
     const double turns = uper ? std::floor((u - u0) / period) : 0;
