@@ -3472,47 +3472,66 @@ fn in_the_new_look_the_graphics_menu_opens_with_no_row_lit(cx: &mut TestAppConte
     assert_eq!(lit(12.), serde_json::json!(0), "the pointer on the first row");
 }
 
-/// The search of "Select default tolerances" narrows the lists below it, in Classic and in the new look.
+/// The search of "Select default tolerances" lists what it finds over the fields, in Classic and in the new look
+/// (live2 hm1230-tolpicker2).
 #[gpui::test]
-fn the_default_tolerances_search_narrows_its_lists(cx: &mut TestAppContext) {
-    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_default_tolerances_search_narrows_its_lists", crate::theme::set_dark);
+fn the_default_tolerances_search_lists_what_it_finds(cx: &mut TestAppContext) {
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_default_tolerances_search_lists_what_it_finds", crate::theme::set_dark);
     let l = studio(cx, "default-tolerances-search", 1.0);
-    cx.update_window(l.window, |_, w, cx| {
-        l.view.update(cx, |v, cx| {
-            v.toggle_panel(crate::part_studio::config_panel::RightPanel::Inspection, w, cx);
-            v.open_default_tolerances_picker(w, cx);
-        })
-    })
-    .unwrap();
-    let offered = |cx: &mut TestAppContext, list: &str| {
-        l.click(cx, list, NONE);
-        let rows = l.menu(cx);
-        l.keys(cx, "escape");
-        rows
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.open_default_tolerances_picker(w, cx))).unwrap();
+        draw(cx, l.window);
     };
-    let grades = ["ISO 2768-c", "ISO 2768-f", "ISO 2768-m", "ISO 2768-v"];
-    assert_eq!(offered(cx, "dtol-class"), grades);
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.toggle_panel(crate::part_studio::config_panel::RightPanel::Inspection, w, cx))).unwrap();
+    open(cx);
+    let field = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).ui.insp.search.as_ref().expect("the search").0.clone());
     let search = |cx: &mut TestAppContext, typed: &str| {
-        cx.update_window(l.window, |_, w, cx| {
-            let field = l.view.read(cx).ui.insp.search.as_ref().expect("the search").0.clone();
-            field.update(cx, |s, cx| s.focus(w, cx));
-        })
-        .unwrap();
+        let field = field(cx);
+        cx.update_window(l.window, |_, w, cx| field.update(cx, |s, cx| s.focus(w, cx))).unwrap();
         l.keys(cx, "secondary-a");
         gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input(typed);
         draw(cx, l.window);
     };
-    search(cx, "2768-m");
-    assert_eq!(offered(cx, "dtol-class"), ["ISO 2768-c", "ISO 2768-m"]);
-    assert_eq!(offered(cx, "dtol-type"), ["ISO 2768-1"]);
-    search(cx, "zzz");
-    for list in ["dtol-library", "dtol-type", "dtol-class"] {
-        assert!(l.bounds(cx, list).is_none(), "{list}");
-    }
+    // The text, and whether the keyboard is in the field.
+    let typed = |cx: &mut TestAppContext| {
+        let field = field(cx);
+        cx.update_window(l.window, |_, w, cx| (field.read(cx).value().to_string(), gpui_kit::Focusable::focus_handle(field.read(cx), cx).is_focused(w))).unwrap()
+    };
+    let shown = |cx: &mut TestAppContext| (0..6).filter(|i| l.bounds(cx, &format!("dtol-results-{i}")).is_some()).count();
+    let lit = |cx: &mut TestAppContext| (0..6).find(|i| l.bounds(cx, &format!("dtol-results-active-{i}")).is_some());
+    let applied = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.default_tolerances.clone())).unwrap_or_default();
+    let picker = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).ui.insp.picker);
+
     search(cx, "iso");
-    assert_eq!(offered(cx, "dtol-class"), grades);
-    let applied = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.default_tolerances.clone()));
-    assert_eq!(applied.as_deref(), Some("ISO 2768-c"), "a search applies nothing");
+    assert_eq!((shown(cx), lit(cx)), (4, Some(0)));
+    l.keys(cx, "down");
+    l.keys(cx, "down");
+    l.keys(cx, "up");
+    assert_eq!((lit(cx), typed(cx).1), (Some(1), true), "the keyboard stays in the field");
+    assert_eq!(applied(cx), "ISO 2768-c", "a search applies nothing");
+    l.keys(cx, "enter");
+    assert_eq!(applied(cx), "ISO 2768-f");
+    assert_eq!((shown(cx), typed(cx), picker(cx)), (0, ("iso".to_string(), false), true));
+
+    search(cx, "zzz");
+    assert_eq!(shown(cx), 0);
+    for list in ["dtol-library", "dtol-type", "dtol-class"] {
+        assert!(l.bounds(cx, list).is_some(), "{list}");
+    }
+
+    search(cx, "prec");
+    assert_eq!(shown(cx), 1);
+    l.click(cx, "dtol-results-0", NONE);
+    assert_eq!(applied(cx), "Precision (.xxx default)");
+    assert_eq!((shown(cx), typed(cx), picker(cx)), (0, ("prec".to_string(), false), true));
+
+    search(cx, "2768-m");
+    l.keys(cx, "escape");
+    assert_eq!((shown(cx), typed(cx), picker(cx)), (0, ("2768-m".to_string(), false), true), "Escape closes the list alone");
+    l.keys(cx, "escape");
+    assert_eq!((picker(cx), applied(cx).as_str()), (false, "Precision (.xxx default)"));
+    open(cx);
+    assert_eq!(typed(cx).0, "", "it opens with an empty search");
 }
 
 /// The "?" at the foot of a panel opens our own guide at the panel's section, once per click.

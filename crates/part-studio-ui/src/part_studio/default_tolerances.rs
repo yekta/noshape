@@ -8,6 +8,7 @@
 
 use super::PartStudioView;
 use super::behaviors::{IsolateMode, Isolation};
+use crate::select_item::{LibraryRow, library_keys, library_results};
 use crate::theme::p;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
@@ -21,26 +22,19 @@ pub const CHARACTERISTIC_TYPES: [&str; 9] = ["Distance", "Angle", "Radius", "Dia
 /// The picker's one library.
 const LIBRARY: &str = "Noshape default tolerances";
 
-/// What the picker's search leaves in its lists.
-struct FoundTolerances {
-    types: Vec<&'static str>,
-    grades: Vec<&'static str>,
-}
-
-/// The types and grades whose name (or whose library's or type's) holds `typed`, with the `applied` ones, which their
-/// lists show; `None` when no name does.
-fn find_tolerances(typed: &str, applied: &str) -> Option<FoundTolerances> {
-    let typed = typed.trim().to_lowercase();
-    let named = |name: &str| name.to_lowercase().contains(&typed);
-    let all = named(LIBRARY);
-    let graded = all || named(ann::ISO_2768_1);
-    if !graded && !ann::TOLERANCE_TYPES.iter().chain(&ann::DEFAULT_TOLERANCES).any(|n| named(n)) {
-        return None;
-    }
-    let current = if applied == ann::PRECISION_STANDARD { applied } else { ann::ISO_2768_1 };
-    let types = ann::TOLERANCE_TYPES.into_iter().filter(|n| all || named(n) || *n == current).collect();
-    let grades = ann::DEFAULT_TOLERANCES.into_iter().filter(|n| graded || named(n) || *n == applied).collect();
-    Some(FoundTolerances { types, grades })
+/// The tolerances the picker's search finds, each with its type: the more of the typed words a name holds the earlier it
+/// comes, and one whose library or type holds them comes last (live2 hm1230-tolpicker2).
+fn search_tolerances(typed: &str) -> Vec<(&'static str, &'static str)> {
+    let typed = typed.to_lowercase();
+    let words: Vec<&str> = typed.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let held = |text: &str| {
+        let text = text.to_lowercase();
+        words.iter().filter(|w| text.contains(**w)).count()
+    };
+    let grades = ann::DEFAULT_TOLERANCES.into_iter().map(|name| (name, ann::ISO_2768_1));
+    let mut found: Vec<_> = grades.chain([(ann::PRECISION_STANDARD, "")]).filter(|(name, kind)| held(name) + held(LIBRARY) + held(kind) > 0).collect();
+    found.sort_by_key(|(name, _)| std::cmp::Reverse(held(name)));
+    found
 }
 
 /// The panel's view state (not saved with the document).
@@ -50,8 +44,10 @@ pub struct InspectionView {
     pub picker: bool,
     /// Its tab: 0 Current document, 1 Other documents, 2 Default tolerances.
     pub picker_tab: u8,
-    /// Its search: what the lists below it still offer.
+    /// Its search, whether the list of what it finds was closed, and that list's active row.
     pub search: Option<(Entity<InputState>, Subscription)>,
+    pub search_closed: bool,
+    pub hit: usize,
     /// "Hide default tolerances" pressed.
     pub hide_default: bool,
     /// "Show derived tolerances" released (pressed by default).
@@ -185,24 +181,45 @@ impl PartStudioView {
                 .child("Select default tolerances…"),
         }
         .map(|d| crate::ui_script::mark(d, || "button:Select default tolerances".into()))
-        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_default_tolerances_picker(window, cx)));
+        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            if this.ui.insp.picker {
+                this.close_default_tolerances_picker(cx);
+            } else {
+                this.open_default_tolerances_picker(window, cx);
+            }
+        }));
         h_flex().gap(noshape_ui::between(10.)).child(isolate).child(field)
     }
 
     /// Live 599: opening the picker already applies ISO 2768-c.
     pub(super) fn open_default_tolerances_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let search = cx.new(|cx| InputState::new(window, cx));
-        let typed = cx.subscribe_in(&search, window, |_: &mut Self, _, ev: &InputEvent, _, cx| {
-            if matches!(ev, InputEvent::Change) {
+        let search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false));
+        let typed = cx.subscribe_in(&search, window, |this: &mut Self, _, ev: &InputEvent, window, cx| match ev {
+            InputEvent::PressEnter { .. } => {
+                if let Some((name, _)) = this.found_tolerances(cx).get(this.ui.insp.hit) {
+                    this.take_found_tolerance(name, window, cx);
+                }
+            }
+            InputEvent::Change => {
+                this.ui.insp.search_closed = false;
+                this.ui.insp.hit = 0;
                 cx.notify();
             }
+            _ => {}
         });
         self.ui.insp.search = Some((search, typed));
+        self.ui.insp.search_closed = false;
+        self.ui.insp.hit = 0;
         self.ui.insp.picker = true;
         self.ui.insp.picker_tab = 2;
         if self.applied_default_tolerances(cx).is_none() {
             self.set_default_tolerances(Some(ann::DEFAULT_TOLERANCE_CLASS.into()), cx);
         }
+        cx.notify();
+    }
+
+    pub(super) fn close_default_tolerances_picker(&mut self, cx: &mut Context<Self>) {
+        self.ui.insp.picker = false;
         cx.notify();
     }
 
@@ -379,7 +396,6 @@ impl PartStudioView {
                     cx.notify();
                 }))
         };
-        let found = self.found_tolerances(&applied, cx);
         let select = |id: &'static str, label: &'static str, value: String, options: Vec<&'static str>, cx: &mut Context<Self>| {
             let v = cx.entity();
             let bounds: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -429,25 +445,23 @@ impl PartStudioView {
             this.ui.insp.picker = false;
             cx.notify();
         });
-        let mut body = v_flex().flex_1().children(self.tolerances_search(cx).map(|field| div().mx(px(noshape_ui::side_room(6.))).mt(noshape_ui::spaced(8.)).child(field)));
-        if tab == 2 && found.is_none() {
-            body = body.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child("No results found"));
-        }
-        if let Some(found) = found.filter(|_| tab == 2) {
+        let mut body = v_flex().flex_1().relative().children(self.tolerances_search(cx).map(|field| div().mx(px(noshape_ui::side_room(6.))).mt(noshape_ui::spaced(8.)).child(field)));
+        if tab == 2 {
             body = body
                 .child(div().h(noshape_ui::spaced(8.)))
                 .child(select("dtol-library", "Library", LIBRARY.into(), vec![LIBRARY], cx))
                 .when(!precision, |d| {
-                    d.child(select("dtol-type", "Type", ann::ISO_2768_1.into(), found.types.clone(), cx))
-                        .child(select("dtol-class", "Default tolerances", applied.clone(), found.grades.clone(), cx))
+                    d.child(select("dtol-type", "Type", ann::ISO_2768_1.into(), ann::TOLERANCE_TYPES.to_vec(), cx))
+                        .child(select("dtol-class", "Default tolerances", applied.clone(), ann::DEFAULT_TOLERANCES.to_vec(), cx))
                 })
                 // Live: with the Precision type, a stacked "Default
                 // tolerances" label over a select of the two types.
                 .when(precision, |d| {
                     d.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child("Default tolerances"))
-                        .child(select("dtol-type", "", ann::PRECISION_STANDARD.into(), found.types.clone(), cx))
+                        .child(select("dtol-type", "", ann::PRECISION_STANDARD.into(), ann::TOLERANCE_TYPES.to_vec(), cx))
                 })
-                .child(h_flex().mt(noshape_ui::spaced(16.)).justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)));
+                .child(h_flex().mt(noshape_ui::spaced(16.)).justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)))
+                .children(self.render_found_tolerances(6., cx));
         }
         Some(
             v_flex()
@@ -483,17 +497,45 @@ impl PartStudioView {
         )
     }
 
-    fn tolerances_search(&self, cx: &mut App) -> Option<AnyElement> {
+    fn tolerances_search(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (search, _) = self.ui.insp.search.as_ref()?;
         let frame = div().h(noshape_ui::item_height(30.)).flex().flex_col().justify_center().border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box);
-        let input = crate::ui::input_with_placeholder(search, "Search by name, folder, or configuration", cx).appearance(false).text_size(noshape_ui::text_step(11.)).px(noshape_ui::spaced(6.));
-        let own = gpui_kit::base::input::input_frame(frame.child(input));
-        Some(crate::os_ui::search_field(search, own, cx))
+        let input = crate::os_ui::cleared(crate::ui::input_with_placeholder(search, "Search by name, folder, or configuration", cx)).appearance(false).text_size(noshape_ui::text_step(11.)).px(noshape_ui::spaced(6.));
+        let field = crate::os_ui::search_field_cleared(search, gpui_kit::base::input::input_frame(frame.child(input)), cx);
+        let count = self.found_tolerances(cx).len();
+        let close = |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| this.leave_tolerance_search(window, cx);
+        Some(library_keys(div(), count, |this: &mut Self| &mut this.ui.insp.hit, close, cx).child(field).into_any_element())
     }
 
-    fn found_tolerances(&self, applied: &str, cx: &App) -> Option<FoundTolerances> {
-        let typed = self.ui.insp.search.as_ref().map(|(search, _)| search.read(cx).value()).unwrap_or_default();
-        find_tolerances(&typed, applied)
+    /// What the search's open list holds.
+    fn found_tolerances(&self, cx: &App) -> Vec<(&'static str, &'static str)> {
+        let v = &self.ui.insp;
+        match &v.search {
+            Some((search, _)) if !v.search_closed && v.picker_tab == 2 => search_tolerances(&search.read(cx).value()),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The search's list, over the fields below it, `side` from the card's sides.
+    fn render_found_tolerances(&self, side: f32, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        let (search, _) = self.ui.insp.search.as_ref()?;
+        let typed = search.read(cx).value().to_string();
+        let found = self.found_tolerances(cx);
+        let rows = found.iter().map(|(name, kind)| LibraryRow { name: (*name).into(), root: LIBRARY.into(), crumbs: (*kind).into(), thumb: None, icon: None }).collect();
+        let list = library_results("dtol-results", &typed, rows, (self.ui.insp.hit, 38., 280.), cx, move |this: &mut Self, i, window, cx| this.take_found_tolerance(found[i].0, window, cx));
+        list.map(|list| list.left(px(side)).right(px(side)))
+    }
+
+    /// Closes the search's list; its text stays, the keyboard leaves it.
+    fn leave_tolerance_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.insp.search_closed = true;
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
+    fn take_found_tolerance(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.leave_tolerance_search(window, cx);
+        self.pick_default_tolerances(name, cx);
     }
 
     /// A grade, or a Type: Precision applies at once, ISO 2768-1 its default grade (live: changing a select applies it).
@@ -535,20 +577,16 @@ impl PartStudioView {
             });
             crate::os_ui::config_row(label, field)
         };
-        let found = self.found_tolerances(&applied, cx);
-        let mut body = v_flex().px(px(side)).pt(noshape_ui::line_room(0.)).gap(px(noshape_ui::row_gap(0.))).children(self.tolerances_search(cx));
-        if open == 2 && found.is_none() {
-            body = body.child(noshape_ui::empty_line(div().mx(noshape_ui::text_inset())).child("No results found"));
-        }
-        if let Some(found) = found.filter(|_| open == 2) {
+        let mut body = v_flex().relative().px(px(side)).pt(noshape_ui::line_room(0.)).gap(px(noshape_ui::row_gap(0.))).children(self.tolerances_search(cx));
+        if open == 2 {
             body = body.child(select("dtol-library", "Library", LIBRARY, vec![LIBRARY], cx));
             body = if precision {
-                body.child(select("dtol-type", "Default tolerances", ann::PRECISION_STANDARD, found.types, cx))
+                body.child(select("dtol-type", "Default tolerances", ann::PRECISION_STANDARD, ann::TOLERANCE_TYPES.to_vec(), cx))
             } else {
-                body.child(select("dtol-type", "Type", ann::ISO_2768_1, found.types, cx))
-                    .child(select("dtol-class", "Default tolerances", &applied, found.grades, cx))
+                body.child(select("dtol-type", "Type", ann::ISO_2768_1, ann::TOLERANCE_TYPES.to_vec(), cx))
+                    .child(select("dtol-class", "Default tolerances", &applied, ann::DEFAULT_TOLERANCES.to_vec(), cx))
             };
-            body = body.child(h_flex().justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)));
+            body = body.child(h_flex().justify_center().child(crate::assets::icon("insp-default-tol", 140., cx))).children(self.render_found_tolerances(side, cx));
         }
         let close = |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
             this.ui.insp.picker = false;
@@ -579,19 +617,19 @@ impl PartStudioView {
 
 #[cfg(test)]
 mod tests {
-    use super::{ann, find_tolerances};
+    use super::{ann, search_tolerances};
 
     #[test]
-    fn a_typed_name_narrows_the_types_and_grades() {
-        let lists = |typed, applied| find_tolerances(typed, applied).map(|f| (f.types, f.grades));
-        let class = ann::DEFAULT_TOLERANCE_CLASS;
-        let all = Some((ann::TOLERANCE_TYPES.to_vec(), ann::DEFAULT_TOLERANCES.to_vec()));
-        assert_eq!(lists("", class), all);
-        assert_eq!(lists(" noshape DEFAULT ", class), all, "the library's name");
-        assert_eq!(lists("iso 2768-1", class), Some((vec![ann::ISO_2768_1], ann::DEFAULT_TOLERANCES.to_vec())), "a type's name");
-        assert_eq!(lists("2768-M", class), Some((vec![ann::ISO_2768_1], vec!["ISO 2768-c", "ISO 2768-m"])), "a grade's, beside the applied one");
-        assert_eq!(lists("precision", class), Some((ann::TOLERANCE_TYPES.to_vec(), vec![class])));
-        assert_eq!(lists("precision", ann::PRECISION_STANDARD), Some((vec![ann::PRECISION_STANDARD], Vec::new())));
-        assert_eq!(lists("zzz", class), None);
+    fn a_search_lists_the_tolerances_in_lives_order() {
+        let names = |typed| search_tolerances(typed).into_iter().map(|(name, _)| name).collect::<Vec<_>>();
+        let grades = ann::DEFAULT_TOLERANCES;
+        let precision = ann::PRECISION_STANDARD;
+        assert_eq!(names("iso"), grades);
+        assert_eq!(names("prec"), [precision]);
+        assert_eq!(names("2768-m"), ["ISO 2768-m", "ISO 2768-c", "ISO 2768-f", "ISO 2768-v"]);
+        assert_eq!(names(" DEFAULT "), [precision, grades[0], grades[1], grades[2], grades[3]], "a name's match before a library's");
+        for nothing in ["zzz", "", " - "] {
+            assert!(names(nothing).is_empty(), "{nothing:?}");
+        }
     }
 }

@@ -1509,10 +1509,10 @@ impl SelectItemPanel {
         // Its matches, as the Form picker's (live 2512: the same library picker).
         let query = search.read(cx).value().to_string();
         let hits = if self.lib_image_search_closed { Vec::new() } else { self.image_hits(&query) };
-        let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: "image" }).collect();
+        let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: Some("image") }).collect();
         let count = hits.len();
-        let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, cx| this.jump_image(hits[i].clone(), cx));
-        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 42., 8.)).when(noshape_ui::floating(), |d| d.flex_none()).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
+        let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, _, cx| this.jump_image(hits[i].clone(), cx));
+        let search_box = library_keys(h_flex(), count, |this| &mut this.lib_hit, |this, _, _| this.lib_image_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 42., 8.)).when(noshape_ui::floating(), |d| d.flex_none()).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -1576,33 +1576,6 @@ impl SelectItemPanel {
                 None => cx.emit(SelectItemEvent::LibraryImage(chosen)),
             }));
         v_flex().flex_1().min_h_0().relative().child(col).child(h_flex().flex_none().justify_center().p(noshape_ui::spaced(8.)).child(done)).children(results).into_any_element()
-    }
-
-    /// The keys of a library's search box while its list of `count` matches is open: Down and Up move the active row,
-    /// Escape closes the list and leaves the text (live2 hm1222-libsearch).
-    fn library_keys(&self, field: Div, count: usize, close: fn(&mut Self), cx: &mut Context<Self>) -> Div {
-        use gpui_kit::component::input::{Escape, MoveDown, MoveUp};
-        if count == 0 {
-            return field;
-        }
-        let shut = move |this: &mut Self, cx: &mut Context<Self>| {
-            close(this);
-            cx.stop_propagation();
-            cx.notify();
-        };
-        field
-            .capture_action(cx.listener(move |this, _: &Escape, _, cx| shut(this, cx)))
-            .capture_action(cx.listener(move |this, _: &crate::actions::Cancel, _, cx| shut(this, cx)))
-            .capture_action(cx.listener(move |this, _: &MoveDown, _, cx| {
-                this.lib_hit = (this.lib_hit + 1).min(count - 1);
-                cx.stop_propagation();
-                cx.notify();
-            }))
-            .capture_action(cx.listener(|this, _: &MoveUp, _, cx| {
-                this.lib_hit = this.lib_hit.saturating_sub(1);
-                cx.stop_propagation();
-                cx.notify();
-            }))
     }
 
     /// The library images whose name, Type or library holds `query` (case aside), the name's matches first, then by name.
@@ -1709,7 +1682,7 @@ impl SelectItemPanel {
         // library's root folder and the document's crumbs grey and italic under it (the crumbs cut from the left); the
         // first row active.
         let hits = if self.form_search_closed { Vec::new() } else { self.form_hits(&query) };
-        let search_box = self.library_keys(h_flex(), hits.len(), |this| this.form_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 38., 0.)).child(crate::os_ui::search_field_cleared(
+        let search_box = library_keys(h_flex(), hits.len(), |this| &mut this.lib_hit, |this, _, _| this.form_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 38., 0.)).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -1722,8 +1695,8 @@ impl SelectItemPanel {
                     .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::typed_side(5.))),
             cx,
         ));
-        let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: "form" }).collect();
-        let results = library_results("sel-form-results", &query, rows, (self.lib_hit, 33., 330.), cx, move |this, i, cx| this.jump_form(hits[i].clone(), cx));
+        let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: Some("form") }).collect();
+        let results = library_results("sel-form-results", &query, rows, (self.lib_hit, 33., 330.), cx, move |this, i, _, cx| this.jump_form(hits[i].clone(), cx));
         let levels = self.render_forms_levels(window, cx);
         v_flex().flex_1().min_h_0().relative().child(search_box).child(levels).children(results).into_any_element()
     }
@@ -2412,19 +2385,49 @@ fn picked_studio_exists(picked: &str, sources: &[RefSource]) -> bool {
     !picked.is_empty() && (picked.starts_with("ext:") || sources.iter().any(|s| s.tab == picked))
 }
 
-/// A match in a library's search: its picture (or an icon), its name, its library's root folder and what is below it.
-struct LibraryRow {
-    name: String,
-    root: String,
-    crumbs: String,
-    thumb: Option<Arc<RenderImage>>,
-    icon: &'static str,
+/// The keys of a library's search box while its list of `count` matches is open: Down and Up move the active row (`at`),
+/// Escape closes the list and leaves the text (live2 hm1222-libsearch).
+pub(crate) fn library_keys<V: 'static>(field: Div, count: usize, at: fn(&mut V) -> &mut usize, close: fn(&mut V, &mut Window, &mut Context<V>), cx: &mut Context<V>) -> Div {
+    use gpui_kit::component::input::{Escape, MoveDown, MoveUp};
+    if count == 0 {
+        return field;
+    }
+    let shut = move |this: &mut V, window: &mut Window, cx: &mut Context<V>| {
+        close(this, window, cx);
+        cx.stop_propagation();
+        cx.notify();
+    };
+    field
+        .capture_action(cx.listener(move |this, _: &Escape, window, cx| shut(this, window, cx)))
+        .capture_action(cx.listener(move |this, _: &crate::actions::Cancel, window, cx| shut(this, window, cx)))
+        .capture_action(cx.listener(move |this, _: &MoveDown, _, cx| {
+            let at = at(this);
+            *at = (*at + 1).min(count - 1);
+            cx.stop_propagation();
+            cx.notify();
+        }))
+        .capture_action(cx.listener(move |this, _: &MoveUp, _, cx| {
+            let at = at(this);
+            *at = at.saturating_sub(1);
+            cx.stop_propagation();
+            cx.notify();
+        }))
+}
+
+/// A match in a library's search: its picture (or an icon, or neither), its name, its library's root folder and what is
+/// below it.
+pub(crate) struct LibraryRow {
+    pub name: String,
+    pub root: String,
+    pub crumbs: String,
+    pub thumb: Option<Arc<RenderImage>>,
+    pub icon: Option<&'static str>,
 }
 
 /// The matches of a library's search box, over what is under it: the active row, the list's top and its most height;
 /// `pick` gets the clicked one's place. (Live2 hm1222-libsearch: right under the box, 200 px of 55 px rows, the names
 /// #666666, the second line at half opacity, the active row #1651b0.)
-fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, top, height): (usize, f32, f32), cx: &mut Context<SelectItemPanel>, pick: impl Fn(&mut SelectItemPanel, usize, &mut Context<SelectItemPanel>) + 'static) -> Option<gpui_kit::Stateful<gpui_kit::Div>> {
+pub(crate) fn library_results<V: 'static>(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, top, height): (usize, f32, f32), cx: &mut Context<V>, pick: impl Fn(&mut V, usize, &mut Window, &mut Context<V>) + 'static) -> Option<gpui_kit::Stateful<gpui_kit::Div>> {
     let pal = p();
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
@@ -2436,10 +2439,14 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                 Some(at) if name.is_char_boundary(at) && name.is_char_boundary(at + q.len()) => (name[..at].to_string(), name[at..at + q.len()].to_string(), name[at + q.len()..].to_string()),
                 _ => (name.clone(), String::new(), String::new()),
             };
-            let (thumb, icon, pick) = (hit.thumb, hit.icon, pick.clone());
-            // (About 30 characters fit: the crumbs keep their end, as live's text-truncate-reverse.)
-            let room = 30usize.saturating_sub(hit.root.chars().count() + 1);
-            let crumbs = format!("- {}", hit.crumbs);
+            let pick = pick.clone();
+            let picture = match (hit.thumb, hit.icon) {
+                (Some(t), _) => Some(gpui_kit::img(t).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element()),
+                (None, icon) => icon.map(|icon| crate::assets::icon(icon, 20., cx)),
+            };
+            // (About 30 characters fit beside a picture: the crumbs keep their end, as live's text-truncate-reverse.)
+            let room = if picture.is_some() { 30usize } else { 42 }.saturating_sub(hit.root.chars().count() + 1);
+            let crumbs = if hit.crumbs.is_empty() { String::new() } else { format!("- {}", hit.crumbs) };
             let crumbs = match crumbs.chars().count() {
                 n if n > room && room > 1 => format!("…{}", crumbs.chars().skip(n - room + 1).collect::<String>()),
                 _ => crumbs,
@@ -2458,10 +2465,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                     .when(active, |d| d.bg(noshape_ui::role::accent_fill()).child(div().absolute().debug_selector(move || format!("{id}-active-{i}"))))
                     .map(noshape_ui::menu_row)
                     .when(!active, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
-                    .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
-                        Some(t) => gpui_kit::img(t).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
-                        None => crate::assets::icon(icon, 20., cx),
-                    }))
+                    .children(picture.map(|picture| div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(picture)))
                     .child(
                         v_flex()
                             .flex_1()
@@ -2469,7 +2473,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                             .child(h_flex().text_size(noshape_ui::text_step(14.)).text_color(ink).child(a).child(div().font_weight(noshape_ui::bold()).child(m)).child(b))
                             .child(h_flex().gap(noshape_ui::between(4.)).italic().text_size(noshape_ui::text_step(14.)).text_color(ink).opacity(noshape_ui::greyed(0.5)).whitespace_nowrap().overflow_hidden().child(div().flex_none().child(hit.root.clone())).child(div().flex_none().child(crumbs))),
                     )
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| pick(this, i, cx))),
+                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| pick(this, i, window, cx))),
             );
         }
         list

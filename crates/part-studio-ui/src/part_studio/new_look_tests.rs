@@ -899,7 +899,7 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
     }
     use crate::part_studio::sheet_metal_panel::{FlatRow, FlatSelectOther};
     use crate::part_studio::{analysis_tools::ToolKind, config_panel::RightPanel, in_context::AssemblyContext};
-    let panels: [(&str, OpenDialog); 21] = [
+    let panels: [(&str, OpenDialog); 22] = [
         ("Section view", |v, w, cx| {
             v.selection.clear();
             v.open_section_dialog(w, cx);
@@ -913,6 +913,12 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
         ("Select default tolerances", |v, w, cx| {
             v.toggle_panel(RightPanel::Inspection, w, cx);
             v.open_default_tolerances_picker(w, cx);
+        }),
+        ("Select default tolerances, searched", |v, w, cx| {
+            v.toggle_panel(RightPanel::Inspection, w, cx);
+            v.open_default_tolerances_picker(w, cx);
+            let search = v.ui.insp.search.as_ref().unwrap().0.clone();
+            search.update(cx, |s, cx| s.set_value("default", w, cx));
         }),
         ("The flat view's Select other", |v, _, _| {
             let rows = vec![("Reference side".into(), FlatRow::Side(true)), ("Back side".into(), FlatRow::Side(false))];

@@ -10066,6 +10066,10 @@ impl Render for PartStudioView {
                     cx.notify();
                     return;
                 }
+                if this.ui.insp.picker {
+                    this.close_default_tolerances_picker(cx);
+                    return;
+                }
                 if this.close_insert_go(cx) {
                     return;
                 }
