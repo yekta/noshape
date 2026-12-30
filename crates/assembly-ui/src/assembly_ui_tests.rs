@@ -1617,9 +1617,11 @@ fn measure_first_opened_beside_the_bom_keeps_its_place(cx: &mut TestAppContext) 
         assert!(off.x.abs() < px(0.51) && off.y.abs() < px(0.51) && panel.size == first.size, "{when}: {panel:?}, not {first:?}");
     };
     same(cx, "drawn again");
-    drag_from(cx, window, gpui_kit::point(pane.left() - px(crate::ui::RIGHT_GUTTER / 2.), pane.center().y), px(-200.), |cx| same(cx, "while the splitter moves"));
+    let grabbed = pane.left() - px(crate::ui::RIGHT_GUTTER / 2.);
+    drag_from(cx, window, gpui_kit::point(grabbed, pane.center().y), px(-200.), |cx| same(cx, "while the splitter moves"));
     let wider = cx.debug_bounds("docked-pane").expect("the BOM");
-    assert!((pane.left() - wider.left() - px(200.)).abs() < px(1.5), "the splitter from {pane:?} to {wider:?}");
+    let edge = wider.left() - px(crate::ui::RIGHT_GUTTER);
+    assert!((edge - grabbed + px(200.)).abs() < px(1.5), "the splitter from {pane:?} to {wider:?}, not to the pointer");
     toggle(cx);
     assert!(cx.debug_bounds("measure-panel").is_none(), "closed");
     toggle(cx);
