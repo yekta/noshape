@@ -3534,6 +3534,72 @@ fn the_default_tolerances_search_lists_what_it_finds(cx: &mut TestAppContext) {
     assert_eq!(typed(cx).0, "", "it opens with an empty search");
 }
 
+/// "Edit default tolerances" gives a Variable Studio its rules: Save without a rule keeps it open, with one the panel
+/// lists it, and Cancel changes nothing (live 56985ff).
+#[gpui::test]
+fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
+    use noshape_model::document::TabContent;
+    use noshape_model::tolerance_rules::{Rule, RuleType};
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "a_variable_studios_default_tolerances_are_edited", crate::theme::set_dark);
+    let l = studio(cx, "default-tolerances-edit", 1.0);
+    let model = cx.update(|cx| l.view.read(cx).doc.clone());
+    let mut tab = None;
+    cx.update(|cx| model.update(cx, |d, cx| d.edit_document_not_undoable("Insert tab", cx, |doc| tab = Some(doc.add_tab("Shop floor", TabContent::VariableStudio(Default::default()))))));
+    let tab = tab.unwrap();
+    let click = |cx: &mut TestAppContext, sel: &str| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(500));
+        let at = l.bounds(cx, sel).unwrap_or_else(|| panic!("no {sel}")).center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        draw(cx, l.window);
+    };
+    let rules = |cx: &mut TestAppContext| cx.update(|cx| match &model.read(cx).session.doc.tab(tab).unwrap().content {
+        TabContent::VariableStudio(vs) => vs.tolerances.clone(),
+        _ => unreachable!(),
+    });
+    let add = |cx: &mut TestAppContext, kind: RuleType| {
+        cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.add_tolerance_type(kind, w, cx))).unwrap();
+        draw(cx, l.window);
+    };
+    cx.update_window(l.window, |_, w, cx| {
+        l.view.update(cx, |v, cx| {
+            v.toggle_panel(crate::part_studio::config_panel::RightPanel::Inspection, w, cx);
+            v.edit_config("Select default tolerances", cx, |ps| ps.default_tolerances = Some(tab.to_string()));
+        })
+    })
+    .unwrap();
+    assert!(l.bounds(cx, "dtol-none").is_some(), "a studio without rules says so");
+
+    click(cx, "dtol-edit");
+    assert!(l.bounds(cx, "dtol-empty").is_some());
+    click(cx, "dtol-save");
+    assert!(l.bounds(cx, "dtol-editor").is_some(), "nothing to save");
+    add(cx, RuleType::Linear);
+    click(cx, "dtol-save");
+    assert!(l.bounds(cx, "dtol-note-0").is_some(), "no rule chosen yet");
+    assert!(rules(cx).is_empty());
+
+    click(cx, "dtol-kind-0-0");
+    let upper = l.bounds(cx, "value Upper tolerance: 0 mm").expect("the upper tolerance").center();
+    l.press(cx, upper, MouseButton::Left, NONE, 1);
+    l.keys(cx, "secondary-a");
+    gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("0.3");
+    click(cx, "dtol-save");
+    assert!(l.bounds(cx, "dtol-editor").is_none(), "saved and closed");
+    assert!(l.bounds(cx, "dtol-none").is_none(), "the panel lists the rule");
+    let saved = rules(cx);
+    assert!(matches!(&saved[..], [r] if r.kind == RuleType::Linear && matches!(r.rule, Rule::Constant(d) if (d.upper - 3e-4).abs() < 1e-12 && d.lower == 0.)), "{saved:?}");
+
+    click(cx, "dtol-edit");
+    assert!(l.bounds(cx, "value Upper tolerance: 0.3 mm").is_some(), "it opens filled");
+    add(cx, RuleType::FilletRadius);
+    click(cx, "dtol-kind-1-2");
+    click(cx, "dtol-add-range-1");
+    assert!(l.bounds(cx, "dtol-range-1-2").is_some(), "a third range");
+    l.keys(cx, "escape");
+    assert!(l.bounds(cx, "dtol-editor").is_none());
+    assert_eq!(rules(cx), saved, "Escape changes nothing");
+}
+
 /// The "?" at the foot of a panel opens our own guide at the panel's section, once per click.
 #[gpui::test]
 fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext) {

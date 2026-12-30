@@ -8,13 +8,17 @@
 
 use super::PartStudioView;
 use super::behaviors::{IsolateMode, Isolation};
-use crate::select_item::{LibraryRow, library_keys, library_results};
+use super::tolerance_editor::ToleranceEditor;
+use crate::select_item::{LibraryRow, PanelMode, PanelSetup, SelectItemEvent, SelectItemPanel, library_keys, library_results};
 use crate::theme::p;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::annotations::{self as ann, Characteristic};
+use noshape_model::document::TabId;
+use noshape_model::params::ReferenceKind;
+use noshape_model::tolerance_rules::{AppliedTolerances, studio_reference};
 
 /// The Types ▾ checklist (live 599-click-types).
 pub const CHARACTERISTIC_TYPES: [&str; 9] = ["Distance", "Angle", "Radius", "Diameter", "Chamfer", "Fillet", "Hole", "Weld", "GTol"];
@@ -44,6 +48,12 @@ pub struct InspectionView {
     pub picker: bool,
     /// Its tab: 0 Current document, 1 Other documents, 2 Default tolerances.
     pub picker_tab: u8,
+    /// The Variable Studios under its first two tabs.
+    pub studios: Option<(Entity<SelectItemPanel>, Subscription)>,
+    /// Other documents took this document's studio off: the picker opens there again.
+    pub cleared: bool,
+    /// "Edit default tolerances", open on a studio's rules.
+    pub editor: Option<ToleranceEditor>,
     /// Its search, whether the list of what it finds was closed, and that list's active row.
     pub search: Option<(Entity<InputState>, Subscription)>,
     pub search_closed: bool,
@@ -106,9 +116,28 @@ impl PartStudioView {
         if self.applied_default_tolerances(cx) == name {
             return;
         }
+        self.ui.insp.cleared = false;
         let desc = if name.is_some() { "Select default tolerances" } else { "Remove default tolerances" };
         self.edit_config(desc, cx, |ps| ps.default_tolerances = name);
         cx.notify();
+    }
+
+    /// What the Default sizes go by: a grade or a Variable Studio's rules.
+    pub(super) fn applied_tolerances(&self, cx: &App) -> Option<AppliedTolerances> {
+        AppliedTolerances::of(&self.doc.read(cx).session.doc, self.applied_default_tolerances(cx).as_deref())
+    }
+
+    /// This document's Variable Studio the tolerances come from (also one that is gone).
+    pub(super) fn own_tolerance_studio(&self, cx: &App) -> Option<TabId> {
+        match studio_reference(&self.applied_default_tolerances(cx)?)? {
+            (tab, None) => Some(tab),
+            _ => None,
+        }
+    }
+
+    /// The applied Variable Studio's row, empty without one.
+    fn applied_studio(&self, cx: &App) -> String {
+        self.applied_default_tolerances(cx).filter(|key| studio_reference(key).is_some()).unwrap_or_default()
     }
 
     /// Row 1 after "Model Part 1 ▾": Isolate active part (tooltip "Show
@@ -128,8 +157,8 @@ impl PartStudioView {
                     this.apply_display(d, window, cx);
                 }
             }));
-        let field = match self.applied_default_tolerances(cx) {
-            Some(name) => h_flex()
+        let field = match self.applied_tolerances(cx) {
+            Some(applied) => h_flex()
                 .id("insp-default-tol")
                 .group("dtol-chip")
                 .h(noshape_ui::md(26.))
@@ -140,9 +169,12 @@ impl PartStudioView {
                 .rounded(px(noshape_ui::t().radius.small))
                 .map(noshape_ui::choice_box)
                 .text_size(noshape_ui::text_step(13.33))
-                .text_color(pal.text)
+                .text_color(if applied.is_empty() { noshape_ui::role::text_invalid() } else { pal.text })
                 .child(crate::assets::icon("insp-default-tol", noshape_ui::field_sign(18.), cx))
-                .child(div().w(noshape_ui::length::label_md()).child(name))
+                .child(div().debug_selector(|| "insp-default-tol-name".into()).w(noshape_ui::length::label_md()).truncate().child(match &applied {
+                    AppliedTolerances::Studio { name, .. } => crate::ui::user_text(name.clone()).into_any_element(),
+                    other => other.name().to_string().into_any_element(),
+                }))
                 .child(
                     div()
                         .id("insp-default-tol-remove")
@@ -191,7 +223,7 @@ impl PartStudioView {
         h_flex().gap(noshape_ui::between(10.)).child(isolate).child(field)
     }
 
-    /// Live 599: opening the picker already applies ISO 2768-c.
+    /// Live 599: opening the picker already applies ISO 2768-c; with a Variable Studio applied it opens on that one's tab.
     pub(super) fn open_default_tolerances_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false));
         let typed = cx.subscribe_in(&search, window, |this: &mut Self, _, ev: &InputEvent, window, cx| match ev {
@@ -211,15 +243,80 @@ impl PartStudioView {
         self.ui.insp.search_closed = false;
         self.ui.insp.hit = 0;
         self.ui.insp.picker = true;
-        self.ui.insp.picker_tab = 2;
-        if self.applied_default_tolerances(cx).is_none() {
+        self.ui.insp.editor = None;
+        let applied = self.applied_default_tolerances(cx);
+        self.ui.insp.picker_tab = match applied.as_deref().map(studio_reference) {
+            None if self.ui.insp.cleared => 1,
+            Some(Some((_, external))) => u8::from(external.is_some()),
+            _ => 2,
+        };
+        self.ui.insp.studios = Some(self.tolerance_studios(window, cx));
+        if applied.is_none() && self.ui.insp.picker_tab == 2 {
             self.set_default_tolerances(Some(ann::DEFAULT_TOLERANCE_CLASS.into()), cx);
         }
         cx.notify();
     }
 
+    fn tolerance_studios(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (Entity<SelectItemPanel>, Subscription) {
+        let (doc, value) = (self.doc.read(cx), self.applied_studio(cx));
+        let setup = PanelSetup {
+            mode: PanelMode::Reference(ReferenceKind::VariableStudio),
+            sources: crate::fs_reference::sources(&doc.session.doc, &self.tab.to_string(), |_| Vec::new()),
+            doc_name: doc.name(),
+            doc_path: Some(doc.session.path.clone()),
+            except: self.tab.to_string(),
+            gpu: Some(self.gpu.clone()),
+            value: value.clone(),
+            libraries: false,
+            frame_profiles: false,
+            bare: true,
+        };
+        let other = self.ui.insp.picker_tab == 1;
+        let panel = cx.new(|cx| {
+            let mut panel = SelectItemPanel::new(setup, window, cx);
+            panel.show_tab(other, value, cx);
+            panel
+        });
+        let sub = cx.subscribe_in(&panel, window, |this: &mut Self, _, ev: &SelectItemEvent, window, cx| match ev {
+            SelectItemEvent::Picked(studio) if !studio.is_empty() => {
+                this.set_default_tolerances(Some(studio.clone()), cx);
+                this.close_default_tolerances_picker(cx);
+            }
+            SelectItemEvent::Close => this.close_default_tolerances_picker(cx),
+            SelectItemEvent::CreateVersion(None) => crate::part_studio_hooks::create_version(this.doc.clone(), window, cx),
+            SelectItemEvent::CreateVersion(Some(path)) => this.open_linked_document(path.clone(), cx),
+            _ => {}
+        });
+        (panel, sub)
+    }
+
+    /// A click on one of the picker's tabs (live: Other documents takes this document's studio off, Default tolerances
+    /// puts the default grade in a studio's place).
+    fn show_tolerances_tab(&mut self, tab: u8, cx: &mut Context<Self>) {
+        self.ui.insp.picker_tab = tab;
+        if tab == 1 && self.own_tolerance_studio(cx).is_some() {
+            self.set_default_tolerances(None, cx);
+            self.ui.insp.cleared = true;
+        }
+        if tab == 2 && (self.applied_default_tolerances(cx).is_none() || !self.applied_studio(cx).is_empty()) {
+            self.set_default_tolerances(Some(ann::DEFAULT_TOLERANCE_CLASS.into()), cx);
+        }
+        let value = self.applied_studio(cx);
+        if let Some((panel, _)) = self.ui.insp.studios.as_ref().filter(|_| tab < 2) {
+            panel.update(cx, |p, cx| p.show_tab(tab == 1, value, cx));
+        }
+        cx.notify();
+    }
+
+    /// The Variable Studios' list, on its tabs.
+    fn render_tolerance_studios(&self) -> Option<AnyElement> {
+        let (panel, _) = self.ui.insp.studios.as_ref().filter(|_| self.ui.insp.picker_tab < 2)?;
+        Some(div().flex_1().min_h_0().child(panel.clone()).into_any_element())
+    }
+
     pub(super) fn close_default_tolerances_picker(&mut self, cx: &mut Context<Self>) {
         self.ui.insp.picker = false;
+        self.ui.insp.studios = None;
         cx.notify();
     }
 
@@ -335,10 +432,21 @@ impl PartStudioView {
     /// right-aligned to the panel's middle, the values left-aligned after
     /// it, groups split by a rule.
     pub(super) fn render_default_tolerances_section(&self, cx: &App) -> Option<AnyElement> {
-        let name = self.applied_default_tolerances(cx)?;
-        let groups = ann::default_tolerance_groups(&name)?;
+        let applied = self.applied_tolerances(cx)?;
+        if applied.is_empty() {
+            let line = match applied {
+                AppliedTolerances::Missing => "The Variable Studio with these tolerances was deleted",
+                _ => "This Variable Studio has no default tolerances yet",
+            };
+            let line = div().debug_selector(|| "dtol-none".into()).mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(line);
+            return Some(noshape_ui::pane_error(line).into_any_element());
+        }
+        Some(Self::tolerance_groups(applied.groups(&self.doc.read(cx).session.doc.settings.units)))
+    }
+
+    fn tolerance_groups(groups: Vec<ann::ToleranceGroup>) -> AnyElement {
         let pal = p();
-        let row = |l: String, r: String, bold: bool| {
+        let row = |l: AnyElement, r: String, bold: bool| {
             h_flex()
                 .h(noshape_ui::xs(21.))
                 .text_size(noshape_ui::text_step(14.))
@@ -347,18 +455,19 @@ impl PartStudioView {
                 .child(div().flex_1().pl(noshape_ui::spaced(10.)).child(r))
         };
         let n = groups.len();
-        Some(
-            v_flex()
+        v_flex()
                 .children(groups.into_iter().enumerate().map(|(i, g)| {
                     v_flex()
                         .pt(noshape_ui::spaced(22.))
                         .pb(noshape_ui::spaced(20.))
                         .when(i + 1 < n, |d| d.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::text_primary())))
-                        .child(row(g.title.to_string(), String::new(), true))
-                        .children(g.rows.into_iter().map(|(l, r)| row(l, r, false)))
+                        .child(match g.title {
+                            std::borrow::Cow::Borrowed(own) => row(own.into_any_element(), String::new(), true),
+                            std::borrow::Cow::Owned(name) => row(crate::ui::user_text(name).into_any_element(), String::new(), true),
+                        })
+                        .children(g.rows.into_iter().map(|(l, r)| row(l.into_any_element(), r, false)))
                 }))
-                .into_any_element(),
-        )
+                .into_any_element()
     }
 
     /// "Select default tolerances ✕" (live 599-click-defaultTol): 300 px,
@@ -391,10 +500,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::pane_tab(d, tab == i))
                 .child(l1)
                 .child(l2)
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.ui.insp.picker_tab = i;
-                    cx.notify();
-                }))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.show_tolerances_tab(i, cx)))
         };
         let select = |id: &'static str, label: &'static str, value: String, options: Vec<&'static str>, cx: &mut Context<Self>| {
             let v = cx.entity();
@@ -441,11 +547,8 @@ impl PartStudioView {
                         }),
                 )
         };
-        let close = cx.listener(|this, _: &ClickEvent, _, cx| {
-            this.ui.insp.picker = false;
-            cx.notify();
-        });
-        let mut body = v_flex().flex_1().relative().children(self.tolerances_search(cx).map(|field| div().mx(px(noshape_ui::side_room(6.))).mt(noshape_ui::spaced(8.)).child(field)));
+        let close = cx.listener(|this, _: &ClickEvent, _, cx| this.close_default_tolerances_picker(cx));
+        let mut body = v_flex().flex_1().min_h_0().relative().children(self.tolerances_search(cx).map(|field| div().mx(px(noshape_ui::side_room(6.))).mt(noshape_ui::spaced(8.)).child(field)));
         if tab == 2 {
             body = body
                 .child(div().h(noshape_ui::spaced(8.)))
@@ -463,6 +566,7 @@ impl PartStudioView {
                 .child(h_flex().mt(noshape_ui::spaced(16.)).justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)))
                 .children(self.render_found_tolerances(6., cx));
         }
+        body = body.children(self.render_tolerance_studios());
         Some(
             v_flex()
                 .id("dtol-picker")
@@ -487,18 +591,15 @@ impl PartStudioView {
                 )
                 .child(h_flex().px(noshape_ui::spaced(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)
-                .child(
-                    h_flex().h(noshape_ui::xl(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.ui.insp.picker = false;
-                        cx.notify();
-                    }))),
-                )
+                .when(tab == 2, |d| {
+                    d.child(h_flex().h(noshape_ui::xl(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_default_tolerances_picker(cx)))))
+                })
                 .into_any_element(),
         )
     }
 
     fn tolerances_search(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (search, _) = self.ui.insp.search.as_ref()?;
+        let (search, _) = self.ui.insp.search.as_ref().filter(|_| self.ui.insp.picker_tab == 2)?;
         let frame = div().h(noshape_ui::item_height(30.)).flex().flex_col().justify_center().border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box);
         let input = crate::os_ui::cleared(crate::ui::input_with_placeholder(search, "Search by name, folder, or configuration", cx)).appearance(false).text_size(noshape_ui::text_step(11.)).px(noshape_ui::spaced(6.));
         let field = crate::os_ui::search_field_cleared(search, gpui_kit::base::input::input_frame(frame.child(input)), cx);
@@ -546,7 +647,7 @@ impl PartStudioView {
             _ => return,
         };
         let applied = self.applied_default_tolerances(cx);
-        if applied.is_some_and(|a| a == standard || (picked == ann::ISO_2768_1 && a != ann::PRECISION_STANDARD)) {
+        if applied.is_some_and(|a| a == standard || (picked == ann::ISO_2768_1 && ann::DEFAULT_TOLERANCES.contains(&a.as_str()))) {
             return;
         }
         self.set_default_tolerances(Some(standard.into()), cx);
@@ -560,10 +661,7 @@ impl PartStudioView {
         let side = noshape_ui::side_room(0.);
         let tab = |i: u8, id: &'static str, lines: [&'static str; 2], cx: &mut Context<Self>| {
             let cell = noshape_ui::pane_tab(v_flex().id(id).cursor_pointer().text_size(noshape_ui::text_step(12.)), open == i);
-            noshape_ui::tall_tab(cell).children(lines).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                this.ui.insp.picker_tab = i;
-                cx.notify();
-            }))
+            noshape_ui::tall_tab(cell).children(lines).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.show_tolerances_tab(i, cx)))
         };
         let tabs = noshape_ui::kind_tabs(h_flex(), 46.)
             .child(tab(0, "dtol-tab-0", ["Current", "document"], cx))
@@ -588,10 +686,8 @@ impl PartStudioView {
             };
             body = body.child(h_flex().justify_center().child(crate::assets::icon("insp-default-tol", 140., cx))).children(self.render_found_tolerances(side, cx));
         }
-        let close = |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
-            this.ui.insp.picker = false;
-            cx.notify();
-        };
+        let close = |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| this.close_default_tolerances_picker(cx);
+        let content = self.render_tolerance_studios().unwrap_or_else(|| div().id("dtol-body").flex_1().min_h_0().overflow_y_scroll().child(body).into_any_element());
         v_flex()
             .id("dtol-picker")
             .occlude()
@@ -609,8 +705,8 @@ impl PartStudioView {
                     .child(div().id("dtol-close").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(close))),
             )
             .child(tabs.flex_none())
-            .child(div().id("dtol-body").flex_1().min_h_0().overflow_y_scroll().child(body))
-            .child(h_flex().flex_none().p(px(side)).justify_end().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(close))))
+            .child(content)
+            .when(open == 2, |d| d.child(h_flex().flex_none().p(px(side)).justify_end().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(close)))))
             .into_any_element()
     }
 }

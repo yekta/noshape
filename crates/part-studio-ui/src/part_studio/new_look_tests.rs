@@ -797,6 +797,20 @@ fn a_frames_field_shows_its_stored_profile(cx: &mut TestAppContext) {
 
 type OpenDialog = fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>);
 
+impl PartStudioView {
+    /// Points the Part Studio at a new Variable Studio, "Shop floor", for its default tolerances.
+    fn edit_shop_tolerances(&mut self, cx: &mut Context<Self>) -> noshape_model::document::TabId {
+        use noshape_model::document::TabContent;
+        let mut tab = None;
+        self.doc.clone().update(cx, |d, cx| {
+            d.edit_document_not_undoable("Insert tab", cx, |doc| tab = Some(doc.add_tab("Shop floor", TabContent::VariableStudio(Default::default()))))
+        });
+        let tab = tab.unwrap();
+        self.edit_config("Select default tolerances", cx, |ps| ps.default_tolerances = Some(tab.to_string()));
+        tab
+    }
+}
+
 /// Opens each of `dialogs` over a part of its own with a configuration, and measures it with the pointer on every item.
 fn assert_dialogs_on_scale(cx: &mut TestAppContext, name: &str, dialogs: &[(&str, OpenDialog)]) {
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
@@ -899,7 +913,8 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
     }
     use crate::part_studio::sheet_metal_panel::{FlatRow, FlatSelectOther};
     use crate::part_studio::{analysis_tools::ToolKind, config_panel::RightPanel, in_context::AssemblyContext};
-    let panels: [(&str, OpenDialog); 22] = [
+    use noshape_model::tolerance_rules::RuleType;
+    let panels: [(&str, OpenDialog); 25] = [
         ("Section view", |v, w, cx| {
             v.selection.clear();
             v.open_section_dialog(w, cx);
@@ -919,6 +934,25 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
             v.open_default_tolerances_picker(w, cx);
             let search = v.ui.insp.search.as_ref().unwrap().0.clone();
             search.update(cx, |s, cx| s.set_value("default", w, cx));
+        }),
+        ("Select default tolerances, a Variable Studio's", |v, w, cx| {
+            v.toggle_panel(RightPanel::Inspection, w, cx);
+            v.edit_shop_tolerances(cx);
+            v.open_default_tolerances_picker(w, cx);
+        }),
+        ("Edit default tolerances, empty", |v, w, cx| {
+            let tab = v.edit_shop_tolerances(cx);
+            v.open_tolerance_editor(tab, w, cx);
+        }),
+        ("Edit default tolerances", |v, w, cx| {
+            let tab = v.edit_shop_tolerances(cx);
+            v.open_tolerance_editor(tab, w, cx);
+            for (i, kind) in [RuleType::Linear, RuleType::Custom, RuleType::Angular, RuleType::FilletRadius].into_iter().enumerate() {
+                v.add_tolerance_type(kind, w, cx);
+                if i > 0 {
+                    v.choose_rule(i, i - 1, w, cx);
+                }
+            }
         }),
         ("The flat view's Select other", |v, _, _| {
             let rows = vec![("Reference side".into(), FlatRow::Side(true)), ("Back side".into(), FlatRow::Side(false))];

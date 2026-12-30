@@ -42,6 +42,7 @@ impl PartStudioView {
             value: String::new(),
             libraries: false,
             frame_profiles: false,
+            bare: false,
         };
         let panel = cx.new(|cx| SelectItemPanel::new(setup, window, cx));
         let sub = cx.subscribe_in(&panel, window, |this: &mut Self, _, ev: &SelectItemEvent, window, cx| match ev {

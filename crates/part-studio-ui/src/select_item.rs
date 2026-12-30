@@ -85,6 +85,8 @@ pub struct PanelSetup {
     pub libraries: bool,
     /// The Libraries tab is Frame's profile library (live D134) rather than the forms.
     pub frame_profiles: bool,
+    /// Only what's under the tabs: the owner draws the frame, the header and the tabs.
+    pub bare: bool,
 }
 
 /// How high a picker is under its header.
@@ -118,6 +120,7 @@ fn input_label(key: &str, input: &noshape_model::configuration::ConfigInput, edi
 
 pub struct SelectItemPanel {
     mode: PanelMode,
+    bare: bool,
     /// The panel itself with the keyboard (a click on it outside its boxes, as a page's focusable div).
     focus: FocusHandle,
     /// This document: its tabs (at Main), name, file and the tab the panel
@@ -382,7 +385,7 @@ fn library_picture(value: &str) -> Option<image::RgbaImage> {
 
 impl SelectItemPanel {
     pub fn new(setup: PanelSetup, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let PanelSetup { mode, sources, doc_name, doc_path, except, gpu, value, libraries, frame_profiles } = setup;
+        let PanelSetup { mode, sources, doc_name, doc_path, except, gpu, value, libraries, frame_profiles, bare } = setup;
         use noshape_ops::forms_library::{self as user_lib, Kind};
         let forms_lib = (libraries && !frame_profiles).then(|| user_lib::load(Kind::Forms)).flatten();
         let base = split_value(&value).0;
@@ -423,6 +426,7 @@ impl SelectItemPanel {
         }
         let mut panel = SelectItemPanel {
             mode,
+            bare,
             sources,
             doc_name,
             doc_path,
@@ -709,6 +713,15 @@ impl SelectItemPanel {
         self.other = Some(VersionedDoc { path, name, version: (!versions.is_empty()).then_some(0), versions, changes: 0, sources: None });
         self.graph = false;
         self.load_version_sources(true, cx);
+        cx.notify();
+    }
+
+    /// The Current document or Other documents list, for an owner that draws the tabs itself; `value` is the picked row.
+    pub fn show_tab(&mut self, other: bool, value: String, cx: &mut Context<Self>) {
+        self.other_documents = other;
+        self.graph = false;
+        self.in_libraries = false;
+        self.value = value;
         cx.notify();
     }
 
@@ -2770,6 +2783,10 @@ impl Render for SelectItemPanel {
                 serde_json::json!({ "title": title.filter(|_| in_libraries), "kind": "feature", "tabs": tabs, "fields": fields, "error": null, "ok": null, "titleState": "ok" })
             });
         }
+        if self.bare {
+            let frame = v_flex().id("select-item-panel").debug_selector(|| "select-item-panel".into()).track_focus(&self.focus).size_full().min_h_0();
+            return frame.px(px(noshape_ui::side_room(6.) - 6.)).child(body).into_any_element();
+        }
         v_flex()
             .id("select-item-panel")
             .debug_selector(|| "select-item-panel".into())
@@ -2876,6 +2893,7 @@ impl Render for SelectItemPanel {
                         .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::ImportFile))),
                 )
             })
+            .into_any_element()
     }
 }
 

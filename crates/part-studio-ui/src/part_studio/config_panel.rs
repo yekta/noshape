@@ -3325,7 +3325,8 @@ impl PartStudioView {
         // Types ▾ (live 599-click-types): nothing ticked shows every row;
         // Hide default tolerances hides the type-Default rows (10-21 c).
         let shown: Vec<&noshape_model::annotations::Characteristic> = chars.iter().filter(|c| self.ui.insp.shows(c)).collect();
-        let standard = self.studio(cx).and_then(|s| s.default_tolerances.clone());
+        let standard = self.applied_tolerances(cx);
+        let own_rules = self.own_tolerance_studio(cx).and_then(|tab| self.edit_tolerances_button(tab, cx));
         let defaults = self.render_default_tolerances_section(cx);
         v_flex()
             .map(|d| noshape_ui::pane_flush(d, 5.))
@@ -3358,7 +3359,7 @@ impl PartStudioView {
             .children(shown.iter().enumerate().map(|(row, c)| {
                 let factor = units.si_factor(c.dim);
                 let decimals = usize::from(if c.dim == noshape_units::Dim::ANGLE { units.angle_precision } else { units.length_precision });
-                let [nominal, tol, upper, lower] = c.cells(factor, decimals, standard.as_deref());
+                let [nominal, tol, upper, lower] = c.cells(factor, decimals, standard.as_ref());
                 let feature = c.feature;
                 let (hover, focus) = (self.ui.insp.hover_cell, self.ui.insp.focus_cell);
                 let rolled_back = c.rolled_back;
@@ -3386,7 +3387,7 @@ impl PartStudioView {
                         }))
                 }))
             }))
-            .when_some(defaults, |d, body| d.child(div().h(noshape_ui::spaced(8.))).child(section_plain("Default tolerances")).child(body))
+            .when_some(defaults, |d, body| d.child(div().h(noshape_ui::spaced(8.))).child(section_plain("Default tolerances").children(own_rules)).child(body))
             .into_any_element()
     }
 

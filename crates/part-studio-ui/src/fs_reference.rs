@@ -293,6 +293,7 @@ impl FeatureDialog {
             value,
             libraries: (self.ty.id == "sheetMetalFormed" && path == "formPartStudio") || frame,
             frame_profiles: frame,
+            bare: false,
         };
         let panel = cx.new(|cx| SelectItemPanel::new(setup, window, cx));
         // Live D134: Frame's picker is "Select sketch".

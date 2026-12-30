@@ -6407,6 +6407,7 @@ impl PartStudioView {
                 // Environment maps).
                 libraries: image,
                 frame_profiles: false,
+                bare: false,
             };
             let panel = cx.new(|cx| {
                 let mut p = crate::select_item::SelectItemPanel::new(setup, window, cx);

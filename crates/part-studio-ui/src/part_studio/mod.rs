@@ -23,6 +23,7 @@ pub mod config_var_dialog;
 mod annotations_ui;
 mod scope;
 mod default_tolerances;
+mod tolerance_editor;
 mod pending;
 mod perf_script;
 mod fab_panel;
@@ -9813,6 +9814,7 @@ impl PartStudioView {
         overlay.extend(self.render_variable_input(cx));
         overlay.extend(self.render_datum_dialog(cx));
         overlay.extend(self.render_default_tolerances_picker(cx));
+        overlay.extend(self.render_tolerance_editor(cx));
         overlay.extend(self.render_dynamic_suppression(cx));
         overlay.extend(self.render_insert_go(cx));
         overlay.extend(self.render_regen_panels(cx));
@@ -10071,6 +10073,9 @@ impl Render for PartStudioView {
                 // The configuration variable dialog, opened by Edit definition… with no field focused (live).
                 if this.ui.var_input.take().is_some() {
                     cx.notify();
+                    return;
+                }
+                if this.close_tolerance_editor(window, cx) {
                     return;
                 }
                 if this.ui.insp.picker {
