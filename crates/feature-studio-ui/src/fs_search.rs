@@ -440,7 +440,7 @@ impl Render for FsSearchPane {
                     .w(noshape_ui::length::slot_md())
                     .flex_none()
                     .cursor_pointer()
-                    .map(noshape_ui::quiet_icon)
+                    .map(|d| noshape_ui::pane_flip(d, false))
                     .child(crate::ui::fold_arrow(self.replace_open, os::glyph(if self.replace_open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 18., pal.text)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.replace_open = !this.replace_open;
@@ -468,7 +468,7 @@ impl Render for FsSearchPane {
                     .debug_selector(|| "fss-close".into())
                     .flex_none()
                     .cursor_pointer()
-                    .map(noshape_ui::close_box)
+                    .map(|d| noshape_ui::pane_flip(d, false))
                     .child(os::glyph(os::GLYPH_CLOSE, 20., pal.text_muted))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.groups.clear();

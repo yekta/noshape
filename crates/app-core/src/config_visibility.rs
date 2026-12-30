@@ -458,7 +458,7 @@ impl VisibilityDialog {
             .items_center()
             .justify_center()
             .cursor_pointer()
-            .map(noshape_ui::quiet_icon)
+            .map(|d| noshape_ui::pane_flip(d, false))
             .child(crate::assets::icon("close-x", 16., cx))
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 act(this);

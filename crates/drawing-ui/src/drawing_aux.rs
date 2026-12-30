@@ -184,7 +184,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("auxe-reverse")
-                                        .size(noshape_ui::item_height(26.))
+                                        .size(noshape_ui::md(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -331,7 +331,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("aux-reverse")
-                                        .size(noshape_ui::item_height(26.))
+                                        .size(noshape_ui::md(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()

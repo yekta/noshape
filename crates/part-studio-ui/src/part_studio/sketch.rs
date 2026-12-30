@@ -7970,7 +7970,7 @@ impl PartStudioView {
                 && *ee == id
             {
                 let invalid = Self::typed_degree(st, cx).is_none();
-                let button = |id: &'static str| div().id(id).ml(noshape_ui::spaced(4.)).size(noshape_ui::sm(22.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(4.));
+                let button = |id: &'static str| div().id(id).ml(noshape_ui::spaced(4.)).size(noshape_ui::md(22.)).flex().items_center().justify_center().rounded(noshape_ui::field_corner(4.));
                 out.push(
                     div()
                         .absolute()
@@ -7989,6 +7989,7 @@ impl PartStudioView {
                             button("bez-deg-ok")
                                 .bg(pal.accept)
                                 .map(noshape_ui::page_accept)
+                                .rounded(noshape_ui::field_corner(4.))
                                 .when(invalid, crate::ui::disabled_accept)
                                 .when(!invalid, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.commit_degree(id, window, cx))))
                                 .child(Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(noshape_ui::accept_ink(noshape_ui::role::text_on_accent()))),

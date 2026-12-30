@@ -482,7 +482,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("ds-flip")
-                                        .size(noshape_ui::item_height(26.))
+                                        .size(noshape_ui::md(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -541,7 +541,7 @@ impl DrawingEditor {
                                         .child(
                                             div()
                                                 .id("ds-opposite")
-                                                .size(noshape_ui::item_height(24.))
+                                                .size(noshape_ui::md(24.))
                                                 .flex()
                                                 .items_center()
                                                 .justify_center()
@@ -655,7 +655,7 @@ impl DrawingEditor {
                                         e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field))).child(
                                             div()
                                                 .id("ds-offset-flip")
-                                                .size(noshape_ui::item_height(24.))
+                                                .size(noshape_ui::md(24.))
                                                 .flex()
                                                 .items_center()
                                                 .justify_center()

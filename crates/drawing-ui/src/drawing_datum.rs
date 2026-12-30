@@ -825,7 +825,7 @@ impl DrawingEditor {
                                                 div()
                                                     .id(("dt-irev", k))
                                                     .tooltip(crate::ui::tooltip("Opposite direction"))
-                                                    .size(noshape_ui::item_height(25.))
+                                                    .size(noshape_ui::md(25.))
                                                     .flex()
                                                     .items_center()
                                                     .justify_center()

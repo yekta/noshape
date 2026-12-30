@@ -497,7 +497,7 @@ impl AssemblyView {
         // Live: a 26 px borderless icon button 9 px right of the select.
         let auto = div()
             .id("std-auto-size-btn")
-            .map(|d| if newer { d.h(noshape_ui::item_height(28.)).ml(noshape_ui::spaced(3.)) } else { d.size(noshape_ui::md(26.)).ml(noshape_ui::spaced(9.)) })
+            .map(|d| if newer { d.h(noshape_ui::md(28.)).ml(noshape_ui::spaced(3.)) } else { d.size(noshape_ui::md(26.)).ml(noshape_ui::spaced(9.)) })
             .rounded(noshape_ui::corner(5.25))
             .map(|d| noshape_ui::icon_tool(d, true, self.ui.std.auto_size, [noshape_ui::role::assembly_auto_size(), noshape_ui::role::surface_well()]))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
@@ -570,7 +570,7 @@ impl AssemblyView {
         let small_button = |id: &'static str| {
             let button = div().id(id);
             if newer {
-                return noshape_ui::icon_tool(button.h(noshape_ui::item_height(24.)).ml(noshape_ui::spaced(3.)), true, false, [noshape_ui::role::surface_well(); 2]);
+                return noshape_ui::icon_tool(button.h(noshape_ui::md(24.)).ml(noshape_ui::spaced(3.)), true, false, [noshape_ui::role::surface_well(); 2]);
             }
             button
                 .w(noshape_ui::text_width(32.))

@@ -758,6 +758,39 @@ impl Ruler {
         }
     }
 
+    /// Notes every icon button at rest, which draws nothing yet, that isn't as high as the field beside it.
+    /// (One of the smallest step stands beside any size.)
+    #[cfg(debug_assertions)]
+    fn measure_beside_fields(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, quads: &[Quad], scale: f32, what: &str) {
+        let (smallest, control) = (self.steps[0].0, self.steps[2].0);
+        let is = |a: f32, b: f32| (a - b).abs() < 0.1;
+        let fields: Vec<_> = quads.iter().filter_map(|q| {
+            let at @ [left, top, right, bottom] = [q.bounds.left(), q.bounds.top(), q.bounds.right(), q.bounds.bottom()].map(|v| v.0 / scale);
+            let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0. && q.border_widths.top.0 / scale <= 1.5);
+            let whole = q.bounds.intersect(&q.content_mask.bounds) == q.bounds;
+            (drawn && whole && q.corner_radii.top_left.0 > 0. && right - left >= 60. && is(bottom - top, control)).then_some(at)
+        }).collect();
+        let pressed = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
+        for (item, seen) in pressed.iter().filter(|(i, _)| i.clicks) {
+            let shape = Bounds::new(item.drawn.origin + item.inset, size(item.drawn.size.width - item.inset.x * 2., item.drawn.size.height - item.inset.y * 2.));
+            let [width, height] = [shape.size.width, shape.size.height].map(f32::from);
+            if shape.intersect(seen) != shape || height < smallest + 0.1 || height > 48.5 || (width - height).abs() > 8. || is(height, control) {
+                continue;
+            }
+            let [left, top, right, bottom] = [shape.left(), shape.top(), shape.right(), shape.bottom()].map(f32::from);
+            let beside = |f: &&[f32; 4]| {
+                let gap = (left - f[2]).max(f[0] - right);
+                (-0.5..=12.).contains(&gap) && (bottom.min(f[3]) - top.max(f[1])) / height >= 0.5
+            };
+            let Some(field) = fields.iter().find(beside) else { continue };
+            let made = item.made.map(|m| format!(" ({}:{})", m.file(), m.line())).unwrap_or_default();
+            let line = format!(": a button {height:.0} high beside {control:.0}, {:?}{made} at {left:.0},{top:.0} and {:.0},{:.0}", item.id, field[0], field[1]);
+            if !self.neighbours.iter().any(|n| n.ends_with(&line)) {
+                self.neighbours.insert(format!("{what}{line}"));
+            }
+        }
+    }
+
     /// Notes every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its
     /// height's. (A 17 px check mark and the 2 px ring around what has the keyboard are no items.)
     pub fn measure(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
@@ -810,6 +843,8 @@ impl Ruler {
             Some((*card, drawn.corner_radii.top_left.0 / scale))
         });
         self.measure_neighbours(&quads, scale, &names, what);
+        #[cfg(debug_assertions)]
+        self.measure_beside_fields(cx, window, &quads, scale, what);
         let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
         self.measure_switches(&quads, scale, &names, what);
