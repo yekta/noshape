@@ -2256,6 +2256,43 @@ fn a_fillets_end_dragged_across_its_own_corner_keeps_the_arc_inside() {
     }
 }
 
+/// Live2 hm1229-dim-behinddrag t2 s138, s148: an R20 arc's end on the upright line from the origin to the arc's centre,
+/// where a larger arc round the origin meets it. The centre dragged down past the end, or the larger arc's rim out: the
+/// end stays below the centre.
+#[test]
+fn an_arcs_end_stays_on_its_side_of_the_centre_on_a_line() {
+    let mut sk = Sketch::new();
+    let line = sk.add_line(v(0.0, 0.0), v(0.0, 59.86));
+    sk.add_constraint(ConstraintKind::Vertical { a: line, b: None }).unwrap();
+    let small = sk.add_arc(v(0.0, 59.86), v(0.0, 39.86), v(14.1421, 45.7179));
+    let large = sk.add_arc(v(0.0, 0.0), v(0.0, 39.86), v(-34.36, 20.2046));
+    let ends = |sk: &Sketch, id| match sk.entity(id).unwrap().geometry {
+        Geometry::Arc { center, start, end, .. } => (center, start, end),
+        _ => unreachable!(),
+    };
+    let ((centre, joint, _), (origin, other, _)) = (ends(&sk, small), ends(&sk, large));
+    let (foot, top) = sk.endpoints(line).unwrap();
+    for (a, b) in [(foot, origin), (top, centre), (joint, other), (joint, line)] {
+        sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    sk.add_constraint(ConstraintKind::Radius { curve: small, value: 20.0 }).unwrap();
+    assert!(sk.solve().is_solved());
+    let rim = v(-28.2843, 28.2843);
+    for (handle, from, to, live) in [
+        (DragHandle::Point(centre), v(0.0, 59.86), v(0.0, 38.14), 38.14),
+        (DragHandle::Entity { id: large, grab: rim }, rim, rim * 1.75, 90.0),
+    ] {
+        for k in 1..=20 {
+            let mut s = sk.clone();
+            assert!(s.drag(&[(handle, from.lerp(to, k as f64 / 20.0))]).drag_solved, "move {k} to {live}");
+            let (c, e) = (s.point(centre).unwrap(), s.point(joint).unwrap());
+            assert!((c - e - v(0.0, 20.0)).length() < 1e-3, "move {k} to {live}: the centre {c:.3?}, the end {e:.3?}");
+            assert!(k < 20 || (c.y - live).abs() < 0.3, "the centre {c:.3?}, live {live}");
+        }
+    }
+}
+
 /// Live sk553-trim-drag-slow-fit: a trim drag through a cross's upper arm, then its right arm leaves the corner one
 /// Coincident (the arms' ends together), not one per trim.
 #[test]
