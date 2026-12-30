@@ -666,9 +666,10 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     // (The row beside the app's rail, which this window doesn't have.)
     let row = noshape_ui::studio_room;
     let widest = row(1919.) - noshape_ui::sheet_sides() - 160.;
-    for (x, width) in [(1910., 235.), (1919. - gap - 600., 600.), (3., widest)] {
+    // The edge taken inside and 3 px outside, above the button.
+    for (x, grab, width) in [(1910., -3., 235.), (1919. - gap - 600., 2., 600.), (3., -3., widest)] {
         let from = cx.debug_bounds("vs-config-panel").expect("the panel");
-        let (grip, y) = (f32::from(from.left()) + 2., f32::from(from.center().y));
+        let (grip, y) = (f32::from(from.left()) + grab, f32::from(from.top() + from.size.height * 0.25));
         cx.simulate_mouse_move(point(px(grip), px(y)), None, Modifiers::default());
         cx.simulate_mouse_down(point(px(grip), px(y)), MouseButton::Left, Modifiers::default());
         let mut last = 0.;
