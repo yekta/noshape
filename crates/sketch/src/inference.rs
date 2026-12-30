@@ -949,6 +949,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             if let Some(ap) = ctx.anchor_point {
                 // Arcs from whose end the line leaves along a slanted tangent.
                 let mut slanted: Vec<EntityId> = Vec::new();
+                // Arcs from whose end it leaves level or upright: that direction and the tangent are one.
+                let mut straight: Vec<EntityId> = Vec::new();
                 for e in sk.entities() {
                     if excluded(sk, ctx, e.id) {
                         continue;
@@ -983,8 +985,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         k if k.is_circular() || k.is_spline() || k.is_elliptical() => {
                             let tangent = along(dir);
                             if tangent {
-                                if k.is_circular() && dir.x.abs() > AXIS_SLOP && dir.y.abs() > AXIS_SLOP {
-                                    slanted.push(e.id);
+                                if k.is_circular() {
+                                    if dir.x.abs() > AXIS_SLOP && dir.y.abs() > AXIS_SLOP { slanted.push(e.id) } else { straight.push(e.id) }
                                 }
                                 push(&mut out, InferenceKind::Tangent, proj_on(dir), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
                             }
@@ -1010,6 +1012,12 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         }
                         _ => {}
                     }
+                }
+                // Level or upright, not TANGENT, where the arc's own end is (live2 hm1229-sk-arclevel s34, s67; hm1218-arcs s95;
+                // hm1224-ses-arcprofile s32; hm1228-sk-ofschain s40).
+                let axis = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine));
+                if ctx.screen.is_some() && !straight.is_empty() && out.iter().any(axis) {
+                    out.retain(|i| !i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if straight.contains(e))));
                 }
                 // Where the line could be level or upright too, upright wins over the tangent and the tangent over level,
                 // whichever is nearer (live2 hm1223-tanh, -tanv, an arc's tangent 2 degrees off the axis, the pointer 55 px off
@@ -1530,6 +1538,35 @@ mod tests {
                     assert!(tangent_at(7.4) || (upright && side > 0.0), "7.4 px off at {len} px, upright {upright}, side {side}");
                     assert!(!tangent_at(7.6), "7.6 px off at {len} px, upright {upright}, side {side}");
                 }
+            }
+        }
+    }
+
+    /// Live2 (mm, 0.2754 a pixel): a line drawn on from an arc's end that is level or upright itself is HORIZONTAL or
+    /// VERTICAL, not TANGENT, exactly along it or a pixel beside: hm1229-sk-arclevel s34, s67, hm1218-arcs s95,
+    /// hm1224-ses-arcprofile s32, hm1228-sk-ofschain s40, s141.
+    #[test]
+    fn a_line_on_from_an_arcs_level_or_upright_end_is_level_or_upright() {
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0) / 0.2754)));
+        for (name, centre, from, to, end) in [
+            ("arclevel s34", v(0.0, 0.0), v(20.1127, 0.0), v(0.0, 20.1127), v(-39.8502, 20.1127)),
+            ("arclevel s67", v(0.0, -79.9492), v(0.0, -99.7309), v(0.0, -60.1675), v(-39.8502, -60.1675)),
+            ("arcs s95", v(30.0148, 10.1197), v(30.0148, 0.0001), v(30.0148, 20.2393), v(10.1885, 20.2393)),
+            ("arcprofile s32", v(-19.8263, -14.8697), v(-19.8263, -39.7902), v(-19.8263, 10.0508), v(-89.769, 10.0508)),
+            ("ofschain s40", v(-49.8411, -19.964), v(-49.8411, -29.8772), v(-39.9279, -19.964), v(-39.9279, 10.0508)),
+            ("ofschain s141", v(70.2181, -19.964), v(70.2181, -29.8772), v(80.1313, -19.964), v(80.1313, 10.0508)),
+        ] {
+            let mut sk = Sketch::new();
+            let arc = sk.add_arc(centre, from, to);
+            let (_, last) = sk.endpoints(arc).unwrap();
+            let start = sk.point(last).unwrap();
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), anchor_point: Some(last), snap_radius: 7.5 * 0.2754, screen, ..Default::default() };
+            let level = (end - start).y.abs() < 1e-3;
+            let (across, want) = if level { (v(0.0, 0.2754), AutoConstraint::HorizontalLine) } else { (v(0.2754, 0.0), AutoConstraint::VerticalLine) };
+            for side in [-1.0, 0.0, 1.0] {
+                let all = infer(&sk, end + across * side, &ctx);
+                assert_eq!(all.first().map(|i| i.constraints.clone()), Some(vec![want]), "{name}, {side} px beside: {all:?}");
+                assert!(!all.iter().any(|i| i.constraints.contains(&AutoConstraint::TangentTo(arc))), "{name}, {side} px beside: {all:?}");
             }
         }
     }
