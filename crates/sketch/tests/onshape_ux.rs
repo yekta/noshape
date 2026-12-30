@@ -1395,6 +1395,28 @@ fn a_free_lines_new_length_moves_its_start() {
     }
 }
 
+/// Live2 hm1228-sk-slotside2 s105: a line drawn Parallel to a sized level line and joined to nothing, 39.928 -> 40: its
+/// start moves, its end and the other line stay.
+#[test]
+fn a_line_parallel_to_another_keeps_its_end_when_sized() {
+    let mut sk = Sketch::new();
+    let (q0, q1) = (sk.add_point(v(-59.8559, -19.964)), sk.add_point(v(-99.8559, -19.964)));
+    let other = sk.add_line_between(q0, q1).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: other, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: other, value: 40.0 }).unwrap();
+    let (p0, p1) = (sk.add_point(v(-49.8411, 52.1817)), sk.add_point(v(-9.9131, 52.1817)));
+    let l = sk.add_line_between(p0, p1).unwrap();
+    sk.add_constraint(ConstraintKind::Parallel { a: other, b: l }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::Length { curve: l, value: 39.928 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(d, 40.0).unwrap();
+    assert!(!sk.scale_for_edit(d), "the other line is sized: no scaling");
+    assert!(sk.solve_with(&sk.free_line_edit_options(d).expect("free but for its Parallel")).is_solved());
+    for (got, want) in [(p0, v(-49.9131, 52.1817)), (p1, v(-9.9131, 52.1817)), (q0, v(-59.8559, -19.964)), (q1, v(-99.8559, -19.964))] {
+        assert!((sk.point(got).unwrap() - want).length() < 1e-6, "{:?}, live {want:?}", sk.point(got).unwrap());
+    }
+}
+
 /// Live line-length-edit-end-1201 (e), sk39-paste-then-edit-original s71: a horizontal line 5.2393 .. 35.2393 (its
 /// own Horizontal and 30) with a pasted copy (its own 30) above it: the original's 40 moves its start by the whole 10
 /// (-4.7607), its end kept; the copy unchanged.
