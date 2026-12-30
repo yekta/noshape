@@ -2209,6 +2209,17 @@ impl Sketch {
         false
     }
 
+    /// Whether no other driving dimension but angles is in the sketch.
+    fn is_only_size(&self, cid: ConstraintId) -> bool {
+        !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension() && !matches!(k.kind, ConstraintKind::Angle { .. }))
+    }
+
+    /// A closed path's slot whose width a variable changed: its radii go with the width as when it's typed (live2
+    /// hm1230-sk-slotvar). Beside another dimension only: alone it isn't measured in live.
+    pub fn scale_slot_for_variable(&mut self, cid: ConstraintId) -> bool {
+        !self.is_only_size(cid) && self.scale_closed_path_slot(cid)
+    }
+
     /// A sketch's first dimension, a length or distance (horizontal or vertical too), scales the whole sketch uniformly onto its value, about the
     /// centre of its geometry's box, or about the one Origin point it's fixed to (live 2022: two free lines, the first
     /// dimensioned 18.543 -> 15 mm, both ×0.8089 about their box's centre; 1785: a corner rectangle's width 40 -> 50
@@ -2241,7 +2252,7 @@ impl Sketch {
             _ => return false,
         };
         // (An angle is no size: beside one the length still scales the sketch, live2 hm1229-dim-behindcorner s74, s84.)
-        let first = !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension() && !matches!(k.kind, ConstraintKind::Angle { .. }));
+        let first = self.is_only_size(cid);
         if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && (self.scale_closed_path_slot(cid) || self.move_line_with_width(cid) || self.move_path_with_width(cid))) {
             return true;
         }

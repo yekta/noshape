@@ -2689,6 +2689,63 @@ fn slots_on_one_width_variable_leave_their_paths() {
     }
 }
 
+/// A slot round a closed path without sizes, as wide as a variable says, beside a line with a length: the path's radii go
+/// with the width and its first line stays, as when the width is typed (live2 hm1230-sk-slotvar).
+#[test]
+fn a_closed_paths_radii_go_with_its_slots_width_variable() {
+    let mut s = Studio::new();
+    let var = s.add("assignVariable", |p| {
+        p.set("name", ParamValue::Text("w".into()));
+        p.set("variableType", en("LENGTH"));
+        p.set("lengthValue", expr("20 mm"));
+    });
+    let (x0, x1, y, r) = (30.2902, 50.1165, -69.8051, 13.9059);
+    let at = |x: f64, y: f64| DVec2::new(mm(x), mm(y));
+    let mut data = SketchData::default();
+    let sk = &mut data.sketch;
+    let low = sk.add_line(at(x0, y), at(x1, y));
+    let right = sk.add_arc(at(x1, y + r), at(x1, y), at(x1, y + 2.0 * r));
+    let top = sk.add_line(at(x1, y + 2.0 * r), at(x0, y + 2.0 * r));
+    let left = sk.add_arc(at(x0, y + r), at(x0, y + 2.0 * r), at(x0, y));
+    let path = [low, right, top, left];
+    for i in 0..4 {
+        let (a, b) = (path[i], path[(i + 1) % 4]);
+        let (end, start) = (sk.endpoints(a).unwrap().1, sk.endpoints(b).unwrap().0);
+        sk.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: end, b: start }).unwrap();
+        sk.add_constraint(noshape_sketch::ConstraintKind::Tangent { a, b }).unwrap();
+    }
+    let bar = sk.add_line(at(-100.0, 90.0), at(-60.0, 90.0));
+    sk.add_constraint(noshape_sketch::ConstraintKind::Length { curve: bar, value: mm(40.0) }).unwrap();
+    sk.slot_chains(&path, mm(20.0)).unwrap();
+    let width = sk.constraints().find(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Distance { .. })).unwrap().id;
+    data.dimension_exprs.insert(width.0, ExprValue::new("#w"));
+    let sketch = s.add("sketch", |p| {
+        p.set("sketchPlane", q(Reference::Plane(DatumPlane::Top)));
+        p.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    });
+    for (w, radius, opposite) in [(10.0, 6.9530, -55.8991), (1.2, 0.8344, -68.1363), (20.0, 13.9059, -41.9932)] {
+        let i = s.ps.features.iter().position(|f| f.id == var).unwrap();
+        s.ps.features[i].params.set("lengthValue", expr(&format!("{w} mm")));
+        let run = s.ok();
+        let sk = &run.context.sketches.iter().find(|x| x.feature == sketch).unwrap().sketch;
+        let ends = |line| <[_; 2]>::from(sk.endpoints(line).unwrap()).map(|p| sk.point(p).unwrap() * 1e3);
+        let close = |a: DVec2, b: DVec2| a.distance(b) < 2e-4;
+        let ([a, b], [c, d]) = (ends(low), ends(top));
+        assert!(close(a, DVec2::new(x0, y)) && close(b, DVec2::new(x1, y)), "#w = {w}: the first line moved to {a} {b}");
+        assert!(close(c, DVec2::new(x1, opposite)) && close(d, DVec2::new(x0, opposite)), "#w = {w}: the opposite line is at {c} {d}");
+        let mut radii: Vec<f64> = sk.entities().filter_map(|e| match e.geometry {
+            noshape_sketch::Geometry::Arc { center, start, .. } => Some(sk.point(center).unwrap().distance(sk.point(start).unwrap()) * 1e3),
+            _ => None,
+        }).collect();
+        radii.sort_by(f64::total_cmp);
+        let want = [radius - w / 2.0, radius, radius + w / 2.0];
+        assert_eq!(radii.len(), 6);
+        for (got, want) in radii.iter().zip(want.iter().flat_map(|r| [r, r])) {
+            assert!((got - want).abs() < 2e-4, "#w = {w}: radii {radii:?}, live's {want:?}");
+        }
+    }
+}
+
 /// A slot saved with both caps outside, round two arcs, one arc or a line, with a circle drawn on its end: it opens as it was
 /// saved, to the curves' order, and the part's sides keep their names.
 #[test]
