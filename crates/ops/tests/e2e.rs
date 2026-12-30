@@ -6154,6 +6154,16 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     assert_eq!(widths(&mut ctx), [80.0; 3]);
     change(&mut ctx, &side, json!({ "Variant": "Default" })).unwrap();
     assert_eq!(widths(&mut ctx), [280.0; 3], "all three at one value are one row");
+    // Replace… of one row (live hm1230-drw-replrow).
+    family(&mut ctx, &lone, "Lite");
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": lone, "source": "Part Studio 1" }));
+    let shows = |ctx: &mut Ctx| [&whole, &side, &lone, &part].map(|v| call(ctx, "drawing_switch_to_reference", json!({ "drawing": tab, "view": v }))["target"]["name"].as_str().unwrap_or_default().to_string());
+    assert_eq!(shows(&mut ctx)[..3], ["Assembly 1", "Assembly 1", "Part Studio 1"], "the other row keeps the assembly");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(widths(&mut ctx), [280.0, 280.0, 80.0], "one Undo");
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": side, "source": "Part Studio 1" }));
+    assert_eq!(shows(&mut ctx)[..3], ["Part Studio 1", "Part Studio 1", "Assembly 1"], "from the first row's projected view");
+    call(&mut ctx, "history_undo", json!({}));
     for (view, config, param) in [(&whole, json!({ "Variant": "Huge" }), "configuration"), (&part, json!({ "Size": "Huge" }), "configuration.Size")] {
         let e = change(&mut ctx, view, config).unwrap_err();
         assert_eq!(e.param.as_deref(), Some(param), "{e:?}");

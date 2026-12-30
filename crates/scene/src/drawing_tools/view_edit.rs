@@ -221,12 +221,17 @@ impl Reference {
         self.source_of(v) && matches!(&v.kind, ViewKind::Base { part, .. } if *part == self.part)
     }
 
-    /// Its base views (sheet, view) on every sheet that show it at `config`: a row of the Sheets panel, whose Change
-    /// configuration… leaves the views at another value alone (live hm1230-drw-cfgasm6).
+    /// Its base views (sheet, view) on every sheet.
+    pub fn views(&self, d: &Drawing) -> Vec<(usize, ViewId)> {
+        d.sheets.iter().enumerate().flat_map(|(i, s)| s.views.iter().filter(|v| self.shown_by(v)).map(move |v| (i, v.id))).collect()
+    }
+
+    /// Those that show it at `config`: a row of the Sheets panel, whose Change configuration… and Replace… leave the
+    /// views at another value alone (live hm1230-drw-cfgasm6, hm1230-drw-replrow).
     pub fn views_at(&self, d: &Drawing, config: &noshape_model::configuration::ConfigValues, inputs: &noshape_model::configuration::Configuration) -> Vec<(usize, ViewId)> {
         let row = config_selection(inputs, config);
         let at = |v: &DrawingView| matches!(&v.kind, ViewKind::Base { config, .. } if config_selection(inputs, config) == row);
-        d.sheets.iter().enumerate().flat_map(|(i, s)| s.views.iter().filter(|v| self.shown_by(v) && at(v)).map(move |v| (i, v.id))).collect()
+        self.views(d).into_iter().filter(|(sheet, v)| d.sheets[*sheet].view(*v).is_some_and(at)).collect()
     }
 
     /// Whether `v` is a base view of its tab and version, whatever the part.
@@ -257,12 +262,11 @@ impl NewSource {
     }
 }
 
-/// Reference › Replace… (sheets panel, view row): on every sheet, the base
-/// views of `old` show `new` instead (one drawing edit "Replace"; help
-/// H:sheets).
-pub fn replace_reference(d: &mut Drawing, old: &Reference, new: &NewSource) {
-    for s in &mut d.sheets {
-        replace_views(s, new, true, |v| old.shown_by(v));
+/// Reference › Replace… (sheets panel, view row): the base views `old` (sheet, view) show `new` instead (one drawing
+/// edit "Replace"; help H:sheets).
+pub fn replace_reference(d: &mut Drawing, old: &[(usize, ViewId)], new: &NewSource) {
+    for (i, s) in d.sheets.iter_mut().enumerate() {
+        replace_views(s, new, true, |v| old.contains(&(i, v.id)));
     }
 }
 
@@ -405,6 +409,10 @@ mod tests {
         assert_eq!(old().views_at(&d, &size("medium"), &sizes()), [(0, ViewId(1))]);
         change_configuration(&mut d, &small, &size("large"), &size("small"));
         assert_eq!([0, 1].map(|i| shown(&d.sheets[i]).0), [[size("medium"), size("large")], [size("large"), size("large")]]);
+        // Replace… too (live hm1230-drw-replrow).
+        let large = old().views_at(&d, &size("large"), &sizes());
+        replace_reference(&mut d, &large, &NewSource { tab: TabId(2), part: None, pinned: None, config: size("small") });
+        assert_eq!((old().views(&d), shown(&d.sheets[0]).0), (vec![(0, ViewId(1))], [size("medium"), size("small")]));
     }
 
     /// A replaced view's BOM goes with it; one on a view that showed the new source before keeps its configuration.
@@ -416,7 +424,8 @@ mod tests {
         }
         configure_views(&mut s, &[ViewId(3)], &size("large"));
         let mut d = Drawing { sheets: vec![s], ..Default::default() };
-        replace_reference(&mut d, &old(), &NewSource { tab: TabId(2), part: None, pinned: None, config: size("medium") });
+        let views = old().views(&d);
+        replace_reference(&mut d, &views, &NewSource { tab: TabId(2), part: None, pinned: None, config: size("medium") });
         assert_eq!(shown(&d.sheets[0]), ([size("medium"), size("large")], [size("medium"), size("small")]));
     }
 }

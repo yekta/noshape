@@ -13,8 +13,11 @@ use super::drawing_tools::{CORNERS, Target, done, enum_arg, pt_arg, target, view
 use super::{doc_field, s};
 use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
-use crate::{Ctx, UiRequest};
+use crate::{Ctx, OpenDoc, UiRequest};
+use noshape_model::configuration::Configuration;
+use noshape_model::document::{Document, TabId};
 use noshape_model::drawing::clipboard::ViewClipboard;
+use noshape_model::drawing::views::SourceKey;
 use noshape_model::drawing::{TableKind, ViewId};
 use noshape_scene::drawing_tools::{self as dt, Tool, replicate, table_edit as te, view_edit as ve};
 use serde_json::{Value, json};
@@ -113,7 +116,7 @@ pub fn ops() -> Vec<Op> {
             group: "drawing",
             verb: "replace",
             summary: "Replace a view's model reference, or a BOM table's assembly",
-            description: "With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) at its version show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit \"Replace\".",
+            description: "With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) at its version and configuration show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit \"Replace\".",
             fields: with(
                 common(),
                 vec![
@@ -388,6 +391,16 @@ fn paste(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 // ------------------------------------------------------------ replace / replicate
 
+/// The document version a view's source is pinned to.
+fn pinned_of(od: &OpenDoc, key: &SourceKey) -> Result<Option<Document>, OpError> {
+    let Some(v) = &key.version else { return Ok(None) };
+    crate::drawing::document_of_version(&od.session, v).map(Some).ok_or_else(|| OpError::param("view", "its reference's version can't be read"))
+}
+
+fn inputs_of_tab(source: &Document, tab: TabId) -> Configuration {
+    source.tab(tab).map(|x| noshape_model::assembly::config::inputs_of(&x.content)).unwrap_or_default()
+}
+
 fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let od = ctx.doc(a.opt_str("doc")?)?;
     let mut t = target(od, a)?;
@@ -396,12 +409,9 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let none = || OpError::param("view", "the view shows no model");
     let of = ve::Reference::of(&t.d.sheets[sheet], v).ok_or_else(none)?;
     let (key, _) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(none)?;
-    let pinned = match &key.version {
-        Some(v) => Some(crate::drawing::document_of_version(&od.session, v).ok_or_else(|| OpError::param("view", "its reference's version can't be read"))?),
-        None => None,
-    };
+    let pinned = pinned_of(od, &key)?;
     let source = pinned.as_ref().unwrap_or(od.doc());
-    let inputs = source.tab(key.tab).map(|x| noshape_model::assembly::config::inputs_of(&x.content)).unwrap_or_default();
+    let inputs = inputs_of_tab(source, key.tab);
     if inputs.inputs.is_empty() {
         return Err(OpError::param("view", "its reference has no configuration inputs"));
     }
@@ -437,7 +447,11 @@ fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if new.pinned.is_none() {
                 new.part = part_arg(od, new.tab, a)?;
             }
-            ve::replace_reference(&mut t.d, &old, &new);
+            // (Of a source shown at two configurations, the views at `view`'s: live hm1230-drw-replrow.)
+            let (key, _) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
+            let inputs = inputs_of_tab(pinned_of(od, &key)?.as_ref().unwrap_or(od.doc()), key.tab);
+            let views = old.views_at(&t.d, &key.config, &inputs);
+            ve::replace_reference(&mut t.d, &views, &new);
         }
         (None, Some(id)) => {
             if a.get("part").is_some() {

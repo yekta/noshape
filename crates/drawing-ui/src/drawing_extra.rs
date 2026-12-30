@@ -479,7 +479,7 @@ impl DrawingEditor {
         let other = pin.filter(|p| p.id.starts_with("ext:"));
         let shown = part.clone();
         let of = Reference { tab, part, version: pin.map(|p| p.id.clone()) };
-        let replaced = of.clone();
+        let (replaced, row_config) = (of.clone(), config.cloned());
         let assembly = matches!(self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content), Some(noshape_model::document::TabContent::Assembly(_)));
         // (Another document's version: that document opens, at its window.)
         let other_path = other.and_then(|p| crate::derived::ExternalRef::parse(&p.id)).map(|r| r.path);
@@ -495,7 +495,7 @@ impl DrawingEditor {
                 (None, None) => crate::actions::request_activate_tab(tab, w, cx),
             }),
             MenuEntry::Separator,
-            MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(replaced.clone(), false, assembly, cx)),
+            MenuEntry::item("Replace...", move |t, _, cx| t.open_row_replace_chooser(replaced.clone(), row_config.clone(), assembly, cx)),
         ];
         // Live S6: on a configured source's reference row (not on view rows).
         if self.reference_configurable(tab, of.version.as_deref(), cx) {
@@ -664,15 +664,9 @@ impl DrawingEditor {
                     if this.sheet != sheet_i {
                         this.switch_sheet(sheet_i, cx);
                     }
-                    let src = Reference::of(this.current_sheet(), id);
-                    let assembly = src.as_ref().is_some_and(|of| matches!(this.doc.read(cx).session.doc.tab(of.tab).map(|t| &t.content), Some(TabContent::Assembly(_))));
                     let entries = vec![
                         MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props(id, w, cx)),
-                        MenuEntry::item("Replace...", move |t, _, cx| {
-                            if let Some(of) = src.clone() {
-                                t.open_replace_chooser(of, false, assembly, cx);
-                            }
-                        }),
+                        MenuEntry::item("Replace...", move |t, _, cx| t.open_view_replace_chooser(id, cx)),
                         MenuEntry::item("Delete", move |t, _, cx| {
                             t.selection.clear();
                             t.delete_view(id, cx);

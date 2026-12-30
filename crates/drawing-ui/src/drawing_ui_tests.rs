@@ -3687,6 +3687,7 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
         call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
         call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
         call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Huge" }));
+        call(ctx, "tab_create", json!({ "kind": "partstudio", "name": "Other studio" }));
     }));
     let (window, editor) = drawing(cx, "view-config");
     real_sheet(cx, window, &editor);
@@ -3778,6 +3779,40 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     assert_eq!((shown(cx), rows(cx)), ([small, small, large].map(String::from), vec![vec![lone], family]), "one Undo");
     from_row(cx, 1, small, "Huge");
     assert_eq!(shown(cx), [huge, huge, large], "the base and what hangs from it");
+
+    // Replace... of a row too (live hm1230-drw-replrow), and of a view: the other row's views keep the studio.
+    let sources = |cx: &mut TestAppContext| cx.update(|cx| {
+        let s = editor.read(cx).current_sheet();
+        [projected, base, lone].map(|v| views::view_source(s, v).expect("its source").0.tab)
+    });
+    let studio = sources(cx)[0];
+    let other = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Other studio").expect("the other studio").id);
+    let replace = |cx: &mut TestAppContext, view: ViewId, from_view: bool| {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            let (key, part) = views::view_source(e.current_sheet(), view).expect("its source");
+            let entries = e.reference_menu(key.tab, part, None, Some(&key.config), cx);
+            let act = entries.into_iter().find_map(|m| match m {
+                MenuEntry::Item { label, act, .. } if label == "Replace..." => Some(act),
+                _ => None,
+            });
+            match from_view {
+                true => e.open_view_replace_chooser(view, cx),
+                false => act.expect("Replace...")(e, w, cx),
+            }
+            e.choose_source(other, None, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+    };
+    for from_view in [false, true] {
+        for (view, after) in [(lone, [studio, studio, other]), (base, [other, other, studio])] {
+            replace(cx, view, from_view);
+            assert_eq!(sources(cx), after, "from the view: {from_view}");
+            cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+            draw(cx, window);
+            assert_eq!((sources(cx), shown(cx)), ([studio; 3], [huge, huge, large].map(String::from)), "one Undo");
+        }
+    }
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).

@@ -20,7 +20,7 @@ use gpui_kit::*;
 use noshape_model::BodyId;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::drawing::views::{self, SourceKey};
-use noshape_model::drawing::ViewOrientation;
+use noshape_model::drawing::{ViewId, ViewOrientation};
 use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfigValues};
 use noshape_scene::drawing_tools::view_edit::Reference;
 use std::collections::HashMap;
@@ -718,15 +718,32 @@ impl DrawingEditor {
         self.chooser.open.clear();
         self.chooser.other = false;
         self.insert.replace = Some(of);
+        self.insert.replace_row = None;
         self.insert.replace_table = table;
         self.insert.chooser = Some(assembly as u8);
         self.ensure_sources(false, cx);
         cx.notify();
     }
 
+    /// Replace… of a Sheets panel row or of a view: of the reference's views only those at `config` switch (live
+    /// hm1230-drw-replrow).
+    pub(crate) fn open_row_replace_chooser(&mut self, of: Reference, config: Option<ConfigValues>, assembly: bool, cx: &mut Context<Self>) {
+        self.open_replace_chooser(of, false, assembly, cx);
+        self.insert.replace_row = config;
+    }
+
+    /// Replace… of a view's row: as of the row its source and configuration have.
+    pub(crate) fn open_view_replace_chooser(&mut self, view: ViewId, cx: &mut Context<Self>) {
+        let sheet = self.current_sheet();
+        let (Some(of), Some((key, _))) = (Reference::of(sheet, view), noshape_model::drawing::views::view_source(sheet, view)) else { return };
+        let assembly = matches!(self.doc.read(cx).session.doc.tab(of.tab).map(|t| &t.content), Some(TabContent::Assembly(_)));
+        self.open_row_replace_chooser(of, Some(key.config), assembly, cx);
+    }
+
     /// Replace…'s chooser left without a pick: the next one inserts a view again.
     pub(crate) fn drop_replace(&mut self) {
         self.insert.replace = None;
+        self.insert.replace_row = None;
     }
 
     /// A source of this document (at the Version graph's version, if chosen).

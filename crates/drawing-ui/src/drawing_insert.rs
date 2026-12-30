@@ -47,6 +47,8 @@ pub struct InsertViewState {
     /// The chooser picks a replacement for this reference (Sheets panel ›
     /// reference › Replace...): its views on every sheet switch.
     pub replace: Option<Reference>,
+    /// The row's configuration: only the views at that one switch. None: every view of the reference.
+    pub replace_row: Option<ConfigValues>,
     /// It is a BOM's (BOM › Replace): the views on its sheet switch, whatever
     /// their part, and so the BOM.
     pub replace_table: bool,
@@ -66,7 +68,7 @@ pub struct InsertViewState {
 
 impl Default for InsertViewState {
     fn default() -> Self {
-        Self { scale: None, simplification: Simplification::Auto, simp_value: None, sketch_appearances: false, model_annotations: true, chooser: None, panel: false, sketch: None, flat: false, replace: None, replace_table: false, named: None, asm_position: AsmPosition::Default, display_state: None, pinned: None, config: ConfigValues::default() }
+        Self { scale: None, simplification: Simplification::Auto, simp_value: None, sketch_appearances: false, model_annotations: true, chooser: None, panel: false, sketch: None, flat: false, replace: None, replace_row: None, replace_table: false, named: None, asm_position: AsmPosition::Default, display_state: None, pinned: None, config: ConfigValues::default() }
     }
 }
 
@@ -168,7 +170,13 @@ impl DrawingEditor {
             match self.insert.replace_table {
                 true => self.edit_sheet("Replace", cx, |s| replace_sheet_source(s, &old, &new)),
                 // On every sheet (help H:sheets).
-                false => self.edit("Replace", cx, |d| replace_reference(d, &old, &new)),
+                false => {
+                    let views = match self.insert.replace_row.take() {
+                        Some(config) => old.views_at(&self.drawing, &config, &self.reference_inputs(old.tab, old.version.as_deref(), cx)),
+                        None => old.views(&self.drawing),
+                    };
+                    self.edit("Replace", cx, |d| replace_reference(d, &views, &new));
+                }
             }
             self.ensure_sources(false, cx);
             return;
