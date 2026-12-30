@@ -2710,12 +2710,12 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
 
 /// Every edge of a block, one of its sides turned by a few degrees halfway, and its top edges with the edge at that turn:
 /// that edge is rounded too (v0.4.113 left it sharp with an Ok up to 5.7 degrees, OCCT's bound for tangent faces; v0.4.120
-/// refused the fillet). The volumes are exact, and live's (shallow-pick-1228). That edge alone is smooth to live at 0.05
-/// degrees and rounded from 0.3 on.
+/// refused the fillet). The volumes are exact, and live's (shallow-pick-1228). That edge alone is smooth to live below 0.1
+/// degrees.
 #[test]
 fn a_blocks_edges_with_a_slight_corner_among_them_are_all_rounded() {
     let (r, height) = (1.0f64, 10.0f64);
-    for degrees in [0.05f64, 0.3, 1.0, 2.0, 3.0, 5.0, 7.0, -0.05, -0.3, -1.0, -2.0, -3.0, -5.0, -7.0] {
+    for degrees in [0.01f64, 0.05, 0.3, 1.0, 2.0, 3.0, 5.0, 7.0, -0.01, -0.05, -0.3, -1.0, -2.0, -3.0, -5.0, -7.0] {
         let out = 20.0 * degrees.to_radians().tan();
         let corners = [(0.0, 0.0), (20.0, 0.0), (40.0, out), (40.0, 20.0), (0.0, 20.0)].map(|p| DVec2::new(p.0, p.1));
         for all in [true, false] {
@@ -2769,11 +2769,61 @@ fn a_blocks_edges_with_a_slight_corner_among_them_are_all_rounded() {
             let shape = &t.ok().context.bodies[0].shape;
             let (volume, faces) = (shape.volume().unwrap() * 1e9, shape.faces().len());
             assert!(shape.is_valid(), "{degrees} degrees, all {all}");
-            // (At 0.05 degrees that edge's round is a strip 0.9 µm wide, which may be left out.)
+            // (Below 0.1 degrees that edge's round is a strip under 2 µm wide, which may be left out.)
             let full = if all { 32 } else { 14 };
             assert!((volume - exact).abs() < 5e-3 && (faces == full || degrees.abs() < 0.1 && faces >= full - 3), "{degrees} degrees, all {all}: {volume:.4} mm³ for {exact:.4}, {faces} faces");
         }
     }
+}
+
+/// The upright edge where a block's side turns by a fraction of a degree, picked alone: smooth to live up to 0.08 degrees,
+/// rounded and chamfered from 0.1 on, whatever the size and either way round (shallow-edge-1229, its volumes).
+#[test]
+fn a_slight_corner_alone_is_smooth_below_a_tenth_of_a_degree() {
+    let block = |degrees: f64| {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let corners = [(0.0, 0.0), (20.0, 0.0), (40.0, 20.0 * degrees.to_radians().tan()), (40.0, 20.0), (0.0, 20.0)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        for i in 0..5 {
+            sk.add_line(corners[i], corners[(i + 1) % 5]);
+        }
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = t.regions(id).pop().unwrap();
+        t.extrude(region, "10 mm", "NEW");
+        t
+    };
+    let mut bad = Vec::new();
+    for degrees in [0.05, 0.08, 0.1, 0.12, 0.2, 0.3, 1.0] {
+        for degrees in [degrees, -degrees] {
+            for (kind, size) in [("fillet", "1 mm"), ("fillet", "5 mm"), ("chamfer", "1 mm")] {
+                let mut t = block(degrees);
+                let edge = edge_near(&t.ok().context.bodies[0], DVec3::new(20.0, 0.0, 5.0) * 1e-3);
+                let length = if kind == "fillet" { "radius" } else { "width" };
+                t.add(kind, &[("entities", q(vec![edge])), (length, e(size)), ("tangentPropagation", b(false))]);
+                let regen = t.regen();
+                let st = regen.display.features.last().unwrap();
+                let shape = &regen.context.bodies[0].shape;
+                let (volume, faces) = (shape.volume().unwrap() * 1e9, shape.faces().len());
+                // (Exact, and live's: 7996.50934 and 8003.49066 at 0.1 degrees, 7965.00261 and 8034.99739 for the chamfers
+                // at 1 degree.)
+                let turn = degrees.to_radians();
+                let r = if size == "5 mm" { 5.0 } else { 1.0 };
+                let off = if kind == "fillet" { r * r * ((turn / 2.0).tan() - turn / 2.0) } else { r * r * turn.sin() / 2.0 };
+                let mut want = 8000.0 - 10.0 * 200.0 * turn.tan();
+                let good = if degrees.abs() < 0.09 {
+                    let smooth = format!("Could not {kind} smooth edges.");
+                    (st.status, st.message.as_deref(), faces) == (FeatureStatus::Error, Some(smooth.as_str()), 7)
+                } else {
+                    want -= 10.0 * off;
+                    st.status == FeatureStatus::Ok && faces == 8 && shape.is_valid()
+                };
+                if !good || (volume - want).abs() > 1e-4 {
+                    bad.push(format!("{kind} {size} at {degrees} degrees: {:?} {:?} {volume:.5} mm³ for {want:.5}, {faces} faces", st.status, st.message));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// Two spline sides that meet smoothly, only the first one's top edge picked (live hm1227-asm-mc-spline-sides, case 2):
