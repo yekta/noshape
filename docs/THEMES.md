@@ -805,7 +805,7 @@ The document window around the 3D view.
 | `shell.toolbar` | The toolbar's height. | `size.toolbar + shell.gap` |  |
 | `shell.rail` | The left strip's width. | `shell.side + size.rail` |  |
 | `shell.list` | The width of the feature list. | `248` |  |
-| `shell.tabs` | The height of the row of tabs. | `shell.tab.height + shell.tab.top + shell.side` |  |
+| `shell.tabs` | The height of the row of tabs. | `size.md.height + shell.side + shell.side` |  |
 | `shell.side` | From a window's edge to what floats in it, in every window. | `12` |  |
 | `shell.gap` | Between floating parts. | `8` |  |
 | `shell.navbar-fill` | Navbar: background. | `surface.app` |  |
@@ -839,7 +839,7 @@ The document's tabs under the 3D view.
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `shell.tab.height` | Height. | `size.md.height` |  |
-| `shell.tab.top` | Room above. | `space.xs` |  |
+| `shell.tab.top` | Room above. | `shell.side` |  |
 | `shell.tab.radius` | Corner radius. | `size.md.radius` |  |
 | `shell.tab.gap` | Room between its parts. | `4` |  |
 | `shell.tab.fill` | Background. | `white / 0%` |  |

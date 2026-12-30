@@ -3432,12 +3432,7 @@ impl<M: InputModeKind> Element for TextElement<M> {
                 prepaint.ghost_lines_height,
                 editor_paddings,
             );
-            // NOSHAPE PATCH: in a card with round corners the gutter is cut by them, as the current line's band is.
-            if let Some(corner) = band_corner {
-                paint_card_band(window, corner, (gutter_bounds.left(), gutter_bounds.right()), (gutter_bounds.top(), gutter_bounds.size.height), gutter_bg);
-            } else {
-                window.paint_quad(fill(gutter_bounds, gutter_bg));
-            }
+            window.paint_quad(fill(gutter_bounds, gutter_bg));
 
             // Each item is the normal lines.
             for (lines, &buffer_line) in line_numbers

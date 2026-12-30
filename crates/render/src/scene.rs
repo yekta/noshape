@@ -332,8 +332,6 @@ pub struct Instance {
     /// Left out of [`Scene::bounds`] (the depth range and zoom to fit): an
     /// annotation such as a measure line can reach far beyond the model.
     pub no_bounds: bool,
-    /// A see-through mesh drawn in the picture's foot too ([`Margin::foot`]).
-    pub runs_on: bool,
     /// Drawn at a constant size on screen: its model units are logical pixels at its origin (the transform's
     /// translation), at most this many world units each (Onshape's plane names: 20 px, smaller only where the plane
     /// is). Set with [`Instance::pixel_sized`].
@@ -528,7 +526,6 @@ impl Instance {
             depth_rank: 0,
             ignore_clip: false,
             no_bounds: false,
-            runs_on: false,
             pixel_scale: None,
             unlit: false,
             back_silhouette: false,
@@ -678,11 +675,6 @@ impl Instance {
     /// See [`Instance::pick_through`].
     pub fn pick_through(mut self) -> Self {
         self.pick_through = true;
-        self
-    }
-    /// See [`Instance::runs_on`].
-    pub fn runs_on(mut self) -> Self {
-        self.runs_on = true;
         self
     }
     /// See [`Instance::pick_behind`].
@@ -982,16 +974,9 @@ pub struct Margin {
     pub top: u32,
     pub right: u32,
     pub bottom: u32,
-    /// How much of `bottom`, from the picture's end up, shows the ground and the planes' fills alone.
-    pub foot: u32,
 }
 
 impl Margin {
-    /// The first row of a picture of `height` rows that is its foot.
-    pub(crate) fn cut(&self, height: u32) -> u32 {
-        height.saturating_sub(self.foot).max(1)
-    }
-
     /// The picture's size round a view of `width` x `height`.
     pub fn picture(&self, width: u32, height: u32) -> (u32, u32) {
         (width + self.left + self.right, height + self.top + self.bottom)

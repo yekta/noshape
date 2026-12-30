@@ -296,9 +296,6 @@ pub struct Style {
     #[refineable]
     pub shape_inset: Size<Pixels>,
 
-    /// NOSHAPE PATCH (agent design): how much higher than its place the element's fill, border and shadow are drawn.
-    pub shape_lift: Pixels,
-
     /// The text style of this element
     #[refineable]
     pub text: TextStyleRefinement,
@@ -718,7 +715,7 @@ impl Style {
 
         // NOSHAPE PATCH (agent design): the drawn shape may be smaller than the element.
         let bounds = Bounds {
-            origin: bounds.origin + point(self.shape_inset.width, self.shape_inset.height - self.shape_lift),
+            origin: bounds.origin + point(self.shape_inset.width, self.shape_inset.height),
             size: size(
                 (bounds.size.width - self.shape_inset.width * 2.).max(Pixels::ZERO),
                 (bounds.size.height - self.shape_inset.height * 2.).max(Pixels::ZERO),
@@ -829,7 +826,6 @@ impl Default for Style {
             corner_radii: Corners::default(),
             box_shadow: Default::default(),
             shape_inset: Size::default(),
-            shape_lift: Pixels::ZERO,
             text: TextStyleRefinement::default(),
             mouse_cursor: None,
             opacity: None,

@@ -377,7 +377,7 @@ navbar = 40
 toolbar = "size.toolbar + shell.gap"
 rail = "shell.side + size.rail"
 list = 248
-tabs = "shell.tab.height + shell.tab.top + shell.side"
+tabs = "size.md.height + shell.side + shell.side"
 side = 12
 gap = 8
 navbar-fill = "surface.app"
@@ -520,7 +520,7 @@ tool-caret = "text.primary"
 
 [shell.tab]
 height = "size.md.height"
-top = "space.xs"
+top = "shell.side"
 radius = "size.md.radius"
 gap = 4
 fill = "white / 0%"

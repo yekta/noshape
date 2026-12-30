@@ -286,11 +286,9 @@ assembly, and what doesn't change between frames is cached.
 
 Floating panels lie over a canvas that fills the window. The **free area** between them is today's graphics area: zoom to
 fit, box selection, the view cube and the recordings' pixel positions refer to it.
-The picture runs on past it, behind the cards: up under the toolbar, out to the window's sides, and down to where the
-panels end (`app-core/src/picture_area.rs`). What shows between the cards takes the pointer too. The room above the tabs and
-the strip they stand in have no line and no fill of their own: the view's ground and the planes' faint fills go on under
-them to the window's end, so nothing marks where they start, while parts, edges, outlines, names and sheets end in line with
-the panels, so tab names are never read against a model.
+The picture runs on past it, behind the cards: up under the toolbar, out to the window's sides, and down to the strip of
+tabs (`app-core/src/picture_area.rs`). What shows between the cards takes the pointer too. The strip is the window's plain
+ground over the whole width, with no line and no fill of its own, so tab names are never read against a model.
 
 ## Words
 

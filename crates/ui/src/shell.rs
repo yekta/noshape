@@ -77,13 +77,13 @@ pub fn side_keys<E: Styled>(footer: E) -> E {
     footer.border_t(px(0.)).h(px(step.height) + room + px(t.space.sm)).pt(px(t.space.sm)).pb(room).px(room)
 }
 
-/// What a studio draws over its view, placed as in the view: cut off at the toolbar's card, up to where its
-/// picture shows, and where the panels end.
+/// What a studio draws over its view, placed as in the view: cut off where the cards round the view begin and at the tabs, as
+/// its picture shows up to there.
 pub fn view_marks(marks: impl IntoElement) -> Div {
     let t = t();
-    let (top, left) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap)) } else { (px(0.), px(0.)) };
-    let view = div().absolute().top(top).left(left).right_0().bottom_0().child(marks);
-    div().absolute().top(-top).left(-left).right_0().bottom_0().overflow_hidden().child(view)
+    let (top, left, under) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap), px(t.shell.side)) } else { (px(0.), px(0.), px(0.)) };
+    let view = div().absolute().top(top).left(left).right_0().bottom(under).child(marks);
+    div().absolute().top(-top).left(-left).right_0().bottom(-under).overflow_hidden().child(view)
 }
 
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
@@ -249,7 +249,7 @@ pub fn rail() -> Div {
         // and out of reach: two columns share the gap between them.
         let width = t.shell.rail - t.shell.side;
         let beside = (width - t.shell.rail_button) / 2.;
-        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).mb(px(above_tabs())).pt(px(t.space.sm)).gap_y(px(t.size.item_gap));
+        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).mb(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.size.item_gap));
     }
     let border = px(t.size.border);
     rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
@@ -453,18 +453,12 @@ pub fn list_split(bar: Div, own: impl Into<gpui_kit::Hsla>) -> Div {
     bar.relative().h(crate::hairline()).bg(if floating() { paint(t().border.subtle) } else { own.into() })
 }
 
-/// From the window's lower edge to where a page and its cards end.
+/// From the window's lower edge to where a page and its cards end: the window's margin above the strip of tabs.
 pub fn page_end() -> f32 {
-    t().shell.tabs + above_tabs()
+    t().shell.tabs + t().shell.side
 }
 
-/// From a page's cards down to the strip of tabs: they stand as far above the tabs as under the toolbar.
-pub fn above_tabs() -> f32 {
-    let shell = &t().shell;
-    if floating() { shell.gap - shell.tab.top } else { 0. }
-}
-
-/// The document's tabs under the 3D view: on the view's ground, which goes on under them.
+/// The document's tabs under the 3D view: on the window's ground, which the view's picture ends at.
 pub fn tab_bar() -> Div {
     let t = t();
     line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(ground_fill(paint(t.shell.tabs_fill)))
@@ -492,7 +486,8 @@ pub fn rail_foot_button(cell: Button, open: bool, cx: &App) -> Button {
     let shell = &t().shell;
     let wide = shell.rail - shell.side;
     let beside = px((wide - shell.tab.height) / 2.);
-    tab_bar_button(cell, open, cx).ml(px(shell.side)).w(px(wide)).shape_inset(beside, tab_inset())
+    let below = px((shell.tabs - shell.tab.height) / 2.);
+    tab_bar_button(cell, open, cx).ml(px(shell.side)).w(px(wide)).shape_inset(beside, below)
 }
 
 /// One of the document's tabs; `on` is the one shown.
@@ -510,27 +505,8 @@ pub fn document_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
 
 /// A button beside the document's tabs: its fill is as high and as round as theirs.
 pub fn tab_cell<E: Styled>(cell: E) -> E {
-    if !floating() {
-        return cell;
-    }
-    tab_line(cell).shape_inset(crate::apart(0.), tab_inset()).shape_lift(tab_low() / 2.).rounded(px(t().shell.tab.radius))
-}
-
-/// What stands in the middle of the strip of tabs, in the middle of the tabs instead: the strip has more room under them.
-pub fn tab_line<E: Styled>(row: E) -> E {
-    if floating() { row.pb(tab_low()) } else { row }
-}
-
-/// How much more room the strip of tabs has under them than over them.
-fn tab_low() -> Pixels {
     let look = &t().shell;
-    px(look.side - look.tab.top)
-}
-
-/// Half of what the strip of tabs is higher than a tab.
-fn tab_inset() -> Pixels {
-    let look = &t().shell;
-    px((look.tabs - look.tab.height) / 2.)
+    if floating() { cell.shape_inset(crate::apart(0.), px((look.tabs - look.tab.height) / 2.)).rounded(px(look.tab.radius)) } else { cell }
 }
 
 /// A document tab that follows the pointer along the bar.

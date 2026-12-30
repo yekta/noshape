@@ -3035,7 +3035,7 @@ fn occlusion_worked_out_round_the_parts_alone_gives_the_same_picture() {
     let points = r.upload_points(&PointData { points: vec![point] });
     let grey = |m: &noshape_render::scene::MeshHandle| Instance::new(Drawable::Mesh(m.clone())).with_color([0.6, 0.6, 0.6, 1.0]);
     let (w, h) = (400u32, 300u32);
-    let margin = Margin { left: 20, top: 10, right: 0, bottom: 20, foot: 0 };
+    let margin = Margin { left: 20, top: 10, right: 0, bottom: 20 };
     let (across, down) = margin.picture(w, h);
     for projection in [Projection::Orthographic, Projection::Perspective] {
         for (fit, pan) in [(0.12, 0.0), (0.3, 0.1), (0.04, 0.0)] {
@@ -3667,7 +3667,7 @@ fn a_margin_draws_on_round_the_view_and_leaves_the_view_as_it_is() {
     let square = [[0.0, -0.02], [0.05, -0.02], [0.05, 0.02], [0.0, 0.02]].map(|[y, z]| glam::DVec3::new(0.03, y, z)).to_vec();
     let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None, cube_apart: false };
     let (w, h) = (400u32, 300u32);
-    let margin = Margin { left: 38, top: 50, right: 6, bottom: 20, foot: 0 };
+    let margin = Margin { left: 38, top: 50, right: 6, bottom: 20 };
     let (pw, ph) = margin.picture(w, h);
     let paper = [0.9, 0.9, 0.9, 1.0];
     let plain = Style { background_top: paper, background_bottom: paper, ambient_occlusion: 0.4, ..Style::default() };
@@ -3697,69 +3697,6 @@ fn a_margin_draws_on_round_the_view_and_leaves_the_view_as_it_is() {
         let (mx, my) = (margin.left + w / 2, margin.top + h / 2);
         for (side, x, y) in [("left", 2, my), ("top", mx, 2), ("right", pw - 2, my), ("bottom", mx, ph - 2)] {
             assert!((0..60).any(|d| if side == "left" || side == "right" { part(x, y - 30 + d) } else { part(x - 30 + d, y) }), "{projection:?}: nothing of the block at the picture's {side} edge");
-        }
-    }
-}
-
-/// Under the tabs only the ground and the planes' fills go on, as they would without a cut; what is drawn above it, and how
-/// it is lit, hovered or compared, doesn't show there.
-#[test]
-fn a_pictures_foot_shows_the_ground_and_the_planes_alone() {
-    use noshape_render::overlay::{Overlay, WorldFill};
-    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
-    let (lo, hi) = ([-0.05, -0.03, -0.03], [0.05, 0.03, 0.03]);
-    let block = Drawable::Mesh(r.upload_mesh(&primitives::box_mesh(lo, hi, 1)));
-    let edges = Drawable::Lines(r.upload_lines(&primitives::box_edges(lo, hi, 10, 1.5)));
-    let (w, h) = (400u32, 300u32);
-    let whole = Margin { left: 38, top: 50, right: 6, bottom: 60, foot: 0 };
-    let cut = Margin { foot: 44, ..whole };
-    let (pw, ph) = whole.picture(w, h);
-    let first = ph - cut.foot;
-    let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::new(-1.0, 0.4, -0.5).normalize(), glam::DVec3::Z), ..Default::default() };
-    cam.fit_sphere(glam::DVec3::ZERO, 0.015, f64::from(w) / f64::from(h));
-    let square = [[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]].map(|[y, z]| glam::DVec3::new(0.06, y, z)).to_vec();
-    let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None, cube_apart: false };
-    for (ground, top, bottom) in [("light", [0.9, 0.9, 0.9, 1.0], [0.8, 0.82, 0.86, 1.0]), ("dark", [0.05, 0.05, 0.06, 1.0], [0.02, 0.02, 0.02, 1.0])] {
-        let style = Style { background_top: top, background_bottom: bottom, ambient_occlusion: 0.375, ..Style::default() };
-        // A plane behind the block and one before it.
-        for x in [-0.08, 0.08] {
-            let plane = Drawable::Mesh(r.upload_mesh(&primitives::quad_mesh([x, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], 1.0, 30)));
-            let mut planes = Scene::default();
-            planes.instances.push(Instance::new(plane).with_color([0.2, 0.4, 0.9, 0.12]).ignore_clip().unlit().layer(5).runs_on());
-            let mut model = planes.clone();
-            model.instances.push(Instance::new(block.clone()).with_color([0.45, 0.6, 0.75, 1.0]));
-            model.instances.push(Instance::new(edges.clone()).with_color([0.02, 0.02, 0.03, 1.0]));
-            let mut hovered = model.clone();
-            (1..=6).for_each(|id| hovered.set_state(id, state::HOVER | state::OUTLINE));
-            hovered.hover_outline = true;
-            let mut compared = planes.clone();
-            for (side, color) in [(compare::BASE, [0.8, 0.3, 0.3, 1.0]), (compare::TARGET, [0.3, 0.8, 0.3, 1.0])] {
-                compared.instances.push(Instance::new(block.clone()).with_color(color).compare_layer(side));
-            }
-            compared.compare = Some(Compare { blend: 0.4 });
-            let mut shot = |scene: &Scene, margin: Margin, marks: bool| {
-                r.set_overlay(noshape_render::renderer::SYNC_TARGET, marks.then(|| std::sync::Arc::new(overlay.clone())));
-                r.render(RenderParams { scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style: &Style { margin, ..style }, pick: true }).unwrap()
-            };
-            let bare = shot(&planes, whole, false);
-            let differ = |a: &[u8], b: &[u8], rows: std::ops::Range<u32>, by: u8| {
-                (rows.start * pw * 4..rows.end * pw * 4).filter(|i| a[*i as usize].abs_diff(b[*i as usize]) > by).count()
-            };
-            for (what, scene, marks) in [("planes", &planes, false), ("a block", &model, false), ("a hovered block", &hovered, false), ("a section's fill", &model, true), ("two compared", &compared, false)] {
-                let what = format!("{ground}, plane at {x}, {what}");
-                let (full, foot) = (shot(scene, whole, marks), shot(scene, cut, marks));
-                if what.ends_with("planes") {
-                    assert_eq!(differ(&bare.bgra, &foot.bgra, 0..ph, 1), 0, "{what}: the cut shows");
-                } else {
-                    assert!(differ(&bare.bgra, &full.bgra, first..ph, 30) > 2000, "{what}: nothing would stand in the foot");
-                }
-                assert_eq!(differ(&bare.bgra, &foot.bgra, first..ph, 1), 0, "{what}: something else shows in the foot");
-                // Near the cut the shading and the outlines no longer see what goes on beyond it.
-                assert!(differ(&full.bgra, &foot.bgra, 0..first - 24, 2) <= 40, "{what}: the picture above the cut changed");
-                let ids = &foot.pick.unwrap().ids;
-                assert!(ids[(first * pw) as usize..].iter().all(|id| *id == 0), "{what}: something in the foot takes the pointer");
-            }
         }
     }
 }

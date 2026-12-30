@@ -30,8 +30,6 @@ pub(crate) struct HoverMask {
     /// What the smooth band runs behind, in the color pass's format; one empty pixel where there is none.
     pub front: wgpu::TextureView,
     has_front: bool,
-    /// The band is drawn in this many rows of the picture, from its top.
-    pub rows: u32,
 }
 
 /// `TILE` in hover_outline.wgsl.
@@ -117,7 +115,7 @@ impl HoverOutline {
         let tiles = tex("hover-tiles", (width.div_ceil(TILE), height.div_ceil(TILE)), 1, TILES_FORMAT, read);
         let has_front = front.is_some();
         let front = tex("outline-front", if has_front { (width, height) } else { (1, 1) }, 1, front.unwrap_or(TILES_FORMAT), read);
-        HoverMask { size: (width, height, msaa), msaa: msaa_view, resolved, tiles, front, has_front, rows: height }
+        HoverMask { size: (width, height, msaa), msaa: msaa_view, resolved, tiles, front, has_front }
     }
 
     /// The band over `target` (the resolved color), `radius` device px: `colors` sRGB, the band's, an entity-selected
@@ -129,7 +127,7 @@ impl HoverOutline {
         queue.write_buffer(&self.uniform, 0, bytemuck::bytes_of(&u));
         let entry = |binding, resource| wgpu::BindGroupEntry { binding, resource };
         let (params, covered) = (entry(0, self.uniform.as_entire_binding()), entry(1, wgpu::BindingResource::TextureView(&mask.resolved)));
-        let mut draw = |label, target, load, pipeline, layout, rows: Option<u32>, entries: &[wgpu::BindGroupEntry]| {
+        let mut draw = |label, target, load, pipeline, layout, entries: &[wgpu::BindGroupEntry]| {
             let bind = device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some(label), layout, entries });
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some(label),
@@ -141,14 +139,11 @@ impl HoverOutline {
             });
             pass.set_pipeline(pipeline);
             pass.set_bind_group(0, &bind, &[]);
-            if let Some(rows) = rows {
-                pass.set_scissor_rect(0, 0, width, rows);
-            }
             pass.draw(0..3, 0..1);
         };
         if soft > 0.0 {
-            draw("hover-tiles", &mask.tiles, wgpu::LoadOp::Clear(wgpu::Color::BLACK), &self.tiles_pipeline, &self.tiles_layout, None, &[params.clone(), covered.clone(), entry(4, wgpu::BindingResource::Sampler(&self.smooth))]);
+            draw("hover-tiles", &mask.tiles, wgpu::LoadOp::Clear(wgpu::Color::BLACK), &self.tiles_pipeline, &self.tiles_layout, &[params.clone(), covered.clone(), entry(4, wgpu::BindingResource::Sampler(&self.smooth))]);
         }
-        draw("hover-outline", target, wgpu::LoadOp::Load, &self.pipeline, &self.layout, Some(mask.rows.min(height)), &[params, covered, entry(2, wgpu::BindingResource::TextureView(&mask.tiles)), entry(3, wgpu::BindingResource::TextureView(&mask.front))]);
+        draw("hover-outline", target, wgpu::LoadOp::Load, &self.pipeline, &self.layout, &[params, covered, entry(2, wgpu::BindingResource::TextureView(&mask.tiles)), entry(3, wgpu::BindingResource::TextureView(&mask.front))]);
     }
 }

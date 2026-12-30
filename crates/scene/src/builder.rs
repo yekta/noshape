@@ -1169,7 +1169,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let outline_alpha = outline[3] * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
                 let mesh = ring_mesh(&ring, f.normal.as_vec3().into(), id);
-                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(fill).ignore_clip().unlit().layer(5).runs_on();
+                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(fill).ignore_clip().unlit().layer(5);
                 let parallel = opts.sketch_normal.is_some_and(|n| f.normal.cross(n).length() < 1e-9);
                 scene.instances.push(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill });
             }
@@ -2208,7 +2208,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
         let inst = Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color(c).unpickable().ignore_clip().layer(HIGHLIGHT_FILL_LAYER);
         // A selected plane's fill hides nothing from the pick: the plane under it lights and is clicked off again (live2
         // hm1219-pointpick-model s408-s411).
-        let inst = if through { inst.pick_through().runs_on() } else { inst };
+        let inst = if through { inst.pick_through() } else { inst };
         // A picked region tints the preview built on it from above (live
         // part-studio/230): flat, after the see-through meshes.
         let inst = if tint && !crate::view_look::solid_marks() { inst.region_tint() } else { inst };
