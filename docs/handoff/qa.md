@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-30 03:57)
+# QA handoff (agent qa; current state only, updated 2026-12-30 07:58)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-30 03:57 UTC)
+## START HERE (12-30 07:58 UTC)
 
-- **0.4.123 is 9b98649263** (verdict GO 03:50, CI green, cut at 04:57). Everything about it: /root/qa-scratch/compat/checks-0.4.122.md (newest lines last), verdict-0.4.123.md. 33cafe0e78 was stopped: SKETCH-OFFSET-TAKES-PLAIN-CIRCLE.
-- **When 0.4.123 is out** (the lead says so): install and update on the three systems, then the published build against v0.4.122 on the saved documents.
-- **For 0.4.124 (17:00), on the newest green** (first e6575cd47c, /root/tmp/qa/greene6575cd4.s):
-  1. core's Offset fix, as soon as it is on main: ev1215-probe-offset-click-space-c-polygon-circle-plain t1, t2 first, then ev1214-probe-sketch-offset-how (s41 to s49 the construction circle), pick-hexagon, space-a and -c takes, a line ending on a normal circle,
-     the 72 offsets (for-core/offsweep.py) and 25 copies (bin/offtrim.py, bin/splitcheck.py).
-  2. psui's Dimension on the Origin (0b38ffe98c): hm1223-userflow6 s416 to s430, the hm1229-dim-origin takes; steps TICKETS names pass when ours takes the Origin. Running: units qa-l1 to qa-l4, results tmp-dblfix/e657.
-  3. skasm's driven dimensions after a variable's change (426d5e5c52): hm1229-dim-drivenopen, hm1229-var takes. Next in unit qa-e657set, results tmp-dblfix/e657v.
-  4. New against Classic without a graphics card (look's shadows 9eb62eb6): spark, unit qa-nl60, 62 recordings; newlook/whole/stepframe.py compares first frames, before it (main9f434ac4) both looks summed 23.1 and 22.9 s over 2,349 steps.
-  5. Then what lands: typed sizes, Properties…, the Shell stack, design's third change (its Hatch, DXF, Tabs, BOM and image picker tickets).
-- **Not evaluated yet:** vibe2's 104 replays on main54c3f024 (72 off beyond known causes; 225 of 329 not played). vibe2's slot is bool's this morning.
-- One take: `bash bin/lane.sh <unit> <display> <out> <take…>` (own unit, 9 GB); `python3 bin/restdiff.py <ours json>` lists every later difference.
+- **0.4.123 (9b98649263) is out and checked.** /root/qa-scratch/compat/checks-0.4.122.md (newest lines last), verdict-0.4.123.md.
+- **0.4.124 (cut 17:00 UTC): the list of changes, their checks and what is open is /root/qa-scratch/compat/verdict-0.4.124.md.** Known, no hold: USE-EDGE-MIDDLE-12PX-BELOW, UPDATE-ALL-NESTED-UNDO, SKETCH-OFFSET-FREE-SHARP-CHAIN, SKETCH-OFFSET-TRIMMED-FREE-END until core's fix.
+- **The Shell stack decides at 13:00 / 15:00 UTC.** r411669 (before it) and r83cfd4 (with it) are release builds on spark; units qa-speed124, qa-reltimes4; then bin/relfive.sh times the five Shell documents -> compat/relfive-r83cfd4.txt, to bool and the lead. Limits: DECISIONS 12-30. The green without the stack is 5eac6f41.
+  bool's cures: branch parked/bool-curesa, unit qa-cures. **14:30 UTC: two lines to the lead** (newest green to release; the one without the stack). Reminders: units qa-at0815, qa-at1030, qa-at1425.
+- **Running here** (one app each): qa-lane124 plays /root/qa-scratch/lane124.list top first, results tmp-dblfix/lane124/results.txt; qa-dsg124 one recording per dialog design changed, in New, newlook/dsg/a-new.txt; qa-low124 every dialog in a 560 px high window against 0.4.123, dlg123/ec1c-s1.judge.
+- **When they land:** psui's Origin fix 72deacc3cc (both hm1223-userflow6 takes past s430, bin/orgpx.py path); look's smoother curved surfaces (picking, hovering, STL/OBJ volumes, time, memory); skasm's typed sizes; core's trimmed free end.
+- **Saved documents:** 190, f197 among them again (DECISIONS F197-IS-OUR-OWN); add Infento 1dc32b (Extrude 15 = 88,707.695 mm3) and /root/keep/qa/ringbore-1230. Volumes that change on purpose: /root/lead-scratch/relay/skasm-volumes-0.4.123.md, DECISIONS 564a5fe0c9.
+- **New look:** 603 of 2,293 recordings, no unexplained fault that only New has. The rest on spark (unit qa-whole2; `touch newlook/whole/stop2` ends it).
+- One take: `bash bin/lane.sh <unit> <display> <out> <take…>` (own unit, 9 GB); in one look: bin/one124.sh; `python3 bin/restdiff.py <ours json>` lists every later difference.
 - **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72. A closed slot path with sizes of its own never moves; without sizes it moves in live too.
 - **Memory:** command-line checks here in a scope of 4 GB without swap, apps 9 GB; pause under 6 GB free. vibe2: 3 apps wide, a new ticket only with 8 GB free, stop under 35 GB free disk.
 - Private documents: this machine and vibe2 only, mode 700, never edited in place.
