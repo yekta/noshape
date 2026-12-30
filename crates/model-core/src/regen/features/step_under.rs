@@ -94,7 +94,7 @@ fn steps_under(shape: &Shape, picked: &[usize], radius: f64) -> FResult<Option<S
         let info = edges[e].edge_info()?;
         let p = edges[e].point_at(0.5 * (info.first_param + info.last_param))?;
         let out = faces[side].normal_at_point(p)?.normalize_or_zero();
-        let near = 1e-3 * radius;
+        let near = 1e-2 * radius;
         let (behind, before) = (faces[top].contains_point(p - out * near, 0.1 * near)?, faces[top].contains_point(p + out * near, 0.1 * near)?);
         match (behind, before) {
             (true, false) if faces[side].is_planar() && out.dot(normal).abs() < 1e-6 => sides.push((e, side)),
