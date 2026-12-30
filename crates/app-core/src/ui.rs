@@ -1606,9 +1606,9 @@ pub fn rail_button(id: impl Into<ElementId>, icon: &str, active: bool, indicator
         })
 }
 
-/// The floating look's first button on the rail: hides or shows the list beside it, `shown` now.
-pub fn rail_list_button(shown: bool, cx: &App) -> Stateful<Div> {
-    rail_button("rail-list", if shown { "page-list-shown" } else { "page-list-hidden" }, false, true, cx)
+/// The floating look's first button on the rail: hides or shows the list beside it. Its icon is the same either way.
+pub fn rail_list_button(cx: &App) -> Stateful<Div> {
+    rail_button("rail-list", "page-list-pane", false, true, cx)
 }
 
 /// The badge of a rail button whose panel holds an error (live: red). The new look's stands on the icon's lower right corner.

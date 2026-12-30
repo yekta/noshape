@@ -78,8 +78,8 @@ it, the item's height and hit area stay whole, so there is still no dead space. 
 and strip buttons, segmented choices, chips and cards; not to table rows and other items a divider separates.
 
 **The list button** (user, 12-29). In the New look the rail's first button hides or shows the list beside it (features, instances, sheets); nothing
-stands on the view's left edge. Its icon tells the state: the left part filled while the list is shown, outlined while it is hidden; it is never
-drawn as selected. Tabs without a list don't have it. Classic keeps the split button on the view's edge.
+stands on the view's left edge. Its icon is one plain outline (a frame and its dividing line, no fill), the same whether the list is shown or hidden
+(user, 12-30), and it is never drawn as selected. Tabs without a list don't have it. Classic keeps the split button on the view's edge.
 
 **Text and shapes** (user, 12-28). A card's room (8 in a dialog, a side panel and the Measure panel; 4 in a menu or a list card) is for what has a
 shape: fields, buttons, tabs, notes with a fill, and the lit part of a row. Bare text and icons stand one `text-inset` (8) further in, so a title, a field's name and the
