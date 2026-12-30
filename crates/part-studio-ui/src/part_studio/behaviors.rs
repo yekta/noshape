@@ -984,8 +984,11 @@ pub struct UiState {
     /// The Variable table's selected cell (its input's key) and whether it is being edited (live vt469: a click selects
     /// the cell, typing or a double click edits it).
     pub pvar_cell: Option<(String, bool)>,
-    /// The selected cell lights nothing (after a type pick, live vt469-type-select s17).
+    /// The selected cell lights nothing: after a type pick (live vt469-type-select s17), or once the pointer was over the
+    /// graphics after a typed value.
     pub pvar_unlit: bool,
+    /// The selected cell was typed in since it was selected.
+    pub pvar_typed: bool,
     /// A configured value cell's cell below (Enter after editing frames it: live2 config.json tableKeys).
     pub cfg_enter_next: std::collections::HashMap<String, String>,
     /// What typing on the framed cell put in (replacing its value), for the input it opens.
@@ -1405,6 +1408,7 @@ impl UiState {
             cfg_framed: None,
             pvar_cell: None,
             pvar_unlit: false,
+            pvar_typed: false,
             cfg_enter_next: Default::default(),
             cfg_edit_initial: None,
             cfg_frame_pending: None,

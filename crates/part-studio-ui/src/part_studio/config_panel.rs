@@ -302,6 +302,7 @@ impl PartStudioView {
                 }
                 this.ui.pvar_cell = Some((k1.clone(), false));
                 this.ui.pvar_unlit = false;
+                this.ui.pvar_typed = false;
                 window.focus(&this.panel_row_focus, cx);
                 cx.notify();
             }))
@@ -331,6 +332,7 @@ impl PartStudioView {
         let Some((st, _)) = self.panel_inputs.get(key).cloned() else { return };
         self.ui.pvar_cell = Some((key.to_string(), true));
         self.ui.pvar_unlit = false;
+        self.ui.pvar_typed = true;
         st.update(cx, |s, cx| {
             s.focus(window, cx);
             match typed {
@@ -912,6 +914,7 @@ impl PartStudioView {
             let kind_key = format!("pvar-kind-{fid}");
             let kind_select = div().child(kind_select).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.ui.pvar_cell = Some((kind_key.clone(), false));
+                this.ui.pvar_typed = false;
                 this.ui.pvar_unlit = false;
                 window.focus(&this.panel_row_focus, cx);
                 cx.notify();
@@ -1120,6 +1123,7 @@ impl PartStudioView {
             // The new variable's name cell is the selected one (live vt469-open-close-sort s6: its row lit).
             if let Some(f) = added {
                 this.ui.pvar_cell = Some((format!("pvar-name-{f}"), false));
+                this.ui.pvar_typed = false;
                 this.ui.pvar_unlit = false;
             }
             if renamed {
