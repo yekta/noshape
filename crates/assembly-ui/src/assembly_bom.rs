@@ -420,7 +420,7 @@ impl AssemblyView {
     }
 
     /// The docked BOM Table pane.
-    pub(super) fn render_bom_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn render_bom_panel(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
         // Header, toolbar strip and Item column: `#eaeaea`, dark `#555`
@@ -436,78 +436,113 @@ impl AssemblyView {
         // Header row: BOM type ▾ | Add column ▾ ⋯.
         let v = view.clone();
         let type_ix = BomType::ALL.iter().position(|t| *t == s.bom_type).unwrap_or(0);
+        // As wide as live's, or as its longest name, 6 px and the arrow need (German).
+        let longest = BomType::ALL.iter().map(|t| crate::ui::text_width(window, &crate::i18n::tr(t.label()), f32::from(noshape_ui::text_step(14.)))).fold(0., f32::max);
+        let type_w = noshape_ui::text_width(120.).max(px(longest.ceil()) + noshape_ui::field_side(12.) + noshape_ui::text_width(22.));
         let type_select = crate::os_ui::select_field("bom-type", BomType::ALL.iter().map(|t| t.label().to_string()).collect(), type_ix, move |i, _, cx| {
             v.update(cx, |this, cx| this.edit_bom("BOM type", cx, |b| b.bom_type = BomType::ALL[i]));
         })
         .h(noshape_ui::md(26.))
-        .w(noshape_ui::text_width(120.))
+        .w(type_w)
+        .flex_none()
         .pl(noshape_ui::field_side(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let (ab, mb) = (add_bounds.clone(), more_bounds.clone());
         let ink = noshape_ui::role::text_primary();
-        let header = h_flex()
-            .h(noshape_ui::md(35.))
+        let add_column = h_flex()
+            .id("bom-add-column")
+            .debug_selector(|| "bom-add-column".into())
+            .map(|d| crate::ui_script::mark(d, || "panel_row:Add column".into()))
+            .relative()
+            .h(noshape_ui::md(23.))
+            .px(noshape_ui::spaced(10.))
+            .gap(noshape_ui::between(8.))
+            .rounded(noshape_ui::corner(3.5))
+            .border_1()
+            .border_color(border)
+            .bg(noshape_ui::role::surface_panel())
+            .map(|d| noshape_ui::pane_push(d, true))
+            .text_size(noshape_ui::text_step(13.))
+            .cursor_pointer()
+            .tooltip(crate::ui::tooltip("Add columns to the BOM table"))
+            .child(canvas(move |b, _, _| ab.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+            .child("Add column")
+            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., ink))
+            .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
+                if crate::os_menu::click_closed_menu(e, cx) {
+                    return;
+                }
+                let b = add_bounds.get();
+                this.bom_add_column_menu(point(b.origin.x, b.origin.y + b.size.height), window, cx);
+            }));
+        let more = div()
+            .id("bom-more")
+            .debug_selector(|| "bom-more".into())
+            .map(|d| crate::ui_script::mark(d, || "panel_more:Bill of materials".into()))
+            .relative()
+            .ml(noshape_ui::spaced(4.))
+            .map(|d| if noshape_ui::floating() { d.size(noshape_ui::md(0.)) } else { d.w(noshape_ui::spaced(25.)).h(noshape_ui::sm(22.)) })
+            .flex()
+            .items_center()
+            .justify_center()
+            .cursor_pointer()
+            .map(|d| if noshape_ui::floating() { noshape_ui::quiet_box(d) } else { noshape_ui::quiet_icon(d) })
+            .child(canvas(move |b, _, _| mb.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+            .child(crate::assets::icon("more", 20., cx))
+            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                let b = more_bounds.get();
+                this.bom_more_menu(point(b.origin.x + b.size.width, b.origin.y + b.size.height), window, cx);
+            }));
+        const CAPTION: &str = "BOM type:";
+        let (caption_cut, this) = (self.ui.bom_caption_cut.clone(), view.entity_id());
+        let measured = canvas(
+            move |b, window, cx| {
+                let text = crate::ui::text_width(window, &crate::i18n::tr(CAPTION), f32::from(noshape_ui::text_step(14.)));
+                let cut = px(text - 0.5) + noshape_ui::beside_search() + noshape_ui::spaced(10.) > b.size.width;
+                if caption_cut.replace(cut) != cut {
+                    // (A notify while drawing asks for no new frame.)
+                    cx.defer(move |cx| cx.notify(this));
+                }
+            },
+            |_, _, _, _| {},
+        );
+        // As live's: where the two groups don't fit side by side, Add column and ⋯ take a second line.
+        let line = noshape_ui::md(26.);
+        let group = |grow: f32| h_flex().h(line).min_w_0().gap(noshape_ui::between(1.)).flex_grow(grow);
+        let header = div()
+            .flex()
+            .flex_wrap()
             .flex_none()
             .px(px(noshape_ui::side_room(6.)))
+            .py(((noshape_ui::md(35.) - line) / 2. - px(noshape_ui::t().size.border)).max(px(0.)))
             .joined()
-            .gap(noshape_ui::between(1.))
+            .gap_x(noshape_ui::between(4.))
+            .gap_y(px(noshape_ui::padded_side(0., f32::from(noshape_ui::between(4.)))))
             .bg(head_bg)
             .border_1()
             .border_color(border)
             .map(noshape_ui::table_bar)
             .text_size(noshape_ui::text_step(14.))
             .text_color(ink)
-            .child(div().pl(noshape_ui::beside_search()).pr(noshape_ui::spaced(10.)).child("BOM type:"))
-            .child(crate::ui_script::mark(type_select, || "dropdown:BOM type".into()))
-            .child(div().flex_1())
             .child(
-                h_flex()
-                    .id("bom-add-column")
-                    .debug_selector(|| "bom-add-column".into())
-                    .map(|d| crate::ui_script::mark(d, || "panel_row:Add column".into()))
-                    .relative()
-                    .h(noshape_ui::md(23.))
-                    .px(noshape_ui::spaced(10.))
-                    .gap(noshape_ui::between(8.))
-                    .rounded(noshape_ui::corner(3.5))
-                    .border_1()
-                    .border_color(border)
-                    .bg(noshape_ui::role::surface_panel())
-                    .map(|d| noshape_ui::pane_push(d, true))
-                    .text_size(noshape_ui::text_step(13.))
-                    .cursor_pointer()
-                    .tooltip(crate::ui::tooltip("Add columns to the BOM table"))
-                    .child(canvas(move |b, _, _| ab.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                    .child("Add column")
-                    .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., ink))
-                    .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
-                        if crate::os_menu::click_closed_menu(e, cx) {
-                            return;
-                        }
-                        let b = add_bounds.get();
-                        this.bom_add_column_menu(point(b.origin.x, b.origin.y + b.size.height), window, cx);
-                    })),
+                group(1000.)
+                    .child(
+                        div()
+                            .id("bom-type-caption")
+                            .debug_selector(|| "bom-type-caption".into())
+                            .relative()
+                            .min_w_0()
+                            .truncate()
+                            .pl(noshape_ui::beside_search())
+                            .pr(noshape_ui::spaced(10.))
+                            .when(self.ui.bom_caption_cut.get(), |d| d.tooltip(crate::ui::tooltip(CAPTION)))
+                            .child(measured.absolute().top_0().left_0().size_full())
+                            .child(CAPTION),
+                    )
+                    .child(crate::ui_script::mark(type_select, || "dropdown:BOM type".into())),
             )
-            .child(
-                div()
-                    .id("bom-more")
-                    .map(|d| crate::ui_script::mark(d, || "panel_more:Bill of materials".into()))
-                    .relative()
-                    .ml(noshape_ui::spaced(4.))
-                    .map(|d| if noshape_ui::floating() { d.size(noshape_ui::md(0.)) } else { d.w(noshape_ui::spaced(25.)).h(noshape_ui::sm(22.)) })
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .cursor_pointer()
-                    .map(|d| if noshape_ui::floating() { noshape_ui::quiet_box(d) } else { noshape_ui::quiet_icon(d) })
-                    .child(canvas(move |b, _, _| mb.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                    .child(crate::assets::icon("more", 20., cx))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                        let b = more_bounds.get();
-                        this.bom_more_menu(point(b.origin.x + b.size.width, b.origin.y + b.size.height), window, cx);
-                    })),
-            );
+            .child(group(1.).justify_between().child(add_column.flex_none()).child(more.flex_none()));
 
         // Rows: Structured subassemblies are collapsed until expanded
         // (double-click the row or ⋯ Expand all; the chevron is part of the

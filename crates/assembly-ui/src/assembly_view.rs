@@ -7856,7 +7856,7 @@ impl AssemblyView {
             out.push(docked(self.render_asm_config_panel(cx)));
         } else if self.panel == Some(SidePanel::Bom) {
             // Docked 712 px pane, like the variable table (live 181).
-            out.push(docked(self.render_bom_panel(cx)));
+            out.push(docked(self.render_bom_panel(window, cx)));
         } else if self.panel == Some(SidePanel::Positions) {
             // Docked 712 px pane, like the variable table (live 150).
             out.push(docked(self.render_np_pane(cx)));
