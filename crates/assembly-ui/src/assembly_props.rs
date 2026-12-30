@@ -185,7 +185,7 @@ impl AssemblyView {
                     assembly_spec(name, &props, None, &units),
                     vec!["Name", "Not revision managed", "Override"],
                     mass,
-                    move |v, _, cx| {
+                    move |v, window, cx| {
                         let text = |s: &str| Some(s.to_string()).filter(|s| !s.is_empty());
                         let p = noshape_model::assembly::AssemblyProperties {
                             description: text(&v.description),
@@ -198,9 +198,13 @@ impl AssemblyView {
                         let r = r.clone();
                         let save = cx.background_spawn(async move { crate::derived::save_version_assembly_properties(&r, p) });
                         let view = view.clone();
-                        cx.spawn(async move |cx| {
+                        window.spawn(cx, async move |cx| {
                             let result = save.await;
-                            view.update(cx, |this, cx| this.version_properties_saved(result, cx))
+                            view.update_in(cx, |this, window, cx| {
+                                // The evaluation holds the linked assembly as it was read.
+                                this.schedule_eval(window, cx);
+                                this.version_properties_saved(result, cx)
+                            })
                         })
                         .detach();
                     },
