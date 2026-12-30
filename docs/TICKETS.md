@@ -13829,7 +13829,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   too, New and Classic. If live's box has a field, ours gets the Part Studio's one.
   (design 12-30: coded, both boxes share the field; being built, waits for live's answer on the keys.)
   (live2 12-30: two takes alike, hm1230-asm-cfgvarbox3: a right-aligned text field, the block 80 px high; keys, errors and Undo in behaviours.md, "An assembly's
-  Configurations box with a variable". Open: inches at rest, arrows and wheel, Undo over a refused value, a list's and a checkbox's Undo step.)
+  Configurations box with a variable". The rest is settled too (cfgvarbox4 t1 = t2): inches at rest, arrows and wheel, Undo over a refused value, a list's and a checkbox's Undo step.)
 - [ ] P3 **ASM-CONFIG-BOX-GROWS (psui)** (design 12-30, read in the code; side: ours, both looks) The Configurations box above an assembly's instance list is as high as all its
   inputs. Live's is 80 px high at first, scrolls the rest, and has a splitter under it, in an assembly and in a Part Studio alike (behaviours.md, "live2 12-30 14:30"). Our Part
   Studio's box already does this (`config_panel.rs`, `render_config_box`); `assembly_config.rs`, `render_asm_config_box`, has neither the scrolling nor the splitter.
