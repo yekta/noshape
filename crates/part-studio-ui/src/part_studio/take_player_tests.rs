@@ -303,11 +303,16 @@ impl Player {
         }
         match what {
             "wait" => self.wait(cx, s["ms"].as_u64().unwrap_or(300)),
-            "js" if live["state"]["focus"]["tag"] == "input" && opens_new_value(s) => {
+            "js" if live["state"]["focus"]["tag"] == "input" && opens_value(s) => {
                 use noshape_sketch::ConstraintKind as K;
-                let slot = s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js"));
+                let by = |name: &str| s["file"].as_str().is_some_and(|f| f.ends_with(name));
+                let shows = |c: &noshape_sketch::Constraint| {
+                    let angle = matches!(c.kind, K::Angle { .. } | K::ArcAngle { .. });
+                    let shown = c.value().map(|v| if angle { v.to_degrees() } else { v * 1e3 });
+                    shown.zip(s["value"].as_f64()).is_some_and(|(a, b)| (a - b).abs() < 0.01)
+                };
                 let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
-                let value = data.sketch.constraints().filter(|c| if slot { matches!(c.kind, K::Diameter { .. }) } else { matches!(c.kind, K::Distance { .. }) }).last();
+                let value = data.sketch.constraints().filter(|c| if by("/dimopen.js") { shows(c) } else if by("/slotdbl.js") { matches!(c.kind, K::Diameter { .. }) } else { matches!(c.kind, K::Distance { .. }) }).last();
                 let id = value.ok_or("a double-click on a value that isn't there")?.id;
                 let view = self.view.clone();
                 cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.dim_menu_action(id, "edit", w, cx))).unwrap();
@@ -490,22 +495,23 @@ impl Player {
     }
 }
 
-/// live2's own scripts for a value a slot or an Offset just made: a double-click on the newest one's label.
-fn opens_new_value(s: &Value) -> bool {
-    s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js") || f.ends_with("/ofsdbl.js"))
+/// live2's own scripts that double-click a dimension's label: the newest a slot or an Offset made, or the one that shows `value`.
+fn opens_value(s: &Value) -> bool {
+    s["file"].as_str().is_some_and(|f| ["/slotdbl.js", "/ofsdbl.js", "/dimopen.js"].iter().any(|n| f.ends_with(n))) && s["act"].as_str() != Some("click")
 }
 
 /// What the player leaves out of a step it plays: such a take is played partly, its states are no proof for that step.
 /// (Views come from live's camera, and a take's `js` only reads.)
 fn left_out(s: &Value) -> Option<&'static str> {
     let has = |k: &str| !s[k].is_null();
-    if !opens_new_value(s) && ["ours", "ours_on", "ours_from"].into_iter().any(has) {
+    if !opens_value(s) && ["ours", "ours_on", "ours_from"].into_iter().any(has) {
         return Some("our own place or text for it");
     }
     match s["do"].as_str()? {
         "drag" if s["burst"].as_bool() != Some(true) && ["hold_ms", "lead_ms", "move_ms", "then_click"].into_iter().any(has) => Some("its times and the click after it"),
         "hover" if ["mods", "modifiers", "modifier"].into_iter().any(has) => Some("the keys held with it"),
         "key" if has("hold") => Some("the key held on"),
+        "js" if s["act"].as_str() == Some("click") => Some("the click on a dimension's label"),
         _ => None,
     }
 }
