@@ -1,0 +1,90 @@
+{
+ "name": "hm1228-asm-chain92--t1",
+ "about": "92 bars joined by Revolutes between two fixed anchors, the middle one dragged 10 mm, taut, far beyond, along the window's edge (psui 12-28 01:20)",
+ "area": "assembly",
+ "source": "live2: psui's request",
+ "start": "chain92",
+ "chainN": 92,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Fix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Fix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/chaindrag.js",
+   "label": "drag"
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

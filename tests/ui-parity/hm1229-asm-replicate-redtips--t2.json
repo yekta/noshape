@@ -1,0 +1,182 @@
+{
+ "name": "hm1229-asm-replicate-redtips--t2",
+ "about": "psui 12-29 17:10: Replicate's red title, red \"Mate to be matched\" and red row: the tooltip texts, in a new Replicate with nothing picked, with the pin only, with Match faces in parts and no part, and opened again with both parts of the mate in Instances",
+ "source": "live2, synthetic",
+ "area": "assembly",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/redtips.js",
+   "label": "empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "pin-in"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/redtips.js",
+   "label": "pin-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Match faces in parts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "parts-empty"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/redtips.js",
+   "label": "parts-empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Match individual faces"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -2.5,
+     24.33,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "wall"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Replicate 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "reopen"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -2.5,
+     44.33,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "both-in"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/redtips.js",
+   "label": "both-in"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/redtips.js",
+   "label": "row"
+  }
+ ]
+}
