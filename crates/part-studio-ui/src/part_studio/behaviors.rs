@@ -5314,6 +5314,8 @@ impl PartStudioView {
         let on_part = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Vertex | PickKind::Edge | PickKind::Origin)).map(|t| &t.reference);
         let by_origin = edge.as_ref().filter(|_| in_window).or(on_part).zip(self.ui.pointer).and_then(|(r, p)| self.origin_before(r, p, cx));
         let in_window = in_window && by_origin.is_none();
+        // (A sketch point lying on the Origin stays the pick there.)
+        let by_origin = by_origin.filter(|_| !self.ui.hover_pick.as_ref().is_some_and(|t| t.kind == PickKind::SketchPoint));
         // A selected sketch line clicked and followed to its middle keeps the line there; reached from elsewhere (its end,
         // a face), even lit on the way, the midpoint takes it (live2 hm1216-lmid/lmid2: the click there removes the line,
         // or adds the midpoint; lkind s34: the selected midpoint goes).
