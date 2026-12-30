@@ -2942,13 +2942,10 @@ impl PartStudioView {
                     // s22-24: none by the O's counter, hovered or picked; ours took the click).
                     let letter = hov.is_some() && self.hover.as_ref().is_some_and(picks_letter);
                     let was_letter = std::mem::replace(&mut self.ui.letter_hover, letter);
-                    let on_label = self.ui_ref().is_some_and(|u| u.label_hover.is_some());
                     if let Some(ed) = &mut self.sketch {
-                        // A dimension's value over the tile takes the hover (live sk-hover-combined-1201 6c: the H tile under
-                        // D1's text lit D1).
-                        if on_glyph.is_some() && !margin_yields && !on_label {
+                        if on_glyph.is_some() && !margin_yields {
                             ed.hover_constraint = on_glyph;
-                        } else if on_margin.is_some() && !on_label {
+                        } else if on_margin.is_some() {
                             ed.hover_constraint = on_margin;
                             self.ui.glyph_yielded = None;
                         } else if on_dim.is_some() {
@@ -7064,13 +7061,17 @@ impl PartStudioView {
     /// Whether a dimension's value gives way at `at` to a curve beside it. Live's value is a plate over the curves, its
     /// text and about 6 px round it: a curve seen past the plate within the pointer's reach wins, on the plate too; one
     /// under it never does (live2 12-23 DIM-VALUE-HIT-BOX: lines 11 and 16 px above the text's middle, 22 beside and 18
-    /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box, and a
-    /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches
-    /// less far than the hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius).
-    /// Level with the text only a curve nearer than 4 px wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end
-    /// 6.5 px off leave a drag the value (live2 hm1224-dimfil). A double-click opens the value whatever curve is near (live2
+    /// below it win; 8 above, 17 beside and 13 below never). A constraint's tile and its margin win on the value too
+    /// (live2 hm1230-sk-valtileh, -valtileo: 14 px off the tile's middle, not 21), and so does a curve's end past the
+    /// plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches less far than the
+    /// hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius). Level with the text
+    /// only a curve nearer than 4 px wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end 6.5 px off leave a
+    /// drag the value (live2 hm1224-dimfil). A double-click opens the value whatever curve is near (live2
     /// hm1228-sk-ofsstep s96: a line 3.6 px off).
     pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, clicks: usize, vp: &crate::viewport::Viewport, cx: &App) -> bool {
+        if dim_label_of(id).is_some() && self.glyph_margin_under(at, None).is_some() {
+            return true;
+        }
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
         let (Some((middle, half)), true) = (vp.label_middle(id), dim_label_of(id).is_some()) else { return false };
         let Some(data) = self.sketch_data(cx) else { return false };
@@ -8466,7 +8467,6 @@ impl PartStudioView {
                     }))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
                         // Drag to move the glyph, click to select its constraint (unless its margin gave the entity under it the hover).
-                        let on_label = this.ui_ref().is_some_and(|u| u.label_hover.is_some());
                         // A dimension being placed takes the tile and its margin where the press is, not one lit on the way (Show
                         // constraints on: live sf468-fillet-then-dims, 31 px off the line and 1 px under its tile no dimension;
                         // live2 ev1214-probe-dim-cutoff-showcons-t1, 35 px off and 5 px under it one).
@@ -8475,7 +8475,7 @@ impl PartStudioView {
                             let at = DVec2::new(f64::from(f32::from(ev.position.x - o.x)), f64::from(f32::from(ev.position.y - o.y)));
                             this.glyph_margin_under(at, None) != Some(cid)
                         };
-                        let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || (!off_margin && this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid)));
+                        let lit = this.ui.glyph_tile == Some(cid) || (!off_margin && this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid)));
                         // In Use a used curve's own glyph leaves the press to Use (live2 hm1219-sktools3-use s70).
                         let use_ring = ring && this.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Use);
                         if this.ui.glyph_yielded == Some(cid) || !lit || use_ring {
