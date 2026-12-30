@@ -1080,3 +1080,77 @@ fn a_notch_too_narrow_at_a_chains_end_has_no_copies() {
     mirrored.sort_by(|a, b| a[2].total_cmp(&b[2]));
     assert_eq!(mirrored, [left, top]);
 }
+
+/// Split, or with a piece taken out, a copy has pieces nothing holds: at a new distance all of them are on it, the curve
+/// stays, and the first distance gives them back (OFFSET-EDIT-KEEPS-THE-ORIGINAL).
+#[test]
+fn every_piece_of_a_cut_copy_takes_a_new_distance() {
+    let conic = Shape { name: "conic", draw: |sk| sk.add_conic(DVec2::ZERO, DVec2::new(20.0, 25.0) * MM, DVec2::new(40.0, 0.0) * MM, 0.6).unwrap(), at: &[] };
+    let arc = Shape { name: "arc", draw: |sk| sk.add_arc_angles(DVec2::ZERO, 20.0 * MM, 0.3, 2.6), at: &[] };
+    let line = Shape { name: "line", draw: |sk| sk.add_line(DVec2::ZERO, DVec2::new(40.0, 10.0) * MM), at: &[] };
+    let circle = Shape { name: "circle", draw: |sk| sk.add_circle(DVec2::ZERO, 20.0 * MM), at: &[] };
+    let mut bad = Vec::new();
+    for (s, d) in [(&SHAPES[0], 2.0), (&SHAPES[0], 8.0), (&SHAPES[1], -2.0), (&SHAPES[2], 3.0), (&SHAPES[2], -3.0), (&SHAPES[3], 3.0), (&SHAPES[4], 3.0), (&conic, 3.0), (&conic, -3.0), (&line, 3.0), (&line, -3.0), (&circle, 3.0), (&circle, -3.0), (&arc, 3.0), (&arc, -3.0)] {
+        for what in ["split", "piece deleted", "trim middle"] {
+            let (mut sk, src, dist) = offset_of(s, d);
+            let from = sk.curve(src).unwrap();
+            let id = sk.entities().find(|e| e.id != src && e.handle_of != Some(src) && sk.curve(e.id).is_some()).unwrap().id;
+            let c = sk.curve(id).unwrap();
+            let (a, b) = c.domain();
+            let at = |f: f64| c.point(a + f * (b - a));
+            let mut lines = Vec::new();
+            if what == "trim middle" {
+                lines.extend([0.3, 0.6].map(|f| {
+                    let l = sk.add_line(at(f) + (c.point(a + (f - 0.01) * (b - a)) - at(f)).normalize().perp() * 6.0 * MM, at(f) - (c.point(a + (f - 0.01) * (b - a)) - at(f)).normalize().perp() * 6.0 * MM);
+                    sk.add_constraint(ConstraintKind::Fix { entity: l }).unwrap();
+                    l
+                }));
+                sk.trim(id, at(0.45)).unwrap();
+            } else {
+                let cut = sk.split_closed(id, at(0.3), at(0.6)).unwrap();
+                if what == "piece deleted" {
+                    let new = cut.created.iter().copied().find(|e| sk.curve(*e).is_some()).unwrap();
+                    if !c.is_closed() {
+                        sk.split(new, at(0.6)).unwrap();
+                    }
+                    sk.remove_entities(&[new]);
+                }
+            }
+            let left = |sk: &Sketch| -> Vec<Curve2> { sk.entities().filter(|e| e.id != src && e.handle_of != Some(src) && !lines.contains(&e.id)).filter_map(|e| sk.curve(e.id)).collect() };
+            let name = format!("{} {d} {what}", s.name);
+            assert!(sk.solve().is_solved(), "{name}");
+            let was = left(&sk);
+            // (A fold parts the whole copy too, or joins it.)
+            let whole = |d: f64| {
+                let (sk, src, _) = offset_of(s, d);
+                copies(&sk, src).len()
+            };
+            for new in [1.05 * d, 0.75 * d, 1.3 * d, d] {
+                let count = was.len() + whole(new) - whole(d);
+                sk.set_dimension_value(dist, new.abs() * MM).unwrap();
+                sk.scale_for_edit(dist);
+                let solved = sk.solve_with(&sk.dimension_edit_options(dist)).is_solved();
+                let now = left(&sk);
+                let near = nearest(&from, 1000);
+                let off = now.iter().flat_map(|c| samples(c, 60)).map(|p| (near(p) - new.abs() * MM).abs()).fold(0.0, f64::max);
+                let gone = moved(&sk, src, &from);
+                // (A trimmed end stays on the line it was trimmed to.)
+                let ends = || now.iter().flat_map(|c| [c.start_point(), c.end_point()]);
+                let apart = lines.iter().map(|l| ends().map(|p| sk.curve(*l).unwrap().closest(p).2).fold(f64::MAX, f64::min)).fold(0.0, f64::max);
+                if apart > 1e-6 {
+                    bad.push(format!("{name} to {new:.3}: an end is {:.5} mm off its line", apart / MM));
+                }
+                if !solved || off > 2.3e-7 || gone > 1e-8 || now.len() != count {
+                    bad.push(format!("{name} to {new:.3}: solved {solved}, {} pieces of {}, {:.7} mm off, moved {:.5}", now.len(), count, off / MM, gone / MM));
+                }
+            }
+            let now = left(&sk);
+            let apart = |a: &Curve2, b: &Curve2| a.start_point().distance(b.start_point()).max(a.end_point().distance(b.end_point()));
+            let back = was.iter().map(|a| now.iter().map(|b| apart(a, b)).fold(f64::MAX, f64::min)).fold(0.0, f64::max);
+            if back > 2e-6 {
+                bad.push(format!("{name} back: {:.5} mm off", back / MM));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
+}

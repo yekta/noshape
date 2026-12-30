@@ -1277,6 +1277,8 @@ fn corners(copies: &[Curve2], sources: &[Curve2], d: f64) -> usize {
 #[derive(Clone, Copy, Debug)]
 enum Cut {
     Split(f64),
+    /// Split there, and the new piece deleted.
+    SplitAway(f64),
     SplitMiddle,
     TrimEnd,
     TrimMiddle,
@@ -1295,6 +1297,12 @@ fn cut(sk: &mut Sketch, copy: EntityId, how: Cut) -> Option<Vec<EntityId>> {
     };
     match how {
         Cut::Split(t) => sk.split(copy, on(t)).map(|_| Vec::new()).ok(),
+        Cut::SplitAway(t) => {
+            let made = sk.split(copy, on(t)).ok()?.created;
+            let new = made.into_iter().find(|e| sk.curve(*e).is_some())?;
+            sk.remove_entities(&[new]);
+            Some(Vec::new())
+        }
         // A click by a line's middle also ties the new point halfway between the line's ends (live hm1228-sk-ofssplitfree).
         Cut::SplitMiddle => {
             let (a, b) = sk.endpoints(copy).filter(|_| matches!(c, Curve2::Line { .. }))?;
@@ -1337,7 +1345,9 @@ fn cut_copies_follow(cuts: &[Cut], as_edited: bool) {
     let arcs: fn(&mut Sketch) -> Vec<EntityId> =
         |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0), (40.0, 0.0)], &[Draw::Arc { centre: (-20.0, -30.0), clockwise: true }, Draw::Arc { centre: (20.0, -35.0), clockwise: true }]);
     let line_arc: fn(&mut Sketch) -> Vec<EntityId> = |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0), (30.0, 10.0)], &[Draw::Line, Draw::Arc { centre: (15.0, -5.0), clockwise: true }]);
-    let mine = [("lines", lines), ("triangle", closed), ("line arc line", line_arc_line as _), ("arcs", arcs), ("line, arc", line_arc)];
+    // (qa's, 12-30.)
+    let line_spline: fn(&mut Sketch) -> Vec<EntityId> = |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0), (22.0, 39.0)], &[Draw::Line, Draw::Spline(vec![(7.5, 13.0), (8.0, 30.0)])]);
+    let mine = [("line, spline of qa's", line_spline), ("lines", lines), ("triangle", closed), ("line arc line", line_arc_line as _), ("arcs", arcs), ("line, arc", line_arc)];
     let mut bad = Vec::new();
     let mut tried = 0;
     for (name, draw) in SHAPES.iter().map(|s| (s.0, s.1)).chain(mine) {
@@ -1363,6 +1373,8 @@ fn cut_copies_follow(cuts: &[Cut], as_edited: bool) {
             if !still || went > 1e-7 {
                 bad.push(format!("{name}, copy {which} {how:?}, {side}: the cut alone: solved {still}, moved {went:.1e}"));
             }
+            // From here on: Split's own solve leaves a chain up to 0.022 um away, within a spline's fit.
+            let before: Vec<(EntityId, Curve2)> = before.iter().map(|b| (b.0, sk.curve(b.0).unwrap())).collect();
             for to in [3.3, 3.9, 2.0, 3.0] {
                 let solved = if as_edited {
                     retype(&mut sk, dim, to)
@@ -1397,6 +1409,47 @@ fn cut_copies_follow(cuts: &[Cut], as_edited: bool) {
 #[test]
 fn a_split_copy_takes_a_new_distance_whole() {
     cut_copies_follow(&[Cut::Split(0.4), Cut::Split(0.8)], true);
+}
+
+#[test]
+fn what_is_left_of_a_split_copy_takes_a_new_distance() {
+    cut_copies_follow(&[Cut::SplitAway(0.4), Cut::SplitAway(0.8)], true);
+}
+
+/// A negative number puts every piece of a cut copy of lines and arcs on the other side, as it does a whole one (live).
+#[test]
+fn a_cut_copy_goes_to_the_other_side_for_a_negative_number() {
+    let line: fn(&mut Sketch) -> Vec<EntityId> = |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0)], &[Draw::Line]);
+    let arc: fn(&mut Sketch) -> Vec<EntityId> = |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0)], &[Draw::Arc { centre: (-20.0, -30.0), clockwise: true }]);
+    let lines: fn(&mut Sketch) -> Vec<EntityId> = |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0), (20.0, 30.0)], &[Draw::Line, Draw::Line]);
+    let line_arc: fn(&mut Sketch) -> Vec<EntityId> = |sk| chain(sk, &[(-40.0, 0.0), (0.0, 0.0), (30.0, 10.0)], &[Draw::Line, Draw::Arc { centre: (15.0, -5.0), clockwise: true }]);
+    let mut bad = Vec::new();
+    for (name, draw) in [("line", line), ("arc", arc), ("lines", lines), ("line, arc", line_arc)] {
+        for (how, side) in [Cut::Split(0.4), Cut::SplitAway(0.4), Cut::TrimEnd].into_iter().flat_map(|c| [(c, 1.0), (c, -1.0)]) {
+            let mut sk = Sketch::new();
+            let mut ids = draw(&mut sk);
+            let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+            let sources: Vec<Curve2> = before.iter().map(|b| b.1.clone()).collect();
+            let made = sk.offset(&ids, side * 3.0 * MM).unwrap();
+            let dim = distance_of(&sk, &made);
+            let copy = sk.entities().filter(|e| !ids.contains(&e.id) && e.handle_of.is_none() && sk.curve(e.id).is_some()).map(|e| e.id).next().unwrap();
+            ids.extend(cut(&mut sk, copy, how).unwrap());
+            let was = copies(&sk, &ids);
+            let pieces = was.len() - corners(&was, &sources, 3.0 * MM);
+            for to in [-3.9, -2.0, 3.0] {
+                let solved = retype(&mut sk, dim, to);
+                let now = copies(&sk, &ids);
+                let (off, went) = (off_by(&now, &sources, f64::abs(to) * MM), moved(&sk, &before));
+                let left = now.len() - corners(&now, &sources, f64::abs(to) * MM);
+                let near = was.iter().map(|w| samples(w, 2)[1]).flat_map(|m| now.iter().map(move |n| n.closest(m).2)).fold(f64::INFINITY, f64::min);
+                let there = if to < 0.0 { near > (3.0 - to) * MM - 1e-6 } else { ends_apart(&now, &was) < 5e-7 };
+                if !solved || off > 2e-7 || went > 1e-8 || !there || left != pieces {
+                    bad.push(format!("{name}, copy {how:?}, {side} x {to}: solved {solved}, {off:.1e} off, the original moved {went:.1e}, {left} of {pieces} pieces, {:.3} mm from the first copy", near / MM));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
 }
 
 #[test]
@@ -1524,6 +1577,75 @@ fn a_cut_corner_opens_and_closes_with_the_distance() {
             let mut far = sk.clone();
             let solved = retype(&mut far, dim, to);
             assert!(!solved && moved(&far, &before) < 1e-9 && copies(&far, &others) == copies(&sk, &others), "{how}, {held} x {to}: solved {solved}");
+        }
+    }
+}
+
+/// A line's end level with an inner point of the trimmed copy's spline comes along; the copy keeps its shape (qa 12-30: a part of it
+/// was left up to 1.5 mm off). One tied to a fixed point too can't go anywhere: refused, and everything stays.
+#[test]
+fn a_trimmed_copy_with_a_tied_inner_point_moves_whole() {
+    for (later, fixed) in [(true, false), (false, false), (false, true), (true, true)] {
+        let mut sk = Sketch::new();
+        let r = 20.0667;
+        let through = vec![(-29.948852956295013, 12.059688568115234), (-14.89787083119154, 10.09148359298706)];
+        let ids = chain(&mut sk, &[(-49.97823387384415, 0.0), (0.0, 0.0), (r, r)], &[Draw::Spline(through), Draw::Arc { centre: (r, 0.0), clockwise: true }]);
+        let sources: Vec<Curve2> = ids.iter().map(|id| sk.curve(*id).unwrap()).collect();
+        let before: Vec<(EntityId, Curve2)> = ids.iter().copied().zip(sources.clone()).collect();
+        let dim = [3.0, -3.0]
+            .into_iter()
+            .find_map(|d| {
+                let mut with = sk.clone();
+                let made = with.offset(&ids, d * MM).unwrap();
+                let inside = copies(&with, &ids).iter().any(|c| matches!(c, Curve2::Arc { radius, .. } if (radius - (r - 3.0) * MM).abs() < 1e-9));
+                inside.then(|| (sk = with, distance_of(&sk, &made)).1)
+            })
+            .unwrap();
+        let mut whole = sk.clone();
+        let copy = |arc: bool| sk.entities().find(|e| !ids.contains(&e.id) && e.handle_of.is_none() && sk.curve(e.id).is_some_and(|c| matches!(c, Curve2::Arc { .. }) == arc)).unwrap().id;
+        let (arc, spline) = (copy(true), copy(false));
+        let points = match &sk.entity(spline).unwrap().geometry {
+            Geometry::BSpline { control, .. } => control.clone(),
+            Geometry::FitSpline { points, .. } => points.clone(),
+            _ => unreachable!(),
+        };
+        let inner = points[points.len() / 2];
+        let line = sk.add_line(DVec2::new(6.06, 7.4) * MM, DVec2::new(3.74, 8.1) * MM);
+        let start = sk.endpoints(line).unwrap().0;
+        let tie = if fixed {
+            let at = sk.add_point(sk.point(inner).unwrap());
+            sk.add_constraint(ConstraintKind::Fix { entity: at }).unwrap();
+            ConstraintKind::Coincident { a: at, b: inner }
+        } else {
+            ConstraintKind::Horizontal { a: start, b: Some(inner) }
+        };
+        if !later {
+            sk.add_constraint(tie.clone()).unwrap();
+            assert!(sk.solve().is_solved());
+        }
+        sk.trim(arc, DVec2::new(3.3715, 3.5345) * MM).unwrap();
+        assert!(sk.solve().is_solved());
+        if later {
+            sk.add_constraint(tie).unwrap();
+            assert!(sk.solve().is_solved());
+        }
+        let others: Vec<EntityId> = ids.iter().copied().chain([line]).collect();
+        for to in [3.3, 3.9, 5.0, 3.0, 2.0, 3.0] {
+            let had = sk.clone();
+            let solved = retype(&mut sk, dim, to);
+            assert_eq!(solved, !fixed || to == 3.0, "{later} {fixed} x {to}");
+            if !solved {
+                assert!(copies(&sk, &[]) == copies(&had, &[]), "{later} {fixed} x {to}: refused, but moved");
+                sk = had;
+                continue;
+            }
+            assert!(retype(&mut whole, dim, to) && sk.solve().is_solved());
+            let off = beside_or_past(&copies(&sk, &others), &copies(&whole, &ids), &sources, to * MM);
+            let level = (sk.point(start).unwrap() - sk.point(inner).unwrap()).y.abs();
+            let untied = whole.curve(spline).unwrap();
+            let bent = samples(&sk.curve(spline).unwrap(), 400).iter().map(|p| untied.closest(*p).2).fold(0.0, f64::max);
+            let went = moved(&sk, &before);
+            assert!(off.max(bent) < 1e-6 && went < 1e-9 && (fixed || level < 1e-9), "{later} {fixed} x {to}: {off:.1e} and {bent:.1e} off, the original moved {went:.1e}, the line {level:.1e}");
         }
     }
 }

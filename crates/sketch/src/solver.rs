@@ -2437,13 +2437,44 @@ impl Sketch {
         }
         let before = self.clone();
         let rep = match self.shift_cut_chains() {
-            Ok(_) => self.solve_followed(opts),
+            Ok(shifted) => self.solve_beside_copies(shifted, opts),
             Err(NothingLeft) => nothing_left(),
         };
         if !rep.is_solved() {
             *self = before;
         }
         rep
+    }
+
+    /// `solve_followed` where a cut chain's copies are in place: one with an inner point tied to something else stays, as its
+    /// originals do, and what is tied to it comes along.
+    fn solve_beside_copies(&mut self, shifted: bool, opts: &SolveOptions) -> SolveReport {
+        let [tied, sources] = self.tied_cut_copies();
+        if tied.is_empty() {
+            return self.solve_followed(opts);
+        }
+        let mut held = self.clone();
+        let points = |c: &EntityId| self.entity(*c).map_or(Vec::new(), |e| e.point_refs().to_vec());
+        let still = tied.iter().chain(&sources).flat_map(points).chain(sources.iter().copied());
+        let fixes: Vec<ConstraintId> = still.filter_map(|entity| held.add_constraint(ConstraintKind::Fix { entity }).ok()).collect();
+        let rep = held.solve_followed(&SolveOptions { analyze: false, ..opts.clone() });
+        for f in fixes {
+            let _ = held.remove_constraint(f);
+        }
+        if rep.is_solved() {
+            let rep = held.solve_followed(opts);
+            let whole = held.cut_copies_in_place();
+            if rep.is_solved() && tied.iter().all(|c| whole.contains(c)) {
+                *self = held;
+                return rep;
+            }
+        }
+        let rep = self.solve_followed(opts);
+        let bent = || {
+            let whole = self.cut_copies_in_place();
+            tied.iter().any(|c| !whole.contains(c))
+        };
+        if shifted && rep.is_solved() && bent() { failed("an offset copy is held off its distance") } else { rep }
     }
 
     fn solve_followed(&mut self, opts: &SolveOptions) -> SolveReport {

@@ -108,7 +108,39 @@ impl Sketch {
 
     /// Those the user has cut since.
     pub(crate) fn cut_chains(&self) -> Vec<ChainCopies> {
-        self.constraints().filter(|c| c.holds_chain() && c.hints.offset_mark.is_some_and(|m| !m.1)).filter_map(|c| self.chain_copies(c)).collect()
+        let chains = self.constraints().filter(|c| c.holds_chain() && c.hints.offset_mark.is_some_and(|m| !m.1)).filter_map(|c| self.chain_copies(c));
+        let pairs: Vec<[EntityId; 4]> = self
+            .constraints()
+            .filter_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } => Some([source, copy, master_source, master_copy]),
+                _ => None,
+            })
+            .collect();
+        let lone = self.constraints().filter(|_| !pairs.is_empty()).filter_map(|c| self.lone_cut_copy(c, &pairs));
+        chains.chain(lone).collect()
+    }
+
+    /// The Offset tool's copy of one line, arc or circle, held by the DISTANCE `c`, when its ends are no longer square off
+    /// its source's: split, trimmed.
+    fn lone_cut_copy(&self, c: &Constraint, pairs: &[[EntityId; 4]]) -> Option<ChainCopies> {
+        let ConstraintKind::Distance { a, b, value, .. } = c.kind else { return None };
+        if !c.driving || !c.hints.offset_chain.is_empty() {
+            return None;
+        }
+        let mut own = pairs.iter().filter(|p| [(a, b), (b, a)].contains(&(p[2], p[3])));
+        let (Some(&[source, copy, master, _]), None) = (own.next(), own.next()) else { return None };
+        let (curve, own) = (self.curve(source)?, self.curve(copy)?);
+        let square = |p: DVec2| match &curve {
+            Curve2::Line { a, b } => [a, b].iter().any(|q| (p - **q).dot((*b - *a).normalize_or_zero()).abs() < JOINT),
+            Curve2::Arc { center, .. } => [curve.start_point(), curve.end_point()].iter().any(|q| (p - *center).normalize_or_zero().perp_dot(*q - *center).abs() < JOINT),
+            _ => false,
+        };
+        let same = matches!((&curve, &own), (Curve2::Line { .. }, Curve2::Line { .. }) | (Curve2::Arc { .. } | Curve2::Circle { .. }, Curve2::Arc { .. }));
+        if master != source || !same || (square(own.start_point()) && square(own.end_point())) {
+            return None;
+        }
+        let round = matches!(curve, Curve2::Circle { .. });
+        Some(ChainCopies { distance: c.id, value, master: (source, copy), chain: vec![Link { id: source, curve, forward: true }], round, copies: vec![(source, copy)], corners: Vec::new() })
     }
 
     /// Whether `c` holds a chain's copies the user hasn't cut.
@@ -413,7 +445,11 @@ impl Sketch {
             }
         }
         let Some(kind) = self.constraint(distance).map(|c| c.kind.clone()) else { return };
-        let (new, aux) = self.compute_hints(&kind);
+        let (mut new, aux) = self.compute_hints(&kind);
+        // (A negative number means the other side of the one kept.)
+        if kind.value().is_some_and(|v| v < 0.0) {
+            (new.sign, new.sign2) = (-new.sign, -new.sign2);
+        }
         if let Some(c) = self.constraint_mut_silent(distance) {
             let old = std::mem::replace(&mut c.hints, new);
             (c.hints.offset_chain, c.hints.offset_side, c.hints.offset_mark) = (old.offset_chain, old.offset_side, old.offset_mark);

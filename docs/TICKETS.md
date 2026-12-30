@@ -114,7 +114,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   copy up to 2.9 mm off. The same spline made at 0.5, 2 or 5 mm and changed from 0.5 or 2 mm is quick and within 0.01 mm. File: /root/keep/qa/crossing-spline-5mm-side1.noshape (this machine).
   Not Noshape: qa's file changed from 5 to 8 mm takes 0.02 s (release CLI on a Mac: 0.4.122's offset code, and this one). The 20 s is the check script's own: its clock stops after it has compared
   each copy with the curve, about 3 s a copy (17.0 s for the 6 copies alone, 3.5 s for one). In the app the step takes 1.2 s, v0.4.120 1.4 s (qa's crosstime.txt).
-- [ ] P2 **OFFSET-CROSSING-SPLINE-OTHER-SIDE-REFUSED (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version; live not looked at) the same open spline offset to the
+- [x] (closed, core 12-30: live has no such curve to compare with: it won't draw a spline or Bezier that crosses itself, "Could not create spline through selected points." (hm1228-sk-ofsxbez, -ofsxbez2), so the refusal stays) P2 **OFFSET-CROSSING-SPLINE-OTHER-SIDE-REFUSED (core, 0.4.123)** (side: ours; qa 12-29, 44b25a658a, the 0.4.122 version; live not looked at) the same open spline offset to the
   other side is right at 0.5 to 8 mm and refused at 12, 15, 18 and 20 mm: "Offset failed. Nothing of the curve is left at this distance." No copy comes out and the sketch stays as
   it was. v0.4.120 made one at all four, up to 0.08 mm (12 and 15), 0.6 mm (18) and 4.0 mm (20) off the distance; those saved copies open unchanged in 0.4.122.
   Core 12-29: what keeps its distance to the whole curve shrinks to nothing on that side (11.8 mm of copy at 9 mm, 2.9 at 10, 0.7 at 11, none at 12), and v0.4.120's copy

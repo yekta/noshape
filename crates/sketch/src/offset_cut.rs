@@ -1,6 +1,6 @@
 //! A new distance for a chain's offset the user has cut (Split, Trim): the pieces left move with it, still cut.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use glam::DVec2;
 
@@ -8,7 +8,7 @@ use crate::constraints::ConstraintKind;
 use crate::entities::Geometry;
 use crate::ids::EntityId;
 use crate::intersect::intersect;
-use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, offset_runs};
+use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, along, offset_runs};
 use crate::offset_chain::ChainCopies;
 use crate::offset_corner::{End, NewCorner};
 use crate::sketch::Sketch;
@@ -66,26 +66,61 @@ impl Sketch {
                 continue;
             }
             let runs = offset_runs(&g.chain, g.round, was);
-            let mut on: Vec<(EntityId, usize)> = Vec::new();
-            let pieces: Vec<&Piece> = runs.iter().flat_map(|r| &r.pieces).collect();
-            for id in self.curves_beside(&g) {
-                let Some(c) = self.curve(id) else { continue };
-                let own = g.curves().any(|o| o == id);
-                let along = pieces.iter().position(|p| lies_along(&c, &p.curve));
-                if let Some(k) = along.or_else(|| pieces.iter().position(|p| own && lies_on_past(&c, &p.curve))) {
-                    on.push((id, k));
-                }
-            }
+            let on = self.pieces_on(&g, &runs);
             // (Its curves have moved since: left to the solver.)
             if g.curves().any(|c| !on.iter().any(|o| o.0 == c)) {
                 continue;
             }
             let after = offset_runs(&g.chain, g.round, now);
+            // (Past its centre a lone arc has none: left to the solver.)
+            if g.chain.len() == 1 && after.is_empty() {
+                continue;
+            }
             let (pieces, new) = moved_pieces(runs, after);
             self.shift_pieces(&g, &on, (&pieces, &new), [was, now])?;
             any = true;
         }
         Ok(any)
+    }
+
+    /// The curves that lie on the offset `runs` of `g`'s chain, and on which piece each does.
+    fn pieces_on(&self, g: &ChainCopies, runs: &[Run]) -> Vec<(EntityId, usize)> {
+        let pieces: Vec<&Piece> = runs.iter().flat_map(|r| &r.pieces).collect();
+        let on = |id: EntityId| {
+            let (c, own) = (self.curve(id)?, g.curves().any(|o| o == id));
+            let along = pieces.iter().position(|p| lies_along(&c, &p.curve));
+            along.or_else(|| pieces.iter().position(|p| own && lies_on_past(&c, &p.curve))).map(|k| (id, k))
+        };
+        self.curves_beside(g).into_iter().filter_map(on).collect()
+    }
+
+    /// The cut chains, each with the pieces of its copies that are at their distance.
+    fn cut_chains_in_place(&self) -> Vec<(ChainCopies, Vec<EntityId>)> {
+        let at = |g: ChainCopies| {
+            let forward = if g.chain.iter().find(|l| l.id == g.master.0)?.forward { 1.0 } else { -1.0 };
+            let d = forward * self.constraint(g.distance)?.hints.offset_side? * g.value;
+            let on = self.pieces_on(&g, &offset_runs(&g.chain, g.round, d));
+            Some((g, on.into_iter().map(|o| o.0).collect()))
+        };
+        self.cut_chains().into_iter().filter_map(at).collect()
+    }
+
+    pub(crate) fn cut_copies_in_place(&self) -> HashSet<EntityId> {
+        self.cut_chains_in_place().into_iter().flat_map(|g| g.1).collect()
+    }
+
+    /// Of those the splines with an inner point that something else is tied to, and the originals they were made from.
+    pub(crate) fn tied_cut_copies(&self) -> [Vec<EntityId>; 2] {
+        let ties: HashSet<EntityId> = self.constraints().flat_map(|c| c.kind.entities()).collect();
+        let inside = |p: &[EntityId]| p.len() > 2 && p[1..p.len() - 1].iter().any(|p| ties.contains(p));
+        let mut tied: Vec<EntityId> = self.entities().filter(|e| !e.external && inside(&self.copy_points(e.id))).map(|e| e.id).collect();
+        if tied.is_empty() {
+            return [tied, Vec::new()];
+        }
+        let mut placed = self.cut_chains_in_place();
+        placed.retain(|(_, on)| on.iter().any(|c| tied.contains(c)));
+        tied.retain(|id| placed.iter().any(|(_, on)| on.contains(id)));
+        [tied, placed.iter().flat_map(|(g, _)| g.chain.iter().map(|l| l.id)).collect()]
     }
 
     /// The curves that may be pieces of `g`'s copies: a cut leaves a new one with nothing that says so.
@@ -233,12 +268,14 @@ impl Sketch {
 }
 
 fn lies_along(c: &Curve2, piece: &Curve2) -> bool {
-    if std::mem::discriminant(c) != std::mem::discriminant(piece) {
+    if std::mem::discriminant(c) != std::mem::discriminant(piece) && !matches!((c, piece), (Curve2::Arc { .. }, Curve2::Circle { .. })) {
         return false;
     }
     let near = Near::new(piece);
     let (a, b) = c.domain();
-    (0..=8).all(|k| near.closest(c.point(a + (b - a) * f64::from(k) / 8.0)).2 < ON)
+    // (One bent between two of its points is off there only.)
+    let bent = |c: &Curve2| matches!(c, Curve2::Nurbs(n) if along(n).iter().any(|p| near.closest(*p).2 >= ON));
+    (0..=8).all(|k| near.closest(c.point(a + (b - a) * f64::from(k) / 8.0)).2 < ON) && !bent(c)
 }
 
 /// A line or an arc on `piece` run on past its ends: a trimmed copy no longer ends where the offset folds over itself.
@@ -248,7 +285,7 @@ fn lies_on_past(c: &Curve2, piece: &Curve2) -> bool {
             let along = (*to - *from).normalize_or_zero();
             along != DVec2::ZERO && [a, b].iter().all(|p| (**p - *from).perp_dot(along).abs() < ON)
         }
-        (Curve2::Arc { center, radius, .. }, Curve2::Arc { center: middle, radius: r, .. }) => center.distance(*middle) < ON && (radius - r).abs() < ON,
+        (Curve2::Arc { center, radius, .. }, Curve2::Arc { center: middle, radius: r, .. } | Curve2::Circle { center: middle, radius: r }) => center.distance(*middle) < ON && (radius - r).abs() < ON,
         _ => false,
     }
 }

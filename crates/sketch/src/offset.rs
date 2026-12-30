@@ -1,8 +1,8 @@
 //! The true shape of a chain's offset: each piece's own offset, cut where the copies cross, the parts nearer to the chain
 //! than the distance left out (past a bend tighter than it, at an inner corner, a side too short to keep).
 
-use crate::constraints::ConstraintKind;
-use crate::entities::{EntityKind, Geometry};
+use crate::constraints::{Constraint, ConstraintKind};
+use crate::entities::{Entity, EntityKind, Geometry};
 use crate::geom::{ccw_sweep, Curve2};
 use crate::ids::{ConstraintId, EntityId};
 use crate::intersect::{intersect_prepared, Prepared};
@@ -14,7 +14,7 @@ use crate::tools::EditResult;
 use glam::DVec2;
 use indexmap::IndexMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 
 /// Two ends closer than this (m) are one joint.
@@ -445,7 +445,7 @@ fn strays(source: &Curve2, copy: &Nurbs, d: f64) -> bool {
 }
 
 /// Places all along `n`, some in each of its spans.
-fn along(n: &Nurbs) -> Vec<DVec2> {
+pub(crate) fn along(n: &Nurbs) -> Vec<DVec2> {
     n.knots.windows(2).filter(|w| w[1] > w[0]).flat_map(|w| [0.0, 0.21, 0.5, 0.79, 1.0].map(|f| n.point(w[0] + (w[1] - w[0]) * f))).collect()
 }
 
@@ -1023,9 +1023,12 @@ struct Copies {
     copies: Vec<EntityId>,
 }
 
-/// What is left of `part` of a curve without `gaps`; `round` a closed one, whose gaps come again every 1.
+/// The least stretch of a curve, 1 its whole length, that is one.
+const LEAST: f64 = 1e-6;
+
+/// What is left of `part` of a curve without `gaps` (one of no length parts it there); `round` a closed one, whose gaps come
+/// again every 1.
 fn without(part: (f64, f64), gaps: &[(f64, f64)], round: bool) -> Vec<(f64, f64)> {
-    const LEAST: f64 = 1e-6;
     let mut left = vec![part];
     let turns: &[f64] = if round { &[-1.0, 0.0, 1.0] } else { &[0.0] };
     for (a, b) in turns.iter().flat_map(|t| gaps.iter().map(move |g| (g.0 + t, g.1 + t))) {
@@ -1037,6 +1040,19 @@ fn without(part: (f64, f64), gaps: &[(f64, f64)], round: bool) -> Vec<(f64, f64)
     left
 }
 
+/// Moves the edge of `cut` nearest `from`, where a piece starts or ends, `to` there.
+fn slide_edge(cut: &mut [(f64, f64)], (from, to): (f64, f64), starts: bool, round: bool) {
+    let turns = |x: f64| if round { (x - from).round() } else { 0.0 };
+    let off = |x: f64| (x - turns(x) - from).abs();
+    let edge = cut.iter_mut().map(|(a, b)| if starts { (b, *a) } else { (a, *b) }).min_by(|x, y| off(*x.0).total_cmp(&off(*y.0)));
+    if let Some((x, other)) = edge
+        && let to = to + turns(*x)
+        && (to > other) == starts
+    {
+        *x = to;
+    }
+}
+
 /// The part of `source` that `copy` is the offset of, `d` to its left. (Its ends' feet along its own normals: where a fold
 /// was cut, two stretches of the source are as near.)
 fn part_of(source: &Curve2, copy: &Curve2, d: f64) -> Option<(f64, f64)> {
@@ -1044,7 +1060,13 @@ fn part_of(source: &Curve2, copy: &Curve2, d: f64) -> Option<(f64, f64)> {
     let (a, b) = source.domain();
     let foot = |u: f64| {
         let (p, n) = frame(copy, u);
-        (at.closest(p - n * d).0 - a) / (b - a)
+        let near = (at.closest(p - n * d).0 - a) / (b - a);
+        // (The copy's own direction at its end is less exact than its place.)
+        let across = |u: f64| {
+            let (q, n) = frame(source, if source.is_closed() { u.rem_euclid(1.0) } else { u });
+            (p - q).perp_dot(n)
+        };
+        zero_near(across, near, 1e-3).filter(|u| (0.0..=1.0).contains(u)).unwrap_or(near)
     };
     let (s, m, e) = (foot(0.0), foot(0.5), foot(1.0));
     if !source.is_closed() {
@@ -1054,6 +1076,24 @@ fn part_of(source: &Curve2, copy: &Curve2, d: f64) -> Option<(f64, f64)> {
     let s = if s > 1.0 - 1e-6 { 0.0 } else { s };
     let e = if e <= s + 1e-6 { e + 1.0 } else { e };
     ((s..=e).contains(&m) || (s..=e).contains(&(m + 1.0))).then_some((s, e))
+}
+
+/// Where `off` is zero near `u`, by the secant method; none further off than `reach`.
+fn zero_near(off: impl Fn(f64) -> f64, u: f64, reach: f64) -> Option<f64> {
+    let (mut a, mut b) = (u, if u < 0.5 { u + 1e-3 } else { u - 1e-3 });
+    let (mut fa, mut fb) = (off(a), off(b));
+    for _ in 0..30 {
+        if fa.abs() < 1e-12 {
+            break;
+        }
+        let next = a - fa * (a - b) / (fa - fb);
+        if !next.is_finite() || (next - u).abs() > reach {
+            return None;
+        }
+        (b, fb) = (a, fa);
+        (a, fa) = (next, off(next));
+    }
+    (fa.abs() < 1e-9).then_some(a)
 }
 
 /// `runs`, pieces of the offset of `source` `d` to its left, without the parts of it in `gaps`.
@@ -1087,17 +1127,27 @@ fn runs_without(runs: Vec<Run>, gaps: &[(f64, f64)], source: &Curve2, d: f64) ->
             }
         }
         let closed = r.closed && stretches.len() == 1;
-        if r.closed && stretches.len() > 1 {
-            let mut last = stretches.pop().unwrap_or_default();
-            // A closed curve's lone copy, cut: one piece over its seam.
-            if let (Some(a), Some(b)) = (last.last(), stretches[0].first())
-                && a.from == b.from
-                && let (early, late) = if a.forward { (b.part, a.part) } else { (a.part, b.part) }
-                && (late.1 - 1.0 - early.0).abs() < 1e-9
-                && let part = (late.0, early.1 + 1.0)
-                && let Some(fit) = fit_offset_part(source, d, part)
+        // A closed curve's lone copy, cut elsewhere than at its seam: one piece over that.
+        let over_seam = |a: &Piece, b: &Piece| {
+            let (early, late) = if a.forward { (b.part, a.part) } else { (a.part, b.part) };
+            let part = (late.0, early.1 + 1.0);
+            let joins = a.from == b.from && (late.1 - 1.0 - early.0).abs() < 1e-9 && !gaps.iter().any(|g| g.0 == g.1 && (g.0 - g.0.round()).abs() < LEAST);
+            joins.then(|| fit_offset_part(source, d, part)).flatten().map(|fit| Piece { curve: Curve2::Nurbs(fit), part, ..a.clone() })
+        };
+        if closed {
+            let own = &mut stretches[0];
+            if own.len() > r.pieces.len()
+                && let (Some(a), Some(b)) = (own.last(), own.first())
+                && let Some(joined) = over_seam(a, b)
             {
-                let joined = Piece { curve: Curve2::Nurbs(fit), part, ..a.clone() };
+                own.pop();
+                own[0] = joined;
+            }
+        } else if r.closed {
+            let mut last = stretches.pop().unwrap_or_default();
+            if let (Some(a), Some(b)) = (last.last(), stretches[0].first())
+                && let Some(joined) = over_seam(a, b)
+            {
                 last.pop();
                 stretches[0][0] = joined;
             }
@@ -1219,28 +1269,93 @@ impl Sketch {
 
     /// The cuts of `g`, moved to where the ends that slide now are.
     fn slide_cuts(&self, g: &Copies, source: &Curve2, cut: &mut [(f64, f64)]) {
-        // (The distance they are at, not the one they go to.)
-        let Some(first) = self.curve(g.first) else { return };
-        let middle = first.point(0.5 * (first.domain().0 + first.domain().1));
-        let (t, foot, far) = Near::new(source).closest(middle);
-        let d = far.copysign((middle - foot).dot(source.tangent(t).perp()));
+        let Some(d) = self.distance_now(g, source) else { return };
         for c in &g.copies {
             let (Some((s, e)), Some(part)) = (self.endpoints(*c), self.curve(*c).and_then(|k| part_of(source, &k, d))) else { continue };
             for (q, u, starts) in [(s, part.0, true), (e, part.1, false)] {
                 if self.sliding_end((g.source, g.first), *c, q).is_none() {
                     continue;
                 }
-                let turns = |x: f64| if source.is_closed() { (x - u).round() } else { 0.0 };
-                let off = |x: f64| (x - turns(x) - u).abs();
-                let edge = cut.iter_mut().map(|(a, b)| if starts { (b, *a) } else { (a, *b) }).min_by(|x, y| off(*x.0).total_cmp(&off(*y.0)));
-                if let Some((x, other)) = edge
-                    && let to = u + turns(*x)
-                    && (to > other) == starts
-                {
-                    *x = to;
+                slide_edge(cut, (u, u), starts, source.is_closed());
+            }
+        }
+    }
+
+    /// The distance the copies of `g` are at, not the one they go to: left of `source` positive.
+    fn distance_now(&self, g: &Copies, source: &Curve2) -> Option<f64> {
+        let first = self.curve(g.first)?;
+        let middle = first.point(0.5 * (first.domain().0 + first.domain().1));
+        let (t, foot, far) = Near::new(source).closest(middle);
+        Some(far.copysign((middle - foot).dot(source.tangent(t).perp())))
+    }
+
+    /// The pieces a Split or a Trim left of `g`'s copies that nothing holds to the offset, `d` to the left of `source` (live
+    /// hm1228-sk-ofssplit: they take a new distance with the others).
+    fn cut_off(&self, g: &Copies, source: &Curve2, d: f64) -> Vec<EntityId> {
+        let held: HashSet<EntityId> = self.constraints().flat_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, .. } => vec![source, copy],
+            _ => Vec::new(),
+        }).chain(g.copies.iter().copied()).collect();
+        let loose = |e: &&Entity| !e.external && e.id != g.source && matches!(e.geometry, Geometry::BSpline { .. }) && !held.contains(&e.id);
+        self.entities().filter(loose).map(|e| e.id).filter(|id| self.at_distance(source, &[*id], d) && self.curve(*id).is_some_and(|c| part_of(source, &c, d).is_some())).collect()
+    }
+
+    /// Where along `source`, near `u`, its offset `d` to the left meets the curve that the end `q` of a cut piece is on.
+    fn at_its_cutter(&self, q: EntityId, source: &Curve2, u: f64, d: f64) -> Option<f64> {
+        let cutter = self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if a == q => self.curve(b),
+            ConstraintKind::Coincident { a, b } if b == q => self.curve(a),
+            _ => None,
+        })?;
+        let on = Near::new(&cutter);
+        let off = |u: f64| {
+            let (p, n) = frame(source, if source.is_closed() { u.rem_euclid(1.0) } else { u.clamp(0.0, 1.0) });
+            let p = p + n * d;
+            let (t, foot, _) = on.closest(p);
+            (p - foot).dot(cutter.tangent(t).perp())
+        };
+        zero_near(off, u, 0.25).filter(|u| source.is_closed() || (0.0..=1.0).contains(u))
+    }
+
+    /// Puts `g`'s copies and the pieces cut off them, `beside`, now at `was`, `d` to the left of `source`. None where that
+    /// can't be told; an error when nothing is left there.
+    fn put_with_cut_off(&mut self, g: &Copies, source: &Curve2, beside: &[EntityId], (was, d): (f64, f64)) -> Option<std::result::Result<(), NothingLeft>> {
+        let all = Copies { copies: g.copies.iter().chain(beside).copied().collect(), ..*g };
+        let cut = self.lost(&all, source, was)?;
+        let mut gaps = cut.clone();
+        for c in beside {
+            let ((s, e), part) = (self.endpoints(*c)?, part_of(source, &self.curve(*c)?, was)?);
+            for (q, u, starts) in [(s, part.0, true), (e, part.1, false)] {
+                if let Some(to) = self.at_its_cutter(q, source, u, d) {
+                    slide_edge(&mut gaps, (u, to), starts, source.is_closed());
                 }
             }
         }
+        let mut runs = runs_without(self.runs_at(g, source, d), &gaps, source, d);
+        if runs.is_empty() || runs.iter().flat_map(|r| &r.pieces).any(|p| !matches!(p.curve, Curve2::Nurbs(_))) {
+            return Some(Err(NothingLeft));
+        }
+        let all = self.in_order(all, source, &runs);
+        if runs.iter().map(|r| r.pieces.len()).sum::<usize>() == all.copies.len() {
+            let had: Vec<Option<EntityId>> = all.copies.iter().copied().map(Some).collect();
+            let (_, spare) = self.put_runs(&runs, &[], &had, &[]);
+            self.drop_copies(&[], spare);
+            self.mark_copies(g.distance, &self.offset_copies(g.source, g.first), true);
+            return Some(Ok(()));
+        }
+        // (A fold takes a piece away or parts one: all are held from now on, cut where they were, so that they come back.)
+        runs = runs_without(self.runs_at(g, source, d), &cut, source, d);
+        if runs.is_empty() {
+            return Some(Err(NothingLeft));
+        }
+        for copy in beside {
+            let _ = self.add_constraint(ConstraintKind::OffsetPair { source: g.source, copy: *copy, master_source: g.source, master_copy: g.first, side: 1.0 });
+        }
+        if let Some(c) = self.constraint_mut_silent(g.distance) {
+            c.hints.offset_cut = cut;
+        }
+        self.put_copies(&all, &runs);
+        Some(Ok(()))
     }
 
     /// Which offsets' copies are whole, as `solved` (a solve of this sketch) has it.
@@ -1265,16 +1380,35 @@ impl Sketch {
     /// The parts of its source an offset has lost since it was put in place. None where its copies are off their
     /// distance.
     fn cut_away(&self, g: &Copies) -> Option<Vec<(f64, f64)>> {
-        let (source, d) = (self.curve(g.source)?, self.signed_distance(g)?);
-        let mut parts: Vec<(f64, f64)> = self.runs_at(g, &source, d).iter().flat_map(|r| &r.pieces).map(|p| p.part).collect();
+        self.lost(g, &self.curve(g.source)?, self.signed_distance(g)?)
+    }
+
+    /// The parts of `source` that the copies of `g`, `d` to its left, lack, and where they are split. None where they aren't there.
+    fn lost(&self, g: &Copies, source: &Curve2, d: f64) -> Option<Vec<(f64, f64)>> {
+        let mut parts: Vec<(f64, f64)> = self.runs_at(g, source, d).iter().flat_map(|r| &r.pieces).map(|p| p.part).collect();
         parts.sort_by(|a, b| a.0.total_cmp(&b.0));
         let (first, last) = (*parts.first()?, *parts.last()?);
-        if !self.at_distance(&source, &g.copies, d) {
+        if !self.at_distance(source, &g.copies, d) {
             return None;
         }
-        let left: Vec<(f64, f64)> = g.copies.iter().map(|c| part_of(&source, &self.curve(*c)?, d)).collect::<Option<_>>()?;
-        // (Lost beside a fold: up to its middle, so that nothing comes back there as the fold shrinks.)
+        let left: Vec<(f64, f64)> = g.copies.iter().map(|c| part_of(source, &self.curve(*c)?, d)).collect::<Option<_>>()?;
         let round = source.is_closed();
+        let turns = |u: f64, v: f64| if round { (u - v).round() } else { 0.0 };
+        let there = |u: f64| {
+            let (p, n) = frame(source, if round { u.rem_euclid(1.0) } else { u });
+            p + n * d
+        };
+        // (Ends that meet are at one place along the source, however exact that is.)
+        let mut ends: Vec<f64> = parts.iter().flat_map(|p| [p.0, p.1]).collect();
+        let mut met = |u: f64| {
+            let hit = ends.iter().map(|e| e + turns(u, *e)).find(|e| (e - u).abs() < 1e-3 && there(*e).distance(there(u)) < JOINT.min(0.01 * d.abs()));
+            hit.unwrap_or_else(|| {
+                ends.push(u);
+                u
+            })
+        };
+        let left: Vec<(f64, f64)> = left.into_iter().map(|p| (met(p.0), met(p.1))).collect();
+        // (Lost beside a fold: up to its middle, so that nothing comes back there as the fold shrinks.)
         let before = if round { 0.5 * (last.1 - 1.0 + first.0) } else { 0.0 };
         let after = if round { before + 1.0 } else { 1.0 };
         let mut lost = Vec::new();
@@ -1283,6 +1417,9 @@ impl Sketch {
             let hi = parts.get(k + 1).map_or(after, |n| 0.5 * (p.1 + n.0));
             lost.extend(without(*p, &left, round).into_iter().map(|(a, b)| (if a == p.0 { lo } else { a }, if b == p.1 { hi } else { b })));
         }
+        let meets = |u: f64, v: f64| (u - v - turns(u, v)).abs() < 1e-12;
+        let split = left.iter().map(|p| p.1).filter(|u| left.iter().any(|p| meets(*u, p.0)) && !(left.len() == 1 && meets(*u, 0.0)));
+        lost.extend(split.map(|u| (u, u)));
         Some(lost)
     }
 
@@ -1330,7 +1467,7 @@ impl Sketch {
             ConstraintKind::Coincident { a, b } if ends.contains(&a) => Some(b),
             ConstraintKind::Coincident { a, b } if ends.contains(&b) => Some(a),
             _ => None,
-        }).filter(|l| matches!((length(before, *l), length(self, *l)), (Some(was), Some(now)) if was > JOINT && now < 1e-6 * was)).collect();
+        }).filter(|l| matches!((length(before, *l), length(self, *l)), (Some(was), Some(now)) if was > JOINT && now < 1e-3 * was)).collect();
         out.sort_unstable();
         out.dedup();
         out
@@ -1425,6 +1562,16 @@ impl Sketch {
             let Some(d) = self.signed_distance(&g) else { continue };
             if d == 0.0 || self.copies_right(&curve, &g.copies, d) {
                 continue;
+            }
+            if let Some(was) = self.distance_now(&g, &curve).filter(|was| (was - d).abs() > JOINT) {
+                let beside = self.cut_off(&g, &curve, was);
+                if !beside.is_empty()
+                    && let Some(put) = self.put_with_cut_off(&g, &curve, &beside, (was, d))
+                {
+                    put?;
+                    any = true;
+                    continue;
+                }
             }
             let mut cut = self.constraint(g.distance).map(|c| c.hints.offset_cut.clone()).unwrap_or_default();
             let whole = self.runs_at(&g, &curve, d);
@@ -1585,12 +1732,41 @@ impl Sketch {
         let had: Vec<Option<EntityId>> = (0..n).map(|k| g.copies.get(k).copied()).collect();
         let gone: Vec<EntityId> = g.copies.iter().skip(n).copied().collect();
         let (made, spare) = self.put_runs(runs, &[], &had, &gone);
+        self.keep_on_cutters(g, &made, &spare);
         self.drop_copies(&gone, spare);
         let (source, first) = (g.source, g.first);
         for copy in made.into_iter().skip(g.copies.len()) {
             let _ = self.add_constraint(ConstraintKind::OffsetPair { source, copy, master_source: source, master_copy: first, side: 1.0 });
         }
         self.mark_copies(g.distance, &self.offset_copies(source, first), true);
+    }
+
+    /// An end the user cut with a curve stays on that when the point it had, one of `spare`, goes: the nearest end of `made`
+    /// takes over.
+    fn keep_on_cutters(&mut self, g: &Copies, made: &[EntityId], spare: &[EntityId]) {
+        let Some(source) = self.curve(g.source) else { return };
+        let ours = |id: &EntityId| *id == g.source || made.contains(id) || g.copies.contains(id);
+        let cutters = |sk: &Sketch, q: EntityId| -> Vec<EntityId> {
+            let other = |c: &Constraint| match c.kind {
+                ConstraintKind::Coincident { a, b } if a == q => Some(b),
+                ConstraintKind::Coincident { a, b } if b == q => Some(a),
+                _ => None,
+            };
+            sk.constraints().filter_map(other).filter(|b| !ours(b) && sk.curve(*b).is_some()).collect()
+        };
+        for &q in spare {
+            let Some(at) = self.point(q) else { continue };
+            let slid = (source.closest(at).2 - g.value.abs()).abs() + JOINT;
+            for by in cutters(self, q) {
+                let Some(cutter) = self.curve(by) else { continue };
+                let ends: Vec<EntityId> = made.iter().filter_map(|c| self.endpoints(*c)).flat_map(|(s, e)| [s, e]).collect();
+                let free = |r: &EntityId| ends.iter().filter(|e| *e == r).count() == 1 && cutters(self, *r).is_empty();
+                let near = |r: &EntityId| self.point(*r).filter(|p| cutter.closest(*p).2 <= slid).map(|p| (p.distance(at), *r));
+                if let Some((_, end)) = ends.iter().filter(|r| free(r)).filter_map(near).min_by(|x, y| x.0.total_cmp(&y.0)) {
+                    let _ = self.add_constraint(ConstraintKind::Coincident { a: end, b: by });
+                }
+            }
+        }
     }
 
     /// Takes away the copies `gone` and what no curve uses any more of the points `spare`.
