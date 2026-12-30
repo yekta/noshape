@@ -8,7 +8,7 @@ use crate::entities::{EntityKind, Geometry};
 use crate::ids::EntityId;
 use crate::sketch::Sketch;
 use crate::solver::{run, solve_held, DragHandle, DragTarget, SolveOptions, SolveReport};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 /// Dragged components larger than this keep the weighted solve alone.
@@ -552,7 +552,7 @@ impl Sketch {
             for es in &cons {
                 let us: Vec<EntityId> = es.iter().flat_map(units).collect();
                 if us.iter().any(|u| comp.contains(u)) && us.iter().any(|u| !comp.contains(u)) {
-                    let new: HashSet<EntityId> = us.into_iter().filter(|u| !comp.contains(u)).collect();
+                    let new: BTreeSet<EntityId> = us.into_iter().filter(|u| !comp.contains(u)).collect();
                     comp.extend(new);
                     grew = true;
                 }

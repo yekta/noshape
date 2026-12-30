@@ -8,7 +8,7 @@ use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::{Result, Sketch, SketchError};
 use glam::DVec2;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::f64::consts::PI;
 
 /// Entities and constraints created by a shape tool.
@@ -388,7 +388,7 @@ impl Sketch {
     }
 
     fn free_polygon(&self, handle: DragHandle) -> Option<PolygonParts> {
-        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+        let centres: BTreeSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::CircularPatternLink { center, .. } => Some(center),
             _ => None,
         }).collect();
@@ -444,7 +444,7 @@ impl Sketch {
         let id = match handle {
             DragHandle::Point(id) | DragHandle::Entity { id, .. } => id,
         };
-        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+        let centres: BTreeSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::CircularPatternLink { center, .. } => Some(center),
             _ => None,
         }).collect();
