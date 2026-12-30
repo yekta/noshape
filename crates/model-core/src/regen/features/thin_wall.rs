@@ -8,8 +8,12 @@ use noshape_kernel::{Shape, ShapeType};
 use std::collections::BTreeSet;
 
 /// Whether an edge `made` still has lies in what the blend of `edges` of `before` took off: behind both faces that met at
-/// the blended edge, and out in front of the blend's own face. `size`: the round's radius or the chamfer's distance.
+/// the blended edge, and out in front of the blend's own face; or `made` lost a closed hollow of it (OCCT leaves out a
+/// shell that isn't all inside the outer one). `size`: the round's radius or the chamfer's distance.
 pub fn reaches_through(before: &Shape, made: &k::OpResult, edges: &[usize], size: f64) -> FResult<bool> {
+    if made.shape.count(ShapeType::Shell) < before.count(ShapeType::Shell) {
+        return Ok(true);
+    }
     let tol = (1e-3 * size).max(1e-6);
     let (old_edges, old_faces, edge_faces) = (before.edges(), before.faces(), before.edge_faces()?);
     let (faces, made_edges, made_faces_of) = (made.shape.faces(), made.shape.edges(), made.shape.edge_faces()?);

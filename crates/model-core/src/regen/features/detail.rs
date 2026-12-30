@@ -2457,7 +2457,11 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         }
         // (Through a thin wall into the hollow behind it: cut, so the hollow opens.)
         if super::thin_wall::reaches_through(&body.shape, &res, &edges, r1.max(r2))? {
-            super::blend_section::section_blend(ev, bi, &edges, &sections).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
+            let mut cut = sections.clone();
+            if let Some(r) = &mut cut.reference {
+                r.stopped = true;
+            }
+            super::blend_section::section_blend(ev, bi, &edges, &cut).map_err(|e| blend_failed("Failed to chamfer selections.", e.message))?;
             continue;
         }
         let names = body.shape_names();
