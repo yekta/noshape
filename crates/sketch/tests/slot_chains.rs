@@ -187,6 +187,57 @@ fn two_tangent_arcs_are_held_as_live() {
     }
 }
 
+/// Two tangent arcs whose open ends are nearer than the width: the outline is cut where it would cross itself, so the inner
+/// sides and the cap inside are gone, and the Ø is on the cap that is left (live2 hm1228-sk-slotbreak2 t2 s77, s185: the
+/// ends 14.7 mm apart, the arc picked last has the cap; hm1228-sk-slotfree s167: 9.2 mm). It stays so at any width.
+#[test]
+fn a_slot_whose_ends_overlap_is_only_its_outside() {
+    let far = |a: DVec2, b: DVec2| (a / MM).distance(b);
+    // The path's arcs from their joint, the first counter-clockwise; where the outer side meets the cap; the cap's other end.
+    let cases = [
+        ((v(-39.9279, -4.8189), v(-69.9427, -4.8189)), (v(-42.3507, -4.8189), v(-71.3196, 9.7755)), v(-9.9131, -4.8189), v(-71.4934, 19.774), v(-80.2502, 14.2747)),
+        ((v(75.2441, -4.8189), v(45.2441, -4.8189)), (v(72.7441, -4.8189), v(43.721, 9.8067)), v(105.2441, -4.8189), v(43.7231, 19.8067), v(34.7908, 14.3069)),
+        ((v(48.1889, 24.0945), v(33.3192, 24.0945)), (v(45.1162, 24.0945), v(29.1887, 32.3554)), v(63.0586, 24.0945), v(31.1071, 42.1697), v(20.3117, 36.9596)),
+    ];
+    for (upper, lower, joint, cut, tip) in cases {
+        for pick in [[0, 1], [1, 0]] {
+            let what = format!("round {joint}, picked {pick:?}");
+            let arcs = [Piece::Arc { centre: upper.0, a: joint, b: upper.1, clockwise: false }, Piece::Arc { centre: lower.0, a: lower.1, b: joint, clockwise: true }];
+            let (mut sk, ids) = draw(&arcs, true);
+            assert!(sk.solve().is_solved(), "{what}");
+            let before = sk.constraints().count();
+            let (curves, caps) = sk.slot_chains(&pick.map(|i| ids[i]), 20.0 * MM).unwrap();
+            assert_eq!((curves.len(), caps.len()), (3, 1), "{what}: the outer sides and one cap");
+            let added: Vec<ConstraintKind> = sk.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            let n = |f: fn(&ConstraintKind) -> bool| added.iter().filter(|k| f(k)).count();
+            let counts = [n(|k| matches!(k, ConstraintKind::Coincident { .. })), n(|k| matches!(k, ConstraintKind::Tangent { .. })), n(|k| matches!(k, ConstraintKind::Offset { .. }))];
+            assert_eq!((counts, added.len()), ([4, 1, 2], 7), "{what}");
+            let ends = |sk: &Sketch, id: EntityId| {
+                let (a, b) = sk.endpoints(id).unwrap();
+                [sk.point(a).unwrap(), sk.point(b).unwrap()]
+            };
+            let cap = ends(&sk, caps[0]);
+            for want in [cut, tip] {
+                assert!(cap.iter().any(|p| far(*p, want) < 2e-3), "{what}: the cap ends at {:?}, live's at {want}", cap.map(|p| p / MM));
+            }
+            let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+            for w in [20.0, 1.2, 4.0, 20.0] {
+                sk.set_dimension_value(width, w * MM).unwrap();
+                sk.scale_for_edit(width);
+                assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{what} at {w}");
+                let end = ends(&sk, ids[1]).into_iter().max_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
+                let radius = |id: EntityId| (ends(&sk, id)[0] - centre_of(&sk, id)).length() / MM;
+                assert!(far(centre_of(&sk, caps[0]), end / MM) < 1e-6 && (radius(caps[0]) - w / 2.0).abs() < 1e-6, "{what} at {w}: the cap round the path's end");
+                let mut sides: Vec<f64> = curves.iter().filter(|c| **c != caps[0]).map(|c| radius(*c)).collect();
+                sides.sort_by(f64::total_cmp);
+                let own = [radius(ids[0]), radius(ids[1])];
+                assert!((sides[0] - own[0].min(own[1]) - w / 2.0).abs() < 1e-6 && (sides[1] - own[0].max(own[1]) - w / 2.0).abs() < 1e-6, "{what} at {w}: both sides outside of the path");
+                assert_eq!(sk.regions().len(), 1, "{what} at {w}: one closed outline");
+            }
+        }
+    }
+}
+
 /// The Slot tool's selection in either order is one slot.
 #[test]
 fn a_chain_picked_out_of_order_is_one_slot() {
