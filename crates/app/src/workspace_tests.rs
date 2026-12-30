@@ -29,7 +29,10 @@ fn dialog_window(cx: &mut TestAppContext) -> AnyWindowHandle {
 /// The app's hooks, keys and a headless GPU, as main sets them up.
 fn app(cx: &mut TestAppContext) -> crate::gpu::Gpu {
     cx.update(gpui_kit::init);
-    cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
+    cx.update(|cx| {
+        cx.bind_keys(crate::actions::default_key_bindings());
+        cx.set_global(noshape_feature_studio_ui::feature_studio::code_gutter());
+    });
     static HOOKS: std::sync::Once = std::sync::Once::new();
     HOOKS.call_once(|| {
         crate::register_part_studio_hooks();

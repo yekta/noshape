@@ -40,6 +40,12 @@ pub trait Styled: Sized {
         self
     }
 
+    /// NOSHAPE PATCH (agent design): draws the fill, border and shadow `y` higher; layout and hit area stay.
+    fn shape_lift(mut self, y: crate::Pixels) -> Self {
+        self.style().shape_lift = Some(y);
+        self
+    }
+
     /// Sets the display type of the element to `block`.
     /// [Docs](https://tailwindcss.com/docs/display)
     fn block(mut self) -> Self {

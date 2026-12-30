@@ -19,7 +19,7 @@ impl Global for PictureAreas {}
 /// The views of `window` stand in `page`: they may draw on over the window's whole width, up to the page's top and down
 /// to the strip of tabs under it.
 pub fn set_picture_area(window: &Window, page: Bounds<Pixels>, cx: &mut App) {
-    let low = point(window.viewport_size().width, page.bottom() + px(noshape_ui::t().shell.side));
+    let low = point(window.viewport_size().width, page.bottom() + px(noshape_ui::above_tabs()));
     let area = Bounds::from_corners(point(px(0.), page.top()), low);
     let id = window.window_handle().window_id();
     take_cards(id);
@@ -41,7 +41,7 @@ pub fn picture_room(window: &Window, bounds: Bounds<Pixels>, open: Edges<bool>, 
 /// The view at `page`, with the window's margin under it: it ends where its picture does, at the tabs, while what stands
 /// over it stays in the page.
 pub fn view_in(page: Bounds<Pixels>, room: Edges<Pixels>) -> (Bounds<Pixels>, Edges<Pixels>) {
-    let under = room.bottom.min(px(noshape_ui::t().shell.side));
+    let under = room.bottom.min(px(noshape_ui::above_tabs()));
     (page.extend(Edges { bottom: under, ..Edges::default() }), Edges { bottom: room.bottom - under, ..room })
 }
 
