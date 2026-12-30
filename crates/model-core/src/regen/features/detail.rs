@@ -1180,10 +1180,21 @@ fn round_size(ev: &EvalCtx) -> Option<f64> {
     r.ok().filter(|&r| r > 0.0)
 }
 
+/// The largest size the fillet's round takes: a variable one's own radius may be far under its vertices' and points'
+/// (c2-hunting-knife's Fillet 7: 0.25 mm, and 3 mm at two vertices).
+fn largest_round(ev: &EvalCtx) -> Option<f64> {
+    let radii = |list, radius| ev.params.array(list).iter().filter_map(move |item| ev.eval_num_in(item, radius, crate::params::NumKind::Length).ok());
+    let own = round_size(ev)?;
+    if !ev.bool("isVariable") {
+        return Some(own);
+    }
+    Some(radii("vertexSettings", "vertexRadius").chain(radii("pointOnEdgeSettings", "pointOnEdgeRadius")).fold(own, f64::max))
+}
+
 /// Fails where a stretch of the round is missing from a body the fillet changed
 /// ([`stretch_missing`](super::blend_section::stretch_missing)).
 fn closes_up(ev: &EvalCtx, before: &crate::regen::context::Context) -> FResult<()> {
-    let Some(r) = round_size(ev) else { return Ok(()) };
+    let Some(r) = largest_round(ev) else { return Ok(()) };
     // (No read of the bodies it leaves alone: a change of theirs doesn't run the fillet again.)
     for body in ev.ctx.bodies.untracked() {
         let was = before.bodies.untracked().iter().find(|b| b.id == body.id).map(|b| &b.shape);
@@ -3396,6 +3407,37 @@ mod tests {
             let info = body.shape.sub_shape(k::ShapeType::Edge, e).unwrap().edge_info().unwrap();
             assert_eq!(super::edge_named_at(&body, &shared, &[info.end, info.start]), Some(e));
         }
+    }
+
+    /// A variable round is measured by its largest radius, not by its own: c2-hunting-knife's Fillet 7 (0.25 mm, 3 mm at
+    /// two vertices), an edge 0.14 mm short of its corner, was refused as if the round were 0.25 mm. Live builds it.
+    #[test]
+    fn a_variable_round_is_as_large_as_its_largest_radius() {
+        use crate::params::{ParamValue, ParamValues};
+        use noshape_units::ExprValue;
+        let mm = |r: f64| ParamValue::Expr(ExprValue::new(format!("{r} mm")));
+        let list = |id: &str, radii: &[f64]| {
+            let item = |&r: &f64| {
+                let mut item = ParamValues::default();
+                item.set(id, mm(r));
+                item
+            };
+            ParamValue::Array(radii.iter().map(item).collect())
+        };
+        let largest = |variable: bool, vertices: &[f64], points: &[f64]| {
+            let mut params = ParamValues::default();
+            params.set("radius", mm(0.25));
+            params.set("isVariable", ParamValue::Bool(variable));
+            params.set("vertexSettings", list("vertexRadius", vertices));
+            params.set("pointOnEdgeSettings", list("pointOnEdgeRadius", points));
+            let (units, vars) = (Default::default(), Default::default());
+            let ev = crate::regen::eval::EvalCtx::new(FeatureId(1), "", &params, &units, Default::default(), &vars);
+            (super::largest_round(&ev).unwrap() * 1e6).round() as i64
+        };
+        assert_eq!(largest(true, &[3.0, 0.25, 3.0, 0.25], &[]), 3000);
+        assert_eq!(largest(true, &[0.1], &[2.0, 1.0]), 2000);
+        assert_eq!(largest(true, &[0.1], &[]), 250);
+        assert_eq!(largest(false, &[3.0], &[2.0]), 250);
     }
 
     /// Live 04:16 (c2-hunting-knife's Fillet 7): a variable fillet over a tangent run, 3 mm, 0.25 mm, 0.25 mm, 3 mm at
