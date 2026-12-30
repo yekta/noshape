@@ -1066,6 +1066,36 @@ fn a_free_chain_moves_whole_at_a_new_distance_as_in_live() {
     }
 }
 
+/// Live hm1228-sk-ofsagainst s53, s70 and s85: the arc picked first, the line's copy stays and the inner of the arc and its
+/// copy keeps its radius.
+#[test]
+fn a_chain_offset_by_its_arc_keeps_its_lines_copy_as_in_live() {
+    let mut sk = Sketch::new();
+    let p = [(-44.8845, 20.2393), (-79.8559, 20.2393), (-44.8845, 35.387), (-29.7394, 35.1091)].map(|q| sk.add_point(at(q)));
+    let line = sk.add_line_between(p[0], p[1]).unwrap();
+    let arc = sk.add_arc_between(p[2], p[0], p[3]).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Tangent { a: arc, b: line }).unwrap();
+    let below = |d: f64| {
+        let mut sk = sk.clone();
+        let made = sk.offset(&[arc, line], d * MM).unwrap();
+        ends_at(&sk, &[arc, line], (-79.8559, 15.2393)).then_some((sk, made))
+    };
+    let (mut sk, made) = below(5.0).or_else(|| below(-5.0)).unwrap();
+    let dim = distance_of(&sk, &made);
+    let radius = |c: &Curve2| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None };
+    for (d, joint, centre, own, copy) in [(3.0, 18.2393, 33.387, 15.1477, 18.1477), (-3.0, 12.2393, 27.387, 15.1477, 12.1477), (3.0, 18.2393, 27.387, 9.1477, 12.1477)] {
+        assert!(retype(&mut sk, dim, d), "{d}");
+        for (q, want) in [(p[0], (-44.8845, joint)), (p[1], (-79.8559, joint)), (p[2], (-44.8845, centre))] {
+            assert!(sk.point(q).unwrap().distance(at(want)) < 1e-3 * MM, "{d}: {} for {want:?}", sk.point(q).unwrap() / MM);
+        }
+        let of_copy = copies(&sk, &[arc, line]).iter().find_map(radius).unwrap();
+        let of_own = radius(&sk.curve(arc).unwrap()).unwrap();
+        assert!((of_own - own).abs() < 1e-3 && (of_copy - copy).abs() < 1e-3, "{d}: {of_own}, {of_copy}");
+        assert!(ends_at(&sk, &[arc, line], (-79.8559, 15.2393)) && ends_at(&sk, &[arc, line], (-44.8845, 15.2393)), "{d}: {:?}", copies(&sk, &[arc, line]));
+    }
+}
+
 /// Live hm1228-sk-ofsdragsrc s63 and s73: a free original's loose end dragged, its arc keeps its radius and the joint
 /// slides; the copies' loose ends don't follow. The same whichever way the curves were drawn.
 #[test]
