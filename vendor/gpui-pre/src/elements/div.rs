@@ -3043,7 +3043,7 @@ impl Interactivity {
         let shape = {
             let inset = &self.base_style.shape_inset;
             let (x, y) = (inset.width.unwrap_or_default(), inset.height.unwrap_or_default());
-            Bounds { origin: self.drawn.origin + point(x, y), size: size(self.drawn.size.width - x * 2., self.drawn.size.height - y * 2.) }
+            Bounds { origin: self.drawn.origin + point(x, y - self.base_style.shape_lift.unwrap_or_default()), size: size(self.drawn.size.width - x * 2., self.drawn.size.height - y * 2.) }
         };
         let aux_click_listeners = mem::take(&mut self.aux_click_listeners);
         let can_drop_predicate = mem::take(&mut self.can_drop_predicate);

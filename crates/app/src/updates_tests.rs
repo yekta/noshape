@@ -59,6 +59,23 @@ fn the_card_shows_each_phase_until_closed(cx: &mut TestAppContext) {
     assert!(!shows(cx, narrow));
 }
 
+/// In the new look the card stands as far above the document's tabs as the cards beside it.
+#[gpui::test]
+fn the_card_stands_as_far_above_the_tabs_as_the_cards(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_card_stands_as_far_above_the_tabs_as_the_cards", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let bounds = Bounds { origin: Point::default(), size: size(px(1280.), px(400.)) };
+    let w = cx.update(|cx| gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|_| Slot)).unwrap().0);
+    set(cx, Phase::Ready);
+    cx.update_window(w, |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+    let card = gpui_kit::VisualTestContext::from_window(w, cx).debug_bounds("update-card").expect("the card");
+    let shell = &noshape_ui::t().shell;
+    let tabs = px(400. - shell.side - shell.tab.height);
+    assert_eq!(tabs - card.bottom(), px(shell.gap), "{card:?}");
+}
+
 #[test]
 fn the_reopen_list_is_read_once() {
     let dir = noshape_ui_test_support::test_dir("noshape-reopen");

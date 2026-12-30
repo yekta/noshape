@@ -510,7 +510,7 @@ pub fn bounds_of(name: &str) -> Option<Bounds<Pixels>> {
 /// Where live's recorder clicks "empty": window pixel (1560, 960) (live-pw uip/run.mjs), on the graphics' lower edge.
 /// Moved up into the graphics where the look's tab bar is taller and lies there.
 pub fn fixed_empty() -> Point<Pixels> {
-    empty_above(bounds_of("tab-bar"), px(noshape_ui::t().shell.side))
+    empty_above(bounds_of("tab-bar"), px(noshape_ui::above_tabs()))
 }
 
 /// `gap`: what the look leaves free between the graphics and the bar.

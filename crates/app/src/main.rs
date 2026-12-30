@@ -169,15 +169,13 @@ fn fill_kit_theme(cx: &mut App) {
     // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
     // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
     cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::light()), color: Some(noshape_ui::role::text_secondary().into()) });
-    // As live: the squiggles (document/fs-squiggles-zoom8x), Chrome's selection in a focused field (sketch/13, dk-932),
-    // the number of the line one types in (dom/dark-drawing-fs-vs.json).
+    // As live: the squiggles (document/fs-squiggles-zoom8x), Chrome's selection in a focused field (sketch/13, dk-932).
     let look = noshape_ui::t();
     let typing = &look.typing;
-    let [error, warning, note, background, foreground, active_cell] =
-        [typing.error, typing.warning, typing.note, typing.picked, typing.picked_text, typing.line_number].map(noshape_ui::paint);
+    let [error, warning, note, background, foreground] = [typing.error, typing.warning, typing.note, typing.picked, typing.picked_text].map(noshape_ui::paint);
     cx.set_global(gpui_kit::base::input::DiagnosticColors { error, warning, info: note, hint: note });
     cx.set_global(gpui_kit::base::input::PlainSelectionColors { background, foreground });
-    cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: noshape_ui::spaced(15.) + noshape_ui::code_side(), right_margin: Pixels::ZERO, fold_width: noshape_ui::length::glyph_md(), text_gap: noshape_ui::spaced(4.), active_background: Some(active_cell), band_corner: noshape_ui::floating().then(|| px(noshape_ui::t().radius.panel)) });
+    cx.set_global(feature_studio::code_gutter());
     if noshape_ui::floating() {
         cx.set_global(TooltipPlace { gap: px(noshape_ui::t().space.xs), largest: gpui_kit::size(px(noshape_ui::t().tooltip.owner), px(noshape_ui::t().size.xl.height)) });
         let [side, bare] = noshape_ui::typed_sides();
