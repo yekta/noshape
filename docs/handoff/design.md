@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 14:23 UTC)
+# design: current state (2026-12-30 14:50 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -10,12 +10,16 @@ The lead wants messages only for blockers, pictures where something visible chan
   with the lead's assembly panel points. Tickets 1921590 and 1946867 failed on a type error of mine (analysis_tools.rs), fixed. Queued again on spark:
   2243042 (lit6.sh -> ~/tmp/design/lit6.out, "DONE-LIT6"; type check, tests, clippy, app), then 2243078 (litp/litp.sh -> litp.out, "DONE-LITP";
   pictures in litp/shots; it refuses an app of another source: litp/commit.sums). Source folder: agents/design-rows/src-lit, read when 2243042 starts.
-  Uncommitted there: Feature Studio's size tests (copy: /root/design-scratch/one/fsn_tests.rs), waiting for ymini2's slot (fsn.tmp.sh: clippy of the
-  whole workspace, then those tests). Then: faults fixed (the `UNLIT` eprintln! in ui-test-support/src/ruler.rs goes), every picture looked at at 200 %,
+  On top in the same branch: b64a5169ab (Feature Studio's size tests), dbd1c8066d (Height typed in), e68aeeac2b (tolerance search list).
+  ymini2, unit design-fsn-142710, log one/fsn.run.log: clippy of the whole workspace and the tests of the first two; the third needs its own run
+  after it (clippy, part-studio-ui `default_tolerances`, the panels' size test). Then: faults fixed (the `UNLIT` eprintln! in ui-test-support/src/ruler.rs goes), every picture looked at at 200 %,
   sent to the lead (assembly panel light and dark, each changed place, a list of changed places without a scene) and only after that land.sh.
   Tell look and qa (names "Edges", "Select a DWT").
-- **Height in the assembly's Configurations box** (ASM-CONFIG-VARIABLE-NOT-TYPED): live is asked; if Onshape lets one type, the Part Studio's field there.
-- **DRAWING-DIALOGS-ENGLISH**: queued as 7f4aca87.
+- **Height in the assembly's Configurations box** (ASM-CONFIG-VARIABLE-NOT-TYPED): coded (dbd1c8066d); live says it is typed, right-aligned, in the
+  panel's order. Not landed before live's second answer (Enter, Tab, Escape, no number, out of range, Undo).
+- **Select default tolerances**: search list coded (e68aeeac2b, DEFAULT-TOLERANCES-SEARCH-LIST). The tabs (DEFAULT-TOLERANCES-TABS-EMPTY) wait for
+  live: what a picked Variable Studio does (REQUESTS.md 12-30).
+- **DRAWING-DIALOGS-ENGLISH**: landed (b3a1f09508), qa told.
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
 
