@@ -1,10 +1,11 @@
 //! The button that hides or shows a tab's list (features, instances, sheets): the rail's first button in the New look, on
 //! the view's left edge in Classic.
 
-use crate::view_under_bar_tests::{a_document_of_views, places, show};
+use crate::view_under_bar_tests::{a_document_of_views, places, show, wait_until_loaded};
 use crate::workspace::Workspace;
 use crate::workspace_tests::draw;
 use gpui_kit::{AnyWindowHandle, Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, px};
+use noshape_model::document::TabId;
 
 /// Classic's, in a Part Studio, an assembly and a drawing.
 const SPLIT_BUTTONS: [&str; 3] = ["list-toggle", "asm-list-toggle", "dr-sheets-toggle"];
@@ -17,6 +18,13 @@ fn click(cx: &mut TestAppContext, w: AnyWindowHandle, name: &'static str) {
     let place = at(cx, w, name).unwrap_or_else(|| panic!("{name} not drawn"));
     VisualTestContext::from_window(w, cx).simulate_click(place.center(), Modifiers::default());
     draw(cx, w);
+    draw(cx, w);
+}
+
+/// Shows `tab` once its model is in: the loading state lies over the view and its buttons.
+fn open(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Workspace>, tab: TabId, name: &str) {
+    show(cx, w, ws, tab);
+    wait_until_loaded(cx, ws, name);
     draw(cx, w);
 }
 
@@ -50,7 +58,7 @@ fn in_the_new_look_the_rails_first_button_hides_and_shows_the_list(cx: &mut Test
     }
     let (w, ws, tabs) = a_document_of_views(cx, "list-button");
     for (tab, name) in tabs.into_iter().zip(["a Part Studio", "an assembly", "a drawing"]) {
-        show(cx, w, &ws, tab);
+        open(cx, w, &ws, tab, name);
         let (button, history) = (at(cx, w, "rail-list").unwrap_or_else(|| panic!("{name}: no list button")), at(cx, w, "rail-history").expect("History"));
         assert_eq!((button.size, button.left()), (history.size, history.left()), "{name}: as large as History, in its column");
         assert!(button.bottom() <= history.top(), "{name}: above History: {button:?} {history:?}");
@@ -72,7 +80,7 @@ fn in_the_new_look_a_hidden_list_stays_hidden_over_a_tab_without_one(cx: &mut Te
     }
     let (w, ws, [studio, ..]) = a_document_of_views(cx, "list-stays-hidden");
     let variables = ws.read_with(cx, |ws, cx| ws.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "A").expect("Variable Studio A").id);
-    show(cx, w, &ws, studio);
+    open(cx, w, &ws, studio, "the Part Studio");
     hides_and_shows(cx, w, &ws, "rail-list", |cx| {
         let hidden = room(cx, w, &ws);
         show(cx, w, &ws, variables);
@@ -90,7 +98,7 @@ fn in_classic_the_button_on_the_views_edge_hides_and_shows_the_list(cx: &mut Tes
     }
     let (w, ws, tabs) = a_document_of_views(cx, "list-button-classic");
     for (tab, split) in tabs.into_iter().zip(SPLIT_BUTTONS) {
-        show(cx, w, &ws, tab);
+        open(cx, w, &ws, tab, split);
         assert_eq!(at(cx, w, "rail-list"), None, "{split}: none on the rail");
         hides_and_shows(cx, w, &ws, split, |_| {});
         let (list, button) = (at(cx, w, "dr-sheets"), at(cx, w, split).expect("the button"));

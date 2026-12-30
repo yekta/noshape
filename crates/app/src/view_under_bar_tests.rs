@@ -32,7 +32,7 @@ pub(crate) fn show(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Work
 }
 
 /// Until the model is in: a tab that opens slowly has its loading state over the view, which takes the pointer.
-fn wait_until_loaded(cx: &mut TestAppContext, ws: &Entity<Workspace>, name: &str) {
+pub(crate) fn wait_until_loaded(cx: &mut TestAppContext, ws: &Entity<Workspace>, name: &str) {
     wait_while(cx, &format!("{name}: its model still isn't in"), |cx| cx.update(|cx| ws.read(cx).ui_busy(cx)));
 }
 
