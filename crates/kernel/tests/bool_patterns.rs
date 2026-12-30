@@ -1359,6 +1359,24 @@ fn halves_of_a_closed_edge_on_a_torus() {
     as_recorded("9f434299c9a0048f");
 }
 
+/// A block one side of which has a 0.1 mm loop in it, so that its top's outline crosses itself, a corner cut off away
+/// from the loop: the top keeps the fault it was given, as OCCT's does, and that isn't taken for the Boolean's.
+#[test]
+fn an_outline_that_already_crosses_itself_is_cut() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let c = k::bool_corpus::load(&dir, "outline-crosses-itself").expect("the case");
+    k::set_rust_boolean_only(true);
+    let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
+    let count = [k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex].map(|t| r.shape.count(t));
+    assert_eq!(count, [9, 21, 14]);
+    let cut = c.objects[0].volume().unwrap() - r.shape.volume().unwrap();
+    assert!((cut - 75e-9).abs() < 1e-10, "{cut}");
+}
+
 /// noshape's Boolean alone on a recorded case, its result valid and against OCCT's on the same inputs now: the same
 /// counts, its volume within `rel`.
 fn valid_as_occt(name: &str, rel: f64) -> k::Shape {

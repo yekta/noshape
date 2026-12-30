@@ -7970,6 +7970,58 @@ static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::
   return shells_valid(out);
 }
 
+// Whether face `f` is valid but for an outline that crosses itself (`crosses`).
+static bool only_crosses_itself(const TopoDS_Face& f, bool& crosses)
+{
+  const BRepCheck_Analyzer an(f, true);
+  crosses = false;
+  if (an.IsValid())
+    return true;
+  const auto fine = [&](const TopoDS_Shape& x) {
+    const occ::handle<BRepCheck_Result>& r = an.Result(x);
+    if (r.IsNull())
+      return true;
+    bool ok = true;
+    const auto look = [&](const BRepCheck_Status st) {
+      crosses |= st == BRepCheck_SelfIntersectingWire;
+      ok &= st == BRepCheck_NoError || st == BRepCheck_SelfIntersectingWire || st == BRepCheck_UnorientableShape;
+    };
+    for (const BRepCheck_Status st : r->Status())
+      look(st);
+    for (r->InitContextIterator(); r->MoreShapeInContext(); r->NextShapeInContext())
+      for (const BRepCheck_Status st : r->StatusOnShape())
+        look(st);
+    return ok;
+  };
+  bool ok = fine(f);
+  for (const TopAbs_ShapeEnum t : {TopAbs_WIRE, TopAbs_EDGE, TopAbs_VERTEX})
+    for (TopExp_Explorer x(f, t); x.More() && ok; x.Next())
+      ok = fine(x.Current());
+  return ok && crosses;
+}
+
+// Whether the only fault of `out` is an input's own: made faces whose outline crosses itself where their input face's
+// does too (an edge with a 0.02 mm loop in it), OCCT's result no better. The shells must be sound.
+static bool faults_as_given(const TopoDS_Shape& out, const BrepResult& r, const std::vector<TopoDS_Shape>& fs, const std::vector<const OcShape*>& srcs)
+{
+  bool any = false;
+  for (size_t i = 0; i < fs.size(); ++i)
+  {
+    if (r.face_origin[3 * i] == 0)
+      continue;
+    bool crosses = false, crossed = false;
+    if (!only_crosses_itself(TopoDS::Face(fs[i]), crosses))
+      return false;
+    if (!crosses)
+      continue;
+    const TopoDS_Face& from = TopoDS::Face(input(srcs, r.face_origin[3 * i + 1], TopAbs_FACE, r.face_origin[3 * i + 2]));
+    if (!only_crosses_itself(from, crossed) || !crossed)
+      return false;
+    any = true;
+  }
+  return any && shells_valid(out);
+}
+
 static bool result_valid(const TopoDS_Shape& out, bool parallel, ShapeIMap& flagged)
 {
   // (Ours says valid, or, its shells clean, which faces aren't (c2-gamma-imported's Boolean 2: two lens slivers, the
@@ -8967,7 +9019,8 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
     BOPTools_AlgoTools::CorrectTolerances(out, theirs, 0.05, t_built.f.size() > 32);
     BOPTools_AlgoTools::CorrectShapeTolerances(out, theirs, t_built.f.size() > 32);
     if (!valid_after_raise(out, flagged, was, t_built.f.size() > 32)
-        && !(raise_where_open(out, theirs) && valid_after_raise(out, flagged, was, t_built.f.size() > 32)))
+        && !(raise_where_open(out, theirs) && valid_after_raise(out, flagged, was, t_built.f.size() > 32))
+        && !faults_as_given(out, r, t_built.f, srcs))
       return decline("an invalid result");
   }
   if (solid_has_open_edge(OcShape(out)))

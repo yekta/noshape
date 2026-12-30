@@ -7824,6 +7824,15 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             segs.sort_unstable();
             loop_segs.contains(&segs)
         };
+        // Whether a region runs along the face's boundary the way the face does (Some(false): against it); None with no
+        // stretch of it or some each way.
+        let along_bound = |r: &Region| {
+            let ways = cx.faces[f].edges.iter().flat_map(|&(e, rev)| edge_pieces[e].iter().map(move |&(sg, turned)| (sg, rev ^ turned)));
+            let way: HashMap<usize, bool> = ways.filter(|(sg, _)| !seams.contains(sg)).collect();
+            let mut said = r.outer.iter().filter_map(|&(sg, rev)| way.get(&lsrc[sg as usize]).map(|&w| w == rev));
+            let first = said.next()?;
+            said.all(|x| x == first).then_some(first)
+        };
         let closed: std::cell::OnceCell<R<Vec<C2>>> = std::cell::OnceCell::new();
         for mut r in regions(&pts, &lsegs)? {
             if beyond(&r) {
@@ -7848,8 +7857,13 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             // (Near an edge within its and the face's own tolerances too: a 31 um sliver of a Shell slab's face bounded
             // by 1e-7 edges, its middle 8 um in, is clearly in. A face not split is its one piece, however thin (26e07a19's
             // slab union's 11 um cone strip).)
+            // (One with a stretch of the face's own boundary is on that stretch's inner side: a corner clipped by 2.4 by
+            // 0.4 um, 0.19 um in at its deepest (3025b039).)
             if split && dist <= tol && cx.near_bound(f, r.inside)? {
-                return Err(Decline("a piece's point near its face's boundary"));
+                let bound = closed.get_or_init(|| cx.closed_bound(f)).as_deref().map_err(|e| *e)?;
+                if along_bound(&r) != Some(inside2(r.inside, bound)) {
+                    return Err(Decline("a piece's point near its face's boundary"));
+                }
             }
             if !inside2(r.inside, closed.get_or_init(|| cx.closed_bound(f)).as_deref().map_err(|e| *e)?) {
                 continue;

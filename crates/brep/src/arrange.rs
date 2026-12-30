@@ -40,6 +40,7 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
         out[from(h)].push((a, k, o, h));
     }
     let beside = |x: &(f64, f64, f64, usize)| x.2.abs() > 1e-7 * (curve(x.3).end() - pts[from(x.3)]).length();
+    let open = |x: &(f64, f64, f64, usize)| (curve(x.3).end() - pts[from(x.3)]).length() > 1e-9;
     let mut pos = vec![0usize; n_h];
     for list in &mut out {
         // Directions a rounding apart are one (a curve leaving along a side, tangent to it), ordered by turn. (An
@@ -63,31 +64,50 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
                 list[i].0 = list[i - 1].0;
             }
         }
-        // (Curves leaving within 1e-2 rad of one another and not one direction: ordered by where each first reaches
-        // a circle round the point a quarter of the shortest one's chord out (a section tangent to a face's edges at
+        // (Curves leaving close to one another and not in one direction: ordered by where each first reaches
+        // a circle round the point within the shortest one's chord (a section tangent to a face's edges at
         // both its ends: its direction at one a fit's 3e-4 rad off the edge's, the wrong way round: knifehandle
         // Fillet 3).)
         let mut i = 0;
         while i < n {
             let mut j = i + 1;
-            // (Up to 0.2 rad where one starts beside the point: heading back to it first, its direction says nothing.)
-            while j < n && list[j].0 - list[j - 1].0 < if beside(&list[j]) || beside(&list[j - 1]) { 0.2 } else { 1e-2 } {
+            // (Up to 0.2 rad where one starts beside the point: heading back to it first, its direction says nothing; or
+            // where neither is closed: a side bent by a tolerance starts across its neighbour, 0.02 rad off (a strap's
+            // round). At most a radian in all, so that a fan of sides doesn't wrap round.)
+            let near = |a: &(f64, f64, f64, usize), b: &(f64, f64, f64, usize)| beside(a) || beside(b) || (open(a) && open(b));
+            while j < n && list[j].0 - list[j - 1].0 < if near(&list[j], &list[j - 1]) && list[j].0 - list[i].0 < 1.0 { 0.2 } else { 1e-2 } {
                 j += 1;
             }
             if j - i > 1 && list[j - 1].0 > list[i].0 {
                 let p = pts[from(list[i].3)];
-                let r = 0.25 * list[i..j].iter().map(|x| (curve(x.3).end() - p).length()).fold(f64::INFINITY, f64::min);
+                let short = list[i..j].iter().map(|x| (curve(x.3).end() - p).length()).fold(f64::INFINITY, f64::min);
                 let base = list[i].0;
-                for x in &mut list[i..j] {
-                    let c = curve(x.3);
-                    let Some(k) = (1..=64).find(|&k| (c.at(k as f64 / 64.0) - p).length() >= r) else { continue };
+                let reach = |h: usize, r: f64| {
+                    let c = curve(h);
+                    let k = (1..=64).find(|&k| (c.at(k as f64 / 64.0) - p).length() >= r)?;
                     let (mut lo, mut hi) = ((k - 1) as f64 / 64.0, k as f64 / 64.0);
                     for _ in 0..40 {
                         let m = 0.5 * (lo + hi);
                         if (c.at(m) - p).length() >= r { hi = m } else { lo = m }
                     }
                     let d = c.at(hi) - p;
-                    x.1 = (d.y.atan2(d.x) - base + PI).rem_euclid(TAU) - PI;
+                    Some((d.y.atan2(d.x) - base + PI).rem_euclid(TAU) - PI)
+                };
+                // (Of four such circles the one where they are farthest apart: nearer, two sides of a 0.1 mm sliver run
+                // 2 um over one another (a strap's round), farther some meet again.)
+                let mut best = (-1.0, Vec::new());
+                for k in [0.25, 0.5, 0.75, 0.98] {
+                    let at: Vec<Option<f64>> = list[i..j].iter().map(|x| reach(x.3, k * short)).collect();
+                    let mut turns: Vec<f64> = at.iter().flatten().copied().collect();
+                    turns.sort_by(f64::total_cmp);
+                    let apart = if turns.len() < at.len() { 0.0 } else { turns.windows(2).map(|w| k * (w[1] - w[0])).fold(f64::INFINITY, f64::min) };
+                    if apart > best.0 {
+                        best = (apart, at);
+                    }
+                }
+                for (x, at) in list[i..j].iter_mut().zip(best.1) {
+                    let Some(turn) = at else { continue };
+                    x.1 = turn;
                     x.0 = base;
                 }
             }
@@ -326,6 +346,19 @@ mod tests {
         outer.iter_mut().for_each(|o| o.sort());
         outer.sort();
         assert_eq!(outer, [vec![0, 4], vec![1, 2, 3, 4]]);
+    }
+
+    #[test]
+    fn sides_that_bend_over_one_another_beside_their_corner_are_ordered_where_they_part() {
+        // A sliver from the corner in two by a line; one side starts across that line and across the
+        // sliver's far side (0.02 rad off it).
+        let pts = [DVec2::ZERO, DVec2::new(4.96e-4, 0.0), DVec2::new(4.41e-4, 2.0e-5), DVec2::new(5.63e-4, -2.4e-5)];
+        let bent = C2::Trig { c: DVec2::ZERO, u: DVec2::ZERO, v: DVec2::new(0.0, -1.5e-5), w: pts[2] / PI, t0: 0.0, sweep: PI };
+        let line = |a: usize, b: usize| ([a as u32, b as u32], C2::Seg { a: pts[a], b: pts[b] });
+        let first = ([0, 1], C2::Seg { a: DVec2::new(0.0, 1e-9), b: pts[1] });
+        let segs = [([0, 2], bent), first, line(0, 3), line(3, 1), line(1, 2)];
+        let found = regions(&pts, &segs).unwrap_or_else(|d| panic!("{d:?}"));
+        assert_eq!(found.iter().map(|r| r.outer.len()).collect::<Vec<_>>(), [3, 3]);
     }
 
     #[test]

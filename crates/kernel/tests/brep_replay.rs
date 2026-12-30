@@ -1535,3 +1535,46 @@ fn brep_kept_where_occt_remakes_is_relabelled() {
     // The same records: nothing to relabel.
     assert_eq!(kept_relabelled(&occt, &occt), None);
 }
+
+/// The splits written by NOSHAPE_DUMP_OPS to NOSHAPE_SPLIT_DUMPS (`split-<k>.brep`: the solid, then its one tool), each
+/// by noshape's own Boolean alone and as an operation: ms, the parts' volumes, or why ours declines.
+/// NOSHAPE_BREP_ONLY=<k,k…>: those.
+#[test]
+#[ignore = "T2: splits dumped from documents (outside the repo, NOSHAPE_SPLIT_DUMPS)"]
+fn dumped_splits_replay() {
+    let Ok(dir) = std::env::var("NOSHAPE_SPLIT_DUMPS") else { return };
+    let only: Option<Vec<usize>> = std::env::var("NOSHAPE_BREP_ONLY").ok().map(|s| s.split(',').filter_map(|k| k.parse().ok()).collect());
+    let _ = set_working_scale(1000.0);
+    let mut seen = 0;
+    let mut bad: Vec<String> = Vec::new();
+    for k in (0..1000).filter(|k| only.as_ref().is_none_or(|o| o.contains(k))) {
+        let path = Path::new(&dir).join(format!("split-{k}.brep"));
+        if !path.is_file() {
+            continue;
+        }
+        let whole = read_brep(&path).unwrap();
+        let parts: Vec<Shape> = whole.children();
+        let [part, tool] = &parts[..] else { continue };
+        seen += 1;
+        let run = |alone: bool| {
+            set_rust_boolean_only(alone);
+            let t = std::time::Instant::now();
+            let r = split(std::slice::from_ref(part), std::slice::from_ref(tool), &BooleanOptions::default());
+            set_rust_boolean_only(false);
+            let v: Option<Vec<f64>> = r.as_ref().ok().map(|r| r.shape.solids().iter().map(|s| s.volume().unwrap_or(f64::NAN) * 1e9).collect());
+            (t.elapsed().as_secs_f64() * 1e3, v, r.err().map(|e| e.to_string()).unwrap_or_default())
+        };
+        let ours = run(true);
+        let why = last_rust_decline();
+        eprintln!("split {k}: ours {:.0} ms {:?} {} {why}", ours.0, ours.1, ours.2);
+        let now = run(false);
+        eprintln!("split {k}: as an operation {:.0} ms {:?} {}", now.0, now.1, now.2);
+        if let (Some(a), Some(b)) = (&ours.1, &now.1)
+            && (a.len() != b.len() || a.iter().zip(b).any(|(x, y)| (x - y).abs() > 1e-6 * x.abs().max(1.0)))
+        {
+            bad.push(format!("{k}: {a:?} | {b:?}"));
+        }
+    }
+    assert!(seen > 0, "no splits in {dir}");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

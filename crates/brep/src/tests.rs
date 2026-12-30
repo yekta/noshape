@@ -692,6 +692,20 @@ fn a_wedge_is_cut_a_hair_from_its_tip() {
 }
 
 #[test]
+fn a_corner_clipped_by_less_than_a_micron_is_cut() {
+    let block = cuboid((0.0, 0.0, 0.0), (10.0, 10.0, 10.0));
+    for (w, d) in [(2.4e-6, 4.2e-7), (4.2e-7, 2.4e-6), (1e-6, 1e-6)] {
+        let wedge = prism(&[(-w, -d), (2.0 * w, -d), (-w, 2.0 * d)], 4.0, 11.0);
+        let cut = boolean(Op::Cut, &[&block, &wedge], TOL).unwrap();
+        check_closed(&cut.body);
+        assert_eq!(counts(&cut), (1, 8, 18, 12), "{w} {d}");
+        let kept = boolean(Op::Common, &[&block, &wedge], TOL).unwrap();
+        check_closed(&kept.body);
+        assert_eq!(counts(&kept), (1, 5, 9, 6), "{w} {d}");
+    }
+}
+
+#[test]
 fn a_face_without_width_is_left_out() {
     let mut a = cuboid((0.0, 0.0, 0.0), (10.0, 10.0, 10.0));
     let twin = a.edges.len() as u32;
