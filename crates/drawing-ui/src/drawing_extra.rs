@@ -499,13 +499,10 @@ impl DrawingEditor {
         ];
         // Live S6: on a configured source's reference row (not on view rows).
         if self.reference_configurable(tab, of.version.as_deref(), cx) {
-            let Reference { part, version, .. } = of.clone();
-            let config = config.cloned();
-            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| {
-                t.open_change_config(tab, part.clone(), version.clone(), w, cx);
-                if let Some(config) = config.clone() {
-                    t.show_change_config(config, w, cx);
-                }
+            let (row, config) = (of.clone(), config.cloned());
+            out.push(MenuEntry::item("Change configuration...", move |t, w, cx| match config.clone() {
+                Some(config) => t.open_row_change_config(row.clone(), config, w, cx),
+                None => t.open_change_config(tab, row.part.clone(), row.version.clone(), w, cx),
             }));
         }
         // A version, another document's (live 2303) or this one's (live2 drw-ref-unpin-view-reference: after a

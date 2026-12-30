@@ -6146,8 +6146,14 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     family(&mut ctx, &lone, "Lite");
     family(&mut ctx, &whole, "Default");
     assert_eq!(widths(&mut ctx), [280.0, 280.0, 80.0]);
+    // The reference's row: every view of it at the same value; the other row's keep theirs (live hm1230-drw-cfgasm6).
+    call(&mut ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Full" }));
+    change(&mut ctx, &side, json!({ "Variant": "Full" })).unwrap();
+    assert_eq!(widths(&mut ctx), [280.0, 280.0, 80.0], "the lone one stays at Lite");
+    change(&mut ctx, &side, json!({ "Variant": "Lite" })).unwrap();
+    assert_eq!(widths(&mut ctx), [80.0; 3]);
     change(&mut ctx, &side, json!({ "Variant": "Default" })).unwrap();
-    assert_eq!(widths(&mut ctx), [280.0; 3], "the reference's row: every view of it");
+    assert_eq!(widths(&mut ctx), [280.0; 3], "all three at one value are one row");
     for (view, config, param) in [(&whole, json!({ "Variant": "Huge" }), "configuration"), (&part, json!({ "Size": "Huge" }), "configuration.Size")] {
         let e = change(&mut ctx, view, config).unwrap_err();
         assert_eq!(e.param.as_deref(), Some(param), "{e:?}");

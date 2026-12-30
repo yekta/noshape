@@ -3686,6 +3686,7 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     SETUP.set(Some(|ctx, _| {
         call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
         call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Huge" }));
     }));
     let (window, editor) = drawing(cx, "view-config");
     real_sheet(cx, window, &editor);
@@ -3766,7 +3767,17 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), [[vec![lone], family.clone()].concat()], "one row, the changed views last");
     cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
     draw(cx, window);
-    assert_eq!(rows(cx), [family, vec![lone]], "the undone one on top again");
+    assert_eq!(rows(cx), [family.clone(), vec![lone]], "the undone one on top again");
+
+    // Live hm1230-drw-cfgasm6: a row that goes to a third value leaves the other row's views at theirs.
+    let huge = "Size: Huge";
+    from_row(cx, 1, large, "Huge");
+    assert_eq!(shown(cx), [small, small, huge], "the view of its own");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    assert_eq!((shown(cx), rows(cx)), ([small, small, large].map(String::from), vec![vec![lone], family]), "one Undo");
+    from_row(cx, 1, small, "Huge");
+    assert_eq!(shown(cx), [huge, huge, large], "the base and what hangs from it");
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).

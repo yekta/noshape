@@ -1,8 +1,8 @@
 //! Drawing editor: Sheets panel › reference row › Change configuration...
 //! (live behaviours S6): a panel docked right of the Sheets panel with the
 //! document, its workspace, the Part Studio or assembly and one row per configuration
-//! input; ✓ shows the chosen configuration in every view of the reference,
-//! on every sheet (one edit).
+//! input; ✓ shows the chosen configuration in the row's views, on every
+//! sheet (one edit).
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
@@ -24,11 +24,10 @@ pub struct ChangeConfigDlg {
     pub version: Option<String>,
     pub values: ConfigValues,
     /// Cut list table › Change configuration...: the table configured (only
-    /// it changes; live request 1638 (b)); None: the reference's views.
+    /// it changes; live request 1638 (b)); None: `views`.
     pub table: Option<u64>,
-    /// A view's menu › Change configuration...: the view (its sheet), whose family alone changes; None: every view of
-    /// the reference.
-    pub view: Option<(usize, noshape_model::drawing::ViewId)>,
+    /// The views that change (sheet, view), each with its family: the row's, or a view's own.
+    pub views: Vec<(usize, noshape_model::drawing::ViewId)>,
     /// Variable / text inputs: (input id, field).
     fields: Vec<(String, Entity<InputState>)>,
 }
@@ -121,9 +120,19 @@ impl DrawingEditor {
         let Some((key, part)) = noshape_model::drawing::views::view_source(self.current_sheet(), view) else { return };
         self.open_change_config(key.tab, part, key.version, window, cx);
         if let Some(d) = &mut self.change_config {
-            d.view = Some((self.sheet, view));
+            d.views = vec![(self.sheet, view)];
         }
         self.show_change_config(key.config, window, cx);
+    }
+
+    /// A Sheets panel row's Change configuration...: the panel at the row's configuration, for the views at that one.
+    pub(crate) fn open_row_change_config(&mut self, of: Reference, config: ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
+        let views = of.views_at(&self.drawing, &config, &self.reference_inputs(of.tab, of.version.as_deref(), cx));
+        self.open_change_config(of.tab, of.part, of.version, window, cx);
+        if let Some(d) = &mut self.change_config {
+            d.views = views;
+        }
+        self.show_change_config(config, window, cx);
     }
 
     /// The open panel shows `values`, its variable and text fields too.
@@ -143,9 +152,11 @@ impl DrawingEditor {
     }
 
     pub fn open_change_config(&mut self, tab: TabId, part: Option<noshape_model::BodyId>, version: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
-        let values = self.reference_config(&Reference { tab, part: part.clone(), version: version.clone() });
+        let of = Reference { tab, part: part.clone(), version: version.clone() };
+        let (values, inputs) = (self.reference_config(&of), self.reference_inputs(tab, version.as_deref(), cx));
+        let views = of.views_at(&self.drawing, &values, &inputs);
         let mut fields = Vec::new();
-        for input in &self.reference_inputs(tab, version.as_deref(), cx).inputs {
+        for input in &inputs.inputs {
             let shown = match &input.kind {
                 ConfigInputKind::Variable { default, .. } => values.0.get(&input.id).cloned().unwrap_or_else(|| default.text.clone()),
                 ConfigInputKind::Text { default } => values.0.get(&input.id).cloned().unwrap_or_else(|| default.clone()),
@@ -154,7 +165,7 @@ impl DrawingEditor {
             let st = cx.new(|cx| InputState::new(window, cx).default_value(shown));
             fields.push((input.id.clone(), st));
         }
-        self.change_config = Some(ChangeConfigDlg { tab, part, version, values, table: None, view: None, fields });
+        self.change_config = Some(ChangeConfigDlg { tab, part, version, values, table: None, views, fields });
         cx.notify();
     }
 
@@ -168,7 +179,7 @@ impl DrawingEditor {
                     values.0.insert(id.clone(), t);
                 }
             }
-            let (tab, part, version, view) = (d.tab, d.part, d.version, d.view);
+            let (tab, version, views) = (d.tab, d.version, d.views);
             match d.table {
                 // Only the table changes; the views keep theirs (live 1638 (b)).
                 Some(id) => {
@@ -187,16 +198,7 @@ impl DrawingEditor {
                     }
                     let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources).since(std::mem::take(&mut self.held));
                     let mut dr = self.drawing.clone();
-                    match view {
-                        Some((sheet, v)) => {
-                            if let Some(s) = dr.sheets.get_mut(sheet) {
-                                noshape_scene::drawing_tools::view_edit::change_family_configuration(s, v, &values, &defaults);
-                            }
-                        }
-                        None => {
-                            noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, &Reference { tab, part, version }, &values, &defaults);
-                        }
-                    }
+                    noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, &views, &values, &defaults);
                     held.settle(&mut dr, &self.sources);
                     self.commit_as("Change configuration", dr, !held.is_empty(), cx);
                     self.held = held;
@@ -226,18 +228,7 @@ impl DrawingEditor {
     /// A configured reference's selection, input by input ("Size", "Small"), as its Sheets panel hover shows it (help
     /// Drawing sheets: "a tooltip of the configuration selection"; live2 drw-sheet-ref-change-config).
     pub fn config_selection(&self, tab: TabId, version: Option<&str>, values: &ConfigValues, cx: &App) -> Vec<(String, String)> {
-        self.reference_inputs(tab, version, cx)
-            .inputs
-            .iter()
-            .map(|i| {
-                let v = match (values.0.get(&i.id), &i.kind) {
-                    (Some(v), ConfigInputKind::List { options, .. }) => options.iter().find(|o| &o.id == v).map_or_else(|| v.clone(), |o| o.name.clone()),
-                    (Some(v), _) => v.clone(),
-                    (None, _) => i.default_text(),
-                };
-                (i.name.clone(), v)
-            })
-            .collect()
+        noshape_scene::drawing_tools::view_edit::config_selection(&self.reference_inputs(tab, version, cx), values)
     }
 
     pub fn render_change_config(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {

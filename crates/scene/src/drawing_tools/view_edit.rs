@@ -221,6 +221,14 @@ impl Reference {
         self.source_of(v) && matches!(&v.kind, ViewKind::Base { part, .. } if *part == self.part)
     }
 
+    /// Its base views (sheet, view) on every sheet that show it at `config`: a row of the Sheets panel, whose Change
+    /// configuration… leaves the views at another value alone (live hm1230-drw-cfgasm6).
+    pub fn views_at(&self, d: &Drawing, config: &noshape_model::configuration::ConfigValues, inputs: &noshape_model::configuration::Configuration) -> Vec<(usize, ViewId)> {
+        let row = config_selection(inputs, config);
+        let at = |v: &DrawingView| matches!(&v.kind, ViewKind::Base { config, .. } if config_selection(inputs, config) == row);
+        d.sheets.iter().enumerate().flat_map(|(i, s)| s.views.iter().filter(|v| self.shown_by(v) && at(v)).map(move |v| (i, v.id))).collect()
+    }
+
     /// Whether `v` is a base view of its tab and version, whatever the part.
     fn source_of(&self, v: &DrawingView) -> bool {
         matches!(&v.kind, ViewKind::Base { source, .. } if *source == self.tab) && v.pinned.as_ref().map(|p| &p.id) == self.version.as_ref()
@@ -295,30 +303,27 @@ fn configure_views(s: &mut Sheet, bases: &[ViewId], config: &noshape_model::conf
     }
 }
 
-/// Reference › Change configuration… (sheets panel): on every sheet, the
-/// base views of `of` show configuration `config`, with
-/// the views derived from them (one drawing edit "Change configuration";
-/// live behaviours S6: every view of the reference changes, from either
-/// tab of the panel). Returns how many base views changed.
-/// Every input is stored, those not given at the reference's `defaults` (live dm batch 2: unchecking Boss gives every
-/// view "Boss=false;Height=10+mm;Size=Small").
-pub fn change_configuration(d: &mut Drawing, of: &Reference, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> usize {
+/// Change configuration…: the base views of `views` (sheet, view) show `config`, with what hangs from them; a view that
+/// isn't there any more is skipped. Every input is stored, those not given at the reference's `defaults` (live dm batch
+/// 2: unchecking Boss gives every view "Boss=false;Height=10+mm;Size=Small").
+pub fn change_configuration(d: &mut Drawing, views: &[(usize, ViewId)], config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) {
     let config = every_input(config, defaults);
-    let mut n = 0;
-    for s in &mut d.sheets {
-        let bases: Vec<ViewId> = s.views.iter().filter(|v| of.shown_by(v)).map(|v| v.id).collect();
-        configure_views(s, &bases, &config);
-        n += bases.len();
+    for (sheet, view) in views {
+        let Some(s) = d.sheets.get_mut(*sheet) else { continue };
+        let Some(root) = views::root_view(s, *view) else { continue };
+        configure_views(s, &[root], &config);
     }
-    n
 }
 
-/// A view's own menu › Change configuration…: only the views hanging from the same base view as `view`, the base
-/// included; another base view of the same part keeps its own (live hm1228-drw-cfgasm4).
-pub fn change_family_configuration(s: &mut Sheet, view: ViewId, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) {
-    if let Some(root) = views::root_view(s, view) {
-        configure_views(s, &[root], &every_input(config, defaults));
-    }
+/// A configured source's selection, input by input ("Size", "Small").
+pub fn config_selection(inputs: &noshape_model::configuration::Configuration, values: &noshape_model::configuration::ConfigValues) -> Vec<(String, String)> {
+    use noshape_model::configuration::ConfigInputKind;
+    let shown = |i: &noshape_model::configuration::ConfigInput| match (values.0.get(&i.id), &i.kind) {
+        (Some(v), ConfigInputKind::List { options, .. }) => options.iter().find(|o| &o.id == v).map_or_else(|| v.clone(), |o| o.name.clone()),
+        (Some(v), _) => v.clone(),
+        (None, _) => i.default_text(),
+    };
+    inputs.inputs.iter().map(|i| (i.name.clone(), shown(i))).collect()
 }
 
 fn every_input(config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> noshape_model::configuration::ConfigValues {
@@ -343,6 +348,13 @@ mod tests {
 
     fn size(v: &str) -> ConfigValues {
         ConfigValues([("size".to_string(), v.to_string())].into())
+    }
+
+    /// The source's one input, "small" by default.
+    fn sizes() -> noshape_model::configuration::Configuration {
+        use noshape_model::configuration::{ConfigInput, ConfigInputKind, Configuration};
+        let kind = ConfigInputKind::Text { default: "small".into() };
+        Configuration { inputs: vec![ConfigInput { id: "size".into(), name: "Size".into(), kind, visible_when: None, excluded: false }], ..Default::default() }
     }
 
     fn old() -> Reference {
@@ -374,8 +386,25 @@ mod tests {
         configure_views(&mut s, &[ViewId(1)], &size("large"));
         assert_eq!(shown(&s), ([size("large"), size("small")], [size("small"), size("small")]));
         let mut d = Drawing { sheets: vec![sheet()], ..Default::default() };
-        assert_eq!(change_configuration(&mut d, &old(), &size("large"), &ConfigValues::default()), 2);
+        let views = old().views_at(&d, &size("small"), &sizes());
+        assert_eq!(views, [(0, ViewId(1)), (0, ViewId(3))]);
+        change_configuration(&mut d, &views, &size("large"), &ConfigValues::default());
         assert_eq!(shown(&d.sheets[0]), ([size("large"), size("large")], [size("small"), size("small")]));
+    }
+
+    /// Live hm1230-drw-cfgasm6: of a source shown at two values, the row that changes takes its own views (one without
+    /// a value of its own shows the default), on every sheet; the others keep theirs.
+    #[test]
+    fn a_rows_views_change_and_the_other_rows_keep_theirs() {
+        let mut two = sheet();
+        configure_views(&mut two, &[ViewId(1)], &size("medium"));
+        configure_views(&mut two, &[ViewId(3)], &ConfigValues::default());
+        let mut d = Drawing { sheets: vec![two, sheet()], ..Default::default() };
+        let small = old().views_at(&d, &size("small"), &sizes());
+        assert_eq!(small, [(0, ViewId(3)), (1, ViewId(1)), (1, ViewId(3))]);
+        assert_eq!(old().views_at(&d, &size("medium"), &sizes()), [(0, ViewId(1))]);
+        change_configuration(&mut d, &small, &size("large"), &size("small"));
+        assert_eq!([0, 1].map(|i| shown(&d.sheets[i]).0), [[size("medium"), size("large")], [size("large"), size("large")]]);
     }
 
     /// A replaced view's BOM goes with it; one on a view that showed the new source before keeps its configuration.
