@@ -13857,5 +13857,12 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [ ] P3 **DRW-VIEW-ROW-NO-NAME (psui)** (qa 12-30; side: the test state, not the app) A view's row in the Sheets panel has no name for the UI script (`sheet_view_row`; a reference's row has
   `sheet_ref:`), so hm1230-drw-rowmulti, -replview, -replfront2, -replsame and the end of -rowsecdet2 can't be played: their row clicks are live-only js steps. With a name, live2 can
   write them as clicks. The open Replace… chooser is also reported as `drawing-panel` where live's reads `feature` with its tabs (hm1227-drw-replace-p2 s15 to s21, which else agree).
+  Also (qa 12-30, main 5cbd0b75, takes hm1228-drw-cfgasm3 to 5, hm1230-drw-cfgasm6): (a) while Change configuration is open the state's dialog is still "Sheet1 (1)" of the
+  Sheets panel, whose note is drawn after it (live reports the open dialog, kind "feature"); (b) its tick box and its list have no `checkbox:` / `dropdown:` name (the list only has
+  `config_param:<input>`); (c) two rows of the same reference carry one `sheet_ref:` name, so the last one wins and `"nth"` is not read: the take's first row is played on the second.
+- [ ] P3 **DRW-VIEW-CONFIG-KEEPS-SELECTED (psui)** (qa 12-30, main 5cbd0b75; side: ours) Right-click a drawing view, Change configuration...: live clears the view's selection as the
+  dialog opens, and nothing is selected after OK (selection 0 at every state read with the dialog open and after OK, in hm1228-drw-cfgasm4, -cfgasm5, -varviews, hm1230-drw-cfgasm6
+  and -replview). Ours keeps the view selected through the dialog and after OK (hm1228-drw-cfgasm3 t1 and t2 s22, -cfgasm5 t1 s26). View properties... keeps it selected while open
+  in live, so only this dialog differs. The change itself is right: the view gets its own reference row as in live.
 - [ ] P3 **START-CFGASM-WRONG-PART (live2)** (qa 12-30; side: the start document) `cfgasm-drawing` and `rigid-sub` in tests/ui-parity/starts.json insert Part 1 (the block); live's assembly
   holds Part 2 (the peg, 16 x 15 mm; the recordings read "Part 2 <1>"). So hm1228-drw-cfgasm3 starts at scale 1:1 in ours and 3:1 in live. With Part 2 the start agrees.
