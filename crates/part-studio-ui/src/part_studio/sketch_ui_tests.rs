@@ -9661,6 +9661,15 @@ fn picks_over_the_thickness_colours_are_outlined_not_filled(cx: &mut TestAppCont
     assert_eq!(look(cx), (0, true, 0), "the part picked");
     pick(cx, &top);
     assert_eq!(look(cx), (0, false, 4), "the face picked");
+
+    // The Extrude's row (live t2): one line round it, no face filled, no edge lit itself.
+    let lines = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).viewport.read(cx).scene().instances.len());
+    pick(cx, &Reference::Origin);
+    look(cx);
+    let rest = lines(cx);
+    let extrude = cx.update(|cx| view.read(cx).display.bodies[0].id.feature);
+    pick(cx, &Reference::Feature(extrude));
+    assert_eq!((look(cx), lines(cx)), ((0, false, 0), rest + 1), "the feature picked");
 }
 
 /// Live workflow 38 (qa SPLIT-KEEP-TOOLS-AUTO): std's splitEditLogic: one face picked as Split's tool ticks Keep tools

@@ -2251,6 +2251,12 @@ impl PartStudioView {
             }
             scene.instances.extend(scene_builder::hover_silhouette(&self.display, &faces, self.gpu.uploader()));
         }
+        // Over Thickness analysis's colours a picked feature lights as its hovered row does (live hm1228-thickness-picked t2).
+        if self.edit.is_none() {
+            let picked = self.selection.iter().filter_map(|r| if let Reference::Feature(f) = r { Some(*f) } else { None });
+            let mapped: Vec<Reference> = self.selected_features.iter().copied().chain(picked).flat_map(|f| self.mapped_faces(f)).collect();
+            scene.instances.extend(scene_builder::selected_silhouette(&self.display, &mapped, self.gpu.uploader()));
+        }
         // A failed Feature pattern's seed keeps its shading with a light selection tint, outlined orange, its hidden edges
         // dashed (live #717560 end face, #ffa90a edges); its other inputs (the Direction) keep the selection's orange
         // (live workflow 07; the red lines in "lp wall over" 2258 were its ghosts' and a REST-made query's).

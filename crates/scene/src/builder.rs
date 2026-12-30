@@ -2424,6 +2424,11 @@ pub fn hover_silhouette(display: &StudioDisplay, faces: &[Reference], up: &Uploa
     silhouette_segments(display, faces, 2.6, true).map(|d| silhouette_instance(&d, theme::view().highlight.hover.hex(), up))
 }
 
+/// [`hover_silhouette`] in the selection's orange.
+pub fn selected_silhouette(display: &StudioDisplay, faces: &[Reference], up: &Uploader) -> Option<Instance> {
+    silhouette_segments(display, faces, 2.6, true).map(|d| silhouette_instance(&d, theme::view().highlight.selected.hex(), up))
+}
+
 /// The silhouette of `faces` (see [`hover_silhouette`]) in `color`, `width` px.
 pub fn silhouette(display: &StudioDisplay, faces: &[Reference], color: u32, width: f32, up: &Uploader) -> Option<Instance> {
     silhouette_data(display, faces, width).map(|d| silhouette_instance(&d, color, up))

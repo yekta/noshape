@@ -1507,9 +1507,20 @@ impl PartStudioView {
         self.display.body(id).map(|b| b.face_refs.clone()).unwrap_or_default()
     }
 
+    /// The faces a feature made on parts that show Thickness analysis's colours.
+    pub(super) fn mapped_faces(&self, f: FeatureId) -> Vec<Reference> {
+        let Some(t) = self.ui.thickness.as_ref().filter(|t| !t.results.is_empty()) else { return Vec::new() };
+        let shown: std::collections::HashSet<&Reference> = self.display.bodies.iter().filter(|b| t.results.contains_key(&b.id)).flat_map(|b| &b.face_refs).collect();
+        self.feature_geometry(f).into_iter().filter(|r| shown.contains(r)).collect()
+    }
+
     /// A selected feature row's geometry: the parts it made whole, marked by the feature itself (the builder draws them in
     /// a selected face's amber inside one silhouette, live hover-list-1122 p13), and what it changed on other parts.
     fn selected_feature_geometry(&self, f: FeatureId) -> Vec<Reference> {
+        let mapped = self.mapped_faces(f);
+        if !mapped.is_empty() {
+            return self.feature_geometry(f).into_iter().filter(|r| !mapped.contains(r)).collect();
+        }
         let made: Vec<&noshape_model::display::BodyDisplay> = self.display.bodies.iter().filter(|b| !b.hidden && b.id.feature == f && !b.face_refs.is_empty()).collect();
         if made.is_empty() {
             return self.feature_geometry(f);
