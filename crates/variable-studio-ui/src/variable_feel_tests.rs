@@ -560,7 +560,7 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     let (window, _view) = studio(cx, "config-panel-dragged");
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
-    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    let gap = noshape_ui::pane_margin() + noshape_ui::sheet_pad();
     let beside = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
         draw(cx, window);
         let [button, panel] = ["vs-config-tab", "vs-config-panel"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
@@ -576,7 +576,7 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     beside(&mut cx, "opened");
     // (The row beside the app's rail, which this window doesn't have.)
     let row = noshape_ui::studio_room;
-    let widest = row(1919.) - 2. * gap - 160.;
+    let widest = row(1919.) - noshape_ui::sheet_sides() - 160.;
     for (x, width) in [(1910., 235.), (1919. - gap - 600., 600.), (3., widest)] {
         let from = cx.debug_bounds("vs-config-panel").expect("the panel");
         let (grip, y) = (f32::from(from.left()) + 2., f32::from(from.center().y));
@@ -596,5 +596,5 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
         cx.simulate_resize(room);
         widths.push((f32::from(room.width), beside(&mut cx, &format!("{room:?}"))));
     }
-    assert!(widths[..2].iter().all(|(room, w)| near(row(*room) - w - 2. * gap, 160.)) && near(widths[2].1, widths[1].1), "{widths:?}");
+    assert!(widths[..2].iter().all(|(room, w)| near(row(*room) - w - noshape_ui::sheet_sides(), 160.)) && near(widths[2].1, widths[1].1), "{widths:?}");
 }

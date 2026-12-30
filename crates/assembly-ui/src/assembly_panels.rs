@@ -3369,7 +3369,9 @@ impl AssemblyView {
                         noshape_ui::empty_text(
                             v_flex()
                                 .mt(px(noshape_ui::empty_gap(9.)))
-                                .w(noshape_ui::text_width(420.))
+                                .w(noshape_ui::text_width(420.) + px(noshape_ui::side_room(0.)) * 2.)
+                                .max_w_full()
+                                .px(px(noshape_ui::side_room(0.)))
                                 .items_center()
                                 .text_size(noshape_ui::text_step(13.33))
                                 .text_color(pal.text_muted),
