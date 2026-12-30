@@ -116,11 +116,12 @@ pub fn ops() -> Vec<Op> {
             group: "drawing",
             verb: "replace",
             summary: "Replace a view's model reference, or a BOM table's assembly",
-            description: "With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) at its version and configuration show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit \"Replace\".",
+            description: "With `view`: the reference's Replace… (sheets panel reference row): on every sheet, the base views showing that view's source (and part) at its version and configuration show `source` (and `part`) instead, with the views derived from them. With `family` too, as from a base view's own row, only the views hanging from the same base view change. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit \"Replace\".",
             fields: with(
                 common(),
                 vec![
                     opt("view", json!({ "type": "integer" }), "A view whose reference to replace."),
+                    opt("family", json!({ "type": "boolean", "default": false }), "With `view`: only its family, its base view and the views derived from it. Default: every view of the reference at the same configuration."),
                     opt("table", json!({ "type": "integer" }), "A BOM table whose source to replace (instead of `view`)."),
                     req("source", s(), "The new Part Studio or Assembly (tab name or id)."),
                     opt("part", s(), "With `view`: the new part (id or name) of a Part Studio; default the whole Part Studio."),
@@ -450,12 +451,20 @@ fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             // (Of a source shown at two configurations, the views at `view`'s: live hm1230-drw-replrow.)
             let (key, _) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
             let inputs = inputs_of_tab(pinned_of(od, &key)?.as_ref().unwrap_or(od.doc()), key.tab);
-            let views = old.views_at(&t.d, &key.config, &inputs);
+            let views = if a.bool_or("family", false)? {
+                let base = noshape_model::drawing::views::root_view(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
+                vec![(sheet, base)]
+            } else {
+                old.views_at(&t.d, &key.config, &inputs)
+            };
             ve::replace_reference(&mut t.d, &views, &new);
         }
         (None, Some(id)) => {
             if a.get("part").is_some() {
                 return Err(OpError::param("part", "a BOM table's Replace takes an assembly"));
+            }
+            if a.get("family").is_some() {
+                return Err(OpError::param("family", "goes with `view`: a BOM table's Replace changes every view of its assembly"));
             }
             let view = match t.d.sheets[sheet].table(id).map(|x| &x.kind) {
                 Some(TableKind::Bom { view, .. }) => *view,

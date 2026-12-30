@@ -11,6 +11,7 @@
 //! Other documents: the library's documents, an opened one listed like
 //! this document at one of its versions.
 
+use crate::drawing_insert::ReplaceScope;
 use crate::drawing_view::*;
 use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
@@ -718,32 +719,32 @@ impl DrawingEditor {
         self.chooser.open.clear();
         self.chooser.other = false;
         self.insert.replace = Some(of);
-        self.insert.replace_row = None;
+        self.insert.replace_scope = ReplaceScope::Reference;
         self.insert.replace_table = table;
         self.insert.chooser = Some(assembly as u8);
         self.ensure_sources(false, cx);
         cx.notify();
     }
 
-    /// Replace… of a Sheets panel row or of a view: of the reference's views only those at `config` switch (live
-    /// hm1230-drw-replrow).
+    /// Replace… of a Sheets panel row: of the reference's views only those at `config` switch (live hm1230-drw-replrow).
     pub(crate) fn open_row_replace_chooser(&mut self, of: Reference, config: Option<ConfigValues>, assembly: bool, cx: &mut Context<Self>) {
         self.open_replace_chooser(of, false, assembly, cx);
-        self.insert.replace_row = config;
+        self.insert.replace_scope = config.map_or(ReplaceScope::Reference, ReplaceScope::Row);
     }
 
-    /// Replace… of a view's row: as of the row its source and configuration have.
+    /// Replace… of a base view's own row: that view and what hangs from it, not another base view of the reference at the
+    /// same configuration (live hm1230-drw-replsame).
     pub(crate) fn open_view_replace_chooser(&mut self, view: ViewId, cx: &mut Context<Self>) {
-        let sheet = self.current_sheet();
-        let (Some(of), Some((key, _))) = (Reference::of(sheet, view), noshape_model::drawing::views::view_source(sheet, view)) else { return };
+        let Some(of) = Reference::of(self.current_sheet(), view) else { return };
         let assembly = matches!(self.doc.read(cx).session.doc.tab(of.tab).map(|t| &t.content), Some(TabContent::Assembly(_)));
-        self.open_row_replace_chooser(of, Some(key.config), assembly, cx);
+        self.open_replace_chooser(of, false, assembly, cx);
+        self.insert.replace_scope = ReplaceScope::View(self.sheet, view);
     }
 
     /// Replace…'s chooser left without a pick: the next one inserts a view again.
     pub(crate) fn drop_replace(&mut self) {
         self.insert.replace = None;
-        self.insert.replace_row = None;
+        self.insert.replace_scope = ReplaceScope::Reference;
     }
 
     /// A source of this document (at the Version graph's version, if chosen).

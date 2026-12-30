@@ -3681,6 +3681,7 @@ fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppCont
 /// one Undo.
 #[gpui::test]
 fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
+    use noshape_model::document::TabId;
     use noshape_model::drawing::{ViewId, ViewKind, views};
     SUGGESTED.set(true);
     SETUP.set(Some(|ctx, _| {
@@ -3804,15 +3805,31 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
         .unwrap();
         draw(cx, window);
     };
-    for from_view in [false, true] {
-        for (view, after) in [(lone, [studio, studio, other]), (base, [other, other, studio])] {
+    let each = |cx: &mut TestAppContext, from_view: bool, cases: [(ViewId, [TabId; 3]); 2]| {
+        let before = shown(cx);
+        for (view, after) in cases {
             replace(cx, view, from_view);
             assert_eq!(sources(cx), after, "from the view: {from_view}");
             cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
             draw(cx, window);
-            assert_eq!((sources(cx), shown(cx)), ([studio; 3], [huge, huge, large].map(String::from)), "one Undo");
+            assert_eq!((sources(cx), shown(cx)), ([studio; 3], before.clone()), "one Undo");
         }
-    }
+    };
+    let own = [(lone, [studio, studio, other]), (base, [other, other, studio])];
+    each(cx, false, own);
+    each(cx, true, own);
+    // Both at one configuration: one row for both, but a base view's own Replace... is still its own (live
+    // hm1230-drw-replsame), and a projected view has none.
+    let its_row = rows(cx).iter().position(|r| *r == [lone]).expect("a row of its own");
+    from_row(cx, its_row, large, "Huge");
+    assert_eq!((shown(cx), rows(cx).len()), ([huge; 3].map(String::from), 1));
+    each(cx, true, own);
+    each(cx, false, [(lone, [other; 3]), (base, [other; 3])]);
+    let offers = |cx: &mut TestAppContext, view: ViewId| cx.update(|cx| {
+        editor.read(cx).view_row_menu(view).iter().filter_map(|m| if let MenuEntry::Item { label, .. } = m { Some(label.to_string()) } else { None }).collect::<Vec<_>>()
+    });
+    assert_eq!(offers(cx, base), ["Properties...", "Replace...", "Delete"]);
+    assert_eq!(offers(cx, projected), ["Properties...", "Delete"]);
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).

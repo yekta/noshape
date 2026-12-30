@@ -42,7 +42,7 @@ impl DrawingEditor {
     }
 
     /// The configuration inputs of a reference's Part Studio or assembly.
-    fn reference_inputs(&self, tab: TabId, version: Option<&str>, cx: &App) -> Configuration {
+    pub(crate) fn reference_inputs(&self, tab: TabId, version: Option<&str>, cx: &App) -> Configuration {
         self.reference_doc(version, cx).and_then(|d| d.tab(tab)).map(|t| noshape_model::assembly::config::inputs_of(&t.content)).unwrap_or_default()
     }
 

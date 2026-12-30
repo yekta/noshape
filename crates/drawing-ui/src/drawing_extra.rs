@@ -612,6 +612,18 @@ impl DrawingEditor {
         (v.label.clone().filter(|l| !l.is_empty()).unwrap_or(label), icon)
     }
 
+    pub(crate) fn view_row_menu(&self, id: ViewId) -> Vec<MenuEntry> {
+        let mut out = vec![MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props(id, w, cx))];
+        if self.current_sheet().view(id).is_some_and(|v| matches!(v.kind, ViewKind::Base { .. })) {
+            out.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_view_replace_chooser(id, cx)));
+        }
+        out.push(MenuEntry::item("Delete", move |t, _, cx| {
+            t.selection.clear();
+            t.delete_view(id, cx);
+        }));
+        out
+    }
+
     fn sheet_view_row(&self, sheet: &Sheet, v: &DrawingView, indent: f32, cx: &mut Context<Self>) -> AnyElement {
         // Derived views nest under their parent (20 px per level).
         // A view linked to a parent on another sheet sits at the top level
@@ -654,8 +666,7 @@ impl DrawingEditor {
                 this.redraw(cx);
             }))
             .when_some(popup, |row, p| row.child(p))
-            // Onshape's view row menu (live dom/context-menus-drawing-sheets.txt):
-            // Properties... | Replace... (the view's reference) | Delete.
+            // Live dom/context-menus-drawing-sheets.txt; a projected view's row has no Replace... (hm1230-drw-replsame).
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |this, e: &MouseDownEvent, window, cx| {
@@ -664,14 +675,7 @@ impl DrawingEditor {
                     if this.sheet != sheet_i {
                         this.switch_sheet(sheet_i, cx);
                     }
-                    let entries = vec![
-                        MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props(id, w, cx)),
-                        MenuEntry::item("Replace...", move |t, _, cx| t.open_view_replace_chooser(id, cx)),
-                        MenuEntry::item("Delete", move |t, _, cx| {
-                            t.selection.clear();
-                            t.delete_view(id, cx);
-                        }),
-                    ];
+                    let entries = this.view_row_menu(id);
                     let ed = cx.entity();
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| fill_os_menu(m.drawing_context(), &entries, &ed, window, cx));
                     // The drawing's own menu (live's is in its iframe, as the canvas's).

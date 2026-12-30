@@ -6164,6 +6164,17 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": side, "source": "Part Studio 1" }));
     assert_eq!(shows(&mut ctx)[..3], ["Part Studio 1", "Part Studio 1", "Assembly 1"], "from the first row's projected view");
     call(&mut ctx, "history_undo", json!({}));
+    // From a base view's own row, another base view at the same configuration stays (live hm1230-drw-replsame).
+    family(&mut ctx, &lone, "Default");
+    let (a, p) = ("Assembly 1", "Part Studio 1");
+    for (view, after) in [(&lone, [a, a, p]), (&whole, [p, p, a]), (&side, [p, p, a])] {
+        call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": view, "source": p, "family": true }));
+        assert_eq!(shows(&mut ctx)[..3], after);
+        call(&mut ctx, "history_undo", json!({}));
+    }
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": lone, "source": p }));
+    assert_eq!(shows(&mut ctx)[..3], [p; 3], "the reference's row takes all three");
+    call(&mut ctx, "history_undo", json!({}));
     for (view, config, param) in [(&whole, json!({ "Variant": "Huge" }), "configuration"), (&part, json!({ "Size": "Huge" }), "configuration.Size")] {
         let e = change(&mut ctx, view, config).unwrap_err();
         assert_eq!(e.param.as_deref(), Some(param), "{e:?}");
