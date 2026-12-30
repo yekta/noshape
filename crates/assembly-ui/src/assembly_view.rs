@@ -3595,6 +3595,8 @@ impl AssemblyView {
             .debug_selector(|| "asm-eval-tools".into())
             .occlude()
             .map(noshape_ui::corner_tools)
+            // As far from an open panel as the strip.
+            .when(noshape_ui::floating() && self.pane_docked(), |d| d.right(px(noshape_ui::t().shell.side - crate::ui::RIGHT_GUTTER)))
             .children(self.selection_readout(cx))
             .child(tip("asm-eval-measure-tip", btn("asm-eval-measure", "measure", self.ui.measure.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))), "Show measure details ([)"))
             // Live: Show analysis tools opens the tool list; Display mass and

@@ -5808,7 +5808,9 @@ impl AssemblyView {
         if placed {
             return Some(panel);
         }
-        let first = div().size_full().child(panel).child(crate::ui::PanelOffsets::placing(KEY));
+        // As far from an open panel as the strip.
+        let over = if noshape_ui::floating() { crate::ui::RIGHT_GUTTER } else { 0. };
+        let first = div().absolute().top_0().bottom_0().left_0().right(px(-over)).child(panel).child(crate::ui::PanelOffsets::placing(KEY));
         Some(crate::ui::beside_right_panel(docked, Some(first.into_any_element()), None).into_any_element())
     }
 

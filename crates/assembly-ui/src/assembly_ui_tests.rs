@@ -1602,9 +1602,13 @@ fn measure_first_opened_beside_the_bom_keeps_its_place(cx: &mut TestAppContext) 
     toggle(cx);
     let (first, _, under) = measure_at(cx, window);
     let pane = cx.debug_bounds("docked-pane").expect("the BOM");
-    let splitter = pane.left() - px(crate::ui::RIGHT_GUTTER - 1.);
-    assert!((first.right() + margin - splitter).abs() < px(0.51), "{first:?} beside the splitter at {splitter:?}");
-    if !noshape_ui::floating() {
+    if noshape_ui::floating() {
+        let [strip, bar] = ["asm-rail", "asm-eval-tools"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}")));
+        assert_eq!((first.right(), bar.right()), (strip.right(), strip.right()), "as far from the BOM at {:?} as the strip", pane.left());
+        assert!(pane.left() - strip.right() >= px(noshape_ui::t().shell.gap), "{strip:?} beside {pane:?}");
+    } else {
+        let splitter = pane.left() - px(crate::ui::RIGHT_GUTTER - 1.);
+        assert!((first.right() + margin - splitter).abs() < px(0.51), "{first:?} beside the splitter at {splitter:?}");
         assert_eq!((first.left(), first.right(), under), (px(981.), px(1201.), px(2.)));
     }
     let same = |cx: &mut gpui_kit::VisualTestContext, when: &str| {
