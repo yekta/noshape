@@ -30,17 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 02:21 UTC; older history: git log of this file)
-- **Landed 12-29, shas and notes with the lead:** Redo 083ed4393c (its ticket waits for qa), psui-nx5 213c0cf93c, drag limits c9f5f05c48, nx6 34e47150c4, usemid a0d07eb943, Ball + Undo baeb875c03, Replicate error 9ba72063ef,
-  linked documents 7df5201bc0, **variables added over an open sketch 8af234736e (the user's P0)**, **desk 5f24a14f85** (✓ right after a pick, press beside an outline, drawing's resting pointer, Undo while a ✓ still runs).
-  **Dock's Quit 167897c8dd, variables' Undo / Redo and Create variable's Enter 3a06ca95cd**.
-- **Land order (lead, 12-30 02:04; the release commit is 9b98649263):**
-  1. psui-dimorigin 37505fb6da: queued 02:17, in its check. Then the sha to lead and qa (qa replays hm1223-userflow6 s416 to s430 and its own case).
-  2. psui-fskeep 60dba99862 (worktree psui-next3, parked): kernel 804, model 112 passed, clippy clean; unit psui-v3 waits for vibe2 to be idle (fsk/v3.log "V3-DONE"); lands only after bool's OK.
-  3. psui-varuser 549be08a09 (parked, on skasm's Redo fix, not compiled yet): four variable tickets and the other tabs' Redo in one change; ymini agents/psui-fsk9 out/mw4.log "MW4-DONE" (red without the fixes) and mw5.log "MW5-DONE" (full). One line to the lead with the counts first.
-  4. psui-linkprops 0288847473 (parked): `Properties…` of a linked assembly and Replicate's tooltip, after the release; ymini2 agents/psui-m2 out/lp3.log "LP3-DONE".
-  5. psui-small 01ade295d8 (parked, on psui-varuser, not compiled yet): each tab's own Redo for every dialog, the break line lit after a release, a Ball put straight stays so after the check mark; ymini2 out/sm1.log "SM1-DONE", then the full ops and assembly-ui.
-- psui-toolhelp is on main (03263b59bd).
+## NOW (12-30 03:33 UTC; older history: git log of this file)
+- **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c (0.4.124).
+- **P0, first of all: ASM-PANEL-STRIP-DRAGGED** (the strip beside an assembly's right panel; also every other studio's), worktree and branch psui-strip, parked, tests written: one shared
+  layout, app-core `beside_right_panel` / `graphics_share` / `right_share`. ymini agents/psui-fsk9/strip st1.sh, out/st1.log "ST1-DONE" (own tests, red without the fix, clippy, six full crates). Pictures:
+  spark ~/tmp/psui/strip sp2.sh ("SP2-DONE"; take psui-strip-shots). Then rebase, queue ALONE; sha, counts, two whole-window pictures to the lead. Wanted in 0.4.124, cut 17:00. Live's limits asked (REQUESTS 03:20).
+- **Then, in this order (lead 03:01), all rebased and parked, each queued as soon as its Mac run is green (ymini2 agents/psui-m2/out), sha and release line to the lead:**
+  1. psui-otherredo, the other tabs' Redo: or1.log "OR1-DONE".
+  2. psui-usemid2, the reach of an edge's middle with Use: NOT to land: live2 03:29: the reach isn't a circle (point at (-9, 9), face at (0, 10)); live2 maps every pixel, then the rule and its tests are written anew.
+  3. psui-idsr, IDs of inputs made at the same moment: um2.log "UM2-DONE" (um3.sh).
+  4. psui-fskeep 60dba99862 (worktree psui-next3): kernel 804, model 112 passed, clippy clean; unit psui-v3 waits for vibe2 to be free (fsk/v3.log "V3-DONE"); only after bool's OK.
+  5. psui-var2 (worktree psui-varuser), four variable tickets in one change: mw8.sh to be started on ymini once st1 has the slot; one line to the lead; last.
+  - psui-small2r (a Ball put straight stays so, the break line lit after a release): sm2.log "SM2-DONE"; sha to qa.
+- psui-linkprops b65fd26cdb: in its check in the land queue since 03:10. Then the sha to the lead.
+- **An app that may hang:** TAKE-INSERT-ROWS-AGAIN3-STOPS stops at the same click in both takes, though every wait of the player ends within 30 s; psui-loc4 plays a cut copy and reads the app's stacks (loc/play4.log).
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
 - Owed after desk: REST-POINTER-AFTER-LOAD with qa's restload2.py, empty cache, with and without the fix in turns (local machine, only when its load is low); replay hm1224-edgemid2.
