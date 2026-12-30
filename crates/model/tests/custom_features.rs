@@ -5,7 +5,7 @@ use noshape_model::custom::{self, DocumentScripts, FeatureStudio};
 use noshape_model::display::FeatureStatus;
 use noshape_model::params::ParamValue;
 use noshape_model::partstudio::PartStudio;
-use noshape_model::reference::{BodyId, Reference};
+use noshape_model::reference::{BodyId, FeatureId, Reference};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::{Document, TabContent, TabId};
 use noshape_units::{ExprValue, UnitPrefs};
@@ -4012,6 +4012,158 @@ export const depthPattern = defineFeature(function(context is Context, id is Id,
     for ((x, v), (x0, v0)) in parts.iter().zip([(0.0, 1000.0), (30.0, 1500.0), (60.0, 2000.0)]) {
         assert!((x - x0).abs() < 1e-3 && (v - v0).abs() < 1e-6, "{parts:?}");
     }
+}
+
+/// A 20 × 10 mm rectangle, left and bottom sides 15 and 10 mm from the Origin, extruded; the four values are the variables
+/// a (height), b (width), c and d (the distances): the studio, the variables, the sketch, the Extrude.
+fn rectangle_of_four_variables(fx: &Fixture) -> (PartStudio, Vec<FeatureId>, FeatureId, FeatureId) {
+    use noshape_sketch::{ConstraintKind as K, DistanceMode, Geometry, Sketch};
+    let mut ps = PartStudio::new();
+    let mut variables = Vec::new();
+    for (name, value) in [("a", "10 mm"), ("b", "20 mm"), ("c", "15 mm"), ("d", "10 mm")] {
+        let mut v = ps.new_feature("assignVariable", &fx.units).unwrap();
+        v.params.set("name", ParamValue::Text(name.into()));
+        v.params.set("variableType", ParamValue::Enum("LENGTH".into()));
+        v.params.set("lengthValue", expr(value));
+        variables.push(v.id);
+        ps.features.push(v);
+    }
+    let mut sk = Sketch::new();
+    let [p, q, r, s] = [(15.0, 20.0), (35.0, 20.0), (15.0, 10.0), (35.0, 10.0)].map(|(x, y)| sk.add_point(glam::DVec2::new(x, y) * 1e-3));
+    let [top, bottom, left, right] = [(p, q), (r, s), (p, r), (q, s)].map(|(a, b)| sk.add_line_between(a, b).unwrap());
+    let o = sk.add_entity(Geometry::Point { pos: glam::DVec2::ZERO }, false, false).unwrap();
+    for kind in [
+        K::Horizontal { a: top, b: None },
+        K::Horizontal { a: bottom, b: None },
+        K::Fix { entity: o },
+        K::Perpendicular { a: bottom, b: left },
+        K::Parallel { a: top, b: bottom },
+        K::Parallel { a: left, b: right },
+    ] {
+        sk.add_constraint(kind).unwrap();
+    }
+    let sizes = [
+        ("#a", K::Length { curve: left, value: 0.01 }),
+        ("#b", K::Length { curve: bottom, value: 0.02 }),
+        ("#c", K::Distance { a: o, b: left, value: 0.015, mode: DistanceMode::Center }),
+        ("#d", K::Distance { a: o, b: bottom, value: 0.01, mode: DistanceMode::Center }),
+    ]
+    .map(|(name, kind)| (sk.add_constraint(kind).unwrap(), name));
+    let mut data = noshape_model::sketch_feature::SketchData { sketch: sk, ..Default::default() };
+    for (id, name) in sizes {
+        data.dimension_exprs.insert(id.0, ExprValue::new(name));
+    }
+    let mut f = ps.new_feature("sketch", &fx.units).unwrap();
+    f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(noshape_model::reference::DatumPlane::Top)]));
+    f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    let sid = f.id;
+    ps.features.push(f);
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    let region: Vec<Reference> = r.display.sketches.iter().find(|g| g.feature == sid).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: sid, key: g.key.clone() }).collect();
+    let mut x = ps.new_feature("extrude", &fx.units).unwrap();
+    x.params.set("entities", ParamValue::Query(region));
+    x.params.set("depth", expr("10 mm"));
+    let xid = x.id;
+    ps.features.push(x);
+    (ps, variables, sid, xid)
+}
+
+/// Each part's x and y range (mm), from the left.
+fn places(r: &RegenResult) -> Vec<[f64; 4]> {
+    let mut parts: Vec<[f64; 4]> = r
+        .context
+        .bodies
+        .iter()
+        .map(|b| b.shape.bounding_box(false).unwrap())
+        .map(|b| [b.min.x, b.max.x, b.min.y, b.max.y].map(|v| v * 1e3))
+        .collect();
+    parts.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    parts
+}
+
+fn at(parts: &[[f64; 4]], want: &[[f64; 4]]) -> bool {
+    parts.len() == want.len() && parts.iter().zip(want).all(|(a, b)| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-3))
+}
+
+/// The same rectangle without a custom feature: all four variables changed at once, it lies where they say (0.4.123 turned
+/// it over: its two distances from the Origin were taken for a slot's half widths).
+#[test]
+fn a_rectangle_with_four_new_variables_lies_where_they_say() {
+    let fx = Fixture::new("");
+    for [a, b, c, d] in [[15.0, 25.0, 35.0, -10.0], [20.0, 30.0, 40.0, 20.0], [25.0, 35.0, 75.0, -15.0], [25.0, 35.0, 15.0, -15.0], [10.0, 20.0, 75.0, -15.0]] {
+        let (mut ps, variables, ..) = rectangle_of_four_variables(&fx);
+        let mut reg = Regenerator::new();
+        assert!(at(&places(&fx.regen(&mut reg, &ps)), &[[15.0, 35.0, 10.0, 20.0]]));
+        for (id, v) in variables.iter().zip([a, b, c, d]) {
+            ps.features.iter_mut().find(|f| f.id == *id).unwrap().params.set("lengthValue", expr(&format!("{v} mm")));
+        }
+        for (reg, how) in [(&mut reg, "changed"), (&mut Regenerator::new(), "opened")] {
+            let r = fx.regen(reg, &ps);
+            assert_ok(&r);
+            assert!(at(&places(&r), &[[c, c + b, d, d + a]]), "{how}, {a} {b} {c} {d}: {:?}", places(&r));
+        }
+    }
+}
+
+/// The same through a configuration's variables.
+#[test]
+fn a_rectangle_in_another_configuration_lies_where_its_variables_say() {
+    use noshape_model::configuration::{ConfigInput, ConfigInputKind, VariableKind};
+    let fx = Fixture::new("");
+    let (mut ps, variables, ..) = rectangle_of_four_variables(&fx);
+    ps.features.retain(|f| !variables.contains(&f.id));
+    let names = ["a", "b", "c", "d"];
+    for (name, value) in names.iter().zip(["10 mm", "20 mm", "15 mm", "10 mm"]) {
+        let kind = ConfigInputKind::Variable { kind: VariableKind::Length, default: ExprValue::new(value), min: None, max: None };
+        ps.configuration.inputs.push(ConfigInput { id: (*name).into(), name: (*name).into(), kind, visible_when: None, excluded: false });
+    }
+    let mut reg = Regenerator::new();
+    for [a, b, c, d] in [[10.0, 20.0, 15.0, 10.0], [25.0, 35.0, 75.0, -15.0], [20.0, 30.0, 40.0, 20.0], [15.0, 25.0, 35.0, -10.0], [10.0, 20.0, 15.0, 10.0]] {
+        let mut values = ps.configuration.defaults();
+        for (name, v) in names.iter().zip([a, b, c, d]) {
+            values.0.insert((*name).into(), format!("{v} mm"));
+        }
+        let r = reg.regenerate(&ps, &values, &fx.units, &fx.opts());
+        assert_ok(&r);
+        assert!(at(&places(&r), &[[c, c + b, d, d + a]]), "{a} {b} {c} {d}: {:?}", places(&r));
+    }
+}
+
+/// Live (public cf-parameter-pattern): a rectangle whose two sizes and two distances from the Origin are variables, re-run
+/// by a custom feature with all four changed, lies where the variables say: Part 4 at x 75 to 110, y -15 to 10.
+#[test]
+fn a_feature_list_rerun_with_every_dimension_changed_lies_where_live_has_it() {
+    let src = studio(
+        r#"
+annotation { "Feature Type Name" : "Sizes pattern" }
+export const sizesPattern = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Features" }
+        definition.features is FeatureList;
+    }
+    {
+        var k = 0;
+        for (var v in [[15, 25, 35, -10], [20, 30, 40, 20], [25, 35, 75, -15]])
+        {
+            for (var i, name in ["a", "b", "c", "d"])
+                setVariable(context, name, v[i] * millimeter);
+            applyPattern(context, id + ("p" ~ k), { "patternType" : PatternType.FEATURE, "instanceFunction" : definition.features,
+                    "fullFeaturePattern" : true, "sketchPatternInfo" : "sketches patterned", "transforms" : [identityTransform()], "instanceNames" : ["p" ~ k] }, identityTransform());
+            k += 1;
+        }
+    });
+"#,
+    );
+    let fx = Fixture::new(&src);
+    let (mut ps, _, sid, xid) = rectangle_of_four_variables(&fx);
+    let mut f = ps.new_feature(&fx.ty("sizesPattern"), &fx.units).unwrap();
+    f.params.set("features", ParamValue::Query(vec![Reference::Feature(sid), Reference::Feature(xid)]));
+    ps.features.push(f);
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    assert_ok(&r);
+    let live = [[15.0, 35.0, 10.0, 20.0], [35.0, 60.0, -10.0, 5.0], [40.0, 70.0, 20.0, 40.0], [75.0, 110.0, -15.0, 10.0]];
+    assert!(at(&places(&r), &live), "{:?}", places(&r));
 }
 
 /// PATTERN-INSTANCE-REFS (live cf-linear-pattern-with-seed-location): std applyPattern re-running an Extrude and the

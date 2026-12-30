@@ -740,3 +740,85 @@ fn a_distance_from_a_lines_end_to_a_line_ties_no_directions() {
     let (p, q) = (sk.point(p).unwrap(), sk.point(q).unwrap());
     assert!((q - v(38.0, 34.0)).length() < 1e-6 && (p.y - 20.0).abs() < 1e-6, "{p:?} {q:?}");
 }
+
+/// Live (public cf-parameter-pattern, Sketch 1 solved again by its Parameter pattern): a rectangle with both its sizes and
+/// both its signed distances from the Origin given new values at once keeps its sides' order, whatever they are.
+#[test]
+fn a_rectangle_given_four_new_values_at_once_does_not_turn_over() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for (height, width, x, y) in [(15.0, 25.0, 35.0, -10.0), (20.0, 30.0, 40.0, 20.0), (25.0, 35.0, 75.0, -15.0), (25.0, 35.0, 15.0, 10.0), (10.0, 20.0, 75.0, -15.0)] {
+        let mut sk = Sketch::new();
+        let (p, q) = (sk.add_point(v(15.0, 20.0) * mm), sk.add_point(v(35.0, 20.0) * mm));
+        let top = sk.add_line_between(p, q).unwrap();
+        let (r, s) = (sk.add_point(v(15.0, 10.0) * mm), sk.add_point(v(35.0, 10.0) * mm));
+        let bottom = sk.add_line_between(r, s).unwrap();
+        let left = sk.add_line_between(p, r).unwrap();
+        let right = sk.add_line_between(q, s).unwrap();
+        let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+        let o = sk.add_point(v(0.0, 0.0));
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Horizontal { a: top, b: None });
+        add(ConstraintKind::Horizontal { a: bottom, b: None });
+        add(ConstraintKind::Coincident { a: o, b: origin });
+        add(ConstraintKind::Fix { entity: o });
+        add(ConstraintKind::Perpendicular { a: bottom, b: left });
+        add(ConstraintKind::Parallel { a: top, b: bottom });
+        add(ConstraintKind::Parallel { a: left, b: right });
+        add(ConstraintKind::Horizontal { a: bottom, b: None });
+        let sizes = [
+            add(ConstraintKind::Length { curve: left, value: 10.0 * mm }),
+            add(ConstraintKind::Length { curve: bottom, value: 20.0 * mm }),
+            add(ConstraintKind::Distance { a: o, b: left, value: 15.0 * mm, mode: DistanceMode::Center }),
+            add(ConstraintKind::Distance { a: o, b: bottom, value: 10.0 * mm, mode: DistanceMode::Center }),
+        ];
+        assert!(sk.solve().is_solved());
+        for (id, to) in sizes.iter().zip([height, width, x, y]) {
+            sk.set_dimension_value(*id, to * mm).unwrap();
+        }
+        assert!(sk.slot_widths_options(&sizes).is_none(), "two distances from the Origin are no slot's half widths");
+        let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+        let at = [p, q, r, s].map(|p| sk.point(p).unwrap() / mm);
+        let want = [v(x, y + height), v(x + width, y + height), v(x, y), v(x + width, y)];
+        if !report.is_solved() || at.iter().zip(want).any(|(a, b)| a.distance(b) > 1e-4) {
+            wrong.push(format!("{height} {width} {x} {y}: {at:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The same with two distances from one line, not the Origin: a rectangle's left and right sides measured from it.
+#[test]
+fn a_rectangle_with_two_distances_from_one_line_does_not_turn_over() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for (left_at, right_at, y, height) in [(40.0, 70.0, 20.0, 20.0), (75.0, 110.0, -15.0, 25.0), (35.0, 60.0, -10.0, 15.0), (3.0, 4.0, 10.0, 10.0), (20.0, 30.0, 1.0, 50.0)] {
+        let mut sk = Sketch::new();
+        let [p, q, r, s] = [(15.0, 20.0), (35.0, 20.0), (15.0, 10.0), (35.0, 10.0)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+        let [top, bottom, left, right] = [(p, q), (r, s), (p, r), (q, s)].map(|(a, b)| sk.add_line_between(a, b).unwrap());
+        let axis = sk.add_line(v(0.0, -50.0) * mm, v(0.0, 50.0) * mm);
+        let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Fix { entity: axis });
+        add(ConstraintKind::Horizontal { a: top, b: None });
+        add(ConstraintKind::Horizontal { a: bottom, b: None });
+        let sizes = [
+            add(ConstraintKind::Distance { a: axis, b: left, value: 15.0 * mm, mode: DistanceMode::Center }),
+            add(ConstraintKind::Distance { a: axis, b: right, value: 35.0 * mm, mode: DistanceMode::Center }),
+            add(ConstraintKind::Distance { a: origin, b: bottom, value: 10.0 * mm, mode: DistanceMode::Center }),
+            add(ConstraintKind::Length { curve: left, value: 10.0 * mm }),
+        ];
+        assert!(sk.solve().is_solved());
+        for (id, to) in sizes.iter().zip([left_at, right_at, y, height]) {
+            sk.set_dimension_value(*id, to * mm).unwrap();
+        }
+        assert!(sk.slot_widths_options(&sizes).is_none(), "two distances from a line are no slot's half widths");
+        let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+        let at = [p, q, r, s].map(|p| sk.point(p).unwrap() / mm);
+        let want = [v(left_at, y + height), v(right_at, y + height), v(left_at, y), v(right_at, y)];
+        if !report.is_solved() || at.iter().zip(want).any(|(a, b)| a.distance(b) > 1e-4) {
+            wrong.push(format!("{left_at} {right_at} {y} {height}: {at:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

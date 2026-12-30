@@ -195,8 +195,9 @@ impl Sketch {
             ConstraintKind::Distance { a, b, .. } => Some((a, b)),
             _ => None,
         };
-        let (first, copy) = half(cid)?;
-        changed.iter().filter(|id| **id != cid).filter_map(|id| half(*id)).find(|(a, b)| *a == first && *b != copy)?;
+        let is_offset = |of: (EntityId, EntityId)| self.constraints().any(|c| matches!(c.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == of));
+        let (first, copy) = half(cid).filter(|h| is_offset(*h))?;
+        changed.iter().filter(|id| **id != cid).filter_map(|id| half(*id)).find(|h| h.0 == first && h.1 != copy && is_offset(*h))?;
         let (mut path, mut outline) = (vec![first], vec![copy]);
         for c in self.constraints() {
             if let ConstraintKind::OffsetPair { source, copy: to, master_source, master_copy, .. } = c.kind
