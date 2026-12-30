@@ -581,3 +581,10 @@ assert a["tooltip"] != b["tooltip"]
 # An explanation we word ourselves: live's text reads as ours, whole, inside a longer text and cut by the recorder.
 old, new = next(x for x in run.OWN_WORDS if x[0].startswith("Models built in"))
 assert run.noshape_names([old, f"Note {old} End", old[:40], old[:20]]) == [new, f"Note {new} End", new[:40], old[:20]]
+
+# A copied assembly with its own configuration reads as the start's own, in every text; another start's name stays.
+copied = {"drawing": {"tab": "start three cfg Copy 2 Drawing 1"}, "panels": [{"text": "live2 doc / Main / start three cfg Copy 1 / Kind"}], "message": "start block Copy 1"}
+run.normalize_live(copied)
+assert copied["drawing"]["tab"] == "start three cfg Drawing 1", copied
+assert copied["panels"][0]["text"] == "live2 doc / Main / start three cfg / Kind", copied
+assert copied["message"] == "start block Copy 1", copied

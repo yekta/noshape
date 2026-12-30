@@ -1235,10 +1235,25 @@ def without_close(message):
     return " / ".join(m.strip().removesuffix("× Close").strip() for m in message.split(" / "))
 
 
+# Live's runner works in a copy of a start's assembly with its own configuration ("start three cfg Copy 1", its drawing
+# "start three cfg Copy 1 Drawing 1"); ours has the start's own name.
+CFG_COPY = re.compile(r"\b(start[ \u00a0][\w-]+[ \u00a0]cfg)(?:[ \u00a0]Copy[ \u00a0]\d+)+", re.I)
+
+
+def uncopied_names(value):
+    if isinstance(value, str):
+        return CFG_COPY.sub(r"\1", value)
+    if isinstance(value, list):
+        return [uncopied_names(v) for v in value]
+    if isinstance(value, dict):
+        return {k: uncopied_names(v) for k, v in value.items()}
+    return value
+
+
 def normalize_live(state):
     """Live's state in the agreed form: cloud-only menu rows dropped, no highlighted row as null (live: -1)."""
     if isinstance(state, dict):
-        state.update(noshape_names(state))
+        state.update(uncopied_names(noshape_names(state)))
         if isinstance(state.get("dialog"), dict):
             section_tabs_as_now(state["dialog"])
     # A focused checkbox: the DOM gives its value "on" and no selection; it has no text.
