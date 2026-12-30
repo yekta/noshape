@@ -6508,8 +6508,12 @@ impl SketchEditor {
         }
         // The gap as drawn (ev1211-offset-side-dim-edit, iso: 5 mm is 18 px on the plane but 10 px across on screen, and
         // the label sits on the picked curve).
-        let into_gap = if self.screen_len(dir * self.offset_distance) >= OFFSET_LABEL_IN_GAP_PX { 0.5 } else { 0.0 };
+        let into_gap = if self.offset_label_in_gap(dir) { 0.5 } else { 0.0 };
         Some((mid + dir * self.offset_distance * into_gap, self.offset_distance))
+    }
+
+    fn offset_label_in_gap(&self, dir: DVec2) -> bool {
+        self.screen_len(dir * self.offset_distance) >= OFFSET_LABEL_IN_GAP_PX
     }
 
     /// The pending offset's dimension: the first picked curve's middle and the unit direction to its copy.
@@ -6525,9 +6529,9 @@ impl SketchEditor {
     /// Create the pending offset (Enter / click in space); the tool ends with it.
     pub fn commit_offset(&mut self, data: &mut SketchData) -> EditOutcome {
         let d = self.offset_signed();
-        // Its distance's label stays where the preview showed it (live ev1211-offset-side-dim-edit s18: in a narrow gap
-        // on screen, on the picked curve, where a double-click 5 px outside the edge opens it).
-        let label = self.offset_value_label(&data.sketch).map(|(at, _)| at);
+        // In a gap narrow on screen its distance's label stays on the picked curve, as the preview showed it (live
+        // ev1211-offset-side-dim-edit s18: a double-click 5 px outside the edge opens it).
+        let on_curve = self.offset_dimension(&data.sketch).filter(|&(_, dir)| !self.offset_label_in_gap(dir)).map(|(at, _)| at);
         let Some(ids) = self.offset_pending.take() else { return EditOutcome::none() };
         self.selection.retain(|e| !ids.contains(e));
         match data.sketch.offset(&ids, d) {
@@ -6540,7 +6544,7 @@ impl SketchEditor {
                 // distance's value box, the value pre-selected.
                 let dist = r.constraints_added.iter().copied().find(|c| matches!(data.sketch.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Distance { .. })));
                 if let Some(cid) = dist {
-                    if let Some(at) = label {
+                    if let Some(at) = on_curve {
                         data.dimension_labels.insert(cid.0, [at.x, at.y]);
                     }
                     self.open_value_box(data, cid);
@@ -13801,18 +13805,35 @@ fn linear_pair(sk: &Sketch, a: EntityId, b: EntityId) -> Option<(DVec2, DVec2)> 
             Some((q, foot(q, lb.0, lb.1)))
         }
         _ => {
-            // A spline's offset copy (live om190-offset-spline): across the gap, from the copy's middle to the source.
-            if let Some((source, copy, _)) = sk.spline_offset_pair(a, b)
-                && let (Some(cs), Some(cc)) = (sk.curve(source), sk.curve(copy))
-            {
-                let (u0, u1) = cc.domain();
-                let q = cc.point(0.5 * (u0 + u1));
-                let p = cs.closest(q).1;
-                return Some(if source == a { (p, q) } else { (q, p) });
+            if let Some((p, q, _)) = offset_gap(sk, a, b) {
+                return Some((p, q));
             }
             Some((rep_point(sk, a)?, rep_point(sk, b)?))
         }
     }
+}
+
+/// Across the gap between a curve (no line) and its offset copy, `a`'s side first: at the source's middle, the source's
+/// direction there last (live om190-offset-spline, hm1228-sk-ofsarcheld2, hm1228-sk-ofsbez).
+pub(crate) fn offset_gap(sk: &Sketch, a: EntityId, b: EntityId) -> Option<(DVec2, DVec2, DVec2)> {
+    let (source, copy) = sk.constraints().find_map(|c| match c.kind {
+        ConstraintKind::OffsetPair { master_source: s, master_copy: m, .. } if (s, m) == (a, b) || (s, m) == (b, a) => Some((s, m)),
+        _ => None,
+    })?;
+    let (from, to) = (sk.curve(source)?, sk.curve(copy)?);
+    if matches!(from, Curve2::Line { .. }) {
+        return None;
+    }
+    let (t0, t1) = from.domain();
+    let t = 0.5 * (t0 + t1);
+    let p = from.point(t);
+    let q = match to {
+        // (Its circle: an arc cut short need not reach there.)
+        Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. } => center + (p - center).try_normalize()? * radius,
+        to => to.closest(p).1,
+    };
+    let along = from.tangent(t).try_normalize()?;
+    Some(if source == a { (p, q, along) } else { (q, p, along) })
 }
 
 fn dimension_anchor(sk: &Sketch, k: &ConstraintKind) -> Option<DVec2> {
@@ -13851,8 +13872,8 @@ fn default_label_pos(sk: &Sketch, k: &ConstraintKind, wpp: f64) -> Option<DVec2>
         ConstraintKind::Distance { a, b, .. } => {
             let (p, q) = linear_pair(sk, *a, *b)?;
             // Between two lines it sits on its dimension line at the first one's midpoint (live workflow 22 s35, an
-            // Offset's distance; behaviours "skasm (11-21 20:55) sketch Offset preview").
-            if line_of(sk, *a).is_some() && line_of(sk, *b).is_some() {
+            // Offset's distance; behaviours "skasm (11-21 20:55) sketch Offset preview"), as any curve's offset does.
+            if line_of(sk, *a).is_some() && line_of(sk, *b).is_some() || offset_gap(sk, *a, *b).is_some() {
                 return Some((p + q) * 0.5);
             }
             let n = (q - p).try_normalize().unwrap_or(DVec2::X).perp();
@@ -14181,7 +14202,7 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
                     DistanceMode::NearFar => Some((1.0, -1.0)),
                     _ => None,
                 };
-                if let Some((sa, sb)) = signs {
+                if let Some((sa, sb)) = signs.filter(|_| offset_gap(sk, *a, *b).is_none()) {
                     let radius = |e: EntityId| match sk.curve(e) {
                         Some(Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. }) => Some(radius),
                         _ => None,
@@ -27764,6 +27785,51 @@ mod tests {
         assert_eq!(ed.tool, Tool::Select);
         click(&mut ed, &mut d, v(0.02, 0.03));
         assert_eq!(count(&d, EntityKind::Line), 3);
+    }
+
+    /// Live2 hm1228-sk-ofsbez, -ofsarcheld2, -ofsagainst, -ofsellarc: an offset's distance stands in the middle of its gap
+    /// beside the picked curve's middle, whatever is typed, and its line spans the gap.
+    #[test]
+    fn an_offsets_distance_stays_in_the_middle_of_its_gap() {
+        let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+        type Build = fn(&mut Sketch, &dyn Fn(f64, f64) -> DVec2) -> EntityId;
+        type Case = (&'static str, Build, f64, &'static [(&'static str, f64, f64)]);
+        let cases: [Case; 5] = [
+            ("spline", |s, mm| s.add_bspline(&[mm(-89.769, 20.239), mm(-77.928, 56.037), mm(-43.783, 56.037), mm(-31.942, 20.239)], 3).unwrap(), -5e-3, &[("2", -60.856, 46.087)]),
+            (
+                "arc",
+                |s, mm| s.add_arc(mm(-59.7542, 30.1525), mm(-44.8845, 30.1525), mm(-74.6239, 30.1525)),
+                -5e-3,
+                &[("5", -59.754, 47.522), ("-5", -59.754, 42.522), ("-14", -59.754, 38.022)],
+            ),
+            ("circle", |s, mm| s.add_circle(mm(60.0296, 35.1091), 15.1451e-3), -5e-3, &[("5", 42.38, 35.109), ("-5", 47.38, 35.109)]),
+            ("short arc", |s, mm| s.add_arc(mm(-44.8845, 33.387), mm(-44.8845, 18.2393), mm(-29.7394, 33.1091)), -5e-3, &[("3", -33.08, 21.51)]),
+            ("wide arc", |s, mm| s.add_arc(mm(60.0296, 30.1525), mm(50.1165, -8.8095), mm(50.1165, 69.1145)), -5e-3, &[("2", 101.23, 30.15), ("10", 105.23, 30.15)]),
+        ];
+        for (name, build, d0, typed) in cases {
+            // As made, and with the label kept (dragged back to where it was).
+            for kept in [false, true] {
+                let (mut ed, mut d) = editor(Tool::Select);
+                let source = build(&mut d.sketch, &mm);
+                d.sketch.add_constraint(ConstraintKind::Fix { entity: source }).unwrap();
+                let made = d.sketch.offset(&[source], d0).unwrap();
+                let cid = made.constraints_added.iter().copied().find(|c| matches!(d.sketch.constraint(*c).unwrap().kind, ConstraintKind::Distance { .. })).unwrap();
+                let at = |ed: &SketchEditor, d: &SketchData| ed.label_pos(d, cid, &d.sketch.constraint(cid).unwrap().kind).unwrap();
+                if kept {
+                    let l = at(&ed, &d);
+                    d.dimension_labels.insert(cid.0, l.to_array());
+                }
+                for &(text, x, y) in typed {
+                    ed.apply_dimension(&mut d, cid, text, &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+                    let l = at(&ed, &d);
+                    // (Read off live's screen: 0.27 mm a pixel.)
+                    assert!(l.distance(mm(x, y)) < 2e-4, "{name}, {text} typed, kept {kept}: {l:?}, not {x} {y}");
+                    let line = ed.dimension_graphics(&d, &UnitPrefs::default()).into_iter().find(|g| g.constraint == cid).and_then(|g| g.line).unwrap();
+                    let gap = text.parse::<f64>().unwrap().abs() * 1e-3;
+                    assert!((line.len - gap).abs() < 1e-5 && (line.t - gap / 2.0).abs() < 1e-5, "{name}, {text} typed: its line {line:?}");
+                }
+            }
+        }
     }
 
     /// Live2 ev1214-sketch-offset-circle-pointer-inside/-outside: a click in space places a circle's offset as previewed,
