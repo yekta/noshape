@@ -1,0 +1,7365 @@
+{
+ "scenario": "hm1230-drw-rowsecdet2--t2",
+ "recorded": "2026-12-30T10:20:01.617Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "2d82f62eb8e210606b80fe2a",
+  "workspace": "b50caed6fbf1cb52b3a6df76",
+  "element": "f9f829ae8bccd236c0459503",
+  "start": "cfg6-drawing",
+  "startElement": "e88d32979fb120d9f710afa2",
+  "runner": "live2 cfg6st2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": {
+   "tab": "start three cfg Copy 1 Drawing 1",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 255439,
+   "tdown": 255440,
+   "state": null,
+   "quick": true,
+   "t": 255468,
+   "te": 255468
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 255468,
+   "state": null,
+   "quick": true,
+   "t": 256682,
+   "te": 256682
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "before"
+   },
+   "ok": true,
+   "ti": 256682,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-before.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 275675,
+   "te": 275675
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Section view"
+    }
+   },
+   "ok": true,
+   "ti": 275676,
+   "tmove": 275873,
+   "moves": 2,
+   "mt": [
+    275873,
+    275902,
+    275930,
+    275943,
+    275964,
+    275977,
+    275999,
+    276028,
+    276042,
+    276061,
+    276078,
+    276093,
+    276109,
+    276129,
+    276149,
+    276161,
+    276182,
+    276193,
+    276212,
+    276231,
+    276244,
+    276260,
+    276277,
+    276300,
+    276325,
+    276344,
+    276358,
+    276375,
+    276393,
+    276414,
+    276426,
+    276442,
+    276459,
+    276479,
+    276495,
+    276508,
+    276525,
+    276551,
+    276575,
+    276597,
+    276608,
+    276627,
+    276643,
+    276663,
+    276677,
+    276695,
+    276712,
+    276947,
+    276959,
+    276984,
+    277187,
+    277354,
+    277599,
+    277631,
+    277933,
+    278204,
+    278233,
+    278289,
+    278569,
+    278836,
+    278863,
+    278883,
+    278897,
+    279060,
+    279082,
+    279276,
+    279494,
+    279512,
+    279527,
+    279547,
+    279811,
+    279834,
+    280103
+   ],
+   "tdown": 280102,
+   "at": [
+    283,
+    59
+   ],
+   "atExact": [
+    283,
+    59
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Section view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 299510,
+   "te": 299511,
+   "shot": "hm1230-drw-rowsecdet2--t2-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 300022,
+   "state": null,
+   "quick": true,
+   "t": 303028,
+   "te": 303028
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "section-dialog"
+   },
+   "ok": true,
+   "ti": 303028,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-section-dialog.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Section view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 322286,
+   "te": 322286
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Horizontal"
+    }
+   },
+   "ok": true,
+   "ti": 322286,
+   "tmove": 322509,
+   "moves": 2,
+   "mt": [
+    322509,
+    322529,
+    322551,
+    322563,
+    322575,
+    322916,
+    323183,
+    323210,
+    323269,
+    323290,
+    323308,
+    323330,
+    323354,
+    323707
+   ],
+   "tdown": 323707,
+   "at": [
+    391,
+    118
+   ],
+   "atExact": [
+    391,
+    118
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Section view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 343734,
+   "te": 343734,
+   "shot": "hm1230-drw-rowsecdet2--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 344264,
+   "state": null,
+   "quick": true,
+   "t": 344871,
+   "te": 344871
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "hover",
+    "on": {
+     "view_edge": {
+      "view": "Top",
+      "at": [
+       0,
+       15,
+       10
+      ]
+     }
+    },
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 344871,
+   "tmove": 346456,
+   "moves": 1,
+   "mt": [
+    346456,
+    346472,
+    346490,
+    346507,
+    346542,
+    346693,
+    346801,
+    346896,
+    346995,
+    347066,
+    347149,
+    347454,
+    347529,
+    347653,
+    347859,
+    347885,
+    347945,
+    348339,
+    348479,
+    348654,
+    348962,
+    349310,
+    349718,
+    350353,
+    350532,
+    350940,
+    351313,
+    351580,
+    352222,
+    352456,
+    352736,
+    353067,
+    353636,
+    354018,
+    354370
+   ],
+   "at": [
+    670,
+    325
+   ],
+   "atExact": [
+    670,
+    325
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Section view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 373760,
+   "te": 373760,
+   "shot": "hm1230-drw-rowsecdet2--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_edge": {
+      "view": "Top",
+      "at": [
+       0,
+       15,
+       10
+      ]
+     }
+    }
+   },
+   "ok": true,
+   "ti": 374286,
+   "tmove": 375591,
+   "moves": 2,
+   "mt": [
+    375591,
+    375606,
+    375626,
+    375895
+   ],
+   "tdown": 375895,
+   "at": [
+    670,
+    325
+   ],
+   "atExact": [
+    670,
+    325
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Section view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Top"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 393149,
+   "te": 393149,
+   "shot": "hm1230-drw-rowsecdet2--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 393401,
+   "state": null,
+   "quick": true,
+   "t": 394307,
+   "te": 394307
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sheet_point": [
+      81,
+      122
+     ]
+    },
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 394308,
+   "tmove": 395365,
+   "moves": 1,
+   "mt": [
+    395365,
+    395390,
+    395411,
+    395433,
+    395522,
+    395579,
+    395674,
+    395781,
+    395822,
+    395976,
+    396101,
+    396330,
+    396441,
+    396535,
+    396690,
+    396853,
+    396983,
+    397431
+   ],
+   "at": [
+    749,
+    477
+   ],
+   "atExact": [
+    749,
+    477
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Section view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Top"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 416316,
+   "te": 416316,
+   "shot": "hm1230-drw-rowsecdet2--t2-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      81,
+      122
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 416817,
+   "tmove": 418203,
+   "moves": 2,
+   "mt": [
+    418203,
+    418222,
+    418236,
+    418504
+   ],
+   "tdown": 418504,
+   "at": [
+    749,
+    477
+   ],
+   "atExact": [
+    749,
+    477
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 435578,
+   "te": 435578,
+   "shot": "hm1230-drw-rowsecdet2--t2-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 435916,
+   "state": null,
+   "quick": true,
+   "t": 438429,
+   "te": 438429
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 438429,
+   "tdown": 438430,
+   "state": null,
+   "quick": true,
+   "t": 439966,
+   "te": 439966
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 439967,
+   "state": null,
+   "quick": true,
+   "t": 440746,
+   "te": 440746
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 440746,
+   "tdown": 440747,
+   "state": null,
+   "quick": true,
+   "t": 442269,
+   "te": 442269
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 442269,
+   "state": null,
+   "quick": true,
+   "t": 442974,
+   "te": 442974
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "section-placed"
+   },
+   "ok": true,
+   "ti": 442974,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-section-placed.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 459147,
+   "te": 459147
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Detail view"
+    }
+   },
+   "ok": true,
+   "ti": 459147,
+   "tmove": 459284,
+   "moves": 2,
+   "mt": [
+    459284,
+    459307,
+    459322,
+    459337,
+    459470,
+    459553,
+    459810,
+    459899,
+    459955,
+    460002,
+    460085,
+    460129,
+    460161,
+    460194,
+    460303,
+    460337,
+    460379,
+    460446,
+    460476,
+    460514,
+    460548,
+    460579,
+    460631,
+    460687,
+    460744,
+    460789,
+    460860,
+    460898,
+    460948,
+    461169,
+    461186,
+    461306,
+    461426,
+    461474,
+    461534,
+    461591,
+    461628,
+    461658,
+    461726,
+    461771,
+    461814,
+    461851,
+    461895,
+    461934,
+    462128,
+    462151,
+    462192,
+    462230,
+    462259,
+    462302,
+    462345,
+    462377,
+    462413,
+    462452,
+    462493,
+    462525,
+    463024
+   ],
+   "tdown": 463024,
+   "at": [
+    379,
+    59
+   ],
+   "atExact": [
+    379,
+    59
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Detail view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 479502,
+   "te": 479502,
+   "shot": "hm1230-drw-rowsecdet2--t2-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 479764,
+   "state": null,
+   "quick": true,
+   "t": 480668,
+   "te": 480668
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "hover",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       30,
+       0,
+       5
+      ]
+     }
+    },
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 480668,
+   "tmove": 481741,
+   "moves": 1,
+   "mt": [
+    481741,
+    481750,
+    481767,
+    481783,
+    481799,
+    481816,
+    481835,
+    481849,
+    481867,
+    481884,
+    481900,
+    481917,
+    481937,
+    481951,
+    481967,
+    481984,
+    482001,
+    482018,
+    482036,
+    482058,
+    482076,
+    482096,
+    482150,
+    482178,
+    482283,
+    482321,
+    482424,
+    482534,
+    482593,
+    482645,
+    482725,
+    482807,
+    482862,
+    482953,
+    483007,
+    483075,
+    483123,
+    483208,
+    483285,
+    483360,
+    483518,
+    483544,
+    483569,
+    483596,
+    483639,
+    483687,
+    483721,
+    483760,
+    483793,
+    483821,
+    483864,
+    483901,
+    483966,
+    484001,
+    484027,
+    484260,
+    484313,
+    484337,
+    484412,
+    484491,
+    484565,
+    484977,
+    485014,
+    485115,
+    485207,
+    485640,
+    485682,
+    485778,
+    485887,
+    486003,
+    486128
+   ],
+   "at": [
+    788,
+    638
+   ],
+   "atExact": [
+    788,
+    638
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Detail view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 502902,
+   "te": 502902,
+   "shot": "hm1230-drw-rowsecdet2--t2-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       30,
+       0,
+       5
+      ]
+     }
+    }
+   },
+   "ok": true,
+   "ti": 503367,
+   "tmove": 504618,
+   "moves": 2,
+   "mt": [
+    504618,
+    504638,
+    504649,
+    504918
+   ],
+   "tdown": 504918,
+   "at": [
+    788,
+    638
+   ],
+   "atExact": [
+    788,
+    638
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Detail view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 520946,
+   "te": 520946,
+   "shot": "hm1230-drw-rowsecdet2--t2-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 521393,
+   "state": null,
+   "quick": true,
+   "t": 522214,
+   "te": 522214
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "hover",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       33,
+       0,
+       8
+      ]
+     }
+    },
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 522214,
+   "tmove": 523509,
+   "moves": 1,
+   "mt": [
+    523509,
+    523534,
+    523579
+   ],
+   "at": [
+    800,
+    626
+   ],
+   "atExact": [
+    800,
+    626
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Detail view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 540939,
+   "te": 540939,
+   "shot": "hm1230-drw-rowsecdet2--t2-s25.png"
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       33,
+       0,
+       8
+      ]
+     }
+    }
+   },
+   "ok": true,
+   "ti": 541238,
+   "tmove": 542454,
+   "moves": 2,
+   "mt": [
+    542454,
+    542505,
+    542517,
+    542798
+   ],
+   "tdown": 542797,
+   "at": [
+    800,
+    626
+   ],
+   "atExact": [
+    800,
+    626
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Detail view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 559730,
+   "te": 559730,
+   "shot": "hm1230-drw-rowsecdet2--t2-s26.png"
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 560207,
+   "state": null,
+   "quick": true,
+   "t": 561112,
+   "te": 561112
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sheet_point": [
+      240,
+      150
+     ]
+    },
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 561112,
+   "tmove": 562398,
+   "moves": 1,
+   "mt": [
+    562398,
+    562417,
+    562437,
+    562458,
+    562942,
+    563303,
+    563514,
+    564021,
+    564331,
+    564814,
+    565180,
+    565668,
+    565828,
+    566067,
+    566330,
+    566830,
+    567119,
+    567542,
+    567822,
+    568051,
+    568458,
+    568826,
+    569309,
+    569716,
+    570105,
+    570479,
+    570859,
+    571198,
+    571406,
+    571674,
+    571935,
+    572174,
+    572403,
+    572649,
+    572855,
+    572979,
+    573232,
+    573564,
+    573955,
+    574319,
+    574537,
+    574829,
+    575144,
+    575425,
+    575774,
+    576042,
+    576424,
+    576656,
+    576922,
+    577205,
+    577357,
+    577493,
+    577607,
+    577799,
+    578090,
+    578387,
+    578585,
+    578742,
+    578999,
+    579340,
+    579704,
+    580063,
+    580490
+   ],
+   "at": [
+    1371,
+    368
+   ],
+   "atExact": [
+    1371,
+    368
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Detail view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 598589,
+   "te": 598589,
+   "shot": "hm1230-drw-rowsecdet2--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      240,
+      150
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 599113,
+   "tmove": 600478,
+   "moves": 2,
+   "mt": [
+    600478,
+    600497,
+    600512,
+    600780
+   ],
+   "tdown": 600780,
+   "at": [
+    1371,
+    368
+   ],
+   "atExact": [
+    1371,
+    368
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 618177,
+   "te": 618177,
+   "shot": "hm1230-drw-rowsecdet2--t2-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 618492,
+   "state": null,
+   "quick": true,
+   "t": 621008,
+   "te": 621008
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 621008,
+   "tdown": 621008,
+   "state": null,
+   "quick": true,
+   "t": 622551,
+   "te": 622551
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 622551,
+   "state": null,
+   "quick": true,
+   "t": 623257,
+   "te": 623257
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 623257,
+   "tdown": 623257,
+   "state": null,
+   "quick": true,
+   "t": 624773,
+   "te": 624773
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 624773,
+   "state": null,
+   "quick": true,
+   "t": 625491,
+   "te": 625491
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "shot",
+    "name": "detail-placed"
+   },
+   "ok": true,
+   "ti": 625491,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-detail-placed.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 642250,
+   "te": 642250
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/viewrow-Section.js",
+    "label": "viewrow-Section",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 642250,
+   "tmove": 642309,
+   "moves": 2,
+   "mt": [
+    642309,
+    642337,
+    642372,
+    642496,
+    642535,
+    642674,
+    642826,
+    642998,
+    643223,
+    643427,
+    643636,
+    643729,
+    643933,
+    644129,
+    644310,
+    644660,
+    644850,
+    645057,
+    645294,
+    645450,
+    645594,
+    645776,
+    645873,
+    646062,
+    646168,
+    646401,
+    646556,
+    646745,
+    646886,
+    647101,
+    647410,
+    647622,
+    647773,
+    647933,
+    648091,
+    648293,
+    648519,
+    648694,
+    648861,
+    649030,
+    649166,
+    649366,
+    649501,
+    649685,
+    649872,
+    650121,
+    650330,
+    650536,
+    650769,
+    650963,
+    651172,
+    651370,
+    651466,
+    652004,
+    652062,
+    652242,
+    652346,
+    652568,
+    652946,
+    653110,
+    653408,
+    653699,
+    654004,
+    654266,
+    654482,
+    654736,
+    654991,
+    655201,
+    655403,
+    655805,
+    655987,
+    656267,
+    656594,
+    656889,
+    657367,
+    657846,
+    658236,
+    659011,
+    659289,
+    659718,
+    659988,
+    660287,
+    660396,
+    660610,
+    660809,
+    661132,
+    661509,
+    661662,
+    661817,
+    661990,
+    662174,
+    662402,
+    662625,
+    662763,
+    662974,
+    663245,
+    663464,
+    663650,
+    663956,
+    664228,
+    664349,
+    664530,
+    664764,
+    664914,
+    665052,
+    665189,
+    665347,
+    665549,
+    665701,
+    665897,
+    666065,
+    666269,
+    666441,
+    666462,
+    666477,
+    666497,
+    666515,
+    666527,
+    666847
+   ],
+   "tdown": 666847,
+   "js": {
+    "rows": [
+     [
+      "Sheets (1)",
+      95,
+      55
+     ],
+     [
+      "Sort by sheet",
+      49,
+      89
+     ],
+     [
+      "Sort by reference",
+      168,
+      89
+     ],
+     [
+      "Sheet1 (1)",
+      79,
+      118
+     ],
+     [
+      "In progress",
+      214,
+      143
+     ],
+     [
+      "start three cfg Copy 1",
+      98,
+      143
+     ],
+     [
+      "Front",
+      113,
+      169
+     ],
+     [
+      "Right",
+      133,
+      195
+     ],
+     [
+      "Top",
+      129,
+      221
+     ],
+     [
+      "Section  A - A",
+      158,
+      247
+     ],
+     [
+      "Isometric",
+      138,
+      273
+     ],
+     [
+      "Detail  B",
+      138,
+      299
+     ]
+    ],
+    "at": [
+     198,
+     287
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 667817,
+   "te": 667817
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 667817,
+   "state": null,
+   "quick": true,
+   "t": 668722,
+   "te": 668722
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "shot",
+    "name": "menu-Section-row"
+   },
+   "ok": true,
+   "ti": 668722,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-menu-Section-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "name": null,
+     "rows": [
+      "Properties...",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false
+     ],
+     "highlighted": -1
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Section"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 685292,
+   "te": 685292
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/rowsel.js",
+    "label": "sel-menu-Section-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 685293,
+   "js": {
+    "sel": [
+     [
+      "Front",
+      160,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Right",
+      186,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Top",
+      212,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Section  A - A",
+      238,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end active <  < ",
+      "rgba(0, 0, 0, 0) rgba(144, 206, 241, 0.3) rgba(144, 206, 241, 0.7) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Isometric",
+      264,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Detail  B",
+      290,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 685309,
+   "te": 685309
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 685310,
+   "tdown": 685310,
+   "state": null,
+   "quick": true,
+   "t": 686856,
+   "te": 686856
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 686856,
+   "state": null,
+   "quick": true,
+   "t": 687570,
+   "te": 687570
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 687571,
+   "tdown": 687571,
+   "state": null,
+   "quick": true,
+   "t": 689125,
+   "te": 689126
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 689126,
+   "state": null,
+   "quick": true,
+   "t": 689838,
+   "te": 689838
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/viewrow-Detail.js",
+    "label": "viewrow-Detail",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 689838,
+   "tmove": 689872,
+   "moves": 2,
+   "mt": [
+    689872,
+    689893,
+    689911,
+    689926,
+    689988,
+    690017,
+    690337
+   ],
+   "tdown": 690337,
+   "js": {
+    "rows": [
+     [
+      "Sheets (1)",
+      95,
+      55
+     ],
+     [
+      "Sort by sheet",
+      49,
+      89
+     ],
+     [
+      "Sort by reference",
+      168,
+      89
+     ],
+     [
+      "Sheet1 (1)",
+      79,
+      118
+     ],
+     [
+      "In progress",
+      214,
+      143
+     ],
+     [
+      "start three cfg Copy 1",
+      98,
+      143
+     ],
+     [
+      "Front",
+      113,
+      169
+     ],
+     [
+      "Right",
+      133,
+      195
+     ],
+     [
+      "Top",
+      129,
+      221
+     ],
+     [
+      "Section  A - A",
+      158,
+      247
+     ],
+     [
+      "Isometric",
+      138,
+      273
+     ],
+     [
+      "Detail  B",
+      138,
+      299
+     ]
+    ],
+    "at": [
+     178,
+     339
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 691285,
+   "te": 691285
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 691286,
+   "state": null,
+   "quick": true,
+   "t": 692192,
+   "te": 692192
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "shot",
+    "name": "menu-Detail-row"
+   },
+   "ok": true,
+   "ti": 692192,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-menu-Detail-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "name": null,
+     "rows": [
+      "Properties...",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false
+     ],
+     "highlighted": -1
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Detail"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 708073,
+   "te": 708073
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/rowsel.js",
+    "label": "sel-menu-Detail-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 708074,
+   "js": {
+    "sel": [
+     [
+      "Front",
+      160,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Right",
+      186,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Top",
+      212,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Section  A - A",
+      238,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Isometric",
+      264,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Detail  B",
+      290,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end active <  < ",
+      "rgba(0, 0, 0, 0) rgba(144, 206, 241, 0.3) rgba(144, 206, 241, 0.7) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 708091,
+   "te": 708091
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 708091,
+   "tdown": 708091,
+   "state": null,
+   "quick": true,
+   "t": 709640,
+   "te": 709640
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 709641,
+   "state": null,
+   "quick": true,
+   "t": 710346,
+   "te": 710346
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 710346,
+   "tdown": 710346,
+   "state": null,
+   "quick": true,
+   "t": 711863,
+   "te": 711863
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 711864,
+   "state": null,
+   "quick": true,
+   "t": 712570,
+   "te": 712570
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/viewrow-Right.js",
+    "label": "viewrow-Right",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 712571,
+   "tmove": 712650,
+   "moves": 2,
+   "mt": [
+    712650,
+    712675,
+    712700,
+    712726,
+    712780,
+    712798,
+    712809,
+    712844,
+    712864,
+    712888,
+    712937,
+    713262
+   ],
+   "tdown": 713262,
+   "js": {
+    "rows": [
+     [
+      "Sheets (1)",
+      95,
+      55
+     ],
+     [
+      "Sort by sheet",
+      49,
+      89
+     ],
+     [
+      "Sort by reference",
+      168,
+      89
+     ],
+     [
+      "Sheet1 (1)",
+      79,
+      118
+     ],
+     [
+      "In progress",
+      214,
+      143
+     ],
+     [
+      "start three cfg Copy 1",
+      98,
+      143
+     ],
+     [
+      "Front",
+      113,
+      169
+     ],
+     [
+      "Right",
+      133,
+      195
+     ],
+     [
+      "Top",
+      129,
+      221
+     ],
+     [
+      "Section  A - A",
+      158,
+      247
+     ],
+     [
+      "Isometric",
+      138,
+      273
+     ],
+     [
+      "Detail  B",
+      138,
+      299
+     ]
+    ],
+    "at": [
+     173,
+     235
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 714209,
+   "te": 714209
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 714209,
+   "state": null,
+   "quick": true,
+   "t": 715114,
+   "te": 715114
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "shot",
+    "name": "menu-Right-row"
+   },
+   "ok": true,
+   "ti": 715115,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-menu-Right-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "name": null,
+     "rows": [
+      "Properties...",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false
+     ],
+     "highlighted": -1
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Right"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 731295,
+   "te": 731295
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/rowsel.js",
+    "label": "sel-menu-Right-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 731295,
+   "js": {
+    "sel": [
+     [
+      "Front",
+      160,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Right",
+      186,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk active < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(144, 206, 241, 0.3) rgba(144, 206, 241, 0.7) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Top",
+      212,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Section  A - A",
+      238,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Isometric",
+      264,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Detail  B",
+      290,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 731311,
+   "te": 731311
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 731311,
+   "tdown": 731311,
+   "state": null,
+   "quick": true,
+   "t": 732826,
+   "te": 732826
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 732826,
+   "state": null,
+   "quick": true,
+   "t": 733531,
+   "te": 733531
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 733532,
+   "tdown": 733532,
+   "state": null,
+   "quick": true,
+   "t": 735054,
+   "te": 735054
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 735054,
+   "state": null,
+   "quick": true,
+   "t": 735757,
+   "te": 735757
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/viewrow-Isometric.js",
+    "label": "viewrow-Isometric",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 735758,
+   "tmove": 735785,
+   "moves": 2,
+   "mt": [
+    735785,
+    735815,
+    735830,
+    735839,
+    735865,
+    735934,
+    735975,
+    736014,
+    736325
+   ],
+   "tdown": 736325,
+   "js": {
+    "rows": [
+     [
+      "Sheets (1)",
+      95,
+      55
+     ],
+     [
+      "Sort by sheet",
+      49,
+      89
+     ],
+     [
+      "Sort by reference",
+      168,
+      89
+     ],
+     [
+      "Sheet1 (1)",
+      79,
+      118
+     ],
+     [
+      "In progress",
+      214,
+      143
+     ],
+     [
+      "start three cfg Copy 1",
+      98,
+      143
+     ],
+     [
+      "Front",
+      113,
+      169
+     ],
+     [
+      "Right",
+      133,
+      195
+     ],
+     [
+      "Top",
+      129,
+      221
+     ],
+     [
+      "Section  A - A",
+      158,
+      247
+     ],
+     [
+      "Isometric",
+      138,
+      273
+     ],
+     [
+      "Detail  B",
+      138,
+      299
+     ]
+    ],
+    "at": [
+     178,
+     313
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 737259,
+   "te": 737259
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 737260,
+   "state": null,
+   "quick": true,
+   "t": 738170,
+   "te": 738170
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "shot",
+    "name": "menu-Isometric-row"
+   },
+   "ok": true,
+   "ti": 738170,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-menu-Isometric-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "name": null,
+     "rows": [
+      "Properties...",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false
+     ],
+     "highlighted": -1
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Isometric"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 754904,
+   "te": 754904
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/rowsel.js",
+    "label": "sel-menu-Isometric-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 754904,
+   "js": {
+    "sel": [
+     [
+      "Front",
+      160,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Right",
+      186,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Top",
+      212,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Section  A - A",
+      238,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Isometric",
+      264,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk active < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(144, 206, 241, 0.3) rgba(144, 206, 241, 0.7) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Detail  B",
+      290,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 754916,
+   "te": 754916
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 754917,
+   "tdown": 754917,
+   "state": null,
+   "quick": true,
+   "t": 756441,
+   "te": 756441
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 756441,
+   "state": null,
+   "quick": true,
+   "t": 757146,
+   "te": 757146
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 757146,
+   "tdown": 757148,
+   "state": null,
+   "quick": true,
+   "t": 758675,
+   "te": 758675
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 758675,
+   "state": null,
+   "quick": true,
+   "t": 759380,
+   "te": 759380
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/viewrow-Front.js",
+    "label": "viewrow-Front",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 759380,
+   "tmove": 759405,
+   "moves": 2,
+   "mt": [
+    759405,
+    759423,
+    759441,
+    759455,
+    759482,
+    759511,
+    759528,
+    759548,
+    759557,
+    759600,
+    759631,
+    759965
+   ],
+   "tdown": 759965,
+   "js": {
+    "rows": [
+     [
+      "Sheets (1)",
+      95,
+      55
+     ],
+     [
+      "Sort by sheet",
+      49,
+      89
+     ],
+     [
+      "Sort by reference",
+      168,
+      89
+     ],
+     [
+      "Sheet1 (1)",
+      79,
+      118
+     ],
+     [
+      "In progress",
+      214,
+      143
+     ],
+     [
+      "start three cfg Copy 1",
+      98,
+      143
+     ],
+     [
+      "Front",
+      113,
+      169
+     ],
+     [
+      "Right",
+      133,
+      195
+     ],
+     [
+      "Top",
+      129,
+      221
+     ],
+     [
+      "Section  A - A",
+      158,
+      247
+     ],
+     [
+      "Isometric",
+      138,
+      273
+     ],
+     [
+      "Detail  B",
+      138,
+      299
+     ]
+    ],
+    "at": [
+     153,
+     209
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 760929,
+   "te": 760929
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 760929,
+   "state": null,
+   "quick": true,
+   "t": 761837,
+   "te": 761837
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "shot",
+    "name": "menu-Front-row"
+   },
+   "ok": true,
+   "ti": 761837,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-menu-Front-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "name": null,
+     "rows": [
+      "Properties...",
+      "Replace...",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false
+     ],
+     "highlighted": -1
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 779435,
+   "te": 779435
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/rowsel.js",
+    "label": "sel-menu-Front-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 779435,
+   "js": {
+    "sel": [
+     [
+      "Front",
+      160,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end active <  < ",
+      "rgba(0, 0, 0, 0) rgba(144, 206, 241, 0.3) rgba(144, 206, 241, 0.7) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Right",
+      186,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Top",
+      212,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Section  A - A",
+      238,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Isometric",
+      264,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Detail  B",
+      290,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 779454,
+   "te": 779454
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 779454,
+   "tdown": 779454,
+   "state": null,
+   "quick": true,
+   "t": 780985,
+   "te": 780985
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 780985,
+   "state": null,
+   "quick": true,
+   "t": 781709,
+   "te": 781709
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 781709,
+   "tdown": 781709,
+   "state": null,
+   "quick": true,
+   "t": 783247,
+   "te": 783247
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 783247,
+   "state": null,
+   "quick": true,
+   "t": 783952,
+   "te": 783952
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/viewrow-Front.js",
+    "label": "viewrow-Front",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 783952,
+   "tmove": 783988,
+   "moves": 2,
+   "mt": [
+    783988,
+    784301
+   ],
+   "tdown": 784301,
+   "js": {
+    "rows": [
+     [
+      "Sheets (1)",
+      95,
+      55
+     ],
+     [
+      "Sort by sheet",
+      49,
+      89
+     ],
+     [
+      "Sort by reference",
+      168,
+      89
+     ],
+     [
+      "Sheet1 (1)",
+      79,
+      118
+     ],
+     [
+      "In progress",
+      214,
+      143
+     ],
+     [
+      "start three cfg Copy 1",
+      98,
+      143
+     ],
+     [
+      "Front",
+      113,
+      169
+     ],
+     [
+      "Right",
+      133,
+      195
+     ],
+     [
+      "Top",
+      129,
+      221
+     ],
+     [
+      "Section  A - A",
+      158,
+      247
+     ],
+     [
+      "Isometric",
+      138,
+      273
+     ],
+     [
+      "Detail  B",
+      138,
+      299
+     ]
+    ],
+    "at": [
+     153,
+     209
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 785250,
+   "te": 785250
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 785250,
+   "state": null,
+   "quick": true,
+   "t": 786162,
+   "te": 786162
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "shot",
+    "name": "menu-Front-row"
+   },
+   "ok": true,
+   "ti": 786162,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-menu-Front-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "name": null,
+     "rows": [
+      "Properties...",
+      "Replace...",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false
+     ],
+     "highlighted": -1
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 802237,
+   "te": 802237
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/rowsel.js",
+    "label": "sel-menu-Front-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 802237,
+   "js": {
+    "sel": [
+     [
+      "Front",
+      160,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end active <  < ",
+      "rgba(0, 0, 0, 0) rgba(144, 206, 241, 0.3) rgba(144, 206, 241, 0.7) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Right",
+      186,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Top",
+      212,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Section  A - A",
+      238,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Isometric",
+      264,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-trunk < Wt-trunk < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ],
+     [
+      "Detail  B",
+      290,
+      " < Wt-tv-c1 Wt-tv-c rh xenon-sheet-nondangling-item < Wt-item Wt-end <  < ",
+      "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 802248,
+   "te": 802248
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Replace..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 802249,
+   "tmove": 802429,
+   "moves": 3,
+   "mt": [
+    802429,
+    802444,
+    802457,
+    802477,
+    802758,
+    802775,
+    802790,
+    803121,
+    803141,
+    803153,
+    803173,
+    803889
+   ],
+   "tdown": 803889,
+   "at": [
+    201,
+    247
+   ],
+   "atExact": [
+    201,
+    247
+   ],
+   "state": null,
+   "quick": true,
+   "t": 803938,
+   "te": 803938
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 803938,
+   "state": null,
+   "quick": true,
+   "t": 806444,
+   "te": 806444
+  },
+  {
+   "step": 82,
+   "do": {
+    "do": "shot",
+    "name": "chooser-Front-row"
+   },
+   "ok": true,
+   "ti": 806444,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-chooser-Front-row.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": true
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Part Studios",
+       "selected": true
+      },
+      {
+       "label": "Assemblies",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search parts or sketches",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "Part Studio 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": true
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "_OSREPLACEREFERENCE",
+      "title": "Select a part or assembly",
+      "text": "Select a part or assembly / Current document / Other documents / live2 cfg6 doc2 / Main / Part Studios / Assemblies / Part Studio 1 / Part 1 / Import\u2026",
+      "inputs": [
+       {
+        "placeholder": "Search parts or sketches",
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 823081,
+   "te": 823081
+  },
+  {
+   "step": 83,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "chooser-Front-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 823081,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 823096,
+   "te": 823096
+  },
+  {
+   "step": 84,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/reppart1.js",
+    "label": "pick-Front-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 823097,
+   "tmove": 823102,
+   "moves": 2,
+   "mt": [
+    823102,
+    823120,
+    823136,
+    823155,
+    823169,
+    823186,
+    823213,
+    823235,
+    823259,
+    823270,
+    823295,
+    823315,
+    823352,
+    823372,
+    823391,
+    823405,
+    823452,
+    823463,
+    823490,
+    823503,
+    823547,
+    823582,
+    823666,
+    823706,
+    823755,
+    823795,
+    823860,
+    823904,
+    824028,
+    824080,
+    824112,
+    824596
+   ],
+   "tdown": 824595,
+   "js": {
+    "before": [
+     [
+      "Select a part or assembly",
+      426,
+      93
+     ],
+     [
+      "Current document",
+      365,
+      124
+     ],
+     [
+      "Other documents",
+      515,
+      124
+     ],
+     [
+      "live2 cfg6 doc2",
+      404,
+      149
+     ],
+     [
+      "Main",
+      404,
+      167
+     ],
+     [
+      "Part Studios",
+      365,
+      192
+     ],
+     [
+      "Assemblies",
+      515,
+      192
+     ],
+     [
+      "Part Studio 1",
+      353,
+      301
+     ],
+     [
+      "Part 1",
+      495,
+      333
+     ],
+     [
+      "Import\u2026",
+      330,
+      652
+     ]
+    ],
+    "row": [
+     "Part 1",
+     495,
+     333
+    ],
+    "after": null
+   },
+   "state": null,
+   "quick": true,
+   "t": 827667,
+   "te": 827667
+  },
+  {
+   "step": 85,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 5500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 827667,
+   "state": null,
+   "quick": true,
+   "t": 833177,
+   "te": 833177
+  },
+  {
+   "step": 86,
+   "do": {
+    "do": "shot",
+    "name": "replaced-Front-row"
+   },
+   "ok": true,
+   "ti": 833177,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-replaced-Front-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 850025,
+   "te": 850025
+  },
+  {
+   "step": 87,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "replaced-Front-row",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 850025,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 850055,
+   "te": 850055
+  },
+  {
+   "step": 88,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 850055,
+   "tdown": 850055,
+   "state": null,
+   "quick": true,
+   "t": 851606,
+   "te": 851606
+  },
+  {
+   "step": 89,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 851606,
+   "state": null,
+   "quick": true,
+   "t": 852316,
+   "te": 852316
+  },
+  {
+   "step": 90,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 852316,
+   "tdown": 852316,
+   "state": null,
+   "quick": true,
+   "t": 853850,
+   "te": 853850
+  },
+  {
+   "step": 91,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 853850,
+   "state": null,
+   "quick": true,
+   "t": 854561,
+   "te": 854561
+  },
+  {
+   "step": 92,
+   "do": {
+    "do": "key",
+    "key": "mod+z",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 854561,
+   "tdown": 854561,
+   "state": null,
+   "quick": true,
+   "t": 854593,
+   "te": 854593
+  },
+  {
+   "step": 93,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 5000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 854593,
+   "state": null,
+   "quick": true,
+   "t": 859603,
+   "te": 859603
+  },
+  {
+   "step": 94,
+   "do": {
+    "do": "shot",
+    "name": "undone-Front-row"
+   },
+   "ok": true,
+   "ti": 859603,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-drw-rowsecdet2--t2-undone-Front-row.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "start three cfg Copy 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric",
+      "Detail B"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": {
+     "tab": "start three cfg Copy 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Detail",
+       "kind": "detail",
+       "position": [
+        239.8,
+        150.1
+       ],
+       "parent": "Front",
+       "scale": "2:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        122.2
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "DETAIL B SCALE 2:1",
+       "position": [
+        239.8,
+        134.9
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        110.5
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 876335,
+   "te": 876335
+  }
+ ],
+ "t0_epoch_ms": 1798625763740,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

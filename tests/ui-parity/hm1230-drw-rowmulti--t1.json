@@ -1,0 +1,421 @@
+{
+ "name": "hm1230-drw-rowmulti--t1",
+ "about": "Sheets panel: Front's row clicked, Right's row Ctrl+clicked, the row menu on Front, then Delete: do both views go? Also the menu on Front while only Right is selected, and on Top while Front and Right are (psui 12-30)",
+ "area": "drawing",
+ "source": "live2: psui's request",
+ "start": "cfg6-drawing",
+ "steps": [
+  {
+   "do": "key",
+   "key": "ctrl+s",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowclk-Front.js",
+   "label": "click-Front",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clicked-Front"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-clicked-Front",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowctl-Right.js",
+   "label": "ctrl-Right",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "both"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "panel-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/viewrow-Front.js",
+   "label": "viewrow-Front",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-Front-both"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-menu-Front-both",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "after-two-escapes"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-after-two-escapes",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowclk-Right.js",
+   "label": "click-Right",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clicked-Right"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-clicked-Right",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/viewrow-Front.js",
+   "label": "viewrow-Front",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-Front-while-Right"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-menu-Front-while-Right",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "panel-Front-while-Right",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowclk-Front.js",
+   "label": "click-Front",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clicked-Front"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-clicked-Front",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowctl-Right.js",
+   "label": "ctrl-Right",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "both"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "panel-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/viewrow-Top.js",
+   "label": "viewrow-Top",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-Top-while-both"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-menu-Top-while-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "panel-Top-while-both",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowclk-Front.js",
+   "label": "click-Front",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clicked-Front"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-clicked-Front",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowctl-Right.js",
+   "label": "ctrl-Right",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "both"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "panel-both",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/viewrow-Front.js",
+   "label": "viewrow-Front",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-Front-both-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-menu-Front-both-again",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-deleted",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+   "label": "dialog-after-delete",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undone-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-undone-1",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undone-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/rowsel.js",
+   "label": "sel-undone-2",
+   "quick": true
+  }
+ ]
+}
