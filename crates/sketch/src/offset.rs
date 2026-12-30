@@ -2,7 +2,7 @@
 //! than the distance left out (past a bend tighter than it, at an inner corner, a side too short to keep).
 
 use crate::constraints::ConstraintKind;
-use crate::entities::Geometry;
+use crate::entities::{EntityKind, Geometry};
 use crate::geom::{ccw_sweep, Curve2};
 use crate::ids::{ConstraintId, EntityId};
 use crate::intersect::{intersect_prepared, Prepared};
@@ -1395,6 +1395,20 @@ impl Sketch {
         let side = if *value < 0.0 { -side } else { side };
         if let Some(c) = self.constraint_mut_silent(distance) {
             c.hints.offset_side = Some(side);
+        }
+    }
+
+    /// A distance on a spline, a conic or an ellipse has no sign: its copy stays on the side it is on (live
+    /// hm1228-sk-ofsspneg s48: 5, then -3 is the curve of 3). On a line or an arc the sign is the side.
+    pub(crate) fn keep_spline_side(&mut self, distance: ConstraintId, new: f64) {
+        let Some(c) = self.constraint(distance) else { return };
+        let (ConstraintKind::Distance { a, value, .. }, Some(side)) = (&c.kind, c.hints.offset_side) else { return };
+        let curved = self.entity(*a).is_some_and(|e| matches!(e.kind(), EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse | EntityKind::EllipticalArc));
+        if !curved || *value * new >= 0.0 {
+            return;
+        }
+        if let Some(c) = self.constraint_mut_silent(distance) {
+            c.hints.offset_side = Some(-side);
         }
     }
 

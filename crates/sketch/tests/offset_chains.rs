@@ -224,9 +224,10 @@ fn an_inner_corner_is_where_live_has_it() {
     }
 }
 
-/// The sign is the side: -5 typed on copies at 5 puts all of them across, 5 back.
+/// The sign is the side where the distance sits on a line: -5 typed on copies at 5 puts all of them across, 5 back. Where it
+/// sits on a spline, a Bezier or an ellipse nothing moves (live 12-28, hm1228-sk-ofsspneg).
 #[test]
-fn a_negative_distance_puts_every_copy_across() {
+fn a_negative_distance_puts_a_lines_copies_across_and_leaves_a_splines() {
     for (name, draw) in SHAPES.iter().filter(|s| s.0 != "two splines") {
         let mut sk = Sketch::new();
         let ids = draw(&mut sk);
@@ -234,9 +235,12 @@ fn a_negative_distance_puts_every_copy_across() {
         across.offset(&ids, -5.0 * MM).unwrap();
         let made = sk.offset(&ids, 5.0 * MM).unwrap();
         let (dim, first) = (distance_of(&sk, &made), copies(&sk, &ids));
-        for (d, want) in [(-5.0, copies(&across, &ids)), (5.0, first.clone()), (-5.0, copies(&across, &ids))] {
+        let on = sk.constraint(dim).map(|c| c.kind.clone());
+        let on_line = matches!(on, Some(ConstraintKind::Distance { a, .. }) if matches!(sk.curve(a), Some(Curve2::Line { .. } | Curve2::Arc { .. })));
+        let minus = if on_line { copies(&across, &ids) } else { first.clone() };
+        for (d, want) in [(-5.0, &minus), (5.0, &first), (-5.0, &minus)] {
             assert!(retype(&mut sk, dim, d), "{name} {d}");
-            let off = apart(&copies(&sk, &ids), &want);
+            let off = apart(&copies(&sk, &ids), want);
             assert!(off < 2e-7, "{name} {d}: {off:.1e} off");
         }
     }
@@ -1009,6 +1013,48 @@ fn a_free_chain_moves_whole_at_a_new_distance_as_in_live() {
         let radius = copies(&sk, &ids).iter().find_map(|c| if let Curve2::Arc { radius, .. } = c { Some(radius / MM) } else { None }).unwrap();
         assert!((radius - copy).abs() < 1e-4, "{d}: {radius}");
         assert!(ends_at(&sk, &ids, (-89.769, -34.877)), "{d}: {:?}", copies(&sk, &ids));
+    }
+}
+
+/// Live hm1228-sk-ofsdragsrc s63 and s73: a free original's loose end dragged, its arc keeps its radius and the joint
+/// slides; the copies' loose ends don't follow. The same whichever way the curves were drawn.
+#[test]
+fn an_original_dragged_by_a_loose_end_keeps_its_arcs_radius_as_in_live() {
+    let (line_end, joint, centre, arc_end) = ((-79.8559, 18.2393), (-44.8845, 18.2393), (-44.8845, 33.387), (-29.7394, 33.1091));
+    // The place dragged to, then the joint, the arc's centre and end; the copy's loose line end and arc end.
+    let by_line = ((-83.9864, 30.1525), (-40.1328, 30.1525), (-40.1328, 45.3001), (-30.3055, 33.773), (-79.8559, 27.1525), (-26.7399, 33.054));
+    let by_arc = ((-21.7538, 42.2686), (-34.0245, 18.2393), (-34.0245, 33.387), (-21.7538, 42.2686), (-79.8559, 15.2393), (-15.8958, 32.5584));
+    for back in [false, true] {
+        for (n, (to, joint_to, centre_to, arc_to, line_copy, arc_copy)) in [by_line, by_arc].into_iter().enumerate() {
+            let mut sk = Sketch::new();
+            let p = [line_end, joint, centre, arc_end].map(|q| sk.add_point(at(q)));
+            let line = if back { sk.add_line_between(p[1], p[0]) } else { sk.add_line_between(p[0], p[1]) }.unwrap();
+            let arc = sk.add_arc_between(p[2], p[1], p[3]).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Tangent { a: line, b: arc }).unwrap();
+            let ids = if back { [arc, line] } else { [line, arc] };
+            let outside = |sk: &Sketch| copies(sk, &ids).iter().any(|c| matches!(c, Curve2::Arc { radius, .. } if *radius > 18.0 * MM));
+            let mut other = sk.clone();
+            sk.offset(&ids, 3.0 * MM).unwrap();
+            if !outside(&sk) {
+                other.offset(&ids, -3.0 * MM).unwrap();
+                sk = other;
+            }
+            assert!(outside(&sk));
+            let start = sk.clone();
+            let dragged = p[if n == 0 { 0 } else { 3 }];
+            let near = |q: DVec2, want: (f64, f64), what: &str| assert!(q.distance(at(want)) < 2e-3 * MM, "{back} {n}: {what} at {} for {want:?}", q / MM);
+            for part in [0.3, 0.7, 1.0] {
+                sk = start.clone();
+                let from = start.point(dragged).unwrap();
+                let report = sk.drag(&[(DragHandle::Point(dragged), from + (at(to) - from) * part)]);
+                assert!(report.is_solved() && report.drag_solved);
+            }
+            for (q, want, what) in [(p[1], joint_to, "joint"), (p[2], centre_to, "centre"), (p[3], arc_to, "the arc's end")] {
+                near(sk.point(q).unwrap(), want, what);
+            }
+            assert!(ends_at(&sk, &ids, line_copy) && ends_at(&sk, &ids, arc_copy), "{back} {n}: {:?}", copies(&sk, &ids));
+        }
     }
 }
 
