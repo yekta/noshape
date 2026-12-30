@@ -722,7 +722,7 @@ impl AssemblyView {
         }
         self.ui.bom_seen = self.selected.clone();
 
-        crate::ui::right_resizable(v_flex().id("bom-pane").relative(), 0.)
+        crate::ui::right_docked_resizable(v_flex().id("bom-pane").relative())
             .w_full()
             .h_full()
             .occlude()
