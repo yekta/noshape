@@ -13903,12 +13903,17 @@ fn default_label_pos(sk: &Sketch, k: &ConstraintKind, wpp: f64) -> Option<DVec2>
 const DIM_ARROW_LEN_PX: f64 = 15.25;
 
 fn arrow(out: &mut Vec<[DVec2; 2]>, tip: DVec2, dir: DVec2, s: f64) {
+    arrow_sized(out, tip, dir, s * DIM_ARROW_LEN_PX);
+}
+
+/// `len` long, as slim as a full one.
+fn arrow_sized(out: &mut Vec<[DVec2; 2]>, tip: DVec2, dir: DVec2, len: f64) {
     // `dir` is the direction the arrow travels (pointing at `tip`). Onshape's
     // arrowheads are filled, narrow triangles (live sketch/12, hm1217-dim-look: 16-17 x 7-7.6 px):
     // hatched with lines from the tip to the base so they read as solid, their 1.5 px width making it that ink.
     let d = dir.try_normalize().unwrap_or(DVec2::X);
     let n = d.perp();
-    let (len, half) = (s * DIM_ARROW_LEN_PX, s * 2.75);
+    let half = len * (2.75 / DIM_ARROW_LEN_PX);
     let base = tip - d * len;
     let steps = 12;
     for i in 0..=steps {
@@ -14076,13 +14081,13 @@ fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>,
     let span = (q2 - q1).dot(u);
     let (dir, len) = if span.abs() < 1e-15 { (u, 0.0) } else { (u * span.signum(), span.abs()) };
     let t = (pos - q1).dot(dir);
-    // Live (behaviours "skasm (2026-10-28) rectangle glyphs and vertical
-    // dimension text"): the arrows stay inside however short the dimension;
-    // below ~50 px they overlap the text.
+    // Live: the arrows stay inside however short the dimension, there smaller, back to back (hm1228-sk-ofsarcline 11 px,
+    // -ofsafter 18, -ofsfixprof 22).
     let index = out.len();
     out.push([q1 + dir * t.min(0.0), q1 + dir * t.max(len)]);
-    arrow(out, q1, -dir, s);
-    arrow(out, q2, dir, s);
+    let head = (s * DIM_ARROW_LEN_PX).min(len * 0.5);
+    arrow_sized(out, q1, -dir, head);
+    arrow_sized(out, q2, dir, head);
     DimLine { index, q1, dir, len, t }
 }
 
@@ -26977,6 +26982,22 @@ mod tests {
             } else {
                 assert!(along.iter().all(|(a, b)| *b < -20.0 || *a > 20.0), "broken around the text: {along:?}");
                 assert!(t1 > 0 && t2 > 0, "both arrowheads: {t1} {t2}");
+            }
+        }
+    }
+
+    /// Live hm1228-sk-ofsarcline (11 px), -ofsafter (18), -ofsfixprof (22): the arrowheads of a dimension too short for two
+    /// full ones meet in its middle, as slim as those.
+    #[test]
+    fn a_short_dimensions_arrowheads_shrink_with_it() {
+        for (len, head) in [(11.0, 5.5), (18.2, 9.1), (21.8, 10.9), (31.0, DIM_ARROW_LEN_PX), (200.0, DIM_ARROW_LEN_PX)] {
+            let mut out = Vec::new();
+            linear_dim(&mut out, v(0.0, 0.0), v(len, 0.0), None, v(len * 0.5, 40.0), 1.0);
+            for tip in [v(0.0, 40.0), v(len, 40.0)] {
+                let base: Vec<DVec2> = out.iter().filter(|s| (s[0] - tip).length() < 1e-9 && (s[1].x - tip.x).abs() > 1e-9 && (s[1].x - tip.x).abs() < len - 1e-9).map(|s| s[1] - tip).collect();
+                assert!(base.len() > 2 && base.iter().all(|b| (b.x.abs() - head).abs() < 1e-9), "{len} px: {base:?}");
+                let half = base.iter().map(|b| b.y.abs()).fold(0.0, f64::max);
+                assert!((half - head * 2.75 / DIM_ARROW_LEN_PX).abs() < 1e-9, "{len} px: {half}");
             }
         }
     }
