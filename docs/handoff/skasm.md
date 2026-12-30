@@ -17,7 +17,7 @@ On main for 0.4.125: the same value gives the same sketch every run; a slotted p
 - Then: rebase, the sketch, scene and part-studio-ui tests and the slot takes on the result, land.sh. Clippy of scene, model-core and model hasn't run yet: land.sh's does.
 - feel-flange s216 is not cured by the overlapping tiles: skasm-ofsn ends with a probe of the tiles under that click. SKETCH-SLOT-END-TILE-ORDER stays open until it's read.
 
-**Live2's answers:** the hooks show no rule; Parallel on two lines is in SKETCH-PARALLEL-WHICH-TURNS (drawn first or clicked first isn't settled): no code before its second takes.
+**Live2's answers:** the hooks show no rule; Parallel on two lines is in SKETCH-PARALLEL-WHICH-TURNS (the click order doesn't matter; drawn first, flatter or lower isn't settled): no code before hm1230-sk-par3a, -par3b are read.
 
 **Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
