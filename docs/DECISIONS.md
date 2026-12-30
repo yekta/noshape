@@ -936,3 +936,8 @@ bodies through. So four picks whose body was right before may be slower, by name
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
+- **OFFSET-EDIT-KEEPS-THE-ORIGINAL (12-30):** when an offset's distance changes and its copy was trimmed, split or
+  filleted, the original stays where it is and every piece of the copy sits on the distance; going back to the old
+  distance gives the old copy. Live instead enlarges a free original arc and lets a spline's copy end off its distance,
+  and doesn't come back exactly: that is a fault of live's, not a target. A distance with no room is refused and the
+  sketch stays as it was.
