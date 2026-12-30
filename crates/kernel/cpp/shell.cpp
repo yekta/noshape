@@ -3584,9 +3584,9 @@ void say_work(const char* what, const ScopedWork& work)
 constexpr uint64_t SHEET_WORK = 4000000;
 // All of a large part's at last, where the ones that may bound the cavity made no body.
 constexpr uint64_t LARGE_SHEET_WORK = 150000;
-// Theirs before the slabs, for an outward wall past its opening: those that build take up to 219,000 steps (a box with
+// Theirs before the slabs, for an outward wall past its opening: those that build take up to 253,000 steps (a box with
 // filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
-constexpr uint64_t RIM_WORK = 240000;
+constexpr uint64_t RIM_WORK = 280000;
 // Making the sheets alone, before they are joined, outward or for a large part: those that build take up to 5,000 of these
 // steps.
 constexpr uint64_t SHEETS_MAKING = 15000;
@@ -16432,7 +16432,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     }
     if (dbg)
       std::fprintf(stderr, "slabs: pocket one slab at a time: %s\n", shut ? "nothing left open" : r.IsNull() ? "failed" : "ok");
-    // (More slabs leave no more open: the pocket grown from the openings would only find that again.)
+    // (More slabs leave no more open: the pocket grown from the openings took half of cli-delete-crash's refusal.)
     if (shut)
       return false;
   }

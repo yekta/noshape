@@ -389,6 +389,36 @@ bool on_its_side(const BRepExtrema_DistShapeShape& d, const TopoDS_Face& f, cons
   return d.NbSolution() == 0;
 }
 
+// Whether the straight way between two points leads through the part from out of an opened face (a thin web, opened on
+// one side): no wall off a kept face reaches past it. (Through a kept face, that one is nearer.)
+struct Webs
+{
+  BRepClass3d_SolidClassifier& walls;  // in the space around the part
+  std::vector<Bnd_Box>         opened; // (none inward)
+
+  bool between(const gp_Pnt& a, const gp_Pnt& b) const
+  {
+    Bnd_Box way(a, a);
+    way.Add(b);
+    if (std::all_of(opened.begin(), opened.end(), [&](const Bnd_Box& o) { return o.IsOut(way); }))
+      return false;
+    for (int k = 1; k < 10; ++k)
+    {
+      walls.Perform(a.Translated(gp_Vec(a, b) * (0.1 * k)), 1e-9);
+      if (walls.State() == TopAbs_OUT)
+        return true;
+    }
+    return false;
+  }
+  bool between(const BRepExtrema_DistShapeShape& d, const gp_Pnt& p) const
+  {
+    for (int i = 1; i <= d.NbSolution(); ++i)
+      if (!between(d.PointOnShape2(i), p))
+        return false;
+    return d.NbSolution() > 0;
+  }
+};
+
 // A point inside a face, off its edges.
 bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n)
 {
@@ -3983,6 +4013,13 @@ struct Spread
     return std::make_pair(d, (face.Orientation() == TopAbs_REVERSED ? dv.Crossed(du) : du.Crossed(dv)).Dot(gp_Vec(q, p)) > 0);
   }
 
+  // The point of its whole surface that the face has straight below one (`straight`).
+  gp_Pnt below(const gp_Pnt& p) const
+  {
+    gp_Pnt2d foot[2];
+    return feet(p, foot) > 0 ? on.Value(foot[0].X(), foot[0].Y()) : p;
+  }
+
   // Whether a point is on a plane's or cylinder's outer side by all of the face within `enough` of it: never `on_its_side`.
   bool behind(const gp_Pnt& p, double enough) const
   {
@@ -4027,7 +4064,8 @@ struct Spread
     }
   }
 
-  double from(const gp_Pnt& p) const
+  // (With `facing`, only where the point is on the face's inner side.)
+  double from(const gp_Pnt& p, bool facing = false) const
   {
     const auto by = std::min_element(at.begin(), at.end(), [&](const auto& a, const auto& b) { return a.first.SquareDistance(p) < b.first.SquareDistance(p); });
     if (by == at.end())
@@ -4035,6 +4073,14 @@ struct Spread
     double least = by->first.Distance(p);
     // (Its own adaptor: a free-form one keeps the span it last read, which the threads would overwrite for one another.)
     const BRepAdaptor_Surface own(face);
+    if (facing)
+    {
+      gp_Pnt q;
+      gp_Vec du, dv;
+      own.D1(by->second.X(), by->second.Y(), q, du, dv);
+      if ((face.Orientation() == TopAbs_REVERSED ? dv.Crossed(du) : du.Crossed(dv)).Dot(gp_Vec(q, p)) > 0)
+        return 1e300;
+    }
     Extrema_GenLocateExtPS    foot(own);
     foot.Perform(p, by->second.X(), by->second.Y(), true);
     if (!foot.IsDone())
@@ -4718,7 +4764,7 @@ double over_run_on(const TopoDS_Face& f, const gp_Pnt& q)
 
 // Whether some of the part outside the cavity lies further than the wall from every kept face (but by an inward edge,
 // where walls meet in a mitre, and by the opening's edges): a sheet of the cavity's was lost, or a cell read wrong.
-bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, bool outside, double t)
+bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, bool outside, double t, const Webs& webs)
 {
   // (Outward, three walls at a corner meet up to 1.73 t from it.)
   const double         enough = (outside ? 1.8 : 1.5) * t;
@@ -4747,11 +4793,13 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
     for (const Bnd_Box& f : boxes)
       b.Add(f);
     b.Enlarge(1.1 * t);
-    b.Get(x0, y0, z0, x1, y1, z1);
+    double a0, b0, c0, a1, b1, c1;
+    b.Get(a0, b0, c0, a1, b1, c1);
+    x0 = std::max(x0, a0), y0 = std::max(y0, b0), z0 = std::max(z0, c0), x1 = std::min(x1, a1), y1 = std::min(y1, b1), z1 = std::min(z1, c1);
     for (const TopoDS_Shape& c : cavity)
       hollow += volume_of(c);
   }
-  const double step = std::cbrt(std::max(volume_of(solid) - hollow, 1e-3 * t * t * t) / (outside ? 300 : 2000));
+  const double step = std::cbrt(std::max(volume_of(solid) - hollow, 1e-3 * t * t * t) / (!outside ? 2000 : cavity.empty() ? 60 : 300));
   // (Outward the step is wider than the wall: each line a little aside, or an even grid passes flat walls by.)
   const auto aside = [&](int i) { return outside ? std::fmod(0.5 + i * 0.6180339887, 1.) : 0.5; };
   int        wall = 0, off = 0;
@@ -4784,10 +4832,17 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         const auto within = [&](const std::vector<double>& e) { return (std::upper_bound(e.begin(), e.end(), x) - e.begin()) % 2 != 0; };
         if (!within(ends[0]) || std::any_of(ends.begin() + 1, ends.end(), within))
           continue;
+        const gp_Pnt q(from + x, y, z);
+        // (A cell asked by itself may lie in the part too, between sheets that run on into it: no wall there.)
+        if (outside && cavity.empty())
+        {
+          webs.walls.Perform(q, 1e-7);
+          if (webs.walls.State() != TopAbs_IN)
+            continue;
+        }
         ++wall;
         if (work_steps(20))
           return true;
-        const gp_Pnt       q(from + x, y, z);
         const TopoDS_Shape v     = BRepBuilderAPI_MakeVertex(q).Vertex();
         double             least = 1e300;
         double             most  = 1.02 * t;
@@ -4803,7 +4858,7 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
             break;
           for (const auto& [away, k] : by)
             if (away <= std::min(least, reach) && least > 1.02 * t)
-              least = std::min(least, spread[k]->from(q));
+              least = std::min(least, spread[k]->from(q, outside));
           for (const auto& [away, k] : by)
           {
             if (away > std::min(least, reach) || least <= 1.02 * t)
@@ -4812,12 +4867,12 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
               continue;
             if (const auto below = spread[k]->straight(q, t))
             {
-              if (!below->second && below->first < least)
+              if (!below->second && below->first < least && !webs.between(spread[k]->below(q), q))
                 least = below->first, most = 1.02 * t, mitred.Nullify();
               continue;
             }
             BRepExtrema_DistShapeShape dd(v, kept[k].face);
-            if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q, kept[k].beside))
+            if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q, kept[k].beside) || webs.between(dd, q))
               continue;
             const TopoDS_Shape at = dd.SupportOnShape2(1);
             least = dd.Value(), most = !inward.Contains(at) && !open_parts.Contains(at) ? 1.02 * t : outside && at.ShapeType() == TopAbs_VERTEX ? 1.77 * t : 1.5 * t;
@@ -7122,6 +7177,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   std::vector<TopoDS_Shape>   cavity, partly;
   const bool                  any_folds = std::any_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.folds; });
   const bool                  outside   = space_around_walls(faces_kept, removed, t);
+  std::vector<TopoDS_Shape>   doubtful; // (outward, left in the wall though most of its sides are further than the wall)
   int                         cells = 0, mixed = 0;
   ShapeIMap                   open_parts, inward, ended;
   for (const TopoDS_Shape& f : removed)
@@ -7145,6 +7201,10 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   Spreads spread;
   for (const Kept& K : faces_kept)
     spread.push_back(std::make_unique<Spread>(K.face));
+  Webs webs{in, {}};
+  for (const TopoDS_Shape& f : removed)
+    if (outside)
+      BRepBndLib::Add(f, webs.opened.emplace_back());
   for (const TopoDS_Shape& cell : cells_of(mv.Shape()))
   {
     int beyond = 0, within = 0, out = 0, behind = 0, past = 0;
@@ -7175,7 +7235,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           continue;
         if (const auto below = spread[k]->straight(q, t))
         {
-          near_one = below->first < t - 1e-2 * eps && !below->second;
+          near_one = below->first < t - 1e-2 * eps && !below->second && !webs.between(spread[k]->below(q), q);
           close    = close || below->first < 1.01 * t;
           continue;
         }
@@ -7183,7 +7243,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (!dd.IsDone() || dd.NbSolution() < 1)
           return why = "a point's distance failed", false;
         const TopoDS_Shape on = dd.SupportOnShape2(1);
-        near_one              = dd.Value() < t - 1e-2 * eps && !open_parts.Contains(on) && on_its_side(dd, faces_kept[k].face, q, faces_kept[k].beside);
+        near_one              = dd.Value() < t - 1e-2 * eps && !open_parts.Contains(on) && on_its_side(dd, faces_kept[k].face, q, faces_kept[k].beside) && !webs.between(dd, q);
         close                 = close || dd.Value() < 1.01 * t;
         passed                = passed || (own && inward.Contains(on));
         side                  = side || (own && ended.Contains(on) && !on.IsSame(faces_kept[k].face));
@@ -7226,6 +7286,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     else if (beyond > 0 && within + out > 0)
     {
       ++mixed;
+      if (beyond > within + out && outside && !crumb)
+        doubtful.push_back(cell);
       if (beyond > within + out && !outside && !crumb)
       {
         if (has_room(cell, faces_kept, t))
@@ -7244,11 +7306,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     std::fprintf(stderr, " mm3), %d with both\n", mixed);
   }
   if (cavity.empty())
-    return tried.nothing = !less && !outside && mixed == 0 && !too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t), why = "no cavity", false;
+    return tried.nothing = !less && !outside && mixed == 0 && !too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t, webs), why = "no cavity", false;
   // (A boss over a rounded side of the part, a crack below it: by its tip no face's offset bounds the hollow.)
   if (std::any_of(partly.begin(), partly.end(), [&](const TopoDS_Shape& c) { return has_room(c, faces_kept, t); }))
     return why = PARTED, false;
-  if (too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t))
+  if (too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t, webs)
+      || std::any_of(doubtful.begin(), doubtful.end(), [&](const TopoDS_Shape& c) { return too_thick({}, c, faces_kept, spread, inward, open_parts, outside, t, webs); }))
     return why = "a wall thicker than asked", false;
   // (Where faces fold, slivers they leave sealed off from the opening stay solid, as in live: its hose at 2.5 mm. A hollow
   // with room is one of its own.)
