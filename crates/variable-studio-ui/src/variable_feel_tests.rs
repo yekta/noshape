@@ -590,6 +590,7 @@ fn in_the_new_look_the_configurations_title_stands_inside_the_message(cx: &mut T
         cx.simulate_click(button.center(), gpui_kit::Modifiers::default());
         draw(&mut cx, window);
     }
-    let (title, message) = (cx.debug_bounds("vs-config-title").expect("the title"), cx.debug_bounds("vs-config-message").expect("the message"));
+    let title = cx.debug_bounds("vs-config-title").expect("the title");
+    let message = cx.named_areas().into_iter().find(|(name, at)| name.starts_with("note-box-") && at.top() >= title.bottom()).expect("the message").1;
     assert_eq!(title.left() - message.left(), px(noshape_ui::t().space.sm), "{title:?} over {message:?}");
 }

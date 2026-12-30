@@ -348,7 +348,9 @@ impl DrawingEditor {
                 (fam.to_string(), family == fam, std::rc::Rc::new(move |f: &mut CellFormat| f.font = set.clone()) as FormatEdit)
             })
             .collect();
-        let font_box = crate::ui_script::mark(field(238.), || "field:Font".into())
+        // The height is shown whole; the font gives the room.
+        let more = if noshape_ui::floating() { 5. } else { 0. };
+        let font_box = crate::ui_script::mark(field(238. - more), || "field:Font".into())
             .id("cp-font")
             .pl(noshape_ui::field_side(6.))
             .pr(noshape_ui::spaced(6.))
@@ -375,7 +377,7 @@ impl DrawingEditor {
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::between(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
-            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)).pr(noshape_ui::typed_end(4.)))).child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label())))
+            .child(crate::ui_script::mark(field(75. + more), || "field:Text height".into()).flex().items_center().pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)).pr(noshape_ui::typed_end(4.)))).child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label())))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))
             .child(toggle("cp-i", "note-italic", "Italic", italic, |f, v| f.italic = v, cx))
             .child(toggle("cp-u", "note-underline", "Underline", underline, |f, v| f.underline = v, cx))

@@ -78,11 +78,12 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
-/// Where two printed frames part.
+/// The lines only one of two printed frames has, or where their order parts.
 fn difference(one: &str, other: &str) -> String {
-    let from = one.bytes().zip(other.bytes()).position(|(a, b)| a != b).unwrap_or(one.len().min(other.len()));
-    let part = |frame: &str| frame.chars().skip(from.saturating_sub(300)).take(700).collect::<String>();
-    format!("{} and {} long, from {from}\n{}\n{}", one.len(), other.len(), part(one), part(other))
+    let only = |a: &str, b: &str| a.lines().filter(|l| !b.lines().any(|o| o == *l)).take(6).map(String::from).collect::<Vec<_>>().join("\n");
+    let parts = one.lines().zip(other.lines()).position(|(a, b)| a != b);
+    let at = parts.map_or(String::new(), |i| format!("{}\n{}", one.lines().nth(i).unwrap(), other.lines().nth(i).unwrap()));
+    format!("{} and {} items\nonly before:\n{}\nonly after:\n{}\nfirst parting at {parts:?}:\n{at}", one.lines().count(), other.lines().count(), only(one, other), only(other, one))
 }
 
 /// What stands beside an open dialog doesn't answer the pointer: no hand, no light, and a click changes nothing.
@@ -141,7 +142,8 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
         VisualTestContext::from_window(window, cx).simulate_mouse_move(*at, None, Modifiers::default());
         draw(cx, window);
         assert!(!hand(cx), "a hand at {at:?}");
-        assert!(painted(cx) == at_rest, "something lights up at {at:?}");
+        let now = painted(cx);
+        assert!(now == at_rest, "something lights up at {at:?}: {}", difference(&at_rest, &now));
     }
     for at in takes_clicks {
         VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());

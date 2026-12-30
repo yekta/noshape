@@ -623,7 +623,6 @@ impl VariableStudioView {
             v_flex()
                 .child(
                     v_flex()
-                        .debug_selector(|| "vs-config-message".into())
                         .m(noshape_ui::spaced(6.))
                         .px(noshape_ui::spaced(14.))
                         .py(noshape_ui::spaced(12.))
