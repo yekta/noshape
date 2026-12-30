@@ -679,8 +679,12 @@ impl Session {
     /// Edits undo/redo may revert from the active tab: those that changed
     /// its data, or only document-level data (no tab).
     fn tab_scope(&self) -> Option<impl Fn(&[String]) -> bool + use<>> {
-        let blob = Document::blob_name(self.active_tab?);
-        Some(move |names: &[String]| names.contains(&blob) || names.iter().all(|n| !n.starts_with("tab/")))
+        Some(Self::scope_of(self.active_tab?))
+    }
+
+    fn scope_of(tab: TabId) -> impl Fn(&[String]) -> bool + use<> {
+        let blob = Document::blob_name(tab);
+        move |names: &[String]| names.contains(&blob) || names.iter().all(|n| !n.starts_with("tab/"))
     }
 
     /// The edit the last undo reverted ("Part Studio 1 :: Insert feature : Hole 1").
@@ -698,10 +702,19 @@ impl Session {
         self.undo.undo_len()
     }
 
-    /// Forgets the undo entries after `mark` and the redo list (a dialog's
-    /// preview edits once it is cancelled).
+    /// Forgets the undo entries after `mark` and what the active tab could redo (a dialog's
+    /// preview edits once it is cancelled); every other tab keeps its own Redo.
     pub fn forget_undo_since(&mut self, mark: usize) {
         self.undo.forget_since(mark);
+        match self.active_tab {
+            Some(tab) => self.forget_redo_of_tab(tab),
+            None => self.undo.forget_redo(),
+        }
+    }
+
+    /// Nothing undone in `tab` can be redone any more; every other tab keeps its own Redo.
+    pub fn forget_redo_of_tab(&mut self, tab: TabId) {
+        self.undo.forget_redo_in(&self.store, &Self::scope_of(tab));
     }
 
     pub fn can_undo(&self) -> bool {
@@ -1010,6 +1023,45 @@ mod tests {
         let (n, name, d, pn, v) = read(&s);
         assert_eq!((n, name.as_deref()), (1, Some("Bracket")), "both redone");
         assert_eq!((d, pn, v), kept, "the metadata still kept");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A dialog's edits dropped in one tab leave what another tab can redo (live2 hm1218-vars-a s118: each tab keeps its
+    /// own Redo).
+    #[test]
+    fn dropping_a_dialogs_edits_leaves_the_redo_of_other_tabs() {
+        let dir = std::env::temp_dir().join(format!("noshape-session-other-redo-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("m.noshape");
+        let _ = std::fs::remove_file(&path);
+        let mut doc = Document::new();
+        let units = doc.settings.units;
+        let here = doc.tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let other = doc.add_tab("Part Studio 2", TabContent::PartStudio(Default::default()));
+        let mut s = Session::create(&path, doc).unwrap();
+        let add = |s: &mut Session, tab| {
+            s.active_tab = Some(tab);
+            s.edit_tab(tab, "Add feature", |c| {
+                let TabContent::PartStudio(ps) = c else { unreachable!() };
+                let f = ps.new_feature("extrude", &units).expect("extrude");
+                ps.features.push(f);
+            })
+            .unwrap();
+        };
+        add(&mut s, other);
+        assert!(s.undo().unwrap());
+        add(&mut s, here);
+        let mark = s.undo_len();
+        add(&mut s, here);
+        s.forget_undo_since(mark);
+        assert_eq!(s.undo_len(), mark, "the dialog's edit is no step");
+        assert!(s.undo().unwrap());
+        assert!(s.can_redo());
+        s.forget_undo_since(s.undo_len());
+        assert!(!s.can_redo(), "nothing to redo in this tab");
+        s.active_tab = Some(other);
+        assert!(s.can_redo(), "the other tab keeps its Redo");
+        assert!(s.redo().unwrap());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
