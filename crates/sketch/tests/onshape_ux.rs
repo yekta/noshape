@@ -2777,3 +2777,38 @@ fn a_typed_radius_carries_the_arc_on_its_end() {
         }
     }
 }
+
+/// A line's new length with its end sized to another line: its loose start moves, there and back, and the other line
+/// stays (live2 hm1229-dim-behindpp s135, s145). Drawn the other way round, the start is the sized one and the end moves.
+#[test]
+fn a_lines_new_length_moves_the_end_nothing_is_sized_to() {
+    for reversed in [false, true] {
+        let mut sk = Sketch::new();
+        let (loose, sized) = (v(-59.8621, 40.1379), v(-19.8621, 40.1379));
+        let line = if reversed { sk.add_line(sized, loose) } else { sk.add_line(loose, sized) };
+        let other = sk.add_line(v(20.3316, 60.3733), v(45.435, 80.5113));
+        sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let (start, end) = sk.endpoints(line).unwrap();
+        let (loose, sized) = if reversed { (end, start) } else { (start, end) };
+        let (near, far) = sk.endpoints(other).unwrap();
+        let length = sk.add_constraint(ConstraintKind::Length { curve: line, value: 40.0 }).unwrap();
+        sk.add_constraint(ConstraintKind::Distance { a: sized, b: near, value: 45.0, mode: DistanceMode::Center }).unwrap();
+        assert!(sk.solve().is_solved());
+        let still = [sized, near, far].map(|p| (p, sk.point(p).unwrap()));
+        for value in [60.0, 40.0] {
+            sk.set_dimension_value(length, value).unwrap();
+            let free = sk.free_line_edit_options(length);
+            assert_eq!(free.is_some(), !reversed);
+            if free.is_some() {
+                sk.place_free_line(length);
+            }
+            assert!(sk.solve_with(&free.unwrap_or_else(|| sk.dimension_edit_options(length))).is_solved());
+            for (p, was) in still {
+                let now = sk.point(p).unwrap();
+                assert!((now - was).length() < 1e-3, "{value} typed, reversed {reversed}: {was:.3?} went to {now:.3?}");
+            }
+            let at = sk.point(loose).unwrap();
+            assert!((at - v(-19.8621 - value, 40.1379)).length() < 1e-2, "{value} typed, reversed {reversed}: the loose end {at:.3?}");
+        }
+    }
+}
