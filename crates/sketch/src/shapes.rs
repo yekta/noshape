@@ -690,15 +690,17 @@ impl Sketch {
                 self.set_clockwise(cap_s, true);
                 self.set_clockwise(cap_e, true);
                 out.points = vec![c0, c1, oc, ic, os, is, oe, ie, cos, cis, coe, cie];
-                out.curves = vec![outer, cap_e, inner, cap_s];
+                // The width goes on the cap where the arc was drawn to (live2 hm1228-sk-slotone, -slotone2).
+                let ((end_cap, run_end), (start_cap, run_start)) = if e.clockwise { ((cap_s, start), (cap_e, end)) } else { ((cap_e, end), (cap_s, start)) };
+                out.curves = vec![outer, end_cap, inner, start_cap];
                 for (a, b) in [(c0, start), (c1, end), (cos, os), (cis, is), (coe, oe), (cie, ie)] {
                     self.c(&mut out, ConstraintKind::Coincident { a, b });
                 }
                 for (a, b) in [(outer, cap_s), (inner, cap_s), (outer, cap_e), (inner, cap_e)] {
                     self.c(&mut out, ConstraintKind::Tangent { a, b });
                 }
-                for (curve, master, side) in [(outer, id, 1.0), (inner, id, -1.0), (cap_s, start, 1.0)] {
-                    self.c(&mut out, ConstraintKind::Offset { reference: cap_e, curve, master_ref: end, master, side, by_param: false });
+                for (curve, master, side) in [(outer, id, 1.0), (inner, id, -1.0), (start_cap, run_start, 1.0)] {
+                    self.c(&mut out, ConstraintKind::Offset { reference: end_cap, curve, master_ref: run_end, master, side, by_param: false });
                 }
             }
             crate::entities::Geometry::FitSpline { .. } | crate::entities::Geometry::BSpline { .. } => {
