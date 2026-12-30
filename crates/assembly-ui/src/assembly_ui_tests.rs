@@ -9511,3 +9511,57 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
         assert_eq!(on.as_deref(), Some("true"), "a click on the row of {id} turns it on");
     }
 }
+
+/// Live (asm-config-variable, 12-30): a configuration variable's value is a field in an assembly's Configurations box
+/// too. A number typed there takes the workspace's unit and applies on Enter; what isn't a value stays, not applied.
+#[gpui::test]
+fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppContext) {
+    let name = "a_configuration_variable_is_typed_in_the_configurations_box";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "asm-config-variable-typed");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let id = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let added = v.edit("Configure", cx, |a| {
+                let id = noshape_ops::asm_config::add_input(a, "Variable", Some("Height"));
+                noshape_ops::asm_config::set_variable_default(a, &id, "40 mm");
+                id
+            });
+            cx.notify();
+            added.expect("the variable added")
+        })
+    });
+    draw(cx, window);
+    draw(cx, window);
+    let shown = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            (v.ui.cfg_values[&id].input.read(cx).value().to_string(), v.ui.config_values.0.get(&id).cloned())
+        })
+    };
+    assert_eq!(shown(cx), ("40 mm".to_string(), None), "the default, before anything is typed");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let field = vcx.debug_bounds(Box::leak(format!("acfgbox-field-{id}").into_boxed_str())).expect("the field drawn");
+    vcx.simulate_click(field.center(), gpui_kit::Modifiers::default());
+    let focused = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.read(cx).ui.cfg_values[&id].input.read(cx).focus_handle(cx).is_focused(w)).unwrap()
+    };
+    assert!(focused(cx), "a click in the field puts the keyboard there");
+    let mut enter = |cx: &mut TestAppContext, text: &str| {
+        cx.update_window(window, |_, w, cx| {
+            let st = view.read(cx).ui.cfg_values[&id].input.clone();
+            st.update(cx, |s, cx| s.set_value(text.to_string(), w, cx));
+        })
+        .unwrap();
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("enter");
+        draw(cx, window);
+        draw(cx, window);
+        shown(cx)
+    };
+    assert_eq!(enter(cx, "55"), ("55 mm".to_string(), Some("55 mm".to_string())), "a bare number takes the unit and applies");
+    assert_eq!(enter(cx, "abc"), ("abc".to_string(), Some("55 mm".to_string())), "not a value: kept, not applied");
+    assert_eq!(enter(cx, "12 mm").1.as_deref(), Some("12 mm"), "a good value applies again");
+}

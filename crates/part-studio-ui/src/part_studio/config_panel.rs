@@ -3032,20 +3032,13 @@ impl PartStudioView {
                 // value turns pink with a red underline, no message (live errors-1118).
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.panel_inputs.get(&format!("cfgbox-val-{}", input.id)) {
                     Some((st, _)) => {
-                        let bad = config_value_refused(input, &st.read(cx).value(), &self.doc.read(cx).session.doc.settings.units);
+                        let bad = noshape_ops::config::value_refused(input, &st.read(cx).value(), &self.doc.read(cx).session.doc.settings.units);
                         let right = matches!(input.kind, ConfigInputKind::Variable { .. });
                         let label = input.name.clone();
                         div()
                             .id(SharedString::from(format!("cfgbox-val-{}", input.id)))
                             .map(|d| crate::ui_script::mark(d, || format!("field:{label}")))
-                            .child(gpui_kit::base::input::input_frame(
-                                div()
-                                    .border_b_1()
-                                    .border_color(if bad { noshape_ui::role::danger_fill() } else { noshape_ui::role::border_subtle() })
-                                    .when(bad, |d| d.bg(noshape_ui::role::danger_soft()))
-                                    .map(noshape_ui::input_box)
-                                    .child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(14.)).when(right, |i| i.text_align(TextAlign::Right))),
-                            ))
+                            .child(crate::ui::config_value_field(st, bad, right))
                             .into_any_element()
                     }
                     None => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
@@ -3659,21 +3652,15 @@ impl PartStudioView {
             let key = format!("cfgbox-val-{}", input.id);
             // A refused value stays in the field, the unit added and its text selected after Enter (live 716, live
             // errors-1118).
-            let typed = self.panel_inputs.get(&key).map(|(st, _)| st.read(cx).value().to_string()).filter(|t| config_value_refused(input, t, &units));
+            let typed = self.panel_inputs.get(&key).map(|(st, _)| st.read(cx).value().to_string()).filter(|t| noshape_ops::config::value_refused(input, t, &units));
             let current = self.cfg_refused.get(&key).cloned().or(typed).unwrap_or_else(|| effective.0.get(&input.id).cloned().unwrap_or_default());
             let i = input.clone();
             let k = key.clone();
             self.cell_input(key, current, window, cx, move |this, v, cx| {
-                // Live (qa5 C8): a bare number takes the workspace unit, "25" →
-                // "25 mm" (lengths) / "25 deg" (angles).
-                let v = match &i.kind {
-                    ConfigInputKind::Variable { kind: VariableKind::Length, .. } => noshape_model::variable_table::with_workspace_unit("LENGTH", &v, &units),
-                    ConfigInputKind::Variable { kind: VariableKind::Angle, .. } => noshape_model::variable_table::with_workspace_unit("ANGLE", &v, &units),
-                    _ => v,
-                };
+                let v = noshape_ops::config::typed_value(&i, v, &units);
                 // A value out of range or not a value stays in the field and isn't applied: the model keeps the last
                 // good one (live errors-1118).
-                if config_value_refused(&i, &v, &units) {
+                if noshape_ops::config::value_refused(&i, &v, &units) {
                     this.cfg_refused.insert(k.clone(), v);
                     cx.notify();
                     return;
@@ -3831,14 +3818,6 @@ impl PartStudioView {
         self.right_panel = Some(RightPanel::Configurations);
         cx.notify();
     }
-}
-
-/// A configuration variable value the box refuses: outside its range, or not a value of its kind ("abc", "3 kg" for a
-/// length; live errors-1118).
-fn config_value_refused(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> bool {
-    let ConfigInputKind::Variable { kind, .. } = &input.kind else { return false };
-    let Some(dim) = noshape_ops::config::kind_dim(*kind) else { return false };
-    noshape_ops::config::value_error(input, text, units).is_some() || (!text.trim().is_empty() && noshape_units::evaluate_as(text, dim, units, &noshape_units::EmptyScope).is_err())
 }
 
 /// The mark of an input of the Configurations box that doesn't change configured properties.
