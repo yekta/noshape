@@ -39,6 +39,7 @@ mod sheetmetal;
 mod sketch;
 pub(crate) use sketch::{link_sketch_offset, link_sketch_pattern, pin_to_missing_reference};
 mod sketch_edit;
+mod tolerances;
 mod ui;
 mod variables;
 
@@ -73,6 +74,7 @@ pub fn all() -> Vec<Op> {
     v.extend(drawing_styles::ops());
     v.extend(ui::ops());
     v.extend(parts::ops());
+    v.extend(tolerances::ops());
     v.extend(custom_props::ops());
     v.extend(appearance::ops());
     v.extend(query::ops());

@@ -970,12 +970,13 @@ pub fn set_part_row_format(s: &mut ExportSettings, i: usize) {
 
 /// Model definitions › Characteristics: type, nominal value, tolerance, upper and lower limit of each toleranced
 /// parameter before the rollback bar, a Default one's from the Part Studio's default tolerances.
-pub fn inspection_rows(ps: &noshape_model::PartStudio, units: &noshape_units::UnitPrefs) -> Vec<[String; 5]> {
-    let standard = ps.default_tolerances.as_deref();
+pub fn inspection_rows(doc: &noshape_model::Document, ps: &noshape_model::PartStudio) -> Vec<[String; 5]> {
+    let units = &doc.settings.units;
+    let defaults = noshape_model::tolerance_rules::AppliedTolerances::of(doc, ps.default_tolerances.as_deref());
     let rows = noshape_model::annotations::characteristics(ps, None, ps.rollback_index()).into_iter().filter(|c| !c.rolled_back);
     rows.map(|c| {
         let decimals = usize::from(if c.dim == noshape_units::Dim::ANGLE { units.angle_precision } else { units.length_precision });
-        let [nominal, tol, upper, lower] = c.cells(units.si_factor(c.dim), decimals, standard);
+        let [nominal, tol, upper, lower] = c.cells(units.si_factor(c.dim), decimals, defaults.as_ref());
         [c.kind.to_string(), nominal, tol, upper, lower]
     })
     .collect()
@@ -985,11 +986,11 @@ pub fn inspection_rows(ps: &noshape_model::PartStudio, units: &noshape_units::Un
 /// (toleranced parameters of the features before the rollback bar; datums get none) under the table's header, as
 /// live writes it: UTF-8 with a BOM, every field quoted, CRLF.
 /// `"Type","Nominal value","Tolerance","Upper limit","Lower limit"` then e.g. `"Distance","10.000","±0.100","10.100","9.900"`.
-pub fn inspection_list_csv(ps: &noshape_model::PartStudio, units: &noshape_units::UnitPrefs) -> String {
+pub fn inspection_list_csv(doc: &noshape_model::Document, ps: &noshape_model::PartStudio) -> String {
     let row = |cells: &[&str]| cells.iter().map(|c| format!("\"{}\"", c.replace('"', "\"\""))).collect::<Vec<_>>().join(",") + "\r\n";
     let mut out = String::from("\u{feff}");
     out += &row(&["Type", "Nominal value", "Tolerance", "Upper limit", "Lower limit"]);
-    for r in inspection_rows(ps, units) {
+    for r in inspection_rows(doc, ps) {
         out += &row(&r.each_ref().map(String::as_str));
     }
     out

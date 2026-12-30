@@ -272,6 +272,9 @@ pub struct VariableStudio {
     /// (live vs-column-resize: a document edit); empty: the defaults.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub column_widths: Vec<f32>,
+    /// The default tolerances a Part Studio can go by.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tolerances: Vec<crate::tolerance_rules::ToleranceRule>,
 }
 
 /// A Variable Studio's configuration inputs (as a Part Studio's) and the
@@ -470,7 +473,7 @@ impl StudioRef {
 
 impl Default for VariableStudio {
     fn default() -> Self {
-        Self { variables: Vec::new(), insert_into_all: true, inserted: Vec::new(), configuration: VsConfiguration::default(), column_widths: Vec::new() }
+        Self { variables: Vec::new(), insert_into_all: true, inserted: Vec::new(), configuration: VsConfiguration::default(), column_widths: Vec::new(), tolerances: Vec::new() }
     }
 }
 
@@ -846,7 +849,7 @@ mod studio_scope_tests {
     }
 
     fn vs(vars: &[(&str, &str)], all: bool) -> VariableStudio {
-        VariableStudio { variables: vars.iter().map(|(n, e)| VariableDef { name: n.to_string(), expr: ExprValue::new(*e), kind: None, description: String::new(), description_expr: false, import: None, other_values: Default::default() }).collect(), insert_into_all: all, inserted: Vec::new(), configuration: VsConfiguration::default(), column_widths: Vec::new() }
+        VariableStudio { variables: vars.iter().map(|(n, e)| VariableDef { name: n.to_string(), expr: ExprValue::new(*e), kind: None, description: String::new(), description_expr: false, import: None, other_values: Default::default() }).collect(), insert_into_all: all, inserted: Vec::new(), configuration: VsConfiguration::default(), column_widths: Vec::new(), tolerances: Vec::new() }
     }
 
     fn doc_with(studios: Vec<VariableStudio>) -> (crate::Document, TabId, Vec<TabId>) {

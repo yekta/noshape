@@ -130,9 +130,9 @@ impl Characteristic {
 
     /// Nominal, tolerance, upper and lower limit cells (live psb 10-21 b),
     /// numbers in `unit_factor` (SI per display unit) with the tolerance's
-    /// precision or `decimals`; `standard` is the Part Studio's default
+    /// precision or `decimals`; `defaults` are the Part Studio's default
     /// tolerances (a Default row takes its value).
-    pub fn cells(&self, unit_factor: f64, decimals: usize, standard: Option<&str>) -> [String; 4] {
+    pub fn cells(&self, unit_factor: f64, decimals: usize, defaults: Option<&crate::tolerance_rules::AppliedTolerances>) -> [String; 4] {
         let t = &self.tolerance;
         let decimals = t.precision.map(usize::from).unwrap_or(decimals);
         let n = |x: f64| noshape_units::to_fixed(x / unit_factor, decimals as u8);
@@ -148,8 +148,9 @@ impl Characteristic {
             "Min" => ["MIN".into(), none(), n(nominal)],
             "Max" => ["MAX".into(), n(nominal), none()],
             "Basic" => [none(), none(), none()],
-            _ => match standard.and_then(|s| default_tolerance(s, self.kind, self.nominal, t.precision)) {
-                Some(d) => [format!("±{}", n(d)), n(nominal + d), n(nominal - d)],
+            _ => match defaults.and_then(|d| d.deviation(self)) {
+                Some(d) if n(d.upper) == n(d.lower) => [format!("±{}", n(d.upper)), n(nominal + d.upper), n(nominal - d.lower)],
+                Some(d) => [format!("+{}/-{}", n(d.upper), n(d.lower)), n(nominal + d.upper), n(nominal - d.lower)],
                 None => [none(), none(), none()],
             },
         };
@@ -242,7 +243,7 @@ const ISO_2768_GRADES: [&str; 4] = ["ISO 2768-f", "ISO 2768-m", "ISO 2768-c", "I
 /// none.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ToleranceGroup {
-    pub title: &'static str,
+    pub title: std::borrow::Cow<'static, str>,
     pub rows: Vec<(String, String)>,
 }
 
@@ -286,10 +287,10 @@ pub fn iso_2768(name: &str) -> Option<Vec<ToleranceGroup>> {
     ];
     let radii = || RADII.iter().map(|(l, v)| (l.to_string(), len(v[class]))).collect::<Vec<_>>();
     Some(vec![
-        ToleranceGroup { title: "Linear tolerances", rows: LINEAR.iter().map(|(l, v)| (l.to_string(), len(v[class]))).collect() },
-        ToleranceGroup { title: "Angular tolerances", rows: ANGULAR.iter().map(|(l, v)| (l.to_string(), format!("±{}°", num(v[class])))).collect() },
-        ToleranceGroup { title: "Chamfer distances", rows: radii() },
-        ToleranceGroup { title: "Fillet radii", rows: radii() },
+        ToleranceGroup { title: "Linear tolerances".into(), rows: LINEAR.iter().map(|(l, v)| (l.to_string(), len(v[class]))).collect() },
+        ToleranceGroup { title: "Angular tolerances".into(), rows: ANGULAR.iter().map(|(l, v)| (l.to_string(), format!("±{}°", num(v[class])))).collect() },
+        ToleranceGroup { title: "Chamfer distances".into(), rows: radii() },
+        ToleranceGroup { title: "Fillet radii".into(), rows: radii() },
     ])
 }
 
@@ -301,9 +302,9 @@ pub fn default_tolerance_groups(standard: &str) -> Option<Vec<ToleranceGroup>> {
     }
     let rows = |r: &[(&str, &str)]| r.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect();
     Some(vec![
-        ToleranceGroup { title: "Linear tolerances", rows: rows(&[("Workspace precision", "±0.127 mm"), ("X.XX", "±0.25 mm"), ("X.XXX", "±0.127 mm"), ("X.XXXX", "±0.0127 mm")]) },
-        ToleranceGroup { title: "Angular tolerances", rows: rows(&[("", "±1°")]) },
-        ToleranceGroup { title: "Chamfer angles", rows: rows(&[("", "±5°")]) },
+        ToleranceGroup { title: "Linear tolerances".into(), rows: rows(&[("Workspace precision", "±0.127 mm"), ("X.XX", "±0.25 mm"), ("X.XXX", "±0.127 mm"), ("X.XXXX", "±0.0127 mm")]) },
+        ToleranceGroup { title: "Angular tolerances".into(), rows: rows(&[("", "±1°")]) },
+        ToleranceGroup { title: "Chamfer angles".into(), rows: rows(&[("", "±5°")]) },
     ])
 }
 
@@ -348,13 +349,14 @@ mod tests {
         assert_eq!(p1.cells(0.001, 3, None), ["20.0", "±0.1", "20.1", "19.9"]);
         // A Default row takes the applied standard's value (live 10-21 c).
         let d30 = Characteristic { nominal: 0.030, ..tol("Default", "", "") };
-        assert_eq!(d30.cells(0.001, 3, Some("ISO 2768-c")), ["30.000", "±0.500", "30.500", "29.500"]);
-        assert_eq!(d30.cells(0.001, 3, Some(PRECISION_STANDARD))[1], "±0.127");
+        let [iso, precise] = ["ISO 2768-c", PRECISION_STANDARD].map(|name| crate::tolerance_rules::AppliedTolerances::Standard(name.into()));
+        assert_eq!(d30.cells(0.001, 3, Some(&iso)), ["30.000", "±0.500", "30.500", "29.500"]);
+        assert_eq!(d30.cells(0.001, 3, Some(&precise))[1], "±0.127");
         let r6 = Characteristic { kind: "Fillet radius", nominal: 0.006, ..tol("Default", "", "") };
-        assert_eq!(r6.cells(0.001, 3, Some("ISO 2768-c"))[1], "±1.000");
+        assert_eq!(r6.cells(0.001, 3, Some(&iso))[1], "±1.000");
         let deg = std::f64::consts::PI / 180.0;
         let a90 = Characteristic { kind: "Angle", dim: noshape_units::Dim::ANGLE, nominal: 90.0 * deg, ..tol("Default", "", "") };
-        assert_eq!(a90.cells(deg, 3, Some("ISO 2768-c"))[1], "±1.000");
+        assert_eq!(a90.cells(deg, 3, Some(&iso))[1], "±1.000");
         // Rolled back: Nominal 0.000.
         assert_eq!(Characteristic { rolled_back: true, ..c }.cells(0.001, 3, None)[0], "0.000");
     }

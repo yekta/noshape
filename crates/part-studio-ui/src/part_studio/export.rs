@@ -87,7 +87,7 @@ impl PartStudioView {
         if s.format == PartFormat::InspectionList
             && let Some(ps) = self.studio(cx)
         {
-            s.inspection = noshape_ops::export::inspection_list_csv(ps, &self.doc.read(cx).session.doc.settings.units);
+            s.inspection = noshape_ops::export::inspection_list_csv(&self.doc.read(cx).session.doc, ps);
         }
         match self.export_parts(&s, &bodies) {
             // Every part hidden and Include hidden off: nothing downloads, a red message stays (live ex467-all-hidden-tab).
@@ -122,7 +122,7 @@ impl PartStudioView {
         };
         let mut s = s;
         if let (PartFormat::InspectionList, Some(noshape_model::TabContent::PartStudio(ps))) = (s.format, doc.tab(self.tab).map(|t| &t.content)) {
-            s.inspection = noshape_ops::export::inspection_list_csv(ps, &doc.settings.units);
+            s.inspection = noshape_ops::export::inspection_list_csv(&doc, ps);
         }
         let preparing = Exporting::start(&self.doc, &name, cx);
         let tab = self.tab;

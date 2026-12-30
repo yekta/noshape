@@ -27,6 +27,7 @@ pub mod partstudio;
 pub mod quantity_text;
 pub mod reference;
 pub mod sketch_feature;
+pub mod tolerance_rules;
 pub mod variable_table;
 pub mod variables;
 

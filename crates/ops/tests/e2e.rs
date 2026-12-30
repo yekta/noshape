@@ -10565,6 +10565,53 @@ fn default_tolerances_are_selected_and_removed() {
     assert!(e.param.as_deref() == Some("standard") && e.message.contains("ISO 2768-m"), "{e:?}");
 }
 
+/// A Variable Studio's rules give Default sizes their tolerances, in the document itself and from another document's
+/// version; deleted, it is named as missing.
+#[test]
+fn default_tolerances_come_from_a_variable_studio() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "studio_tolerances.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [60, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "30 mm", "operationType": "NEW", "depth__tolerance": { "type": "Default" } } }));
+    call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": "Shop floor" }));
+    let size = |r: &Value| r["characteristics"][0].as_array().unwrap()[2..].iter().map(|c| c.as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "tab": "Part Studio 1", "standard": "shop floor" }));
+    assert_eq!((r["standard"].as_str(), &r["tolerances"], size(&r)), (Some("Shop floor"), &json!([]), vec!["--".to_string(); 3]), "{r}");
+    let rules = json!([{ "type": "linear", "range": [{ "up_to": 10.0, "tolerance": 0.1 }, { "up_to": 50.0, "tolerance": { "upper": 0.4, "lower": 0.2 } }] }, { "type": "angular", "constant": 2.0 }]);
+    let given = json!([{ "type": "linear", "range": [{ "up_to": "1 cm", "tolerance": 0.1 }, { "up_to": 50, "tolerance": { "upper": "0.4 mm", "lower": 0.2 } }] }, { "type": "angular", "constant": "2 deg" }]);
+    assert_eq!(call(&mut ctx, "variable_tolerances", json!({ "tab": "Shop floor", "rules": given }))["rules"], rules);
+    assert_eq!(call(&mut ctx, "history_list", json!({}))["history"][0]["description"], json!("Shop floor :: Edit default tolerances"));
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "tab": "Part Studio 1" }));
+    assert_eq!(size(&r), ["+0.400/-0.200", "30.400", "29.800"], "{r}");
+    assert_eq!(r["tolerances"], json!([{ "title": "Linear tolerances", "rows": [["Up to 10 mm", "±0.1 mm"], ["Up to 50 mm", "+0.4/-0.2 mm"]] }, { "title": "Angular tolerances", "rows": [["", "±2°"]] }]), "{r}");
+
+    for (rules, param) in [
+        (json!([{ "type": "linear" }]), "rules[0]"),
+        (json!([{ "type": "round", "constant": 1 }]), "rules[0].type"),
+        (json!([{ "type": "custom", "constant": 1 }]), "rules[0].name"),
+        (json!([{ "type": "linear", "constant": -1 }]), "rules[0].constant"),
+        (json!([{ "type": "linear", "precision": [1, 2] }]), "rules[0].precision"),
+        (json!([{ "type": "linear", "constant": 1 }, { "type": "linear", "constant": 2 }]), "rules[1].type"),
+    ] {
+        let e = try_call(&mut ctx, "variable_tolerances", json!({ "tab": "Shop floor", "rules": rules })).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some(param), "{e:?}");
+    }
+    // Another document takes the rules as they were at the version.
+    let source = ctx.doc(None).unwrap().session.path.clone();
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let user = scratch("studio_tolerances_user.noshape");
+    call(&mut ctx, "document_create", json!({ "path": user }));
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "standard": "Shop floor", "document": source, "version": "V1" }));
+    assert_eq!((r["standard"].as_str(), r["tolerances"].as_array().unwrap().len()), (Some("Shop floor"), 2), "{r}");
+    let e = try_call(&mut ctx, "part_default_tolerances", json!({ "standard": "Shop floor", "document": source })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("version"), "{e:?}");
+
+    call(&mut ctx, "tab_delete", json!({ "doc": source, "tab": "Shop floor" }));
+    let r = call(&mut ctx, "part_default_tolerances", json!({ "doc": source, "tab": "Part Studio 1" }));
+    assert_eq!((r["standard"].as_str(), size(&r)[0].as_str()), (Some("Missing default tolerances"), "--"), "{r}");
+}
+
 /// Flex PCB model and Finish flex PCB model are feature_add types.
 #[test]
 fn flex_pcb_model_features() {

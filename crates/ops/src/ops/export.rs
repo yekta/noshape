@@ -149,7 +149,7 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let id = versions.iter().find(|x| x.name == v || x.id.to_string() == v).map(|x| x.id.to_string()).ok_or_else(|| OpError::param("document_version", &format!("no version named `{v}`")))?;
         let doc = od.session.document_at_version(&id).map_err(|e| OpError::new("io", format!("{e:#}")))?.ok_or_else(|| OpError::param("document_version", "no such version"))?;
         if let Some(noshape_model::TabContent::PartStudio(ps)) = doc.tab(tab).map(|t| &t.content) {
-            s.inspection = crate::export::inspection_list_csv(ps, &doc.settings.units);
+            s.inspection = crate::export::inspection_list_csv(&doc, ps);
         }
         let list = crate::export::version_parts(doc, tab, &selected).map_err(|e| OpError::param("document_version", &format!("{e:#}")))?;
         let n = list.len();
@@ -183,7 +183,7 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if let Some(noshape_model::TabContent::PartStudio(ps)) = od.doc().tab(tab).map(|t| &t.content) {
         (s.face_colors, s.face_names) = ids.iter().map(|id| crate::export::part_face_styles(r.display.body(id), Some(ps))).unzip();
         s.pmi = crate::export::studio_pmi(ps, &r.context, &ids, &od.doc().settings.units, s.mbd_text());
-        s.inspection = crate::export::inspection_list_csv(ps, &od.doc().settings.units);
+        s.inspection = crate::export::inspection_list_csv(od.doc(), ps);
     }
     // Every part hidden and Include hidden off: nothing is written (live ex467-all-hidden-tab).
     if list.is_empty() && selected.is_empty() && !r.context.bodies.is_empty() {
