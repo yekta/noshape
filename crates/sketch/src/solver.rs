@@ -2253,6 +2253,10 @@ impl Sketch {
         };
         // (An angle is no size: beside one the length still scales the sketch, live2 hm1229-dim-behindcorner s74, s84.)
         let first = self.is_only_size(cid);
+        if !first && let Some(touching) = self.caps_just_touching(cid) {
+            *self = touching;
+            return true;
+        }
         if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && (self.scale_closed_path_slot(cid) || self.move_line_with_width(cid) || self.move_path_with_width(cid))) {
             return true;
         }
