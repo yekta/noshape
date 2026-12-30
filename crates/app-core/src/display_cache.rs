@@ -389,10 +389,11 @@ pub fn loading_overlay(message: &'static str) -> AnyElement {
         .into_any_element()
 }
 
-/// The loading veil goes on over the view's picture, behind the cards round it.
+/// The loading veil goes on over the view's picture, behind the cards round it and under the tabs.
 fn veil_round(view: Bounds<Pixels>, window: &mut Window, cx: &App) {
-    let room = crate::picture_area::picture_room(window, view, Edges::all(true), cx);
-    let area = view.extend(room);
+    let sides = Edges::all(true);
+    let (room, foot) = (crate::picture_area::picture_room(window, view, sides, cx), crate::picture_area::picture_foot(window, sides, cx));
+    let area = view.extend(Edges { bottom: room.bottom + foot, ..room });
     let strips = [
         Bounds::from_corners(area.origin, point(area.right(), view.top())),
         Bounds::from_corners(point(area.left(), view.bottom()), area.bottom_right()),

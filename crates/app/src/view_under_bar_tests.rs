@@ -1,6 +1,6 @@
 //! In the New look a view's picture runs on behind the cards around it, out to the window's sides, and takes the pointer
-//! where it shows between them; the view itself stays between the cards (user 12-28). Both end at the strip of tabs, which
-//! stand on the window's ground (user 12-29).
+//! where it shows between them; the view itself stays between the cards (user 12-28). Both end where the panels
+//! end; the ground, and the planes' fills on it, go on under the tabs down to the window's end (user 12-30).
 
 use crate::workspace::Workspace;
 use crate::workspace_tests::{call, draw, workspace_with};
@@ -71,8 +71,8 @@ fn card(cx: &mut TestAppContext, w: AnyWindowHandle) -> Bounds<Pixels> {
 }
 
 #[gpui::test]
-fn a_views_picture_runs_on_behind_the_cards_and_ends_at_the_tabs(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_views_picture_runs_on_behind_the_cards_and_ends_at_the_tabs", crate::theme::set_dark).is_some() {
+fn a_views_picture_runs_on_behind_the_cards_and_ends_where_they_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_views_picture_runs_on_behind_the_cards_and_ends_where_they_do", crate::theme::set_dark).is_some() {
         return;
     }
     let (w, ws, tabs) = a_document_of_views(cx, "under-bar");
@@ -86,14 +86,34 @@ fn a_views_picture_runs_on_behind_the_cards_and_ends_at_the_tabs(cx: &mut TestAp
         let bar = card(cx, w);
         assert!(view.top() > bar.bottom() && view.left() > px(0.), "{name}: the view {view:?} is between the cards, the toolbar {bar:?}");
         assert!(picture.top() <= bar.top(), "{name}: the picture {picture:?} runs on behind the toolbar {bar:?}");
-        let cut = px(900. - noshape_ui::t().shell.tabs);
+        let cut = px(900. - noshape_ui::page_end());
         assert_eq!((picture.left(), picture.right(), picture.bottom()), (px(0.), px(1400.), cut), "{name}");
         assert_eq!(view.bottom(), cut, "{name}: the view ends where its picture does");
+        assert_eq!(ground(cx, w, &ws).bottom(), px(900.), "{name}: the ground goes on under the tabs");
+        // Beside a panel at the right too ([`rooms`] has where the panels end).
+        press(cx, w, "rail-history");
+        assert_eq!((places(cx, &ws).1.bottom(), ground(cx, w, &ws).bottom()), (cut, px(900.)), "{name}, with the history open");
+        press(cx, w, "rail-history");
     }
 }
 
+/// What the ground of the view shown is painted over.
+fn ground(cx: &mut TestAppContext, w: AnyWindowHandle, ws: &Entity<Workspace>) -> Bounds<Pixels> {
+    if ws.read_with(cx, |ws, _| ws.active_drawing().is_some()) {
+        let (_, picture) = places(cx, ws);
+        let shapes = VisualTestContext::from_window(w, cx).filled_shapes().into_iter().map(|(b, _)| b);
+        return shapes.filter(|b| b.origin == picture.origin && b.right() == picture.right()).max_by_key(|b| b.bottom()).expect("the sheet's surround");
+    }
+    cx.update_window(w, |_, window, cx| {
+        let ws = ws.read(cx);
+        let viewport = ws.active_part_studio().map(|v| v.read(cx).viewport.clone()).or_else(|| ws.active_assembly().map(|v| v.read(cx).viewport.clone()));
+        viewport.expect("a view").read(cx).picture_place(window).1
+    })
+    .unwrap()
+}
+
 /// The room between the toolbar and the cards under it, and between the cards and the tabs. Whatever `what` shows down there
-/// ends at the same line, and in the strip of tabs nothing is painted but the tabs and their buttons, each as high as a tab.
+/// ends at the line where a view's picture does, and in the strip of tabs nothing is painted but the tabs and their buttons, each as high as a tab.
 fn rooms(cx: &mut TestAppContext, w: AnyWindowHandle, what: &str) -> [Pixels; 2] {
     let (shell, panel) = (&noshape_ui::t().shell, noshape_ui::paint(noshape_ui::t().surface.panel));
     let mut cx = VisualTestContext::from_window(w, cx);
@@ -117,7 +137,8 @@ fn rooms(cx: &mut TestAppContext, w: AnyWindowHandle, what: &str) -> [Pixels; 2]
         assert!(!in_corner, "{what}: a square fill {b:?} covers the round corner of the card {card:?}");
     }
     let ends: std::collections::BTreeSet<_> = cards.iter().map(|b| b.bottom()).filter(|end| *end > cut - px(40.)).map(|end| (f32::from(end) * 10.).round() as i32).collect();
-    assert_eq!(ends.len(), 1, "{what}: the lowest cards end at {ends:?} tenths, the tabs start at {tops:?}: {cards:?}");
+    let line = ((900. - noshape_ui::page_end()) * 10.).round() as i32;
+    assert_eq!(ends, [line].into(), "{what}: where the lowest cards end, in tenths; the tabs start at {tops:?}: {cards:?}");
     let end = cards.iter().map(|b| b.bottom()).max().expect("cards");
     let under = |bar: Bounds<Pixels>| cards.iter().map(|b| b.top()).filter(|top| *top >= bar.bottom()).min().map(|top| top - bar.bottom());
     let above = cx.debug_bounds("toolbar-card").and_then(under).unwrap_or(px(shell.gap));
@@ -277,8 +298,8 @@ fn the_pointer_between_the_toolbar_and_the_view_is_over_the_view(cx: &mut TestAp
         let x = view.center().x;
         let strip = point(x, (bar.bottom() + view.top()) / 2.);
         assert_eq!([over(view.center()), over(strip), over(point(x, bar.center().y)), over(strip)], [true, true, false, true], "{name}: view {view:?}, toolbar {bar:?}");
-        let cut = px(900. - noshape_ui::t().shell.tabs);
-        assert_eq!([over(point(x, cut - px(1.))), over(point(x, cut + px(1.))), over(point(x, px(899.)))], [true, false, false], "{name}: down to the strip of tabs");
+        let cut = px(900. - noshape_ui::page_end());
+        assert_eq!([over(point(x, cut - px(1.))), over(point(x, cut + px(1.))), over(point(x, px(899.)))], [true, false, false], "{name}: down to where the panels end");
         assert!(!over(point(view.left() - px(40.), view.center().y)), "the list at the left is the list's");
     }
 }

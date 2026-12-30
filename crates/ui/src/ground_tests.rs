@@ -44,7 +44,7 @@ impl Render for Marked {
 }
 
 #[gpui::test]
-fn a_mark_over_the_view_runs_on_to_the_toolbars_card_and_to_the_tabs(cx: &mut TestAppContext) {
+fn a_mark_over_the_view_runs_on_to_the_toolbars_card_and_to_the_panels_end(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     for theme in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
@@ -57,8 +57,8 @@ fn a_mark_over_the_view_runs_on_to_the_toolbars_card_and_to_the_tabs(cx: &mut Te
             assert_eq!(mark.bounds.origin.y, px(t().shell.toolbar - 30.).scale(scale), "{theme}: the mark stands where the view puts it");
             assert_eq!(mark.content_mask.bounds.top(), card.bottom().scale(scale), "{theme}: it shows up to the card");
             let low = quads.iter().find(|q| q.background == white().into() && q.bounds.size.width == px(24.).scale(scale)).expect("the low mark is painted");
-            let tabs = cx.update(|window, _| window.viewport_size().height) - px(t().shell.tabs);
-            assert_eq!(low.content_mask.bounds.bottom(), tabs.scale(scale), "{theme}: it shows down to the tabs");
+            let end = cx.update(|window, _| window.viewport_size().height) - px(crate::page_end());
+            assert_eq!(low.content_mask.bounds.bottom(), end.scale(scale), "{theme}: it shows down to where the panels end");
         });
     }
 }

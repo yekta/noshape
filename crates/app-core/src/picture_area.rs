@@ -1,5 +1,6 @@
 //! Where the picture of a view goes on past the view, in the new look: behind the toolbar and the panels out to the
-//! window's edges. The view itself (its camera, fit, clicks, marks) stays the place between them, down to the strip of tabs.
+//! window's edges. The view itself (its camera, fit, clicks, marks) stays the place between them, down to where the
+//! panels end. Under that only the ground and the planes' faint fills go on ([`picture_foot`]): nothing marks where the tabs start.
 
 use gpui_kit::{App, Bounds, Canvas, Edges, Global, Pixels, Styled as _, Window, WindowId, canvas, point, px};
 use noshape_render::{Hidden, Margin};
@@ -17,9 +18,9 @@ struct PictureAreas(std::collections::HashMap<WindowId, Bounds<Pixels>>);
 impl Global for PictureAreas {}
 
 /// The views of `window` stand in `page`: they may draw on over the window's whole width, up to the page's top and down
-/// to the strip of tabs under it.
+/// to its end, where the panels end too.
 pub fn set_picture_area(window: &Window, page: Bounds<Pixels>, cx: &mut App) {
-    let low = point(window.viewport_size().width, page.bottom() + px(noshape_ui::above_tabs()));
+    let low = point(window.viewport_size().width, page.bottom());
     let area = Bounds::from_corners(point(px(0.), page.top()), low);
     let id = window.window_handle().window_id();
     take_cards(id);
@@ -38,18 +39,20 @@ pub fn picture_room(window: &Window, bounds: Bounds<Pixels>, open: Edges<bool>, 
     area.map(|area| room(area, bounds, open)).unwrap_or_default()
 }
 
-/// The view at `page`, with the window's margin under it: it ends where its picture does, at the tabs, while what stands
-/// over it stays in the page.
-pub fn view_in(page: Bounds<Pixels>, room: Edges<Pixels>) -> (Bounds<Pixels>, Edges<Pixels>) {
-    let under = room.bottom.min(px(noshape_ui::above_tabs()));
-    (page.extend(Edges { bottom: under, ..Edges::default() }), Edges { bottom: room.bottom - under, ..room })
+/// How far the ground and the planes' fills of a view go on past [`picture_room`]: under the tabs, down to the
+/// window's end.
+pub fn picture_foot(window: &Window, open: Edges<bool>, cx: &App) -> Pixels {
+    let area = cx.try_global::<PictureAreas>().and_then(|a| a.0.get(&window.window_handle().window_id()).copied());
+    area.filter(|_| open.bottom && noshape_ui::floating()).map_or(px(0.), |area| (window.viewport_size().height - area.bottom()).max(px(0.)))
 }
 
-/// `room` in device px, even, as the renderer takes it: none when the whole picture would be larger than a texture can be.
-pub fn picture_margin(room: Edges<Pixels>, scale: f32, view: (u32, u32)) -> Margin {
+/// `room`, and under it the `foot`, in device px, even, as the renderer takes them: none when the whole picture would be larger than a texture can be.
+pub fn picture_margin(room: Edges<Pixels>, foot: Pixels, scale: f32, view: (u32, u32)) -> Margin {
     const LARGEST: u32 = 8192;
     let px = |v: Pixels| ((f32::from(v) * scale).ceil().max(0.0) as u32).next_multiple_of(2);
-    let margin = Margin { left: px(room.left), top: px(room.top), right: px(room.right), bottom: px(room.bottom) };
+    let bottom = px(room.bottom + foot);
+    let cut = (f32::from(room.bottom) * scale).round() as u32;
+    let margin = Margin { left: px(room.left), top: px(room.top), right: px(room.right), bottom, foot: if foot > Pixels::ZERO { bottom - cut } else { 0 } };
     let (w, h) = margin.picture(view.0, view.1);
     if w.max(h) > LARGEST { Margin::default() } else { margin }
 }
@@ -96,7 +99,7 @@ fn room(area: Bounds<Pixels>, view: Bounds<Pixels>, open: Edges<bool>) -> Edges<
 
 #[cfg(test)]
 mod tests {
-    use super::{room, under};
+    use super::{picture_margin, room, under};
     use gpui_kit::{Bounds, Edges, point, px, size};
 
     #[test]
@@ -108,6 +111,21 @@ mod tests {
         assert_eq!(at(Edges { right: false, ..Edges::all(true) }).right, px(0.));
         // A view past the area (a window made smaller, before the next layout) has no room there.
         assert_eq!(room(view, area, Edges::all(true)), Edges::default());
+    }
+
+    #[test]
+    fn the_foot_starts_where_the_view_ends_at_every_scale() {
+        let past = Edges { top: px(54.), right: px(100.), bottom: px(0.), left: px(300.) };
+        for (scale, end) in [(1., 47), (1.25, 58), (1.5, 70), (2., 93)] {
+            for under in [0., 7.] {
+                let margin = picture_margin(Edges { bottom: px(under), ..past }, px(46.5), scale, (600, 600));
+                let shown = margin.bottom - margin.foot;
+                assert_eq!(shown, (under * scale).round() as u32, "{scale}: the cut, {under} px past the view");
+                assert!(margin.bottom.is_multiple_of(2) && margin.foot >= end && margin.foot <= end + 2, "{scale}: a foot of {} px", margin.foot);
+            }
+        }
+        // Classic, and a view whose picture ends at a dialog.
+        assert_eq!(picture_margin(Edges::default(), px(0.), 1.5, (600, 600)), Default::default());
     }
 
     #[test]
