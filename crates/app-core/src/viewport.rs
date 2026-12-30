@@ -483,6 +483,9 @@ pub struct Viewport {
     texture_id: ExternalTextureId,
     shown_texture: Option<Arc<PresentTexture>>,
     retired_textures: Vec<(Arc<PresentTexture>, u64)>,
+    /// Where the picture shown belongs in the window, and the pictures being drawn (seq, place).
+    shown_place: Option<Bounds<Pixels>>,
+    places: VecDeque<(u64, Bounds<Pixels>)>,
     /// The camera and frame texture size of the last render: a new frame
     /// texture of that size for that camera needs no re-render (overlays
     /// such as the view cube follow the camera), only a present.
@@ -988,6 +991,8 @@ impl Viewport {
             texture_id: ExternalTextureId::new(),
             shown_texture: None,
             retired_textures: Vec::new(),
+            shown_place: None,
+            places: VecDeque::new(),
             rendered: None,
             traced_camera: None,
             cube: None,
@@ -1241,6 +1246,19 @@ impl Viewport {
         let (margin, view) = (self.margin(), window.pixel_snap_bounds(self.bounds));
         let px = |v: u32| px(v as f32 / self.scale);
         (view.extend(Edges { top: px(margin.top), right: px(margin.right), bottom: px(margin.bottom), left: px(margin.left) }), self.picture_area())
+    }
+
+    /// Where a picture drawn now belongs in the window, at its own size.
+    fn drawn_place(&self) -> Bounds<Pixels> {
+        let (margin, (w, h), px) = (self.margin(), self.frame_size(), |v: u32| px(v as f32 / self.scale));
+        let (w, h) = margin.picture(w, h);
+        Bounds::new(self.bounds.origin - point(px(margin.left), px(margin.top)), size(px(w), px(h)))
+    }
+
+    /// Where the picture shown is, when it was drawn for another size of the view: it stays there, unscaled, until the
+    /// next one is drawn.
+    pub fn held_picture(&self) -> Option<Bounds<Pixels>> {
+        self.shown_place.filter(|shown| shown.size != self.drawn_place().size)
     }
 
     /// The view's place in the window.
@@ -2477,6 +2495,7 @@ impl Viewport {
                 log.push(entry.2.clone());
             }
             self.last_presented = self.seq;
+            self.shown_place = Some(self.drawn_place());
             self.show_image(entry.2);
             self.log_milestones_up_to(self.seq);
             self.frames_presented += 1;
@@ -2490,6 +2509,7 @@ impl Viewport {
             self.frame_keys.push_back((self.seq, k, self.scene.clone()));
         }
         self.in_flight.push_back((self.seq, now, interactive, clock));
+        self.places.push_back((self.seq, self.drawn_place()));
         noshape_render::perf::frame_milestone(self.seq, "submitted");
         crate::gpu::frame_log("frame_submitted");
         self.gpu.submit(job);
@@ -2582,6 +2602,10 @@ impl Viewport {
                 }
             }
         }
+        let mut place = None;
+        while let Some((_, at)) = self.places.pop_front_if(|p| p.0 <= seq) {
+            place = Some(at);
+        }
         if seq < self.last_presented {
             self.submit_if_ready(cx);
             return;
@@ -2638,6 +2662,7 @@ impl Viewport {
                     }
                     FrameImage::Texture(texture) => self.show_texture(texture),
                 }
+                self.shown_place = place.or(self.shown_place);
                 self.frames_presented += 1;
             }
             Err(e) => {
@@ -4374,11 +4399,18 @@ impl Render for Viewport {
                                     let _ = window.paint_image(place, place, Corners::default(), image, 0, false);
                                 }
                             };
+                            let held = entity.read(cx).held_picture();
+                            let picture = |window: &mut Window, place: Bounds<Pixels>, area: Bounds<Pixels>| {
+                                if held.is_some() {
+                                    window.paint_quad(fill(area, noshape_ui::paint(noshape_scene::palette::view().background)));
+                                }
+                                picture(window, held.unwrap_or(place));
+                            };
                             if noshape_ui::floating() {
                                 let (place, area) = entity.read(cx).picture_place(window);
-                                window.paint_behind_over(area, |window| picture(window, place));
+                                window.paint_behind_over(area, |window| picture(window, place, area));
                             } else {
-                                picture(window, bounds);
+                                picture(window, bounds, bounds);
                             }
                             // Touchscreen: raw touches that start on this
                             // viewport (nothing in front of it) are claimed
