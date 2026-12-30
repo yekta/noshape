@@ -1432,11 +1432,10 @@ impl Sketch {
         if distance == 0.0 {
             return Err(SketchError::OperationFailed("offset distance must be non-zero".into()));
         }
-        let tol = self.tool_tol();
         let mut res = EditResult::default();
         let before = self.clone();
         for chain in self.chains(ids) {
-            if let Err(e) = self.offset_chain(&chain.0, chain.1, distance, tol, round, &mut res) {
+            if let Err(e) = self.offset_chain(&chain.0, chain.1, ids, distance, round, &mut res) {
                 *self = before;
                 return Err(e);
             }
@@ -1886,11 +1885,12 @@ impl Sketch {
         let (start, end) = (self.add_point(cut), self.add_point(own_end));
         let copy = self.add_line_between(start, end)?;
         res.created.extend([start, end, copy]);
-        self.link_offset_copies(&[(first.0, copy)], d, res);
+        self.link_offset_copies(&[(first.0, copy)], &[], d, res);
         Ok(())
     }
 
-    fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, tol: f64, round: bool, res: &mut EditResult) -> Result<()> {
+    fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, picked: &[EntityId], d: f64, round: bool, res: &mut EditResult) -> Result<()> {
+        let tol = self.tool_tol();
         #[derive(Clone)]
         enum Off {
             Line { a: DVec2, b: DVec2 },
@@ -1902,7 +1902,7 @@ impl Sketch {
             /// Least-squares cubic B-spline fit of the offset (few control points).
             Spline { n: Nurbs },
         }
-        if !round && self.offset_cut_chain(items, closed, d, res)? {
+        if !round && self.offset_cut_chain(items, closed, picked, d, res)? {
             return Ok(());
         }
         // lone closed curves
@@ -2195,14 +2195,17 @@ impl Sketch {
             return Ok(());
         }
         let copies: Vec<(EntityId, EntityId)> = offs.iter().map(|o| o.0).zip(new_ids).collect();
-        self.link_offset_copies(&copies, d, res);
+        self.link_offset_copies(&copies, picked, d, res);
         Ok(())
     }
 
-    /// The first line or arc of `copies` (source, copy) gets the DISTANCE, every other one an OFFSET tied to that pair (a lone
+    /// The line or arc of `copies` (source, copy) `picked` first (live2 hm1228-sk-ofsagainst; else their first) gets the DISTANCE, every other one an OFFSET tied to that pair (a lone
     /// pair, one OFFSET on itself); without one, the first spline does and the others of its source are tied to it.
-    pub(crate) fn link_offset_copies(&mut self, copies: &[(EntityId, EntityId)], d: f64, res: &mut EditResult) {
-        let linked: Vec<(EntityId, EntityId)> = copies.iter().copied().filter(|&(s, _)| self.kind(s).is_some_and(|k| k == EntityKind::Line || k.is_circular())).collect();
+    pub(crate) fn link_offset_copies(&mut self, copies: &[(EntityId, EntityId)], picked: &[EntityId], d: f64, res: &mut EditResult) {
+        let mut linked: Vec<(EntityId, EntityId)> = copies.iter().copied().filter(|&(s, _)| self.kind(s).is_some_and(|k| k == EntityKind::Line || k.is_circular())).collect();
+        if let Some(at) = picked.iter().find_map(|id| linked.iter().position(|(s, _)| s == id)) {
+            linked[..=at].rotate_right(1);
+        }
         let Some(&(ms, mc)) = linked.first() else {
             let Some(&(source, first)) = copies.first() else { return };
             self.link_spline_offset(res, source, first, d);
