@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 09:05 UTC)
+# design: current state (2026-12-30 09:25 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -7,13 +7,14 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 0.4.124 is cut at 17:00 UTC; what goes in must be queued by 13:00 UTC. The lead wants messages only for decisions, blockers, pictures, finished work.
 - **Queued, waiting to land**: 63b0b2d903 (list button's icon), 27583574cc (gap above the tabs, design-foot, stays as it is), 5906376abf (six points,
   design-even). Landed: sha to the lead. Red: fix that first.
-- **Ground and planes' fills under the strip of tabs** (`Margin.foot`): worktree design-foot, branch agent/design-strip, uncommitted; copy on spark
-  ~/agents/design-rows/src-strip. Spark ticket 3298938 (one/strip/strip.sh, ~/tmp/design/strip.out) builds, takes the pictures, tests with red
-  proof, clippy; then one/strip/perf.sh for the frame time with and without. one/strip/fetch.sh + seam.py, pictures to one/pbig/B; send the eight, the two
-  extra corner ones (cut at the panel's lower edge, comparison only) and the times to the lead BEFORE queueing.
-- **Click targets, the ten look faults, qa's three additions**: worktree design-next, branch agent/design-lit-3, a1704c3c42 (also: typed values in
-  drawing dialogs no longer in a label's grey). Type check clean before that commit; tests of the small crates on ymini2 (chk3.tmp.sh), then part-studio-ui,
-  drawing-ui, assembly-ui, history-ui, release-ui, noshape. Tickets 2945982, 3173471, 3173489, 3173515 on spark are set aside by the lead.
+- **Ground and planes' fills under the strip of tabs** (`Margin.foot`): worktree design-foot, branch agent/design-strip, 57dfa2a9d4 on 27583574cc.
+  Pictures (/root/design-scratch/one/pbig/B), frame times (no difference beyond noise) and tests are with the lead since 09:23; queue only after the
+  lead's OK, before 13:00: rebase on origin/main (`--onto` if 27583574cc has landed), guard, land.sh. Clippy hasn't passed yet: it stopped on a compile
+  error in offscreen.rs, fixed since; land.sh is its first full run.
+- **Click targets, the ten look faults, qa's three additions, the lead's two follow-ups** (Configurations panel's note 8 px from its title; the document
+  row 8 px under the switch in Insert) with a ruler rule for the second: worktree design-next, branch agent/design-lit-3, d27bb4283d, not built yet.
+  ymini2 runs the small crates' tests (chk3.tmp.sh). Then one run on spark: ~/tmp/design/lit/lit.sh (build, pictures, tests, clippy; "DONE-LIT"),
+  source ~/agents/design-rows/src-lit; asked the lead, not before qa's timing run. Tickets 2945982, 3173471, 3173489, 3173515 are set aside.
 - Asked the lead: DRAWING-DIALOGS-ENGLISH after the click targets, or later?
 
 ## 1. Landed 29 and 30 Dec
