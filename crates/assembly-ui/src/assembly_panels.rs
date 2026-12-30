@@ -975,7 +975,7 @@ impl AssemblyView {
                 None,
             ))
             .children(realign_fields.into_iter().flatten())
-            .child(cfg("mcd-cfg-move", check("mcd-move", "Move", moving, |m, v| m.moving = v).into_any_element(), cp::MOVE, None))
+            .child(cfg("mcd-cfg-move", check("mcd-move", "Move", moving, |m, v| m.moving = v).when(!realign, |d| d.mt_0()).into_any_element(), cp::MOVE, None))
             .when(moving, |d| {
                 // Live (qa5/asm-043, MT8): X↘ Y↗ Z↑ axis icons, as the
                 // mate dialog's offsets.
@@ -2208,7 +2208,7 @@ impl AssemblyView {
                     this.update_pattern_preview(cx);
                     cx.notify();
                 })))
-                .child(os::param_checkbox(ids[3], "Centered", centered).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(os::next_checkbox(ids[3], "Centered", centered).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = &mut this.pattern {
                         p.note_toggle();
                         let c = if n == 1 { &mut p.centered2 } else { &mut p.centered3 };
@@ -2262,7 +2262,7 @@ impl AssemblyView {
                         this.update_pattern_preview(cx);
                         cx.notify();
                     })))
-                    .child(os::param_checkbox("pat-centered", "Centered", centered).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::next_checkbox("pat-centered", "Centered", centered).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                             p.centered = !p.centered;
@@ -2272,7 +2272,7 @@ impl AssemblyView {
                         cx.notify();
                     })));
                 if !circular {
-                    body = body.child(os::param_checkbox("pat-second", "Second direction", second).map(|d| crate::ui_script::mark(d, || "checkbox:Second direction".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    body = body.child(os::next_checkbox("pat-second", "Second direction", second).map(|d| crate::ui_script::mark(d, || "checkbox:Second direction".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                             p.second = !p.second;
@@ -2844,7 +2844,7 @@ impl AssemblyView {
                         .px(noshape_ui::inset(3.))
                         .gap(noshape_ui::between(5.))
                         .child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
-                        .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(noshape_ui::text_step(13.33)).truncate().child(source)))
+                        .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::choice_box).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(noshape_ui::text_step(13.33)).truncate().child(source)))
                         .child(
                             h_flex()
                                 .id("dm-strategy")
@@ -4344,10 +4344,10 @@ impl AssemblyView {
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(if missing { red } else { pal.border })
-            .map(noshape_ui::input_box)
+            .map(noshape_ui::choice_box)
             .when(missing, |d| d.bg(noshape_ui::wrong(noshape_ui::role::danger_soft())))
             .cursor_pointer()
-            .child(div().opacity(if replacement.is_some() { 1.0 } else { 0.4 }).child(crate::assets::icon("part", 20., cx)))
+            .child(div().opacity(if replacement.is_some() { 1.0 } else { 0.4 }).child(crate::assets::icon("part", noshape_ui::field_sign(20.), cx)))
             .child(match replacement {
                 Some(n) => div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).child(n),
                 None => div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).text_color(if missing { red } else { pal.text_faint }).child("Select replacement component…"),
@@ -5250,7 +5250,7 @@ impl AssemblyView {
             .items_center()
             .border_b_1()
             .border_color(pal.border)
-            .map(noshape_ui::input_box)
+            .map(noshape_ui::choice_box)
             .cursor_pointer()
             // Live (explode-step-dialog-edit).
             .tooltip(crate::ui::tooltip("Explode step type"))

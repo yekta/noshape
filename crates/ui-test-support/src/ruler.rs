@@ -59,7 +59,12 @@ pub struct Ruler {
     /// How a dialog's main button is filled, and those that scroll away.
     main: Vec<Hsla>,
     away: BTreeSet<String>,
+    /// How a field is filled, and what measures otherwise than the same thing in the other dialogs, by rule.
+    field_fills: Vec<Hsla>,
+    uneven: BTreeMap<&'static str, BTreeSet<String>>,
 }
+
+mod even;
 
 /// The tallest window `measure_whole` makes; what is longer is scrolled through.
 const TALLEST: Pixels = px(6000.);
@@ -172,7 +177,11 @@ fn most_hidden(boxes: &[(Bounds<Pixels>, Pixels)]) -> Pixels {
 
 /// The width of `text` in the app's font over its width in a test, where every letter is 0.6 em wide.
 fn as_drawn(text: &str) -> f32 {
-    let face = ttf_parser::Face::parse(include_bytes!("../../app/assets/fonts/Roboto-Regular.ttf"), 0).expect("the app's font");
+    drawn_in(text, include_bytes!("../../app/assets/fonts/DMSans-Regular.ttf"))
+}
+
+fn drawn_in(text: &str, face: &[u8]) -> f32 {
+    let face = ttf_parser::Face::parse(face, 0).expect("the app's font");
     let em = f32::from(face.units_per_em());
     let wide = |c| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map_or(0.6, |w| f32::from(w) / em);
     text.chars().map(wide).sum::<f32>() / (0.6 * text.chars().count().max(1) as f32)
@@ -189,7 +198,7 @@ fn same_colour(a: Hsla, b: Hsla) -> bool {
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), uneven: BTreeMap::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -849,6 +858,8 @@ impl Ruler {
         self.measure_switches(&quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
         self.measure_flush(&items, scale, &names, what);
+        let pointer = VisualTestContext::from_window(window, cx).pointer_areas();
+        self.measure_even(&items, scale, &names, &pointer, what);
         let around = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
         self.measure_ends(&items, scale, [around.width, around.height].map(f32::from), &names, &hidden, what);
         for q in &quads {
@@ -1185,6 +1196,7 @@ impl Ruler {
     pub fn assert_on_scale(self) {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
+        let uneven = self.uneven.into_iter().map(|(rule, at)| (rule.to_string(), at.into_iter().collect()));
         let faults: [(String, Vec<String>); 18] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
@@ -1205,7 +1217,7 @@ impl Ruler {
             (format!("fields not {NAME_GAP} px under their names"), self.apart.into_iter().collect()),
             (text, self.text.into_iter().collect()),
         ];
-        let said: Vec<String> = faults.into_iter().filter(|(_, at)| !at.is_empty()).map(|(what, at)| format!("{what}:\n{}", at.join("\n"))).collect();
+        let said: Vec<String> = uneven.chain(faults).filter(|(_, at): &(String, Vec<String>)| !at.is_empty()).map(|(what, at)| format!("{what}:\n{}", at.join("\n"))).collect();
         assert!(said.is_empty(), "\n{}", said.join("\n"));
     }
 }

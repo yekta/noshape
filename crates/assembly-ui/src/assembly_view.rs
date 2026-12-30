@@ -6814,7 +6814,7 @@ impl AssemblyView {
             .rounded_none()
             .border_b_1()
             .border_color(noshape_ui::role::border_subtle())
-            .map(noshape_ui::input_box)
+            .map(noshape_ui::choice_box)
             .tooltip("Mate type")
             .child(h_flex().w_full().child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(t.name())).child(crate::ui::menu_arrow("ui-caret-down", 8., pal.text)))
             .os_dropdown_menu("mate-hud-type-dd", true, move |mut menu, _, _| {
@@ -7155,9 +7155,9 @@ impl AssemblyView {
                 .h(noshape_ui::xl(54.))
                 .border_b_1()
                 .border_color(group_line)
-                .map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0))
-                .child(dtab("ins-src-other", "Other documents", source == 1, 100., 54., cx, |u| u.insert_source = 1))
-                .child(dtab("ins-src-std", "Standard content", source == 2, 100., 54., cx, |u| u.insert_source = 2)),
+                .map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(noshape_ui::even_tab(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0)))
+                .child(noshape_ui::even_tab(dtab("ins-src-other", "Other documents", source == 1, 100., 54., cx, |u| u.insert_source = 1)))
+                .child(noshape_ui::even_tab(dtab("ins-src-std", "Standard content", source == 2, 100., 54., cx, |u| u.insert_source = 2))),
         );
         if source == 0 {
             // Document name, workspace and the version buttons.
@@ -7325,8 +7325,9 @@ impl AssemblyView {
             .child(
                 h_flex()
                     .h(noshape_ui::md(28.))
-                    .px(px(noshape_ui::side_room(5.)))
-                    .gap(noshape_ui::between(3.))
+                    .pl(px(noshape_ui::text_side(5.)))
+                    .pr(px(noshape_ui::side_room(5.)))
+                    .gap(noshape_ui::between_words(3.))
                     .bg(noshape_ui::role::surface_well())
                     .border_t_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                     .map(noshape_ui::settings_foot)

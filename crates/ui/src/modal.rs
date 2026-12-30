@@ -60,7 +60,7 @@ pub fn long_name<E: Styled>(name: E) -> E {
 /// The title row of a dialog that draws it itself.
 pub fn modal_top(row: Div) -> Div {
     let look = &t().modal;
-    if floating() { row.h(px(look.header)).pl(px(look.left)).pr(px(look.right)) } else { row }
+    if floating() { row.h(px(look.header) - crate::header_top()).pt(crate::header_top()).pl(px(look.left)).pr(px(look.right)) } else { row }
 }
 
 /// From the window's top edge to a wide dialog with a table, `own` in Classic.

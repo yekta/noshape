@@ -641,7 +641,7 @@ impl DrawingEditor {
         let pal = p();
         let adding = matches!(self.panel, Some(Panel::BrokenOut { add_point: true, .. }));
         let ed = cx.entity();
-        let tool = Button::new("dr-bo-spline").label(if adding { "Spline point" } else { "Spline" }).xsmall().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-bo-spline-dd", true, move |mut m, _, _| {
+        let tool = Button::new("dr-bo-spline").label(if adding { "Spline point" } else { "Spline" }).xsmall().map(noshape_ui::outlined).map(noshape_ui::choice_value).dropdown_caret(true).os_dropdown_menu("dr-bo-spline-dd", true, move |mut m, _, _| {
             for (label, on) in [("Spline", false), ("Spline point", true)] {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(label).checked(adding == on).on_click(move |_, _, cx| {

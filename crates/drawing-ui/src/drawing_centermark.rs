@@ -188,7 +188,7 @@ impl DrawingEditor {
             }
             serde_json::json!({ "kind": "drawing-panel", "title": "Centermark", "text": text })
         });
-        let mut body = v_flex().p(noshape_ui::spaced(3.)).child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
+        let mut body = v_flex().p(noshape_ui::spaced(3.)).child(h_flex().map(|d| noshape_ui::first_tabs(d, 0., noshape_ui::spaced(3.))).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
         match d.mode {
             1 => {
                 body = body
