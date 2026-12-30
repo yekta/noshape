@@ -64,9 +64,9 @@ use noshape_ops::tool_search::{SKETCH_CONSTRAINT_TOOLS as CONSTRAINT_TOOLS, SKET
 
 pub(super) use noshape_ops::tool_search::all_sketch_tools;
 
-/// How far from an edge's midpoint (px) a Use click makes a point there (live skasm use-mid-1128: 11.4 px did, 11.7
-/// px didn't).
-pub(super) const USE_MIDPOINT_REACH_PX: f64 = 11.5;
+/// How far from an edge's midpoint (px) the middle of the pointer's pixel may be for a Use click to make a point there
+/// (live: 11.58 px did, skasm use-mid-1128 d; 11.79 px didn't, live2 hm1220-edgepick-use-iso s87, two takes).
+pub(super) const USE_MIDPOINT_REACH_PX: f64 = 11.7;
 
 /// Live Onshape's default two-row S toolbar, in reading order.
 pub(super) const SKETCH_SHORTCUT_TOOLS: [Tool; 10] = [Tool::Line, Tool::CornerRect, Tool::CenterRect, Tool::Circle, Tool::Arc3, Tool::Spline, Tool::Point, Tool::Use, Tool::Trim, Tool::Dimension];

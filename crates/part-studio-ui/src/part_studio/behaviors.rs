@@ -5389,7 +5389,7 @@ impl PartStudioView {
     /// Whether a Use click at the pointer takes `edge`'s middle.
     pub(super) fn at_use_middle(&self, edge: &Reference, cx: &App) -> bool {
         let vp = self.viewport.read(cx);
-        self.edge_midpoint(edge).and_then(|m| vp.project(m)).is_some_and(|m| m.distance(super::sketch::pointer_pixel_point(vp.pointer_position())) <= super::sketch::USE_MIDPOINT_REACH_PX)
+        self.edge_midpoint(edge).and_then(|m| vp.project(m)).is_some_and(|m| m.distance(vp.pointer_position() + 0.5) <= super::sketch::USE_MIDPOINT_REACH_PX)
     }
 
     // ------------------------------------------------------------ S toolbar
