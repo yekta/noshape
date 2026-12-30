@@ -2111,7 +2111,8 @@ impl Sketch {
     /// the first click, moves along it and its end stays (live 2022, all four directions). Free: nothing else holds
     /// the line or its end points but its own Horizontal or Vertical (live line-length-edit-end-1201 (e): a pasted
     /// horizontal line's original, 30 -> 40, -4.76 .. 35.24), its start level with a point along it too (live
-    /// sketch-hover-over-b s74).
+    /// sketch-hover-over-b s74). Its end may be sized to other geometry, which then stays as well (live2
+    /// hm1229-dim-behindpp s135, s145).
     pub fn free_line_edit_options(&self, cid: ConstraintId) -> Option<SolveOptions> {
         let c = self.constraint(cid)?;
         let ConstraintKind::Length { curve, .. } = c.kind else { return None };
@@ -2129,7 +2130,13 @@ impl Sketch {
             ConstraintKind::Vertical { a, b: Some(b) } => upright && start_with(a, b),
             _ => false,
         };
-        if self.constraints().any(|k| k.id != cid && !own(&k.kind) && k.kind.entities().iter().any(|e| mine.contains(e))) {
+        let sizes_end = |k: &ConstraintKind| match *k {
+            ConstraintKind::Distance { a, b, .. } | ConstraintKind::HorizontalDistance { a, b, .. } | ConstraintKind::VerticalDistance { a, b, .. } => {
+                (a == end) != (b == end) && ![a, b].iter().any(|e| [curve, start].contains(e))
+            }
+            _ => false,
+        };
+        if self.constraints().any(|k| k.id != cid && !own(&k.kind) && !sizes_end(&k.kind) && k.kind.entities().iter().any(|e| mine.contains(e))) {
             return None;
         }
         if self.entities().any(|x| x.id != curve && x.point_refs().iter().any(|p| *p == start || *p == end)) {
