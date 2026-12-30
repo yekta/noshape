@@ -61,7 +61,7 @@ mod toggle;
 mod tooltip;
 
 pub use appearance::*;
-pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, page_icon_button, plain_look, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_toggle, split_tool_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, outlined_word_off, page_icon_button, plain_look, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_toggle, split_tool_button, tool_button, tool_caret, tool_group};
 pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
