@@ -11,7 +11,7 @@
 use super::*;
 use gpui_kit::component::input::InputEvent;
 use serde_json::json;
-use noshape_model::assembly::analysis::{AssemblyMass, PartOverrides, assembly_mass_properties, face_section_properties};
+use noshape_model::assembly::analysis::{AssemblyMass, PartOverrides, face_section_properties};
 use noshape_model::assembly::eval::InstancePath;
 
 /// The Mass dialog's job: (selected instances, the result's address, the parts' densities and centre / inertia overrides,
