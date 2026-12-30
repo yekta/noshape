@@ -3158,6 +3158,13 @@ impl Window {
         items
     }
 
+    /// NOSHAPE PATCH (agent design): the pictures in the last frame's scene, each with its place (scaled pixels) and its
+    /// tile: the same picture at the same size has the same tile.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn painted_pictures(&self) -> Vec<(Bounds<ScaledPixels>, crate::AtlasTile)> {
+        self.rendered_frame.scene.polychrome_sprites.iter().map(|sprite| (sprite.bounds, sprite.tile)).collect()
+    }
+
     /// NOSHAPE PATCH (agent look): the shadows in the most recently rendered frame's scene.
     #[cfg(any(test, feature = "test-support", debug_assertions))]
     pub fn painted_shadows(&self) -> Vec<crate::Shadow> {

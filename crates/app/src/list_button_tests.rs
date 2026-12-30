@@ -4,7 +4,7 @@
 use crate::view_under_bar_tests::{a_document_of_views, places, show, wait_until_loaded};
 use crate::workspace::Workspace;
 use crate::workspace_tests::draw;
-use gpui_kit::{AnyWindowHandle, Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, px};
+use gpui_kit::{AnyWindowHandle, AppContext as _, AtlasTile, Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, px};
 use noshape_model::document::TabId;
 
 /// Classic's, in a Part Studio, an assembly and a drawing.
@@ -19,6 +19,15 @@ fn click(cx: &mut TestAppContext, w: AnyWindowHandle, name: &'static str) {
     VisualTestContext::from_window(w, cx).simulate_click(place.center(), Modifiers::default());
     draw(cx, w);
     draw(cx, w);
+}
+
+/// The one picture drawn on the button `name`.
+fn picture(cx: &mut TestAppContext, w: AnyWindowHandle, name: &'static str) -> AtlasTile {
+    let button = at(cx, w, name).unwrap_or_else(|| panic!("{name} not drawn"));
+    let drawn = cx.update_window(w, |_, window, _| (window.painted_pictures(), window.scale_factor())).unwrap();
+    let on_it: Vec<_> = drawn.0.into_iter().filter(|(place, _)| button.scale(drawn.1).contains(&place.center())).collect();
+    assert_eq!(on_it.len(), 1, "{name}: one picture on it: {on_it:?}");
+    on_it[0].1
 }
 
 /// Shows `tab` once its model is in: the loading state lies over the view and its buttons.
@@ -70,6 +79,22 @@ fn in_the_new_look_the_rails_first_button_hides_and_shows_the_list(cx: &mut Test
             assert!(room(cx, w, &ws).0 >= button.right(), "{name}, hidden: the view starts right of the rail");
         });
         assert_eq!(at(cx, w, "rail-list"), Some(button), "{name}: the button hasn't moved");
+    }
+}
+
+#[gpui::test]
+fn in_the_new_look_the_list_buttons_icon_is_the_same_with_the_list_open_and_closed(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_list_buttons_icon_is_the_same_with_the_list_open_and_closed", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (w, ws, tabs) = a_document_of_views(cx, "list-button-icon");
+    for (tab, name) in tabs.into_iter().zip(["a Part Studio", "an assembly", "a drawing"]) {
+        open(cx, w, &ws, tab, name);
+        let mut hidden = None;
+        hides_and_shows(cx, w, &ws, "rail-list", |cx| hidden = Some((picture(cx, w, "rail-list"), picture(cx, w, "rail-history"))));
+        let (closed, history) = hidden.expect("looked at with the list closed");
+        assert_eq!(picture(cx, w, "rail-list"), closed, "{name}: the same icon with the list open and closed");
+        assert_ne!(closed, history, "{name}: History has its own");
     }
 }
 

@@ -2289,8 +2289,8 @@ impl Workspace {
         if !noshape_ui::floating() {
             return None;
         }
-        let (shown, tip) = self.tab_list(cx)?;
-        let button = crate::ui::rail_list_button(shown, cx).tip(tip, TipSide::Bar(noshape_ui::TipBar::Rail));
+        let (_, tip) = self.tab_list(cx)?;
+        let button = crate::ui::rail_list_button(cx).tip(tip, TipSide::Bar(noshape_ui::TipBar::Rail));
         Some(button.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_list(cx))).into_any_element())
     }
 
