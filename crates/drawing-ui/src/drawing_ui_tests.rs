@@ -5647,6 +5647,7 @@ fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
             cx.executor().advance_clock(std::time::Duration::from_millis(50));
             draw(&mut cx, window);
         }
+        draw(&mut cx, window);
         let [x, y] = stretch(&mut cx);
         assert!((x - 1.).abs() < 0.01 && (y - 1.).abs() < 0.01, "{w} x {h}: its own picture, {x} by {y}");
     }
