@@ -158,6 +158,9 @@ pub struct InstanceNode {
 /// An Assembly of another document: (its tab name, its content).
 pub type LinkedAssembly = (String, Arc<Assembly>);
 
+/// With the document it was read from: a version's own properties can change, its geometry can't.
+type ReadAssembly = (Option<Arc<Document>>, Option<LinkedAssembly>);
+
 #[derive(Clone, Debug)]
 pub struct MateStatus {
     pub id: MateId,
@@ -1458,8 +1461,7 @@ pub struct AssemblyEvaluator {
     external_studios: HashMap<(String, String), Option<ExternalStudio>>,
     /// Assemblies of other documents by (key, configuration), configured and
     /// with their sources re-pointed at the same pinned version.
-    /// (With the document read: a version's own properties can change, its geometry can't.)
-    external_assemblies: HashMap<(String, String), (Option<Arc<Document>>, Option<LinkedAssembly>)>,
+    external_assemblies: HashMap<(String, String), ReadAssembly>,
     /// Generated standard content parts (never change).
     standard: HashMap<super::standard::StandardSpec, Result<Arc<RegenResult>, String>>,
     /// Meshes of bodies drawn with "Use best available tessellation" (and of
