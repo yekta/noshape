@@ -799,7 +799,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
         // screws' Move face 3.)
         let along_normals = translate_dir.is_none_or(|d| shapes.iter().all(|s| s.face_plane().ok().flatten().is_some_and(|pl| (pl.unit_normal().dot(d).abs() - 1.0).abs() < 1e-6)));
         if along_normals && ev.params.get("reFillet").is_none_or(|_| ev.bool("reFillet")) {
-            let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &faces, false)?;
+            let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &faces, false, None)?;
             // Fillets that only end on the moved planes stay in place, longer or shorter (a rail's end: the 12 rounds that
             // touch each other along it weren't rolled again, a tenth of the end's area too much).
             let in_place = !blends.is_empty() && translate_dir.is_none() && !super::detail_a::smooth_beside(&body.shape, &faces, &blends)?;
@@ -1835,7 +1835,8 @@ fn run_neighbour_over(ev: &mut EvalCtx, bi: usize, fi: usize, g: usize) -> FResu
         let whole = r.shape.count(ShapeType::Solid) == 1 && r.shape.count(ShapeType::Face) + faces.len() == shape.count(ShapeType::Face) && r.shape.is_valid();
         if whole { Ok(r) } else { Err(k::KernelError::OperationFailed("the neighbour doesn't close over the face".into())) }
     };
-    let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false)?;
+    // (The neighbour, nearly smooth to the face and to a fillet at its other end, looks like a blend itself.)
+    let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false, Some(g))?;
     super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, heal, Some((fi, g)))
 }
 
@@ -1895,7 +1896,7 @@ fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, s
     }
     // The fillets round the face rolled again against the template (live: c2-replace-face-exercise's pocket floor,
     // its r 12.7 mm fillets to the walls and corners rolled at the new floor).
-    let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false)?;
+    let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false, None)?;
     if !blends.is_empty() {
         return super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, |shape, fs| replace_by_prism(shape, fs, template), None);
     }

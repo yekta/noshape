@@ -106,7 +106,7 @@ pub fn draft_faces(ev: &mut EvalCtx, groups: BTreeMap<usize, Vec<usize>>, pull: 
         // rebuilt (Onshape D3: 7335.59 / 7353.62 mm³).
         // Where they can't be rolled again (a fillet that only ends on a drafted face of a shelled box: the std
         // harness), the faces are drafted with the fillets as they are.
-        let blends = blends_to_reapply(&body.shape, &body.faces, &faces, refillet)?;
+        let blends = blends_to_reapply(&body.shape, &body.faces, &faces, refillet, None)?;
         if !blends.is_empty() && draft_reblend(ev, bi, &faces, &blends, pull, neutral, angle).is_ok() {
             continue;
         }
@@ -204,8 +204,8 @@ fn corner_patch(shape: &Shape, faces: &[Shape], ef: &[Vec<u32>], f: usize) -> bo
 
 /// Fillets to remove and roll again around a draft (see `draft`): blends
 /// beside the drafted faces (and, with Reapply fillet, those among them),
-/// plus blends touching those (corner patches).
-pub(super) fn blends_to_reapply(shape: &Shape, names: &[Name], drafted: &[usize], refillet: bool) -> FResult<Vec<usize>> {
+/// plus blends touching those (corner patches). `stays`: a face beside them that is none of them.
+pub(super) fn blends_to_reapply(shape: &Shape, names: &[Name], drafted: &[usize], refillet: bool, stays: Option<usize>) -> FResult<Vec<usize>> {
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
     // Corner patches go with the fillets they join (rolled again with them). Worked out only for the faces asked
@@ -213,7 +213,7 @@ pub(super) fn blends_to_reapply(shape: &Shape, names: &[Name], drafted: &[usize]
     let mut known: Vec<Option<bool>> = vec![None; faces.len()];
     let mut is_blend = |f: usize| *known[f].get_or_insert_with(|| blend_radius(shape, &faces, names, &ef, f).is_some() || corner_patch(shape, &faces, &ef, f));
     let drafted: BTreeSet<usize> = drafted.iter().copied().collect();
-    let may_join = |f: usize| refillet || !drafted.contains(&f);
+    let may_join = |f: usize| stays != Some(f) && (refillet || !drafted.contains(&f));
     let mut set: BTreeSet<usize> = BTreeSet::new();
     for fs in &ef {
         if fs.len() != 2 {

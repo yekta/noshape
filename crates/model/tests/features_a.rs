@@ -6851,19 +6851,21 @@ fn a_slanted_tabs_corner_is_rounded_into_the_plate() {
 fn a_curved_face_replaced_by_its_neighbours_surface_is_run_over() {
     let r = 0.05;
     let (centre, meet) = (DVec2::new(0.0, r), DVec2::new(0.01, r - (r * r - 0.01f64 * 0.01).sqrt()));
-    let tilt = (0.01 / r).asin() + 3f64.to_radians();
-    let other = meet + DVec2::new(-tilt.sin(), tilt.cos()) * r;
+    let turned = |degrees: f64| {
+        let tilt = (0.01 / r).asin() + degrees.to_radians();
+        meet + DVec2::new(-tilt.sin(), tilt.cos()) * r
+    };
     let below = |c: DVec2, x: f64| DVec2::new(x, c.y - (r * r - (x - c.x) * (x - c.x)).sqrt());
-    let part = |two_arcs: bool, round: bool| {
+    let part = |other: Option<DVec2>, rounds: usize| {
         let mut t = T::new();
         let mut sk = noshape_sketch::Sketch::new();
-        let corner = below(if two_arcs { other } else { centre }, -0.005);
-        let mut p: Vec<_> = [corner, DVec2::new(-0.005, 0.02), DVec2::new(0.03, 0.02), below(centre, 0.03)].iter().map(|q| sk.add_point(*q)).collect();
+        let (corner, far) = (below(other.unwrap_or(centre), -0.005), below(centre, 0.03));
+        let mut p: Vec<_> = [corner, DVec2::new(-0.005, 0.02), DVec2::new(0.03, 0.02), far].iter().map(|q| sk.add_point(*q)).collect();
         for k in 0..3 {
             sk.add_line_between(p[k], p[k + 1]).unwrap();
         }
         let c = sk.add_point(centre);
-        if two_arcs {
+        if let Some(other) = other {
             p.push(sk.add_point(meet));
             let o = sk.add_point(other);
             sk.add_arc_between(o, p[0], p[4]).unwrap();
@@ -6874,14 +6876,16 @@ fn a_curved_face_replaced_by_its_neighbours_surface_is_run_over() {
         let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
         let region = t.regions(s)[0].clone();
         t.extrude(region, "10 mm", "NEW");
-        if round {
-            let at = edge_near(&t.ok().context.bodies[0], corner.extend(0.005));
-            t.add("fillet", &[("entities", q(vec![at])), ("radius", e("4 mm"))]);
+        for at in [corner, far].iter().take(rounds) {
+            let edge = edge_near(&t.ok().context.bodies[0], at.extend(0.005));
+            t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("4 mm"))]);
         }
         t
     };
-    for round in [false, true] {
-        let mut t = part(true, round);
+    // (At 1.8 degrees, the lift's, the two faces are all but smooth.)
+    for (rounds, degrees) in [(0, 3.0), (1, 3.0), (0, 1.8), (1, 1.8), (2, 1.8)] {
+        let other = turned(degrees);
+        let mut t = part(Some(other), rounds);
         let body = t.ok().context.bodies[0].clone();
         let face_at = |p: DVec2| {
             let f = body.shape.faces().iter().position(|f| f.project_point(p.extend(0.005)).is_ok_and(|q| q.distance < 1e-8)).unwrap();
@@ -6889,10 +6893,10 @@ fn a_curved_face_replaced_by_its_neighbours_surface_is_run_over() {
         };
         t.add("replaceFace", &[("replaceFaces", face_at(below(other, 0.005))), ("templateFace", face_at(below(centre, 0.02)))]);
         let res = t.ok();
-        let (got, want) = (&res.context.bodies[0], part(false, round).ok().context.bodies[0].clone());
-        assert!(got.shape.is_valid(), "round {round}");
-        assert_eq!(got.faces.len(), want.faces.len(), "round {round}");
+        let (got, want) = (&res.context.bodies[0], part(None, rounds).ok().context.bodies[0].clone());
+        assert!(got.shape.is_valid(), "{rounds} rounds, {degrees} degrees");
+        assert_eq!(got.faces.len(), want.faces.len(), "{rounds} rounds, {degrees} degrees");
         let (v, w) = (got.shape.volume().unwrap(), want.shape.volume().unwrap());
-        assert!((v - w).abs() < 1e-13, "round {round}: {} mm³, drawn so {} mm³", v * 1e9, w * 1e9);
+        assert!((v - w).abs() < 1e-13, "{rounds} rounds, {degrees} degrees: {} mm³, drawn so {} mm³", v * 1e9, w * 1e9);
     }
 }
