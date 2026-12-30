@@ -31,6 +31,8 @@ thread_local! {
     static START: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
     /// The next test drawing is given more through the agent API (its tab's name) before the editor opens.
     static SETUP: std::cell::Cell<Option<Setup>> = const { std::cell::Cell::new(None) };
+    /// The next test drawing's pictures are drawn ([`Gpu::headless_rendering`]; under the GPU lock).
+    static RENDERING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// A drawing of a block (Drawing 1) in a test window.
@@ -90,7 +92,7 @@ fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Draw
 fn open_drawing(cx: &mut TestAppContext, path: &std::path::Path) -> (AnyWindowHandle, Entity<DrawingEditor>) {
     let session = crate::session::Session::open(path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::Drawing(_))).unwrap().id;
-    let gpu = Gpu::headless().unwrap();
+    let gpu = if RENDERING.take() { Gpu::headless_rendering() } else { Gpu::headless() }.unwrap();
     let (window, editor) = cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(1200.)) };
@@ -5620,6 +5622,11 @@ fn the_strip_stands_at_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     use gpui_kit::{px, size};
+    let _lock = noshape_ops::doc::gpu_lock();
+    if noshape_render::gpu_or_skip(Gpu::headless_rendering()).is_none() {
+        return;
+    }
+    RENDERING.set(true);
     let (window, editor) = drawing(cx, "sheet-unstretched");
     real_sheet(cx, window, &editor);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
@@ -5645,6 +5652,7 @@ fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
             }
             std::thread::sleep(std::time::Duration::from_millis(10));
             cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            cx.update(|_, cx| editor.read(cx).gpu.deliver_frames());
             draw(&mut cx, window);
         }
         draw(&mut cx, window);
