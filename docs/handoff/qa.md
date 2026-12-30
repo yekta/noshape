@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-30 20:10)
+# QA handoff (agent qa; current state only, updated 2026-12-30 22:30)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,26 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-30 20:10 UTC)
+## START HERE (12-30 22:30 UTC)
 
-- **0.4.124 is published** (19:54, tag 161be6942b, app 5b319c775d). Install and in-app update: GO on macOS, Windows and Linux, from 0.4.122 and 0.4.123, plus a clean install, each with a film (compat/verdict-0.4.124.md,
-  newest last; evidence in compat/rel-0.4.124-evidence). Still running: qa-macinst (ymini2, waits for the Mac's one slot; compat/rel-0.4.124-mac.log; tell the lead only if it fails).
-- **Seven documents** (cf-ansi-washers, cf-curve-pattern-normal, cf-curved-text, cf-socket-head-cap-screw-creator, cf-straight-spline, cf-thread-creator, cf-torus-dome-and-sphere): the parity test skips them (unscored.json), so
-  no saved copy existed. Unit qa-seven2 builds v0.4.124's test on spark with that list emptied in the qa-speed124 worktree only (never land that) and saves them to spark ~/keep/qa/seven; log compat/seven-0.4.124.log.
-  Then copy them to the saved sets (spark, vibe2, /root/keep/qa/pubdocs) and open them with 0.4.124's CLI as the baseline.
-- **What follows the GO:** compat/after-go-0.4.124.md. Under way: the drawing clicks on app 5cbd0b75 (bin/wround.py makes copies of the takes with rows by pixel, bin/wrplay.sh plays them; compat/drw125-5cbd0b75-wr.txt).
-  hm1230-drw-rowmulti agrees in all 18 steps. In the Insert view chooser and in Change configuration an assembly's row and a tick box have no name for the player, so those clicks go by pixel. Four tickets on main:
-  DRW-INSERT-VIEW-OPENS-EMPTY, DRW-SHEETS-ROWS-ORDER, DRW-VIEW-ROW-NO-NAME, START-CFGASM-WRONG-PART. Then live2's 22 new recordings (unit qa-new125, compat/new-34043a2a.txt).
-  Classic after resizing: declined by the user, not measured, by no other route.
-- **On spark** (the lead holds the order in ~/lead/order1230.txt): qa-steady (skasm's 22 value sets, 4b5419df19 beside 5b319c77; result compat/pos/steady-rep.txt, then tell skasm which still change), qa-whole2 (New look).
-- **One check at a time on this machine, 4 GB:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot ticket, one at a time.
+- **0.4.124 is published and checked on all three systems**, the real Mac too (compat/rel-0.4.124-mac.log).
+- **0.4.125, cut 05:00 UTC.** Plan and results: /root/qa-scratch/compat/verdict-0.4.125.md. The lead names the commit by 00:30; what isn't on main then stays out. The cut waits for the GO items: none is shortened or skipped.
+  Tell the lead by 04:00 if they run past 05:00. If one of my GO tickets on vibe2 stands behind bool's gate, send the lead its process number.
+- **The moment the commit is named:** `systemd-run -q --unit qa-cand125 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/cand125.sh <sha>` (vibe2: CLI, private documents, goggles, fillet picks; spark: release build, times of all
+  documents, STL of every body, fillet matrix; results compat/<sha8>-*.txt). By hand beside it: the app's green, the GO recordings of the stacks that are in (plan, part C), part places, New look's times, the app itself, STEP
+  there and back, design's dialogs in New in German and Turkish, the 112 tied cases (tmp-chk124/tudof.py).
+- **HOLD:** a pick or saved document that builds in 0.4.124 and fails in the candidate. Slower fillet picks named for 0.4.124 are excused only if none is slower than there (20 % and 0.1 s). The 3 mm pick of draft-pool-hang-2133
+  may stay an error; if it returns Ok, check open edges and its volume against its mesh, and tell the lead if the body is broken.
+- **Release notes:** /root/lead-scratch/notes/v0.4.125.md, lines marked WAITS or "drop if": settle them once the commit is known, delete the first comment line.
+- **Running:** qa-new124 (0.4.124 on four of live2's slot recordings, compat/new-5b319c77.txt: is slotloopsized s76 / slotlowfirst s77 new? answer to the lead, one list to skasm), then qa-main125 (15 GO recordings on main e7749769);
+  qa-v125a (3 mm pick, vibe2, after 23:15 or look's word); qa-relall125, qa-filmatrix125, qa-whole2 on spark. Alerts: bin/bigalert.sh in the background, started again after each firing.
+- **Stopped, to resume later:** qa-wrrest (drawing clicks by pixel, bin/wround.py and wrplay.sh), qa-new125 (threepts recordings left). Replace…'s list texts in replrow, replview, replfront2 aren't classified yet.
+- **After the GO:** compat/after-go-0.4.124.md. Classic after resizing: declined by the user, not measured, by no other route.
+- **One check at a time on this machine, 4 GB:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot ticket, one at a time, tickets of 40 minutes at most.
 - **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here.
-- **Next for 0.4.125:** live2's split free-form offsets and its 22 new recordings (green from 2d66204174 on), core's offset clicks (20981ab7ba, ce1c4c95a4), core's fillet cures with the four live volumes, design's drawing
-  menus and dialogs in both looks, the switches at the rows' end.
-- **Saved documents:** 190; add Infento 1dc32b (Extrude 15 = 88,707.695 mm3) and /root/keep/qa/ringbore-1230.
-- **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72.
+- **Saved documents:** seven more public ones (pubdocs/seven, here and on spark; all open in 0.4.124). Still to add: Infento 1dc32b (Extrude 15 = 88,707.695 mm3) and /root/keep/qa/ringbore-1230.
+- **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72; hm1229-asm-ballreorientc is played as qa-ballreorientc.
 - One take: `bash bin/lane.sh <unit> <display> <out> <take…>`; in one look bin/one124.sh; every later difference: `python3 bin/restdiff.py <ours json>`, or bin/stepdiff.py <live> <ours>.
-- Private documents: this machine and vibe2 only, mode 700, never edited in place. The alert waiter: bin/bigalert.sh in the background, started again after each firing.
+- Private documents: this machine and vibe2 only, mode 700, never edited in place.
 
 ## Before New becomes the default: the whole-app check (plan, 12-28 07:46; replaces 12-27's)
 Starts when design's pieces, switch and even are on main and that green is built. New and Classic are the same build, so only the look differs. Scripts and lists:
