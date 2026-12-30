@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 14:27 UTC; older history: git log of this file)
+## NOW (12-30 14:33 UTC; older history: git log of this file)
 - **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c, the other tabs' Redo 6d33604176, the strip's edge 01ed7ad3b2, configuration ids b982a411f8, Use's edge middle
   3c8cd0961b, the Origin beside a far round edge fd9e0f007c, the squeezed view 2bdbb3fa, Measure's place e37e1601da (88d3d1de71 is 0.4.124's commit; it holds all of these).
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here.
@@ -39,15 +39,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   1. psui-var4 fbcf1d6b (USE-EDGE-REACH-BELOW-LOW-FACE): in the land queue since 14:14 (told the lead). Then replay hm1220-edgepick-use13-tilt.
   2. psui-edgerow a3884f6e (DIM-ORIGIN-ON-LONG-EDGE, DRW-SHEETS-SEVERAL-ROWS): in the land queue since 14:14.
   3. psui-var3 c8720ed6 (on psui-var4): five variable tickets in one commit; part-studio-ui, store, model-core, ops green; in the land queue since 14:22. Then tell qa (hm1229-var-insketch, -cancel).
-  4. psui-varuser c16da3e326 (rebased 13:58; right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW; the edge taken 3 px outside too): whole on ymini after cv1
-     (psui-fsk9/out/dp12.log, dp13.log "DP13-DONE"); pictures again on spark (panelpics/pp.log "PP-DONE"; the assembly's were right at 14:18). After a rebase look for doubled ticket rows.
+  4. psui-varuser f65ae1ddbb (DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW; the edge taken 3 px outside too; psui-bomrow's ASM-BOM-TOP-ROW-CUT-NEW-LOOK
+     is in it, whose wrap width waits for hm1230-bomrow take 2): whole on ymini (psui-fsk9/out/dp12.log, dp13.log; dp14.log: both edge tests without and with the change, "DP14-DONE"); pictures again on spark
+     (panelpics/pp.log "PP-DONE"; the assembly's were right at 14:18). After a rebase look for doubled ticket rows.
   5. psui-dragundo 06227256 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): whole crate green (1,643), in the land queue since 14:14. Then qa replays hm1228-sk-ofsdragsrc.
      Several landings go one after the other with land-chain.sh (vibe2's memory guard stopped two clippy checks at once).
-  6. psui-bomrow 21fd99b211 (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): tests green, pictures right in both looks (14:19); the wrap width waits for hm1230-bomrow take 2.
-  7. psui-cfgvar e8a26a371b (ASM-CONFIG-VARIABLE-NOT-TYPED): the assembly's box gets the Part Studio's field (shared: app-core config_field.rs). Tests on ymini after dp11 (cv1.log "CV1-DONE"). Lands only when live2 has
-     seen a field in live's box; whether a value change is an Undo step there is asked too (ours: no, as for a list).
-  8. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
-  9. psui-fskeep 60dba99862: units psui-v3 (fsk/v3.log "V3-DONE") and psui-after-again (fsk/after-again.log "AFTER-DONE") wait for vibe2's slot. Lands only after bool's OK, and not before the run that ended without an
+  6. psui-cfgvar e197b9fafa (ASM-CONFIG-VARIABLE-NOT-TYPED): the assembly's box gets the Part Studio's field (shared: app-core config_field.rs). Its test fails without the change and passes with it; app-core 150,
+     assembly-ui 397, part-studio-ui's configuration tests 32 green, clippy clean (14:29). On top of varuser (f65ae1ddbb). Left: part-studio-ui whole. Lands only when live2 has seen a field in live's box (REQUESTS 12-30 13:50).
+  7. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
+  8. psui-fskeep 60dba99862: units psui-v3 (fsk/v3.log "V3-DONE") and psui-after-again (fsk/after-again.log "AFTER-DONE") wait for vibe2's slot. Lands only after bool's OK, and not before the run that ended without an
      answer at 11:16 is explained.
 - Worktrees: psui-var3, -var4, -dragundo, -edgerow (all queued), -varuser, -cfgvar, -handoff. The others are branches (parked/<branch>).
 - VAR-UNDO-AFTER-CANCEL-STEPS: needs two more takes from live2: one and three table edits undone before ✗.
