@@ -845,6 +845,11 @@ pub fn tree_pane_name<E: Styled>(title: E) -> E {
     if floating() { pane_name(title).pl(px(t().space.md + t().form.text_inset)) } else { title }
 }
 
+/// [`pane_name`] over boxes as [`side_note`]'s: inside them as a form's texts.
+pub fn boxed_pane_name<E: Styled>(title: E) -> E {
+    if floating() { pane_name(title).pl(px(t().form.pad + t().form.text_inset)) } else { title }
+}
+
 /// The name on a tool's help card, which has a band of its own in Classic.
 pub fn help_name<E: Styled>(name: E) -> E {
     if !floating() {

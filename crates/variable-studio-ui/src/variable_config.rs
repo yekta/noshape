@@ -612,7 +612,7 @@ impl VariableStudioView {
             .text_size(noshape_ui::text_step(13.33))
             .font_weight(noshape_ui::medium())
             .text_color(noshape_ui::role::accent_fill())
-            .map(noshape_ui::tree_pane_name)
+            .map(noshape_ui::boxed_pane_name)
             .child(div().debug_selector(|| "vs-config-title".into()).child("Configurations"));
         let empty_art = v_flex()
             .items_center()
