@@ -456,7 +456,7 @@ impl Sketch {
 
     /// Places `comp`'s units from what changes outwards (module docs).
     fn place_component(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], unit_of: &HashMap<EntityId, EntityId>) -> bool {
-        if self.scale_for_chord(comp, cons) || self.scale_for_circle(comp, cons) || self.resize_arc_carrying(cons, unit_of) || self.turn_v_about_circle(comp, cons) || self.turn_tied_line(comp, cons) {
+        if self.scale_for_chord(comp, cons) || self.scale_for_circle(comp, cons) || self.resize_arc_carrying(cons, unit_of) || self.resize_arc_with_copies(cons, unit_of) || self.turn_v_about_circle(comp, cons) || self.turn_tied_line(comp, cons) {
             return true;
         }
         // Lines a point-to-line Distance spans, one resizing: the side the
@@ -1566,26 +1566,48 @@ impl Sketch {
         true
     }
 
+    /// The arc whose size is the one change, its centre and ends, and the radius it gets.
+    fn arc_resized(&self, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> Option<(EntityId, [EntityId; 3], f64)> {
+        let unheld = self.unheld_constraints(1e-9);
+        let changes: Vec<&(crate::ids::ConstraintId, Vec<EntityId>)> = cons.iter().filter(|(c, _)| unheld.contains(c)).collect();
+        let [(cid, us)] = changes.as_slice() else { return None };
+        let &[u] = us.as_slice() else { return None };
+        let target = match self.constraint(*cid)?.kind {
+            ConstraintKind::Radius { value, .. } => value,
+            ConstraintKind::Diameter { value, .. } => value / 2.0,
+            _ => return None,
+        };
+        let Geometry::Arc { center, start, end } = self.entity(u)?.geometry else { return None };
+        (target > 0.0).then_some((u, [center, start, end], target))
+    }
+
+    fn joined_to_fixed(&self, p: EntityId) -> bool {
+        let class: Vec<EntityId> = std::iter::once(p).chain(self.coincident_class(p)).collect();
+        class.iter().any(|q| self.entity(*q).is_some_and(|e| e.external)) || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
+    }
+
+    /// Moves the points there; back again when `cons` don't all hold then.
+    fn put_if_held(&mut self, to: &HashMap<EntityId, DVec2>, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        let was: Vec<(EntityId, DVec2)> = to.keys().filter_map(|p| self.point(*p).map(|x| (*p, x))).collect();
+        for (p, x) in to {
+            let _ = self.set_point(*p, *x);
+        }
+        let unheld = self.unheld_constraints(1e-9);
+        if !cons.iter().any(|(c, _)| unheld.contains(c)) {
+            return true;
+        }
+        for (p, x) in was {
+            let _ = self.set_point(p, x);
+        }
+        false
+    }
+
     /// An arc round a fixed point (the Origin) whose one change is its size: its ends move out or in from that point, and
     /// what hangs on an end goes along whole; a line from a fixed point only follows with its other end (live2
     /// hm1229-dim-behindmain s149, s159: a second arc stays outside the first). Only when everything then holds.
     fn resize_arc_carrying(&mut self, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], unit_of: &HashMap<EntityId, EntityId>) -> bool {
-        let unheld = self.unheld_constraints(1e-9);
-        let changes: Vec<&(crate::ids::ConstraintId, Vec<EntityId>)> = cons.iter().filter(|(c, _)| unheld.contains(c)).collect();
-        let [(cid, us)] = changes.as_slice() else { return false };
-        let ([u], Some(c)) = (us.as_slice(), self.constraint(*cid)) else { return false };
-        let target = match c.kind {
-            ConstraintKind::Radius { value, .. } => value,
-            ConstraintKind::Diameter { value, .. } => value / 2.0,
-            _ => return false,
-        };
-        let Some(Geometry::Arc { center, start, end }) = self.entity(*u).map(|e| e.geometry.clone()) else { return false };
-        let with_class = |p: EntityId| std::iter::once(p).chain(self.coincident_class(p)).collect::<Vec<_>>();
-        let fixed = |p: EntityId| {
-            let class = with_class(p);
-            class.iter().any(|q| self.entity(*q).is_some_and(|e| e.external)) || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
-        };
-        let Some(o) = self.point(center).filter(|_| target > 0.0 && fixed(center)) else { return false };
+        let Some((u, [center, start, end], target)) = self.arc_resized(cons) else { return false };
+        let Some(o) = self.point(center).filter(|_| self.joined_to_fixed(center)) else { return false };
         let mut moves: HashMap<EntityId, (EntityId, DVec2)> = HashMap::new();
         for end in [start, end] {
             let Some(p) = self.point(end) else { return false };
@@ -1599,27 +1621,58 @@ impl Sketch {
                     None => moves.insert(q, (end, by)),
                 };
                 next.extend(self.coincident_class(q));
-                let points = unit_of.get(&q).filter(|w| *w != u).and_then(|w| self.entity(*w)).map(|e| e.point_refs()).unwrap_or_default();
-                if !points.iter().any(|x| fixed(*x)) {
+                let points = unit_of.get(&q).filter(|w| **w != u).and_then(|w| self.entity(*w)).map(|e| e.point_refs()).unwrap_or_default();
+                if !points.iter().any(|x| self.joined_to_fixed(*x)) {
                     next.extend(points);
                 }
             }
         }
-        if moves.len() < 3 || moves.contains_key(&center) || moves.keys().any(|p| fixed(*p)) {
+        if moves.len() < 3 || moves.contains_key(&center) || moves.keys().any(|p| self.joined_to_fixed(*p)) {
             return false;
         }
-        let was: Vec<(EntityId, DVec2)> = moves.keys().filter_map(|p| self.point(*p).map(|x| (*p, x))).collect();
-        for (p, x) in &was {
-            let _ = self.set_point(*p, *x + moves[p].1);
+        let to = moves.iter().filter_map(|(p, (_, by))| self.point(*p).map(|x| (*p, x + *by))).collect();
+        self.put_if_held(&to, cons)
+    }
+
+    /// An arc with offset copies, all joined at one end only, whose one change is its size: the joined ends stay, the shared
+    /// centre moves and the free ends keep their angles (live2 hm1228-sk-ofstwice s104). Only when everything then holds.
+    fn resize_arc_with_copies(&mut self, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], unit_of: &HashMap<EntityId, EntityId>) -> bool {
+        let Some((_, [center, start, end], target)) = self.arc_resized(cons) else { return false };
+        let centres: Vec<EntityId> = std::iter::once(center).chain(self.coincident_class(center)).collect();
+        let arcs: Vec<(EntityId, [EntityId; 2])> = centres
+            .iter()
+            .filter_map(|c| unit_of.get(c).copied())
+            .filter_map(|a| match self.entity(a)?.geometry {
+                Geometry::Arc { center, start, end } if centres.contains(&center) => Some((a, [start, end])),
+                _ => None,
+            })
+            .collect();
+        let copied = |a: EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::OffsetPair { source, copy, .. } if source == a || copy == a));
+        if arcs.len() < 2 || arcs.len() != centres.len() || !arcs.iter().all(|(a, _)| copied(*a)) || self.joined_to_fixed(center) {
+            return false;
         }
-        let unheld = self.unheld_constraints(1e-9);
-        if cons.iter().any(|(c, _)| unheld.contains(c)) {
-            for (p, x) in was {
-                let _ = self.set_point(p, x);
+        let free = |p: EntityId| self.coincident_class(p).is_empty();
+        let joint = match (free(start), free(end)) {
+            (false, true) => start,
+            (true, false) => end,
+            _ => return false,
+        };
+        let (Some(o), Some(p)) = (self.point(center), self.point(joint)) else { return false };
+        let grows = target - p.distance(o);
+        let Some(out) = (p - o).try_normalize() else { return false };
+        let moved = o - out * grows;
+        let mut to: HashMap<EntityId, DVec2> = centres.iter().map(|c| (*c, moved)).collect();
+        for (_, ends) in &arcs {
+            for q in ends.iter().filter(|q| free(**q)) {
+                let Some(from) = self.point(*q).map(|x| x - o) else { return false };
+                let radius = from.length() + grows;
+                if radius <= 0.0 {
+                    return false;
+                }
+                to.insert(*q, moved + from.normalize_or_zero() * radius);
             }
-            return false;
         }
-        true
+        self.put_if_held(&to, cons)
     }
 
     /// A V (two lines from one point, one of them Horizontal / Vertical) with a
