@@ -1367,6 +1367,11 @@ fn a_free_open_path_moves_with_the_slots_width_as_live() {
             vec![(1.2, vec![(-21.7538, 5.3696), (-55.0648, 24.599), (-21.7538, 5.3696), (-31.7388, -22.4317)])]),
         ("tilted line, arc", vec![line((-36.6236, -2.0652), (-40.2033, 17.7611)), arc((-54.9705, 15.0948), (-40.2033, 17.7611), (-57.5513, 29.8771), false)], false,
             vec![(1.2, vec![(-36.6236, -2.0652), (-40.2033, 17.7611), (-40.2033, 17.7611), (-57.5513, 29.8771)])]),
+        // (Live2 hm1230-sk-slotgrab: its centre is furthest left; hm1228-sk-slotfree, -slotbreak1: its end is.)
+        ("a quarter arc", vec![arc((5.2320, 3.1667), (44.8845, 3.1667), (5.2320, 42.8193), false)], false,
+            vec![(0.8, vec![(35.2845, 3.1667), (5.2320, 33.2193)])]),
+        ("an arc past a quarter", vec![arc((-60.0321, 15.0074), (-44.9882, 15.1833), (-60.1345, 30.0518), false)], false,
+            vec![(1.2, vec![(-44.9882, 15.1833), (-60.1345, 30.0518)]), (4.0, vec![(-44.9882, 15.1833), (-60.1345, 30.0518)])]),
     ];
     for (what, pieces, level, widths) in cases {
         let own = pieces.len();
