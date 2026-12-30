@@ -393,10 +393,11 @@ impl TangentLinks {
         })
     }
 
-    /// Whether every one of `edges` that isn't smooth, and one at least, turns by less than 0.1 degrees.
+    /// Whether every one of `edges` that isn't smooth, and one at least, turns by so little that live takes it for smooth
+    /// (shallow-edge-1229: 0.08 degrees is, 0.1 is not, whatever the radius).
     fn as_good_as_smooth(&self, edges: &[usize]) -> bool {
         let mut turned = edges.iter().filter(|&&e| self.convexity(e) != 0).peekable();
-        turned.peek().is_some() && turned.all(|&e| self.turn(e).is_some_and(|t| t < 0.1f64.to_radians()))
+        turned.peek().is_some() && turned.all(|&e| self.turn(e).is_some_and(|t| t < 0.09f64.to_radians()))
     }
 
     fn share_a_face(&self, a: usize, b: usize) -> bool {
@@ -1562,7 +1563,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // (Not with many rounds: c2-loft-paths-guides' chain of 13 took 11 s more to fail. Along a spline only once OCCT's
         // round is made: its two splines took 1 s more to fail, a circle beside its lofts 0.3 s.)
         let links = TangentLinks::new(&body.shape).filter(|_| !width && chain.len() <= super::blend_section::MANY_LOFTS);
-        // (As good as smooth to live at 0.05 degrees, rounded from 0.3 on: before a way of building it that would.)
+        // (Before a way of building it that would.)
         if links.as_ref().is_some_and(|l| l.as_good_as_smooth(&chain)) {
             return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
         }
@@ -2532,6 +2533,10 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             Some(sides) => two_offsets(ev, &body, &edges, sides, &flipped)?,
             None => None,
         };
+        let links = (edges.len() <= super::blend_section::MANY_LOFTS).then(|| TangentLinks::new(&body.shape)).flatten();
+        if links.as_ref().is_some_and(|l| l.as_good_as_smooth(&edges)) {
+            return err("Could not chamfer smooth edges.");
+        }
         let asked = spec;
         let (spec, reference) = match as_offsets {
             Some(offsets) => offsets,
@@ -2563,8 +2568,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         use super::blend_section::{BlendSpec, ChamferRef, Section};
         // (At a slight corner as well, as a round.)
         if let k::ChamferSpec::Equal(d) = spec
-            && edges.len() <= super::blend_section::MANY_LOFTS
-            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&edges, d))
+            && links.is_some_and(|l| l.ends_at_slight_corner(&edges, d))
         {
             let spec = BlendSpec { section: Section::Chamfer, r1: d, r2: d, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
             if super::blend_section::section_blend(ev, bi, &edges, &spec).is_ok() {
