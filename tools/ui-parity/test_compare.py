@@ -39,17 +39,41 @@ told = run.first_difference({"sketch": {"geometry": [line, spline]}}, {"sketch":
 assert told[0] == ".sketch.geometry[0]" and told[2] is None, told
 assert run.first_difference({"sketch": {"geometry": [spline]}}, {"sketch": {"geometry": [line, spline]}}) == (".sketch.geometry.length", 1, 2)
 
-# An offset spline: live's control points (other count, up to 0.053 mm off the curve) against ours' fit points and curve.
+# An offset spline: live's control points against ours' fit points and curve, compared along the cubic they describe.
 import math
 arc = lambda r, n: [[round(r * math.cos(math.pi / 2 * i / n), 4), round(r * math.sin(math.pi / 2 * i / n), 4)] for i in range(n + 1)]
 ours = {"kind": "spline", "points": arc(30.0, 4), "curve": arc(30.0, 400)}
-poles = lambda r: [[30.0, 0.0]] + arc(r, 40)[1:-1] + [[0.0, 30.0]]
-same = {"sketch": {"geometry": [{"kind": "spline", "points": poles(30.05)}]}}
-assert run.first_difference(same, {"sketch": {"geometry": [ours]}}) is None, run.first_difference(same, {"sketch": {"geometry": [ours]}})
-off = {"sketch": {"geometry": [{"kind": "spline", "points": poles(30.1)}]}}
-assert run.first_difference(off, {"sketch": {"geometry": [ours]}}) is not None, "0.1 mm off the curve differs"
+
+
+def poles(r, spans):
+    """The control points of the even clamped cubic along that arc: each at the mean of its three knots, pushed out."""
+    knots, h, out = [0, 0, 0] + list(range(1, spans)) + [spans] * 3, math.pi / 2 / spans, []
+    for a, b, c in zip(knots, knots[1:], knots[2:]):
+        mid = (a + b + c) / 3
+        out_by = r * (1 + h * h * (mid * mid - (a * b + b * c + a * c) / 3) / 2)
+        out.append([out_by * math.cos(h * mid), out_by * math.sin(h * mid)])
+    return out
+
+
+def offset(points, **more):
+    return {"sketch": {"geometry": [{"kind": "spline", "points": points, **more}]}}
+
+
+ours = {"sketch": {"geometry": [ours]}}
+# (With 15 spans the control points of an arc of 30 lie 0.055 mm outside it, with 12 spans 0.086.)
+for n in (15, 12):
+    assert run.first_difference(offset(poles(30.0, n)), ours) is None, run.first_difference(offset(poles(30.0, n)), ours)
+off = [[30.0, 0.0]] + poles(30.05, 40)[1:-1] + [[0.0, 30.0]]
+assert run.first_difference(offset(off), ours) is not None, "0.05 mm off the curve differs"
+# As many points by chance: still by the curve. A drawn spline's own points are compared one by one.
+live = poles(30.0, 12)
+chance = arc(30.0, 20)[:len(live) - 1] + [[0.0, 30.0]]
+assert run.first_difference(offset(live), offset(chance, curve=arc(30.0, 400))) is None, "as many points by chance"
+ends = [[0.0, 47.0], [-47.0, 0.0]]
+drawn = run.first_difference(offset(live, derivatives=ends), offset(chance, curve=arc(30.0, 400), derivatives=ends))
+assert drawn is not None, "a drawn spline's points differ"
 short = {"sketch": {"geometry": [{"kind": "spline", "points": [[30.0, 0.0]] + arc(30.0, 40)[1:-2] + [[1.0, 29.98]]}]}}
-assert run.first_difference(short, {"sketch": {"geometry": [ours]}}) is not None, "another end differs"
+assert run.first_difference(short, ours) is not None, "another end differs"
 
 # Live's click pixels (SKETCH-CLICK-ONE-PIXEL): per scenario step, the take's `at` (from 11-26 14:05 on, when its sketch
 # points were clicked at round(px)) and `atExact`.
