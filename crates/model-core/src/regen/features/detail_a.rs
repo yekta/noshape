@@ -5,6 +5,7 @@
 use super::helpers_a::*;
 use crate::naming::Name;
 use crate::reference::{Role, TopoName};
+use crate::regen::context::Body;
 use crate::regen::eval::{EvalCtx, FResult, err};
 use glam::DVec3;
 use noshape_kernel as k;
@@ -287,6 +288,28 @@ fn draft_reblend(ev: &mut EvalCtx, bi: usize, drafted: &[usize], blends: &[usize
 /// again (one operation, original radii); the new fillet faces keep the old
 /// names. Failures read `failed`.
 pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &[usize], failed: &str, op: impl Fn(&Shape, &[Shape]) -> k::Result<k::OpResult>) -> FResult<()> {
+    reblend_healed(ev, bi, modified, (blends, &Healed::default()), failed, op)
+}
+
+/// Bodies healed over their removed fillets, for an operation tried again on the same ones (`None`: that failed).
+/// (asm-scissor-lift's Studio 404ddb Move face 2: 2.3 of its 6.3 s for each time.)
+#[derive(Default)]
+pub(super) struct Healed(std::cell::RefCell<Vec<(Arc<Body>, Vec<usize>, Option<k::OpResult>)>>);
+
+impl Healed {
+    fn without(&self, body: &Arc<Body>, blends: &[usize], faces: &[Shape]) -> Option<k::OpResult> {
+        if let Some((.., res)) = self.0.borrow().iter().find(|(b, f, _)| Arc::ptr_eq(b, body) && f == blends) {
+            return res.clone();
+        }
+        let del: Vec<Shape> = blends.iter().map(|f| faces[*f].clone()).collect();
+        let res = k::delete_faces(&body.shape, &del).ok();
+        self.0.borrow_mut().push((body.clone(), blends.to_vec(), res.clone()));
+        res
+    }
+}
+
+/// [`reblend`], with the bodies healed so far.
+pub(super) fn reblend_healed(ev: &mut EvalCtx, bi: usize, modified: &[usize], (blends, healed): (&[usize], &Healed), failed: &str, op: impl Fn(&Shape, &[Shape]) -> k::Result<k::OpResult>) -> FResult<()> {
     let drafted = modified;
     let body = ev.ctx.bodies[bi].clone();
     let faces = body.shape.faces();
@@ -322,8 +345,7 @@ pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &
         ev.replace_body(bi, res.shape, names);
         return Ok(());
     }
-    let del: Vec<Shape> = blends.iter().map(|f| faces[*f].clone()).collect();
-    let res = k::delete_faces(&body.shape, &del).map_err(|_| fe(failed))?;
+    let res = healed.without(&body, blends, &faces).ok_or_else(|| fe(failed))?;
     let n1 = crate::regen::eval::names_for(&res.shape, ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), None));
     // A face's images through an operation: its history, else (a face the
     // operation left alone has no record) the face of the result through a

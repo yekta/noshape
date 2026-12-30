@@ -362,11 +362,12 @@ struct Tweaks {
     swept: Cell<Option<f64>>,
     /// The planes the faces are moved onto (a point, the outward normal), each with its faces' area and their move along it.
     onto: RefCell<Vec<(DVec3, DVec3, f64, f64)>>,
+    healed: super::detail_a::Healed,
 }
 
 impl Tweaks {
     fn new(near: bool, others: bool) -> Self {
-        Self { near, others, made: Cell::new(false), tried: Cell::new(false), swept: Cell::new(Some(0.0)), onto: RefCell::default() }
+        Self { near, others, made: Cell::new(false), tried: Cell::new(false), swept: Cell::new(Some(0.0)), onto: RefCell::default(), healed: super::detail_a::Healed::default() }
     }
     fn tweak(&self, shape: &Shape, faces: &[Shape], m: &DMat4) -> k::Result<k::OpResult> {
         self.tried.set(true);
@@ -711,7 +712,8 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
     let kept = std::mem::replace(&mut ev.ctx.bodies, before.clone());
     let kept_aliases = std::mem::replace(&mut *ev.aliases.lock(), pending);
     let kept_said = (std::mem::replace(&mut ev.warnings, said.0), std::mem::replace(&mut ev.warning_faulty, said.1), std::mem::replace(&mut ev.refused, said.2), std::mem::replace(&mut ev.infos, said.3));
-    let second = Tweaks::new(true, first.made.get());
+    let others = first.made.get();
+    let second = Tweaks { healed: first.healed, ..Tweaks::new(true, others) };
     if move_face_by(ev, &second).is_ok() && left_by(ev, &before, &second) == Left::Good {
         return Ok(());
     }
@@ -911,7 +913,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             }
             if !blends.is_empty() {
                 let td = translate_dir;
-                super::detail_a::reblend(ev, bi, &faces, &blends, failed_msg, |shape, fs| match td {
+                super::detail_a::reblend_healed(ev, bi, &faces, (&blends, &by.healed), failed_msg, |shape, fs| match td {
                     _ if by.near => {
                         let moved = if td.is_none() { tweak_planes(shape, fs, dist, by) } else { None };
                         moved.ok_or_else(|| k::KernelError::OperationFailed(failed_msg.into()))
