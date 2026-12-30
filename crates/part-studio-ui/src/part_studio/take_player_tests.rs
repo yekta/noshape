@@ -495,6 +495,8 @@ impl Player {
                 let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
                 let value = data.sketch.constraints().filter(|c| opened(&c.kind)).last();
                 self.edit_value(cx, value.ok_or("a double-click on a value that isn't there")?.id);
+                // (The pointer went there: its way on crosses what lies below the value, live2 hm1228-sk-slotside s83.)
+                self.pointer = pair(&live["js"]["px"]).or(self.pointer);
             }
             "js" if self.scripted(cx, s, live)? => {}
             "shot" | "js" => {}
