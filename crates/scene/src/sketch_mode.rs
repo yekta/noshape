@@ -8371,10 +8371,14 @@ impl SketchEditor {
                 self.drag = Some(DragState::Geometry { handle, at: Some(p) });
                 // Shift suppresses snapping onto other geometry, and a selection moved along snaps nothing.
                 self.drag_snap = if self.shift_held || self.drag_with.is_some() { None } else { self.point_drop_target(&data.sketch, id) };
-                // A point the drag snaps onto wakes: the drag then aligns with it (live feel retaken 11-18).
+                // A point the drag snaps onto wakes: the drag then aligns with it (live feel retaken 11-18). The others in
+                // reach there too, passed a pixel beside them (live2 hm1230-sk-threepts, -threeptsr, -threeptsm).
                 if let Some((t, _, Drop::Merge)) = self.drag_snap
                     && is_point(&data.sketch, t)
                 {
+                    for (other, ..) in self.points_to_land_on(&data.sketch, id) {
+                        self.wake(other);
+                    }
                     self.wake(t);
                 }
             }
@@ -8755,6 +8759,58 @@ impl SketchEditor {
         on
     }
 
+    /// How far off a point or a midpoint is for a dragged point, when in reach.
+    /// (Live's 15 px square on screen (live/feel/sketch-snaps.json), its distance the larger screen coordinate; without a
+    /// view, a circle. To the pointer's left 1.5 px less, as a drawn end's: live2 614f16bf, 4c55fbd4 an end dragged 2.5 mm
+    /// diagonally up and right of another, 6.4 px, doesn't land on it; to its right a pixel more:
+    /// ev1213-sketch-drag-free-end-{2,2p5}-straight-left-of-line-end, 8 px lands, 10 doesn't.)
+    fn in_drop_reach(&self, v: DVec2, headless: f64) -> Option<f64> {
+        let r = self.world_per_px * INFERENCE_PX;
+        let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+        match &self.screen_metric() {
+            Some(m) => {
+                let q = m.0 * v;
+                (q.y.abs() < r && q.x > -left && q.x < r.max(headless)).then(|| m.box_len(v))
+            }
+            None => (v.length() <= headless).then(|| v.length()),
+        }
+    }
+
+    /// The points of curves that use the point `id`.
+    fn siblings_of(sk: &Sketch, id: EntityId) -> Vec<EntityId> {
+        sk.users_of_point(id).iter().filter_map(|u| sk.entity(*u)).flat_map(|e| e.point_refs()).collect()
+    }
+
+    /// `p` is plumb or level with the point `id` by a constraint.
+    fn plumb_or_level(sk: &Sketch, id: EntityId, p: EntityId) -> bool {
+        sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } if (a == id && b == p) || (a == p && b == id)))
+    }
+
+    /// The points the dragged point `id` could land on where it is, each with how far off it is.
+    fn points_to_land_on(&self, sk: &Sketch, id: EntityId) -> Vec<(EntityId, DVec2, f64)> {
+        let Some(pos) = sk.point(id) else { return Vec::new() };
+        let reach = self.world_per_px * INFERENCE_PX * noshape_sketch::inference::POINT_REACH;
+        // Points of curves using the dragged point would collapse those curves.
+        let siblings = Self::siblings_of(sk, id);
+        // (A point the drag moves comes along, nothing lands on it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end,
+        // -onto-other-line-middle, hm1219-hooksnap s588, 5 of 5.)
+        let metric = self.screen_metric();
+        let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
+        let moves = |e: EntityId, q: DVec2| self.drag_origin.as_ref().and_then(|o| o.point(e)).is_some_and(|o| seen(q - o) > self.world_per_px * 0.05);
+        // (Nor a point coincident with it already: it moves along.)
+        let tied = |p: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == id && b == p) || (a == p && b == id)));
+        sk.entities()
+            .filter(|e| e.kind() == EntityKind::Point && e.id != id)
+            .filter_map(|e| {
+                let q = sk.point(e.id)?;
+                Some((e.id, q, self.in_drop_reach(q - pos, reach)?))
+            })
+            // (Nor a point plumb or level with it by a constraint, straight onto it too: live ev1213-sketch-drag-line-end-
+            // onto-other-line-end.)
+            .filter(|(p, q, _)| !siblings.contains(p) && !tied(*p) && !Self::plumb_or_level(sk, id, *p) && !moves(*p, *q))
+            .collect()
+    }
+
     /// Point or curve under a dragged point (coincident on release).
     fn point_drop_target(&self, sk: &Sketch, id: EntityId) -> Option<(EntityId, DVec2, Drop)> {
         let pos = sk.point(id)?;
@@ -8765,36 +8821,11 @@ impl SketchEditor {
         // (On screen, as live measures it: in an iso view a pixel across the plane's foreshortened axis is longer in it.)
         let metric = self.screen_metric();
         let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
-        // A point (or a midpoint) is live's 15 px square on screen (live/feel/sketch-snaps.json), its distance the
-        // larger screen coordinate; without a view, a circle.
-        // (To the pointer's left 1.5 px less, as a drawn end's: live2 614f16bf, 4c55fbd4 an end dragged 2.5 mm
-        // diagonally up and right of another, 6.4 px, doesn't land on it; to its right a pixel more:
-        // ev1213-sketch-drag-free-end-{2,2p5}-straight-left-of-line-end, 8 px lands, 10 doesn't.)
-        let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
-        let in_point = |v: DVec2, headless: f64| match &metric {
-            Some(m) => {
-                let q = m.0 * v;
-                (q.y.abs() < r && q.x > -left && q.x < r.max(headless)).then(|| m.box_len(v))
-            }
-            None => (v.length() <= headless).then(|| v.length()),
-        };
+        let in_point = |v: DVec2, headless: f64| self.in_drop_reach(v, headless);
         let users: Vec<EntityId> = sk.users_of_point(id);
-        // Points of curves using the dragged point would collapse those curves.
-        let siblings: Vec<EntityId> = users.iter().filter_map(|u| sk.entity(*u)).flat_map(|e| e.point_refs()).collect();
-        // (A point the drag moves comes along, nothing lands on it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end,
-        // -onto-other-line-middle, hm1219-hooksnap s588, 5 of 5.)
-        let moves = |e: EntityId, q: DVec2| self.drag_origin.as_ref().and_then(|o| o.point(e)).is_some_and(|o| seen(q - o) > self.world_per_px * 0.05);
-        // (Nor a point plumb or level with it by a constraint, straight onto it too: live ev1213-sketch-drag-line-end-onto-
-        // other-line-end.)
-        let plumb = |p: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } if (a == id && b == p) || (a == p && b == id)));
-        let best_pt = sk
-            .entities()
-            // (Nor a point coincident with it already: it moves along.)
-            .filter(|e| e.kind() == EntityKind::Point && e.id != id && !siblings.contains(&e.id))
-            .filter(|e| !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == id && b == e.id) || (a == e.id && b == id))))
-            .filter(|e| !plumb(e.id) && !sk.point(e.id).is_some_and(|q| moves(e.id, q)))
-            .filter_map(|e| sk.point(e.id).and_then(|q| Some((e.id, q, in_point(q - pos, r_point)?))))
-            .min_by(|a, b| a.2.total_cmp(&b.2));
+        let siblings = Self::siblings_of(sk, id);
+        let plumb = |p: EntityId| Self::plumb_or_level(sk, id, p);
+        let best_pt = self.points_to_land_on(sk, id).into_iter().min_by(|a, b| a.2.total_cmp(&b.2));
         if let Some((e, q, _)) = best_pt {
             return Some((e, q, Drop::Merge));
         }
@@ -8901,8 +8932,12 @@ impl SketchEditor {
                             handle_tip && h && below > 0.0 && off(p, h) >= r * (1.0 - 1e-9)
                         };
                         let within = |p: DVec2, h: bool| off(p, h) <= r * (1.0 + 1e-9) && !bottom_edge(p, h);
-                        // Not where the drag found them level already (drag16-sk-arc-end: a semicircle's ends held on
-                        // the axis took a HORIZONTAL between them).
+                        // (One it was over a pixel further, for the pick among several below.)
+                        let passed = other != noshape_sketch::ORIGIN && Some(other) != arc_end;
+                        let near = |h: bool| within(pos, h) || (passed && !h && !handle_tip && off(pos, h) <= r_point * (1.0 + 1e-9));
+                        // Not an arc's ends where the drag found them level already (drag16-sk-arc-end: a semicircle's
+                        // held on the axis took a HORIZONTAL between them); a point it was over is (live2
+                        // hm1230-sk-threeptsm s198).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
                         // Nor a point tied to nothing that stood by the Origin's level before (live2 hm1225-slowplane s306, held
@@ -8911,14 +8946,14 @@ impl SketchEditor {
                         // With the Origin, the pointer level too: a split point held on its line, the pointer off it,
                         // takes nothing (live sk28-split-point-drag, sk36-split-rect-bottom-then-drag).
                         let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| within(c, h));
-                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| within(pos, *h) && pointer_level(*h) && (if other == noshape_sketch::ORIGIN { !stood(*h) } else { !level_before(*h) }) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| near(*h) && pointer_level(*h) && (if other == noshape_sketch::ORIGIN { !stood(*h) } else { Some(other) != arc_end || !level_before(*h) }) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .collect();
                 // Among points it was over that stand close together, plumb with the rightmost, not the nearest (live2
                 // hm1230-sk-threepts, -threeptsr, -threeptsm: nine drops, up to 8 px off).
                 let passed_over = |l: &&(f64, EntityId, DVec2, bool)| !l.3 && l.1 != noshape_sketch::ORIGIN && Some(l.1) != arc_end;
-                let nearest = levels.iter().min_by(|a, b| a.0.total_cmp(&b.0))?;
-                let pick = if passed_over(&nearest) { levels.iter().filter(passed_over).max_by(|a, b| a.2.x.total_cmp(&b.2.x))? } else { nearest };
+                let nearest = levels.iter().filter(|l| l.0 <= r * (1.0 + 1e-9)).min_by(|a, b| a.0.total_cmp(&b.0))?;
+                let pick = if passed_over(&nearest) { levels.iter().rev().filter(passed_over).max_by(|a, b| a.2.x.total_cmp(&b.2.x))? } else { nearest };
                 Some((pick.1, pick.2, Drop::Level(pick.3)))
             })
     }
@@ -27413,6 +27448,48 @@ mod tests {
                 assert_eq!(with, [made[2].unwrap()], "made {order:?}, let go at {let_go}: {with:?} of {made:?}");
                 assert!((d.sketch.point(pt).unwrap().x - 105.0 * PX).abs() < 1e-9);
             }
+        }
+    }
+
+    /// The same three takes as the pointer went: a pixel beside two of the points and never onto one, a step above and a
+    /// step below their level, let go 8 px left of the rightmost, 3 px right of it, or where it passed; also when it stood
+    /// plumb with the rightmost before (-threeptsm s198).
+    #[test]
+    fn a_point_dragged_past_three_close_ones_is_plumb_with_the_rightmost_as_live() {
+        let xs = [100.0, 103.0, 105.0];
+        for (order, from) in [([0, 1, 2], 104.0), ([2, 1, 0], 104.0), ([0, 1, 2], 105.0)] {
+            for let_go in [97.0, 104.0, 108.0] {
+                let (mut ed, mut d) = editor(Tool::Select);
+                let mut made = [None; 3];
+                for i in order {
+                    made[i] = Some(d.sketch.add_point(v(xs[i] * PX, 100.0 * PX)));
+                }
+                let pt = d.sketch.add_point(v(from * PX, 20.0 * PX));
+                ed.tool_down(&mut d, v(104.0 * PX, 20.0 * PX), Some(pt), false, false);
+                for (x, y) in [(104.0, 62.6), (104.0, 72.8), (104.0, 83.0), (104.0, 93.2), (104.0, 103.4), (104.0, 113.6), (104.0, 155.0), (let_go, 155.0)] {
+                    ed.tool_drag(&mut d, v(x * PX, y * PX));
+                }
+                ed.tool_up(&mut d, v(let_go * PX, 155.0 * PX));
+                let with: Vec<_> = d.sketch.constraints().filter_map(|c| match c.kind { ConstraintKind::Vertical { a, b: Some(b) } if a == pt => Some(b), _ => None }).collect();
+                assert_eq!(with, [made[2].unwrap()], "made {order:?}, from {from}, let go at {let_go}: {with:?} of {made:?}");
+                assert!((d.sketch.point(pt).unwrap().x - 105.0 * PX).abs() < 1e-9);
+            }
+        }
+    }
+
+    /// One point passed alone keeps its own reach: plumb with it 7 px off, not 8.
+    #[test]
+    fn a_point_dragged_past_one_is_plumb_with_it_to_7_px() {
+        for (let_go, plumb) in [(97.0, true), (96.0, false), (111.0, true), (112.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_point(v(104.0 * PX, 100.0 * PX));
+            let pt = d.sketch.add_point(v(105.0 * PX, 20.0 * PX));
+            ed.tool_down(&mut d, v(105.0 * PX, 20.0 * PX), Some(pt), false, false);
+            for (x, y) in [(105.0, 62.6), (105.0, 93.2), (105.0, 103.4), (105.0, 155.0), (let_go, 155.0)] {
+                ed.tool_drag(&mut d, v(x * PX, y * PX));
+            }
+            ed.tool_up(&mut d, v(let_go * PX, 155.0 * PX));
+            assert_eq!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { .. })), plumb, "let go at {let_go}");
         }
     }
 
