@@ -158,11 +158,13 @@ pub struct SolveOptions {
     pub least_change: bool,
     /// Widths of slots round paths with an arc: new values that don't solve in one go are walked to.
     pub widths: Vec<ConstraintId>,
+    /// An offset's sources: where `light` alone doesn't solve, whatever else hangs on the copies moves before these do.
+    pub sources: Vec<EntityId>,
 }
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new() }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new(), sources: Vec::new() }
     }
 }
 
@@ -1255,6 +1257,48 @@ pub(crate) fn solve_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarge
     ok
 }
 
+/// `solve_held` for an offset's new distance: no line may shrink to nothing for it (a chamfered copy's lines on the old corner).
+fn solve_offset_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) -> bool {
+    let long = |sk: &Sketch, id: EntityId| matches!(sk.curve(id), Some(crate::Curve2::Line { a, b }) if a.distance(b) > 1e-9);
+    let lines: Vec<EntityId> = sk.entities().map(|e| e.id).filter(|id| long(sk, *id)).collect();
+    let mut solved = sk.clone();
+    if !solve_held(&mut solved, opts, drag) || !lines.iter().all(|id| long(&solved, *id)) {
+        return false;
+    }
+    *sk = solved;
+    true
+}
+
+/// An offset's new distance taken in steps from what it measures now, shorter ones where one doesn't solve: in one go a rounded
+/// corner between a line and an arc may not converge. The sketch is left as it was where that doesn't solve either.
+fn solve_offset_in_steps(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) -> bool {
+    const SHORTEST: f64 = 1.0 / 64.0;
+    let of_source = |c: &&crate::Constraint| c.driving && matches!(c.kind, ConstraintKind::Distance { a, b, .. } if opts.sources.contains(&a) || opts.sources.contains(&b));
+    let new: Vec<(ConstraintId, f64, f64)> =
+        sk.constraints().filter(of_source).filter_map(|c| Some((c.id, sk.measure(c.id)?.abs(), c.kind.value()?))).filter(|(_, from, to)| (from - to).abs() > 1e-9).collect();
+    if new.is_empty() {
+        return false;
+    }
+    let (mut at, mut step, mut stepped) = (0.0, 0.25, sk.clone());
+    while at < 1.0 {
+        let next: f64 = f64::min(at + step, 1.0);
+        for (id, from, to) in &new {
+            if let Some(c) = stepped.constraint_mut_silent(*id) {
+                c.kind.set_value(if next == 1.0 { *to } else { from + (to - from) * next });
+            }
+        }
+        if solve_offset_held(&mut stepped, opts, drag) {
+            at = next;
+        } else if step > SHORTEST {
+            step /= 2.0;
+        } else {
+            return false;
+        }
+    }
+    *sk = stepped;
+    true
+}
+
 /// New widths with the path where it is and no distance from the slot held, then those distances by `slide`: the two at once
 /// may not converge (1.6 to 1 mm with 2.4 mm between two caps). The sketch is left as it was where either doesn't solve.
 fn solve_widths_first(sk: &mut Sketch, opts: &SolveOptions, slide: &SolveOptions, drag: &[DragTarget]) -> bool {
@@ -1286,7 +1330,14 @@ pub(crate) fn run_ext(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget],
         // First try to move `light` alone (everything else held; a drag's
         // dimensioned geometry, `Sketch::drag_weights`); the weighted solve
         // then only analyses the result.
-        if !solve_held(sk, opts, drag)
+        let held = if opts.sources.is_empty() { solve_held(sk, opts, drag) } else { solve_offset_held(sk, opts, drag) };
+        if !held && !opts.sources.is_empty() {
+            let light = sk.entities().map(|e| e.id).filter(|id| !opts.sources.contains(id)).collect();
+            let rest = SolveOptions { light, ..opts.clone() };
+            if !solve_offset_held(sk, &rest, drag) {
+                solve_offset_in_steps(sk, &rest, drag);
+            }
+        } else if !held
             && !opts.widths.is_empty()
             && let Some(still) = sk.free_ends_slide(&opts.still)
         {
@@ -1876,6 +1927,28 @@ impl Sketch {
         }
     }
 
+    /// A line or arc with the pieces a cut (Split, Trim) has taken off it: the free ones on its line or circle by nothing
+    /// but Coincident.
+    fn with_cut_off(&self, id: EntityId) -> Vec<EntityId> {
+        let in_a_pair = |id: EntityId| {
+            self.constraints().any(|c| matches!(c.kind, ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } if [source, copy, master_source, master_copy].contains(&id)))
+        };
+        let mut pieces = vec![id];
+        let mut k = 0;
+        while k < pieces.len() {
+            let of = pieces[k];
+            k += 1;
+            for c in self.constraints().filter(|c| c.driving) {
+                let ConstraintKind::Coincident { a, b } = c.kind else { continue };
+                let next = if a == of { b } else if b == of { a } else { continue };
+                if !pieces.contains(&next) && self.kind(next) == self.kind(of) && !in_a_pair(next) && self.entity(next).is_some_and(|e| !e.external) {
+                    pieces.push(next);
+                }
+            }
+        }
+        pieces
+    }
+
     /// Options for solving after dimension `cid` got a new value in the
     /// editor: live's least-change placement (`constructive`: with other
     /// dimensions the far side takes all of it, live probes 8 e1–e6), after
@@ -1918,14 +1991,15 @@ impl Sketch {
                 {
                     for (source, copy) in [(source, copy), (master_source, master_copy)] {
                         let (moves, stays) = if joined(source) { (copy, source) } else { (source, copy) };
-                        opts.light.push(moves);
-                        kept.push(stays);
+                        opts.light.extend(self.with_cut_off(moves));
+                        kept.extend(self.with_cut_off(stays));
                     }
                 }
             }
             // (An arc and its copy have one centre: it stays.)
             opts.still = kept.iter().filter_map(|id| self.entity(*id)).flat_map(|e| e.point_refs()).collect();
             if !opts.light.is_empty() {
+                opts.sources = kept;
                 return opts;
             }
         }
@@ -2348,6 +2422,21 @@ impl Sketch {
 
     fn solve_offsets(&mut self, opts: &SolveOptions) -> SolveReport {
         self.note_cut_copies();
+        if self.cut_chains().is_empty() {
+            return self.solve_followed(opts);
+        }
+        let before = self.clone();
+        let rep = match self.shift_cut_chains() {
+            Ok(_) => self.solve_followed(opts),
+            Err(NothingLeft) => nothing_left(),
+        };
+        if !rep.is_solved() {
+            *self = before;
+        }
+        rep
+    }
+
+    fn solve_followed(&mut self, opts: &SolveOptions) -> SolveReport {
         if !self.has_followers() {
             return self.solve_sketch(opts);
         }

@@ -452,7 +452,7 @@ fn along(n: &Nurbs) -> Vec<DVec2> {
 impl Near<'_> {
     /// The foot of `p`, a point `d` from the curve: [`Self::closest`], or on the straight run past an end that its offset takes
     /// to a sharp corner.
-    fn foot(&self, p: DVec2, d: f64) -> (f64, DVec2, f64) {
+    pub(crate) fn foot(&self, p: DVec2, d: f64) -> (f64, DVec2, f64) {
         let near = self.closest(p);
         if near.2 < d {
             return near;
@@ -1676,7 +1676,7 @@ impl Sketch {
     }
 
     /// A copy's points, from its start to its end; an arc's centre is its curve's.
-    fn copy_points(&self, copy: EntityId) -> Vec<EntityId> {
+    pub(crate) fn copy_points(&self, copy: EntityId) -> Vec<EntityId> {
         match self.entity(copy).map(|e| &e.geometry) {
             Some(Geometry::BSpline { control: p, .. } | Geometry::FitSpline { points: p, .. }) => p.clone(),
             Some(Geometry::Conic { .. }) | Some(Geometry::Line { .. }) | Some(Geometry::Arc { .. }) => self.endpoints(copy).map_or(Vec::new(), |(a, b)| vec![a, b]),

@@ -2027,8 +2027,17 @@ impl<'a, L: Lookup> Builder<'a, L> {
             }
             return Ok(());
         }
+        // (A chain's copy runs on past its source's end to the next one's: nothing to follow there.)
+        let in_chain = self.sk.constraints().any(|c| c.holds_chain() && c.kind.entities().contains(&curve));
         for u in params {
-            let t = foot(cc.point(u));
+            let (q, t) = (cc.point(u), foot(cc.point(u)));
+            let past_the_end = in_chain && !mc.is_closed() && (t <= 0.0 || t >= 1.0) && {
+                let [p, d1, _] = mc.ders(t0 + (t1 - t0) * t);
+                (q - p).dot(d1.normalize_or_zero()).abs() > 1e-6
+            };
+            if past_the_end {
+                continue;
+            }
             for comp in 0..2u8 {
                 self.push(EqKind::OffsetNum { comp, master: ma.clone(), copy: ca.clone(), u: (u - u0) / (u1 - u0), t, side, rad: kind }, inputs.clone());
             }
