@@ -1458,7 +1458,8 @@ pub struct AssemblyEvaluator {
     external_studios: HashMap<(String, String), Option<ExternalStudio>>,
     /// Assemblies of other documents by (key, configuration), configured and
     /// with their sources re-pointed at the same pinned version.
-    external_assemblies: HashMap<(String, String), Option<LinkedAssembly>>,
+    /// (With the document read: a version's own properties can change, its geometry can't.)
+    external_assemblies: HashMap<(String, String), (Option<Arc<Document>>, Option<LinkedAssembly>)>,
     /// Generated standard content parts (never change).
     standard: HashMap<super::standard::StandardSpec, Result<Arc<RegenResult>, String>>,
     /// Meshes of bodies drawn with "Use best available tessellation" (and of
@@ -2845,11 +2846,15 @@ impl AssemblyEvaluator {
     /// `None` when the key is not an Assembly or cannot be read.
     pub fn external_assembly(&mut self, key: &str, config: &ConfigValues) -> Option<LinkedAssembly> {
         let ck = (key.to_string(), serde_json::to_string(config).unwrap_or_default());
-        if let Some(r) = self.external_assemblies.get(&ck) {
+        let provider = self.external.clone()?;
+        let source = provider.studio(key);
+        let read = source.as_ref().map(|(doc, _)| doc.clone());
+        if let Some((from, r)) = self.external_assemblies.get(&ck)
+            && read.as_ref().map(Arc::as_ptr) == from.as_ref().map(Arc::as_ptr)
+        {
             return r.clone();
         }
-        let provider = self.external.clone()?;
-        let r = provider.studio(key).and_then(|(doc, tab)| {
+        let r = source.and_then(|(doc, tab)| {
             let t = doc.tab(tab)?;
             let TabContent::Assembly(a) = &t.content else { return None };
             let mut sub = if a.has_configured() { a.configured(config) } else { (**a).clone() };
@@ -2868,7 +2873,7 @@ impl AssemblyEvaluator {
             }
             Some((t.name.clone(), Arc::new(sub)))
         });
-        self.external_assemblies.insert(ck, r.clone());
+        self.external_assemblies.insert(ck, (read, r.clone()));
         r
     }
 

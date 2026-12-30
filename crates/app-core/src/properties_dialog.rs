@@ -1767,6 +1767,16 @@ pub fn open_parts_properties(spec: MetaSpec, parts: PartsProperties, on_save: im
 /// [`open_properties`] with `read_only` fields shown greyed, not edited (a standard content part's Name, live skb
 /// 10-20); the first editable field has the focus.
 pub fn open_properties_read_only(spec: MetaSpec, read_only: Vec<&'static str>, configured: Vec<&'static str>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
+    read_only_form(spec, read_only, configured, on_save, window, cx);
+}
+
+/// [`open_properties_read_only`] whose computed mass arrives later (`mass`, as [`open_properties_mass_later`]).
+pub fn open_properties_read_only_mass_later(spec: MetaSpec, read_only: Vec<&'static str>, mass: Task<Option<String>>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
+    let form = read_only_form(spec, read_only, Vec::new(), on_save, window, cx);
+    mass_arrives_later(&form, mass, window, cx);
+}
+
+fn read_only_form(spec: MetaSpec, read_only: Vec<&'static str>, configured: Vec<&'static str>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) -> Entity<MetaForm> {
     let on_save: SaveFn = Rc::new(on_save);
     let (name_locked, number_locked) = (read_only.contains(&"Name"), read_only.contains(&"Part number"));
     let form = cx.new(|cx| {
@@ -1780,10 +1790,12 @@ pub fn open_properties_read_only(spec: MetaSpec, read_only: Vec<&'static str>, c
         (true, false) => Some(form.read(cx).part_number.clone()),
         (true, true) => None,
     };
-    window.open_dialog(cx, move |dialog, _, _| resizable_props(bootstrap_modal(dialog, "Properties", props_size().0, 15.).keyboard(false).child(form.clone())));
+    let shown = form.clone();
+    window.open_dialog(cx, move |dialog, _, _| resizable_props(bootstrap_modal(dialog, "Properties", props_size().0, 15.).keyboard(false).child(shown.clone())));
     if let Some(f) = first {
         f.update(cx, |s, cx| s.focus(window, cx));
     }
+    form
 }
 
 /// A Part Studio part's Properties beyond [`MetaSpec`]: its computed mass worked out off the UI thread

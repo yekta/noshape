@@ -159,13 +159,48 @@ impl AssemblyView {
                         let view = view.clone();
                         cx.spawn(async move |cx| {
                             let result = save.await;
-                            view.update(cx, |this, cx| match result {
-                                Ok(()) => this.refresh_scene(true, cx),
-                                Err(e) => {
-                                    this.message = Some((true, format!("Properties could not be saved: {e:#}")));
-                                    cx.notify();
-                                }
-                            })
+                            view.update(cx, |this, cx| this.version_properties_saved(result, cx))
+                        })
+                        .detach();
+                    },
+                    window,
+                    cx,
+                );
+            }
+            // Another document's assembly at a version (live hm1229-asm-linkedsub-rows2), as its part.
+            InstanceSource::External { key, body: None, .. } => {
+                let Some(r) = crate::derived::ExternalRef::parse(&key) else { return };
+                let read = match crate::derived::external_assembly(&r) {
+                    Ok(read) => read,
+                    Err(e) => {
+                        self.message = Some((true, format!("Properties could not be read: {e:#}")));
+                        return cx.notify();
+                    }
+                };
+                let Some((name, props)) = read else { return };
+                let units = self.doc.read(cx).session.doc.settings.units;
+                let mass = self.mass_within_later(path, cx);
+                let view = cx.entity();
+                crate::properties_dialog::open_properties_read_only_mass_later(
+                    assembly_spec(name, &props, None, &units),
+                    vec!["Name", "Not revision managed", "Override"],
+                    mass,
+                    move |v, _, cx| {
+                        let text = |s: &str| Some(s.to_string()).filter(|s| !s.is_empty());
+                        let p = noshape_model::assembly::AssemblyProperties {
+                            description: text(&v.description),
+                            part_number: text(&v.part_number),
+                            revision: text(&v.revision),
+                            meta: noshape_model::partstudio::ItemMeta { not_revision_managed: props.meta.not_revision_managed, ..v.meta.clone() },
+                            bom_behavior: BomBehavior::ALL.get(v.bom).copied().unwrap_or_default(),
+                            ..props.clone()
+                        };
+                        let r = r.clone();
+                        let save = cx.background_spawn(async move { crate::derived::save_version_assembly_properties(&r, p) });
+                        let view = view.clone();
+                        cx.spawn(async move |cx| {
+                            let result = save.await;
+                            view.update(cx, |this, cx| this.version_properties_saved(result, cx))
                         })
                         .detach();
                     },
@@ -213,6 +248,16 @@ impl AssemblyView {
         // Worked out off the UI thread (big imported parts take seconds): "Calculating…" until it comes.
         let mass = self.assembly_total_mass_later(cx);
         open_assembly_metadata_mass_later(self.doc.clone(), tab, mass, window, cx);
+    }
+
+    fn version_properties_saved(&mut self, result: anyhow::Result<()>, cx: &mut Context<Self>) {
+        match result {
+            Ok(()) => self.refresh_scene(true, cx),
+            Err(e) => {
+                self.message = Some((true, format!("Properties could not be saved: {e:#}")));
+                cx.notify();
+            }
+        }
     }
 
     /// Instance row › Instance properties…: the Reference designator.
@@ -1258,18 +1303,11 @@ pub fn open_assembly_metadata_mass_later(doc: Entity<crate::doc_model::DocModel>
     open_assembly_metadata_with(doc, tab, None, Some(mass), window, cx)
 }
 
-fn open_assembly_metadata_with(doc: Entity<crate::doc_model::DocModel>, tab: noshape_model::document::TabId, computed: Option<String>, mass_later: Option<Task<Option<String>>>, window: &mut Window, cx: &mut App) {
-    let units = doc.read(cx).session.doc.settings.units;
-    let (name, props) = {
-        let doc = &doc.read(cx).session.doc;
-        let Some(t) = doc.tab(tab) else { return };
-        let TabContent::Assembly(a) = &t.content else { return };
-        (t.name.clone(), a.properties.clone())
-    };
-    let spec = MetaSpec {
+fn assembly_spec(name: String, props: &noshape_model::assembly::AssemblyProperties, computed_mass: Option<String>, units: &noshape_units::UnitPrefs) -> MetaSpec {
+    MetaSpec {
         category: "Onshape Assembly",
         material: None,
-        computed_mass: computed,
+        computed_mass,
         bom_options: Some(BomBehavior::ALL.iter().map(|b| b.label().to_string()).collect()),
         drawing_info: None,
         values: MetaValues {
@@ -1278,11 +1316,22 @@ fn open_assembly_metadata_with(doc: Entity<crate::doc_model::DocModel>, tab: nos
             part_number: props.part_number.clone().unwrap_or_default(),
             revision: props.revision.clone().unwrap_or_default(),
             meta: props.meta.clone(),
-            mass_override: props.mass_override.map(|m| mass_text(&units, m)),
+            mass_override: props.mass_override.map(|m| mass_text(units, m)),
             bom: BomBehavior::ALL.iter().position(|b| *b == props.bom_behavior).unwrap_or(0),
             drawing: None,
         },
+    }
+}
+
+fn open_assembly_metadata_with(doc: Entity<crate::doc_model::DocModel>, tab: noshape_model::document::TabId, computed: Option<String>, mass_later: Option<Task<Option<String>>>, window: &mut Window, cx: &mut App) {
+    let units = doc.read(cx).session.doc.settings.units;
+    let (name, props) = {
+        let doc = &doc.read(cx).session.doc;
+        let Some(t) = doc.tab(tab) else { return };
+        let TabContent::Assembly(a) = &t.content else { return };
+        (t.name.clone(), a.properties.clone())
     };
+    let spec = assembly_spec(name, &props, computed, &units);
     let (own_mass, mass_shown) = (props.mass_override, spec.values.mass_override.clone());
     let release_doc = doc.clone();
     // In a version its own properties, the ones a release sets greyed (live feel/release.json

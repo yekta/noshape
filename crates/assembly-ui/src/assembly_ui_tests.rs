@@ -6302,6 +6302,52 @@ fn another_documents_assembly_has_where_used(cx: &mut TestAppContext) {
     assert_eq!(*got.borrow(), [format!("Assembly 1 of {folder}")]);
 }
 
+/// Live hm1229-asm-linkedsub-rows2: Properties… of another document's assembly, the first row of the list's menu: Name
+/// greyed, the rest saved into the version it uses, shown by its other instance at once; nothing said, nothing to undo.
+#[gpui::test]
+fn another_documents_assembly_shows_and_saves_its_versions_properties(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "linked-asm-props-src", |ctx| {
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let path = two_parts_document(cx, "linked-asm-props", |ctx| {
+        for _ in 0..2 {
+            call(ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": src.to_str().unwrap(), "version": "V1" }));
+        }
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let steps = undo(cx);
+    let open = |cx: &mut TestAppContext, name: &str| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let id = instance(v, name, cx);
+                let menu = v.instance_menu(id, false, cx);
+                let Some(super::behaviors::MenuEntry::Item { label, act, .. }) = menu.into_iter().next() else { panic!("a first row") };
+                assert_eq!(label, "Properties…");
+                act(v, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        crate::properties_dialog::open_form().expect("Properties…")
+    };
+    let form = open(cx, "Assembly 1 <1>");
+    assert_eq!(cx.update(|cx| form.read(cx).values(cx)).name, "Assembly 1");
+    for (field, text) in [("Name", "Other"), ("Description", "Gearbox"), ("Part number", "GB-1")] {
+        cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.focus_field(field, w, cx))).unwrap();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(text);
+    }
+    cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.press_save(true, w, cx))).unwrap();
+    let saved = |v: &AssemblyView| v.result.node(&[v.result.occurrences.iter().find(|o| o.path.len() > 1).unwrap().path[0]]).and_then(|n| n.linked.as_ref()).is_some_and(|l| l.1.properties.part_number.as_deref() == Some("GB-1"));
+    super::feel_tests::wait_until(cx, window, &view, |v, _| saved(v));
+    assert!(cx.update(|cx| view.read(cx).message.is_none()));
+    assert_eq!(undo(cx), steps);
+    let form = open(cx, "Assembly 1 <2>");
+    let v = cx.update(|cx| form.read(cx).values(cx));
+    assert_eq!((v.name.as_str(), v.description.as_str(), v.part_number.as_str()), ("Assembly 1", "Gearbox", "GB-1"));
+}
+
 /// Live hm1227-asm-insert-otherdoc-config: Change configuration… of another document's part opens on the values it has,
 /// under that document's name and version, with the parts below; its ▾ Reset to default and ✓ bring the default.
 #[gpui::test]

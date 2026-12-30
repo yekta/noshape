@@ -9648,6 +9648,80 @@ fn a_linked_parts_properties_save_into_its_version() {
     assert!(!bom.to_string().contains("Q2464"), "{a} {bom}");
 }
 
+/// Properties… of another document's assembly (live hm1229-asm-linkedsub-rows2): saved into the version the instance
+/// uses, the version's one set of properties: every use of it and the version itself show them, its workspace and an
+/// Undo here don't change them; Name and Not revision managed stay as they are.
+#[test]
+fn a_linked_assemblys_properties_save_into_its_version() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "linked-asm-props-lib.noshape");
+    let lib = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join("linked-asm-props-lib.noshape");
+    let lib = lib.to_str().unwrap();
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    // A property the version was given itself shows where it is used.
+    call(&mut ctx, "history_view", json!({ "to": "V1" }));
+    call(&mut ctx, "assembly_properties", json!({ "tab": "Assembly 1", "vendor": "ACME" }));
+    let top = scratch("linked-asm-props-top.noshape");
+    call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
+    let part = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2", "document": lib, "version": "V1" }));
+    let e = try_call(&mut ctx, "assembly_linked_assembly_properties", json!({ "instance": part["instance"], "part_number": "X" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("instance"), "{e:?}");
+    let one = call(&mut ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": lib, "version": "V1" }))["instance"].clone();
+    let r = call(&mut ctx, "assembly_linked_assembly_properties", json!({ "instance": one }));
+    assert_eq!((r["properties"]["name"].as_str(), r["properties"]["vendor"].as_str()), (Some("Assembly 1"), Some("ACME")), "{r}");
+    call(&mut ctx, "assembly_linked_assembly_properties", json!({ "instance": one, "description": "Gearbox", "part_number": "GB-1", "title1": "T1" }));
+    for (param, value) in [("not_revision_managed", json!(true)), ("name", json!("Other"))] {
+        let e = try_call(&mut ctx, "assembly_linked_assembly_properties", json!({ "instance": one, param: value })).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some(param), "{e:?}");
+    }
+    let expected = [("description", "Gearbox"), ("part_number", "GB-1"), ("title1", "T1"), ("vendor", "ACME")];
+    let two = call(&mut ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": lib, "version": "V1" }))["instance"].clone();
+    let r = call(&mut ctx, "assembly_linked_assembly_properties", json!({ "instance": two }))["properties"].clone();
+    for (k, v) in expected {
+        assert_eq!(r[k], v, "{r}");
+    }
+    let bom = call(&mut ctx, "assembly_bom", json!({ "type": "structured" })).to_string();
+    assert!(bom.contains("GB-1") && bom.contains("Gearbox"), "{bom}");
+    // Edited again, the parts list follows.
+    call(&mut ctx, "assembly_linked_assembly_properties", json!({ "instance": two, "part_number": "GB-2" }));
+    let bom = call(&mut ctx, "assembly_bom", json!({ "type": "structured" })).to_string();
+    assert!(bom.contains("GB-2") && !bom.contains("GB-1"), "{bom}");
+    // The version itself has them; its workspace keeps its own (none).
+    call(&mut ctx, "document_open", json!({ "path": lib }));
+    let own = call(&mut ctx, "assembly_properties", json!({ "tab": "Assembly 1" }))["properties"].clone();
+    assert!(own["part_number"].is_null() && own["description"].is_null(), "{own}");
+    call(&mut ctx, "history_view", json!({ "to": "V1" }));
+    let v1 = call(&mut ctx, "assembly_properties", json!({ "tab": "Assembly 1" }))["properties"].clone();
+    assert_eq!((v1["part_number"].as_str(), v1["description"].as_str(), v1["vendor"].as_str()), (Some("GB-2"), Some("Gearbox"), Some("ACME")), "{v1}");
+}
+
+/// Parts edited from another document by 0.4.122 and before were kept apart from the version's own properties: they
+/// still show, and a later edit of the version's replaces them.
+#[test]
+fn part_properties_kept_apart_for_a_version_still_show() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "linked-props-apart.noshape");
+    let lib = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join("linked-props-apart.noshape");
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let top = scratch("linked-props-apart-top.noshape");
+    call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
+    let p = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2", "document": lib.to_str().unwrap(), "version": "V1" }))["instance"].clone();
+    call(&mut ctx, "assembly_linked_part_properties", json!({ "instance": p, "part_number": "OLD-1" }));
+    let mut store = noshape_store::Document::open(&lib).unwrap();
+    let mv = store.list_versions().unwrap().into_iter().find(|v| v.name == "V1").unwrap().microversion;
+    let kept: Value = serde_json::from_slice(&store.get_meta(&format!("version_props:{mv}")).unwrap().unwrap()).unwrap();
+    let e = &kept["parts"][0];
+    let tab = format!("{:016x}", e["tab"].as_u64().unwrap());
+    store.set_meta(&format!("version-part-properties/{mv}"), Some(&serde_json::to_vec(&json!([[tab, e["body"], e["props"]]])).unwrap())).unwrap();
+    store.set_meta(&format!("version_props:{mv}"), None).unwrap();
+    drop(store);
+    noshape_ops::derived::forget_snapshots(mv);
+    let read = |ctx: &mut Ctx| call(ctx, "assembly_linked_part_properties", json!({ "instance": p }))["properties"]["part_number"].clone();
+    assert_eq!(read(&mut ctx), "OLD-1");
+    call(&mut ctx, "assembly_linked_part_properties", json!({ "instance": p, "part_number": "NEW-1" }));
+    assert_eq!(read(&mut ctx), "NEW-1");
+}
+
 /// Live 2468: a sheet metal part's flat lies where its fixed face (the first wall) puts it, here the plate's region on
 /// Top, thickened up: as seen from Top (qa session-sm-1119, live's flat view), z -2…0, the plate kept at x 0…60, y 0…40
 /// and the flange unrolled beside it. A sketch on its top face is on the flat (z 0, normal +z) and shows only in the

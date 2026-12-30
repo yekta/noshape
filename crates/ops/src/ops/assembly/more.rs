@@ -114,6 +114,27 @@ pub fn ops() -> Vec<Op> {
         },
         Op {
             group: "assembly",
+            verb: "linked_assembly_properties",
+            summary: "Properties… of an instance of another document's assembly (at a version)",
+            description: "Without fields, replies with the assembly's properties at the version the instance uses. Description, part number, revision, Subassembly BOM behavior, vendor, project, product line, titles, Exclude from all BOMs, Unit of measure and custom properties are saved into that version of the other document (every use of the version shows them; its workspace doesn't, and Undo doesn't take them back); Name, Not revision managed and the mass override stay as the version has them.",
+            fields: vec![
+                doc_field(),
+                asm_field(),
+                req("instance", s(), "An instance of another document's assembly, id or name."),
+                opt("description", s(), "Description."),
+                opt("part_number", s(), "Part number."),
+                opt("revision", s(), "Revision."),
+                opt("bom_behavior", json!({ "type": "string", "enum": behaviors }), "Subassembly BOM behavior."),
+            ]
+            .into_iter()
+            .chain(crate::ops::parts::meta_fields().into_iter().filter(|f| f.name != "not_revision_managed"))
+            .collect(),
+            mutates: true,
+            destructive: false,
+            run: linked_assembly_properties,
+        },
+        Op {
+            group: "assembly",
             verb: "pin_reference",
             summary: "Pin reference / Unpin reference of an instance of another document's version",
             description: "The instance menu's Pin reference: the instance stays on its version when references are updated (update_references and the Reference manager leave it), its row shows the pinned icon, and Edit in context isn't offered; `pinned: false` is Unpin reference. One edit (\"Pin reference\" / \"Unpin reference\").",
@@ -860,6 +881,39 @@ fn properties_json(name: &str, p: &noshape_model::assembly::AssemblyProperties) 
     })
 }
 
+/// The description, part number, revision and Subassembly BOM behavior given.
+fn apply_assembly_fields(a: &Args, p: &mut noshape_model::assembly::AssemblyProperties) -> Result<(), OpError> {
+    for (k, f) in [("description", &mut p.description), ("part_number", &mut p.part_number), ("revision", &mut p.revision)] {
+        if let Some(x) = a.opt_str(k)? {
+            *f = Some(x.trim().to_string()).filter(|s| !s.is_empty());
+        }
+    }
+    if let Some(b) = a.opt_str("bom_behavior")? {
+        let all = noshape_model::assembly::BomBehavior::ALL;
+        p.bom_behavior = *all.iter().find(|x| x.label().eq_ignore_ascii_case(b.trim())).ok_or_else(|| OpError::param("bom_behavior", &all.iter().map(|x| x.label()).collect::<Vec<_>>().join(", ")))?;
+    }
+    Ok(())
+}
+
+fn linked_assembly_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    let (od, tab) = target(ctx, a)?;
+    let asm = assembly(od, tab)?;
+    let id = find_instance(asm, a.str("instance")?, "instance")?;
+    let inst = asm.instance(id).ok_or_else(|| OpError::param("instance", "no such instance"))?;
+    let not_linked = || OpError::param("instance", "not an instance of another document's assembly");
+    let InstanceSource::External { key, body: None, .. } = &inst.source else { return Err(not_linked()) };
+    let r = crate::derived::ExternalRef::parse(key).ok_or_else(|| OpError::param("instance", "its reference can't be read"))?;
+    let read = crate::derived::external_assembly(&r).map_err(|e| OpError::param("instance", &format!("the other document can't be read: {e:#}")))?;
+    let (name, before) = read.ok_or_else(not_linked)?;
+    let mut p = before.clone();
+    apply_assembly_fields(a, &mut p)?;
+    crate::ops::parts::apply_meta(a, &mut p.meta)?;
+    if p != before {
+        crate::derived::save_version_assembly_properties(&r, p.clone()).map_err(|e| OpError::invalid(format!("the other document can't be written: {e:#}")))?;
+    }
+    Ok(json!({ "instance": format!("inst:{}", id.0), "properties": properties_json(&name, &p) }).into())
+}
+
 fn properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let mut p = (*assembly(od, tab)?.properties).clone();
@@ -872,15 +926,7 @@ fn properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
         name = x;
     }
-    for (k, f) in [("description", &mut p.description), ("part_number", &mut p.part_number), ("revision", &mut p.revision)] {
-        if let Some(x) = text(k)? {
-            *f = Some(x).filter(|s| !s.is_empty());
-        }
-    }
-    if let Some(b) = a.opt_str("bom_behavior")? {
-        let all = noshape_model::assembly::BomBehavior::ALL;
-        p.bom_behavior = *all.iter().find(|x| x.label().eq_ignore_ascii_case(b.trim())).ok_or_else(|| OpError::param("bom_behavior", &all.iter().map(|x| x.label()).collect::<Vec<_>>().join(", ")))?;
-    }
+    apply_assembly_fields(a, &mut p)?;
     match a.value.get("mass_override") {
         None => {}
         Some(Value::Null) => p.mass_override = None,

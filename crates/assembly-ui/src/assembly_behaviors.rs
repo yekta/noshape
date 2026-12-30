@@ -1436,7 +1436,7 @@ impl AssemblyView {
             if noshape_ops::assembly::is_whole_part_studio(&inst.source) {
                 m.push(item("Edit…", move |t, w, cx| t.open_edit_part_studio(top, w, cx)));
             }
-            if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::Assembly { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Standard { .. } | InstanceSource::External { body: Some(_), .. }) {
+            if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::Assembly { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Standard { .. } | InstanceSource::External { body: Some(_), .. }) || is_asm {
                 m.push(item("Properties…", move |t, w, cx| t.open_instance_metadata(top, w, cx)));
             }
             m.push(item("Instance properties…", move |t, w, cx| t.open_instance_properties(top, w, cx)));
@@ -2862,7 +2862,8 @@ impl AssemblyView {
         let hidden = asm.occurrence_hidden(&path);
         let name = inst.name.clone();
         let mut m = Vec::new();
-        if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::Assembly { .. } | InstanceSource::PartStudio { .. }) {
+        let linked_assembly = self.result.node(&path).is_some_and(|n| n.linked.is_some());
+        if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::Assembly { .. } | InstanceSource::PartStudio { .. }) || linked_assembly {
             let (i, p) = (inst.clone(), path.clone());
             m.push(item("Properties…", move |t, w, cx| t.open_metadata_of(i.clone(), p.clone(), w, cx)));
             m.push(MenuEntry::Sep);

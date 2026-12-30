@@ -151,14 +151,18 @@ impl AssemblyView {
     /// Computed mass of the whole assembly (kg), for its Properties….
     /// The whole assembly's mass in the document's mass unit, worked out off the UI thread (the top row's Properties…).
     pub(super) fn assembly_total_mass_later(&self, cx: &App) -> Task<Option<String>> {
+        self.mass_within_later(Vec::new(), cx)
+    }
+
+    /// The mass of the instance at `path` (everything when empty), as text in the document's unit.
+    pub(super) fn mass_within_later(&self, path: Vec<InstanceId>, cx: &App) -> Task<Option<String>> {
         let doc = &self.doc.read(cx).session.doc;
         // Mass overrides count (a part's, a subassembly's), as Onshape weighs them.
         let densities = self.assembly(cx).map(|a| noshape_model::assembly::analysis::part_densities(doc, a, &self.result)).unwrap_or_default();
-        let all: Vec<InstanceId> = self.assembly(cx).map(|a| a.instances.iter().map(|i| i.id).collect()).unwrap_or_default();
         let (result, units) = (self.result.clone(), doc.settings.units);
         cx.background_spawn(async move {
             let density = |o: &noshape_model::assembly::eval::PartOccurrence| densities.get(&(o.path.clone(), o.body.clone())).copied().flatten();
-            let m = assembly_mass_properties(&result, &all, &density).and_then(|m| m.props.mass)?;
+            let m = noshape_model::assembly::analysis::mass_within(&result, &path, &density)?;
             Some(crate::properties_dialog::mass_text(&units, m))
         })
     }
