@@ -1681,6 +1681,19 @@ fn a_replicates_own_mates_are_not_among_the_assemblys_mates(cx: &mut TestAppCont
     // asm42-replicate-dissolve s14).
     let all: Vec<String> = cx.update(|cx| view.read(cx).assembly(cx).unwrap().mates.iter().map(|m| m.name.clone()).collect());
     assert_eq!(all, ["Fastened 1", "Fastened 1"]);
+    // Opened, the state lists what the list shows: the copies, then the Replicate's own Mate features, closed at first
+    // (live rp517-copy-row-tip s12).
+    let rows = |cx: &mut TestAppContext| -> Vec<String> {
+        let state = cx.update(|cx| view.read(cx).ui_state(cx));
+        state["features"]["rows"].as_array().unwrap().iter().filter_map(|r| r["name"].as_str().map(str::to_string)).collect()
+    };
+    let (head, tail) = (["Assembly 1", "Origin", "Part 1 <1>", "Part 2 <1>", "Replicate 1"], ["Mate features (2)", "Mate connector 1", "Fastened 1"]);
+    assert_eq!(rows(cx), [&head[..], &tail[..]].concat());
+    let key = cx.update(|cx| vec![InstanceId(view.read(cx).assembly(cx).unwrap().patterns[0].id.0)]);
+    cx.update(|cx| view.update(cx, |v, _| v.expanded.insert(key.clone())));
+    assert_eq!(rows(cx), [&head[..], &["Part 2 <2>", "Mate features (1)"], &tail[..]].concat());
+    cx.update(|cx| view.update(cx, |v, _| v.expanded.insert(vec![key[0], super::MATE_FEATURES_COLLAPSED])));
+    assert_eq!(rows(cx), [&head[..], &["Part 2 <2>", "Mate features (1)", "Fastened 1"], &tail[..]].concat());
 }
 
 /// Live rp517-indiv-all-three s17, rp517-features-two s15: a pick on the Replicate's own seed or copy is a missing
