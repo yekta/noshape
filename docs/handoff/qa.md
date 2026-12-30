@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-30 07:58)
+# QA handoff (agent qa; current state only, updated 2026-12-30 08:37)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-30 07:58 UTC)
+## START HERE (12-30 08:37 UTC)
 
 - **0.4.123 (9b98649263) is out and checked.** /root/qa-scratch/compat/checks-0.4.122.md (newest lines last), verdict-0.4.123.md.
 - **0.4.124 (cut 17:00 UTC): the list of changes, their checks and what is open is /root/qa-scratch/compat/verdict-0.4.124.md.** Known, no hold: USE-EDGE-MIDDLE-12PX-BELOW, UPDATE-ALL-NESTED-UNDO, SKETCH-OFFSET-FREE-SHARP-CHAIN, SKETCH-OFFSET-TRIMMED-FREE-END until core's fix.
-- **The Shell stack decides at 13:00 / 15:00 UTC.** r411669 (before it) and r83cfd4 (with it) are release builds on spark; units qa-speed124, qa-reltimes4; then bin/relfive.sh times the five Shell documents -> compat/relfive-r83cfd4.txt, to bool and the lead. Limits: DECISIONS 12-30. The green without the stack is 5eac6f41.
-  bool's cures: branch parked/bool-curesa, unit qa-cures. **14:30 UTC: two lines to the lead** (newest green to release; the one without the stack). Reminders: units qa-at0815, qa-at1030, qa-at1425.
-- **Running here** (one app each): qa-lane124 plays /root/qa-scratch/lane124.list top first, results tmp-dblfix/lane124/results.txt; qa-dsg124 one recording per dialog design changed, in New, newlook/dsg/a-new.txt; qa-low124 every dialog in a 560 px high window against 0.4.123, dlg123/ec1c-s1.judge.
-- **When they land:** psui's Origin fix 72deacc3cc (both hm1223-userflow6 takes past s430, bin/orgpx.py path); look's smoother curved surfaces (picking, hovering, STL/OBJ volumes, time, memory); skasm's typed sizes; core's trimmed free end.
+- **The Shell stack:** 0.4.124 is cut with it only if bool's cures (e31bf1a77a) and the fix for the refusals they made slow are on main by 14:30 UTC; else from the newest green main with only c2c706c3c5 (and the cures) reverted, 9505bc590d stays in (DECISIONS 12-30).
+  Times, spark, release builds, before the stack against cures (compat/relfive-r83cfd4*): cli-delete-crash as a whole 4.17 -> 5.10 s, +22 %, allowed up to 25 % in 0.4.124 only, measure once more on the final stack; c2-bottle-split, cli-suppress-stall, neg972 within limits; cli-draft-hang is part b.
+  The fallback on main 07752dea83 (spark speed123/rfall0775): 190 documents, 125 Shells, 0 differences to r411669.
+  **14:30 UTC:** `bash bin/bothways.sh <newest green> [cures' shas]` (start by 13:50) builds both on spark and runs all 190 documents on each (2 minutes each); then two lines to the lead: the green to release with the stack, and the same main without it. Reminder: unit qa-at1425. Named slow refusals: DECISIONS 12-30 08:15.
+- **Running here** (one app each): qa-lane124 plays /root/qa-scratch/lane124.list top first, qa-lane124b every second one of it once qa-low124 has ended; results tmp-dblfix/lane124/results.txt. qa-low124: every dialog in a 560 px high window against 0.4.123, dlg123/ec1c-s1.judge (its start "curves" failed on the display: play it again). Design's 44 dialog recordings in New: done, no new miss.
+- **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here. Spark tickets: qa-sparkpids writes their numbers into /tmp/lead/qa-alerts.
+- **When they land:** psui's Origin fix 72deacc3cc (both hm1223-userflow6 takes past s430, bin/orgpx.py path); look's smoother curved surfaces (picking, hovering, STL/OBJ volumes, time, memory); skasm's typed sizes; core's trimmed free end; design's smaller gap under the panels (8 px as at the top) and the reference planes' tint above the tabs.
 - **Saved documents:** 190, f197 among them again (DECISIONS F197-IS-OUR-OWN); add Infento 1dc32b (Extrude 15 = 88,707.695 mm3) and /root/keep/qa/ringbore-1230. Volumes that change on purpose: /root/lead-scratch/relay/skasm-volumes-0.4.123.md, DECISIONS 564a5fe0c9.
 - **New look:** 603 of 2,293 recordings, no unexplained fault that only New has. The rest on spark (unit qa-whole2; `touch newlook/whole/stop2` ends it).
 - One take: `bash bin/lane.sh <unit> <display> <out> <take…>` (own unit, 9 GB); in one look: bin/one124.sh; `python3 bin/restdiff.py <ours json>` lists every later difference.
