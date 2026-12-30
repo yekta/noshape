@@ -1,0 +1,290 @@
+{
+ "name": "hm1230-measplace--t1",
+ "about": "An assembly: where the Measure dialog opens without the BOM and beside it, at two widths of the BOM and of the window, after it was dragged and closed. Synthetic.",
+ "source": "live2 (psui 12-30 04:32, ASM-PANEL-STRIP-DRAGGED 8)",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "one-no-bom"
+  },
+  {
+   "do": "shot",
+   "name": "one-no-bom"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "one-no-bom-x"
+  },
+  {
+   "do": "shot",
+   "name": "one-no-bom-x"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "two-no-bom"
+  },
+  {
+   "do": "shot",
+   "name": "two-no-bom"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "two-no-bom-x"
+  },
+  {
+   "do": "shot",
+   "name": "two-no-bom-x"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "bom-open"
+  },
+  {
+   "do": "shot",
+   "name": "bom-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "bom-x"
+  },
+  {
+   "do": "shot",
+   "name": "bom-x"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/row1620.js",
+   "label": "bom-300"
+  },
+  {
+   "do": "shot",
+   "name": "bom-300"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "bom-300-open"
+  },
+  {
+   "do": "shot",
+   "name": "bom-300-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "bom-300-x"
+  },
+  {
+   "do": "shot",
+   "name": "bom-300-x"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mw1200.js",
+   "label": "w1200"
+  },
+  {
+   "do": "shot",
+   "name": "w1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "w1200-open"
+  },
+  {
+   "do": "shot",
+   "name": "w1200-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "w1200-x"
+  },
+  {
+   "do": "shot",
+   "name": "w1200-x"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mw1920.js",
+   "label": "w1920"
+  },
+  {
+   "do": "shot",
+   "name": "w1920"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "w1920-open"
+  },
+  {
+   "do": "shot",
+   "name": "w1920-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mw1200.js",
+   "label": "w1200-while-open"
+  },
+  {
+   "do": "shot",
+   "name": "w1200-while-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mw1920.js",
+   "label": "w1920-while-open"
+  },
+  {
+   "do": "shot",
+   "name": "w1920-while-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measdrag.js",
+   "label": "dragged"
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "dragged-x"
+  },
+  {
+   "do": "shot",
+   "name": "dragged-x"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "dragged-again"
+  },
+  {
+   "do": "shot",
+   "name": "dragged-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "dragged-again-x"
+  },
+  {
+   "do": "shot",
+   "name": "dragged-again-x"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "no-bom-again"
+  },
+  {
+   "do": "shot",
+   "name": "no-bom-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "end-x"
+  },
+  {
+   "do": "shot",
+   "name": "end-x"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mw0.js",
+   "label": "back"
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  }
+ ]
+}
