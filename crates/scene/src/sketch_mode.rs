@@ -3196,6 +3196,25 @@ impl SketchEditor {
                 i.position = DVec2::new(x, o.y);
                 i.constraints = vec![AutoConstraint::HorizontalWith(origin)];
             }
+            // Plumb or level with the Origin, the end goes where the circle itself crosses that line, if it does so in reach
+            // of the pointer (live hm1230-sk-arccol: 0.4 px past the column, the crossing 4.6 px off; a circle 0.6 px short
+            // of it, or its crossing 9.6 px off, gives nothing).
+            for i in all.iter_mut().filter(|i| i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e))) {
+                let (along, across) = match i.kind {
+                    InferenceKind::AlignVertical => (DVec2::Y, DVec2::X),
+                    InferenceKind::AlignHorizontal => (DVec2::X, DVec2::Y),
+                    _ => continue,
+                };
+                let foot = c + across * (i.position - c).dot(across);
+                let half = r * r - foot.distance_squared(c);
+                if half < 0.0 {
+                    continue;
+                }
+                let at = foot + along * half.sqrt().copysign((p - c).dot(along));
+                if self.screen_len(at - p) <= INFERENCE_PX {
+                    i.position = at;
+                }
+            }
             all.retain(|i| (on_origin(i) && on_circle(i)) || !matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
         }
         if self.no_point_snap {
@@ -7294,8 +7313,8 @@ impl SketchEditor {
                 let ccw = self.center_arc_sweep >= 0.0;
                 let id = sk.center_point_arc(c[0].pos, c[1].pos, c[2].pos, ccw);
                 if let Some(noshape_sketch::Geometry::Arc { center, start, end }) = sk.entity(id).map(|e| e.geometry.clone()) {
-                    // The third click only sets the sweep: level with the Origin there stores nothing either (live
-                    // dt157-center-arc-below: the end on the circle, 0.14 mm above the axis), but plumb or level with the
+                    // The third click only sets the sweep: near the Origin's level the circle doesn't reach, it stores nothing
+                    // (live dt157-center-arc-below: the end on the circle, 0.14 mm above the axis), but plumb or level with the
                     // point the centre sits on is VERTICAL / HORIZONTAL to it (live cparc-end-1121, sketch-vb-place-cparc
                     // s19: centred on the Origin).
                     let centre_on = c[0].inference.as_ref().and_then(|i| i.constraints.iter().find_map(|a| match a {
@@ -7307,17 +7326,17 @@ impl SketchEditor {
                     let centre_aligned: Vec<AutoConstraint> = c[0].inference.as_ref().map_or(Vec::new(), |i| {
                         i.constraints.iter().filter(|a| matches!(a, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))).copied().collect()
                     });
-                    // The Origin clicked off the circle keeps its HORIZONTAL (the end on the Origin's level, see infer).
+                    // The end where the circle crosses the Origin's level or column keeps that (see infer).
                     let r = c[0].pos.distance(c[1].pos);
                     let origin_level = c[2].inference.as_ref().is_some_and(|i| {
-                        i.kind == InferenceKind::AlignHorizontal
+                        matches!(i.kind, InferenceKind::AlignHorizontal | InferenceKind::AlignVertical)
                             && i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e))
                             && (i.position.distance(c[0].pos) - r).abs() <= self.world_per_px * 1e-3
                     });
                     if let Some(inf) = c[2].inference.as_mut() {
                         inf.constraints.retain(|a| match a {
                             AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_) => true,
-                            AutoConstraint::HorizontalWith(_) if origin_level => true,
+                            AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_) if origin_level => true,
                             AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) => Some(*p) == centre_on || centre_aligned.contains(a),
                             _ => false,
                         });
@@ -22664,6 +22683,32 @@ mod tests {
         let ends = [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()];
         let x = c.x - (r * r - c.y * c.y).sqrt();
         assert!(ends.iter().any(|e| e.distance(v(x, 0.0)) < 1e-7), "ends {ends:?}, want ({x}, 0)");
+    }
+
+    /// Live hm1230-sk-arccol: centre (-19.978, 0), the end clicked at (0.4348, 2), 3 px past the Origin's column. A circle
+    /// that crosses the column there ends on it, VERTICAL with the Origin; one that stops short of it has no such end.
+    #[test]
+    fn a_centre_point_arc_ends_on_the_origins_column_where_its_circle_crosses_it() {
+        for (r, vertical) in [(20.1352e-3, true), (19.93e-3, false), (19.4e-3, false)] {
+            let (mut ed, mut d) = editor(Tool::CenterArc);
+            let px = 0.147e-3;
+            ed.world_per_px = px;
+            ed.screen_map = Some((DVec2::ZERO, v(px, 0.0), v(0.0, -px)));
+            let c = v(-0.0199781, 0.0);
+            click(&mut ed, &mut d, c);
+            click(&mut ed, &mut d, c - v(0.0, r));
+            for q in [v(-0.0057363, -0.0142637), v(-0.0001346, -0.0035028), v(0.0004348, 0.002)] {
+                ed.pointer_move(&mut d, q, false, false);
+            }
+            click(&mut ed, &mut d, v(0.0004348, 0.002));
+            let kinds = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
+            assert_eq!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: Some(_), .. })), vertical, "r {r}: {kinds:?}");
+            let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).unwrap();
+            let (a, b) = d.sketch.endpoints(arc).unwrap();
+            let ends = [a, b].map(|e| d.sketch.point(e).unwrap());
+            let on_column = ends.iter().any(|e| e.distance(v(0.0, 0.0025099)) < 2e-6);
+            assert_eq!(on_column, vertical, "r {r}: {ends:?}");
+        }
     }
 
     /// Live sl468-arc-center-2: the end clicked on the Origin (on the circle) is COINCIDENT with it, unlike a sketch
