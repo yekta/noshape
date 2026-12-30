@@ -35,6 +35,22 @@ pub enum ReplaceScope {
     View(usize, ViewId),
 }
 
+/// What a base view shows, or the Insert view tool's pick.
+#[derive(Clone)]
+struct InsertSource {
+    tab: TabId,
+    part: Option<noshape_model::BodyId>,
+    pinned: Option<PinnedVersion>,
+    config: ConfigValues,
+}
+
+impl InsertSource {
+    fn is(&self, o: &Self) -> bool {
+        let version = |s: &Self| s.pinned.as_ref().map(|p| p.id.clone());
+        self.tab == o.tab && self.part == o.part && version(self) == version(o) && self.config == o.config
+    }
+}
+
 /// Insert view panel settings (kept between inserts, like Onshape).
 pub struct InsertViewState {
     /// View scale (None: the sheet scale).
@@ -117,16 +133,35 @@ impl DrawingEditor {
         self.insert.simp_value = Some((st, sub));
     }
 
-    /// Toolbar Insert view / the panel's Insert button: the chooser.
-    /// The Insert view tool: its panel, empty until [Insert] picks a source
-    /// (live drawing/122).
+    /// The Insert view tool: its panel with the drawing's source chosen, the view at the pointer (live hm1228-drw-cfgasm4,
+    /// hm1227-drw-panelchain); empty until [Insert] picks one on a sheet without views (live drawing/122).
     pub fn open_insert_panel(&mut self, cx: &mut Context<Self>) {
         if self.insert.chooser.is_none() && !matches!(self.tool, Tool::InsertView { .. }) {
             self.leave_panels(cx);
             self.tool = Tool::Select;
-            self.insert.panel = true;
+            match self.drawing_sources().as_slice() {
+                [only] if self.drawing_sheet().real_views().next().is_some() => self.choose_drawing_source(only.clone(), cx),
+                _ => self.insert.panel = true,
+            }
         }
         cx.notify();
+    }
+
+    /// What the drawing's base views show, each once.
+    fn drawing_sources(&self) -> Vec<InsertSource> {
+        let mut all: Vec<InsertSource> = Vec::new();
+        for v in self.drawing.sheets.iter().flat_map(|s| s.real_views()) {
+            let ViewKind::Base { source, part, config, .. } = &v.kind else { continue };
+            let new = InsertSource { tab: *source, part: part.clone(), pinned: v.pinned.clone(), config: config.clone() };
+            if !all.iter().any(|s| s.is(&new)) {
+                all.push(new);
+            }
+        }
+        all
+    }
+
+    fn choose_drawing_source(&mut self, s: InsertSource, cx: &mut Context<Self>) {
+        self.choose(s.tab, s.part, s.pinned, s.config, cx);
     }
 
     /// + › Create Drawing…'s chooser: as [`Self::open_insert_chooser`], the only Part Studio with parts expanded.
@@ -265,22 +300,48 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    /// Source label of the panel: "<Part Studio> <part>" (or the assembly).
-    fn insert_source_label(&self, source: TabId, part: Option<&noshape_model::BodyId>, cx: &App) -> String {
+    /// A source as the panel names it: "<Part Studio> <part>" (or the assembly).
+    fn insert_source_label(&self, of: &InsertSource, cx: &App) -> String {
+        let key = SourceKey { version: of.pinned.as_ref().map(|p| p.id.clone()), config: of.config.clone(), ..SourceKey::studio(of.tab) };
         // Another document's tab: its name from the regenerated source.
-        if let Some(p) = &self.insert.pinned {
-            return self.sources.get(&SourceKey { version: Some(p.id.clone()), config: self.insert.config.clone(), ..SourceKey::studio(source) }).map(|s| s.name.clone()).unwrap_or_default();
+        if of.pinned.is_some() {
+            return self.sources.get(&key).map(|s| s.name.clone()).unwrap_or_default();
         }
-        let tab_name = self.doc.read(cx).session.doc.tab(source).map(|t| t.name.clone()).unwrap_or_default();
+        let tab_name = self.doc.read(cx).session.doc.tab(of.tab).map(|t| t.name.clone()).unwrap_or_default();
         // The part's name as its properties have it (a renamed part: qa session-1118 "Tray", not "Part 1").
-        let part_name = part.and_then(|b| {
-            let s = self.sources.get(&SourceKey::studio(source))?;
+        let part_name = of.part.as_ref().and_then(|b| {
+            let s = self.sources.get(&key).or_else(|| self.sources.get(&SourceKey::studio(of.tab)))?;
             s.parts.iter().find(|p| p.body.as_ref() == Some(b)).map(|p| p.name.clone()).or_else(|| s.context.bodies.iter().find(|x| &x.id == b).map(|x| x.name.clone()))
         });
         match part_name {
             Some(p) => format!("{tab_name} {p}"),
             None => tab_name,
         }
+    }
+
+    /// The panel's source list: the drawing's own sources and the one picked, a name there twice as "…<1>" the second time
+    /// (live hm1228-drw-tworefs).
+    fn insert_source_choices(&self, picked: &InsertSource, cx: &App) -> Vec<(String, bool, InsertSource)> {
+        let mut all = self.drawing_sources();
+        if !all.iter().any(|s| s.is(picked)) {
+            all.push(picked.clone());
+        }
+        let names: Vec<String> = all.iter().map(|s| self.insert_source_label(s, cx)).collect();
+        let numbered = |i: usize| match names[..i].iter().filter(|n| **n == names[i]).count() {
+            0 => names[i].clone(),
+            n => format!("{}<{n}>", names[i]),
+        };
+        all.iter().enumerate().map(|(i, s)| (numbered(i), s.is(picked), s.clone())).collect()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn insert_source_names(&self, cx: &App) -> Vec<String> {
+        let Tool::InsertView { source, part, .. } = &self.tool else { return Vec::new() };
+        self.insert_source_choices(&self.insert_picked(*source, part.clone()), cx).into_iter().map(|c| c.0).collect()
+    }
+
+    fn insert_picked(&self, tab: TabId, part: Option<noshape_model::BodyId>) -> InsertSource {
+        InsertSource { tab, part, pinned: self.insert.pinned.clone(), config: self.insert.config.clone() }
     }
 
     /// The Insert view panel while a base view follows the cursor.
@@ -321,20 +382,13 @@ impl DrawingEditor {
                 });
             crate::ui_script::mark(button, move || format!("dropdown:{shown}")).into_any_element()
         };
-        // Source dropdown: the whole Part Studio or one of its parts.
-        let mut src_items: Vec<(String, bool, Act)> = Vec::new();
+        let choices = self.insert_source_choices(&self.insert_picked(source, part.clone()), cx);
+        let source_label = choices.iter().find(|c| c.1).map(|c| c.0.clone()).unwrap_or_default();
+        let src_items: Vec<(String, bool, Act)> = choices
+            .into_iter()
+            .map(|(name, on, s)| (name, on, std::rc::Rc::new(move |t: &mut DrawingEditor, cx: &mut Context<DrawingEditor>| t.choose_drawing_source(s.clone(), cx)) as Act))
+            .collect();
         let is_asm = matches!(self.doc.read(cx).session.doc.tab(source).map(|t| &t.content), Some(TabContent::Assembly(_)));
-        if !is_asm && self.insert.pinned.is_none() {
-            let tab_name = self.doc.read(cx).session.doc.tab(source).map(|t| t.name.clone()).unwrap_or_default();
-            src_items.push((format!("{tab_name} (all parts)"), part.is_none(), std::rc::Rc::new(move |t: &mut DrawingEditor, cx: &mut Context<DrawingEditor>| t.choose_source(source, None, cx))));
-            if let Some(src) = self.sources.get(&SourceKey::studio(source)) {
-                for b in views::view_bodies(&src.context, None) {
-                    let id = b.id.clone();
-                    let on = part.as_ref() == Some(&b.id);
-                    src_items.push((b.name.clone(), on, std::rc::Rc::new(move |t: &mut DrawingEditor, cx: &mut Context<DrawingEditor>| t.choose_source(source, Some(id.clone()), cx))));
-                }
-            }
-        }
         // The standard orientations, then the source's named views (help H:views).
         let named = self.insert.named.as_ref().map(|n| n.0.clone());
         let mut orient_items: Vec<(String, bool, Act)> = ORIENTATIONS.iter().map(|&o| (format!("{o:?}"), named.is_none() && o == orientation, std::rc::Rc::new(move |t: &mut DrawingEditor, cx: &mut Context<DrawingEditor>| t.set_insert_orientation(o, cx)) as Act)).collect();
@@ -429,7 +483,6 @@ impl DrawingEditor {
             }
             _ => Vec::new(),
         };
-        let source_label = self.insert_source_label(source, part.as_ref(), cx);
         crate::ui_script::note_dialog(|| {
             // Every text shown, in reading order (README "### Drawings": a list's options too, not the scale combo's).
             let mut text = crate::drawing_panels::PanelText::default();
@@ -477,7 +530,7 @@ impl DrawingEditor {
                         .px(px(noshape_ui::side_room(4.)))
                         .gap(px(noshape_ui::row_gap(3.)))
                         .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).map(noshape_ui::outlined).small().map(noshape_ui::line_height).w(noshape_ui::text_width(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
-                        .child(div().flex_1().min_w_0().child(if src_items.is_empty() { div().px(noshape_ui::room(3.5)).truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(source_label)).into_any_element() } else { select("div-source", source_label, src_items, 0) })),
+                        .child(div().flex_1().min_w_0().child(select("div-source", source_label, src_items, 0))),
                 )
                 .child(row("View orientation", select("div-orient", orient_label, orient_items, ORIENTATIONS.len())))
                 .children(asm_rows)

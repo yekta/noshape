@@ -3334,6 +3334,35 @@ fn custom_table_dialog_rows_as_live(cx: &mut TestAppContext) {
     assert_eq!((c0.origin.x - dlg.origin.x, c1.origin.x - c0.origin.x), (px(15.), px(52.)), "15 px in, 52 px apart");
 }
 
+/// Live hm1228-drw-cfgasm4, hm1227-drw-panelchain: Insert view on a sheet with views has the drawing's source chosen, its
+/// Front at the pointer, and lists the drawing's own sources only; a sheet without views opens it empty.
+#[gpui::test]
+fn insert_view_opens_with_the_drawings_own_source(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewKind, ViewOrientation};
+    use noshape_scene::drawing_tools::Tool;
+    for with_views in [false, true] {
+        SUGGESTED.set(with_views);
+        let (window, editor) = drawing(cx, "insert-own-source");
+        if with_views {
+            real_sheet(cx, window, &editor);
+        }
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_panel(cx)));
+        draw(cx, window);
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let shown = e.current_sheet().real_views().find_map(|v| if let ViewKind::Base { source, part, .. } = &v.kind { Some((*source, part.clone())) } else { None });
+            assert_eq!(shown.is_some(), with_views);
+            let Some((tab, body)) = shown else {
+                assert!(e.insert.panel && matches!(e.tool, Tool::Select), "no views: empty");
+                return;
+            };
+            let Tool::InsertView { source, orientation, part } = &e.tool else { panic!("{:?}", e.tool) };
+            assert_eq!((*source, *orientation, part.clone()), (tab, ViewOrientation::Front, body));
+            assert_eq!(e.insert_source_names(cx).len(), 1, "one source, no \"(all parts)\"");
+        });
+    }
+}
+
 /// Live drw-chooser-sort: Insert view, Insert, Sort: the order in use is the highlighted row; after a pick Escape closes
 /// the chooser, its panel stays, and the next Escape ends Insert view.
 #[gpui::test]
@@ -3348,7 +3377,7 @@ fn escape_after_the_choosers_sort_closes_it_then_the_tool(cx: &mut TestAppContex
     draw(cx, window);
     let state = |cx: &mut TestAppContext| cx.update(|cx| {
         let e = editor.read(cx);
-        (e.insert.chooser.is_some(), e.insert.panel)
+        (e.insert.chooser.is_some(), e.insert.panel || matches!(e.tool, noshape_scene::drawing_tools::Tool::InsertView { .. }))
     });
     let mut seen = vec![state(cx)];
     press(cx, window, "dr-ch-sort");
