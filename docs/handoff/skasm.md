@@ -1,24 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 14:20
+## State 12-30 15:10
 
-On main: the P0 of the rectangle in the wrong place (396ca767be) and the short dimensions' arrowheads (be14bdd407), both in 0.4.124. The revert agent/skasm-slot-rule-out stays until qa has checked the arrowheads.
+On main, in 0.4.124: the rectangle in the wrong place (396ca767be), the short dimensions' arrowheads (be14bdd407).
 
-**The same value must give the same sketch every run (lead, 13:33 and 13:47: queue it alone once its checks are done).** agent/skasm-order 11c3409733 (worktree skasm-order), one commit on main: ordered sets for the corners curves share and for a drag's kept points. The five documents are judged (right answer every run). Unit skasm-order2 on ymini runs the sketch and scene tests, each fix lifted (its test must fail), clippy, then the 300-line sketch's drag and value change before and after in turns; output /root/tmp/skasm/order1.txt. Green: land.sh from skasm-order, lead in five lines, one line to qa, tick SKETCH-ANSWER-CHANGES-BETWEEN-RUNS, remove ymini skasm-keep/ordspeed.
+**The same value gives the same sketch every run** (agent/skasm-order, cf630c97, queued alone 15:03 for 0.4.125). Once it is on main: ask qa to repeat the 22 of 152 value sets that changed from run to run with a build that has it; what still changes is my next case. Tick SKETCH-ANSWER-CHANGES-BETWEEN-RUNS, remove ymini skasm-keep/ordspeed.
 
-**The offset stack, for 0.4.125:** agent/skasm-stack3 (worktree skasm-ppat) replaces agent/skasm-stack2 (worktree skasm-arclevel, kept while skasm-gfx uses it). Stack2's round: 515 of 838 takes match, none worse than before, 4 better; scene and clippy clean; the one red sketch test was the test's own fault and is fixed in stack3. Next:
-1. skasm-gfx on ymini2 plays the takes that don't match once more with graphics (/root/tmp/skasm/gfx.txt).
-2. Rebase stack3 on main with skasm-order (drop 124bf233dc), then stk7a.tmp.sh and stk7b.tmp.sh, one ticket at a time, and tk5/worse.py stk7 stk6.
-3. Land; tick with tick3.py.
-- The sign change of a distance (5b1b41a84c, 150c7a9811, only in stack2) waits for live's capture (REQUESTS.md 12-30 12:33).
+**A slot's end thrown to the opposite side, before the offset stack's smaller parts (lead 15:03):** agent/skasm-slotend (worktree skasm-order, on main, lands alone). Two causes:
+1. SKETCH-SLOT-END-GRABS-SIDE: the hover takes the point whose disc lies on top, not the nearest. Fixed in sketch_hover_pick, with a test.
+2. A slot's corner dragged across its arc's circle takes the arc's end to the opposite side (slot_drag.rs only knew the path's end and the cap's centre). Drafted, with a test (slot_chains.rs, a_slots_corner_dragged...).
+Live's six drags don't tell which point it takes: its end goes straight towards the pointer whichever it is. Asked of live2 (REQUESTS.md 15:04): clicks at three zooms, and drags of a side's end. Checks: unit skasm-stk7b on ymini2 runs grab2.tmp.sh (the two units' scripts are swapped: output in /root/tmp/skasm/stk7b.txt).
+
+**The offset stack, for 0.4.125:** agent/skasm-stack3 (worktree skasm-ppat), e5f7cd29f4, 29 commits on agent/skasm-order. Checks: skasm-stk7a on ymini (tests, clippy, ten tests without their fix; /root/tmp/skasm/stk7a.txt), the 838 takes on ymini2 (unit skasm-grab2, output /root/tmp/skasm/grab2.txt), then stk7c.tmp.sh (part-studio-ui). Compare with tk5/worse.py stk7 stk6 (515 matched). With graphics 298 of 307 were the same, 4 better, the 2 worse are the slot's end above.
 - Known exceptions among the takes: feel-hook s240, edgecoin s213, edgemid2 s495, planeedge2 s88, linetwice s45, ofstrim39 s63.
-- **ymini2 agents/skasm-next (12 GB) stays until skasm-gfx, stk7a and stk7b are done,** then it goes, with skasm-arclevel and skasm-ppat there.
+- Land, tick with tick3.py, then remove ymini2 agents/skasm-next, -arclevel, -ppat by exact name.
 
 **Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**Asked of live2:** the sign change of a distance; quarter arcs (SKETCH-LINE-ON-FROM-ARC-LEVEL); more shapes of a line, arc, line slot; second takes of arcscusp, closedstay, beadslot2, tilerows.
+**Asked of live2:** the slot's end; quarter arcs' second takes (SKETCH-LINE-ON-FROM-ARC-LEVEL: the first show no rule); more shapes of a line, arc, line slot; second takes of arcscusp, closedstay, beadslot2, tilerows.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
