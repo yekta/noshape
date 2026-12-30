@@ -4,6 +4,7 @@
 //! doesn't match yet is a gap; the test fails when a row's status moves either way.
 
 use super::*;
+use super::feel::gpu_pointer;
 use crate::part_studio::behaviors;
 use gpui_kit::{Context, MouseMoveEvent, Pixels, Point, StatefulInteractiveElement as _, point, size};
 
@@ -503,6 +504,79 @@ fn a_view_made_taller_than_wide_keeps_the_length_of_its_shorter_side(cx: &mut Te
     assert!(tall.1 > tall.0 && same(tall.0, wide.1), "{tall:?} after {wide:?}");
     let back = shown(cx, 1500., 900.);
     assert!(back.0 > back.1 && same(back.1, wide.1), "{back:?} after {wide:?}");
+}
+
+/// The 3D view given another size (the window, a panel opened, its splitter dragged) keeps the picture it had, unscaled
+/// and where it was, until the next one is drawn.
+#[gpui::test]
+fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
+    const TEST: &str = "the_picture_is_never_stretched_into_another_size";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "picture-unstretched", Some(starts["block"].clone()));
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let viewport = cx.read(|cx| view.read(cx).viewport.clone());
+    // The view's picture, the one picture that large: where it is painted, in window px, and its own size.
+    let painted = |cx: &mut gpui_kit::VisualTestContext| {
+        let (pictures, scale) = cx.update(|w, _| (w.painted_pictures(), w.scale_factor()));
+        let all: Vec<_> = pictures.iter().filter(|p| p.2.width.0 > 400 && p.2.height.0 > 400).collect();
+        assert_eq!(all.len(), 1, "the view's picture: {all:?}");
+        let ([x, y], [w, h]) = ([all[0].0.origin.x, all[0].0.origin.y].map(|v| v.0 / scale), [all[0].0.size.width, all[0].0.size.height].map(|v| v.0 / scale));
+        ([x, y, w, h], [all[0].2.width.0 as f32 / scale, all[0].2.height.0 as f32 / scale])
+    };
+    let near = |a: f32, b: f32| (a - b).abs() <= 1.;
+    let next = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let t = std::time::Instant::now();
+        while cx.read(|cx| viewport.read(cx).frame_in_flight() || viewport.read(cx).held_picture().is_some()) && waiting(t) {
+            cx.update(|_, cx| view.read(cx).gpu.deliver_frames());
+            draw(cx, window);
+        }
+        let (at_, own) = painted(cx);
+        let area = cx.debug_bounds("viewport-area").expect("the view");
+        assert!(cx.read(|cx| viewport.read(cx).held_picture().is_none()), "{at}: the next picture drawn");
+        assert!(near(at_[2], own[0]) && near(at_[3], own[1]), "{at}: {own:?} painted at {at_:?}");
+        assert!(at_[0] <= f32::from(area.left()) + 1. && at_[0] + at_[2] >= f32::from(area.right()) - 1., "{at}: {at_:?} fills {area:?}");
+        at_
+    };
+    // `new_size`: the picture needs another size too (in the New look it spans the window, whatever panels are open).
+    let kept = |cx: &mut gpui_kit::VisualTestContext, before: [f32; 4], new_size: bool, at: &str| {
+        draw(cx, window);
+        let (now, own) = painted(cx);
+        assert!(near(now[2], own[0]) && near(now[3], own[1]), "{at}: {own:?} stretched to {now:?}");
+        if new_size {
+            assert!(cx.read(|cx| viewport.read(cx).held_picture().is_some()), "{at}: no new picture yet");
+            assert!((0..4).all(|i| near(now[i], before[i])), "{at}: {before:?} moved to {now:?}");
+        }
+    };
+    let classic = !noshape_ui::floating();
+    cx.simulate_resize(gpui_kit::size(px(1700.), px(900.)));
+    draw(&mut cx, window);
+    let mut before = next(&mut cx, "opened");
+    for (w, h) in [(1300., 900.), (1300., 700.), (1700., 900.)] {
+        cx.simulate_resize(gpui_kit::size(px(w), px(h)));
+        kept(&mut cx, before, true, &format!("a window of {w} x {h}"));
+        before = next(&mut cx, &format!("a window of {w} x {h}"));
+    }
+    let button = cx.debug_bounds("panel-config").expect("the strip").center();
+    cx.simulate_click(button, Modifiers::default());
+    kept(&mut cx, before, classic, "a panel opened");
+    before = next(&mut cx, "a panel opened");
+    let panel = cx.debug_bounds("right-panel").expect("the panel");
+    let (grip, y) = (f32::from(panel.left()) + 2., panel.center().y);
+    cx.simulate_mouse_move(point(px(grip), y), None, Modifiers::default());
+    cx.simulate_mouse_down(point(px(grip), y), gpui_kit::MouseButton::Left, Modifiers::default());
+    for by in [60., 160.] {
+        cx.simulate_mouse_move(point(px(grip - by), y), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        kept(&mut cx, before, classic, &format!("its splitter dragged by {by}"));
+        before = next(&mut cx, &format!("its splitter dragged by {by}"));
+    }
+    cx.simulate_mouse_up(point(px(grip - 160.), y), gpui_kit::MouseButton::Left, Modifiers::default());
 }
 
 /// A sketch tool clicked and left with Escape shows no tooltip again until the pointer has been off its button (live
