@@ -142,7 +142,25 @@ fn rounds_in_turn(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::bl
     };
     let straight = |e: &usize| matches!(links.edges[*e].edge_info().map(|i| i.curve), Ok(k::Curve::Line { .. }));
     let third_concave = |ve: &[u32]| ve.len() == 3 && ve.iter().map(|&e| e as usize).find(|e| !convexity.contains_key(e)).is_some_and(|e| links.convexity(e) < 0);
-    let turned = may_turn && corners == MixedCorners::ThirdUnpickedSquare && edges.iter().all(straight) && mixed.iter().all(|ve| third_concave(ve) && square(ve, 1));
+    // (The foot's round rolls on 2.73 radii past a square corner: behind a thinner wall it would stand free as a fin,
+    // unless the wall turns inwards there.)
+    let ends_beside = |ve: &[u32]| {
+        let ends = |e: usize| links.edges[e].endpoints().ok();
+        let other = |e: usize, from: DVec3| ends(e).map(|(a, b)| if a.distance(from) < b.distance(from) { b } else { a });
+        let third = ve.iter().map(|&e| e as usize).find(|e| !convexity.contains_key(e));
+        let foot = ve.iter().map(|&e| e as usize).find(|e| convexity.get(e) == Some(&-1));
+        let (Some(third), Some(foot), Some(v)) = (third, foot, links.vertex_edges.iter().position(|o| o.as_slice() == ve)) else { return true };
+        let Ok(v) = links.vertices[v].vertex_point() else { return true };
+        let (Some(behind), Some(before)) = (other(third, v), other(foot, v)) else { return true };
+        let need = spec.r1.max(spec.r2) * (1.0 / ((behind - v).angle_between(before - v) / 2.0).tan() + 3f64.sqrt());
+        let last = v + (behind - v).normalize() * need;
+        if behind.distance(v) > need || (0..links.edges.len()).filter_map(ends).any(|(a, b)| a.distance(last) + b.distance(last) < a.distance(b) + 1e-9) {
+            return true;
+        }
+        let corner = links.vertices.iter().position(|p| p.vertex_point().is_ok_and(|p| p.distance(behind) < 1e-9));
+        corner.is_none_or(|c| links.vertex_edges[c].iter().all(|&e| links.convexity(e as usize) < 0))
+    };
+    let turned = may_turn && corners == MixedCorners::ThirdUnpickedSquare && edges.iter().all(straight) && mixed.iter().all(|ve| third_concave(ve) && square(ve, 1) && ends_beside(ve));
     let first = if turned { 1 } else { -1 };
     let (before_others, others): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] * first > 0);
     // (Before OCCT only where the first rounds are straight and so quickly cut: one lofted round c2-rib-wrap's bent rib took 0.9 s.)
