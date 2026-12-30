@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 19:40 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 21:24 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-30 19:40 UTC)
+## RESUME HERE (12-30 21:24 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 NOW. THE SHELL STACK IS OUT (DECISIONS SHELL-STACK-OUT-OF-0.4.124; the revert a2efa1b6dd, on main since 12-30 12:4x; 9505bc590d and core's fillets stay). Why: outward Shells with notches
    down to the hollow at outer corners (20 picks). My mistake: "right by points" of the 89 bodies left corners and edges out.
@@ -21,15 +21,22 @@ NOW. THE SHELL STACK IS OUT (DECISIONS SHELL-STACK-OUT-OF-0.4.124; the revert a2
    THE WALL CHECK is in the repo (tests/shell.rs wrong_walls, tools/bool/gate-host.py walls()): corners, edges, points on faces, in and out, at the app's scale (SHELL_SCALE=1000: without it the probe isn't the app).
    Its proof runs in every gate: vibe2 ~/keep/bool/corpora/shell-notched (KEEP; the 20 bodies with notches, two too thick): one not found fails the gate. Flagged but right: WALLS_KNOWN, a reason each.
    Refused, as in v0.4.123: 44, 50 (duct: SHELL-OUTWARD-NOTCH-AT-OPENING), 100, 103 (draft-pool: the part crosses itself). The housing opened at its BOTTOM still errs with the lugs' mend.
-   SPEED (12-30 19:00): two causes found and cured: the exact "do the walls fill the part" test was asked twice, and a volume was measured before every unify (copied now, measured only where needed). Over ten picks in turns the bodies are the same and the times level. The timings against main (pre/rep.list, release programs) are repeated with the new cli-bk.
+   SPEED (12-30 19:00): two causes found and cured: the exact "do the walls fill the part" test was asked twice, and a volume was measured before every unify (copied now, measured only where needed). Over ten picks in turns the bodies are the same and the times level. Against main with release programs (pre/rep2.*, 8 picks, 3 turns): level, but hem-plus outward 3.6 -> 4.2 s, and cli-72L-died 9.9 -> 13.9 s with the right body for the first time.
    britatap (133.7689, 0, 318.6671) 1 mm inward "Error in both" on this machine was only the 30 s limit on ONE core; with cores both build 30 faces, 56,290.69 mm³ (main 32.5, stack 45.2 s). Cause: a ring cut that goes once round got two hair-long run-on ends, crossed itself, and the splitter dropped it, so the sheets way failed and the slow slabs way built it. Ring closed now, and a hollow corner a hair off the opening's rim isn't called too thin: by sheets in 9.9 s on vibe2, the same body (its volume reads 2.46 mm³ off: integration error only, seen with a tight tolerance). It is pick 220 of the gate's shell-picks.
    cli-72L-died (20, 20, 9.95) 2 mm outward: v0.4.123, 0.4.124 and main say Ok WITH a notch (59,701.992 mm³); the mend builds it right (59,739.333). It is pick 219 and case 72hole of shell-notched (the check has to find 23 now).
-   NEXT: whole gate, kit c2/ss6/g4/bk/ (stbk.sh, run.sh <walk pin pout times f1..f4>) + tools/bool/gate.sh, after look's verdict (gate-5ce0cfe8a.log). Units bool-bkafter (bk/after-look.sh -> bk/run.log) and bool-bkgate (bk/gate.sh.run -> bk/gate.log) start by themselves at look's VERDICT. Then f1..f4; changed fillet
+   NEXT: whole gate, kit c2/ss6/g4/bk/ (stbk.sh, run.sh <walk pin pout times f1..f4>) + tools/bool/gate.sh, after look's verdict (gate-5ce0cfe8a.log). Units bool-bkafter (bk/after-look.sh -> bk/run.log) and bool-bkgate (bk/gate.sh.run -> bk/gate.log) start by themselves at look's VERDICT. Kernel tests on x86 green 21:03 12-30 (847 passed). Then f1..f4; changed fillet
    picks through tools/parity/fillet_reach.py (core, relay core-to-bool-1228.md 15:16). Commit renewed on main by cl/renew.sh; a build for the kit: `bash g4/sync6.sh bk <sha>`.
    Known false flags of skin4: corners beside free-form or turned faces, sharp mitred spikes, an opening beside a tiny rounding, parts that cross themselves, long spline faces.
    Volumes the returning stack has to give: c2/ss7/refvol.txt. Allowed slower cases c2/ss7/a/soonadd.txt. The drafted housing stays refused (SHELL-DRAFTED-HOUSING-LUGS; live's answer
    relay/live2-c153-0750.md 09:45: a made-up housing to use as the test).
-   ON TOP OF IT: change B, the early sheets = parked/bool-early-back 5d69c725e2 (own gate; made-up housing 30-40 -> 2.4-2.9 s, same bodies; all inward picks being compared: unit bool-s126, skin/hl/s126.res); SHELL-NUTS-MEMORY = parked/bool-nutsback 247b3b8344.
+   ON TOP OF IT: change B, the early sheets = parked/bool-early-back 1df2678c42 (own gate after the stack; code c2/ss7/cpp79, driver vb/ws.s127). All 56 inward picks compared (skin/hl/s127f.res): the same bodies (502 gets
+   a round as one face, not two halves); seconds 157 -> 3, 117 -> 3, 68 -> 4, 61 -> 3, 55 -> 3, 36 -> 3, 17 -> 12; the worst the other way 3.7 -> 4.1. SHELL-NUTS-MEMORY = parked/bool-nutsback 247b3b8344.
+   OUTWARD SHELLS EVERY RELEASE REFUSES (~190 of the 790 picks, half their time): built now by the sheets as the last way (linear-rail 5 picks, sprockets, jack, a tube's round side) or at once by the
+   direct builder (a block with a drilled blind hole: 0.03 s, before an error): parked/bool-early-hole ffe6cc18f5 on top
+   of change B, code c2/ss7/cpp83, driver ws.s132; also 1b21da33 at 0.5 mm 34.6 -> 3.4 s. Every body measured right by
+   points. Running on core 15: all picks and corpus s127 against s132 (skin/hl/s132f.res, so/cmp132.py), refused picks
+   the usual way (skin/or/res11), slow slab Shells by the sheets (skin/hl/osheets.res: would the sheets earlier outward
+   pay? sprockets 200 s refusal, 34 s by the sheets).
    WITHOUT IT, can land before: parked/bool-lostwalls 149b989180 (the revert + BOOL-FOIL-LOSES-WALLS, inside-out splits, a hole's rim, Interference's lost overlaps). Without the stack it fails 3 kernel tests (rims of a lofted face; a slab fuse's step round trip; a chamfered tube's Shell), all green with it: it leans on the stack, so it comes back inside it (bool-stackone holds it). bool-lostland d51f9b5697 (parked) isn't needed any more. bool-keepvert 5305198c6c: own brep gate.
    v0.4.123 ITSELF: refuses all 20 notch picks. Of the 27 picks left it refuses 5 and builds 17 unique bodies, the same as main's; skin4 over them: 15 right, two too thick (c2-housing-draft 1 mm in, ticket SHELL-DRAFTED-LUG-WALL-THICK; mended with the returning stack). Also wrong there: the lip corner (SHELL-OUTWARD-LIP-CORNER-STRAY) and the hollow outward Shell (SHELL-HOLLOW-OUTWARD-NOTCH 4f43ebcf2a).
    cf-parameter-pattern settled: skasm's 396ca767be puts Part 4 back at (92.5, -2.5); its fillet and four Shell picks measured there = the bodies on record.
