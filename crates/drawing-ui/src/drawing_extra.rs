@@ -665,7 +665,9 @@ impl DrawingEditor {
         let sheet_i = self.drawing.sheets.iter().position(|s| std::ptr::eq(s, sheet)).unwrap_or(self.sheet);
         let selected = if current { self.selection.contains(&Sel::View(id)) } else { self.closed_views.contains(&(sheet_i, id)) };
         let popup = (current && self.row_rename.as_ref().map(|r| r.0) == Some(RowRename::View(id))).then(|| self.row_rename_popup(cx));
+        let mark = label.clone();
         sheets_row(format!("dr-view-{sheet_i}-{}", v.id.0), SheetsFill { level: 2 + depth as usize, selected, tinted: false, whole_hover: false, menu_open: false })
+            .map(|d| crate::ui_script::mark(d, || format!("sheet_view:{mark}")))
             .pl(noshape_ui::list_indent(indent + 20. * depth as f32))
             .text_color(noshape_ui::role::text_secondary())
             .child(sheets_icon(icon, cx))
@@ -1099,7 +1101,12 @@ impl DrawingEditor {
             }
             // (Not over an open Reference manager or Note editor: live reads that one then.)
             if self.ref_manager.is_none() && !matches!(self.panel, Some(Panel::Note { .. })) {
-                crate::ui_script::note_dialog_pinned(|| serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text }));
+                let read = || serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text });
+                // Replace…'s chooser is read over it (live hm1227-drw-replace-p2).
+                match self.insert.chooser.is_some() && self.insert.replace.is_some() {
+                    true => crate::ui_script::note_dialog(read),
+                    false => crate::ui_script::note_dialog_pinned(read),
+                }
             }
         }
         let tab = |id: &'static str, label: &'static str, selected: bool, cx: &mut Context<Self>| {

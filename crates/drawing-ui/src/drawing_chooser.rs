@@ -1637,11 +1637,13 @@ impl DrawingEditor {
         let panel = panel.when(composite, |p| p.pb(noshape_ui::under_last_row()));
         // Beside the Insert view panel (the empty one until a source is chosen).
         // (Select a composite part: beside the Cut list table panel.)
+        let sheets_read = self.insert.replace.is_some().then(crate::ui_script::open_dialog).flatten();
+        let replacing = sheets_read.is_some();
         let left = if matches!(self.tool, Tool::InsertView { .. }) || composite { None } else { Some(self.render_empty_insert_panel(cx)) };
         // Live's recorder since 2026-11-14 reads the picker + › Create Drawing… opened as a feature dialog
         // (doc-plus-create-drawing-ok): its tabs, the search box and the rows; `panel` keeps what the panel beside it
         // read (older takes read that, and the picker from the Insert view panel's Insert still reads so).
-        let panel_read = crate::ui_script::open_dialog();
+        let panel_read = sheets_read.or_else(crate::ui_script::open_dialog);
         let by_create = self.chooser.by_create;
         let other = self.chooser.other;
         let placeholder = self.chooser_placeholder();
@@ -1650,7 +1652,7 @@ impl DrawingEditor {
         crate::ui_script::note_dialog(|| {
             // The panel's read, with the chooser's title and tabs as `texts` (the drawing matrix; live's recorder
             // reads only the panel).
-            if !by_create && let Some(mut p) = panel_read.clone() {
+            if !by_create && !replacing && let Some(mut p) = panel_read.clone() {
                 if let Some(o) = p.as_object_mut() {
                     o.insert("texts".into(), serde_json::json!([title, "Current document", "Other documents"]));
                 }
