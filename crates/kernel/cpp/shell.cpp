@@ -905,6 +905,7 @@ bool opens_between_its_outlines(BRepClass3d_SolidClassifier& in, const TopoDS_Fa
   BRepAdaptor_Surface sa(f);
   double              u0, u1, v0, v1;
   BRepTools::UVBounds(f, u0, u1, v0, v1);
+  size_t     last     = kept.size(); // (the kept face whose wall held the point before)
   const auto opens_at = [&](const gp_Pnt2d& uv) {
     gp_Pnt p;
     gp_Vec du, dv;
@@ -915,22 +916,31 @@ bool opens_between_its_outlines(BRepClass3d_SolidClassifier& in, const TopoDS_Fa
     nrm.Normalize();
     if (f.Orientation() == TopAbs_REVERSED)
       nrm.Reverse();
-    for (int k = 1; k <= 4; ++k)
+    const gp_Pnt        c = p.Translated(nrm * -t);
+    const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(c).Vertex();
+    Bnd_Box             b;
+    b.Set(c);
+    const auto in_wall_of = [&](size_t i) {
+      if (kept[i].second.Distance(b) > t)
+        return false;
+      const BRepExtrema_DistShapeShape d(v, kept[i].first);
+      return !d.IsDone() || d.Value() <= t * (1 + 1e-7); // (walls that just touch leave nothing between them)
+    };
+    if (last < kept.size() && in_wall_of(last))
+      return false;
+    for (size_t i = 0; i < kept.size(); ++i)
+      if (i != last && in_wall_of(i))
+      {
+        last = i;
+        return false;
+      }
+    for (int k = 4; k >= 1; --k) // (the dearest question last)
     {
       in.Perform(p.Translated(nrm * (-t * k / 4.0)), tol);
       if (in.State() != TopAbs_IN)
         return false;
     }
-    const gp_Pnt        c = p.Translated(nrm * -t);
-    const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(c).Vertex();
-    Bnd_Box             b;
-    b.Set(c);
-    return std::none_of(kept.begin(), kept.end(), [&](const std::pair<TopoDS_Shape, Bnd_Box>& k) {
-      if (k.second.Distance(b) > t)
-        return false;
-      const BRepExtrema_DistShapeShape d(v, k.first);
-      return !d.IsDone() || d.Value() <= t * (1 + 1e-7); // (walls that just touch leave nothing between them)
-    });
+    return true;
   };
   const int                              n    = 7;
   const std::vector<std::vector<double>> rows = outline_crossings(f, v0, v1, n, t);

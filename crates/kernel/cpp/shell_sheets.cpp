@@ -174,7 +174,8 @@ double knots_bend(const Geom_BSplineSurface& s)
 }
 
 // OCCT's own, which offsets a cone in a left-handed frame (a mirrored part's) to the wrong side, and throws at a B-spline
-// surface's C0 knots that bend by any 1e-12: none only where the offset would part there.
+// surface's C0 knots that bend by any 1e-12. It throws only where the offset would part there, and that ends the Shell: no way builds
+// a crease's wall.
 occ::handle<Geom_Surface> offset_of(const occ::handle<Geom_Surface>& on, const double by, BRepOffset_Status& st)
 {
   const auto cone = occ::down_cast<Geom_ConicalSurface>(on);
@@ -182,7 +183,7 @@ occ::handle<Geom_Surface> offset_of(const occ::handle<Geom_Surface>& on, const d
   const bool kinks = !free.IsNull() && free->Continuity() == GeomAbs_C0;
   st               = BRepOffset_Unknown;
   if (kinks && knots_bend(*free) * std::abs(by) > Precision::Confusion())
-    return {};
+    throw Standard_ConstructionError("Offset with no C1 Surface");
   try
   {
     return BRepOffset::Surface(on, !cone.IsNull() && !cone->Position().Direct() ? -by : by, st, kinks);
@@ -4940,8 +4941,8 @@ bool outer_corner(const TopoDS_Edge& e, const TopoDS_Face& a, const TopoDS_Face&
 // Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
 // of all to the opening's edge, where the wall ends: at an `angled` one, with its opened face, not under the kept face
 // run on, as far as that opened face's own surface, on the side of it where the kept face lies). By one point a cell
-// first: its others only where a face can come near them, never for the face the side itself is the offset of. (Not on `ending`, the sides where walls end, nor
-// `within` the cavity.)
+// first: its others only where a face can come near them, never for the face the side itself is the offset of. (Not on
+// `ending`, the sides where walls end, nor `within` the cavity.)
 bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, const OpenedAt& angled, const ShapeIMap& ending, const ShapeIMap& within, double t)
 {
   std::vector<Bnd_Box> boxes(kept.size());
@@ -6706,9 +6707,15 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         return true;
       };
       const auto fits = [&](const std::vector<double>& bends) { return lines_sheet(lines, s0 - more, s1 + more, -back, high, wall.face, bends); };
-      // (Past its ends straight on: outward, and where one fit over the bends there doesn't come close enough.)
-      if ((space_around_walls(faces_kept, removed, t) || !fits({})) && !fits({s0, s1}))
-        return why = "a wall from a smooth edge failed", broke_at({&K});
+      // (Past its ends straight on: outward, and where one fit over the bends there doesn't come close enough; inward only
+      // after the other ways, its sheets' fuse can take half a minute to no cavity.)
+      const bool around = space_around_walls(faces_kept, removed, t);
+      if (around || !fits({}))
+      {
+        const bool later = folding && !around;
+        if (later || !fits({s0, s1}))
+          return tried.waits = tried.waits || later, why = "a wall from a smooth edge failed", broke_at({&K});
+      }
       // (Its way out: off the removed face.)
       {
         const TopoDS_Face R = TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First());
