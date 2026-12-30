@@ -522,6 +522,9 @@ const TANGENT_START_NEAR_PX: f64 = 19.5;
 const TANGENT_RUN_TURN_DEG: f64 = 20.0;
 /// ...or its arc sweeps within these degrees (f22: 86.3 drops, f24: 88.6 keeps; f26: 100.4 keeps, f: 102.7 drops).
 const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
+/// ...with its end this near level or plumb with the arc's centre, as those are: a quarter arc off a line at 45 degrees
+/// drops (live2 hm1228-sk-slotturn1 s28, slotturn s155, slotturnsized s158).
+const TANGENT_START_END_OFF_DEG: f64 = 11.5;
 /// A straight run of the pointer as a Tangent arc is drawn: its direction on screen, where it began and where it is now;
 /// `kept`: an earlier run's end keeps the start's H/V with the end already.
 #[derive(Clone, Copy, Debug)]
@@ -3548,15 +3551,18 @@ impl SketchEditor {
     }
 
     /// Whether the Tangent arc tool's first move, from its start `from` to `p`, leaves the start's H/V with the end
-    /// asleep: farther than [`TANGENT_START_NEAR_PX`] and its arc's sweep outside [`TANGENT_START_SWEEP_DEG`].
+    /// asleep: farther than [`TANGENT_START_NEAR_PX`] and its arc's sweep outside [`TANGENT_START_SWEEP_DEG`] or its end off
+    /// its centre's level ([`TANGENT_START_END_OFF_DEG`]).
     fn tangent_start_left_aside(&self, sk: &Sketch, from: EntityId, p: DVec2) -> Option<bool> {
         let mut tmp = sk.clone();
         let ids = tmp.tangent_arc(from, p).ok()?;
-        let Some(Curve2::Arc { start_angle, end_angle, .. }) = ids.curves.first().and_then(|e| tmp.curve(*e)) else { return None };
+        let Some(Curve2::Arc { center, start_angle, end_angle, .. }) = ids.curves.first().and_then(|e| tmp.curve(*e)) else { return None };
         let sweep = (end_angle - start_angle).rem_euclid(TAU).to_degrees();
+        let r = (p - center).abs();
+        let end_off = r.min_element().atan2(r.max_element()).to_degrees();
         let seen = sk.point(from).map(|s| self.screen_metric().map_or((p - s).length(), |m| m.len(p - s)))?;
         let (lo, hi) = TANGENT_START_SWEEP_DEG;
-        Some(seen > self.world_per_px * TANGENT_START_NEAR_PX && !(lo..=hi).contains(&sweep))
+        Some(seen > self.world_per_px * TANGENT_START_NEAR_PX && !((lo..=hi).contains(&sweep) && end_off <= TANGENT_START_END_OFF_DEG))
     }
 
     /// Live's pick among the points in reach (hm1218-snapprio t1, t2: walks in 1 px steps and clicks jumped to): the point
@@ -28127,6 +28133,26 @@ mod tests {
         click(&mut ed, &mut d, v(0.0, 0.02));
         click(&mut ed, &mut d, v(-0.02, 0.02));
         assert!(d.sketch.constraints().any(|c| c.kind.name() == "Horizontal"));
+    }
+
+    /// Live2 hm1228-sk-slotturn1 s28 (3.6 px/mm): a quarter arc on from a line at 45 degrees, straight to a click level
+    /// with its start and plumb with the Origin, takes VERTICAL with the Origin alone (slotturn s155, slotturnsized s158,
+    /// off the Origin: neither).
+    #[test]
+    fn a_quarter_arc_on_from_a_sloped_line_takes_no_level_with_its_start() {
+        let mm = |x: f64, y: f64| v(x * 3.6 * PX, y * 3.6 * PX);
+        for (x, plumb) in [(0.0, true), (40.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_line(mm(x + 35.0, 11.35), mm(x + 20.65, 25.7));
+            ed.set_tool(Tool::TangentArc);
+            click(&mut ed, &mut d, mm(x + 20.65, 25.7));
+            ed.pointer_move(&mut d, mm(x, 25.7), false, false);
+            click(&mut ed, &mut d, mm(x, 25.7));
+            assert_eq!(count(&d, EntityKind::Arc), 1, "at {x}");
+            let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+            assert!(!kinds.contains(&"Horizontal"), "at {x}: {kinds:?}");
+            assert_eq!(kinds.contains(&"Vertical"), plumb, "at {x}: {kinds:?}");
+        }
     }
 
     /// Live2 ta1218-vert (3.6 px/mm): a tangent arc from a line's end (30,0) to (30,20) keeps VERTICAL with its start
