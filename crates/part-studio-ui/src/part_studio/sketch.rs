@@ -4985,10 +4985,12 @@ impl PartStudioView {
             lines.min_by(|a, b| a.1.total_cmp(&b.1)).map(|(r, _)| r.clone())
         };
         let plane = || traced().or_else(|| planes().find(|r| !self.is_own_sketch_plane(r, cx)));
+        // Dimension takes a part edge running through the Origin, as its hover does (live2 hm1230-dim-longedge).
+        let on_edge = || ed.tool == Tool::Dimension && self.model_vertex_at(position, cx).is_none() && self.model_edge_at(position, cx).is_some();
         entity
             .map(own)
             .or_else(|| self.other_sketch_point_at(position, cx))
-            .or_else(|| self.origin_at(position, cx).filter(|_| !mirror))
+            .or_else(|| self.origin_at(position, cx).filter(|_| !mirror && !on_edge()))
             .or_else(|| self.model_vertex_at(position, cx))
             .or_else(|| self.model_edge_at(position, cx))
             .or_else(|| self.other_sketch_curve_at(position, cx))
