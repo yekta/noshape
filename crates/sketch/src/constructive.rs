@@ -677,6 +677,10 @@ impl Sketch {
                 // from the bottom before the right side is carried out).
                 let resizing: Vec<EntityId> = tied.iter().copied().filter(|u| cons.iter().any(|(c, us)| us.as_slice() == [*u] && !holds[c] && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. } | ConstraintKind::Radius { .. } | ConstraintKind::Diameter { .. })))).collect();
                 let tied = if !resizing.is_empty() && resizing.len() < tied.len() { resizing } else { tied };
+                // With nothing placed yet, one standing on a fixed point, the Origin, before one held by nothing (live2
+                // hm1230-sk-wildq: an outline's upright, further left, was placed first and then taken along).
+                let standing: Vec<EntityId> = if placed.is_empty() { tied.iter().copied().filter(|u| self.endpoints(*u).is_some_and(|(a, b)| self.on_fixed(a) || self.on_fixed(b))).collect() } else { Vec::new() };
+                let tied = if !standing.is_empty() && standing.len() < tied.len() { standing } else { tied };
                 // One that can be placed keeping its whole shape goes first
                 // (fuzz s336: an L-bracket's riser shifts whole before the
                 // inner side, which then shortens).
@@ -726,12 +730,7 @@ impl Sketch {
             let held: BTreeSet<EntityId> = neighbours.iter().copied().filter(|v| cons.iter().any(|(_, us)| us.contains(v) && !us.contains(&u))).collect();
             // (The first line placed stands on its end at a fixed point, the Origin, whichever end that is: an L profile left
             // of it, live2 hm1226-lprof-lieneg.)
-            let on_fixed = |p: &EntityId| {
-                let mut class = self.coincident_class(*p);
-                class.push(*p);
-                self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
-            };
-            let based = self.endpoints(u).filter(|_| placed.is_empty()).and_then(|(s0, s1)| [s0, s1].into_iter().find(on_fixed));
+            let based = self.endpoints(u).filter(|_| placed.is_empty()).and_then(|(s0, s1)| [s0, s1].into_iter().find(|p| self.on_fixed(*p)));
             // (Else a line standing free on an arc keeps the arc: its free end takes the change, live2 hm1228-sk-slotbreak3.)
             let on_arc = if placed.is_empty() && held.is_empty() { self.end_on_an_arc(u, &neighbours) } else { None };
             // (One lying apart keeps the end another curve is dimensioned from: live2 hm1229-dim-behindpp.)
@@ -1225,6 +1224,13 @@ impl Sketch {
         }
         out.remove(0);
         out
+    }
+
+    /// Whether point `p` is a fixed point, the Origin say, or stands on one.
+    fn on_fixed(&self, p: EntityId) -> bool {
+        let mut class = self.coincident_class(p);
+        class.push(p);
+        self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
     }
 
     /// How far a placed unit's shared point is from `u`'s (the move
