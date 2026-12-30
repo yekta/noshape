@@ -21261,6 +21261,30 @@ mod tests {
         }
     }
 
+    /// Live2 hm1228-sk-slotone: the slot of one arc has its Ø, and the label above it, at the end the arc was drawn to,
+    /// clockwise or not.
+    #[test]
+    fn a_slots_width_is_at_the_end_its_arc_was_drawn_to() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (clockwise, want) in [(true, mm(3.1337, -32.008)), (false, mm(30.0, 0.0))] {
+            let (mut ed, mut d) = editor(Tool::Slot);
+            ed.slot_width = 0.02;
+            let arc = d.sketch.add_arc(mm(-2.5, 0.0), mm(3.1337, -32.008), mm(30.0, 0.0));
+            d.sketch.set_clockwise(arc, clockwise);
+            for at in [mm(20.48, -22.98), mm(24.323, -18.351)] {
+                click(&mut ed, &mut d, at);
+            }
+            let (diameter, cap) = d.sketch.constraints().find_map(|c| match c.kind {
+                ConstraintKind::Diameter { curve, .. } => Some((c.id, curve)),
+                _ => None,
+            }).expect("the slot's width");
+            let on = d.sketch.point(d.sketch.entity(cap).unwrap().center().unwrap()).unwrap();
+            assert!(on.distance(want) < 1e-5, "clockwise {clockwise}: the Ø on the cap at {on}");
+            let l = d.dimension_labels[&diameter.0];
+            assert!(v(l[0], l[1]).distance(want + mm(0.0, 40.0)) < 1e-5, "clockwise {clockwise}: its label at {l:?}");
+        }
+    }
+
     /// Live sketch-slot-on-spline s12: a second click on the picked curve commits its slot, nothing left selected and
     /// no new preview.
     #[test]
