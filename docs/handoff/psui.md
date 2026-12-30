@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 12:17 UTC; older history: git log of this file)
+## NOW (12-30 12:24 UTC; older history: git log of this file)
 - **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c (0.4.124). Properties… of a linked assembly and Replicate's message 6d6cb4fa.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here.
 - **In the lead's order, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
@@ -39,7 +39,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   2. psui-measplace a28756c820 (Measure's place in an assembly, STATE-REPLICATE-COPIES, MEASURE-CARD-PANEL-GAP-NEW-LOOK): queued 12:01. Landed: qa replays rp517-copy-row-tip, one line to design, look at MEASURE-DIALOG-OVER-OPEN-PANEL again.
   3. psui-varuser c005253a05 (the drawing's, assembly's and Variable Studio's right panels draggable; for 0.4.125): clippy clean, variable-studio-ui 20, assembly-ui 396, drawing-ui 312, app-core 153, ui 79 passed; part-studio-ui queued on ymini (psui-fsk9/out/dp9.log "DP9-DONE"), pictures queued on spark (panelpics/pp.log "PP-DONE").
   4. psui-longedge 42f3a29eaa (DIM-ORIGIN-ON-LONG-EDGE) and psui-rowmulti 8420393cf3 (DRW-SHEETS-SEVERAL-ROWS): on main, tested joined with psui-bomrow 21fd99b211 on ymini2: clippy clean, assembly-ui 397, drawing-ui 310, part-studio-ui 1,221 of 1,641 passed; the memory guard stopped the last part at 6.5 GB, rerun in four (psui-m2/out/tr3.log "TR3-DONE"). Green: land the two. psui-bomrow also waits for its pictures (spark bompics/bp.log) and live2's take 2.
-  5. psui-var4 490b797ecd: only Use's reach (USE-EDGE-REACH-BELOW-LOW-FACE); full suite queued on ymini together with var3 (psui-fsk9/out/vf.log "VF-DONE").
+  5. psui-var4 490b797ecd: only Use's reach (USE-EDGE-REACH-BELOW-LOW-FACE); clippy clean, 691 tests passed on ymini together with var3 before the run was stopped at 12:21 for skasm's P0; the rest is queued there (psui-fsk9/out/vf2.log "VF2-DONE").
+  5b. psui-dragundo 365ad2f807 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): fix and two tests written, not run yet; queued on ymini2 after tr3 (psui-m2/out/du.log "DU-DONE": first without the fix, then clippy and the whole crate in parts). Then land, qa replays hm1228-sk-ofsdragsrc. duw.sh starts v3s.sh (store, model-core, ops for var3) after it.
   6. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check, behind the others; tell qa of the input `dock_quit`.
   7. psui-fskeep 60dba99862 (worktree psui-next3): unit psui-v3 runs on vibe2 (fsk/v3.log "V3-DONE"); only after bool's OK. The "after" run ended without an answer at 11:16 about 3 minutes into the feature list, cause unknown (killed for memory or crashed): run.py now prints the exit code; the same step ran past that point in the next run. Once more with fsk/after-again.sh (vibe2 ~/tmp/psui/gog2, delete afterwards). No landing before this is explained. The same step came once more: unit psui-after-again (fsk/after-again.log "AFTER-DONE").
   8. psui-var3 ea57b2843d (worktree psui-small, on psui-var4): all variable fixes; lands last. Still to run on main: ops, model-core, store. The worktree's two uncommitted test files are for the ymini run only: revert before landing.
