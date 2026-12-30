@@ -343,7 +343,8 @@ impl AssemblyView {
             .cursor_pointer()
             .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
-            .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx));
+            .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx))
+            .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()));
         v_flex()
             .items_center()
             .pt(noshape_ui::spaced(8.))
@@ -989,7 +990,8 @@ impl AssemblyView {
             .cursor_pointer()
             .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
-            .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, &whole, window, cx));
+            .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, &whole, window, cx))
+            .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()));
         h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe).into_any_element()
     }
 
