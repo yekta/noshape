@@ -826,6 +826,8 @@ every case live builds that we build right today (asm-isaac-ball a2e4a2 Chamfer 
   x86 although a right round exists (-195.3 mm³ by hand, and a Mac builds it): v0.4.123's Ok was a broken body (14 open
   edges, own volume 72,387.53 mm³, its mesh 74,820.43), so no right body is lost. 0.4.125 must build it
   (FILLET-ROUND-WITH-A-STRETCH-MISSING, P1).
+  Extended to 0.4.125 (lead, 12-30 22:20): the cure (core-second) isn't through its gate before the cut. No later release: it must build
+  in 0.4.126. Still held against 0.4.125: any pick or saved document that 0.4.124 builds and it doesn't.
 
 ## 2026-12-26 20:11 Memory on the Macs (lead)
 
@@ -961,6 +963,9 @@ face (31.7423, 0, 18.9126) 3 mm 0.17 → 0.43 and 0.18 → 0.44; c2-rib-wrap fac
 later: c2-config-parts-sprockets face (13.0842, -13.0842, 0) 1 mm 0.79 → 1.46 s. The release after must bring all of them back to within 20 % or 0.1 s.
 Added 12-30 16:26 UTC (qa, 28 runs each in turns, processor time), allowed in 0.4.124 only: rust-zero-solid-f197 as a whole 0.87 → 1.06 s (its features
 0.44 → 0.58 s; Fillet 1 0.04 → 0.12, Fillet 3 0.24 → 0.26, Shell 2 0.00 → 0.02); its Part 1 was wrong before. Same condition for the release after.
+Extended to 0.4.125 (lead, 12-30 22:20): every slower fillet pick named above for 0.4.124 only, because core-second (the cures) isn't through its
+gate before the cut. Condition: none is slower than in 0.4.124 (20 % and 0.1 s, processor time, in turns). A pick not named here gets no
+exception. 0.4.126 must bring them back.
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
