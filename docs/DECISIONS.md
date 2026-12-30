@@ -964,9 +964,9 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   core's fillet fixes are not part of that: their accepted slower steps (FILLET-SECOND-BUILD-COSTS, FILLET-IMPELLER-TWICE-AS-SLOW) hold.
   The stack, its cures and the notch's mend come back as one change, for 0.4.125 at the earliest, once the gate measures
   the wall by points over every built body, corners and edges included, both ways, and has been shown to catch these 20.
-- 12-30 12:08 (user) BOTTOM-STRIP-AS-0.4.123: New look: the strip behind the bottom tabs, the view's cut and the room above
+- 12-30 12:04 (user) BOTTOM-STRIP-AS-0.4.123: New look: the strip behind the bottom tabs, the view's cut and the room above
   it are exactly those of v0.4.123: one solid ground in the empty canvas' colour, no line, no shadow, and nothing (planes, parts,
   background) runs on under it. This ends the 8 px gap and the "planes go on under the tabs" version (d480253830, d8b13c1e0d). Don't change it again
   unless the user asks. 0.4.124 isn't cut before it is on main.
-- 12-30 12:08 (user) SWITCH-AT-THE-ROW'S-END: New look: a switch always stands at the right end of its row, in line with the
+- 12-30 12:04 (user) SWITCH-AT-THE-ROW'S-END: New look: a switch always stands at the right end of its row, in line with the
   other controls, never right behind its name (the Configurations panel had it so).
