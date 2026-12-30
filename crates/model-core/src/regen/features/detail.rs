@@ -261,7 +261,7 @@ fn rounds_with_mitres(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> F
 /// first, their rounds meeting in mitres (live hm1228-fillet-tipface: a narrow face's four edges at a 25 degree tip;
 /// Infento's 74d3d6 Fillet 10: a corner beside a wall thinner than the radius).
 /// False, the body as it was, where there's one group only or the mitres don't come out.
-fn rounded_apart(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
+fn rounded_apart(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, spec: &super::blend_section::BlendSpec) -> FResult<bool> {
     use super::sheetmetal_util::{body_named, bool_named};
     let before = ev.ctx.bodies[bi].clone();
     let Some(links) = TangentLinks::new(&before.shape) else { return Ok(false) };
@@ -287,7 +287,9 @@ fn rounded_apart(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResul
         let mut rounded = Vec::new();
         for group in &groups {
             ev.ctx.bodies[bi] = before.clone();
-            if rounds_with_mitres(ev, bi, group, r).is_err() {
+            // (An inward edge between two rims before them, as where those three are picked alone.)
+            let in_turn = group.len() > 1 && !convex(group) && concave_first(ev, bi, group, spec, MixedCorners::ThirdUnpickedSquare).is_ok_and(|r| r == Some(true));
+            if !in_turn && rounds_with_mitres(ev, bi, group, r).is_err() {
                 super::blend_section::rolling_ball_blend_any(ev, bi, group, r, None)?;
             }
             faces += ev.ctx.bodies[bi].shape.count(ShapeType::Face) as i64 - had;
@@ -1932,7 +1934,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // Concave and convex picks meeting at a corner whose third edge isn't picked.
             Err(_) if !width && square_corners.is_none() && concave_first(ev, bi, &edges, &unpropagated(radius), MixedCorners::ThirdUnpicked).is_ok_and(|r| r == Some(true)) => continue,
-            Err(_) if !width && ev.bool("allowEdgeOverflow") && edges.len() > 1 && rounded_apart(ev, bi, &edges, radius).unwrap_or(false) => continue,
+            Err(_) if !width && ev.bool("allowEdgeOverflow") && edges.len() > 1 && rounded_apart(ev, bi, &edges, radius, &unpropagated(radius)).unwrap_or(false) => continue,
             Err(_) if cut_slivers && propagate && !faces_only && tangent_chain(&body.shape, &picked, false) != edges => {
                 work.push((bi, picked, false));
                 continue;

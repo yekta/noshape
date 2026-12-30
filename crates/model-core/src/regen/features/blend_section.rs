@@ -3053,8 +3053,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // a concave round's, trimmed where it meets the faces beyond.
         let ext_at = |is_start: bool| -> FResult<(f64, bool)> {
             let (end_of_chain, at_bound) = if is_start { (free_start(ci), partial && a > 1e-12) } else { (free_end(ci), partial && b < c.length - 1e-12) };
-            // (An end no other picked edge meets, between the chain's ends: only a concave round into slanted planes runs
-            // on there.)
+            // (An end no other picked edge meets, between the chain's ends: a concave round runs on into slanted planes there,
+            // a convex one where nothing of the part is ahead.)
             let q = if is_start { c.start } else { c.end };
             let gap = !end_of_chain && chain.iter().filter(|o| (o.start - q).length() <= scale * 1e-7 || (o.end - q).length() <= scale * 1e-7).count() == 1;
             // A closed edge has no free end.
@@ -3085,10 +3085,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let trim = matches!(info.curve, k::Curve::Line { .. }) && ((spec.overflow && !gap) || slanted_end(p, out));
                 return Ok(if trim { (r_ext, true) } else { (0.0, false) });
             }
-            if gap {
-                return Ok((0.0, false));
-            }
-            if slight(p, out, c.index) || carried_back(p, out, c).is_some() {
+            if !gap && (slight(p, out, c.index) || carried_back(p, out, c).is_some()) {
                 return Ok((r_ext, false));
             }
             let probe = p + out * (r_ext * 0.5) + (fr.u[0] + fr.u[1]) * (r_ext * 0.05);
@@ -3367,6 +3364,12 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let mut sound = None;
             for (q, out) in [(c.start, -tangent_dir(c, true)?), (c.end, tangent_dir(c, false)?)] {
                 if chain.iter().filter(|o| near(o.start, q) || near(o.end, q)).count() > 1 {
+                    continue;
+                }
+                // (A ledge far narrower than the round between it and the next picked edge's: both roll on over it and
+                // cross. Cut by the ledge's face carried on, a wedge of the part stayed between them.)
+                let met = |x: DVec3| chain.iter().filter(|o| near(o.start, x) || near(o.end, x)).count();
+                if circular && chain.iter().filter(|o| o.index != ei).flat_map(|o| [o.start, o.end]).any(|x| (x - q).length() < 0.1 * spec.r1 && met(x) == 1) {
                     continue;
                 }
                 // (A round folded on itself has no end to run on, and OCCT can take 100 times longer to split it:
