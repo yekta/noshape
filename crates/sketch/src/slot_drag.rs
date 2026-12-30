@@ -442,7 +442,7 @@ impl Sketch {
     }
 
     /// A new width of a slot round an open path that has no sizes moves the path, as live does (live2 hm1228-sk-slotbreak1,
-    /// -slotbreak3, -slotfree2, -slotorder, -slotpick2, -slotpick3, -slotpick5): one arc keeps its inner side,
+    /// -slotbreak3, -slotfree2, -slotorder, -slotpick2, -slotpick3, -slotpick5; hm1230-sk-slotgrab): one arc keeps its inner side,
     /// so its radius goes with half the width, the other arcs keep theirs and the lines their length. False: the path stays.
     pub(crate) fn move_path_with_width(&mut self, cid: ConstraintId) -> bool {
         let half = match self.constraint(cid).map(|c| c.kind.clone()) {
@@ -526,9 +526,6 @@ impl Sketch {
     /// centre furthest left (then lowest) of all centres and free ends, about that centre; or, of two arcs with the first
     /// one's free end furthest left, the second, about their joint.
     fn arc_that_gives(&self, pieces: &[EntityId]) -> Option<(EntityId, DVec2)> {
-        if pieces.len() < 2 {
-            return None;
-        }
         let mut ends: Vec<(DVec2, EntityId)> = Vec::new();
         for piece in pieces {
             let (a, b) = self.endpoints(*piece)?;
