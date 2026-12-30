@@ -1,21 +1,22 @@
-# design: current state (2026-12-30 11:37 UTC)
+# design: current state (2026-12-30 13:00 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Landed**: list icon dd27044c, six points 75af583b, the tab strip d8b13c1e0d. Nothing of mine in the land queue.
-- **Click targets**: worktree design-next, branch agent/design-lit-3, 853a5b623f (tag design-lit3-ticket before the last 13 files). Spark ticket
-  3796822 (~/tmp/design/lit2.sh, output lit2.out, logs lit-*.log, pictures nib/shots-lit) waits behind qa's run; one/litwait2.sh wakes me.
-  Then: count the tests, clippy, look at the pictures at 200 %, squash all after d7916287f6 (one/msg-lit.txt), rebase --onto origin/main
-  d7916287f6, land. Tell look and qa (names "Edges", "Select a DWT"). 0.4.124 isn't needed for it; the release after is fine.
-- **DRAWING-DIALOGS-ENGLISH**: worktree design-dialogs, branch agent/design-dialogs, 554b94bd48 + uncommitted files (279 more rows from
-  one/tr/e.txt, names a user typed drawn with `user_text`, the test's rule). Second run on ymini2: chkd.tmp.sh (dlg-tests.log, dlg-clip.log).
-  Green: amend, rebase, land.
+- **Strip back to v0.4.123**: queued as 714e2c90, nothing else from `design-strip`'s strip work unless it goes red (then it comes first).
+- **Switches at the right end of their rows**: branch agent/design-switch-end (worktree design-strip), on old base 9ac731d702. Spark:
+  ~/tmp/design/sw.sh (sw.out, logs sw/), pictures ~/tmp/design/swp/tick.out. part-studio-ui 1628 passed. Then: pictures at 200 %, the
+  Configurations panel's to the lead, after the lead's OK squash, rebase --onto origin/main 9ac731d702, land.
+- **Click targets**: worktree design-next, branch agent/design-lit-3, cca67c4edc. Spark ~/tmp/design/lit3.sh (lit3.out, logs lit3/) starts after the
+  switches. `crates/ui-test-support/src/ruler.rs` has two temporary `eprintln!` ("UNLIT", "BESIDE") and `covered`: from their output decide
+  whether the names "beside" a box lie under a panel (then the rule passes over what is covered), and take the output lines out. Then pictures at
+  200 %, squash all after d7916287f6 (one/msg-lit.txt), rebase --onto origin/main d7916287f6, land. Tell look and qa ("Edges", "Select a DWT").
+- **DRAWING-DIALOGS-ENGLISH**: worktree design-dialogs, branch agent/design-dialogs, 554b94bd48 + uncommitted files. Third run on ymini2
+  (chkd.tmp.sh). Green: amend, rebase, land.
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
-  one/main/base41.sh (all UI tests with New as the default, then pics38's and scenes50's screens, 85 minutes at most; replaces base40.sh)
-  and one/main/aud40.sh (New against Classic for speed, 70 minutes at most).
+  one/main/base41.sh and one/main/aud40.sh (pics38's screens in the new run).
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
