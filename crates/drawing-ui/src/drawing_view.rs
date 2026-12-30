@@ -2701,6 +2701,12 @@ impl DrawingEditor {
         cx.notify();
     }
 
+    /// Tests: the picture shown is the one last asked for.
+    #[cfg(test)]
+    pub(crate) fn picture_current(&self) -> bool {
+        self.image_cam.is_some() && !self.frame_dirty && self.last_presented == self.seq
+    }
+
     /// Request a new frame (hover/selection/camera/overlay changed).
     pub fn redraw(&mut self, cx: &mut Context<Self>) {
         self.frame_dirty = true;
@@ -3001,7 +3007,6 @@ impl DrawingEditor {
         crate::cached_slice::Slice::follow(&slices.panel, editing_text.as_ref(), cx);
         let panel = slices.panel.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full());
         let ground = rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex()));
-        let placed = self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px()));
         let (margin, shot) = self.image_cam.map_or(([0.0; 4], self.size_px()), |c| (c.margin, c.size));
         let canvas_el = div()
             .id("drawing-canvas")
@@ -3024,7 +3029,7 @@ impl DrawingEditor {
                             window.reach_over(bounds.extend(room));
                         }
                         let (view, past) = crate::picture_area::view_in(bounds, room);
-                        entity.update(cx, |this, cx| {
+                        let placed = entity.update(cx, |this, cx| {
                             this.page = bounds.size;
                             if this.bounds != view {
                                 this.resize_canvas(view, cx);
@@ -3033,12 +3038,13 @@ impl DrawingEditor {
                                 this.room = past;
                                 this.redraw(cx);
                             }
+                            this.image_cam.and_then(|c| c.placed(this.center, this.zoom, this.size_px()))
                         });
-                        (view, view.extend(past))
+                        (view, view.extend(past), placed)
                     },
                     // The ground, and on it the last frame: until the one for a new zoom or pan comes back, scaled and
-                    // moved to it (a wheel notch shows at once, feel coverage 11-20 D3).
-                    move |_, (view, area), window, _| {
+                    // moved to it (a wheel notch shows at once, feel coverage 11-20 D3), never stretched to a new size.
+                    move |_, (view, area, placed), window, _| {
                         let paint = |window: &mut Window| {
                             window.paint_quad(fill(area, ground));
                             let Some(image) = image else { return };
@@ -3258,15 +3264,16 @@ struct FrameCam {
 
 impl FrameCam {
     /// Where this frame's image goes (left, top, width, height in canvas px) to show the sheet at camera `center` /
-    /// `zoom`; None when it already does, or the canvas was resized.
+    /// `zoom`, `size` large; None when it already does.
     fn placed(&self, center: [f64; 2], zoom: f64, size: [f64; 2]) -> Option<[f64; 4]> {
-        if self.size != size || (self.center == center && self.zoom == zoom) || self.zoom <= 0.0 {
+        if (self.size == size && self.center == center && self.zoom == zoom) || self.zoom <= 0.0 {
             return None;
         }
         let k = zoom / self.zoom;
-        let left = size[0] / 2.0 * (1.0 - k) + (self.center[0] - center[0]) * zoom;
-        let top = size[1] / 2.0 * (1.0 - k) + (center[1] - self.center[1]) * zoom;
-        Some([left, top, size[0] * k, size[1] * k])
+        let [w, h] = self.size.map(|v| v * k);
+        let left = (size[0] - w) / 2.0 + (self.center[0] - center[0]) * zoom;
+        let top = (size[1] - h) / 2.0 + (center[1] - self.center[1]) * zoom;
+        Some([left, top, w, h])
     }
 }
 
@@ -3279,16 +3286,17 @@ mod frame_cam_tests {
     #[test]
     fn a_frame_moved_to_a_new_camera_keeps_the_sheet_under_the_pointer() {
         let old = FrameCam { center: [100.0, 80.0], zoom: 2.0, size: [800.0, 600.0], margin: [0.0; 4] };
-        let local = |c: [f64; 2], z: f64, p: [f64; 2]| [(p[0] - c[0]) * z + 400.0, (c[1] - p[1]) * z + 300.0];
-        let (center, zoom) = ([112.0, 70.0], 2.12);
-        let [left, top, w, h] = old.placed(center, zoom, [800.0, 600.0]).expect("moved");
-        for p in [[100.0, 80.0], [0.0, 0.0], [250.0, 190.0]] {
-            let (was, now) = (local(old.center, old.zoom, p), local(center, zoom, p));
-            let shown = [left + was[0] * w / 800.0, top + was[1] * h / 600.0];
-            assert!((shown[0] - now[0]).abs() < 1e-9 && (shown[1] - now[1]).abs() < 1e-9, "{p:?}: {shown:?} vs {now:?}");
+        let local = |s: [f64; 2], c: [f64; 2], z: f64, p: [f64; 2]| [(p[0] - c[0]) * z + s[0] / 2.0, (c[1] - p[1]) * z + s[1] / 2.0];
+        for (center, zoom, size) in [([112.0, 70.0], 2.12, old.size), (old.center, old.zoom, [500.0, 600.0]), ([112.0, 70.0], 1.25, [500.0, 720.0])] {
+            let [left, top, w, h] = old.placed(center, zoom, size).expect("moved");
+            assert!((w / h - 800.0 / 600.0).abs() < 1e-9, "never stretched: {w} x {h} at {size:?}");
+            for p in [[100.0, 80.0], [0.0, 0.0], [250.0, 190.0]] {
+                let (was, now) = (local(old.size, old.center, old.zoom, p), local(size, center, zoom, p));
+                let shown = [left + was[0] * w / 800.0, top + was[1] * h / 600.0];
+                assert!((shown[0] - now[0]).abs() < 1e-9 && (shown[1] - now[1]).abs() < 1e-9, "{p:?} at {size:?}: {shown:?} vs {now:?}");
+            }
         }
         assert_eq!(old.placed(old.center, old.zoom, old.size), None, "its own camera");
-        assert_eq!(old.placed(center, zoom, [900.0, 600.0]), None, "a resized canvas");
     }
 
     /// The picture's margin lies round the canvas, and grows with a sheet shown larger until its own frame is back.
