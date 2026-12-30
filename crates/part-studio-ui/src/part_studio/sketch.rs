@@ -346,6 +346,9 @@ fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
     })
 }
 
+/// How far from a slotted path's end, in screen px, that end is taken before its slot's corners.
+const SLOT_END_PX: f64 = 3.3;
+
 /// The line being drawn's length in the sketch plane: cap height (px) and colour (live sk/inference-*-at: small, the
 /// rubber band's light blue).
 const PREVIEW_TEXT_PX: f64 = 9.0;
@@ -1604,6 +1607,11 @@ impl PartStudioView {
             Some(q) => data.sketch.entities().find(on(q)).map_or(e, |x| x.id),
             None => e,
         };
+        // A slotted path's end is taken before its slot's corners however near those are, up to 3.3 px from it; farther out
+        // the nearest (live2 hm1230-sk-slotgrab, -slotgrabsep: 27 clicks at five zooms, 3.17 px the end, 3.45 px the corner).
+        let away = |q: DVec2| screen.map_or_else(|| (q - p).length(), |m| m.len(q - p)) / ed.world_per_px;
+        let slot_end = data.sketch.slot_end_at(e).filter(|end| data.sketch.point(*end).is_some_and(|q| away(q) <= SLOT_END_PX));
+        let e = slot_end.unwrap_or(e);
         // A lone sketch point on a circle's centre is taken before the centre (live2 hm1219-pointpick s272, -boxhist-pp1).
         let owners = |e: noshape_sketch::EntityId| data.sketch.entities().filter(move |x| x.id != e && x.point_refs().contains(&e));
         let e = match data.sketch.point(e).filter(|_| owners(e).any(|x| x.center() == Some(e))) {
@@ -1838,9 +1846,11 @@ impl PartStudioView {
         if self.in_sketch_reach(e, p, cx) {
             // (And of points joined at one place the reach's, not the one the GPU's tie gave: live2 hm1223-feel-hook s237, a
             // line's end under the end of the arc drawn on from it.)
+            // (And of a slot's end and its sides' ends, whichever disc lies on top: live2 hm1228-sk-slotuser3 s120.)
             let same_place = ed.world_per_px * 1e-3;
             let point = near.filter(|q| *q != e).filter(|q| self.sketch_data(cx).is_some_and(|d| {
-                d.sketch.point(*q).is_some_and(|at| d.sketch.point(e).is_none_or(|o| o.distance(at) <= same_place))
+                let one_slot_end = || d.sketch.slot_end_at(e).is_some_and(|end| d.sketch.slot_end_at(*q) == Some(end));
+                d.sketch.point(*q).is_some_and(|at| d.sketch.point(e).is_none_or(|o| o.distance(at) <= same_place || one_slot_end()))
             }));
             // So does a text's box line over a curve the GPU picked (live2 tx161-majority-1211: tx161-horizontal-mixed s42
             // picks JFB, the frame's bottom, under a line along it).
