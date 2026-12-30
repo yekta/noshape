@@ -283,10 +283,10 @@ impl GraphicsPrefsDialog {
                     .min_h(noshape_ui::lg(38.))
                     .pl(noshape_ui::spaced(5.))
                     .pr(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::between(6.))
+                    .gap(noshape_ui::check_gap(6.))
                     // Long labels wrap (live: "Section interference / color").
                     .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
-                    .child(div().flex_1().min_w((noshape_ui::name_gap() - noshape_ui::between(6.) * 2.).max(px(0.))))
+                    .child(div().flex_1().min_w((noshape_ui::name_gap() - noshape_ui::check_gap(6.) * 2.).max(px(0.))))
                     .child(
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
@@ -468,6 +468,8 @@ impl Render for GraphicsPrefsDialog {
                     .map(noshape_ui::popup_bar)
                     .gap(noshape_ui::between(8.))
                     .justify_center()
+                    // The "?" at the right end, as in every panel's foot.
+                    .when(noshape_ui::floating(), |d| d.child(div().flex_1()))
                     .child(
                         div()
                             .id("gp-reset")
@@ -488,6 +490,7 @@ impl Render for GraphicsPrefsDialog {
                                 this.update(|g| *g = GraphicsPrefs::default(), cx);
                             })),
                     )
+                    .when(noshape_ui::floating(), |d| d.child(div().flex_1()))
                     .child(crate::ui::help_mark("Graphics preferences", noshape_ui::role::icon_help_faint())),
             )
     }

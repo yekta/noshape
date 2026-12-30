@@ -201,7 +201,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             let text = format!("{label}{}", muted.unwrap_or(""));
             let mut wrapper = text_system.line_wrapper(label_font.clone(), noshape_ui::text_step(14.));
             let fragments = [LineFragment::text(&text), LineFragment::element(tip_room, 1)];
-            let breaks: Vec<usize> = wrapper.wrap_line(&fragments, px(label_width), IndentAdjustment::NoIndent).map(|b| b.ix).collect();
+            let breaks: Vec<usize> = wrapper.wrap_line(&fragments, px(if muted.is_some() && noshape_ui::floating() { label_width - noshape_ui::t().space.xs } else { label_width }), IndentAdjustment::NoIndent).map(|b| b.ix).collect();
             let mut lines = wrapped_lines(&text, label.len(), &breaks);
             h_flex()
                 .id(id)
@@ -236,12 +236,13 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                     let last = lines.pop().unwrap_or_default();
                     // The muted part regular weight and grey (live).
                     let line = |(bold, grey): (String, String)| {
+                        let beside = !bold.is_empty();
                         h_flex()
                             .text_size(noshape_ui::text_step(14.))
                             .line_height(noshape_ui::text_line(21.))
                             .whitespace_nowrap()
                             .when(!bold.is_empty(), |d| d.child(div().font_weight(label_weight).text_color(pal.text).child(bold)))
-                            .when(!grey.is_empty(), |d| d.child(div().text_color(pal.text_muted).child(grey)))
+                            .when(!grey.is_empty(), |d| d.child(div().when(noshape_ui::floating() && beside, |d| d.ml(px(noshape_ui::t().space.xs))).text_color(pal.text_muted).child(grey)))
                     };
                     v_flex()
                         .flex_1()

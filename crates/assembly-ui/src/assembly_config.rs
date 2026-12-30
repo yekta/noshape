@@ -1121,6 +1121,8 @@ impl AssemblyView {
         let title = if empty {
             div()
                 .h(noshape_ui::md(26.))
+                // Level with the same title in a Variable Studio.
+                .when(noshape_ui::floating(), |d| d.mt(px(noshape_ui::t().space.xs)))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -1356,7 +1358,7 @@ impl AssemblyView {
                         v.update(cx, |this, cx| this.set_active_config(&iid, id, window, cx));
                     })
                     .h(noshape_ui::md(26.))
-                    .border_0()
+                    .when(!noshape_ui::floating(), |d| d.border_0())
                     .into_any_element()
                 }
                 ConfigInputKind::Checkbox { .. } => {
