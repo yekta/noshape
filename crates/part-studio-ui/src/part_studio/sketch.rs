@@ -399,6 +399,11 @@ const HANGING_LEADER: f32 = 14.0;
 const SIDE_LEADER: f32 = 10.0;
 const CORNER_LEADER: (f32, f32) = (7.0, 6.0);
 
+/// Whether the tile standing at `from` covers `v` along one axis, on the whole pixels it is drawn on.
+fn tile_covers(from: f32, v: f32) -> bool {
+    (from.floor()..from.floor() + GLYPH_TILE).contains(&v)
+}
+
 /// How long a left entity's glyphs stay shown after its orange goes, so the pointer can reach them (live2 feel-1417:
 /// 0.4–0.7 s).
 const GLYPH_LINGER: std::time::Duration = std::time::Duration::from_millis(550);
@@ -1127,7 +1132,7 @@ impl PartStudioView {
         let hits: Vec<_> = self.ui.glyph_boxes.iter().filter(|(c, _, bx, by)| within(*bx, x, right(*c)) && within(*by, y, GLYPH_MARGIN)).collect();
         // Overlapping squares: the tile drawn on top inside its own box, else the nearest centre (live
         // constraint-glyphs-1209).
-        let on_tile = |bx: f32, by: f32| (bx..bx + 20.0).contains(&x) && (by..by + 20.0).contains(&y);
+        let on_tile = |bx: f32, by: f32| tile_covers(bx, x) && tile_covers(by, y);
         let off = |bx: f32, by: f32| (bx + 10.0 - x).powi(2) + (by + 10.0 - y).powi(2);
         hits.iter().rev().find(|(_, _, bx, by)| on_tile(*bx, *by)).or_else(|| hits.iter().min_by(|a, b| off(a.2, a.3).total_cmp(&off(b.2, b.3)))).map(|(c, ..)| *c)
     }
@@ -1158,10 +1163,11 @@ impl PartStudioView {
     }
 
     /// The topmost tile under viewport point `at` and the entity it is drawn on. (Half-open, as live's 20 px of pixels:
-    /// hm1224-ses-arcprofile s170, a press on the row right below the tile drags the arc.)
+    /// hm1224-ses-arcprofile s170, a press on the row right below the tile drags the arc; a point's tile too, as it is drawn:
+    /// hm1223-feel-flange s213, the pixel right of a corner's Coincident is on the Tangent under it.)
     fn glyph_box_under(&self, at: DVec2) -> Option<(noshape_sketch::ConstraintId, noshape_sketch::EntityId)> {
         let (x, y) = (at.x as f32, at.y as f32);
-        self.ui.glyph_boxes.iter().rev().find(|(_, _, bx, by)| (*bx..*bx + 20.0).contains(&x) && (*by..*by + 20.0).contains(&y)).map(|(c, e, ..)| (*c, *e))
+        self.ui.glyph_boxes.iter().rev().find(|(_, _, bx, by)| tile_covers(*bx, x) && tile_covers(*by, y)).map(|(c, e, ..)| (*c, *e))
     }
 
     /// The part edge a used curve comes from whose own tile, centred on the curve's middle, is under `at`: Use takes the
@@ -8300,7 +8306,8 @@ impl PartStudioView {
                         // (A slot's cap has its row on the inside: live2 hm1225-slottiles2.)
                         let (ux, uy) = (ux / len, uy / len);
                         let off = if cap_tangents.get(&g.entity) == Some(&2) { -row_off(n, ux, uy) } else { row_off(n, ux, uy) };
-                        (x + ux * off, y + uy * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
+                        // (10 px a tile left of there, the tiles 22 px apart: hm1230-sk-flangetiles, rows of five and of two.)
+                        (x + ux * off, y + uy * off, -10.0 * n + 22.0 * kf, -10.0)
                     } else {
                         (x, y, 6.0 + 22.0 * kf, 6.0)
                     }
