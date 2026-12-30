@@ -959,6 +959,8 @@ Added 12-30 14:05 UTC (bool, release builds, processor time, v0.4.123 → main),
 0.16 → 0.28; c2-duct-multipart face (0, 429.1633, 325) 1 mm 0.09 → 0.25 and 0.07 → 0.24, 3 mm 0.07 → 0.25 and 0.18 → 0.52; c2-surfaces-lofts-projected
 face (31.7423, 0, 18.9126) 3 mm 0.17 → 0.43 and 0.18 → 0.44; c2-rib-wrap face (-15.331, -6.532, 33.9451) 1 mm 0.13 → 0.27. Refused in both versions, but
 later: c2-config-parts-sprockets face (13.0842, -13.0842, 0) 1 mm 0.79 → 1.46 s. The release after must bring all of them back to within 20 % or 0.1 s.
+Added 12-30 16:26 UTC (qa, 28 runs each in turns, processor time), allowed in 0.4.124 only: rust-zero-solid-f197 as a whole 0.87 → 1.06 s (its features
+0.44 → 0.58 s; Fillet 1 0.04 → 0.12, Fillet 3 0.24 → 0.26, Shell 2 0.00 → 0.02); its Part 1 was wrong before. Same condition for the release after.
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
