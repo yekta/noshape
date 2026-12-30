@@ -273,9 +273,6 @@ struct WorkBudget
   // bound, 0 for none.
   uint64_t              exact_limit = 0;
   std::atomic<uint64_t> exact{0};
-  // Only the progress indicator says stop, not the break hook: OCCT's offset takes an intersection of two faces the
-  // hook stopped halfway for a whole one, and crashes on it; between two of them it stops as it should.
-  std::atomic<bool> between{false};
 };
 extern thread_local WorkBudget* t_work;
 // One step of work: whether the thread's work budget is spent.
@@ -292,7 +289,7 @@ inline bool work_step()
   }
   if (w->used.fetch_add(1, std::memory_order_relaxed) >= w->limit)
     w->hit = true;
-  return w->hit && !w->between;
+  return w->hit;
 }
 // As much work as `steps` of OCCT's checks, done by a loop that makes none (a check comes about every 30 µs on a Mac).
 inline bool work_steps(uint64_t steps)
@@ -307,11 +304,8 @@ struct ScopedWork
   WorkBudget        w;
   WorkBudget* const outer;
   const int         pairs;
-  // (`pairs_too`: the pairs stay as they were, on the pool; their steps count too.)
-  explicit ScopedWork(uint64_t limit, bool pairs_too = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
+  explicit ScopedWork(uint64_t limit) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
   {
-    if (pairs_too)
-      noshape_bop_set_pairs_parallel_here(pairs);
     w.limit = limit;
     t_work  = &w;
   }
@@ -1238,7 +1232,6 @@ uint64_t                 last_slab_work();
 bool                     shell_keeps_its_wall(const OcShape& solid, const OcShapeList& removed, const OcShape& result, double thickness, bool outward);
 rust::String             last_shell_ways();
 uint64_t                 last_sheet_work();
-void                     set_offset_work(uint64_t steps);
 bool                     shell_opens_somewhere(const OcShape& solid, const OcShapeList& removed, const OcShape& result, double thickness);
 OpOut                    op_unify_whole(const OcShape& s);
 OpOut                    op_unify_precise(const OcShape& s);
