@@ -122,6 +122,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] (lands with this fix) P2 **VAR-REDO-AFTER-CANCEL (psui)** (side: ours, since variables became steps of the open edit, 12-29 22:01, in no release) a variable made in the table while a sketch or a feature was
   open, undone there, then ✗: Redo still brought it back. Live has nothing to redo then (hm1229-var-undocancel t1). Also: Ctrl+Z right after a value and Enter, the cell still selected, took the value back; live
   leaves list and table alone until something else is clicked (hm1229-var-insketch-cancel t1). Tests: part_studio/table_in_edit_tests.rs.
+- [ ] P3 **VAR-RELATED-MARK-UNTIL-CLICK (psui)** (side: ours; seen on main e7749769, 0.4.124 not looked at; hm1229-var-insketch-b s126, -insketch-cancel-b s124, -undocancel s71, s109; qa 12-30) a variable given its
+  value in the table: its row in the feature list is marked as related. Live drops the mark as soon as the pointer moves over the 3D view (both takes of all three); ours keeps it until the next click there.
 - [ ] P3 **VAR-RENAMED-UNDER-DRAFT (psui)** (side: ours; live not looked at) a variable renamed in the table while the open, not yet accepted sketch or dialog uses it: the accepted
   features follow the new name, the draft keeps `#old`.
 
