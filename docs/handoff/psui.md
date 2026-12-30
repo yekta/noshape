@@ -30,26 +30,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 13:56 UTC; older history: git log of this file)
+## NOW (12-30 14:27 UTC; older history: git log of this file)
 - **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c, the other tabs' Redo 6d33604176, the strip's edge 01ed7ad3b2, configuration ids b982a411f8, Use's edge middle
   3c8cd0961b, the Origin beside a far round edge fd9e0f007c, the squeezed view 2bdbb3fa, Measure's place e37e1601da (88d3d1de71 is 0.4.124's commit; it holds all of these).
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here.
 - **Lead 12-30 13:48: 0.4.124 is picked; psui-var4 may be queued now, psui-var3 once store, model-core and ops are green.** At most 3 worktrees.
 - **For 0.4.125, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. psui-var4 4b8e9906aa (USE-EDGE-REACH-BELOW-LOW-FACE): land.sh since 13:49. Then replay hm1220-edgepick-use13-tilt.
-  2. psui-edgerow 6082d58cde (DIM-ORIGIN-ON-LONG-EDGE, DRW-SHEETS-SEVERAL-ROWS): land.sh since 13:49.
-  3. psui-var3 ea57b2843d (on psui-var4): five variable tickets in one commit; part-studio-ui green; store, model-core, ops on ymini2 after dragundo (psui-m2/out/v3s.log "V3S-DONE"). Lands after var4, then tell qa.
-  4. psui-varuser 796ae7c3d5 (right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW): clippy and 86 panel tests green (DP10); the rest on ymini (psui-fsk9/out/dp11.log
-     "DP11-DONE"), pictures on spark (panelpics/pp.log "PP-DONE"). After the rebase the three crates whole.
-  5. psui-dragundo 365ad2f807 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): without the fix both tests fail (4 steps instead of 3); clippy clean; the crate runs in five parts (psui-m2/out/du.log "DU-DONE"). The log's "with
-     the fix" line ran 0 tests (wrong filter), so look for both tests by name in du-ps-*.out. Then qa replays hm1228-sk-ofsdragsrc.
-  6. psui-bomrow 21fd99b211 (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): tests green, pictures on spark (bompics/bp.log "BP-DONE"); the wrap width waits for hm1230-bomrow take 2.
+  1. psui-var4 fbcf1d6b (USE-EDGE-REACH-BELOW-LOW-FACE): in the land queue since 14:14 (told the lead). Then replay hm1220-edgepick-use13-tilt.
+  2. psui-edgerow a3884f6e (DIM-ORIGIN-ON-LONG-EDGE, DRW-SHEETS-SEVERAL-ROWS): in the land queue since 14:14.
+  3. psui-var3 c8720ed6 (on psui-var4): five variable tickets in one commit; part-studio-ui, store, model-core, ops green; in the land queue since 14:22. Then tell qa (hm1229-var-insketch, -cancel).
+  4. psui-varuser c16da3e326 (rebased 13:58; right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW; the edge taken 3 px outside too): whole on ymini after cv1
+     (psui-fsk9/out/dp12.log, dp13.log "DP13-DONE"); pictures again on spark (panelpics/pp.log "PP-DONE"; the assembly's were right at 14:18). After a rebase look for doubled ticket rows.
+  5. psui-dragundo 06227256 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): whole crate green (1,643), in the land queue since 14:14. Then qa replays hm1228-sk-ofsdragsrc.
+     Several landings go one after the other with land-chain.sh (vibe2's memory guard stopped two clippy checks at once).
+  6. psui-bomrow 21fd99b211 (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): tests green, pictures right in both looks (14:19); the wrap width waits for hm1230-bomrow take 2.
   7. psui-cfgvar e8a26a371b (ASM-CONFIG-VARIABLE-NOT-TYPED): the assembly's box gets the Part Studio's field (shared: app-core config_field.rs). Tests on ymini after dp11 (cv1.log "CV1-DONE"). Lands only when live2 has
      seen a field in live's box; whether a value change is an Undo step there is asked too (ours: no, as for a list).
   8. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   9. psui-fskeep 60dba99862: units psui-v3 (fsk/v3.log "V3-DONE") and psui-after-again (fsk/after-again.log "AFTER-DONE") wait for vibe2's slot. Lands only after bool's OK, and not before the run that ended without an
      answer at 11:16 is explained.
-- Worktrees: psui-var4, -edgerow, -varuser, -cfgvar, -handoff. The others are branches (parked/<branch>).
+- Worktrees: psui-var3, -var4, -dragundo, -edgerow (all queued), -varuser, -cfgvar, -handoff. The others are branches (parked/<branch>).
 - VAR-UNDO-AFTER-CANCEL-STEPS: needs two more takes from live2: one and three table edits undone before ✗.
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
