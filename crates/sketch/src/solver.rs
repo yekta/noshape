@@ -2111,8 +2111,8 @@ impl Sketch {
     /// the first click, moves along it and its end stays (live 2022, all four directions). Free: nothing else holds
     /// the line or its end points but its own Horizontal or Vertical (live line-length-edit-end-1201 (e): a pasted
     /// horizontal line's original, 30 -> 40, -4.76 .. 35.24), its start level with a point along it too (live
-    /// sketch-hover-over-b s74). Its end may be sized to other geometry, which then stays as well (live2
-    /// hm1229-dim-behindpp s135, s145).
+    /// sketch-hover-over-b s74), or Parallel to another line (live2 hm1228-sk-slotside2 s105). Its end may be sized to
+    /// other geometry, which then stays as well (live2 hm1229-dim-behindpp s135, s145).
     pub fn free_line_edit_options(&self, cid: ConstraintId) -> Option<SolveOptions> {
         let c = self.constraint(cid)?;
         let ConstraintKind::Length { curve, .. } = c.kind else { return None };
@@ -2128,6 +2128,7 @@ impl Sketch {
             ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == curve,
             ConstraintKind::Horizontal { a, b: Some(b) } => level && start_with(a, b),
             ConstraintKind::Vertical { a, b: Some(b) } => upright && start_with(a, b),
+            ConstraintKind::Parallel { a, b } => (a == curve) != (b == curve),
             _ => false,
         };
         let sizes_end = |k: &ConstraintKind| match *k {
