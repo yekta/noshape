@@ -190,16 +190,17 @@ fn a_plane_with_a_round_hole_shares_the_circles_nodes() {
 }
 
 #[test]
-fn a_face_on_a_circle_a_declined_face_shares_is_declined() {
+fn a_face_beside_a_declined_one_keeps_its_mesh() {
     let (v, e, cyl) = cylinder(2.0, 1.0);
     let disc = |surface| MeshFace { surface, loops: vec![vec![Use { edge: 0, reversed: true }]] };
     // The bottom disc meshed here too: both taken.
     let both = mesh_body(&v, &e, &[cyl.clone(), disc(MeshSurface::Plane { origin: DVec3::ZERO, normal: -DVec3::Z, xdir: DVec3::X })], DEFL);
     assert!(both.faces.iter().all(|f| f.is_some()));
-    // The disc on a surface BRepMesh meshes: the cylinder on its circle is declined too (BRepMesh would split
-    // the circle for the disc, not sharing our nodes).
+    // The disc on a surface BRepMesh meshes: the cylinder is as it was, and the disc gets its circle's nodes.
     let out = mesh_body(&v, &e, &[cyl, disc(MeshSurface::Other)], DEFL);
-    assert!(out.faces.iter().all(|f| f.is_none()));
+    assert!(out.faces[1].is_none());
+    assert_eq!(out.faces[0].as_ref().unwrap().triangles, both.faces[0].as_ref().unwrap().triangles);
+    assert_eq!(out.edges[0].as_ref().unwrap().points, both.edges[0].as_ref().unwrap().points);
 }
 
 /// A plate face with ten round holes of 144 nodes each (live-30's top face has ~1450 boundary nodes): the

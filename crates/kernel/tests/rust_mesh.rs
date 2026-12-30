@@ -696,6 +696,50 @@ fn assert_walls_mesh_here(wall: &Shape) {
     }
 }
 
+/// Three free-form sheets sewn side by side, 0.2 mm apart where the first two meet (an import's gap): the edge they share
+/// lies off one of them.
+fn sheets_with_a_gap() -> Shape {
+    let (n, step) = (9, 5.0 * MM);
+    let sheet = |x0: f64| {
+        let heights: Vec<f64> = (0..n * n).map(|k| 4.0 * MM * ((k % n) as f64 * 0.7).sin() * (1.0 + 0.3 * ((k / n) as f64 / (n - 1) as f64 * TAU / 2.0).sin())).collect();
+        bspline_surface_from_grid(&Plane::xy(), x0, step, 0.0, step, &heights, n, n, 5, 1e-7).unwrap()
+    };
+    let wide = step * (n - 1) as f64;
+    let sheets = [sheet(-wide - 0.2 * MM), sheet(0.0), sheet(wide)];
+    sew(&sheets, 0.5 * MM, false).unwrap().shape
+}
+
+/// PATCHY-ORGANIC-SURFACES: a face left to BRepMesh took every face beside it along, round a whole free-form body (330 of
+/// a shell's 344). Only that face is, and it takes the nodes its edges have here.
+#[test]
+fn a_face_not_meshed_here_leaves_its_neighbours_alone() {
+    let s = sheets_with_a_gap();
+    assert_eq!(s.faces().len(), 3);
+    let t = tessellate(&s, 0.1 * MM, TAU / 72.0, true).unwrap();
+    assert_eq!(t.rust_faces, 2, "faces meshed here");
+    // Closed where two faces meet: only the sheets' rim is one triangle's.
+    let mut sides: HashMap<[[u32; 3]; 2], usize> = HashMap::new();
+    for c in t.indices.chunks(3) {
+        for k in 0..3 {
+            let mut side = [c[k], c[(k + 1) % 3]].map(|i| t.positions[i as usize].map(f32::to_bits));
+            side.sort();
+            *sides.entry(side).or_insert(0) += 1;
+        }
+    }
+    assert!(sides.values().all(|&n| n <= 2), "a side of three triangles");
+    let shared = |e: &Shape| s.faces().iter().filter(|f| f.edges().iter().any(|g| g.is_same(e))).count() == 2;
+    let mut met = 0;
+    for (i, _) in s.edges().iter().enumerate().filter(|(_, e)| shared(e)) {
+        met += 1;
+        for q in t.edge_polyline(i).windows(2) {
+            let mut side = [q[0], q[1]].map(|p| p.map(f32::to_bits));
+            side.sort();
+            assert_eq!(sides.get(&side), Some(&2), "edge {i} isn't both faces' at {:?}", q[0]);
+        }
+    }
+    assert_eq!(met, 2, "edges two sheets share");
+}
+
 /// A hex nut's chamfer: its cone meets the flat sides in hyperbolas, which were left to BRepMesh with every face beside
 /// them (its steps not the neighbours', so an STL had open sides).
 #[test]

@@ -842,3 +842,40 @@ mod plane_override_tests {
         assert!(!res.display.show_origin);
     }
 }
+
+#[cfg(test)]
+mod free_form_tests {
+    use super::*;
+    use glam::DVec3;
+    use noshape_kernel::{Plane, bspline_surface_from_grid, point_distances, thicken};
+
+    /// PATCHY-ORGANIC-SURFACES: the display of a waved, thickened sheet, its waves a fraction of its size: no triangle or
+    /// edge a pixel off in a picture 2000 across it, nor turned from the surface so far that light shows it.
+    #[test]
+    fn a_free_form_body_is_drawn_within_a_pixel() {
+        let (nx, ny, step) = (17, 13, 0.004);
+        let heights: Vec<f64> = (0..nx * ny).map(|k| 0.003 * ((k / ny) as f64 * 0.55).sin() + 0.002 * ((k % ny) as f64 * 0.7).cos()).collect();
+        let sheet = bspline_surface_from_grid(&Plane::xy(), 0.0, step, 0.0, step, &heights, nx, ny, 5, 1e-7).unwrap();
+        let body = thicken(&sheet, 0.002, 0.0).unwrap().shape;
+        let size = body.bounding_box(false).unwrap().diagonal();
+        let m = tessellate_shape(&body, 1.0).unwrap();
+        let at = |i: u32| DVec3::from(m.positions[i as usize].map(f64::from));
+        let (mut off, mut turned) = (0f64, Vec::new());
+        for (f, &(first, count)) in body.faces().iter().zip(&m.face_ranges) {
+            for t in m.indices[first as usize..(first + count) as usize].chunks(3) {
+                let [a, b, c] = [at(t[0]), at(t[1]), at(t[2])];
+                let foot = f.project_point((a + b + c) / 3.0).unwrap();
+                off = off.max(foot.distance);
+                turned.push((b - a).cross(c - a).angle_between(f.normal_at_uv(foot.u, foot.v).unwrap()).to_degrees());
+            }
+        }
+        for (e, line) in body.edges().iter().zip(&m.edges) {
+            let middles: Vec<DVec3> = line.windows(2).map(|q| (DVec3::from(q[0].map(f64::from)) + DVec3::from(q[1].map(f64::from))) / 2.0).collect();
+            off = point_distances(&middles, e).unwrap().into_iter().fold(off, f64::max);
+        }
+        turned.sort_by(f64::total_cmp);
+        let most = turned[turned.len() * 99 / 100];
+        let (of_size, triangles) = (off / size, turned.len());
+        assert!(of_size < 1.0 / 2000.0 && most < 1.5, "{triangles} triangles, 1/{:.0} of the size off, turned {most:.2}° (the most {:.2}°)", 1.0 / of_size, turned[triangles - 1]);
+    }
+}

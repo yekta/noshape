@@ -9,7 +9,7 @@
 //! Faces taken so far: planes (constrained Delaunay of their boundary nodes, as the kernel's planar
 //! triangulation), cylinders, cones, spheres and tori between two rims at constant v (rows of nodes zipped, as
 //! the kernel's strips: a torus's or sphere's rows where its sides' nodes are; an apex or pole one node). Edges: lines and circles (arcs split as BRepMesh splits them, so a face it meshes next to
-//! one meshed here shares the nodes). A face with a circle another face on it declines is declined too.
+//! one meshed here shares the nodes). A declined face's edges keep the nodes they have here.
 
 pub mod cdt;
 
@@ -680,48 +680,16 @@ pub fn mesh_body(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], def
 pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], defl: Deflection, nurbs: MeshNurbs) -> BodyMesh {
     let turned = with_loops_turned(edges, faces);
     let faces = turned.as_deref().unwrap_or(faces);
-    // A circle on a face declined here is split by BRepMesh for that face: the faces meshed here on it would
-    // not share its nodes. Declined in turn, until none is left (before meshing, so none is meshed for
-    // nothing; again after, for the faces that failed). Lines are split the same either way: only the other
-    // edges' faces count.
-    let mut on_edge: Vec<(u32, usize)> = Vec::new();
-    for (i, f) in faces.iter().enumerate() {
-        on_edge.extend(f.loops.iter().flatten().filter(|u| !matches!(edges.get(u.edge as usize).map(|e| e.curve), Some(Some(Curve::Line)))).map(|u| (u.edge, i)));
-    }
-    on_edge.sort_unstable();
-    on_edge.dedup();
-    let mut on_edge: Vec<Vec<usize>> = on_edge.chunk_by(|a, b| a.0 == b.0).map(|c| c.iter().map(|&(_, i)| i).collect()).collect();
-    // (A vertex put where its curves end is so for every face at it, or for none.)
     let moved = at_curves(vertices, edges, faces, defl, nurbs);
-    for &v in moved.iter().flat_map(|m| &m.moved) {
-        let at = |u: &Use| edges.get(u.edge as usize).is_some_and(|e| e.v.contains(&v));
-        on_edge.push((0..faces.len()).filter(|&i| faces[i].loops.iter().flatten().any(at)).collect());
-    }
     let (vertices, edges) = moved.as_ref().map_or((vertices, edges), |m| (&m.vertices[..], &m.edges[..]));
-    let settle = |ok: &mut [bool]| loop {
-        let mut changed = false;
-        for l in &on_edge {
-            if l.iter().all(|&i| ok[i]) || l.iter().all(|&i| !ok[i]) {
-                continue;
-            }
-            for &i in l {
-                changed |= std::mem::replace(&mut ok[i], false);
-            }
-        }
-        if !changed {
-            break;
-        }
-    };
     // A face with no loop, or a loop with no edge (a part a mirror left inverted, CLI fuzz seed 355), is BRepMesh's
     // (MESH-EMPTY-LOOP-PANIC).
     let mut ok: Vec<bool> = faces.iter().map(|f| !matches!(f.surface, MeshSurface::Other) && !f.loops.is_empty() && f.loops.iter().all(|l| !l.is_empty())).collect();
-    let before = ok.iter().filter(|o| **o).count();
-    settle(&mut ok);
     if std::env::var_os("NOSHAPE_MESH_DEBUG").is_some() {
         let other = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Other)).count();
         let nurbs_faces = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. })).count();
         let no_curve = edges.iter().filter(|e| e.curve.is_none()).count();
-        eprintln!("mesh: {} faces ({other} other, {nurbs_faces} B-spline), {before} meshable, {} after their neighbours; {no_curve} of {} edges without a curve here", faces.len(), ok.iter().filter(|o| **o).count(), edges.len());
+        eprintln!("mesh: {} faces ({other} other, {nurbs_faces} B-spline), {} meshable; {no_curve} of {} edges without a curve here", faces.len(), ok.iter().filter(|o| **o).count(), edges.len());
     }
     // Each edge's nodes once, shared by the faces on it.
     let mut out = BodyMesh { edges: vec![None; edges.len()], faces: vec![None; faces.len()], took: Default::default() };
@@ -783,14 +751,12 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     }
     rims_alike(vertices, edges, faces, nurbs, &mut out.edges, None);
     out.took[0] = t.elapsed();
-    // A face on an edge not split here (a curve it doesn't take) is BRepMesh's: settled before any is meshed
-    // for nothing.
+    // A face on an edge not split here (a curve it doesn't take) is BRepMesh's.
     for (f, ok) in faces.iter().zip(ok.iter_mut()) {
         if *ok && f.loops.iter().flatten().any(|u| out.edges.get(u.edge as usize).is_none_or(|n| n.is_none())) {
             *ok = false;
         }
     }
-    settle(&mut ok);
     let t = std::time::Instant::now();
     // The faces on their own, in parallel (as BRepMesh meshes them), the costliest first, one at a time: a
     // part's few tori and its plate's face round many holes can be most of the time, and started last they
@@ -832,8 +798,7 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
         let long = of.iter().any(|&i| matches!(faces[i].surface, MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. })) || of.iter().map(|&i| cost(&faces[i])).sum::<f64>() > THREADS_FROM;
         if long { 1 } else { of.len().max(1) }
     };
-    // B-spline faces after the others (settled): a part's thread or text, many times the rest, isn't meshed
-    // for nothing when a face beside it declines. First the narrow planar ones, whose edges may take finer steps: the
+    // B-spline faces after the others. First the narrow planar ones, whose edges may take finer steps: the
     // large faces beside them are meshed once.
     let stage: Vec<usize> = faces.iter().map(|f| match f.surface {
         MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. } => 2,
@@ -842,12 +807,6 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     }).collect();
     let mut order: Vec<(f64, usize)> = Vec::new();
     for now in 0..3 {
-        if now == 2 {
-            for &(_, i) in &order {
-                ok[i] = out.faces[i].is_some();
-            }
-            settle(&mut ok);
-        }
         let run: Vec<(f64, usize)> = {
             let mut run: Vec<(f64, usize)> = (0..faces.len()).filter(|&i| ok[i] && stage[i] == now).map(|i| (cost(&faces[i]), i)).collect();
             run.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -871,14 +830,10 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
             }
         }
         order.extend(run);
-        // (Those that go to BRepMesh with a face that failed ask for nothing.)
+        // (A face that failed is BRepMesh's, on the nodes its edges have here: it asks for nothing.)
         let fell = |ok: &mut Vec<bool>, of: &[usize], faces: &[Option<FaceMesh>], tangled: &std::collections::BTreeSet<usize>| {
-            let failed: Vec<usize> = of.iter().copied().filter(|i| faces[*i].is_none() && !tangled.contains(i)).collect();
-            for &i in &failed {
+            for &i in of.iter().filter(|i| faces[**i].is_none() && !tangled.contains(i)) {
                 ok[i] = false;
-            }
-            if !failed.is_empty() {
-                settle(ok);
             }
         };
         fell(&mut ok, &order.iter().map(|o| o.1).collect::<Vec<_>>(), &out.faces, &tangled);
@@ -961,15 +916,6 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
             }
         }
         eprintln!("mesh: failed here: {failed:?}");
-    }
-    for (ok, m) in ok.iter_mut().zip(&out.faces) {
-        *ok = m.is_some();
-    }
-    settle(&mut ok);
-    for (m, ok) in out.faces.iter_mut().zip(&ok) {
-        if !ok {
-            *m = None;
-        }
     }
     out
 }

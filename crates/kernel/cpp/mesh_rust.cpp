@@ -382,7 +382,7 @@ bool rust_mesh_on()
 
 int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang, double free_lin,
                     bool parallel, std::vector<char>& taken, std::vector<RustFace>& meshes, std::vector<std::vector<std::array<float, 3>>>& polys,
-                    const std::function<void(bool)>& unlocked)
+                    EdgeNodesOf& nodes_of, const std::function<void(bool)>& unlocked)
 {
   const KernelTimer timer("mesh.rust");
   auto              lap = std::make_unique<KernelTimer>("mesh.rust.in");
@@ -727,6 +727,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     int      face = 0; // 0: none
     size_t   at   = 0; // its count in out.use_nodes
     uint32_t base = 0; // the first face's first node
+    uint32_t edge = 0; // the first face's edge (0-based)
   };
   std::vector<PolyFrom> from((size_t)edges.Extent());
   std::vector<int>      ks;
@@ -762,11 +763,13 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
         for (TopoDS_Iterator ei(wi.Value()); ei.More(); ei.Next())
           if (ei.Value().Orientation() != TopAbs_INTERNAL)
             ks.push_back(edges.FindIndex(ei.Value()));
+    uint32_t use = in.loop_uses[in.face_loops[j0]];
     for (const int k : ks)
     {
+      const uint32_t own = in.uses[use++] >> 1;
       // (A face meshed in place before a moved instance: its nodes are the edge's own.)
       if (k > 0 && (from[(size_t)k - 1].face == 0 || (meshes[(size_t)from[(size_t)k - 1].face].moved && !moved)))
-        from[(size_t)k - 1] = {i, at, nbase};
+        from[(size_t)k - 1] = {i, at, nbase, own};
       if (moved && k > 0)
         instance_uses.emplace_back(i, k, at);
       at += 1 + use_nodes[at];
@@ -808,6 +811,29 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       poly.push_back({(float)p.X(), (float)p.Y(), (float)p.Z()});
     }
   });
+  std::vector<std::pair<bool, gp_Trsf>> to((size_t)faces.Extent() + 1);
+  for (int i = 1; i <= faces.Extent(); ++i)
+    if (taken[(size_t)i])
+      to[(size_t)i] = {meshes[(size_t)i].moved, meshes[(size_t)i].to};
+  nodes_of = [out, from = std::move(from), to = std::move(to)](int k) {
+    EdgeNodes       r;
+    const PolyFrom& pf = from[(size_t)k - 1];
+    if (pf.face == 0)
+      return r;
+    const uint32_t count = out->use_nodes[pf.at], p0 = out->edge_params[pf.edge];
+    if (out->edge_params[pf.edge + 1] - p0 != count)
+      return r;
+    for (uint32_t c = 0; c < count; ++c)
+    {
+      const size_t node = 3 * (size_t)(pf.base + out->use_nodes[pf.at + 1 + c]);
+      gp_Pnt       p(out->nodes[node], out->nodes[node + 1], out->nodes[node + 2]);
+      if (to[(size_t)pf.face].first)
+        p.Transform(to[(size_t)pf.face].second);
+      r.points.push_back(p);
+      r.params.push_back(out->params[p0 + c]);
+    }
+    return r;
+  };
   return n;
 }
 
