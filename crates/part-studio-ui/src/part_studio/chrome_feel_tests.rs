@@ -522,7 +522,7 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     let viewport = cx.read(|cx| view.read(cx).viewport.clone());
     // The view's picture, the one picture shown that large: where it is painted, in window px, and its own size.
     let painted = |cx: &mut gpui_kit::VisualTestContext| {
-        let (pictures, scale) = cx.update(|w, _| (w.painted_pictures(), w.scale_factor()));
+        let (pictures, scale) = cx.update(|w, _| (w.pictures_with_masks(), w.scale_factor()));
         let all: Vec<_> = pictures.iter().filter(|p| p.0.size.width.0 > 400. * scale && p.0.size.height.0 > 400. * scale).collect();
         assert_eq!(all.len(), 1, "the view's picture: {all:?}");
         let ([x, y], [w, h]) = ([all[0].0.origin.x, all[0].0.origin.y].map(|v| v.0 / scale), [all[0].0.size.width, all[0].0.size.height].map(|v| v.0 / scale));
@@ -532,7 +532,7 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     // The view cube is painted over it, whole and at its own size, where its widget is: as far from the view's edge as ever.
     let from_edge = std::cell::Cell::new(None);
     let cube = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
-        let (pictures, scale) = cx.update(|w, _| (w.painted_pictures(), w.scale_factor()));
+        let (pictures, scale) = cx.update(|w, _| (w.pictures_with_masks(), w.scale_factor()));
         let side = noshape_render::overlay::cube_picture_px(scale) as i32;
         let view = pictures.iter().position(|p| p.0.size.width.0 > 400. * scale && p.0.size.height.0 > 400. * scale).expect("the view's picture");
         let cubes: Vec<_> = pictures.iter().enumerate().filter(|(_, p)| p.2.width.0 == side && p.2.height.0 == side).collect();

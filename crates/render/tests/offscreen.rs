@@ -3719,7 +3719,7 @@ fn a_pictures_foot_shows_the_ground_and_the_planes_alone() {
     let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::new(-1.0, 0.4, -0.5).normalize(), glam::DVec3::Z), ..Default::default() };
     cam.fit_sphere(glam::DVec3::ZERO, 0.015, f64::from(w) / f64::from(h));
     let square = [[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]].map(|[y, z]| glam::DVec3::new(0.06, y, z)).to_vec();
-    let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None };
+    let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None, cube_apart: false };
     for (ground, top, bottom) in [("light", [0.9, 0.9, 0.9, 1.0], [0.8, 0.82, 0.86, 1.0]), ("dark", [0.05, 0.05, 0.06, 1.0], [0.02, 0.02, 0.02, 1.0])] {
         let style = Style { background_top: top, background_bottom: bottom, ambient_occlusion: 0.375, ..Style::default() };
         // A plane behind the block and one before it.

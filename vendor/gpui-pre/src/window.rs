@@ -3120,7 +3120,7 @@ impl Window {
 
     /// NOSHAPE PATCH (agent psui): each picture painted: where, what of it may show, and its own size, in scaled pixels.
     #[cfg(any(test, feature = "test-support"))]
-    pub fn painted_pictures(&self) -> Vec<(Bounds<ScaledPixels>, Bounds<ScaledPixels>, Size<DevicePixels>)> {
+    pub fn pictures_with_masks(&self) -> Vec<(Bounds<ScaledPixels>, Bounds<ScaledPixels>, Size<DevicePixels>)> {
         let sprites = self.rendered_frame.scene.polychrome_sprites.iter();
         sprites.map(|s| (s.bounds, s.content_mask.bounds, s.tile.bounds.size)).collect()
     }
