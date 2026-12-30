@@ -6871,7 +6871,7 @@ fn the_round_rims_of_many_dimples_in_a_lofted_face_build_together() {
     let (edges, ef) = (b.shape.edges(), b.shape.edge_faces().unwrap());
     let rim = |i: usize| ef[i].len() == 2 && edges[i].bounding_box(true).is_ok_and(|x| x.min.z > mm(17.5) && x.max.x - x.min.x < mm(6.5) && x.max.y - x.min.y < mm(6.5));
     let picks: Vec<Reference> = (0..edges.len()).filter(|&i| rim(i)).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
-    assert!(picks.len() >= 13, "{}", picks.len());
+    assert_eq!(picks.len(), 13, "one edge a rim");
     s.add("fillet", move |p| {
         p.set("entities", ParamValue::Query(picks));
         p.set("radius", expr("0.7 mm"));
