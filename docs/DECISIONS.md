@@ -919,6 +919,7 @@ holds the change that made it so.
 **NEW-LOOK-SPEED-ENOUGH (lead, 12-30).** The New look's 3D view is fast enough to become the default. Drawn at the same size it costs what
 Classic costs (-7 % to +7 %); it takes more time only because its picture is larger (39 % more pixels, 12 % more of the model to see). With a
 graphics card the average frame is the same. Without one, zoomed in 2.5 times, a large document takes 495 -> 610 ms once, when it comes to rest:
-accepted, by name. The 5 % goal is dropped for computers without a graphics card; no smaller or coarser picture there. Still to show: the slowest
-frame of the small document with a graphics card (24.5 -> 30.9 ms in one run) over three more rounds in turns. From here on New may not get
+accepted, by name. The 5 % goal is dropped for computers without a graphics card; no smaller or coarser picture there. The slowest
+frame with a graphics card (four runs each, New against Classic): small document 24.5 against 30.9 ms, large 34.7 against 29.3 ms (+18 %, within the
+20 % limit; three more rounds in turns to confirm, both documents). From here on New may not get
 slower than New of the release before (20 % and 0.1 s, as for everything else).
