@@ -1914,7 +1914,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // chain's end): rolling balls, one face per edge as live's (c2-hunting-knife's Fillet 3).
         // (Not where a ball rolls over an edge on its way round: several faces in live too.)
         // (Nor one capped at the end of an edge beside a cone where the ball rolls on: live RAIL-EDGE-FILLET-SMALL.)
-        let split = split_blends(&res);
+        // (An arc's round and a line's meeting at a corner in a mitre: OCCT cuts too much there, 0.026 of 19.585 mm3 on a bar
+        // with round ends.)
+        let split = split_blends(&res) || (!width && mitred_beside_arc(&body.shape, &edges));
         let res = if !width && !over_edge && (split || capped_beside_cone(&body.shape, &edges, &res)) {
             let ahead = made.take();
             let rolled = if split { super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, ahead) } else { super::blend_section::rolled_off_blend(ev, bi, &edges, radius) };
@@ -2081,6 +2083,35 @@ fn split_blends(res: &k::OpResult) -> bool {
         *made.entry(r.input_index).or_default() += 1;
     }
     made.values().any(|n| *n > 1)
+}
+
+/// Whether a picked arc and another picked edge of one planar face, both convex, meet at an angle at a corner whose third
+/// edge isn't picked, between planes, cylinders and cones only.
+fn mitred_beside_arc(shape: &k::Shape, edges: &[usize]) -> bool {
+    let ends: Vec<(usize, bool, [DVec3; 2])> = edges
+        .iter()
+        .filter_map(|&e| shape.sub_shape(ShapeType::Edge, e).ok()?.edge_info().ok().map(|i| (e, matches!(i.curve, k::Curve::Circle { .. }), [i.start, i.end])))
+        .collect();
+    let mut corners = Vec::new();
+    for (i, a) in ends.iter().enumerate() {
+        for b in ends[i + 1..].iter().filter(|b| a.1 || b.1) {
+            corners.extend(a.2.iter().filter(|p| b.2.iter().any(|q| (**p - *q).length() < 1e-9)).map(|p| (a.0, b.0, *p)));
+        }
+    }
+    if corners.is_empty() {
+        return false;
+    }
+    let Some(links) = TangentLinks::new(shape) else { return false };
+    let simple = |e: usize| {
+        links.edge_faces[e].iter().all(|&f| matches!(links.faces[f as usize].face_surface(), Ok(k::Surface::Plane { .. } | k::Surface::Cylinder { .. } | k::Surface::Cone { .. })))
+    };
+    corners.into_iter().any(|(a, b, p)| {
+        let third = links.vertex_edges.iter().any(|at| at.len() == 3 && [a, b].iter().all(|e| at.contains(&(*e as u32))) && at.iter().filter(|&&e| edges.contains(&(e as usize))).count() == 2);
+        let flat = links.edge_faces[a].iter().any(|f| links.edge_faces[b].contains(f) && links.faces[*f as usize].is_planar());
+        let along = |e: usize| TangentLinks::leaving(&links.edges[e], p);
+        let angled = || matches!((along(a).as_slice(), along(b).as_slice()), ([x], [y]) if x.dot(*y).abs() < 0.9998);
+        third && flat && simple(a) && simple(b) && links.convexity(a) > 0 && links.convexity(b) > 0 && angled()
+    })
 }
 
 /// Whether OCCT's fillet ended the round of an edge beside a cone in a face of its own at the edge's free end.

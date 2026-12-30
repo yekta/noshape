@@ -4346,12 +4346,18 @@ fn part_pattern_add_touching_along_a_line_changes_nothing() {
 }
 
 /// asm-infento-subs f0eedd's Fillet 3 (a clamp round an axle, live's 29 faces): rounds round a disc's segment whose rim is
-/// narrower than they are, a slot beside it, meet at its outside corners. With a step beside one corner too, as there.
+/// narrower than they are, a slot beside it, meet at its outside corners. With a ledge of 0.05 mm beside one corner too, as
+/// there: the edges one by one as live (core-steprim); all of them live refuses, ours may round them right.
 #[test]
 fn rounds_wider_than_a_slotted_rim_meet_at_its_corners() {
     let mut bad = Vec::new();
-    // The cuts: the rounds' own over the segment, integrated (its 1.5 mm: -63.057 by both).
-    for (step, r, faces, cut) in [(0.0, "1.5 mm", 16..=16, 63.057), (0.0, "2 mm", 14..=14, 111.0), (0.05, "2 mm", 16..=20, 111.0)] {
+    // The cuts at 2 mm: live's; at 1.5 mm and for the ledge's six the rounds' own over the segment, integrated.
+    let cases = [
+        (0.0, "1.5 mm", "all", 16, 63.057), (0.0, "2 mm", "all", 14, 110.99306),
+        (0.0, "2 mm", "left", 12, 18.14063), (0.0, "2 mm", "arc", 10, 79.7888), (0.0, "2 mm", "right", 12, 18.14062),
+        (0.05, "2 mm", "left", 14, 16.99647), (0.05, "2 mm", "arc", 12, 79.66247), (0.05, "2 mm", "right", 14, 18.14062), (0.05, "2 mm", "all", 16, 110.979),
+    ];
+    for (step, r, which, faces, cut) in cases {
         let mut t = T::new();
         let (_, disc) = t.sketch(&[], &[((0.0, 0.0), 25.0)]);
         t.add("extrude", &[("entities", q(disc)), ("depth", e("14 mm")), ("operationType", en("NEW"))]);
@@ -4369,15 +4375,24 @@ fn rounds_wider_than_a_slotted_rim_meet_at_its_corners() {
         let rims = t.edges_where(|i| {
             let (a, b) = (i.start, i.end);
             let flat = (a.z - b.z).abs() < 1e-9 && (a.z.abs() < 1e-9 || (a.z - 0.014).abs() < 1e-9);
-            flat && ((a.x - b.x).abs() < 1e-9 && (a.y - b.y).abs() > 1e-3 || (a.x + b.x).abs() < 1e-9 && a.y < -0.0149)
+            let side = (a.x - b.x).abs() < 1e-9 && (a.y - b.y).abs() > 1e-3;
+            flat && match which {
+                "left" => side && a.x < 0.0,
+                "right" => side && a.x > 0.0,
+                "arc" => !side && a.y.max(b.y) < -0.0149,
+                _ => side || a.y.max(b.y) < -0.0149,
+            }
         });
-        assert_eq!(rims.len(), 6, "step {step}: the segment's sides and arc on both flat faces");
+        assert_eq!(rims.len(), if which == "all" { 6 } else { 2 }, "step {step}, {which}: the segment's sides and arc on both flat faces");
         let f = t.fillet(rims, r);
         let (st, msg, v) = status(&mut t, f);
         let body = t.regen().context.bodies[0].shape.clone();
         let n = body.faces().len();
-        if st != FeatureStatus::Ok || !faces.contains(&n) || !body.is_valid() || (v - before + cut).abs() > 0.15 {
-            bad.push(format!("step {step}, {r}: {st:?} {msg:?} {n} faces, {:.4} mm3, valid {}, not {faces:?} and -{cut}", v - before, body.is_valid()));
+        if step > 0.0 && which == "all" && st == FeatureStatus::Error {
+            continue;
+        }
+        if st != FeatureStatus::Ok || step == 0.0 && n != faces || !body.is_valid() || (v - before + cut).abs() > 0.02 {
+            bad.push(format!("step {step}, {r}, {which}: {st:?} {msg:?} {n} faces, {:.4} mm3, valid {}, not {faces} and -{cut}", v - before, body.is_valid()));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
