@@ -7015,7 +7015,8 @@ impl PartStudioView {
     /// The middle of the text of the shown dimension `cid` (viewport px).
     #[cfg(test)]
     pub(super) fn dimension_text_at(&self, cid: noshape_sketch::ConstraintId, cx: &App) -> Option<(f32, f32)> {
-        self.placed_dimension_labels(&self.sketch_data(cx)?, cx).iter().find(|d| d.cid == cid).map(|d| d.at)
+        let data = self.sketch_data(cx)?;
+        self.placed_dimension_labels(&data, cx).iter().find(|d| d.cid == cid).map(|d| d.at)
     }
 
     /// The sketch frame's name ("Sketch 1", light blue, top-left inside) as
