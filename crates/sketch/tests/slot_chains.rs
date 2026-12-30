@@ -975,6 +975,37 @@ fn an_unsized_closed_path_scales_its_arcs_with_the_width() {
     }
 }
 
+/// Live2 hm1228-sk-slotclosedw2 s199: the same with an arc picked first: the outer outline's lower line stays and the path
+/// moves up. Ours kept the arcs' radii.
+#[test]
+fn an_unsized_closed_path_picked_by_an_arc_keeps_its_outlines_lower_line() {
+    let r = 19.8263;
+    let (x0, x1, c) = (-79.8562, -39.6531, 0.4129);
+    let pieces = [
+        Piece::Arc { centre: v(x0, c), a: v(x0, c + r), b: v(x0, c - r), clockwise: false },
+        Piece::Line(v(x0, c - r), v(x1, c - r)),
+        Piece::Arc { centre: v(x1, c), a: v(x1, c - r), b: v(x1, c + r), clockwise: false },
+        Piece::Line(v(x1, c + r), v(x0, c + r)),
+        Piece::Line(v(-100.0, 90.0), v(-60.0, 90.0)),
+    ];
+    let (mut sk, ids) = draw(&pieces, true);
+    sk.add_constraint(ConstraintKind::Length { curve: ids[4], value: 40.0 * MM }).unwrap();
+    let ids = &ids[..4];
+    let (curves, _) = sk.slot_chains(ids, 20.0 * MM).unwrap();
+    let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Distance { .. })).unwrap().id;
+    let (drawn, outlines) = (points(&sk, ids), points(&sk, &curves));
+    let low = c - r - 10.0;
+    for w in [30.0, 20.0, 4.0, 20.0] {
+        sk.set_dimension_value(width, w * MM).unwrap();
+        assert!(sk.scale_for_edit(width), "{w} mm");
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{w} mm");
+        let want = |p: DVec2| v(p.x / MM, low + (p.y / MM - low) * w / 20.0) * MM;
+        for (p, q) in points(&sk, ids).into_iter().chain(points(&sk, &curves)).zip(drawn.iter().chain(&outlines)) {
+            assert!(p.distance(want(*q)) < 1e-9, "{w} mm: {} for {}", p / MM, want(*q) / MM);
+        }
+    }
+}
+
 /// Live2 hm1228-sk-slotside, -slotside2, -slotside3: a slotted line that nothing holds in place, beside a sized one, its
 /// width typed 20 to 6 mm and back: the side further left stays, of a level line the lower one; the line moves by half the change.
 #[test]
