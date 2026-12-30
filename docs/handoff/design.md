@@ -1,27 +1,25 @@
-# design: current state (2026-12-30 18:36 UTC)
+# design: current state (2026-12-30 19:20 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Click targets, first: on main before the 05:00 UTC release of 31 Dec.** Worktree design-next, branch agent/design-lit-3, 3663d65f55 on 34343a9f34.
-  Every Mac run is green. spark: ~/tmp/design/pfin.out (all tests, app, 36 scenes light and dark -> pfin/shots), runs since 18:33, ends "DONE-PFIN".
-  Then: pictures at 200 % against the lead's list; right: rebase, guard, land.sh; sha and pictures to the lead at the same time, with: no hidden button
-  in the Features row, so its icons are at the end; live's Configurations box is 80 px high in assemblies too (ticket ASM-CONFIG-BOX-GROWS, psui); live2
-  has answered on the Height box, ours matches. After landing: tell look (fold_title, word_button, link_words; files of theirs that changed).
+- **Click targets, first: on main before the 05:00 UTC release of 31 Dec.** Worktree design-next, branch agent/design-lit-3, 0c39f4ec93 (13 commits on
+  34343a9f34), all tests green, all pictures checked at 200 %. land.sh runs since 19:13. When queued: sha and pictures (one/pfin/shots, sheets one/pfin/g1-g4.png)
+  to the lead, with: no hidden button in the Features row, so its icons are at the end; live's Configurations box is 80 px high in assemblies too
+  (ASM-CONFIG-BOX-GROWS, psui); three small faults seen, fixed with the tolerance editor. After landing: tell look (fold_title, word_button, link_words).
 - **Names beside fields, right after it** (user: "Text is too close to the dropdown button. Have proper gaps"). Worktree design-gap, branch
-  agent/design-labelgap, one commit d151e3a918 on the click targets. The new check fails on the old code (proof: one/gap/gap0.log) and found some 40 more
-  places, all moved to form.name-gap. Second Mac run: unit design-gap2 -> one/gap/gap2.log, "GAP1-DONE". Green: spark ticket ~/tmp/design/gfin/gfin.sh (source in
-  src-gap; sync again after a fix, with commit.sums), its pid to the lead at once (goes first). Pictures: whole windows of both Configurations panels
-  (sw-cfg, sw-acfg have long names), a dialog title, Preferences, drawing properties; at 200 % check that no name that fitted before is cut or wraps.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY): worktree design-dialogs, five commits on d151e3a918, not type-checked: dtolb.tmp.sh on ymini2 next.
+  agent/design-labelgap, one commit cec2019fa3 on 3663d65f55, green on the Mac. spark ticket 4158618: ~/tmp/design/gfin.out, ends "DONE-GFIN", pictures in
+  gfin/shots. Then: compare with pfin/shots at 200 % (no name that fitted before may be cut or wrap), rebase on the click targets, guard, land.sh; whole
+  windows of both Configurations panels (sw-cfg, sw-acfg; light and dark), a dialog title, Preferences and drawing properties to the lead with the sha.
+- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs on cec2019fa3; behaves as live2 measured
+  (behaviours.md, "tolvs"). Type check and tests: unit design-dtolc on ymini2 -> one/dtolc.log, "DTOLC-DONE" (writes docs/AGENT_API.md there: copy it back).
+  Also in it: the empty Configurations panel's title 4 px lower, a space before "(not recommended)", Graphics preferences' swatches in line. These came after
+  the Mac's copy was made: check app, app-core, assembly-ui, part-studio-ui again. Then spark pictures: scenes in one/dt/scenes (they need a base with
+  live2's 7a500154d7, `ops` in a start).
 - **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED, DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH,
-  ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560).
-- **DEFAULT-TOLERANCES-TABS-EMPTY** (P3), apart from the click targets and after them: worktree design-dialogs, branch agent/design-dtoltabs, 80a659b05e:
-  data, ops, picker tabs, the editor (part_studio/tolerance_editor.rs), its behaviour test, size-test screens, texts in all languages. NOT type-checked
-  yet. Next: clippy and tests of model-data, ops, part-studio-ui on ymini2, then `UPDATE_DOCS=1 ... coverage::`. Open questions to live2:
-  REQUESTS.md "12-30 16:47 design" (custom class, chamfers, range order); until answered: chamfers by Linear, ranges in the given order.
+  ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE; then DEFAULT-TOLERANCES-TABS-EMPTY.
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
 
