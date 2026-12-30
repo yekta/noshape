@@ -20429,6 +20429,62 @@ fn at_a_joint_the_first_drawn_point_is_hovered_whichever_the_gpu_gives(cx: &mut 
     assert_eq!(got.1, [got.0; 2], "the line's end, whichever the GPU gives");
 }
 
+/// Live2 hm1230-sk-slotgrab, -slotgrabsep: the pointer beside the end of an arc with a slot over it, at five zooms: up to
+/// 3.3 px the arc's end, however near its slot's corner is, farther out the nearer of the two, whichever the GPU gives.
+#[gpui::test]
+fn a_slots_path_end_is_hovered_up_to_a_few_px_before_its_corners(cx: &mut TestAppContext) {
+    let clicks: [(f64, &[f64], &[f64]); 5] = [
+        (1.45, &[-0.14, 0.86, 1.86], &[]),
+        (2.9, &[-0.28, 0.72, 1.72, 2.72], &[]),
+        (4.11, &[0.87, 1.87, 2.87, -3.13], &[3.87]),
+        (5.81, &[0.45, 2.45], &[3.45, 4.45, 6.45]),
+        (11.6, &[1.9, 2.9, 3.9, 4.9], &[5.9, 6.9]),
+    ];
+    let mut wrong = Vec::new();
+    for (half, on_end, on_corner) in clicks {
+        let (window, view) = sketch_with(cx, "slot-end-hover", Tool::Select);
+        // (In the screen's px at the arc's end, not the editor's `world_per_px`.)
+        let nominal = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+        let there = DVec2::new(60.0 * nominal, 0.0);
+        let wpp = nominal / on_screen(cx, &view, there + DVec2::X * nominal).distance(on_screen(cx, &view, there));
+        let (end, at, corner, beside) = cx.update(|cx| view.update(cx, |v, cx| {
+            v.with_sketch(cx, |_, d| {
+                let r = there.x;
+                let arc = d.sketch.add_arc(DVec2::ZERO, DVec2::new(r, 0.0), DVec2::new(0.0, r));
+                d.sketch.slot_chains(&[arc], 2.0 * half * wpp).unwrap();
+                let end = d.sketch.endpoints(arc).unwrap().0;
+                let at = d.sketch.point(end).unwrap();
+                let beside: Vec<_> = d.sketch.entities().map(|e| e.id).filter(|q| d.sketch.point(*q).is_some_and(|q| q.distance(at) < (half + 0.1) * wpp)).collect();
+                (end, at, at + DVec2::X * half * wpp, beside)
+            }).unwrap()
+        }));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+        draw(cx, window);
+        for (px, to_end) in on_end.iter().map(|px| (*px, true)).chain(on_corner.iter().map(|px| (*px, false))) {
+            let scale = on_screen(cx, &view, at + DVec2::X * wpp).distance(on_screen(cx, &view, at));
+            assert!((scale - 1.0).abs() < 0.01, "the view's scale stays: {scale}");
+            let p = on_screen(cx, &view, at + DVec2::X * px * wpp);
+            cx.update(|cx| view.update(cx, |v, cx| {
+                v.viewport.update(cx, |vp, _| vp.place_pointer(p));
+                let feature = v.sketch.as_ref().unwrap().feature;
+                let gpu: Vec<u32> = beside.iter().filter_map(|e| v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: feature, entity: e.0 }).first().copied()).collect();
+                assert!(gpu.len() >= 3, "the arc's end and its corners can be picked: {gpu:?}");
+                for id in gpu {
+                    let got = v.sketch_hover_pick(Some(id), cx).and_then(|i| match v.built.as_ref().unwrap().picks.get(i).map(|t| &t.reference) {
+                        Some(Reference::SketchEntity { entity, .. }) => Some(noshape_sketch::EntityId(*entity)),
+                        _ => None,
+                    });
+                    let place = got.and_then(|e| v.sketch_data(cx)?.sketch.point(e));
+                    if if to_end { got != Some(end) } else { place.is_none_or(|q| q.distance(corner) > wpp * 1e-3) } {
+                        wrong.push(format!("corner {half} px off, pointer {px} px: {got:?} at {place:?}, the GPU's {id}, {:.3} px a px", nominal / wpp));
+                    }
+                }
+            }));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live2 hm1223-splend, hm1223-fixpick (sketch-hover-over-d s73): a spline's end Fixed gives way to its free handle tip in
 /// reach, for a Dimension click and in Select; free, the nearer of the two.
 #[gpui::test]
