@@ -319,6 +319,35 @@ impl Sketch {
         true
     }
 
+    /// The slot round one line that has the cap `cap`, and that line.
+    fn one_line_slot(&self, cap: EntityId) -> Option<(ArcSlot, EntityId)> {
+        let slot = self.line_and_arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
+        let line = slot.sides[0].1;
+        (self.kind(line) == Some(EntityKind::Line) && slot.sides.iter().all(|s| s.1 == line)).then_some((slot, line))
+    }
+
+    /// Whether a Fix, or a constraint with something that isn't `own`, says where any of `these` is.
+    fn is_held_by_others(&self, these: &HashSet<EntityId>, own: &HashSet<EntityId>) -> bool {
+        self.constraints().filter(|c| c.driving).any(|c| {
+            let es = c.kind.entities();
+            es.iter().any(|e| these.contains(e))
+                && match c.kind {
+                    ConstraintKind::Fix { .. } => true,
+                    ConstraintKind::Parallel { .. } | ConstraintKind::Perpendicular { .. } | ConstraintKind::Equal { .. } | ConstraintKind::Angle { .. } => false,
+                    _ => !es.iter().all(|e| own.contains(e)),
+                }
+        })
+    }
+
+    /// How a slot round one line that something else holds takes a new width: the line stays, both sides move (live2
+    /// hm1228-sk-slotpick: an end above the Origin, 20 to 1.2 to 4 mm; -slotside's third line).
+    pub(crate) fn held_line_slot_options(&self, cap: EntityId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
+        let (slot, line) = self.one_line_slot(cap)?;
+        let own: HashSet<EntityId> = slot.curves().chain([line]).flat_map(|c| self.with_points(c)).collect();
+        let still = self.with_points(line);
+        self.is_held_by_others(&still.iter().copied().collect(), &own).then(|| (slot.curves().collect(), still))
+    }
+
     /// A new width of a slot round one line that nothing holds in place: the side further left stays (of a level line the
     /// lower one), the line goes half the change and the other side all of it, whichever way it was drawn (live2
     /// hm1228-sk-slotside, -slotside2, -slotside3: eleven lines on eight slopes).
@@ -328,20 +357,11 @@ impl Sketch {
             Some(ConstraintKind::Diameter { curve, value }) => (curve, value / 2.0),
             _ => return false,
         };
-        let Some(slot) = self.line_and_arc_slots().into_iter().find(|s| s.round.contains(&cap)) else { return false };
-        let line = slot.sides[0].1;
-        let Some(Curve2::Line { a, b }) = self.curve(line).filter(|_| slot.sides.iter().all(|s| s.1 == line)) else { return false };
+        let Some((slot, line)) = self.one_line_slot(cap) else { return false };
+        let Some(Curve2::Line { a, b }) = self.curve(line) else { return false };
         let (Some(Curve2::Arc { radius, .. }), Some(run)) = (self.curve(cap), (b - a).try_normalize()) else { return false };
-        let own: HashSet<EntityId> = slot.curves().chain([line]).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
-        let held = self.constraints().filter(|c| c.driving).any(|c| {
-            let es = c.kind.entities();
-            es.iter().any(|e| own.contains(e))
-                && match c.kind {
-                    ConstraintKind::Fix { .. } => true,
-                    ConstraintKind::Parallel { .. } | ConstraintKind::Perpendicular { .. } | ConstraintKind::Equal { .. } | ConstraintKind::Angle { .. } => false,
-                    _ => !es.iter().all(|e| own.contains(e)),
-                }
-        });
+        let own: HashSet<EntityId> = slot.curves().chain([line]).flat_map(|c| self.with_points(c)).collect();
+        let held = self.is_held_by_others(&own, &own);
         if held || radius < 1e-12 || half < 1e-12 {
             return false;
         }
