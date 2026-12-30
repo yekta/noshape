@@ -8715,6 +8715,21 @@ impl SketchEditor {
         })
     }
 
+    /// The curves a slot holds at a distance from `point` or from the curves it ends (`users`): it never comes onto them.
+    fn held_beside(sk: &Sketch, point: EntityId, users: &[EntityId]) -> Vec<EntityId> {
+        let own = |e: EntityId| e == point || users.contains(&e);
+        let slots: Vec<[EntityId; 4]> = sk.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Offset { reference, curve, master_ref, master, .. } => Some([reference, curve, master_ref, master]),
+            _ => None,
+        }).collect();
+        let mut on: Vec<EntityId> = slots.iter().filter(|[_, curve, _, _]| own(*curve)).map(|s| s[3]).collect();
+        let beside = slots.iter().flat_map(|[reference, curve, master_ref, master]| {
+            [(own(*master) || on.contains(master)).then_some(*curve), own(*master_ref).then_some(*reference)]
+        }).flatten().collect::<Vec<_>>();
+        on.extend(beside);
+        on
+    }
+
     /// Point or curve under a dragged point (coincident on release).
     fn point_drop_target(&self, sk: &Sketch, id: EntityId) -> Option<(EntityId, DVec2, Drop)> {
         let pos = sk.point(id)?;
@@ -8769,7 +8784,9 @@ impl SketchEditor {
         // (Nor a handle arm of a spline the point is on.)
         // (Nor a curve through a point plumb or level with it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end, dropped
         // 4 px above that line's end, takes no COINCIDENT on the line.)
-        let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
+        // (Nor its own slot's sides and cap, however narrow the slot: live2 hm1230-sk-slotgrabdrag, six of six.)
+        let beside = Self::held_beside(sk, id, &users);
+        let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !beside.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
         // Live (audit 1969): by a line's midpoint the drop takes it (MIDPOINT); an arc's too (live2 hms1215-none-g-point
         // s65: dropped 0.2 mm from it, MIDPOINT, not COINCIDENT on the arc).
         let middle = |c: &Curve2| match *c {
@@ -8821,7 +8838,7 @@ impl SketchEditor {
             .or_else(|| {
                 // An arc's end level or plumb with its other end, within a line's reach (live2 sketch-drags b1x); a
                 // point the drag snapped onto earlier (woken) too, never the dragged line's own ends (live feel retaken
-                // 11-18).
+                // 11-18). Not a slotted arc's or its side's (live2 hm1230-sk-slotgrabdrag, six of six).
                 let arc_end = sk.entities().find_map(|e| match e.geometry {
                     noshape_sketch::Geometry::Arc { start, end, .. } if start == id => Some(end),
                     noshape_sketch::Geometry::Arc { start, end, .. } if end == id => Some(start),
@@ -8842,6 +8859,7 @@ impl SketchEditor {
                 let lone = sk.users_of_point(id).is_empty() && sk.constraints_on(id).is_empty();
                 arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
+                    .filter(|_| beside.is_empty())
                     .into_iter()
                     .chain(woken)
                     .chain(origin)
@@ -25562,6 +25580,44 @@ mod tests {
         let (qa, qb) = (d.sketch.point(a).unwrap() * 1e3, d.sketch.point(b).unwrap() * 1e3);
         assert_eq!(d.sketch.constraints().count(), before, "no COINCIDENT: {qa} {qb}");
         assert!(qa.distance(v(31.291, 50.4305)) < 0.01 && qb.distance(v(32.0553, 51.466)) < 0.1, "live 31.291, 50.4305 and 32.0553, 51.466: {qa} {qb}");
+    }
+
+    /// Live2 hm1230-sk-slotgrabdrag: a lone quarter arc with a 0.8 mm slot, its end, then its outer side's end, dragged a
+    /// quarter turn on along its circle, where the slot's sides are a few pixels off: no tie to them.
+    #[test]
+    fn a_slotted_arcs_end_dropped_on_along_its_circle_isnt_tied_to_the_slot() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (wpp, corner, live_end, live_corner) in [
+            (0.2753e-3, false, mm(5.2319, -26.8481), mm(5.2462, -27.2478)),
+            (0.1377e-3, false, mm(5.2319, -26.8481), mm(5.2462, -27.2478)),
+            (0.0688e-3, false, mm(5.2319, -26.8481), mm(5.2462, -27.2478)),
+            (0.0688e-3, true, mm(5.1841, -26.451), mm(5.2319, -26.8481)),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let arc = d.sketch.add_arc(mm(5.2319, 3.1667), mm(35.2845, 3.1667), mm(5.2319, 33.2193));
+            let (_, caps) = d.sketch.slot_chains(&[arc], 0.8e-3).unwrap();
+            d.sketch.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 0.8e-3 }).unwrap();
+            assert!(d.sketch.solve().is_solved());
+            let before = d.sketch.constraints().count();
+            let end = d.sketch.endpoints(arc).unwrap().0;
+            let place = mm(35.6845, 3.1667);
+            let side = d.sketch.entities().filter(|e| e.kind() == EntityKind::Arc).filter_map(|e| Some((e.endpoints()?.0, d.sketch.curve(e.id)?)));
+            let side = side.filter(|(p, c)| d.sketch.point(*p).unwrap().distance(place) < 1e-7 && matches!(c, Curve2::Arc { radius, .. } if *radius > 0.03)).map(|x| x.0).next().unwrap();
+            let pulled = if corner { side } else { end };
+            let (from, to) = (d.sketch.point(pulled).unwrap(), mm(5.2319, -26.8481));
+            ed.pointer_move(&mut d, from, false, false);
+            ed.hover = Some(pulled);
+            ed.tool_down(&mut d, from, Some(pulled), false, false);
+            for k in 1..=30 {
+                ed.tool_drag(&mut d, from.lerp(to, k as f64 / 30.0));
+            }
+            ed.tool_up(&mut d, to);
+            assert_eq!(d.sketch.constraints().count(), before, "{wpp} {corner}: nothing tied to its own slot: {:?}", d.sketch.constraints().last().map(|c| &c.kind));
+            let (a, b) = (d.sketch.point(end).unwrap(), d.sketch.point(side).unwrap());
+            assert!(a.distance(live_end) < 2e-5 && b.distance(live_corner) < 2e-5, "{wpp} {corner}: live {live_end} and {live_corner}, ours {a} and {b}");
+        }
     }
 
     /// Live2 hm1223-feel-zoom s133-s137: a half round's free end dropped plumb with the Origin: the arc grows to it, the
