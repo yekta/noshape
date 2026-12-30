@@ -2058,7 +2058,7 @@ impl Render for HistoryPanel {
                     .h(noshape_ui::lg(37.))
                     .flex_none()
                     .pl(noshape_ui::panel_side(5.))
-                    .pr(noshape_ui::room(6.))
+                    .pr(noshape_ui::panel_side(6.))
                     // As high as the other panels' beside the rail.
                     .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().form.header.height)))
                     .joined().gap(noshape_ui::room(4.))
@@ -2097,7 +2097,7 @@ impl Render for HistoryPanel {
                             crate::repair_mode::toggle_picking(&doc, cx)
                         }))
                     })
-                    .child(crate::ui::icon_button("hist-close", "close", 30., false, cx).tooltip("Close").map(|d| crate::ui_script::mark(d, || "button:Close".into())).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleVersionGraph), cx))),
+                    .child(crate::ui::icon_button("hist-close", "close", 30., false, cx).debug_selector(|| "hist-close".into()).tooltip("Close").map(|d| crate::ui_script::mark(d, || "button:Close".into())).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleVersionGraph), cx))),
             ))
             // Live cmp2-901: "Select two history entries to compare."
             .when(crate::compare_mode::picking(&self.doc, cx), |d| {

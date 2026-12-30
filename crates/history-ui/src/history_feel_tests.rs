@@ -698,3 +698,14 @@ fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
     }
     ruler.assert_on_scale();
 }
+
+/// The header's Close stands over the arrow at the end of the search field.
+#[gpui::test]
+fn in_the_new_look_close_stands_over_the_search_fields_arrow(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_close_stands_over_the_search_fields_arrow", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _view, _doc) = panel(cx, "close-over-arrow");
+    let (close, arrow) = (bounds(cx, window, "hist-close"), bounds(cx, window, "hist-filter-caret"));
+    assert_eq!(close.center().x, arrow.center().x, "Close {close:?}, the arrow {arrow:?}");
+}
