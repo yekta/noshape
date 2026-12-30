@@ -584,6 +584,8 @@ pub struct Viewport {
     last_submitted_view: Option<(Camera, u32, u32, Margin)>,
     /// How far the picture goes on past the view, behind the cards round it ([`Self::draw_on_at`]).
     room: Edges<Pixels>,
+    /// How far the ground and the planes' fills alone go on under that ([`crate::picture_area::picture_foot`]).
+    foot: Pixels,
     /// What of the picture lies under cards.
     hidden: noshape_render::Hidden,
     /// The sides it may do so at.
@@ -602,8 +604,6 @@ pub struct Viewport {
     camera_changed_at: Option<Instant>,
     /// Viewport bounds in window coordinates (logical pixels).
     bounds: Bounds<Pixels>,
-    /// How large the view's element is ([`Self::page_size`]).
-    page: gpui_kit::Size<Pixels>,
     scale: f32,
     seq: u64,
     frames_requested: u64,
@@ -1032,6 +1032,7 @@ impl Viewport {
             retry_scheduled: false,
             last_submitted_view: None,
             room: Edges::default(),
+            foot: px(0.),
             hidden: Default::default(),
             open_sides: Edges::default(),
             hitbox: None,
@@ -1041,7 +1042,6 @@ impl Viewport {
             hover_refresh_pending: false,
             camera_changed_at: None,
             bounds: Bounds::default(),
-            page: Default::default(),
             scale: 1.0,
             seq: 0,
             frames_requested: 0,
@@ -1233,14 +1233,14 @@ impl Viewport {
     /// The picture's margin round the view, in device px (even, as the halves drawn for the shading are); none where the
     /// picture would be larger than a texture can be.
     fn margin(&self) -> Margin {
-        crate::picture_area::picture_margin(self.room, self.scale, self.frame_size())
+        crate::picture_area::picture_margin(self.room, self.foot, self.scale, self.frame_size())
     }
 
     /// Where the picture lies in the window, to the device pixel, and what of it may show.
-    fn picture_place(&self, window: &Window) -> (Bounds<Pixels>, Bounds<Pixels>) {
+    pub fn picture_place(&self, window: &Window) -> (Bounds<Pixels>, Bounds<Pixels>) {
         let (margin, view) = (self.margin(), window.pixel_snap_bounds(self.bounds));
         let px = |v: u32| px(v as f32 / self.scale);
-        (view.extend(Edges { top: px(margin.top), right: px(margin.right), bottom: px(margin.bottom), left: px(margin.left) }), self.picture_area())
+        (view.extend(Edges { top: px(margin.top), right: px(margin.right), bottom: px(margin.bottom), left: px(margin.left) }), self.picture_area().extend(Edges { bottom: self.foot, ..Edges::default() }))
     }
 
     /// The view's place in the window.
@@ -1265,9 +1265,9 @@ impl Viewport {
         self.bounds.contains(&at) || self.hitbox.is_some_and(|h| window.hitbox_at(h, at))
     }
 
-    fn set_room(&mut self, room: Edges<Pixels>, cx: &mut Context<Self>) {
-        if self.room != room {
-            self.room = room;
+    fn set_room(&mut self, room: Edges<Pixels>, foot: Pixels, cx: &mut Context<Self>) {
+        if (self.room, self.foot) != (room, foot) {
+            (self.room, self.foot) = (room, foot);
             self.pick_dirty = true;
             self.request_frame(cx);
         }
@@ -1303,9 +1303,9 @@ impl Viewport {
         DVec2::new(f64::from(f32::from(self.bounds.size.width)), f64::from(f32::from(self.bounds.size.height)))
     }
 
-    /// The part of the view what stands over it keeps to: in the new look the window's margin less than the view.
+    /// The part of the view what stands over it keeps to.
     pub fn page_size(&self) -> DVec2 {
-        DVec2::new(f64::from(f32::from(self.page.width)), f64::from(f32::from(self.page.height)))
+        self.size()
     }
 
     /// The camera as ui-parity's `camera` (live's recorder: where it looks from, zoom and the graphics area in mm).
@@ -4346,14 +4346,12 @@ impl Render for Viewport {
                                 noshape_render::perf::record("v.present_to_paint", t.elapsed());
                             }
                             let room = crate::picture_area::picture_room(window, bounds, this.open_sides, cx);
-                            let (view, past) = crate::picture_area::view_in(bounds, room);
-                            this.page = bounds.size;
-                            if this.bounds != view {
-                                this.set_bounds(view, cx);
+                            if this.bounds != bounds {
+                                this.set_bounds(bounds, cx);
                                 // The view cube is placed from the bounds.
                                 this.sync_overlay(cx);
                             }
-                            this.set_room(past, cx);
+                            this.set_room(room, crate::picture_area::picture_foot(window, this.open_sides, cx), cx);
                             this.set_hidden(window, cx);
                             // Hitboxes can only be inserted during prepaint.
                             let hitbox = window.insert_hitbox(bounds, HitboxBehavior::Normal);

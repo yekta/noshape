@@ -77,13 +77,13 @@ pub fn side_keys<E: Styled>(footer: E) -> E {
     footer.border_t(px(0.)).h(px(step.height) + room + px(t.space.sm)).pt(px(t.space.sm)).pb(room).px(room)
 }
 
-/// What a studio draws over its view, placed as in the view: cut off where the cards round the view begin and at the tabs, as
-/// its picture shows up to there.
+/// What a studio draws over its view, placed as in the view: cut off at the toolbar's card, up to where its
+/// picture shows, and where the panels end.
 pub fn view_marks(marks: impl IntoElement) -> Div {
     let t = t();
-    let (top, left, under) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap), px(above_tabs())) } else { (px(0.), px(0.), px(0.)) };
-    let view = div().absolute().top(top).left(left).right_0().bottom(under).child(marks);
-    div().absolute().top(-top).left(-left).right_0().bottom(-under).overflow_hidden().child(view)
+    let (top, left) = if floating() { (px(t.shell.toolbar - t.size.toolbar), px(t.shell.gap)) } else { (px(0.), px(0.)) };
+    let view = div().absolute().top(top).left(left).right_0().bottom_0().child(marks);
+    div().absolute().top(-top).left(-left).right_0().bottom_0().overflow_hidden().child(view)
 }
 
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
@@ -464,7 +464,7 @@ pub fn above_tabs() -> f32 {
     if floating() { shell.gap - shell.tab.top } else { 0. }
 }
 
-/// The document's tabs under the 3D view: on the window's ground, which the view's picture ends at.
+/// The document's tabs under the 3D view: on the view's ground, which goes on under them.
 pub fn tab_bar() -> Div {
     let t = t();
     line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(ground_fill(paint(t.shell.tabs_fill)))
