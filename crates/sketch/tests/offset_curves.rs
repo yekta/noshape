@@ -213,6 +213,22 @@ fn a_negative_distance_leaves_the_copy_on_its_side() {
     }
 }
 
+/// A closed spline with its copy outside, 12 set to -12: the one whole copy stays (live hm1228-sk-ofsccwbig2 s73).
+#[test]
+fn a_closed_curves_copy_stays_outside_at_a_negative_distance() {
+    let shape = SHAPES.iter().find(|s| s.name == "loop").unwrap();
+    let (mut sk, id, dim) = offset_of(shape, 12.0);
+    let source = sk.curve(id).unwrap();
+    for v in [-12.0, 12.0, -13.0] {
+        sk.set_dimension_value(dim, v * MM).unwrap();
+        assert!(sk.solve_with(&sk.dimension_edit_options(dim)).is_solved(), "{v}");
+        let own = copies(&sk, id);
+        assert_eq!(own.len(), 1, "{v}");
+        assert_eq!(wrong(&source, &own, v.abs() * MM, 2e-7), None, "{v}");
+        assert!(moved(&sk, id, &source) < 1e-9, "{v}");
+    }
+}
+
 /// The curve dragged, its copy goes along, cut where the curve now bends too tightly.
 #[test]
 fn a_dragged_curves_copy_stays_its_offset() {
