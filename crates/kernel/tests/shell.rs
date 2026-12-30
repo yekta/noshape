@@ -1176,6 +1176,53 @@ fn a_chamfers_wall_runs_on_to_an_opened_outer_face() {
     }
 }
 
+/// A rod of oval section (20 x 6 mm) bent 90 degrees round 30 mm, its side in two halves that run smoothly into each other,
+/// opened at one half: the walls from the smooth edges need a fit of their own, made only after the offset and the slabs (on a
+/// lofted shell the slabs build, trying it first took as long again).
+#[test]
+fn a_bent_oval_rod_opens_at_half_its_side_after_the_slabs() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/bent-oval-rod.brep")).unwrap();
+    let r = shell_solid(&part, &[part.faces()[1].clone()], 1e-3, ShellSide::Inside, ShellMethod::Auto);
+    let ways = last_shell_ways();
+    let r = r.unwrap_or_else(|e| panic!("{e} by {ways}")).shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid() && (v - 1062.55).abs() < 0.05, "{v} mm3 by {ways}");
+    assert!(ways.ends_with("slabs sheets"), "by {ways}");
+}
+
+/// A lens-shaped tube of one free-form side with a sharp corner inside the face, 30 mm across: walls of 16 mm leave
+/// nothing to hollow, and a creased face has no offset, so the refusal comes before the offset and the slabs are tried.
+#[test]
+fn a_creased_tube_too_narrow_to_hollow_is_refused_at_once() {
+    set_working_scale(1000.0).unwrap();
+    let ring = |z: f64| [(0.02, 0.0), (0.0, 0.03), (-0.02, 0.0), (0.0, -0.03), (0.02, 0.0)].map(|(x, y)| DVec3::new(x, y, z));
+    let rows = [ring(0.0), ring(0.03), ring(0.06)];
+    let surface = BSplineSurfaceData {
+        poles: (0..5).flat_map(|i| rows.map(|r| r[i])).collect(),
+        nu: 5,
+        nv: 3,
+        weights: None,
+        u_knots: vec![0.0, 0.0, 0.0, 0.5, 0.5, 1.0, 1.0, 1.0],
+        v_knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        u_degree: 2,
+        v_degree: 2,
+        u_periodic: false,
+        v_periodic: false,
+    };
+    let end = |poles: [DVec3; 5]| {
+        let edge = make_bspline(&poles, None, &[0.0, 0.5, 1.0], &[3, 2, 3], 2, false).unwrap();
+        make_face_from_wire(&make_wire(&[edge]).unwrap(), true).unwrap()
+    };
+    let part = sew(&[make_bspline_surface(&surface, &[], false).unwrap(), end(rows[0]), end(rows[2])], 1e-6, true).unwrap().shape;
+    let top = faces_where(&part, |c| c.z > 0.0599);
+    assert_eq!((part.solids().len(), part.faces().len(), top.len()), (1, 3, 1));
+    assert!((vol(&part) * 1e9 - 48000.0).abs() < 1e-3);
+    assert!(shell_solid(&part, &top, 0.016, ShellSide::Inside, ShellMethod::Auto).is_err());
+    let ways = last_shell_ways();
+    assert!(!ways.contains("offset") && !ways.contains("slabs"), "seen only after {ways}");
+}
+
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
