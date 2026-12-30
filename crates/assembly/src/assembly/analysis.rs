@@ -519,6 +519,9 @@ fn matching_end_edge(b: &crate::regen::context::Body, fi: usize, seed: &CircleOw
 /// Live's words for a Replicate without a mate to match.
 pub const MISSING_MATE: &str = "Missing mate to be matched.";
 
+/// Live's words for a Replicate with both parts of its mate in Instances (hm1229-asm-replicate-redtips).
+pub const INVALID_MATE: &str = "Invalid mate to be matched.";
+
 /// Whether both parts of `mate` are among a pattern's seeds: no part of it is left to match (live rp517-reedit-add s14:
 /// the block picked into Instances beside its pin turns "Mate to be matched" red).
 pub fn mate_within_seeds(asm: &Assembly, mate: super::MateId, seeds: &[InstanceId]) -> bool {
@@ -538,7 +541,7 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
     let seed = *pattern.seeds.first().ok_or("Select a seed instance")?;
     let mate = asm.mate(mate_id).ok_or("The seed mate no longer exists")?;
     if mate_within_seeds(asm, mate_id, &pattern.seeds) {
-        return Err(MISSING_MATE.into());
+        return Err(INVALID_MATE.into());
     }
     let target = if mate.a.instance == seed {
         &mate.b
