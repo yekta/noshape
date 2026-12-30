@@ -6,7 +6,7 @@
 
 use super::*;
 use gpui_kit::component::WindowExt as _;
-use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, point};
+use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, point};
 
 fn document() -> serde_json::Value {
     let rect = |n: u32, a: [f64; 2], b: [f64; 2]| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [a, b] }] });
@@ -1565,7 +1565,7 @@ fn the_measure_panel_never_ends_over_the_strip(cx: &mut TestAppContext) {
     draw(cx, b.window);
     assert!(crate::ui::PanelOffsets.is_placed("asm-measure"), "an assembly's opens there too, over an open panel");
     let mut cx = gpui_kit::VisualTestContext::from_window(b.window, cx);
-    let resize = |cx: &mut gpui_kit::VisualTestContext, height: gpui_kit::Pixels| {
+    let resize = |cx: &mut gpui_kit::VisualTestContext, height: Pixels| {
         cx.simulate_resize(gpui_kit::size(px(1200.), height));
         draw(cx, b.window);
         ["measure-panel", "panel-strip", "eval-tools", "measure-help"].map(|name| cx.debug_bounds(name).expect(name))
