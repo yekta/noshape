@@ -758,6 +758,10 @@ impl PartStudioView {
                 }
                 DocEvent::Reloaded => {
                     if !this.edit.as_mut().is_some_and(|e| std::mem::take(&mut e.history.reloading)) {
+                        // Closed by the document's own Undo from elsewhere, not by ✗: its Redo stays.
+                        if let Some(e) = &mut this.edit {
+                            e.history.doc_edited = false;
+                        }
                         this.cancel_edit(window, cx);
                     }
                     this.place_edit(cx);

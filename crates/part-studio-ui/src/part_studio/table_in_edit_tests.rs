@@ -574,6 +574,18 @@ fn undo_in_the_open_sketch_takes_lines_and_variables_in_the_order_made(cx: &mut 
     assert_eq!(redone, made[1..]);
 }
 
+/// The document's own Undo, from another tab, closes the open sketch; it is no ✗, so Redo brings the value back.
+#[gpui::test]
+fn an_undo_from_elsewhere_that_closes_the_sketch_can_be_redone(cx: &mut TestAppContext) {
+    let (window, view) = two_rows_with_open(cx, "vte-undo-elsewhere", "Sketch 1");
+    let gap_2 = |cx: &mut TestAppContext| cx.update(|cx| value(view.read(cx), "gap_2"));
+    doc_undo(cx, window, &view, false);
+    assert!(cx.update(|cx| view.read(cx).edit.is_none()), "the sketch is closed");
+    assert_eq!(gap_2(cx), Some(0.), "undone");
+    doc_undo(cx, window, &view, true);
+    assert_eq!(gap_2(cx), Some(8.), "redone");
+}
+
 /// Live hm1229-var-undocancel: ✗ after a partial Undo in an open sketch keeps the variable that wasn't undone, with its
 /// value; what was undone and the sketch's lines are gone, and nothing can be redone. The next Undo takes the value back.
 #[gpui::test]
