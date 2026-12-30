@@ -221,9 +221,7 @@ impl DrawingEditor {
         }
         let key = SourceKey { config: self.insert.config.clone(), ..SourceKey::studio(*source) };
         let Some(e) = views::front_extent(&self.sources, &key, part.as_ref()) else { return };
-        // (A picked part by its width, live 2133; a Part Studio's fitting the frame, live 1812.)
-        let scale = if part.is_some() { noshape_model::drawing::create::first_part_view_scale } else { noshape_model::drawing::create::first_view_scale };
-        self.insert.scale = Some(scale(sheet.size, e));
+        self.insert.scale = Some(noshape_model::drawing::create::first_view_scale(sheet.size, e));
         self.insert_auto_scale = false;
         self.insert_scale_was_auto = true;
         self.update_preview(cx);
