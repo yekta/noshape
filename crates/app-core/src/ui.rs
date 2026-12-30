@@ -69,6 +69,8 @@ thread_local! {
             .map(|m| m.into_iter().filter_map(|(k, w)| Some((k.parse().ok()?, w))).filter(|(_, w): &(u64, f32)| w.is_finite()).collect())
             .unwrap_or_default(),
     );
+    /// What an open right panel and the graphics, both at their narrowest, leave of a tab's row for its list.
+    static LEFT_ROOM: std::cell::RefCell<std::collections::HashMap<u64, f32>> = std::cell::RefCell::default();
     /// The width a tab not resized has: the default, or the one a replayed take's lane had (`set_default_left_panel_w`).
     static DEFAULT_LEFT_W: std::cell::Cell<f32> = std::cell::Cell::new(left_panel_min_w());
 }
@@ -80,7 +82,8 @@ fn left_widths_path() -> std::path::PathBuf {
 /// Tab `tab`'s Features / instance list width. Onshape's splitter between it and the graphics (`div.os-splitter`, live
 /// dom/cursor-rows.json) widens it from the default; it never gets narrower, and each tab keeps its own.
 pub fn left_panel_w(tab: noshape_model::document::TabId) -> f32 {
-    LEFT_W.with(|m| m.borrow().get(&tab.0).copied()).unwrap_or_else(|| DEFAULT_LEFT_W.with(|w| w.get())).max(left_panel_min_w())
+    let own = LEFT_W.with(|m| m.borrow().get(&tab.0).copied()).unwrap_or_else(|| DEFAULT_LEFT_W.with(|w| w.get()));
+    LEFT_ROOM.with(|m| m.borrow().get(&tab.0).copied()).map_or(own, |room| own.min(room)).max(left_panel_min_w())
 }
 
 /// Every tab not resized is `w` px wide (a UI-script replay of a take recorded with a wider list: its graphics area as
@@ -122,22 +125,32 @@ pub fn left_splitter() -> Stateful<Div> {
 
 /// Follows a splitter drag over `e.bounds` (the panel and the graphics,
 /// starting at the panel's left edge) for tab `tab`: at least the default width, at most
-/// all but 160 px of the graphics (live max x 1760 of 1920). True when the
-/// width changed.
-pub fn drag_left_panel(e: &DragMoveEvent<LeftSplitDrag>, tab: noshape_model::document::TabId) -> bool {
-    let max = (f32::from(e.bounds.size.width) - 160.).max(left_panel_min_w());
+/// all but 160 px of the graphics (live max x 1760 of 1920). An open right panel (`beside`) is pushed narrower by a
+/// list that leaves the graphics no more than that, and keeps the width. True when a width changed.
+pub fn drag_left_panel(e: &DragMoveEvent<LeftSplitDrag>, tab: noshape_model::document::TabId, beside: bool) -> bool {
+    let room = f32::from(e.bounds.size.width) - GRAPHICS_KEEP;
+    let right = |w: f32| if beside { w + RIGHT_GUTTER + noshape_ui::pane_margin() } else { 0. };
+    let max = (room - right(RIGHT_PANEL_MIN)).max(left_panel_min_w());
     let w = f32::from(e.event.position.x - e.bounds.left()).round().clamp(left_panel_min_w(), max);
     if w == left_panel_w(tab) {
         return false;
     }
     remember_left_panel_w(tab, w);
+    save_left_widths();
+    let over = w + right(right_panel_w()) - room;
+    if beside && over > 0. {
+        RightPane::Model.drag_to((right_panel_w() - over).max(RIGHT_PANEL_MIN));
+    }
+    true
+}
+
+fn save_left_widths() {
     let all: std::collections::HashMap<String, f32> = LEFT_W.with(|m| m.borrow().iter().map(|(k, w)| (k.to_string(), *w)).collect());
     let p = left_widths_path();
     if let Some(dir) = p.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
     let _ = std::fs::write(p, serde_json::to_string(&all).unwrap_or_default());
-    true
 }
 
 /// A variable table's columns (Name, Variable type, Value, Description): 140 px each by default; dragging a
@@ -1899,24 +1912,164 @@ pub fn nudged_panel(panel: impl IntoElement, offset: Point<Pixels>) -> AnyElemen
 /// The right panels' width (Configurations, BOM, Variables, ...: live 712 px).
 /// The splitter at their left edge (`div.os-splitter`, `col-resize`, a 4 px
 /// hit zone) narrows them to 235 px or widens them; the width persists.
-pub const RIGHT_PANEL_W: f32 = 712.;
-pub const RIGHT_PANEL_MIN: f32 = 235.;
+/// (With its [`RIGHT_GUTTER`] live's narrowest is 235 px, and one never dragged opens with 0.382 of the studio's width:
+/// 718 px in a window of 1920, 443 in one of 1200.)
+pub const RIGHT_PANEL_MIN: f32 = 229.;
+const OPENING_SHARE: f32 = 0.382;
+/// The part of a panel, gutter included, that a narrower window takes only once the graphics are at their narrowest.
+const PANEL_KEEP: f32 = 400.;
 /// What the graphics area keeps beside a panel (live: the list's splitter stops there too).
 const GRAPHICS_KEEP: f32 = 160.;
 
+/// The right panels that share one dragged width.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum RightPane {
+    /// Those of a Part Studio, an assembly and a Variable Studio.
+    Model,
+    Drawing,
+}
+
 thread_local! {
-    static RIGHT_W: std::cell::Cell<f32> = std::cell::Cell::new(
-        std::fs::read_to_string(crate::paths::config_dir().join("right_panel_width.txt")).ok().and_then(|t| t.trim().parse::<f32>().ok()).filter(|w| w.is_finite()).unwrap_or(RIGHT_PANEL_W).max(RIGHT_PANEL_MIN),
-    );
+    static MODEL_W: std::cell::Cell<Option<f32>> = std::cell::Cell::new(RightPane::Model.saved_width());
+    static DRAWING_W: std::cell::Cell<Option<f32>> = std::cell::Cell::new(RightPane::Drawing.saved_width());
+    /// The widths of the panels open in the studio and the drawing drawn last ([`fit_right_panel`], [`fit_drawing_panel`]).
+    static FITTED_W: std::cell::Cell<f32> = const { std::cell::Cell::new(0.) };
+    static FITTED_DRAWING_W: std::cell::Cell<f32> = const { std::cell::Cell::new(0.) };
+    /// Counts the widths set by hand, each of which holds for every open panel.
+    static WIDTHS_SET: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+impl RightPane {
+    fn width_path(self) -> std::path::PathBuf {
+        crate::paths::config_dir().join(match self {
+            RightPane::Model => "right_panel_width.txt",
+            RightPane::Drawing => "drawing_panel_width.txt",
+        })
+    }
+
+    fn saved_width(self) -> Option<f32> {
+        std::fs::read_to_string(self.width_path()).ok()?.trim().parse::<f32>().ok().filter(|w| w.is_finite())
+    }
+
+    /// Its narrowest: a drawing's opens with it (live 370 px; the new look's 32 px buttons need a little more).
+    fn min_width(self) -> f32 {
+        match self {
+            RightPane::Model => RIGHT_PANEL_MIN,
+            RightPane::Drawing if noshape_ui::floating() => 384.,
+            RightPane::Drawing => 370.,
+        }
+    }
+
+    /// What its widest leaves of the row beside it (live's drawing: 1471 of 1879 px).
+    fn row_keep(self) -> f32 {
+        match self {
+            RightPane::Model => GRAPHICS_KEEP,
+            RightPane::Drawing => 408.,
+        }
+    }
+
+    /// The width it was dragged to.
+    fn dragged_width(self) -> Option<f32> {
+        match self {
+            RightPane::Model => MODEL_W.get(),
+            RightPane::Drawing => DRAWING_W.get(),
+        }
+    }
+
+    /// Its width as it is shown.
+    pub fn width(self) -> f32 {
+        match self {
+            RightPane::Model => FITTED_W.get(),
+            RightPane::Drawing => FITTED_DRAWING_W.get(),
+        }
+        .max(self.min_width())
+    }
+
+    /// Its width for this run (the splitter also saves it).
+    pub fn set_width(self, w: f32) {
+        match self {
+            RightPane::Model => MODEL_W.set(Some(w)),
+            RightPane::Drawing => DRAWING_W.set(Some(w)),
+        }
+        WIDTHS_SET.set(WIDTHS_SET.get().wrapping_add(1));
+    }
+
+    /// Its splitter is dragged to `w`, which stays.
+    fn drag_to(self, w: f32) {
+        self.set_width(w);
+        let p = self.width_path();
+        if let Some(dir) = p.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(p, w.to_string());
+    }
 }
 
 pub fn right_panel_w() -> f32 {
-    RIGHT_W.with(|w| w.get())
+    RightPane::Model.width()
 }
 
 /// The right panels' width for this run (the splitter also saves it).
 pub fn set_right_panel_w(w: f32) {
-    RIGHT_W.with(|c| c.set(w.max(RIGHT_PANEL_MIN)));
+    RightPane::Model.set_width(w.max(RIGHT_PANEL_MIN));
+}
+
+/// A studio's open right panel: its width with its gutter, in a row that wide.
+#[derive(Default)]
+pub struct RightFit(Option<Fitted>);
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Fitted {
+    row: f32,
+    width: f32,
+    set: u32,
+}
+
+impl Fitted {
+    /// The panel in a row `row` px wide with `beside` px next to it and the graphics: of what a narrower row loses, it
+    /// gives up its width over 400 px to the graphics' whole, and the rest once they are down to 160 px. A wider row
+    /// goes to the graphics (live hm1230-panelw-win, 15 widths).
+    fn in_row(self, row: f32, beside: f32) -> Self {
+        let over = (self.width - PANEL_KEEP).max(0.);
+        let graphics = (self.row - beside - self.width).max(0.);
+        let lost = (self.row - row).max(0.);
+        let shared = if over > 0. { self.width - lost * over / (over + graphics) } else { self.width };
+        Fitted { row, width: shared.min(row - beside - GRAPHICS_KEEP).max(RIGHT_PANEL_MIN + RIGHT_GUTTER), ..self }
+    }
+}
+
+/// Sets the width of the right panel of a studio in `window` before it is drawn. `list` is the tab whose list stands in
+/// the row, `margin` what else does.
+pub fn fit_right_panel(fit: &mut RightFit, open: bool, list: Option<noshape_model::document::TabId>, margin: f32, window: &Window) {
+    if let Some(tab) = list {
+        LEFT_ROOM.with(|m| m.borrow_mut().remove(&tab.0));
+    }
+    if !open {
+        fit.0 = None;
+        return;
+    }
+    let row = noshape_ui::studio_room(f32::from(window.viewport_size().width));
+    if row <= 0. {
+        return; // minimised
+    }
+    let set = WIDTHS_SET.get();
+    let opened = || {
+        let width = RightPane::Model.dragged_width().map_or(row * OPENING_SHARE, |w| w + RIGHT_GUTTER);
+        Fitted { row, width, set }
+    };
+    let beside = margin + list.map_or(0., left_panel_w);
+    let fitted = fit.0.filter(|f| f.set == set).unwrap_or_else(opened).in_row(row, beside);
+    fit.0 = Some(fitted);
+    FITTED_W.set((fitted.width - RIGHT_GUTTER).round());
+    if let Some(tab) = list {
+        LEFT_ROOM.with(|m| m.borrow_mut().insert(tab.0, row - margin - GRAPHICS_KEEP - fitted.width));
+    }
+}
+
+/// Sets the width of a drawing's right panel in `window` before it is drawn: a narrower window takes from the sheet.
+pub fn fit_drawing_panel(window: &Window) {
+    let room = noshape_ui::studio_room(f32::from(window.viewport_size().width)) - noshape_ui::pane_margin() - GRAPHICS_KEEP;
+    FITTED_DRAWING_W.set(RightPane::Drawing.dragged_width().unwrap_or(0.).min(room));
 }
 
 /// The graphics area in its row: what the panels leave, narrower than [`GRAPHICS_KEEP`] only beside a right panel that
@@ -1946,9 +2099,11 @@ pub fn beside_right_panel(open: bool, graphics: Option<AnyElement>, panel: Optio
         .when(open, |d| d.child(right_share(div(), RIGHT_GUTTER + noshape_ui::pane_margin()).relative().h_full().children(panel)))
 }
 
-/// Dragging a right panel's splitter.
+/// Dragging a right panel's splitter, which stands `inset` px left of the panel's content.
 #[derive(Clone)]
-pub struct RightSplitDrag;
+pub struct RightSplitDrag {
+    inset: f32,
+}
 
 impl Render for RightSplitDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -1958,35 +2113,50 @@ impl Render for RightSplitDrag {
 
 /// `panel` with its splitter: a 4 px hit zone at its left edge (`panel`
 /// must be positioned). `inset` is what the panel draws left of its content
-/// width (a gutter, a border).
+/// width (a gutter, a border). The row it stands in follows the drag ([`drag_right_panel`]).
 pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32) -> E {
-    noshape_ui::pane_round(panel)
-        .child(
-            div()
-                .id("right-splitter")
-                .absolute()
-                .top_0()
-                .bottom_0()
-                .left_0()
-                .w(RIGHT_GRIP)
-                .occlude()
-                .cursor(CursorStyle::ResizeColumn)
-                .on_drag(RightSplitDrag, |_, _, _, cx| cx.new(|_| RightSplitDrag)),
-        )
-        .on_drag_move(move |e: &DragMoveEvent<RightSplitDrag>, window, _| {
-            // The panel keeps its right edge; its left edge follows the pointer.
-            let max = (f32::from(window.viewport_size().width) - 400.).max(RIGHT_PANEL_MIN);
-            let w = (f32::from(e.bounds.right() - e.event.position.x) - inset).round().clamp(RIGHT_PANEL_MIN, max);
-            if w != right_panel_w() {
-                set_right_panel_w(w);
-                let p = crate::paths::config_dir().join("right_panel_width.txt");
-                if let Some(dir) = p.parent() {
-                    let _ = std::fs::create_dir_all(dir);
-                }
-                let _ = std::fs::write(p, w.to_string());
-                window.refresh();
-            }
-        })
+    right_grip(panel, inset, 0.)
+}
+
+/// A drawing's right panel with its splitter, which can be grabbed 3 px left of the panel too (live hm1230-panelw-drw).
+pub fn right_drawing_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E) -> E {
+    right_grip(panel, 0., 3.)
+}
+
+fn right_grip<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32, outside: f32) -> E {
+    noshape_ui::pane_round(panel).child(
+        div()
+            .id("right-splitter")
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .left(px(-outside))
+            .w(RIGHT_GRIP + px(outside))
+            .occlude()
+            .cursor(CursorStyle::ResizeColumn)
+            .on_drag(RightSplitDrag { inset }, |d, _, _, cx| cx.new(|_| d.clone())),
+    )
+}
+
+/// Follows a right panel's splitter over `e.bounds`, the row the panel ends `margin` px before its right end: the panel
+/// keeps its right edge, its left edge is under the pointer. Once the graphics are at their narrowest, the list of tab
+/// `list` gets narrower and keeps that width.
+pub fn drag_right_panel(e: &DragMoveEvent<RightSplitDrag>, pane: RightPane, margin: f32, list: Option<noshape_model::document::TabId>, window: &mut Window, cx: &App) {
+    let beside = e.drag(cx).inset + margin;
+    let room = f32::from(e.bounds.size.width) - pane.row_keep() - beside;
+    let max = (room - if list.is_some() { left_panel_min_w() } else { 0. }).max(pane.min_width());
+    let w = (f32::from(e.bounds.right() - e.event.position.x) - beside).round().clamp(pane.min_width(), max);
+    if pane.width() == w {
+        return;
+    }
+    pane.drag_to(w);
+    window.refresh();
+    if let Some(tab) = list
+        && left_panel_w(tab) > room - w
+    {
+        remember_left_panel_w(tab, (room - w).max(left_panel_min_w()));
+        save_left_widths();
+    }
 }
 
 thread_local! {
@@ -2364,4 +2534,47 @@ impl Render for VarTableDrag {
 /// Make `el` (an inserted table's header, its empty part) the drag handle for reordering the tables.
 pub fn var_table_drag_source<E: StatefulInteractiveElement>(el: E, studio: noshape_model::document::TabId, name: SharedString) -> E {
     el.on_drag(VarTableDrag { studio, name, offset: Point::default() }, |d, offset, _, cx| cx.new(|_| VarTableDrag { offset, ..d.clone() }))
+}
+
+#[cfg(test)]
+mod right_panel_tests {
+    use super::*;
+
+    const LIST: f32 = 205.;
+
+    fn row(window: f32) -> f32 {
+        window - 40.
+    }
+
+    fn near(a: f32, b: f32) -> bool {
+        (a - b).abs() <= 3.5
+    }
+
+    /// Live hm1230-panelw-win: the panel and the graphics share what a narrower window takes, and a wider one gives it
+    /// all to the graphics.
+    #[::core::prelude::v1::test]
+    fn a_narrower_window_takes_from_the_panel_and_the_graphics() {
+        let opened = |window: f32| Fitted { row: row(window), width: row(window) * OPENING_SHARE, set: 0 };
+        assert!(near(opened(1920.).width, 718.) && near(opened(1200.).width, 443.));
+        let mut at = opened(1920.);
+        for (window, width) in [(1800., 688.), (1600., 638.), (1400., 588.), (1200., 538.), (1100., 513.), (1000., 488.), (900., 463.), (800., 393.), (1200., 393.), (1920., 393.)] {
+            at = at.in_row(row(window), LIST);
+            assert!(near(at.width, width), "a window of {window}: {} not {width}", at.width);
+        }
+        for (width, narrower) in [(759., [554., 469.]), (427., [413., 408.]), (400., [400., 400.]), (300., [300., 300.])] {
+            let at = Fitted { row: row(1919.), width, set: 0 };
+            assert!(near(at.in_row(row(1200.), LIST).width, narrower[0]) && near(at.in_row(row(1200.), LIST).in_row(row(900.), LIST).width, narrower[1]), "{width}");
+        }
+    }
+
+    /// Live hm1230-panelw-win, -drw: down to 235 px once the graphics have 160; a Variable Studio's table keeps 160.
+    #[::core::prelude::v1::test]
+    fn the_panel_gives_way_to_the_least_graphics() {
+        let wide_list = Fitted { row: row(1919.), width: 717., set: 0 };
+        assert_eq!(wide_list.in_row(row(1200.), 959.).width, RIGHT_PANEL_MIN + RIGHT_GUTTER);
+        let table = Fitted { row: row(1919.), width: row(1919.) - GRAPHICS_KEEP, set: 0 };
+        let at = [1200., 900., 1919.].map(|w| w);
+        let widths: Vec<f32> = at.iter().scan(table, |t, w| { *t = t.in_row(row(*w), 0.); Some(t.width) }).collect();
+        assert_eq!(widths, [1000., 700., 700.]);
+    }
 }

@@ -91,6 +91,7 @@ pub struct VariableStudioView {
     cfg_dialog: Option<variable_config::InputDialog>,
     /// The left Configurations box folded away (its edge toggle, live vs-914).
     cfg_box_collapsed: bool,
+    right_fit: crate::ui::RightFit,
 }
 
 thread_local! {
@@ -212,6 +213,7 @@ impl VariableStudioView {
             cfg_kinds: 0,
             cfg_dialog: None,
             cfg_box_collapsed: false,
+            right_fit: Default::default(),
         }
     }
 
@@ -1872,8 +1874,10 @@ impl VariableStudioView {
         // document/10); the panel to its right when open (help config-panel-02).
         let tab = self.render_config_tab(cx);
         let raw = self.studio(cx).cloned().unwrap_or_default();
-        let panel = if self.config_open { Some(self.render_config_panel(&raw, window, cx)) } else { None };
         let configured = !raw.configuration.is_empty();
+        let left = if configured && !self.cfg_box_collapsed { f32::from(variable_config::config_box_w()) } else { 0. };
+        crate::ui::fit_right_panel(&mut self.right_fit, self.config_open, None, left + noshape_ui::sheet_sides(), window);
+        let panel = if self.config_open { Some(self.render_config_panel(&raw, window, cx)) } else { None };
         let config_box = if self.cfg_box_collapsed { None } else { self.render_config_box(&raw, cx) };
         // The box's edge toggle (live vs-914 x 627–659, centred).
         let box_toggle = configured.then(|| {
@@ -1918,12 +1922,14 @@ impl VariableStudioView {
                     .min_h_0()
                     .items_start()
                     .map(noshape_ui::studio_sheet)
+                    .on_drag_move(|e: &DragMoveEvent<crate::ui::RightSplitDrag>, window, cx| {
+                        crate::ui::drag_right_panel(e, crate::ui::RightPane::Model, noshape_ui::sheet_pad(), None, window, cx);
+                    })
                     .children(config_box)
                     .child(
                         v_flex()
                             .relative()
-                            .flex_1()
-                            .min_w_0()
+                            .map(crate::ui::graphics_share)
                             .h_full()
                             .child(v_flex().id("vars").flex_1().min_h_0().pt(noshape_ui::spaced(5.)).items_center().overflow_y_scroll().child(insert).child(div().h(noshape_ui::spaced(2.))).children(inserted).child(table))
                             .child(footer)

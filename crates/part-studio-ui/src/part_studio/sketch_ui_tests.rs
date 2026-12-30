@@ -20799,7 +20799,7 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     click(&mut cx);
     beside(&mut cx, "opened");
     // Far past the narrowest, 400, 1000 (each with the splitter's 6 px), far past the widest.
-    for (x, width) in [(2190., Some(235.)), (2200. - gap - 406., Some(400.)), (2200. - gap - 1006., Some(1000.)), (3., None)] {
+    for (x, width) in [(2190., Some(229.)), (2200. - gap - 406., Some(400.)), (2200. - gap - 1006., Some(1000.)), (3., None)] {
         let from = cx.debug_bounds("right-panel").expect("the panel");
         let (grip, y) = (f32::from(from.left()) + 2., f32::from(from.center().y));
         cx.simulate_mouse_move(point(px(grip), px(y)), None, Modifiers::default());
@@ -20823,5 +20823,58 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
         cx.simulate_resize(room);
         draw(&mut cx, window);
         toggle_each(&mut cx, &format!("{room:?}"));
+    }
+}
+
+/// The Features list dragged against the narrowest graphics pushes the right panel narrower, the panel's splitter pushes
+/// the list, and both stay so; a narrower window takes from the panel before the list (live hm1230-panelw-list).
+#[gpui::test]
+fn the_list_and_the_right_panel_push_each_other(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, point, size};
+    const TEST: &str = "the_list_and_the_right_panel_push_each_other";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let (window, view) = part_studio_from(cx, "list-and-panel", None);
+    let tab = cx.update(|cx| view.read(cx).tab);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
+    // The narrowest graphics, with the room of the app's rail, which this window doesn't have.
+    let least = 160. + 1919. - noshape_ui::studio_room(1919.);
+    // The list, the graphics and the panel's content.
+    let widths = |cx: &mut gpui_kit::VisualTestContext| {
+        draw(cx, window);
+        let [graphics, panel] = ["viewport-area", "right-panel"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}")));
+        assert!(panel.right() <= cx.update(|w, _| w.viewport_size().width) + px(0.5), "{panel:?}");
+        [crate::ui::left_panel_w(tab), f32::from(graphics.size.width), f32::from(panel.size.width) - 6.]
+    };
+    let drag = |cx: &mut gpui_kit::VisualTestContext, grip: f32, x: f32| {
+        cx.simulate_mouse_move(point(px(grip), px(600.)), None, Modifiers::default());
+        cx.simulate_mouse_down(point(px(grip), px(600.)), MouseButton::Left, Modifiers::default());
+        for step in 0..=4 {
+            let to = point(px(grip + 4. + (x - grip - 4.) * step as f32 / 4.), px(600.));
+            cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
+            draw(cx, window);
+        }
+        cx.simulate_mouse_up(point(px(x), px(600.)), MouseButton::Left, Modifiers::default());
+    };
+    cx.simulate_resize(size(px(1919.), px(900.)));
+    draw(&mut cx, window);
+    let button = cx.debug_bounds("panel-config").expect("the strip").center();
+    cx.simulate_click(button, Modifiers::default());
+    let [narrowest, _, opened] = widths(&mut cx);
+    let list_edge = f32::from(cx.debug_bounds("viewport-area").expect("the graphics").left());
+    drag(&mut cx, list_edge + 3., 1900.);
+    let [list, graphics, panel] = widths(&mut cx);
+    assert!(near(graphics, least) && near(panel, 229.) && list > 1000. && opened > panel, "the list pushes: {list} {graphics} {panel}");
+    let panel_edge = f32::from(cx.debug_bounds("right-panel").expect("the panel").left());
+    drag(&mut cx, panel_edge + 2., 3.);
+    let [list, graphics, panel] = widths(&mut cx);
+    assert!(near(graphics, least) && near(list, narrowest) && panel > 1000., "the panel pushes: {list} {graphics} {panel}");
+    for (room, wide) in [(1200., 1200.), (900., 900.), (1919., 900.)] {
+        cx.simulate_resize(size(px(room), px(800.)));
+        let now = widths(&mut cx);
+        assert!(near(now[0], narrowest) && near(now[1], least + room - wide), "{room}: {now:?}");
     }
 }

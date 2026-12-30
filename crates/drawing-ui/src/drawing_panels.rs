@@ -46,9 +46,9 @@ fn set_number(d: &mut noshape_model::drawing::Drawing, (si, id): (usize, u64), n
     }
 }
 
-/// How wide a panel at the right is (Drawing properties: 369 px live); the new look's 32 px buttons need a little more.
+/// How wide a panel at the right is: as opened, or as its splitter was dragged.
 pub(crate) fn panel_w() -> f32 {
-    if noshape_ui::floating() { 384. } else { 370. }
+    crate::ui::RightPane::Drawing.width()
 }
 
 impl DrawingEditor {
@@ -543,6 +543,7 @@ impl DrawingEditor {
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .map(crate::ui::right_drawing_resizable)
                 // Live dom/drawing-panel-*.txt, drawing/95: a 37 px header, the
                 // title centred (18.67 px / 500, #1b5faa) over a 2 px #1b5faa
                 // underline; no close button (the strip icon closes it).
