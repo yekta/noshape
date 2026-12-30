@@ -1178,6 +1178,15 @@ impl Sketch {
         std::iter::once(first).chain(others).collect()
     }
 
+    /// The points of the Offset tool's splines between their ends.
+    pub(crate) fn inside_offset_copies(&self) -> HashSet<EntityId> {
+        let copies = self.constraints().filter_map(|c| if let ConstraintKind::OffsetPair { copy, .. } = c.kind { self.entity(copy) } else { None });
+        copies.flat_map(|e| match &e.geometry {
+            Geometry::BSpline { control: p, .. } | Geometry::FitSpline { points: p, .. } if p.len() > 2 => p[1..p.len() - 1].to_vec(),
+            _ => Vec::new(),
+        }).collect()
+    }
+
     /// Whether `a` and `b` are copies one use of the Offset tool made of one curve.
     pub(crate) fn same_offset(&self, a: EntityId, b: EntityId) -> bool {
         let of = |id: EntityId| self.constraints().find_map(|c| match c.kind {
