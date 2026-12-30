@@ -441,6 +441,56 @@ impl Sketch {
         true
     }
 
+    /// The caps of an open path that crossed and are too far apart to at a new width: solved with it, then the end that came
+    /// nearer goes along its line to where they just touch, one width from the other (live2 hm1230-sk-slotloopsized s90). Caps
+    /// that just touch do so at any width after it (s104).
+    pub(crate) fn caps_just_touching(&self, cid: ConstraintId) -> Option<Sketch> {
+        let (cap, half) = match self.constraint(cid)?.kind {
+            ConstraintKind::Radius { curve, value } => (curve, value),
+            ConstraintKind::Diameter { curve, value } => (curve, value / 2.0),
+            _ => return None,
+        };
+        let slot = self.line_and_arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
+        let Curve2::Arc { radius: now, .. } = self.curve(cap)? else { return None };
+        let pieces: BTreeSet<EntityId> = slot.sides.iter().map(|s| s.1).collect();
+        // Each end of the path that joins nothing, with the way out of it.
+        let all: Vec<(EntityId, DVec2, DVec2)> = pieces.iter().filter_map(|p| Some((self.endpoints(*p)?, ends(self, *p)?))).flat_map(|((s, e), [a, b])| [(s, a.0, -a.1), (e, b.0, b.1)]).collect();
+        let free: Vec<(EntityId, DVec2, DVec2)> = all.iter().copied().filter(|e| all.iter().filter(|f| f.1.distance(e.1) < JOINT).count() == 1).collect();
+        let [a, b] = free[..] else { return None };
+        let apart = a.1.distance(b.1);
+        let touching = (apart - 2.0 * now).abs() < JOINT && (half - now).abs() > JOINT;
+        if !touching && (apart > 2.0 * now || apart < 2.0 * half + JOINT) {
+            return None;
+        }
+        let cut = |p: DVec2| free.iter().any(|(_, at, out)| (p.distance(*at) - now).abs() < JOINT && (p - *at).dot(*out) > JOINT);
+        let cuts: Vec<EntityId> = slot.curves().filter_map(|c| self.endpoints(c)).flat_map(|(s, e)| [s, e]).filter(|p| self.point(*p).is_some_and(cut)).collect();
+        if cuts.is_empty() {
+            return None;
+        }
+
+        let mut sk = self.clone();
+        let _ = sk.move_line_with_width(cid) || sk.move_path_with_width(cid);
+        let solved = |sk: &mut Sketch| sk.solve_with(&SolveOptions { analyze: false, ..sk.dimension_edit_options(cid) }).is_solved();
+        if !solved(&mut sk) {
+            return None;
+        }
+        let went = |sk: &Sketch, e: &(EntityId, DVec2, DVec2)| sk.point(e.0).map_or(0.0, |p| p.distance(e.1));
+        let (stays, moves) = if went(&sk, &a) > went(&sk, &b) { (b, a) } else { (a, b) };
+        let (at, from) = (sk.point(stays.0)?, sk.point(moves.0)?);
+        let along = (from - at).dot(moves.2);
+        let reach = along * along - (from - at).length_squared() + 4.0 * half * half;
+        if reach < 0.0 {
+            return None;
+        }
+        let by = -along + if along < 0.0 { -reach.sqrt() } else { reach.sqrt() };
+        let to = from + moves.2 * by;
+        sk.set_point(moves.0, to).ok()?;
+        for p in cuts {
+            sk.set_point(p, (at + to) * 0.5).ok()?;
+        }
+        (solved(&mut sk) && sk.point(moves.0)?.distance(to) < JOINT).then_some(sk)
+    }
+
     /// A new width of a slot round an open path that has no sizes moves the path, as live does (live2 hm1228-sk-slotbreak1,
     /// -slotbreak3, -slotfree2, -slotorder, -slotpick2, -slotpick3, -slotpick5; hm1230-sk-slotgrab): one arc keeps its inner side,
     /// so its radius goes with half the width, the other arcs keep theirs and the lines their length. False: the path stays.
