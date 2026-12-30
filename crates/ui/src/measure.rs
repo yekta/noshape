@@ -85,10 +85,18 @@ pub fn measure_name<E: Styled>(name: E) -> E {
     name.text_size(px(m().name)).text_color(paint(m().name_ink))
 }
 
-/// [`measure_name`] with a switch right after it.
+/// [`measure_name`] of a row with a [`measure_switch`].
 pub fn measure_name_beside<E: Styled>(name: E) -> E {
     let name = measure_name(name);
     if floating() { name.pr(px(t().space.sm)) } else { name }
+}
+
+/// A row of a name, a switch and the `value` it frees: the switch stands at the row's end, a checkbox before the value.
+pub fn measure_switch(row: Div, switch: impl IntoElement, value: Option<AnyElement>) -> Div {
+    if !crate::switches() {
+        return row.child(switch).children(value);
+    }
+    row.pr(px(m().side)).child(value.unwrap_or_else(|| div().flex_1().into_any_element())).child(switch)
 }
 
 /// A result on its line, at its row's end.

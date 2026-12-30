@@ -66,9 +66,20 @@ fn first(setting: Div, inset: f32, own: f32) -> Div {
     setting.w(px(ROW_LEFT) - noshape_ui::spaced(inset)).mr(px(field_gap()))
 }
 
+/// How far the switches under the leader's picture stand below its arrow in the new look.
+fn under_arrow() -> Pixels {
+    if noshape_ui::floating() { px(noshape_ui::t().space.lg) } else { px(0.) }
+}
+
 /// How wide the row of five fields is.
 fn five_fields() -> f32 {
     5. * BOX + 4. * field_gap()
+}
+
+/// A setting as wide as its place: its switch stands at the end of it.
+fn as_wide(id: &'static str) -> crate::drawing_chrome::DrCheckbox {
+    let check = crate::drawing_chrome::DrCheckbox::new(id);
+    if noshape_ui::floating() { check } else { check.inline() }
 }
 
 /// A switch of the right column: its row ends where the row of five fields does.
@@ -284,7 +295,7 @@ impl DrawingEditor {
         let set = weld_set;
         let ink = noshape_ui::role::text_primary();
         let check = |id: &'static str, label: &'static str, on: bool, enabled: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
-            div().when(!enabled, |d| d.opacity(noshape_ui::greyed(0.45))).child(crate::drawing_chrome::DrCheckbox::new(id).inline().label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
+            div().when(!enabled, |d| d.opacity(noshape_ui::greyed(0.45))).child(as_wide(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
         };
         // One of Stagger's two sides; the new look's mark stands before its name, as a checkbox's does.
         let side = |id: &'static str, name: &'static str, on: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
@@ -421,16 +432,16 @@ impl DrawingEditor {
         let st = if s.stagger { if s.stagger_right { 6. } else { -6. } } else { 0. };
         let glyph_at = |icon: Option<String>, x: f32| div().absolute().left(px(x - 24.)).top(noshape_ui::spaced(18.)).children(icon.map(|i| crate::ui::glyph(&i, 48., ink)));
         // Beside the flags there is no room for a switch and its name: it stands under Symmetric, on Reference's line.
-        let all_around = |d: Div| if noshape_ui::floating() { d.left(px(row_left())).top(noshape_ui::spaced(66.)) } else { d.left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)) };
+        let all_around = |d: Div| if noshape_ui::floating() { d.left(px(row_left())).top(noshape_ui::spaced(66.) + under_arrow()) } else { d.left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)) };
         let middle = div()
             .relative()
             .w(px(WIDTH))
-            .h(noshape_ui::spaced(66.) + if noshape_ui::floating() { px(noshape_ui::t().size.row + noshape_ui::t().size.item_gap) } else { noshape_ui::text_line(18.) })
-            .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.))))
-            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.)).when(noshape_ui::floating(), |d| first(d, 6., 0.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").inline().label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
+            .h(noshape_ui::spaced(66.) + under_arrow() + if noshape_ui::floating() { px(noshape_ui::t().size.row + noshape_ui::t().size.item_gap) } else { noshape_ui::text_line(18.) })
+            .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.) + under_arrow()).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.) + under_arrow())))
+            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.) + under_arrow()).when(noshape_ui::floating(), |d| first(d, 6., 0.)).child(as_wide("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
             .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
             .when(iso && !s.symmetric, |m| m.child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
-            .child(div().absolute().left(noshape_ui::spaced(405.)).top(noshape_ui::spaced(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
+            .child(div().debug_selector(|| "weld-arrow".into()).absolute().left(noshape_ui::spaced(405.)).top(noshape_ui::spaced(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
             .child(glyph_at(joint_icon(up_joint, false), 270. + st))
             .child(glyph_at(joint_icon(down_joint, true), 270. - st))
             .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(9.)).child(flag("weld-flag-up", WeldFlag::Up, cx)))

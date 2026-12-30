@@ -1215,15 +1215,19 @@ impl AssemblyView {
                     .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., noshape_ui::role::text_secondary()))
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx)),
             );
+        // New: the rows, the fields and the split button begin and end where the filter box under them does, and the names
+        // start on the line of "Instances".
+        let new = noshape_ui::floating();
+        let name_side = |own: f32| if new { noshape_ui::text_inset() } else { noshape_ui::spaced(own) };
         let mut col = v_flex()
             .flex_none()
-            .px(noshape_ui::spaced(4.))
+            .px(if new { noshape_ui::nudge(0.) } else { noshape_ui::spaced(4.) })
             .pt(noshape_ui::spaced(4.))
             .pb(noshape_ui::spaced(6.))
             .border_b_1()
             .border_color(pal.border)
             .map(noshape_ui::list_group)
-            .child(h_flex().h(noshape_ui::md(30.)).justify_between().child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split));
+            .child(h_flex().h(noshape_ui::md(30.)).justify_between().child(div().debug_selector(|| "acfgbox-title".into()).pl(name_side(0.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split.debug_selector(|| "acfgbox-split".into())));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -1248,9 +1252,15 @@ impl AssemblyView {
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let on = current == "true";
-                    crate::ui::os_checkbox(SharedString::from(format!("acfgbox-cb-{iid}")), "", on)
-                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_active_config(&iid, (!on).to_string(), window, cx)))
-                        .into_any_element()
+                    let id = SharedString::from(format!("acfgbox-cb-{iid}"));
+                    let click = cx.listener(move |this, _: &ClickEvent, window, cx| this.set_active_config(&iid, (!on).to_string(), window, cx));
+                    if noshape_ui::switches() {
+                        let name = div().debug_selector(|| format!("acfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
+                        let row = crate::ui::os_checkbox_focused(id.clone(), name, on, false).debug_selector(move || id.to_string()).on_click(click);
+                        col = col.child(row);
+                        continue;
+                    }
+                    crate::ui::os_checkbox(id, "", on).on_click(click).into_any_element()
                 }
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
             };
@@ -1258,8 +1268,8 @@ impl AssemblyView {
                 h_flex()
                     .min_h(noshape_ui::md(28.))
                     .gap(noshape_ui::between(4.))
-                    .child(div().flex_none().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
-                    .child(div().flex_1().min_w_0().child(control)),
+                    .child(div().debug_selector(|| format!("acfgbox-label-{}", input.id)).flex_none().pl(name_side(3.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
+                    .child(div().debug_selector(|| format!("acfgbox-field-{}", input.id)).flex_1().min_w_0().child(control)),
             );
         }
         Some(col.into_any_element())

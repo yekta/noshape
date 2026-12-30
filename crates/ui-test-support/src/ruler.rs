@@ -97,7 +97,10 @@ fn typed_fields(quads: &[Quad], scale: f32, areas: &[(String, Bounds<Pixels>)]) 
         let [left, right, middle] = [text.left(), text.right(), text.center().y].map(f32::from);
         let boxes = quads.iter().filter(|q| !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.)).filter(|q| {
             let [l, r, t, b] = [q.bounds.left(), q.bounds.right(), q.bounds.top(), q.bounds.bottom()].map(|v| v.0 / scale);
-            l <= left && r + 1. >= right && t < middle && b > middle && (18. ..=50.).contains(&(b - t)) && q.corner_radii.top_left.0 > 0.
+            // A list cuts off the field that is scrolled out behind this one.
+            let seen = q.bounds.intersect(&q.content_mask.bounds);
+            let seen = seen.top().0 / scale < middle && seen.bottom().0 / scale > middle;
+            seen && l <= left && r + 1. >= right && t < middle && b > middle && (18. ..=50.).contains(&(b - t)) && q.corner_radii.top_left.0 > 0.
         });
         // (Its own box is the narrowest one: a page over a field can hold a wider one at the same place.)
         let wide = |q: &&Quad| q.bounds.size.width.0;

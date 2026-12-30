@@ -297,6 +297,21 @@ fn a_fields_text_begins_where_a_dropdowns_does_or_after_a_sign() {
 }
 
 #[test]
+fn a_typed_text_belongs_to_the_box_that_shows_there() {
+    let text = ("typed-1".to_string(), at([36., 48., 60., 16.]));
+    let around = shape(1, [8., 40., 284., 32.], 8.);
+    // The field of a list above it, shown down to `seen` px.
+    let behind = |seen: f32| {
+        let mut field = shape(2, [28., 38., 264., 32.], 8.);
+        field.content_mask.bounds = at([0., 0., 300., 38. + seen]).map(|v| ScaledPixels(f32::from(v)));
+        field
+    };
+    let frame = |seen: f32| typed_fields(&[around, behind(seen)], 1., std::slice::from_ref(&text))[0].frame;
+    assert_eq!(frame(32.), at([28., 38., 264., 32.]), "the field in plain sight");
+    assert_eq!(frame(2.), at([8., 40., 284., 32.]), "scrolled out behind it");
+}
+
+#[test]
 fn fields_beside_their_names_begin_on_one_line_8_px_after_the_longest() {
     let row = |top: f32, name: f32, from: f32| [text("Label", [20., top + 8., name, 16.]), PaintedItem::Quad(shape(1, [from, top, 280. - from, 32.], 6.))];
     let rows = |name: f32, from: f32| uneven(row(60., name, 120.).into_iter().chain(row(100., name, from)).collect(), &[]);

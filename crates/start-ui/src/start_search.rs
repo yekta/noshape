@@ -569,21 +569,27 @@ impl Render for AdvancedSearch {
         let mut added = v_flex();
         for (i, (c, st, on)) in self.extra.iter().enumerate() {
             let c: &'static str = c;
-            let field = if is_flag(c) {
-                os::checkbox(SharedString::from(format!("adv-flag-{i}")), "", *on)
-                    .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
-                        if let Some(e) = t.extra.get_mut(i) {
-                            e.2 = !e.2;
-                        }
-                        cx.notify();
-                    }))
-                    .into_any_element()
+            let line = if is_flag(c) {
+                let id = SharedString::from(format!("adv-flag-{i}"));
+                let click = cx.listener(move |t, _: &ClickEvent, _, cx| {
+                    if let Some(e) = t.extra.get_mut(i) {
+                        e.2 = !e.2;
+                    }
+                    cx.notify();
+                });
+                if noshape_ui::switches() {
+                    let name = div().text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(c);
+                    let switch = crate::ui::os_checkbox_focused(id.clone(), name, *on, false).debug_selector(move || id.to_string()).on_click(click);
+                    h_flex().flex_1().min_w_0().h(noshape_ui::lg(40.)).px(noshape_ui::room(4.)).child(crate::ui_script::mark(switch.flex_1(), || format!("field:{c}")))
+                } else {
+                    row(c, os::checkbox(id, "", *on).on_click(click).into_any_element())
+                }
             } else {
-                input(st)
+                row(c, input(st))
             };
             added = added.child(
                 h_flex()
-                    .child(row(c, field))
+                    .child(line)
                     .child(div().id(SharedString::from(format!("adv-x-{i}"))).cursor_pointer().map(|d| noshape_ui::pane_flip(d, false)).child(os::glyph(os::GLYPH_CLOSE, 12., pal.text_faint)).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                         if i < t.extra.len() {
                             t.extra.remove(i);

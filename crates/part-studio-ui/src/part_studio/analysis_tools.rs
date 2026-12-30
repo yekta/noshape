@@ -1446,8 +1446,10 @@ impl PartStudioView {
                         });
                         let class = h_flex().gap(px(noshape_ui::t().space.sm)).child(crate::assets::icon(icons[i], 24., cx)).child(names[i]);
                         let switch = noshape_ui::toggle(SharedString::from(format!("at-class-{i}")), class, on, false, noshape_ui::State::Idle).cursor_pointer().on_click(click);
-                        let line = h_flex().gap(px(noshape_ui::t().space.sm));
-                        switches = switches.child(line.child(div().flex_1().child(switch)).children(field.map(|f| div().w(noshape_ui::text_width(96.)).flex_none().child(f))));
+                        switches = switches.child(match field {
+                            Some(f) => noshape_ui::toggle_with_field(switch, div().w(noshape_ui::text_width(96.)).child(f)).into_any_element(),
+                            None => switch.into_any_element(),
+                        });
                         continue;
                     }
                     let mut row = h_flex()

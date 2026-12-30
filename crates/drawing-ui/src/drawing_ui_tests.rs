@@ -4848,6 +4848,39 @@ fn in_the_new_look_a_long_switch_name_takes_a_second_line(cx: &mut TestAppContex
     assert_eq!((one, two), (size.row + size.item_gap, size.lg.height + size.item_gap), "each lights up a gap lower than it is");
 }
 
+/// Note: Flag notes' switch has a row of its own, so its name never runs under the two fields, which end where it does.
+#[gpui::test]
+fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_flag_notes_stands_above_its_fields", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "note-flag-rows");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_note_panel(None, [100.0, 100.0], w, cx))).unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (flag, shape, size) = (at("note-flag"), at("note-flag-shape"), at("note-flag-size"));
+    assert!(flag.bottom() <= shape.top(), "{flag:?} {shape:?}");
+    assert_eq!((shape.left(), size.right()), (flag.left(), flag.right()));
+    assert!(shape.right() < size.left(), "{shape:?} {size:?}");
+}
+
+/// Weld symbol: the leader's arrow ends above the switches under it.
+#[gpui::test]
+fn in_the_new_look_the_weld_arrow_ends_above_its_switches(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_weld_arrow_ends_above_its_switches", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "weld-arrow-room");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(crate::drawing_view::Tool::Weld, cx)));
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (arrow, all, reference, symmetric) = (at("weld-arrow"), at("weld-all"), at("weld-ref"), at("weld-sym"));
+    assert!(arrow.bottom() <= all.top(), "{arrow:?} {all:?}");
+    assert_eq!((all.top(), all.right()), (reference.top(), symmetric.right()));
+}
+
 /// Tables: "2 Characters" fits before its arrow, and the shape beside it gives up the room.
 #[gpui::test]
 fn in_the_new_look_the_revision_callouts_size_has_room_for_its_longest_choice(cx: &mut TestAppContext) {

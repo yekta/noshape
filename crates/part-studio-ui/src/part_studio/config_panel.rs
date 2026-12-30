@@ -4,7 +4,7 @@
 use super::PartStudioView;
 use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::{Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{Sizable as _, h_flex, scroll::ScrollableElement as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use crate::os_menu::OsContextMenuExt as _;
 use crate::os_ui::OsDropdownExt as _;
@@ -2945,11 +2945,14 @@ impl PartStudioView {
                         crate::os_menu::open(e.position(), menu, window, cx);
                     }),
             );
-        // Its right edge is the filter box's under it.
-        let end = px(if noshape_ui::floating() { noshape_ui::t().row.side } else { 5. });
+        // New: the rows, the fields and the split button end where the filter box under them does, the names start on
+        // the line of "Features", and the scrollbar stands in the panel's room.
+        let new = noshape_ui::floating();
+        let end = px(if new { 0. } else { 5. });
+        let name_side = if new { noshape_ui::text_inset() } else { noshape_ui::room(5.) };
         let title = h_flex()
             .flex_none()
-            .pl(noshape_ui::room(5.))
+            .pl(name_side)
             .pr(end)
             .pt(noshape_ui::nudge(6.))
             .pb(px(noshape_ui::row_gap(0.)))
@@ -2961,7 +2964,8 @@ impl PartStudioView {
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
         let overflow = self.ui.cfg_box_overflow.get();
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
-        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(end + px(if overflow { bar_w } else { 0. }));
+        let bar_room = px(if new { noshape_ui::t().space.sm } else { 0. });
+        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(if new { bar_room } else { end + px(if overflow { bar_w } else { 0. }) });
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.visibility(&self.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -2996,8 +3000,16 @@ impl PartStudioView {
                     let on = current == "true";
                     let iid = input.id.clone();
                     let name = input.name.clone();
-                    let b = crate::ui::os_checkbox(SharedString::from(format!("cfgbox-cb-{}", input.id)), "", on)
-                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_config_value(&iid, (!on).to_string(), window, cx)));
+                    let id = SharedString::from(format!("cfgbox-cb-{}", input.id));
+                    let click = cx.listener(move |this, _: &ClickEvent, window, cx| this.set_config_value(&iid, (!on).to_string(), window, cx));
+                    if noshape_ui::switches() {
+                        let label = div().debug_selector(|| format!("cfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(name.clone()));
+                        let row = crate::ui::os_checkbox_focused(id.clone(), h_flex().gap(px(noshape_ui::t().space.xs)).child(label.min_w_0()).children(input.excluded.then(|| excluded_mark(input, cx))), on, false);
+                        let row = row.debug_selector(move || id.to_string()).on_click(click);
+                        col = col.child(h_flex().min_h(px(noshape_ui::setting_row(26.))).child(crate::ui_script::mark(row, || format!("config_param:{name}"))));
+                        continue;
+                    }
+                    let b = crate::ui::os_checkbox(id, "", on).on_click(click);
                     // The runner's config_param: the box itself (README config_param).
                     crate::ui_script::mark(div().child(b), || format!("config_param:{name}")).into_any_element()
                 }
@@ -3034,12 +3046,15 @@ impl PartStudioView {
                         div()
                             .debug_selector(|| format!("cfgbox-label-{}", input.id))
                             .min_w_0()
-                            .px(noshape_ui::room(5.))
+                            .pl(name_side)
+                            .pr(noshape_ui::room(5.))
                             .text_size(noshape_ui::text_step(12.))
                             .text_color(pal.text_muted)
                             .truncate()
                             .child(crate::ui::user_text(input.name.clone())),
                     )
+                    // The fields end in one line, so the icon stands after the name there.
+                    .when(input.excluded && noshape_ui::floating(), |d| d.child(excluded_mark(input, cx).mr(px(noshape_ui::t().space.xs))))
                     .child(
                         div()
                             .debug_selector(|| format!("cfgbox-field-{}", input.id))
@@ -3049,15 +3064,7 @@ impl PartStudioView {
                             .child(control),
                     )
                     // Live part-studio/535: the excluded icon follows the value.
-                    .when(input.excluded, |d| {
-                        d.child(
-                            div()
-                                .id(SharedString::from(format!("cfgbox-excluded-{}", input.id)))
-                                .flex_none()
-                                .child(crate::assets::icon("configuration-exclude-properties", 20., cx))
-                                .tooltip(crate::ui::tooltip("Excluded from affecting configured properties")),
-                        )
-                    }),
+                    .when(input.excluded && !noshape_ui::floating(), |d| d.child(excluded_mark(input, cx))),
             );
         }
         // Live (dom/cursor-rows.json): the line under the block is a
@@ -3073,9 +3080,10 @@ impl PartStudioView {
         let pane = match height {
             Some(h) => div()
                 .relative()
+                .mr(-bar_room)
                 .h(px((h - cfg_box_title_h() - 1.).max(0.)))
                 .child(col.id("cfg-box-inputs").size_full().overflow_y_scroll().track_scroll(&self.ui.cfg_box_scroll))
-                .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.ui.cfg_box_scroll, cx)))
+                .map(|d| if new { d.vertical_scrollbar(&self.ui.cfg_box_scroll) } else { d.when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.ui.cfg_box_scroll, cx))) })
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
                     gpui_kit::component::menu::native_scrollbar_drag(&this.ui.cfg_box_scroll, e.event.position.y);
                     window.refresh();
@@ -3101,7 +3109,7 @@ impl PartStudioView {
                 .into_any_element(),
             None => {
                 self.ui.cfg_box_overflow.set(false);
-                col.into_any_element()
+                col.mr(-bar_room).into_any_element()
             }
         };
         Some(
@@ -3817,6 +3825,15 @@ fn config_value_refused(input: &ConfigInput, text: &str, units: &noshape_units::
     let ConfigInputKind::Variable { kind, .. } = &input.kind else { return false };
     let Some(dim) = noshape_ops::config::kind_dim(*kind) else { return false };
     noshape_ops::config::value_error(input, text, units).is_some() || (!text.trim().is_empty() && noshape_units::evaluate_as(text, dim, units, &noshape_units::EmptyScope).is_err())
+}
+
+/// The mark of an input of the Configurations box that doesn't change configured properties.
+fn excluded_mark(input: &ConfigInput, cx: &App) -> Stateful<Div> {
+    div()
+        .id(SharedString::from(format!("cfgbox-excluded-{}", input.id)))
+        .flex_none()
+        .child(crate::assets::icon("configuration-exclude-properties", 20., cx))
+        .tooltip(crate::ui::tooltip("Excluded from affecting configured properties"))
 }
 
 /// The Configurations box's height with one input: the title row, the input's row and the space under it (live 183).

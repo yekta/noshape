@@ -82,6 +82,18 @@ pub fn toggle_inline(row: Stateful<Div>) -> Stateful<Div> {
     }
 }
 
+/// A [`toggle`] as wide as its row with `field`, a value of the same setting, before its switch.
+pub fn toggle_with_field(row: impl IntoElement, field: impl IntoElement) -> Div {
+    let t = t();
+    let switch = switch_inset() + px(2. * (t.size.xs.height - t.space.xxs) + t.space.sm);
+    div().relative().w_full().child(row).child(line(t.space.sm).absolute().top_0().bottom_0().right(switch).child(div().occlude().child(field)))
+}
+
+/// A row that takes the click with a [`toggle_alone`] at its end.
+pub fn ends_with_switch<E: Styled>(row: E) -> E {
+    if switches() { row.pr(switch_inset()) } else { row }
+}
+
 /// A column of [`toggle`]s right under each other: one height a row in every dialog, `own` between them in Classic.
 pub fn switch_list(own: Pixels) -> Div {
     div().flex().flex_col().w_full().gap(if floating() { px(0.) } else { own })

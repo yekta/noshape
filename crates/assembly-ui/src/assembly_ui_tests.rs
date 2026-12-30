@@ -9458,3 +9458,53 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
         toggle_each(&mut cx, &format!("{room:?}, the list {list:?}"));
     }
 }
+
+/// The Configurations box over the instances: the names begin on the title's line, the switches end their rows, and
+/// the rows, the fields, the split button and the list's filter end in one line. A click anywhere on a row turns it on.
+#[gpui::test]
+fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
+    let name = "the_configurations_boxs_switches_end_their_rows";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-asm-config-switches");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let (boxes, fields) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let added = v.edit("Configure", cx, |a| {
+                let mut add = |kind: &str, name: &str| noshape_ops::asm_config::add_input(a, kind, Some(name));
+                ([add("Checkbox", "Lid"), add("Checkbox", "Feet under the case")], [add("List", "Size"), add("Variable", "Height")])
+            });
+            cx.notify();
+            added.expect("the inputs added")
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    let rows = boxes.each_ref().map(|id| at(format!("acfgbox-cb-{id}")));
+    let texts = boxes.each_ref().map(|id| at(format!("acfgbox-label-{id}")));
+    let ends = fields.each_ref().map(|id| at(format!("acfgbox-field-{id}")));
+    let names = fields.each_ref().map(|id| at(format!("acfgbox-label-{id}")));
+    let (title, split) = (at("acfgbox-title".into()), at("acfgbox-split".into()));
+    let (start, end) = (title.left() + noshape_ui::text_inset(), split.right());
+    for left in names.iter().map(|n| n.left() + noshape_ui::text_inset()).chain(texts.iter().map(|t| t.left())) {
+        assert!((left - start).abs() < px(0.5), "a name begins at {left:?}, the title at {start:?}");
+    }
+    for right in ends.iter().chain(&rows).map(|b| b.right()) {
+        assert!((right - end).abs() < px(0.5), "a row or a field ends at {right:?}, the split button at {end:?}");
+    }
+    let size = &noshape_ui::t().size;
+    let inset = px((size.row - size.xs.height) / 2.);
+    let shapes = vcx.filled_shapes();
+    for ((row, text), id) in rows.iter().zip(&texts).zip(&boxes) {
+        let tracks = shapes.iter().map(|(b, _)| *b).filter(|b| b.size.height == px(size.xs.height) && row.contains(&b.center()));
+        let track = tracks.max_by(|a, b| a.size.width.partial_cmp(&b.size.width).unwrap()).expect("the switch drawn");
+        assert!((row.right() - track.right() - inset).abs() < px(0.5), "the switch {track:?} stands at the end of {row:?}");
+        assert!(text.right() < track.left(), "the name {text:?} stands before its switch {track:?}");
+        // Between the name and the switch, where nothing is drawn.
+        vcx.simulate_click(gpui_kit::point((text.right() + track.left()) / 2., row.center().y), gpui_kit::Modifiers::default());
+        let on = vcx.update(|_, cx| view.read(cx).ui.config_values.0.get(id).cloned());
+        assert_eq!(on.as_deref(), Some("true"), "a click on the row of {id} turns it on");
+    }
+}

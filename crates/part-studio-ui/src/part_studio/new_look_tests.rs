@@ -1304,3 +1304,52 @@ fn measures_lists_end_together_with_their_arrows(cx: &mut TestAppContext) {
         assert!(arrow.left() - value.right() >= px(t.space.xs) - px(0.01), "{arrow:?} touches {value:?}");
     }
 }
+
+/// The names of the Configurations box begin under its title, its split button ends where the fields do. A switch
+/// there ends its row, all of them in one line at the fields' end, and its whole row
+/// takes the click (user 12-30: each stood right after its name).
+#[gpui::test]
+fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
+    if !in_theme("the_configurations_boxs_switches_end_their_rows") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-config-switches");
+    let names = ["Lid", "Feet under the case", "Wide"];
+    let (list, boxes) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let (mut list, mut boxes) = (String::new(), Vec::new());
+            v.edit_config("Configure", cx, |ps| {
+                boxes = names.map(|name| noshape_ops::config::add_checkbox_input(ps, name, false)).to_vec();
+                list = noshape_ops::config::add_input(ps, "Size");
+                ps.configuration.inputs[1].excluded = true;
+                ps.configuration.inputs[3].excluded = true;
+            });
+            v.ui.cfg_box_h = Some(300.);
+            (list, boxes)
+        })
+    });
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    let field = at(format!("cfgbox-field-{list}"));
+    let rows = boxes.iter().map(|id| at(format!("cfgbox-cb-{id}"))).collect::<Vec<_>>();
+    let texts = boxes.iter().map(|id| at(format!("cfgbox-label-{id}"))).collect::<Vec<_>>();
+    let (title, split, name) = (at("cfgbox-title".into()), at("cfgbox-split".into()), at(format!("cfgbox-label-{list}")));
+    assert!((split.right() - field.right()).abs() < px(0.5), "the split button {split:?} ends where the field does {field:?}");
+    for left in texts.iter().map(|t| t.left()).chain([name.left() + noshape_ui::text_inset()]) {
+        assert!((title.left() - left).abs() < px(0.5), "a name begins at {left:?}, the title at {:?}", title.left());
+    }
+    let size = &noshape_ui::t().size;
+    let inset = (size.row - size.xs.height) / 2.;
+    let shapes = vcx.filled_shapes();
+    for ((row, text), id) in rows.iter().zip(&texts).zip(&boxes) {
+        assert!((row.right() - field.right()).abs() < px(0.5), "a switch's row {row:?} ends where the field does {field:?}");
+        let track = shapes.iter().map(|(b, _)| *b).filter(|b| b.size.height == px(size.xs.height) && row.contains(&b.center())).max_by(|a, b| a.size.width.partial_cmp(&b.size.width).unwrap()).expect("the switch drawn");
+        assert!((row.right() - track.right() - px(inset)).abs() < px(0.5), "the switch {track:?} stands at the end of {row:?}");
+        assert!(text.right() < track.left(), "the name {text:?} stands before its switch {track:?}");
+        // Between the name and the switch, where nothing is drawn.
+        vcx.simulate_click(point((text.right() + track.left()) / 2., row.center().y), gpui_kit::Modifiers::default());
+        let on = vcx.update(|_, cx| view.read(cx).config_values.0.get(id).cloned());
+        assert_eq!(on.as_deref(), Some("true"), "a click on the row of {id} turns it on");
+    }
+}

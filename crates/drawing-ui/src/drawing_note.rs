@@ -556,7 +556,7 @@ impl DrawingEditor {
                 .child(div().flex_1().whitespace_nowrap().child(label))
                 .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
         };
-        let flag_box = crate::drawing_chrome::DrCheckbox::new("note-flag").inline().label("Flag notes").checked(flagged).disabled(item.is_none()).on_click(cx.listener(move |this, v: &bool, _, cx| {
+        let flag_box = crate::drawing_chrome::DrCheckbox::new("note-flag").label("Flag notes").checked(flagged).disabled(item.is_none()).on_click(cx.listener(move |this, v: &bool, _, cx| {
             let (v, Some(i)) = (*v, item) else { return };
             this.note_style(&move |s: &mut NoteStyle| {
                 s.flags.retain(|x| *x != i);
@@ -570,19 +570,28 @@ impl DrawingEditor {
         }));
         let shape_sel = flag_select("note-flag-shape", 166., shape_label);
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
-        let row4 = h_flex()
-            .h(noshape_ui::md(28.))
-            .child(div().map(|d| if noshape_ui::switches() { d.flex_none() } else { d.w(noshape_ui::text_width(85.)) }).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
-            .child(div().w(noshape_ui::spaced(14.)))
-            .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
-            .child(div().w(noshape_ui::spaced(15.)))
-            .child(with_menu(size_sel, "note-flag-size", flag_on, true, sizes));
+        let flag_box = div().text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box);
+        let shape_sel = with_menu(shape_sel.when(noshape_ui::switches(), |d| d.w_full()), "note-flag-shape", flag_on, true, shapes);
+        let size_sel = with_menu(size_sel, "note-flag-size", flag_on, true, sizes);
+        let flag_rows = if noshape_ui::switches() {
+            let fields = h_flex().w_full().gap(px(noshape_ui::t().space.sm)).child(div().flex_1().child(shape_sel)).child(size_sel);
+            vec![flag_box.into_any_element(), fields.into_any_element()]
+        } else {
+            let row = h_flex()
+                .h(noshape_ui::md(28.))
+                .child(flag_box.w(noshape_ui::text_width(85.)).pl(noshape_ui::spaced(4.)))
+                .child(div().w(noshape_ui::spaced(14.)))
+                .child(shape_sel)
+                .child(div().w(noshape_ui::spaced(15.)))
+                .child(size_sel);
+            vec![row.into_any_element()]
+        };
 
         // The text and its ruler are edited in place on the sheet
         // (`render_note_inplace`).
         let mut rows = vec![row1.into_any_element(), row2.into_any_element(), row3.into_any_element()];
         if !cell {
-            rows.push(row4.into_any_element());
+            rows.extend(flag_rows);
         }
         rows
     }

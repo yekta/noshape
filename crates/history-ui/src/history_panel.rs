@@ -960,10 +960,12 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
         .when(noshape_ui::floating(), |d| d.w_auto().border_t_0().mx(noshape_ui::modal_side(0.)).map(noshape_ui::page_check))
         .cursor_pointer()
-        .child(os::checkbox("publish-fs-box", "", checked))
+        .map(noshape_ui::ends_with_switch)
+        .children((!noshape_ui::switches()).then(|| os::checkbox("publish-fs-box", "", checked)))
         .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
         .child(div().flex_1().text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text).child("Let searches for published FeatureScript find this version's custom features and tables."))
         .child(div().id("publish-fs-help").size(noshape_ui::length::glyph_lg()).flex_none().tooltip(crate::ui::tooltip("To find them, use Published FeatureScript in the advanced search.")).child(crate::assets::icon("help-faint", 16., cx)))
+        .children(noshape_ui::switches().then(|| os::checkbox("publish-fs-box", "", checked)))
         .on_click(move |_, window, _| {
             on.set(!on.get());
             window.refresh();
