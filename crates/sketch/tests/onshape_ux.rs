@@ -2544,13 +2544,13 @@ fn a_profiles_bottom_pulled_by_its_end_takes_its_fillet_along() {
 
 /// Live2 hm1224-ses-arcprofile s170 and s200 (two takes): the half circle or its mirrored copy pulled by its rim: the
 /// free arc across from it keeps its upper end and its radius, or the least one that reaches. Ours kept the top side's
-/// height, which moved that arc's end.
+/// height, which moved that arc's end. (The pointer where live's own half circle puts it: whole pixels of 0.28 mm there.)
 #[test]
 fn a_rim_pull_keeps_the_free_arc_across() {
     let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
     for (what, mirrored, from, to, low, top, centre, radius) in [
-        ("rim", false, v(5.0, -15.0), v(12.0, -12.0), v(-19.8017, -46.87), v(-40.67, 9.39), v(-90.42, -18.74), 28.135),
-        ("copy's rim", true, v(35.0, -15.0), v(29.0, -12.0), v(-19.8017, -46.0477), v(-39.2816, 9.4737), v(-85.8574, -18.2279), 28.098),
+        ("rim", false, v(5.0, -15.0), v(12.0692, -11.9938), v(-19.8017, -46.87), v(-40.67, 9.39), v(-90.42, -18.74), 28.135),
+        ("copy's rim", true, v(35.0, -15.0), v(28.9563, -11.9960), v(-19.8017, -46.0477), v(-39.2816, 9.4737), v(-85.8574, -18.2279), 28.098),
     ] {
         let (mut sk, [_, right, b, c, ..]) = mirrored_arc_closed_profile();
         let arcs: Vec<(EntityId, f64)> = sk.entities().filter_map(|e| match sk.curve(e.id) {

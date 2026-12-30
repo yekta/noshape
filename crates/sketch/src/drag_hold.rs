@@ -249,6 +249,18 @@ impl Sketch {
     /// reach the line.
     pub(crate) fn rim_along_lines(&self, handles: &[(DragHandle, glam::DVec2)]) -> Option<RimPull> {
         let [(DragHandle::Entity { id, .. }, to)] = *handles else { return None };
+        // (A mirrored copy's lines have no Horizontal of their own: its pull is its original's, reflected.)
+        self.rim_pulled(id, to).or_else(|| self.constraints().find_map(|k| match k.kind {
+            ConstraintKind::Symmetric { a, b, axis } if a == id || b == id => {
+                let (from, along) = self.endpoints(axis)?;
+                let there = crate::constraints::reflect(to, self.point(from)?, self.point(along)?);
+                self.rim_pulled(if a == id { b } else { a }, there)
+            }
+            _ => None,
+        }))
+    }
+
+    fn rim_pulled(&self, id: EntityId, to: glam::DVec2) -> Option<RimPull> {
         let Geometry::Arc { center, start, end } = self.entity(id)?.geometry else { return None };
         if self.radius_dimensioned(id) {
             return None;
