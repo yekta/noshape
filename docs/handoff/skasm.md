@@ -1,16 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 07:45
+## State 12-30 08:51
 
-On main today: SKETCH-SECOND-ANGLE-DRIVES (cafbcdbadb). In the land queue: tools/tiers/small-worktree.sh (7ae7dd9b); ui-parity names the entity that is off (f3d83670).
+On main today: SKETCH-SECOND-ANGLE-DRIVES (cafbcdbadb), small-worktree.sh (40d704a9), ui-parity names the entity that is off (0e5aa2e0), my tickets (7ecd0603a2). In the land queue: dd5d23e8 (small-worktree.sh refuses to remove a build tree), 16ff88c0 (ui-parity compares an offset spline along live's cubic).
 
-**Order from the lead:** slot path and offset label go to the queue by 13:00 UTC for 0.4.124, each only if green; the rest is for 0.4.125. Queue when green without asking; ask only when something that is right on main would get worse. One ticket per Mac, several finished branches together in one ticket of 40 minutes at most.
+**Order from the lead:** what is queued by 13:00 UTC goes into 0.4.124, the rest into 0.4.125. Queue when green without asking; ask only when something that is right on main would get worse. One ticket per Mac.
 
-Three runs on ymini2, one after another (units skasm-oflbase, -both, -stk; output /root/tmp/skasm/{oflbase,both,stk}.txt; compare takes with /root/tmp/skasm/tk5/cmp.py NEW OLD…):
+Two runs on ymini2, one after another (units skasm-both, -stk; output /root/tmp/skasm/{both,stk}.txt; compare takes with /root/tmp/skasm/tk5/cmp.py NEW OLD…), both on main c04e5f7104 or later:
 
-1. **oflbase**: the 60 offset takes with main's own label code, to compare with the branch's (`ofl`).
-2. **both**, worktree skasm-slotrule, agent/skasm-slotrule: slot path (SKETCH-SLOT-FREE-PATH-MOVES, -CLOSED-PATH) and offset label (SKETCH-OFFSET-LABEL-LEAVES-GAP) on main e4752dbcd9. Each was green alone on an older main (sr5, ofl3). Green: tick the tickets, remove the .tmp files, land both in one job.
-3. **stk**, worktree skasm-arcsize, agent/skasm-stack: nine more fixes on top. Each one's test must fail without it (arclevel's was shown before). A red one is dropped, the rest land together after 2.
+1. **both**, worktree skasm-slotrule, agent/skasm-slotrule: slot path (SKETCH-SLOT-FREE-PATH-MOVES, -CLOSED-PATH) and offset label (SKETCH-OFFSET-LABEL-LEAVES-GAP). Green: tick the tickets, land.
+2. **stk**, worktree skasm-arcsize, agent/skasm-stack: eleven more fixes and the comparer on top. Each one's test must fail without it. A red one is dropped, the rest land together after 1.
 
 | In the stack | Ticket |
 |---|---|
@@ -23,6 +22,9 @@ Three runs on ymini2, one after another (units skasm-oflbase, -both, -stk; outpu
 | dropmoved | SLOT-SIZED-ARC-DRAG-UNSOLVED |
 | arcsize | SKETCH-RADIUS-BESIDE-SIZED-ARC, SKETCH-LENGTH-BESIDE-FREE-ARC |
 | negcircle | SKETCH-OFFSET-DEEPER-THAN-CIRCLE (ticked) |
+| side | SKETCH-ARC-CENTRE-DRAG-TURNS-OVER |
+| sizeend | SKETCH-SIZE-MOVES-JOINED-END |
+| valcorner | SKETCH-DIM-LABEL-CORNER-LOSES-TO-LINE |
 
 Each is also pushed as agent/skasm-<name>. Peak memory of two part-studio-ui parts side by side: 6266 and 6955 MB.
 
