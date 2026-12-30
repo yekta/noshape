@@ -941,3 +941,42 @@ fn a_rectangle_moved_past_its_own_height_does_not_turn_over() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Four sizes of a closed outline changed at once, its upright on the left sized but at no given distance: the upright keeps
+/// its x, as in live (live2 hm1230-sk-wildq), whether the outline closes in its first line's end or both ends stand on the Origin.
+#[test]
+fn an_upright_no_size_places_stays_when_the_outlines_other_sizes_change() {
+    let mm = 1e-3;
+    for apart in [false, true] {
+        let mut sk = Sketch::new();
+        let corners = [(0.0, 0.0), (-35.0, 0.0), (-40.926, 2.5), (-40.926, 12.5), (-35.0, 15.0), (0.0, 15.0)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+        let last = if apart { sk.add_point(v(0.0, 0.0)) } else { corners[0] };
+        let [first, _, left, _, top, closing] = [0, 1, 2, 3, 4, 5].map(|i| sk.add_line_between(corners[i], if i == 5 { last } else { corners[i + 1] }).unwrap());
+        let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Fix { entity: origin });
+        add(ConstraintKind::Coincident { a: corners[0], b: origin });
+        add(ConstraintKind::Horizontal { a: first, b: None });
+        add(ConstraintKind::Vertical { a: left, b: None });
+        add(ConstraintKind::Horizontal { a: top, b: None });
+        add(ConstraintKind::Vertical { a: corners[5], b: Some(origin) });
+        if apart {
+            add(ConstraintKind::Coincident { a: last, b: origin });
+        }
+        add(ConstraintKind::Vertical { a: corners[4], b: Some(corners[1]) });
+        let sizes = [
+            (add(ConstraintKind::Length { curve: closing, value: 15.0 * mm }), 7.5),
+            (add(ConstraintKind::Length { curve: first, value: 35.0 * mm }), 56.0),
+            (add(ConstraintKind::Length { curve: left, value: 10.0 * mm }), 8.0),
+            (add(ConstraintKind::VerticalDistance { a: corners[2], b: corners[1], value: 2.5 * mm }), 5.5),
+        ];
+        assert!(sk.solve().is_solved());
+        for (size, value) in sizes {
+            sk.set_dimension_value(size, value * mm).unwrap();
+        }
+        let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+        let at = corners.map(|p| sk.point(p).unwrap() / mm);
+        let want = [(0.0, 0.0), (-56.0, 0.0), (-40.926, 5.5), (-40.926, 13.5), (-56.0, 7.5), (0.0, 7.5)].map(|(x, y)| v(x, y));
+        assert!(report.is_solved() && at.iter().zip(want).all(|(a, b)| a.distance(b) < 1e-3), "apart {apart}: {at:?}");
+    }
+}
