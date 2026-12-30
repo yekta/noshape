@@ -841,7 +841,7 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
 fn value_ink<E: Styled>(mut field: E) -> E {
     let t = t();
     let own = field.style().text.color;
-    if own.is_none_or(|own| own == paint(t.text.secondary)) { field.text_color(paint(t.text.primary)) } else { field }
+    if own.is_none_or(|own| own == paint(t.text.secondary) || own == paint(t.text.label)) { field.text_color(paint(t.text.primary)) } else { field }
 }
 
 /// One of a number field's two arrows, side by side at its right end. What they stand in is as high as the field, whose

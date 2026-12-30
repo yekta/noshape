@@ -377,6 +377,21 @@ fn a_field_typed_in_keeps_its_fill() {
     }
 }
 
+/// A value looks like text, never like a placeholder; a colour of its own (a fault's red) stays.
+#[test]
+fn a_fields_value_has_the_colour_of_text() {
+    let red = gpui_kit::rgb(0xd20000);
+    let ink = |own: gpui_kit::Rgba| input_box(div().text_color(own)).style().text.color;
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let text = Some(paint(t().text.primary));
+            assert_eq!((ink(role::text_label()), ink(role::text_secondary())), (text, text), "{theme}");
+            assert_eq!(ink(red), Some(red.into()), "{theme}");
+        });
+    }
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || assert_eq!(ink(role::text_label()), Some(role::text_label().into())));
+}
+
 /// What only stands around or beside a card: nothing in Classic, whose lists keep their 5 px at a row's end.
 #[test]
 fn what_makes_room_for_cards_does_nothing_in_classic() {

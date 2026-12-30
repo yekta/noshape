@@ -2034,7 +2034,7 @@ impl DrawingEditor {
                     .child(match &template {
                         Some(name) => h_flex()
                             .flex_1()
-                            .child(div().ml(noshape_ui::panel_side(8.)).map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(301.)) }).h(noshape_ui::md(27.)).px(noshape_ui::spaced(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).child(div().truncate().child(name.clone())))
+                            .child(div().ml(noshape_ui::panel_side(8.)).map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(301.)) }).h(noshape_ui::md(27.)).px(noshape_ui::spaced(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).child(div().truncate().child(name.clone())))
                             .into_any_element(),
                         None => div().flex_1().h(noshape_ui::md(26.)).pl(noshape_ui::panel_text(14.)).flex().items_center().when(!noshape_ui::floating(), |d| d.border_b_1().border_color(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_secondary()).child("Update properties from a template...").into_any_element(),
                     })
