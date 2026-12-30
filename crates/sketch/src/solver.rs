@@ -2387,7 +2387,17 @@ impl Sketch {
             *self = before;
             return failed("an offset's copy can't keep to its new distance");
         }
-        rep
+        let through = if rep.is_solved() { self.circles_through(&new) } else { Vec::new() };
+        if through.is_empty() {
+            return rep;
+        }
+        if let Some(rep) = self.solve_from(before.circles_grown(self, &through), opts)
+            && self.circles_through(&new).is_empty()
+        {
+            return rep;
+        }
+        *self = before;
+        failed("a circle can't be offset through its centre")
     }
 
     /// `solve_offsets`; past an arc's radius an outline's arc grows, and one that is held or in an open chain has its copy

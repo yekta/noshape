@@ -1481,3 +1481,67 @@ fn a_cut_corner_opens_and_closes_with_the_distance() {
         }
     }
 }
+
+fn radii(sk: &Sketch, ids: [EntityId; 2]) -> [f64; 2] {
+    ids.map(|id| match sk.curve(id).unwrap() {
+        Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. } => radius / MM,
+        other => panic!("{other:?}"),
+    })
+}
+
+/// live2 ofsarcheld2: a circle that is held can't be offset through its centre; the last good copy stays.
+#[test]
+fn a_held_circle_past_its_radius_is_refused() {
+    type Held = fn(&mut Sketch, EntityId);
+    let held: [(&str, Held); 3] = [
+        ("fixed", |sk, c| {
+            sk.add_constraint(ConstraintKind::Fix { entity: c }).unwrap();
+        }),
+        ("diameter", |sk, c| {
+            sk.add_constraint(ConstraintKind::Diameter { curve: c, value: 30.29 * MM }).unwrap();
+        }),
+        ("radius", |sk, c| {
+            sk.add_constraint(ConstraintKind::Radius { curve: c, value: 15.145 * MM }).unwrap();
+        }),
+    ];
+    for (name, hold) in held {
+        let mut sk = Sketch::new();
+        let circle = sk.add_circle(DVec2::new(5.0, 3.0) * MM, 15.145 * MM);
+        hold(&mut sk, circle);
+        let made = sk.offset(&[circle], 5.0 * MM).unwrap();
+        assert!(sk.solve().is_solved());
+        let (copy, dim) = (made.created[0], made.constraints_added[0]);
+        let outside = radii(&sk, [circle, copy])[1] > 15.145;
+        let inward = if outside { -1.0 } else { 1.0 };
+        for (d, wanted) in [(5.0, Some(10.145)), (15.0, Some(0.145)), (16.0, None), (30.0, None), (5.0, Some(10.145)), (-5.0, Some(20.145))] {
+            let before = radii(&sk, [circle, copy]);
+            assert_eq!(retype(&mut sk, dim, d * inward), wanted.is_some(), "{name} {d}");
+            let now = radii(&sk, [circle, copy]);
+            let right = [15.145, wanted.unwrap_or(before[1])];
+            assert!(now.iter().zip(right).all(|(a, b)| (a - b).abs() < 1e-6), "{name} {d}: {now:?}, wanted {right:?}");
+        }
+    }
+}
+
+/// live2 ofsarcin: a free circle grows instead, also with a line's end on it.
+#[test]
+fn a_free_circle_past_its_radius_grows() {
+    for tied in [false, true] {
+        let mut sk = Sketch::new();
+        let circle = sk.add_circle(DVec2::new(5.0, 3.0) * MM, 4.0 * MM);
+        if tied {
+            let line = sk.add_line(DVec2::new(9.0, 3.0) * MM, DVec2::new(20.0, 3.0) * MM);
+            let Geometry::Line { start, .. } = sk.entity(line).unwrap().geometry else { panic!() };
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: circle }).unwrap();
+        }
+        let made = sk.offset(&[circle], -3.0 * MM).unwrap();
+        assert!(sk.solve().is_solved());
+        let (copy, dim) = (made.created[0], made.constraints_added[0]);
+        let inward = if radii(&sk, [circle, copy])[1] < 4.0 { 1.0 } else { -1.0 };
+        for d in [3.9, 4.2, 8.5, 20.0, 3.0] {
+            assert!(retype(&mut sk, dim, d * inward), "{tied} {d}");
+            let [source, copy] = radii(&sk, [circle, copy]);
+            assert!(copy > 0.0 && (source - copy - d).abs() < 1e-6, "{tied} {d}: {source} {copy}");
+        }
+    }
+}
