@@ -38,6 +38,19 @@ pub fn run_alone(module: &str, test: &str, theme: Option<&str>) -> bool {
     false
 }
 
+/// Runs `test` of the test module `module` in a process of its own for Classic and one for the new look. True inside such
+/// a run, whose look it shows.
+pub fn run_in_both_looks(module: &str, test: &str, set_dark: fn(bool)) -> bool {
+    if !run_alone(module, test, None) {
+        run_alone(module, test, Some("light"));
+        return false;
+    }
+    if std::env::var_os(THEME).is_some() {
+        set_dark(false);
+    }
+    true
+}
+
 fn run_again(module: &str, test: &str, set: impl FnOnce(&mut std::process::Command) -> &mut std::process::Command) -> String {
     let name = format!("{}::{test}", module.split_once("::").map_or(module, |m| m.1));
     let mut run = std::process::Command::new(std::env::current_exe().unwrap());

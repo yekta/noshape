@@ -9291,8 +9291,7 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     use super::SidePanel;
     use gpui_kit::Modifiers;
     const TEST: &str = "the_strip_follows_the_edge_of_the_open_panel";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     const PANELS: [(&str, SidePanel); 5] = [

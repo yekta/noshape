@@ -526,8 +526,7 @@ fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext)
 #[gpui::test]
 fn the_configuration_button_stands_at_the_panels_edge(cx: &mut TestAppContext) {
     const TEST: &str = "the_configuration_button_stands_at_the_panels_edge";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let (window, _view) = studio(cx, "config-button-edge");

@@ -5173,8 +5173,7 @@ fn a_drawings_export_says_how_it_ended(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_strip_stands_at_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     const TEST: &str = "the_strip_stands_at_the_edge_of_the_open_panel";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let (window, editor) = drawing(cx, "strip-at-panel");
