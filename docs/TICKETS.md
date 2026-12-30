@@ -4,6 +4,11 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-30: Use at a face seen nearly edge-on
+- [ ] P3 **USE-EDGE-REACH-BELOW-LOW-FACE (psui)** (side: ours; not new: 0.4.123 does the same; qa 12-30, both of live's takes) hm1220-edgepick-use13-tilt t1 s90:
+  the block tilted 5 degrees from Top, so its front face is a strip about 5 px high. Use is on and the click is at x = 13, about 7 px below the
+  strip's lower edge, over nothing. Live makes nothing; ours uses the lower edge (21 to 22 curves). Every other Use click of the take is as live.
+
 ## lead 12-30: fillets built twice
 - [ ] P2 **FILLET-SECOND-BUILD-COSTS (core)** (side: ours) core's cures build 68 of the full 1 mm and 3 mm sets' fillets a second time, 13 of them for
   nothing; four take 0.10 to 0.16 s longer (names in DECISIONS.md, accepted for one release). Wanted: the first build right, or only the faulty stretch built again.
