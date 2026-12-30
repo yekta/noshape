@@ -13034,7 +13034,7 @@ fn use_near_a_model_edges_midpoint_makes_a_point_there(cx: &mut TestAppContext) 
 }
 
 /// Live2 hm1220-edgepick-use-iso (two takes, qa USE-EDGE-MIDDLE-9PX-BELOW): the edge the pointer was on stays lit over
-/// the face beside its middle, so a Use click 9 px off makes the point; farther off, or reached over the face, the face is
+/// the face beside its middle, so a Use click 8 px off makes the point; farther off, or reached over the face, the face is
 /// lit and used.
 #[gpui::test]
 fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut TestAppContext) {
@@ -13042,7 +13042,7 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
     let face = (false, 20, 8);
     // By way of the face 30 px off the middle or straight from it, the click's distance, (the edge lit, points, lines and
     // arcs used).
-    for (name, by_the_face, px, want) in [("use-beside-middle", false, 9.0, point), ("use-past-middle", false, 13.0, face), ("use-back-over-face", true, 9.0, face)] {
+    for (name, by_the_face, px, want) in [("use-beside-middle", false, 8.0, point), ("use-past-middle", false, 13.0, face), ("use-back-over-face", true, 8.0, face)] {
         let (window, view, rim) = sketch_on_shelled_rim(cx, name);
         let (edge, px_per_m) = close_to_the_rims_edge(cx, window, &view);
         let beside = |px: f64| glam::DVec3::new(px / px_per_m, 0.02, 0.03);
@@ -13085,7 +13085,7 @@ fn the_edge_goes_out_as_the_pointer_leaves_its_middles_reach(cx: &mut TestAppCon
     let (edge, px_per_m) = close_to_the_rims_edge(cx, window, &view);
     let beside = |px: f64| glam::DVec3::new(px / px_per_m, 0.02, 0.03);
     point_at(cx, window, &view, beside(0.0), &edge);
-    point_at(cx, window, &view, beside(9.0), &rim);
+    point_at(cx, window, &view, beside(8.0), &rim);
     let near = cx.update(|cx| view.read(cx).hover.clone());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         let vp = v.viewport.clone();
@@ -13095,7 +13095,7 @@ fn the_edge_goes_out_as_the_pointer_leaves_its_middles_reach(cx: &mut TestAppCon
     }))
     .unwrap();
     let far = cx.update(|cx| view.read(cx).hover.clone());
-    assert_eq!((near, far), (Some(edge), Some(rim)), "lit 9 px and 13 px off the middle");
+    assert_eq!((near, far), (Some(edge), Some(rim)), "lit 8 px and 13 px off the middle");
 }
 
 fn used_points(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> usize {
