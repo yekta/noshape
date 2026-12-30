@@ -2125,9 +2125,11 @@ pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E,
 /// How far left of a right panel its splitter can still be grabbed (live hm1230-panelw-drw, -vs).
 const RIGHT_GRIP_OUTSIDE: f32 = 3.;
 
-/// A drawing's right panel with its splitter, which can be grabbed a little left of the panel too.
-pub fn right_drawing_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E) -> E {
-    right_grip(panel, 0., RIGHT_GRIP_OUTSIDE, RIGHT_GRIP + px(RIGHT_GRIP_OUTSIDE))
+/// A drawing's right panel with its splitter, which can be grabbed a little left of the panel too. `over` hears the
+/// pointer on the splitter: it has left the sheet.
+pub fn right_drawing_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E, over: impl Fn(&MouseMoveEvent, &mut Window, &mut App) + 'static) -> E {
+    let grip = splitter_zone("right-splitter", 0.).left(px(-RIGHT_GRIP_OUTSIDE)).w(RIGHT_GRIP + px(RIGHT_GRIP_OUTSIDE));
+    noshape_ui::pane_round(panel).child(grip.on_mouse_move(over))
 }
 
 /// An assembly's right panel with its splitter in the gutter beside it (live asm43-explode-step: 6 px).

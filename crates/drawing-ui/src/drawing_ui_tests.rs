@@ -5671,6 +5671,7 @@ fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
         return;
     }
     const PANELS: [(&str, &str); 4] = [("drp-insp", "dr-right-panel"), ("drp-styles", "dr-right-panel"), ("drp-props", "dr-drawing-props"), ("drp-mbd", "dr-right-panel")];
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "panel-dragged");
     real_sheet(cx, window, &editor);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
@@ -5728,17 +5729,26 @@ fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
         assert!(near(beside(&mut cx, "dr-right-panel", &format!("{room:?}")), 471.), "{room:?} takes from the sheet");
     }
     // The pointer runs ahead of the edge, over a view: nothing lights up under it.
-    let view = cx.read(|cx| {
+    cx.update(|_, cx| editor.update(cx, |e, cx| e.zoom_to_fit(cx)));
+    draw(&mut cx, window);
+    let over: Vec<_> = cx.read(|cx| {
         let e = editor.read(cx);
         let view = e.built.as_ref().expect("a sheet").placements[0];
-        let [x, y] = e.sheet_to_local([(view.min[0] + view.max[0]) / 2., (view.min[1] + view.max[1]) / 2.]);
-        e.bounds.origin + point(px(x as f32), px(y as f32))
+        let at = |k: u32, i: usize| view.min[i] + (view.max[i] - view.min[i]) * f64::from(k) / 6.;
+        let points = (1..6).flat_map(|kx| (1..6).map(move |ky| [kx, ky])).map(|[kx, ky]| e.sheet_to_local([at(kx, 0), at(ky, 1)]));
+        points.map(|[x, y]| e.bounds.origin + point(px(x as f32), px(y as f32))).collect()
     });
     let lit = |cx: &mut gpui_kit::VisualTestContext| cx.read(|cx| editor.read(cx).hover.is_some());
-    cx.simulate_mouse_move(view, None, Modifiers::default());
-    assert!(lit(&mut cx), "the view at {view:?} lights up under the pointer alone");
+    let view = *over
+        .iter()
+        .find(|at| {
+            cx.simulate_mouse_move(**at, None, Modifiers::default());
+            lit(&mut cx)
+        })
+        .unwrap_or_else(|| panic!("a view lights up under the pointer alone: {over:?}"));
     let grip = point(cx.debug_bounds("dr-right-panel").expect("the panel").left() + px(1.), view.y);
     cx.simulate_mouse_move(grip, None, Modifiers::default());
+    assert!(!lit(&mut cx), "on the panel's edge, straight from the view");
     cx.simulate_mouse_down(grip, MouseButton::Left, Modifiers::default());
     for (step, to) in [point(grip.x - px(5.), view.y), view, grip, view].into_iter().enumerate() {
         cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
