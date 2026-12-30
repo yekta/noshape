@@ -255,6 +255,13 @@ with the released CLI, not with an earlier build of main. `feature_times.py test
 AppleWatchDock (private: they never leave vibe2) and a plain grooved column, against the last release in turns, with the same limits. It ends in PASS, FAIL or
 NOT MEASURED; only PASS counts. v0.4.119 was held because nothing among the 253 public documents has their shape (FILLET-TRIM-SLOW).
 
+**Where parts stand, and changed values** (qa, 12-30; lead: in every release's check). Status and volume alone miss a part that stands in the wrong place.
+Each saved public document, last release against the candidate and, where live's last state is known, against live: every part's box to 0.01 mm and its centre
+(`docslocal.py`, `poslive.py`). Then every document with its values changed at once: its own variables and configurations in four sets (`valcheck.py`), and every
+driving dimension of every sketch in four sets (`valwide.py`). Every difference is played again before it is reported, since a few documents answer differently from
+run to run (`valrep.py`); a part in the wrong place where live is known gets a ticket. The scripts are in qa's `bin` folder. A document that runs into the time
+limit is NOT MEASURED, not the same.
+
 **2026-10-26, this machine (16 cores, idle), after a full build, every test binary run back to back:**
 - Before the split: 98 binaries, 616 s of test time. Dominated by single tests: standard-content recipes vs live
   (144 s, 90 s, 34 s, 29 s, 28 s…), std_oracle (69 s), custom_features' std sheet metal (45 s), parting-line draft
