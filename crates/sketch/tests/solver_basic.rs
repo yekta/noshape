@@ -764,10 +764,11 @@ fn a_rectangle_moved_past_its_own_height_does_not_turn_over() {
             add(ConstraintKind::Length { curve: left, value: 15.0 * mm });
             add(ConstraintKind::Length { curve: bottom, value: 25.0 * mm });
             let across = add(ConstraintKind::Distance { a: origin, b: left, value: 35.0 * mm, mode: DistanceMode::Center });
-            let up = add(ConstraintKind::Distance { a: origin, b: bottom, value: -10.0 * mm, mode: DistanceMode::Center });
+            // (Placed below the origin: a distance counts downward.)
+            let up = add(ConstraintKind::Distance { a: origin, b: bottom, value: 10.0 * mm, mode: DistanceMode::Center });
             assert!(sk.solve().is_solved());
             sk.set_dimension_value(across, x * mm).unwrap();
-            sk.set_dimension_value(up, y * mm).unwrap();
+            sk.set_dimension_value(up, -y * mm).unwrap();
             let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
             let at = [p, q, r, s].map(|p| sk.point(p).unwrap() / mm);
             let want = [v(x, y + 15.0), v(x + 25.0, y + 15.0), v(x, y), v(x + 25.0, y)];
