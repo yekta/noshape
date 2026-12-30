@@ -15793,12 +15793,13 @@ fn a_linked_feature_behind_a_newer_version_shows_the_update_indicator(cx: &mut T
 }
 
 
-/// Live errors-1118 (Configurations): a Variable input's value out of range ("500" for 1–100 mm) or not a value ("abc")
-/// stays in the box, the unit added, pink with a red underline and no message, and the model keeps the last good value;
-/// a good one applies.
+/// Live errors-1118 (Configurations) and hm1230-asm-cfgvarbox3: a Variable input's value out of range ("500" for
+/// 1–100 mm) or not a value ("abc") stays in the box, the unit added, and the model keeps the last good value; a good one
+/// applies on Enter or when the field is left, each an undo step.
 #[gpui::test]
 fn the_configurations_box_refuses_a_value_out_of_range_or_not_a_value(cx: &mut TestAppContext) {
     let (window, view) = studio_with_variables(cx, "cfg-refused", &[("width", "30 mm")]);
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
     let input = cx.update(|cx| {
         view.update(cx, |v, cx| {
             let mut input = String::new();
@@ -15807,35 +15808,52 @@ fn the_configurations_box_refuses_a_value_out_of_range_or_not_a_value(cx: &mut T
         })
     });
     draw(cx, window);
-    let key = format!("cfgbox-val-{input}");
-    let enter = |cx: &mut TestAppContext, text: &str| {
-        cx.update_window(window, |_, w, cx| {
-            let st = view.read(cx).panel_inputs.get(&key).map(|(st, _)| st.clone()).expect("the box's Len field");
-            st.update(cx, |s, cx| {
-                s.focus(w, cx);
-                s.set_value(text.to_string(), w, cx);
-            });
-        })
-        .unwrap();
-        draw(cx, window);
-        keys(cx, window, &["enter"]);
+    let read = |cx: &mut TestAppContext| {
         draw(cx, window);
         cx.update(|cx| {
             let v = view.read(cx);
-            let shown = v.panel_inputs.get(&key).map(|(st, _)| st.read(cx).value().to_string()).unwrap_or_default();
-            (shown, v.config_values.0.get(&input).cloned())
+            (v.ui.cfg_fields.shown(&input, cx).unwrap_or_default(), v.config_values.0.get(&input).cloned())
         })
+    };
+    let typed = |cx: &mut TestAppContext, text: &str| {
+        let st = cx.update(|cx| view.read(cx).ui.cfg_fields.state(&input, cx)).expect("the box's Len field");
+        cx.update_window(window, |_, w, cx| st.update(cx, |s, cx| s.focus(w, cx))).unwrap();
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_keystrokes("secondary-a");
+        vcx.simulate_input(text);
+        draw(cx, window);
+    };
+    let enter = |cx: &mut TestAppContext, text: &str| {
+        typed(cx, text);
+        keys(cx, window, &["enter"]);
+        read(cx)
     };
     assert_eq!(enter(cx, "500"), ("500 mm".to_string(), None), "out of range: kept with its unit, not applied");
     assert_eq!(enter(cx, "abc"), ("abc".to_string(), None), "not a value: kept, not applied");
-    assert_eq!(enter(cx, "20").1.as_deref(), Some("20 mm"), "a good value applies");
+    let is = |mm: &str| (mm.to_string(), Some(mm.to_string()));
+    assert_eq!(enter(cx, "20"), is("20 mm"), "a good value applies");
     // Live asm-cfgvarbox3: an emptied field gets its text back; an expression keeps its text; each value is an undo step.
     assert_eq!(enter(cx, ""), ("20 mm".to_string(), Some("20 mm".to_string())), "emptied");
     assert_eq!(enter(cx, "20+5"), ("(20+5) mm".to_string(), Some("(20+5) mm".to_string())), "a sum");
     let doc = cx.update(|cx| view.read(cx).doc.clone());
     cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
-    draw(cx, window);
-    assert_eq!(cx.update(|cx| view.read(cx).config_values.0.get(&input).cloned()).as_deref(), Some("20 mm"), "undone");
+    assert_eq!(read(cx).1.as_deref(), Some("20 mm"), "undone");
+    typed(cx, "30");
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    }).unwrap();
+    assert_eq!(read(cx), is("30 mm"), "so does leaving the field");
+    let step = |cx: &mut TestAppContext, undo: bool| {
+        let doc = cx.update(|cx| view.read(cx).doc.clone());
+        cx.update(|cx| doc.update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+        read(cx)
+    };
+    assert_eq!(step(cx, true), is("20 mm"), "Undo takes one value back");
+    assert_eq!(step(cx, true), ("10 mm".to_string(), None), "and the one before");
+    step(cx, false);
+    assert_eq!(step(cx, false), is("30 mm"), "Redo brings both back");
 }
 
 /// Live errors-1118 (panel.png, panel-len-only.png): the Configurations box stands as tall with two inputs as with one,
@@ -15857,8 +15875,8 @@ fn the_configurations_box_stays_one_input_tall_with_two(cx: &mut TestAppContext)
         list = noshape_ops::config::add_input(ps, "List");
     })));
     let two = box_h(cx);
-    assert!((one - two).abs() < px(0.5), "one input {one:?}, two {two:?}");
-    // Live cfglabel-1120: a 45 px pane under the title; its rows 2 px in and 25 px short of the box's right edge
+    assert!((one - px(80.)).abs() < px(0.5) && (one - two).abs() < px(0.5), "one input {one:?}, two {two:?}");
+    // Live cfglabel-1120: its rows 2 px in and 25 px short of the box's right edge
     // (Chrome's scrollbar, 5 px each side of it; qa psui5: rows 42..220, the border at 245), the split button 10 px.
     draw(cx, window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
@@ -15869,7 +15887,7 @@ fn the_configurations_box_stays_one_input_tall_with_two(cx: &mut TestAppContext)
     assert!((pane.right() - field.right() - px(25.)).abs() < px(0.5), "rows 25 px short (the scrollbar): {:?} in {:?}", field, pane);
     let split = vcx.debug_bounds("cfgbox-split").expect("the split button");
     assert!((pane.right() - split.right() - px(10.)).abs() < px(0.5), "the split button 10 px from the border: {:?} in {:?}", split, pane);
-    assert!(cx.update(|cx| view.read(cx).ui.cfg_box_overflow.get()), "the second input scrolls");
+    assert!(cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "the second input scrolls");
 }
 
 /// Live cfglabel-1120: the Configurations box has no label column: a label is its text + 5 px each side, the field takes
@@ -15885,7 +15903,7 @@ fn the_configurations_box_labels_take_their_texts_width(cx: &mut TestAppContext)
                 noshape_ops::config::rename_input(ps, &size, "Size".into());
                 long = noshape_ops::config::add_variable_input(ps, "A much longer input name", "LENGTH", "25 mm", None);
             });
-            v.ui.cfg_box_h = Some(200.);
+            v.ui.cfg_box.height = Some(200.);
             (size, long)
         })
     });

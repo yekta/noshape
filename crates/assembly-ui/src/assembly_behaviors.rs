@@ -619,9 +619,6 @@ pub struct AsmUi {
     /// Configuration" toast, the typed table cell, folded inputs, and the
     /// "Configured assembly properties" tab.
     pub config_values: ConfigValues,
-    /// The box's fields of variables and texts, by input, and the values they refused.
-    pub cfg_values: HashMap<String, super::config_panel::CfgValue>,
-    pub cfg_refused: HashMap<String, String>,
     pub cfg_mode: Option<super::config_panel::CfgMode>,
     pub cfg_toast: Option<String>,
     pub cfg_edit: Option<super::config_panel::CfgEdit>,
@@ -630,6 +627,9 @@ pub struct AsmUi {
     /// frames it: live2 config.json tableKeys).
     pub cfg_framed: Option<(String, FocusHandle, Subscription)>,
     pub cfg_enter_next: HashMap<String, String>,
+    pub cfg_box: crate::config_box::ConfigBox,
+    /// The Configurations box's typed fields (configuration variables and texts), by input.
+    pub cfg_fields: crate::config_field::Fields,
     pub cfg_folded: HashSet<String>,
     /// Configurations panel: the "Filter inputs" field, the kind toggles
     /// (List, Checkbox, Configuration variable: show only those) and whether

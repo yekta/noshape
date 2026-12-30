@@ -30,13 +30,6 @@ pub struct CfgMode {
     pub mate: Option<MateId>,
 }
 
-/// A variable's or text's field in the Configurations box, with the value it was last given.
-pub struct CfgValue {
-    pub input: Entity<InputState>,
-    last: String,
-    _sub: Subscription,
-}
-
 /// A configuration table text cell being typed in.
 pub struct CfgEdit {
     pub key: String,
@@ -51,24 +44,22 @@ impl AssemblyView {
         self.assembly(cx).map(|a| a.configuration.clone()).unwrap_or_default()
     }
 
-    /// A configuration switch is an undo step of its own, though not a document change, as in a Part Studio.
     pub(super) fn set_active_config(&mut self, input: &str, value: String, window: &mut Window, cx: &mut Context<Self>) {
-        let same = self.asm_configuration(cx).value_of(&self.ui.config_values, input).as_ref() == Some(&value);
-        let before = self.ui.config_values.clone();
-        self.ui.config_values.0.insert(input.to_string(), value);
-        if !same {
-            let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.ui.config_values.clone() };
-            self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
-        }
+        self.switch_config(input, value, cx);
         self.schedule_eval(window, cx);
         cx.notify();
     }
 
-    /// Undo or Redo of a configuration switch.
-    pub(super) fn show_config(&mut self, values: noshape_model::configuration::ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
-        self.ui.config_values = values;
-        self.schedule_eval(window, cx);
-        cx.notify();
+    /// A configuration switch is an undo step of its own, though not a document change, as in a Part Studio (live
+    /// hm1230-asm-cfgvarbox4).
+    fn switch_config(&mut self, input: &str, value: String, cx: &mut Context<Self>) {
+        let before = self.ui.config_values.clone();
+        self.ui.config_values.0.insert(input.to_string(), value);
+        if self.ui.config_values == before {
+            return;
+        }
+        let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.ui.config_values.clone() };
+        self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
     }
 
     /// Configure Assembly ▾ / Add configuration input ▾: List, Checkbox,
@@ -1002,92 +993,6 @@ impl AssemblyView {
         h_flex().min_w_0().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe).into_any_element()
     }
 
-    /// The Configurations box's fields; making one needs the window, which the box's own drawing hasn't.
-    pub(super) fn ensure_cfg_values(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let typed = |i: &ConfigInput| matches!(i.kind, ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. });
-        if !self.assembly(cx).is_some_and(|a| a.configuration.inputs.iter().any(typed)) {
-            return;
-        }
-        let cfg = self.asm_configuration(cx);
-        let units = self.units(cx);
-        let (_, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
-        for input in cfg.inputs.iter().filter(|i| typed(i)) {
-            let good = effective.0.get(&input.id).cloned().unwrap_or_default();
-            let refused = self.ui.cfg_refused.get(&input.id).cloned();
-            let field = self.ui.cfg_values.get_mut(&input.id);
-            let focused = field.as_ref().is_some_and(|f| f.input.read(cx).focus_handle(cx).is_focused(window));
-            let value = match (&refused, focused) {
-                (Some(text), _) => text.clone(),
-                (None, true) => good.clone(),
-                (None, false) => noshape_ops::config::rest_text(input, &good, &units),
-            };
-            if let Some(field) = field {
-                let back = refused.is_some().then(|| SharedString::from(good));
-                if field.last == value {
-                    if let Some(back) = back {
-                        field.input.update(cx, |s, _| s.set_escape_text(back, window));
-                    }
-                    continue;
-                }
-                // Being typed in: what stands there stays until Enter or a click elsewhere.
-                if focused && field.input.read(cx).value() != field.last.as_str() {
-                    continue;
-                }
-                field.last.clone_from(&value);
-                field.input.update(cx, |s, cx| {
-                    s.set_value(value, window, cx);
-                    if focused {
-                        s.select_all(window, cx);
-                    }
-                    // Escape goes back to the last value taken.
-                    if let Some(back) = back {
-                        s.set_escape_text(back, window);
-                    }
-                });
-                continue;
-            }
-            let st = cx.new(|cx| InputState::new(window, cx).default_value(value.clone()));
-            let id = input.id.clone();
-            let sub = cx.subscribe_in(&st, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
-                if !matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
-                    return;
-                }
-                let text = st.read(cx).value().to_string();
-                if this.cfg_value_emptied(&id, &text, cx) {
-                    let was = this.ui.cfg_values.get(&id).map(|f| f.last.clone()).unwrap_or_default();
-                    crate::ui::put_back(st, was, window, cx);
-                    return;
-                }
-                if matches!(ev, InputEvent::PressEnter { .. }) {
-                    st.update(cx, |s, cx| s.select_all(window, cx));
-                }
-                this.commit_cfg_value(&id, text, window, cx);
-            });
-            self.ui.cfg_values.insert(input.id.clone(), CfgValue { input: st, last: value, _sub: sub });
-        }
-    }
-
-    /// A variable's field left empty: the text from before comes back (a text may be empty).
-    fn cfg_value_emptied(&self, id: &str, text: &str, cx: &App) -> bool {
-        text.trim().is_empty() && self.asm_configuration(cx).inputs.iter().any(|i| i.id == id && matches!(i.kind, ConfigInputKind::Variable { .. }))
-    }
-
-    /// A value typed in the box; one out of range or not a value stays in its field and isn't applied, as in a Part Studio.
-    fn commit_cfg_value(&mut self, id: &str, text: String, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(input) = self.asm_configuration(cx).inputs.into_iter().find(|i| i.id == id) else { return };
-        let Some(field) = self.ui.cfg_values.get_mut(id).filter(|f| f.last != text) else { return };
-        field.last.clone_from(&text);
-        let units = self.units(cx);
-        let value = noshape_ops::config::typed_value(&input, text, &units);
-        if noshape_ops::config::value_refused(&input, &value, &units) {
-            self.ui.cfg_refused.insert(id.to_string(), value);
-            cx.notify();
-            return;
-        }
-        self.ui.cfg_refused.remove(id);
-        self.set_active_config(id, value, window, cx);
-    }
-
     /// The docked 712 px Configuration panel.
     /// The Configurations panel's "Filter inputs" field (made on first use).
     pub(super) fn ensure_cfg_filter(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1283,6 +1188,40 @@ impl AssemblyView {
         col.into_any_element()
     }
 
+    /// The box's typed fields, made here since the box renders without the window.
+    pub(super) fn sync_cfg_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let typed = self.assembly(cx).is_some_and(|a| a.configuration.inputs.iter().any(crate::config_field::is_typed));
+        if !typed && self.ui.cfg_fields.is_empty() {
+            return;
+        }
+        let cfg = self.asm_configuration(cx).inputs_only();
+        let (_, effective) = cfg.visibility(&self.ui.config_values);
+        let units = self.units(cx);
+        let mut fields = std::mem::take(&mut self.ui.cfg_fields);
+        fields.sync(&cfg.inputs, &effective, units, Self::commit_cfg_field, window, cx);
+        self.ui.cfg_fields = fields;
+    }
+
+    fn commit_cfg_field(&mut self, id: &str, text: String, cx: &mut Context<Self>) {
+        let units = self.units(cx);
+        let cfg = self.asm_configuration(cx).inputs_only();
+        let Some(input) = cfg.inputs.iter().find(|i| i.id == id) else { return };
+        let now = cfg.value_of(&self.ui.config_values, id).unwrap_or_default();
+        if !crate::config_field::is_new(input, &now, &text, &units) {
+            return;
+        }
+        self.switch_config(id, text, cx);
+        self.ui.eval_requested = true;
+        cx.notify();
+    }
+
+    /// Undo or Redo of a configuration switch.
+    pub(super) fn show_config(&mut self, values: noshape_model::configuration::ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.config_values = values;
+        self.schedule_eval(window, cx);
+        cx.notify();
+    }
+
     /// The "Configurations [▦][▾]" box above the instance list (live 191,
     /// dom/panel-configuration-left-box.txt): one "Configuration ▾ Default"
     /// row per input.
@@ -1333,21 +1272,11 @@ impl AssemblyView {
                     .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., noshape_ui::role::text_secondary()))
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx)),
             );
-        // New: the rows, the fields and the split button begin and end where the filter box under them does, and the names
-        // start on the line of "Instances". The title and each setting are as high as in a Part Studio's box.
-        let new = noshape_ui::floating();
-        let row_h = px(noshape_ui::setting_row(28.));
-        let name_side = |own: f32| if new { noshape_ui::text_inset() } else { noshape_ui::spaced(own) };
-        let mut col = v_flex()
-            .flex_none()
-            .px(if new { noshape_ui::nudge(0.) } else { noshape_ui::spaced(4.) })
-            .pt(noshape_ui::spaced(4.))
-            .pb(noshape_ui::spaced(6.))
-            .border_b_1()
-            .border_color(pal.border)
-            .map(noshape_ui::list_group)
-            .when(new, |d| d.pt(px(0.)).gap_0().pb(px(noshape_ui::row_gap(0.) / 2.)))
-            .child(h_flex().h(if new { row_h } else { noshape_ui::md(30.) }).pb(px(noshape_ui::row_gap(0.))).justify_between().child(div().debug_selector(|| "acfgbox-title".into()).pl(name_side(0.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split.debug_selector(|| "acfgbox-split".into())));
+        let title = h_flex()
+            .justify_between()
+            .child(div().debug_selector(|| "acfgbox-title".into()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"))
+            .child(div().debug_selector(|| "acfgbox-split".into()).child(split));
+        let mut rows = Vec::new();
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -1375,37 +1304,18 @@ impl AssemblyView {
                     let id = SharedString::from(format!("acfgbox-cb-{iid}"));
                     let click = cx.listener(move |this, _: &ClickEvent, window, cx| this.set_active_config(&iid, (!on).to_string(), window, cx));
                     if noshape_ui::switches() {
-                        let name = div().debug_selector(|| format!("acfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
-                        let row = crate::ui::os_checkbox_focused(id.clone(), name, on, false).debug_selector(move || id.to_string()).on_click(click);
-                        col = col.child(h_flex().min_h(row_h).child(row));
+                        rows.push(crate::config_box::switch_row(input, id, on, None, click));
                         continue;
                     }
-                    crate::ui::os_checkbox(id, "", on).on_click(click).into_any_element()
+                    crate::ui_script::mark(div().child(crate::ui::os_checkbox(id, "", on).on_click(click)), || format!("config_param:{}", input.name)).into_any_element()
                 }
-                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.ui.cfg_values.get(&input.id) {
-                    Some(field) => {
-                        let (text, units) = (field.input.read(cx).value(), self.units(cx));
-                        let bad = noshape_ops::config::value_refused(input, &text, &units);
-                        let tip = noshape_ops::config::value_tip(input, &text, &units);
-                        let label = input.name.clone();
-                        div()
-                            .id(SharedString::from(format!("acfgbox-val-{iid}")))
-                            .tooltip(crate::ui::tooltip(tip))
-                            .map(|d| crate::ui_script::mark(d, || format!("field:{label}")))
-                            .child(crate::ui::config_value_field(&field.input, bad, matches!(input.kind, ConfigInputKind::Variable { .. })))
-                            .into_any_element()
-                    }
+                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.ui.cfg_fields.render(&iid) {
+                    Some(field) => field,
                     None => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
                 },
             };
-            let name = div().debug_selector(|| format!("acfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
-            let field = div().debug_selector(|| format!("acfgbox-field-{}", input.id)).child(control);
-            col = col.child(if new {
-                noshape_ui::config_box_row(name, None, field)
-            } else {
-                h_flex().min_h(noshape_ui::md(28.)).gap(noshape_ui::spaced(4.)).child(name.flex_none().pl(name_side(3.)).truncate()).child(field.flex_1().min_w_0())
-            });
+            rows.push(crate::config_box::row(input, None, control));
         }
-        Some(col.into_any_element())
+        Some(self.ui.cfg_box.render(title, rows, |this: &mut Self| &mut this.ui.cfg_box, cx))
     }
 }

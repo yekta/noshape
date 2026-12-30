@@ -2399,13 +2399,18 @@ impl<M: InputModeKind> InputBaseState<M> {
         self.replace_text(base, window, cx);
         self.set_selection(0, 0);
         self.scroll_to(0, None, cx);
+        self.leave(window, cx);
+        true
+    }
+
+    /// NOSHAPE PATCH: gives the keyboard back to the view around the field.
+    pub fn leave(&self, window: &mut Window, cx: &mut Context<Self>) {
         // The text sits in the kit's input frame, which has a focus handle of
         // its own: the focus goes past it to the view.
         match self.frame_focus.as_ref().and_then(WeakFocusHandle::upgrade) {
             Some(frame) => window.focus_parent_of(&frame, cx),
             None => window.focus_parent_of(&self.focus_handle, cx),
         }
-        true
     }
 
     /// Show the right-click context menu as a native OS menu.

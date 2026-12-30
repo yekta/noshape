@@ -299,7 +299,7 @@ const MEASURED: [(&str, &str); 29] = [
     ("part_studio/mod.rs", "SECTION_FROM_DIALOG"),
     ("part_studio/mod.rs", "PARTS_GRIP"),
     ("part_studio/behaviors.rs", "PALETTE_TOP"),
-    ("part_studio/config_panel.rs", "BOX_GRIP"),
+    ("app-core/src/config_box.rs", "BOX_GRIP"),
     ("part_studio/sheet_metal_panel.rs", "BENDS_GRIP"),
     ("src/feature_dialog.rs", "DIALOG_GRIP"),
     ("part_studio/view_cube.rs", "MENU_BELOW"),

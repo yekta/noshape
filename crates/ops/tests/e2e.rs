@@ -770,7 +770,7 @@ fn configurations() {
     // Out of range: the Configurations box's message; nothing changes.
     let e = try_call(&mut ctx, "config_activate", json!({ "values": { "w": "500 mm" } })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("values.w"));
-    assert!(e.message.contains("between 10 and 100"), "{}", e.message);
+    assert!(e.message.contains("between 10.0 and 100. "), "{}", e.message);
     // Editing the feature in the Large configuration edits Large's value.
     call(&mut ctx, "feature_edit", json!({ "feature": ext, "params": { "depth": "25 mm" } }));
     assert!((volume(&mut ctx) - 50.0 * 20.0 * 25.0).abs() < 1e-3);
@@ -11351,7 +11351,7 @@ fn insert_configuration_menu_and_variable_table_copy() {
             args["configuration"] = json!({ "len": len });
             match try_call(&mut ctx, "assembly_insert", args) {
                 Ok(r) => assert!(taken, "{source} {len}: {r}"),
-                Err(e) => assert!(!taken && e.param.as_deref().is_some_and(|p| p.starts_with("configuration")) && e.to_string().contains("between 5 and 50"), "{source} {len}: {e:?}"),
+                Err(e) => assert!(!taken && e.param.as_deref().is_some_and(|p| p.starts_with("configuration")) && e.to_string().contains("between 5.00 and 50.0. "), "{source} {len}: {e:?}"),
             }
         }
     }

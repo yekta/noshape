@@ -1392,7 +1392,7 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
                 ps.configuration.inputs[1].excluded = true;
                 ps.configuration.inputs[3].excluded = true;
             });
-            v.ui.cfg_box_h = Some(300.);
+            v.ui.cfg_box.height = Some(300.);
             (list, boxes)
         })
     });
@@ -1443,7 +1443,7 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
                 ids.push(noshape_ops::config::add_variable_input(ps, "The distance from the wall to the case", "LENGTH", "25 mm", None));
                 ps.configuration.inputs[1].excluded = true;
             });
-            v.ui.cfg_box_h = Some(300.);
+            v.ui.cfg_box.height = Some(300.);
             ids
         })
     });
