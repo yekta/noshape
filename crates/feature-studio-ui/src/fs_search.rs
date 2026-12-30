@@ -437,6 +437,7 @@ impl Render for FsSearchPane {
             .child(
                 div()
                     .id("fss-toggle")
+                    .debug_selector(|| "fss-toggle".into())
                     .w(noshape_ui::length::slot_md())
                     .flex_none()
                     .cursor_pointer()
