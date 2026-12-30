@@ -8,7 +8,7 @@ use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::Sketch;
 use crate::solver::{run, DragHandle, SolveOptions, SolveReport};
 use glam::DVec2;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 /// Two places closer than this (m) are one joint.
 const JOINT: f64 = 1e-7;
@@ -72,7 +72,7 @@ impl Sketch {
     /// may have moved first ([`Self::move_path_with_width`]).
     pub(crate) fn path_slot_options(&self, cap: EntityId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let slot = self.arc_slots().into_iter().find(|s| s.round.contains(&cap))?;
-        let path: HashSet<EntityId> = slot.sides.iter().flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+        let path: BTreeSet<EntityId> = slot.sides.iter().flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
         Some((slot.curves().collect(), path.into_iter().collect()))
     }
 
@@ -523,8 +523,8 @@ impl Sketch {
         if slots.is_empty() {
             return None;
         }
-        let all: HashSet<EntityId> = slots.iter().flat_map(ArcSlot::curves).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
-        let path: HashSet<EntityId> = slots.iter().flat_map(|s| &s.sides).flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
+        let all: BTreeSet<EntityId> = slots.iter().flat_map(ArcSlot::curves).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
+        let path: BTreeSet<EntityId> = slots.iter().flat_map(|s| &s.sides).flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
         let own: HashSet<EntityId> = all.difference(&path).copied().collect();
         let handle = match handle {
             DragHandle::Entity { id, .. } => path.contains(&id).then_some(handle)?,

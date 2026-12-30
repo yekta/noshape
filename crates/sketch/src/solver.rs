@@ -29,7 +29,7 @@ use glam::DVec2;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 const NONE: u32 = u32::MAX;
 /// Weight of dragged parameters in the minimum-norm metric.
@@ -4208,7 +4208,7 @@ impl Sketch {
         let sized = self.sized_curves();
         // A circular pattern's centre stays: the pattern turns and grows about it (live sk28-circular-pattern-drag-after
         // s27: the seed dragged 20 -> 30 mm, the centre kept at the Origin).
-        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+        let centres: BTreeSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::CircularPatternLink { center, .. } => Some(center),
             _ => None,
         }).filter(|c| !dragged.contains(c)).collect();
@@ -4271,7 +4271,7 @@ impl Sketch {
         still.extend(centres);
         still.extend(arc_ends);
         // A mirror's axis stays, the copies follow (live2 hm1224-ses-arcprofile s169 and s174: not moved at all).
-        let axes: HashSet<EntityId> = self.constraints().filter_map(|c| if let ConstraintKind::Symmetric { axis, .. } = c.kind { Some(axis) } else { None }).collect();
+        let axes: BTreeSet<EntityId> = self.constraints().filter_map(|c| if let ConstraintKind::Symmetric { axis, .. } = c.kind { Some(axis) } else { None }).collect();
         still.extend(axes.into_iter().filter(|a| !dragged.contains(a)).filter_map(|a| self.endpoints(a)).flat_map(|(s, e)| [s, e]).filter(|p| !dragged.contains(p)));
         still.extend(far_ends);
         if still.is_empty() {
@@ -4600,6 +4600,42 @@ mod carried_tests {
             let want = [m(25.4, 3.81), m(13.97, 3.81), m(25.4, 2.286), m(13.97, 2.286)];
             assert!(r.is_solved() && r.dof == Some(0), "bottom H {bottom_h}: {:?}", r.status);
             assert!(got.iter().zip(want).all(|(g, w)| (*g - w).length() < 1e-9), "bottom H {bottom_h}: {got:?}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod drag_order_tests {
+    use crate::constraints::ConstraintKind as K;
+    use crate::sketch::Sketch;
+    use crate::solver::DragHandle;
+    use crate::EntityId;
+    use glam::DVec2;
+
+    /// A sized line mirrored over three lines one after the other, and the first copy's end to drag.
+    fn mirrored_thrice() -> (Sketch, [EntityId; 3], EntityId) {
+        let mut sk = Sketch::new();
+        let (a, b) = (sk.add_point(DVec2::new(5.0, 5.0)), sk.add_point(DVec2::new(15.0, 9.0)));
+        let line = sk.add_line_between(a, b).unwrap();
+        sk.add_constraint(K::Length { curve: line, value: DVec2::new(10.0, 4.0).length() }).unwrap();
+        let axes = [((0.0, -10.0), (1.0, 40.0)), ((-30.0, -8.0), (-31.0, 35.0)), ((-60.0, -9.0), (-58.0, 38.0))]
+            .map(|((x, y), (z, w))| sk.add_line(DVec2::new(x, y), DVec2::new(z, w)));
+        for axis in axes {
+            sk.mirror(&[line], axis).unwrap();
+        }
+        assert!(sk.solve().is_solved());
+        (sk, axes, b)
+    }
+
+    /// What a drag keeps in place it keeps point by point, as many as still let it reach the pointer: which comes first
+    /// decides what gives way, so the mirrors' axes come in the order they were drawn, every time.
+    #[test]
+    fn a_drag_keeps_the_mirror_axes_in_the_order_they_were_drawn() {
+        for _ in 0..20 {
+            let (sk, axes, end) = mirrored_thrice();
+            let (_, still) = sk.drag_weights(&[(DragHandle::Point(end), DVec2::new(18.0, 12.0))]);
+            let ends: Vec<EntityId> = axes.iter().flat_map(|a| sk.endpoints(*a)).flat_map(|(s, e)| [s, e]).collect();
+            assert_eq!(still.iter().copied().filter(|p| ends.contains(p)).collect::<Vec<_>>(), ends);
         }
     }
 }

@@ -822,3 +822,36 @@ fn a_rectangle_with_two_distances_from_one_line_does_not_turn_over() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// A rectangle about its construction diagonal's middle, both sizes changed at once, any number of times over: always the
+/// same way up (its shared corners were taken in no fixed order, and half of the runs turned it over).
+#[test]
+fn a_centred_rectangle_resized_both_ways_comes_out_the_same_every_time() {
+    let mm = 1e-3;
+    let mut seen: Vec<([DVec2; 4], usize)> = Vec::new();
+    for _ in 0..40 {
+        let mut sk = Sketch::new();
+        let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+        let p = [(-40.0, -25.0), (40.0, -25.0), (40.0, 25.0), (-40.0, 25.0)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+        let [bottom, right, top, left, across] = [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)].map(|(a, b)| sk.add_line_between(p[a], p[b]).unwrap());
+        sk.set_construction(across, true).unwrap();
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Perpendicular { a: top, b: left });
+        add(ConstraintKind::Parallel { a: bottom, b: top });
+        add(ConstraintKind::Parallel { a: left, b: right });
+        add(ConstraintKind::Horizontal { a: top, b: None });
+        add(ConstraintKind::Midpoint { point: origin, curve: across });
+        let width = add(ConstraintKind::Length { curve: top, value: 80.0 * mm });
+        let height = add(ConstraintKind::Length { curve: right, value: 50.0 * mm });
+        assert!(sk.solve().is_solved());
+        sk.set_dimension_value(width, 200.0 * mm).unwrap();
+        sk.set_dimension_value(height, 87.5 * mm).unwrap();
+        assert!(sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() }).is_solved());
+        let at = p.map(|p| (sk.point(p).unwrap() / mm * 1e4).round() / 1e4);
+        match seen.iter_mut().find(|(s, _)| *s == at) {
+            Some((_, n)) => *n += 1,
+            None => seen.push((at, 1)),
+        }
+    }
+    assert_eq!(seen, [([v(-100.0, -43.75), v(100.0, -43.75), v(100.0, 43.75), v(-100.0, 43.75)], 40)]);
+}
