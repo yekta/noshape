@@ -277,6 +277,115 @@ fn a_sized_path_never_moves_for_an_overlapping_slots_width() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// A line of 40 mm beside, so that the slot's Ø isn't the sketch's first dimension, and a path of level and upright lines
+/// from the Origin.
+fn upright_path(corners: &[DVec2]) -> (Sketch, Vec<EntityId>) {
+    let lines: Vec<Piece> = corners.windows(2).map(|w| Piece::Line(w[0], w[1])).collect();
+    let (mut sk, ids) = draw(&lines, false);
+    let beside = sk.add_line(v(-34.8697, 88.2545) * MM, v(5.1303, 88.2545) * MM);
+    sk.add_constraint(ConstraintKind::Horizontal { a: beside, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: beside, value: 40.0 * MM }).unwrap();
+    for (i, id) in ids.iter().enumerate() {
+        sk.add_constraint(if i % 2 == 0 { ConstraintKind::Horizontal { a: *id, b: None } } else { ConstraintKind::Vertical { a: *id, b: None } }).unwrap();
+    }
+    let start = sk.endpoints(ids[0]).unwrap().0;
+    sk.add_constraint(ConstraintKind::Fix { entity: start }).unwrap();
+    (sk, ids)
+}
+
+/// The slot's curves end where live's do (x and y of both ends of each, mm).
+fn ends_as_live(sk: &Sketch, curves: &[EntityId], live: &[[f64; 4]], what: &str) {
+    assert_eq!(curves.len(), live.len(), "{what}: how many curves");
+    let mut ours: Vec<[DVec2; 2]> = curves.iter().map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap()).map(|p| sk.point(p).unwrap() / MM)).collect();
+    for l in live {
+        let (a, b) = (v(l[0], l[1]), v(l[2], l[3]));
+        let near = |c: &[DVec2; 2]| (c[0].distance(a) + c[1].distance(b)).min(c[0].distance(b) + c[1].distance(a));
+        let best = (0..ours.len()).min_by(|i, j| near(&ours[*i]).total_cmp(&near(&ours[*j]))).unwrap();
+        assert!(near(&ours[best]) < 0.01, "{what}: none of ours runs from {a} to {b}: {ours:?}");
+        ours.swap_remove(best);
+    }
+}
+
+const HOOK: [DVec2; 5] = [DVec2::ZERO, DVec2::new(60.0296, 0.0), DVec2::new(60.0296, 30.1525), DVec2::new(30.0148, 30.1525), DVec2::new(30.0148, 8.1233)];
+const LOOP: [DVec2; 5] = [DVec2::ZERO, DVec2::new(60.0296, 0.0), DVec2::new(60.0296, 40.0656), DVec2::new(0.0, 40.0656), DVec2::new(0.0, 12.2538)];
+
+/// A path of lines whose end comes back into its own slot: the outline is the edge of all of it, and the ring inside stays,
+/// since a side (the hook's first) or a cap (the loop's last) is cut in two between the two; the halves lie on each other
+/// (live2 hm1230-sk-slothooksized, hm1230-sk-slotloopsized). A width typed later keeps these curves.
+#[test]
+fn a_slot_of_lines_that_comes_back_into_itself_is_cut_as_live() {
+    let hook: [&[[f64; 4]]; 1] = [&[
+        [0.0, -10.0, 0.0, 10.0],
+        [0.0, 10.0, 20.0148, 10.0],
+        [0.0, -10.0, 60.0296, -10.0],
+        [70.0296, 0.0, 60.0296, -10.0],
+        [70.0296, 0.0, 70.0296, 30.1525],
+        [60.0296, 40.1525, 30.0148, 40.1525],
+        [20.0148, 30.1525, 30.0148, 40.1525],
+        [20.0148, 30.1525, 20.0148, 10.0],
+        [50.0296, 10.0, 50.0296, 20.1525],
+        [40.0148, 10.0, 50.0296, 10.0],
+        [40.0148, 20.1525, 40.0148, 10.0],
+        [60.0296, 40.1525, 70.0296, 30.1525],
+        [50.0296, 20.1525, 40.0148, 20.1525],
+    ]];
+    let gap: [&[[f64; 4]]; 2] = [&[
+        [0.0, -10.0, -7.9033, 6.1269],
+        [0.0, -10.0, 60.0296, -10.0],
+        [70.0296, 0.0, 70.0296, 40.0656],
+        [60.0296, 50.0656, 70.0296, 40.0656],
+        [60.0296, 50.0656, 0.0, 50.0656],
+        [10.0, 12.2538, 9.7427, 10.0],
+        [-10.0, 40.0656, -10.0, 12.2538],
+        [10.0, 30.0656, 10.0, 12.2538],
+        [70.0296, 0.0, 60.0296, -10.0],
+        [-7.9033, 6.1269, -10.0, 12.2538],
+        [50.0296, 30.0656, 10.0, 30.0656],
+        [50.0296, 10.0, 50.0296, 30.0656],
+        [9.7427, 10.0, 50.0296, 10.0],
+        [-10.0, 40.0656, 0.0, 50.0656],
+    ], &[
+        [0.0, -3.0, -0.0033, 3.0],
+        [0.0, -3.0, 60.0296, -3.0],
+        [63.0296, 0.0, 63.0296, 40.0656],
+        [60.0296, 43.0656, 63.0296, 40.0656],
+        [60.0296, 43.0656, 0.0, 43.0656],
+        [3.0, 6.0, 0.0, 3.0],
+        [-3.0, 40.0656, -3.0, 6.0],
+        [3.0, 37.0656, 3.0, 6.0],
+        [63.0296, 0.0, 60.0296, -3.0],
+        [-0.0033, 3.0, -3.0, 6.0],
+        [57.0296, 37.0656, 3.0, 37.0656],
+        [57.0296, 3.0, 57.0296, 37.0656],
+        [0.0, 3.0, 57.0296, 3.0],
+        [-3.0, 40.0656, 0.0, 43.0656],
+    ]];
+    // The Ø: the hook's start cap; the loop's first corner, both its caps being cut.
+    let cases: [(&str, [DVec2; 5], &[&[[f64; 4]]], DVec2, [usize; 3]); 2] =
+        [("hook", HOOK, &hook, v(0.0, 0.0), [18, 8, 12]), ("loop", LOOP, &gap, v(60.0296, 0.0), [21, 9, 13])];
+    for (what, corners, live, main, counts) in cases {
+        let (mut sk, ids) = upright_path(&corners);
+        assert!(sk.solve().is_solved(), "{what}");
+        let before = sk.constraints().count();
+        let (curves, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+        ends_as_live(&sk, &curves, live[0], what);
+        assert!((centre_of(&sk, caps[0]) / MM).distance(main) < 1e-3, "{what}: the Ø round {}", centre_of(&sk, caps[0]) / MM);
+        let added: Vec<ConstraintKind> = sk.constraints().skip(before).map(|c| c.kind.clone()).collect();
+        let n = |f: fn(&ConstraintKind) -> bool| added.iter().filter(|k| f(k)).count();
+        assert_eq!([n(|k| matches!(k, ConstraintKind::Coincident { .. })), n(|k| matches!(k, ConstraintKind::Tangent { .. })), n(|k| matches!(k, ConstraintKind::Offset { .. }))], counts, "{what}");
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        assert!(sk.solve().is_solved(), "{what}: with its Ø");
+        ends_as_live(&sk, &curves, live[0], what);
+        sk.set_dimension_value(width, 6.0 * MM).unwrap();
+        sk.scale_for_edit(width);
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{what} at 6");
+        // (At 6 live moves the hook's last line too, ours keeps it: SKETCH-SLOT-HOOK-NARROWED-MOVES-LINE.)
+        if let Some(narrow) = live.get(1) {
+            ends_as_live(&sk, &curves, narrow, &format!("{what} at 6"));
+        }
+    }
+}
+
 /// The Slot tool's selection in either order is one slot.
 #[test]
 fn a_chain_picked_out_of_order_is_one_slot() {

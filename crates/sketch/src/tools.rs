@@ -1718,133 +1718,131 @@ impl Sketch {
             outer_at[k] = Some(1 - inner);
         }
         let vertices: Vec<DVec2> = pts.iter().map(|p| at(self, *p)).collect();
-        let outline = SlotOutline::new(&sides, &vertices, &outer_at, h);
-        // Caps run counter-clockwise round the chain's ends, stored clockwise (as live, as round a line).
-        let cap = |sk: &mut Self, centre: EntityId, a: DVec2, b: DVec2| -> Result<SlotCap> {
-            let c = sk.add_point(at(sk, centre));
-            let (a, b) = (sk.add_point(a), sk.add_point(b));
+        let path: Vec<Curve2> = items.iter().filter_map(|i| self.curve(i.0)).collect();
+        let outline = SlotOutline::new(&sides, &vertices, &outer_at, &path, h);
+        let (start_vertex, end_vertex) = (pts[0], pts[n]);
+        let vertex_of = |part: SlotPart| match part {
+            SlotPart::Cap(0) => start_vertex,
+            SlotPart::Corner(k) => pts[k],
+            _ => end_vertex,
+        };
+        // Caps and corners run counter-clockwise round the chain, stored clockwise (as live, as round a line; live2
+        // hm1219-sktools2-slot s193: a corner's arc listed from the next line's start).
+        let round = |sk: &mut Self, run: &SlotRun| -> Result<(EntityId, EntityId, EntityId)> {
+            let c = sk.add_point(at(sk, vertex_of(run.part)));
+            let (a, b) = (sk.add_point(run.from), sk.add_point(run.to));
             let id = sk.add_arc_between(c, a, b)?;
             sk.set_clockwise(id, true);
-            Ok(SlotCap { id, centre: c, start: b, end: a })
+            Ok((id, a, b))
         };
-        let (start_vertex, end_vertex) = (pts[0], pts[n]);
         let mut curves = Vec::new();
-        let mut caps: [Option<SlotCap>; 2] = [None, None];
-        // Per piece and side: the curve and its points along the run.
-        let mut made = vec![[(end_vertex, end_vertex, end_vertex); 2]; n];
+        // Per run of the outline: its curve and its points where the outline comes into it and leaves it.
+        let mut made = vec![(end_vertex, end_vertex, end_vertex); outline.runs.len()];
         for &k in &order {
-            if let Some((a, b)) = (k == 0).then(|| outline.ends(SlotPart::Cap(0))).flatten() {
-                let c = cap(self, start_vertex, a, b)?;
-                curves.push(c.id);
-                caps[0] = Some(c);
-            }
-            if let Some((a, b)) = (k == n - 1).then(|| outline.ends(SlotPart::Cap(1))).flatten() {
-                let c = cap(self, end_vertex, a, b)?;
-                curves.push(c.id);
-                caps[1] = Some(c);
+            for end in [0, 1].into_iter().filter(|e| k == e * (n - 1)) {
+                for i in outline.of(SlotPart::Cap(end), true) {
+                    made[i] = round(self, &outline.runs[i])?;
+                    curves.push(made[i].0);
+                }
             }
             for s in [own_left[k], 1 - own_left[k]] {
                 let piece = &sides[s][k];
-                let Some((a, b)) = outline.ends(SlotPart::Side(s, k)) else { continue };
-                // (The outline runs round the slot: along its right side, back on its left.)
-                let (a, b) = if s == 1 { (a, b) } else { (b, a) };
-                let (pa, pb) = (self.add_point(a), self.add_point(b));
-                let c = match piece.arc {
-                    None if own_left[k] == 0 => self.add_line_between(pa, pb)?,
-                    None => self.add_line_between(pb, pa)?,
-                    Some((center, _)) => {
-                        let c = self.add_point(center);
-                        let arc = if piece.ccw { self.add_arc_between(c, pa, pb)? } else { self.add_arc_between(c, pb, pa)? };
-                        // The sides run as the arc does, as round one arc.
-                        let clockwise = self.entity(items[k].0).is_some_and(|e| e.clockwise);
-                        self.set_clockwise(arc, clockwise);
-                        arc
-                    }
-                };
-                made[k][s] = (c, pa, pb);
-                curves.push(c);
+                for i in outline.of(SlotPart::Side(s, k), (own_left[k] == 0) != (s == 1)) {
+                    // (The outline runs round the slot: along its right side, back on its left.)
+                    let (a, b) = if s == 1 { (outline.runs[i].from, outline.runs[i].to) } else { (outline.runs[i].to, outline.runs[i].from) };
+                    let (pa, pb) = (self.add_point(a), self.add_point(b));
+                    let c = match piece.arc {
+                        None if own_left[k] == 0 => self.add_line_between(pa, pb)?,
+                        None => self.add_line_between(pb, pa)?,
+                        Some((center, _)) => {
+                            let c = self.add_point(center);
+                            let arc = if piece.ccw { self.add_arc_between(c, pa, pb)? } else { self.add_arc_between(c, pb, pa)? };
+                            // The sides run as the arc does, as round one arc.
+                            let clockwise = self.entity(items[k].0).is_some_and(|e| e.clockwise);
+                            self.set_clockwise(arc, clockwise);
+                            arc
+                        }
+                    };
+                    made[i] = if s == 1 { (c, pa, pb) } else { (c, pb, pa) };
+                    curves.push(c);
+                }
             }
         }
-        // (The first picked piece's cap takes the width; the other one does where only that is on the outline.)
-        let main = if caps[1].is_some() { 1 } else { 0 };
-        let Some(main_cap) = caps[main].as_ref().map(|c| c.id) else { return Err(SketchError::InvalidGeometry("degenerate slot centerline".into())) };
+        for k in 1..n {
+            for i in outline.of(SlotPart::Corner(k), true) {
+                made[i] = round(self, &outline.runs[i])?;
+                curves.push(made[i].0);
+            }
+        }
+        // (The first picked piece's cap takes the width, the other one where only that is on the outline; an arc that is
+        // whole before one that is cut: live2 hm1230-sk-slotloopsized, both caps cut, the Ø on the first corner.)
+        let corners_picked = order.iter().flat_map(|k| [*k, *k + 1]).filter(|k| (1..n).contains(k)).map(SlotPart::Corner);
+        let rounds: Vec<usize> = [SlotPart::Cap(1), SlotPart::Cap(0)].into_iter().chain(corners_picked).filter_map(|p| outline.of(p, true).first().copied()).collect();
+        let Some(main) = rounds.iter().find(|i| !outline.runs[**i].cut).or(rounds.first()).copied() else {
+            return Err(SketchError::InvalidGeometry("degenerate slot centerline".into()));
+        };
+        let main_cap = made[main].0;
+        // Two pieces that meet at their own ends: each one's curve and its point there.
+        let joint = |a: SlotPart, b: SlotPart| outline.joints.iter().find_map(|&(i, j)| {
+            let (before, after) = ((made[i].0, made[i].2), (made[j].0, made[j].1));
+            let pair = (outline.runs[i].part, outline.runs[j].part);
+            if pair == (a, b) { Some((before, after)) } else { (pair == (b, a)).then_some((after, before)) }
+        });
+        let coincident = |((_, a), (_, b)): ((EntityId, EntityId), (EntityId, EntityId))| ConstraintKind::Coincident { a, b };
+        let tangent = |((a, _), (b, _)): ((EntityId, EntityId), (EntityId, EntityId))| ConstraintKind::Tangent { a, b };
+        let centre = |sk: &Self, i: usize| sk.entity(made[i].0).and_then(|e| e.center());
         let mut cons = Vec::new();
         for &k in &order {
-            for (end, vertex) in [start_vertex, end_vertex].into_iter().enumerate() {
-                let Some(c) = caps[end].as_ref().filter(|_| k == end * (n - 1)) else { continue };
-                cons.push(ConstraintKind::Coincident { a: c.centre, b: vertex });
-                let meets = |s: usize| outline.meet(SlotPart::Cap(end), SlotPart::Side(s, k));
-                let side_end = |s: usize| if end == 0 { made[k][s].1 } else { made[k][s].2 };
-                for (own, s) in [(c.start, 1 - end), (c.end, end)] {
-                    if meets(s) {
-                        cons.push(ConstraintKind::Coincident { a: own, b: side_end(s) });
-                    }
-                }
-                for s in [own_left[k], 1 - own_left[k]].into_iter().filter(|s| meets(*s)) {
-                    cons.push(ConstraintKind::Tangent { a: c.id, b: made[k][s].0 });
-                }
+            for end in [0, 1].into_iter().filter(|e| k == e * (n - 1)) {
+                let cap = SlotPart::Cap(end);
+                let Some(c) = outline.of(cap, true).first().and_then(|i| centre(self, *i)) else { continue };
+                cons.push(ConstraintKind::Coincident { a: c, b: vertex_of(cap) });
+                cons.extend([1 - end, end].into_iter().filter_map(|s| joint(cap, SlotPart::Side(s, k))).map(coincident));
+                cons.extend([own_left[k], 1 - own_left[k]].into_iter().filter_map(|s| joint(cap, SlotPart::Side(s, k))).map(tangent));
             }
         }
-        let mut corners = Vec::new();
-        let mut corner_ends = vec![(end_vertex, end_vertex); n];
         for k in 1..n {
-            let meets = |s: usize| outline.meet(SlotPart::Side(s, k - 1), SlotPart::Side(s, k));
             let Some(outer) = outer_at[k] else {
                 // The piece drawn first names its left side's joint first.
                 let (x, y) = if items[k - 1].0 < items[k].0 { (k - 1, k) } else { (k, k - 1) };
                 let side = own_left[x];
-                let joint = |j: usize, s: usize| if j == k { made[j][s].1 } else { made[j][s].2 };
-                if meets(side) {
-                    cons.push(ConstraintKind::Coincident { a: joint(x, side), b: joint(y, side) });
-                }
+                cons.extend(joint(SlotPart::Side(side, x), SlotPart::Side(side, y)).map(coincident));
                 let (a, b) = if own_left[y] == side { (x, y) } else { (y, x) };
-                if meets(1 - side) {
-                    cons.push(ConstraintKind::Coincident { a: joint(a, 1 - side), b: joint(b, 1 - side) });
-                }
+                cons.extend(joint(SlotPart::Side(1 - side, a), SlotPart::Side(1 - side, b)).map(coincident));
                 continue;
             };
             let inner = 1 - outer;
-            if meets(inner) {
-                cons.push(ConstraintKind::Coincident { a: made[k - 1][inner].2, b: made[k][inner].1 });
-            }
-            // Round the vertex, counter-clockwise: from the right side's end to its next start at a left turn.
-            let Some((a, b)) = outline.ends(SlotPart::Corner(k)) else { continue };
-            let c = self.add_point(at(self, pts[k]));
-            let (a, b) = (self.add_point(a), self.add_point(b));
-            let arc = self.add_arc_between(c, a, b)?;
-            let (from, to) = if outer == 1 { (a, b) } else { (b, a) };
-            corner_ends[k] = (from, to);
-            // Stored clockwise, as the caps (live2 hm1219-sktools2-slot s193: listed from the next line's start).
-            self.set_clockwise(arc, true);
-            curves.push(arc);
-            corners.push((arc, pts[k]));
+            cons.extend(joint(SlotPart::Side(inner, k - 1), SlotPart::Side(inner, k)).map(coincident));
+            let corner = SlotPart::Corner(k);
+            let Some(c) = outline.of(corner, true).first().and_then(|i| centre(self, *i)) else { continue };
             cons.push(ConstraintKind::Coincident { a: c, b: pts[k] });
-            let beside = [(from, k - 1, made[k - 1][outer].2), (to, k, made[k][outer].1)].map(|(own, j, end)| (own, j, end, outline.meet(SlotPart::Corner(k), SlotPart::Side(outer, j))));
-            cons.extend(beside.iter().filter(|b| b.3).map(|b| ConstraintKind::Coincident { a: b.0, b: b.2 }));
-            cons.extend(beside.iter().filter(|b| b.3).map(|b| ConstraintKind::Tangent { a: arc, b: made[b.1][outer].0 }));
+            let beside = [k - 1, k].map(|j| joint(corner, SlotPart::Side(outer, j)));
+            cons.extend(beside.into_iter().flatten().map(coincident));
+            cons.extend(beside.into_iter().flatten().map(tangent));
         }
-        // Where the outline would cross itself, what is outside of it joins at the crossing.
-        let point_of = |part: SlotPart, last: bool| match part {
-            // (Caps are stored clockwise: they run from their stored end.)
-            SlotPart::Cap(e) => caps[e].as_ref().map(|c| if last { c.start } else { c.end }),
-            SlotPart::Side(s, k) => Some(if last == (s == 1) { made[k][s].2 } else { made[k][s].1 }),
-            SlotPart::Corner(k) => Some(if last == (outer_at[k] == Some(1)) { corner_ends[k].1 } else { corner_ends[k].0 }),
-        };
-        cons.extend(outline.crossed().filter_map(|(a, b)| Some(ConstraintKind::Coincident { a: point_of(a, true)?, b: point_of(b, false)? })));
-        let main_vertex = [start_vertex, end_vertex][main];
-        let round = |arc: EntityId, v: EntityId| ConstraintKind::Offset { reference: main_cap, curve: arc, master_ref: main_vertex, master: v, side: 1.0, by_param: false };
-        for &k in &order {
-            if let Some(c) = caps[0].as_ref().filter(|_| k == 0 && main == 1) {
-                cons.push(round(c.id, start_vertex));
+        cons.extend(outline.crossings.iter().map(|&(i, j)| ConstraintKind::Coincident { a: made[i].2, b: made[j].1 }));
+        // The other half of a piece cut in two lies on the first (live2 hm1230-sk-slothooksized, -slotloopsized).
+        for (i, first) in outline.halves(&own_left) {
+            if let (Some(a), Some(b)) = (centre(self, i), centre(self, first)) {
+                cons.push(ConstraintKind::Coincident { a, b });
             }
-            for s in [own_left[k], 1 - own_left[k]].into_iter().filter(|s| outline.ends(SlotPart::Side(*s, k)).is_some()) {
+            cons.push(ConstraintKind::Coincident { a: made[i].0, b: made[first].0 });
+        }
+        let main_vertex = vertex_of(outline.runs[main].part);
+        let offset = |i: usize, master: EntityId, side: f64| ConstraintKind::Offset { reference: main_cap, curve: made[i].0, master_ref: main_vertex, master, side, by_param: false };
+        let rounds_of = |part: SlotPart| outline.of(part, true).into_iter().filter(move |i| *i != main).map(move |i| (i, vertex_of(part)));
+        for &k in &order {
+            for end in [0, 1].into_iter().filter(|e| k == e * (n - 1)) {
+                cons.extend(rounds_of(SlotPart::Cap(end)).map(|(i, v)| offset(i, v, 1.0)));
+            }
+            for s in [own_left[k], 1 - own_left[k]] {
                 // Left of the chain is left of a line run forward and inside an arc run counter-clockwise.
                 let left = if items[k].1 == (s == 0) { 1.0 } else { -1.0 };
                 let side = if sides[s][k].arc.is_some() { -left } else { left };
-                cons.push(ConstraintKind::Offset { reference: main_cap, curve: made[k][s].0, master_ref: main_vertex, master: items[k].0, side, by_param: false });
+                cons.extend(outline.of(SlotPart::Side(s, k), true).into_iter().map(|i| offset(i, items[k].0, side)));
             }
         }
-        cons.extend(corners.into_iter().map(|(arc, v)| round(arc, v)));
+        cons.extend((1..n).flat_map(|k| rounds_of(SlotPart::Corner(k))).map(|(i, v)| offset(i, v, 1.0)));
         for c in cons {
             let _ = self.add_constraint(c);
         }
@@ -2365,14 +2363,6 @@ impl Sketch {
 
 }
 
-/// A slot's cap: its arc and its own points, `start` and `end` as it is stored (clockwise).
-struct SlotCap {
-    id: EntityId,
-    centre: EntityId,
-    start: EntityId,
-    end: EntityId,
-}
-
 /// One curve of a slot's side along the run: from `a` to `b`, round `arc`'s centre at its radius (`ccw` or not) or
 /// straight.
 struct SlotSide {
@@ -2391,17 +2381,29 @@ enum SlotPart {
     Corner(usize),
 }
 
+/// A stretch of a slot's outline: the piece it is of, how far along that piece it starts, where the outline comes into it
+/// and leaves it, and whether a crossing cuts the piece.
+struct SlotRun {
+    part: SlotPart,
+    start: f64,
+    from: DVec2,
+    to: DVec2,
+    cut: bool,
+}
+
 /// A slot's outline, counter-clockwise. Where its path comes back so close to itself that the outline would cross itself,
-/// only what is outside is left (live2 hm1228-sk-slotfree s167, -slotbreak2 t2 s77, s185: two tangent arcs, the open ends 9
-/// and 15 mm apart, 20 wide: no cap on the first picked, no inner sides).
+/// only the edge of all of it is left (live2 hm1228-sk-slotfree s167, -slotbreak2 t2 s77, s185: two tangent arcs, the open
+/// ends 9 and 15 mm apart, 20 wide: no cap on the first picked, no inner sides). A ring inside stays where one of its
+/// pieces is cut in two and the other half is on the rest of the outline (hm1230-sk-slothooksized, -slotloopsized: lines).
 struct SlotOutline {
-    parts: Vec<(SlotPart, DVec2, DVec2)>,
-    /// The joints that are crossings, by the part before them.
-    crossings: Vec<usize>,
+    runs: Vec<SlotRun>,
+    /// The runs that follow each other at their pieces' own ends, and those that do at a crossing.
+    joints: Vec<(usize, usize)>,
+    crossings: Vec<(usize, usize)>,
 }
 
 impl SlotOutline {
-    fn new(sides: &[Vec<SlotSide>; 2], vertices: &[DVec2], outer_at: &[Option<usize>], h: f64) -> Self {
+    fn new(sides: &[Vec<SlotSide>; 2], vertices: &[DVec2], outer_at: &[Option<usize>], path: &[Curve2], h: f64) -> Self {
         let n = sides[0].len();
         let round = |c: DVec2, a: DVec2, b: DVec2| SlotSide { a, b, arc: Some((c, h)), ccw: true };
         let mut whole = vec![(SlotPart::Cap(0), round(vertices[0], sides[0][0].a, sides[1][0].a))];
@@ -2425,12 +2427,16 @@ impl SlotOutline {
                 whole.push((SlotPart::Cap(1), round(vertices[n], sides[1][n - 1].b, sides[0][n - 1].b)));
             }
         }
-        // The width sits on a cap: an outline without one stays as it is.
-        Self::outside(&whole, h).filter(|o| [0, 1].iter().any(|e| o.ends(SlotPart::Cap(*e)).is_some())).unwrap_or_else(|| Self { parts: whole.iter().map(|(p, c)| (*p, c.a, c.b)).collect(), crossings: Vec::new() })
+        // The width sits on a cap or a corner: an outline without one stays as it is.
+        Self::outside(&whole, path, h).filter(|o| o.runs.iter().any(|r| !matches!(r.part, SlotPart::Side(..)))).unwrap_or_else(|| Self {
+            runs: whole.iter().map(|(part, c)| SlotRun { part: *part, start: 0.0, from: c.a, to: c.b, cut: false }).collect(),
+            joints: (0..whole.len()).map(|i| (i, (i + 1) % whole.len())).collect(),
+            crossings: Vec::new(),
+        })
     }
 
-    /// The outer loop of an outline that crosses itself; none where it doesn't, or where a piece would be left in two.
-    fn outside(whole: &[(SlotPart, SlotSide)], h: f64) -> Option<Self> {
+    /// What is left of an outline that crosses itself; none where it doesn't.
+    fn outside(whole: &[(SlotPart, SlotSide)], path: &[Curve2], h: f64) -> Option<Self> {
         let n = whole.len();
         let near = h * 1e-4;
         // Each piece's crossings: how far along it, the other piece, how far along that.
@@ -2451,46 +2457,75 @@ impl SlotOutline {
         if hits.iter().all(Vec::is_empty) {
             return None;
         }
-        // The point furthest right is outside.
-        let (first, from) = (0..n).flat_map(|i| whole[i].1.rightmost().map(|(t, x)| (i, t, x))).max_by(|a, b| a.2.total_cmp(&b.2)).map(|(i, t, _)| (i, t))?;
-        let mut parts: Vec<(usize, f64, f64)> = Vec::new();
-        let mut crossed = Vec::new();
-        let (mut i, mut t) = (first, from);
-        loop {
-            let next = hits[i].iter().filter(|h| h.0 > t + 1e-9).min_by(|a, b| a.0.total_cmp(&b.0)).copied();
-            let to = next.map_or(1.0, |h| h.0);
-            if !parts.is_empty() && i == first && t <= from && to >= from {
-                parts[0].1 = t;
-                break;
-            }
-            if parts.iter().any(|p| p.0 == i) || parts.len() > n {
-                return None;
-            }
-            parts.push((i, t, to));
-            crossed.push(next.is_some());
-            (i, t) = next.map_or(((i + 1) % n, 0.0), |h| (h.1, h.2));
+        // The stretches between the crossings that no other piece covers: half the width from the whole path.
+        let mut left: Vec<(usize, f64, f64)> = Vec::new();
+        for (i, (_, piece)) in whole.iter().enumerate() {
+            let mut cuts: Vec<f64> = hits[i].iter().map(|h| h.0).chain([0.0, 1.0]).collect();
+            cuts.sort_by(f64::total_cmp);
+            let free = |a: f64, b: f64| path.iter().all(|c| c.distance(piece.at((a + b) / 2.0)) > h - near);
+            left.extend(cuts.windows(2).map(|w| (i, w[0], w[1])).filter(|&(_, a, b)| b - a > 1e-9 && free(a, b)));
         }
-        let ends = parts.iter().map(|&(i, a, b)| (whole[i].0, whole[i].1.at(a), whole[i].1.at(b))).collect();
-        Some(Self { parts: ends, crossings: (0..parts.len()).filter(|k| crossed[*k]).collect() })
+        let from = |(i, t): (usize, f64)| left.iter().position(|r| r.0 == i && r.1 == t);
+        let to = |(i, t): (usize, f64)| left.iter().position(|r| r.0 == i && r.2 == t);
+        // Which stretch follows each one, and whether it does at a crossing.
+        let mut next: Vec<Option<(usize, bool)>> = vec![None; left.len()];
+        for i in 0..n {
+            if let (Some(a), Some(b)) = (to((i, 1.0)), from(((i + 1) % n, 0.0))) {
+                next[a] = Some((b, false));
+            }
+            for &(t, j, u) in &hits[i] {
+                if let (Some(a), Some(b)) = (to((i, t)), from((j, u))) {
+                    next[a] = Some((b, true));
+                }
+            }
+        }
+        let ring = |first: usize| -> Option<Vec<usize>> {
+            let mut ring = vec![first];
+            while ring.len() <= left.len() {
+                let k = next[ring[ring.len() - 1]]?.0;
+                if k == first {
+                    return Some(ring);
+                }
+                ring.push(k);
+            }
+            None
+        };
+        // The point furthest right is outside.
+        let (piece, t) = (0..n).filter_map(|i| whole[i].1.rightmost().map(|(t, x)| (i, t, x))).max_by(|a, b| a.2.total_cmp(&b.2)).map(|(i, t, _)| (i, t))?;
+        let mut kept = ring(left.iter().position(|r| r.0 == piece && (r.1..=r.2).contains(&t))?)?;
+        while let Some(k) = (0..left.len()).find(|k| !kept.contains(k) && kept.iter().any(|j| left[*j].0 == left[*k].0)) {
+            kept.extend(ring(k)?);
+        }
+        let links = |crossing: bool| kept.iter().enumerate().filter_map(|(a, i)| {
+            let (j, at_crossing) = next[*i]?;
+            Some((a, kept.iter().position(|k| *k == j)?)).filter(|_| at_crossing == crossing)
+        }).collect();
+        let runs = kept.iter().map(|k| left[*k]).map(|(i, a, b)| SlotRun { part: whole[i].0, start: a, from: whole[i].1.at(a), to: whole[i].1.at(b), cut: b - a < 1.0 });
+        Some(Self { runs: runs.collect(), joints: links(false), crossings: links(true) })
     }
 
-    /// Where the outline runs into a part and out of it; none for a part that isn't on it.
-    fn ends(&self, part: SlotPart) -> Option<(DVec2, DVec2)> {
-        self.parts.iter().find(|p| p.0 == part).map(|p| (p.1, p.2))
+    /// The runs that are left of a part, in the outline's direction or, `back`, against it.
+    fn of(&self, part: SlotPart, back: bool) -> Vec<usize> {
+        let mut runs: Vec<usize> = (0..self.runs.len()).filter(|i| self.runs[*i].part == part).collect();
+        runs.sort_by(|a, b| self.runs[*a].start.total_cmp(&self.runs[*b].start));
+        if back {
+            runs.reverse();
+        }
+        runs
     }
 
-    /// The two parts follow each other on the outline, at their own ends.
-    fn meet(&self, a: SlotPart, b: SlotPart) -> bool {
-        let n = self.parts.len();
-        (0..n).filter(|k| !self.crossings.contains(k)).any(|k| {
-            let pair = (self.parts[k].0, self.parts[(k + 1) % n].0);
-            pair == (a, b) || pair == (b, a)
-        })
-    }
-
-    /// The parts that join at a crossing, the one before it first.
-    fn crossed(&self) -> impl Iterator<Item = (SlotPart, SlotPart)> + '_ {
-        self.crossings.iter().map(|k| (self.parts[*k].0, self.parts[(k + 1) % self.parts.len()].0))
+    /// The further runs of the parts that are cut in two, each with its part's first one as drawn.
+    fn halves(&self, own_left: &[usize]) -> Vec<(usize, usize)> {
+        let mut halves = Vec::new();
+        for i in 0..self.runs.len() {
+            let part = self.runs[i].part;
+            let back = if let SlotPart::Side(s, k) = part { (own_left[k] == 0) != (s == 1) } else { true };
+            let first = self.of(part, back)[0];
+            if first != i {
+                halves.push((i, first));
+            }
+        }
+        halves
     }
 }
 
