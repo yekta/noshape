@@ -121,7 +121,7 @@ fn studio_tolerances(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let units = od.doc().settings.units;
     if let Some(list) = a.opt_array("rules")? {
         let rules = list.iter().enumerate().map(|(i, v)| rule(v, &format!("rules[{i}]"), &units)).collect::<Result<Vec<_>, _>>()?;
-        if let Some(i) = (1..rules.len()).find(|i| rules[..*i].iter().any(|r| (r.kind, &r.name) == (rules[*i].kind, &rules[*i].name))) {
+        if let Some(i) = (1..rules.len()).filter(|i| rules[*i].kind != RuleType::Custom).find(|i| rules[..*i].iter().any(|r| r.kind == rules[*i].kind)) {
             return Err(OpError::param(&format!("rules[{i}].type"), "has a rule already"));
         }
         if studio_rules(od, tab) != rules {
@@ -148,10 +148,8 @@ fn rule(v: &Value, at: &str, units: &UnitPrefs) -> Result<ToleranceRule, OpError
     let types = || RULE_TYPES.map(|(name, _)| name).join(", ");
     let kind = v["type"].as_str().and_then(|t| RULE_TYPES.into_iter().find(|(name, _)| *name == t)).ok_or_else(|| OpError::param(&field("type"), &format!("one of: {}", types())))?.1;
     let name = v["name"].as_str().map(str::trim).filter(|n| !n.is_empty()).map(String::from);
-    match (&name, kind) {
-        (None, RuleType::Custom) => return Err(OpError::param(&field("name"), "a custom class needs one")),
-        (Some(_), k) if k != RuleType::Custom => return Err(OpError::param(&field("name"), "only a custom class has one")),
-        _ => {}
+    if name.is_some() && kind != RuleType::Custom {
+        return Err(OpError::param(&field("name"), "only a custom class has one"));
     }
     let given: Vec<&str> = ["constant", "precision", "range"].into_iter().filter(|k| !v[*k].is_null()).collect();
     let [form] = given[..] else { return Err(OpError::param(at, "one of `constant`, `precision` and `range`")) };

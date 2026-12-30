@@ -10589,7 +10589,7 @@ fn default_tolerances_come_from_a_variable_studio() {
     for (rules, param) in [
         (json!([{ "type": "linear" }]), "rules[0]"),
         (json!([{ "type": "round", "constant": 1 }]), "rules[0].type"),
-        (json!([{ "type": "custom", "constant": 1 }]), "rules[0].name"),
+        (json!([{ "type": "linear", "name": "Pins", "constant": 1 }]), "rules[0].name"),
         (json!([{ "type": "linear", "constant": -1 }]), "rules[0].constant"),
         (json!([{ "type": "linear", "precision": [1, 2] }]), "rules[0].precision"),
         (json!([{ "type": "linear", "constant": 1 }, { "type": "linear", "constant": 2 }]), "rules[1].type"),
