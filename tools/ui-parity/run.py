@@ -893,34 +893,55 @@ def same_spline_curve(x, y):
     return all(off(q, curve) <= SPLINE_CURVE_TOL_MM for q in poles) and all(off(q, poles) <= SPLINE_CURVE_TOL_MM for q in curve)
 
 
-def same_geometry(path, k, a, b):
-    """A sketch's entity geometry (UIS-STATE-GEOMETRY, sketch mm): each side's entities sorted by kind and points
-    (to 0.1 mm), then the same kinds in order, each number within GEOMETRY_TOL_MM; compared where both sides record it."""
-    if path != ".sketch" or k != "geometry" or not isinstance(a[k], list) or not isinstance(b[k], list):
-        return False
+def near_geometry(x, y):
+    """The same entity, each number within GEOMETRY_TOL_MM; what only one side records isn't compared."""
+    if isinstance(x, dict) and isinstance(y, dict):
+        if x.get("kind") == y.get("kind") and len(x.get("points") or []) != len(y.get("points") or []):
+            return same_spline_curve(x, y)
+        return all(near_geometry(x[i], y[i]) for i in x if i in y) and x.get("kind") == y.get("kind")
+    if isinstance(x, list) and isinstance(y, list):
+        return len(x) == len(y) and all(near_geometry(i, j) for i, j in zip(x, y))
+    if isinstance(x, (int, float)) and isinstance(y, (int, float)) and not isinstance(x, bool):
+        return abs(x - y) <= GEOMETRY_TOL_MM
+    return x == y
 
-    def key(g):
-        pts = g.get("points") if isinstance(g, dict) else None
-        # (Concentric circles: by radius too, sk28-offset-circle-typed-drag s16.)
-        r = g.get("radius") if isinstance(g, dict) else None
-        return (str(g.get("kind")) if isinstance(g, dict) else "", [[round(c, 1) for c in p] for p in pts or []],
-                round(r, 1) if isinstance(r, (int, float)) else 0)
 
-    a[k].sort(key=key)
-    b[k].sort(key=key)
+def is_geometry(path, k, a, b):
+    return path == ".sketch" and k == "geometry" and isinstance(a[k], list) and isinstance(b[k], list)
 
-    def near(x, y):
+
+def geometry_differences(path, a, b):
+    """A sketch's entity geometry (UIS-STATE-GEOMETRY, sketch mm), compared in any order: the entities without a partner,
+    each beside the nearest one left of its kind, as first_difference's (path, live, ours) of the first number apart."""
+    rest, alone = list(b), []
+    for i, x in enumerate(a):
+        j = next((j for j, y in enumerate(rest) if near_geometry(x, y)), None)
+        if j is None:
+            alone.append((i, x))
+        else:
+            del rest[j]
+
+    def far(x, y):
+        p, q = x.get("points") or [], y.get("points") or []
+        return sum(math.dist(i, j) for i, j in zip(p, q)) + abs((x.get("radius") or 0) - (y.get("radius") or 0))
+
+    def number_apart(path, x, y):
         if isinstance(x, dict) and isinstance(y, dict):
-            if x.get("kind") == y.get("kind") and len(x.get("points") or []) != len(y.get("points") or []):
-                return same_spline_curve(x, y)
-            return all(near(x[i], y[i]) for i in x if i in y) and x.get("kind") == y.get("kind")
-        if isinstance(x, list) and isinstance(y, list):
-            return len(x) == len(y) and all(near(i, j) for i, j in zip(x, y))
-        if isinstance(x, (int, float)) and isinstance(y, (int, float)) and not isinstance(x, bool):
-            return abs(x - y) <= GEOMETRY_TOL_MM
-        return x == y
+            return next((d for d in (number_apart(f"{path}.{k}", x[k], y[k]) for k in x if k in y) if d), None)
+        if isinstance(x, list) and isinstance(y, list) and x and y:
+            both = range(len(x)) if len(x) == len(y) else (0, -1)
+            apart = next((d for d in (number_apart(f"{path}[{i}]", x[i], y[i]) for i in both) if d), None)
+            return apart or (None if len(x) == len(y) else (path, f"{len(x)} points", f"{len(y)} points"))
+        return None if near_geometry(x, y) else (path, x, y)
 
-    return near(a[k], b[k])
+    out = []
+    for i, x in alone:
+        same_kind = [y for y in rest if isinstance(x, dict) and isinstance(y, dict) and x.get("kind") == y.get("kind")]
+        y = min(same_kind, key=lambda y: far(x, y), default=None)
+        if y is not None:
+            rest.remove(y)
+        out.append(number_apart(f"{path}[{i}]", x, y))
+    return out + [(f"{path}.length", len(a), len(b))] * (len(a) != len(b))
 
 
 def first_difference(a, b, path=""):
@@ -941,7 +962,12 @@ def first_difference(a, b, path=""):
             # A flip button has no label of its own (live records its icon's name).
             if k == "label" and a.get("kind") == "toggle":
                 continue
-            if same_position(path, k, a, b) or same_geometry(path, k, a, b):
+            if same_position(path, k, a, b):
+                continue
+            if is_geometry(path, k, a, b):
+                d = next(iter(geometry_differences(f"{path}.{k}", a[k], b[k])), None)
+                if d:
+                    return d
                 continue
             d = first_difference(a[k], b[k], f"{path}.{k}")
             if d:
@@ -967,7 +993,10 @@ def all_differences(a, b, path=""):
                 continue
             if k == "label" and a.get("kind") == "toggle":
                 continue
-            if same_position(path, k, a, b) or same_geometry(path, k, a, b):
+            if same_position(path, k, a, b):
+                continue
+            if is_geometry(path, k, a, b):
+                out += geometry_differences(f"{path}.{k}", a[k], b[k])
                 continue
             out += all_differences(a[k], b[k], f"{path}.{k}")
         return out

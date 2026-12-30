@@ -23,6 +23,21 @@ assert run.first_difference({"sketch": {"entities": ["line", "spline"]}}, ours) 
 # Each side's own order: sorted by kind and points before comparing.
 ours = {"sketch": {"geometry": [spline, {**line, "points": [[0.0, 0.0], [40.0, 0.0]]}]}}
 assert run.first_difference({"sketch": {"geometry": [line, spline]}}, ours) is None
+# What is told is the entity that is off, not a neighbour within the tolerance (hm1228-sk-ofsarcheld2 s221: a circle's
+# radius of -0.85 was told as an arc 0.0001 mm off).
+arc = {"kind": "arc", "points": [[5.0, 5.0]], "radius": 2.0}
+circles = [{"kind": "circle", "points": [[60.03, 35.109]], "radius": r} for r in (10.1451, -0.8549)]
+told = run.first_difference({"sketch": {"geometry": [arc, circles[0]]}},
+                            {"sketch": {"geometry": [{**arc, "radius": 2.0001}, circles[1]]}})
+assert told == (".sketch.geometry[1].radius", 10.1451, -0.8549), told
+# Two entities either side of a tenth of a millimetre are the same two in any order.
+pair = [{"kind": "point", "points": [[x, y]]} for x, y in ((1.0499, 5.0), (1.0501, 2.0))]
+moved = [{"kind": "point", "points": [[x, y]]} for x, y in ((1.0501, 5.0), (1.0499, 2.0))]
+assert run.first_difference({"sketch": {"geometry": pair}}, {"sketch": {"geometry": moved}}) is None
+# One entity more or less.
+told = run.first_difference({"sketch": {"geometry": [line, spline]}}, {"sketch": {"geometry": [spline]}})
+assert told[0] == ".sketch.geometry[0]" and told[2] is None, told
+assert run.first_difference({"sketch": {"geometry": [spline]}}, {"sketch": {"geometry": [line, spline]}}) == (".sketch.geometry.length", 1, 2)
 
 # An offset spline: live's control points (other count, up to 0.053 mm off the curve) against ours' fit points and curve.
 import math
