@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 23:07 UTC)
+# design: current state (2026-12-30 23:20 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -6,15 +6,18 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 0. Now (before anything below)
 What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 % (one with an empty class and Save greyed, one with rules
 filled in), never of a build that fails its tests; and any fault only the New look has. The rest goes here.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, ten commits on 42ddfa4b, head
-  2a33b6377f, plus uncommitted work: marks on "Add range" and "Add tolerance type"; the Release dialog's "Assemblies" tab broke inside its word
-  (`word_tab` in ui/src/pane.rs, a commit of its own); debug prints in list_feel_tests.rs (clean copy: one/lft.keep.rs).
-  Red, Classic only: list::a_variable_studios_default_tolerances_are_edited, the click on `dtol-remove-2` leaves the row. On ymini2 now: unit
-  design-dtoli, one/dtoli.log (the prints, clippy, the tests of ui, release-ui and part-studio-ui). Product at fault: fix it; the row only out of sight:
-  the test scrolls as a user would.
-  When green: commit, sync spark's src-dts, submit one/dts/dts2.sh (pictures into shots2), look at 200 %, send, land, tick, thank live2.
+- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, thirteen commits on 42ddfa4b, head
+  0ccb0ffda4 (the last three: qa's ASM-ADD-INPUT-ARROW-NO-NAME; typed values in text colour instead of grey; no tab name of Add Items to Release breaks
+  inside a word), plus uncommitted: marks on "Add range" and "Add tolerance type"; debug prints in list_feel_tests.rs (clean copy: one/lft.keep.rs).
+  Red, Classic only: list::a_variable_studios_default_tolerances_are_edited, the click on `dtol-remove-2` leaves the row. Queued on ymini2: unit
+  design-dtoli, one/dtoli.log (the prints, clippy with drawing-ui and assembly-ui, the tests of ui, release-ui and part-studio-ui). Product at fault:
+  fix it; the row only out of sight: the test scrolls as a user would.
+  When green: commit, sync spark's src-dts, submit one/dts/dts2.sh (pictures into shots2; also View properties, Revision history, Mass properties' Face
+  tab, the camera menu), look at 200 %, send, land, tick both tickets, thank live2.
   First spark run (dts): built; model-data, app-core and part-studio-ui green but for that same test; repair bar, Configurations box, Release icon right.
-- **Feature Studio tests**: queued to land (f62957252b, as 9d997511); then remove worktree design-fst.
+- **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
+- **qa's New-look-only list** read (603 takes, builds of 28-29 Dec): nothing new for design; two to look at again in dts2 (Mass properties' Face tab, the
+  camera menu's Tangent edges). My ten small look faults: 1 fixed (typed values), 3, 4, 7, 8, 9 gone since; 2, 5, 6 to check in dts2; 10 is look's.
 - **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
   base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
   against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
