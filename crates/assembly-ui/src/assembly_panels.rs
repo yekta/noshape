@@ -1720,9 +1720,13 @@ impl AssemblyView {
         Ok(InstancePattern { id, name: s.name.clone(), kind, seeds, generated, suppressed: false })
     }
 
-    /// A Replicate with no mate to match: none, or one with both its parts in Instances.
-    pub(super) fn mate_missing(&self, s: &PatternSession, cx: &App) -> bool {
-        s.kind == PatternDialogKind::Replicate && s.mate.is_none_or(|m| self.assembly(cx).is_some_and(|a| analysis::mate_within_seeds(a, m, &s.seeds)))
+    /// What is wrong with the mate a Replicate with a target scope matches: there is none, or both its parts are in Instances.
+    pub(super) fn matched_mate_error(&self, s: &PatternSession, cx: &App) -> Option<&'static str> {
+        if s.kind != PatternDialogKind::Replicate || s.scope_refs.is_empty() {
+            return None;
+        }
+        let Some(mate) = s.mate else { return Some(analysis::MISSING_MATE) };
+        self.assembly(cx).is_some_and(|a| analysis::mate_within_seeds(a, mate, &s.seeds)).then_some(analysis::INVALID_MATE)
     }
 
     /// Live's regeneration error of the open pattern dialog (E12 / E13), the
@@ -1732,7 +1736,7 @@ impl AssemblyView {
         let value = |st: &Entity<crate::quantity_field::QuantityInput>| st.read(cx).value();
         match s.kind {
             PatternDialogKind::Replicate if s.scope_refs.is_empty() => return Some("A target scope must be selected.".into()),
-            PatternDialogKind::Replicate if self.mate_missing(s, cx) => return Some(analysis::MISSING_MATE.into()),
+            _ if let Some(e) = self.matched_mate_error(s, cx) => return Some(e.into()),
             _ if s.seeds.is_empty() => return Some("Select one or more instances.".into()),
             _ => {}
         }
@@ -2352,7 +2356,7 @@ impl AssemblyView {
                 let mate_rows: Vec<AnyElement> = s.mate.and_then(|m| self.assembly(cx).and_then(|a| a.mate(m).map(|x| x.name.clone()))).map(|n| vec![os::query_row("pat-mate-v", n).into_any_element()]).unwrap_or_default();
                 // Live: once the target scope is set, a missing mate is this
                 // field's error (its label's tooltip).
-                let mate_tip = (!s.scope_refs.is_empty() && self.mate_missing(s, cx)).then(|| SharedString::from(analysis::MISSING_MATE));
+                let mate_tip = self.matched_mate_error(s, cx).map(SharedString::from);
                 let mate_err = mate_tip.is_some();
                 body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))), || "field:Mate to be matched".into()).child(os::query_field("pat-mate", "Mate to be matched", mate_tip, if mate_err { noshape_ui::Picking::Error } else { noshape_ui::Picking::No }, mate_rows)));
                 if kind == PatternDialogKind::Replicate {

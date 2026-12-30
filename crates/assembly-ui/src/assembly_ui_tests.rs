@@ -2013,7 +2013,7 @@ fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppCon
     assert_eq!(listed, Some(2), "the script's state lists the preview's copies");
 }
 
-/// Live rp517-reedit-add s14 to s16: the mate's other part picked into a re-edited Replicate's Instances leaves nothing
+/// Live rp517-reedit-add s14 to s16, its words hm1229-asm-replicate-redtips: the mate's other part picked into a re-edited Replicate's Instances leaves nothing
 /// to match: the mate field, the title and the row red, ✓ on, and no copy once it is pressed.
 #[gpui::test]
 fn a_replicate_with_both_parts_of_its_mate_picked_is_in_error(cx: &mut TestAppContext) {
@@ -2049,9 +2049,26 @@ fn a_replicate_with_both_parts_of_its_mate_picked_is_in_error(cx: &mut TestAppCo
     assert_eq!((&field(&picked)["state"], &picked["dialog"]["titleState"], &row(&picked)["state"]), (&json!("error"), &json!("error"), &json!("error")));
     assert_eq!(field(&picked)["items"], field(&before)["items"], "the mate stays named");
     assert_eq!(picked["dialog"]["ok"], json!("enabled"));
+    let words = cx.update(|cx| {
+        let v = view.read(cx);
+        v.pattern_regen_error(v.pattern.as_ref().unwrap(), cx)
+    });
+    assert_eq!(words.as_deref(), Some("Invalid mate to be matched."), "after \"Replicate 1 did not regenerate properly: \"");
+    let row_tip = |cx: &mut TestAppContext| {
+        crate::ui_script::clear_tooltip();
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let b = vcx.debug_bounds("pattern-row Replicate 1").expect("Replicate 1's row");
+        vcx.simulate_mouse_move(gpui_kit::point(b.center().x, b.bottom() + gpui_kit::px(200.)), None, gpui_kit::Modifiers::default());
+        vcx.simulate_mouse_move(b.center(), None, gpui_kit::Modifiers::default());
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        draw(cx, window);
+        crate::ui_script::shown_tooltip()
+    };
+    assert_eq!(row_tip(cx).as_deref(), Some("Replicate 1 has error: Invalid mate to be matched."), "the dialog open");
     cx.update(|cx| view.update(cx, |v, cx| v.accept_pattern(cx)));
     let after = settle(cx);
     assert_eq!(row(&after)["state"], json!("error"));
+    assert_eq!(row_tip(cx).as_deref(), Some("Replicate 1 has error: Invalid mate to be matched."), "after ✓");
     assert_eq!(after["assembly"]["instances"].as_array().map(Vec::len), Some(2), "no copies");
 }
 
