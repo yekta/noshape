@@ -169,6 +169,32 @@ fn a_box_around_a_button_from_side_to_side_has_its_corner_and_the_room() {
 }
 
 #[test]
+fn a_list_open_over_a_field_is_not_a_box_around_it() {
+    let corners = |outer: [f32; 4]| {
+        let mut ruler = ruler();
+        ruler.measure_corners(&[card(), shape(1, outer, 6.), shape(2, [20., 44., 276., 46.], 6.)], 1., &[], "test");
+        ruler.corners.len()
+    };
+    assert_eq!(corners([16., 40., 284., 32.]), 0, "a row 46 high doesn't stand in a field 32 high");
+    assert_eq!(corners([16., 40., 284., 100.]), 1, "the same row in a box that holds it");
+}
+
+#[test]
+fn a_name_under_an_open_list_is_not_measured() {
+    let place = at([12., 60., 100., 16.]);
+    let name = || text("Depth", [12., 60., 60., 16.]);
+    let list = |alpha: f32| {
+        let mut list = shape(1, [8., 40., 284., 120.], 8.);
+        list.background = white().opacity(alpha).into();
+        PaintedItem::Quad(list)
+    };
+    assert!(lies_under(&on_card(vec![name(), list(1.)]), 1., place), "the list painted over it");
+    assert!(!lies_under(&on_card(vec![list(1.), name()]), 1., place), "a name in the list");
+    assert!(!lies_under(&on_card(vec![name(), list(0.5)]), 1., place), "seen through what lies over it");
+    assert!(!lies_under(&on_card(vec![name()]), 1., place), "nothing over it");
+}
+
+#[test]
 fn every_field_ends_where_a_switchs_row_does() {
     let switches = |fields: &[[f32; 4]]| {
         let mut quads = vec![card(), shape(1, [250., 14., 36., 20.], 10.)];
@@ -254,6 +280,7 @@ impl gpui::Render for TwoRows {
             .child(row("lit").cursor_pointer().hover(|d| d.bg(gpui::black())))
             .child(row("dead").cursor_pointer())
             .child(div().id("line").debug_selector(|| "line".into()).w(px(200.)).h(px(32.)).cursor_pointer().hover(|d| d.underline()).child("line"))
+            .child(row("outlined").cursor_pointer().bg(white()).border(px(1.)).border_color(gpui::red()).hover(|d| d.border_color(gpui::black())))
             .child(row("chosen").cursor_pointer().bg(gpui::blue()))
             .child(row("words"))
     }
@@ -266,6 +293,27 @@ fn a_row_with_the_hand_that_stays_as_it_is_is_a_fault(cx: &mut TestAppContext) {
     let mut ruler = ruler().standing(vec![gpui::blue()]);
     ruler.measure_under_pointer(cx, window, "test", None, redraw);
     assert_eq!(ruler.unlit.into_keys().collect::<Vec<_>>(), ["dead \"dead\", 200 × 32"]);
+}
+
+struct LongList;
+
+impl gpui::Render for LongList {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let row = |k: usize| div().id(k).flex_none().w(px(200.)).h(px(32.)).cursor_pointer().hover(|d| d.bg(gpui::black())).child("row");
+        div().id("list").w(px(200.)).h(px(96.)).flex().flex_col().overflow_y_scroll().children((0..9).map(row))
+    }
+}
+
+/// The wheel leaves the pointer in the middle of the list: the row there is no more at rest than any other.
+#[gpui::test]
+fn a_row_the_wheel_brings_under_the_pointer_lights_up(cx: &mut TestAppContext) {
+    let window: AnyWindowHandle = cx.add_window(|_, _| LongList).into();
+    cx.run_until_parked();
+    redraw(cx, window);
+    assert_eq!(scrolled(cx, window).len(), 1);
+    let mut ruler = ruler();
+    ruler.measure_hovered(cx, window, "test", redraw);
+    assert!(ruler.unlit.is_empty(), "{:?}", ruler.unlit);
 }
 
 struct SmallTargets;

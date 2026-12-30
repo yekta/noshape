@@ -9495,8 +9495,8 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
         assert!((right - end).abs() < px(0.5), "a row or a field ends at {right:?}, the split button at {end:?}");
     }
     // As in a Part Studio's box.
-    let (row_h, gap) = (px(noshape_ui::setting_row(0.)), px(noshape_ui::row_gap(0.)));
-    assert_eq!((rows[0].top() - split.top(), rows[1].top() - rows[0].top()), (row_h + gap / 2., row_h));
+    let (row_h, gap, item_gap) = (px(noshape_ui::setting_row(0.)), px(noshape_ui::row_gap(0.)), px(noshape_ui::t().size.item_gap));
+    assert_eq!((rows[0].top() - split.top(), rows[1].top() - rows[0].top()), (row_h + (gap - item_gap) / 2., row_h));
     let size = &noshape_ui::t().size;
     let inset = px((size.row - size.xs.height) / 2.);
     let shapes = vcx.filled_shapes();
@@ -9522,6 +9522,7 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
     }
     let path = pattern_document(cx, "asm-config-variable-typed");
     let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
     let id = cx.update(|cx| {
         view.update(cx, |v, cx| {
             let added = v.edit("Configure", cx, |a| {

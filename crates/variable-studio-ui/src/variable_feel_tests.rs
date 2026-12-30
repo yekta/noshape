@@ -571,7 +571,18 @@ fn in_the_new_look_the_configurations_title_stands_inside_the_message(cx: &mut T
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_configurations_title_stands_inside_the_message", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
         return;
     }
-    let (window, _) = studio(cx, "config-title");
+    let (window, view) = studio(cx, "config-title");
+    // The message is a studio's that is inserted everywhere.
+    cx.update(|cx| {
+        let (doc, tab) = view.read_with(cx, |v, _| (v.doc.clone(), v.tab));
+        doc.update(cx, |d, cx| {
+            d.edit_tab_not_undoable(tab, "Insert into all", cx, |c| {
+                if let noshape_model::TabContent::VariableStudio(v) = c {
+                    v.insert_into_all = true;
+                }
+            })
+        });
+    });
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     draw(&mut cx, window);
     if cx.debug_bounds("vs-config-panel").is_none() {

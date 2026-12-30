@@ -1102,7 +1102,7 @@ fn the_notices_keep_their_heights_in_both_looks(cx: &mut TestAppContext) {
     let of = [height(format!("fsn-h-{part_studio}")), height(format!("fsm-{part_studio}-0-row")), height(format!("fsm-{part_studio}-0-0")), height("fsn-filter".into())];
     let steps = noshape_ui::steps();
     let on = |step: usize| px(steps[step].0);
-    let expected = if noshape_ui::floating() { [on(3), on(1), on(1)] } else { [px(41.), px(22.), px(22.)] };
+    let expected = if noshape_ui::floating() { [on(4), on(2), on(2)] } else { [px(41.), px(22.), px(22.)] };
     assert_eq!(of[..3], expected, "a studio's title, a notice and its stack's line");
     assert!(if noshape_ui::floating() { steps.iter().any(|s| px(s.0) == of[3]) } else { of[3] == px(30.) }, "the filter's button: {:?}", of[3]);
 }
@@ -1153,7 +1153,7 @@ fn every_box_of_a_profiled_studio_stands_on_the_scale(cx: &mut TestAppContext) {
         d.reloaded(cx);
     }));
     draw(cx, window);
-    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fs-version-bar").is_some(), "the version's bar");
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fs-vb-help").is_some(), "the version's bar");
     ruler.measure_hovered(cx, window, "a version", draw);
     ruler.assert_on_scale();
 }

@@ -4648,6 +4648,7 @@ impl PartStudioView {
                     .when(i % 2 == 1 && !noshape_ui::floating(), |d| d.bg(noshape_ui::role::assembly_stripe()))
                     .when(so.index == Some(i) && noshape_ui::floating(), |d| d.bg(noshape_ui::role::assembly_stripe()))
                     .map(noshape_ui::list_item)
+                    .map(|d| noshape_ui::answering(d, false))
                     .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).when(so.index == Some(i), |d| d.font_weight(noshape_ui::bold())).child(labeler(r)))
                     // Hovering a row pre-highlights its entity (Onshape
                     // onMouseEnteredSelection); the bold row stays.

@@ -159,7 +159,10 @@ fn redraw(cx: &mut TestAppContext, window: AnyWindowHandle) {
 /// Scrolls the list shown in `seen`.
 fn wheel(cx: &mut TestAppContext, window: AnyWindowHandle, seen: Bounds<Pixels>, by: Pixels) {
     let delta = ScrollDelta::Pixels(point(px(0.), by));
-    VisualTestContext::from_window(window, cx).simulate_event(ScrollWheelEvent { position: seen.center(), delta, ..Default::default() });
+    let mut there = VisualTestContext::from_window(window, cx);
+    there.simulate_event(ScrollWheelEvent { position: seen.center(), delta, ..Default::default() });
+    // A wheel says where the pointer is and lights nothing: what lies there now is only lit by a move.
+    there.simulate_mouse_move(seen.center(), None, Modifiers::default());
     redraw(cx, window);
 }
 
@@ -257,7 +260,9 @@ fn drawn_at(cx: &mut TestAppContext, window: AnyWindowHandle, area: Bounds<Pixel
 
 fn shapes_at(quads: &[Quad], lines: &[Underline], scale: f32, area: Bounds<Pixels>) -> Vec<String> {
     let seen = |b: Bounds<ScaledPixels>, mask: Bounds<ScaledPixels>| b.intersect(&mask).map(|v| px(v.0 / scale));
-    let shapes = quads.iter().filter(|q| seen(q.bounds, q.content_mask.bounds).contains(&area.center()));
+    // A line with nothing in it is drawn in four strips, none of which reaches the middle.
+    let line = |q: &Quad| q.background.is_transparent() && q.border_color.a > 0. && q.bounds.map(|v| px(v.0 / scale)).contains(&area.center()) && seen(q.bounds, q.content_mask.bounds).intersects(&area);
+    let shapes = quads.iter().filter(|q| line(q) || seen(q.bounds, q.content_mask.bounds).contains(&area.center()));
     let lines = lines.iter().filter(|l| seen(l.bounds, l.content_mask.bounds).intersects(&area));
     shapes.map(|q| format!("{:?} {:?} {:?}", q.bounds, q.background, q.border_color)).chain(lines.map(|l| format!("{:?} {:?}", l.bounds, l.color))).collect()
 }
@@ -749,7 +754,9 @@ impl Ruler {
             for outer in round.iter().filter(|o| o.order <= inner.order) {
                 let [from, over, to, under] = place(outer);
                 let (before, after) = (left - from, to - right);
-                if !(0.5..=CORNER_ROOM).contains(&before) || (before - after).abs() > 0.6 || inner.background == outer.background && inner.border_color.a == 0. {
+                // (A list open over a field stands on it, not in it.)
+                let within = top >= over - 0.1 && bottom <= under + 0.1;
+                if !within || !(0.5..=CORNER_ROOM).contains(&before) || (before - after).abs() > 0.6 || inner.background == outer.background && inner.border_color.a == 0. {
                     continue;
                 }
                 let ends = [(top - over, inner.corner_radii.top_left, outer.corner_radii.top_left, "top"), (under - bottom, inner.corner_radii.bottom_left, outer.corner_radii.bottom_left, "foot")];
@@ -939,7 +946,9 @@ impl Ruler {
         quads.iter_mut().for_each(as_a_group);
         let hidden = scrolled(cx, window);
         self.measure_main_buttons(&quads, scale, &names, &hidden, &self.dialogs(cx, window), what);
-        self.measure_names(&quads, scale, &names, &hidden, what);
+        let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let seen: Vec<_> = names.iter().filter(|(n, b)| !n.starts_with("form-label-") || !lies_under(&items, scale, *b)).cloned().collect();
+        self.measure_names(&quads, scale, &seen, &hidden, what);
         self.measure_typed(&quads, scale, &names, what);
         self.measure_lines(&quads, scale, &names, what);
         self.measure_source_lines(&quads, scale, &names, what);
@@ -954,7 +963,6 @@ impl Ruler {
             self.measure_beside_fields(&pressed, &quads, scale, what);
             self.measure_square(&pressed, &quads, scale, what);
         }
-        let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
         self.measure_switches(&quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
@@ -1432,6 +1440,15 @@ impl Ruler {
         let said: Vec<String> = uneven.chain(faults).filter(|(_, at): &(String, Vec<String>)| !at.is_empty()).map(|(what, at)| format!("{what}:\n{}", at.join("\n"))).collect();
         assert!(said.is_empty(), "\n{}", said.join("\n"));
     }
+}
+
+/// Whether the text at `place` lies wholly under a filled box painted later: a list open over the settings.
+fn lies_under(items: &[PaintedItem], scale: f32, place: Bounds<Pixels>) -> bool {
+    let inside = |own: &Bounds<Pixels>, b: &Bounds<Pixels>| own.left() >= b.left() && own.top() >= b.top() && own.right() <= b.right() && own.bottom() <= b.bottom();
+    let covers = |item: &PaintedItem| matches!(item, PaintedItem::Quad(q) if q.background.as_solid().is_some_and(|c| c.a >= 1.) && inside(&place, &q.bounds.map(|v| px(v.0 / scale))));
+    let texts = items.iter().enumerate().filter(|(_, i)| matches!(i, PaintedItem::Text { bounds, .. } if place.contains(&bounds.center())));
+    let mut under = texts.map(|(at, _)| items[at + 1..].iter().any(covers)).peekable();
+    under.peek().is_some() && under.all(|u| u)
 }
 
 #[cfg(test)]
