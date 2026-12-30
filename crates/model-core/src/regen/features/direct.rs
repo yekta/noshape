@@ -568,10 +568,14 @@ fn step_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<(k::OpResult, 
     let ef = shape.edge_faces().ok()?;
     let plane = all[top].face_plane().ok()??;
     let touch = |a: usize, b: usize| ef.iter().any(|fs| fs.contains(&(a as u32)) && fs.contains(&(b as u32)));
-    let (ledge, deep) = (0..all.len()).filter(|&f| f != top && !walls.contains(&f) && walls.iter().all(|&w| touch(w, f))).find_map(|f| {
+    // (The part's own sides run on past the ledge: through the part they are swallowed too, and stay.)
+    let above = |f: &Shape, ledge: DVec3, n: DVec3| f.vertices().iter().all(|v| v.vertex_point().is_ok_and(|p| (p - ledge).dot(n) > -1e-7));
+    let (ledge, deep, walls) = (0..all.len()).filter(|f| *f != top && !walls.contains(f)).find_map(|f| {
         let pl = all[f].face_plane().ok()??;
-        let deep = (plane.origin - pl.origin).dot(plane.unit_normal());
-        (pl.unit_normal().dot(plane.unit_normal()) > 1.0 - 1e-9 && deep > 1e-7).then_some((f, deep))
+        let n = plane.unit_normal();
+        let deep = (plane.origin - pl.origin).dot(n);
+        let walls: Vec<usize> = walls.iter().copied().filter(|&w| above(&all[w], pl.origin, n)).collect();
+        (pl.unit_normal().dot(n) > 1.0 - 1e-9 && deep > 1e-7 && !walls.is_empty() && walls.iter().all(|&w| touch(w, f))).then_some((f, deep, walls))
     })?;
     let left = k::delete_faces(shape, &walls.iter().chain([&top]).map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
     let &[ledge] = &left.history.modified(0, ShapeType::Face, ledge as u32)[..] else { return None };
