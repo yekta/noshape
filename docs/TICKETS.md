@@ -4,6 +4,24 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-30: parts that stand elsewhere than in live (190 public documents, main 670ac926ad; none of it new since v0.4.122)
+- [ ] P2 **SURF-WORKSHOP-PIPE-PATH (core)** (side: ours) c2-surf-workshop-pipe: the pipe's path bends elsewhere. Pipe: live 26,863.944 mm3,
+  box [-99.408, -19.137, -7.536] to [19.137, 19.137, 41.465]; ours 28,354.916, [-99.251, -18.506, -10.018] to [18.506, 18.506, 41.437]. Curves 1
+  and 2 are already 2.9 and 4.3 mm off, so look there first; Loft 2 and Fillet 1 are Errors in ours.
+- [ ] P2 **LOFTS-PROJECTED-CURVE-15 (core)** (side: ours) c2-surfaces-lofts-projected: Curve 15 is up to 10.08 mm off (live box [-24.666, -40.263,
+  -53.574] to [25.629, 46.189, -52.631]; ours [-34.739, -37.970, -53.585] to [29.848, 42.553, -52.303]), and Part 5, made from it, with it: live
+  7,006.507 mm3, ours 8,180.927, centre 1.98 mm off.
+- [ ] P2 **ISOCLINE-TWO-SOLIDS (core)** (side: ours) c2-cov2-isocline-query-tag: live ends with two solids, 68,291.680 mm3 (x 0 to 60) and 46,551.438
+  (x 100 to 140); ours has one composite of both, 114,843.118.
+- [ ] P3 **SURFACE-PATTERN-COPIES-OFF (core)** (side: to be measured) cf-surface-pattern: 38 copies on the curved face stand 0.3 to 0.97 mm from live's by
+  their boxes, e.g. Part 21: live [-10.807, -30.034, 21.450] to [10.293, 2.352, 40.425], ours [-10.826, -29.100, 21.417] to [10.154, 2.706,
+  39.704]. Live's boxes may be loose and it gives no centres here, but ours reaches 0.35 mm past live's in y, so at least part of it is real.
+- [ ] P3 **PATTERN-PARTS-NUMBERED-BY-INSTANCE (core)** (side: ours) a pattern of several parts: live numbers the copies instance by instance (all parts
+  of the first copy, then the second); ours part by part. Same bodies, same places, other names: cf-circular-pattern 42 parts (live's Part 7, 8, 9
+  are ours' 17, 28, 39), cf-linear-pattern-with-seed-location 30, cf-transform-pattern 2. Maybe the same rule: c2-opt-mirror-pattern-ops 4,
+  c2-hgr-riser-weldment, c2-cov2-frame-corners-trim-endcap-gusset 12, and swapped pairs in c2-duct-multipart, c2-sheet-metal-forms,
+  c2-opt-revolve-surface-add-mirror-reapply, c2-surf-intro-simple, c2-surfaces-lofts-projected (curves).
+
 ## qa 12-30: Use at a face seen nearly edge-on
 - [ ] P3 **USE-EDGE-REACH-BELOW-LOW-FACE (psui)** (side: ours; not new: 0.4.123 does the same; qa 12-30, both of live's takes) hm1220-edgepick-use13-tilt t1 s90:
   the block tilted 5 degrees from Top, so its front face is a strip about 5 px high. Use is on and the click is at x = 13, about 7 px below the
