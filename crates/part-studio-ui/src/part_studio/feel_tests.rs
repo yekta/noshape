@@ -60,6 +60,17 @@ impl Pointer {
         self.hover_back(cx, view);
     }
 
+    /// Moves of at most 10 px at whole pixels, a frame each, as live's runner goes from place to place.
+    fn walk(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, from: DVec2, to: DVec2) {
+        let moves = (from.distance(to) / 10.0).ceil().max(3.0) as usize;
+        for k in 1..moves {
+            let win = self.window_point(cx, (from + (to - from) * (k as f64 / moves as f64)).floor());
+            gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_mouse_move(win, None, Modifiers::default());
+            self.frame(cx, view);
+        }
+        self.move_to(cx, view, to);
+    }
+
     /// After a move: waits for the GPU's pick of the pointer's place and the hover it gives (a jump is a fast move: the
     /// hover waits for the pointer to pause, as live's pre-highlight), then until the scene shows it and the pick is
     /// drawn again with it, so the next pick holds a lit line (a loaded machine builds the scene slowly). Ends at once
@@ -3674,14 +3685,22 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
 /// A 60 x 40 x 10 mm plate, `under` the Top plane or on it, with its corner on the Origin rounded by `radius` mm, and
 /// Sketch 2 on Top open with a circle about (40, -20): live2 hm1229-dim-origincorner*'s case turned half round.
 fn plate_with_a_round_corner_on_the_origin(cx: &mut TestAppContext, radius: f64, under: bool) -> (AnyWindowHandle, Entity<PartStudioView>, Pointer) {
-    let edge = if under { "edge through [0, 0, -5]" } else { "edge through [0, 0, 5]" };
-    let start = serde_json::json!({ "units": "mm", "features": [
-        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] },
-        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "oppositeDirection": under, "operationType": "NEW" } },
-        { "type": "fillet", "name": "Fillet 1", "params": { "entities": [edge], "radius": format!("{radius} mm") } },
-        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[40, -20], [46, -20]] }] },
-    ] });
-    let (window, view) = part_studio_from(cx, &format!("round-corner-on-the-origin-r{radius}-{under}"), Some(start));
+    plate_by_the_origin(cx, 0.0, Some(radius), under)
+}
+
+/// The same plate with its corner `left` mm left of the Origin, sharp without a `radius`.
+fn plate_by_the_origin(cx: &mut TestAppContext, left: f64, radius: Option<f64>, under: bool) -> (AnyWindowHandle, Entity<PartStudioView>, Pointer) {
+    let mut features = vec![
+        serde_json::json!({ "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-left, 0], [60.0 - left, 40]] }] }),
+        serde_json::json!({ "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "oppositeDirection": under, "operationType": "NEW" } }),
+    ];
+    if let Some(radius) = radius {
+        let edge = format!("edge through [{}, 0, {}]", -left, if under { -5 } else { 5 });
+        features.push(serde_json::json!({ "type": "fillet", "name": "Fillet 1", "params": { "entities": [edge], "radius": format!("{radius} mm") } }));
+    }
+    features.push(serde_json::json!({ "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[40, -20], [46, -20]] }] }));
+    let start = serde_json::json!({ "units": "mm", "features": features });
+    let (window, view) = part_studio_from(cx, &format!("plate-by-the-origin-{left}-{radius:?}-{under}"), Some(start));
     wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
     let sketch = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.name == "Sketch 2").map(|s| s.feature)).expect("Sketch 2");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
@@ -3713,7 +3732,7 @@ fn look_at_the_round_corner(cx: &mut TestAppContext, window: AnyWindowHandle, vi
 }
 
 /// What one Dimension click at `to` takes, in mm in the sketch, and what is lit there: after a quick move from `from`, a
-/// `slow` one over the last 24 px, or before the hover is back.
+/// `slow` one over the last 24 px, a `walk` all the way, or before the hover is back.
 fn dimension_click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, pointer: &Pointer, from: DVec2, to: DVec2, way: &str) -> (Vec<Option<DVec2>>, Option<Reference>, String) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(crate::sketch_mode::Tool::Dimension, w, cx))).unwrap();
     draw(cx, window);
@@ -3721,6 +3740,8 @@ fn dimension_click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Enti
     if way == "no hover yet" {
         let win = pointer.window_point(cx, to);
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+    } else if way == "walk" {
+        pointer.walk(cx, view, from, to);
     } else {
         let back = (from - to).normalize();
         for step in (0..=if way == "slow" { 8 } else { 0 }).rev() {
@@ -3742,15 +3763,15 @@ fn dimension_click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Enti
     (picks, lit, state)
 }
 
-/// DECISIONS DIM-ORIGIN-WINS-UNDER-POINTER: with the middle or an end of a round edge up to 6 px from the Origin, Dimension
-/// takes the one the pointer is nearest to, whichever way it came, at any zoom, turned, and anywhere in a pixel; what is lit
-/// is what the click takes. A middle farther from the Origin is taken from across the edge, as in live.
+/// DECISIONS DIM-ORIGIN-WINS-UNDER-POINTER: with the middle or an end of a round edge beside the Origin, Dimension takes the
+/// one the pointer is nearest to, whichever way it came, at any zoom, turned, and anywhere in a pixel; what is lit is what
+/// the click takes. 8 mm at 3.255 px a mm is hm1223-userflow6 s418: the middle 10.8 px from the Origin; at 9.05, 30 px.
 #[gpui::test]
 fn dimension_beside_the_origin_takes_the_point_nearest_the_pointer(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (mut wrong, mut clicks) = (Vec::new(), 0);
-    for (radius, turned, zooms) in [(2.0, false, vec![1.5, 2.9]), (3.0, false, vec![2.5, 3.43, 5.15]), (4.0, true, vec![2.6, 3.43]), (8.0, false, vec![1.71, 3.43])] {
+    for (radius, turned, zooms) in [(2.0, false, vec![1.5, 2.9]), (3.0, false, vec![2.5, 3.43, 5.15]), (4.0, true, vec![2.6, 3.43]), (8.0, false, vec![1.71, 3.255, 3.612, 9.05])] {
         let (window, view, pointer) = plate_with_a_round_corner_on_the_origin(cx, radius, turned);
         let middle = DVec2::splat(radius - radius / 2f64.sqrt());
         let end = DVec2::new(radius, 0.0);
@@ -3758,25 +3779,24 @@ fn dimension_beside_the_origin_takes_the_point_nearest_the_pointer(cx: &mut Test
             for (n, part) in [DVec2::ZERO, DVec2::new(0.5, 0.25), DVec2::new(0.25, 0.97), DVec2::new(0.97, 0.5)].into_iter().enumerate() {
                 look_at_the_round_corner(cx, window, &view, &pointer, px_per_mm, turned, part);
                 let px_at = |mm: DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(mm.x * 1e-3, mm.y * 1e-3, 0.0)).unwrap());
-                let (origin, across, outside) = (px_at(DVec2::ZERO), px_at(DVec2::new(20.0, 60.0)), px_at(DVec2::new(-20.0, -20.0)));
+                let near = (5.15 / px_per_mm).min(1.0);
+                let (origin, across, outside) = (px_at(DVec2::ZERO), px_at(DVec2::new(20.0, 60.0) * near), px_at(DVec2::splat(-20.0) * near));
+                let circle = px_at(DVec2::new(40.0, -20.0) * near);
                 let other = if radius < 3.0 { end } else { middle };
                 let other_px = px_at(other);
                 let apart = other_px.distance(origin);
                 let mut cases = Vec::new();
-                if apart <= 6.0 {
-                    assert!(apart > 2.9, "R{radius} at {px_per_mm}: {apart} px apart");
-                    cases.push((across, origin.floor(), "quick", DVec2::ZERO));
-                    cases.push((outside, origin.floor(), "no hover yet", DVec2::ZERO));
-                    cases.push((across, other_px, "quick", other));
-                    if n == 0 {
-                        cases.push((across, origin, "slow", DVec2::ZERO));
-                        cases.push((outside, origin, "quick", DVec2::ZERO));
-                        cases.push((across, origin, "no hover yet", DVec2::ZERO));
-                        cases.push((outside, other_px, "slow", other));
+                assert!(apart > 2.9, "R{radius} at {px_per_mm}: {apart} px apart");
+                cases.push((across, origin.floor(), "quick", DVec2::ZERO));
+                cases.push((outside, origin.floor(), "no hover yet", DVec2::ZERO));
+                cases.push((across, other_px, "quick", other));
+                if n == 0 {
+                    cases.push((other_px, origin, "quick", DVec2::ZERO));
+                    cases.push((origin, other_px, "quick", other));
+                    for (from, way) in [(circle, "walk"), (across, "walk"), (across, "slow"), (across, "no hover yet"), (outside, "slow"), (outside, "quick"), (outside, "no hover yet")] {
+                        cases.push((from, origin, way, DVec2::ZERO));
+                        cases.push((from, other_px, way, other));
                     }
-                } else if n == 0 {
-                    cases.push((across, origin, "slow", other));
-                    cases.push((across, other_px, "slow", other));
                 }
                 for (from, to, way, want) in cases {
                     clicks += 1;
@@ -3798,28 +3818,97 @@ fn dimension_beside_the_origin_takes_the_point_nearest_the_pointer(cx: &mut Test
     assert!(wrong.is_empty(), "{} of {clicks}: {wrong:#?}", wrong.len());
 }
 
+/// The Origin on a straight part edge, from the plate and from the empty side: the edge's middle 8 px along it, the Origin
+/// or that middle, the one pointed at; the middle far away, the edge itself is lit and taken there.
+#[gpui::test]
+fn dimension_beside_the_origin_takes_it_on_a_straight_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let mut wrong = Vec::new();
+    for middle in [2.4, 20.0] {
+        let (window, view, pointer) = plate_by_the_origin(cx, 30.0 - middle, None, false);
+        look_at_the_round_corner(cx, window, &view, &pointer, 3.43, false, DVec2::new(0.5, 0.25));
+        let px_at = |mm: DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(mm.x * 1e-3, mm.y * 1e-3, 0.0)).unwrap());
+        let far = middle > 10.0;
+        let middle = DVec2::new(middle, 0.0);
+        let (origin, middle_px, across, outside) = (px_at(DVec2::ZERO), px_at(middle), px_at(DVec2::new(8.0, 30.0)), px_at(DVec2::splat(-20.0)));
+        for from in [across, outside, middle_px] {
+            for way in ["slow", "quick", "no hover yet"] {
+                for (to, want) in [(origin, DVec2::ZERO), (middle_px, middle)] {
+                    if from == to || (far && to == origin && way == "no hover yet") {
+                        continue;
+                    }
+                    let (picks, lit, state) = dimension_click(cx, window, &view, &pointer, from, to, way);
+                    if far && to == origin {
+                        if !matches!((&lit, picks.as_slice()), (Some(Reference::Edge(_)), [None])) {
+                            wrong.push(format!("{way} from {from:.0}: {picks:?}, not the edge, {state}, lit {lit:?}"));
+                        }
+                        continue;
+                    }
+                    let lit_right = way == "no hover yet" || matches!(lit, Some(Reference::Origin)) == (want == DVec2::ZERO);
+                    if !lit_right || !matches!(picks.as_slice(), [Some(q)] if q.distance(want) < 0.01) {
+                        wrong.push(format!("{way} from {from:.0}: {picks:?}, not {want:?}, {state}, lit {lit:?}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// A point of the sketch lying on the Origin, an 8 mm round edge's middle 10.8 px away: the same is lit and taken whichever
+/// way the pointer came, as from the empty side, where no edge is on the way.
+#[gpui::test]
+fn dimension_beside_the_origin_keeps_a_sketch_point_lying_on_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, pointer) = plate_with_a_round_corner_on_the_origin(cx, 8.0, false);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| { data.sketch.add_point(DVec2::ZERO); });
+        v.regen_sync(w, cx);
+    })).unwrap();
+    look_at_the_round_corner(cx, window, &view, &pointer, 3.255, false, DVec2::new(0.5, 0.25));
+    let px_at = |mm: DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(mm.x * 1e-3, mm.y * 1e-3, 0.0)).unwrap());
+    let (origin, across, outside, middle) = (px_at(DVec2::ZERO), px_at(DVec2::new(20.0, 60.0)), px_at(DVec2::splat(-20.0)), px_at(DVec2::splat(8.0 - 8.0 / 2f64.sqrt())));
+    let from_middle = dimension_click(cx, window, &view, &pointer, middle, origin, "quick").0;
+    let taken: Vec<_> = [(outside, "slow"), (outside, "quick"), (across, "slow"), (across, "quick")]
+        .map(|(from, way)| dimension_click(cx, window, &view, &pointer, from, origin, way))
+        .into_iter()
+        .map(|(picks, lit, _)| (picks, lit))
+        .collect();
+    assert!(matches!(taken[0].0.as_slice(), [Some(q)] if q.length() < 0.01), "{:?}", taken[0]);
+    assert!(taken.iter().all(|t| *t == taken[0]), "{taken:#?}");
+    assert_eq!(from_middle, taken[0].0);
+}
+
 /// qa's case of the same ticket: a circle about (40, -20) dimensioned to the Origin, the text below them. It was 40.879 mm
 /// at R3, to the round edge's middle, and 42 at R2, to its end; with the pointer on an R3 or R4 edge's middle it goes there.
+/// Walked there from the circle it was 42.343 mm at R8, the middle 12 px away; jumped there it was right.
 #[gpui::test]
 fn a_dimension_to_the_origin_is_right_with_a_round_edges_middle_beside_it(cx: &mut TestAppContext) {
     use crate::sketch_mode::Tool;
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let mut values = Vec::new();
-    for (radius, on_middle) in [(2.0, false), (3.0, false), (3.0, true), (4.0, false), (4.0, true)] {
+    let jumped = [(2.0, false), (3.0, false), (3.0, true), (4.0, false), (4.0, true)].map(|(r, on)| (r, on, false));
+    for (radius, on_middle, walked) in jumped.into_iter().chain([5.0, 8.0, 12.0, 20.0].map(|r| (r, false, true))) {
         let off = radius - radius / 2f64.sqrt();
         let (target, want) = if on_middle { (DVec2::splat(off), 40.0 - off) } else { (DVec2::ZERO, 40.0) };
         let (window, view, pointer) = plate_with_a_round_corner_on_the_origin(cx, radius, false);
-        look_at_the_round_corner(cx, window, &view, &pointer, 3.43, false, DVec2::splat(0.5));
+        look_at_the_round_corner(cx, window, &view, &pointer, if walked { 3.612 } else { 3.43 }, false, DVec2::splat(0.5));
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
         draw(cx, window);
+        let mut from = None;
         for at in [DVec2::new(40.0, -20.0), target, DVec2::new(20.0, -34.0)] {
             let p = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(at.x * 1e-3, at.y * 1e-3, 0.0)).unwrap());
-            pointer.move_to(cx, &view, p);
+            match from.replace(p).filter(|_| walked) {
+                Some(from) => pointer.walk(cx, &view, from, p),
+                None => pointer.move_to(cx, &view, p),
+            }
             pointer.click(cx, &view, p);
         }
         let made: Vec<f64> = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().filter_map(|c| c.kind.value()).map(|v| (v * 1e6).round() / 1e3).collect());
-        values.push((radius, on_middle, want, made));
+        values.push((radius, walked, want, made));
     }
     assert!(values.iter().all(|(_, _, want, made)| matches!(made.as_slice(), [v] if (v - want).abs() < 0.0015)), "{values:?}");
 }

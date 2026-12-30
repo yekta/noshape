@@ -5112,10 +5112,10 @@ impl PartStudioView {
     }
 
     /// Dimension beside the Origin (DECISIONS DIM-ORIGIN-WINS-UNDER-POINTER): of the Origin, the part corner there (`other`,
-    /// or one its glyph covers) and the middle of the edge there at most 6 px from it, the point nearest the pointer. None:
-    /// what the pick gave (`other`) stays, as where two of them are drawn at one place (live2 hm1223-edgemid s208).
+    /// or one its glyph covers) and the middle of the edge there, the point nearest the pointer. None: what the pick gave
+    /// (`other`) stays, as where two of them are drawn at one place (live2 hm1223-edgemid s208).
     pub(super) fn origin_before(&self, other: &Reference, position: DVec2, cx: &App) -> Option<Reference> {
-        const BESIDE_PX: f64 = 6.0;
+        const COVERED_PX: f64 = 6.0;
         const SAME_PLACE_PX: f64 = 1.0;
         const REACH_PX: f64 = 20.0;
         self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension)?;
@@ -5126,12 +5126,12 @@ impl PartStudioView {
         let corner = if matches!(other, Reference::Vertex(_)) {
             Some((self.model_vertex_on_screen(other, cx)?, other.clone()))
         } else {
-            let covered = |at: &DVec2| (SAME_PLACE_PX..=BESIDE_PX).contains(&at.distance(origin));
+            let covered = |at: &DVec2| (SAME_PLACE_PX..=COVERED_PX).contains(&at.distance(origin));
             self.model_vertex_at(position, cx).and_then(|r| Some((self.model_vertex_on_screen(&r, cx)?, r))).filter(|(at, _)| covered(at))
         };
         let middle_of = |e: Reference| {
             let at = vp.project(self.edge_midpoint(&e)?)?;
-            (at.distance(origin) <= BESIDE_PX && super::behaviors::at_tool_midpoint(at, position)).then_some((at, e))
+            super::behaviors::at_tool_midpoint(at, position).then_some((at, e))
         };
         let own = Some(other.clone()).filter(|r| matches!(r, Reference::Edge(_)));
         let middle = own.and_then(middle_of).or_else(|| middle_of(self.model_edge_at(position, cx)?));
