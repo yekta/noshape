@@ -1826,6 +1826,7 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-drawing-props")
+                .debug_selector(|| "dr-drawing-props".into())
                 .absolute()
                 .top_0()
                 .right_0()

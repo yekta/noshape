@@ -5184,14 +5184,14 @@ fn the_strip_stands_at_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     for room in [gpui_kit::size(px(1600.), px(900.)), noshape_ui::length::least_window()] {
         cx.simulate_resize(room);
         draw(&mut cx, window);
-        for id in ["drp-insp", "drp-styles", "drp-props", "drp-mbd"] {
+        for (id, panel) in [("drp-insp", "dr-right-panel"), ("drp-styles", "dr-right-panel"), ("drp-props", "dr-drawing-props"), ("drp-mbd", "dr-right-panel")] {
             for open in [true, false] {
                 let button = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}"));
                 cx.simulate_click(button.center(), gpui_kit::Modifiers::default());
                 draw(&mut cx, window);
                 assert_eq!(cx.update(|_, cx| editor.read(cx).right_panel_width() > 0.), open, "{id} in {room:?}");
                 let strip = cx.debug_bounds("dr-panel-strip").expect("the strip");
-                let edge = if open { cx.debug_bounds("dr-right-panel").unwrap_or_else(|| panic!("{id}: its panel")).left() - px(gap) } else { room.width - px(gap) };
+                let edge = if open { cx.debug_bounds(panel).unwrap_or_else(|| panic!("{id}: its panel")).left() - px(gap) } else { room.width - px(gap) };
                 assert!((f32::from(strip.right() - edge)).abs() <= 1.5 && strip.left() > px(0.), "{id} in {room:?}, open {open}: {strip:?} at {edge}");
             }
         }
