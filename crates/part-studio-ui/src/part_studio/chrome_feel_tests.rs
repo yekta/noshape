@@ -511,8 +511,7 @@ fn a_view_made_taller_than_wide_keeps_the_length_of_its_shorter_side(cx: &mut Te
 #[gpui::test]
 fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     const TEST: &str = "the_picture_is_never_stretched_into_another_size";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let Some(_gpu) = gpu_pointer() else { return };
