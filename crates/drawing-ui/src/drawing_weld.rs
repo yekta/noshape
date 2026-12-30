@@ -66,9 +66,14 @@ fn first(setting: Div, inset: f32, own: f32) -> Div {
     setting.w(px(ROW_LEFT) - noshape_ui::spaced(inset)).mr(px(field_gap()))
 }
 
-/// A switch of the right column: its row ends where the single fields do.
+/// How wide the row of five fields is.
+fn five_fields() -> f32 {
+    5. * BOX + 4. * field_gap()
+}
+
+/// A switch of the right column: its row ends where the row of five fields does.
 fn among_fields(switch: Div) -> Div {
-    if noshape_ui::floating() { switch.w(px(picker_left() + BOX - row_left())) } else { switch }
+    if noshape_ui::floating() { switch.w(px(five_fields())) } else { switch }
 }
 
 /// The name before a field of the right column, on the line of the switches' names.
@@ -386,13 +391,13 @@ impl DrawingEditor {
             let on = s.flag == f;
             div()
                 .id(id)
-                .size(noshape_ui::sm(22.))
+                .size(noshape_ui::md(22.))
                 .flex()
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
                 .rounded(px(noshape_ui::t().radius.small))
-                .map(noshape_ui::quiet_icon)
+                .map(noshape_ui::quiet_box)
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .tooltip(crate::ui::tooltip(if f == WeldFlag::Up { "Upper flag symbol" } else { "Lower flag symbol" }))
                 .child(crate::ui::glyph(if f == WeldFlag::Up { "weld-flag-up" } else { "weld-flag-down" }, 16., ink))

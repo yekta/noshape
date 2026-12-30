@@ -265,7 +265,7 @@ impl DrawingEditor {
                         .map(noshape_ui::page_modal)
                         .text_color(pal.text)
                         .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(noshape_ui::text_step(15.)).child("Color")))
-                        .child(h_flex().px(noshape_ui::spaced(6.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, 12.)).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
+                        .child(h_flex().px(noshape_ui::spaced(6.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::first_tabs(d, 12., px(0.))).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
                         .child(body)
                         .child(
                             h_flex()

@@ -482,6 +482,11 @@ pub fn main_fills() -> Vec<gpui_kit::Hsla> {
     [ready, off, off.over(t().surface.panel), off.over(t().surface.raised)].map(paint).to_vec()
 }
 
+/// How a field is filled, at rest and under the pointer, for the same tests.
+pub fn field_fills() -> Vec<gpui_kit::Hsla> {
+    vec![paint(form::field_fill()), paint(form::field_fill().over(t().surface.panel))]
+}
+
 /// A key, a badge or a small mark: xs high, `own` in Classic.
 pub fn xs(own: f32) -> Pixels {
     tall(t().size.xs.height, own)

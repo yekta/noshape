@@ -270,7 +270,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .when(tabs, |d| d.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
+                        .when(tabs, |d| d.child(h_flex().map(|d| noshape_ui::first_tabs(d, 0., noshape_ui::spaced(3.))).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
                         .child(row("Break line", styles.into_any_element()))
                         .child(row("Gap distance", div().w(noshape_ui::length::setting()).when(noshape_ui::floating(), |b| b.w_full()).child(Input::new(&d.gap_input).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::spaced(2.)).map(noshape_ui::kit_field)).into_any_element()))
                         .child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the view to place the two break lines")),

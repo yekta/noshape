@@ -469,8 +469,13 @@ pub fn plain_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, 
 
 /// A feature-style dialog's checkbox parameter: its tooltip is its name (live hm1222-userflow5 s70, "Offset").
 pub fn param_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
+    next_checkbox(id, label, on).mt(px(noshape_ui::row_gap(0.)))
+}
+
+/// A [`param_checkbox`] right under another one.
+pub fn next_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
-    checkbox(id, label.clone(), on).mt(px(noshape_ui::row_gap(0.))).tooltip(crate::ui::tooltip(label))
+    checkbox(id, label.clone(), on).tooltip(crate::ui::tooltip(label))
 }
 
 /// A tab with nothing to export (live export-tab-no-geometry; an empty assembly: exp377-asm-tab): the notice and Cancel, no fields.
@@ -662,7 +667,7 @@ pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> St
 }
 
 fn result_line(id: impl Into<ElementId>) -> Stateful<Div> {
-    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
+    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::side_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
 }
 
 /// A [`result_row`] that says what went wrong: in the new look a long one goes on in a second line, so it is read whole.

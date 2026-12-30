@@ -833,7 +833,7 @@ pub fn gray_box(text: String, caret: bool) -> Div {
         .border_1()
         .border_color(noshape_ui::role::border_field())
         .bg(noshape_ui::role::surface_well())
-        .map(noshape_ui::input_box)
+        .map(noshape_ui::choice_box)
         .text_size(noshape_ui::text_step(14.))
         .text_color(noshape_ui::role::text_primary())
         .child(div().flex_1().truncate().child(text))

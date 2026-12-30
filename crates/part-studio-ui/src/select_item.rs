@@ -742,6 +742,8 @@ impl SelectItemPanel {
         let thumbs = self.thumbs.clone();
         let current = split_value(&self.value).0.to_string();
         let expandable = matches!(self.mode, PanelMode::Reference(ReferenceKind::PartStudio));
+        // Files have no pictures: their signs stand where the texts around the list begin.
+        let signs = noshape_ui::floating() && matches!(self.mode, PanelMode::Reference(ReferenceKind::Csv | ReferenceKind::Image | ReferenceKind::Json | ReferenceKind::Text | ReferenceKind::CadImport | ReferenceKind::Drawing2d));
         let row = |id: SharedString, indent: f32, expander: Option<AnyElement>, key: &str, icon: &'static str, name: String, on: bool, cx: &App| {
             // A picture of the Part Studio or part when rendered, else its icon.
             let picture = match thumbs.get(key) {
@@ -754,15 +756,15 @@ impl SelectItemPanel {
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{label}")))
                 .h(noshape_ui::lg(40.))
                 .flex_none()
-                .pl(px(indent))
+                .pl(px(if signs { noshape_ui::text_side(0.) } else { indent }))
                 .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                 // Live 407: a hovered row is pale blue (with the name as a tooltip).
                 .map(noshape_ui::list_item)
                 .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
                 .cursor_pointer()
                 .children(expander)
-                .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(picture))
-                .child(div().flex_1().min_w_0().pl(noshape_ui::spaced(4.)).truncate().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::light()).text_color(p().text).child(crate::ui::user_text(name.clone())))
+                .child(div().w(if signs { px(noshape_ui::t().size.xs.height) } else { noshape_ui::text_width(70.) }).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(picture))
+                .child(div().flex_1().min_w_0().pl(if signs { noshape_ui::spaced(8.) } else { noshape_ui::spaced(4.) }).truncate().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::light()).text_color(p().text).child(crate::ui::user_text(name.clone())))
                 .tooltip(crate::ui::user_tooltip(name))
         };
         let mut out = Vec::new();
@@ -2853,7 +2855,8 @@ impl Render for SelectItemPanel {
                         .text_color(noshape_ui::role::text_secondary())
                         .cursor_pointer()
                         .map(noshape_ui::foot_item)
-                        .child(crate::ui::glyph("import-file", 16., noshape_ui::role::text_secondary()))
+                        // The sign has room inside: what one sees of it begins where the texts above do.
+                        .child(div().ml(-noshape_ui::sign_room()).child(crate::ui::glyph("import-file", 16., noshape_ui::role::text_secondary())))
                         .child("Import…")
                         .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::ImportFile))),
                 )

@@ -347,6 +347,8 @@ impl DrawingEditor {
         let square = |id: &'static str, on: bool, tip: &'static str| {
             div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(noshape_ui::md(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::role::border_frame()).map(|d| noshape_ui::pane_push(d, !on)).when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched()))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
         };
+        // The switches as far under the buttons as in the creating dialog.
+        let under_buttons = if noshape_ui::floating() { noshape_ui::spaced(4.) } else { noshape_ui::spaced(12.) };
         Some(
             v_flex()
                 .id("dr-section-edit")
@@ -424,13 +426,13 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                .when(depth.is_none(), |d| d.child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(12.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-cut-only").label("Show cut geometry only").checked(cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .when(depth.is_none(), |d| d.child(div().px(px(noshape_ui::side_room(10.))).pt(under_buttons).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-cut-only").label("Show cut geometry only").checked(cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(e) = &mut this.section_edit {
                         e.cut_only = *v;
                     }
                     this.preview_section_edit(cx);
                 })))))
-                .child(div().debug_selector(|| "se-depth-row".into()).px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(if depth.is_none() { 4. } else { 12. })).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-depth").label("Section depth").checked(depth.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_depth(None, w, cx)))))
+                .child(div().debug_selector(|| "se-depth-row".into()).px(px(noshape_ui::side_room(10.))).pt(if depth.is_none() { noshape_ui::inset(4.) } else { under_buttons }).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-depth").label("Section depth").checked(depth.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_depth(None, w, cx)))))
                 .when(depth.is_some(), |d| {
                     d.child(
                         div().px(px(noshape_ui::side_room(8.))).pt(noshape_ui::spaced(4.)).child(
@@ -511,7 +513,7 @@ impl DrawingEditor {
                     )
                 })
                 .when(assembly, |p| {
-                    p.child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-exclude-on").label("Exclude from cut").checked(exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
+                    p.child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::inset(4.)).capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-exclude-on").label("Exclude from cut").checked(exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                         if let Some(e) = &mut this.section_edit {
                             // Ticked, its Excluded parts field takes the clicks; unticked, nothing is excluded.
                             (e.exclude_on, e.exclude_picking) = (*v, *v);

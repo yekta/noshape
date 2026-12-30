@@ -45,7 +45,7 @@ fn change(cx: &mut TestAppContext, window: AnyWindowHandle, change: impl FnOnce(
 }
 
 fn ruler() -> Ruler {
-    Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides())
+    Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).fields(noshape_ui::field_fills())
 }
 
 /// Every item of Preferences has one of the five sizes, at rest and under the pointer.

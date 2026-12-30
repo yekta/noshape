@@ -514,7 +514,7 @@ impl PartStudioView {
                     h_flex()
                         .w_full()
                         .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                        .map(|d| noshape_ui::tabs_at(d, 0.))
+                        .map(|d| noshape_ui::first_tabs(d, 0., px(0.)))
                         .child(tab("Faces", !edges, false, cx))
                         .child(tab("Edges", edges, true, cx)),
                 )

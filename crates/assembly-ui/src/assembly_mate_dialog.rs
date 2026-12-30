@@ -1311,7 +1311,7 @@ impl Render for MateDialog {
                     .items_center()
                     .border_b_1()
                     .border_color(pal.border)
-                    .map(noshape_ui::input_box)
+                    .map(noshape_ui::choice_box)
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip("Rotation axis"))
                     .child(h_flex().w_full().child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label)).child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
@@ -1495,7 +1495,8 @@ impl Render for MateDialog {
                         d.child(self.cfg_param(noshape_model::assembly::config::param::OFFSET, offset, cx)).when(self.use_offset, |d| d.child(offset_rows))
                     })
                     .when(!lkeys.is_empty(), |d| {
-                        d.child(os::param_checkbox("mate-limits", "Limits", self.use_limits).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        let follows = has_offset && !self.use_offset;
+                        d.child(os::next_checkbox("mate-limits", "Limits", self.use_limits).when(!follows, |d| d.mt(px(noshape_ui::row_gap(0.)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.note_toggle();
                             this.use_limits = !this.use_limits;
                             cx.emit(MateDialogEvent::CheckboxFocused("Limits"));

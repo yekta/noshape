@@ -233,11 +233,11 @@ impl FeatureDialog {
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(if error.is_some() { pal.error } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })
-                    .map(noshape_ui::input_box)
+                    .map(noshape_ui::choice_box)
                     .when(error.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
                     .cursor_pointer()
                     .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
-                    .child(div().when(empty, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(icon, 20., cx)))
+                    .child(div().when(empty, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(icon, noshape_ui::field_sign(20.), cx)))
                     .child(
                         div()
                             .flex_1()

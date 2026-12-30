@@ -4328,7 +4328,7 @@ impl AssemblyView {
             .w(noshape_ui::text_width(110.))
             .px(px(0.))
             .when(noshape_ui::floating(), |b| b.w_full().h_full().rounded(px(noshape_ui::t().radius.control)))
-            .child(h_flex().w_full().pl(noshape_ui::spaced(6.)).pr(noshape_ui::spaced(6.)).child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
+            .child(h_flex().w_full().pl(noshape_ui::typed_side(6.)).pr(noshape_ui::spaced(6.)).child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
             .os_dropdown_menu("anim-playback-dd", true, move |mut menu, _, _| {
                 for (label, v) in [("Single", Playback::Single), ("Reciprocate", Playback::Reciprocate), ("Loop", Playback::Loop)] {
                     let view = view.clone();

@@ -219,7 +219,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         };
         const WAYS: [&str; 3] = ["Assigned", "Measured", "From import"];
         let tabs = if noshape_ui::floating() {
-            div().px(px(noshape_ui::side_room(0.))).child(noshape_ui::form_tabs(WAYS.into_iter().map(|t| noshape_ui::read_tab(div().id(t), t == "From import", None, t))))
+            div().px(px(noshape_ui::side_room(0.))).pt(noshape_ui::line_room(0.)).child(noshape_ui::form_tabs(WAYS.into_iter().map(|t| noshape_ui::read_tab(div().id(t), t == "From import", None, t))))
         } else {
             h_flex().h(noshape_ui::md(32.)).border_b_1().border_color(noshape_ui::role::border_field()).text_size(noshape_ui::text_step(14.)).children(WAYS.into_iter().map(|t| {
                 let on = t == "From import";
