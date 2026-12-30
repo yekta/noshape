@@ -174,6 +174,26 @@ impl Sketch {
         }
     }
 
+    /// The sized arcs of a path that a new width alone has moved, its slot only its outside: the cap no longer reaches the
+    /// side it ended on. Live leaves all as it was and doesn't solve (live2 hm1228-sk-slotpick s267: R 30 and 32.5, 20 to 1.2 wide).
+    pub(crate) fn sized_path_moved_by_width(&self, before: &Sketch) -> Vec<EntityId> {
+        let sized = |arc: EntityId| self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == arc));
+        let cut = |s: &ArcSlot| s.sides.iter().any(|(_, m)| s.sides.iter().filter(|o| o.1 == *m).count() == 1);
+        let slots: Vec<ArcSlot> = self.arc_slots().into_iter().filter(|s| cut(s) && s.sides.iter().all(|(_, m)| sized(*m))).collect();
+        if slots.is_empty() {
+            return Vec::new();
+        }
+        let is_width = |id: &ConstraintId| match before.constraint(*id).map(|c| &c.kind) {
+            Some(ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) => slots.iter().any(|s| s.round.contains(curve)),
+            _ => false,
+        };
+        if !before.unheld_constraints(JOINT).iter().all(is_width) {
+            return Vec::new();
+        }
+        let moved = |p: EntityId| before.point(p).zip(self.point(p)).is_some_and(|(a, b)| a.distance(b) > JOINT);
+        slots.iter().flat_map(|s| s.sides.iter().map(|(_, m)| *m)).filter(|m| self.entity(*m).is_some_and(|e| e.point_refs().into_iter().any(moved))).collect()
+    }
+
     /// A closed path's slot whose width is `cid` (one distance between the two copies of a piece): the path's pieces, the outlines'.
     fn closed_slot(&self, cid: ConstraintId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let ConstraintKind::Distance { a, b, .. } = self.constraint(cid)?.kind else { return None };
