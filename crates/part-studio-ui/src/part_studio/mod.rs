@@ -6229,7 +6229,7 @@ impl PartStudioView {
                 .joined()
                 .gap(noshape_ui::toggle_gap(0.))
                 .pl(noshape_ui::tree_title(4.))
-                .pr(noshape_ui::spaced(15.))
+                .pr(noshape_ui::tree_title_end(15.))
                 // Live (part-studio/94, 570): with failed features a red
                 // icon comes first (click: show only them) and the title
                 // truncates to "Features …".

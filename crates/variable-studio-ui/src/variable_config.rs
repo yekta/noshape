@@ -601,6 +601,8 @@ impl VariableStudioView {
         let view = cx.entity();
         let header = div()
             .h(noshape_ui::md(30.))
+            // As high as the same title in a Part Studio and an assembly.
+            .when(noshape_ui::floating(), |d| d.mt(px(noshape_ui::t().space.xs)))
             .flex_none()
             .flex()
             .items_center()
@@ -610,8 +612,8 @@ impl VariableStudioView {
             .text_size(noshape_ui::text_step(13.33))
             .font_weight(noshape_ui::medium())
             .text_color(noshape_ui::role::accent_fill())
-            .map(noshape_ui::pane_name)
-            .child("Configurations");
+            .map(noshape_ui::tree_pane_name)
+            .child(div().debug_selector(|| "vs-config-title".into()).child("Configurations"));
         let empty_art = v_flex()
             .items_center()
             .child(div().mt(px(noshape_ui::empty_top(90.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
@@ -621,6 +623,7 @@ impl VariableStudioView {
             v_flex()
                 .child(
                     v_flex()
+                        .debug_selector(|| "vs-config-message".into())
                         .m(noshape_ui::spaced(6.))
                         .px(noshape_ui::spaced(14.))
                         .py(noshape_ui::spaced(12.))

@@ -2763,7 +2763,7 @@ fn a_hole_callout_lights_the_holes_it_counts(cx: &mut TestAppContext) {
     // The Tolerance list's picture is whole beside the list's arrow.
     cx.update(|cx| editor.update(cx, |e, cx| e.edit_palette(|d| d.tol = "None", cx)));
     draw(cx, window);
-    let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let (picture, list) = (at("dp-htol-text"), at("dp-htol-tip"));
     assert!(!noshape_ui::floating() || (picture.left() >= list.left() + px(4.) && picture.right() <= list.right() - noshape_ui::length::slot_sm() - px(4.)), "{picture:?} in {list:?}");
 }
@@ -4933,15 +4933,15 @@ fn in_the_new_look_a_text_height_is_not_cut(cx: &mut TestAppContext) {
     real_sheet(cx, window, &editor);
     let whole = |cx: &mut TestAppContext, panel: &str, height: String| {
         draw(cx, window);
-        let texts = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
-        let (bounds, seen) = texts
-            .into_iter()
-            .find_map(|i| match i {
-                gpui_kit::PaintedItem::Text { text, bounds, seen } if text == height => Some((bounds, seen)),
-                _ => None,
+        let (room, needed) = cx
+            .update_window(window, |_, w, _| {
+                let room = w.painted_inks().into_iter().find(|(text, ..)| *text == height).unwrap_or_else(|| panic!("{panel}: {height:?} not drawn")).1;
+                let style = w.text_style();
+                let run = style.to_run(height.len());
+                (room.size.width, w.text_system().shape_line(height.clone().into(), noshape_ui::text_step(13.33), &[run], None).width())
             })
-            .unwrap_or_else(|| panic!("{panel}: {height:?} not drawn"));
-        assert!(bounds.left() >= seen.left() && bounds.right() <= seen.right(), "{panel}: {bounds:?} in {seen:?}");
+            .unwrap();
+        assert!(needed > px(0.) && needed <= room, "{panel}: {height:?} takes {needed:?} and has {room:?}");
     };
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_note_panel(None, [100.0, 100.0], w, cx))).unwrap();
     let height = cx.update(|cx| match &editor.read(cx).panel {
@@ -4953,7 +4953,7 @@ fn in_the_new_look_a_text_height_is_not_cut(cx: &mut TestAppContext) {
         editor.update(cx, |e, cx| {
             e.panel = None;
             let id = e.current_sheet().next_table_id();
-            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.edit_sheet("Table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, noshape_model::drawing::TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
             e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
         })
     })
@@ -4992,7 +4992,7 @@ fn in_the_new_look_a_panels_names_stand_in_line_with_its_title(cx: &mut TestAppC
     real_sheet(cx, window, &editor);
     let in_line = |cx: &mut TestAppContext, names: &[&'static str]| {
         draw(cx, window);
-        let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).left();
+        let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).left();
         let title = at("dr-title");
         for name in names {
             assert_eq!(at(name), title, "{name}");
@@ -5031,7 +5031,7 @@ fn in_the_new_look_a_panels_fields_end_in_line(cx: &mut TestAppContext) {
     real_sheet(cx, window, &editor);
     let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let view = cx.update(|cx| editor.read(cx).current_sheet().views[0].id);
-    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::AlignedSection { parent: view, center: None, a: None, b: None }, cx)));
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::AlignedSection { parent: Some(view), center: None, a: None, b: None }, cx)));
     draw(cx, window);
     draw(cx, window);
     let (center, viewing, revolved, flip) = (at(cx, "da-center"), at(cx, "da-viewing"), at(cx, "da-revolved"), at(cx, "da-flip"));
@@ -5042,9 +5042,9 @@ fn in_the_new_look_a_panels_fields_end_in_line(cx: &mut TestAppContext) {
     cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx)));
     draw(cx, window);
     draw(cx, window);
-    let (dialog, add, insert) = (at(cx, "dr-custom-dlg"), at(cx, "ct-add"), at(cx, "ct-insert"));
+    let (dialog, add, studio, insert) = (at(cx, "dr-custom-dlg"), at(cx, "ct-add"), at(cx, "ct-studio"), at(cx, "ct-insert"));
     assert_eq!((add.left(), insert.left()), (dialog.left() + px(noshape_ui::side_room(0.)), add.left()));
-    assert_eq!((add.right(), insert.right()), (dialog.right() - px(noshape_ui::side_room(0.)), add.right()));
+    assert_eq!((studio.right(), insert.right()), (dialog.right() - px(noshape_ui::side_room(0.)), studio.right()));
     assert_eq!(add.size.height, noshape_ui::md(26.), "as high as the lists beside them");
 }
 

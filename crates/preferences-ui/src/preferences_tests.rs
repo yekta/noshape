@@ -78,6 +78,13 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+/// Where two printed frames part.
+fn difference(one: &str, other: &str) -> String {
+    let from = one.bytes().zip(other.bytes()).position(|(a, b)| a != b).unwrap_or(one.len().min(other.len()));
+    let part = |frame: &str| frame.chars().skip(from.saturating_sub(300)).take(700).collect::<String>();
+    format!("{} and {} long, from {from}\n{}\n{}", one.len(), other.len(), part(one), part(other))
+}
+
 /// What stands beside an open dialog doesn't answer the pointer: no hand, no light, and a click changes nothing.
 #[gpui::test]
 fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
@@ -137,7 +144,8 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
     }
     cx.update_window(window, |_, w, cx| w.close_dialog(cx)).unwrap();
     away(cx);
-    assert!(painted(cx) == page, "a click beside the dialog changed the page");
+    let after = settled(cx);
+    assert!(after == page, "a click beside the dialog changed the page: {}", difference(&page, &after));
     assert_eq!(cx.windows().len(), 1, "no window opened");
 }
 

@@ -715,7 +715,7 @@ impl PreferencesView {
             // As wide as its tabs need: some languages' are wider than the list.
             .map(|d| if noshape_ui::floating() { d.min_w(px(LIST_W)) } else { d.w(px(LIST_W)) })
             .flex_none()
-            .child(h_flex().h(noshape_ui::item_height(35.)).gap(noshape_ui::room(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).when(noshape_ui::floating(), |d| d.joined()).children(tabs))
+            .child(h_flex().h(noshape_ui::lg(35.)).gap(noshape_ui::room(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).when(noshape_ui::floating(), |d| d.joined()).children(tabs))
             .child(list);
         let right = v_flex()
             .ml(noshape_ui::room(20.))

@@ -560,7 +560,10 @@ fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign
 pub fn accept_box(cell: Stateful<Div>, blocked: bool, lit: bool) -> Stateful<Div> {
     let look = &t().form.action;
     let hover = paint(look.accept_hover);
-    action_box(cell, if blocked { look.accept_off } else { look.accept }).when(blocked, |d| d.opacity(look.off_opacity)).when(!blocked && (lit || floating()), |d| d.hover(move |d| d.bg(hover)))
+    action_box(cell, if blocked { look.accept_off } else { look.accept })
+        .when(blocked, |d| d.opacity(look.off_opacity))
+        .when(blocked && floating(), |d| d.hover(|d| d.cursor_default()))
+        .when(!blocked && (lit || floating()), |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// [`accept_box`] over a ✓ box whose Classic look its screen draws.
@@ -830,12 +833,20 @@ fn value_ink<E: Styled>(mut field: E) -> E {
     if own.is_none_or(|own| own == paint(t.text.secondary)) { field.text_color(paint(t.text.primary)) } else { field }
 }
 
-/// One of a number field's two arrows: the upper or the lower half of its right end. What it stands in is as high as the field.
-pub fn field_arrow<E: Styled + gpui_kit::ParentElement>(cell: E, up: bool, arrow: impl IntoElement) -> E {
-    let half = crate::md(0.) / 2.;
-    let cell = cell.absolute().right_0().h(half).w(crate::length::slot_sm()).cursor_pointer();
-    let cell = if up { cell.top_0() } else { cell.top(half) };
-    cell.child(div().absolute().right(crate::spaced(6.)).top(if up { half - crate::spaced(7.) } else { crate::spaced(-1.5) }).child(arrow))
+/// One of a number field's two arrows, side by side at its right end. What they stand in is as high as the field, whose
+/// text keeps [`field_arrows_room`] free.
+pub fn field_arrow(cell: Stateful<Div>, up: bool, arrow: impl IntoElement) -> Stateful<Div> {
+    let t = t();
+    let (side, between) = (t.size.xs.height, t.space.xxs);
+    let from_end = if up { t.space.xs + side + between } else { t.space.xs };
+    let cell = cell.absolute().right(px(from_end)).top(px((t.size.control - side) / 2.)).size(px(side)).rounded(px(t.radius.small));
+    crate::answering(cell.flex().items_center().justify_center().cursor_pointer().child(arrow), false)
+}
+
+/// The room of a number field's two [`field_arrow`]s.
+pub fn field_arrows_room() -> Pixels {
+    let t = t();
+    px(t.space.xs + 2. * t.size.xs.height + t.space.xxs)
 }
 
 /// Beside what is typed in an [`input_box`], so that it starts where a dropdown's value does.
@@ -1328,7 +1339,7 @@ pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyEleme
         .id(id)
         .max_h(px(t.form.max_height / 4.))
         .overflow_y_scroll()
-        .cursor_pointer()
+        .when(picking != Picking::Active, |d| d.cursor_pointer())
         .when(!empty, |d| d.items_start().p(inner).child(div().flex().flex_wrap().joined().w_full().min_w_0().gap(px(t.space.xs)).children(picks)))
         .map(|d| crate::answering_with(d, PICKS, picking == Picking::Active))
 }

@@ -179,12 +179,15 @@ pub fn page_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.text.primary);
     let fill = paint(t.state.hover);
+    let (line, side) = (px(t.space.xxs), px(t.space.xs));
     let lit = div().w_full().h(px(t.size.sm.height)).rounded(px(t.size.sm.radius)).group_hover(PAGE_TAB, move |d| d.bg(fill));
-    let tab = tab.group(PAGE_TAB).relative().child(div().absolute().inset_0().flex().items_center().child(lit)).h_full().px(px(t.space.xs)).flex().items_center().cursor_pointer().text_size(px(t.font.size.body)).font_weight(FontWeight(t.font.weight.medium)).border_b(px(t.space.xxs));
+    // The lit box reaches past the line under the tab on both sides, over the room between two tabs.
+    let tab = tab.group(PAGE_TAB).relative().child(div().absolute().top_0().left_0().right_0().bottom(line).flex().items_center().child(lit)).h_full().px(side * 2.).mx(-side).pb(line).flex().items_center().cursor_pointer().text_size(px(t.font.size.body)).font_weight(FontWeight(t.font.weight.medium));
     if on {
-        return tab.border_color(paint(t.text.primary)).text_color(paint(t.text.primary));
+        let under = div().absolute().bottom_0().left(side).right(side).h(line).bg(paint(t.text.primary));
+        return tab.text_color(paint(t.text.primary)).child(under);
     }
-    tab.border_color(gpui_kit::transparent_black()).text_color(paint(t.text.secondary)).hover(move |d| d.text_color(hover))
+    tab.text_color(paint(t.text.secondary)).hover(move |d| d.text_color(hover))
 }
 
 /// A key's cap. `own` is one the user set, `off` one that is switched off.

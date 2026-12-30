@@ -305,7 +305,7 @@ impl DrawingEditor {
             }
             h_flex()
                 .id(id)
-                .h(noshape_ui::item_height(20.))
+                .h(noshape_ui::sm(20.))
                 .gap(noshape_ui::check_gap(9.))
                 .cursor_pointer()
                 .map(noshape_ui::check_item)
@@ -493,6 +493,7 @@ impl DrawingEditor {
                 v.child(
                     h_flex()
                         .h(noshape_ui::lg(44.))
+                        .when(noshape_ui::floating(), |d| d.flex_none())
                         .px(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 20. }))
                         .child(div().when(noshape_ui::floating(), |d| first(d, 6., 0.).pl(noshape_ui::text_inset())).child(side("weld-stagger-l", "Left", !s.stagger_right, |s| s.stagger_right = false, cx)))
                         .when(!noshape_ui::floating(), |d| d.child(div().flex_1()))

@@ -242,6 +242,12 @@ pub fn check_last_line<E: Styled>(row: E, line: Pixels) -> E {
     if floating() { row.items_center().h(line) } else { row.items_end() }
 }
 
+/// The square of that mark: on a line of a label of several it stays inside the row.
+pub fn check_mark_square<E: Styled>(mark: E, lines: usize) -> E {
+    let step = &t().size.xs;
+    if floating() && lines > 1 { mark.size(px(step.height)).rounded(px(step.radius)) } else { mark }
+}
+
 /// [`check_frame`] of a box that can't be changed.
 pub fn check_locked<E: Styled>(cell: E, on: bool) -> E {
     if floating() { check_frame(cell, on).opacity(t().opacity.disabled) } else { cell }

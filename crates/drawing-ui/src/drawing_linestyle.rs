@@ -202,6 +202,7 @@ impl DrawingEditor {
                         .map(|d| crate::ui_script::mark(d, || "field:Edges".into()))
                         .mx(noshape_ui::spaced(10.))
                         .min_h(noshape_ui::item_height(30.))
+                        .when(noshape_ui::floating() && empty, |d| d.min_h(noshape_ui::xl(30.)).items_center())
                         .p(noshape_ui::spaced(4.))
                         .flex()
                         .flex_wrap()
@@ -240,6 +241,7 @@ impl DrawingEditor {
                         .text_color(noshape_ui::role::accent_fill())
                         .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(10.)).mt(noshape_ui::spaced(4.)))
                         .map(noshape_ui::word_button)
+                        .when(noshape_ui::floating(), |d| d.h(noshape_ui::xs(21.)))
                         .cursor_pointer()
                         .child("↺ Revert to drawing properties")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

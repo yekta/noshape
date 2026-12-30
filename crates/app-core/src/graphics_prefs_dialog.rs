@@ -265,7 +265,7 @@ impl GraphicsPrefsDialog {
                 v_flex()
                     .child(
                         h_flex()
-                            .min_h(noshape_ui::item_height(30.))
+                            .min_h(noshape_ui::lg(30.))
                             .pl(noshape_ui::spaced(5.))
                             .pr(noshape_ui::spaced(4.))
                             .gap(noshape_ui::between(6.))
@@ -291,6 +291,7 @@ impl GraphicsPrefsDialog {
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
                             .w(if noshape_ui::floating() { noshape_ui::text_width(95.) } else { noshape_ui::length::label_md() })
+                            .when(noshape_ui::floating(), |d| d.flex_none())
                             .h(noshape_ui::item_height(28.))
                             .rounded(noshape_ui::field_corner(4.))
                             .border_1()

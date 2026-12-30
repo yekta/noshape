@@ -599,7 +599,7 @@ impl DrawingEditor {
             }
             crate::drawing_panels::panel_text(j, text.0)
         });
-        let add_row = h_flex().joined().px(px(noshape_ui::padded_side(4., 8.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
+        let add_row = h_flex().joined().px(px(noshape_ui::padded_side(4., 8.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().debug_selector(|| "ct-studio".into()).child(select("ct-studio", n, studio_items))));
         let insert_row = h_flex()
             .joined()
             .px(px(noshape_ui::padded_side(4., 8.)))

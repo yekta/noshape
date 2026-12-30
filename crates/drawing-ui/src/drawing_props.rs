@@ -986,7 +986,7 @@ impl DrawingEditor {
         let reference = h_flex()
             .gap(noshape_ui::between(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
-            .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(crate::ui::user_text(source_name.clone())).on_click(move |_, w, cx| {
+            .child(div().id("vp-ref-link").map(noshape_ui::word_room).map(noshape_ui::link_words).text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(crate::ui::user_text(source_name.clone())).on_click(move |_, w, cx| {
                 if from_link {
                     editor.update(cx, |t, cx| t.open_linked_document(shown, cx));
                 } else if let Some(tab) = source_tab {
@@ -1135,7 +1135,7 @@ impl DrawingEditor {
         }
         let scale_menu = {
             let view = view.clone();
-            Button::new("vp-scale-dd").ghost().xsmall().w(noshape_ui::length::slot_sm()).h(noshape_ui::sm(24.)).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs))).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
+            Button::new("vp-scale-dd").ghost().xsmall().w(if noshape_ui::floating() { noshape_ui::xs(0.) } else { noshape_ui::length::slot_sm() }).h(noshape_ui::sm(24.)).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs))).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
                 for (label, checked, f) in &scale_items {
                     let (v, f) = (view.clone(), f.clone());
                     menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| {

@@ -1002,7 +1002,7 @@ impl VariableStudioView {
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::pane_button)
-                    .child(h_flex().gap(noshape_ui::between(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
+                    .child(h_flex().gap(noshape_ui::check_gap(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
                     .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::greyed(0.5)))
                     // Not an undo step (live vs-cfg-*: Undo stays off after ticking it).
@@ -1669,7 +1669,7 @@ impl VariableStudioView {
                                     .id("vs-title")
                                     .when(noshape_ui::floating(), |d| {
                                         let look = noshape_ui::t();
-                                        noshape_ui::answering(noshape_ui::word_room(d.h(noshape_ui::sm(26.))).rounded(px(look.size.sm.radius)).shape_inset(px(-look.space.xs), px(0.)), false)
+                                        noshape_ui::answering(noshape_ui::word_room(d.h(noshape_ui::sm(26.))).rounded(px(look.size.sm.radius)).px(px(look.space.sm)).mx(px(-look.space.sm)), false)
                                     })
                                     .map(|d| crate::ui_script::mark(d, || format!("table_title:{title}")))
                                     .text_size(noshape_ui::text_step(16.))

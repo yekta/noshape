@@ -192,6 +192,7 @@ fn select_field(id: &'static str, current: String, w: f32) -> Stateful<Div> {
         .cursor_pointer()
         .child(div().flex_1().min_w_0().truncate().child(current))
         .child(crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_list_caret()))
+        .map(|d| noshape_ui::answering(d, false))
 }
 
 /// [`arrowhead_glyph`]'s size, and its dot's radius.
@@ -850,6 +851,7 @@ impl DrawingEditor {
                         step_dn(false, window, cx);
                         cx.stop_propagation();
                     })
+                    .when(noshape_ui::floating(), |d| d.pr(noshape_ui::field_arrows_room()))
                     .child(input)
                     .child(arrow(format!("dp-wt-up-{i}"), true))
                     .child(arrow(format!("dp-wt-dn-{i}"), false));
