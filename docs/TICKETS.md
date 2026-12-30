@@ -14010,3 +14010,12 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   edge. English and Japanese fit.
 - [ ] P3 **DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH (psui)** (qa 12-31, 0931552919, German and Japanese; side: not known yet) A drawing, Sheet properties, Size: "A Portrait" stays English in German and Japanese ("A4 Portrait" is built the same
   way). Our tables have "Portrait" ("Hochformat"), not the whole name. Look at live in German first: if live shows it in English too, close this. All other words the 18 recorded drawing dialogs paint are translated.
+- [x] P2 **ASM-CONFIG-BOX-NO-SPLITTER, ASM-CONFIG-BOX-GROWS (psui)** (live2 12-30, two takes alike; side: ours) An assembly's Configurations box grows with every input; live's stays 80 px high
+  (title 35, one row, room), scrolls, and has the Part Studio box's row-resize splitter. Both boxes are `config_box.rs` now, one height at rest for both; tests
+  `the_configurations_box_keeps_its_height_and_scrolls`, `the_configurations_box_stays_one_input_tall_with_two`.
+- [x] P2 **ASM-CONFIG-VARIABLE-NOT-TYPED (psui)** (design 12-30; live2 hm1230-asm-cfgvarbox3; side: ours) An assembly with a configuration variable (Configure Assembly ▾ >
+  Configuration variable, "Height", 40 mm): the Configurations box showed "Height 40 mm" as plain text. It is the Part Studio box's field now (`config_field.rs`): a value
+  out of range or no value stays red with its reason, Escape brings the last one back, a taken value is an Undo step, a double click selects the whole text. Tests `the_configurations_box_takes_a_typed_variable`,
+  `the_configurations_box_refuses_a_value_out_of_range_or_not_a_value`. As in live's hm1230-asm-cfgvarbox4 t1: "2 in" reads 50.8 mm
+  at rest and 2 in when clicked, ↑/↓ and the wheel step by 1 (Shift 10) in the focused field only, Undo takes the model back while a refused text stands, and a pick from a list or a checkbox is an
+  Undo step too (it wasn't in ours).

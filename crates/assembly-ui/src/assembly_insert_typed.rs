@@ -3,9 +3,9 @@
 
 use super::*;
 use crate::os_ui as os;
-use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
+use crate::quantity_field::{QuantityEvent, QuantityInput};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfigValues, VariableKind};
+use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfigValues};
 
 pub enum InsertField {
     Number(Entity<QuantityInput>),
@@ -49,10 +49,6 @@ pub struct InsertTyped {
     inputs: Vec<TypedInput>,
     /// Changed since the parts were last generated.
     pending: bool,
-}
-
-fn typed(kind: &ConfigInputKind) -> bool {
-    matches!(kind, ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. })
 }
 
 impl AssemblyView {
@@ -114,7 +110,7 @@ impl AssemblyView {
 
     fn new_insert_field(&self, studio: TabId, inp: &ConfigInput, value: &str, window: &mut Window, cx: &mut Context<Self>) -> TypedInput {
         let id = inp.id.clone();
-        let (field, sub) = match self.insert_number_spec(inp, cx) {
+        let (field, sub) = match crate::config_field::number_spec(inp, &self.units(cx)) {
             Some(spec) => {
                 let units = self.units(cx);
                 let q = cx.new(|cx| QuantityInput::new(value, spec, units, window, cx));
@@ -139,16 +135,6 @@ impl AssemblyView {
         TypedInput { id: inp.id.clone(), left: field.text(cx), field, _sub: sub }
     }
 
-    /// How a number input is typed; `None`: a text.
-    fn insert_number_spec(&self, inp: &ConfigInput, cx: &App) -> Option<QuantitySpec> {
-        let ConfigInputKind::Variable { kind, min, max, .. } = &inp.kind else { return None };
-        let dim = noshape_ops::config::kind_dim(*kind)?;
-        let units = self.units(cx);
-        let limit = |e: &Option<noshape_units::ExprValue>| noshape_units::evaluate_as(&e.as_ref()?.text, dim, &units, &noshape_units::EmptyScope).ok().map(|q| q.value);
-        let spec = if *kind == VariableKind::Integer { QuantitySpec::count() } else { QuantitySpec::quantity(dim) };
-        Some(spec.range(limit(min), limit(max)).no_invalid_tip())
-    }
-
     fn insert_field_left(&mut self, studio: TabId, id: &str, cx: &mut Context<Self>) {
         let Some(t) = self.ui.insert_typed.get_mut(&studio) else { return };
         let Some(input) = t.inputs.iter_mut().find(|i| i.id == id) else { return };
@@ -162,7 +148,7 @@ impl AssemblyView {
 
     /// The row's Generate button, under its inputs; `None` without a typed one.
     pub(super) fn insert_generate(&self, studio: TabId, shown: &[&ConfigInput], cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !shown.iter().any(|i| typed(&i.kind)) {
+        if !shown.iter().any(|i| crate::config_field::is_typed(i)) {
             return None;
         }
         let on = self.ui.insert_typed.get(&studio).is_some_and(|t| t.pending && t.inputs.iter().all(|i| i.field.valid(cx)));

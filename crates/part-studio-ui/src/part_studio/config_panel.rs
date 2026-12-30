@@ -4,7 +4,7 @@
 use super::PartStudioView;
 use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::{Sizable as _, h_flex, scroll::ScrollableElement as _, v_flex};
+use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use crate::os_menu::OsContextMenuExt as _;
 use crate::os_ui::OsDropdownExt as _;
@@ -14,9 +14,6 @@ use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfiguredParam
 use noshape_model::params::ParamValue;
 use noshape_model::reference::FeatureId;
 use noshape_model::partstudio::PartStudio;
-
-/// How high the strip is that a drag of the configurations' lower edge takes hold of.
-const BOX_GRIP: Pixels = px(8.);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RightPanel {
@@ -34,9 +31,6 @@ pub enum RightPanel {
 pub(super) type CellCommit = std::rc::Rc<dyn Fn(&mut PartStudioView, String, &mut Context<PartStudioView>)>;
 /// An input ⋯ menu entry's action.
 type MenuAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
-
-/// The key of a value's field in the Configurations box, before its input's id.
-const CFG_BOX_VALUE: &str = "cfgbox-val-";
 
 /// `cfg_enter_next`'s mark for "below a List's last row": its add row (followed by the input's id).
 const CFG_ADD_ROW: &str = "add-row:";
@@ -195,16 +189,6 @@ impl PartStudioView {
             }
             if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
                 let v = st.read(cx).value().to_string();
-                if let Some(input) = k.strip_prefix(CFG_BOX_VALUE) {
-                    if this.config_value_emptied(input, &v, cx) {
-                        let was = this.panel_inputs.get(&k).map(|e| e.1.clone()).unwrap_or_default();
-                        crate::ui::put_back(st, was, window, cx);
-                        return;
-                    }
-                    if matches!(ev, InputEvent::PressEnter { .. }) {
-                        st.update(cx, |s, cx| s.select_all(window, cx));
-                    }
-                }
                 // A refused value isn't committed and keeps the focus (live
                 // Variable table: Enter on an invalid name does nothing).
                 if this.panel_checks.get(&k).is_some_and(|ok| !ok(&v)) {
@@ -246,8 +230,7 @@ impl PartStudioView {
                     return;
                 }
                 // Enter hands the keyboard back to the Part Studio (its
-                // shortcuts work again), like Onshape; the Configurations box's field keeps it, its value selected
-                // (live config-variable-input-change).
+                // shortcuts work again), like Onshape.
                 // A Variable table cell: Enter and Tab leave it selected (live vt469-value-commit-keys); a blur to
                 // elsewhere (a press in the graphics, s35) leaves the table, nothing lit.
                 if this.ui.pvar_cell.as_ref().is_some_and(|(c, editing)| *c == k && *editing) {
@@ -259,7 +242,7 @@ impl PartStudioView {
                     cx.notify();
                     return;
                 }
-                if matches!(ev, InputEvent::PressEnter { .. }) && !k.starts_with(CFG_BOX_VALUE) {
+                if matches!(ev, InputEvent::PressEnter { .. }) {
                     let fh = this.focus_handle(cx);
                     window.focus(&fh, cx);
                 }
@@ -2978,27 +2961,11 @@ impl PartStudioView {
                         crate::os_menu::open(e.position(), menu, window, cx);
                     }),
             );
-        // New: the rows, the fields and the split button end where the filter box under them does, the names start on
-        // the line of "Features", and the scrollbar stands in the panel's room.
-        let new = noshape_ui::floating();
-        let end = px(if new { 0. } else { 5. });
-        let name_side = if new { noshape_ui::text_inset() } else { noshape_ui::room(5.) };
         let title = h_flex()
-            .flex_none()
-            .pl(name_side)
-            .pr(end)
-            .pt(noshape_ui::nudge(6.))
-            .pb(px(noshape_ui::row_gap(0.)))
-            .h(px(cfg_box_title_h()))
             .justify_between()
             .child(div().debug_selector(|| "cfgbox-title".into()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"))
             .child(div().debug_selector(|| "cfgbox-split".into()).child(split));
-        // Live cfglabel-1120: the inputs are a pane under the title, rows 2 px in and 5 px short of the pane's right
-        // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
-        let overflow = self.ui.cfg_box_overflow.get();
-        let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
-        let bar_room = px(if new { noshape_ui::t().space.sm } else { 0. });
-        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(if new { bar_room } else { end + px(if overflow { bar_w } else { 0. }) });
+        let mut rows = Vec::new();
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.visibility(&self.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -3006,6 +2973,7 @@ impl PartStudioView {
                 continue;
             }
             let current = effective.0.get(&input.id).cloned().unwrap_or_default();
+            let mark = input.excluded.then(|| excluded_mark(input, cx).into_any_element());
             let control: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let items = options.iter().filter(|o| vis.options.contains(&o.id)).map(|o| (SharedString::from(o.id.clone()), SharedString::from(o.name.clone()))).collect();
@@ -3036,132 +3004,21 @@ impl PartStudioView {
                     let id = SharedString::from(format!("cfgbox-cb-{}", input.id));
                     let click = cx.listener(move |this, _: &ClickEvent, window, cx| this.set_config_value(&iid, (!on).to_string(), window, cx));
                     if noshape_ui::switches() {
-                        let label = div().debug_selector(|| format!("cfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(name.clone()));
-                        let row = crate::ui::os_checkbox_focused(id.clone(), h_flex().gap(px(noshape_ui::t().space.xs)).child(label.min_w_0()).children(input.excluded.then(|| excluded_mark(input, cx))), on, false);
-                        let row = row.debug_selector(move || id.to_string()).on_click(click);
-                        col = col.child(h_flex().min_h(px(noshape_ui::setting_row(26.))).child(crate::ui_script::mark(row, || format!("config_param:{name}"))));
+                        rows.push(crate::config_box::switch_row(input, id, on, mark, click));
                         continue;
                     }
                     let b = crate::ui::os_checkbox(id, "", on).on_click(click);
                     // The runner's config_param: the box itself (README config_param).
                     crate::ui_script::mark(div().when(noshape_ui::switches(), |d| d.flex()).child(b), || format!("config_param:{name}")).into_any_element()
                 }
-                // Variables and texts are typed in the box, a variable's value right-aligned; one out of range or not a
-                // value turns pink with a red underline, no message (live errors-1118).
-                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.panel_inputs.get(&format!("cfgbox-val-{}", input.id)) {
-                    Some((st, _)) => {
-                        let (text, units) = (st.read(cx).value(), self.doc.read(cx).session.doc.settings.units);
-                        let bad = noshape_ops::config::value_refused(input, &text, &units);
-                        let tip = noshape_ops::config::value_tip(input, &text, &units);
-                        let right = matches!(input.kind, ConfigInputKind::Variable { .. });
-                        let label = input.name.clone();
-                        div()
-                            .id(SharedString::from(format!("cfgbox-val-{}", input.id)))
-                            .tooltip(crate::ui::tooltip(tip))
-                            .map(|d| crate::ui_script::mark(d, || format!("field:{label}")))
-                            .child(crate::ui::config_value_field(st, bad, right))
-                            .into_any_element()
-                    }
+                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.ui.cfg_fields.render(&input.id) {
+                    Some(field) => field,
                     None => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
                 },
             };
-            // Live cfglabel-1120: no label column: the label is its text + 5 px each side, cut with an ellipsis (no
-            // wrap, no tooltip) when the field needs the room; the field takes the rest, a Variable's at least 100 px.
-            let name = div().debug_selector(|| format!("cfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
-            let field = div()
-                .debug_selector(|| format!("cfgbox-field-{}", input.id))
-                .when(!matches!(input.kind, ConfigInputKind::Checkbox { .. }), |d| crate::ui_script::mark(d, || format!("config_param:{}", input.name)))
-                .child(control);
-            let mark = input.excluded.then(|| excluded_mark(input, cx).into_any_element());
-            if new {
-                // The fields end in one line, so the icon stands after the name.
-                col = col.child(noshape_ui::config_box_row(name, mark, field));
-                continue;
-            }
-            let field_min = if matches!(input.kind, ConfigInputKind::Variable { .. }) { 100. } else { 0. };
-            // Live part-studio/535: the excluded icon follows the value.
-            col = col.child(h_flex().min_h(px(noshape_ui::setting_row(26.))).child(name.min_w_0().px(name_side).truncate()).child(field.flex_1().min_w(px(field_min))).children(mark));
+            rows.push(crate::config_box::row(input, mark, control));
         }
-        // Live (dom/cursor-rows.json): the line under the block is a
-        // `row-resize` splitter (≈8 px). Its least is the bare title row; it
-        // can grow past the inputs (blank space). Double-click does nothing.
-        // Until dragged it stands as tall as with one input: more inputs scroll in it (live errors-1118: Len and a
-        // List "Size", the Size row cut off).
-        let visible = shown.iter().filter(|v| v.visible).count();
-        let height = self.ui.cfg_box_h.or_else(|| (visible > 1).then(cfg_box_one_input_h));
-        // Live (183): 19 px under the last input to the line; a row, so a pane it fits doesn't scroll for it.
-        col = col.child(div().flex_none().h(px(noshape_ui::row_gap(18.))));
-        let (scroll, flag, entity) = (self.ui.cfg_box_scroll.clone(), self.ui.cfg_box_overflow.clone(), cx.entity_id());
-        let pane = match height {
-            Some(h) => div()
-                .relative()
-                .mr(-bar_room)
-                .h(px((h - cfg_box_title_h() - 1.).max(0.)))
-                .child(col.id("cfg-box-inputs").size_full().overflow_y_scroll().track_scroll(&self.ui.cfg_box_scroll))
-                .map(|d| if new { d.vertical_scrollbar(&self.ui.cfg_box_scroll) } else { d.when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.ui.cfg_box_scroll, cx))) })
-                .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
-                    gpui_kit::component::menu::native_scrollbar_drag(&this.ui.cfg_box_scroll, e.event.position.y);
-                    window.refresh();
-                    cx.notify();
-                }))
-                .child(
-                    // Known once laid out: drawn again with (or without) the scrollbar.
-                    canvas(
-                        move |_, _, cx| {
-                            let o = scroll.max_offset().y > noshape_ui::hairline() / 2.;
-                            if o != flag.get() {
-                                flag.set(o);
-                                cx.notify(entity);
-                            }
-                        },
-                        |_, _, _, _| {},
-                    )
-                    .absolute()
-                    .top_0()
-                    .left_0()
-                    .size_full(),
-                )
-                .into_any_element(),
-            None => {
-                self.ui.cfg_box_overflow.set(false);
-                col.mr(-bar_room).into_any_element()
-            }
-        };
-        Some(
-            v_flex()
-                .id("cfg-box")
-                .debug_selector(|| "cfg-box".into())
-                .relative()
-                .flex_none()
-                // Live cfglabel-1120 (qa psui5): title and rows end 5 px further in than the panel's other boxes (the
-                // split button 10 px from the border, rows to x 220 in a 205 px panel); the line runs full width.
-                .pr(noshape_ui::nudge(5.))
-                .mb(px(noshape_ui::row_gap(0.)))
-                .border_b_1()
-                .border_color(pal.border)
-                .child(title)
-                .child(pane)
-                .child(
-                    div()
-                        .id("cfg-box-splitter")
-                        .absolute()
-                        .left_0()
-                        .right_0()
-                        .bottom(noshape_ui::spaced(-4.))
-                        .h(BOX_GRIP)
-                        .cursor(CursorStyle::ResizeRow)
-                        .on_drag(CfgBoxDrag, |_, _, _, cx| cx.new(|_| CfgBoxDrag)),
-                )
-                .on_drag_move(cx.listener(|this, e: &DragMoveEvent<CfgBoxDrag>, window, cx| {
-                    let max = (f32::from(window.viewport_size().height - e.bounds.top()) - 100.).max(cfg_box_title_h() + 1.);
-                    let h = f32::from(e.event.position.y - e.bounds.top()).round().clamp(cfg_box_title_h() + 1., max);
-                    if this.ui.cfg_box_h != Some(h) {
-                        this.ui.cfg_box_h = Some(h);
-                        cx.notify();
-                    }
-                }))
-                .into_any_element(),
-        )
+        Some(self.ui.cfg_box.render(title, rows, |this: &mut Self| &mut this.ui.cfg_box, cx))
     }
 
     /// An empty panel's illustration and help text with its "Learn more"
@@ -3650,51 +3507,28 @@ impl PartStudioView {
         self.config_dirty(cx);
     }
 
-    /// The Configurations box's variable / text value fields. Cell inputs
-    /// need the window and the box renders without it, so `render` makes
-    /// them here.
-    pub(super) fn ensure_config_box_inputs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(cfg) = self.studio(cx).map(|s| s.configuration.clone()) else { return };
-        if cfg.inputs.is_empty() {
+    /// The Configurations box's typed fields, made here since the box renders without the window.
+    pub(super) fn sync_cfg_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let typed = self.studio(cx).is_some_and(|s| s.configuration.inputs.iter().any(crate::config_field::is_typed));
+        if !typed && self.ui.cfg_fields.is_empty() {
             return;
         }
-        let units = self.doc.read(cx).session.doc.settings.units;
+        let Some(cfg) = self.studio(cx).map(|s| s.configuration.clone()) else { return };
         let (_, effective) = cfg.visibility(&self.config_values);
-        for input in cfg.inputs.iter().filter(|i| matches!(i.kind, ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. })) {
-            let key = format!("{CFG_BOX_VALUE}{}", input.id);
-            // A refused value stays in the field, the unit added and its text selected after Enter (live 716, live
-            // errors-1118).
-            let field = self.panel_inputs.get(&key).map(|(st, _)| st.clone());
-            let focused = field.as_ref().is_some_and(|st| st.read(cx).focus_handle(cx).is_focused(window));
-            let typed = field.as_ref().map(|st| st.read(cx).value().to_string()).filter(|t| noshape_ops::config::value_refused(input, t, &units));
-            let good = effective.0.get(&input.id).cloned().unwrap_or_default();
-            let refused = self.cfg_refused.get(&key).cloned();
-            // Escape goes back to the last value taken.
-            let back = refused.is_some().then(|| SharedString::from(good.clone()));
-            let current = refused.or(typed).unwrap_or_else(|| if focused { good } else { noshape_ops::config::rest_text(input, &good, &units) });
-            let i = input.clone();
-            let k = key.clone();
-            let st = self.cell_input(key, current, window, cx, move |this, v, cx| {
-                let v = noshape_ops::config::typed_value(&i, v, &units);
-                // A value out of range or not a value stays in the field and isn't applied: the model keeps the last
-                // good one (live errors-1118).
-                if noshape_ops::config::value_refused(&i, &v, &units) {
-                    this.cfg_refused.insert(k.clone(), v);
-                    cx.notify();
-                    return;
-                }
-                this.cfg_refused.remove(&k);
-                this.switch_config(&i.id, v, cx);
-            });
-            if let Some(back) = back {
-                st.update(cx, |s, _| s.set_escape_text(back, window));
-            }
-        }
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let mut fields = std::mem::take(&mut self.ui.cfg_fields);
+        fields.sync(&cfg.inputs, &effective, units, Self::commit_cfg_field, window, cx);
+        self.ui.cfg_fields = fields;
     }
 
-    /// A variable's field in the Configurations box left empty: the text from before comes back (a text may be empty).
-    fn config_value_emptied(&self, input: &str, text: &str, cx: &App) -> bool {
-        text.trim().is_empty() && self.studio(cx).is_some_and(|s| s.configuration.inputs.iter().any(|i| i.id == input && matches!(i.kind, ConfigInputKind::Variable { .. })))
+    fn commit_cfg_field(&mut self, id: &str, text: String, cx: &mut Context<Self>) {
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let Some(cfg) = self.studio(cx).map(|s| s.configuration.clone()) else { return };
+        let Some(input) = cfg.inputs.iter().find(|i| i.id == id) else { return };
+        let now = cfg.value_of(&self.config_values, id).unwrap_or_default();
+        if crate::config_field::is_new(input, &now, &text, &units) {
+            self.switch_config(id, text, cx);
+        }
     }
 
     pub(super) fn config_dirty(&mut self, cx: &mut Context<Self>) {
@@ -3851,28 +3685,6 @@ fn excluded_mark(input: &ConfigInput, cx: &App) -> Stateful<Div> {
         .flex_none()
         .child(crate::assets::icon("configuration-exclude-properties", 20., cx))
         .tooltip(crate::ui::tooltip("Excluded from affecting configured properties"))
-}
-
-/// The Configurations box's height with one input: the title row, the input's row and the space under it (live 183).
-/// The Configurations block's title row; its height with one input (live 45 px of pane under the title).
-fn cfg_box_title_h() -> f32 {
-    noshape_ui::setting_row(6. + 30.)
-}
-
-/// The new looks give it a second input's row, so that what scrolls there can be read.
-fn cfg_box_one_input_h() -> f32 {
-    let inputs = if noshape_ui::floating() { 2. } else { 1. };
-    cfg_box_title_h() + inputs * noshape_ui::setting_row(26.) + noshape_ui::row_gap(18.) + 1.
-}
-
-/// Dragging the splitter under the feature list's Configurations block.
-#[derive(Clone)]
-pub(super) struct CfgBoxDrag;
-
-impl Render for CfgBoxDrag {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div()
-    }
 }
 
 /// An input of the Configurations panel dragged by its header.
