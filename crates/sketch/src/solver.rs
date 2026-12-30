@@ -2956,6 +2956,10 @@ impl Sketch {
         if let Some(report) = self.drag_slotted_path(handles) {
             return report;
         }
+        if let Some((placed, report)) = self.offset_original_dragged(handles) {
+            *self = placed;
+            return SolveReport { drag_solved: true, ..report };
+        }
         let handles = &self.chamfers_by_corner(handles);
         if let Some(held) = self.slide_on_joined_line(handles).or_else(|| self.rim_along_lines(handles)) {
             let mut slid = self.clone();

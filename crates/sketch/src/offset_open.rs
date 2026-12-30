@@ -5,7 +5,7 @@ use crate::constraints::{ConstraintKind, DistanceMode};
 use crate::entities::Geometry;
 use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::Sketch;
-use crate::solver::SolveOptions;
+use crate::solver::{DragHandle, SolveOptions, SolveReport};
 use glam::DVec2;
 use std::collections::HashSet;
 
@@ -175,18 +175,100 @@ impl Sketch {
             }
         }
         let mut sk = self.clone();
-        for (p, at) in &placed {
-            sk.set_point(*p, *at).ok()?;
-        }
         for (p, shape) in pieces.iter().zip(shapes) {
             if let Some(pair) = self.constraints().find(|c| matches!(c.kind, ConstraintKind::OffsetPair { source, copy, .. } if (source, copy) == (p.source, p.copy))) {
                 sk.constraint_mut_silent(pair.id)?.hints.offset_folded = shape.copy_radius(want) < 0.0;
             }
         }
+        sk.solved_at(&placed, true).map(|(sk, _)| sk)
+    }
+
+    /// The sketch solved with these points exactly there.
+    fn solved_at(mut self, placed: &[(EntityId, DVec2)], analyze: bool) -> Option<(Sketch, SolveReport)> {
+        for (p, at) in placed {
+            self.set_point(*p, *at).ok()?;
+        }
         let still = placed.iter().map(|p| p.0).collect();
-        let solved = sk.solve_with(&SolveOptions { still, allow_collapse: true, constructive: true, ..Default::default() }).is_solved();
-        let kept = placed.iter().all(|(p, at)| sk.point(*p).is_some_and(|q| q.distance(*at) < NEAR));
-        (solved && kept).then_some(sk)
+        let report = self.solve_with(&SolveOptions { still, analyze, allow_collapse: true, constructive: true, ..Default::default() });
+        let kept = placed.iter().all(|(p, at)| self.point(*p).is_some_and(|q| q.distance(*at) < NEAR));
+        (report.is_solved() && kept).then_some((self, report))
+    }
+
+    /// A free level line and the arc it runs on into, offset, the original dragged by a loose end: the arc keeps its
+    /// radius and the joint slides along the line, for the line's end to where the arc's copy keeps its own loose end.
+    /// Each other loose end goes to the nearest place on its moved curve (live2 hm1228-sk-ofsdragsrc s63, s73).
+    pub(crate) fn offset_original_dragged(&self, handles: &[(DragHandle, DVec2)]) -> Option<(Sketch, SolveReport)> {
+        let [(DragHandle::Point(p), to)] = *handles else { return None };
+        let [curve] = self.users_of_point(p)[..] else { return None };
+        let (cid, a, b) = self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
+            ConstraintKind::Distance { a, b, mode: DistanceMode::Minimum, .. } if a == curve => Some((c.id, a, b)),
+            _ => None,
+        }).or_else(|| {
+            let (ms, mc) = self.constraints().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, master_source, master_copy, .. } if source == curve => Some((master_source, master_copy)),
+                _ => None,
+            })?;
+            self.constraints().find(|c| c.driving && matches!(c.kind, ConstraintKind::Distance { a, b, mode: DistanceMode::Minimum, .. } if (a, b) == (ms, mc))).map(|c| (c.id, ms, mc))
+        })?;
+        let pieces = self.open_pieces(a, b)?;
+        let [first, last] = &pieces[..] else { return None };
+        // (The loose end is the walk's start on the first curve, its end on the last.)
+        let ((line, l), (arc, k)) = match (first.shape, last.shape) {
+            (Shape::Line { .. }, Shape::Arc { .. }) => ((first, 0), (last, 1)),
+            (Shape::Arc { .. }, Shape::Line { .. }) => ((last, 1), (first, 0)),
+            _ => return None,
+        };
+        let (Shape::Line { left }, Shape::Arc { center, radius, turn }) = (line.shape, arc.shape) else { return None };
+        let level = self.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } if a == line.source));
+        let smooth = arc.shape.left_at(self.point(arc.ends[1 - k])?)?.distance(left) < 1e-6;
+        if !level || !smooth || ![line.ends[l], arc.ends[k]].contains(&p) || !self.stands_alone(&pieces, cid) {
+            return None;
+        }
+
+        let (line_end, line_copy) = (self.point(line.ends[l])?, self.point(line.copy_ends[l])?);
+        let (arc_end, arc_copy) = (self.point(arc.ends[k])?, self.point(arc.copy_ends[k])?);
+        let by = left.dot(line_copy - line_end);
+        let copy_radius = arc.shape.copy_radius(by);
+        if copy_radius < NEAR {
+            return None;
+        }
+        let along = -left.perp();
+        let by_line = p == line.ends[l];
+        let (through, round) = if by_line { (arc_copy, copy_radius) } else { (to, radius) };
+        let mut across = center.dot(left) + if by_line { (to - line_end).dot(left) } else { 0.0 };
+        let off = through.dot(left) - across;
+        let reach = (round * round - off * off).max(0.0).sqrt();
+        // Out of the arc's reach the line comes along.
+        if !by_line && off.abs() > round {
+            across += off - round * off.signum();
+        }
+        let (was, at) = (center.dot(along), through.dot(along));
+        let moved = along * if (at - reach - was).abs() < (at + reach - was).abs() { at - reach } else { at + reach } + left * across;
+
+        let shift = left * (moved - center).dot(left);
+        let nearest = |q: DVec2, r: f64| Some(moved + (q - moved).try_normalize()? * r);
+        let joint = moved - left * turn * radius;
+        let (line_to, arc_to) = if by_line { (to, nearest(arc_end, radius)?) } else { (line_end + shift, to) };
+        let (line_copy_to, arc_copy_to) = (line_copy + shift, nearest(arc_copy, copy_radius)?);
+        let onward = along * if l == 0 { 1.0 } else { -1.0 };
+        let turned = |c: DVec2, q: DVec2| {
+            let from = -left * turn;
+            (from.perp_dot(q - c) * turn * if k == 1 { 1.0 } else { -1.0 }).atan2(from.dot(q - c)).rem_euclid(std::f64::consts::TAU)
+        };
+        let over = |q: DVec2, to: DVec2| (turned(center, q) - turned(moved, to)).abs() > std::f64::consts::PI;
+        if [line_to, line_copy_to - left * by].iter().any(|q| (joint - *q).dot(onward) < NEAR) || over(arc_end, arc_to) || over(arc_copy, arc_copy_to) {
+            return None;
+        }
+
+        let mut placed = vec![
+            (line.ends[l], line_to), (line.copy_ends[l], line_copy_to), (arc.ends[k], arc_to), (arc.copy_ends[k], arc_copy_to),
+            (line.ends[1 - l], joint), (arc.ends[1 - k], joint), (line.copy_ends[1 - l], joint + left * by), (arc.copy_ends[1 - k], joint + left * by),
+        ];
+        for id in [arc.source, arc.copy] {
+            let Geometry::Arc { center: point, .. } = self.entity(id)?.geometry else { return None };
+            placed.push((point, moved));
+        }
+        self.clone().solved_at(&placed, false)
     }
 }
 

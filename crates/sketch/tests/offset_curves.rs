@@ -196,16 +196,19 @@ fn a_new_distance_cuts_the_copy_anew_and_leaves_the_curve() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
-/// The sign is the side (live2 12-28): -2 typed on a copy at 2 goes across, and stays there; a plain 2 after it comes back.
+/// A distance on a curve that is no line or arc has no sign: the copy stays on its side (live hm1228-sk-ofsspneg s48:
+/// 5, -3, 3 and -5 give the curves of 5, 3, 3 and 5).
 #[test]
-fn a_negative_distance_puts_the_copy_across_and_it_stays() {
-    let (mut sk, id, dim) = offset_of(&SHAPES[0], 2.0);
-    let source = sk.curve(id).unwrap();
-    for (v, side) in [(-2.0, -2.0), (-1.0, -1.0), (2.0, 2.0)] {
-        sk.set_dimension_value(dim, v * MM).unwrap();
-        for _ in 0..3 {
-            assert!(sk.solve_with(&sk.dimension_edit_options(dim)).is_solved());
-            assert_eq!(wrong(&source, &copies(&sk, id), side * MM, 2e-7), None, "{v}");
+fn a_negative_distance_leaves_the_copy_on_its_side() {
+    for shape in &SHAPES {
+        let (mut sk, id, dim) = offset_of(shape, 2.0);
+        let source = sk.curve(id).unwrap();
+        for v in [-1.0, 1.0, -2.0, -1.5, 2.0] {
+            sk.set_dimension_value(dim, v * MM).unwrap();
+            for _ in 0..3 {
+                assert!(sk.solve_with(&sk.dimension_edit_options(dim)).is_solved(), "{} {v}", shape.name);
+                assert_eq!(wrong(&source, &copies(&sk, id), v.abs() * MM, 2e-7), None, "{} {v}", shape.name);
+            }
         }
     }
 }
@@ -262,7 +265,7 @@ fn a_regenerated_copy_is_shown_whole() {
         solved.set_dimension_value(dim, v * MM).unwrap();
         assert!(solved.solve_with(&solved.dimension_edit_options(dim)).is_solved());
         shown.adopt_solved(&solved);
-        assert_eq!(wrong(&source, &copies(&shown, id), v * MM, 2e-7), None, "{v}");
+        assert_eq!(wrong(&source, &copies(&shown, id), f64::abs(v) * MM, 2e-7), None, "{v}");
         assert_eq!(shown.entities().count(), solved.entities().count(), "{v}");
         assert!(moved(&shown, id, &source) < 1e-9);
     }
@@ -332,13 +335,15 @@ fn a_curve_with_a_cusp_is_offset_round_it() {
             assert!(made.is_ok(), "{name} {d}: {:?}", made.err());
             let dist = distance_of(&sk, &made.unwrap());
             for new in [1.5, -1.0, 1.0] {
+                // (The copy keeps its side.)
+                let side = d * f64::abs(new);
                 sk.set_dimension_value(dist, d.abs() * new * MM).unwrap();
                 assert!(sk.solve().is_solved(), "{name} {d} at {new}");
                 let own = copies(&sk, s);
-                assert_eq!(wrong(&source, &own, d * new * MM, 3e-7), None, "{name} {d} at {new}");
+                assert_eq!(wrong(&source, &own, side * MM, 3e-7), None, "{name} {d} at {new}");
                 assert!(moved(&sk, s, &source) < 1e-8, "{name} {d} at {new}");
                 match name {
-                    "star" => assert_eq!(own.len(), if d * new > 0.0 { 4 } else { 8 }, "{name} {d} at {new}"),
+                    "star" => assert_eq!(own.len(), if side > 0.0 { 4 } else { 8 }, "{name} {d} at {new}"),
                     "open star" => assert_eq!(own.len(), 4, "{name} {d} at {new}"),
                     _ => (),
                 }
