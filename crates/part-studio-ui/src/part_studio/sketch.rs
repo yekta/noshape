@@ -6991,6 +6991,12 @@ impl PartStudioView {
         found.map(|d| d.at).ok_or_else(|| format!("no dimension {want} shown (shown: {:?})", labels.iter().map(|d| d.text.as_str()).collect::<Vec<_>>()))
     }
 
+    /// The middle of the text of the shown dimension `cid` (viewport px).
+    #[cfg(test)]
+    pub(super) fn dimension_text_at(&self, cid: noshape_sketch::ConstraintId, cx: &App) -> Option<(f32, f32)> {
+        self.placed_dimension_labels(&self.sketch_data(cx)?, cx).iter().find(|d| d.cid == cid).map(|d| d.at)
+    }
+
     /// The sketch frame's name ("Sketch 1", light blue, top-left inside) as
     /// glyph contours in the sketch plane, for the frame. Onshape
     /// `updateText`: a 20 px label (`PLANE_TEXT_HEIGHT_PX`, 2 px padding)
