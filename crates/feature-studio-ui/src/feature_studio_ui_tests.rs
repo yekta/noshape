@@ -979,3 +979,181 @@ fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.measure_sources(cx, window, "Import", draw);
     ruler.assert_on_scale();
 }
+
+/// A feature that prints and throws, a second function for the outline, and a line that is no FeatureScript.
+const NOISY: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+
+export function half(value)
+{
+    return value / 2;
+}
+
+annotation { "Feature Type Name" : "Noisy" }
+export const noisy = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        println("half of four is " ~ half(4));
+        throw regenError("Nothing to cut here");
+    });
+"#;
+
+/// A document whose first Feature Studio's feature failed in its Part Studio and whose second doesn't compile, with the
+/// tabs of the first and of the Part Studio.
+fn failing_document(name: &str) -> (crate::session::Session, noshape_model::document::TabId, noshape_model::document::TabId) {
+    use serde_json::json;
+    let path = noshape_ui_test_support::test_dir(name).join("ui.noshape");
+    let mut ctx = noshape_ops::Ctx::new();
+    let mut call = |tool: &str, args: serde_json::Value| noshape_ops::registry::run(&mut ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap_or_else(|e| panic!("{tool}: {e:?}")).value;
+    call("document_create", json!({ "path": path.to_str().unwrap() }));
+    for (studio, source) in [("Feature Studio 1", NOISY), ("Feature Studio 2", "FeatureScript 3095;\nexport const wall = ;\n")] {
+        call("tab_create", json!({ "kind": "featurestudio" }));
+        call("featurestudio_edit", json!({ "tab": studio, "source": source }));
+    }
+    let types = call("featurestudio_commit", json!({ "all": true }))["feature_types"].clone();
+    let noisy = types.as_array().unwrap().iter().find(|t| t["name"] == "Noisy").unwrap_or_else(|| panic!("{types}"))["type"].clone();
+    call("feature_add", json!({ "tab": "Part Studio 1", "type": noisy, "params": {} }));
+    let said = call("featurestudio_monitor", json!({ "part_studio": "Part Studio 1" }));
+    assert!(!said["notices"].as_array().unwrap().is_empty() && said["output"].as_str().unwrap().contains("half of four is 2"), "{said}");
+    call("history_create_version", json!({ "name": "V1" }));
+    drop(ctx);
+    let session = crate::session::Session::open(&path).unwrap();
+    let tab = |name: &str| session.doc.tabs.iter().find(|t| t.name == name).unwrap().id;
+    let (studio, part_studio) = (tab("Feature Studio 1"), tab("Part Studio 1"));
+    (session, studio, part_studio)
+}
+
+/// The notices panel where the window has it: under the page.
+struct Notices(Entity<crate::fs_notices::FsNoticesPanel>);
+
+impl Render for Notices {
+    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        div().size_full().flex().flex_col().justify_end().child(self.0.clone())
+    }
+}
+
+fn notices_window(cx: &mut TestAppContext, doc: Entity<DocModel>) -> AnyWindowHandle {
+    let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(options, cx, |window, cx| {
+            let panel = cx.new(|cx| crate::fs_notices::FsNoticesPanel::new(doc, window, cx));
+            cx.new(|_| Notices(panel))
+        })
+        .unwrap()
+        .0
+    });
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    draw(cx, window);
+    window
+}
+
+fn scale_ruler() -> noshape_ui_test_support::ruler::Ruler {
+    let t = noshape_ui::t();
+    noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), t.size.item_gap, t.menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills())
+}
+
+/// The FeatureScript notices with a compile error, a thrown one with its stack and printed lines: every item has one of
+/// the five sizes and lights up where it takes the click, its filter and Monitor menus too.
+#[gpui::test]
+fn every_box_of_the_notices_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_notices_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let (session, _, part_studio) = failing_document("noshape-ui-fs-notices-scale");
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let window = notices_window(cx, doc);
+    let mut seen = gpui_kit::VisualTestContext::from_window(window, cx);
+    for id in [format!("fsn-h-{part_studio}"), format!("fsm-{part_studio}-0-row"), format!("fsm-{part_studio}-0-0")] {
+        assert!(seen.debug_bounds(id.clone().leak()).is_some(), "{id} isn't drawn");
+    }
+    let mut ruler = scale_ruler();
+    ruler.measure(cx, window, "the notices");
+    ruler.measure_hovered(cx, window, "hovered", draw);
+    // (The filter's menu last: as every dropdown of a page, Escape leaves it open.)
+    for id in [format!("fsn-mon-{part_studio}"), "fsn-filter".into()] {
+        let mut on_it = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = on_it.debug_bounds(id.clone().leak()).unwrap_or_else(|| panic!("{id} isn't drawn")).center();
+        on_it.simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        ruler.measure(cx, window, &format!("the menu of {id}"));
+        type_key(cx, window, "escape");
+        draw(cx, window);
+    }
+    ruler.assert_on_scale();
+}
+
+/// The notices panel's own heights in Classic (live's: a 41 px title over each studio, 22 px lines), and the same rows in
+/// the new look on its scale.
+#[gpui::test]
+fn the_notices_keep_their_heights_in_both_looks(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_notices_keep_their_heights_in_both_looks", crate::theme::set_dark) {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let (session, _, part_studio) = failing_document("noshape-ui-fs-notices-looks");
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let window = notices_window(cx, doc);
+    let mut seen = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut height = |id: String| seen.debug_bounds(id.clone().leak()).unwrap_or_else(|| panic!("{id} isn't drawn")).size.height;
+    let of = [height(format!("fsn-h-{part_studio}")), height(format!("fsm-{part_studio}-0-row")), height(format!("fsm-{part_studio}-0-0")), height("fsn-filter".into())];
+    let steps = noshape_ui::steps();
+    let on = |step: usize| px(steps[step].0);
+    let expected = if noshape_ui::floating() { [on(3), on(1), on(1)] } else { [px(41.), px(22.), px(22.)] };
+    assert_eq!(of[..3], expected, "a studio's title, a notice and its stack's line");
+    assert!(if noshape_ui::floating() { steps.iter().any(|s| px(s.0) == of[3]) } else { of[3] == px(30.) }, "the filter's button: {:?}", of[3]);
+}
+
+/// The studio with its profile's badge (at rest, and with its sentence under the pointer), the outline over its symbols,
+/// and the bar of a version: all on the scale.
+#[gpui::test]
+fn every_box_of_a_profiled_studio_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_profiled_studio_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let (session, tab, part_studio) = failing_document("noshape-ui-fs-profile-scale");
+    let version = session.store.list_versions().unwrap().into_iter().find(|v| v.name == "V1").expect("the version").microversion;
+    let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let mut view = None;
+    let window = cx.update(|cx| {
+        let open = |window: &mut Window, cx: &mut gpui_kit::App| {
+            let v = cx.new(|cx| FeatureStudioView::new(doc.clone(), tab, window, cx));
+            view = Some(v.clone());
+            cx.new(|_| Workspace(v))
+        };
+        gpui_kit::open_window(options, cx, open).unwrap().0
+    });
+    let view = view.expect("the studio opened");
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    cx.update(|cx| crate::fs_profile::start(&doc, part_studio, cx));
+    cx.run_until_parked();
+    pause(cx, window, 100);
+    assert!(cx.update(|cx| crate::fs_profile::result(&doc, cx)).is_some_and(|p| p.lines.contains_key(&tab)), "the studio's lines are timed");
+    let badge = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fs-prof-badge").expect("the badge");
+    let mut ruler = scale_ruler().above_tabs(px(noshape_ui::page_end()));
+    ruler.measure(cx, window, "the profiled studio");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(badge.center(), None, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let wide = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fs-prof-badge").expect("the badge");
+    assert!(wide.size.width > badge.size.width, "its sentence shows under the pointer: {badge:?} {wide:?}");
+    ruler.measure(cx, window, "the profile's sentence");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_outline(w, cx))).unwrap();
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sym-1").is_some(), "the outline lists both symbols");
+    ruler.measure_hovered(cx, window, "the outline", draw);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_outline(w, cx))).unwrap();
+    cx.update(|cx| doc.update(cx, |d, cx| {
+        d.session.view_microversion(Some(version)).unwrap();
+        d.reloaded(cx);
+    }));
+    draw(cx, window);
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fs-version-bar").is_some(), "the version's bar");
+    ruler.measure_hovered(cx, window, "a version", draw);
+    ruler.assert_on_scale();
+}
