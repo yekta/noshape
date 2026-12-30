@@ -30,19 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-29 23:51 UTC; older history: git log of this file)
+## NOW (12-30 02:21 UTC; older history: git log of this file)
 - **Landed 12-29, shas and notes with the lead:** Redo 083ed4393c (its ticket waits for qa), psui-nx5 213c0cf93c, drag limits c9f5f05c48, nx6 34e47150c4, usemid a0d07eb943, Ball + Undo baeb875c03, Replicate error 9ba72063ef,
   linked documents 7df5201bc0, **variables added over an open sketch 8af234736e (the user's P0)**, **desk 5f24a14f85** (✓ right after a pick, press beside an outline, drawing's resting pointer, Undo while a ✓ still runs).
   **Dock's Quit 167897c8dd, variables' Undo / Redo and Create variable's Enter 3a06ca95cd**.
-- **Land order (the lead says when the release commit of 12-30 is fixed, about 03:00; the first two only then):**
-  1. psui-dimorigin deddf3e510 (parked; own tests 63 passed with takes, crate 1584 + those two, clippy clean, red without the fix): rebase, tkdup, land; sha to lead and qa (qa replays hm1223-userflow6 s416 to s430 and its own case).
-  2. psui-fskeep 60dba99862: kernel suite green (804 + the 3 that lacked tests/perf's NIST files), model 112; unit psui-v3 on vibe2 (fsk/v3.log "GOG-DONE", "V3-DONE") compares every feature's volume; lands only after bool's OK.
-  3. psui-toolhelp b57f8cda71 (parked; crate 306 passed, clippy clean): lands once its test fails without the fix (ymini2 out/or10.log "OR10-DONE").
-  4. psui-varuser (parked): the user's walk as a test, on main 3a06ca95cd; runs on ymini agents/psui-fsk9 (out/mw.log "MW-DONE"); one line to the lead, then land the test.
+- **Land order (lead, 12-30 02:04; the release commit is 9b98649263):**
+  1. psui-dimorigin 37505fb6da: queued 02:17, in its check. Then the sha to lead and qa (qa replays hm1223-userflow6 s416 to s430 and its own case).
+  2. psui-fskeep 60dba99862 (worktree psui-next3, parked): kernel 804, model 112 passed, clippy clean; unit psui-v3 waits for vibe2 to be idle (fsk/v3.log "V3-DONE"); lands only after bool's OK.
+  3. psui-varuser 549be08a09 (parked, on skasm's Redo fix, not compiled yet): four variable tickets and the other tabs' Redo in one change; ymini agents/psui-fsk9 out/mw4.log "MW4-DONE" (red without the fixes) and mw5.log "MW5-DONE" (full). One line to the lead with the counts first.
+  4. psui-linkprops 0288847473 (parked): `Properties…` of a linked assembly and Replicate's tooltip, after the release; ymini2 agents/psui-m2 out/lp3.log "LP3-DONE".
+  5. psui-small 01ade295d8 (parked, on psui-varuser, not compiled yet): each tab's own Redo for every dialog, the break line lit after a release, a Ball put straight stays so after the check mark; ymini2 out/sm1.log "SM1-DONE", then the full ops and assembly-ui.
+- psui-toolhelp is on main (03263b59bd).
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
 - Owed after desk: REST-POINTER-AFTER-LOAD with qa's restload2.py, empty cache, with and without the fix in turns (local machine, only when its load is low); replay hm1224-edgemid2.
-- Test host: ymini2 ~/noshape-host/agents/psui-m2 (one running, one waiting ticket). `Properties…` of a linked assembly waits for live2's reading of 12-30. Origin on Use stays out until its own take.
+- Test hosts: ymini agents/psui-fsk9, ymini2 agents/psui-m2 (one running, one waiting ticket each). Origin on Use stays out until its own take.
 - Pin slot set anew moves a part 7.45 mm: hm1229-asm-pinslot-anew asked; if live differs, a P2 ticket. The Replicate error's tooltip waits for hm1229-asm-replicate-redtips.
   on a slow custom feature with a release build (also whether the 7 s quit limit fits).
 - **Joint replay (spark, rdm/allp.log, "ALLP-DONE"; psui-all c9976f33ac, a trial merge, never landed):** right: planar, linear-pattern-drag, ballquarter, ballfixfirst, slidersign-facing, insert-esc2, use13-iso,
