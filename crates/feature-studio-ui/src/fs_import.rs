@@ -305,7 +305,7 @@ impl Render for ImportPanel {
             .flex_none()
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-            .map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab("fsimp-current", "Current document", !self.other, 150., 28.).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
+            .map(|d| noshape_ui::source_tabs_under_line(d, noshape_ui::side_room(0.))).child(tab("fsimp-current", "Current document", !self.other, 150., 28.).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                 t.other = false;
                 t.graph = false;
                 cx.notify();

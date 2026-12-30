@@ -29,9 +29,14 @@ pub fn kind_tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     if floating() { kind_tabs(row, 0.).mx(px(side)) } else { row }
 }
 
-/// One of [`kind_tabs`], a [`pane_tab`] already.
+/// One of [`kind_tabs`], a [`pane_tab`] already: names of two lines share the row evenly.
 pub fn tall_tab<E: Styled>(tab: E) -> E {
-    if floating() { tab.rounded(px(t().size.lg.radius - t().space.xxs)) } else { tab }
+    if floating() { tab.flex_1().rounded(px(t().size.lg.radius - t().space.xxs)) } else { tab }
+}
+
+/// A [`pane_tab`] whose name may take a second line: as wide as the ones beside it.
+pub fn even_tab<E: Styled>(tab: E) -> E {
+    if floating() { tab.flex_1() } else { tab }
 }
 
 /// The top of a pane, `own` high in Classic: it grows with the [`page_tabs`] in it, so what follows keeps off them.
@@ -51,6 +56,18 @@ pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     if floating() { row.mx(px(side)) } else { row }
 }
 
+/// [`tabs_at`] right under a dialog's title, in a body that keeps `above` there already.
+pub fn first_tabs<E: Styled + InteractiveElement>(row: E, side: f32, above: Pixels) -> E {
+    let row = tabs_at(row, side);
+    if floating() { row.mt(line_room(0.) - above) } else { row }
+}
+
+/// [`page_tabs`] right under a side panel's name, in a body that keeps `above` there already.
+pub fn panel_tabs<E: Styled + InteractiveElement>(row: E, above: Pixels) -> E {
+    let row = page_tabs(row);
+    if floating() { row.mt(line_room(0.) - above) } else { row }
+}
+
 /// [`tabs_at`] between the documents a dialog picks from: Current document | Other documents. What follows brings its own
 /// room above it ([`line_room`]).
 pub fn source_tabs<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
@@ -58,10 +75,16 @@ pub fn source_tabs<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     if floating() { row.mt(line_room(0.)).mb(px(0.)).debug_selector(|| "source-tabs".into()) } else { row }
 }
 
-/// [`source_tabs`] as the first of a modal's settings, which stand apart already.
+/// [`source_tabs`] as the first of a modal's settings, whose body keeps their room above it, inside the modal's line.
 pub fn modal_source_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     let row = source_tabs(row, 0.);
-    if floating() { row.mt(px(0.)) } else { row }
+    if floating() { row.mt(px(-t().modal.top - t().size.border)) } else { row }
+}
+
+/// [`source_tabs`] under a line that stands above them already: a card's own, or one between two parts of a dialog.
+pub fn source_tabs_under_line<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
+    let row = source_tabs(row, side);
+    if floating() { row.mt(line_room(0.) - px(t().size.border)) } else { row }
 }
 
 /// The room a dialog's row keeps from a line, or from the [`source_tabs`] above it; Classic's `own`.
@@ -133,14 +156,14 @@ pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     apart_across(tab, 0.)
         .flex()
         .w_auto()
-        .flex_1()
+        .flex_auto()
         .min_w_0()
         .h_full()
         .min_h(px(t.size.control_small))
         .items_center()
         .justify_center()
         .py_0()
-        .px(px(t.space.xs))
+        .px(px(t.space.sm) + crate::apart(0.))
         .border_0()
         .rounded(px(t.radius.control - t.space.xxs))
         .line_height(relative(t.font.line.normal))
@@ -156,7 +179,7 @@ pub fn named_tab(tab: Stateful<Div>, on: bool, name: &'static str) -> Stateful<D
     if !floating() {
         return tab.child(name);
     }
-    tab.flex_auto().px(px(t().space.sm)).text_size(px(t().font.size.label)).child(div().min_w_0().truncate().child(name))
+    tab.text_size(px(t().font.size.label)).child(div().min_w_0().truncate().child(name))
 }
 
 /// The width of a dialog with three [`named_tab`]s in its [`source_tabs`], `own` at least, `left` px from the start of an

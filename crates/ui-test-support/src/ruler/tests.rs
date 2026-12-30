@@ -249,3 +249,58 @@ fn an_icon_button_not_as_high_as_the_field_beside_it_is_a_fault() {
     assert_eq!(beside_a_field(20., 8.), 0, "the smallest step");
     assert_eq!(beside_a_field(28., 40.), 0, "not beside it");
 }
+
+/// The rules of [`even`] that `items` on a card break; fields are the shapes of order 1.
+fn uneven(items: Vec<PaintedItem>, pointer: &[[f32; 4]]) -> Vec<&'static str> {
+    let field = shape(1, FIELD, 6.).background.as_solid();
+    let mut ruler = ruler().fields(field.into_iter().collect());
+    let pointer: Vec<_> = pointer.iter().map(|p| at(*p)).collect();
+    ruler.measure_even(&on_card(items), 1., &[], &pointer, "test");
+    ruler.uneven.into_keys().collect()
+}
+
+/// A title and two tabs as wide as each other, `top` px down, whose names are `wide` px.
+fn tabs(top: f32, wide: [f32; 2]) -> Vec<&'static str> {
+    let track = PaintedItem::Quad(shape(3, [20., top, 200., 32.], 8.));
+    let shown = PaintedItem::Quad(shape(4, [22., top + 2., 97., 28.], 6.));
+    let name = |middle: f32, w: f32| text("Depth", [middle - w / 2., top + 8., w, 16.]);
+    let items = vec![text("Title", [24., 16., 60., 16.]), track, shown, name(70.5, wide[0]), name(169.5, wide[1])];
+    uneven(items, &[[20., top, 100., 32.], [120., top, 100., 32.]])
+}
+
+#[test]
+fn every_tab_has_the_same_room_beside_its_name_and_8_px_under_the_header() {
+    assert!(tabs(56., [60., 60.]).is_empty());
+    assert_eq!(tabs(56., [40., 70.]), ["tabs without the same room beside every name"]);
+    assert_eq!(tabs(56., [160., 160.]), ["tabs that need a wider dialog for 8 px beside every name"]);
+    assert_eq!(tabs(50., [60., 60.]), ["tabs that don't begin 8 px under their dialog's header"]);
+}
+
+#[test]
+fn switch_rows_right_under_each_other_stand_34_px_apart() {
+    let [w, h] = SWITCH;
+    let row = |top: f32| [text("Caps", [20., top, 60., 16.]), PaintedItem::Quad(shape(2, [240., top + 8. - h / 2., w, h], h / 2.))];
+    let rows = |apart: f32| uneven(row(80.).into_iter().chain(row(80. + apart)).collect(), &[]);
+    assert!(rows(34.).is_empty());
+    assert_eq!(rows(38.), ["switch rows not 34 px apart"]);
+    assert_eq!(rows(42.), ["switch rows not 34 px apart"]);
+    assert!(rows(90.).is_empty(), "two groups");
+}
+
+#[test]
+fn a_fields_text_begins_where_a_dropdowns_does_or_after_a_sign() {
+    let begins = |from: f32| uneven(vec![PaintedItem::Quad(shape(1, FIELD, 6.)), text("Millimeter", [FIELD[0] + from, FIELD[1] + 8., 60., 16.])], &[]);
+    assert!(begins(12.).is_empty());
+    assert!(begins(36.).is_empty(), "after a sign");
+    assert_eq!(begins(17.).len(), 1);
+    assert_eq!(begins(27.).len(), 1);
+}
+
+#[test]
+fn fields_beside_their_names_begin_on_one_line_8_px_after_the_longest() {
+    let row = |top: f32, name: f32, from: f32| [text("Label", [20., top + 8., name, 16.]), PaintedItem::Quad(shape(1, [from, top, 280. - from, 32.], 6.))];
+    let rows = |name: f32, from: f32| uneven(row(60., name, 120.).into_iter().chain(row(100., name, from)).collect(), &[]);
+    assert!(rows(60., 120.).is_empty());
+    assert_eq!(rows(60., 140.), ["fields of one section that begin on different lines"]);
+    assert_eq!(rows(96., 120.), ["a name closer than 8 px to the field beside it"]);
+}

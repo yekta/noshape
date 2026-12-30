@@ -1006,7 +1006,7 @@ impl VariableStudioView {
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
                         .h(px(noshape_ui::setting_row(27.)))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().when(noshape_ui::floating(), |d| d.min_w(noshape_ui::text_width(90.))).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().when(noshape_ui::floating(), |d| d.min_w(noshape_ui::text_width(90.))).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {

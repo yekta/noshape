@@ -16,7 +16,7 @@ pub fn section_side() -> Pixels {
 pub fn section_tabs(tabs: [Stateful<Div>; 2]) -> Div {
     match t().form.tabs {
         TabStyle::Underlined => div().flex().items_center().children(tabs),
-        TabStyle::Segmented => div().px(section_side()).child(form_tabs(tabs)),
+        TabStyle::Segmented => div().px(section_side()).pt(crate::line_room(0.)).child(form_tabs(tabs)),
     }
 }
 

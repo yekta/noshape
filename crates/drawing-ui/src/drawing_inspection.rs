@@ -429,7 +429,7 @@ impl DrawingEditor {
                 text.push(v);
             }
         } else {
-            body = body.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).when(noshape_ui::floating(), |d| d.mb(px(0.))).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
+            body = body.child(h_flex().map(|d| noshape_ui::first_tabs(d, 0., noshape_ui::spaced(3.))).when(noshape_ui::floating(), |d| d.mb(px(0.))).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
             text.extend(["Manual".into(), "Automatic".into()]);
             // Number in both modes (live behaviours D6: Automatic adds Scope and Preview), and when editing an item:
             // its value in a small grey box sized to it (live drw-inspection-item 6).

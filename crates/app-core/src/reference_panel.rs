@@ -199,7 +199,7 @@ impl ReferencePanel {
                 h_flex()
                     .bg(noshape_ui::role::surface_panel())
                     .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                    .map(|d| noshape_ui::tabs_at(d, 3.))
+                    .map(|d| noshape_ui::first_tabs(d, 3., px(0.)))
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )

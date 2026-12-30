@@ -420,7 +420,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 230. } else { 200. }, 3.))
+                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 240. } else { 200. }, 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -443,7 +443,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .when(d.placed.is_none(), |e| e.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("ds-vert", "Vertical", 0, cx)).child(tab("ds-horiz", "Horizontal", 1, cx)).child(tab("ds-ang", "Angular", 2, cx))))
+                        .when(d.placed.is_none(), |e| e.child(h_flex().map(|d| noshape_ui::first_tabs(d, 0., noshape_ui::spaced(3.))).child(tab("ds-vert", "Vertical", 0, cx)).child(tab("ds-horiz", "Horizontal", 1, cx)).child(tab("ds-ang", "Angular", 2, cx))))
                         // Live drawing/20: focused, a 2 px blue underline 2 px higher.
                         .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(if noshape_ui::floating() { 4. } else { 1. })).h(noshape_ui::md(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                             // The focused label field still lets Esc close the tool.

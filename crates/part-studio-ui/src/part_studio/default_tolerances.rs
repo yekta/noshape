@@ -142,10 +142,10 @@ impl PartStudioView {
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .rounded(px(noshape_ui::t().radius.small))
-                .map(noshape_ui::input_box)
+                .map(noshape_ui::choice_box)
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(pal.text)
-                .child(crate::assets::icon("insp-default-tol", 18., cx))
+                .child(crate::assets::icon("insp-default-tol", noshape_ui::field_sign(18.), cx))
                 .child(div().w(noshape_ui::length::label_md()).child(name))
                 .child(
                     div()
@@ -181,7 +181,7 @@ impl PartStudioView {
                 .text_color(noshape_ui::role::text_hint())
                 .hover(|d| d.border_color(noshape_ui::hover_line(noshape_ui::role::border_field(), pal.accent)))
                 .map(noshape_ui::pane_button)
-                .child(crate::assets::icon("insp-default-tol", 18., cx))
+                .child(crate::assets::icon("insp-default-tol", noshape_ui::field_sign(18.), cx))
                 .child("Select default tolerances…"),
         }
         .map(|d| crate::ui_script::mark(d, || "button:Select default tolerances".into()))

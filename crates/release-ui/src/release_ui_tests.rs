@@ -407,7 +407,7 @@ fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
     use crate::company_settings::{Section, show};
     cx.update(gpui_kit::init);
     register_hooks();
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).is_a_page();
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).is_a_page();
     for section in Section::ALL {
         cx.update(|cx| show(section, cx));
         let window = *cx.windows().first().expect("its window");
@@ -427,7 +427,7 @@ fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, _, _) = dialog(cx, "on-scale", Mode::Release, "R1");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills());
     ruler.measure(cx, window, "the dialog");
     ruler.measure_hovered(cx, window, "hovered", draw);
     ruler.assert_on_scale();
@@ -447,7 +447,7 @@ fn every_box_of_add_items_to_release_stands_on_the_scale(cx: &mut TestAppContext
     cx.update_window(window, |_, w, cx| crate::release_dialog::open_add_items(doc, Vec::new(), |_, _, _| (), w, cx)).unwrap();
     cx.run_until_parked();
     draw(cx, window);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills());
     ruler.measure(cx, window, "Add items");
     ruler.measure_sources(cx, window, "Add items", draw);
     ruler.assert_on_scale();

@@ -152,7 +152,7 @@ pub fn measure_button(button: Stateful<Div>) -> Stateful<Div> {
 pub fn measure_tabs(tabs: [Stateful<Div>; 2]) -> Div {
     match t().form.tabs {
         TabStyle::Underlined => div().flex().w_full().children(tabs),
-        TabStyle::Segmented => div().px(measure_side(0.)).pb(px(t().space.xs)).child(form_tabs(tabs)),
+        TabStyle::Segmented => div().px(measure_side(0.)).pt(crate::line_room(0.)).pb(px(t().space.xs)).child(form_tabs(tabs)),
     }
 }
 

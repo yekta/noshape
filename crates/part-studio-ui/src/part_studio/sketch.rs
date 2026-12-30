@@ -6468,7 +6468,7 @@ impl PartStudioView {
                     .pt(noshape_ui::spaced(4.))
                     .gap(noshape_ui::between(4.))
                     .map(noshape_ui::form_edge)
-                    .child(crate::os_ui::param_row("Units", units))
+                    .child(if noshape_ui::floating() { crate::os_ui::param_row_plain("Units", units) } else { crate::os_ui::param_row("Units", units) })
                     .child(origin)
                     .child(diag_help("Insert DXF or DWG")),
             );

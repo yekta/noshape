@@ -272,7 +272,7 @@ impl DrawingEditor {
                     }
                 }))
                 .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, 220., 6.))
+                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 224. } else { 220. }, 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -296,7 +296,7 @@ impl DrawingEditor {
                         )
                         .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
                 )
-                .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
+                .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::first_tabs(d, 6., px(0.))).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
                 .child(body)
                 .into_any_element(),
         )

@@ -44,7 +44,7 @@ fn glow() -> gpui_kit::BoxShadow {
 pub fn appearance_tabs(tabs: [Stateful<Div>; 2]) -> Div {
     match t().form.tabs {
         TabStyle::Underlined => div().flex().items_center().h(px(26.)).flex_none().border_b_1().border_color(paint(a().tab_line)).children(tabs),
-        TabStyle::Segmented => div().flex_none().px(px(5.)).child(form_tabs(tabs)),
+        TabStyle::Segmented => div().flex_none().px(px(5.)).pt(crate::line_room(0.)).child(form_tabs(tabs)),
     }
 }
 

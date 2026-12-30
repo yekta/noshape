@@ -212,7 +212,7 @@ impl DrawingEditor {
                             h_flex()
                                 .gap(noshape_ui::spaced(if noshape_ui::floating() { 4. } else { 30. }))
                                 .child(div().pl(noshape_ui::spaced(14.)).when(noshape_ui::floating(), |d| d.w(noshape_ui::text_width(90.))).child(crate::ui::glyph("drawing-edge-condition-preview", 56., ink)))
-                                .child(v_flex().when(noshape_ui::floating(), |d| d.flex_1()).gap(noshape_ui::between(12.)).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
+                                .child(noshape_ui::switch_list(noshape_ui::between(12.)).map(|d| if noshape_ui::floating() { d.flex_1() } else { d.w_auto() }).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
                         ),
                 )
                 .into_any_element(),

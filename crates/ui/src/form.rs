@@ -123,7 +123,7 @@ pub fn input_popup<E: Styled>(frame: E) -> E {
         return narrow_popup(frame, 220.);
     }
     let t = t();
-    narrow_popup(frame, 244.).pb(px(t.form.pad - t.space.xxs))
+    narrow_popup(frame, 256.).pb(px(t.form.pad - t.space.xxs))
 }
 
 /// The bar at the top or the bottom of a card with a list between them.
@@ -279,6 +279,17 @@ pub fn text_side(own: f32) -> f32 {
     if floating() { t().form.pad + t().form.text_inset } else { own }
 }
 
+/// The empty room at the side of a sign: moved out by it, the sign's drawing starts in line with the text above.
+pub fn sign_room() -> Pixels {
+    px(if floating() { t().space.xs } else { 0. })
+}
+
+/// Where a line without a name starts whose field follows a sign `size` px wide: the field stands in line with the others,
+/// the sign before it.
+pub fn sign_before(size: f32) -> Pixels {
+    px(if floating() { -size - t().space.xs } else { 0. })
+}
+
 /// The width of a dialog, `width` px where it has `own` px beside its settings: what [`side_room`] adds makes it wider.
 pub fn roomy_width(width: f32, own: f32) -> f32 {
     width + 2. * (side_room(own) - own)
@@ -287,6 +298,16 @@ pub fn roomy_width(width: f32, own: f32) -> f32 {
 /// Around a row that keeps `own` px beside itself where a dialog's settings have [`side_room`].
 pub fn room_beside<E: Styled>(row: E, own: f32) -> E {
     if floating() { row.px(px(t().form.pad - own)) } else { row }
+}
+
+/// Between a sign and the text beside it, `own` px in Classic.
+pub fn between_words(own: f32) -> Pixels {
+    if floating() { px(t().space.sm) } else { between(own) }
+}
+
+/// Between a setting's name and the field beside it, `own` px in Classic.
+pub fn after_name(own: f32) -> Pixels {
+    if floating() { name_gap() } else { between(own) }
 }
 
 /// The room between the settings of a dialog that has `own` there.
@@ -570,7 +591,7 @@ fn action_sign(icon: impl IntoElement, sign: Glyph, mark: Color) -> AnyElement {
 /// The settings between the header and the foot.
 pub fn form_body(id: impl Into<ElementId>) -> Stateful<Div> {
     let look = &t().form;
-    div().id(id).flex().flex_col().px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap))
+    div().id(id).flex().flex_col().pt(crate::line_room(0.)).px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap))
 }
 
 /// Room under the last selection field, for themes that don't keep all settings equally far apart.
@@ -878,6 +899,22 @@ pub fn line_box<E: Styled>(mut field: E) -> E {
     style.size.height = None;
     style.min_size.height = None;
     line_height(input_box(field)).text_size(typed_size(0.))
+}
+
+/// An [`input_box`] whose screen draws the chosen value itself: the value starts where a dropdown's does, whatever room
+/// Classic leaves beside it.
+pub fn choice_box<E: Styled>(field: E) -> E {
+    let field = input_box(field);
+    if !floating() {
+        return field;
+    }
+    let t = t();
+    field.pl(px(t.select.left)).pr(px(t.select.right - t.size.border)).gap(px(t.space.sm))
+}
+
+/// The size of the sign before a [`choice_box`]'s value, `own` in Classic.
+pub fn field_sign(own: f32) -> f32 {
+    if floating() { t().glyph.lg } else { own }
 }
 
 /// The height of a row of a [`line_box`] and its name.

@@ -477,7 +477,7 @@ impl DrawingEditor {
                     h_flex()
                         .bg(noshape_ui::role::surface_panel())
                         .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                        .map(|d| noshape_ui::tabs_at(d, 3.))
+                        .map(|d| noshape_ui::first_tabs(d, 3., px(0.)))
                         .child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
                                 m.tab = 0;

@@ -1285,7 +1285,7 @@ impl PartStudioView {
             let (c1, c2) = if o.surface { ("Source", "To measure") } else { ("Chain 1", "Chain 2") };
             let tabs = [tab("Curve", false, !o.surface, cx), tab("Surface", true, o.surface, cx)];
             body = body
-                .child(h_flex().map(noshape_ui::page_tabs).when(floating, |d| d.mx_0()).children(tabs))
+                .child(h_flex().map(|d| noshape_ui::first_tabs(d, 0., px(0.))).children(tabs))
                 .child(field("at-sel", c1, &t.selection, false, !t.second_active, cx))
                 .child(field("at-sel2", c2, &t.selection2, true, t.second_active, cx));
             // Live (qdev/b): read-only Max / Min, the label left, the value right on an underline; Surface adds two
@@ -1305,9 +1305,10 @@ impl PartStudioView {
                 );
             }
             if o.surface {
-                body = body
+                let switches = noshape_ui::switch_list(noshape_ui::between(6.))
                     .child(check("at-minmax", "Max and min location", o.minmax_location, |o, v| o.minmax_location = v, cx))
                     .child(check("at-abs", "Absolute values", o.absolute, |o, v| o.absolute = v, cx));
+                body = body.child(switches);
             }
         } else if kind == ToolKind::Flatten {
             if let Some(b) = self.render_flatten_body(cx) {
@@ -1332,18 +1333,23 @@ impl PartStudioView {
         }
         match kind {
             ToolKind::CurveSurface => {
-                body = body
+                let list = || noshape_ui::switch_list(noshape_ui::between(6.));
+                let shown = list()
                     .child(check("at-combs", "Curvature combs", o.combs, |o, v| o.combs = v, cx))
-                    .child(check("at-u", "Show U curves", o.show_u, |o, v| o.show_u = v, cx))
-                    .child(stepper("at-uc", "U curves", o.v_curves.to_string(), |o, d| o.v_curves = (o.v_curves as i32 + d).clamp(2, 64) as usize, cx))
-                    .child(check("at-v", "Show V curves", o.show_v, |o, v| o.show_v = v, cx))
-                    .child(stepper("at-vc", "V curves", o.u_curves.to_string(), |o, d| o.u_curves = (o.u_curves as i32 + d).clamp(2, 64) as usize, cx))
+                    .child(check("at-u", "Show U curves", o.show_u, |o, v| o.show_u = v, cx));
+                let more = list()
                     .child(check("at-infl", "Sketch inflection points", o.inflections, |o, v| o.inflections = v, cx))
                     .child(check("at-minr", "Minimum radius", o.min_radius, |o, v| o.min_radius = v, cx))
                     .child(check("at-ext", "Extend across face", o.extend, |o, v| o.extend = v, cx))
                     .child(check("at-cp", "Control point grids", o.control_points, |o, v| o.control_points = v, cx))
                     .child(check("at-knots", "Knot points", o.knots, |o, v| o.knots = v, cx))
                     .child(check("at-details", "Details", o.details, |o, v| o.details = v, cx));
+                body = body
+                    .child(shown)
+                    .child(stepper("at-uc", "U curves", o.v_curves.to_string(), |o, d| o.v_curves = (o.v_curves as i32 + d).clamp(2, 64) as usize, cx))
+                    .child(check("at-v", "Show V curves", o.show_v, |o, v| o.show_v = v, cx))
+                    .child(stepper("at-vc", "V curves", o.u_curves.to_string(), |o, d| o.u_curves = (o.u_curves as i32 + d).clamp(2, 64) as usize, cx))
+                    .child(more);
                 if o.min_radius
                     && let Some((r, _)) = t.result.as_ref().and_then(|r| r.min_radius)
                 {
@@ -1426,6 +1432,7 @@ impl PartStudioView {
                 // A row per class: checkbox, swatch, name and (G1–G3) tolerance.
                 let names = ["No connection", "G0", "G1", "G2", "G3"];
                 let icons = ["connectivity-analysis-no-connection", "connectivity-analysis-g0", "connectivity-analysis-g1", "connectivity-analysis-g2", "connectivity-analysis-g3"];
+                let mut switches = noshape_ui::switch_list(px(0.));
                 for i in 0..5 {
                     let on = o.show_class[i];
                     if floating {
@@ -1439,8 +1446,8 @@ impl PartStudioView {
                         });
                         let class = h_flex().gap(px(noshape_ui::t().space.sm)).child(crate::assets::icon(icons[i], 24., cx)).child(names[i]);
                         let switch = noshape_ui::toggle(SharedString::from(format!("at-class-{i}")), class, on, false, noshape_ui::State::Idle).cursor_pointer().on_click(click);
-                        let line = h_flex().gap(px(noshape_ui::t().space.sm)).h(noshape_ui::pane_row(26.));
-                        body = body.child(line.child(div().flex_1().child(switch)).children(field.map(|f| div().w(noshape_ui::text_width(96.)).flex_none().child(f))));
+                        let line = h_flex().gap(px(noshape_ui::t().space.sm));
+                        switches = switches.child(line.child(div().flex_1().child(switch)).children(field.map(|f| div().w(noshape_ui::text_width(96.)).flex_none().child(f))));
                         continue;
                     }
                     let mut row = h_flex()
@@ -1461,6 +1468,9 @@ impl PartStudioView {
                     }
                     body = body.child(row);
                 }
+                if floating {
+                    body = body.child(switches);
+                }
             }
             ToolKind::Zebra => {
                 let z = o.zebra;
@@ -1475,9 +1485,10 @@ impl PartStudioView {
                 if let Some(st) = t.tolerance_inputs.first() {
                     body = body.child(setting_row(h_flex().gap_2(), "Stripe count", st.clone(), Vec::new()));
                 }
-                body = body
+                let switches = noshape_ui::switch_list(noshape_ui::between(6.))
                     .child(panel_check("at-zflip", "Flip stripes", z.flip, cx.listener(set(|z, v| z.flip = v)), cx))
                     .child(panel_check("at-zedges", "Show edges", z.show_edges, cx.listener(set(|z, v| z.show_edges = v)), cx));
+                body = body.child(switches);
             }
             ToolKind::Reflection => {
                 let r = o.reflection.clone();
@@ -1498,7 +1509,7 @@ impl PartStudioView {
                     .border_1()
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
-                    .map(noshape_ui::input_box)
+                    .map(noshape_ui::choice_box)
                     .cursor_pointer()
                     .child(crate::assets::icon("image", 16., cx))
                     .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).text_color(if r.image.is_some() { pal.text } else { pal.text_muted }).child(r.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
@@ -1524,10 +1535,11 @@ impl PartStudioView {
                         }));
                     body = body.child(setting_row(h_flex().gap_2(), "Rotation angle", st.clone(), vec![flip.into_any_element()]));
                 }
-                body = body
+                let switches = noshape_ui::switch_list(noshape_ui::between(6.))
                     .child(panel_check("at-redges", "Show edges", r.show_edges, cx.listener(set(|r, v| r.show_edges = v)), cx))
                     .child(panel_check("at-rblur", "Blur environment", r.blur, cx.listener(set(|r, v| r.blur = v)), cx))
                     .child(panel_check("at-rlock", "Lock environment", r.lock, cx.listener(set(|r, v| r.lock = v)), cx));
+                body = body.child(switches);
             }
             ToolKind::Dihedral => {
                 // Live 10-27 (behaviours "psui (10-27, P2) Dihedral analysis

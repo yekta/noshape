@@ -282,7 +282,7 @@ pub fn page_select_off<E: Styled>(field: E) -> E {
         return field;
     }
     let s = &t().select;
-    field.h(px(s.height)).rounded(px(s.radius)).border_color(paint(s.line)).bg(paint(s.fill)).text_size(px(s.text)).text_color(paint(t().text.faint))
+    field.h(px(s.height)).pl(px(s.left)).rounded(px(s.radius)).border_color(paint(s.line)).bg(paint(s.fill)).text_size(px(s.text)).text_color(paint(t().text.faint))
 }
 
 /// The names over a table's columns, the same height, line and text on every page. Comes after what the row has in Classic; the names

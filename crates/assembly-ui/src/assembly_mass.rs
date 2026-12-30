@@ -652,7 +652,7 @@ impl AssemblyView {
                 )
                 .child(crate::os_ui::param_row_plain("Stripe count", d.stripes.clone()))
                 .child(check("azebra-flip", "Flip stripes", flip, |s| s.flip = !s.flip, cx))
-                .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx))
+                .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx).mt_0())
                 .child(noshape_ui::help_foot(4., true).child(super::props::help_dot("Surface analysis")))
                 .into_any_element(),
         )

@@ -441,7 +441,7 @@ impl AssemblyView {
         })
         .h(noshape_ui::md(26.))
         .w(noshape_ui::text_width(120.))
-        .pl(noshape_ui::spaced(12.));
+        .pl(noshape_ui::field_side(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let (ab, mb) = (add_bounds.clone(), more_bounds.clone());

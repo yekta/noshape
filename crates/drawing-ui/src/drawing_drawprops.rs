@@ -1010,7 +1010,7 @@ impl DrawingEditor {
         // border), the row `h` high, the control `top` px down, the label
         // centred.
         // The new look's fields of a page start in one line and end in one; a name that is wider keeps its own.
-        let names = [0., 165., 147., 173., 155., 112., 145., INSPECTION_NAMES][self.drawing_props.tab.min(7)];
+        let names = [0., 165., 150., 177., 155., 112., 145., INSPECTION_NAMES][self.drawing_props.tab.min(7)];
         let in_line = |col: f32| noshape_ui::floating() && col < 200.;
         let trow = |label: &'static str, col: f32, h: f32, top: f32, body: AnyElement| {
             rec_label(label);
@@ -1487,6 +1487,8 @@ impl DrawingEditor {
                     .collect();
                 trow(label, col, 32., 1., controls().child(sel(ids.0, BEND_LINES[cur.min(2) as usize].into(), items, 313. - col)).child(div().ml(noshape_ui::spaced(6.)).child(swatch(ids.1, color, set_color))).into_any_element())
             };
+            // The new look's fields of this section start after its longest name.
+            let flat = |own: f32| noshape_ui::padded_side(own, 218.);
             let thread_style = vt.thread_style.unwrap_or(if self.current_sheet().size.is_ansi() { ThreadStyle::Ansi } else { ThreadStyle::Iso });
             let thread_items: Vec<(String, bool, Act)> = ThreadStyle::ALL.iter().map(|&t| (t.name().to_string(), t == thread_style, std::rc::Rc::new(move |p: &mut DrawingProps| p.view_tab.thread_style = Some(t)) as Act)).collect();
             body = body
@@ -1500,12 +1502,12 @@ impl DrawingEditor {
                 .when(thread_style == ThreadStyle::Ansi, |d| d.child(trow("Dashes", 105., 32., 1., self.wt_field_w(14, &ed, Some(200.)))))
                 .child(div().pt(noshape_ui::spaced(if thread_style == ThreadStyle::Ansi { 2. } else { 1. })).pb(noshape_ui::spaced(5.)).child(thread_tiles(thread_style, names)))
                 .child(section("Flat pattern views"))
-                .child(trow("All bend lines", 131., 32., 1., thick_sel("dp-bendall", vt.bend_lines_thickness, |p, v| p.view_tab.bend_lines_thickness = v, 214.)))
-                .child(style_row("Up bend lines", 131., ("dp-bup", "dp-bupc"), vt.bend_up_line, std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.bend_up_line = v), vt.bend_up_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.bend_up_color = c)))
-                .child(style_row("Down bend lines", 131., ("dp-bdown", "dp-bdownc"), vt.bend_down_line, std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.bend_down_line = v), vt.bend_down_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.bend_down_color = c)))
+                .child(trow("All bend lines", flat(131.), 32., 1., thick_sel("dp-bendall", vt.bend_lines_thickness, |p, v| p.view_tab.bend_lines_thickness = v, 214.)))
+                .child(style_row("Up bend lines", flat(131.), ("dp-bup", "dp-bupc"), vt.bend_up_line, std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.bend_up_line = v), vt.bend_up_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.bend_up_color = c)))
+                .child(style_row("Down bend lines", flat(131.), ("dp-bdown", "dp-bdownc"), vt.bend_down_line, std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.bend_down_line = v), vt.bend_down_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.bend_down_color = c)))
                 .child(pen_at(
                     "Bend tangent edges",
-                    131.,
+                    flat(131.),
                     312.,
                     319.,
                     32.,
@@ -1518,11 +1520,11 @@ impl DrawingEditor {
             const FLAT_IDS: [(&str, &str); 5] = [("dp-fl0", "dp-fl0c"), ("dp-fl1", "dp-fl1c"), ("dp-fl2", "dp-fl2c"), ("dp-fl3", "dp-fl3c"), ("dp-fl4", "dp-fl4c")];
             for (k, (label, default)) in noshape_model::drawing::FLAT_LINE_ROWS.iter().enumerate() {
                 let (cur, color) = vt.flat_lines.get(k).copied().unwrap_or((*default, None));
-                body = body.child(style_row(label, if k < 2 { noshape_ui::padded_side(201., 218.) } else { 126. }, FLAT_IDS[k], cur, std::rc::Rc::new(move |p: &mut DrawingProps, v| flat_slot(p, k).0 = v), color, std::rc::Rc::new(move |p: &mut DrawingProps, c| flat_slot(p, k).1 = c)));
+                body = body.child(style_row(label, flat(if k < 2 { 201. } else { 126. }), FLAT_IDS[k], cur, std::rc::Rc::new(move |p: &mut DrawingProps, v| flat_slot(p, k).0 = v), color, std::rc::Rc::new(move |p: &mut DrawingProps, c| flat_slot(p, k).1 = c)));
             }
             body = body.child(style_row(
                 "Form centermarks",
-                126.,
+                flat(126.),
                 ("dp-fcm", "dp-fcmc"),
                 vt.form_centermark_line,
                 std::rc::Rc::new(|p: &mut DrawingProps, v| p.view_tab.form_centermark_line = v),
