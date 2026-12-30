@@ -1,21 +1,19 @@
-# design: current state (2026-12-30 08:21 UTC)
+# design: current state (2026-12-30 09:05 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
-Order: the gap above the tabs, then the six points (both queued by 13:00 UTC for 0.4.124), then the click targets.
-- **List button's icon** (user, 12-30; aim: today's 17:00 UTC release): worktree design-noclassic, branch agent/design-listicon, 0b78892086. The lead has
-  passed the pictures (/root/design-scratch/one/pico). Spark 2989539 (nib/listicon2.sh, ~/tmp/design/ico2.out): tests, lint, then the test on main's
-  code (must fail). Green: land.sh alone at once, one line to the lead when queued, the sha when landed.
-- **Gap above the tabs** (lead's brief /root/lead-scratch/relay/bottom-gap-1230, private picture): worktree design-foot, branch agent/design-foot,
-  27583574cc, also pushed as parked/design-foot. Every check is green, Classic unchanged; QUEUED 08:17, psui knows. Landed: sha to the lead.
-  Red: fix that first.
-- **Six points**: worktree design-even, branch agent/design-rows, d7916287f6. Classic proven unchanged (1120820). Last tests + pictures in 1581192
-  (pics65.out, nib/shots65). Green: land.sh without asking, send the count (59 through shared parts, 103 with a change in their screen, 65 on purpose),
-  then the pictures at 200 %.
-- **Click targets, the ten look faults, qa's three additions**: worktree design-next, branch agent/design-lit-3, 0947a9702f; nothing compiled
-  yet; ymini2 46890 (chk2.tmp.sh, lit-check.log) type-checks it. In 0.4.124 only if queued by 13:00 UTC. Ticket 2945982 set aside by the lead; 3173471, 3173489, 3173515 wait too. Any new ticket: pid to the lead.
+0.4.124 is cut at 17:00 UTC; what goes in must be queued by 13:00 UTC. The lead wants messages only for decisions, blockers, pictures, finished work.
+- **Queued, waiting to land**: 63b0b2d903 (list button's icon), 27583574cc (gap above the tabs, design-foot, stays as it is), 5906376abf (six points,
+  design-even). Landed: sha to the lead. Red: fix that first.
+- **Ground and planes' fills under the strip of tabs** (`Margin.foot`): worktree design-foot, branch agent/design-strip, uncommitted; copy on spark
+  ~/agents/design-rows/src-strip. Spark ticket 3298938 (one/strip/strip.sh, ~/tmp/design/strip.out) builds, takes the pictures, tests with red
+  proof, clippy; then one/strip/perf.sh for the frame time with and without. one/strip/fetch.sh + seam.py, pictures to one/pbig/B; send the eight, the two
+  extra corner ones (cut at the panel's lower edge, comparison only) and the times to the lead BEFORE queueing.
+- **Click targets, the ten look faults, qa's three additions**: worktree design-next, branch agent/design-lit-3, a1704c3c42 (also: typed values in
+  drawing dialogs no longer in a label's grey). Type check clean before that commit; tests of the small crates on ymini2 (chk3.tmp.sh), then part-studio-ui,
+  drawing-ui, assembly-ui, history-ui, release-ui, noshape. Tickets 2945982, 3173471, 3173489, 3173515 on spark are set aside by the lead.
 - Asked the lead: DRAWING-DIALOGS-ENGLISH after the click targets, or later?
 
 ## 1. Landed 29 and 30 Dec
