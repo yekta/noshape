@@ -936,6 +936,9 @@ bodies through. So four picks whose body was right before may be slower, by name
 0.26 -> 0.36 s. Any other pick over the bar still comes to the lead. No parallel OCCT work for this.
 Fifth, added 12-30: dock's 0.5 mm fillet "USB Pencere R" 0.17 -> 0.30 s (same body). A Feature pattern that now copies its rounds
 (PATTERN-RIB-LOSES-ROUNDS) may be slower than before, since its old body was wrong: dock's rib pattern 0.80 -> 2.26 s.
+Bodies the cures change on purpose, checked by hand calculation (core, 12-30), so no release fault: rust-zero-solid-f197 Part 1 32,264 -> 47,339 mm3
+(Fillet 1 lost a third of the part), cli-shell-gpf Parts 1 to 3 each 0.41 mm3 smaller, dock's rib pattern 22.55 mm3 smaller.
+Any other changed volume comes to the lead by name.
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
