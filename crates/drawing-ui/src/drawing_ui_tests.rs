@@ -3874,6 +3874,7 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     draw(cx, window);
     assert_eq!((rows(cx), selected(cx)), (before, vec![]), "one Undo");
     select_all(cx);
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", noshape_app_core::actions::Cancel, Some("Drawing && !Input"))]));
     let escape = |cx: &mut TestAppContext| {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
         draw(cx, window);
