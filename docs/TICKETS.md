@@ -13810,3 +13810,4 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   variable (Configure Assembly ▾ > Configuration variable, "Height", 40 mm): the Configurations box above the instance list shows "Height 40 mm" as plain text, so another
   value can't be typed there; the Part Studio's box has a field for the same input. `assembly_config.rs`, `ConfigInputKind::Variable` / `Text` in the box's rows. Main has it
   too, New and Classic. If live's box has a field, ours gets the Part Studio's one.
+  (design 12-30: coded, both boxes share the field; being built, waits for live's answer on the keys.)
