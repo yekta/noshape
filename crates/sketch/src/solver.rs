@@ -2436,13 +2436,15 @@ impl Sketch {
             return self.solve_followed(opts);
         }
         let before = self.clone();
-        let rep = match self.shift_cut_chains() {
+        let analysis = self.analysis_to_keep(opts);
+        let mut rep = match self.shift_cut_chains() {
             Ok(shifted) => self.solve_beside_copies(shifted, opts),
             Err(NothingLeft) => nothing_left(),
         };
         if !rep.is_solved() {
             *self = before;
         }
+        self.keep_analysis(analysis, &mut rep);
         rep
     }
 
@@ -2543,6 +2545,22 @@ impl Sketch {
         Ok(rep)
     }
 
+    /// The analysis a solve without `analyze` goes on reporting.
+    fn analysis_to_keep(&self, opts: &SolveOptions) -> Option<Analysis> {
+        self.cache.analysis.as_ref().filter(|_| !opts.analyze && self.analysis_current()).map(|(_, a)| a.clone())
+    }
+
+    fn keep_analysis(&mut self, analysis: Option<Analysis>, rep: &mut SolveReport) {
+        let Some(a) = analysis.filter(|_| rep.dof.is_none()) else { return };
+        rep.dof = Some(a.dof);
+        rep.entity_states = a.states.clone();
+        rep.redundant = a.redundant.clone();
+        if rep.is_solved() && !a.over.is_empty() {
+            rep.status = SolveStatus::Overconstrained { conflicting: a.over.clone() };
+        }
+        self.cache.analysis = Some((self.cache.revision, a));
+    }
+
     pub(crate) fn solve_sketch(&mut self, opts: &SolveOptions) -> SolveReport {
         let snapshot = self.clone();
         if opts.constructive {
@@ -2552,7 +2570,7 @@ impl Sketch {
         // The DOF analysis is the constraints', not where a least-change placement moves things: a solve without
         // `analyze` keeps reporting the one current when it started (a regeneration's placement touched the sketch,
         // and the open sketch's row lost its under-defined badge, user 11-12).
-        let analysis = if !opts.analyze && self.analysis_current() { self.cache.analysis.clone() } else { None };
+        let analysis = self.analysis_to_keep(opts);
         // Live's least change first (constructive.rs); kept only when the
         // solve then finds every constraint held where it put things.
         let unheld = if opts.constructive && opts.light.is_empty() && opts.still.is_empty() { self.unheld_constraints(1e-9) } else { HashSet::new() };
@@ -2590,17 +2608,7 @@ impl Sketch {
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let mut rep = rep;
-        if let Some((_, a)) = analysis
-            && rep.dof.is_none()
-        {
-            rep.dof = Some(a.dof);
-            rep.entity_states = a.states.clone();
-            rep.redundant = a.redundant.clone();
-            if rep.is_solved() && !a.over.is_empty() {
-                rep.status = SolveStatus::Overconstrained { conflicting: a.over.clone() };
-            }
-            self.cache.analysis = Some((self.cache.revision, a));
-        }
+        self.keep_analysis(analysis, &mut rep);
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that
         // collapse a line to a point (Vertical on a Horizontal line) don't
         // solve: the line stays, its constraints are the conflicting ones

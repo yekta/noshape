@@ -1581,6 +1581,14 @@ fn a_cut_corner_opens_and_closes_with_the_distance() {
     }
 }
 
+/// The solve of a regeneration, without its own analysis, reports the freedom and states the edit's solve found.
+fn still_analysed(sk: &Sketch, when: &str) {
+    let mut sk = sk.clone();
+    let edit = sk.solve();
+    let regen = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+    assert!(edit.dof.is_some() && regen.dof == edit.dof && regen.entity_states == edit.entity_states, "{when}: {:?} free, then {:?}, {} states", edit.dof, regen.dof, regen.entity_states.len());
+}
+
 /// A line's end level with an inner point of the trimmed copy's spline comes along; the copy keeps its shape (qa 12-30: a part of it
 /// was left up to 1.5 mm off). One tied to a fixed point too can't go anywhere: refused, and everything stays.
 #[test]
@@ -1630,6 +1638,7 @@ fn a_trimmed_copy_with_a_tied_inner_point_moves_whole() {
             assert!(sk.solve().is_solved());
         }
         let others: Vec<EntityId> = ids.iter().copied().chain([line]).collect();
+        still_analysed(&sk, "tied");
         for to in [3.3, 3.9, 5.0, 3.0, 2.0, 3.0] {
             let had = sk.clone();
             let solved = retype(&mut sk, dim, to);
@@ -1645,6 +1654,7 @@ fn a_trimmed_copy_with_a_tied_inner_point_moves_whole() {
             let untied = whole.curve(spline).unwrap();
             let bent = samples(&sk.curve(spline).unwrap(), 400).iter().map(|p| untied.closest(*p).2).fold(0.0, f64::max);
             let went = moved(&sk, &before);
+            still_analysed(&sk, "typed");
             assert!(off.max(bent) < 1e-6 && went < 1e-9 && (fixed || level < 1e-9), "{later} {fixed} x {to}: {off:.1e} and {bent:.1e} off, the original moved {went:.1e}, the line {level:.1e}");
         }
     }
